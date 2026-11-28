@@ -1039,6 +1039,9 @@ impl StrehlApp {
                 }
                 RenderEvent::Finished(outcome) => {
                     self.activity_render_finished(&outcome);
+                    // U17: a render that ends while the owner is in another
+                    // window asks for attention (the taskbar flashes).
+                    crate::attention::request(ctx);
                     self.pending_run = None;
                     self.pending_stack = None;
                     self.job = None;

@@ -175,6 +175,8 @@ pub(crate) struct CaptureWorkspace {
     light_on_since: Option<Instant>,
     /// A stopped survey's sequence: its run is deleted once finished.
     discard_sequence: Option<u64>,
+    /// The stack capture under way, for asking attention when it ends (U17).
+    capturing_stack: Option<u64>,
     /// H18: a stopped survey is stopped on the host too, as soon as the host
     /// reports it capturing (it may not have started yet), until this
     /// instant. On 2026-11-28 the desktop said "stopped" while the host shot
@@ -275,6 +277,7 @@ impl CaptureWorkspace {
             light_seen: None,
             kept_checked: false,
             discard_sequence: None,
+            capturing_stack: None,
             stop_sequence: None,
             connect_position: None,
             lens_moved: false,
@@ -2805,6 +2808,22 @@ impl CaptureWorkspace {
             self.activate(ctx);
         }
         self.poll_follow(engine);
+        // U17: a stack's capture that ends (complete, stopped or faulted)
+        // while the owner is elsewhere asks for attention; a test shot, a
+        // survey or a proof does not.
+        if let Some(c) = &self.connection {
+            let s = c.snapshot();
+            let stack = s.host.phase.capturing() && !self.not_a_stack(&s);
+            let ended = self.capturing_stack.is_some()
+                && (!s.host.phase.capturing() || s.host.sequence_id != self.capturing_stack);
+            if ended {
+                self.capturing_stack = None;
+                crate::attention::request(ctx);
+            }
+            if stack {
+                self.capturing_stack = s.host.sequence_id;
+            }
+        }
     }
     /// Whether the shell shows the Capture station. Until it is called the
     /// workspace takes [`Self::show`] having run since the last poll.

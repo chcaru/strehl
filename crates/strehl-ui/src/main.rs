@@ -13,6 +13,7 @@ mod activity_tray;
 #[path = "agent-interface.rs"]
 mod agent_interface;
 mod app;
+mod attention;
 #[path = "bracket-browser.rs"]
 mod bracket_browser;
 #[path = "camera-metadata.rs"]

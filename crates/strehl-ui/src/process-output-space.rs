@@ -482,11 +482,15 @@ mod tests {
         assert_eq!((parsed.size, parsed.pixels_per_quad), ([9504, 6336], 2));
         let restored = carried.replace("no demosaic)", "no demosaic, optically restored)");
         assert_eq!(OutputGeometry::parse(&restored), Some(parsed));
-        let demosaic = "r.tiff (262 x 198, 16-bit RGB, sRGB, Malvar-He-Cutler demosaic, optically restored)";
+        let demosaic =
+            "r.tiff (262 x 198, 16-bit RGB, sRGB, Malvar-He-Cutler demosaic, optically restored)";
         assert_eq!(OutputGeometry::parse(demosaic).unwrap().pixels_per_quad, 2);
         let binned = "r.tiff (131 x 99, 16-bit RGB, sRGB, binned from one 2x2 quad per pixel -- NOT demosaiced)";
         assert_eq!(OutputGeometry::parse(binned).unwrap().pixels_per_quad, 1);
-        assert!(OutputGeometry::parse("r.tiff (262 x 198, 16-bit RGB, sRGB, optically restored)").is_none());
+        assert!(
+            OutputGeometry::parse("r.tiff (262 x 198, 16-bit RGB, sRGB, optically restored)")
+                .is_none()
+        );
     }
 
     #[test]
