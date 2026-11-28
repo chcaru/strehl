@@ -17,7 +17,19 @@ Shortest interval** on the camera. This body reported the remote count as
 read-only while the camera's mode was Off. After the owner enabled it, remote
 count/interval selection and MF worked, and the mode survived disconnect and
 reconnect. If disabled later, the app gives that setup instruction rather than
-silently taking ordinary photographs. Sixteen-shot selection is not implemented.
+silently taking ordinary photographs. Sixteen shots can be selected where the
+camera lists them (it took 16 over the tether on firmware 2.01, MEASURED
+2026-11-28), but a capture at sixteen is refused before any lens move or
+shutter: the engine cannot yet assemble a sixteen-shot group.
+
+At connect the bridge sets drive mode (0x5013), file type (0xd253) and RAW
+compression (0xd288) to the values capture requires when the body reads
+otherwise, names them in the connect message and puts them back at disconnect;
+a setting the camera will not take still fails the connect, by name. The
+`aperture` command sets FNumber (0x5007) from the camera's list, with readback,
+between captures; a capture still stops if the aperture changes during it.
+`GET /api/camera-properties` (same pairing key as `/api/state`) returns every
+property the camera reports, for diagnostics; it is refused while a sequence runs.
 
 The [physical A7CR qualification](../experiments/sony-a7cr-2026-11-13/results.md)
 records complete group tags, original-file checksums, full RAW decodes, focus

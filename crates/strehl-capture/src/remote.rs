@@ -120,6 +120,7 @@ impl WebServer {
             .route("/api/state", get(state_route))
             .route("/api/preview", get(preview_route))
             .route("/api/command", post(command_route))
+            .route("/api/camera-properties", get(properties_route))
             .fallback(|| async { StatusCode::NOT_FOUND })
             .layer(DefaultBodyLimit::max(16 * 1024))
             .layer(middleware::from_fn_with_state(state.clone(), guard))
@@ -325,6 +326,18 @@ async fn command_route(
         ),
     }
 }
+/// H31: every property the camera reports, for diagnostics. Read by the
+/// worker while the camera is ready; refused (409) while a sequence runs.
+async fn properties_route(State(state): State<Arc<WebState>>) -> Response {
+    match tokio::task::spawn_blocking(move || state.session.worker.camera_properties()).await {
+        Ok(Ok(list)) => Json(list).into_response(),
+        Ok(Err(error)) => problem(StatusCode::CONFLICT, &format!("{error:#}")),
+        Err(_) => problem(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Camera command worker unavailable",
+        ),
+    }
+}
 async fn preview_route(State(state): State<Arc<WebState>>) -> Response {
     let preview = state.preview.lock().unwrap().clone();
     if let Some((generation, jpeg)) = preview {
@@ -501,5 +514,51 @@ mod tests {
         assert!(request(&replacement, &auth, "/api/state").starts_with("HTTP/1.1 401"));
         let new_auth = format!("Authorization: Bearer {}\r\n", replacement.key);
         assert!(request(&replacement, &new_auth, "/api/state").starts_with("HTTP/1.1 200"));
+    }
+    /// H31: the property list is behind the pairing key, refused with no
+    /// camera, and served as JSON once one is connected.
+    #[test]
+    fn camera_properties_are_paired_and_need_a_ready_camera() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Arc::new(Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        ));
+        let server = WebServer::start(session.clone(), "127.0.0.1:0".parse().unwrap()).unwrap();
+        let path = "/api/camera-properties";
+        assert!(request(&server, "", path).starts_with("HTTP/1.1 401"));
+        let auth = format!("Authorization: Bearer {}\r\n", server.key);
+        let reply = request(&server, &auth, path);
+        assert!(reply.starts_with("HTTP/1.1 409"), "{reply}");
+        assert!(reply.contains("Connect the camera first"), "{reply}");
+        let state = session.state();
+        session
+            .dispatch(CommandRequest {
+                id: "properties-connect".into(),
+                camera_revision: state["camera_revision"].as_u64().unwrap(),
+                plan_revision: state["plan_revision"].as_u64().unwrap(),
+                sequence_id: state["sequence_id"].as_u64().unwrap(),
+                command: crate::session::Command::Connect {},
+            })
+            .unwrap();
+        let end = std::time::Instant::now() + Duration::from_secs(10);
+        while !(session.worker.snapshot().connected && !session.worker.snapshot().command_pending) {
+            assert!(std::time::Instant::now() < end, "never connected");
+            thread::sleep(Duration::from_millis(10));
+        }
+        let reply = request(&server, &auth, path);
+        assert!(reply.starts_with("HTTP/1.1 200"), "{reply}");
+        let body = reply.split("\r\n\r\n").nth(1).unwrap();
+        let list: serde_json::Value = serde_json::from_str(body).unwrap();
+        assert!(list["count"].as_u64().unwrap() > 0, "{list}");
+        assert!(
+            list["properties"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| p["name"] == "FNumber"),
+            "{list}"
+        );
     }
 }

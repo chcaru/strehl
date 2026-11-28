@@ -258,6 +258,10 @@ pub(crate) struct Capabilities {
     pub survey_kind: bool,
     /// The lens goes back where it was at connect; `lens_restored` (H10).
     pub lens_restore: bool,
+    /// `aperture` and `exposure.f_number_options` (H24).
+    pub aperture: bool,
+    /// `pixel_shift` takes 16 where offered; a capture at 16 is refused (H25).
+    pub sixteen_shot: bool,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at

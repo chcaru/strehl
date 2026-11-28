@@ -79,6 +79,8 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             lens_travel: true,
             survey_kind: true,
             lens_restore: true,
+            aperture: true,
+            sixteen_shot: true,
         }
     );
     assert_eq!(host.lens_restored, None, "not connected yet");
@@ -98,7 +100,8 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
     assert_eq!(keys(&state), known);
     assert!(host.connected && host.editable);
     assert_eq!(host.camera_model.as_deref(), Some("Simulator"));
-    assert_eq!(host.pixel_shift_options, vec![1, 4]);
+    // The simulator offers sixteen as the A7CR does on firmware 2.01 (H25).
+    assert_eq!(host.pixel_shift_options, vec![1, 4, 16]);
     let exposure = host.exposure.as_ref().unwrap();
     assert_eq!(exposure.mode.as_deref(), Some("M"));
     assert_eq!(exposure.problem, None);

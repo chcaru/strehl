@@ -437,6 +437,19 @@ struct Camera<L> {
 const EVENT_IMAGE_ARRIVED: u16 = 0xc206;
 const EVENT_FOCUS_RESULT: u16 = 0xc218;
 
+/// Pixel-shift shot counts the bridge sets (0xd23a). Sixteen is set but not
+/// shot: the engine has no assembly for a sixteen-shot group yet.
+const SHOT_COUNTS: [u64; 3] = [1, 4, 16];
+
+/// Capture-mode settings `mode` requires that `configure` sets at connect
+/// when the body reads otherwise (H30): drive mode, file type, RAW
+/// compression, at the values the bridge has always required.
+const CONNECT_SETTINGS: [(u16, u64, &str); 3] = [
+    (0x5013, 1, "DriveMode"),
+    (0xd253, 1, "FileType"),
+    (0xd288, 5, "RAW_FileCompressionType"),
+];
+
 /// What a capture loop does next.
 #[derive(Debug, PartialEq)]
 enum Act {
@@ -637,21 +650,42 @@ impl<L: Link> Camera<L> {
             "Enable Pixel Shift Multi Shoot. on the camera: 4 images, shortest interval, then reconnect"
         );
         value(&p, 0xe043)?; // Require genuine current-focus readback.
+        // H30: a body used by hand may be left in another drive mode, file
+        // type or compression; set them (saved, so release restores them)
+        // instead of failing on "Capture mode invariant ... changed".
+        let mut changed = Vec::new();
+        for (code, n, name) in CONNECT_SETTINGS {
+            let from = value(&p, code)?;
+            if from != n {
+                self.set(code, n, true).with_context(|| {
+                    format!(
+                        "{name} (0x{code:04x}) reads {from}, and the camera did not take {n}: set it on the camera, then reconnect"
+                    )
+                })?;
+                changed
+                    .push(json!({"code":format!("0x{code:04x}"),"name":name,"from":from,"to":n}));
+            }
+        }
         self.set(0x500a, 1, true)?; // MF
         self.set(0xd222, 1, true)?; // Host only
-        self.set(0xd23a, 4, true)?; // Public protocol allows writes 1 and 4 only.
+        // Writes 1, 4 and 16 are accepted (MEASURED 2026-11-28, firmware
+        // 2.01: 0xd23a lists [1, 4, 16] and took 16, sixteen RAWs arrived).
+        self.set(0xd23a, 4, true)?;
         self.set(0xd23b, 65535, true)?;
         let p = self.ptp.properties()?;
         self.mode(&p)?;
         self.configured = true;
-        Ok(json!({"ok":true,"pixel_shift_shots":4}))
+        Ok(json!({"ok":true,"pixel_shift_shots":4,"set":changed}))
     }
     fn set_pixel_shift(&mut self, shots: usize) -> Result<Value> {
         ensure!(self.configured && !self.uncertain, "Camera is not ready");
-        ensure!(matches!(shots, 1 | 4), "Select one or four RAWs per plane");
+        ensure!(
+            SHOT_COUNTS.contains(&(shots as u64)),
+            "Select one, four or sixteen RAWs per plane"
+        );
         Self::idle(&self.ptp.properties()?)?;
         self.set(0xd23a, shots as u64, true)?;
-        if shots == 4 {
+        if shots != 1 {
             self.set(0xd23b, 65535, true)?;
         }
         // Keep the lossless transport's known uncompressed sensor representation.
@@ -685,11 +719,38 @@ impl<L: Link> Camera<L> {
         );
         self.status()
     }
+    /// H24: the aperture, as the camera's FNumber value (f/5.6 is 560).
+    /// MEASURED 2026-11-28 on the A7CR in M: 0x5007 took every value from
+    /// f/5.6 to f/45 and back, each read back in 0.1-0.3 s. Saved, so release
+    /// restores the owner's aperture. Refused while a group is in the camera;
+    /// a capture run still refuses a change between its groups.
+    fn set_aperture(&mut self, f_number: u64) -> Result<Value> {
+        ensure!(self.configured && !self.uncertain, "Camera is not ready");
+        let p = self.ptp.properties()?;
+        Self::idle(&p)?;
+        self.set(0x5007, f_number, true)?;
+        let p = self.ptp.properties()?;
+        self.mode(&p)?;
+        ensure!(value(&p, 0x5007)? == f_number, "Aperture did not read back");
+        self.status()
+    }
+    /// H31: every property the camera reports, as it reports it. Reads only.
+    fn dump(&mut self) -> Result<Value> {
+        let p = self.ptp.properties()?;
+        let properties: Vec<Value> = p
+            .iter()
+            .map(|(code, v)| {
+                json!({"code":format!("0x{code:04x}"),"type":v.ty,"writable":v.writable,
+                    "enabled":v.enabled,"value":v.value,"form":v.form,"allowed":v.allowed})
+            })
+            .collect();
+        Ok(json!({"ok":true,"count":properties.len(),"properties":properties}))
+    }
     fn mode(&self, p: &Properties) -> Result<()> {
-        if self.shots == 4 {
+        if self.shots != 1 {
             ensure!(
                 value(p, 0xd239)? == 1 && value(p, 0xd23b)? == 65535,
-                "Four-shot interval/mode changed; no shutter was sent"
+                "Pixel-shift interval/mode changed; no shutter was sent"
             );
         }
         for (code, n) in [
@@ -737,8 +798,27 @@ impl<L: Link> Camera<L> {
                 result.insert(name.into(), json!({"value":v.value,"writable":v.writable && v.enabled==1,"allowed":v.allowed}));
             }
         }
+        // The counts the body lists for 0xd23a that the bridge sets.
+        let options: Vec<u64> = p
+            .get(&0xd23a)
+            .map(|v| {
+                v.allowed
+                    .iter()
+                    .filter_map(Value::as_u64)
+                    .collect::<Vec<_>>()
+            })
+            .filter(|listed| !listed.is_empty())
+            .map_or_else(
+                || vec![1, 4],
+                |listed| {
+                    SHOT_COUNTS
+                        .into_iter()
+                        .filter(|n| listed.contains(n))
+                        .collect()
+                },
+            );
         Ok(
-            json!({"ok":true,"model":"ILCE-7CR","pixel_shift_shots":value(&p,0xd23a)?,"pixel_shift_options":[1,4],"raw_max_bytes":MEMBER_LIMIT,"properties":result}),
+            json!({"ok":true,"model":"ILCE-7CR","pixel_shift_shots":value(&p,0xd23a)?,"pixel_shift_options":options,"raw_max_bytes":MEMBER_LIMIT,"properties":result}),
         )
     }
     fn focus(&mut self, target: u16, settle: u32) -> Result<Value> {
@@ -879,6 +959,10 @@ impl<L: Link> Camera<L> {
         ensure!(
             self.configured && !self.uncertain && (5..=3600).contains(&timeout),
             "Capture unavailable or invalid timeout"
+        );
+        ensure!(
+            matches!(self.shots, 1 | 4),
+            "Sixteen-shot groups cannot be stacked yet (the engine has no assembly for them); choose one or four RAWs per plane. No shutter was sent"
         );
         ensure!(
             next.is_none_or(|(_, settle)| (100..=30000).contains(&settle)),
@@ -1283,7 +1367,7 @@ pub fn serve() -> Result<()> {
             Ok(())
         };
         emit(
-            json!({"ok":true,"model":"ILCE-7CR","backend":"sony-ptp3","capture_protocol":2,"live_view_protocol":1,"host_pipeline_protocol":1,"group_stream_protocol":1,"power_off_protocol":1,"exposure_protocol":1,"pipeline_protocol":1,"pixel_shift_shots":4,"raw_format":"uncompressed"}),
+            json!({"ok":true,"model":"ILCE-7CR","backend":"sony-ptp3","capture_protocol":2,"live_view_protocol":1,"host_pipeline_protocol":1,"group_stream_protocol":1,"power_off_protocol":1,"exposure_protocol":1,"pipeline_protocol":1,"aperture_protocol":1,"dump_protocol":1,"pixel_shift_shots":4,"raw_format":"uncompressed"}),
         )?;
         for line in std::io::stdin().lock().lines() {
             let line = line?;
@@ -1312,6 +1396,8 @@ pub fn serve() -> Result<()> {
                     ["exposure", iso, shutter] => {
                         camera.set_exposure(iso.parse()?, shutter.parse()?)
                     }
+                    ["aperture", f_number] => camera.set_aperture(f_number.parse()?),
+                    ["dump"] => camera.dump(),
                     ["preview"] => camera.preview(),
                     ["focus", target, settle] => camera.focus(target.parse()?, settle.parse()?),
                     ["capture-host", timeout] => camera.capture(timeout.parse()?, None, &mut emit),
@@ -1544,6 +1630,271 @@ mod tests {
         assert!(p.command(0x1009, &[], None).is_err());
         assert_eq!(p.link.writes.len(), 1);
     }
+    /// A scripted body: answers property reads (0x9209) with its table,
+    /// applies property writes (0x9205) a property that is writable and
+    /// enabled takes, and logs every operation it was sent.
+    struct Body {
+        /// code -> (type, writable, enabled, value, allowed)
+        props: BTreeMap<u16, (u16, bool, u8, u64, Vec<u64>)>,
+        out: std::collections::VecDeque<u8>,
+        pending: Option<(u16, u32, Vec<u32>)>,
+        ops: Vec<u16>,
+        writes: Vec<(u16, u64)>,
+    }
+    impl Body {
+        /// Shaped on the A7CR's census of 2026-11-28 (types and current
+        /// values; ISO and shutter lists shortened). NOT as the census has
+        /// them: 0xd253 and 0xd288 are writable and enabled here with
+        /// invented lists, so the connect path can be exercised; the census
+        /// shows them enabled 2 (display only) with empty lists in the
+        /// capture mode, and whether the body takes a write is for the rig.
+        fn a7cr() -> Self {
+            let mut props = BTreeMap::new();
+            let f: Vec<u64> = vec![
+                560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500,
+                2900, 3200, 3600, 4000, 4500,
+            ];
+            for (code, entry) in [
+                (0x5007, (4, true, 1, 560, f)),
+                (0x500a, (4, true, 1, 1, vec![2, 32774, 1])),
+                (0x500e, (6, true, 2, 1, vec![])),
+                (0x5013, (6, true, 1, 1, vec![1, 229380, 229379, 229381])),
+                (0xd20d, (6, true, 1, 393226, vec![393226, 65546])),
+                (0xd215, (4, false, 1, 0, vec![])),
+                (0xd21e, (6, true, 1, 100, vec![100, 200])),
+                (0xd222, (4, true, 1, 1, vec![1, 17, 16])),
+                (0xd239, (2, false, 1, 1, vec![])),
+                (0xd23a, (4, true, 1, 4, vec![1, 4, 16])),
+                (0xd23b, (4, true, 1, 65535, vec![65535, 1, 2, 3])),
+                (0xd23c, (2, false, 1, 0, vec![])),
+                (0xd253, (2, true, 1, 1, vec![1, 2, 3])),
+                (0xd288, (2, true, 1, 5, vec![5, 6])),
+                (0xe043, (4, false, 1, 32750, vec![])),
+            ] {
+                props.insert(code, entry);
+            }
+            Self {
+                props,
+                out: Default::default(),
+                pending: None,
+                ops: vec![],
+                writes: vec![],
+            }
+        }
+        fn dataset(&self) -> Vec<u8> {
+            let mut d = (self.props.len() as u64).to_le_bytes().to_vec();
+            for (code, (ty, writable, enabled, value, allowed)) in &self.props {
+                let width = 1usize << ((ty - 1) / 2);
+                d.extend(code.to_le_bytes());
+                d.extend(ty.to_le_bytes());
+                d.extend([u8::from(*writable), *enabled]);
+                d.extend(&value.to_le_bytes()[..width]);
+                d.extend(&value.to_le_bytes()[..width]);
+                d.push(2);
+                d.extend((allowed.len() as u16).to_le_bytes());
+                for v in allowed {
+                    d.extend(&v.to_le_bytes()[..width]);
+                }
+                d.extend(0u16.to_le_bytes());
+            }
+            d
+        }
+        fn respond(&mut self, op: u16, tx: u32, data: Option<Vec<u8>>) {
+            if let Some(data) = data {
+                self.out.extend(header(12 + data.len(), 2, op, tx));
+                self.out.extend(data);
+            }
+            self.out.extend(header(12, 3, 0x2001, tx));
+        }
+    }
+    impl Link for Body {
+        fn write(&mut self, b: &[u8]) -> Result<()> {
+            let mut r = Reader::new(b);
+            r.number(4)?;
+            let kind = r.number(2)? as u16;
+            let op = r.number(2)? as u16;
+            let tx = r.number(4)? as u32;
+            if kind == 2 {
+                let (pop, ptx, args) = self.pending.take().context("data without command")?;
+                assert_eq!((pop, ptx), (op, tx));
+                let code = args[0] as u16;
+                let mut v = [0u8; 8];
+                v[..b.len() - 12].copy_from_slice(&b[12..]);
+                let n = u64::from_le_bytes(v);
+                self.writes.push((code, n));
+                if let Some(p) = self.props.get_mut(&code)
+                    && p.1
+                    && p.2 == 1
+                {
+                    p.3 = n;
+                }
+                self.respond(op, tx, None);
+                return Ok(());
+            }
+            let mut args = Vec::new();
+            while r.cursor < b.len() {
+                args.push(r.number(4)? as u32);
+            }
+            self.ops.push(op);
+            match op {
+                0x9209 => {
+                    let d = self.dataset();
+                    self.respond(op, tx, Some(d));
+                }
+                0x9205 => self.pending = Some((op, tx, args)),
+                _ => self.respond(op, tx, None),
+            }
+            Ok(())
+        }
+        fn read(&mut self, b: &mut [u8]) -> Result<usize> {
+            let n = self.out.len().min(b.len());
+            for (i, byte) in self.out.drain(..n).enumerate() {
+                b[i] = byte;
+            }
+            Ok(n)
+        }
+        fn event(&mut self) -> Result<Option<Vec<u8>>> {
+            Ok(None)
+        }
+    }
+    fn body_camera(body: Body) -> Camera<Body> {
+        Camera {
+            ptp: Ptp::new(body),
+            ram: std::env::temp_dir(),
+            saved: vec![],
+            frame: 0,
+            group: 0,
+            uncertain: false,
+            configured: false,
+            shots: 4,
+            pre_moved: None,
+        }
+    }
+
+    #[test]
+    fn connect_sets_drive_mode_file_type_and_compression_and_says_so() {
+        // A body used by hand: continuous drive, RAW+JPEG, compressed RAW.
+        let mut body = Body::a7cr();
+        body.props.get_mut(&0x5013).unwrap().3 = 229380;
+        body.props.get_mut(&0xd253).unwrap().3 = 3;
+        body.props.get_mut(&0xd288).unwrap().3 = 6;
+        let mut camera = body_camera(body);
+        let reply = camera.configure().unwrap();
+        let set = reply["set"].as_array().unwrap();
+        assert_eq!(set.len(), 3, "{reply}");
+        assert_eq!(set[0]["name"], "DriveMode");
+        assert_eq!(
+            (set[0]["from"].as_u64(), set[0]["to"].as_u64()),
+            (Some(229380), Some(1))
+        );
+        assert_eq!(set[2]["code"], "0xd288");
+        let b = &camera.ptp.link;
+        assert_eq!(
+            (b.props[&0x5013].3, b.props[&0xd253].3, b.props[&0xd288].3),
+            (1, 1, 5)
+        );
+        // Saved, so release puts the owner's settings back.
+        assert!(camera.saved.contains(&(0x5013, 229380)) && camera.saved.contains(&(0xd253, 3)));
+        assert!(camera.restore_settings().is_empty());
+        let b = &camera.ptp.link;
+        assert_eq!(
+            (b.props[&0x5013].3, b.props[&0xd253].3, b.props[&0xd288].3),
+            (229380, 3, 6)
+        );
+
+        // Already right: nothing is written and nothing is reported.
+        let mut camera = body_camera(Body::a7cr());
+        assert_eq!(camera.configure().unwrap()["set"], json!([]));
+        assert!(
+            camera
+                .ptp
+                .link
+                .writes
+                .iter()
+                .all(|w| w.0 != 0x5013 && w.0 != 0xd253)
+        );
+
+        // A setting the camera will not take in this mode still fails, by name.
+        let mut body = Body::a7cr();
+        body.props.get_mut(&0xd253).unwrap().2 = 2;
+        body.props.get_mut(&0xd253).unwrap().3 = 3;
+        let mut camera = body_camera(body);
+        let error = format!("{:#}", camera.configure().unwrap_err());
+        assert!(error.contains("FileType (0xd253) reads 3"), "{error}");
+        assert!(!camera.configured);
+    }
+
+    #[test]
+    fn aperture_is_set_with_readback_from_the_advertised_list_and_restored() {
+        let mut camera = body_camera(Body::a7cr());
+        assert!(camera.set_aperture(800).is_err(), "not configured yet");
+        camera.configure().unwrap();
+        let status = camera.set_aperture(1100).unwrap();
+        assert_eq!(status["properties"]["FNumber"]["value"], 1100);
+        assert_eq!(camera.ptp.link.props[&0x5007].3, 1100);
+        // Not a value the lens lists, and no write was sent for it.
+        let writes = camera.ptp.link.writes.len();
+        assert!(camera.set_aperture(1200).is_err());
+        assert_eq!(camera.ptp.link.writes.len(), writes);
+        // Refused while a group is in the camera.
+        camera.ptp.link.props.get_mut(&0xd23c).unwrap().3 = 1;
+        assert!(camera.set_aperture(560).is_err());
+        camera.ptp.link.props.get_mut(&0xd23c).unwrap().3 = 0;
+        assert!(camera.restore_settings().is_empty());
+        assert_eq!(camera.ptp.link.props[&0x5007].3, 560);
+    }
+
+    #[test]
+    fn sixteen_shots_are_set_and_offered_but_never_shot() {
+        let mut camera = body_camera(Body::a7cr());
+        camera.configure().unwrap();
+        assert_eq!(
+            camera.status().unwrap()["pixel_shift_options"],
+            json!([1, 4, 16])
+        );
+        assert!(camera.set_pixel_shift(2).is_err());
+        let status = camera.set_pixel_shift(16).unwrap();
+        assert_eq!(status["pixel_shift_shots"], 16);
+        assert_eq!(camera.shots, 16);
+        let error = camera.capture(30, None, &mut |_| Ok(())).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("Sixteen-shot groups cannot be stacked yet")
+        );
+        // No button (shutter) command reached the camera, and no doubt was left.
+        assert!(!camera.ptp.link.ops.contains(&0x9207));
+        assert!(!camera.uncertain);
+        camera.set_pixel_shift(4).unwrap();
+        // A body that lists only one and four offers only those.
+        let mut body = Body::a7cr();
+        body.props.get_mut(&0xd23a).unwrap().4 = vec![1, 4];
+        let mut camera = body_camera(body);
+        assert_eq!(
+            camera.status().unwrap()["pixel_shift_options"],
+            json!([1, 4])
+        );
+    }
+
+    #[test]
+    fn dump_lists_every_property_the_camera_reports() {
+        let mut camera = body_camera(Body::a7cr());
+        let dump = camera.dump().unwrap();
+        let count = camera.ptp.link.props.len();
+        assert_eq!(dump["count"], count);
+        let list = dump["properties"].as_array().unwrap();
+        assert_eq!(list.len(), count);
+        let f = list.iter().find(|p| p["code"] == "0x5007").unwrap();
+        assert_eq!(f["type"], 4);
+        assert_eq!(
+            (f["writable"].as_bool(), f["enabled"].as_u64()),
+            (Some(true), Some(1))
+        );
+        assert_eq!(f["value"], 560);
+        assert_eq!(f["allowed"].as_array().unwrap().len(), 19);
+        assert!(camera.ptp.link.writes.is_empty(), "a dump only reads");
+    }
+
     #[test]
     fn properties_and_preview_are_bounded_and_not_assumed_offset_zero() {
         let mut bytes = 1u64.to_le_bytes().to_vec();

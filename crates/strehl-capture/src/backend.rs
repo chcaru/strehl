@@ -65,6 +65,15 @@ pub trait Camera: Send {
     fn set_exposure(&mut self, _iso: u64, _shutter: u64) -> Result<()> {
         bail!("Remote exposure control is not supported by this camera backend")
     }
+    /// The aperture as the camera's FNumber value (f/5.6 is 560), H24.
+    fn set_aperture(&mut self, _f_number: u64) -> Result<()> {
+        bail!("Remote aperture control is not supported by this camera backend")
+    }
+    /// Every property the camera reports, for diagnostics (H31): code, type,
+    /// writable, enabled, value and allowed values. Reads only.
+    fn camera_properties(&mut self) -> Result<Value> {
+        bail!("This camera backend cannot list the camera's properties")
+    }
     /// Fresh whole-stack storage admission, before any lens or shutter action.
     fn prepare_stack(&mut self, _frames: usize, _max_raw_bytes: u64) -> Result<()> {
         Ok(())
@@ -132,6 +141,8 @@ pub struct Native {
     host_mode: bool,
     /// Sent with the next group command when the bridge supports it.
     next_focus: Option<(u16, u32)>,
+    /// What the bridge set on the camera at connect (H30), in `identity`.
+    connect_settings: Value,
 }
 
 impl Native {
@@ -153,10 +164,9 @@ impl Native {
         }
     }
     pub fn shots_per_plane(&self) -> usize {
-        if self.hello["group_stream_protocol"] == 1 && self.hello["pixel_shift_shots"] == 4 {
-            4
-        } else {
-            1
+        match self.hello["pixel_shift_shots"].as_u64() {
+            Some(n @ (4 | 16)) if self.hello["group_stream_protocol"] == 1 => n as usize,
+            _ => 1,
         }
     }
     pub fn capture_files(
@@ -270,6 +280,7 @@ impl Native {
             release_reply: None,
             host_mode: ram_directory.is_some(),
             next_focus: None,
+            connect_settings: Value::Null,
         })
     }
     fn receive(&mut self, timeout_s: u64) -> Result<Value> {
@@ -334,7 +345,8 @@ impl Camera for Native {
         json!({"backend":if self.group_stream() {"sony-ptp3"}else{"sony-sdk-2.02"}, "hello":self.hello, "bridge_name":self.executable.file_name(),
             "bridge_sha256":std::fs::read(&self.executable).ok().map(|bytes|Sha256::digest(bytes).iter().map(|b|format!("{b:02x}")).collect::<String>()),
             "pixel_shift_supported_by_this_backend":self.group_stream(),
-            "pixel_shift_shots":self.shots_per_plane()})
+            "pixel_shift_shots":self.shots_per_plane(),
+            "connect_settings":self.connect_settings})
     }
     fn status(&mut self) -> Result<Value> {
         let status = self.call("status", 20)?;
@@ -343,8 +355,8 @@ impl Camera for Native {
                 .as_u64()
                 .context("Missing pixel-shift count")?;
             ensure!(
-                matches!(shots, 1 | 4),
-                "Unsupported pixel-shift count; select one or four"
+                matches!(shots, 1 | 4 | 16),
+                "Unsupported pixel-shift count; select one, four or sixteen"
             );
             self.hello["pixel_shift_shots"] = json!(shots);
         }
@@ -367,7 +379,8 @@ impl Camera for Native {
                 self.host_mode,
                 "A7CR PTP capture requires the RAM-to-PC receiver"
             );
-            self.call("configure", 20)?;
+            let reply = self.call("configure", 20)?;
+            self.connect_settings = reply["set"].clone();
             return Ok(());
         }
         // A connected callback can precede the SDK's property cache becoming
@@ -424,7 +437,7 @@ impl Camera for Native {
     }
     fn set_pixel_shift(&mut self, shots: usize) -> Result<()> {
         ensure!(
-            self.group_stream() && matches!(shots, 1 | 4),
+            self.group_stream() && matches!(shots, 1 | 4 | 16),
             "Pixel-shift selection unavailable"
         );
         let status = self.call(&format!("pixel-shift\t{shots}"), 20)?;
@@ -447,6 +460,29 @@ impl Camera for Native {
             "Exposure did not read back"
         );
         Ok(())
+    }
+    fn set_aperture(&mut self, f_number: u64) -> Result<()> {
+        ensure!(
+            self.group_stream() && self.hello["aperture_protocol"] == 1,
+            "This Pi bridge predates remote aperture control; install the matching bridge"
+        );
+        let status = self.call(&format!("aperture\t{f_number}"), 20)?;
+        ensure!(
+            property(&status, "FNumber") == Some(f_number),
+            "Aperture did not read back"
+        );
+        Ok(())
+    }
+    fn camera_properties(&mut self) -> Result<Value> {
+        ensure!(
+            self.hello["dump_protocol"] == 1,
+            "This Pi bridge predates the camera property list; install the matching bridge"
+        );
+        let mut reply = self.call("dump", 20)?;
+        if let Some(map) = reply.as_object_mut() {
+            map.remove("ok");
+        }
+        Ok(reply)
     }
     fn focus(&mut self, target: u16, settle_ms: u32) -> Result<Value> {
         let value = self.call(
@@ -561,11 +597,19 @@ impl Drop for Native {
     }
 }
 
+/// The simulator's apertures: the A7CR's list with the owner's lens and 2x
+/// teleconverter (census, 2026-11-28), f/5.6 to f/45.
+const DEMO_F_NUMBERS: [u64; 19] = [
+    560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500, 2900, 3200,
+    3600, 4000, 4500,
+];
+
 /// Explicit simulator; never selected as a fallback for a failed camera.
 pub struct Demo {
     pub shots: usize,
     pub iso: u64,
     pub shutter: u64,
+    pub f_number: u64,
     pub position: u16,
     pub frame: u64,
     pub remaining: u64,
@@ -585,6 +629,7 @@ impl Default for Demo {
             shots: 1,
             iso: 100,
             shutter: (1 << 16) | 5,
+            f_number: 560,
             position: 60627,
             frame: 0,
             remaining: 9000,
@@ -610,7 +655,6 @@ impl Camera for Demo {
             ("BatteryRemain", 87),
             ("USBPowerSupply", 2),
             ("StillImageStoreDestination", 2),
-            ("FNumber", 560),
             ("IsoSensitivity", self.iso),
             ("FocusMode", 1),
             ("ExposureProgramMode", 1),
@@ -623,17 +667,42 @@ impl Camera for Demo {
         }
         props.insert("IsoSensitivity".into(), json!({"value":self.iso,"readable":true,"writable":true,"allowed":[100,200,400,800,1600]}));
         props.insert("ShutterSpeed".into(), json!({"value":self.shutter,"readable":true,"writable":true,"allowed":[393226,65546,65541]}));
+        props.insert(
+            "FNumber".into(),
+            json!({"value":self.f_number,"readable":true,"writable":true,"allowed":DEMO_F_NUMBERS}),
+        );
         Ok(
-            json!({"model":"Simulator","properties":props,"pixel_shift_shots":self.shots,"pixel_shift_options":[1,4]}),
+            json!({"model":"Simulator","properties":props,"pixel_shift_shots":self.shots,"pixel_shift_options":[1,4,16]}),
         )
     }
     fn configure(&mut self) -> Result<()> {
         Ok(())
     }
     fn set_pixel_shift(&mut self, shots: usize) -> Result<()> {
-        ensure!(matches!(shots, 1 | 4), "Unsupported simulated mode");
+        ensure!(matches!(shots, 1 | 4 | 16), "Unsupported simulated mode");
         self.shots = shots;
         Ok(())
+    }
+    fn set_aperture(&mut self, f_number: u64) -> Result<()> {
+        ensure!(
+            DEMO_F_NUMBERS.contains(&f_number),
+            "Unsupported simulated aperture"
+        );
+        self.f_number = f_number;
+        Ok(())
+    }
+    fn camera_properties(&mut self) -> Result<Value> {
+        let status = self.status()?;
+        let properties: Vec<Value> = status["properties"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(name, p)| {
+                json!({"name":name,"writable":p["writable"],"value":p["value"],
+                    "allowed":p.get("allowed").cloned().unwrap_or(json!([]))})
+            })
+            .collect();
+        Ok(json!({"simulated":true,"count":properties.len(),"properties":properties}))
     }
     fn set_exposure(&mut self, iso: u64, shutter: u64) -> Result<()> {
         ensure!(
@@ -673,6 +742,10 @@ impl Camera for Demo {
         Ok(json!({"requested":target,"before":before,"readback":target,"completion":"simulated"}))
     }
     fn capture(&mut self, _timeout_s: u32) -> Result<Value> {
+        ensure!(
+            matches!(self.shots, 1 | 4),
+            "Sixteen-shot groups cannot be stacked yet; no simulated shutter was sent"
+        );
         thread::sleep(Duration::from_millis(self.delay_ms));
         ensure!(
             !self.fail_capture,
@@ -941,6 +1014,7 @@ mod tests {
             executable: PathBuf::new(),
             release_reply: Some(json!({"restored":false,"reason":"fixture: uncertain operation"})),
             next_focus: None,
+            connect_settings: Value::Null,
         };
         assert!(
             camera

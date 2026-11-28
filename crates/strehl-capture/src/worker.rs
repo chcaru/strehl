@@ -222,6 +222,12 @@ pub enum Action {
         iso: u64,
         shutter: u64,
     },
+    /// The aperture as the camera's FNumber value (f/5.6 is 560), H24.
+    Aperture {
+        f_number: u64,
+    },
+    /// Every property the camera reports (H31), for diagnostics.
+    CameraProperties(mpsc::SyncSender<Result<Value, String>>),
     Scan {
         plan: Plan,
         roi: Roi,
@@ -285,6 +291,24 @@ impl Worker {
         let bound = if start { "Start" } else { "End" };
         self.state.lock().unwrap().message = format!("{bound} marked at {position}");
         Ok(position)
+    }
+    /// Every property the camera reports (H31), read by the worker while
+    /// the camera is ready; refused while a sequence runs.
+    pub fn camera_properties(&self) -> Result<Value> {
+        let revision = {
+            let state = self.state.lock().unwrap();
+            ensure!(state.connected, "Connect the camera first");
+            ensure!(
+                state.phase.can_edit(),
+                "The camera's properties are read when it is ready, not while a sequence runs"
+            );
+            state.revision
+        };
+        let (tx, rx) = mpsc::sync_channel(1);
+        self.send(revision, Action::CameraProperties(tx))?;
+        rx.recv_timeout(Duration::from_secs(30))
+            .context("The camera's properties did not arrive in time")?
+            .map_err(anyhow::Error::msg)
     }
     pub fn send(&self, revision: u64, action: Action) -> Result<()> {
         let mut state = self.state.lock().unwrap();
@@ -536,6 +560,9 @@ fn connect_camera(
             "Connected · RAW captures stay on the SD card"
         }
         .into();
+        if let Some(set) = connect_settings_note(&v.identity) {
+            v.message = format!("{} · {set}", v.message);
+        }
         if let Some(warning) = usb.and_then(usb_link_warning) {
             v.message = format!("{} · {warning}", v.message);
         }
@@ -543,6 +570,37 @@ fn connect_camera(
         v.timing = None;
     });
     Ok(())
+}
+/// H30: the capture-mode settings the bridge set on the camera at connect
+/// (`identity.connect_settings`), as words, or `None` when it set none.
+pub fn connect_settings_note(identity: &Value) -> Option<String> {
+    let set: Vec<String> = identity["connect_settings"]
+        .as_array()?
+        .iter()
+        .map(|s| {
+            format!(
+                "{} {} to {}",
+                s["name"].as_str().unwrap_or("setting"),
+                s["from"],
+                s["to"]
+            )
+        })
+        .collect();
+    (!set.is_empty()).then(|| {
+        format!(
+            "set on the camera: {} (put back at disconnect)",
+            set.join(", ")
+        )
+    })
+}
+/// An FNumber value as the camera writes it (560 is f/5.6, 4500 f/45).
+fn f_label(f_number: u64) -> String {
+    let tenths = f_number / 10;
+    if tenths.is_multiple_of(10) {
+        format!("f/{}", tenths / 10)
+    } else {
+        format!("f/{}.{}", tenths / 10, tenths % 10)
+    }
 }
 /// What to tell the user about a camera link slower than USB 3, or `None`.
 pub fn usb_link_warning(speed_mbps: u32) -> Option<String> {
@@ -658,6 +716,24 @@ fn run(
                     let _ = reply.send(position.map_err(|e| format!("{e:#}")));
                     continue;
                 }
+                if let Action::CameraProperties(reply) = envelope.action {
+                    let properties = (|| {
+                        ensure!(
+                            s.lock().unwrap().phase.can_edit(),
+                            "The camera's properties are read when it is ready, not while a sequence runs"
+                        );
+                        camera
+                            .as_mut()
+                            .context("Connect the camera first")?
+                            .camera_properties()
+                    })();
+                    update(&s, |v| {
+                        v.command_pending = false;
+                        v.pending_revision = None;
+                    });
+                    let _ = reply.send(properties.map_err(|e| format!("{e:#}")));
+                    continue;
+                }
                 let scheduled_reply = if let Action::Scheduled { reply, .. } = &envelope.action {
                     Some(reply.clone())
                 } else {
@@ -665,7 +741,7 @@ fn run(
                 };
                 let result = (|| -> Result<()> {
                     match envelope.action {
-                        Action::ReadMark(_) => unreachable!(),
+                        Action::ReadMark(_) | Action::CameraProperties(_) => unreachable!(),
                         Action::Connect => {
                             connect_camera(&factory, &mut camera, &s)?;
                             if let Some(c) = camera.as_mut() {
@@ -854,6 +930,9 @@ fn run(
                                     "Camera reconnected · previous run: {} / {} confirmed. Review A/B marks; Start begins a new stack. RAWs and journal kept.",
                                     v.completed, v.total
                                 );
+                                if let Some(set) = connect_settings_note(&v.identity) {
+                                    v.message = format!("{} · {set}", v.message);
+                                }
                             });
                             control.store(RUN, Ordering::SeqCst);
                         }
@@ -1051,6 +1130,18 @@ fn run(
                             update(&s, |v| {
                                 v.timing = None;
                                 v.message = "Exposure updated".into();
+                            });
+                        }
+                        Action::Aperture { f_number } => {
+                            ensure!(
+                                s.lock().unwrap().phase.can_edit(),
+                                "Finish the sequence before changing the aperture"
+                            );
+                            let c = camera.as_mut().context("Connect a camera first")?;
+                            c.set_aperture(f_number)?;
+                            refresh(c.as_mut(), &s)?;
+                            update(&s, |v| {
+                                v.message = format!("Aperture {}", f_label(f_number));
                             });
                         }
                         Action::Scan { plan, roi } => {
@@ -1385,6 +1476,12 @@ fn capture(
     validate_exposure(&status)?;
     let host = status["capture_destination"] == "host-pc";
     let shots = status["pixel_shift_shots"].as_u64().unwrap_or(1);
+    // H25: the camera takes sixteen over the tether, the engine has no
+    // assembly for them yet; refused before any light, lens or shutter.
+    ensure!(
+        shots != 16,
+        "Sixteen-shot groups cannot be stacked yet (the engine has no assembly for them); choose one or four RAWs per plane"
+    );
     ensure!(
         matches!(shots, 1 | 4),
         "Unsupported number of RAWs per plane"
@@ -4002,5 +4099,148 @@ mod tests {
         for fast in [5000, 10000, 20000] {
             assert_eq!(super::usb_link_warning(fast), None);
         }
+    }
+
+    /// H30: what the bridge set at connect is said; nothing set, nothing said.
+    #[test]
+    fn the_connect_message_names_the_settings_the_bridge_set() {
+        let identity = json!({"connect_settings":[
+            {"code":"0x5013","name":"DriveMode","from":229380,"to":1},
+            {"code":"0xd253","name":"FileType","from":3,"to":1}]});
+        assert_eq!(
+            super::connect_settings_note(&identity).unwrap(),
+            "set on the camera: DriveMode 229380 to 1, FileType 3 to 1 (put back at disconnect)"
+        );
+        assert_eq!(
+            super::connect_settings_note(&json!({"connect_settings":[]})),
+            None
+        );
+        assert_eq!(
+            super::connect_settings_note(&json!({"backend":"simulator"})),
+            None
+        );
+        assert_eq!(super::f_label(560), "f/5.6");
+        assert_eq!(super::f_label(1100), "f/11");
+        assert_eq!(super::f_label(4500), "f/45");
+        assert_eq!(super::f_label(630), "f/6.3");
+    }
+
+    /// H24 and H31 through the worker: the aperture is set and read back
+    /// into the status, a value the camera does not offer is refused, and
+    /// the property list is read while the camera is ready.
+    #[test]
+    fn aperture_and_the_property_list_go_through_the_worker() {
+        let worker = Worker::new(PathBuf::new(), true);
+        assert!(worker.camera_properties().is_err(), "not connected");
+        let ready = |w: &Worker| {
+            let end = Instant::now() + Duration::from_secs(10);
+            loop {
+                let v = w.snapshot();
+                if !v.command_pending && v.phase == Phase::Ready {
+                    return v;
+                }
+                assert!(Instant::now() < end, "{}", v.message);
+                thread::sleep(Duration::from_millis(5));
+            }
+        };
+        worker
+            .send(worker.snapshot().revision, Action::Connect)
+            .unwrap();
+        ready(&worker);
+        worker
+            .send(
+                worker.snapshot().revision,
+                Action::Aperture { f_number: 1100 },
+            )
+            .unwrap();
+        let v = ready(&worker);
+        assert_eq!(property(&v.status, "FNumber"), Some(1100));
+        assert_eq!(v.message, "Aperture f/11");
+        let list = worker.camera_properties().unwrap();
+        assert!(
+            list["properties"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| p["name"] == "FNumber" && p["value"] == 1100),
+            "{list}"
+        );
+        assert!(!worker.snapshot().command_pending);
+        // A value the camera does not offer is refused and the camera stays ready.
+        worker
+            .send(
+                worker.snapshot().revision,
+                Action::Aperture { f_number: 1200 },
+            )
+            .unwrap();
+        let v = ready(&worker);
+        assert_eq!(property(&v.status, "FNumber"), Some(1100));
+        assert!(
+            v.message.contains("Unsupported simulated aperture"),
+            "{}",
+            v.message
+        );
+    }
+
+    /// H24: settable between captures, the aperture is still a run
+    /// invariant: changed after the first group, no second shutter is sent.
+    #[test]
+    fn an_aperture_change_mid_run_stops_before_the_next_shutter() {
+        struct Drift(Checked);
+        impl Camera for Drift {
+            fn identity(&self) -> Value {
+                self.0.identity()
+            }
+            fn status(&mut self) -> Result<Value> {
+                self.0.status()
+            }
+            fn configure(&mut self) -> Result<()> {
+                Ok(())
+            }
+            fn focus(&mut self, target: u16, settle_ms: u32) -> Result<Value> {
+                self.0.focus(target, settle_ms)
+            }
+            fn capture(&mut self, timeout_s: u32) -> Result<Value> {
+                let reply = self.0.capture(timeout_s);
+                self.0.demo.f_number = 800;
+                reply
+            }
+            fn preview(&mut self) -> Result<Preview> {
+                self.0.preview()
+            }
+            fn magnify(&mut self, _: u32, _: u16, _: u16) -> Result<()> {
+                Ok(())
+            }
+            fn disconnect(&mut self) -> Result<Value> {
+                self.0.disconnect()
+            }
+            fn verdict(&mut self, group: &str) -> Result<Option<Value>> {
+                self.0.verdict(group)
+            }
+        }
+        let mut camera = Drift(Checked::new(vec![], true));
+        let temp = tempfile::tempdir().unwrap();
+        let shared = Arc::new(Mutex::new(Snapshot::default()));
+        let plan = Plan {
+            start: 60000,
+            end: 60002,
+            step: 1,
+            ..Plan::default()
+        };
+        let result = capture(
+            &mut camera,
+            &shared,
+            &AtomicU8::new(RUN),
+            plan,
+            temp.path().into(),
+            None,
+            None,
+        );
+        let said = match result {
+            Err(e) => format!("{e:#}"),
+            Ok(_) => shared.lock().unwrap().message.clone(),
+        };
+        assert!(said.contains("FNumber changed during the run"), "{said}");
+        assert_eq!(camera.0.captures, 1);
     }
 }

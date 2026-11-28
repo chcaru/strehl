@@ -232,6 +232,12 @@ impl Session {
             // The lens goes back to where it was when the camera went off
             // (H10); `lens_restored` in the state says when it did.
             "lens_restore": true,
+            // `aperture` and `exposure.f_number_options` (H24).
+            "aperture": true,
+            // `pixel_shift` takes 16 where `pixel_shift_options` lists it
+            // (H25); a capture at sixteen is refused until the engine can
+            // assemble one.
+            "sixteen_shot": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -590,8 +596,10 @@ impl Session {
                         });
                     }
                     Command::PixelShift { shots } => {
+                        // Sixteen is set (H25) but a capture at sixteen is
+                        // refused until the engine can assemble one.
                         ensure!(
-                            matches!(shots, 1 | 4)
+                            matches!(shots, 1 | 4 | 16)
                                 && s.status["pixel_shift_options"]
                                     .as_array()
                                     .is_some_and(|a| a.contains(&json!(shots))),
@@ -736,6 +744,14 @@ impl Session {
                         }
                         action = Some(Action::Exposure { iso, shutter });
                     }
+                    Command::Aperture { f_number } => {
+                        ensure!(
+                            s.status["properties"]["FNumber"]["writable"] == true
+                                && allowed(&s.status, "FNumber", f_number),
+                            "The camera does not offer that aperture"
+                        );
+                        action = Some(Action::Aperture { f_number });
+                    }
                     Command::Survey {} => {
                         ensure!(
                             c.start_set && c.end_set && c.plan.start.abs_diff(c.plan.end) >= 8,
@@ -788,6 +804,12 @@ fn exposure_summary(status: &Value) -> Value {
             "iso": iso,
             "shutter": property(status, "ShutterSpeed"),
             "f_number": property(status, "FNumber"),
+            // H24: the apertures `aperture` takes; empty when not writable.
+            "f_number_options": if props["FNumber"]["writable"] == true {
+                props["FNumber"]["allowed"].clone()
+            } else {
+                json!([])
+            },
             "iso_options": props["IsoSensitivity"]["allowed"],
             "shutter_options": props["ShutterSpeed"]["allowed"],
             "writable": props["IsoSensitivity"]["writable"] == true
@@ -954,6 +976,12 @@ pub enum Command {
     Exposure {
         iso: u64,
         shutter: u64,
+    },
+    /// The aperture as the camera's FNumber value (f/5.6 is 560), one of
+    /// `exposure.f_number_options` (H24). Send only to a controller whose
+    /// state has `capabilities.aperture`.
+    Aperture {
+        f_number: u64,
     },
     Pause {},
     Resume {},
@@ -1432,8 +1460,8 @@ mod tests {
             session
                 .dispatch(request(
                     &session,
-                    "reject-sixteen",
-                    Command::PixelShift { shots: 16 }
+                    "reject-two",
+                    Command::PixelShift { shots: 2 }
                 ))
                 .is_err()
         );
@@ -1450,6 +1478,123 @@ mod tests {
         assert_eq!(
             session.state()["initial_seconds"],
             before["initial_seconds"]
+        );
+    }
+    /// H25: sixteen shots are selected where the camera offers them, and a
+    /// capture at sixteen is refused before any lens move or shutter.
+    #[test]
+    fn sixteen_shots_are_selected_but_not_captured() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        assert_eq!(session.state()["capabilities"]["sixteen_shot"], true);
+        session
+            .dispatch(request(&session, "sixteen-connect", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(session.state()["pixel_shift_options"], json!([1, 4, 16]));
+        session
+            .dispatch(request(
+                &session,
+                "sixteen-choose",
+                Command::PixelShift { shots: 16 },
+            ))
+            .unwrap();
+        until(&session, |s| {
+            !s.command_pending && s.status["pixel_shift_shots"] == 16
+        });
+        assert_eq!(session.state()["shots_per_plane"], 16);
+        let position = session.worker.snapshot().position;
+        let one = Command::CapturePositions {
+            positions: vec![60600],
+            keep_power_on: true,
+            kind: PositionsKind::Positions,
+            shutters: None,
+        };
+        session
+            .dispatch(request(&session, "sixteen-capture", one))
+            .unwrap();
+        let done = until(&session, |s| !s.command_pending);
+        assert!(
+            done.message
+                .contains("Sixteen-shot groups cannot be stacked yet"),
+            "{}",
+            done.message
+        );
+        assert_eq!(done.position, position, "the lens did not move");
+        assert_eq!(done.completed, 0);
+        assert!(!done.exposure_uncertain);
+        session
+            .dispatch(request(
+                &session,
+                "sixteen-back",
+                Command::PixelShift { shots: 4 },
+            ))
+            .unwrap();
+        until(&session, |s| {
+            !s.command_pending && s.status["pixel_shift_shots"] == 4
+        });
+    }
+    /// H24: the aperture is set from the camera's list and reported; a value
+    /// it does not list is refused before anything reaches the camera.
+    #[test]
+    fn aperture_is_set_from_the_cameras_list() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        assert_eq!(session.state()["capabilities"]["aperture"], true);
+        assert!(
+            session
+                .dispatch(request(
+                    &session,
+                    "aperture-early",
+                    Command::Aperture { f_number: 800 }
+                ))
+                .is_err(),
+            "no camera"
+        );
+        session
+            .dispatch(request(&session, "aperture-connect", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        let state = session.state();
+        assert_eq!(state["exposure"]["f_number"], 560);
+        assert_eq!(
+            state["exposure"]["f_number_options"]
+                .as_array()
+                .unwrap()
+                .len(),
+            19
+        );
+        assert!(
+            session
+                .dispatch(request(
+                    &session,
+                    "aperture-odd",
+                    Command::Aperture { f_number: 1200 }
+                ))
+                .is_err()
+        );
+        session
+            .dispatch(request(
+                &session,
+                "aperture-set",
+                Command::Aperture { f_number: 2200 },
+            ))
+            .unwrap();
+        until(&session, |s| {
+            !s.command_pending && property(&s.status, "FNumber") == Some(2200)
+        });
+        assert_eq!(session.state()["exposure"]["f_number"], 2200);
+        assert_eq!(
+            serde_json::to_value(Command::Aperture { f_number: 560 }).unwrap(),
+            json!({"op":"aperture","f_number":560})
         );
     }
     /// `new_plan` clears the marks, the subject box and the survey, keeps the

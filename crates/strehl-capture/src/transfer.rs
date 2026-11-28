@@ -961,6 +961,14 @@ impl Camera for PcCamera {
     fn set_exposure(&mut self, iso: u64, shutter: u64) -> Result<()> {
         self.inner.set_exposure(iso, shutter)
     }
+    /// No wait for the upload queue either: the aperture does not change
+    /// what a group reserves.
+    fn set_aperture(&mut self, f_number: u64) -> Result<()> {
+        self.inner.set_aperture(f_number)
+    }
+    fn camera_properties(&mut self) -> Result<Value> {
+        self.inner.camera_properties()
+    }
     fn prepare_stack(&mut self, frames: usize, raw_bytes: u64) -> Result<()> {
         self.uploads.finish()?;
         self.sink.capacity(None, frames, raw_bytes)?;
