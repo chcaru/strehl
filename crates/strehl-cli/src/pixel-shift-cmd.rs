@@ -680,6 +680,35 @@ pub fn assembly_requested() -> bool {
     )
 }
 
+/// Q42: a folder the capture journal names a four-shot capture, stacked
+/// without `STREHL_PIXEL_SHIFT`, folds every RAW as an ordinary frame (784
+/// frames for a 196-plane stack) and says nothing; the desktop sets the
+/// switch, a bare `strehl stack` does not. The line to print, if so.
+pub fn unassembled_four_shot_note(dir: &Path) -> Option<String> {
+    let switch = std::env::var(PIXEL_SHIFT_ENV).ok();
+    if switch.as_deref().is_some_and(|v| !v.trim().is_empty()) {
+        return None;
+    }
+    let manifest: serde_json::Value = std::fs::read(dir.join("manifest.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())?;
+    four_shot_note(&manifest)
+}
+
+fn four_shot_note(manifest: &serde_json::Value) -> Option<String> {
+    let shots = manifest["camera"]["pixel_shift_shots"]
+        .as_u64()
+        .or_else(|| manifest["pixel_shift_shots"].as_u64())?;
+    (shots == 4).then(|| {
+        format!(
+            "pixel shift     : NOT ASSEMBLED -- this folder is a four-shot capture ({} planes); every RAW is folded as an ordinary frame. Set {PIXEL_SHIFT_ENV}=remosaic to assemble its groups (the desktop does)",
+            manifest["planned_planes"]
+                .as_u64()
+                .map_or_else(|| "its".to_owned(), |n| n.to_string())
+        )
+    })
+}
+
 /// `STREHL_GROUP_JOURNAL`: `on` (the default) keeps every group measurement
 /// in a journal beside the warp maps (`cache_root()/groups/`), shared by
 /// renders and `strehl follow`, so a group is measured once, ever; `off`
@@ -1856,6 +1885,21 @@ impl StackGroups {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// Q42: a four-shot capture's manifest is named, a one-shot one is not.
+    #[test]
+    fn a_four_shot_folder_without_assembly_is_said() {
+        let four = serde_json::json!({"camera":{"pixel_shift_shots":4},"planned_planes":196});
+        let note = four_shot_note(&four).unwrap();
+        assert!(
+            note.contains("NOT ASSEMBLED") && note.contains("196 planes"),
+            "{note}"
+        );
+        assert!(note.contains("STREHL_PIXEL_SHIFT=remosaic"));
+        let one = serde_json::json!({"camera":{"pixel_shift_shots":1},"planned_planes":30});
+        assert_eq!(four_shot_note(&one), None);
+        assert_eq!(four_shot_note(&serde_json::json!({})), None);
+    }
 
     /// A four-member group of a smooth, textured scene: member `k` sees the
     /// scene shifted by `shifts[k]` photosites, at exposure `gains[k]`, in a

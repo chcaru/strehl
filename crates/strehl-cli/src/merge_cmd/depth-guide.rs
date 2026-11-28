@@ -1156,6 +1156,15 @@ pub(super) fn finish_tap() -> Result<()> {
         }
     })?;
     plan_restoration(&a.fits, &a.depths, &t.placed, t.w, t.h, t.cw)?;
+    if map_requested()? {
+        *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {
+            cw: t.cw,
+            ch: t.ch,
+            depth: a.depths[0].clone(),
+            contrast: a.conf0.clone(),
+            placed,
+        });
+    }
     eprintln!(
         "depth map       : measured during the fold for the optical restoration's in-focus tiles \
          ({} x {} cells of {CELL} plane px from {placed} placed frames, {:.1} s since the fold \
@@ -1167,9 +1176,143 @@ pub(super) fn finish_tap() -> Result<()> {
     Ok(())
 }
 
+/// `STREHL_DEPTH_MAP=on` (default off; O1 of the 2026-11-28 survey): the
+/// depth map this render measured for the optical restoration, written
+/// beside the output as `<stem>.depth.tif` (two 32-bit float pages: the
+/// focus in frames, fractional, of the frames listed in the sidecar; and the
+/// peak's contrast, 0 where a cell showed no peak and its depth was filled
+/// from its neighbours) and `<stem>.depth.json`. Cells are `CELL` plane px
+/// (two sensor px a plane px) of the analysis domain. Measured on every
+/// restored four-shot render and until now discarded after planning the
+/// restoration's tiles; nothing in the render reads this file.
+pub(super) const MAP_ENV: &str = "STREHL_DEPTH_MAP";
+
+fn map_requested() -> Result<bool> {
+    match std::env::var(MAP_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(e) => Err(e).context(MAP_ENV),
+        Ok(v) => match v.trim() {
+            "" | "off" | "0" => Ok(false),
+            "on" | "1" => Ok(true),
+            other => anyhow::bail!("{MAP_ENV}={other:?} is not on or off"),
+        },
+    }
+}
+
+/// The last depth map [`finish_tap`] measured, kept for [`write_map`] when
+/// [`MAP_ENV`] asks for it.
+struct MeasuredMap {
+    cw: usize,
+    ch: usize,
+    depth: Vec<f32>,
+    contrast: Vec<f32>,
+    placed: usize,
+}
+
+static LAST_MAP: std::sync::Mutex<Option<MeasuredMap>> = std::sync::Mutex::new(None);
+
+/// Writes the depth map beside `out` when [`MAP_ENV`] is on and this render
+/// measured one; `frames` are the folded frames in index order, `origin`
+/// and `size` the analysis domain in plane px. Returns what it wrote.
+pub(super) fn write_map(
+    out: &std::path::Path,
+    frames: &[std::path::PathBuf],
+    origin: [usize; 2],
+    size: [usize; 2],
+) -> Result<Option<std::path::PathBuf>> {
+    let Some(m) = LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+        return Ok(None);
+    };
+    let stem = out.with_extension("");
+    let tif = std::path::PathBuf::from(format!("{}.depth.tif", stem.display()));
+    let json = std::path::PathBuf::from(format!("{}.depth.json", stem.display()));
+    let mut file = std::io::BufWriter::new(std::fs::File::create(&tif)?);
+    {
+        let mut encoder = tiff::encoder::TiffEncoder::new(&mut file)?;
+        for page in [&m.depth, &m.contrast] {
+            encoder.write_image::<tiff::encoder::colortype::Gray32Float>(
+                m.cw as u32,
+                m.ch as u32,
+                page,
+            )?;
+        }
+    }
+    std::io::Write::flush(&mut file)?;
+    let names: Vec<String> = frames
+        .iter()
+        .map(|p| {
+            p.file_name()
+                .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
+        })
+        .collect();
+    let sidecar = serde_json::json!({
+        "schema": "strehl-depth-map-v1",
+        "image": tif.file_name().map(|n| n.to_string_lossy().into_owned()),
+        "cells": [m.cw, m.ch],
+        "cell_plane_px": CELL,
+        "plane_px_sensor_px": 2,
+        "analysis_origin_plane_px": origin,
+        "analysis_size_plane_px": size,
+        "pages": ["focus: fractional index into frames", "contrast: the peak's, 0 where filled from neighbours"],
+        "placed_frames": m.placed,
+        "frames": names,
+    });
+    std::fs::write(&json, serde_json::to_vec_pretty(&sidecar)?)?;
+    eprintln!(
+        "depth map       : WRITTEN ({MAP_ENV}=on) {} x {} cells of {CELL} plane px to {}",
+        m.cw,
+        m.ch,
+        tif.display()
+    );
+    Ok(Some(tif))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// O1: a stored map is written as two float pages with its sidecar,
+    /// once.
+    #[test]
+    fn a_measured_depth_map_is_written_beside_the_output() {
+        let root = std::env::temp_dir().join(format!("strehl-depth-map-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        struct Gone(std::path::PathBuf);
+        impl Drop for Gone {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let dir = Gone(root);
+        let dir = &dir.0;
+        let out = dir.join("render.tif");
+        *LAST_MAP.lock().unwrap() = Some(MeasuredMap {
+            cw: 3,
+            ch: 2,
+            depth: vec![0.0, 1.5, 2.0, 3.25, 4.0, 5.0],
+            contrast: vec![9.0, 0.0, 7.0, 6.0, 5.0, 4.0],
+            placed: 6,
+        });
+        let frames: Vec<std::path::PathBuf> =
+            (0..6).map(|i| format!("frame-{i:06}.ARW").into()).collect();
+        let tif = write_map(&out, &frames, [4, 6], [24, 16]).unwrap().unwrap();
+        assert_eq!(tif, dir.join("render.depth.tif"));
+        let mut decoder = tiff::decoder::Decoder::new(std::fs::File::open(&tif).unwrap()).unwrap();
+        assert_eq!(decoder.dimensions().unwrap(), (3, 2));
+        match decoder.read_image().unwrap() {
+            tiff::decoder::DecodingResult::F32(v) => assert_eq!(v[3], 3.25),
+            other => panic!("{other:?}"),
+        }
+        assert!(decoder.more_images());
+        let side: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(dir.join("render.depth.json")).unwrap()).unwrap();
+        assert_eq!(side["cells"], serde_json::json!([3, 2]));
+        assert_eq!(side["frames"][5], "frame-000005.ARW");
+        assert!(
+            write_map(&out, &frames, [0, 0], [1, 1]).unwrap().is_none(),
+            "once"
+        );
+    }
 
     /// The fold's record takes each band's cell energy from the two blurs
     /// directly; the pre-pass from the materialised difference. Same bits.

@@ -68,6 +68,16 @@ Rig checks (`rig/host-checks.jsonl`, `rig/desk-*.jsonl`), MEASURED, one evening,
 | W8b | The kept survey's manifest reads `capture_kind: "survey"`; the desktop did not follow it. |
 | H1, H2, C5 | Six four-shot planes, highlight groups every second plane: complete; base shutter after the run equals before. Exposure changes 0.18 to 0.35 s (median 0.28 s; 0.83 s in the 2026-11-28 stack's journal). Provisional: host load not controlled, no same-day control on the old build. |
 
+## Second batch
+
+| Item | Change | Evidence |
+| --- | --- | --- |
+| O1 depth map | `STREHL_DEPTH_MAP=on` (default off, declared in `scripts/check-defaults.py`) writes the depth map a restored render already measures beside the output: `<stem>.depth.tif` (focus in frames and peak contrast, 32-bit float pages, 8 plane px cells) and `<stem>.depth.json` (cells, domain, the frames). Nothing in the render reads it. | Unit test; MEASURED on the 2026-11-28 wing (216 planes, this build, private cache): 594 x 396 cells, 92 % with a focus peak, focus at frames 18 / 66 / 172 (5 / 50 / 95 %), the median focus moving down the frame with the wing's tilt. |
+| Q42 | `strehl stack` on a folder whose manifest says four shots, without `STREHL_PIXEL_SHIFT`, prints "pixel shift : NOT ASSEMBLED …" before folding every RAW. | Unit test on the manifest decision. |
+| T2 harness | `scripts/second-subject.py`: a switch against the default on a named stack, GPU and/or CPU fold, full and odd/even renders per arm with a private cache per arm, the flat-ground control first (refuses the comparison when plain ground reads signal), the half-stack instrument per band, wall times with the machine's load sampled before each render, TIFFs deleted after. | Smoke run on an 11-plane four-shot stack with the gate floor halved: runs end to end; the control refused (that stack fills the frame: its darkest tiles hold texture, S/N 261 in the coarsest band), as it should. Not yet run on a stack with plain ground. |
+| U12 | The calibration's progress line names its stages (Sweep, Light, Test, Survey, Return); the idle note says 8 to 10 minutes (today's passes: 457 to 550 s). | Compiles; not screenshotted. |
+| Not built | Q3 (the lateral-colour preview's stride is a documented byte-stability choice; changing it moves every four-shot render's refinement, so it waits for the harness). Q41 (the decoder carries ISO but not the shutter, and the host already refuses any exposure change inside a run). Q26 and N11 (folding a group's members as separate frames changes the fold's one-frame-per-plane structure: an engine project, not started). | |
+
 ## Owed
 
 - **Timings (held while the owner may be gaming):** the H1/H2 before-and-after on the old

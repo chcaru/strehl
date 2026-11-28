@@ -1,0 +1,230 @@
+"""Score an engine switch against the default on a named stack (T2 of the 2026-11-28 survey).
+
+  python scripts/second-subject.py STACK --switch NAME=VALUE [--switch NAME=VALUE ...]
+         --out DIR [--fold gpu|cpu|both] [--cli PATH] [--keep] [--shared-cache]
+
+For each fold asked (GPU: STREHL_GPU_FOLD=auto, what the desktop sets; CPU:
+STREHL_GPU_FOLD=off) and each arm (the default, then the default with the switches),
+renders the stack three times with the engine (`stack --merge pyramid --srgb
+--linear-master`, STREHL_PIXEL_SHIFT=remosaic as the desktop sets it, every other
+STREHL_* removed): the whole stack, then its odd and even frames
+(STREHL_FRAME_PARITY). Each arm gets its own engine cache (STREHL_CACHE_DIR under
+DIR) unless --shared-cache: a cached alignment map pins its resampler, so a switch
+that touches the gather must not share one. Renders run at below-normal priority.
+
+Then the half-stack instrument on the linear masters' green channel, 256 px tiles,
+five bands (cycles per output px): noise power N = power of (odd - even) / 2, signal
+power S = power of (odd + even) / 2 minus N. The FLAT-GROUND CONTROL runs first: on
+the darkest fifth of tiles with the least mid-band power, S/N must stay under
+--control-limit (default 0.5) in every band in both arms, or the comparison is
+refused (the instrument would be inventing signal there). Reported per band: median
+over tiles of switch/default for N (ground and subject) and for S (subject tiles
+with S > N), and S/N per arm.
+
+Writes DIR/report.json and DIR/report.md, and the engine logs. Wall times are
+recorded with the machine's CPU load sampled for 6 s before each render; they are
+evidence only when that load is low (AGENTS.md: record host load for timings). The
+TIFFs are deleted after reading unless --keep: they are about 0.5 GB a render.
+
+Blind spots (project notes): "signal" also counts sensor pattern and anything else
+the halves share; content sharp in one plane only differs between the halves and
+reads as noise. One stack is one subject: name the stack in what you conclude.
+"""
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+import numpy as np
+import tifffile
+
+T = 256
+BANDS = [(0.03, 0.08), (0.08, 0.16), (0.16, 0.24), (0.24, 0.32), (0.32, 0.45)]
+
+
+def cpu_load_sampler(stop, samples, pid_holder):
+    """Samples the machine's CPU busy share (Windows `typeperf`-free: GetSystemTimes)."""
+    if os.name != 'nt':
+        return
+    import ctypes
+
+    class FT(ctypes.Structure):
+        _fields_ = [('lo', ctypes.c_uint32), ('hi', ctypes.c_uint32)]
+
+    def times():
+        i, k, u = FT(), FT(), FT()
+        ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(i), ctypes.byref(k), ctypes.byref(u))
+        v = lambda f: (f.hi << 32) | f.lo  # noqa: E731
+        return v(i), v(k) + v(u)
+
+    prev = times()
+    while not stop.is_set():
+        time.sleep(2.0)
+        now = times()
+        idle, total = now[0] - prev[0], now[1] - prev[1]
+        if total > 0:
+            samples.append(1.0 - idle / total)
+        prev = now
+
+
+def render(cli, stack, out, label, env_extra, cache):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('STREHL_')}
+    env.update({'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_CACHE_DIR': str(cache)})
+    env.update(env_extra)
+    tiff = out / (label + '.tiff')
+    master = out / (label + '-master.tiff')
+    cmd = [str(cli), 'stack', str(stack), '--merge', 'pyramid', '--srgb', '--out', str(tiff),
+           '--linear-master', str(master)]
+    # The machine's load from other work, sampled for 6 s before the render
+    # (sampled during it, the render's own load would be counted).
+    stop, samples = threading.Event(), []
+    sampler = threading.Thread(target=cpu_load_sampler, args=(stop, samples, None), daemon=True)
+    sampler.start()
+    time.sleep(6.5)
+    stop.set()
+    sampler.join()
+    t0 = time.time()
+    with open(out / (label + '.log'), 'wb') as log:
+        log.write((' '.join(cmd) + '\n' + ' '.join(f'{k}={v}' for k, v in sorted(env.items())
+                                                   if k.startswith('STREHL_')) + '\n').encode())
+        log.flush()
+        p = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                           creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
+    wall = time.time() - t0
+    if p.returncode != 0:
+        raise SystemExit(f'{label}: engine exit {p.returncode}; see {out / (label + ".log")}')
+    print(f'{label}: {wall:.1f} s', flush=True)
+    return {'label': label, 'wall_s': round(wall, 1),
+            'machine_busy_before': round(float(np.median(samples)), 3) if samples else None}
+
+
+fy = np.fft.fftfreq(T)[:, None]
+fx = np.fft.fftfreq(T)[None, :]
+radius = np.hypot(fy, fx)
+masks = [(radius >= lo) & (radius < hi) for lo, hi in BANDS]
+window = np.outer(np.hanning(T), np.hanning(T)).astype(np.float32)
+wnorm = float((window ** 2).sum())
+
+
+def band_power(tile):
+    f = np.fft.fft2((tile - tile.mean()) * window)
+    p = (f.real ** 2 + f.imag ** 2) / wnorm
+    return np.array([p[m].mean() for m in masks])
+
+
+def halves(out, label):
+    g = lambda part: np.ascontiguousarray(  # noqa: E731
+        tifffile.imread(out / f'{label}-{part}-master.tiff')[..., 1], dtype=np.float32)
+    o, e = g('odd'), g('even')
+    s, d = (o + e) / 2, (o - e) / 2
+    del o, e
+    h, w = s.shape
+    tiles = []
+    for y in range(0, h - T + 1, T):
+        for x in range(0, w - T + 1, T):
+            ts, td = s[y:y + T, x:x + T], d[y:y + T, x:x + T]
+            tiles.append((float(ts.mean()), float(ts.max()), band_power(ts), band_power(td)))
+    return tiles
+
+
+def compare(a, b, control_limit):
+    mean = np.array([t[0] for t in a])
+    peak = np.array([t[1] for t in a])
+    mid = np.array([t[2][1] for t in a])
+    dark = mean <= np.percentile(mean, 20)
+    ground = dark & (mid <= np.median(mid[dark]))
+    subject = (mean > np.median(mean)) & (peak < 0.8 * peak.max())
+    na, nb = np.array([t[3] for t in a]), np.array([t[3] for t in b])
+    sa, sb = np.array([t[2] for t in a]) - na, np.array([t[2] for t in b]) - nb
+    control, bands = [], []
+    for i, (lo, hi) in enumerate(BANDS):
+        okg = ground & (na[:, i] > 0) & (nb[:, i] > 0)
+        cg = (float(np.median(sa[okg, i] / na[okg, i])), float(np.median(sb[okg, i] / nb[okg, i])))
+        control.append({'cycles_per_px': [lo, hi], 'ground_SN_default': cg[0], 'ground_SN_switch': cg[1],
+                        'pass': bool(max(cg) < control_limit)})
+        oks = subject & (na[:, i] > 0) & (nb[:, i] > 0)
+        sig = oks & (sa[:, i] > na[:, i])
+        bands.append({
+            'cycles_per_px': [lo, hi],
+            'ground_noise_switch_over_default': float(np.median(nb[okg, i] / na[okg, i])),
+            'subject_noise_switch_over_default': float(np.median(nb[oks, i] / na[oks, i])),
+            'subject_signal_switch_over_default': (float(np.median(sb[sig, i] / sa[sig, i]))
+                                                   if sig.sum() > 10 else None),
+            'subject_SN_default': float(np.median(sa[oks, i] / na[oks, i])),
+            'subject_SN_switch': float(np.median(sb[oks, i] / nb[oks, i])),
+            'subject_tiles_with_signal': int(sig.sum()),
+        })
+    return {'tiles': len(a), 'ground_tiles': int(ground.sum()), 'subject_tiles': int(subject.sum()),
+            'control': control, 'control_passed': all(c['pass'] for c in control), 'bands': bands}
+
+
+def markdown(report):
+    lines = [f"# {report['stack']}", '', f"Switches: {', '.join(report['switches'])}", '']
+    for fold, r in report['folds'].items():
+        lines += [f'## {fold} fold', '']
+        lines += ['| Render | Wall s | Machine busy before it |', '| --- | --- | --- |']
+        for t in r['timings']:
+            lines.append(f"| {t['label']} | {t['wall_s']} | {t['machine_busy_before']} |")
+        c = r['comparison']
+        lines += ['', f"Flat-ground control ({c['ground_tiles']} tiles): "
+                      f"{'passed' if c['control_passed'] else 'FAILED: comparison refused'}", '']
+        lines += ['| Band, cycles/px | Ground noise S/D | Subject noise S/D | Subject signal S/D | '
+                  'Subject S/N default | Subject S/N switch |', '| --- | --- | --- | --- | --- | --- |']
+        for b in c['bands']:
+            sig = b['subject_signal_switch_over_default']
+            lines.append(f"| {b['cycles_per_px'][0]}-{b['cycles_per_px'][1]} | "
+                         f"{b['ground_noise_switch_over_default']:.3f} | {b['subject_noise_switch_over_default']:.3f} | "
+                         f"{'n/a' if sig is None else f'{sig:.3f}'} | {b['subject_SN_default']:.2f} | "
+                         f"{b['subject_SN_switch']:.2f} |")
+        lines.append('')
+    return '\n'.join(lines) + '\n'
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('stack', type=pathlib.Path)
+    ap.add_argument('--switch', action='append', required=True, help='NAME=VALUE, repeatable')
+    ap.add_argument('--out', type=pathlib.Path, required=True)
+    ap.add_argument('--fold', choices=['gpu', 'cpu', 'both'], default='both')
+    ap.add_argument('--cli', type=pathlib.Path,
+                    default=pathlib.Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/Strehl/strehl-cli.exe')
+    ap.add_argument('--keep', action='store_true', help='keep the TIFFs')
+    ap.add_argument('--shared-cache', action='store_true')
+    ap.add_argument('--control-limit', type=float, default=0.5)
+    a = ap.parse_args()
+    switches = dict(s.split('=', 1) for s in a.switch)
+    assert a.cli.is_file(), a.cli
+    a.out.mkdir(parents=True, exist_ok=True)
+    folds = {'gpu': 'auto', 'cpu': 'off'}
+    report = {'stack': str(a.stack), 'switches': a.switch, 'cli': str(a.cli), 'folds': {}}
+    for fold in (['gpu', 'cpu'] if a.fold == 'both' else [a.fold]):
+        timings = []
+        for arm, extra in (('default', {}), ('switch', switches)):
+            cache = a.out / ('cache' if a.shared_cache else f'cache-{arm}')
+            for part, parity in (('full', None), ('odd', 'odd'), ('even', 'even')):
+                env = {'STREHL_GPU_FOLD': folds[fold], **extra}
+                if parity:
+                    env['STREHL_FRAME_PARITY'] = parity
+                label = f'{fold}-{arm}' + ('' if part == 'full' else f'-{part}')
+                timings.append(render(a.cli, a.stack, a.out, label, env, cache))
+        comparison = compare(halves(a.out, f'{fold}-default'), halves(a.out, f'{fold}-switch'), a.control_limit)
+        report['folds'][fold] = {'timings': timings, 'comparison': comparison}
+        if not a.keep:
+            for p in a.out.glob(f'{fold}-*.tiff'):
+                p.unlink()
+    (a.out / 'report.json').write_text(json.dumps(report, indent=1))
+    (a.out / 'report.md').write_text(markdown(report))
+    print(markdown(report))
+    if not a.keep:
+        for c in a.out.glob('cache*'):
+            shutil.rmtree(c, ignore_errors=True)
+    return 0 if all(f['comparison']['control_passed'] for f in report['folds'].values()) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

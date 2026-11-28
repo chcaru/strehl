@@ -476,6 +476,21 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Performance plan stage P3 (2026-11-18); `prepass` is the comparison route.",
     ),
+    "STREHL_DEPTH_MAP": Declared(
+        kind="control",
+        default="off (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs map_requested()/write_map(): `on` keeps "
+            "the depth map finish_tap() measured for the optical restoration and "
+            "writes it beside the output (<stem>.depth.tif, two float pages, and "
+            "<stem>.depth.json); nothing in the render reads it, so the output "
+            "pixels are unchanged. Only renders that measure depth during the "
+            "fold (restoration on, fusion off) have one."
+        ),
+        note="Survey item O1 (2026-11-28): the depth map as an output.",
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",

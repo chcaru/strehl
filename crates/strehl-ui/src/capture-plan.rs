@@ -859,7 +859,9 @@ fn calibrate_step(
             "idle" => {
                 note(
                     ui,
-                    "Measures the range, the sharp depth and the light: about 5 minutes, about 60 single RAWs, not kept as a stack.",
+                    // Passes on the rig took 457 to 550 s on 2026-11-28
+                    // (W4: the button said about 5 minutes).
+                    "Measures the range, the sharp depth and the light: about 8 to 10 minutes on a deep subject, single RAWs not kept as a stack.",
                     palette,
                 );
                 if let Some(last) = &p.last {
@@ -887,6 +889,7 @@ fn calibrate_step(
                 note(ui, &p.doing, palette);
                 ui.add_space(4.0);
                 progress_line(ui, p.passed, 5, palette);
+                stage_names(ui, p.passed, palette);
             }
         }
         if let Some(why) = &p.stale {
@@ -993,6 +996,28 @@ fn progress_line(ui: &mut Ui, passed: usize, stages: usize, palette: &CapturePal
             egui::pos2(x(k), r.top()),
             egui::pos2(x(k), r.bottom()),
             palette.ink3,
+        );
+    }
+}
+
+/// The pass's stages by name under its progress line (U12: five unlabelled
+/// ticks): done in the second ink, the running one in the first, the rest in
+/// the third.
+fn stage_names(ui: &mut Ui, passed: usize, palette: &CapturePalette) {
+    const NAMES: [&str; 5] = ["Sweep", "Light", "Test", "Survey", "Return"];
+    let (r, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 14.0), Sense::hover());
+    let w = r.width() / NAMES.len() as f32;
+    for (k, name) in NAMES.iter().enumerate() {
+        let ink = match k.cmp(&passed) {
+            std::cmp::Ordering::Less => palette.ink2,
+            std::cmp::Ordering::Equal => palette.ink,
+            std::cmp::Ordering::Greater => palette.ink3,
+        };
+        style::paint_job(
+            ui.painter(),
+            egui::pos2(r.left() + w * k as f32 + 1.0, r.center().y),
+            Align2::LEFT_CENTER,
+            style::caps_job(name, 9.5, ink),
         );
     }
 }

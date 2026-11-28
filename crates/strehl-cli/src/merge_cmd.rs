@@ -10280,6 +10280,9 @@ fn run_pyramid_prepared_with_sensor(
     if let Some(p) = &defect_plan {
         eprintln!("{}", p.describe());
     }
+    if let Some(note) = crate::pixel_shift_cmd::unassembled_four_shot_note(&opts.dir) {
+        eprintln!("{note}");
+    }
     eprintln!(
         "frames          : {} from {}  (first decode {prologue_secs:.2} s)",
         paths.len(),
@@ -11031,6 +11034,16 @@ fn run_pyramid_prepared_with_sensor(
     let reference_ca = if tap.is_some() {
         depth_guide::finish_tap()?;
         drop(tap);
+        // O1: the measured depth map beside the output, when asked for.
+        if let Some(out) = opts.out.as_deref() {
+            let g = domain.analysis();
+            depth_guide::write_map(
+                out,
+                paths,
+                [domain.rect.x, domain.rect.y],
+                [g.width, g.height],
+            )?;
+        }
         // The lateral-colour profile the gather composes each channel with,
         // for planning the rows it reads.
         let ident = strehl_raw::identity_cached(&paths[0]);
