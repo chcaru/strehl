@@ -161,6 +161,71 @@ fn rail_x(plane: usize) -> f32 {
     .x(plane)
 }
 
+/// Q2/U23: the held-out alignment error is marked against the engine's own
+/// usable line; not measured is said, not marked.
+#[test]
+fn the_alignment_check_marks_an_error_above_the_usable_line() {
+    let line = "ON (solved), reference frame 76, 153 placed / 0 refused, 0.0 s";
+    let fine = alignment_check(Some(line), Some("2.728 px   resampler: CatmullRom"));
+    assert_eq!(fine.mark, Some(w::Mark::Fine));
+    assert!(
+        fine.fact.contains("held-out error 2.7 plane px"),
+        "{}",
+        fine.fact
+    );
+    let far = alignment_check(Some(line), Some("6.5 px   resampler: CatmullRom"));
+    assert_eq!(far.mark, Some(w::Mark::Look));
+    assert!(
+        far.fact.contains("above the engine's 4 px line"),
+        "{}",
+        far.fact
+    );
+    let none = alignment_check(Some(line), Some("NOT MEASURED   resampler: CatmullRom"));
+    assert_eq!(none.mark, None);
+    assert!(
+        none.fact.ends_with("held-out error not measured"),
+        "{}",
+        none.fact
+    );
+    assert_eq!(
+        alignment_check(None, None).fact,
+        "Not reported for this render"
+    );
+}
+
+/// Q29: the four-shot yield, with the engine's reasons grouped.
+#[test]
+fn the_four_shot_check_counts_planes_from_one_shot() {
+    let mut demoted = std::collections::BTreeMap::new();
+    assert_eq!(four_shot_check(216, &demoted).mark, Some(w::Mark::Fine));
+    assert_eq!(
+        four_shot_check(216, &demoted).fact,
+        "216 of 216 planes from four shots"
+    );
+    for (frame, why) in [
+        (
+            7,
+            "witness tiles disagree locally by 0.56 px at p99 (limit 0.51)",
+        ),
+        (
+            23,
+            "witness tiles disagree locally by 0.52 px at p99 (limit 0.51)",
+        ),
+        (
+            76,
+            "offsets [(0, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+        ),
+    ] {
+        demoted.insert(frame, why.to_owned());
+    }
+    let c = four_shot_check(216, &demoted);
+    assert_eq!(c.mark, Some(w::Mark::Look));
+    assert_eq!(
+        c.fact,
+        "213 of 216 planes from four shots \u{b7} 3 from one shot (2 the members disagreed locally, 1 a shot slipped a whole photosite)"
+    );
+}
+
 #[test]
 fn the_stack_route_composes_the_station_at_the_reference_rectangles() {
     let ctx = context();

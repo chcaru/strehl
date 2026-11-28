@@ -802,3 +802,13 @@ Owner request (2026-11-28): "find opportunities for improvement with Strehl ... 
 | Identifier | Question and scope | Owned paths | Owner and state |
 | --- | --- | --- | --- |
 | opportunities-2026-11-28 | What could be better across the engine, capture host and driver, calibration, desktop, outputs, rig, portability and process. Rig session on the re-staged dragonfly wing: camera property census; aperture, exposure-ladder and sixteen-shot series through a lab copy of the bridge; the one-button calibration on a stale plan; a stillness burst; one full capture and render; a test of the four-shot noise gate; a first trial of guide-frame registration. Five reviews kept whole. | docs/proposals/2026-11-improvement-opportunities.md; experiments/improvement-opportunities-2026-11-28/ | root; investigation delivered 2026-11-28, author-run, not independently reviewed |
+
+## Improvements implementation (2026-11-28)
+
+Owner request (2026-11-28), on the survey's short list: "work on these in the order you think best. the rig is available for you to use for whatever ... ensure high quality work on these items. clean up after yourself". Record: experiments/improvements-impl-2026-11-28/README.md.
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| impl-capture-defects | Survey items 1-8: stale plan and wrong subject (W1, W2, H9, W13), stop semantics and four-shot restore (W3, H16, H18), Start during the pass and bare Enter (U2), survey run kind (W8b), lens restore at connect (H10), command hardening (H22b), shutter on every exit, H1 and H2, small UI bugs (U1, U3, U4, U7, U9, U10). | crates/strehl-capture/src/; crates/strehl-ui/src/capture-*.rs and the files named in the record; crates/strehl-cli/src/survey-cmd.rs | root; built, unit-tested and rig-checked 2026-11-28; Pi host test-deployed; timings owed |
+| impl-render-honesty | Survey item 9: what the render gave up, in the Checks tab (Q29 four-shot yield, Q2 alignment against the engine's usable line); then the receipt file (Q40) and the remaining rows. | crates/strehl-ui/src/pipeline.rs, app-station-stack.rs | root; Checks rows built and unit-tested 2026-11-28; receipt file open |
+| impl-test-hygiene | Survey item 13: T3 (the CLI test that leaked folders into the tree), then T1 and T4. | experiments/m194f-production-bridge/independent-reader-controls.rs | root; T3 done 2026-11-28 (its six tests pass and leave nothing in the tree or the temp folder); T1, T4 open |

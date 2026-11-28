@@ -254,6 +254,19 @@ pub(crate) struct Capabilities {
     pub exposure_tiers: bool,
     /// `lens_travel`; a move past an end stops there (2026-11-24).
     pub lens_travel: bool,
+    /// `capture_positions` with `kind: "survey"` (W8b).
+    pub survey_kind: bool,
+    /// The lens goes back where it was at connect; `lens_restored` (H10).
+    pub lens_restore: bool,
+}
+
+/// `lens_restored` (H10): where the lens woke and where the host put it at
+/// the last connect.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub(crate) struct LensRestored {
+    pub from: u16,
+    pub to: u16,
 }
 
 /// `lens_travel`: the ends the lens stopped at when sent past them; `None`
@@ -371,6 +384,9 @@ pub(crate) struct HostState {
     /// The lens's ends as found; absent from an older host.
     #[serde(deserialize_with = "lenient")]
     pub lens_travel: LensTravel,
+    /// H10: the lens put back at the last connect; absent from older hosts.
+    #[serde(deserialize_with = "lenient")]
+    pub lens_restored: Option<LensRestored>,
 }
 
 /// The top-level keys [`HostState`] reads. A test holds this against the
@@ -423,6 +439,7 @@ pub(crate) const KNOWN_KEYS: &[&str] = &[
     "retakes",
     "starting",
     "lens_travel",
+    "lens_restored",
 ];
 
 impl HostState {

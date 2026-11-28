@@ -411,10 +411,10 @@ impl Detail {
                 "Restore to the lens's own response and no further; the finest grain stays as captured."
             }
             Self::Safe => {
-                "Sharpen the finest detail while its grain rises at most 1.7 times (fine detail about 1.3 times on the weevil)."
+                "Sharpen the finest detail while its grain rises at most 1.7 times (fine detail about 1.3 times, measured on one stack)."
             }
             Self::Crisp => {
-                "Sharper again; the finest grain may rise 3.3 times (fine detail about 1.6 to 1.8 times on the weevil)."
+                "Sharper again; the finest grain may rise 3.3 times (fine detail about 1.6 to 1.8 times, measured on one stack)."
             }
         }
     }

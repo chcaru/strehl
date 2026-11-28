@@ -750,11 +750,25 @@ pub(crate) fn focus_units(position: u16) -> String {
     }
 }
 
-/// The local time `seconds` from now, as `21:47`.
+/// The local time `seconds` from now, as `21:47`; negative is in the past
+/// (a capture's "started": clamped at zero, it always read the current
+/// time, U1).
 pub(crate) fn local_time_in(seconds: f64) -> String {
-    let at =
-        chrono::Local::now() + chrono::Duration::milliseconds((seconds.max(0.0) * 1000.0) as i64);
-    at.format("%H:%M").to_string()
+    time_from(chrono::Local::now(), seconds)
+}
+
+fn time_from<Tz: chrono::TimeZone>(now: chrono::DateTime<Tz>, seconds: f64) -> String
+where
+    Tz::Offset: std::fmt::Display,
+{
+    let ms = if seconds.is_finite() {
+        (seconds * 1000.0) as i64
+    } else {
+        0
+    };
+    (now + chrono::Duration::milliseconds(ms))
+        .format("%H:%M")
+        .to_string()
 }
 
 #[cfg(test)]
@@ -785,5 +799,17 @@ mod tests {
         assert_eq!(minutes(540.0), "9.0 min");
         assert_eq!(minutes(45.0), "45 s");
         assert_eq!(gigabytes(25_000_000_000), "25.0 GB");
+    }
+
+    /// U1: a time in the past reads as the past.
+    #[test]
+    fn a_start_time_reads_before_now() {
+        use chrono::TimeZone;
+        let now = chrono::Utc
+            .with_ymd_and_hms(2026, 11, 28, 1, 28, 30)
+            .unwrap();
+        assert_eq!(time_from(now, -602.0), "01:18");
+        assert_eq!(time_from(now, 90.0), "01:30");
+        assert_eq!(time_from(now, f64::NAN), "01:28");
     }
 }

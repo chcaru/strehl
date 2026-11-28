@@ -953,8 +953,12 @@ impl Camera for PcCamera {
         self.uploads.finish()?;
         self.inner.set_pixel_shift(shots)
     }
+    /// No wait for the upload queue (H1): queued RAWs are already off the
+    /// camera and do not depend on its shutter. Waiting cost 0.83 s a change
+    /// (median of 216 in the 2026-11-28 stack, twice per highlight plane, 6.5 %
+    /// of the capture) and made a PC hiccup fail a shutter change. A change
+    /// of the shot count still waits: it changes what a group reserves.
     fn set_exposure(&mut self, iso: u64, shutter: u64) -> Result<()> {
-        self.uploads.finish()?;
         self.inner.set_exposure(iso, shutter)
     }
     fn prepare_stack(&mut self, frames: usize, raw_bytes: u64) -> Result<()> {

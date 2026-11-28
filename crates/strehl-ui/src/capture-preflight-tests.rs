@@ -223,6 +223,89 @@ fn the_desktops_own_work_blocks_start() {
     assert!(!can_schedule(&start_blockers(&s, &ui)));
 }
 
+/// U2: the one-button pass and its proof plane use the camera between the
+/// step calibration's runs; Start waits for them too.
+#[test]
+fn the_calibration_pass_and_its_proof_block_start() {
+    let s = snapshot(ready_state());
+    let (_dir, mut ui) = workspace();
+    ui.pass.stage = super::super::measure::Stage::Light { sent: false };
+    assert_eq!(checks(&s, &ui), [Check::Calibration]);
+    assert_eq!(start_blockers(&s, &ui)[0].fix, Some(Fix::StopWaiting));
+    let (_dir, mut ui) = workspace();
+    ui.proof = super::super::measure::Proof::Base {
+        sequence: 3,
+        since: Instant::now(),
+    };
+    assert_eq!(checks(&s, &ui), [Check::Calibration]);
+}
+
+/// W2/H9: marks the lens stands far outside (another staging's plan, as on
+/// 2026-11-28: lens on the wing at 58,000, marks at 32,332 to 33,169) block
+/// Start with a way to go and look; a lens near them does not.
+#[test]
+fn marks_far_from_the_lens_block_start() {
+    let (_dir, ui) = workspace();
+    let mut state = ready_state();
+    state["plan"]["start"] = json!(32_332);
+    state["plan"]["end"] = json!(33_169);
+    state["position"] = json!(58_000);
+    let blockers = start_blockers(&snapshot(state.clone()), &ui);
+    assert_eq!(blockers.len(), 1, "{blockers:?}");
+    assert_eq!(
+        (blockers[0].check, blockers[0].fix),
+        (Check::Marks, Some(Fix::GoToMarks))
+    );
+    assert!(
+        blockers[0].sentence.contains("24,831"),
+        "{}",
+        blockers[0].sentence
+    );
+    // Inside the sweep's half-window of the marks: a look around them.
+    state["position"] = json!(33_169 + MARKS_AWAY);
+    assert!(start_blockers(&snapshot(state.clone()), &ui).is_empty());
+    state["position"] = json!(32_332 - MARKS_AWAY - 1);
+    assert_eq!(checks(&snapshot(state), &ui), [Check::Marks]);
+}
+
+/// W2: a finished calibration that found the subject in focus where the
+/// marks do not reach blocks Start and offers the measured range, unless
+/// the owner marked by hand after it.
+#[test]
+fn marks_outside_the_measured_range_block_start() {
+    let (_dir, mut ui) = workspace();
+    let mut state = ready_state();
+    state["plan"]["start"] = json!(56_870);
+    state["plan"]["end"] = json!(56_880);
+    state["position"] = json!(56_875);
+    let s = snapshot(state);
+    ui.pass.facts.survey =
+        Some(json!({"depth":{"in_focus_first":56_891.0,"in_focus_last":59_861.0}}));
+    assert!(start_blockers(&s, &ui).is_empty(), "not finished yet");
+    ui.pass.finished = Some(std::time::SystemTime::now());
+    let blockers = start_blockers(&s, &ui);
+    assert_eq!(
+        (blockers[0].check, blockers[0].fix),
+        (Check::Marks, Some(Fix::UseMeasuredBounds)),
+        "{blockers:?}"
+    );
+    assert!(
+        blockers[0].sentence.contains("11 units"),
+        "{}",
+        blockers[0].sentence
+    );
+    // Overlapping the range: the marks may leave part of it out (the Depth
+    // line says so), but they are on the subject.
+    let mut state = ready_state();
+    state["plan"]["start"] = json!(56_870);
+    state["plan"]["end"] = json!(57_000);
+    state["position"] = json!(56_900);
+    assert!(start_blockers(&snapshot(state), &ui).is_empty());
+    // Marked by hand after the calibration: the owner's judgement stands.
+    ui.marked_at = Some(std::time::SystemTime::now() + Duration::from_secs(1));
+    assert!(start_blockers(&s, &ui).is_empty());
+}
+
 /// The list keeps the order to resolve them in: the camera before its marks,
 /// the marks before the PC.
 #[test]

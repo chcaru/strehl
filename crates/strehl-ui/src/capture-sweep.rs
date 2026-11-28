@@ -429,6 +429,95 @@ pub(crate) fn window(seed: u16, reach: (u16, u16)) -> Vec<u16> {
     v
 }
 
+/// The whole-travel search's spacing (W1, W13): a tile in focus anywhere is
+/// at most half this, 600 units, from a sampled position, where its preview
+/// curve still stands over three times its floor (MEASURED 2026-11-28 on the
+/// re-staged wing, a 400-unit search: the brightest tile 82 against a floor
+/// of about 20 at 400 units before the near end, 50 at 800, 29 at 1,600). A
+/// thin subject (the 2026-11-26 staging was 800 units deep) needs it; the
+/// wing, 3,000 deep, was found at 3,000. About 52 positions on this lens.
+pub(crate) const SEARCH_SPACING: u16 = 1200;
+/// A tile votes for the search position where it is sharpest when its
+/// largest value stands this many times over its median across the search.
+pub(crate) const SEARCH_OVER_MEDIAN: f32 = 3.0;
+
+/// The whole-travel search's positions: at most [`SEARCH_SPACING`] apart
+/// across `reach`, from [`APPROACH`] inside the near end (the sweep reaches
+/// its first position from below, and the lens goes no further than its
+/// end) to the far end.
+pub(crate) fn travel_positions(reach: (u16, u16)) -> Vec<u16> {
+    let far = u32::from(reach.1.max(reach.0));
+    let near = (u32::from(reach.0) + u32::from(APPROACH)).min(far);
+    let n = (far - near).div_ceil(u32::from(SEARCH_SPACING)).max(1) + 1;
+    let mut v: Vec<u16> = (0..n)
+        .map(|i| (near + (far - near) * i / (n - 1)) as u16)
+        .collect();
+    v.dedup();
+    v
+}
+
+/// Where the whole-travel search found the subject: the position whose
+/// frame (with its neighbours' half weight) most tiles are sharpest at, and
+/// those tiles; `None` when fewer than [`MIN_TILES`] vote anywhere.
+pub(crate) fn search_best(frames: &[FrameTiles]) -> Option<(u16, usize)> {
+    let first = frames.first()?;
+    let tiles = first.m.len();
+    if frames.len() < 3 || frames.iter().any(|f| f.m.len() != tiles) {
+        return None;
+    }
+    let mut order: Vec<usize> = (0..frames.len()).collect();
+    order.sort_by(|&a, &b| frames[a].position.total_cmp(&frames[b].position));
+    let mut votes = vec![0usize; frames.len()];
+    for t in 0..tiles {
+        let mut v: Vec<f32> = order.iter().map(|&i| frames[i].m[t]).collect();
+        let (k, peak) = v
+            .iter()
+            .enumerate()
+            .fold((0, f32::MIN), |b, (i, &x)| if x > b.1 { (i, x) } else { b });
+        let median = quantile(&mut v, 0.5).max(1e-9);
+        if peak > SEARCH_OVER_MEDIAN * median {
+            votes[k] += 1;
+        }
+    }
+    // A subject deeper than the spacing votes for neighbouring positions.
+    let score = |k: usize| {
+        2 * votes[k]
+            + k.checked_sub(1).map_or(0, |j| votes[j])
+            + votes.get(k + 1).copied().unwrap_or(0)
+    };
+    let k = (0..votes.len()).max_by_key(|&k| (score(k), votes[k]))?;
+    (votes[k] >= MIN_TILES).then(|| (frames[order[k]].position.round() as u16, votes[k]))
+}
+
+/// The frame at the lens's own position against a sweep elsewhere (W1):
+/// the tiles at least twice as sharp here as anywhere in the sweep, and the
+/// tiles at least twice as sharp somewhere in the sweep as here, each
+/// counted only where the sharper reading stands [`PEAK_OVER_FLOOR`] times
+/// over the tile's median across the sweep (plain ground's readings differ
+/// by a factor of two by chance). A lens standing on the subject while the
+/// sweep searched old marks reads many of the first (2026-11-28: the wing at
+/// the lens, dust on the backdrop in the marks' window).
+pub(crate) fn here_against(frames: &[FrameTiles], here: &FrameTiles) -> (usize, usize) {
+    let tiles = here.m.len();
+    if frames.is_empty() || frames.iter().any(|f| f.m.len() != tiles) {
+        return (0, 0);
+    }
+    let mut sharper_here = 0;
+    let mut sharper_there = 0;
+    for t in 0..tiles {
+        let mut v: Vec<f32> = frames.iter().map(|f| f.m[t]).collect();
+        let there = v.iter().copied().fold(0.0f32, f32::max);
+        let floor = PEAK_OVER_FLOOR * quantile(&mut v, 0.5).max(1e-9);
+        let h = here.m[t];
+        if h > 2.0 * there && h > floor {
+            sharper_here += 1;
+        } else if there > 2.0 * h && there > floor {
+            sharper_there += 1;
+        }
+    }
+    (sharper_here, sharper_there)
+}
+
 /// What the driver asks of the workspace this frame.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Step {
@@ -528,7 +617,10 @@ impl Sweep {
                 Step::Move(first.saturating_sub(APPROACH))
             }
             Some(Phase::Approach { sent }) => {
-                if host.busy || position != Some(first.saturating_sub(APPROACH)) {
+                let below = first.saturating_sub(APPROACH);
+                let at_near_end =
+                    position.is_some_and(|p| host.lens_travel.near == Some(p) && below < p);
+                if host.busy || (position != Some(below) && !at_near_end) {
                     return self.waiting_move(sent, now);
                 }
                 self.phase = Some(Phase::Moving { sent: now });
@@ -536,7 +628,17 @@ impl Sweep {
             }
             Some(Phase::Moving { sent }) => {
                 let target = self.positions[self.next];
-                if host.busy || position != Some(target) {
+                // A lens that stopped at an end of its travel short of the
+                // target (the host keeps the end and stays ready) is read
+                // where it stands: a search over a lens whose ends are not
+                // known yet asks for positions past them.
+                let at_end = position.filter(|&p| {
+                    let t = host.lens_travel;
+                    (t.far == Some(p) && target > p) || (t.near == Some(p) && target < p)
+                });
+                if let (false, Some(p)) = (host.busy, at_end) {
+                    self.positions[self.next] = p;
+                } else if host.busy || position != Some(target) {
                     return self.waiting_move(sent, now);
                 }
                 let Some(g) = generation else {
@@ -740,6 +842,92 @@ mod tests {
         assert!((hi - 33_174.0).abs() <= 48.0, "far end {hi}");
         assert!((lo - 32_374.0).abs() <= 120.0, "near end {lo}");
         assert_eq!(r.off_end(), None);
+    }
+
+    /// W1/W13: the whole-travel search covers the lens end to end, finds a
+    /// thin subject between two of its positions, ignores a few specks, and
+    /// says nothing when nothing is in focus anywhere.
+    #[test]
+    fn the_whole_travel_search_finds_the_subject_wherever_it_is() {
+        let reach = (1509, 63_487);
+        let positions = travel_positions(reach);
+        assert_eq!(
+            (positions[0], *positions.last().unwrap()),
+            (1509 + APPROACH, 63_487),
+            "approached from the near end itself"
+        );
+        assert!(
+            positions.windows(2).all(|w| w[1] - w[0] <= SEARCH_SPACING),
+            "{positions:?}"
+        );
+        let cols = 10;
+        // A subject 600 units deep around 57,300, as far from the search's
+        // positions as any is; five specks of dust in focus at 34,100.
+        let focus: Vec<Option<f64>> = (0..60)
+            .map(|t| match t {
+                0..=4 => Some(34_100.0),
+                t if t % cols >= 3 => Some(57_000.0 + 10.0 * (t / cols) as f64 * 10.0),
+                _ => None,
+            })
+            .collect();
+        let frames: Vec<FrameTiles> = positions
+            .iter()
+            .map(|&p| planted(&focus, cols, f64::from(p), 250.0))
+            .collect();
+        let (at, tiles) = search_best(&frames).unwrap();
+        assert!(
+            (f64::from(at) - 57_250.0).abs() <= f64::from(SEARCH_SPACING),
+            "{at}"
+        );
+        assert!(tiles >= MIN_TILES, "{tiles}");
+        let flat: Vec<FrameTiles> = positions
+            .iter()
+            .map(|&p| planted(&[None; 60], cols, f64::from(p), 250.0))
+            .collect();
+        assert_eq!(search_best(&flat), None);
+    }
+
+    /// W1: a lens standing on the subject while the sweep searched the old
+    /// marks (dust there) reads sharper here on many more tiles than the
+    /// sweep found; the converse (the lens on dust, the sweep on the
+    /// subject) does not.
+    #[test]
+    fn the_lens_own_frame_says_when_the_sweep_looked_in_the_wrong_place() {
+        let cols = 10;
+        // The wing fills 30 tiles, in focus at 58,000; dust on 16 at 34,100
+        // (enough, with neighbours, to pass the sweep's own tests).
+        let focus: Vec<Option<f64>> = (0..60)
+            .map(|t| match t {
+                t if t < 20 && t % cols <= 7 => Some(34_100.0),
+                t if t >= 30 => Some(58_000.0),
+                _ => None,
+            })
+            .collect();
+        let old_marks = window(32_750, (1509, 63_487));
+        let sweep: Vec<FrameTiles> = old_marks
+            .iter()
+            .map(|&p| planted(&focus, cols, f64::from(p), 250.0))
+            .collect();
+        let found = peaks(&sweep, 45.0, 0.0).unwrap();
+        assert!(!found.nothing(), "the dust passes for a subject");
+        let here = planted(&focus, cols, 58_000.0, 250.0);
+        let (sharper_here, sharper_there) = here_against(&sweep, &here);
+        assert!(
+            sharper_here > sharper_there && sharper_here >= 30,
+            "{sharper_here} against {sharper_there}"
+        );
+        // The other way round: the sweep on the wing, the lens on the dust.
+        let on_wing = window(58_000, (1509, 63_487));
+        let sweep: Vec<FrameTiles> = on_wing
+            .iter()
+            .map(|&p| planted(&focus, cols, f64::from(p), 250.0))
+            .collect();
+        let here = planted(&focus, cols, 34_100.0, 250.0);
+        let (sharper_here, sharper_there) = here_against(&sweep, &here);
+        assert!(
+            sharper_there > sharper_here,
+            "{sharper_here} against {sharper_there}"
+        );
     }
 
     #[test]

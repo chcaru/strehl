@@ -309,6 +309,19 @@ pub(crate) fn segmented<T: PartialEq + Copy>(
     value: &mut T,
     options: &[(T, &str)],
 ) -> Response {
+    segmented_where(ui, id_salt, value, options, |_| true)
+}
+
+/// [`segmented`] with segments `enabled` rejects drawn dim, without hover
+/// or click: shown for orientation, never chosen (U3: Stack's lenses without
+/// evidence looked live and did nothing).
+pub(crate) fn segmented_where<T: PartialEq + Copy>(
+    ui: &mut Ui,
+    id_salt: impl std::hash::Hash,
+    value: &mut T,
+    options: &[(T, &str)],
+    enabled: impl Fn(&T) -> bool,
+) -> Response {
     let t = tokens(ui);
     let id = ui.id().with(("studio-segmented", id_salt));
     let labels: Vec<_> = options
@@ -329,9 +342,14 @@ pub(crate) fn segmented<T: PartialEq + Copy>(
             egui::vec2(widths[index], rect.height()),
         );
         x = segment.right();
-        let hit = ui.interact(segment, id.with(index), Sense::click());
+        let live = enabled(option);
+        let hit = ui.interact(
+            segment,
+            id.with(index),
+            if live { Sense::click() } else { Sense::hover() },
+        );
         hit.widget_info(|| {
-            WidgetInfo::selected(WidgetType::SelectableLabel, true, option == value, *text)
+            WidgetInfo::selected(WidgetType::SelectableLabel, live, option == value, *text)
         });
         let selected = option == value;
         let painter = ui.painter();
@@ -355,7 +373,9 @@ pub(crate) fn segmented<T: PartialEq + Copy>(
                 Stroke::new(1.0_f32, t.line2),
             );
         }
-        let color = if selected || hit.hovered() {
+        let color = if !live {
+            t.ink3.gamma_multiply(0.45)
+        } else if selected || hit.hovered() {
             t.ink
         } else {
             t.ink3
@@ -371,7 +391,7 @@ pub(crate) fn segmented<T: PartialEq + Copy>(
         if hit.has_focus() {
             focused = Some(segment);
         }
-        if hit.clicked() && !selected {
+        if hit.clicked() && !selected && live {
             chosen = Some(*option);
         }
         response |= hit;

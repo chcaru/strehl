@@ -1750,7 +1750,18 @@ impl SubjectPage {
                     if x + 104.0 > limit {
                         break;
                     }
-                    let texture = previews.tile(&export.path, false, TILE_SIDE, group);
+                    // No AVIF decoder is linked: an AVIF export shows the
+                    // version it was made from (U9: blank tiles, and both of
+                    // the owner's ticked presets write AVIF).
+                    let avif = export
+                        .path
+                        .extension()
+                        .is_some_and(|e| e.eq_ignore_ascii_case("avif"));
+                    let texture = if avif {
+                        previews.version(history_root, &version.version).0
+                    } else {
+                        previews.tile(&export.path, false, TILE_SIDE, group)
+                    };
                     let key = export.path.to_string_lossy();
                     let small = format!("{} · {}", export.detail, paint::day(export.created, now));
                     if item(

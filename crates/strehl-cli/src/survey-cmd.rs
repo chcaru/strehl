@@ -1619,9 +1619,12 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
         .num_threads(args.decodes.max(1))
         .build()?;
     let mut notes = plan.notes.clone();
-    if manifest["capture_kind"].as_str() != Some("positions") {
+    if !matches!(
+        manifest["capture_kind"].as_str(),
+        Some("positions" | "survey")
+    ) {
         notes.push(format!(
-            "capture_kind is {}, not \"positions\"",
+            "capture_kind is {}, not \"positions\" or \"survey\"",
             manifest["capture_kind"]
         ));
     }

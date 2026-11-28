@@ -141,6 +141,27 @@ fn a_dragged_bound_is_reached_then_marked() {
     assert!(ws.station.mark_at.is_none());
 }
 
+/// W2: a calibration's measured range is marked with the station not
+/// painted (the owner elsewhere, or headless): the move to the first bound
+/// goes out from the background poll. It went out only from the station's
+/// paint, so on the rig the marks timed out and the old ones stayed.
+#[test]
+fn measured_bounds_move_the_lens_with_nothing_painted() {
+    let (_dir, mut ws, inbox, s) = workspace(ready());
+    ws.apply_plan(&s, PlanIntent::UseSubjectBounds(37_200, 37_600));
+    assert!(ws.station.mark_at.is_some());
+    assert_eq!(ws.focus_pending, Some(37_200));
+    ws.poll_tools();
+    assert!(
+        matches!(
+            inbox.command().map(|r| r.command),
+            Some(Command::Focus { target: 37_200 })
+        ),
+        "the move goes out without a painted station"
+    );
+    assert!(ws.focus_flight.is_some());
+}
+
 /// Rail jogs and live-view intents become commands; flight intents pause,
 /// ask before stopping and open glance.
 #[test]

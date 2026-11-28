@@ -1179,6 +1179,34 @@ pub(crate) fn control_strip(
     intents
 }
 
+/// One line of `text` left-centred on `at`, cut with an ellipsis at `max`
+/// px.
+fn paint_fitted(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    text: &str,
+    font: egui::FontId,
+    color: egui::Color32,
+    max: f32,
+) {
+    let mut job = egui::text::LayoutJob::single_section(
+        text.to_owned(),
+        egui::TextFormat {
+            font_id: font,
+            color,
+            ..Default::default()
+        },
+    );
+    job.wrap = egui::text::TextWrapping {
+        max_width: max.max(12.0),
+        max_rows: 1,
+        break_anywhere: true,
+        overflow_character: Some('\u{2026}'),
+    };
+    let galley = painter.layout_job(job);
+    painter.galley(at - egui::vec2(0.0, galley.size().y * 0.5), galley, color);
+}
+
 /// The exports of this photograph, under the canvas (152 px in the mockup).
 pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportIntent> {
     let pal = view.palette;
@@ -1214,7 +1242,11 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
             }
         });
     });
-    let columns = [0.0, 228.0, 407.0, 593.0, 812.0, 925.0];
+    // The mockup's columns at 1,100 px, scaled to the table, and every cell
+    // cut to its column (U4: a long name ran into the Preset column at fixed
+    // offsets).
+    let k = ((rect.width() - 28.0) / 1100.0).clamp(0.6, 1.4);
+    let columns = [0.0, 228.0, 407.0, 593.0, 812.0, 925.0].map(|c: f32| c * k);
     let headers = ["File", "Preset", "Size", "From version", "When", ""];
     let top = ui.cursor().top() + 4.0;
     let painter = ui.painter().clone();
@@ -1238,12 +1270,14 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
                 let cy = line.center().y;
                 let x = |i: usize| rect.left() + 14.0 + columns[i];
                 let name = row.path.file_name().unwrap_or_default().to_string_lossy();
-                painter.text(
+                let room = |i: usize| columns[i + 1] - columns[i] - 12.0;
+                paint_fitted(
+                    &painter,
                     egui::pos2(x(0), cy),
-                    Align2::LEFT_CENTER,
-                    name,
+                    &name,
                     egui::FontId::monospace(11.5),
                     pal.ink,
+                    room(0),
                 );
                 for (i, text) in [
                     (1, &row.preset),
@@ -1251,13 +1285,13 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
                     (3, &row.version),
                     (4, &row.when),
                 ] {
-                    style::paint_text(
+                    paint_fitted(
                         &painter,
                         egui::pos2(x(i), cy),
-                        Align2::LEFT_CENTER,
                         text,
-                        12.5,
+                        egui::FontId::proportional(12.5),
                         pal.ink_2,
+                        room(i),
                     );
                 }
                 let (mark, words) = match row.status {

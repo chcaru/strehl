@@ -34,6 +34,9 @@ pub(crate) enum Check {
     EndMark,
     /// The host rejects the plan.
     Plan,
+    /// The marks are not where the subject is: a calibration measured it
+    /// elsewhere, or the lens stands far outside them (W2, H9).
+    Marks,
     /// Step or settle edits are not applied.
     Edits,
     /// A focus move is pending or in flight.
@@ -70,6 +73,10 @@ pub(crate) enum Fix {
     StopWaiting,
     /// Put the cursor in the plan's subject field.
     NameSubject,
+    /// Mark the range the calibration measured.
+    UseMeasuredBounds,
+    /// Move the lens to the start mark (through the approach) to look.
+    GoToMarks,
 }
 
 /// One reason Start is not available.
@@ -114,6 +121,77 @@ pub(crate) fn capacity_error(s: &Snapshot) -> Option<String> {
     )
     .err()
     .map(|e| e.to_string())
+}
+
+/// How far outside the marks the lens may stand before Start asks whether
+/// the marks are for this staging: the calibration sweep's half-window (W2,
+/// H9). On 2026-11-28 the lens stood on the re-staged wing at 58,000 while
+/// the host held the previous staging's marks, 32,332 to 33,169; Start was
+/// accepted and shot two four-shot planes of blur.
+pub(crate) const MARKS_AWAY: u16 = super::sweep::HALF_WINDOW;
+
+/// The marks against where the subject is (W2, H9): a finished calibration
+/// that measured the subject in focus somewhere the marks do not reach, or a
+/// lens standing far outside them (the plan may be another staging's).
+fn marks_blocker(s: &Snapshot, ui: &CaptureWorkspace) -> Option<Blocker> {
+    let host = &s.host;
+    if !(host.start_set && host.end_set) || host.plan.is_none() {
+        return None;
+    }
+    let (a, b) = host.plan_bounds();
+    let (lo, hi) = (a.min(b), a.max(b));
+    let units = |v: u16| style::focus_units(v);
+    // A finished pass's measured in-focus range, unless the owner marked
+    // the range by hand after it (their newer judgement stands).
+    if let Some(finished) = ui.pass.finished
+        && ui.marked_at.is_none_or(|m| m < finished)
+        && let Some(depth) = ui.pass.facts.survey.as_ref().map(|v| &v["depth"])
+        && let (Some(f), Some(l)) = (
+            depth["in_focus_first"].as_f64(),
+            depth["in_focus_last"].as_f64(),
+        )
+    {
+        let (f, l) = (f.min(l), f.max(l));
+        let gap = if f64::from(hi) < f {
+            f - f64::from(hi)
+        } else if f64::from(lo) > l {
+            f64::from(lo) - l
+        } else {
+            0.0
+        };
+        if gap > 0.0 {
+            let (f, l) = (f.round() as u16, l.round() as u16);
+            return Some(blocker(
+                Check::Marks,
+                "Marks",
+                format!(
+                    "Your marks ({} \u{2013} {}) are {} units from where the calibration found the subject in focus ({} \u{2013} {}): use the measured range",
+                    units(lo),
+                    units(hi),
+                    units(gap.round().min(65535.0) as u16),
+                    units(f),
+                    units(l)
+                ),
+                Some(Fix::UseMeasuredBounds),
+            ));
+        }
+    }
+    let p = host.position?;
+    let away = lo.saturating_sub(p).max(p.saturating_sub(hi));
+    (away > MARKS_AWAY).then(|| {
+        blocker(
+            Check::Marks,
+            "Marks",
+            format!(
+                "The lens is at {}, {} units from your marks ({} \u{2013} {}): they may be for another staging. Go to the marks and look, or calibrate",
+                units(p),
+                units(away),
+                units(lo),
+                units(hi)
+            ),
+            Some(Fix::GoToMarks),
+        )
+    })
 }
 
 /// Every reason Start is not available now, most fundamental first. Empty
@@ -192,6 +270,9 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
         if let Some(e) = &host.plan_error {
             out.push(blocker(C::Plan, "Plan", e.clone(), None));
         }
+        if let Some(b) = marks_blocker(s, ui) {
+            out.push(b);
+        }
     }
     if ui.draft_dirty {
         out.push(blocker(
@@ -220,12 +301,22 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
             Some(Fix::StartReceiver),
         ));
     }
-    if ui.calibration.running() {
+    // U2: the one-button pass and its proof plane use the camera too (the
+    // pass drives the lens between its survey's runs, when the step
+    // calibration's own state is idle).
+    if ui.calibration.running() || ui.pass.running() {
         out.push(blocker(
             C::Calibration,
             "Calibrating",
-            "A step calibration is using the camera",
+            "A calibration is using the camera",
             Some(Fix::StopWaiting),
+        ));
+    } else if ui.proof.running() {
+        out.push(blocker(
+            C::Calibration,
+            "Proof",
+            "The proof plane is using the camera",
+            None,
         ));
     }
     if ui.test_shot.running() {
@@ -290,7 +381,10 @@ const GROUPS: &[(&str, &[Check])] = &[
         ],
     ),
     ("Exposure", &[Check::Exposure]),
-    ("Bounds", &[Check::StartMark, Check::EndMark, Check::Plan]),
+    (
+        "Bounds",
+        &[Check::StartMark, Check::EndMark, Check::Plan, Check::Marks],
+    ),
     ("Step", &[Check::Edits, Check::Focus]),
     ("Disk", &[Check::Capacity]),
     ("Receiver", &[Check::Receiver]),

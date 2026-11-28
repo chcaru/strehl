@@ -261,13 +261,13 @@ impl StrehlApp {
                 p.text(
                     origin + egui::vec2(0.0, 38.0),
                     egui::Align2::LEFT_TOP,
-                    "Choose a stack in the Library, or bring in a new capture bracket.",
+                    "Choose a stack in the Library, or bring in a capture folder.",
                     egui::FontId::proportional(11.0),
                     MUTED,
                 );
                 let line_y = origin.y + 98.0;
-                let columns = ["PROJECT", "STACK", "RESULT"];
-                let captions = ["Related captures", "A source bracket", "A saved photograph"];
+                let columns = ["SUBJECT", "STACK", "RENDER"];
+                let captions = ["One specimen", "One capture of it", "A stacked photograph"];
                 for index in 0..3 {
                     let left = origin.x + index as f32 * width / 3.0;
                     p.text(

@@ -825,7 +825,7 @@ impl CaptureWorkspace {
                     ("S", "mark start"),
                     ("E", "mark end"),
                     ("T", "test shot"),
-                    ("Enter", "start"),
+                    ("Ctrl Enter", "start"),
                     ("Wheel", "rail scale"),
                 ],
                 note,
@@ -1354,7 +1354,9 @@ impl CaptureWorkspace {
                     intents.extend(chosen);
                     self.station.plan.guide = (!close).then_some(tab);
                 }
-                // T takes a test shot; Enter starts a ready plan.
+                // T takes a test shot; Ctrl+Enter starts a ready plan, as on
+                // Stack and in the palette. Bare Enter did, and one stray key
+                // committed the rig and tens of GB (U2).
                 if !ui.ctx().wants_keyboard_input()
                     && !self.station.glance
                     && !self.schedule_ui.editing()
@@ -1363,7 +1365,10 @@ impl CaptureWorkspace {
                         if i.key_pressed(egui::Key::T) {
                             intents.push(PlanIntent::TestShot);
                         }
-                        if i.key_pressed(egui::Key::Enter) && blockers.is_empty() {
+                        if i.key_pressed(egui::Key::Enter)
+                            && i.modifiers.command_only()
+                            && blockers.is_empty()
+                        {
                             intents.push(PlanIntent::Start);
                         }
                     });
@@ -1528,6 +1533,8 @@ impl CaptureWorkspace {
                 }
             }
             Fix::NameSubject => self.station.plan.focus_subject = true,
+            Fix::UseMeasuredBounds => self.apply_plan(s, PlanIntent::TakeCalibrated("bounds")),
+            Fix::GoToMarks => self.command(s, Command::Go { start: true }),
         }
     }
 
@@ -1639,10 +1646,12 @@ impl CaptureWorkspace {
             PlanIntent::StopTestShot => self.stop_test_shot(),
             PlanIntent::MarkStart => {
                 self.held.bounds = true;
+                self.marked_at = Some(std::time::SystemTime::now());
                 self.command(s, Command::Mark { start: true })
             }
             PlanIntent::MarkEnd => {
                 self.held.bounds = true;
+                self.marked_at = Some(std::time::SystemTime::now());
                 self.command(s, Command::Mark { start: false })
             }
             PlanIntent::Calibrate => {
@@ -1668,13 +1677,18 @@ impl CaptureWorkspace {
                         step: field != "step",
                         exposure: field != "exposure",
                     };
-                    let (intents, _, _) = super::measure::fill(&survey, only);
+                    let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+                    let (intents, _, _) = super::measure::fill(&survey, only, marks);
                     self.held = held;
                     self.fill_queue.extend(intents);
                 }
             }
             PlanIntent::SearchFurther(at) => {
                 let result = self.calibrate_pass_at(Some(at));
+                self.record(result);
+            }
+            PlanIntent::SearchWholeTravel => {
+                let result = self.calibrate_searching();
                 self.record(result);
             }
             PlanIntent::Prove(n) => {
@@ -1700,12 +1714,16 @@ impl CaptureWorkspace {
             PlanIntent::SetWarmup(seconds) => self.command(s, Command::SetWarmup { seconds }),
             PlanIntent::UseSurveyBounds => self.command(s, Command::ApplyBounds {}),
             PlanIntent::OpenGuide(tab) => self.station.plan.guide = Some(tab),
-            PlanIntent::SetFourShot(four) => self.command(
-                s,
-                Command::PixelShift {
-                    shots: if four { 4 } else { 1 },
-                },
-            ),
+            PlanIntent::SetFourShot(four) => {
+                // The owner's choice settles what a calibration owed (W3).
+                self.four_owed = false;
+                self.command(
+                    s,
+                    Command::PixelShift {
+                        shots: if four { 4 } else { 1 },
+                    },
+                )
+            }
             PlanIntent::SetCheck(on) => self.set_follow(on),
             // The setting travels with the switch: a host given no
             // `max_retakes` goes back to two (h-retake).

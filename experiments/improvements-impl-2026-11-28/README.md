@@ -1,0 +1,78 @@
+# Improvements implementation, 2026-11-28
+
+The owner asked for the survey's short list
+([the survey](../../docs/proposals/2026-11-improvement-opportunities.md), section 1) to be
+built "in the order you think best", with the rig available and performance timings held
+while they might be gaming. This is the record: what changed, what each change rests on,
+and what is still owed. Labels as in `AGENTS.md`. Author-run throughout; nothing here has
+had independent review.
+
+## Identities
+
+- Repository: `ba03d60e4` plus the commits that carry this folder.
+- Pi controller under test: `strehl-capture-headless` sha256 `8afbb6f6…7e57`
+  (cross-built from the working tree, `experiments/capture-implementation-2026-11-20/build-pi.sh`);
+  the bridge `strehl-sony-ptp` is unchanged (`a28a2932…6da3`, as installed before).
+  Deployed with `rig/deploy.py` (backup and automatic rollback; the 11-20 script with this
+  folder's names). Backups on the Pi: `/root/strehl-before-impl-1795902940` (the build in
+  service before this work) and `/root/strehl-before-impl-1795903062`.
+- Desktop under test: `target/release/strehl-ui.exe` from the working tree, run headless by
+  `rig/desk.py` with `LOCALAPPDATA` pointed at a scratch folder holding a copy of the
+  capture settings, so the owner's catalog, lens memory and engine cache were not written.
+  The owner's installed desktop was not changed.
+- Rig: A7CR, FE 100mm F2.8 Macro GM OSS + 2x converter, KL 1500, the re-staged dragonfly
+  wing (in focus about 56,800 to 59,900).
+
+## What changed
+
+| Item | Change | Where |
+| --- | --- | --- |
+| W1 look, not remember | A pass seeded from memory (the marks, the plan, the subject's last range) holds the live frame at the lens's own position against its window; when many more tiles are sharper there, it sweeps there instead. "Moved since connect" is now any move, not "position differs". | `capture-sweep.rs` `here_against`; `capture-workspace.rs` `start_pass`, `poll_pass` |
+| W13 search the whole travel | A search of the lens's travel, 1,200 units apart, picks the position most tiles are sharpest at; run when the sweep finds nothing, and on "Search the whole travel" (plan column, `search_whole_travel` control). A sweep reads a lens that stopped at an end of its travel where it stands. | `capture-sweep.rs` `travel_positions`, `search_best`; `capture-measure.rs` `Stage::Search` |
+| W2 stale marks | Two causes, both fixed. (1) The fill kept the marks whole when the survey reached an end (no suggestion on that side); now a mark already beyond the measured end stays, otherwise the measured end is used. (2) The fill's mark moves were sent only from the Capture station's paint: headless, or with the owner on another station, they timed out and the old marks stayed. Start is also blocked when a finished calibration measured the subject where the marks do not reach ("use the measured range"), or when the lens stands more than a sweep half-window outside the marks ("go to the marks and look"). | `capture-measure.rs` `measured_bounds`, `fill`; `capture-workspace.rs` `poll_tools`; `capture-preflight.rs` `marks_blocker` |
+| W3, H18 stop | Stopping a pass in its survey stops the survey on the host (it went on for 34 frames) and sets four-shot again (the restore was cleared by the test pair's end). A four-shot camera a stopped pass left single-shot is still a four-shot camera to the next pass. | `capture-workspace.rs` `stop_calibration`, `start_survey`, `four_owed` |
+| U2 | Start is blocked during the one-button pass and its proof plane; Start by key is Ctrl+Enter (bare Enter started a capture). | `capture-preflight.rs`; `capture-station.rs` |
+| W8b | Calibration surveys are journalled as `capture_kind: "survey"` (host capability `survey_kind`); every desktop treats them as not a stack. | `strehl-capture` `PositionsKind::Survey`; `capture-client.rs` `not_a_stack_kind` |
+| H10 | The host keeps where the lens stood when the camera went off (`lens-position.json`) and returns it there, through a move from below, at Connect and at camera power-on; the state says `lens_restored`. | `worker.rs` `remember_lens`, `restore_lens` |
+| C5 | A run that took highlight groups leaves the camera at its base shutter on every exit. | `worker.rs` `capture` |
+| H1, H2 | A shutter change no longer waits for the upload queue; a highlight group pre-moves the lens to the next plane as a base group does. | `transfer.rs` `set_exposure`; `worker.rs` `highlight_group` |
+| H22b | The worker carries out the command it was sent, not the one matching a shared revision. Hardening only: see below. | `worker.rs` `pending_revision` |
+| U1, U3, U4, U7, U9, U10 | Start time in the past; Stack lenses without evidence drawn disabled and keys 1-2 in the hint; the dead compare control removed; the check count counts measured checks; export history cells cut to their columns; offline Calibrate note; AVIF export tiles show their version; stale words (welcome placard, "the weevil", "Projects", "Edit", the LAN placeholder, the subject-page scale tip, the engine room's hints, the Preferences note). | the files named in the commit |
+| Q29, Q2 (Checks) | "Four-shot planes": planes from four shots and from one, by the engine's reason, read from the render log's demotion lines. "Alignment": the held-out error marked against the engine's own 4 px usable line. | `pipeline.rs`; `app-station-stack.rs` |
+| T3 | The CLI test that left a folder in the tree on every run now writes to the temp directory and keeps it only on failure. The 129 ignored leftovers were deleted; the 47 tracked evidence folders were not touched. | `experiments/m194f-production-bridge/independent-reader-controls.rs` |
+
+## Evidence
+
+Unit tests (author-written; each new gate was run against the old code where cheap):
+
+- `strehl-capture`: 87 passed. New: a state change between `send` and the worker does not
+  drop the command (fails against the old check with "That command used an older
+  state"); a connect returns the lens and a manual move keeps the new position; a survey
+  run is journalled as a survey and never held for a check.
+- `strehl-ui`: 1,600 passed, 56 ignored (as before). New: the whole-travel search, the
+  lens's own frame against a sweep in the wrong place, the marks blockers, the pass and
+  proof blocking Start, the measured bounds against held marks (the rig's case), the
+  background mark move (fails without the fix), a disabled segment, a start time before
+  now, the four-shot and alignment rows, the demotion lines.
+
+Rig checks (`rig/host-checks.jsonl`, `rig/desk-*.jsonl`), MEASURED, one evening, one subject:
+
+| Check | Result |
+| --- | --- |
+| H10 restore | Camera off at 58,000 and on again: woke at 51,048, returned to 58,000, ready 8.9 s after power-on. |
+| H22b | 40 sequential focus commands with live view running: 0 dropped on the new build and 0 on the old (rolled back for the control). Two clients sending at once from one state, 20 trials: one 200 and one 409 every time. The drops seen on 2026-11-27 and 2026-11-28 are therefore not explained by the host's revision check; the change stays as hardening and the cause is open (likely on a client). |
+| W1 | Marks at the previous staging's 32,332 to 33,169, lens on the wing at 58,000: the pass found 478 tiles sharper at the lens than anywhere in the marks' window (61 the other way), swept there and found the wing at 56,895 to 59,791 (the survey's good pass of 2026-11-28: 56,801 to 59,793). |
+| W13 | Lens at 30,000 (where the plain sweep found backdrop dust on 2026-11-28): the search took 53 positions in 63 s, found the wing near 57,539, and the pass completed. |
+| W2 | Before the fixes the host kept 32,332 to 33,169 after both passes (the survey reached its far end, and the mark move never went out headless). After: the host's marks were 56,791 to 59,903 at the end of the pass. |
+| W3, H18 | Stop during the survey: the host's survey ended 2.2 s later (5 of 80 frames), four-shot set again within the same 2.2 s; the stopped survey's RAWs were deleted. |
+| W8b | The kept survey's manifest reads `capture_kind: "survey"`; the desktop did not follow it. |
+| H1, H2, C5 | Six four-shot planes, highlight groups every second plane: complete; base shutter after the run equals before. Exposure changes 0.18 to 0.35 s (median 0.28 s; 0.83 s in the 2026-11-28 stack's journal). Provisional: host load not controlled, no same-day control on the old build. |
+
+## Owed
+
+- **Timings (held while the owner may be gaming):** the H1/H2 before-and-after on the old
+  and new controller under an idle PC (the old build's drain waits on the PC's receiver,
+  so PC load biases the comparison); H3 (survey in two passes) decided from it.
+- **Install:** the owner's desktop and the Pi controller. The Pi currently runs the test
+  build; roll back with `rig/deploy.py rollback /root/strehl-before-impl-1795902940`.
+- H22b's real cause.

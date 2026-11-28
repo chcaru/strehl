@@ -149,6 +149,8 @@ pub(crate) enum PlanIntent {
     /// A calibration whose sweep is centred here: past the end the subject
     /// still reached.
     SearchFurther(u16),
+    /// A calibration that first searches the lens's whole travel (W13).
+    SearchWholeTravel,
     SetStep(u16),
     SetSettle(u32),
     /// The plan's approach, in focus units.
@@ -844,6 +846,11 @@ fn calibrate_step(
         });
         ui.add_space(3.0);
         match p.stage {
+            // A host not reached reports no capabilities: that is not an
+            // outdated host (U7).
+            "idle" if !p.available && !(s.fresh() && s.host.connected) => {
+                note(ui, "Connect the rig to calibrate.", palette)
+            }
             "idle" if !p.available => note(
                 ui,
                 "The camera host cannot take a shutter per position: update it to calibrate.",
@@ -863,15 +870,19 @@ fn calibrate_step(
                 let mut job = style::job(&guide::unbreak(&p.doing), 12.5, palette.warn, 0.0);
                 job.wrap.max_width = ui.available_width();
                 ui.label(job);
-                if p.resumable
-                    && style::link(ui, "Run the rest", editable && inputs.engine, palette)
-                        .on_hover_text("The stages the pass did not finish, from the light's wait on; what it measured stays")
-                        .clicked()
-                {
-                    out.push(PlanIntent::ResumeCalibration);
-                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 12.0;
+                    if p.resumable
+                        && style::link(ui, "Run the rest", editable && inputs.engine, palette)
+                            .on_hover_text("The stages the pass did not finish, from the light's wait on; what it measured stays")
+                            .clicked()
+                    {
+                        out.push(PlanIntent::ResumeCalibration);
+                    }
+                    search_link(ui, editable && inputs.engine && p.available, palette, out);
+                });
             }
-            "done" => {}
+            "done" => search_link(ui, editable && inputs.engine && p.available, palette, out),
             _ => {
                 note(ui, &p.doing, palette);
                 ui.add_space(4.0);
@@ -894,6 +905,20 @@ fn calibrate_step(
             readout(ui, &p.rows, palette);
         }
     });
+}
+
+/// "Search the whole travel" (W13): a calibration that looks over the lens's
+/// whole travel before its sweep, for a subject moved or re-staged since the
+/// marks (about a minute more).
+fn search_link(ui: &mut Ui, enabled: bool, palette: &CapturePalette, out: &mut Vec<PlanIntent>) {
+    if style::link(ui, "Search the whole travel", enabled, palette)
+        .on_hover_text(
+            "Calibrates again from a search of the lens's whole travel, about a minute more: for a subject re-staged since the marks were set, or a pass that found the wrong thing",
+        )
+        .clicked()
+    {
+        out.push(PlanIntent::SearchWholeTravel);
+    }
 }
 
 /// Rule 2's marker under a value: the lamp when it is the calibration's

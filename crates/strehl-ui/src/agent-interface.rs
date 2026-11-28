@@ -116,6 +116,9 @@ pub(crate) enum AgentCommand {
     /// light's wait, a test pair and a survey around the range found, all
     /// measured on this PC. Moves the lens and takes RAWs.
     Calibrate {},
+    /// The calibration pass from a search of the lens's whole travel (W13),
+    /// for a subject moved or re-staged since the marks. Moves the lens.
+    SearchWholeTravel {},
     /// Stop the calibration pass or the step calibration; what was measured
     /// stays.
     StopCalibration {},

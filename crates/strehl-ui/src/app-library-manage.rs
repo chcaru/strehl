@@ -908,11 +908,11 @@ fn first_step(
         (0, 0) => None,
         (0, kept) => Some(format!(
             "{} written elsewhere stay where they are.",
-            plural(kept, "Exported file", "Exported files")
+            plural(kept, "exported file", "exported files")
         )),
         (inside, 0) => Some(format!(
             "{} inside these folders go with them.",
-            plural(inside, "Exported file", "Exported files")
+            plural(inside, "exported file", "exported files")
         )),
         (inside, kept) => Some(format!(
             "{} inside these folders go with them; {} elsewhere stay.",

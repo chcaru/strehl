@@ -455,7 +455,7 @@ fn a_pass_and_a_positions_runs_shutters_are_journalled() {
         survey.temp.path().into(),
         Some(Explicit {
             positions: vec![60000, 60000],
-            test: false,
+            kind: crate::session::PositionsKind::Positions,
             shutters: Some(vec![base, short]),
         }),
         None,

@@ -702,7 +702,7 @@ fn a_typed_step_is_previewed_and_chosen() {
 }
 
 /// Enter that ends typing in a field is the field's: the station, which
-/// reads Enter after the plan as Start stack, does not see it.
+/// reads Ctrl+Enter after the plan as Start stack, does not see it.
 #[test]
 fn enter_in_a_field_is_not_start() {
     let ctx = egui::Context::default();

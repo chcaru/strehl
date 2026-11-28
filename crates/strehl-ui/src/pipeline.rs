@@ -374,6 +374,11 @@ pub struct PipelineProgress {
     pub base: Option<String>,
     pub alignment: Option<String>,
     pub alignment_error: Option<String>,
+    /// The four-shot groups the gather assembles (the `pixel shift` banner),
+    /// and the planes stacked from their first member alone, with the
+    /// engine's reason (Q29: no count of this reached the desktop).
+    pub four_shot_groups: Option<usize>,
+    pub demoted: BTreeMap<usize, String>,
     pub alignment_phase: Option<AlignmentPhase>,
     pub alignment_phase_history: BTreeSet<AlignmentPhase>,
     pub alignment_planes: Option<(usize, usize)>,
@@ -669,6 +674,28 @@ impl PipelineProgress {
             }
             "held-out err" => {
                 self.alignment_error = Some(value.into());
+                return;
+            }
+            "pixel shift" => {
+                // "frame 7 demoted to member 1: <reason>", once per plane.
+                if let Some((frame, why)) = value
+                    .strip_prefix("frame ")
+                    .and_then(|rest| rest.split_once(" demoted to member 1: "))
+                    && let Ok(frame) = frame.trim().parse::<usize>()
+                    && frame < MAX_FRAME_OBSERVATIONS
+                {
+                    self.demoted.insert(frame, why.trim().to_owned());
+                    return;
+                }
+                // "... -- 216 focal planes: 216 four-shot groups assembled ..."
+                if let Some((before, _)) = value.split_once(" four-shot groups assembled")
+                    && let Some(n) = before
+                        .rsplit(' ')
+                        .next()
+                        .and_then(|n| n.parse::<usize>().ok())
+                {
+                    self.four_shot_groups = Some(n);
+                }
                 return;
             }
             "coverage" => {
@@ -1436,6 +1463,27 @@ mod tests {
         progress.ingest("STREHL_UI_PROGRESS event=source-repair region=1 regions=2 first=80 last=80 index=80 completed=0 accepted=0 total=1 state=started\n");
         assert_eq!(progress.source_repair.unwrap().region, 1);
         assert!(!progress.source_repair.unwrap().finished);
+    }
+
+    /// Q29: the four-shot banner and the per-plane demotions of a render log
+    /// (lines as in the 2026-11-28 stack's), not those of the lateral-colour
+    /// preview pass before it.
+    #[test]
+    fn four_shot_demotions_are_counted_from_the_log() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest("CA refinement   : PREVIEW pass over every 8th of 1548 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)\n");
+        progress.ingest("pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 27 focal planes: 27 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame).\n");
+        progress.ingest("pixel shift     : frame 80 demoted to member 1: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite\n");
+        progress.ingest("CA refinement   : measured red t (+0.058, -0.064) px, scale +366.5 ppm (268 of 272 tiles, rms 0.122 px)\n");
+        assert_eq!(progress.four_shot_groups, None, "the preview's banner");
+        assert!(progress.demoted.is_empty(), "the preview's demotion");
+        progress.ingest("pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 216 focal planes: 216 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame).\n");
+        progress.ingest("pixel shift     : frame 7 demoted to member 1: witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member\n");
+        progress.ingest("pixel shift     : frame 76 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite\n");
+        progress.ingest("pixel shift     : frame 7 demoted to member 1: witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member\n");
+        assert_eq!(progress.four_shot_groups, Some(216));
+        assert_eq!(progress.demoted.len(), 2, "one entry a plane");
+        assert!(progress.demoted[&76].contains("whole photosite"));
     }
 
     // Retained output: outputs/strehl-1792271060583-37452-0/render.log.

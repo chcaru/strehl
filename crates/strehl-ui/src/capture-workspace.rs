@@ -69,6 +69,10 @@ pub(crate) mod test_shot;
 #[path = "capture-tools.rs"]
 pub(crate) mod tools;
 
+/// How long a stopped survey's host Stop waits for the host to report the
+/// survey running (it is requested before it starts; H18).
+const STOP_SEQUENCE_WAIT: Duration = Duration::from_secs(60);
+
 /// A camera action that waits for a second click.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Confirm {
@@ -147,6 +151,12 @@ pub(crate) struct CaptureWorkspace {
     /// The camera took four RAWs a plane when the calibration began: a
     /// calibration that fails sets it again (see `poll_tools`).
     restore_four_after_calibration: bool,
+    /// A calibration switched a four-shot camera to one RAW a plane and has
+    /// not seen four-shot set again (W3: a pass stopped in its survey left
+    /// the camera in single-shot mode, and the next pass took that for the
+    /// owner's choice). The next pass restores four-shot whatever the camera
+    /// says; the owner choosing a shot mode settles it.
+    four_owed: bool,
     /// Plan S1: an outline to give the host once it can take one (the
     /// subject's last outline, for a new stack of it).
     pending_subject: Option<strehl_capture::model::Subject>,
@@ -165,6 +175,11 @@ pub(crate) struct CaptureWorkspace {
     light_on_since: Option<Instant>,
     /// A stopped survey's sequence: its run is deleted once finished.
     discard_sequence: Option<u64>,
+    /// H18: a stopped survey is stopped on the host too, as soon as the host
+    /// reports it capturing (it may not have started yet), until this
+    /// instant. On 2026-11-28 the desktop said "stopped" while the host shot
+    /// the remaining 34 of 47 survey frames (98 s).
+    stop_sequence: Option<(u64, Instant)>,
     /// The kept-survey cleanup of an earlier desktop has run.
     kept_checked: bool,
     /// The light as last seen (on or off), to tell a switch from a start.
@@ -172,10 +187,16 @@ pub(crate) struct CaptureWorkspace {
     /// The lens position when the camera was first seen connected: a pass
     /// seeds its sweep from the marks until the lens has moved.
     connect_position: Option<u16>,
+    /// The lens has stood somewhere else since the camera connected, even
+    /// if it is back (W1: moved away and back to 58,000 read as not moved).
+    lens_moved: bool,
     /// The Depth lens's map, built when the pass's facts change.
     depth_cache: Option<(u64, Option<std::sync::Arc<live::DepthMap>>)>,
     /// What the owner set by hand since "New capture" (rule 2).
     pub(crate) held: measure::Held,
+    /// When the owner last marked Start or End by hand: marks set after a
+    /// calibration are their judgement, not a stale plan (W2).
+    pub(crate) marked_at: Option<std::time::SystemTime>,
     /// A finished pass's values, applied one a frame once the camera is
     /// ready (marks move the lens; settings and exposure wait their turn).
     fill_queue: std::collections::VecDeque<plan::PlanIntent>,
@@ -244,6 +265,7 @@ impl CaptureWorkspace {
             station: station::Station::default(),
             stillness: Default::default(),
             restore_four_after_calibration: false,
+            four_owed: false,
             pending_subject: None,
             pending_highlight: None,
             survey_frames: Default::default(),
@@ -253,9 +275,12 @@ impl CaptureWorkspace {
             light_seen: None,
             kept_checked: false,
             discard_sequence: None,
+            stop_sequence: None,
             connect_position: None,
+            lens_moved: false,
             depth_cache: None,
             held: Default::default(),
+            marked_at: None,
             fill_queue: Default::default(),
             proof: Default::default(),
             proof_base_shutter: None,
@@ -535,7 +560,8 @@ impl CaptureWorkspace {
         v.proving = self.proof.running();
         v.held = self.held;
         if let Some(survey) = &self.pass.facts.survey {
-            v.values = measure::calibrated(survey);
+            v.values =
+                measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
             let outline = format!(
                 "{:?}",
                 s.host
@@ -641,6 +667,23 @@ impl CaptureWorkspace {
                 let _ = std::fs::remove_dir_all(&run);
             }
         }
+        // H18: a stopped survey stops on the host too.
+        // Done when the host has moved past it or ended it, the wait is
+        // over, or the Stop was sent.
+        if let Some((seq, until)) = self.stop_sequence
+            && (Instant::now() > until
+                || s.host.sequence_id.is_some_and(|id| id > seq)
+                || (s.host.sequence_id == Some(seq) && !s.host.phase.active())
+                || (s.fresh()
+                    && s.host.sequence_id == Some(seq)
+                    && s.host.phase.capturing()
+                    && !s.pending
+                    && s.request(Command::Stop {})
+                        .and_then(|r| self.submit(r))
+                        .is_ok()))
+        {
+            self.stop_sequence = None;
+        }
         // A survey an earlier desktop kept is of no use to this one.
         if !self.kept_checked {
             self.kept_checked = true;
@@ -695,9 +738,16 @@ impl CaptureWorkspace {
         if s.fresh() && s.host.connected {
             if self.connect_position.is_none() {
                 self.connect_position = s.host.position;
+            } else if s.host.position.is_some() && s.host.position != self.connect_position {
+                self.lens_moved = true;
             }
         } else if s.fresh() {
             self.connect_position = None;
+            self.lens_moved = false;
+        }
+        // Four-shot is set again (by a calibration's restore or the owner).
+        if self.four_owed && s.fresh() && s.host.shots_per_plane == Some(4) && !self.calibrating() {
+            self.four_owed = false;
         }
         if let Some((ratio, x, y)) = self.stillness.poll(&s, now) {
             // The magnifier as it was before the check.
@@ -760,6 +810,14 @@ impl CaptureWorkspace {
             self.connect_wait = None;
         }
         self.poll_station(&s);
+        // A bound being marked (a calibration's measured range, the subject
+        // bounds) moves the lens whether or not the station is painted: the
+        // move went out only from the station's paint, so a pass finished
+        // while the owner was elsewhere, or headless, timed its marks out
+        // and kept the old ones (W2, the rig 2026-11-28).
+        if self.station.mark_at.is_some() {
+            self.flush_focus(&s);
+        }
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
         self.poll_core();
@@ -831,7 +889,13 @@ impl CaptureWorkspace {
                         // "Manage power" would switch the camera off after the
                         // survey, before a second survey or four-shot is set again.
                         keep_power_on: true,
-                        kind: PositionsKind::Positions,
+                        // W8b: its manifest says it is not a stack, for any
+                        // desktop that reads it later.
+                        kind: if host.capabilities.survey_kind {
+                            PositionsKind::Survey
+                        } else {
+                            PositionsKind::Positions
+                        },
                         shutters,
                     })
                     .and_then(|r| self.submit(r))
@@ -1102,6 +1166,7 @@ impl CaptureWorkspace {
         };
         if restore_four {
             self.command(s, Command::PixelShift { shots: 1 });
+            self.four_owed = true;
         }
         self.restore_four_after_calibration = restore_four;
         self.calibration = tools::Calibration::Switching {
@@ -1119,8 +1184,10 @@ impl CaptureWorkspace {
     pub fn stop_calibration(&mut self) {
         if let Some(sequence) = self.calibration.survey_sequence() {
             self.unfollowed_sequence = Some(sequence);
-            // The host finishes a stopped survey: its RAWs are deleted then.
+            // The host stops the survey after the group it is taking; its
+            // RAWs are deleted then.
             self.discard_sequence = Some(sequence);
+            self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT));
         }
         self.calibration.stop("Calibration stopped");
         self.pass.stop("Calibration stopped");
@@ -1132,6 +1199,14 @@ impl CaptureWorkspace {
     }
     /// [`Self::calibrate_pass`] with the sweep centred on `at` when given.
     pub fn calibrate_pass_at(&mut self, at: Option<u16>) -> anyhow::Result<()> {
+        self.start_pass(at, false)
+    }
+    /// The calibration pass from a search of the lens's whole travel (W13:
+    /// "Search the whole travel"), then the sweep where the subject is.
+    pub fn calibrate_searching(&mut self) -> anyhow::Result<()> {
+        self.start_pass(None, true)
+    }
+    fn start_pass(&mut self, at: Option<u16>, search: bool) -> anyhow::Result<()> {
         let s = self
             .connection
             .as_ref()
@@ -1152,7 +1227,7 @@ impl CaptureWorkspace {
             .host
             .position
             .ok_or_else(|| anyhow::anyhow!("The lens position is not known"))?;
-        let moved = self.connect_position.is_some_and(|p| p != position);
+        let moved = self.lens_moved || self.connect_position.is_some_and(|p| p != position);
         // The marks, else the range the host still holds for this subject
         // (spec 4.1: after a power cycle the lens can stand tens of thousands
         // of units from the subject, and "New capture" clears only the marks).
@@ -1179,6 +1254,22 @@ impl CaptureWorkspace {
         let seed = at
             .or(remembered)
             .unwrap_or_else(|| measure::seed(position, moved, marks));
+        // W1: a sweep seeded from memory (the marks, the plan, the subject's
+        // last range) is held against the live frame where the lens stands,
+        // when that is outside the window: look, not only remember.
+        let reach = s.host.lens_travel.range();
+        let window = sweep::window(seed, reach);
+        let outside = window
+            .first()
+            .zip(window.last())
+            .is_some_and(|(a, b)| position < *a || position > *b);
+        let here = (at.is_none() && !search && outside && !s.host.busy)
+            .then_some(s.preview.as_ref())
+            .flatten()
+            .map(|(_, image)| {
+                let (l, w, h) = sweep::luma(image);
+                sweep::frame_tiles(&l, w, h, f64::from(position))
+            });
         self.drop_survey_run();
         let now = Instant::now();
         // Spec 8: what earlier calibrations measured at this lens position.
@@ -1187,14 +1278,22 @@ impl CaptureWorkspace {
         self.pass = measure::Pass {
             w0: w0.unwrap_or(measure::DEFAULT_DEPTH),
             offset,
-            stage: measure::start_sweep(seed, s.host.lens_travel.range(), now),
+            stage: if search {
+                measure::start_search(reach, now)
+            } else {
+                measure::start_sweep(seed, reach, now)
+            },
+            searched: search,
+            here,
             started: Some(now),
             exposure_before: s
                 .host
                 .exposure
                 .as_ref()
                 .and_then(|e| Some((e.iso?, e.shutter?))),
-            four_before: s.host.shots_per_plane == Some(4),
+            // A four-shot camera a stopped calibration left at one RAW is
+            // still a four-shot camera (W3).
+            four_before: s.host.shots_per_plane == Some(4) || self.four_owed,
             ..Default::default()
         };
         Ok(())
@@ -1219,6 +1318,41 @@ impl CaptureWorkspace {
         let idle = !s.host.busy && s.host.editable && !s.pending;
         let stage = std::mem::replace(&mut self.pass.stage, P::Idle);
         self.pass.stage = match stage {
+            P::Search { mut sweep } => match sweep.poll(s, now) {
+                sweep::Step::Move(target) => {
+                    self.command(s, Command::Focus { target });
+                    P::Search { sweep }
+                }
+                sweep::Step::Wait => P::Search { sweep },
+                sweep::Step::Failed(why) => P::Failed(why),
+                sweep::Step::Done => {
+                    let (a, b) = (
+                        sweep.positions.first().copied().unwrap_or(0),
+                        sweep.positions.last().copied().unwrap_or(0),
+                    );
+                    let n = sweep.positions.len();
+                    match sweep::search_best(&sweep.frames) {
+                        None => P::Failed(format!(
+                            "Nothing in focus anywhere on the lens's travel ({n} positions from {} to {}): check the light and the subject, or mark the range by hand",
+                            style::focus_units(a),
+                            style::focus_units(b)
+                        )),
+                        Some((at, tiles)) => {
+                            self.pass.looked = Some((
+                                format!("near {}", style::focus_units(at)),
+                                format!(
+                                    "search of the whole travel, {n} positions in {:.0} s: {tiles} tiles sharpest there",
+                                    now.duration_since(sweep.started).as_secs_f64()
+                                ),
+                            ));
+                            P::Sweep {
+                                sweep: Box::new(sweep::Sweep::new(sweep::window(at, reach), now)),
+                                moved: false,
+                            }
+                        }
+                    }
+                }
+            },
             P::Sweep { mut sweep, moved } => match sweep.poll(s, now) {
                 sweep::Step::Move(target) => {
                     self.command(s, Command::Focus { target });
@@ -1231,8 +1365,53 @@ impl CaptureWorkspace {
                     // Until this lens's coarse-to-fine offset is known: half a
                     // sharp depth (spec 5.3 point 6).
                     let offset = self.pass.offset.unwrap_or(w0 / 2.0);
+                    // W1: the lens's own frame against a window seeded from
+                    // memory. On 2026-11-28 the lens stood on the re-staged
+                    // wing at 58,000 while the pass swept the last staging's
+                    // marks twice and took dust on the backdrop for the
+                    // subject (105 and 116 tiles).
+                    let (wa, wb) = (
+                        sweep.positions.first().copied().unwrap_or(0),
+                        sweep.positions.last().copied().unwrap_or(0),
+                    );
+                    let redirect = self.pass.here.take().and_then(|here| {
+                        let (h, t) = sweep::here_against(&sweep.frames, &here);
+                        (h > t && h >= sweep::MIN_TILES).then(|| {
+                            let at = here.position.round() as u16;
+                            self.pass.looked = Some((
+                                format!("around the lens, {}", style::focus_units(at)),
+                                format!(
+                                    "the lens's own frame: {h} tiles sharper there than anywhere in {} \u{2013} {}, {t} the other way",
+                                    style::focus_units(wa),
+                                    style::focus_units(wb)
+                                ),
+                            ));
+                            at
+                        })
+                    });
                     match sweep::peaks(&sweep.frames, w0, offset) {
+                        _ if redirect.is_some() => P::Sweep {
+                            sweep: Box::new(sweep::Sweep::new(
+                                sweep::window(redirect.unwrap_or_default(), reach),
+                                now,
+                            )),
+                            moved: false,
+                        },
                         None => P::Failed("The sweep's frames could not be read".into()),
+                        // Nothing near the seed: look over the whole travel
+                        // once before giving up (W1, W13).
+                        Some(p) if p.nothing() && !self.pass.searched => {
+                            self.pass.searched = true;
+                            self.pass.looked = Some((
+                                "the whole travel".into(),
+                                format!(
+                                    "nothing in focus between {} and {}",
+                                    style::focus_units(wa),
+                                    style::focus_units(wb)
+                                ),
+                            ));
+                            measure::start_search(reach, now)
+                        }
                         Some(p) if p.nothing() => {
                             let (a, b) = p.window;
                             self.pass.facts.peaks = Some(p);
@@ -1424,7 +1603,8 @@ impl CaptureWorkspace {
                     // Rule 2: the calibration's values fill what the owner
                     // has not set.
                     if let Some(survey) = &self.pass.facts.survey {
-                        let (intents, set, kept) = measure::fill(survey, self.held);
+                        let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+                        let (intents, set, kept) = measure::fill(survey, self.held, marks);
                         self.fill_queue.extend(intents);
                         self.pass.applied = Some((set, kept));
                         self.pass.facts.revision += 1;
@@ -1668,6 +1848,9 @@ impl CaptureWorkspace {
         if s.host.shots_per_plane == Some(4) {
             self.command(s, Command::PixelShift { shots: 1 });
         }
+        if self.pass.four_before {
+            self.four_owed = true;
+        }
         self.restore_four_after_calibration = self.pass.four_before;
         // No second round: a pair at one position has no step to measure.
         self.calibration = tools::Calibration::Switching {
@@ -1703,6 +1886,10 @@ impl CaptureWorkspace {
         );
         self.pass.facts.shutters = Some(shutters);
         let n = positions.len();
+        // The test pair's end cleared the restore (it set four-shot itself
+        // only when it stood alone): the survey that follows must set it
+        // again if it is stopped or fails (W3, OBSERVED 2026-11-28).
+        self.restore_four_after_calibration = self.pass.four_before;
         self.calibration = tools::Calibration::Switching {
             restore_four: self.pass.four_before,
             positions,
@@ -2212,7 +2399,7 @@ impl CaptureWorkspace {
         }
         egui::CollapsingHeader::new("Connection settings").default_open(self.config.controller.is_empty()).show(ui,|ui| {
             ui.label("Pi address or pairing link");
-            ui.add(egui::TextEdit::singleline(&mut self.config.controller).desired_width(f32::INFINITY).hint_text("http://10.0.0.178:8787"));
+            ui.add(egui::TextEdit::singleline(&mut self.config.controller).desired_width(f32::INFINITY).hint_text("http://<the Pi's address>:8787"));
             ui.label("Pairing key");
             ui.add(egui::TextEdit::singleline(&mut self.config.pairing_key).password(true).desired_width(f32::INFINITY));
             ui.label("Local subnet");ui.text_edit_singleline(&mut self.config.lan);

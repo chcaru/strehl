@@ -1543,23 +1543,25 @@ impl StrehlApp {
                         );
                     });
                 });
+                // Under the setting it explains (U10: it sat under Activity,
+                // in the code's terms).
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(
+                            "The surround is the canvas around the photograph. A few older \
+                             panels stay dark in Lightbox.",
+                        )
+                        .size(scale::SECONDARY)
+                        .color(studio_theme::tokens(ui.ctx()).ink3),
+                    )
+                    .wrap(),
+                );
                 w::toggle_row(ui, "Reduced motion", &mut prefs.reduced_motion);
                 w::section(ui, "Activity", |_| {});
                 w::toggle_row(
                     ui,
                     "Quiet: hold stacks while a full-screen program is in front",
                     &mut prefs.quiet,
-                );
-                ui.add(
-                    egui::Label::new(
-                        egui::RichText::new(
-                            "The surround is the canvas around the photograph. Views not yet \
-                             redrawn for Studio 2 keep the Graphite palette on Lightbox.",
-                        )
-                        .size(scale::SECONDARY)
-                        .color(studio_theme::tokens(ui.ctx()).ink3),
-                    )
-                    .wrap(),
                 );
                 // The owner's standing text for exports (h-develop).
                 w::section(ui, "Exports", |_| {});
@@ -1663,9 +1665,10 @@ fn station_purpose(station: Station) -> &'static str {
 fn tip(route: &Route) -> Option<&'static str> {
     match route {
         Route::Library(_) => Some("Reorganising the library never moves your source photographs"),
-        Route::Subject(_) => Some(
-            "Scale comes from the lens data recorded in the RAW; correct it once per lens if needed",
-        ),
+        // The RAW records no magnification (catalog D12): scale is typed.
+        Route::Subject(_) => {
+            Some("Scale is set per subject from a calibration slide; nothing in the RAW records it")
+        }
         _ => None,
     }
 }
@@ -1678,6 +1681,12 @@ fn hints(route: &Route) -> &'static [(&'static [&'static str], &'static str)] {
             (&["N"], "new stack of this subject"),
             (&["Ctrl", "Click"], "select"),
             (&["Del"], "delete"),
+        ],
+        // The engine room is not the Stack station's photograph: its keys
+        // (hover, pin, lenses) do nothing there (U10).
+        _ if route.room() == Some(Room::Engine) => &[
+            (&["E"], "back to the photograph"),
+            (&["Ctrl", "K"], "go to anything"),
         ],
         Station::Library => &[
             (&["Ctrl", "K"], "go to anything"),
@@ -1692,7 +1701,7 @@ fn hints(route: &Route) -> &'static [(&'static [&'static str], &'static str)] {
             (&["Hover"], "photograph: core sample \u{b7} rail: plane"),
             (&["Click"], "pin the sample \u{b7} hold the plane"),
             (&["\u{2190}", "\u{2192}"], "step a held plane"),
-            (&["1\u{2013}5"], "lenses"),
+            (&["1", "2"], "photograph \u{b7} plane"),
             (&["Space"], "clean photograph"),
             (&["E"], "engine room"),
         ],

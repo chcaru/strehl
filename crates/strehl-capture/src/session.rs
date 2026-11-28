@@ -196,6 +196,11 @@ impl Session {
         state["error_correction"] = json!(s.error_correction);
         // The lens's ends as found (`near`, `far`; null until met).
         state["lens_travel"] = json!(s.lens_travel);
+        // H10: where the lens woke and where it was put back, at this connect.
+        state["lens_restored"] = match s.lens_restored {
+            Some((from, to)) => json!({"from": from, "to": to}),
+            None => Value::Null,
+        };
         // A capture's start (light warm-up, approach), while it runs.
         if let Some(starting) = s.starting.as_ref().filter(|_| s.phase.active()) {
             state["starting"] = starting.json();
@@ -222,6 +227,11 @@ impl Session {
             // `lens_travel`; a move past an end stops there and the
             // controller stays ready; captures past a known end are refused.
             "lens_travel": true,
+            // `capture_positions` with `kind: "survey"` (W8b).
+            "survey_kind": true,
+            // The lens goes back to where it was when the camera went off
+            // (H10); `lens_restored` in the state says when it did.
+            "lens_restore": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -670,7 +680,7 @@ impl Session {
                             root: c.root.clone(),
                             positions: None,
                             keep_power_on: false,
-                            test: false,
+                            kind: PositionsKind::Positions,
                             shutters: None,
                         });
                     }
@@ -711,7 +721,7 @@ impl Session {
                             root: c.root.clone(),
                             positions: Some(positions),
                             keep_power_on,
-                            test: kind == PositionsKind::Test,
+                            kind,
                             shutters,
                         });
                     }
@@ -802,10 +812,28 @@ pub enum PositionsKind {
     /// does not check it while it is written, list it among the stacks or
     /// hand it to the library, and error correction does not hold it.
     Test,
+    /// A calibration's survey (`capture_kind` "survey"): single RAWs across
+    /// the range, measured on the PC and kept or deleted there. Like a test
+    /// shot it is never followed, listed as a stack or held for a check, and
+    /// its manifest says so whichever desktop reads it later (on 2026-11-28 a
+    /// kept survey was stacked as a photograph: W8b).
+    Survey,
 }
 impl PositionsKind {
     pub fn is_positions(&self) -> bool {
         *self == Self::Positions
+    }
+    /// Not a stack: never checked, held for a verdict or retaken.
+    pub fn not_a_stack(&self) -> bool {
+        matches!(self, Self::Test | Self::Survey)
+    }
+    /// The manifest's `capture_kind` for a positions run of this kind.
+    pub fn manifest_kind(&self) -> &'static str {
+        match self {
+            Self::Positions => "positions",
+            Self::Test => "test",
+            Self::Survey => "survey",
+        }
     }
 }
 

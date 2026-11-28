@@ -42,6 +42,11 @@ pub(crate) const CLUSTER_SPACING_DEPTHS: f64 = 0.2;
 #[derive(Debug)]
 pub(crate) enum Stage {
     Idle,
+    /// The whole lens travel, [`sweep::SEARCH_SPACING`] apart (W1, W13):
+    /// asked for, or when the sweep around the seed found nothing.
+    Search {
+        sweep: Box<Sweep>,
+    },
     Sweep {
         sweep: Box<Sweep>,
         /// The window was moved once already (the subject ran off an end).
@@ -406,12 +411,32 @@ pub(crate) struct Calibrated {
     pub shutter: Option<u64>,
 }
 
-pub(crate) fn calibrated(survey: &Value) -> Calibrated {
+/// The bounds a calibration gives against the marks the host holds (low,
+/// high). On a side the survey suggests nothing (the subject was still in
+/// focus at its end frame, so it may go on) a mark already beyond the
+/// measured in-focus end stays; otherwise the measured end is used. Keeping
+/// any mark there left the previous staging's marks, 23,600 units from the
+/// subject, beside a new step and exposure (W2: 2026-11-28, twice).
+pub(crate) fn measured_bounds(survey: &Value, marks: Option<(u16, u16)>) -> Option<(u16, u16)> {
     let d = &survey["depth"];
     let unit = |v: &Value| v.as_f64().map(|f| f.round().clamp(0.0, 65535.0) as u16);
+    let (first, last) = (unit(&d["in_focus_first"]), unit(&d["in_focus_last"]));
+    let marks = marks.map(|(a, b)| (a.min(b), a.max(b)));
+    let lo = unit(&d["suggested_start"]).or_else(|| {
+        let f = first?;
+        Some(marks.map(|m| m.0).filter(|m| *m <= f).unwrap_or(f))
+    })?;
+    let hi = unit(&d["suggested_end"]).or_else(|| {
+        let l = last?;
+        Some(marks.map(|m| m.1).filter(|m| *m >= l).unwrap_or(l))
+    })?;
+    (lo < hi).then_some((lo, hi))
+}
+
+pub(crate) fn calibrated(survey: &Value, marks: Option<(u16, u16)>) -> Calibrated {
     let advice = &survey["advice"];
     Calibrated {
-        bounds: unit(&d["suggested_start"]).zip(unit(&d["suggested_end"])),
+        bounds: measured_bounds(survey, marks),
         step: survey["step"]["width"].as_f64().map(step_for),
         shutter: match advice["suggested"].as_str() {
             Some("highlight_pass") => advice["highlight_pass"]["base_code"].as_u64(),
@@ -422,16 +447,16 @@ pub(crate) fn calibrated(survey: &Value) -> Calibrated {
 }
 
 /// What a finished pass sets, value by value: the plan intents to apply for
-/// those not held, and the readout's words for both.
+/// those not held, and the readout's words for both. `marks` are the host's
+/// (see [`measured_bounds`]).
 pub(crate) fn fill(
     survey: &Value,
     held: Held,
+    marks: Option<(u16, u16)>,
 ) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
     use super::plan::PlanIntent;
     let (mut intents, mut set, mut kept) = (Vec::new(), Vec::new(), Vec::new());
-    let d = &survey["depth"];
-    let unit = |v: &Value| v.as_f64().map(|f| f.round().clamp(0.0, 65535.0) as u16);
-    if let (Some(lo), Some(hi)) = (unit(&d["suggested_start"]), unit(&d["suggested_end"])) {
+    if let Some((lo, hi)) = measured_bounds(survey, marks) {
         if held.bounds {
             kept.push("Start and End".to_string());
         } else {
@@ -500,6 +525,14 @@ pub(crate) struct Pass {
     /// The subject outline the survey was read under (its debug form): a
     /// changed outline makes the pass's facts stale (spec 5.5).
     pub outline_key: Option<String>,
+    /// W1: the live frame at the lens's own position when the pass began,
+    /// held against a sweep seeded from memory (the marks or the plan).
+    pub here: Option<sweep::FrameTiles>,
+    /// The whole travel was searched in this pass (it is searched once).
+    pub searched: bool,
+    /// Where the pass looked instead of its seed, and why: the readout's
+    /// value and source.
+    pub looked: Option<(String, String)>,
 }
 
 impl Default for Pass {
@@ -517,6 +550,9 @@ impl Default for Pass {
             offset: None,
             offset_measured: None,
             applied: None,
+            here: None,
+            searched: false,
+            looked: None,
         }
     }
 }
@@ -530,6 +566,7 @@ impl Pass {
     pub fn stage_name(&self) -> &'static str {
         match self.stage {
             Stage::Idle => "idle",
+            Stage::Search { .. } => "search",
             Stage::Sweep { .. } => "sweep",
             Stage::Light { .. } => "light",
             Stage::Test { .. } => "test",
@@ -557,6 +594,13 @@ impl Pass {
     /// One line of what the pass is doing (the column's running state).
     pub fn doing(&self, now: Instant, light_on: Option<Duration>) -> String {
         match &self.stage {
+            Stage::Search { sweep } => {
+                let (done, all) = sweep.progress();
+                format!(
+                    "Searching the lens's whole travel for the subject: {done} of {all} positions, {:.0} s",
+                    now.duration_since(sweep.started).as_secs_f64()
+                )
+            }
             Stage::Sweep { sweep, .. } => {
                 let (done, all) = sweep.progress();
                 format!(
@@ -598,6 +642,8 @@ impl Pass {
                 "seconds": self.facts.sweep_seconds, "positions": self.facts.sweep_positions,
             })),
             "busiest": self.facts.busiest,
+            "looked": self.looked.as_ref().map(|(v, s)| json!({"where": v, "why": s})),
+            "searched": self.searched,
             "seeded": {"sharp_depth": self.w0, "offset": self.offset},
             "offset_measured": self.offset_measured,
             "test_top": self.facts.test_top,
@@ -612,7 +658,7 @@ impl Pass {
     /// Stages passed of five, for the column's progress line.
     pub fn passed(&self) -> usize {
         match self.stage {
-            Stage::Idle | Stage::Sweep { .. } => 0,
+            Stage::Idle | Stage::Search { .. } | Stage::Sweep { .. } => 0,
             Stage::Light { .. } => 1,
             Stage::Test { .. } => 2,
             Stage::Survey { .. } => 3,
@@ -628,6 +674,9 @@ impl Pass {
         let mut rows = Vec::new();
         let units = |v: f64| super::style::focus_units(v.round().clamp(0.0, 65535.0) as u16);
         let survey = self.facts.survey.as_ref();
+        if let Some((value, source)) = &self.looked {
+            rows.push(["Looked".into(), value.clone(), source.clone()]);
+        }
         let depth = survey.map(|v| &v["depth"]);
         let surveyed = depth.and_then(|d| {
             Some((
@@ -817,6 +866,13 @@ pub(crate) fn start_sweep(seed: u16, reach: (u16, u16), now: Instant) -> Stage {
     }
 }
 
+/// The whole-travel search (W1, W13).
+pub(crate) fn start_search(reach: (u16, u16), now: Instant) -> Stage {
+    Stage::Search {
+        sweep: Box::new(Sweep::new(sweep::travel_positions(reach), now)),
+    }
+}
+
 /// The seconds a shutter code exposes for.
 fn seconds(code: u64) -> Option<f64> {
     strehl_capture::timing::shutter_seconds(code)
@@ -983,7 +1039,7 @@ mod tests {
         let survey = json!({"depth":{"suggested_start":32349.0,"suggested_end":33199.0},
             "step":{"width":48.0},
             "advice":{"suggested":"highlight_pass","highlight_pass":{"base_code":851978,"short_code":65636}}});
-        let (intents, set, kept) = fill(&survey, Held::default());
+        let (intents, set, kept) = fill(&survey, Held::default(), None);
         assert_eq!(intents.len(), 3);
         assert_eq!(intents[0], PlanIntent::UseSubjectBounds(32349, 33199));
         assert!(matches!(intents[1], PlanIntent::SetStep(_)));
@@ -1001,12 +1057,37 @@ mod tests {
             step: true,
             exposure: true,
         };
-        let (intents, _, kept) = fill(&survey, held);
+        let (intents, _, kept) = fill(&survey, held, None);
         assert_eq!(intents, [PlanIntent::UseSubjectBounds(32349, 33199)]);
         assert_eq!(kept, ["Step", "the exposure"]);
-        // A side the subject reaches has no suggestion: the marks stay.
-        let past = json!({"depth":{"suggested_start":32349.0,"suggested_end":null}});
-        assert!(fill(&past, Held::default()).0.is_empty());
+        // A side the subject reaches has no suggestion: a mark beyond the
+        // measured end stays (the subject may go on)...
+        let past = json!({"depth":{"suggested_start":32349.0,"suggested_end":null,
+            "in_focus_first":32394.0,"in_focus_last":33150.0}});
+        assert_eq!(
+            fill(&past, Held::default(), Some((32300, 33600))).0,
+            [PlanIntent::UseSubjectBounds(32349, 33600)]
+        );
+        // ...a mark short of it, or marks for another staging, do not (W2,
+        // the rig on 2026-11-28: marks 32,332 to 33,169, the wing in focus
+        // from 56,805 to past 59,910).
+        assert_eq!(
+            fill(&past, Held::default(), Some((32300, 33000))).0,
+            [PlanIntent::UseSubjectBounds(32349, 33150)]
+        );
+        let rig = json!({"depth":{"suggested_start":56754.0,"suggested_end":null,
+            "in_focus_first":56805.0,"in_focus_last":59910.0,"reaches_last":true}});
+        assert_eq!(
+            fill(&rig, Held::default(), Some((32332, 33169))).0,
+            [PlanIntent::UseSubjectBounds(56754, 59910)]
+        );
+        assert_eq!(calibrated(&rig, None).bounds, Some((56754, 59910)));
+        // Nothing measured: nothing to set.
+        assert!(
+            fill(&json!({"depth":{}}), Held::default(), None)
+                .0
+                .is_empty()
+        );
     }
 
     #[test]
@@ -1134,7 +1215,7 @@ mod tests {
     fn the_calibrated_values_are_the_fills() {
         let survey = json!({"depth":{"suggested_start":32349.0,"suggested_end":33199.0},
             "step":{"width":48.0},"advice":{"suggested":"protect","protect":{"code":65546}}});
-        let c = calibrated(&survey);
+        let c = calibrated(&survey, None);
         assert_eq!(c.bounds, Some((32349, 33199)));
         assert_eq!(c.step, Some(step_for(48.0)));
         assert_eq!(c.shutter, Some(65546));

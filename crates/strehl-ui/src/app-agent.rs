@@ -281,7 +281,7 @@ impl StrehlApp {
         ui.separator();
         theme::caption(
             ui,
-            "Circle an issue in Edit and write a note. Your agent can inspect that region, compare captures, suggest changes, and make reversible edits here.",
+            "Circle an issue in Develop and write a note. Your agent can inspect that region, compare captures, suggest changes, and make reversible edits here.",
         );
         if ui.button("Circle an issue").clicked() {
             self.sidebar = Some(workspace::Sidebar::Edit);
@@ -434,6 +434,9 @@ impl StrehlApp {
             }
             Calibrate {} => {
                 self.capture.calibrate_pass()?;
+            }
+            SearchWholeTravel {} => {
+                self.capture.calibrate_searching()?;
             }
             StopCalibration {} => {
                 self.capture.stop_calibration();

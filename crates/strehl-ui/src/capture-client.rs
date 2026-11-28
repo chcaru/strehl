@@ -152,8 +152,9 @@ impl StoppedCapture {
 pub(crate) struct InProgress {
     pub folder: PathBuf,
     pub idle: Duration,
-    /// A test shot (manifest `capture_kind` "test", or a run this desktop
-    /// took as one on a host without the capture kind): never followed.
+    /// Not a stack: a test shot or a survey (manifest `capture_kind` "test"
+    /// or "survey", or a run this desktop took as one on a host without the
+    /// capture kind): never followed.
     pub test: bool,
 }
 /// What a past capture's RAWs took on disk: the newest registered run of
@@ -950,8 +951,8 @@ pub(crate) fn verify_completed(folder: &Path) -> Result<CompletedStack> {
     let manifest: Value =
         serde_json::from_slice(&read_file(&folder.join("manifest.json"), 4 * 1024 * 1024)?)?;
     ensure!(
-        manifest["capture_kind"] != "test",
-        "A test shot is not a stack"
+        !not_a_stack_kind(&manifest),
+        "A test shot or a calibration survey is not a stack"
     );
     let planes = manifest["focus_positions"]
         .as_array()
@@ -1037,8 +1038,8 @@ pub(crate) fn verify_stopped(folder: &Path) -> Result<StoppedCapture> {
     let manifest: Value =
         serde_json::from_slice(&read_file(&folder.join("manifest.json"), 4 * 1024 * 1024)?)?;
     ensure!(
-        manifest["capture_kind"] != "test",
-        "A test shot is not a stack"
+        !not_a_stack_kind(&manifest),
+        "A test shot or a calibration survey is not a stack"
     );
     let planes = result["completed_camera_events"].as_u64().unwrap_or(0) as usize;
     ensure!(planes > 0, "No focal plane was captured");
@@ -1097,8 +1098,14 @@ pub(crate) fn verify_stopped(folder: &Path) -> Result<StoppedCapture> {
         message: result["message"].as_str().map(str::to_owned),
     })
 }
-/// Whether a run's manifest names it a test shot, cached per folder (a
-/// manifest never changes once written).
+/// Whether a manifest names a run that is not a stack: a test shot (H2) or
+/// a calibration's survey (W8b; on 2026-11-28 a kept survey was followed and
+/// stacked as a photograph).
+pub(crate) fn not_a_stack_kind(manifest: &Value) -> bool {
+    matches!(manifest["capture_kind"].as_str(), Some("test" | "survey"))
+}
+/// Whether a run's manifest names it a test shot or a survey, cached per
+/// folder (a manifest never changes once written).
 type KindCache = BTreeMap<PathBuf, bool>;
 fn is_test_run(folder: &Path, cache: &mut KindCache) -> bool {
     if let Some(known) = cache.get(folder) {
@@ -1111,7 +1118,7 @@ fn is_test_run(folder: &Path, cache: &mut KindCache) -> bool {
         // Not written yet: ask again next time.
         return false;
     };
-    let test = manifest["capture_kind"] == "test";
+    let test = not_a_stack_kind(&manifest);
     if cache.len() > 64 {
         cache.clear();
     }

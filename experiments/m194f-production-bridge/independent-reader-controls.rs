@@ -35,12 +35,13 @@ impl IndependentAudit {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = independent_repo()
-            .join("experiments/m194f-production-bridge")
-            .join(format!(
-                "independent-input-{label}-{}-{stamp}",
-                std::process::id()
-            ));
+        // Outside the repository (T3: every CLI test run left a folder in
+        // the tree, 168 by 2026-11-28, most from runs that stopped before a
+        // check because the private inputs are absent).
+        let root = std::env::temp_dir().join(format!(
+            "strehl-m194f-independent-input-{label}-{}-{stamp}",
+            std::process::id()
+        ));
         fs::create_dir(&root).unwrap();
         Self {
             root,
@@ -78,6 +79,9 @@ impl IndependentAudit {
             "independent input controls failed; retained at {}",
             self.root.display()
         );
+        // A passing run keeps nothing; a failure keeps its evidence, as the
+        // message says.
+        let _ = fs::remove_dir_all(&self.root);
     }
 }
 

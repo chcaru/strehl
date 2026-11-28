@@ -216,19 +216,17 @@ impl StrehlApp {
         let geometry = self.progress.output_geometry;
         w::caps(ui, "Lens");
         let mut lens = self.stack_station.mode;
+        // Lenses without evidence are shown for orientation, drawn dim and
+        // never chosen (U3: they looked live, were bound to keys 3 to 5 and
+        // did nothing).
         let options: Vec<(Lens, &str)> = Lens::ALL.to_vec();
         let before = lens;
-        let response = w::segmented(ui, "stack-lens", &mut lens, &options);
-        if lens != before {
-            if lens.available() {
-                self.set_stack_lens(lens);
-            } else {
-                // Shown for orientation; its evidence does not exist yet.
-                self.stack_station.mode = before;
-            }
+        let response = w::segmented_where(ui, "stack-lens", &mut lens, &options, |l| l.available());
+        if lens != before && lens.available() {
+            self.set_stack_lens(lens);
         }
         response.on_hover_text(
-            "Depth, Soft spots and Alignment need engine evidence this render does not have",
+            "The photograph, or the plane under the rail: keys 1 and 2. Depth, soft spots and alignment wait for engine evidence the render does not record yet",
         );
         rule(ui, &t);
         w::caps(ui, "Detail size");
@@ -281,29 +279,8 @@ impl StrehlApp {
             }
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let renders = self.stack_render_choices();
-            if renders.len() > 1 {
-                let mut shown = 0;
-                let labels: Vec<(usize, String)> = renders
-                    .iter()
-                    .enumerate()
-                    .map(|(i, (label, _))| {
-                        (
-                            i,
-                            if i == 0 {
-                                label.clone()
-                            } else {
-                                format!("vs {label}")
-                            },
-                        )
-                    })
-                    .collect();
-                let options: Vec<(usize, &str)> =
-                    labels.iter().map(|(i, s)| (*i, s.as_str())).collect();
-                w::segmented(ui, "stack-compare", &mut shown, &options).on_hover_text(
-                    "Compare two renders arrives with the Renders tab's two-up (spec 7.2)",
-                );
-            }
+            // "Render 2 vs Render 1" was drawn here and discarded its choice
+            // (U3); comparing renders comes with the two-up view (U24).
             let mut fit = self.stack_station.aperture == full();
             let was = fit;
             w::segmented(
@@ -363,25 +340,6 @@ impl StrehlApp {
         );
         let centre = station.aperture.center();
         station.aperture = clamp_aperture(Rect::from_center_size(centre, size));
-    }
-
-    fn stack_render_choices(&self) -> Vec<(String, PathBuf)> {
-        let Some(node) = self.active_stack.and_then(|id| self.catalog.node(id)) else {
-            return Vec::new();
-        };
-        let shown = self.expected_run.as_ref().map(|run| run.directory.clone());
-        let mut list: Vec<(String, PathBuf)> = node
-            .revisions
-            .iter()
-            .enumerate()
-            .map(|(i, dir)| (format!("Render {}", i + 1), dir.clone()))
-            .collect();
-        if let Some(at) = list.iter().position(|(_, dir)| Some(dir) == shown.as_ref()) {
-            let current = list.remove(at);
-            list.insert(0, current);
-        }
-        list.truncate(2);
-        list
     }
 
     // ----- rail --------------------------------------------------------------
@@ -540,7 +498,8 @@ impl StrehlApp {
         station.canvas = Some(canvas);
         let level = station.lens.level();
         let clean = ctx.input(|i| i.key_down(egui::Key::Space)) && !ctx.wants_keyboard_input();
-        // Keys: 1-5 lenses; arrows and Escape for the held plane; Escape unpins.
+        // Keys: 1-2 lenses (3-5 when their evidence exists); arrows and
+        // Escape for the held plane; Escape unpins.
         let (keys, escape) = ctx.input(|i| {
             let mut lens = None;
             for (key, which) in [
@@ -985,9 +944,11 @@ impl StrehlApp {
         let x = verdict.left() + numeral.size().x + 14.0;
         let statement = w::text_galley(
             ui,
+            // Only the checks this render measured count (U3: two rows that
+            // always read "Not measured" were counted).
             &format!(
                 "of {} checks need{} a look",
-                checks.len(),
+                marked.len(),
                 if looks == 1 { "s" } else { "" }
             ),
             crate::studio_fonts::Face::Strong,
@@ -1133,15 +1094,13 @@ impl StrehlApp {
                 }
             }),
         });
-        checks.push(StackCheck {
-            title: "Alignment",
-            fact: p
-                .alignment
-                .clone()
-                .or_else(|| p.alignment_error.clone())
-                .unwrap_or_else(|| "Not reported for this render".into()),
-            mark: None,
-        });
+        if let Some(groups) = p.four_shot_groups {
+            checks.push(four_shot_check(groups, &p.demoted));
+        }
+        checks.push(alignment_check(
+            p.alignment.as_deref(),
+            p.alignment_error.as_deref(),
+        ));
         if let Some(restore) = &p.optical_restore {
             checks.push(StackCheck {
                 title: "Optical restoration",
@@ -1264,7 +1223,7 @@ impl StrehlApp {
                 t.ink,
             );
             let detail = run.map_or_else(
-                || "No longer in Projects".to_owned(),
+                || "No longer in the Library".to_owned(),
                 |run| {
                     format!(
                         "{} \u{b7} {} frames \u{b7} {}",
@@ -1321,6 +1280,94 @@ pub(crate) struct StackCheck {
     title: &'static str,
     fact: String,
     mark: Option<w::Mark>,
+}
+
+/// The engine's own line between a precise alignment solve and one to
+/// distrust: `align` says "above T_usable of 4.0 px … not a precise solve"
+/// (`strehl-cli/src/align_cmd.rs`), and the render log printed only the
+/// number (Q2, U23: 6.5 plane px on the 2026-11-26 dragonfly showed "all
+/// placed").
+pub(crate) const ALIGNMENT_USABLE_PX: f64 = 4.0;
+
+/// The alignment row: the solve's line, and its held-out corner error
+/// marked against [`ALIGNMENT_USABLE_PX`] when measured.
+pub(crate) fn alignment_check(alignment: Option<&str>, held_out: Option<&str>) -> StackCheck {
+    let error = held_out.and_then(|v| {
+        v.split_whitespace()
+            .next()
+            .and_then(|n| n.parse::<f64>().ok())
+    });
+    let not_measured = held_out.is_some_and(|v| v.trim_start().starts_with("NOT MEASURED"));
+    let mut fact = alignment
+        .map(str::to_owned)
+        .unwrap_or_else(|| "Not reported for this render".into());
+    match (error, not_measured) {
+        (Some(e), _) => fact.push_str(&format!(
+            " \u{b7} held-out error {e:.1} plane px{}",
+            if e > ALIGNMENT_USABLE_PX {
+                format!(", above the engine's {ALIGNMENT_USABLE_PX:.0} px line for a precise solve")
+            } else {
+                String::new()
+            }
+        )),
+        (None, true) => fact.push_str(" \u{b7} held-out error not measured"),
+        _ => {}
+    }
+    StackCheck {
+        title: "Alignment",
+        fact,
+        mark: error.map(|e| {
+            if e > ALIGNMENT_USABLE_PX {
+                w::Mark::Look
+            } else {
+                w::Mark::Fine
+            }
+        }),
+    }
+}
+
+/// The four-shot row (Q29): planes assembled from four shots, and those
+/// stacked from their first member alone, by the engine's reason.
+pub(crate) fn four_shot_check(
+    groups: usize,
+    demoted: &std::collections::BTreeMap<usize, String>,
+) -> StackCheck {
+    let one = demoted.len().min(groups);
+    let (mut slipped, mut local, mut other) = (0, 0, 0);
+    for why in demoted.values() {
+        if why.contains("slipped by a whole photosite") {
+            slipped += 1;
+        } else if why.contains("disagree locally") {
+            local += 1;
+        } else {
+            other += 1;
+        }
+    }
+    let mut fact = format!("{} of {groups} planes from four shots", groups - one);
+    if one > 0 {
+        let reasons: Vec<String> = [
+            (local, "the members disagreed locally"),
+            (slipped, "a shot slipped a whole photosite"),
+            (other, "other reasons"),
+        ]
+        .into_iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, why)| format!("{n} {why}"))
+        .collect();
+        fact.push_str(&format!(
+            " \u{b7} {one} from one shot ({})",
+            reasons.join(", ")
+        ));
+    }
+    StackCheck {
+        title: "Four-shot planes",
+        fact,
+        mark: Some(if one == 0 {
+            w::Mark::Fine
+        } else {
+            w::Mark::Look
+        }),
+    }
 }
 
 impl StackStation {

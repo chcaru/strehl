@@ -220,6 +220,41 @@ fn segments_choose_one_value_and_report_only_real_changes() {
     assert!(underline, "the chosen segment carries the amber rule");
 }
 
+/// U3: a segment shown for orientation is drawn but cannot be chosen.
+#[test]
+fn a_disabled_segment_is_shown_and_never_chosen() {
+    let ctx = context();
+    let value = Cell::new(1u8);
+    let changes = Cell::new(0);
+    let mut add = |ui: &mut Ui| {
+        let mut v = value.get();
+        let response = segmented_where(
+            ui,
+            "lens",
+            &mut v,
+            &[(1, "Photograph"), (2, "Plane"), (3, "Depth")],
+            |v| *v != 3,
+        );
+        value.set(v);
+        changes.set(changes.get() + usize::from(response.changed()));
+    };
+    let output = frame(&ctx, 0.0, vec![], &mut add);
+    let depth = texts(&output)
+        .into_iter()
+        .find(|(text, ..)| text == "Depth")
+        .expect("shown")
+        .1;
+    click(&ctx, 0.1, depth.center(), &mut add);
+    assert_eq!((value.get(), changes.get()), (1, 0));
+    let plane = texts(&frame(&ctx, 0.2, vec![], &mut add))
+        .into_iter()
+        .find(|(text, ..)| text == "Plane")
+        .unwrap()
+        .1;
+    click(&ctx, 0.3, plane.center(), &mut add);
+    assert_eq!((value.get(), changes.get()), (2, 1));
+}
+
 #[test]
 fn the_toggle_is_26_by_14_with_a_square_knob_that_turns_amber() {
     let ctx = context();

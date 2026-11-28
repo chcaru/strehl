@@ -5,6 +5,7 @@ use crate::{
     model::{LensTravel, Phase, Plan, Roi},
     power::{Outlet, RigPower},
     schedule::{Recipe, StackPower},
+    session::PositionsKind,
     timing::{self, RunTiming},
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -44,6 +45,16 @@ pub struct Snapshot {
     pub connected: bool,
     pub timing: Option<RunTiming>,
     pub command_pending: bool,
+    /// The revision [`Worker::send`] gave the queued command. The worker
+    /// carries out the command whose envelope still matches it, not the one
+    /// whose envelope matches the shared `revision`: any `update` between the
+    /// send (which the client already has a 200 for) and the worker taking
+    /// it would otherwise drop it with only a message. Hardening for H22b; on
+    /// the rig (2026-11-28) nothing in the idle loop moved the revision in
+    /// between (0 of 40 sequential commands dropped on either build) and two
+    /// clients at once got one 200 and one 409 in 20 of 20 trials, so the
+    /// drops seen on 2026-11-27 and 2026-11-28 are not explained by this.
+    pub pending_revision: Option<u64>,
     pub sequence_id: u64,
     pub connection_generation: u64,
     pub failure: Option<String>,
@@ -73,6 +84,11 @@ pub struct Snapshot {
     /// the file they are kept in.
     pub lens_travel: LensTravel,
     pub lens_file: Option<PathBuf>,
+    /// H10: the lens was sent back to where it stood when the camera last
+    /// went off (`from` where it woke, `to` where it was put), at the last
+    /// connect. The A7CR wakes its lens at 51,048 whatever it was before
+    /// (MEASURED 2026-11-28 from 58,000 and from 40,000).
+    pub lens_restored: Option<(u16, u16)>,
 }
 /// A capture's start: the light warming, then the approach move.
 #[derive(Clone, Debug, PartialEq)]
@@ -119,6 +135,7 @@ impl Default for Snapshot {
             connected: false,
             timing: None,
             command_pending: false,
+            pending_revision: None,
             sequence_id: 0,
             connection_generation: 0,
             failure: None,
@@ -134,6 +151,7 @@ impl Default for Snapshot {
             starting: None,
             lens_travel: LensTravel::default(),
             lens_file: None,
+            lens_restored: None,
         }
     }
 }
@@ -191,10 +209,11 @@ pub enum Action {
         positions: Option<Vec<u16>>,
         /// Managed power wakes the camera and light but leaves them on.
         keep_power_on: bool,
-        /// A test shot (H2, Studio 2): the manifest says `capture_kind`
-        /// "test", so the PC neither follows nor lists it as a stack, and
-        /// error correction does not hold it for a check nobody makes.
-        test: bool,
+        /// What a positions run is for (H2, W8b): a test shot or a survey's
+        /// manifest says so (`capture_kind` "test" or "survey"), so the PC
+        /// neither follows nor lists it as a stack, and error correction does
+        /// not hold it for a check nobody makes.
+        kind: PositionsKind,
         /// A shutter per explicit position (plan X1's two-shutter survey);
         /// `None`: the camera's own throughout.
         shutters: Option<Vec<u64>>,
@@ -342,6 +361,7 @@ impl Worker {
             .context("Camera command queue unavailable; read the current state before retrying")?;
         state.revision = next;
         state.command_pending = true;
+        state.pending_revision = Some(next);
         Ok(())
     }
     pub fn request_pause(&self) {
@@ -504,6 +524,7 @@ fn connect_camera(
         v.failure = None;
         v.exposure_uncertain = false;
         v.identity = identity;
+        v.lens_restored = None;
         v.phase = Phase::Ready;
         v.message = if v.status["capture_destination"] == "host-pc" {
             if v.status["pixel_shift_shots"] == 4 {
@@ -567,6 +588,9 @@ fn switch_camera_off(
             rig.read(Outlet::Camera)?["on"] == true,
             "Camera outlet is already off; check its power source"
         );
+        // H10: where the lens stands, for the next connect.
+        let _ = refresh(c.as_mut(), s);
+        remember_lens(s);
         c.standby()?;
         *camera = None;
         update(s, |v| {
@@ -606,9 +630,12 @@ fn run(
     loop {
         match rx.recv_timeout(Duration::from_millis(120)) {
             Ok(envelope) => {
-                if envelope.revision != s.lock().unwrap().revision {
+                // Only a command no longer the pending one is dropped; a state
+                // change after its send does not make it stale.
+                if s.lock().unwrap().pending_revision != Some(envelope.revision) {
                     update(&s, |v| {
                         v.command_pending = false;
+                        v.pending_revision = None;
                         v.message =
                             "That command used an older state. Check the preview and try again."
                                 .into()
@@ -624,7 +651,10 @@ fn run(
                             .position
                             .context("Focus position unavailable")
                     })();
-                    update(&s, |v| v.command_pending = false);
+                    update(&s, |v| {
+                        v.command_pending = false;
+                        v.pending_revision = None;
+                    });
                     let _ = reply.send(position.map_err(|e| format!("{e:#}")));
                     continue;
                 }
@@ -638,6 +668,9 @@ fn run(
                         Action::ReadMark(_) => unreachable!(),
                         Action::Connect => {
                             connect_camera(&factory, &mut camera, &s)?;
+                            if let Some(c) = camera.as_mut() {
+                                restore_lens(c.as_mut(), &s);
+                            }
                         }
                         Action::PowerPlan(enabled) => {
                             ensure!(power.is_some(), "Studio outlets are not configured");
@@ -689,7 +722,7 @@ fn run(
                                     positions: None,
                                     options,
                                     warmup: power.as_ref().map_or(0, |rig| rig.warmup_seconds()),
-                                    test: false,
+                                    kind: PositionsKind::Positions,
                                     shutters: None,
                                     followup: Some((planes, pass)),
                                 },
@@ -706,6 +739,9 @@ fn run(
                                     }
                                     Outlet::Camera if on => {
                                         wake_camera(rig, &factory, &mut camera, &s)?;
+                                        if let Some(c) = camera.as_mut() {
+                                            restore_lens(c.as_mut(), &s);
+                                        }
                                     }
                                     Outlet::Camera => {
                                         switch_camera_off(rig, &mut camera, &s)?;
@@ -745,6 +781,8 @@ fn run(
                                 "Disconnecting · restoring camera settings…",
                             );
                             if let Some(opened) = camera.as_mut() {
+                                let _ = refresh(opened.as_mut(), &s);
+                                remember_lens(&s);
                                 let result = opened.disconnect()?;
                                 // Release is complete even if settings could not
                                 // safely be restored. A pending release retains
@@ -845,6 +883,7 @@ fn run(
                             s.lock().unwrap().preview_at = None;
                             let end = manual_focus(c.as_mut(), &s, target, settle_ms)?;
                             refresh(c.as_mut(), &s)?;
+                            remember_lens(&s);
                             if let Err(error) = preview(c.as_mut(), &s) {
                                 s.lock().unwrap().preview_error = Some(error.to_string());
                             }
@@ -873,6 +912,7 @@ fn run(
                             let short = manual_focus(c.as_mut(), &s, approach_from, settle_ms)?;
                             let end = manual_focus(c.as_mut(), &s, target, settle_ms)?;
                             refresh(c.as_mut(), &s)?;
+                            remember_lens(&s);
                             if let Err(error) = preview(c.as_mut(), &s) {
                                 s.lock().unwrap().preview_error = Some(error.to_string());
                             }
@@ -903,7 +943,7 @@ fn run(
                             root,
                             positions,
                             keep_power_on,
-                            test,
+                            kind,
                             shutters,
                         } => {
                             ensure!(
@@ -930,7 +970,7 @@ fn run(
                                     positions,
                                     options,
                                     warmup: power.as_ref().map_or(0, |rig| rig.warmup_seconds()),
-                                    test,
+                                    kind,
                                     shutters,
                                     followup: None,
                                 },
@@ -994,7 +1034,7 @@ fn run(
                                     positions: None,
                                     options: recipe.power,
                                     warmup: recipe.warmup_seconds,
-                                    test: false,
+                                    kind: PositionsKind::Positions,
                                     shutters: None,
                                     followup: None,
                                 },
@@ -1064,7 +1104,10 @@ fn run(
                         v.message = format!("{error:#}");
                     });
                 }
-                update(&s, |v| v.command_pending = false);
+                update(&s, |v| {
+                    v.command_pending = false;
+                    v.pending_revision = None;
+                });
                 if let Some(reply) = scheduled_reply {
                     let _ = reply.send(
                         result
@@ -1130,7 +1173,7 @@ struct StackRun {
     positions: Option<Vec<u16>>,
     options: StackPower,
     warmup: u32,
-    test: bool,
+    kind: PositionsKind,
     shutters: Option<Vec<u64>>,
     /// Manual retakes of the last capture's planes (`plan`, `root` and
     /// `positions` unused: the run's own manifest says them), or a pass of
@@ -1157,7 +1200,7 @@ fn run_stack(
     }
     let lamp = rig.filter(|_| p.light_on).map(|r| (r, run.warmup));
     ensure!(
-        !run.test || run.positions.is_some(),
+        !run.kind.not_a_stack() || run.positions.is_some(),
         "A test shot is one focus position"
     );
     if let (Some(positions), Some(shutters)) = (&run.positions, &run.shutters) {
@@ -1168,7 +1211,7 @@ fn run_stack(
     }
     let explicit = run.positions.map(|positions| Explicit {
         positions,
-        test: run.test,
+        kind: run.kind,
         shutters: run.shutters,
     });
     let c = camera.as_mut().context("Connect a camera first")?.as_mut();
@@ -1177,6 +1220,7 @@ fn run_stack(
         Some((planes, pass)) => followup(c, s, control, planes, pass, lamp)?,
         None => capture(c, s, control, run.plan, run.root, explicit, lamp)?,
     }
+    remember_lens(s);
     // Both writes follow the final durable journal receipt. Attempt the other
     // requested outlet even if the first reports a fault.
     if let Some(rig) = rig.filter(|_| p.light_off || p.camera_off) {
@@ -1208,8 +1252,9 @@ fn run_stack(
 /// Focus positions given with a capture: a burst, retakes or a test shot.
 struct Explicit {
     positions: Vec<u16>,
-    /// A test shot (H2): one position, journalled as `capture_kind` "test".
-    test: bool,
+    /// A test shot (H2: one position) or a survey (W8b), journalled with
+    /// its `capture_kind`.
+    kind: PositionsKind,
     /// A shutter per position (plan X1), else the camera's own.
     shutters: Option<Vec<u64>>,
 }
@@ -1283,7 +1328,10 @@ fn set_shutter(
 
 /// The highlight group of the plane just taken (plan X3): the shutter set,
 /// the same plane number taken again, the shutter set back. The lens stays
-/// where it is throughout. `false` when the run was stopped.
+/// where it is until the group's last exposure is in the camera, then goes on
+/// to `next` as a base group's does (H2: about 1.2 s a highlight plane).
+/// `false` when the run was stopped.
+#[allow(clippy::too_many_arguments)]
 fn highlight_group(
     c: &mut dyn Camera,
     ctx: &Run,
@@ -1292,6 +1340,7 @@ fn highlight_group(
     target: u16,
     base: &Value,
     highlight: &crate::model::Highlight,
+    next: Option<(u16, u32)>,
 ) -> Result<bool> {
     let back = property(ctx.initial, "ShutterSpeed").context("The run has no shutter")?;
     set_shutter(c, ctx.s, log, ordinal, highlight.shutter)?;
@@ -1300,7 +1349,7 @@ fn highlight_group(
         name: "highlight",
         shutter: Some(highlight.shutter),
     };
-    let taken = take_group(c, ctx, log, ordinal, target, None, tier)?;
+    let taken = take_group(c, ctx, log, ordinal, target, next, tier)?;
     set_shutter(c, ctx.s, log, ordinal, back)?;
     Ok(taken.is_some())
 }
@@ -1314,18 +1363,15 @@ fn capture(
     managed: Option<(&RigPower, u32)>,
 ) -> Result<()> {
     plan.validate()?;
-    let test = explicit.as_ref().is_some_and(|e| e.test);
+    let run_kind = explicit.as_ref().map(|e| e.kind);
+    // A test shot or a survey: never checked on the PC, nor retaken.
+    let test = run_kind.is_some_and(|k| k.not_a_stack());
     ensure!(
-        !test || explicit.as_ref().is_some_and(|e| e.positions.len() == 1),
+        run_kind != Some(PositionsKind::Test)
+            || explicit.as_ref().is_some_and(|e| e.positions.len() == 1),
         "A test shot is one focus position"
     );
-    let kind = if test {
-        "test"
-    } else if explicit.is_some() {
-        "positions"
-    } else {
-        "plan"
-    };
+    let kind = run_kind.map_or("plan", |k| k.manifest_kind());
     let shutters = explicit.as_ref().and_then(|e| e.shutters.clone());
     let positions_run = explicit.is_some();
     let positions = match explicit {
@@ -1500,10 +1546,8 @@ fn capture(
             // exposure is in the camera (MEASURED 2026-11-20: 7.3 s a
             // four-shot plane to 5.65), unless a highlight group follows here.
             let here = highlight.filter(|h| h.applies(ordinal as u64 + 1));
-            let next = targets
-                .get(ordinal + 1)
-                .map(|&n| (n, plan.settle_ms))
-                .filter(|_| here.is_none());
+            let after = targets.get(ordinal + 1).map(|&n| (n, plan.settle_ms));
+            let next = after.filter(|_| here.is_none());
             // A positions run's own shutter for this position (plan X1).
             let tier = match shutters.as_ref().and_then(|v| v.get(ordinal)) {
                 Some(&shutter) => {
@@ -1519,7 +1563,7 @@ fn capture(
                 return Ok(false);
             };
             if let Some(h) = &here
-                && !highlight_group(c, &ctx, &mut log, ordinal, target, &response, h)?
+                && !highlight_group(c, &ctx, &mut log, ordinal, target, &response, h, after)?
             {
                 return Ok(false);
             }
@@ -1555,10 +1599,12 @@ fn capture(
         }
         Ok(true)
     })();
-    // A run with its own shutters (a two-shutter survey, plan X1) leaves the
-    // camera at the shutter it found, finished or not (owner, 2026-11-24:
-    // the exposure was changed after Calibrate step).
-    if shutters.is_some()
+    // Every run leaves the camera at the shutter it found, finished or not:
+    // a two-shutter survey (owner, 2026-11-24: the exposure was changed
+    // after Calibrate step) and a highlight group that failed between its
+    // two shutter changes (capture review C5: the next run inherited a
+    // five-stop-under exposure). Nothing is sent when it is already there.
+    if (shutters.is_some() || highlight.is_some())
         && let Some(back) = property(&initial_exposure, "ShutterSpeed")
         && let Err(e) = set_shutter(c, s, &mut log, 0, back)
     {
@@ -1716,6 +1762,112 @@ fn manual_focus(
             stop.target
         )
     }))
+}
+
+/// Where the lens stood when the camera last went off (H10), kept beside
+/// `lens-travel.json` as `lens-position.json`.
+fn lens_position_file(s: &Shared) -> Option<PathBuf> {
+    s.lock()
+        .unwrap()
+        .lens_file
+        .as_ref()
+        .map(|f| f.with_file_name("lens-position.json"))
+}
+
+/// Keeps the lens position the state holds (H10): after a manual move, a
+/// capture, and before the camera goes off. Best effort.
+fn remember_lens(s: &Shared) {
+    let Some(path) = lens_position_file(s) else {
+        return;
+    };
+    let Some(position) = s.lock().unwrap().position else {
+        return;
+    };
+    let unix = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    if std::fs::read(&path)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_some_and(|v| v["position"] == position)
+    {
+        return;
+    }
+    let temp = path.with_extension("json.tmp");
+    let written = serde_json::to_vec(&json!({"position": position, "unix": unix}))
+        .map_err(anyhow::Error::from)
+        .and_then(|b| Ok(std::fs::write(&temp, b)?))
+        .and_then(|()| Ok(std::fs::rename(&temp, &path)?));
+    if let Err(e) = written {
+        eprintln!("Lens position not kept: {e:#}");
+    }
+}
+
+/// Lenses closer than this to where they were are left alone at connect.
+const RESTORE_TOLERANCE: u16 = 8;
+/// The restore reaches its position from this far below, as the sweep and
+/// a capture's approach do.
+const RESTORE_APPROACH: u16 = 128;
+
+/// H10: after a connect, the lens goes back to where it was when the camera
+/// last went off. The A7CR parks it at 51,048 on every power-up, so a plan
+/// made before a power cycle otherwise starts tens of thousands of units from
+/// its subject (2026-11-28: lens at 51,048, subject at 56,800 to 59,600).
+/// Best effort: a failure is said and the camera stays ready.
+fn restore_lens(c: &mut dyn Camera, s: &Shared) {
+    let Some(path) = lens_position_file(s) else {
+        return;
+    };
+    let Some(target) = std::fs::read(&path)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .and_then(|v| v["position"].as_u64())
+        .and_then(|p| u16::try_from(p).ok())
+    else {
+        return;
+    };
+    let (now, travel) = {
+        let v = s.lock().unwrap();
+        (v.position, v.lens_travel)
+    };
+    let Some(from) = now else {
+        return;
+    };
+    if from.abs_diff(target) <= RESTORE_TOLERANCE {
+        return;
+    }
+    let near = travel.near.unwrap_or(0);
+    let approach = target
+        .saturating_sub(RESTORE_APPROACH)
+        .max(near)
+        .min(target);
+    let result = (|| -> Result<Option<String>> {
+        if approach < target {
+            manual_focus(c, s, approach, 100)?;
+        }
+        let end = manual_focus(c, s, target, 500)?;
+        refresh(c, s)?;
+        Ok(end)
+    })();
+    update(s, |v| match &result {
+        Ok(None) => {
+            v.lens_restored = Some((from, target));
+            v.message = format!(
+                "{} · lens returned to {target} (it woke at {from})",
+                v.message
+            );
+        }
+        Ok(Some(end)) => {
+            v.lens_restored = v.position.map(|p| (from, p));
+            v.message = format!("{} · lens not fully returned: {end}", v.message);
+        }
+        Err(e) => {
+            v.message = format!(
+                "{} · the lens could not be returned to {target}: {e:#}",
+                v.message
+            );
+        }
+    });
 }
 
 /// Error correction: retakes of one plane before keeping what it has, by
@@ -3045,7 +3197,11 @@ mod tests {
             temp.path().into(),
             positions.map(|positions| Explicit {
                 positions,
-                test,
+                kind: if test {
+                    PositionsKind::Test
+                } else {
+                    PositionsKind::Positions
+                },
                 shutters: None,
             }),
             None,
@@ -3117,7 +3273,7 @@ mod tests {
             temp.path().into(),
             Some(Explicit {
                 positions: vec![60000, 60001],
-                test: true,
+                kind: PositionsKind::Test,
                 shutters: None,
             }),
             None,
@@ -3125,6 +3281,44 @@ mod tests {
         .unwrap_err();
         assert!(error.to_string().contains("one focus position"));
         assert!(camera.focuses.is_empty());
+        // W8b: a survey is many positions, journalled as a survey and, like a
+        // test shot, never held for a check nor open to retakes.
+        let mut camera = Checked::new(vec![], true);
+        let shared = Arc::new(Mutex::new(Snapshot {
+            error_correction: true,
+            ..Snapshot::default()
+        }));
+        let survey_dir = tempfile::tempdir().unwrap();
+        capture(
+            &mut camera,
+            &shared,
+            &AtomicU8::new(RUN),
+            Plan {
+                start: 60000,
+                end: 60002,
+                ..Plan::default()
+            },
+            survey_dir.path().into(),
+            Some(Explicit {
+                positions: vec![60000, 60001, 60002],
+                kind: PositionsKind::Survey,
+                shutters: None,
+            }),
+            None,
+        )
+        .unwrap();
+        assert!(camera.asked.is_empty(), "{:?}", camera.asked);
+        assert_eq!(camera.captures, 3);
+        assert!(!shared.lock().unwrap().retakes_accepted);
+        let run = std::fs::read_dir(survey_dir.path())
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let manifest: Value =
+            serde_json::from_slice(&std::fs::read(run.join("manifest.json")).unwrap()).unwrap();
+        assert_eq!(manifest["capture_kind"], "survey");
         assert_eq!(std::fs::read_dir(temp.path()).unwrap().count(), 0);
     }
     /// H1: the state's problem is the check's own message, rule by rule.
@@ -3289,7 +3483,7 @@ mod tests {
                 root: temp.path().into(),
                 positions: Some(vec![60605; 3]),
                 keep_power_on: false,
-                test: false,
+                kind: PositionsKind::Positions,
                 shutters: None,
             },
         )
@@ -3487,6 +3681,97 @@ mod tests {
         assert!(ready.failure.is_none());
         assert_eq!(calls.load(Ordering::SeqCst), 3);
     }
+    /// H22b hardening: a state change between the HTTP thread's `send` and
+    /// the worker taking the command (simulated here) moves the shared
+    /// revision on; the command must still be carried out. Against the old
+    /// check this test fails with "That command used an older state".
+    #[test]
+    fn a_frame_between_send_and_the_worker_does_not_drop_the_command() {
+        let (tx, rx) = mpsc::sync_channel(4);
+        let s: Shared = Arc::new(Mutex::new(Snapshot::default()));
+        let control = Arc::new(AtomicU8::new(RUN));
+        let w = Worker {
+            tx,
+            state: Arc::clone(&s),
+            control: Arc::clone(&control),
+            join: None,
+            power: None,
+        };
+        w.send(
+            0,
+            Action::ErrorCorrection {
+                enabled: true,
+                max_retakes: 1,
+            },
+        )
+        .unwrap();
+        // Any update() from another thread in between.
+        update(&s, |v| v.preview_generation += 1);
+        update(&s, |v| v.preview_generation += 1);
+        let factory: Factory = Box::new(|| anyhow::bail!("no camera in this test"));
+        let worker = {
+            let s = Arc::clone(&s);
+            thread::spawn(move || run(factory, rx, s, control, None))
+        };
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while s.lock().unwrap().command_pending {
+            assert!(Instant::now() < deadline, "the command never finished");
+            thread::sleep(Duration::from_millis(10));
+        }
+        let v = s.lock().unwrap().clone();
+        assert!(v.error_correction, "carried out: {}", v.message);
+        assert_eq!(v.max_retakes, 1);
+        assert_eq!(v.pending_revision, None);
+        drop(w);
+        worker.join().unwrap();
+    }
+    /// H10: a connect puts the lens back where it was kept (through a move
+    /// from below), says so, and a manual move keeps the new position; a lens
+    /// already there is left alone.
+    #[test]
+    fn a_connect_returns_the_lens_to_where_it_was() {
+        let temp = tempfile::tempdir().unwrap();
+        let travel = temp.path().join("lens-travel.json");
+        let kept = temp.path().join("lens-position.json");
+        std::fs::write(&kept, r#"{"position":58000,"unix":1}"#).unwrap();
+        let w = Worker::new(PathBuf::new(), true);
+        w.keep_lens_travel(travel);
+        w.send(0, Action::Connect).unwrap();
+        let ready = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
+        // The simulator wakes at 60,627.
+        assert_eq!(ready.position, Some(58000), "{}", ready.message);
+        assert_eq!(ready.lens_restored, Some((60627, 58000)));
+        assert!(
+            ready.message.contains("lens returned to 58000"),
+            "{}",
+            ready.message
+        );
+        w.send(
+            ready.revision,
+            Action::Move {
+                target: 58500,
+                settle_ms: 100,
+            },
+        )
+        .unwrap();
+        let moved = until(&w, |s| s.position == Some(58500) && !s.command_pending);
+        let file: Value = serde_json::from_slice(&std::fs::read(&kept).unwrap()).unwrap();
+        assert_eq!(file["position"], 58500);
+        w.send(moved.revision, Action::Disconnect).unwrap();
+        let off = until(&w, |s| s.phase == Phase::Disconnected && !s.command_pending);
+        // Woken again at the simulator's own position: returned to 58,500.
+        w.send(off.revision, Action::Connect).unwrap();
+        let again = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(again.position, Some(58500));
+        w.send(again.revision, Action::Disconnect).unwrap();
+        let off = until(&w, |s| s.phase == Phase::Disconnected && !s.command_pending);
+        // Kept within the tolerance of where the simulator wakes.
+        std::fs::write(&kept, r#"{"position":60630,"unix":1}"#).unwrap();
+        w.send(off.revision, Action::Connect).unwrap();
+        let near = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(near.lens_restored, None, "within the tolerance");
+        assert_eq!(near.position, Some(60627));
+    }
     #[test]
     fn state_machine_pause_resume_stop_and_stale_command() {
         let temp = tempfile::tempdir().unwrap();
@@ -3513,7 +3798,7 @@ mod tests {
                 root: temp.path().to_owned(),
                 positions: None,
                 keep_power_on: false,
-                test: false,
+                kind: PositionsKind::Positions,
                 shutters: None,
             },
         )
@@ -3560,7 +3845,7 @@ mod tests {
                 root: temp.path().to_owned(),
                 positions: None,
                 keep_power_on: false,
-                test: false,
+                kind: PositionsKind::Positions,
                 shutters: None,
             },
         )
@@ -3630,7 +3915,7 @@ mod tests {
                     root: temp.path().into(),
                     positions: None,
                     keep_power_on: false,
-                    test: false,
+                    kind: PositionsKind::Positions,
                     shutters: None,
                 },
             )
@@ -3648,7 +3933,7 @@ mod tests {
                         root: temp.path().into(),
                         positions: None,
                         keep_power_on: false,
-                        test: false,
+                        kind: PositionsKind::Positions,
                         shutters: None,
                     }
                 )
@@ -3690,7 +3975,7 @@ mod tests {
                     root: temp.path().into(),
                     positions: None,
                     keep_power_on: false,
-                    test: false,
+                    kind: PositionsKind::Positions,
                     shutters: None,
                 },
             )
