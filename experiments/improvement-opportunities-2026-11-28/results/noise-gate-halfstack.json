@@ -1,0 +1,107 @@
+{
+ "tiles": 888,
+ "ground_tiles": 89,
+ "subject_tiles": 158,
+ "bands": [
+  {
+   "cycles_per_px": [
+    0.03,
+    0.08
+   ],
+   "ground": {
+    "noise_B_over_A": 1.1304511847906875,
+    "signal_over_noise_A": 0.25758697300603667,
+    "signal_over_noise_B": 0.2447539396506231,
+    "signal_B_over_A": null,
+    "tiles_with_signal_above_noise": 0
+   },
+   "subject": {
+    "noise_B_over_A": 2.626333532045999,
+    "signal_over_noise_A": 2391.2118930714755,
+    "signal_over_noise_B": 815.3712817595863,
+    "signal_B_over_A": 0.9453580206470098,
+    "tiles_with_signal_above_noise": 158
+   }
+  },
+  {
+   "cycles_per_px": [
+    0.08,
+    0.16
+   ],
+   "ground": {
+    "noise_B_over_A": 1.5744861814132831,
+    "signal_over_noise_A": 0.14013572903276147,
+    "signal_over_noise_B": 0.11332122572632651,
+    "signal_B_over_A": null,
+    "tiles_with_signal_above_noise": 0
+   },
+   "subject": {
+    "noise_B_over_A": 1.8680254785817771,
+    "signal_over_noise_A": 571.0500151746055,
+    "signal_over_noise_B": 258.9864050709774,
+    "signal_B_over_A": 0.9162629613650166,
+    "tiles_with_signal_above_noise": 158
+   }
+  },
+  {
+   "cycles_per_px": [
+    0.16,
+    0.24
+   ],
+   "ground": {
+    "noise_B_over_A": 1.7873558905100897,
+    "signal_over_noise_A": 0.0856018252165977,
+    "signal_over_noise_B": 0.05943767234588256,
+    "signal_B_over_A": null,
+    "tiles_with_signal_above_noise": 0
+   },
+   "subject": {
+    "noise_B_over_A": 1.3326529189781589,
+    "signal_over_noise_A": 200.10864925115985,
+    "signal_over_noise_B": 142.53657067868608,
+    "signal_B_over_A": 0.9167776983297067,
+    "tiles_with_signal_above_noise": 158
+   }
+  },
+  {
+   "cycles_per_px": [
+    0.24,
+    0.32
+   ],
+   "ground": {
+    "noise_B_over_A": 1.8479026964627219,
+    "signal_over_noise_A": 0.03986748416260044,
+    "signal_over_noise_B": 0.02469229844799598,
+    "signal_B_over_A": null,
+    "tiles_with_signal_above_noise": 0
+   },
+   "subject": {
+    "noise_B_over_A": 1.1258726760196773,
+    "signal_over_noise_A": 91.43007802506571,
+    "signal_over_noise_B": 74.56100597361089,
+    "signal_B_over_A": 0.9234925030514674,
+    "tiles_with_signal_above_noise": 158
+   }
+  },
+  {
+   "cycles_per_px": [
+    0.32,
+    0.45
+   ],
+   "ground": {
+    "noise_B_over_A": 1.758276408462637,
+    "signal_over_noise_A": 0.00747907151747377,
+    "signal_over_noise_B": 0.0010350872908648947,
+    "signal_B_over_A": null,
+    "tiles_with_signal_above_noise": 0
+   },
+   "subject": {
+    "noise_B_over_A": 1.0288805275888089,
+    "signal_over_noise_A": 37.84475105662591,
+    "signal_over_noise_B": 33.24361591314461,
+    "signal_B_over_A": 0.9319112810440384,
+    "tiles_with_signal_above_noise": 158
+   }
+  }
+ ]
+}

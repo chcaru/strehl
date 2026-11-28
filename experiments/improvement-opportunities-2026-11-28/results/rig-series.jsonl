@@ -1,0 +1,9 @@
+{"label": "light", "on": true, "unix": 1795858280.3963673}
+{"label": "stack", "folder": "D:\\StrehlCaptures\\stack-1795858734470-14989", "seconds": 38.34418749809265, "phase": "stopped", "completed": 2, "total": 106, "saved_frames": 12, "retakes": {"accepted": true, "followup": null, "limit": 5, "max": 2, "queued": [], "run": "stack-1795858734470-14989"}, "began_unix": 1795858734.4639823}
+{"label": "burst-walking", "folder": "D:\\StrehlCaptures\\stack-1795860670593-14989", "groups": 16, "position": 58000, "began_unix": 1795860670.5660403, "wall_seconds": 118.24089622497559, "iso": 100, "shutter": 655370}
+{"label": "owner-in-bed", "unix": 1795862862.6828804, "completed": 147, "total": 216, "message": "Plane 148 of 216 \u00b7 focus 58928"}
+{"label": "stack", "folder": "D:\\StrehlCaptures\\stack-1795860804269-14989", "seconds": 2854.230273246765, "phase": "complete", "completed": 216, "total": 216, "saved_frames": 1548, "retakes": {"accepted": true, "followup": null, "limit": 5, "max": 2, "queued": [], "run": "stack-1795860804269-14989"}, "began_unix": 1795860804.2638378}
+{"label": "burst-quiet", "folder": "D:\\StrehlCaptures\\stack-1795863670908-14989", "groups": 16, "position": 58000, "began_unix": 1795863670.9329386, "wall_seconds": 117.98136782646179, "iso": 100, "shutter": 655370}
+{"label": "power-cycle", "before": {"position": 58000, "shots": 4, "iso": 100, "shutter": 655370, "f": 560}, "after": {"position": 51048, "shots": 4, "iso": 100, "shutter": 655370, "f": 560}, "unix": 1795863860.8080144}
+{"label": "power-cycle", "before": {"position": 40000, "shots": 4, "iso": 100, "shutter": 655370, "f": 560}, "after": {"position": 51048, "shots": 4, "iso": 100, "shutter": 655370, "f": 560}, "unix": 1795863876.023374}
+{"label": "final-group", "folder": "D:\\StrehlCaptures\\stack-1795864002370-14989", "unix": 1795864019.8237212}

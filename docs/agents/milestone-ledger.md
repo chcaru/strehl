@@ -794,3 +794,11 @@ Owner request (2026-11-27): "a standalone full page rig/camera calibration featu
 | setup-p8-setups | Spec P8 (5.8, 8.6, 12.3): several setups, export and import, the lines in Stack, Library, Capture and Develop. | crates/strehl-ui/src/ | unassigned |
 | setup-p9-chain | Spec P9 (4.4): Measure the rig, the four sittings that need nothing changed, from one press. | crates/strehl-ui/src/ (setup-chain.rs, setup-*.rs) | unassigned |
 | setup-p10-further | Spec P10 (6.4, 7.1; decision 7): colour focus and level from a stack, live view against RAW. | crates/strehl-cli/src/ (setup-detail.rs, setup-motion.rs); crates/strehl-ui/src/ | unassigned; decision 7's default is yes, last |
+
+## Improvement opportunities (2026-11-28)
+
+Owner request (2026-11-28): "find opportunities for improvement with Strehl ... any part of Strehl is open ... you can exercise Strehl and the rig as you need ... produce an extensive and detailed writeup". An investigation; nothing in the product was changed.
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| opportunities-2026-11-28 | What could be better across the engine, capture host and driver, calibration, desktop, outputs, rig, portability and process. Rig session on the re-staged dragonfly wing: camera property census; aperture, exposure-ladder and sixteen-shot series through a lab copy of the bridge; the one-button calibration on a stale plan; a stillness burst; one full capture and render; a test of the four-shot noise gate; a first trial of guide-frame registration. Five reviews kept whole. | docs/proposals/2026-11-improvement-opportunities.md; experiments/improvement-opportunities-2026-11-28/ | root; investigation delivered 2026-11-28, author-run, not independently reviewed |

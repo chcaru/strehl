@@ -1,0 +1,16 @@
+# L3: does the camera take 16 pixel-shift images when asked over PTP? (The product writes 1 and 4 only.)
+configure
+pixel-shift 4
+lab-ramdir /home/strehl/lab/work
+lab-keep on
+lab-allowed d23a
+lab-allowed d23b
+exposure 100 393226
+lab-setrb d23a 16
+lab-allowed d23a
+lab-mark sixteen-0.6s
+lab-shutter 0 s2
+lab-watch 120000 auto idle
+lab-setrb d23a 4
+exposure 100 1638410
+status

@@ -1,0 +1,74 @@
+# L4: the series of L2 and L3 again with the wing in focus (58000, approached from 128 below).
+# RAWs kept in /home/strehl/lab/work as lab-<pid>-<n>.ARW in this order:
+#   1 2.5s  2 0.6s  3 1/6  4 1/25  5 1/100                               (f/5.6, ISO 100)
+#   6 f/8 5s  7 f/11 10s  8 f/16 20s  9 f/22 20s ISO200  10 f/32 20s ISO400  11 f/45 20s ISO800
+#   12-15 one four-shot group, f/5.6 2.5 s      16-31 one sixteen-shot group, f/5.6 2.5 s
+configure
+pixel-shift 1
+lab-ramdir /home/strehl/lab/work
+lab-keep on
+focus 57872 500
+focus 58000 2000
+exposure 100 1638410
+lab-mark e-2.5s
+lab-shutter 0 s2
+lab-watch 30000 auto idle
+exposure 100 393226
+lab-mark e-0.6s
+lab-shutter 0 s2
+lab-watch 30000 auto idle
+exposure 100 65542
+lab-mark e-1/6
+lab-shutter 0 s2
+lab-watch 30000 auto idle
+exposure 100 65561
+lab-mark e-1/25
+lab-shutter 0 s2
+lab-watch 30000 auto idle
+exposure 100 65636
+lab-mark e-1/100
+lab-shutter 0 s2
+lab-watch 30000 auto idle
+lab-setrb 5007 800
+exposure 100 3276810
+lab-mark f8-5s
+lab-shutter 0 s2
+lab-watch 60000 auto idle
+lab-setrb 5007 1100
+exposure 100 6553610
+lab-mark f11-10s
+lab-shutter 0 s2
+lab-watch 90000 auto idle
+lab-setrb 5007 1600
+exposure 100 13107210
+lab-mark f16-20s
+lab-shutter 0 s2
+lab-watch 120000 auto idle
+lab-setrb 5007 2200
+exposure 200 13107210
+lab-mark f22-20s-iso200
+lab-shutter 0 s2
+lab-watch 120000 auto idle
+lab-setrb 5007 3200
+exposure 400 13107210
+lab-mark f32-20s-iso400
+lab-shutter 0 s2
+lab-watch 120000 auto idle
+lab-setrb 5007 4500
+exposure 800 13107210
+lab-mark f45-20s-iso800
+lab-shutter 0 s2
+lab-watch 120000 auto idle
+lab-setrb 5007 560
+exposure 100 1638410
+pixel-shift 4
+lab-mark four-2.5s
+lab-shutter 0 s2
+lab-watch 60000 auto idle
+lab-setrb d23a 16
+lab-mark sixteen-2.5s
+lab-shutter 0 s2
+lab-watch 180000 auto idle
+lab-setrb d23a 4
+lab-allowed 5007
+status
