@@ -5,6 +5,7 @@ The A7C II uses the Sony SDK for single **Lossless Compressed RAW L** exposures.
 The **A7CR uses the Rust Sony PTP 3 backend for four-shot pixel shift at each
 focus position**, with original uncompressed ARWs delivered through exact lossless
 transport compression. The Windows desktop app's default remains card saving.
+For the state of the A7CR product as a whole, see [the A7CR status](a7cr-status.md).
 
 The owner's A7CR installation now selects `/opt/strehl-capture/strehl-sony-ptp`
 in `/etc/strehl-capture/headless.json`. The SDK bridge remains installed for the
@@ -70,7 +71,10 @@ optional `power` object in `/etc/strehl-capture/headless.json` has `light` and
 device for each role. A DHCP reservation makes the address stable. The Pi
 can also resolve the device ID with `.local` where mDNS is available. Use
 `warmup_seconds` in the power object to adjust the default five-second lamp
-warmup. This integration uses the plugs' local HTTP RPC on the trusted LAN
+warmup (`power.rs`). Five seconds does not settle the KL 1500: from cold it read
++8.14 % at 6.9 s and stayed within 1.05 % only from 167 s (MEASURED,
+[setup-page results](../experiments/setup-page-2026-11-27/results.md)), and the
+desktop's calibration waits 150 s (`LIGHT_SETTLED`). This integration uses the plugs' local HTTP RPC on the trusted LAN
 with plug authentication disabled. Strehl's pairing remains required for its
 controller. Verify the role, switch readback and loaded watts in person before
 using unattended capture. **Save warmup** on either controller overrides the
@@ -131,20 +135,22 @@ and small journals, never the intended RAW spool.
 The receiver writes a temporary file on the selected PC disk, validates byte
 length and SHA-256, flushes it, and commits it without overwriting an existing
 RAW. An identical retry is acknowledged without creating a duplicate. The Pi
-persists the PC receipt before deleting its RAM copy. A background uploader
-overlaps PC delivery with the next focus move and exposure. At most four
-completed RAWs await acknowledgement; before another exposure the controller
-also reserves 256 MiB plus headroom for an SDK exposure. A four-shot A7CR group
-requires four free queue slots and reserves four 128 MiB member bounds plus
-headroom before its single shutter release. Uploads can drain slots during that
-group; focus never moves until all four members and camera/buffer idle are
-confirmed. A full queue or a
+persists the PC receipt before deleting its RAM copy. Background uploaders
+overlap PC delivery with the next focus move and exposure. At most eight
+completed RAWs await acknowledgement (`MAX_PENDING_FRAMES` in `transfer.rs`);
+before a single-RAW exposure the controller reserves 256 MiB plus headroom. A
+four-shot A7CR group requires four free queue slots and reserves four 160 MiB
+member bounds (`MEMBER_LIMIT` in `ptp.rs`) plus headroom before its single
+shutter release. Uploads can drain slots during that group. Once the group's
+last exposure is in the camera the lens leaves for the next plane, as above;
+since `beb1009df` a highlight group pre-moves the same way. A full queue or a
 reported connection failure prevents the next exposure. Unexpected unbound
 files in that directory stop capture for inspection.
 
 Both backends finish each complete RAW in RAM before that file is uploaded.
-Only one camera operation and one upload run at once. The uploader holds one
-additional bounded original byte body in RAM, plus bounded compression buffers.
+One camera operation and two uploads (`UPLOAD_WORKERS` in `transfer.rs`) run at
+once. Each uploader reads its RAW's original bytes into RAM, plus bounded
+compression buffers.
 Four workers encode independent chunks while HTTP delivers earlier chunks. A
 Linux available-memory check reserves encoder workspace and headroom before
 another exposure, in addition to checking the RAW tmpfs capacity.
@@ -160,8 +166,9 @@ ARW. Plane ordinals in capture events are zero-based; file bindings use one-base
 No ARQ/composite is made by this capture app; the four original CFA files and
 provenance remain available for a group-aware reconstruction consumer.
 
-Focus completion uses actual `0xE043` position held at the target for the selected
-settling duration (at least 200 ms), checking `0xC218` results when received.
+Focus completion requires the actual `0xE043` position at the target. The
+settling duration counts from the camera's `0xC218` focus-result event; when no
+event arrives, from a readback held at the target (at least 200 ms; `ptp.rs`).
 The `0xE042` target property alone is insufficient. Step 1 is a normalized camera
 command, not proof of a distinct optical movement at every step.
 
@@ -173,7 +180,9 @@ confirm the latter. Exposure
 metadata stays in the original ARW. Automatic lossless **transport compression**
 reduces bytes sent over Wi-Fi; the receiver reconstructs and hashes the entire
 original file before acknowledging it. No pixels, metadata or original camera
-compression are changed, and the PC disk still holds original-size ARWs. There
+compression are changed. By default the PC stores each RAW as a lossless
+`.ARW.straw` archive (see above); with compression turned off it holds
+original-size ARWs. There
 is no demosaicing on the Pi. Changing the destination folder applies to future stacks; an active
 stack retains its original folder across receiver restarts.
 

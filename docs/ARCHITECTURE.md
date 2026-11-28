@@ -90,7 +90,11 @@ fact about this system, and no other document in the repository states it plainl
 ## 2. Crate topology
 
 Four crates own the processing pipeline. A fifth, `strehl-ui`, provides the native
-desktop workspace and runs the CLI as an owned background process.
+desktop workspace and runs the CLI as an owned background process. Four more have
+joined since and are not in the table: `strehl-gpu` (the device fold, section 9),
+`strehl-raw-codec` (the capture archive formats), `strehl-capture` (the Pi camera host
+and PC receiver) and `strehl-edit` (the shared editing model); see
+[the A7CR status](a7cr-status.md).
 
 | Crate | Owns | Notes |
 | --- | --- | --- |
@@ -1081,6 +1085,9 @@ backends, so any unintended change to the merge is caught as a hash movement.
 
 ### Measured performance
 
+These figures are A7C II single-shot brackets. A7CR four-shot timings on the GPU fold
+are in [the A7CR status](a7cr-status.md).
+
 - **299 frames, 33 MP, 11.3 GB of ARW → 7032×4688 TIFF in 116.9 s warm** (best of 3) on
   the default pyramid backend; 102.2 s on a quiet box. The fold is 98.5% of the run.
   `wall = 1.1 s + 0.77 s × N`, R² = 0.998.
@@ -1137,11 +1144,13 @@ backends, so any unintended change to the merge is caught as a hash movement.
 
 **Against the brief:**
 
-- **GPU is entirely unused.** Speed is already SOTA on CPU, so this does not block
-  quality, but it is in the brief and unaddressed.
-- **No SIMD anywhere** — zero matches for `std::simd`, `f32x`, `wide::`, `target_feature`,
-  `avx` or `fma`. No cache-line or prefetch work either. All parallelism is rayon at
-  frame-chunk granularity. The measured performance is achieved by algorithmic structure
+- **The GPU fold is the default** (section 9, "The GPU fold"); the CPU fold is the
+  bit-identical fallback. The default-off quality switches still force the CPU route
+  ([the A7CR status](a7cr-status.md)).
+- **SIMD is sparse.** Explicit target features appear only in alignment's AVX-512 tile
+  scoring (`align.rs`) and the archive codec's BMI path (`strehl-raw-codec/src/v2.rs`).
+  No cache-line or prefetch work either. CPU parallelism is rayon at frame-chunk
+  granularity. The measured performance is achieved by algorithmic structure
   and memory discipline alone, which means substantial headroom remains untouched.
 - **Pluggability is 1 of 5 kinds.** Focus measures are a genuine, calibrated, demonstrated
   trait seam. Merge strategy is an enum in core; alignment model, optical profile and
@@ -1159,8 +1168,10 @@ backends, so any unintended change to the merge is caught as a hash movement.
   still select rather than average; multi-pass Best result sessions do not use the gate.
 - **`SELECTION_INFLATION` is 1.0** — the noise penalty for selecting is a known missing
   term.
-- **One profiled camera body, one optical path.** The gear-matching guard has never
-  declined a real file, because all corpus stacks are the same rig.
+- **Two profiled camera bodies (A7C II and A7CR, `profile.rs`), each with one optical
+  path**; an unknown body gets unity gain and 4 e- ([the A7CR status](a7cr-status.md)).
+  The gear-matching guard has never declined a real file, because each body's corpus
+  is one rig.
 - **Rail capture is deferred** — no rail hardware to test against, and an untested geometry
   model would violate rule 8.
 

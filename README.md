@@ -17,6 +17,9 @@ leaving that workspace.
 [Local desktop control](docs/desktop-control.md) ·
 [Build and verify](docs/development/release-workflow.md)
 
+Where the product stands now, on the Sony A7CR four-shot pixel-shift rig:
+[A7CR status](docs/a7cr-status.md).
+
 ## See the stack form
 
 One continuous view connects the capture network, multi-scale detail matrix,
@@ -85,9 +88,9 @@ These are Strehl's deterministic treatments;
 the learned AI Adaptive profile is not enabled in alpha.6.
 
 Save a treatment as a preset to recalculate it on another photograph. Save an
-edit version to keep this photograph's exact recipe. Projects keeps captures,
-stack results, named edit versions, and exports together, with thumbnails,
-inline rename, virtual folders, drag-and-drop organization, and Reveal in Explorer.
+edit version to keep this photograph's exact recipe. The **Library** keeps
+subjects, their stacks, renders, named edit versions and exports together,
+grouped into collections ([desktop guide](crates/strehl-ui/README.md)).
 
 ## Keep the light beyond SDR
 
@@ -201,7 +204,8 @@ build provenance. **This preview does not have Windows publisher signing or
 Apple Developer ID notarization.** These are different forms of verification;
 see the release guide before installing.
 
-1. Open **Projects → New stack**, or drop a folder of Sony `.ARW` captures.
+1. Drop a folder of Sony `.ARW` captures onto the **Library**, or open source
+   photos with **Ctrl O**.
 2. Choose the bracket in the visual browser. An ordinary stack uses one directory,
    ordered by filename. (Several sweeps of one subject can be combined by the
    experimental [multi-stack sessions](docs/multi-stack.md), which need a build
@@ -209,7 +213,7 @@ see the release guide before installing.
 3. Open **Adjust** if you want to change the recipe, then select **Stack**.
 4. Follow the process; afterward, scrub the timeline to inspect sources against
    the result. Escape or **Photograph** restores the final image.
-5. Open **Edit** for light, color, and regional adjustments; save a named version,
+5. Open **Develop** for light, color, and regional adjustments; save a named version,
    then use **Export** for delivery. Source-range repairs need another stack;
    ordinary development edits do not.
 
@@ -224,7 +228,9 @@ are supported by this application. Image quality depends on the capture,
 alignment, and scene; inspect the complete result and native-resolution detail.
 Occlusion boundaries, deep focus sweeps, and complex motion remain difficult.
 
-Normal stacking runs on the CPU; the GPU draws the workspace. Completed photographs
+Stacking folds on an eligible Vulkan GPU by default and on the CPU otherwise,
+with identical pixels; the GPU also draws the workspace
+([A7CR status](docs/a7cr-status.md)). Completed photographs
 refine the visible area progressively, up to source-pixel resolution. Windows DX12
 and macOS Metal support native HDR presentation when the active display provides
 HDR/EDR headroom; Linux and other backends use SDR. The app reports the active
@@ -292,11 +298,13 @@ workspace provides live focus inspection, start/end marks, smallest-command
 stepping, preview-only bounds suggestions, and pause/stop controls on Windows.
 RAWs stay on the camera SD card; a local capture journal can be copied to the
 mounted card afterward. This is a separate private laptop preview, not part of
-the alpha.6 download. Its new live-view path has simulator verification; A7CR
-pixel-shift sequencing remains a [researched implementation path](experiments/sony-capture-ui-2026-11-07/a7cr-sequencing.md).
+the alpha.6 download. A7CR four-shot pixel-shift capture is built: it runs on the
+headless Pi service below, driven from the desktop's **Capture** station
+([A7CR status](docs/a7cr-status.md)).
 
 The optional [headless Pi service](docs/pi-capture.md) reuses these controls and
-forwards full-resolution Lossless Compressed RAW L through Pi RAM to a local PC
+forwards full-resolution RAWs (Lossless Compressed RAW L from the A7C II, four-shot
+pixel-shift groups from the A7CR) through Pi RAM to a local PC
 receiver, with checksum verification and durable acknowledgement before each
 RAM copy is released. Capture and delivery overlap through a bounded queue. This explicit
 host-storage mode bypasses both camera-card and Pi-disk RAW storage.
