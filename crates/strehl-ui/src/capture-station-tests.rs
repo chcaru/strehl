@@ -162,6 +162,31 @@ fn measured_bounds_move_the_lens_with_nothing_painted() {
     assert!(ws.focus_flight.is_some());
 }
 
+/// U14: the review says what became of the capture: the shell's own note
+/// first, else what the switches did.
+#[test]
+fn an_ended_capture_says_what_happens_next() {
+    let (_dir, mut ws, _inbox, _s) = workspace(ready());
+    ws.stack_when_done = false;
+    assert!(
+        ws.next_after_capture(None)
+            .unwrap()
+            .starts_with("not stacked")
+    );
+    ws.stack_when_done = true;
+    ws.follow_enabled = false;
+    assert!(
+        ws.next_after_capture(None)
+            .unwrap()
+            .contains("checker was off")
+    );
+    ws.follow_note = Some("Stacking stack-1795860804269-14989.".into());
+    assert_eq!(
+        ws.next_after_capture(None).as_deref(),
+        Some("Stacking stack-1795860804269-14989.")
+    );
+}
+
 /// Rail jogs and live-view intents become commands; flight intents pause,
 /// ask before stopping and open glance.
 #[test]

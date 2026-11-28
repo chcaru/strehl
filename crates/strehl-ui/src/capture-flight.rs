@@ -1408,6 +1408,8 @@ pub(crate) struct FlightInputs<'a> {
     /// The stack of this capture: whether it used its highlight groups
     /// ("Used on 151 of 151 planes"), and whether all were (spec 5.7).
     pub highlights: Option<(String, bool)>,
+    /// What became of an ended capture, in words (U14).
+    pub next: Option<String>,
 }
 
 /// What the retake actions and the coverage warning need (h-retake).
@@ -2264,6 +2266,23 @@ pub(crate) fn inspector(
             health_row(ui, line, palette);
         }
         if inputs.ended {
+            // U14: what became of the capture (stacked, queued, waiting for
+            // its checks, or not stacked and why), not only "New capture".
+            if let Some(next) = &inputs.next {
+                ui.add_space(8.0);
+                let mut job = style::job("Next: ", 12.5, palette.ink, 0.0);
+                job.append(
+                    next,
+                    0.0,
+                    egui::TextFormat {
+                        font_id: egui::FontId::proportional(12.5),
+                        color: palette.ink2,
+                        ..Default::default()
+                    },
+                );
+                job.wrap.max_width = ui.available_width();
+                ui.label(job);
+            }
             if let Some((line, all)) = &inputs.highlights {
                 ui.add_space(8.0);
                 let mut job = style::job(

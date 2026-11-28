@@ -498,6 +498,7 @@ fn inputs<'a>(s: &'a Snapshot, p: Option<&'a Progress>) -> FlightInputs<'a> {
         highlight_pass: None,
         retakes: RetakeInputs::default(),
         highlights: None,
+        next: None,
     }
 }
 

@@ -1206,7 +1206,37 @@ impl CaptureWorkspace {
                 step: s.host.plan.as_ref().map(|p| p.step),
                 width: self.calibration_result()["width"].as_f64(),
             },
+            next: self.next_after_capture(progress),
         }
+    }
+
+    /// What became of the capture under review (U14): what the shell last
+    /// did with it (stacking, queued, opened, not stacked and why), else
+    /// what the switches will do.
+    fn next_after_capture(&self, progress: Option<&super::follow::Progress>) -> Option<String> {
+        if let Some(note) = &self.follow_note {
+            return Some(note.clone());
+        }
+        let checking = self.follower.as_ref().is_some_and(|f| f.running());
+        Some(
+            match (self.follow_enabled, self.stack_when_done, checking) {
+                (true, true, true) => {
+                    "checking the last planes; the capture opens in Stack and is stacked then"
+                        .into()
+                }
+                (true, true, false) if progress.is_some() => {
+                    "the capture opens in Stack and is stacked".into()
+                }
+                (_, false, _) => {
+                    "not stacked: \u{201c}Stack it\u{201d} was off; open it from the captures list"
+                        .into()
+                }
+                (false, true, _) => {
+                    "not stacked: the checker was off; open it from the captures list".into()
+                }
+                _ => return None,
+            },
+        )
     }
 
     /// Glance mode, drawn over the whole window (top bar and hint bar

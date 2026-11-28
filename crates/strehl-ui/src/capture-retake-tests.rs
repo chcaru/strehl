@@ -38,6 +38,7 @@ fn inputs<'a>(s: &'a Snapshot, p: &'a Progress, ended: bool) -> FlightInputs<'a>
             width: Some(50.0),
         },
         highlights: None,
+        next: None,
     }
 }
 
