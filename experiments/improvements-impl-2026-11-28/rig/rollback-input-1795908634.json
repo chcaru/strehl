@@ -1,0 +1,35 @@
+{
+  "phase": "complete",
+  "connected": true,
+  "position": 57370,
+  "plan": {
+    "approach": 128,
+    "capture_timeout_s": 120,
+    "end": 0,
+    "settle_ms": 500,
+    "start": 0,
+    "step": 1
+  },
+  "start_set": false,
+  "end_set": false,
+  "shots_per_plane": 4,
+  "power": {
+    "available": true,
+    "camera": {
+      "errors": null,
+      "on": true,
+      "watts": 3.9
+    },
+    "can_manage": true,
+    "can_start_camera": false,
+    "can_stop_camera": true,
+    "error": null,
+    "light": {
+      "errors": null,
+      "on": true,
+      "watts": 170.2
+    },
+    "manage_stack": false,
+    "warmup_seconds": 10
+  }
+}
