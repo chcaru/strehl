@@ -51,6 +51,11 @@
 #[allow(dead_code)]
 #[path = "../src/align_cmd.rs"]
 mod align_cmd;
+/// `align_cmd`'s gather carries highlight-fusion patches; this tool never
+/// fuses (T1: the examples stopped compiling when the field was added).
+mod highlight_fusion {
+    pub(crate) struct Fusion;
+}
 #[allow(dead_code)]
 #[path = "../src/ui-progress.rs"]
 mod ui_progress;

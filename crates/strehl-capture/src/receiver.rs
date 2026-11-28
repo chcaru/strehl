@@ -724,7 +724,10 @@ async fn append_journal(
     offset: u64,
     request: Request<Body>,
 ) -> Result<Value> {
-    ensure!(name == "events.jsonl", "Only the journal can be appended to");
+    ensure!(
+        name == "events.jsonl",
+        "Only the journal can be appended to"
+    );
     let _write = s.write_lock.lock().await;
     let directory = s
         .runs
@@ -749,18 +752,26 @@ async fn append_journal(
         .parse()?;
     ensure!(length <= 64 * 1024 * 1024, "Journal append too large");
     let destination = directory.join(name);
-    let current = std::fs::metadata(&destination).map(|m| m.len()).unwrap_or(0);
+    let current = std::fs::metadata(&destination)
+        .map(|m| m.len())
+        .unwrap_or(0);
     if current != offset {
         // Not an error: the controller sends the whole journal instead.
         return Ok(json!({"ok":true,"appended":false,"bytes":current}));
     }
     let body = axum::body::to_bytes(request.into_body(), length as usize + 1).await?;
-    ensure!(body.len() as u64 == length, "Journal append length mismatch");
+    ensure!(
+        body.len() as u64 == length,
+        "Journal append length mismatch"
+    );
     let sum: String = Sha256::digest(&body)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect();
-    ensure!(sum == expected, "Checksum mismatch; journal append not committed");
+    ensure!(
+        sum == expected,
+        "Checksum mismatch; journal append not committed"
+    );
     let path = destination.clone();
     tokio::task::spawn_blocking(move || -> Result<()> {
         let mut file = OpenOptions::new().append(true).open(&path)?;
@@ -769,8 +780,10 @@ async fn append_journal(
         Ok(())
     })
     .await??;
-    Ok(json!({"ok":true,"appended":true,"durable":true,"logical_name":name,"append_offset":offset,
-        "bytes":offset + length,"sha256":sum,"path":destination,"saved_unix_ms":crate::journal::now_ms()}))
+    Ok(
+        json!({"ok":true,"appended":true,"durable":true,"logical_name":name,"append_offset":offset,
+        "bytes":offset + length,"sha256":sum,"path":destination,"saved_unix_ms":crate::journal::now_ms()}),
+    )
 }
 
 #[cfg(test)]
@@ -795,7 +808,10 @@ mod tests {
         let run = "stack-1-append";
         create_run(State(s.clone()), UrlPath(run.into())).await;
         let put = |body: &'static [u8], offset: Option<u64>| {
-            let sum: String = Sha256::digest(body).iter().map(|b| format!("{b:02x}")).collect();
+            let sum: String = Sha256::digest(body)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
             let mut r = Request::builder()
                 .header("x-content-sha256", sum)
                 .header(header::CONTENT_LENGTH, body.len());
@@ -804,13 +820,19 @@ mod tests {
             }
             r.body(Body::from(body)).unwrap()
         };
-        receive_file(&s, run, "events.jsonl", put(b"{\"a\":1}\n", None)).await.unwrap();
-        let v = receive_file(&s, run, "events.jsonl", put(b"{\"b\":2}\n", Some(8))).await.unwrap();
+        receive_file(&s, run, "events.jsonl", put(b"{\"a\":1}\n", None))
+            .await
+            .unwrap();
+        let v = receive_file(&s, run, "events.jsonl", put(b"{\"b\":2}\n", Some(8)))
+            .await
+            .unwrap();
         assert_eq!(v["appended"], true);
         let journal = images.join(run).join("events.jsonl");
         assert_eq!(std::fs::read(&journal).unwrap(), b"{\"a\":1}\n{\"b\":2}\n");
         // A stale offset changes nothing.
-        let v = receive_file(&s, run, "events.jsonl", put(b"{\"c\":3}\n", Some(8))).await.unwrap();
+        let v = receive_file(&s, run, "events.jsonl", put(b"{\"c\":3}\n", Some(8)))
+            .await
+            .unwrap();
         assert_eq!(v["appended"], false);
         assert_eq!(std::fs::read(&journal).unwrap().len(), 16);
         // A body that does not match its checksum is refused.
@@ -823,7 +845,11 @@ mod tests {
         assert!(receive_file(&s, run, "events.jsonl", bad).await.is_err());
         assert_eq!(std::fs::read(&journal).unwrap().len(), 16);
         // Only the journal.
-        assert!(receive_file(&s, run, "manifest.json", put(b"{}", Some(0))).await.is_err());
+        assert!(
+            receive_file(&s, run, "manifest.json", put(b"{}", Some(0)))
+                .await
+                .is_err()
+        );
     }
 
     /// Group checks are posted from this PC and read by the camera host;

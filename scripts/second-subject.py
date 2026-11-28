@@ -12,7 +12,7 @@ STREHL_* removed): the whole stack, then its odd and even frames
 DIR) unless --shared-cache: a cached alignment map pins its resampler, so a switch
 that touches the gather must not share one. Renders run at below-normal priority.
 
-Then the half-stack instrument on the linear masters' green channel, 256 px tiles,
+Then the half-stack instrument on each channel of the linear masters, 256 px tiles,
 five bands (cycles per output px): noise power N = power of (odd - even) / 2, signal
 power S = power of (odd + even) / 2 minus N. The FLAT-GROUND CONTROL runs first: on
 the darkest fifth of tiles with the least mid-band power, S/N must stay under
@@ -117,9 +117,9 @@ def band_power(tile):
     return np.array([p[m].mean() for m in masks])
 
 
-def halves(out, label):
+def halves(out, label, ch=1):
     g = lambda part: np.ascontiguousarray(  # noqa: E731
-        tifffile.imread(out / f'{label}-{part}-master.tiff')[..., 1], dtype=np.float32)
+        tifffile.imread(out / f'{label}-{part}-master.tiff')[..., ch], dtype=np.float32)
     o, e = g('odd'), g('even')
     s, d = (o + e) / 2, (o - e) / 2
     del o, e
@@ -170,19 +170,24 @@ def markdown(report):
         lines += ['| Render | Wall s | Machine busy before it |', '| --- | --- | --- |']
         for t in r['timings']:
             lines.append(f"| {t['label']} | {t['wall_s']} | {t['machine_busy_before']} |")
-        c = r['comparison']
-        lines += ['', f"Flat-ground control ({c['ground_tiles']} tiles): "
-                      f"{'passed' if c['control_passed'] else 'FAILED: comparison refused'}", '']
-        lines += ['| Band, cycles/px | Ground noise S/D | Subject noise S/D | Subject signal S/D | '
-                  'Subject S/N default | Subject S/N switch |', '| --- | --- | --- | --- | --- | --- |']
-        for b in c['bands']:
-            sig = b['subject_signal_switch_over_default']
-            lines.append(f"| {b['cycles_per_px'][0]}-{b['cycles_per_px'][1]} | "
-                         f"{b['ground_noise_switch_over_default']:.3f} | {b['subject_noise_switch_over_default']:.3f} | "
-                         f"{'n/a' if sig is None else f'{sig:.3f}'} | {b['subject_SN_default']:.2f} | "
-                         f"{b['subject_SN_switch']:.2f} |")
-        lines.append('')
+        for channel, c in r['comparison'].items():
+            lines += ['', f"### {channel}", '', f"Flat-ground control ({c['ground_tiles']} tiles): "
+                          f"{'passed' if c['control_passed'] else 'FAILED: comparison refused'}", '']
+            lines += channel_table(c)
     return '\n'.join(lines) + '\n'
+
+
+def channel_table(c):
+    lines = ['| Band, cycles/px | Ground noise S/D | Subject noise S/D | Subject signal S/D | '
+             'Subject S/N default | Subject S/N switch |', '| --- | --- | --- | --- | --- | --- |']
+    for b in c['bands']:
+        sig = b['subject_signal_switch_over_default']
+        lines.append(f"| {b['cycles_per_px'][0]}-{b['cycles_per_px'][1]} | "
+                     f"{b['ground_noise_switch_over_default']:.3f} | {b['subject_noise_switch_over_default']:.3f} | "
+                     f"{'n/a' if sig is None else f'{sig:.3f}'} | {b['subject_SN_default']:.2f} | "
+                     f"{b['subject_SN_switch']:.2f} |")
+    lines.append('')
+    return lines
 
 
 def main():
@@ -212,7 +217,9 @@ def main():
                     env['STREHL_FRAME_PARITY'] = parity
                 label = f'{fold}-{arm}' + ('' if part == 'full' else f'-{part}')
                 timings.append(render(a.cli, a.stack, a.out, label, env, cache))
-        comparison = compare(halves(a.out, f'{fold}-default'), halves(a.out, f'{fold}-switch'), a.control_limit)
+        comparison = {name: compare(halves(a.out, f'{fold}-default', ch), halves(a.out, f'{fold}-switch', ch),
+                                    a.control_limit)
+                      for name, ch in (('red', 0), ('green', 1), ('blue', 2))}
         report['folds'][fold] = {'timings': timings, 'comparison': comparison}
         if not a.keep:
             for p in a.out.glob(f'{fold}-*.tiff'):
@@ -223,7 +230,8 @@ def main():
     if not a.keep:
         for c in a.out.glob('cache*'):
             shutil.rmtree(c, ignore_errors=True)
-    return 0 if all(f['comparison']['control_passed'] for f in report['folds'].values()) else 1
+    return 0 if all(c['control_passed'] for f in report['folds'].values()
+                    for c in f['comparison'].values()) else 1
 
 
 if __name__ == '__main__':

@@ -93,6 +93,25 @@ jobs:
         run: |
           cargo test --locked -p strehl-core --lib collapse_tests --target "$TARGET" -- --test-threads=2
           cargo test --locked -p strehl-cli --lib source_repair --target "$TARGET" -- --test-threads=2
+      - name: Run the engine core and capture host suites
+        # T1 (2026-11-28 survey): CI tested the desktop only. These need no
+        # private data: the core library (825 tests) and the Pi controller,
+        # bridge and receiver against their simulated cameras. Where the
+        # capture host ships (the Pi, Linux) and the receiver (Windows).
+        if: runner.os != 'macOS'
+        run: |
+          cargo test --locked -p strehl-core --lib --target "$TARGET" -- --test-threads=2
+          cargo test --locked -p strehl-capture --target "$TARGET" -- --test-threads=2
+      - name: Check capture host formatting and lints
+        if: runner.os == 'Linux'
+        run: |
+          cargo fmt -p strehl-capture -- --check
+          cargo clippy --locked -p strehl-capture --all-targets --target "$TARGET" --no-deps -- -D warnings
+      - name: Build the CLI examples
+        # The research examples include engine sources by path; they stopped
+        # compiling unnoticed (T1).
+        if: runner.os == 'Linux'
+        run: cargo build --locked -p strehl-cli --examples --target "$TARGET"
       - name: Build the native desktop
         run: cargo build --locked -p strehl-ui --target "$TARGET"
       - name: Exercise the embedded engine without opening a window

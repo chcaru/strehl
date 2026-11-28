@@ -78,6 +78,13 @@ Rig checks (`rig/host-checks.jsonl`, `rig/desk-*.jsonl`), MEASURED, one evening,
 | U12 | The calibration's progress line names its stages (Sweep, Light, Test, Survey, Return); the idle note says 8 to 10 minutes (today's passes: 457 to 550 s). | Compiles; not screenshotted. |
 | Not built | Q3 (the lateral-colour preview's stride is a documented byte-stability choice; changing it moves every four-shot render's refinement, so it waits for the harness). Q41 (the decoder carries ISO but not the shutter, and the host already refuses any exposure change inside a run). Q26 and N11 (folding a group's members as separate frames changes the fold's one-frame-per-plane structure: an engine project, not started). | |
 
+## Third batch
+
+| Item | Change | Evidence |
+| --- | --- | --- |
+| H24, H25, H30, H31 (commit 54b03cae7, built by a delegated agent, reviewed and rig-checked here) | `aperture` command (written to 0x5007, read back, refused mid-run and off the camera's list); sixteen-shot selectable but refused at capture until the engine assembles it; file type, compression and drive mode set at connect and put back at disconnect, by name when refused; `GET /api/camera-properties`, the camera's whole property list. | Linux cross-build of controller and bridge compiles. MEASURED on the rig (`rig/driver-checks.py`): f/8 then f/5.6, each read back ("Aperture f/8"); f/12 refused with 409; sixteen selected and read back, a test capture then refused with the sixteen-shot message before any exposure (no new sequence, nothing uncertain), four-shot set back; the dump returned 428 properties in under a second (the census: 428), 401 without the key; one four-shot test plane afterwards complete with 4 RAWs (deleted). The connect-time settings were not exercised: the body already had the required values, and changing them needs hands on the camera. |
+| T1 | CI runs the core library (825 tests) and the capture host suite on Windows and Linux, the capture host's fmt and clippy on Linux, and builds the 40 CLI examples on Linux. Four examples that stopped compiling build again (a stub for the gather's highlight-fusion field; the `shoulder` field in one pilot, `None` as before it existed). `receiver.rs` formatted (formatting only). | Locally: core 825 passed; capture 97 passed, clippy clean, `cargo fmt -p strehl-capture --check` clean; `cargo build -p strehl-cli --examples` clean. The workflow parses; not yet run on GitHub. |
+
 ## Owed
 
 - **Timings (held while the owner may be gaming):** the H1/H2 before-and-after on the old
