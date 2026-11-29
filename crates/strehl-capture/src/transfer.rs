@@ -966,6 +966,10 @@ impl Camera for PcCamera {
     fn set_aperture(&mut self, f_number: u64) -> Result<()> {
         self.inner.set_aperture(f_number)
     }
+    /// Nor for the interval: a group's RAWs are the same.
+    fn set_pixel_shift_interval(&mut self, interval: u64) -> Result<()> {
+        self.inner.set_pixel_shift_interval(interval)
+    }
     fn camera_properties(&mut self) -> Result<Value> {
         self.inner.camera_properties()
     }

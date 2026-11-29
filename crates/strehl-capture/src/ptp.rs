@@ -427,6 +427,9 @@ struct Camera<L> {
     uncertain: bool,
     configured: bool,
     shots: usize,
+    /// H26: the pixel-shift interval (0xd23b) the groups are shot at:
+    /// [`SHORTEST_INTERVAL`] unless a command chose one of the camera's.
+    interval: u64,
     /// Where the last group sent the lens after its last exposure, and when
     /// the camera reported that move's result: the next `focus` to the same
     /// target only waits out what is left of its settle.
@@ -436,6 +439,9 @@ struct Camera<L> {
 /// Camera events the bridge acts on (Sony PTP 3 event codes).
 const EVENT_IMAGE_ARRIVED: u16 = 0xc206;
 const EVENT_FOCUS_RESULT: u16 = 0xc218;
+
+/// The camera's own value for its shortest pixel-shift interval (0xd23b).
+const SHORTEST_INTERVAL: u64 = 65535;
 
 /// Pixel-shift shot counts the bridge sets (0xd23a). Sixteen is set but not
 /// shot: the engine has no assembly for a sixteen-shot group yet.
@@ -598,6 +604,7 @@ impl<L: Link> Camera<L> {
             uncertain: false,
             configured: false,
             shots: 4,
+            interval: SHORTEST_INTERVAL,
             pre_moved: None,
         })
     }
@@ -671,7 +678,10 @@ impl<L: Link> Camera<L> {
         // Writes 1, 4 and 16 are accepted (MEASURED 2026-11-28, firmware
         // 2.01: 0xd23a lists [1, 4, 16] and took 16, sixteen RAWs arrived).
         self.set(0xd23a, 4, true)?;
-        self.set(0xd23b, 65535, true)?;
+        // Every connect starts at the shortest interval; a chosen one is
+        // set again after it (the state reports the camera's own value).
+        self.interval = SHORTEST_INTERVAL;
+        self.set(0xd23b, self.interval, true)?;
         let p = self.ptp.properties()?;
         self.mode(&p)?;
         self.configured = true;
@@ -686,7 +696,7 @@ impl<L: Link> Camera<L> {
         Self::idle(&self.ptp.properties()?)?;
         self.set(0xd23a, shots as u64, true)?;
         if shots != 1 {
-            self.set(0xd23b, 65535, true)?;
+            self.set(0xd23b, self.interval, true)?;
         }
         // Keep the lossless transport's known uncompressed sensor representation.
         self.set(0xd288, 5, true)?;
@@ -734,6 +744,19 @@ impl<L: Link> Camera<L> {
         ensure!(value(&p, 0x5007)? == f_number, "Aperture did not read back");
         self.status()
     }
+    /// H26: the pixel-shift interval, one of the values the camera lists for
+    /// 0xd23b (65535 is its shortest; 1, 2, 3 ... are seconds). Saved, so
+    /// release restores the owner's; refused while a group is in the camera.
+    /// Every later group is checked against it before its shutter.
+    fn set_interval(&mut self, interval: u64) -> Result<Value> {
+        ensure!(self.configured && !self.uncertain, "Camera is not ready");
+        Self::idle(&self.ptp.properties()?)?;
+        self.set(0xd23b, interval, true)?;
+        self.interval = interval;
+        let p = self.ptp.properties()?;
+        self.mode(&p)?;
+        self.status()
+    }
     /// H31: every property the camera reports, as it reports it. Reads only.
     fn dump(&mut self) -> Result<Value> {
         let p = self.ptp.properties()?;
@@ -749,7 +772,7 @@ impl<L: Link> Camera<L> {
     fn mode(&self, p: &Properties) -> Result<()> {
         if self.shots != 1 {
             ensure!(
-                value(p, 0xd239)? == 1 && value(p, 0xd23b)? == 65535,
+                value(p, 0xd239)? == 1 && value(p, 0xd23b)? == self.interval,
                 "Pixel-shift interval/mode changed; no shutter was sent"
             );
         }
@@ -786,6 +809,10 @@ impl<L: Link> Camera<L> {
             (0x5001, "BatteryRemain"),
             (0xd221, "LiveViewStatus"),
             (0xd254, "Focus_Magnifier_Setting"),
+            // H29: what the body and the lens are (census 2026-11-28:
+            // "2.01"; "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter").
+            (0xd040, "BodyFirmware"),
+            (0xd07b, "LensName"),
             (0xd239, "PixelShiftMode"),
             (0xd23a, "PixelShiftShots"),
             (0xd23b, "PixelShiftInterval"),
@@ -1367,7 +1394,7 @@ pub fn serve() -> Result<()> {
             Ok(())
         };
         emit(
-            json!({"ok":true,"model":"ILCE-7CR","backend":"sony-ptp3","capture_protocol":2,"live_view_protocol":1,"host_pipeline_protocol":1,"group_stream_protocol":1,"power_off_protocol":1,"exposure_protocol":1,"pipeline_protocol":1,"aperture_protocol":1,"dump_protocol":1,"pixel_shift_shots":4,"raw_format":"uncompressed"}),
+            json!({"ok":true,"model":"ILCE-7CR","backend":"sony-ptp3","capture_protocol":2,"live_view_protocol":1,"host_pipeline_protocol":1,"group_stream_protocol":1,"power_off_protocol":1,"exposure_protocol":1,"pipeline_protocol":1,"aperture_protocol":1,"interval_protocol":1,"dump_protocol":1,"pixel_shift_shots":4,"raw_format":"uncompressed"}),
         )?;
         for line in std::io::stdin().lock().lines() {
             let line = line?;
@@ -1397,6 +1424,7 @@ pub fn serve() -> Result<()> {
                         camera.set_exposure(iso.parse()?, shutter.parse()?)
                     }
                     ["aperture", f_number] => camera.set_aperture(f_number.parse()?),
+                    ["interval", value] => camera.set_interval(value.parse()?),
                     ["dump"] => camera.dump(),
                     ["preview"] => camera.preview(),
                     ["focus", target, settle] => camera.focus(target.parse()?, settle.parse()?),
@@ -1767,6 +1795,7 @@ mod tests {
             uncertain: false,
             configured: false,
             shots: 4,
+            interval: SHORTEST_INTERVAL,
             pre_moved: None,
         }
     }
@@ -1842,6 +1871,37 @@ mod tests {
         camera.ptp.link.props.get_mut(&0xd23c).unwrap().3 = 0;
         assert!(camera.restore_settings().is_empty());
         assert_eq!(camera.ptp.link.props[&0x5007].3, 560);
+    }
+
+    /// H26: the interval is set from the camera's list and read back, every
+    /// later group is checked against it, and a connect starts at shortest.
+    #[test]
+    fn the_pixel_shift_interval_is_set_checked_and_reset_at_connect() {
+        let mut camera = body_camera(Body::a7cr());
+        assert!(camera.set_interval(1).is_err(), "not configured yet");
+        camera.configure().unwrap();
+        let status = camera.set_interval(1).unwrap();
+        assert_eq!(status["properties"]["PixelShiftInterval"]["value"], 1);
+        assert_eq!(camera.ptp.link.props[&0xd23b].3, 1);
+        // The check before a shutter holds the chosen value, not shortest.
+        let p = camera.ptp.properties().unwrap();
+        camera.mode(&p).unwrap();
+        camera.ptp.link.props.get_mut(&0xd23b).unwrap().3 = 65535;
+        let p = camera.ptp.properties().unwrap();
+        assert!(camera.mode(&p).is_err(), "changed behind the bridge");
+        camera.ptp.link.props.get_mut(&0xd23b).unwrap().3 = 1;
+        // A value the camera does not list is refused before any write.
+        let writes = camera.ptp.link.writes.len();
+        assert!(camera.set_interval(7).is_err());
+        assert_eq!(camera.ptp.link.writes.len(), writes);
+        // Switching shot counts keeps the chosen interval.
+        camera.set_pixel_shift(1).unwrap();
+        camera.set_pixel_shift(4).unwrap();
+        assert_eq!(camera.ptp.link.props[&0xd23b].3, 1);
+        // A new connect starts at the camera's shortest.
+        camera.configure().unwrap();
+        assert_eq!(camera.interval, SHORTEST_INTERVAL);
+        assert_eq!(camera.ptp.link.props[&0xd23b].3, 65535);
     }
 
     #[test]

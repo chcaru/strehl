@@ -84,6 +84,9 @@ pub struct Snapshot {
     /// the file they are kept in.
     pub lens_travel: LensTravel,
     pub lens_file: Option<PathBuf>,
+    /// H29: the lens the kept travel ends and position belong to (the
+    /// camera's `LensName`); `None` for files written before it was kept.
+    pub travel_lens: Option<String>,
     /// H10: the lens was sent back to where it stood when the camera last
     /// went off (`from` where it woke, `to` where it was put), at the last
     /// connect. The A7CR wakes its lens at 51,048 whatever it was before
@@ -121,7 +124,7 @@ impl Default for Snapshot {
             position: None,
             status: Value::Null,
             identity: Value::Null,
-            message: "Connect your A7C II in USB Remote Shoot mode.".into(),
+            message: "Connect the camera by USB in Remote Shoot mode.".into(),
             preview: None,
             preview_generation: 0,
             preview_at: None,
@@ -151,6 +154,7 @@ impl Default for Snapshot {
             starting: None,
             lens_travel: LensTravel::default(),
             lens_file: None,
+            travel_lens: None,
             lens_restored: None,
         }
     }
@@ -225,6 +229,10 @@ pub enum Action {
     /// The aperture as the camera's FNumber value (f/5.6 is 560), H24.
     Aperture {
         f_number: u64,
+    },
+    /// The pixel-shift interval as the camera's 0xd23b value (H26).
+    PixelShiftInterval {
+        interval: u64,
     },
     /// Every property the camera reports (H31), for diagnostics.
     CameraProperties(mpsc::SyncSender<Result<Value, String>>),
@@ -338,7 +346,7 @@ impl Worker {
             );
             ensure!(
                 !state.exposure_uncertain || *acknowledge_uncertain,
-                "Check the camera is idle and inspect the SD card before acknowledging the uncertain exposure"
+                "Check the camera is idle and look for the last frame (on the PC or the card) before acknowledging the uncertain exposure"
             );
         }
         if matches!(&action, Action::Connect) {
@@ -397,9 +405,14 @@ impl Worker {
     /// controller's state directory), reading the ends found before.
     pub fn keep_lens_travel(&self, path: PathBuf) {
         let travel = LensTravel::load(&path);
+        let lens = std::fs::read(&path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .and_then(|v| v["lens"].as_str().map(str::to_owned));
         let mut v = self.state.lock().unwrap();
         v.lens_travel = travel;
         v.lens_file = Some(path);
+        v.travel_lens = lens;
     }
     /// Forgets the focus survey and its suggested bounds (`new_plan`).
     pub fn clear_survey(&self) {
@@ -569,6 +582,7 @@ fn connect_camera(
         v.suggestion = None;
         v.timing = None;
     });
+    key_lens_stores(s);
     Ok(())
 }
 /// H30: the capture-mode settings the bridge set on the camera at connect
@@ -600,6 +614,14 @@ fn f_label(f_number: u64) -> String {
         format!("f/{}", tenths / 10)
     } else {
         format!("f/{}.{}", tenths / 10, tenths % 10)
+    }
+}
+/// A pixel-shift interval (0xd23b) in words: 65535 is the camera's shortest.
+fn interval_label(interval: u64) -> String {
+    if interval == 65535 {
+        "shortest".into()
+    } else {
+        format!("{interval} s")
     }
 }
 /// What to tell the user about a camera link slower than USB 3, or `None`.
@@ -1142,6 +1164,19 @@ fn run(
                             refresh(c.as_mut(), &s)?;
                             update(&s, |v| {
                                 v.message = format!("Aperture {}", f_label(f_number));
+                            });
+                        }
+                        Action::PixelShiftInterval { interval } => {
+                            ensure!(
+                                s.lock().unwrap().phase.can_edit(),
+                                "Finish the sequence before changing the pixel-shift interval"
+                            );
+                            let c = camera.as_mut().context("Connect a camera first")?;
+                            c.set_pixel_shift_interval(interval)?;
+                            refresh(c.as_mut(), &s)?;
+                            update(&s, |v| {
+                                v.message =
+                                    format!("Pixel-shift interval {}", interval_label(interval));
                             });
                         }
                         Action::Scan { plan, roi } => {
@@ -1776,7 +1811,7 @@ fn capture(
             }
             if let Err(log_error) = finish {
                 bail!(
-                    "{reason}; also could not finalize the journal: {log_error}. Inspect the SD card before restarting."
+                    "{reason}; also could not finalize the journal: {log_error}. Check the last frame on the PC or the card before restarting."
                 );
             }
             Err(e)
@@ -1844,10 +1879,10 @@ fn manual_focus(
             Some(stop) => v.lens_travel.stopped(stop.towards_far(), stop.at),
             None => v.lens_travel.landed(landed),
         };
-        changed.then(|| (v.lens_travel, v.lens_file.clone()))
+        changed.then(|| (v.lens_travel, v.lens_file.clone(), v.travel_lens.clone()))
     };
-    if let Some((travel, Some(path))) = travel
-        && let Err(e) = travel.save(&path)
+    if let Some((travel, Some(path), lens)) = travel
+        && let Err(e) = save_travel(&travel, lens.as_deref(), &path)
     {
         eprintln!("Lens travel not kept: {e:#}");
     }
@@ -1859,6 +1894,62 @@ fn manual_focus(
             stop.target
         )
     }))
+}
+
+/// `lens-travel.json` with the lens it was found with (H29). The extra key
+/// is ignored by builds that do not know it.
+fn save_travel(travel: &LensTravel, lens: Option<&str>, path: &std::path::Path) -> Result<()> {
+    let mut v = serde_json::to_value(travel)?;
+    if let Some(lens) = lens {
+        v["lens"] = json!(lens);
+    }
+    let temp = path.with_extension("json.tmp");
+    std::fs::write(&temp, serde_json::to_vec_pretty(&v)?)?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+/// H29: at connect, the kept travel ends and lens position are this lens's
+/// or not used. Files from before the lens was kept are taken as this
+/// lens's (the rig had one lens); another lens's ends are dropped and found
+/// again, and the connect message says so. Best effort.
+fn key_lens_stores(s: &Shared) {
+    let (lens, kept, path, travel) = {
+        let v = s.lock().unwrap();
+        (
+            crate::backend::property_text(&v.status, "LensName").map(str::to_owned),
+            v.travel_lens.clone(),
+            v.lens_file.clone(),
+            v.lens_travel,
+        )
+    };
+    let Some(lens) = lens else {
+        return;
+    };
+    if kept.as_deref() == Some(lens.as_str()) {
+        return;
+    }
+    let other = kept.filter(|k| *k != lens);
+    let travel = if other.is_some() {
+        LensTravel::default()
+    } else {
+        travel
+    };
+    update(s, |v| {
+        v.travel_lens = Some(lens.clone());
+        v.lens_travel = travel;
+        if let Some(other) = &other {
+            v.message = format!(
+                "{} · a different lens from the one whose travel ends were kept ({other}): its ends are found again",
+                v.message
+            );
+        }
+    });
+    if let Some(path) = path
+        && let Err(e) = save_travel(&travel, Some(&lens), &path)
+    {
+        eprintln!("Lens travel not kept: {e:#}");
+    }
 }
 
 /// Where the lens stood when the camera last went off (H10), kept beside
@@ -1877,7 +1968,10 @@ fn remember_lens(s: &Shared) {
     let Some(path) = lens_position_file(s) else {
         return;
     };
-    let Some(position) = s.lock().unwrap().position else {
+    let (Some(position), lens) = ({
+        let v = s.lock().unwrap();
+        (v.position, v.travel_lens.clone())
+    }) else {
         return;
     };
     let unix = std::time::SystemTime::now()
@@ -1886,12 +1980,16 @@ fn remember_lens(s: &Shared) {
     if std::fs::read(&path)
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
-        .is_some_and(|v| v["position"] == position)
+        .is_some_and(|v| v["position"] == position && v["lens"].as_str() == lens.as_deref())
     {
         return;
     }
     let temp = path.with_extension("json.tmp");
-    let written = serde_json::to_vec(&json!({"position": position, "unix": unix}))
+    let mut kept = json!({"position": position, "unix": unix});
+    if let Some(lens) = lens {
+        kept["lens"] = json!(lens);
+    }
+    let written = serde_json::to_vec(&kept)
         .map_err(anyhow::Error::from)
         .and_then(|b| Ok(std::fs::write(&temp, b)?))
         .and_then(|()| Ok(std::fs::rename(&temp, &path)?));
@@ -1915,14 +2013,25 @@ fn restore_lens(c: &mut dyn Camera, s: &Shared) {
     let Some(path) = lens_position_file(s) else {
         return;
     };
-    let Some(target) = std::fs::read(&path)
+    let Some(kept) = std::fs::read(&path)
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
-        .and_then(|v| v["position"].as_u64())
+    else {
+        return;
+    };
+    let Some(target) = kept["position"]
+        .as_u64()
         .and_then(|p| u16::try_from(p).ok())
     else {
         return;
     };
+    // H29: a position kept for another lens means nothing for this one.
+    let lens = s.lock().unwrap().travel_lens.clone();
+    if let (Some(was), Some(now)) = (kept["lens"].as_str(), lens.as_deref())
+        && was != now
+    {
+        return;
+    }
     let (now, travel) = {
         let v = s.lock().unwrap();
         (v.position, v.lens_travel)
@@ -3868,6 +3977,65 @@ mod tests {
         let near = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
         assert_eq!(near.lens_restored, None, "within the tolerance");
         assert_eq!(near.position, Some(60627));
+    }
+    /// H29: the kept travel ends and lens position belong to a lens. Files
+    /// from before are taken as the connected lens's; another lens's are not
+    /// used, and the connect says so.
+    #[test]
+    fn the_lens_stores_are_the_connected_lens_or_not_used() {
+        let temp = tempfile::tempdir().unwrap();
+        let travel = temp.path().join("lens-travel.json");
+        let kept = temp.path().join("lens-position.json");
+        let lens = "Simulated macro lens";
+        // Written by an earlier build: no lens.
+        std::fs::write(&travel, r#"{"near":1509,"far":63487}"#).unwrap();
+        std::fs::write(&kept, r#"{"position":58000,"unix":1}"#).unwrap();
+        let w = Worker::new(PathBuf::new(), true);
+        w.keep_lens_travel(travel.clone());
+        w.send(0, Action::Connect).unwrap();
+        let ready = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(ready.travel_lens.as_deref(), Some(lens));
+        assert_eq!(ready.lens_travel.far, Some(63487), "adopted, not dropped");
+        assert_eq!(ready.position, Some(58000), "{}", ready.message);
+        let file: Value = serde_json::from_slice(&std::fs::read(&travel).unwrap()).unwrap();
+        assert_eq!(file["lens"], lens);
+        assert_eq!(file["far"], 63487);
+        assert_eq!(
+            LensTravel::load(&travel).far,
+            Some(63487),
+            "still reads as before"
+        );
+        w.send(ready.revision, Action::Disconnect).unwrap();
+        until(&w, |s| s.phase == Phase::Disconnected && !s.command_pending);
+        let file: Value = serde_json::from_slice(&std::fs::read(&kept).unwrap()).unwrap();
+        assert_eq!(file["lens"], lens);
+        drop(w);
+        // Another lens's ends and position.
+        std::fs::write(
+            &travel,
+            r#"{"near":2000,"far":60000,"lens":"FE 90mm F2.8 Macro G OSS"}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            &kept,
+            r#"{"position":58000,"unix":1,"lens":"FE 90mm F2.8 Macro G OSS"}"#,
+        )
+        .unwrap();
+        let w = Worker::new(PathBuf::new(), true);
+        w.keep_lens_travel(travel.clone());
+        w.send(0, Action::Connect).unwrap();
+        let ready = until(&w, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(ready.lens_travel, LensTravel::default());
+        assert_eq!(ready.position, Some(60627), "not returned for another lens");
+        assert_eq!(ready.lens_restored, None);
+        assert!(
+            ready.message.contains("a different lens") && ready.message.contains("FE 90mm"),
+            "{}",
+            ready.message
+        );
+        let file: Value = serde_json::from_slice(&std::fs::read(&travel).unwrap()).unwrap();
+        assert_eq!(file["lens"], lens);
+        assert_eq!(file["far"], Value::Null);
     }
     #[test]
     fn state_machine_pause_resume_stop_and_stale_command() {

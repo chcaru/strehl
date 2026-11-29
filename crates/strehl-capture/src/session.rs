@@ -196,6 +196,10 @@ impl Session {
         state["error_correction"] = json!(s.error_correction);
         // The lens's ends as found (`near`, `far`; null until met).
         state["lens_travel"] = json!(s.lens_travel);
+        // H29: the lens they were found with, as the camera names it.
+        if let Some(lens) = &s.travel_lens {
+            state["lens_travel"]["lens"] = json!(lens);
+        }
         // H10: where the lens woke and where it was put back, at this connect.
         state["lens_restored"] = match s.lens_restored {
             Some((from, to)) => json!({"from": from, "to": to}),
@@ -238,6 +242,9 @@ impl Session {
             // (H25); a capture at sixteen is refused until the engine can
             // assemble one.
             "sixteen_shot": true,
+            // `pixel_shift_interval` and `exposure.pixel_shift_interval_options`
+            // (H26).
+            "pixel_shift_interval": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -752,6 +759,14 @@ impl Session {
                         );
                         action = Some(Action::Aperture { f_number });
                     }
+                    Command::PixelShiftInterval { interval } => {
+                        ensure!(
+                            s.status["properties"]["PixelShiftInterval"]["writable"] == true
+                                && allowed(&s.status, "PixelShiftInterval", interval),
+                            "The camera does not offer that pixel-shift interval"
+                        );
+                        action = Some(Action::PixelShiftInterval { interval });
+                    }
                     Command::Survey {} => {
                         ensure!(
                             c.start_set && c.end_set && c.plan.start.abs_diff(c.plan.end) >= 8,
@@ -807,6 +822,14 @@ fn exposure_summary(status: &Value) -> Value {
             // H24: the apertures `aperture` takes; empty when not writable.
             "f_number_options": if props["FNumber"]["writable"] == true {
                 props["FNumber"]["allowed"].clone()
+            } else {
+                json!([])
+            },
+            // H26: the interval between a group's shots (65535 is the
+            // camera's shortest, otherwise seconds), and those it takes.
+            "pixel_shift_interval": property(status, "PixelShiftInterval"),
+            "pixel_shift_interval_options": if props["PixelShiftInterval"]["writable"] == true {
+                props["PixelShiftInterval"]["allowed"].clone()
             } else {
                 json!([])
             },
@@ -982,6 +1005,13 @@ pub enum Command {
     /// state has `capabilities.aperture`.
     Aperture {
         f_number: u64,
+    },
+    /// The pixel-shift interval as the camera's 0xd23b value, one of
+    /// `exposure.pixel_shift_interval_options` (H26: 65535 is its shortest,
+    /// otherwise seconds). Every connect starts at the shortest. Send only to
+    /// a controller whose state has `capabilities.pixel_shift_interval`.
+    PixelShiftInterval {
+        interval: u64,
     },
     Pause {},
     Resume {},
@@ -1595,6 +1625,58 @@ mod tests {
         assert_eq!(
             serde_json::to_value(Command::Aperture { f_number: 560 }).unwrap(),
             json!({"op":"aperture","f_number":560})
+        );
+    }
+    /// H26: the pixel-shift interval is set from the camera's list and
+    /// reported; one it does not list is refused at the door.
+    #[test]
+    fn the_pixel_shift_interval_is_set_from_the_cameras_list() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        assert_eq!(
+            session.state()["capabilities"]["pixel_shift_interval"],
+            true
+        );
+        session
+            .dispatch(request(&session, "interval-connect", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        let state = session.state();
+        assert_eq!(state["exposure"]["pixel_shift_interval"], 65535);
+        assert_eq!(
+            state["exposure"]["pixel_shift_interval_options"][1], 1,
+            "{}",
+            state["exposure"]
+        );
+        assert!(
+            session
+                .dispatch(request(
+                    &session,
+                    "interval-odd",
+                    Command::PixelShiftInterval { interval: 7 }
+                ))
+                .is_err()
+        );
+        session
+            .dispatch(request(
+                &session,
+                "interval-set",
+                Command::PixelShiftInterval { interval: 1 },
+            ))
+            .unwrap();
+        until(&session, |s| {
+            !s.command_pending && property(&s.status, "PixelShiftInterval") == Some(1)
+        });
+        let state = session.state();
+        assert_eq!(state["exposure"]["pixel_shift_interval"], 1);
+        assert_eq!(state["message"], "Pixel-shift interval 1 s");
+        assert_eq!(
+            serde_json::to_value(Command::PixelShiftInterval { interval: 1 }).unwrap(),
+            json!({"op":"pixel_shift_interval","interval":1})
         );
     }
     /// `new_plan` clears the marks, the subject box and the survey, keeps the

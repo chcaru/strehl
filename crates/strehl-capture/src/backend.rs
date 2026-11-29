@@ -69,6 +69,11 @@ pub trait Camera: Send {
     fn set_aperture(&mut self, _f_number: u64) -> Result<()> {
         bail!("Remote aperture control is not supported by this camera backend")
     }
+    /// H26: the pixel-shift interval, as the camera's 0xd23b value (65535 is
+    /// its shortest, otherwise seconds).
+    fn set_pixel_shift_interval(&mut self, _interval: u64) -> Result<()> {
+        bail!("This camera backend cannot set the pixel-shift interval")
+    }
     /// Every property the camera reports, for diagnostics (H31): code, type,
     /// writable, enabled, value and allowed values. Reads only.
     fn camera_properties(&mut self) -> Result<Value> {
@@ -128,6 +133,18 @@ pub trait Camera: Send {
 
 pub fn property(status: &Value, name: &str) -> Option<u64> {
     status.get("properties")?.get(name)?.get("value")?.as_u64()
+}
+
+/// A text property (H29: `LensName`, `BodyFirmware`), when the camera
+/// reports one that is not empty.
+pub fn property_text<'a>(status: &'a Value, name: &str) -> Option<&'a str> {
+    status
+        .get("properties")?
+        .get(name)?
+        .get("value")?
+        .as_str()
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
 }
 
 pub struct Native {
@@ -473,6 +490,18 @@ impl Camera for Native {
         );
         Ok(())
     }
+    fn set_pixel_shift_interval(&mut self, interval: u64) -> Result<()> {
+        ensure!(
+            self.group_stream() && self.hello["interval_protocol"] == 1,
+            "This Pi bridge predates the pixel-shift interval; install the matching bridge"
+        );
+        let status = self.call(&format!("interval\t{interval}"), 20)?;
+        ensure!(
+            property(&status, "PixelShiftInterval") == Some(interval),
+            "The pixel-shift interval did not read back"
+        );
+        Ok(())
+    }
     fn camera_properties(&mut self) -> Result<Value> {
         ensure!(
             self.hello["dump_protocol"] == 1,
@@ -604,12 +633,20 @@ const DEMO_F_NUMBERS: [u64; 19] = [
     3600, 4000, 4500,
 ];
 
+/// The simulator's pixel-shift intervals: the A7CR's list (census,
+/// 2026-11-28), shortest first.
+const DEMO_INTERVALS: [u64; 9] = [65535, 1, 2, 3, 4, 5, 10, 15, 30];
+
 /// Explicit simulator; never selected as a fallback for a failed camera.
 pub struct Demo {
     pub shots: usize,
     pub iso: u64,
     pub shutter: u64,
     pub f_number: u64,
+    /// The pixel-shift interval (0xd23b): 65535 is the camera's shortest.
+    pub interval: u64,
+    /// The lens the simulated camera reports (H29).
+    pub lens: String,
     pub position: u16,
     pub frame: u64,
     pub remaining: u64,
@@ -630,6 +667,8 @@ impl Default for Demo {
             iso: 100,
             shutter: (1 << 16) | 5,
             f_number: 560,
+            interval: 65535,
+            lens: "Simulated macro lens".into(),
             position: 60627,
             frame: 0,
             remaining: 9000,
@@ -671,6 +710,18 @@ impl Camera for Demo {
             "FNumber".into(),
             json!({"value":self.f_number,"readable":true,"writable":true,"allowed":DEMO_F_NUMBERS}),
         );
+        props.insert(
+            "LensName".into(),
+            json!({"value":self.lens,"readable":true,"writable":false}),
+        );
+        props.insert(
+            "BodyFirmware".into(),
+            json!({"value":"0.00","readable":true,"writable":false}),
+        );
+        props.insert(
+            "PixelShiftInterval".into(),
+            json!({"value":self.interval,"readable":true,"writable":true,"allowed":DEMO_INTERVALS}),
+        );
         Ok(
             json!({"model":"Simulator","properties":props,"pixel_shift_shots":self.shots,"pixel_shift_options":[1,4,16]}),
         )
@@ -689,6 +740,14 @@ impl Camera for Demo {
             "Unsupported simulated aperture"
         );
         self.f_number = f_number;
+        Ok(())
+    }
+    fn set_pixel_shift_interval(&mut self, interval: u64) -> Result<()> {
+        ensure!(
+            DEMO_INTERVALS.contains(&interval),
+            "Unsupported simulated interval"
+        );
+        self.interval = interval;
         Ok(())
     }
     fn camera_properties(&mut self) -> Result<Value> {
