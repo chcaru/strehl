@@ -26,6 +26,16 @@ recorded with the machine's CPU load sampled for 6 s before each render; they ar
 evidence only when that load is low (AGENTS.md: record host load for timings). The
 TIFFs are deleted after reading unless --keep: they are about 0.5 GB a render.
 
+Then red's and blue's placement against green on each arm's full linear master
+(phase correlation over 0.03-0.32 cycles/px on subject tiles whose correlation peak
+clears --min-peak, a perfect match reading 1; an unrelated tile read 0.046), the
+median and p90 offset and the median by distance from the centre. Each run checks
+the estimator: green against itself, and two planted shifts (in synthetic tests it
+recovered 0.25/-0.40 px as 0.22/-0.37 and 1.50/0.75 as 1.50/0.78: a bias of a few
+hundredths toward whole pixels). Colour content that differs between channels at an
+edge also moves the estimate; compare arms, not absolute values. --reuse scores
+TIFFs kept by an earlier --keep run.
+
 Blind spots (project notes): "signal" also counts sensor pattern and anything else
 the halves share; content sharp in one plane only differs between the halves and
 reads as noise. One stack is one subject: name the stack in what you conclude.
@@ -163,6 +173,91 @@ def compare(a, b, control_limit):
             'control': control, 'control_passed': all(c['pass'] for c in control), 'bands': bands}
 
 
+REG_BAND = (0.03, 0.32)
+reg_mask = (radius >= REG_BAND[0]) & (radius < REG_BAND[1])
+
+
+def offset(a, b):
+    """Where `b`'s structure lies against `a`'s, (dy, dx) in px, and the peak height: phase
+    correlation limited to REG_BAND, the peak refined by a parabola on each axis."""
+    fa = np.fft.fft2((a - a.mean()) * window)
+    fb = np.fft.fft2((b - b.mean()) * window)
+    r = np.conj(fa) * fb
+    r = np.where(reg_mask, r / (np.abs(r) + 1e-20), 0)
+    c = np.fft.ifft2(r).real
+    c *= T * T / max(int(reg_mask.sum()), 1)  # a perfect match reads 1
+    y, x = np.unravel_index(int(np.argmax(c)), c.shape)
+
+    def refine(m, p, n):
+        d = m - 2 * p + n
+        return 0.0 if d >= 0 else 0.5 * (m - n) / d
+
+    dy = y + refine(c[y - 1, x], c[y, x], c[(y + 1) % T, x])
+    dx = x + refine(c[y, x - 1], c[y, x], c[y, (x + 1) % T])
+    wrap = lambda v: v - T if v > T / 2 else v  # noqa: E731
+    return wrap(dy), wrap(dx), float(c[y, x])
+
+
+def fourier_shift(tile, dy, dx):
+    f = np.fft.fft2(tile)
+    return np.fft.ifft2(f * np.exp(-2j * np.pi * (fy * dy + fx * dx))).real.astype(np.float32)
+
+
+def registration(out, label, min_peak):
+    """Red's and blue's placement against green, on the full render's linear master (the
+    cross-channel check the half-stack instrument cannot make: it scores each channel
+    against itself). Subject tiles (as `compare` picks them) whose correlation peak
+    clears `min_peak`; by distance from the image centre in thirds of the half-diagonal,
+    since lateral colour grows with it. Exercised every run: green against itself must
+    read 0, and a known shift planted in a green tile must come back."""
+    m = tifffile.imread(out / f'{label}-master.tiff')
+    h, w = m.shape[:2]
+    planes = [np.ascontiguousarray(m[..., c], dtype=np.float32) for c in range(3)]
+    del m
+    g = planes[1]
+    means = []
+    for y in range(0, h - T + 1, T):
+        for x in range(0, w - T + 1, T):
+            t = g[y:y + T, x:x + T]
+            means.append((y, x, float(t.mean()), float(t.max())))
+    mean = np.array([v[2] for v in means])
+    peak = np.array([v[3] for v in means])
+    keep = (mean > np.median(mean)) & (peak < 0.8 * peak.max())
+    half_diag = float(np.hypot(h / 2, w / 2))
+    rows = {'red': [], 'blue': []}
+    check = None
+    for (y, x, _, _), k in zip(means, keep):
+        if not k:
+            continue
+        tg = g[y:y + T, x:x + T]
+        if check is None:
+            self_dy, self_dx, _ = offset(tg, tg)
+            planted = [(0.25, -0.4), (1.5, 0.75)]
+            back = [offset(tg, fourier_shift(tg, *s))[:2] for s in planted]
+            check = {'green_vs_green_px': [round(float(self_dy), 4), round(float(self_dx), 4)],
+                     'planted_px': planted, 'recovered_px': [[round(float(a), 3), round(float(b), 3)] for a, b in back]}
+        r = float(np.hypot(y + T / 2 - h / 2, x + T / 2 - w / 2)) / half_diag
+        for name, ch in (('red', 0), ('blue', 2)):
+            dy, dx, p = offset(tg, planes[ch][y:y + T, x:x + T])
+            if p >= min_peak:
+                rows[name].append((r, dy, dx))
+    result = {'tiles_considered': int(keep.sum()), 'min_peak': min_peak, 'self_check': check}
+    for name, v in rows.items():
+        if not v:
+            result[name] = None
+            continue
+        a = np.array(v)
+        mag = np.hypot(a[:, 1], a[:, 2])
+        thirds = []
+        for lo, hi in ((0, 1 / 3), (1 / 3, 2 / 3), (2 / 3, 1.01)):
+            s = (a[:, 0] >= lo) & (a[:, 0] < hi)
+            thirds.append(round(float(np.median(mag[s])), 3) if s.sum() >= 5 else None)
+        result[name] = {'tiles': len(v), 'median_px': round(float(np.median(mag)), 3),
+                        'p90_px': round(float(np.percentile(mag, 90)), 3),
+                        'median_by_radius_third_px': thirds}
+    return result
+
+
 def markdown(report):
     lines = [f"# {report['stack']}", '', f"Switches: {', '.join(report['switches'])}", '']
     for fold, r in report['folds'].items():
@@ -174,6 +269,20 @@ def markdown(report):
             lines += ['', f"### {channel}", '', f"Flat-ground control ({c['ground_tiles']} tiles): "
                           f"{'passed' if c['control_passed'] else 'FAILED: comparison refused'}", '']
             lines += channel_table(c)
+        reg = r.get('registration')
+        if reg:
+            lines += ['', '### Red and blue against green (full render)', '',
+                      f"Self-check: green against green {reg['default']['self_check']['green_vs_green_px']} px; "
+                      f"planted {reg['default']['self_check']['planted_px']}, recovered "
+                      f"{reg['default']['self_check']['recovered_px']}.", '',
+                      '| Arm | Channel | Tiles | Median px | p90 px | Median by radius third (centre to corner) |',
+                      '| --- | --- | --- | --- | --- | --- |']
+            for arm in ('default', 'switch'):
+                for ch in ('red', 'blue'):
+                    v = reg[arm][ch]
+                    lines.append(f"| {arm} | {ch} | " + ('no tiles | | | |' if v is None else
+                                 f"{v['tiles']} | {v['median_px']} | {v['p90_px']} | "
+                                 f"{v['median_by_radius_third_px']} |"))
     return '\n'.join(lines) + '\n'
 
 
@@ -201,6 +310,10 @@ def main():
     ap.add_argument('--keep', action='store_true', help='keep the TIFFs')
     ap.add_argument('--shared-cache', action='store_true')
     ap.add_argument('--control-limit', type=float, default=0.5)
+    ap.add_argument('--min-peak', type=float, default=0.15,
+                    help='phase-correlation peak a tile needs for the red/blue placement')
+    ap.add_argument('--reuse', action='store_true',
+                    help='score TIFFs already in --out (kept with --keep) instead of rendering')
     a = ap.parse_args()
     switches = dict(s.split('=', 1) for s in a.switch)
     assert a.cli.is_file(), a.cli
@@ -216,11 +329,13 @@ def main():
                 if parity:
                     env['STREHL_FRAME_PARITY'] = parity
                 label = f'{fold}-{arm}' + ('' if part == 'full' else f'-{part}')
-                timings.append(render(a.cli, a.stack, a.out, label, env, cache))
+                if not a.reuse:
+                    timings.append(render(a.cli, a.stack, a.out, label, env, cache))
         comparison = {name: compare(halves(a.out, f'{fold}-default', ch), halves(a.out, f'{fold}-switch', ch),
                                     a.control_limit)
                       for name, ch in (('red', 0), ('green', 1), ('blue', 2))}
-        report['folds'][fold] = {'timings': timings, 'comparison': comparison}
+        reg = {arm: registration(a.out, f'{fold}-{arm}', a.min_peak) for arm in ('default', 'switch')}
+        report['folds'][fold] = {'timings': timings, 'comparison': comparison, 'registration': reg}
         if not a.keep:
             for p in a.out.glob(f'{fold}-*.tiff'):
                 p.unlink()
