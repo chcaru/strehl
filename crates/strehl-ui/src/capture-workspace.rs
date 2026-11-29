@@ -1209,6 +1209,21 @@ impl CaptureWorkspace {
     pub fn calibrate_searching(&mut self) -> anyhow::Result<()> {
         self.start_pass(None, true)
     }
+    /// The review card's Accept all (U11), for the agent interface: each
+    /// value the card names as differing goes to the host.
+    pub fn accept_calibration(&mut self) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        anyhow::ensure!(
+            self.pass.stage_name() == "done" && self.pass.facts.survey.is_some(),
+            "No finished calibration to accept"
+        );
+        self.apply_plan(&s, plan::PlanIntent::TakeAllCalibrated);
+        Ok(())
+    }
     fn start_pass(&mut self, at: Option<u16>, search: bool) -> anyhow::Result<()> {
         let s = self
             .connection

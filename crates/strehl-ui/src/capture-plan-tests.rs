@@ -125,6 +125,125 @@ fn the_step_table_reads_the_host_rules() {
     assert_eq!(rows[1].bytes, worst_bytes(&fresh, 384));
 }
 
+/// U11: a finished calibration's card says the plan in one line and names
+/// each held value that differs (W2's case: the marks of an earlier staging
+/// beside a new step and shutter); once the plan matches, nothing differs.
+#[test]
+fn the_review_card_names_what_the_plan_holds_against_the_calibration() {
+    let s = snapshot(ready());
+    let blockers = [];
+    let mut i = inputs(&s, &blockers);
+    assert_eq!(review_card(&i), None, "no pass has run");
+    i.pass.stage = "done";
+    assert_eq!(review_card(&i), None, "a pass that gave nothing");
+    i.pass.values = super::super::measure::Calibrated {
+        bounds: Some((56_791, 59_903)),
+        step: Some(14),
+        shutter: Some(65546),
+    };
+    let card = review_card(&i).unwrap();
+    let fields: Vec<&str> = card.differs.iter().map(|d| d.field).collect();
+    assert_eq!(fields, ["bounds", "step", "exposure"]);
+    assert_eq!(card.differs[0].held, "37,100 \u{2013} 37,764");
+    assert_eq!(card.differs[0].calibrated, "56,791 \u{2013} 59,903");
+    assert_eq!(card.differs[1].held, "7");
+    let planes = plane_count(56_791, 59_903, 14);
+    assert!(
+        card.plan.starts_with(&format!(
+            "56,791 \u{2013} 59,903 \u{b7} step 14: {planes} planes, "
+        )),
+        "{}",
+        card.plan
+    );
+    let bytes = 65_000_000 * (planes as u64 * 4);
+    assert!(
+        card.plan.contains(&style::gigabytes(bytes)),
+        "{}",
+        card.plan
+    );
+    assert!(
+        card.plan
+            .ends_with(&format!(" \u{b7} {} ISO 100", style::shutter_label(65546)))
+    );
+    assert_eq!(card.highlight, None);
+    // The plan as the calibration gives it: nothing held against it.
+    let mut taken = ready();
+    taken["plan"]["start"] = json!(56_791);
+    taken["plan"]["end"] = json!(59_903);
+    taken["exposure"]["shutter"] = json!(65546);
+    taken["plan"]["highlight"] =
+        json!({"shutter":65546,"every":2,"first_plane":1,"last_plane":223,"shots":4});
+    let s = snapshot(taken);
+    let mut i = inputs(&s, &blockers);
+    i.step = 14;
+    i.pass.stage = "done";
+    i.pass.values = super::super::measure::Calibrated {
+        bounds: Some((56_791, 59_903)),
+        step: Some(14),
+        shutter: Some(65546),
+    };
+    let card = review_card(&i).unwrap();
+    assert!(card.differs.is_empty(), "{:?}", card.differs);
+    assert_eq!(
+        card.highlight.as_deref(),
+        Some(
+            format!(
+                "Highlight groups every 2 planes at {}",
+                style::shutter_label(65546)
+            )
+            .as_str()
+        )
+    );
+    // Marks unset: the range is "not marked", not a range of zeros.
+    let mut unmarked = ready();
+    unmarked["start_set"] = json!(false);
+    let s = snapshot(unmarked);
+    let mut i = inputs(&s, &blockers);
+    i.pass.stage = "done";
+    i.pass.values.bounds = Some((56_791, 59_903));
+    assert_eq!(review_card(&i).unwrap().differs[0].held, "not marked");
+}
+
+/// U11: marks that already hold the in-focus range are not a difference,
+/// and the card's plan keeps them (Accept all would not move them).
+#[test]
+fn marks_that_fit_the_in_focus_range_stay_on_the_card() {
+    let s = snapshot(ready());
+    let blockers = [];
+    let mut i = inputs(&s, &blockers);
+    i.calibration.result = json!({"width":45.0,"suggested_step":6,"survey":{"depth":{
+        "in_focus_first":37112.0,"in_focus_last":37758.0,
+        "suggested_start":37087,"suggested_end":37783}}});
+    i.pass.stage = "done";
+    i.pass.values = super::super::measure::Calibrated {
+        bounds: Some((37_087, 37_783)),
+        step: Some(6),
+        shutter: Some(65544),
+    };
+    assert_eq!(
+        differing(&s, 7, &i.calibration.result, i.pass.values),
+        ["step"]
+    );
+    let card = review_card(&i).unwrap();
+    assert_eq!(card.differs.len(), 1);
+    let planes = plane_count(37_100, 37_764, 6);
+    assert!(
+        card.plan.starts_with(&format!(
+            "37,100 \u{2013} 37,764 \u{b7} step 6: {planes} planes"
+        )),
+        "{}",
+        card.plan
+    );
+    // Marks short of the in-focus range are a difference.
+    let mut short = ready();
+    short["plan"]["end"] = json!(37_500);
+    let s = snapshot(short);
+    assert_eq!(
+        differing(&s, 6, &i.calibration.result, i.pass.values),
+        ["bounds"]
+    );
+}
+
 /// The table's plane counts are exactly the host's `Plan::positions()`.
 #[test]
 fn plane_counts_match_the_hosts_positions() {

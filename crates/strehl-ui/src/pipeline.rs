@@ -427,6 +427,13 @@ pub struct PipelineProgress {
     pub(crate) optical_restore: Option<OpticalRestore>,
     /// Whether the highlight groups were used (`event=highlights`).
     pub(crate) highlights: Option<HighlightUse>,
+    /// Whether the lateral-colour refinement went into the render, and the
+    /// engine's words for what it did (Q40: "NOT APPLIED" reached only the
+    /// log).
+    pub(crate) fringe: Option<(bool, String)>,
+    /// The render's summary lines, in [`SUMMARY_LINES`] order, the last
+    /// pass's value of each (U29: a saved render's Activity showed nothing).
+    pub(crate) summary: Vec<(&'static str, String)>,
     pub events: VecDeque<PipelineEvent>,
     pending: String,
     discarding_line: bool,
@@ -504,6 +511,37 @@ impl PipelineProgress {
         }
     }
 
+    /// Keep a summary line's latest value. The lateral-colour preview's
+    /// lines never reach here (`line` skips them), so a later pass's value
+    /// replaces only an earlier full pass's.
+    fn summarise(&mut self, key: &str, value: &str) {
+        let Some(&(_, label)) = SUMMARY_LINES.iter().find(|(k, _)| *k == key) else {
+            return;
+        };
+        // The engine prints a line per refused highlight plane; the summary
+        // keeps its closing count.
+        if key == "highlights" && !value.contains(" planes fused") {
+            return;
+        }
+        let value: String = value.chars().take(400).collect();
+        match self.summary.iter_mut().find(|(l, _)| *l == label) {
+            Some(entry) => entry.1 = value,
+            None => {
+                self.summary.push((label, value));
+                let order = |l: &str| SUMMARY_LINES.iter().position(|(_, x)| *x == l);
+                self.summary.sort_by_key(|(l, _)| order(l));
+            }
+        }
+    }
+
+    /// The summary as text, for Copy.
+    pub(crate) fn summary_text(&self) -> String {
+        self.summary
+            .iter()
+            .map(|(label, value)| format!("{label}: {value}\n"))
+            .collect()
+    }
+
     fn record(&mut self, detail: String) {
         if self
             .events
@@ -537,6 +575,9 @@ impl PipelineProgress {
         if let Some(rest) = line.strip_prefix("CA refinement") {
             let value = rest.trim_start().trim_start_matches(':').trim();
             self.ca_preview = value.starts_with("PREVIEW");
+            if let Some(fringe) = fringe_state(value) {
+                self.fringe = Some(fringe);
+            }
             self.record(if self.ca_preview {
                 "Fringe refinement · measuring a quick preview of the stack".to_string()
             } else {
@@ -545,6 +586,21 @@ impl PipelineProgress {
             return;
         }
         if self.ca_preview {
+            return;
+        }
+        // The measured fit's verdict follows on its own indented line.
+        if let Some(rest) = line.strip_prefix("NOT APPLIED -- beyond the bounds") {
+            self.fringe = Some((
+                false,
+                format!(
+                    "Measured beyond the bounds {}; rendered with the lens profile alone",
+                    rest.trim()
+                ),
+            ));
+            return;
+        }
+        if line.starts_with("APPLIED on top of the profile") {
+            self.fringe = Some((true, "Measured on this stack and applied".into()));
             return;
         }
         if line.starts_with("align: track prior ") {
@@ -559,6 +615,7 @@ impl PipelineProgress {
         if value.is_empty() {
             return;
         }
+        self.summarise(key, value);
         let observation = match key {
             "camera" => {
                 self.observed_stages.insert(Stage::Preparing);
@@ -1363,6 +1420,45 @@ fn coverage_plan(text: &str) -> Option<CoveragePlan> {
     })
 }
 
+/// The render log's summary lines (engine key, label shown), in the order
+/// shown: what ran, on what, how long each stage took and what was reused.
+pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
+    ("build", "Build"),
+    ("frames", "Frames"),
+    ("alignment", "Alignment"),
+    ("gpu fold", "GPU fold"),
+    ("decode ahead", "Decoding"),
+    ("file reads", "File reads"),
+    ("archive checks", "Archive checks"),
+    ("group journal", "Four-shot journal"),
+    ("highlights", "Highlights"),
+    ("folded", "Fold"),
+    ("collapse+write", "Collapse and write"),
+    ("total", "Total"),
+];
+
+/// The lateral-colour refinement's state from a `CA refinement :` line, when
+/// the line decides it (a measured fit waits for its APPLIED line).
+fn fringe_state(value: &str) -> Option<(bool, String)> {
+    if value.starts_with("NOT APPLIED") {
+        return Some((
+            false,
+            "Not applied: the quick preview gave no fit; rendered with the lens profile alone"
+                .into(),
+        ));
+    }
+    if value.starts_with("REUSED -- the earlier render applied none") {
+        return Some((
+            false,
+            "Not applied: reused from an earlier render that applied none".into(),
+        ));
+    }
+    if value.starts_with("REUSED from the earlier render") {
+        return Some((true, "Reused from the earlier render of this stack".into()));
+    }
+    None
+}
+
 fn leading_usize(text: &str) -> Option<usize> {
     text.split_whitespace().next()?.parse().ok()
 }
@@ -1463,6 +1559,106 @@ mod tests {
         progress.ingest("STREHL_UI_PROGRESS event=source-repair region=1 regions=2 first=80 last=80 index=80 completed=0 accepted=0 total=1 state=started\n");
         assert_eq!(progress.source_repair.unwrap().region, 1);
         assert!(!progress.source_repair.unwrap().finished);
+    }
+
+    /// Q40: whether the lateral-colour refinement went into the render, from
+    /// each of the engine's outcomes (lines as `merge_cmd.rs` prints them).
+    #[test]
+    fn the_fringe_refinement_outcome_is_read_from_the_log() {
+        let state = |log: &str| {
+            let mut progress = PipelineProgress::default();
+            progress.ingest("CA refinement   : PREVIEW pass over every 8th of 1548 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)\n");
+            progress.ingest(log);
+            progress.fringe
+        };
+        let applied = state(
+            "CA refinement   : measured red t (+0.058, -0.064) px, scale +366.5 ppm (268 of 272 tiles, rms 0.122 px)\n                  measured blue t (+0.010, -0.020) px, scale -120.0 ppm (268 of 272 tiles, rms 0.130 px)\n                  APPLIED on top of the profile for the render below\n                  exact red 0.0003665 0.058 -0.064 blue -0.00012 0.01 -0.02 (scale, tx, ty)\n",
+        );
+        assert!(applied.is_some_and(|(on, _)| on));
+        let bounds = state(
+            "CA refinement   : measured red t (+2.0, 0.0) px, scale +9000.0 ppm (1 of 1 tiles, rms 0.1 px)\n                  measured blue t (+0.0, 0.0) px, scale +0.0 ppm (1 of 1 tiles, rms 0.1 px)\n                  NOT APPLIED -- beyond the bounds (2000 ppm, 1.5 px)\n",
+        )
+        .unwrap();
+        assert!(!bounds.0 && bounds.1.contains("(2000 ppm, 1.5 px)"));
+        let none = state("CA refinement   : NOT APPLIED -- the preview gave no fit (too little structure, or an output mode the preview cannot measure); rendering with the profile alone\n").unwrap();
+        assert!(!none.0 && none.1.contains("no fit"));
+        let mut reused = PipelineProgress::default();
+        reused
+            .ingest("CA refinement   : REUSED from the earlier render (exact); no preview pass\n");
+        assert!(reused.fringe.as_ref().is_some_and(|(on, _)| *on));
+        reused.ingest(
+            "CA refinement   : REUSED -- the earlier render applied none; no preview pass\n",
+        );
+        assert!(reused.fringe.as_ref().is_some_and(|(on, _)| !*on));
+        // A measured fit with no verdict line yet decides nothing, and a
+        // render that never refined (refine-ca off) has no row.
+        assert_eq!(
+            state(
+                "CA refinement   : measured red t (+0.1, 0.0) px, scale +1.0 ppm (9 of 9 tiles, rms 0.1 px)\n"
+            ),
+            None
+        );
+        assert_eq!(PipelineProgress::default().fringe, None);
+    }
+
+    /// U29: a saved render's summary, the full pass's values and not the
+    /// lateral-colour preview's (lines from the 2026-11-26 dragonfly's log).
+    #[test]
+    fn the_summary_keeps_the_full_pass_not_the_preview() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "build           : strehl 0.1.0-alpha.6 (desktop-91cc19f0619a9ac4)\n\
+             alignment      : 501 of 1008 pairs from the edge journal (3.4 s)\n\
+             CA refinement   : PREVIEW pass over every 8th of 952 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)\n\
+             frames          : 151 from D:\\StrehlCaptures\\stack  (first decode 0.02 s)\n\
+             folded          : 19 / 151 frames in 12.0 s (0.63 s per frame, 32 execution threads)\n\
+             total           : 13.1 s\n\
+             CA refinement   : measured red t (+0.106, -0.090) px, scale +145.4 ppm (488 of 497 tiles, rms 0.205 px)\n\
+             frames          : 151 from D:\\StrehlCaptures\\stack  (first decode 0.03 s)\n\
+             alignment       : ON (sidecar), reference frame 75, 151 placed / 0 refused, 0.0 s\n\
+             gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold\n\
+             highlights      : plane 1: its exposure ratio was refused: only 0 patches are well exposed in both groups (need 12); this plane is the base exposure alone\n\
+             group journal   : 151 measurements reused, 0 measured and kept\n\
+             highlights      : 132 planes fused, 19 the base exposure alone; 4.1 s\n\
+             folded          : 151 / 151 frames in 20.2 s (0.13 s per frame, 32 execution threads)\n\
+             collapse+write  : 3.0 s\n\
+             total           : 27.7 s\n",
+        );
+        let get = |label: &str| {
+            progress
+                .summary
+                .iter()
+                .find(|(l, _)| *l == label)
+                .map(|(_, v)| v.as_str())
+        };
+        assert_eq!(
+            get("Fold"),
+            Some("151 / 151 frames in 20.2 s (0.13 s per frame, 32 execution threads)")
+        );
+        assert_eq!(get("Total"), Some("27.7 s"));
+        assert!(get("Alignment").is_some_and(|v| v.starts_with("ON (sidecar)")));
+        assert!(get("Highlights").is_some_and(|v| v.starts_with("132 planes fused")));
+        assert!(get("Frames").is_some_and(|v| v.ends_with("(first decode 0.03 s)")));
+        let order: Vec<&str> = progress.summary.iter().map(|(l, _)| *l).collect();
+        assert_eq!(
+            order,
+            [
+                "Build",
+                "Frames",
+                "Alignment",
+                "GPU fold",
+                "Four-shot journal",
+                "Highlights",
+                "Fold",
+                "Collapse and write",
+                "Total"
+            ]
+        );
+        assert!(
+            progress
+                .summary_text()
+                .starts_with("Build: strehl 0.1.0-alpha.6")
+        );
     }
 
     /// Q29: the four-shot banner and the per-plane demotions of a render log

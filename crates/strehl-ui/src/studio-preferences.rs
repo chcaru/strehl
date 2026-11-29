@@ -37,6 +37,90 @@ pub(crate) struct StudioPrefs {
     pub artist: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub copyright: String,
+    /// Where the window was when Strehl last closed (U55: every launch
+    /// opened at 1440 x 940 wherever the system put it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<WindowPlace>,
+}
+
+/// The smallest window the shell lays out.
+pub(crate) const WINDOW_MIN: [f32; 2] = [1060.0, 720.0];
+pub(crate) const WINDOW_DEFAULT: [f32; 2] = [1440.0, 940.0];
+
+/// The window's last normal (not maximised) place in points, whether it
+/// was maximised, and the display scale it was measured at.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub(crate) struct WindowPlace {
+    pub x: f32,
+    pub y: f32,
+    pub width: f32,
+    pub height: f32,
+    #[serde(default)]
+    pub maximized: bool,
+    #[serde(default = "unit_scale")]
+    pub scale: f32,
+}
+fn unit_scale() -> f32 {
+    1.0
+}
+impl WindowPlace {
+    fn sanitized(self) -> Option<Self> {
+        let finite = [self.x, self.y, self.width, self.height, self.scale]
+            .iter()
+            .all(|v| v.is_finite());
+        (finite
+            && self.x.abs() < 65_536.0
+            && self.y.abs() < 65_536.0
+            && self.scale > 0.25
+            && self.scale <= 8.0)
+            .then(|| Self {
+                width: self.width.clamp(WINDOW_MIN[0], 16_384.0),
+                height: self.height.clamp(WINDOW_MIN[1], 16_384.0),
+                ..self
+            })
+    }
+    /// The strip along the window's top, in physical pixels: what has to be
+    /// on a screen for the owner to drag the window back.
+    pub(crate) fn title_strip(&self) -> [i32; 4] {
+        let s = self.scale;
+        [
+            (self.x * s) as i32,
+            (self.y * s) as i32,
+            ((self.x + self.width) * s) as i32,
+            ((self.y + 40.0) * s) as i32,
+        ]
+    }
+}
+
+/// The saved place to open the window at, if its title strip is still on
+/// a connected display (a monitor unplugged since must not strand it).
+pub(crate) fn startup_window(catalog: Option<&Path>) -> Option<WindowPlace> {
+    let place = load(catalog.map(path_beside).as_deref()).window?;
+    on_a_display(place.title_strip()).then_some(place)
+}
+
+#[cfg(windows)]
+fn on_a_display([left, top, right, bottom]: [i32; 4]) -> bool {
+    use windows_sys::Win32::{
+        Foundation::RECT,
+        Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromRect},
+    };
+    let rect = RECT {
+        left,
+        top,
+        right,
+        bottom,
+    };
+    // SAFETY: `rect` is a valid RECT for the duration of the call, and
+    // MonitorFromRect only reads it; a null handle means no display.
+    let monitor = unsafe { MonitorFromRect(&rect, MONITOR_DEFAULTTONULL) };
+    monitor as usize != 0
+}
+
+#[cfg(not(windows))]
+fn on_a_display(_: [i32; 4]) -> bool {
+    // No display query here: the system places the window.
+    false
 }
 impl Default for StudioPrefs {
     fn default() -> Self {
@@ -49,6 +133,7 @@ impl Default for StudioPrefs {
             quiet: true,
             artist: String::new(),
             copyright: String::new(),
+            window: None,
         }
     }
 }
@@ -64,6 +149,7 @@ impl StudioPrefs {
         }
         self.artist = export_line(&self.artist, MAX_ARTIST_BYTES);
         self.copyright = export_line(&self.copyright, MAX_COPYRIGHT_BYTES);
+        self.window = self.window.and_then(WindowPlace::sanitized);
         self
     }
 }
@@ -125,6 +211,14 @@ mod tests {
             quiet: false,
             artist: "Chris Caruso".into(),
             copyright: "© 2026 Chris Caruso".into(),
+            window: Some(WindowPlace {
+                x: -1900.0,
+                y: 40.0,
+                width: 1600.0,
+                height: 1000.0,
+                maximized: true,
+                scale: 1.5,
+            }),
         };
         save(&path, &prefs).unwrap();
         assert_eq!(load(Some(&path)), prefs);
@@ -160,5 +254,40 @@ mod tests {
         std::fs::write(&path, b"not json").unwrap();
         assert_eq!(load(Some(&path)), StudioPrefs::default());
         assert_eq!(load(None), StudioPrefs::default());
+    }
+
+    /// U55: a saved window place is kept within the shell's limits, a
+    /// broken one is dropped, and a place on no display is not restored.
+    #[test]
+    fn the_window_place_is_sanitized_and_checked_against_the_displays() {
+        let directory = tempfile::tempdir().unwrap();
+        let catalog = directory.path().join("projects.json");
+        let path = path_beside(&catalog);
+        std::fs::write(
+            &path,
+            br#"{"window":{"x":100,"y":50,"width":200,"height":99999}}"#,
+        )
+        .unwrap();
+        let place = load(Some(&path)).window.unwrap();
+        assert_eq!([place.width, place.height], [WINDOW_MIN[0], 16_384.0]);
+        assert_eq!(place.scale, 1.0, "an older file without a scale");
+        assert!(!place.maximized);
+        assert_eq!(place.title_strip(), [100, 50, 1160, 90]);
+        for broken in [
+            r#"{"window":{"x":1e9,"y":0,"width":1440,"height":940}}"#,
+            r#"{"window":{"x":0,"y":0,"width":1440,"height":940,"scale":0}}"#,
+        ] {
+            std::fs::write(&path, broken).unwrap();
+            assert_eq!(load(Some(&path)).window, None, "{broken}");
+        }
+        // Far beyond any display: kept in the file, not used to open.
+        std::fs::write(
+            &path,
+            br#"{"window":{"x":60000,"y":60000,"width":1440,"height":940}}"#,
+        )
+        .unwrap();
+        assert!(load(Some(&path)).window.is_some());
+        assert_eq!(startup_window(Some(&catalog)), None);
+        assert_eq!(startup_window(None), None);
     }
 }

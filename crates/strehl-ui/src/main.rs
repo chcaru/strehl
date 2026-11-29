@@ -678,13 +678,36 @@ fn main() -> eframe::Result {
             }
         }
     }
+    // Open where the window was last closed (U55), unless the launch asks
+    // for a size (automation and screenshots) or that place is on no display.
+    let place = launch
+        .size
+        .is_none()
+        .then(|| {
+            studio_preferences::startup_window(
+                launch
+                    .catalog
+                    .clone()
+                    .or_else(workspace_history::default_path)
+                    .as_deref(),
+            )
+        })
+        .flatten();
+    let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_inner_size(launch.size.unwrap_or_else(|| {
+            place.map_or(studio_preferences::WINDOW_DEFAULT, |p| [p.width, p.height])
+        }))
+        .with_min_inner_size(studio_preferences::WINDOW_MIN)
+        .with_decorations(false)
+        .with_icon(ui_icon::application_icon())
+        .with_title("Strehl");
+    if let Some(place) = place {
+        viewport = viewport
+            .with_position([place.x, place.y])
+            .with_maximized(place.maximized);
+    }
     let options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
-            .with_inner_size(launch.size.unwrap_or([1440.0, 940.0]))
-            .with_min_inner_size([1060.0, 720.0])
-            .with_decorations(false)
-            .with_icon(ui_icon::application_icon())
-            .with_title("Strehl"),
+        viewport,
         renderer: eframe::Renderer::Wgpu,
         // Keep at most one presentation in flight: camera inspection should
         // follow the newest pointer position without a queue of stale views.

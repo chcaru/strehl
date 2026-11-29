@@ -163,6 +163,14 @@ waiting work with phase, counts and time left, the recent history, and
 `queue_paused`. A queue restored after a restart waits for `resume_queue`;
 `start_stack` still answers as before and is refused while a stack runs.
 
+The snapshot's `diagnostics.checks` lists the Stack tab's Checks for the render on
+screen, live or reopened from its saved log: each row's `title`, `fact` and `mark`
+(`fine`, `look`, `failed`, `not_yet`, or `fact` for a row with no threshold). It is
+the machine-readable account of what the render gave up: planes stacked from one
+shot, the alignment's held-out error against the engine's 4 px line, restoration
+from a stand-in fit, highlight groups not used, the lateral-colour refinement not
+applied, and a field of view that may be black where no frame reaches.
+
 Imports are constrained to explicit grants. Commands do not grant arbitrary
 filesystem access. Metadata cannot accept an arbitrary source or output path.
 Exports use the configured destination and do not overwrite existing files.
@@ -278,7 +286,11 @@ calibration (`survey_kept`); `pin_core_sample` with a `column` and `row` of the
 survey's 64 px tile grid reads that tile's core sample from them
 (`capture.tools.calibration.core_sample`: the tile, its focus, the three frames' focus
 and its contrast curve). `resume_calibration` runs a stopped pass's remaining stages
-from the light's wait on.
+from the light's wait on. `search_whole_travel` runs the pass after a search of the
+lens's whole travel, 1,200 units apart, for a subject re-staged since the marks (about
+a minute more). `accept_calibration` takes each value a finished pass gives (range, step,
+shutter) that differs from the plan, as the review card's Accept all does; marks that
+already fit the measured in-focus range stay.
 
 `calibrate_step` (with the start and end marked and the camera idle) takes
 single RAWs across the marked range and measures how far detail stays sharp: on a

@@ -146,6 +146,10 @@ pub(crate) enum PlanIntent {
     /// Take the calibration's value for one held field ("bounds", "step",
     /// "exposure"): it is no longer held.
     TakeCalibrated(&'static str),
+    /// The review card's Accept all (U11): each value the card names as
+    /// differing from the calibration's ([`differing`]); marks that already
+    /// fit the in-focus range stay.
+    TakeAllCalibrated,
     /// A calibration whose sweep is centred here: past the end the subject
     /// still reached.
     SearchFurther(u16),
@@ -228,6 +232,8 @@ pub(crate) struct PlanView {
     pub guide: Option<GuideTab>,
     /// A step typed into the table's last row.
     pub custom_step: String,
+    /// The calibration's readout rows are open under its review card.
+    pub calibration_details: bool,
 }
 
 /// How many planes `Plan::positions()` gives for these bounds and step,
@@ -581,7 +587,13 @@ impl PlanView {
                             palette,
                             &mut out,
                         );
-                        calibrate_step(ui, inputs, palette, &mut out);
+                        calibrate_step(
+                            ui,
+                            inputs,
+                            &mut self.calibration_details,
+                            palette,
+                            &mut out,
+                        );
                         depth_step(ui, inputs, &rows, &mut self.custom_step, palette, &mut out);
                         exposure_step(ui, inputs, palette, &mut out);
                         after_step(ui, inputs, palette, &mut out);
@@ -804,6 +816,7 @@ fn subject_row(
 fn calibrate_step(
     ui: &mut Ui,
     inputs: &PlanInputs<'_>,
+    details: &mut bool,
     palette: &CapturePalette,
     out: &mut Vec<PlanIntent>,
 ) {
@@ -903,11 +916,282 @@ fn calibrate_step(
             job.wrap.max_width = ui.available_width();
             ui.label(job);
         }
-        if !p.rows.is_empty() {
+        let card = review_card(inputs);
+        if let Some(card) = &card {
+            ui.add_space(6.0);
+            review(ui, card, details, editable, palette, out);
+        }
+        if !p.rows.is_empty() && (card.is_none() || *details) {
             ui.add_space(6.0);
             readout(ui, &p.rows, palette);
         }
     });
+}
+
+/// U11: what a finished calibration gives, as one plan, and each value the
+/// plan holds that differs from it (W2: held marks sat 24,000 units from
+/// the subject beside a new step and exposure, with nothing on screen
+/// saying so).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct ReviewCard {
+    /// "56,791 – 59,903 · step 14: 223 planes, 52.0 min, 61.2 GB · 1/8 ISO 100"
+    pub plan: String,
+    pub highlight: Option<String>,
+    pub differs: Vec<Differs>,
+}
+
+/// A value the plan holds against the calibration's.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Differs {
+    /// The field `PlanIntent::TakeCalibrated` takes.
+    pub field: &'static str,
+    pub what: &'static str,
+    pub held: String,
+    pub calibrated: String,
+}
+
+/// The review card, once a calibration is done and gave any value. The
+/// plan line is the calibration's values where it gave one, the plan's
+/// otherwise; its time and size are counted as the step table counts them.
+pub(crate) fn review_card(inputs: &PlanInputs<'_>) -> Option<ReviewCard> {
+    let p = &inputs.pass;
+    let v = p.values;
+    if p.stage != "done" || (v.bounds.is_none() && v.step.is_none() && v.shutter.is_none()) {
+        return None;
+    }
+    let s = inputs.s;
+    let host = &s.host;
+    let (start, end) = host.plan_bounds();
+    let now = (start.min(end), start.max(end));
+    let shutter_now = host.exposure.as_ref().and_then(|e| e.shutter);
+    let range = |(lo, hi): (u16, u16)| {
+        format!(
+            "{} \u{2013} {}",
+            style::focus_units(lo),
+            style::focus_units(hi)
+        )
+    };
+    let fields = differing(s, inputs.step, &inputs.calibration.result, v);
+    let mut differs = Vec::new();
+    if let Some(b) = v.bounds
+        && fields.contains(&"bounds")
+    {
+        differs.push(Differs {
+            field: "bounds",
+            what: "Range",
+            held: if host.bounds_set() {
+                range(now)
+            } else {
+                "not marked".into()
+            },
+            calibrated: range(b),
+        });
+    }
+    if let Some(step) = v.step
+        && fields.contains(&"step")
+    {
+        differs.push(Differs {
+            field: "step",
+            what: "Step",
+            held: inputs.step.to_string(),
+            calibrated: step.to_string(),
+        });
+    }
+    if let Some(shutter) = v.shutter
+        && fields.contains(&"exposure")
+    {
+        differs.push(Differs {
+            field: "exposure",
+            what: "Shutter",
+            held: shutter_now.map_or_else(|| "\u{2014}".into(), style::shutter_label),
+            calibrated: style::shutter_label(shutter),
+        });
+    }
+    // The plan after Accept all: the calibration's value where the card
+    // names a difference, the plan's own where it already agrees (marks that
+    // fit the in-focus range stay where they are).
+    let bounds = match v.bounds {
+        Some(b) if fields.contains(&"bounds") || !host.bounds_set() => b,
+        _ => now,
+    };
+    let step = if fields.contains(&"step") {
+        v.step.unwrap_or(inputs.step)
+    } else {
+        inputs.step
+    }
+    .max(1);
+    let shutter = if fields.contains(&"exposure") {
+        v.shutter
+    } else {
+        shutter_now.or(v.shutter)
+    };
+    let planes = plane_count(bounds.0, bounds.1, step);
+    let raws = planes * host.shots() as usize;
+    let mut parts = vec![format!(
+        "{} \u{b7} step {step}: {planes} planes",
+        range(bounds)
+    )];
+    if let Some(seconds) = shutter.and_then(|sh| stack_seconds_at(s, planes, inputs.settle_ms, sh))
+    {
+        parts.push(style::minutes(seconds));
+    }
+    if let Some(bytes) = expected_per_raw(s)
+        .map(|b| b * raws as u64)
+        .or_else(|| worst_bytes(s, raws))
+    {
+        parts.push(style::gigabytes(bytes));
+    }
+    let mut plan = parts.join(", ");
+    if let Some(shutter) = shutter {
+        plan.push_str(&format!(" \u{b7} {}", style::shutter_label(shutter)));
+    }
+    if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
+        plan.push_str(&format!(" {}", style::iso_label(iso)));
+    }
+    let highlight = host.plan.as_ref().and_then(|p| p.highlight).map(|h| {
+        format!(
+            "Highlight groups every {} at {}",
+            if h.every <= 1 {
+                "plane".to_owned()
+            } else {
+                format!("{} planes", h.every)
+            },
+            style::shutter_label(h.shutter)
+        )
+    });
+    Some(ReviewCard {
+        plan,
+        highlight,
+        differs,
+    })
+}
+
+/// The fields (`"bounds"`, `"step"`, `"exposure"`) where the plan differs
+/// from what the calibration gives: the same tests as each value's marker
+/// in the steps, and what Accept all takes (U11).
+pub(crate) fn differing(
+    s: &Snapshot,
+    step: u16,
+    calibration: &Value,
+    v: super::measure::Calibrated,
+) -> Vec<&'static str> {
+    let host = &s.host;
+    let (start, end) = host.plan_bounds();
+    let now = (start.min(end), start.max(end));
+    let mut fields = Vec::new();
+    if let Some(b) = v.bounds
+        && !(host.bounds_set() && (now == b || marks_fit_at(calibration, s, step)))
+    {
+        fields.push("bounds");
+    }
+    if v.step.is_some_and(|cal| cal != step) {
+        fields.push("step");
+    }
+    if let Some(cal) = v.shutter
+        && host.exposure.as_ref().and_then(|e| e.shutter) != Some(cal)
+    {
+        fields.push("exposure");
+    }
+    fields
+}
+
+/// Draw the review card (U11): the plan in one line, the held values that
+/// differ with the calibration's beside them, and Accept all. `details`
+/// is whether the readout's rows are open (Adjust, or Details once the plan
+/// is the calibration's: U8, the six rows overflowed the inspector).
+fn review(
+    ui: &mut Ui,
+    card: &ReviewCard,
+    details: &mut bool,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    let top = ui.cursor().top();
+    let left = ui.max_rect().left();
+    let right = ui.max_rect().right();
+    let accepted = card.differs.is_empty();
+    ui.add_space(8.0);
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 7.0;
+        let (mark_rect, _) = ui.allocate_exact_size(egui::vec2(8.0, 16.0), Sense::hover());
+        style::mark(
+            ui.painter(),
+            mark_rect.center(),
+            if accepted { Mark::Ok } else { Mark::Warn },
+            7.0,
+            palette,
+        );
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 3.0;
+            style::caps(
+                ui,
+                if accepted {
+                    "The plan is the calibration's"
+                } else {
+                    "The calibration gives"
+                },
+                palette,
+            );
+            let mut job = style::job(&guide::unbreak(&card.plan), 12.5, palette.ink, 0.0);
+            job.wrap.max_width = ui.available_width();
+            ui.label(job);
+            if let Some(h) = &card.highlight {
+                style::text(ui, h, 12.0, palette.ink2);
+            }
+            for d in &card.differs {
+                let mut job = style::job(
+                    &guide::unbreak(&format!(
+                        "{}: the plan holds {}, the calibration gives {}",
+                        d.what, d.held, d.calibrated
+                    )),
+                    12.0,
+                    palette.warn,
+                    0.0,
+                );
+                job.wrap.max_width = ui.available_width();
+                ui.label(job);
+            }
+            ui.add_space(3.0);
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 12.0;
+                if !accepted
+                    && style::button(ui, "Accept all", ButtonKind::Primary, 22.0, editable, palette)
+                        .on_hover_text(
+                            "Use the calibration's range, step and shutter, then check and Start",
+                        )
+                        .clicked()
+                {
+                    out.push(PlanIntent::TakeAllCalibrated);
+                }
+                let label = if *details {
+                    "Hide the measurements"
+                } else if accepted {
+                    "Details"
+                } else {
+                    "Adjust"
+                };
+                if style::link(ui, label, true, palette)
+                    .on_hover_text(
+                        "What the calibration measured, row by row; each value can still be set by hand in the steps below",
+                    )
+                    .clicked()
+                {
+                    *details = !*details;
+                }
+            });
+        });
+    });
+    ui.add_space(8.0);
+    let bottom = ui.cursor().top();
+    for y in [top + 0.5, bottom - 0.5] {
+        style::hairline(
+            ui.painter(),
+            egui::pos2(left, y),
+            egui::pos2(right, y),
+            palette.line2,
+        );
+    }
 }
 
 /// "Search the whole travel" (W13): a calibration that looks over the lens's
@@ -1484,15 +1768,21 @@ pub(crate) fn in_focus(calibration: &Value) -> Option<InFocus> {
 /// The marks hold the calibration's in-focus range and spend at most one
 /// plane more than its suggestion: the Depth line's "the marks fit it".
 fn marks_fit(inputs: &PlanInputs<'_>) -> bool {
-    let Some(r) = in_focus(&inputs.calibration.result) else {
+    marks_fit_at(&inputs.calibration.result, inputs.s, inputs.step)
+}
+
+/// The host's marks cover the calibration's in-focus range without
+/// spending more than a plane beyond its suggested bounds.
+pub(crate) fn marks_fit_at(calibration: &Value, s: &Snapshot, step: u16) -> bool {
+    let Some(r) = in_focus(calibration) else {
         return false;
     };
     let (Some(lo), Some(hi)) = (r.start, r.end) else {
         return false;
     };
-    let (start, end) = inputs.s.host.plan_bounds();
+    let (start, end) = s.host.plan_bounds();
     let (mlo, mhi) = (start.min(end), start.max(end));
-    let step = inputs.step.max(1);
+    let step = step.max(1);
     mlo <= r.first.round() as u16
         && mhi >= r.last.round() as u16
         && plane_count(mlo, mhi, step) <= plane_count(lo, hi, step) + 1

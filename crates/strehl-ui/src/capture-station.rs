@@ -1713,6 +1713,15 @@ impl CaptureWorkspace {
                     self.fill_queue.extend(intents);
                 }
             }
+            PlanIntent::TakeAllCalibrated => {
+                // What the review card names: marks that already fit the
+                // in-focus range stay where they are.
+                let values = self.pass_view(s, Instant::now()).values;
+                let result = self.calibration_result();
+                for field in super::plan::differing(s, self.draft.step, &result, values) {
+                    self.apply_plan(s, PlanIntent::TakeCalibrated(field));
+                }
+            }
             PlanIntent::SearchFurther(at) => {
                 let result = self.calibrate_pass_at(Some(at));
                 self.record(result);

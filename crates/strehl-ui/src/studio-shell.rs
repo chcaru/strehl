@@ -72,6 +72,10 @@ pub(super) struct Shell {
     pub prefs: StudioPrefs,
     prefs_path: Option<PathBuf>,
     pub(super) prefs_dirty: bool,
+    /// Whether this window's place is the owner's to keep (not a launch
+    /// with a requested size), and whether it moved since the last save.
+    window_kept: bool,
+    window_moved: bool,
     theme_applied: Option<(ThemeName, studio_theme::Surround, bool)>,
     pub preferences_open: bool,
     pub focus: bool,
@@ -115,6 +119,8 @@ impl Shell {
             // Automation never rewrites the owner's display choices.
             prefs_path: prefs_path.filter(|_| !launch.headless && !launch.offscreen),
             prefs_dirty: false,
+            window_kept: launch.size.is_none(),
+            window_moved: false,
             theme_applied: None,
             preferences_open: false,
             focus: false,
@@ -301,8 +307,53 @@ impl StrehlApp {
         self.refresh_rig(ctx);
         self.track_catalog();
         self.track_version();
+        self.track_window(ctx);
         if self.shell.prefs_dirty && !ctx.input(|i| i.pointer.any_down()) {
             self.save_preferences();
+        }
+    }
+
+    /// Remember the window's place (U55). A move or resize is written with
+    /// the next preference save or on exit, not on every frame of a drag.
+    fn track_window(&mut self, ctx: &egui::Context) {
+        if !self.shell.window_kept || self.shell.prefs_path.is_none() {
+            return;
+        }
+        let (outer, inner, maximized, minimized, scale) = ctx.input(|i| {
+            let v = i.viewport();
+            (
+                v.outer_rect,
+                v.inner_rect,
+                v.maximized,
+                v.minimized,
+                v.native_pixels_per_point,
+            )
+        });
+        if minimized == Some(true) {
+            return;
+        }
+        let previous = self.shell.prefs.window;
+        let place = if maximized == Some(true) {
+            // Keep the normal place to come back to; only the flag changes.
+            previous.map(|p| studio_preferences::WindowPlace {
+                maximized: true,
+                ..p
+            })
+        } else {
+            outer
+                .zip(inner)
+                .map(|(outer, inner)| studio_preferences::WindowPlace {
+                    x: outer.min.x,
+                    y: outer.min.y,
+                    width: inner.width(),
+                    height: inner.height(),
+                    maximized: false,
+                    scale: scale.unwrap_or(1.0),
+                })
+        };
+        if place.is_some() && place != previous {
+            self.shell.prefs.window = place;
+            self.shell.window_moved = true;
         }
     }
 
@@ -331,13 +382,14 @@ impl StrehlApp {
 
     /// Save preferences changed since the last save (on exit).
     pub(super) fn flush_preferences(&mut self) {
-        if self.shell.prefs_dirty {
+        if self.shell.prefs_dirty || self.shell.window_moved {
             self.save_preferences();
         }
     }
 
     pub(super) fn save_preferences(&mut self) {
         self.shell.prefs_dirty = false;
+        self.shell.window_moved = false;
         if let Some(path) = &self.shell.prefs_path
             && let Err(error) = studio_preferences::save(path, &self.shell.prefs)
         {
@@ -1035,7 +1087,9 @@ impl StrehlApp {
                     ui.colored_label(theme::RED, error);
                     ui.separator();
                 }
-                if app.logs.is_empty() {
+                if app.logs.is_empty() && !app.progress.summary.is_empty() {
+                    app.saved_render_summary(ui);
+                } else if app.logs.is_empty() {
                     theme::caption(ui, "Engine observations will be retained with each render.");
                 }
                 for line in &app.logs {
@@ -1043,6 +1097,69 @@ impl StrehlApp {
                 }
             }),
         }
+    }
+
+    /// A saved render's Activity (U29): its log's summary lines, the log
+    /// itself one click away, and the summary to copy.
+    fn saved_render_summary(&mut self, ui: &mut egui::Ui) {
+        let t = studio_theme::tokens(ui.ctx());
+        w::section(ui, "Saved render", |_| {});
+        egui::Grid::new("saved-render-summary")
+            .num_columns(2)
+            .spacing([12.0, 4.0])
+            .show(ui, |ui| {
+                for (label, value) in &self.progress.summary {
+                    ui.label(RichText::new(*label).size(scale::SECONDARY).color(t.ink3));
+                    ui.add(
+                        egui::Label::new(RichText::new(value).size(scale::SECONDARY).color(t.ink))
+                            .wrap(),
+                    );
+                    ui.end_row();
+                }
+            });
+        ui.add_space(8.0);
+        let log = self
+            .expected_run
+            .as_ref()
+            .map(|run| run.log.clone())
+            .filter(|log| log.is_file());
+        ui.horizontal(|ui| {
+            if ui
+                .add(w::Button::new("Copy").small())
+                .on_hover_text("Copy these lines")
+                .clicked()
+            {
+                ui.ctx().copy_text(self.progress.summary_text());
+            }
+            if let Some(log) = &log
+                && ui
+                    .add(w::Button::new("Open log").small())
+                    .on_hover_text(crate::display_path::display_path(log))
+                    .clicked()
+            {
+                // A long render's log can run past a gigabyte: show that
+                // one in its folder rather than load it into an editor.
+                #[cfg(windows)]
+                let mut command = if std::fs::metadata(log).map_or(true, |m| m.len() > 64 << 20) {
+                    let mut c = std::process::Command::new("explorer.exe");
+                    c.arg("/select,");
+                    c
+                } else {
+                    std::process::Command::new("notepad.exe")
+                };
+                #[cfg(target_os = "macos")]
+                let mut command = {
+                    let mut c = std::process::Command::new("open");
+                    c.arg("-t");
+                    c
+                };
+                #[cfg(all(not(windows), not(target_os = "macos")))]
+                let mut command = std::process::Command::new("xdg-open");
+                if let Err(error) = command.arg(log).spawn() {
+                    self.error = Some(format!("Opening the render log: {error}"));
+                }
+            }
+        });
     }
 
     /// Today's padded, always-scrolling pane, under its old scroll id.

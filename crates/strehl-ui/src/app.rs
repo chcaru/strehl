@@ -896,6 +896,9 @@ impl StrehlApp {
                         self.error = Some("Source bracket changed. Saved photograph and observations remain available; source previews are withheld.".into());
                     }
                     self.progress = progress;
+                    // The live lines of an earlier render are not this
+                    // run's; Activity shows the saved log's summary (U29).
+                    self.logs.clear();
                     self.activity = true;
                     self.recorded = true;
                     self.status = format!("Reopened {}", run.label);

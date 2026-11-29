@@ -119,6 +119,10 @@ pub(crate) enum AgentCommand {
     /// The calibration pass from a search of the lens's whole travel (W13),
     /// for a subject moved or re-staged since the marks. Moves the lens.
     SearchWholeTravel {},
+    /// The review card's Accept all (U11): each of the range, step and
+    /// shutter that differs from the finished calibration's takes its value;
+    /// marks that already fit the in-focus range stay.
+    AcceptCalibration {},
     /// Stop the calibration pass or the step calibration; what was measured
     /// stays.
     StopCalibration {},

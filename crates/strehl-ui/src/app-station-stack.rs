@@ -1067,7 +1067,7 @@ impl StrehlApp {
 
     /// Checks from what the engine reported. Marks only where the threshold
     /// is a fact (refused frames); the others show their fact (spec D4).
-    fn stack_checks(&self) -> Vec<StackCheck> {
+    pub(crate) fn stack_checks(&self) -> Vec<StackCheck> {
         let p = &self.progress;
         let planes = self.stack_planes();
         let mut checks = Vec::new();
@@ -1125,6 +1125,20 @@ impl StrehlApp {
                     w::Mark::Look
                 }),
             });
+        }
+        if let Some((applied, fact)) = &p.fringe {
+            checks.push(StackCheck {
+                title: "Colour fringe refinement",
+                fact: fact.clone(),
+                mark: Some(if *applied {
+                    w::Mark::Fine
+                } else {
+                    w::Mark::Look
+                }),
+            });
+        }
+        if let Some(plan) = p.coverage_plan {
+            checks.push(coverage_check(plan));
         }
         let brackets = self.stack_station.rail.brackets();
         let ends: Vec<String> = brackets
@@ -1282,6 +1296,24 @@ pub(crate) struct StackCheck {
     mark: Option<w::Mark>,
 }
 
+impl StackCheck {
+    /// The row as the agent interface reports it (Q40): the same words and
+    /// mark the Checks tab draws, from the live or the replayed render log.
+    pub(crate) fn public(&self) -> serde_json::Value {
+        serde_json::json!({
+            "title": self.title,
+            "fact": self.fact,
+            "mark": match &self.mark {
+                Some(w::Mark::Fine) => "fine",
+                Some(w::Mark::Look) => "look",
+                Some(w::Mark::Failed) => "failed",
+                Some(_) => "not_yet",
+                None => "fact",
+            },
+        })
+    }
+}
+
 /// The engine's own line between a precise alignment solve and one to
 /// distrust: `align` says "above T_usable of 4.0 px … not a precise solve"
 /// (`strehl-cli/src/align_cmd.rs`), and the render log printed only the
@@ -1323,6 +1355,43 @@ pub(crate) fn alignment_check(alignment: Option<&str>, held_out: Option<&str>) -
                 w::Mark::Fine
             }
         }),
+    }
+}
+
+/// The field-of-view row (Q40): whether every frame reaches every pixel,
+/// and the engine's warning when the render may be black where none does.
+pub(crate) fn coverage_check(plan: crate::pipeline::CoveragePlan) -> StackCheck {
+    use crate::pipeline::CoveragePlan as C;
+    let (fact, mark) = match plan {
+        C::Whole => ("Every frame covers the whole picture".into(), w::Mark::Fine),
+        C::Scaled(k) => (
+            format!(
+                "Field of view scaled to {k:.4} so every frame covers every pixel ({:.1} % of the width dropped)",
+                100.0 * (1.0 - k)
+            ),
+            w::Mark::Fine,
+        ),
+        C::Cropped {
+            width,
+            height,
+            grid_width,
+            grid_height,
+            ..
+        } => (
+            format!(
+                "Cropped to the {width} \u{d7} {height} every frame covers, of {grid_width} \u{d7} {grid_height}"
+            ),
+            w::Mark::Fine,
+        ),
+        C::Uncovered => (
+            "No fully covered field of view fitted: parts of the picture may be black where no frame reaches".into(),
+            w::Mark::Look,
+        ),
+    };
+    StackCheck {
+        title: "Field of view",
+        fact,
+        mark: Some(mark),
     }
 }
 

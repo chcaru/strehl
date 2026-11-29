@@ -226,6 +226,31 @@ fn the_four_shot_check_counts_planes_from_one_shot() {
     );
 }
 
+/// Q40: the engine's coverage outcomes, the uncovered one marked; and the
+/// public form the agent interface reports carries the same mark.
+#[test]
+fn the_field_of_view_check_marks_an_uncovered_render() {
+    use crate::pipeline::CoveragePlan as C;
+    assert_eq!(coverage_check(C::Whole).mark, Some(w::Mark::Fine));
+    let scaled = coverage_check(C::Scaled(0.9786));
+    assert_eq!(scaled.mark, Some(w::Mark::Fine));
+    assert!(
+        scaled.fact.contains("2.1 % of the width"),
+        "{}",
+        scaled.fact
+    );
+    let uncovered = coverage_check(C::Uncovered);
+    assert_eq!(uncovered.mark, Some(w::Mark::Look));
+    assert!(uncovered.fact.contains("may be black"));
+    assert_eq!(uncovered.public()["mark"], "look");
+    assert_eq!(scaled.public()["title"], "Field of view");
+    assert_eq!(
+        alignment_check(None, None).public()["mark"],
+        "fact",
+        "a row with no threshold is a fact, not a verdict"
+    );
+}
+
 #[test]
 fn the_stack_route_composes_the_station_at_the_reference_rectangles() {
     let ctx = context();
