@@ -1,0 +1,14 @@
+{
+ "schema": "strehl-guide-v1",
+ "what": "N3 trial record for stack-1795860804269-14989 (2026-11-28 wing): its one f/22 guide frame, taken about ten minutes before the stack (opportunities-2026-11-28/index.json). Written outside the corpus.",
+ "frames": [
+  {
+   "file": "D:\\StrehlCaptures\\opportunities-2026-11-28\\b-9.ARW",
+   "position": 58000,
+   "when": "before",
+   "f_number": 22.0,
+   "iso": 200,
+   "shutter_s": 20.0
+  }
+ ]
+}

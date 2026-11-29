@@ -1,0 +1,3 @@
+none {"n": 768, "median": 3.0705207628784668, "before": 3.090893634555971, "after": 2.9529079327309105}
+placebo-offset-all {"n": 768, "median": 3.040783900672036, "before": 3.0891506459359253, "after": 2.8916019823180257, "paired_median_diff_vs_first": -0.0313295321706053, "paired_n": 768}
+grid12x8-all {"n": 768, "median": 2.828881884558677, "before": 2.886694122859106, "after": 2.7501915128556593, "paired_median_diff_vs_first": -0.014941325705983388, "paired_n": 768}

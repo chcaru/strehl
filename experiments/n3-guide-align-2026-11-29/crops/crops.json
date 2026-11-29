@@ -1,0 +1,89 @@
+{
+ "a": "C:\\strehl-scratch\\n3-out\\new\\render-none\\render.tif",
+ "b": "C:\\strehl-scratch\\n3-out\\new\\render-guided\\render.tif",
+ "labels": [
+  "none",
+  "guided"
+ ],
+ "shape": [
+  6336,
+  9504,
+  3
+ ],
+ "candidates": 1305,
+ "registration_shift_median_px": [
+  2.0,
+  2.0
+ ],
+ "registered_mean_abs_luma_diff_8bit_median": 0.5220206294078308,
+ "crops": [
+  {
+   "origin_a": [
+    6904,
+    1504
+   ],
+   "origin_b": [
+    6896,
+    1514
+   ],
+   "size": 400,
+   "mean_abs_diff_8bit": 7.233260416666667,
+   "files": {
+    "none": "crop0-none.png",
+    "guided": "crop0-guided.png",
+    "diff_x8": "crop0-diff-x8.png"
+   }
+  },
+  {
+   "origin_a": [
+    6104,
+    1504
+   ],
+   "origin_b": [
+    6100,
+    1514
+   ],
+   "size": 400,
+   "mean_abs_diff_8bit": 7.873385416666666,
+   "files": {
+    "none": "crop1-none.png",
+    "guided": "crop1-guided.png",
+    "diff_x8": "crop1-diff-x8.png"
+   }
+  },
+  {
+   "origin_a": [
+    5104,
+    1704
+   ],
+   "origin_b": [
+    5104,
+    1712
+   ],
+   "size": 400,
+   "mean_abs_diff_8bit": 7.607770833333333,
+   "files": {
+    "none": "crop2-none.png",
+    "guided": "crop2-guided.png",
+    "diff_x8": "crop2-diff-x8.png"
+   }
+  },
+  {
+   "origin_a": [
+    7304,
+    1904
+   ],
+   "origin_b": [
+    7294,
+    1912
+   ],
+   "size": 400,
+   "mean_abs_diff_8bit": 5.862677083333334,
+   "files": {
+    "none": "crop3-none.png",
+    "guided": "crop3-guided.png",
+    "diff_x8": "crop3-diff-x8.png"
+   }
+  }
+ ]
+}
