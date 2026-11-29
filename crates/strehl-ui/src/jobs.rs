@@ -369,6 +369,9 @@ pub struct RenderSettings {
     /// How crisp the optical restoration makes the finest detail
     /// (`--detail`, plan D2). Only four-shot stacks are restored.
     pub detail: Detail,
+    /// N3: align every plane to the capture's guide frames as well (only
+    /// where the capture has `guide/guide.json`; `STREHL_GUIDE_ALIGN`).
+    pub guide_align: bool,
 }
 
 /// The Detail control (plan D2): how far the restoration may raise the
@@ -437,6 +440,7 @@ impl Default for RenderSettings {
             auto_exposure: false,
             confidence_map: false,
             detail: Detail::Safe,
+            guide_align: false,
         }
     }
 }
@@ -944,6 +948,10 @@ pub(crate) fn render_command(
         command.arg(format!("--detail={}", request.settings.detail.cli_name()));
     }
     configure_render_environment(&mut command, request, std::env::vars_os());
+    // N3: only a capture that has guide frames is aligned to them.
+    if request.settings.guide_align && has_guide_frames(source) {
+        command.env("STREHL_GUIDE_ALIGN", "on");
+    }
     // A capture that records four-shot groups is stacked as its focal planes,
     // each assembled from its four members' measured channels, as `scan`
     // lists it. Set after the inherited overrides are removed.
@@ -959,6 +967,11 @@ pub(crate) fn render_command(
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW, no shell involved.
     }
     Ok(command)
+}
+
+/// The capture's guide frames' record (N3/N4), as the engine discovers it.
+pub(crate) fn has_guide_frames(source: &Path) -> bool {
+    source.join("guide").join("guide.json").is_file()
 }
 
 /// Whether `command` assembles four-shot groups (see [`render_command`]).
@@ -1889,6 +1902,31 @@ pub(crate) mod tests {
     /// engine's plane order (not filename order), with every member counted
     /// in its size; the render assembles the groups. A capture with no
     /// complete four-shot group stays an ordinary stack of every RAW.
+    /// N3: guide alignment reaches the engine only for a capture that has
+    /// guide frames, and only when asked; the guide folder is not a frame.
+    #[test]
+    fn guide_alignment_is_asked_only_where_the_capture_has_guide_frames() {
+        let partial = Path::new("out/result.partial.tiff");
+        let four = capture_folder("guided", &[(0, "b", 4), (1, "a", 4)], &[]);
+        let guided = |command: &Command| {
+            command.get_envs().any(|(n, v)| {
+                n == "STREHL_GUIDE_ALIGN" && v == Some(std::ffi::OsStr::new("on"))
+            })
+        };
+        let mut request = request(four.path().to_path_buf(), PathBuf::from("out"));
+        request.settings.guide_align = true;
+        assert!(!guided(&render_command(&request, four.path(), partial).unwrap()));
+        let guide = four.path().join("guide");
+        fs::create_dir_all(&guide).unwrap();
+        fs::write(guide.join("guide.json"), b"{}").unwrap();
+        fs::write(guide.join("before-1.ARW.straw"), b"raw").unwrap();
+        assert!(guided(&render_command(&request, four.path(), partial).unwrap()));
+        request.settings.guide_align = false;
+        assert!(!guided(&render_command(&request, four.path(), partial).unwrap()));
+        let scan = scan(four.path(), &AtomicBool::new(false)).unwrap();
+        assert_eq!(scan.frames.len(), 2, "the guide frames are not planes");
+    }
+
     #[test]
     fn four_shot_captures_scan_and_stack_as_focal_planes() {
         let partial = Path::new("out/result.partial.tiff");

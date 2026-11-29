@@ -774,7 +774,7 @@ pub(crate) fn validate_settings(patch: &SettingsPatch) -> Result<(), String> {
             "frame_limit" => Some((1.0, 100_000.0, true, true)),
             "workers" => Some((1.0, 1024.0, true, false)),
             "binned" | "correct_lateral_ca" | "refine_lateral_ca" | "crop_to_coverage"
-            | "auto_exposure" | "confidence_map" => {
+            | "auto_exposure" | "confidence_map" | "guide_align" => {
                 ensure(value.is_boolean(), &format!("{name} must be boolean"))?;
                 None
             }

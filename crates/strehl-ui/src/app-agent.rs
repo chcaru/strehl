@@ -1079,6 +1079,7 @@ impl StrehlApp {
                 "refine_lateral_ca" => settings.refine_lateral_ca = value.as_bool().unwrap(),
                 "crop_to_coverage" => settings.crop_to_coverage = value.as_bool().unwrap(),
                 "confidence_map" => settings.confidence_map = value.as_bool().unwrap(),
+                "guide_align" => settings.guide_align = value.as_bool().unwrap(),
                 "auto_exposure" => {
                     settings.auto_exposure = value.as_bool().unwrap();
                     if settings.auto_exposure {

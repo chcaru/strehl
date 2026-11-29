@@ -13,6 +13,9 @@ pub struct Controls {
     pub exposure: Option<f32>,
     pub gate: Option<f32>,
     pub workers: usize,
+    /// The open capture has guide frames (`guide/guide.json`): their
+    /// options are offered.
+    pub guide_frames: bool,
     machine: MachineResources,
 }
 impl Default for Controls {
@@ -27,6 +30,7 @@ impl Controls {
             exposure: None,
             gate: None,
             workers: machine.maximum_workers(),
+            guide_frames: false,
             machine,
         }
     }
@@ -63,7 +67,7 @@ impl Controls {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("RENDER SETTINGS").monospace().size(9.0).color(MUTED));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { *self=Self::default(); }
+                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { let guide=self.guide_frames; *self=Self::default(); self.guide_frames=guide; }
                 });
             });
             section(ui, "01", "Merge", |ui| {
@@ -106,6 +110,9 @@ impl Controls {
             });
             section(ui,"03","Geometry", |ui| {
                 ui.checkbox(&mut self.settings.crop_to_coverage,"Shared coverage crop").on_hover_text("Use the area covered by placed frames instead of the engine's normal canvas policy.");
+                if self.guide_frames {
+                    ui.checkbox(&mut self.settings.guide_align,"Align to guide frames").on_hover_text("Each plane is also registered directly to the capture's f/22 guide frames near its focus, a fixed reference with no chain. On the 2026-11-29 wing it placed planes closer to guide frames the solve never saw (2.95 to 1.84 px) but agreed less with long ladder spans (3.6 to 5.4 px), and the render changed little. A per-stack choice; compare with it off.");
+                }
                 ui.checkbox(&mut self.settings.binned,"Half-size TIFF").on_hover_text("One pixel per 2x2 CFA quad. Changes output sampling; all selected captures still participate.");
                 ui.horizontal(|ui| {
                     ui.label("Sampling");
