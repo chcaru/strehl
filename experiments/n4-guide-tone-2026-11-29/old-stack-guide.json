@@ -1,0 +1,14 @@
+{
+  "what": "N4 record: the single f/22 guide frame of the 2026-11-28 staging (opportunities-2026-11-28 index, b-9), taken about ten minutes before stack-1795860804269-14989 at lens 58000.",
+  "frames": [
+    {
+      "f_number": 22.0,
+      "position": 58000,
+      "when": "before",
+      "iso": 200,
+      "file": "D:\\StrehlCaptures\\opportunities-2026-11-28\\b-9.ARW",
+      "shutter_s": 20.0
+    }
+  ],
+  "schema": "strehl-guide-v1"
+}
