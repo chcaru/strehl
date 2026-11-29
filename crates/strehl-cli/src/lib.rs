@@ -1182,7 +1182,10 @@ where
     let result = match command {
         #[cfg(feature = "multi-stack")]
         Command::Session { action } => session_cmd::run(action),
-        Command::Align(args) => align_cmd::run(&args),
+        Command::Align(args) => match four_shot_align_frames(&args.dir)? {
+            Some(planes) => align_cmd::run_with_frames(&args, Some(planes)),
+            None => align_cmd::run(&args),
+        },
         #[cfg(feature = "research-lens-warp")]
         Command::LensResearch(args) => lens_research::run(&args),
         Command::Develop(args) => develop_cmd::run(&args),
@@ -1739,6 +1742,26 @@ fn probe(dir: &Path, limit: Option<usize>) -> Result<()> {
     );
 
     Ok(())
+}
+
+/// The member-1 plane list `strehl align` solves for a four-shot capture when
+/// `STREHL_PIXEL_SHIFT` asks for one (survey Q2): the frame set such a render
+/// aligns. `None` (unset or `off`) keeps `align` listing every RAW.
+fn four_shot_align_frames(dir: &std::path::Path) -> Result<Option<Vec<std::path::PathBuf>>> {
+    let asked = std::env::var(pixel_shift_cmd::PIXEL_SHIFT_ENV)
+        .ok()
+        .is_some_and(|v| !matches!(v.trim(), "" | "off"));
+    if !asked {
+        return Ok(None);
+    }
+    let planes = pixel_shift_cmd::four_shot_planes(dir)?.with_context(|| {
+        format!(
+            "{} is set but {} records no complete four-shot group",
+            pixel_shift_cmd::PIXEL_SHIFT_ENV,
+            dir.display()
+        )
+    })?;
+    Ok(Some(planes))
 }
 
 #[cfg(test)]

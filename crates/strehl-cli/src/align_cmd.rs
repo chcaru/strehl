@@ -32,13 +32,21 @@ use anyhow::{Context, Result, bail};
 use rayon::prelude::*;
 use strehl_core::align::{
     AlignConfig, AlignEdge, AlignFrame, AlignPyramid, GlobalOptions, PeakRefinement, PlaneRef,
-    Resampler, Similarity, SimilarityParams, Weighting, align_pair, cycle_consistency, edge_errors,
-    solve_global, solve_global_in_component, tile_grid, total_drift,
+    Resampler, RotationModel, Similarity, SimilarityParams, Weighting, align_pair,
+    cycle_consistency, edge_errors, solve_global, solve_global_in_component_with_rotation,
+    tile_grid, total_drift,
 };
+// The measured-component tests (`experiments/rea-a7c2-2026-10-24-v`) call it
+// through `super::*`; the product path goes through the rotation entry point.
+#[cfg(test)]
+use strehl_core::align::solve_global_in_component;
 use strehl_core::plane::{PlaneGeometry, green_luma};
 use strehl_core::warpmap::{
     FrameWarp, Provenance, RESAMPLER_NAMES, StackIdentity, WarpMap, resampler_from_name,
 };
+
+#[path = "align-rotation.rs"]
+pub(crate) mod rotation;
 
 #[cfg(feature = "research-lens-warp")]
 #[path = "lens-research-geometry.rs"]
@@ -1087,6 +1095,17 @@ pub fn preflight_ca_profile() -> Result<()> {
 }
 
 pub fn run(args: &AlignArgs) -> Result<()> {
+    run_with_frames(args, None)
+}
+
+/// [`run`] over an explicit frame list instead of every RAW in `args.dir`.
+///
+/// `strehl align` passes the member-1 plane list of a four-shot capture when
+/// `STREHL_PIXEL_SHIFT` asks for one (`lib.rs`), which is the frame set such a
+/// render aligns; without it `align` solved every RAW of the directory
+/// (members and retakes included), so its map could not stand in for the
+/// render's own. `None` lists the directory, as before.
+pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result<()> {
     args.guard_subject()?;
     preflight_ca_profile()?;
     let resampler = args.resampler()?;
@@ -1117,7 +1136,17 @@ pub fn run(args: &AlignArgs) -> Result<()> {
         return run_check(&args.dir, sidecar);
     }
 
-    let mut paths = list_frames(&args.dir)?;
+    let rotation_model = rotation::rotation_from_env()?;
+    let mut paths = match frames {
+        Some(frames) => {
+            println!(
+                "  frames: {} from the caller's list (four-shot member 1 per plane)",
+                frames.len()
+            );
+            frames
+        }
+        None => list_frames(&args.dir)?,
+    };
     if let Some(n) = args.limit {
         paths.truncate(n);
     }
@@ -1173,12 +1202,47 @@ pub fn run(args: &AlignArgs) -> Result<()> {
     let mut opts = GlobalOptions::new(st_geom);
     opts.weighting = Weighting::Unit;
     apply_smooth_env(&mut opts);
-    let placements = solve_global_in_component(&edges, n, &opts, reference)
-        .context("the global system is not full rank; the edge ladder is too sparse")?;
+    rotation::banner(rotation_model);
+    let placements =
+        solve_global_in_component_with_rotation(&edges, n, &opts, reference, rotation_model)
+            .context("the global system is not full rank; the edge ladder is too sparse")?;
 
     // Held-out error, not fit error. Every other number here would flatter the
     // solve; this one is the only one a consumer can act on.
-    let heldout = heldout_error(&component_edges, n, &opts, st_geom, Some(reference));
+    let heldout = heldout_error_with_rotation(
+        &component_edges,
+        n,
+        &opts,
+        st_geom,
+        Some(reference),
+        rotation_model,
+    );
+    if let Some(report) = std::env::var_os(rotation::EDGES_OUT_ENV) {
+        let (train, _) = heldout_split(&component_edges);
+        let train_placements =
+            solve_global_in_component_with_rotation(&train, n, &opts, reference, rotation_model);
+        let train32: Vec<AlignEdge> = component_edges
+            .iter()
+            .copied()
+            .filter(|e| !rotation::is_test_span32(e))
+            .collect();
+        let train_span32_placements =
+            solve_global_in_component_with_rotation(&train32, n, &opts, reference, rotation_model);
+        rotation::EdgeReport {
+            stack: &name,
+            n,
+            reference,
+            rotation: rotation_model,
+            geom: st_geom,
+            component_edges: &component_edges,
+            placements: &placements,
+            train_placements: train_placements.as_ref(),
+            is_test: &heldout_is_test,
+            heldout,
+            train_span32_placements: train_span32_placements.as_ref(),
+        }
+        .write(Path::new(&report))?;
+    }
 
     let drift = total_drift(&placements, st_geom);
     let warps = ordinary_component_warps(&placements, reference)?;
@@ -1196,7 +1260,7 @@ pub fn run(args: &AlignArgs) -> Result<()> {
                     "strehl align, M86b, spans {:?}, peak-refinement quadratic (experimental)",
                     args.spans
                 ),
-            },
+            } + &rotation_note(rotation_model),
         },
         st_geom,
         resampler,
@@ -1381,6 +1445,7 @@ fn apply_smooth_env(opts: &mut GlobalOptions) {
     );
 }
 
+#[cfg(any(test, feature = "research-lens-warp"))]
 fn heldout_error(
     edges: &[AlignEdge],
     n: usize,
@@ -1388,16 +1453,26 @@ fn heldout_error(
     geom: PlaneGeometry,
     reference: Option<usize>,
 ) -> Option<f64> {
-    const MIN_SPAN: usize = 40;
-    const MIN_USED: usize = 12;
-    let is_test = |e: &AlignEdge| e.j - e.i >= MIN_SPAN && e.used >= MIN_USED;
-    let test: Vec<AlignEdge> = edges.iter().filter(|e| is_test(e)).copied().collect();
-    let train: Vec<AlignEdge> = edges.iter().filter(|e| !is_test(e)).copied().collect();
+    heldout_error_with_rotation(edges, n, opts, geom, reference, RotationModel::Free)
+}
+
+/// [`heldout_error`] with the training solve under `rotation_model` (Q2).
+fn heldout_error_with_rotation(
+    edges: &[AlignEdge],
+    n: usize,
+    opts: &GlobalOptions,
+    geom: PlaneGeometry,
+    reference: Option<usize>,
+    rotation_model: RotationModel,
+) -> Option<f64> {
+    let (train, test) = heldout_split(edges);
     if test.is_empty() || train.is_empty() {
         return None;
     }
     let g = match reference {
-        Some(reference) => solve_global_in_component(&train, n, opts, reference),
+        Some(reference) => {
+            solve_global_in_component_with_rotation(&train, n, opts, reference, rotation_model)
+        }
         None => solve_global(&train, n, opts), // retained research diagnostic
     }?;
     let mut errs: Vec<f64> = edge_errors(&g, &test, geom).iter().map(|x| x.err).collect();
@@ -1406,6 +1481,31 @@ fn heldout_error(
     }
     errs.sort_by(|a, b| a.partial_cmp(b).unwrap());
     Some(errs[errs.len() / 2])
+}
+
+/// M10's held-out test set: the long-span edges resting on enough tiles.
+fn heldout_is_test(e: &AlignEdge) -> bool {
+    const MIN_SPAN: usize = 40;
+    const MIN_USED: usize = 12;
+    e.j - e.i >= MIN_SPAN && e.used >= MIN_USED
+}
+
+/// `(train, test)` under [`heldout_is_test`], in edge order.
+fn heldout_split(edges: &[AlignEdge]) -> (Vec<AlignEdge>, Vec<AlignEdge>) {
+    edges.iter().copied().partition(|e| !heldout_is_test(e))
+}
+
+/// `; rotation <model>` for a constrained arm's sidecar note, else nothing.
+fn rotation_note(model: RotationModel) -> String {
+    if model == RotationModel::Free {
+        String::new()
+    } else {
+        format!(
+            "; rotation {} ({})",
+            rotation::describe(model),
+            rotation::ROTATION_ENV
+        )
+    }
 }
 
 /// Median |a - b| over the interior, skipping uncovered pixels.
@@ -2199,6 +2299,9 @@ fn solve_config_key(reference: usize, spans: &[usize], resampler: Resampler) -> 
     for var in SOLVE_ENV {
         std::env::var(var).ok().hash(&mut h);
     }
+    // Survey Q2's research switch, hashed only when set so that every unset
+    // key (and so every cached map) is unchanged.
+    rotation::hash_into(&mut h);
     h.finish()
 }
 
@@ -2344,15 +2447,25 @@ fn finish_measured_map(
     let mut opts = GlobalOptions::new(geom);
     opts.weighting = Weighting::Unit;
     apply_smooth_env(&mut opts);
+    let rotation_model = rotation::rotation_from_env()?;
+    rotation::banner(rotation_model);
     if let Some(progress) = progress {
         progress.alignment_phase("solve", n);
     }
-    let placements = solve_global_in_component(edges, n, &opts, reference)
-        .context("the global system is not full rank; the edge ladder is too sparse")?;
+    let placements =
+        solve_global_in_component_with_rotation(edges, n, &opts, reference, rotation_model)
+            .context("the global system is not full rank; the edge ladder is too sparse")?;
     if let Some(progress) = progress {
         progress.alignment_phase("validate", edges.len());
     }
-    let heldout = heldout_error(&component_edges, n, &opts, geom, Some(reference));
+    let heldout = heldout_error_with_rotation(
+        &component_edges,
+        n,
+        &opts,
+        geom,
+        Some(reference),
+        rotation_model,
+    );
 
     let warps = ordinary_component_warps(&placements, reference)?;
 
@@ -2363,7 +2476,7 @@ fn finish_measured_map(
             heldout_px: heldout,
             cycle_floor_px: floor,
             reference,
-            note: format!("strehl align, M86b, spans {spans:?}"),
+            note: format!("strehl align, M86b, spans {spans:?}") + &rotation_note(rotation_model),
         },
         geom,
         resampler,

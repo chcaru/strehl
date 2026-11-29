@@ -1444,6 +1444,47 @@ REGISTRY: dict[str, Declared] = {
             "'the new plumbing changed the picture'."
         ),
     ),
+    "STREHL_ALIGN_EDGES_OUT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        evidence=(
+            "align_cmd.rs run(): `if let Some(report) = "
+            "std::env::var_os(rotation::EDGES_OUT_ENV)` -- unset skips the block. "
+            "Set, `strehl align` writes align-rotation.rs EdgeReport JSON: the "
+            "rebased per-frame placements, every component edge's residual "
+            "against the solve, and each held-out edge's residual against the "
+            "training solve. The sidecar is written exactly as without it. Read "
+            "by `strehl align` only, never by the merge."
+        ),
+        note=(
+            "Survey item Q2 (2026-11-28): the pair-residual record for comparing "
+            "rotation arms. Record: experiments/q2-rotation-2026-11-28/."
+        ),
+    ),
+    "STREHL_ALIGN_ROTATION": Declared(
+        kind="control",
+        default="free (the ordinary solve, on its ordinary code path)",
+        verified="code",
+        evidence=(
+            "align-rotation.rs rotation_from_env(): NotPresent -> "
+            "RotationModel::Free; `free`/`off`/empty -> Free; `zero`, `linear`, "
+            "`drift=<w>` -> the constrained arms; anything else is an error. "
+            "strehl-core align.rs solve_global_in_component_with_rotation() "
+            "returns solve_global_in_component() unchanged for Free (unit test "
+            "free_is_bit_identical_to_the_ordinary_solve). Read by `strehl "
+            "align` and by the merge's own solve (finish_measured_map); hashed "
+            "into solve_config_key only when set, so unset keys and cached maps "
+            "are unchanged."
+        ),
+        note=(
+            "Survey item Q2 (2026-11-28): constrain the global solve's rotation "
+            "to zero or a linear drift in plane index, to test the V-shaped "
+            "rotation the dragonfly solve shows. A research arm; off is right "
+            "because no arm has been shown to place frames better where the "
+            "merge consumes them. Record: experiments/q2-rotation-2026-11-28/."
+        ),
+    ),
     "STREHL_ALIGN": Declared(
         kind="control",
         default="on (registration runs)",

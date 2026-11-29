@@ -2741,6 +2741,35 @@ impl GlobalOptions {
     }
 }
 
+/// A research constraint on the rotation part of every frame's `A` (survey
+/// item Q2, `experiments/q2-rotation-2026-11-28/`).
+///
+/// Rotation is carried as `Im(A) = s sin(theta)`, the imaginary part of the
+/// complex scale; at the scales and angles of a focus bracket (`s` within a
+/// few per cent of 1, `theta` a few mrad) it is the angle to well under 1%.
+/// [`RotationModel::Free`] is the ordinary solve and takes the ordinary code
+/// path, so it cannot perturb a default solve; every other model solves the `A`
+/// block as a real least squares over `Re(A)` and the constrained `Im(A)`.
+/// The `B` block, the edge rows, the smoothness prior and the IRLS weights are
+/// the ordinary ones in every model.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum RotationModel {
+    /// No constraint: the ordinary solve.
+    #[default]
+    Free,
+    /// `Im(A) = 0` for every frame: no rotation anywhere in the stack.
+    Zero,
+    /// `Im(A_k) = beta (k - k_gauge)`: one rotation rate in original frame
+    /// index, fitted. A slow drift (a tripod head creeping) has this shape; a
+    /// V about the reference does not.
+    Linear,
+    /// `Im(A)` free, with a quadratic second-difference penalty of this weight
+    /// (corner px per unit of `Im(A)` second difference, times the corner
+    /// radius, as the `A` rows are). Large weights approach `Linear`; zero is
+    /// `Free` solved by the real path.
+    Drift(f64),
+}
+
 /// Per-frame transforms in the solver's documented gauge, or `None` where
 /// the selected solver did not place a frame.
 pub type Placement = Vec<Option<Similarity>>;
@@ -3034,6 +3063,34 @@ pub fn solve_global_in_component(
     solve_global_selected(edges, n, opts, &admitted, gauge)
 }
 
+/// [`solve_global_in_component`] with the rotation of every frame constrained
+/// by `rotation` (a research switch; see [`RotationModel`]).
+///
+/// [`RotationModel::Free`] is exactly [`solve_global_in_component`]. The
+/// linear model is linear in **original frame index**, from the numerical
+/// gauge (the smallest admitted index); rebasing to another reference keeps it
+/// linear up to the `1/|A_ref|` factor.
+pub fn solve_global_in_component_with_rotation(
+    edges: &[AlignEdge],
+    n: usize,
+    opts: &GlobalOptions,
+    reference: usize,
+    rotation: RotationModel,
+) -> Option<Placement> {
+    if rotation == RotationModel::Free {
+        return solve_global_in_component(edges, n, opts, reference);
+    }
+    if n == 0 || reference >= n {
+        return None;
+    }
+    let admitted = reachable_from(edges, n, reference);
+    let gauge = admitted.iter().position(|&keep| keep)?;
+    let triples: Vec<_> = (1..n.saturating_sub(1))
+        .map(|k| [k - 1, k, k + 1])
+        .collect();
+    solve_global_selected_rotation(edges, n, opts, &admitted, gauge, &triples, rotation)
+}
+
 /// An invalid track partition or an unsolvable measured component.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum TrackSolveError {
@@ -3147,6 +3204,26 @@ fn solve_global_selected_with_triples(
     admitted: &[bool],
     gauge: usize,
     triples: &[[usize; 3]],
+) -> Option<Placement> {
+    solve_global_selected_rotation(
+        edges,
+        n,
+        opts,
+        admitted,
+        gauge,
+        triples,
+        RotationModel::Free,
+    )
+}
+
+fn solve_global_selected_rotation(
+    edges: &[AlignEdge],
+    n: usize,
+    opts: &GlobalOptions,
+    admitted: &[bool],
+    gauge: usize,
+    triples: &[[usize; 3]],
+    rotation: RotationModel,
 ) -> Option<Placement> {
     if n == 0 || gauge >= n || admitted.len() != n || !admitted[gauge] {
         return None;
@@ -3264,7 +3341,10 @@ fn solve_global_selected_with_triples(
             }
         }
 
-        let xa = sys_a.solve()?;
+        let xa = match rotation {
+            RotationModel::Free => sys_a.solve()?,
+            model => solve_a_rotation(&sys_a, &col_of, gauge, admitted, triples, rho, model)?,
+        };
         let xb = sys_b.solve()?;
 
         placement = vec![None; n];
@@ -3332,6 +3412,129 @@ fn solve_global_selected_with_triples(
 
     Some(placement)
 }
+
+/// Solve the `A` block of [`solve_global_selected_rotation`] under a rotation
+/// constraint, as a real least squares.
+///
+/// Every complex row `sum c_p A_p = r` of the ordinary system (edge rows and
+/// smoothness rows alike, already weighted and gauge-substituted) becomes two
+/// real rows over `A_p = u_p + i v_p`:
+///
+/// ```text
+/// Re:  sum (Re c_p) u_p - (Im c_p) v_p = Re r
+/// Im:  sum (Im c_p) u_p + (Re c_p) v_p = Im r
+/// ```
+///
+/// with `v_p` expressed by the model: absent (`Zero`), `beta (k_p - gauge)`
+/// (`Linear`), or its own unknown plus second-difference rows (`Drift`). With
+/// `v_p` free this is the ordinary complex least squares written in real
+/// arithmetic, so the constraint is the only difference. The real system is
+/// solved by the same Cholesky with zero imaginary parts throughout.
+fn solve_a_rotation(
+    sys: &LeastSquares,
+    col_of: &[Option<usize>],
+    gauge: usize,
+    admitted: &[bool],
+    triples: &[[usize; 3]],
+    rho: f64,
+    model: RotationModel,
+) -> Option<Vec<Cx>> {
+    let ncol = sys.ncol;
+    let mut frame_of_col = vec![0usize; ncol];
+    for (k, c) in col_of.iter().enumerate() {
+        if let Some(c) = c {
+            frame_of_col[*c] = k;
+        }
+    }
+    // Real columns: `u_c` and, by model, where `v_c` lives. `Drift`
+    // interleaves `(u_c, v_c)` so the system keeps the ordinary band.
+    let u_col = |c: usize| match model {
+        RotationModel::Drift(_) => 2 * c,
+        _ => c,
+    };
+    let v_of = |c: usize| -> Option<(usize, f64)> {
+        match model {
+            RotationModel::Free | RotationModel::Zero => None,
+            RotationModel::Linear => Some((ncol, frame_of_col[c] as f64 - gauge as f64)),
+            RotationModel::Drift(_) => Some((2 * c + 1, 1.0)),
+        }
+    };
+    let nreal = match model {
+        RotationModel::Free | RotationModel::Zero => ncol,
+        RotationModel::Linear => ncol + 1,
+        RotationModel::Drift(_) => 2 * ncol,
+    };
+
+    fn merged(mut cols: Vec<(usize, f64)>) -> Vec<(usize, Cx)> {
+        cols.sort_by_key(|&(c, _)| c);
+        let mut out: Vec<(usize, Cx)> = Vec::with_capacity(cols.len());
+        for (c, v) in cols {
+            match out.last_mut() {
+                Some((last, sum)) if *last == c => sum.re += v,
+                _ => out.push((c, Cx::real(v))),
+            }
+        }
+        out.retain(|&(_, v)| v.re != 0.0);
+        out
+    }
+
+    let mut real = LeastSquares::new(nreal);
+    for row in &sys.rows {
+        let mut re_cols = Vec::with_capacity(2 * row.cols.len());
+        let mut im_cols = Vec::with_capacity(2 * row.cols.len());
+        for &(c, k) in &row.cols {
+            re_cols.push((u_col(c), k.re));
+            im_cols.push((u_col(c), k.im));
+            if let Some((vc, f)) = v_of(c) {
+                re_cols.push((vc, -k.im * f));
+                im_cols.push((vc, k.re * f));
+            }
+        }
+        for (cols, rhs) in [(re_cols, row.rhs.re), (im_cols, row.rhs.im)] {
+            let cols = merged(cols);
+            if !cols.is_empty() {
+                real.push(cols, Cx::real(rhs));
+            }
+        }
+    }
+    if let RotationModel::Drift(lambda) = model
+        && lambda > 0.0
+    {
+        let w = lambda * rho;
+        for &[p, k, q] in triples {
+            if !(admitted[p] && admitted[k] && admitted[q]) {
+                continue;
+            }
+            // The gauge frame's `v` is fixed at zero and drops out.
+            let cols: Vec<(usize, f64)> = [(p, 1.0), (k, -2.0), (q, 1.0)]
+                .into_iter()
+                .filter(|&(f, _)| f != gauge)
+                .filter_map(|(f, s)| col_of[f].map(|c| (2 * c + 1, s * w)))
+                .collect();
+            let cols = merged(cols);
+            if !cols.is_empty() {
+                real.push(cols, Cx::ZERO);
+            }
+        }
+    }
+
+    let x = real.solve()?;
+    Some(
+        (0..ncol)
+            .map(|c| {
+                let v = match v_of(c) {
+                    None => 0.0,
+                    Some((vc, f)) => x[vc].re * f,
+                };
+                Cx::new(x[u_col(c)].re, v)
+            })
+            .collect(),
+    )
+}
+
+#[cfg(test)]
+#[path = "rotation-model-tests.rs"]
+mod rotation_model_tests;
 
 // ===========================================================================
 // the parametric solver: transform as a smooth function of frame index

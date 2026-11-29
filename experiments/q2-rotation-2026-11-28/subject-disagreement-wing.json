@@ -1,0 +1,51 @@
+{
+ "overview": "..\\improvement-opportunities-2026-11-28\\outputs\\stack-2026-11-28-product-tone.png",
+ "tile_px": 128,
+ "threshold": 0.006,
+ "subject_tiles": 666,
+ "background_tiles": 222,
+ "max_subject_radius_px": 2715.348964682072,
+ "corner_radius_px": 2855.5966101674794,
+ "arms": {
+  "drift1000": {
+   "median_px": 0.12715288520679544,
+   "p90_px": 0.42943440868177274,
+   "max_px": 1.3004855046103008,
+   "max_at_plane": 163,
+   "planes_with_a_subject_tile_over_1px": 15,
+   "planes": 216
+  },
+  "drift100000": {
+   "median_px": 0.1311445000355185,
+   "p90_px": 0.45010286088801593,
+   "max_px": 1.6267361123709052,
+   "max_at_plane": 0,
+   "planes_with_a_subject_tile_over_1px": 18,
+   "planes": 216
+  },
+  "drift30": {
+   "median_px": 0.036576280850575654,
+   "p90_px": 0.10769866922549727,
+   "max_px": 0.38348230926373417,
+   "max_at_plane": 0,
+   "planes_with_a_subject_tile_over_1px": 0,
+   "planes": 216
+  },
+  "linear": {
+   "median_px": 0.13114436129763574,
+   "p90_px": 0.45015056202513437,
+   "max_px": 1.6270085946667652,
+   "max_at_plane": 0,
+   "planes_with_a_subject_tile_over_1px": 18,
+   "planes": 216
+  },
+  "zero": {
+   "median_px": 0.28149493674715864,
+   "p90_px": 0.8737742001769769,
+   "max_px": 2.834785685193172,
+   "max_at_plane": 0,
+   "planes_with_a_subject_tile_over_1px": 54,
+   "planes": 216
+  }
+ }
+}

@@ -1,0 +1,14 @@
+stack-1795713444768-14989 edges identical across arms: True
+  drift1000   heldout 6.358 px (p90 9.58, n 44)  span32 3.875 px (n 133)  floor 0.461  edges med 0.827 p90 4.348  rot first/ref/last +2.92/-0.00/+0.33 mrad  line-rms 0.510
+  drift100000 heldout 6.214 px (p90 10.45, n 44)  span32 4.868 px (n 133)  floor 0.461  edges med 0.768 p90 5.356  rot first/ref/last +0.92/+0.00/-0.90 mrad  line-rms 0.002
+  drift30     heldout 6.468 px (p90 10.49, n 44)  span32 3.558 px (n 133)  floor 0.461  edges med 0.892 p90 4.321  rot first/ref/last +4.12/+0.00/+0.96 mrad  line-rms 0.784
+  free        heldout 6.517 px (p90 10.39, n 44)  span32 3.622 px (n 133)  floor 0.461  edges med 0.919 p90 4.213  rot first/ref/last +4.10/+0.00/+0.89 mrad  line-rms 0.786
+  linear      heldout 6.214 px (p90 10.45, n 44)  span32 4.868 px (n 133)  floor 0.461  edges med 0.768 p90 5.356  rot first/ref/last +0.92/+0.00/-0.90 mrad  line-rms 0.002
+  zero        heldout 7.100 px (p90 10.73, n 44)  span32 4.115 px (n 133)  floor 0.461  edges med 0.719 p90 5.539  rot first/ref/last +0.00/+0.00/+0.00 mrad  line-rms 0.000
+stack-1795860804269-14989 edges identical across arms: True
+  drift1000   heldout NOT MEASURED  span32 4.416 px (n 141)  floor 0.642  edges med 1.121 p90 2.976  rot first/ref/last +0.65/+0.00/-0.18 mrad  line-rms 0.074
+  drift100000 heldout NOT MEASURED  span32 4.380 px (n 141)  floor 0.642  edges med 1.136 p90 2.973  rot first/ref/last +0.45/+0.00/-0.42 mrad  line-rms 0.004
+  drift30     heldout NOT MEASURED  span32 4.643 px (n 141)  floor 0.642  edges med 1.103 p90 2.958  rot first/ref/last +0.89/+0.00/-0.42 mrad  line-rms 0.165
+  free        heldout NOT MEASURED  span32 4.640 px (n 141)  floor 0.642  edges med 1.114 p90 2.856  rot first/ref/last +1.03/-0.00/-0.50 mrad  line-rms 0.175
+  linear      heldout NOT MEASURED  span32 4.380 px (n 141)  floor 0.642  edges med 1.136 p90 2.973  rot first/ref/last +0.45/+0.00/-0.42 mrad  line-rms 0.004
+  zero        heldout NOT MEASURED  span32 4.167 px (n 141)  floor 0.642  edges med 1.119 p90 3.058  rot first/ref/last +0.00/+0.00/+0.00 mrad  line-rms 0.000
