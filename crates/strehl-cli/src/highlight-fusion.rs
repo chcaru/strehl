@@ -2273,6 +2273,10 @@ pub(crate) fn device_counts(tags: &[u32], counts: &[[u64; 5]]) {
 struct Stats {
     fused: BTreeMap<u64, Record>,
     refused: BTreeMap<u64, String>,
+    /// Each fused frame's seconds from its preparation's start to its
+    /// staging (device) or blend (CPU), summed. Frames are prepared on the
+    /// decoder threads concurrently, so this is not wall time and can exceed
+    /// the pass (P3b: 67.2 s beside a 43.8 s main pass).
     seconds: f64,
 }
 
@@ -2399,7 +2403,8 @@ pub(crate) fn summary() -> Option<String> {
          demoted highlight group's member 1), {} the base exposure alone; ratio {:.3}-{:.3}; {sites} \
          sites replaced or blended ({pinned} with a pinned sample in their footprint, {unreplaced} \
          of those not fully replaced; {companion_pinned} near the companion's own pin); hand-over \
-         {}; {:.1} s",
+         {}; {:.1} s summed over the frames (prepared on the decoder threads at once: not wall \
+         time)",
         s.fused.len(),
         lone.0,
         lone.1,
