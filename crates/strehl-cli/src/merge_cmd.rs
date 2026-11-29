@@ -5897,7 +5897,7 @@ impl RawPyramidSource<'_> {
             .get(index)
             .context("Pyramid source index out of bounds")?;
         let serial = self.serial.load(std::sync::atomic::Ordering::Relaxed);
-        let frame = fold_trace::time(fold_trace::Step::DecodeFile, || {
+        let mut frame = fold_trace::time(fold_trace::Step::DecodeFile, || {
             if serial {
                 strehl_raw::decode_serial(path, buffer)
             } else {
@@ -5915,7 +5915,10 @@ impl RawPyramidSource<'_> {
         });
         if let Some(groups) = self.groups {
             fold_trace::time(fold_trace::Step::Group, || {
-                groups.prepare_with(index, path, &frame, serial)
+                groups.prepare_with(index, path, &frame, serial)?;
+                // Survey Q26: a demoted group's members into member 1
+                // (`STREHL_DEMOTED_MEMBERS`; nothing when off).
+                groups.fold_demoted(index, &mut frame)
             })?;
         }
         // Plan X4: this frame's highlight fusion planned here, on the
@@ -5975,6 +5978,11 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .paths
             .get(index)
             .context("Pyramid source index out of bounds")?;
+        // Survey Q26: a demoted group whose members are folded into member 1
+        // is decoded whole, as the fold saw it.
+        if self.groups.is_some_and(|g| g.folds_members_of(index, path)) {
+            return Ok((self.decode(index)?, None));
+        }
         let (frame, mut valid) = strehl_raw::decode_rows(path, rows, None)?;
         if let Some(groups) = self.groups {
             let members = groups.prepare_rows(index, path, &frame, rows)?;

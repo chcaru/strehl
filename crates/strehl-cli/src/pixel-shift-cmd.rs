@@ -1063,8 +1063,36 @@ fn first_report(key: &MeasurementKey) -> bool {
         .insert(key.clone())
 }
 
+/// Whether this is the first time this process reports folding the
+/// members of the demoted group whose member 1 is `path`.
+fn first_fold_report(path: &Path) -> bool {
+    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<PathBuf>>> =
+        std::sync::OnceLock::new();
+    SEEN.get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .insert(path.to_path_buf())
+}
+
 fn take_member_buffer() -> Option<Vec<u16>> {
     crate::align_cmd::take_member_buffer()
+}
+
+/// Decode a group's members 2-4: each on one thread, cache-resident; the
+/// three side by side on the shared pool, or with `serial` in turn on this
+/// thread.
+fn decode_members(others: &[PathBuf; 3], serial: bool) -> Result<[strehl_raw::Frame; 3]> {
+    let decode = |p: &PathBuf| {
+        strehl_raw::decode_serial(p, take_member_buffer()).with_context(|| p.display().to_string())
+    };
+    let frames: Vec<strehl_raw::Frame> = if serial {
+        others.iter().map(decode).collect::<Result<_>>()?
+    } else {
+        others.par_iter().map(decode).collect::<Result<_>>()?
+    };
+    frames
+        .try_into()
+        .map_err(|_| anyhow::anyhow!("group size changed"))
 }
 
 /// Return a group's member buffers to the pool once nothing reads them.
@@ -1090,6 +1118,12 @@ pub struct StackGroups {
     /// Plan X4: the banner's line about the capture's highlight companions
     /// (installed for the render by `highlight_fusion::companions`).
     companion_line: Option<String>,
+    /// Survey Q26 (`STREHL_DEMOTED_MEMBERS`): whether a demoted group's
+    /// members are folded into its member 1 ([`crate::demoted_members`]).
+    fold_demoted: crate::demoted_members::Mode,
+    /// A demoted group's decoded members and measurement, between
+    /// [`Self::prepare_with`] and [`Self::fold_demoted`].
+    demoted_members: std::sync::Mutex<HashMap<usize, ([strehl_raw::Frame; 3], GroupCheck)>>,
 }
 
 fn views_of<'a>(frames: [&'a strehl_raw::Frame; 4]) -> [MemberView<'a>; 4] {
@@ -1542,6 +1576,11 @@ impl StackGroups {
             _ => GroupJournal::open(dir)?.map(std::sync::Arc::new),
         };
         let residual = ResidualMode::from_env()?;
+        // The member-1 comparison arm folds member 1 alone whatever the switch.
+        let fold_demoted = match mode {
+            GroupMode::Member1 => crate::demoted_members::Mode::Off,
+            _ => crate::demoted_members::Mode::from_env()?,
+        };
         // Plan X4: each base plane's highlight companion, installed for the
         // render by member-1 path (none in the member-1 comparison arm).
         let companion_line = match mode {
@@ -1566,6 +1605,8 @@ impl StackGroups {
             residual,
             journal,
             companion_line,
+            fold_demoted,
+            demoted_members: Default::default(),
         })
     }
 
@@ -1602,6 +1643,12 @@ impl StackGroups {
                   members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)",
             ResidualMode::Negate => "
                   members' residuals applied REVERSED: placebo arm (STREHL_PIXEL_SHIFT_RESIDUAL=negate)",
+        } + match self.fold_demoted {
+            crate::demoted_members::Mode::Off => "",
+            crate::demoted_members::Mode::Fold => "
+                  a demoted group's members 2-4 FOLDED into member 1 as single-shot light at their measured offsets plus residuals, noise-gated against member 1 (STREHL_DEMOTED_MEMBERS=fold)",
+            crate::demoted_members::Mode::Negate => "
+                  a demoted group's members 2-4 folded with their residuals REVERSED: placebo arm (STREHL_DEMOTED_MEMBERS=negate)",
         } + &self
             .companion_line
             .as_ref()
@@ -1677,24 +1724,19 @@ impl StackGroups {
         if let Some(m) = &known
             && let Some(reason) = self.gate(index, m, report)
         {
-            // Demoted: the other members are not needed at all.
+            // Demoted: the other members are not needed at all, unless
+            // `STREHL_DEMOTED_MEMBERS` folds them into member 1.
             self.demoted.lock().unwrap().push((index, reason));
+            if self.fold_demoted.folds() {
+                let members = decode_members(others, serial)?;
+                self.demoted_members
+                    .lock()
+                    .unwrap()
+                    .insert(index, (members, m.check.clone()));
+            }
             return Ok(());
         }
-        // Each member decoded on one thread, cache-resident; the three side by
-        // side on the shared pool, or in turn on this thread.
-        let decode = |p: &PathBuf| {
-            strehl_raw::decode_serial(p, take_member_buffer())
-                .with_context(|| p.display().to_string())
-        };
-        let frames: Vec<strehl_raw::Frame> = if serial {
-            others.iter().map(decode).collect::<Result<_>>()?
-        } else {
-            others.par_iter().map(decode).collect::<Result<_>>()?
-        };
-        let members: [strehl_raw::Frame; 3] = frames
-            .try_into()
-            .map_err(|_| anyhow::anyhow!("group size changed"))?;
+        let members = decode_members(others, serial)?;
         let (m, reason) = match known {
             // Judged above: it passes.
             Some(m) => (m, None),
@@ -1725,7 +1767,14 @@ impl StackGroups {
         };
         match reason {
             Some(reason) => {
-                recycle_members(members);
+                if self.fold_demoted.folds() {
+                    self.demoted_members
+                        .lock()
+                        .unwrap()
+                        .insert(index, (members, m.check.clone()));
+                } else {
+                    recycle_members(members);
+                }
                 self.demoted.lock().unwrap().push((index, reason));
             }
             None => {
@@ -1743,6 +1792,58 @@ impl StackGroups {
             }
         }
         Ok(())
+    }
+
+    /// Survey Q26 (`STREHL_DEMOTED_MEMBERS`): fold frame `index`'s demoted
+    /// group's members, decoded by [`Self::prepare_with`], into `first`
+    /// (its member 1) at their measured offsets plus residuals
+    /// ([`crate::demoted_members`]). Nothing to do for an assembled, ordinary
+    /// or undecoded frame, or with the switch off.
+    pub fn fold_demoted(&self, index: usize, first: &mut strehl_raw::Frame) -> Result<()> {
+        if !self.fold_demoted.folds() {
+            return Ok(());
+        }
+        let Some((members, check)) = self.demoted_members.lock().unwrap().remove(&index) else {
+            return Ok(());
+        };
+        let noise = self
+            .noise
+            .get()
+            .context("a demoted group was decoded before the noise model")?;
+        let placed = crate::demoted_members::placements(&check, first, &members, self.fold_demoted);
+        let folded = crate::demoted_members::fold_into(first, &members, &placed, noise);
+        recycle_members(members);
+        if first_fold_report(&first.path) {
+            eprintln!(
+                "{}",
+                crate::demoted_members::report(index, &placed, &folded)
+            );
+        }
+        Ok(())
+    }
+
+    /// Whether frame `index` (member 1 at `path`) is a group this process
+    /// measured and demoted, whose members `STREHL_DEMOTED_MEMBERS` folds:
+    /// such a frame is decoded whole, never by rows (`prepare_rows`
+    /// decodes no member of a demoted group).
+    pub fn folds_members_of(&self, index: usize, path: &Path) -> bool {
+        if !self.fold_demoted.folds() {
+            return false;
+        }
+        let (Some(others), Some(noise)) = (self.members.get(path), self.noise.get()) else {
+            return false;
+        };
+        let key = MeasurementKey {
+            members: [
+                path.to_path_buf(),
+                others[0].clone(),
+                others[1].clone(),
+                others[2].clone(),
+            ],
+            noise: format!("{noise:?}"),
+        };
+        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        m.is_some_and(|m| self.gate(index, &m, false).is_some())
     }
 
     /// [`Self::prepare`] for a member 1 decoded in part
@@ -2667,5 +2768,129 @@ pub(crate) mod tests {
             drop(swapped);
         }
         assert!(failures.is_empty(), "{failures:#?}");
+    }
+
+    /// A one-plane stack whose group (members at `others`, which need not
+    /// exist) has `measurement` known to this process, as a render's
+    /// earlier pass or the journal would leave it.
+    fn one_group_stack(
+        first: &strehl_raw::Frame,
+        others: [PathBuf; 3],
+        measurement: GroupMeasurement,
+        fold: crate::demoted_members::Mode,
+    ) -> StackGroups {
+        let noise = synthetic_noise();
+        let key = MeasurementKey {
+            members: [
+                first.path.clone(),
+                others[0].clone(),
+                others[1].clone(),
+                others[2].clone(),
+            ],
+            noise: format!("{noise:?}"),
+        };
+        measured_groups()
+            .lock()
+            .unwrap()
+            .insert(key, std::sync::Arc::new(measurement));
+        StackGroups {
+            noise: Default::default(),
+            planes: vec![first.path.clone()],
+            members: HashMap::from([(first.path.clone(), others)]),
+            parked: Default::default(),
+            demoted: Default::default(),
+            recorded: (1, 0, 0),
+            mode: GroupMode::Remosaic,
+            residual: ResidualMode::Compensate,
+            journal: None,
+            companion_line: None,
+            fold_demoted: fold,
+            demoted_members: Default::default(),
+        }
+    }
+
+    fn demoted_fixture(tag: &str) -> (strehl_raw::Frame, [PathBuf; 3], GroupMeasurement) {
+        // Offsets that do not cover the four parities: demoted.
+        let frames = synthetic_group([(0, 0), (1, 0), (0, 0), (0, 1)], [1.0; 4]);
+        let m = measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+        );
+        assert!(
+            judge(&m, ResidualMode::Compensate).is_some(),
+            "fixture must demote"
+        );
+        let [mut first, ..] = frames;
+        first.path = PathBuf::from(format!("q26-{tag}-member-1.ARW"));
+        let others = [2, 3, 4].map(|k| PathBuf::from(format!("q26-{tag}-member-{k}.ARW")));
+        (first, others, m)
+    }
+
+    /// Q26, switch off (the default): a demoted group known to the process
+    /// is demoted exactly as before; its members are not decoded (their
+    /// files do not exist and nothing fails), nothing is kept for a fold,
+    /// the frame is untouched, and a row decode is not redirected.
+    #[test]
+    fn with_the_switch_off_a_demoted_group_is_member_1_alone() {
+        let (first, others, m) = demoted_fixture("off");
+        let groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        groups.prepare_with(0, &first.path, &first, true).unwrap();
+        assert_eq!(groups.demoted().len(), 1);
+        assert!(groups.demoted_members.lock().unwrap().is_empty());
+        assert!(groups.take(0).is_none());
+        let mut after = first.clone();
+        groups.fold_demoted(0, &mut after).unwrap();
+        assert!(after.data == first.data);
+        assert!(!groups.folds_members_of(0, &first.path));
+        assert!(!groups.banner().contains("STREHL_DEMOTED_MEMBERS"));
+    }
+
+    /// Q26, switch on: the same group's members are decoded for the fold
+    /// (here they do not exist, so the decode fails naming one), a row
+    /// decode is redirected to a whole one, and the banner says so.
+    #[test]
+    fn with_the_switch_on_a_demoted_groups_members_are_decoded() {
+        let (first, others, m) = demoted_fixture("on");
+        let groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Fold);
+        let e = groups
+            .prepare_with(0, &first.path, &first, true)
+            .unwrap_err();
+        assert!(format!("{e:#}").contains("q26-on-member-"), "{e:#}");
+        assert!(groups.folds_members_of(0, &first.path));
+        assert!(groups.banner().contains("STREHL_DEMOTED_MEMBERS=fold"));
+    }
+
+    /// Q26: `fold_demoted` takes what `prepare_with` kept and folds it into
+    /// the frame once; the group's members, measured where they were put,
+    /// change member 1's mosaic.
+    #[test]
+    fn fold_demoted_folds_the_kept_members_once() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+        let m = measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+        );
+        let [mut first, m2, m3, m4] = frames;
+        first.path = PathBuf::from("q26-kept-member-1.ARW");
+        let others = [2, 3, 4].map(|k| PathBuf::from(format!("q26-kept-member-{k}.ARW")));
+        let groups = one_group_stack(
+            &first,
+            others,
+            m.clone(),
+            crate::demoted_members::Mode::Fold,
+        );
+        let _ = groups.noise.set(synthetic_noise());
+        groups
+            .demoted_members
+            .lock()
+            .unwrap()
+            .insert(0, ([m2, m3, m4], m.check.clone()));
+        let mut folded = first.clone();
+        groups.fold_demoted(0, &mut folded).unwrap();
+        assert!(folded.data != first.data, "the members changed nothing");
+        assert!(groups.demoted_members.lock().unwrap().is_empty());
+        let mut again = folded.clone();
+        groups.fold_demoted(0, &mut again).unwrap();
+        assert!(again.data == folded.data, "a second call folded again");
     }
 }

@@ -550,6 +550,27 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Control for survey item Q6: a known shift the check must read back.",
     ),
+    "STREHL_DEMOTED_MEMBERS": Declared(
+        kind="control",
+        default="off (a demoted four-shot group is folded as its member 1 alone)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "demoted-members.rs Mode::parse()/from_env(): unset, empty, `0` or "
+            "`off` -> Mode::Off, and StackGroups::prepare_with keeps no members "
+            "and fold_demoted() returns at once; `fold` decodes a demoted group's "
+            "members and combines them into member 1's mosaic at their measured "
+            "offsets plus residuals, noise-gated against member 1; `negate` is "
+            "the placebo (residuals reversed). Only read under "
+            "STREHL_PIXEL_SHIFT=remosaic or remosaic-ungated; the member1 arm "
+            "ignores it."
+        ),
+        note=(
+            "Survey item Q26, first step (2026-11-28): a demoted group keeps its "
+            "light. Reachable by default only after rule 51's timings and a "
+            "second subject. Record: experiments/q26-demoted-members-2026-11-28/."
+        ),
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",

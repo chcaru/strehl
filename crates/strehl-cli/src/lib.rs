@@ -69,6 +69,8 @@ mod follow_cmd;
 pub mod exposure_ratio;
 #[path = "highlight-fusion.rs"]
 mod highlight_fusion;
+#[path = "demoted-members.rs"]
+mod demoted_members;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
 #[path = "sony-focus-cmd.rs"]

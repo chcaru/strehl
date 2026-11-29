@@ -1,0 +1,15 @@
+{
+ "tiles": 888,
+ "ground_tiles": 178,
+ "ground_far_tiles": 137,
+ "ground_highpass_std_switch_over_default": {
+  "median": 0.5254520177841187,
+  "p10": 0.48998215794563293,
+  "p90": 0.6790531277656555
+ },
+ "ground_far_from_demoted_highpass_std_switch_over_default": {
+  "median": 0.5267845392227173,
+  "p10": 0.4907374382019043,
+  "p90": 0.6949805617332458
+ }
+}
