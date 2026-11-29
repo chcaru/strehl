@@ -708,8 +708,12 @@ fn fit_level(
                 }
                 (ata, atb, ss, n)
             })
-            .reduce(
-                || ([[0.0f64; 8]; 8], [0.0f64; 8], 0.0, 0.0),
+            // Rows in order, summed serially: a work-stealing reduction tree
+            // would make the fit, and so the render, differ run to run.
+            .collect::<Vec<_>>()
+            .into_iter()
+            .fold(
+                ([[0.0f64; 8]; 8], [0.0f64; 8], 0.0, 0.0),
                 |mut a, b| {
                     for p in 0..8 {
                         a.1[p] += b.1[p];
