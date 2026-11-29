@@ -736,10 +736,49 @@ fn journal_enabled() -> Result<bool> {
 /// model's identity.
 type JournalKey = ([String; 4], String);
 
+/// The version of N11's member fields kept in the journal: raise it with
+/// any change to what [`crate::measured_assembly::measure_fields`] returns.
+pub const FIELDS_VERSION: u32 = 1;
+
+/// One member's N11 field as a journal value (exact bits), or null.
+fn field_json(f: &Option<crate::measured_assembly::Field>) -> Value {
+    match f {
+        None => Value::Null,
+        Some(f) => json!({
+            "centre": f.centre.map(bits),
+            "a": f.a.map(|r| r.map(bits)),
+            "offset": f.offset.map(bits),
+        }),
+    }
+}
+
+fn field_from_json(v: &Value) -> Option<Option<crate::measured_assembly::Field>> {
+    if v.is_null() {
+        return Some(None);
+    }
+    let pair = |v: &Value| -> Option<[f64; 2]> {
+        let a = v.as_array()?;
+        (a.len() == 2).then_some(())?;
+        Some([unbits(&a[0])?, unbits(&a[1])?])
+    };
+    let a = v["a"].as_array()?;
+    (a.len() == 2).then_some(())?;
+    Some(Some(crate::measured_assembly::Field {
+        centre: pair(&v["centre"])?,
+        a: [pair(&a[0])?, pair(&a[1])?],
+        offset: pair(&v["offset"])?,
+    }))
+}
+
 /// The group-measurement journal of one capture folder.
 pub struct GroupJournal {
     path: PathBuf,
     records: std::sync::Mutex<HashMap<JournalKey, GroupMeasurement>>,
+    /// N11's member fields of a four-shot group (`FIELDS_VERSION`), beside
+    /// the measurements: the same key, so the same files and noise model,
+    /// and so the same fits they were measured from.
+    fields_path: PathBuf,
+    fields: std::sync::Mutex<HashMap<JournalKey, Vec<Option<crate::measured_assembly::Field>>>>,
     /// Records written, and records used, this process.
     written: std::sync::atomic::AtomicUsize,
     used: std::sync::atomic::AtomicUsize,
@@ -897,9 +936,41 @@ impl GroupJournal {
                 records.insert((shas, noise.to_string()), m);
             }
         }
+        let fields_path = path.with_extension("fields.jsonl");
+        let mut fields = HashMap::new();
+        if let Ok(text) = std::fs::read_to_string(&fields_path) {
+            for line in text.lines() {
+                let Ok(r) = serde_json::from_str::<Value>(line) else {
+                    continue;
+                };
+                if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+                    || r["fv"].as_u64() != Some(u64::from(FIELDS_VERSION))
+                {
+                    continue;
+                }
+                let (Some(shas), Some(noise), Some(f)) = (
+                    r["sha256"].as_array().and_then(|a| {
+                        a.iter()
+                            .map(|s| s.as_str().map(str::to_string))
+                            .collect::<Option<Vec<String>>>()?
+                            .try_into()
+                            .ok()
+                    }),
+                    r["noise"].as_str(),
+                    r["fields"]
+                        .as_array()
+                        .and_then(|a| a.iter().map(field_from_json).collect::<Option<Vec<_>>>()),
+                ) else {
+                    continue;
+                };
+                fields.insert((shas, noise.to_string()), f);
+            }
+        }
         Ok(Some(Self {
             path,
             records: std::sync::Mutex::new(records),
+            fields_path,
+            fields: std::sync::Mutex::new(fields),
             written: Default::default(),
             used: Default::default(),
         }))
@@ -956,6 +1027,53 @@ impl GroupJournal {
             Err(e) => eprintln!(
                 "pixel shift     : could not journal a group measurement in {}: {e}",
                 self.path.display()
+            ),
+        }
+    }
+
+    /// N11's member fields of the group `key`, if kept.
+    fn get_fields(&self, key: &JournalKey) -> Option<Vec<Option<crate::measured_assembly::Field>>> {
+        self.fields.lock().unwrap().get(key).cloned()
+    }
+
+    /// Keep N11's member fields of the group `key` (one line, flushed); a
+    /// failure costs only the next render a measurement.
+    fn append_fields(
+        &self,
+        key: JournalKey,
+        plane: usize,
+        fields: &[Option<crate::measured_assembly::Field>],
+    ) {
+        use std::io::Write;
+        let line = json!({
+            "v": GROUP_CHECK_VERSION,
+            "fv": FIELDS_VERSION,
+            "sha256": key.0,
+            "noise": key.1,
+            "plane": plane,
+            "fields": fields.iter().map(field_json).collect::<Vec<_>>(),
+        })
+        .to_string();
+        let mut map = self.fields.lock().unwrap();
+        let written = self
+            .fields_path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| {
+                let mut f = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&self.fields_path)?;
+                writeln!(f, "{line}")?;
+                f.flush()
+            });
+        match written {
+            Ok(()) => {
+                map.insert(key, fields.to_vec());
+            }
+            Err(e) => eprintln!(
+                "pixel shift     : could not journal a group's fields in {}: {e}",
+                self.fields_path.display()
             ),
         }
     }
@@ -1861,6 +1979,28 @@ impl StackGroups {
             .chain(members.iter().map(|m| m.path.clone()))
             .collect();
         let known = measured_fields().lock().unwrap().get(&key).cloned();
+        // Then the journal (a four-shot group): measured by an earlier render.
+        let journal_key = match (self.journal.as_ref(), members.len()) {
+            (Some(_), 3) => GroupJournal::key(
+                [
+                    frame.path.as_path(),
+                    members[0].path.as_path(),
+                    members[1].path.as_path(),
+                    members[2].path.as_path(),
+                ],
+                noise,
+            ),
+            _ => None,
+        };
+        let known = known.or_else(|| {
+            let (j, k) = (self.journal.as_ref()?, journal_key.as_ref()?);
+            let f = j.get_fields(k)?;
+            measured_fields()
+                .lock()
+                .unwrap()
+                .insert(key.clone(), f.clone());
+            Some(f)
+        });
         let fields = match known {
             Some(f) => f,
             None => {
@@ -1870,6 +2010,9 @@ impl StackGroups {
                 // 2026-11-29). Its loops are ordered, so the result is the same.
                 let f = crate::measured_assembly::measure_fields(frame, &members, &fits);
                 measured_fields().lock().unwrap().insert(key, f.clone());
+                if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key) {
+                    j.append_fields(k, index, &f);
+                }
                 f
             }
         };
@@ -2433,6 +2576,29 @@ pub(crate) mod tests {
         assert!(measurement_from_json(&json!({"offsets": [[0, 0]]})).is_none());
     }
 
+    /// N11's member fields go through the journal as exact bits, an absent
+    /// field included; a torn value is refused, not half-read.
+    #[test]
+    fn journal_fields_round_trip_exactly() {
+        let f = crate::measured_assembly::Field {
+            centre: [4752.0, 3168.0],
+            a: [
+                [1.234_567_890_123e-5, -3.0e-7],
+                [std::f64::consts::PI * 1e-6, 0.0],
+            ],
+            offset: [0.1 + 0.2, -0.123_456_789],
+        };
+        for v in [Some(f), None] {
+            let back = field_from_json(&serde_json::from_str(&field_json(&v).to_string()).unwrap())
+                .expect("parses");
+            assert_eq!(v, back);
+            if let (Some(a), Some(b)) = (v, back) {
+                assert_eq!(a.offset[0].to_bits(), b.offset[0].to_bits());
+                assert_eq!(a.a[1][0].to_bits(), b.a[1][0].to_bits());
+            }
+        }
+        assert!(field_from_json(&json!({"centre": [1]})).is_none());
+    }
     /// Pins `measure`'s output on a synthetic group. If this fails, what
     /// `measure` computes changed: bump `GROUP_CHECK_VERSION` (journaled
     /// measurements of the old code must not be reused), then update the
