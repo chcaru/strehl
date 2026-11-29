@@ -439,6 +439,7 @@ pub(crate) fn panel(
         ui.id().with("capture-plane-image"),
         Sense::click_and_drag(),
     );
+    crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Photo, area);
     p.rect_filled(area, 0.0, palette.bg);
     let mut drawn = 0;
     if let Some(image) = &image {
@@ -1314,6 +1315,7 @@ fn strip_ui(
         ui.id().with("capture-plane-strip"),
         Sense::click_and_drag(),
     );
+    crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Scrub, chart);
     let plane_at = |x: f32| {
         (((x - chart.left()) / chart.width() * planes as f32).floor() as i64 + 1)
             .clamp(1, planes as i64) as u64

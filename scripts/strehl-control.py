@@ -14,6 +14,8 @@ import time
 MAX_PUBLICATION_BYTES = 4096
 MAX_REPLY_BYTES = 8 * 1024 * 1024
 SCREENSHOT_TIMEOUT_SECONDS = 70
+# A traced screenshot (U63) plays its input script first; the desktop allows 240 s.
+TRACED_SCREENSHOT_TIMEOUT_SECONDS = 250
 
 
 class ControlError(Exception):
@@ -205,6 +207,11 @@ def screenshot(args):
         raise ControlError("--diagnostic-map requires --open-run")
     if (args.diagnostic_opacity is not None or args.diagnostic_sample is not None) and args.diagnostic_map is None:
         raise ControlError("--diagnostic-opacity/sample requires --diagnostic-map")
+    if (args.input_script is None) != (args.frame_trace is None):
+        raise ControlError("--input-script and --frame-trace go together")
+    if args.frame_trace is not None and args.frame_trace.exists():
+        raise ControlError("Frame trace already exists; choose a fresh --frame-trace path")
+    timeout = SCREENSHOT_TIMEOUT_SECONDS if args.frame_trace is None else TRACED_SCREENSHOT_TIMEOUT_SECONDS
     log_path = png.with_name(png.name + ".log")
     catalog = (args.catalog or png.with_suffix(".projects.json")).resolve()
     command = [str(args.exe), "--offscreen-screenshot", str(png), "--catalog", str(catalog)]
@@ -235,6 +242,9 @@ def screenshot(args):
         command += ["--output-dir", str(args.output_dir.resolve())]
     if args.size is not None:
         command += ["--size", args.size]
+    if args.frame_trace is not None:
+        command += ["--input-script", str(args.input_script.resolve(strict=True)),
+                    "--frame-trace", str(args.frame_trace.resolve())]
     details = {"png": str(png), "log_file": str(log_path)}
     with log_path.open("ab") as log:
         log.write((json.dumps({"event": "offscreen_launch", "command": command}) + "\n").encode("utf-8"))
@@ -246,16 +256,16 @@ def screenshot(args):
                                    stderr=subprocess.STDOUT, **options)
         details["pid"] = process.pid
         try:
-            process.communicate(timeout=SCREENSHOT_TIMEOUT_SECONDS)
+            process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
-            log.write(b'{"event":"offscreen_timeout","timeout_seconds":70}\n')
+            log.write((json.dumps({"event": "offscreen_timeout", "timeout_seconds": timeout}) + "\n").encode("utf-8"))
             cleanup = terminate_owned_tree(process, log)
             suffix = ("Owned process-tree termination succeeded and the parent was reaped."
                       if cleanup["tree_cleanup"] == "succeeded"
                       else "Descendant cleanup is unconfirmed; inspect the cleanup log before continuing.")
             emit({"data": {**details, "state": "timed_out", "exit_code": process.returncode,
                             "cleanup": cleanup},
-                  "error": f"Offscreen process exceeded 70 seconds. {suffix} It was not retried."})
+                  "error": f"Offscreen process exceeded {timeout} seconds. {suffix} It was not retried."})
             return 1
         status = process.returncode
         log.write((json.dumps({"event": "offscreen_exit", "exit_code": status}) + "\n").encode("utf-8"))
@@ -335,6 +345,10 @@ def parser():
                          help="draw Capture from a fabricated state; no camera host is reached")
     capture.add_argument("--plane-hold", type=int, metavar="N",
                          help="hold plane N (from 1) on the Stack station")
+    capture.add_argument("--input-script", type=Path,
+                         help="U63: play this scrub/zoom/pan script once ready (with --frame-trace)")
+    capture.add_argument("--frame-trace", type=Path,
+                         help="U63: fresh JSON path for per-frame stage times (see check-smoothness.py)")
     capture.add_argument("--theme", choices=["graphite", "instrument", "lightbox"],
                          help="theme for this render only; the owner's Preferences are not changed")
     pane = capture.add_mutually_exclusive_group()

@@ -356,6 +356,7 @@ impl StrehlApp {
         );
         let chart = Rect::from_min_size(head.left_bottom(), egui::vec2(rect.width(), RAIL_CHART));
         let film = Rect::from_min_max(chart.left_bottom(), rect.max);
+        crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Scrub, chart);
         let planes = self.stack_planes();
         let station = &mut self.stack_station;
         station.chart = Some(chart);
@@ -587,6 +588,7 @@ impl StrehlApp {
             return;
         }
         let image = photo_rect(canvas, aspect);
+        crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Photo, image);
         // Ctrl + wheel sizes the core sample's region; plain wheel zooms.
         let resized = station.core.probe_mut().resize(ui, image);
         let response = ui.interact(

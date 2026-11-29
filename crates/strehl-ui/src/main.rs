@@ -57,6 +57,8 @@ mod export_presets;
 mod export_station;
 #[path = "filmstrip.rs"]
 mod filmstrip;
+#[path = "frame-trace.rs"]
+mod frame_trace;
 #[path = "hdr-display.rs"]
 mod hdr_display;
 #[path = "image-gesture.rs"]
@@ -242,6 +244,11 @@ pub struct LaunchOptions {
     /// `--capture-rail-view LO-HI`: the Capture station's depth rail opens
     /// zoomed to focus units LO to HI (offscreen checks of the rail's scale).
     pub(crate) capture_rail_view: Option<(u16, u16)>,
+    /// `--input-script JSON` with `--frame-trace OUT.json` (U63): once the
+    /// workspace is ready, play the script's scrub, zoom and pan into egui's
+    /// input, write per-frame stage times, then take the screenshot.
+    pub(crate) input_script: Option<PathBuf>,
+    pub(crate) frame_trace: Option<PathBuf>,
 }
 
 fn parse_screenshot_ranges(value: &str) -> Option<Vec<[usize; 2]>> {
@@ -631,9 +638,11 @@ fn main() -> eframe::Result {
             Some("--engine") => &mut launch.engine,
             Some("--screenshot") => &mut launch.screenshot,
             Some("--activity-log") => &mut launch.activity_log,
+            Some("--input-script") => &mut launch.input_script,
+            Some("--frame-trace") => &mut launch.frame_trace,
             _ => {
                 eprintln!(
-                    "Usage: Strehl [--source DIR] [--open-run DIR] [--browse DIR] [--preview IMAGE] [--engine EXE] [--process] [--edit | --export | --projects] [--route library|subject|capture|stack|engine|develop|export] [--theme graphite|instrument|lightbox] [--agent | --headless --agent-session-out JSON] [--agent-grant DIR] [--catalog JSON] [--output-dir DIR] [--screenshot PNG]\n       Strehl --control --session SESSION_JSON [--request JSON_FILE|-]"
+                    "Usage: Strehl [--source DIR] [--open-run DIR] [--browse DIR] [--preview IMAGE] [--engine EXE] [--process] [--edit | --export | --projects] [--route library|subject|capture|stack|engine|develop|export] [--theme graphite|instrument|lightbox] [--agent | --headless --agent-session-out JSON] [--agent-grant DIR] [--catalog JSON] [--output-dir DIR] [--screenshot PNG [--input-script JSON --frame-trace OUT.json]]\n       Strehl --control --session SESSION_JSON [--request JSON_FILE|-]"
                 );
                 std::process::exit(2);
             }
@@ -650,6 +659,14 @@ fn main() -> eframe::Result {
     }
     if launch.screenshot_hover.is_some() && launch.screenshot.is_none() {
         eprintln!("--screenshot-hover requires --screenshot; it never moves the desktop pointer");
+        std::process::exit(2);
+    }
+    if launch.input_script.is_some() != launch.frame_trace.is_some()
+        || (launch.frame_trace.is_some() && (launch.screenshot.is_none() || launch.headless))
+    {
+        eprintln!(
+            "--input-script and --frame-trace go together, with --screenshot or --offscreen-screenshot (the trace runs before the capture)"
+        );
         std::process::exit(2);
     }
     if launch.screenshot_ranges.is_some() && launch.screenshot.is_none() {
@@ -706,12 +723,16 @@ fn main() -> eframe::Result {
             .with_position([place.x, place.y])
             .with_maximized(place.maximized);
     }
+    // Keep at most one presentation in flight: camera inspection should
+    // follow the newest pointer position without a queue of stale views.
+    let mut wgpu_options = hdr_display::configuration();
+    if launch.frame_trace.is_some() {
+        wgpu_options.paint_observer = Some(frame_trace::painter_observer());
+    }
     let options = eframe::NativeOptions {
         viewport,
         renderer: eframe::Renderer::Wgpu,
-        // Keep at most one presentation in flight: camera inspection should
-        // follow the newest pointer position without a queue of stale views.
-        wgpu_options: hdr_display::configuration(),
+        wgpu_options,
         ..Default::default()
     };
     eframe::run_native(

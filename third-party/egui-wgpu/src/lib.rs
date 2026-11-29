@@ -302,9 +302,36 @@ pub enum SurfaceErrorAction {
     RecreateSurface,
 }
 
+/// Strehl: the stage times of one native paint, reported after `present()`
+/// returned. Only produced when [`WgpuConfiguration::paint_observer`] is set.
+pub struct PaintReport<'a> {
+    pub viewport_id: egui::ViewportId,
+    /// `paint_and_update_textures` began (after the app's tessellation).
+    pub started: web_time::Instant,
+    /// Texture deltas and vertex/index buffers were written to the queue.
+    pub uploaded: web_time::Instant,
+    /// `get_current_texture` returned (the swapchain/vsync wait ends).
+    pub acquired: web_time::Instant,
+    /// `Queue::submit` returned.
+    pub submitted: web_time::Instant,
+    /// `SurfaceTexture::present` returned.
+    pub presented: web_time::Instant,
+    /// Texture deltas set this frame and their bytes.
+    pub textures_set: usize,
+    pub texture_bytes: u64,
+    /// The surface just presented, for platform presentation statistics.
+    pub surface: &'a wgpu::Surface<'static>,
+}
+
+/// Strehl: called once per presented native paint (see [`PaintReport`]).
+pub type PaintObserver = Arc<dyn Fn(&PaintReport<'_>) + Send + Sync>;
+
 /// Configuration for using wgpu with eframe or the egui-wgpu winit feature.
 #[derive(Clone)]
 pub struct WgpuConfiguration {
+    /// Strehl: frame-stage observer for a smoothness trace. `None` (the
+    /// default) takes no extra clock reads.
+    pub paint_observer: Option<PaintObserver>,
     /// Opt into native scRGB/extended-linear presentation when supported.
     pub extended_linear_surface: bool,
     /// Present mode used for the primary surface.
@@ -335,6 +362,7 @@ fn wgpu_config_impl_send_sync() {
 impl std::fmt::Debug for WgpuConfiguration {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let Self {
+            paint_observer: _,
             extended_linear_surface,
             present_mode,
             desired_maximum_frame_latency,
@@ -356,6 +384,7 @@ impl std::fmt::Debug for WgpuConfiguration {
 impl Default for WgpuConfiguration {
     fn default() -> Self {
         Self {
+            paint_observer: None,
             extended_linear_surface: false,
             present_mode: wgpu::PresentMode::AutoVsync,
             desired_maximum_frame_latency: None,

@@ -12,7 +12,11 @@ use std::{
 };
 
 const MAX_WAIT: Duration = Duration::from_secs(60);
+/// With `--frame-trace`, readiness plus the script and its drain.
+const MAX_WAIT_TRACED: Duration = Duration::from_secs(240);
 const FRAME_DELAY: Duration = Duration::from_millis(16);
+/// A traced run paints on a fixed 60 Hz grid, as a vsync-paced window would.
+const TRACE_TICK: Duration = Duration::from_micros(16_667);
 
 pub(crate) fn run_offscreen(launch: LaunchOptions) -> Result<()> {
     run_offscreen_with(launch, |_, _| {})
@@ -26,7 +30,8 @@ pub(crate) fn run_offscreen_with(
     mut before_frame: impl FnMut(&mut StrehlApp, f64),
 ) -> Result<()> {
     let started = Instant::now();
-    let deadline = started + MAX_WAIT;
+    let traced = launch.frame_trace.is_some();
+    let deadline = started + if traced { MAX_WAIT_TRACED } else { MAX_WAIT };
     let destination = launch
         .screenshot
         .clone()
@@ -106,6 +111,9 @@ pub(crate) fn run_offscreen_with(
             let output = ctx.run(raw, |ctx| {
                 let paint_started = Instant::now();
                 app.update_workspace(ctx);
+                if let Some(trace) = app.frame_trace.as_mut() {
+                    trace.end_update(ctx.cumulative_frame_nr());
+                }
                 app.frame_performance.record(
                     ctx.cumulative_frame_nr(),
                     paint_started.elapsed().as_secs_f64(),
@@ -122,7 +130,9 @@ pub(crate) fn run_offscreen_with(
             };
             let clear = eframe::App::clear_color(&app, &ctx.style().visuals);
             let ready = app.screenshot_requested;
-            let captured = paint_frame(
+            let observing = crate::frame_trace::active();
+            let paint_started = observing.then(Instant::now);
+            let painted = paint_frame(
                 &render,
                 &canvas,
                 &primitives,
@@ -130,7 +140,43 @@ pub(crate) fn run_offscreen_with(
                 &screen_descriptor,
                 clear,
                 ready,
+                observing,
             )?;
+            if let (Some(paint_started), Some(uploaded)) = (paint_started, painted.uploaded) {
+                // No surface: the frame is out when the GPU has finished it.
+                let submitted = Instant::now();
+                render.device.poll(wgpu::PollType::Wait {
+                    submission_index: Some(painted.submission.clone()),
+                    timeout: Some(deadline.saturating_duration_since(Instant::now())),
+                })?;
+                let done = Instant::now();
+                let delta = &output.textures_delta;
+                crate::frame_trace::observe(crate::frame_trace::Observation {
+                    frame: crate::frame_trace::painting_frame(),
+                    paint: crate::frame_trace::PaintTimes {
+                        start: crate::frame_trace::ms(paint_started),
+                        uploaded: crate::frame_trace::ms(uploaded),
+                        acquired: None,
+                        submitted: crate::frame_trace::ms(submitted),
+                        presented: None,
+                        gpu_done: Some(crate::frame_trace::ms(done)),
+                        textures: delta.set.len() as u32,
+                        texture_bytes: delta
+                            .set
+                            .iter()
+                            .map(|(_, d)| {
+                                (d.image.width() * d.image.height() * d.image.bytes_per_pixel())
+                                    as u64
+                            })
+                            .sum(),
+                    },
+                    present_count: None,
+                    shown: None,
+                });
+            }
+            let captured = painted
+                .readback
+                .map(|(buffer, padded_row)| (buffer, painted.submission, padded_row));
             // Viewport commands, including Screenshot, are deliberately not sent
             // anywhere. The requested frame is read directly from our own texture.
             if let Some((buffer, submission, padded_row)) = captured {
@@ -157,11 +203,26 @@ pub(crate) fn run_offscreen_with(
                 return Ok(());
             }
             render.device.poll(wgpu::PollType::Poll)?;
-            std::thread::sleep(FRAME_DELAY.min(deadline.saturating_duration_since(Instant::now())));
+            let pause = if traced {
+                // Sleep to the next grid tick; a late frame waits for the one after.
+                let tick = TRACE_TICK.as_secs_f64();
+                let elapsed = started.elapsed().as_secs_f64();
+                Duration::from_secs_f64(((elapsed / tick).floor() + 1.0) * tick - elapsed)
+            } else {
+                FRAME_DELAY
+            };
+            std::thread::sleep(pause.min(deadline.saturating_duration_since(Instant::now())));
         }
         bail!(
-            "Offscreen screenshot did not become ready within 60 seconds (workspace status: {}; pending: import={}, scan={}, replay={}, result={}, queued_result={}, photo={}, develop={}, viewport={}, evidence={}, agent={}, metadata={}, draft={}, requested_draft={}, project_preview={}, process_transition={}, contacts={:?}; error={:?})",
+            "Offscreen screenshot did not become ready within {} seconds (workspace status: {}; frame trace: {}; pending: import={}, scan={}, replay={}, result={}, queued_result={}, photo={}, develop={}, viewport={}, evidence={}, agent={}, metadata={}, draft={}, requested_draft={}, project_preview={}, process_transition={}, contacts={:?}; error={:?})",
+            deadline.saturating_duration_since(started).as_secs(),
             app.status,
+            match app.frame_trace.as_deref() {
+                None => "none",
+                Some(trace) if trace.done() => "done",
+                Some(trace) if trace.running() => "running",
+                Some(_) => "waiting for readiness",
+            },
             app.session_import.is_some(),
             app.scan.is_some(),
             app.replay.is_some(),
@@ -205,6 +266,14 @@ fn canvas_size(size: [f32; 2]) -> Result<[u32; 2]> {
     Ok(size.map(|side| side.round() as u32))
 }
 
+struct Painted {
+    readback: Option<(wgpu::Buffer, u32)>,
+    submission: wgpu::SubmissionIndex,
+    /// Texture deltas and buffers written (only when a frame trace observes).
+    uploaded: Option<Instant>,
+}
+
+#[allow(clippy::too_many_arguments)] // One frame's complete paint inputs.
 fn paint_frame(
     render: &RenderState,
     canvas: &wgpu::Texture,
@@ -213,7 +282,8 @@ fn paint_frame(
     screen: &ScreenDescriptor,
     clear: [f32; 4],
     capture: bool,
-) -> Result<Option<(wgpu::Buffer, wgpu::SubmissionIndex, u32)>> {
+    observing: bool,
+) -> Result<Painted> {
     let mut encoder = render
         .device
         .create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -232,6 +302,7 @@ fn paint_frame(
             screen,
         )
     };
+    let uploaded = observing.then(Instant::now);
     let view = canvas.create_view(&Default::default());
     {
         let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -298,7 +369,11 @@ fn paint_frame(
     for id in &delta.free {
         render.renderer.write().free_texture(id);
     }
-    Ok(readback.map(|(buffer, padded_row)| (buffer, submission, padded_row)))
+    Ok(Painted {
+        readback,
+        submission,
+        uploaded,
+    })
 }
 
 fn read_pixels(

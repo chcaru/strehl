@@ -419,6 +419,88 @@ its parent folder's name), and without one creates a project called `name`.
 `export` adds the format's extension (`.jpg`, `.tiff`, `.png`, `.avif`) to a
 `file_name` that has none.
 
+## Measure smoothness: input-to-frame-out traces (U63)
+
+`--input-script SCRIPT.json --frame-trace OUT.json`, beside `--screenshot` or
+`--offscreen-screenshot`, makes the desktop play a deterministic scrub, zoom and pan
+into its own egui input once the workspace is ready (the screenshot's readiness),
+record every frame, write `OUT.json`, then take the screenshot and exit. The script's
+pointer and wheel events are made inside the process; no operating-system pointer or
+key is touched. Without the two options nothing is recorded and the painter observer
+is not installed. `scripts/check-smoothness.py` prepares an isolated copy, runs one
+traced launch, summarises and gates:
+
+```powershell
+$exe = 'C:\path\to\Strehl.exe'
+python scripts/check-smoothness.py run --exe $exe --run 'C:\Users\me\Pictures\Strehl\strehl-run' --catalog 'C:\Users\me\AppData\Local\Strehl\projects.json' --out 'C:\scratch\smooth-a1'
+$runExit = $LASTEXITCODE
+if ($runExit -ne 0) { throw "Traced run failed: $runExit" }
+python scripts/check-smoothness.py compare 'C:\scratch\smooth-base\result.json' 'C:\scratch\smooth-a1\result.json'
+$gateExit = $LASTEXITCODE  # 0 no regression, 1 regression, 2 not comparable
+```
+
+`run` copies the saved render's photograph, log, edits and masters (never RAWs) as
+`check-display-performance.py` does, points `LOCALAPPDATA` at the output folder and
+strips every other `STREHL_*` variable. The catalog is only read. It opens the Stack
+station (`--route` to change; `--capture-fixture flight` with a zoom-and-pan
+`--script` for Capture's plane view) at `--size` (default 1680x1050). It is offscreen
+by default, through the helper's `screenshot` command (which forwards
+`--input-script` and `--frame-trace` and then waits up to 250 seconds). `--window`
+opens a real native window instead: do not move the mouse over it while it runs.
+
+The default script hovers the Stack station's depth rail across and back (240 moves,
+8 ms apart), wheel-zooms the photograph 16 notches in and 8 out (40 ms apart), then
+drags it round a loop (240 moves, 8 ms apart). Each phase ends with 600 ms of settling
+that still counts. With `--capture-fixture` the default scrub instead drags along
+Capture's plane strip (`"press": true`; that strip scrubs by dragging), and the zoom and
+pan act on the plane picture. The script names targets (`scrub`, `photo`); the Stack
+station (depth rail, photograph) and Capture's plane view (plane strip, plane picture)
+report where they are drawn each frame. A phase whose events found no target is marked
+invalid. Script fields per phase: `name`, `kind` (`scrub`, `zoom`, `pan`), `steps`,
+`interval_ms`, and `passes`/`press` (scrub), `notch`/`out_steps`/`at` (zoom), `radius`
+(pan); top level `schema: 1` and `settle_ms`.
+
+What one frame record holds, on one process clock:
+
+| Field | Meaning |
+| --- | --- |
+| `input_ms` | Scheduled time of the oldest scripted event the frame consumed |
+| `begin_ms` | The frame's raw-input hook (the frame reflecting the input begins) |
+| `poll_ms` | Part of `update` taking worker results: decodes, textures, engine events |
+| `update_end_ms` | End of `App::update`: layout and the app's paint |
+| `paint_start_ms`, `uploaded_ms` | Renderer start (after tessellation); egui texture deltas and buffers written |
+| `acquired_ms` | Window: swapchain image acquired (vsync or back-pressure wait) |
+| `submitted_ms` | Queue submit returned |
+| `presented_ms` | Window: `present()` returned. **Frame out** in a window |
+| `gpu_done_ms` | Offscreen: the GPU finished the submission. **Frame out** offscreen |
+| `scanout_ms` | Window on DX12: the vblank DXGI frame statistics report for this present, when reported |
+
+"Input-to-photon" here means scheduled input to frame out (`latency`), plus input to
+the DXGI vblank (`latency_scanout`) in a window when Windows reports it. It does not
+include the mouse, driver and OS input path before an event exists, the compositor
+and monitor after the vblank, pixel response, or photograph detail tiles that arrive
+in later frames (the frame that reflects the input may show a coarser tier). The
+script's events arrive on a fixed grid. A frame waits for its event as an OS event waits
+for the next frame. Offscreen frames are painted on a fixed 60 Hz grid; the GPU wait
+there is synchronous.
+
+Per phase the summary gives p50, p95, p99, max and the frames over 16.7 ms and
+33 ms for `latency`, `latency_scanout`, `frame_time` (begin to frame out) and
+`interval` (frame out to frame out between consecutive input frames). It gives the same
+for each stage (`wait`, `poll`, `update`, `tessellate`, `upload`, `acquire`, `submit`,
+`present`, `gpu`, `scanout`). Spikes (frame time over 16.7 ms or latency over 33 ms) are
+each charged to their longest stage. `compare` fails (exit 1) when a phase's p95 or
+p99 of `latency`, `frame_time` or `interval` exceeds the base by more than
+`--rel-tol` (0.10) plus `--abs-tol-ms` (1.0). `latency_scanout` is gated too when
+both runs cover at least 90 % of input frames. It refuses (exit 2) a different mode,
+script or canvas size, or an invalid phase.
+
+`STREHL_FRAME_TRACE_DELAY_MS` (test only; `run --delay-ms N`) sleeps N ms in every
+update while a trace runs, an input made to fail the gate. Timings are evidence only
+on an idle PC. Run base and candidate alternately (ABBA) on the same build
+machine and record the host load. The tolerance is a starting value; calibrate it
+with A/A runs before trusting a pass.
+
 ## Export an independent-view bundle
 
 An Independent views result keeps each photograph and focus map in its own coordinates. Open a completed result and choose **Export view bundle…** beside the view selector or in Export. Choose a fresh folder name. The app copies the bound photographs, linear masters, focus maps, original identity metadata and receipts. It preserves recorded original paths as provenance; it does not copy RAWs or developed edit versions. Selected-photograph export remains a separate action.

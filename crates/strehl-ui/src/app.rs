@@ -179,6 +179,8 @@ pub struct StrehlApp {
     editor: crate::edit_workspace::EditorState,
     adaptive: adaptive::AdaptiveState,
     frame_performance: frame_performance::FramePerformance,
+    /// `--frame-trace` (U63): the scripted input and its per-frame records.
+    pub(crate) frame_trace: Option<Box<crate::frame_trace::FrameTrace>>,
     edit_photo_focus: bool,
     regional: editing::RegionalInspector,
     edit_pane: editing::EditPaneState,
@@ -277,6 +279,23 @@ impl StrehlApp {
     }
     fn from_launch(max_texture_side: u32, launch: LaunchOptions) -> Self {
         let isolated_state = launch.headless || launch.offscreen || launch.catalog.is_some();
+        let frame_trace = match (&launch.input_script, &launch.frame_trace) {
+            (Some(script), Some(out)) => {
+                let mode = if launch.offscreen {
+                    "offscreen"
+                } else {
+                    "window"
+                };
+                match crate::frame_trace::FrameTrace::open(script, out.clone(), mode) {
+                    Ok(trace) => Some(Box::new(trace)),
+                    Err(error) => {
+                        eprintln!("{error}");
+                        std::process::exit(2);
+                    }
+                }
+            }
+            _ => None,
+        };
         // An interactive launch that names no pane or document reopens the
         // station the owner last used.
         let launch_route = launch.route;
@@ -341,6 +360,7 @@ impl StrehlApp {
             editor: Default::default(),
             adaptive: Default::default(),
             frame_performance: Default::default(),
+            frame_trace,
             edit_photo_focus: true,
             regional: Default::default(),
             edit_pane: Default::default(),
@@ -2887,6 +2907,27 @@ impl StrehlApp {
                 ctx.request_repaint_after(Duration::from_millis(30));
                 return;
             }
+            // U63: the scripted scrub, zoom and pan run first; the capture
+            // shows where they left the workspace.
+            if let Some(trace) = self.frame_trace.as_mut()
+                && !trace.done()
+            {
+                trace.arm();
+                ctx.request_repaint();
+                return;
+            }
+            if let Some(error) = self.frame_trace.as_ref().and_then(|t| t.error()) {
+                eprintln!("{error}");
+                self.screenshot_error = Some(error.to_owned());
+                if self
+                    .frame_trace
+                    .as_ref()
+                    .is_some_and(|t| t.mode() == "window")
+                {
+                    std::process::exit(1);
+                }
+                return;
+            }
             self.screenshot_requested = true;
             self.reveal_requested_elapsed =
                 self.reveal_started.map(|started| (now - started) * 1000.0);
@@ -2940,9 +2981,13 @@ impl StrehlApp {
         if domain_changed || self.picker_active() {
             crate::image_gesture::clear(ctx);
         }
+        let polling = self.frame_trace.is_some().then(Instant::now);
         self.poll(ctx);
         self.poll_editing(ctx);
         self.poll_agent(ctx);
+        if let (Some(started), Some(trace)) = (polling, self.frame_trace.as_mut()) {
+            trace.add_poll(ctx.cumulative_frame_nr(), started.elapsed().as_secs_f64());
+        }
         self.handle_close(ctx);
         self.observe_notices();
         // Windows can deliver a tiny drawable area during minimize/restore.
@@ -3049,6 +3094,9 @@ impl StrehlApp {
 }
 impl eframe::App for StrehlApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if let Some(trace) = self.frame_trace.as_mut() {
+            trace.begin_frame(ctx, raw);
+        }
         // Deterministic, screenshot-only GPU inspection. This changes input
         // inside this owned renderer; no operating-system pointer is touched.
         if self.screenshot.is_some()
@@ -3079,6 +3127,9 @@ impl eframe::App for StrehlApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         let started = Instant::now();
         self.update_workspace(ctx);
+        if let Some(trace) = self.frame_trace.as_mut() {
+            trace.end_update(ctx.cumulative_frame_nr());
+        }
         self.frame_performance.record(
             ctx.cumulative_frame_nr(),
             started.elapsed().as_secs_f64(),

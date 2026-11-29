@@ -455,6 +455,10 @@ impl Painter {
 
         let capture = !capture_data.is_empty();
         let mut vsync_sec = 0.0;
+        // Strehl: stage clock reads only when a smoothness observer is set.
+        let observe = self.configuration.paint_observer.is_some();
+        let stamp = || observe.then(web_time::Instant::now);
+        let started = stamp();
 
         let Some(render_state) = self.render_state.as_mut() else {
             return vsync_sec;
@@ -495,6 +499,7 @@ impl Painter {
                 &screen_descriptor,
             )
         };
+        let uploaded = stamp();
 
         let output_frame = {
             profiling::scope!("get_current_texture");
@@ -504,6 +509,7 @@ impl Painter {
             vsync_sec += start.elapsed().as_secs_f32();
             output_frame
         };
+        let acquired = stamp();
 
         let output_frame = match output_frame {
             Ok(frame) => frame,
@@ -630,6 +636,7 @@ impl Painter {
                 .submit(user_cmd_bufs.into_iter().chain([encoded]));
             vsync_sec += start.elapsed().as_secs_f32();
         };
+        let submitted = stamp();
 
         // Free textures marked for destruction **after** queue submit since they might still be used in the current frame.
         // Calling `wgpu::Texture::destroy` on a texture that is still in use would invalidate the command buffer(s) it is used in.
@@ -661,6 +668,33 @@ impl Painter {
             let start = web_time::Instant::now();
             output_frame.present();
             vsync_sec += start.elapsed().as_secs_f32();
+        }
+
+        if let (Some(observer), Some(started), Some(uploaded), Some(acquired), Some(submitted)) = (
+            &self.configuration.paint_observer,
+            started,
+            uploaded,
+            acquired,
+            submitted,
+        ) {
+            observer(&crate::PaintReport {
+                viewport_id,
+                started,
+                uploaded,
+                acquired,
+                submitted,
+                presented: web_time::Instant::now(),
+                textures_set: textures_delta.set.len(),
+                texture_bytes: textures_delta
+                    .set
+                    .iter()
+                    .map(|(_, delta)| {
+                        (delta.image.width() * delta.image.height() * delta.image.bytes_per_pixel())
+                            as u64
+                    })
+                    .sum(),
+                surface: &surface_state.surface,
+            });
         }
 
         vsync_sec

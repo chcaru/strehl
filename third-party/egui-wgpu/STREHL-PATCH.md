@@ -30,6 +30,13 @@ source difference from the published 0.33.3 package.
   opaque 8-bit sRGB codes without a highlight shoulder.
 - The normalized package's license include paths point to the included local
   license files.
+- An opt-in `WgpuConfiguration::paint_observer` (default `None`) receives a
+  `PaintReport` after each native `present()`: when the paint began, when
+  texture deltas and buffers were written, when the swapchain image was
+  acquired, when the queue submit and the present returned, the texture bytes
+  uploaded, and the surface (for platform presentation statistics). Strehl's
+  smoothness harness (U63, `crates/strehl-ui/src/frame-trace.rs`) installs it
+  only under `--frame-trace`; unset, the painter takes no extra clock reads.
 
 The application's dedicated photograph callback, Windows monitor query, and
 macOS EDR setup live in `crates/strehl-ui/src/hdr-display*`. The photo working

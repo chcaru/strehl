@@ -2155,6 +2155,24 @@ REGISTRY: dict[str, Declared] = {
             "full_cfa_and_metadata_equal_original in crates/strehl-raw/tests/archive.rs."
         ),
     ),
+    "STREHL_FRAME_TRACE_DELAY_MS": Declared(
+        kind="control",
+        default="0 (no delay); read only under --frame-trace",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/frame-trace.rs FrameTrace::open() -> delay_from(): unset, empty or `0` "
+            "-> Duration::ZERO; a whole number of ms up to 200 -> that delay; anything else refuses the "
+            "launch (exit 2). FrameTrace exists only when the desktop is launched with --input-script and "
+            "--frame-trace (U63 smoothness harness); end_update() then sleeps the delay once per update "
+            "while the script runs. scripts/check-smoothness.py strips every other STREHL_* variable and "
+            "sets only this one, from `run --delay-ms`."
+        ),
+        note=(
+            "Test-only: an artificial per-frame delay so the smoothness gate "
+            "(check-smoothness.py compare) can be shown to fail. Never read by a normal launch."
+        ),
+    ),
     "STREHL_BENCH_FIXTURE": Declared(
         kind="control",
         default="flight (the 61-plane flight fixture)",
