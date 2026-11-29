@@ -214,7 +214,7 @@ pub(crate) fn run_offscreen_with(
             std::thread::sleep(pause.min(deadline.saturating_duration_since(Instant::now())));
         }
         bail!(
-            "Offscreen screenshot did not become ready within {} seconds (workspace status: {}; frame trace: {}; pending: import={}, scan={}, replay={}, result={}, queued_result={}, photo={}, develop={}, viewport={}, evidence={}, agent={}, metadata={}, draft={}, requested_draft={}, project_preview={}, process_transition={}, contacts={:?}; error={:?})",
+            "Offscreen screenshot did not become ready within {} seconds (workspace status: {}; frame trace: {}; pending: import={}, scan={}, replay={}, result={}, queued_result={}, photo={}, develop={}, viewport={}, evidence={}, agent={}, metadata={}, draft={}, requested_draft={}, project_preview={}, process_transition={}, contacts={:?}, process_view={}, frames={:?}, thumbnails={}, browser_pending={}; error={:?})",
             deadline.saturating_duration_since(started).as_secs(),
             app.status,
             match app.frame_trace.as_deref() {
@@ -243,6 +243,10 @@ pub(crate) fn run_offscreen_with(
                 .filter(|i| app.browser.native_thumbnail(*i).is_none()
                     && app.browser.native_thumbnail_error(*i).is_none())
                 .collect::<Vec<_>>(),
+            app.process_view,
+            app.stack.as_ref().map(|s| s.frames.len()),
+            app.browser.native_thumbnail_indices().len(),
+            app.browser.pending(),
             app.editor.error.as_ref().or(app.error.as_ref())
         )
     })();

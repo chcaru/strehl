@@ -2843,10 +2843,16 @@ impl StrehlApp {
                 || (self.editor.before_overview.is_some() && self.editor.before_view.settled()))
 
             && (!self.bracket_browser.active() || self.bracket_browser.settled(now))
+            // Contacts wait for their pictures only where a source list can
+            // give them: a reopened render whose sources are not listed (an
+            // imported run, a changed bracket) shows none, and waited for
+            // them forever (U63: the Stack station never became ready).
             && (!self.process_view
+                || self.scan.is_none() && self.stack.is_none()
                 || self.process_contacts().iter().all(|i| {
                     self.browser.native_thumbnail(*i).is_some()
                         || self.browser.native_thumbnail_error(*i).is_some()
+                        || self.stack.as_ref().is_some_and(|s| *i >= s.frames.len())
                 }));
         if ready && !self.screenshot_requested {
             if let Some(map) = self.screenshot_diagnostic.as_deref() {
