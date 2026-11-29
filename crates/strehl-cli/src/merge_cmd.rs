@@ -5920,7 +5920,10 @@ impl RawPyramidSource<'_> {
                 groups.prepare_with(index, path, &frame, serial)?;
                 // Survey Q26: a demoted group's members into member 1
                 // (`STREHL_DEMOTED_MEMBERS`; nothing when off).
-                groups.fold_demoted(index, &mut frame)
+                groups.fold_demoted(index, &mut frame)?;
+                // Survey N11: the group rebuilt from measured positions
+                // (`STREHL_PIXEL_SHIFT_ASSEMBLY`; nothing when off).
+                groups.assemble_measured(index, &mut frame, serial)
             })?;
         }
         // Plan X4: this frame's highlight fusion planned here, on the
@@ -5982,7 +5985,11 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .context("Pyramid source index out of bounds")?;
         // Survey Q26: a demoted group whose members are folded into member 1
         // is decoded whole, as the fold saw it.
-        if self.groups.is_some_and(|g| g.folds_members_of(index, path)) {
+        // Survey N11: so is a group assembled from measured positions.
+        if self
+            .groups
+            .is_some_and(|g| g.folds_members_of(index, path) || g.assembles_measured(index, path))
+        {
             return Ok((self.decode(index)?, None));
         }
         let (frame, mut valid) = strehl_raw::decode_rows(path, rows, None)?;
@@ -6020,7 +6027,12 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
         // A pixel-shift plane's other members too: the decode reads them
         // right after member 1 (`StackGroups::prepare`).
         let members = self.groups.and_then(|g| g.members_of(path));
-        for p in std::iter::once(path).chain(members.into_iter().flatten()) {
+        // Survey N11: an incomplete or other-sized group's (none when off).
+        let extra = self.groups.and_then(|g| g.extra_members_of(path));
+        for p in std::iter::once(path)
+            .chain(members.into_iter().flatten())
+            .chain(extra.into_iter().flatten())
+        {
             if keep {
                 strehl_raw::preload::fetch(p);
                 continue;

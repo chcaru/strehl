@@ -82,6 +82,10 @@ native-gpu-gather = ["dep:strehl-native-gpu-gather"]
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 [[example]]
+name = "n11-probe"
+path = "../../experiments/n11-measured-assembly-2026-11-29/probe.rs"
+
+[[example]]
 name = "a7cr-single-group"
 path = "../../experiments/a7cr-impl-2026-11-14/single-group.rs"
 

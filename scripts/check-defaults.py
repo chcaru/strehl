@@ -636,6 +636,32 @@ REGISTRY: dict[str, Declared] = {
         evidence="guide-tone.rs apply_if_requested(): dump() only when the variable is set and non-empty.",
         note="Survey item N4: the reference, masks and correction as raw f32 with meta.json.",
     ),
+    "STREHL_PIXEL_SHIFT_ASSEMBLY": Declared(
+        kind="control",
+        default="gated (the four-shot gate decides; groups it refuses fold as member 1)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "measured-assembly.rs Mode::parse()/from_env(): unset, empty or "
+            "`gated` -> Mode::Gated; StackGroups::discover keeps no extra groups, "
+            "prepare_with keeps no members for it, assemble_measured() and "
+            "assembles_measured() return at once, recorded_scale() returns None "
+            "without a lock, so demoted_noise::frame_model() is unchanged. "
+            "`measured` rebuilds every group of two or more members from its "
+            "members' measured positions (robustness-weighted stencils) and hands "
+            "the fold a virtual four-shot group; `refused` only groups the gate "
+            "refuses, incomplete and other-sized groups; `negate` is the placebo "
+            "(residuals reversed, every group); `measured-unscaled` is a diagnostic "
+            "arm (`measured` without the per-frame variance scale). Only read under "
+            "STREHL_PIXEL_SHIFT=remosaic or remosaic-ungated; the member1 arm "
+            "ignores it."
+        ),
+        note=(
+            "Survey item N11 (2026-11-29): one assembly on measured positions for "
+            "any burst. Default gated until rule 51's timings and the owner's "
+            "decision. Record: experiments/n11-measured-assembly-2026-11-29/."
+        ),
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",

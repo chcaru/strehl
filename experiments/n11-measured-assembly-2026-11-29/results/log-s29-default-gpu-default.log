@@ -1,0 +1,447 @@
+C:\strehl-scratch\n11-out\bin\strehl-ref.exe stack D:\StrehlCaptures\stack-1795947971615-23060 --merge pyramid --srgb --out C:\strehl-scratch\n11-out\s29\default\gpu-default.tiff --linear-master C:\strehl-scratch\n11-out\s29\default\gpu-default-master.tiff
+STREHL_CACHE_DIR=C:\strehl-scratch\n11-out\s29\default\cache-gpu-default STREHL_GPU_FOLD=auto STREHL_PIXEL_SHIFT=remosaic
+build           : strehl 0.1.0-alpha.6 (n11-identity)
+merge backend   : pyramid (--merge)
+align: track prior on, lambda=1 huber=Some(1.0) px
+CA refinement   : PREVIEW pass over every 8th of 1296 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 216 focal planes: 216 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+highlights      : 216 of 216 four-shot planes have a highlight companion (108 their own plane's, 108 the nearest plane's; every 2); replaced near the raw pin at the gather, ratio measured per pair
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+frames          : 216 from D:\StrehlCaptures\stack-1795947971615-23060  (first decode 0.21 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 108, 216 placed / 0 refused, 0.0 s
+  held-out err  : 3.550 px   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9566 so that EVERY frame covers every pixel (4.3% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 32 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+2026-11-29T11:58:36.477157Z  INFO wgpu_hal::vulkan::adapter: Found 6 cooperative matrix configurations supported by wgpu
+2026-11-29T11:58:36.478208Z  INFO wgpu_hal::vulkan::adapter: Found 3 cooperative matrix configurations supported by wgpu
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 48 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 96 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 32 demoted to member 1: offsets [(-1, -1), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 72 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 64 demoted to member 1: offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 104 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 88 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 80 demoted to member 1: offsets [(0, -2), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 8 demoted to member 1: witness tiles disagree locally by 0.55 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 136 demoted to member 1: witness tiles disagree locally by 0.64 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 144 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 184 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 129: its shift against the base group is unmeasurable (structure 0.76, offset (0, 0), remainder [-0.43, -0.03] px, flux ratio 1.041); this plane is the base exposure alone
+highlights      : plane 137: its shift against the base group is unmeasurable (structure 0.78, offset (1, 0), remainder [-0.63, -0.48] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 145: its shift against the base group is unmeasurable (structure 0.63, offset (0, 1), remainder [0.49, -0.17] px, flux ratio 1.038); this plane is the base exposure alone
+pixel shift     : frame 200 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 176 demoted to member 1: witness tiles disagree locally by 0.55 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 153: its shift against the base group is unmeasurable (structure 0.69, offset (0, 0), remainder [-0.37, 0.47] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 161: its shift against the base group is unmeasurable (structure 0.62, offset (0, 0), remainder [0.25, 0.69] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 169: its shift against the base group is unmeasurable (structure 0.55, offset (0, 0), remainder [0.45, 0.07] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 177: its shift against the base group is unmeasurable (structure 0.60, offset (0, 0), remainder [0.08, -0.02] px, flux ratio 1.019); this plane is the base exposure alone
+highlights      : plane 185: its shift against the base group is unmeasurable (structure 0.45, offset (-1, 1), remainder [0.80, -0.62] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 193: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.50, 0.07] px, flux ratio 1.018); this plane is the base exposure alone
+highlights      : plane 201: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.57, 0.05] px, flux ratio 1.011); this plane is the base exposure alone
+highlights      : plane 209: its shift against the base group is unmeasurable (structure 0.44, offset (0, 0), remainder [0.02, 0.48] px, flux ratio 1.017); this plane is the base exposure alone
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 633 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 0 from the file cache, 48 from the drive unbuffered, 0 buffered; 2.0 GB, 2.1 reader-seconds (STREHL_READ_MODE)
+reference crops : 238 candidate tiles predicted from the preview's 27 frames, to be captured during the fold
+
+folded          : 27 / 216 frames in 16.2 s (0.60 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0752 0.0530 0.0107 0.0026
+                  x white       : 1.2083 1.0012 1.0616 1.0894
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 27 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 31.4% 9.8% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble band 0 : 34.3% of coefficients averaged, mean selection 0.619; null measured -- dominance 4.55..5.92, coherence 2.22..2.87, wide 1.247..1.358
+ensemble band 1 : 19.5% of coefficients averaged, mean selection 0.783; null measured -- dominance 3.62..4.46, coherence 2.32..3.05, wide 1.274..1.365
+ensemble band 2 : 18.6% of coefficients averaged, mean selection 0.794; null measured -- dominance 3.80..4.70, coherence 2.37..3.07, wide 1.287..1.384
+ensemble band 3 : 14.3% of coefficients averaged, mean selection 0.834; null measured -- dominance 3.85..4.82, coherence 2.37..3.10, wide 1.300..1.404
+ensemble band 4 : 4.1% of coefficients averaged, mean selection 0.948; null measured -- dominance 3.90..4.79, coherence 2.37..3.09, wide 1.287..1.377
+ensemble band 5 : 0.3% of coefficients averaged, mean selection 0.997; null measured -- dominance 3.78..4.47, coherence 2.44..3.03, wide 1.279..1.366
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000; null measured -- dominance 3.62..4.27, coherence 2.46..3.06, wide 1.308..1.397
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose -2.83 stops (gain 0.141x).
+                  Nothing was applied. Pass --exposure=-2.83 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+collapse+write  : 1.1 s
+total           : 17.5 s
+group journal   : 0 measurements reused, 81 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\n11-out\s29\default\cache-gpu-default\groups\stack-1795947971615-23060-75d96f6cdd3b87da.jsonl)
+highlights      : 16 planes fused (9 of them a demoted base group's member 1, 7 with a demoted highlight group's member 1), 11 the base exposure alone; ratio 155.988-166.551; 16822136 sites replaced or blended (12277228 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9901 (planes 0.9802-0.9967); 4.9 s summed over the frames (prepared on the decoder threads at once: not wall time)
+CA refinement   : measured red t (+0.147, -0.110) px, scale -26.8 ppm (581 of 582 tiles, rms 0.640 px)
+                  measured blue t (-0.029, +0.242) px, scale -19.8 ppm (580 of 583 tiles, rms 0.225 px)
+                  APPLIED on top of the profile for the render below
+                  exact red -2.6827702190815926e-5 0.14699668044905878 -0.11021178207129984 blue -1.9827920336925148e-5 -0.029158064562965436 0.24177524483534016 (scale, tx, ty)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 216 focal planes: 216 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+highlights      : 216 of 216 four-shot planes have a highlight companion (108 their own plane's, 108 the nearest plane's; every 2); replaced near the raw pin at the gather, ratio measured per pair
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 216 from D:\StrehlCaptures\stack-1795947971615-23060  (first decode 0.04 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 108, 216 placed / 0 refused, 0.0 s
+  held-out err  : 3.550 px   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9566 so that EVERY frame covers every pixel (4.3% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 32 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+                  two half-stack accumulators on the device (8734 MB in all)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 5 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 2 demoted to member 1: offsets [(0, -1), (0, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 9 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 15 demoted to member 1: witness tiles disagree locally by 0.63 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 11: its shift against the base group is unmeasurable (structure 0.48, offset (2, -1), remainder [2.11, 0.86] px, flux ratio 1.034); this plane is the base exposure alone
+highlights      : plane 12: its shift against the base group is unmeasurable (structure 0.48, offset (2, -1), remainder [2.11, 0.86] px, flux ratio 1.034); this plane is the base exposure alone
+pixel shift     : frame 20 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 22 demoted to member 1: offsets [(0, -2), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 23 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 26 demoted to member 1: offsets [(0, 1), (1, 2), (0, 2)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 21 demoted to member 1: witness tiles disagree locally by 0.73 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 30 demoted to member 1: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 35 demoted to member 1: offsets [(-1, 1), (1, 2), (2, 2)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 27 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 33 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 27: its highlight group moved 2.30 photosites against its base group (limit 2): motion between the groups; this plane is the base exposure alone
+highlights      : plane 28: its highlight group moved 2.30 photosites against its base group (limit 2): motion between the groups; this plane is the base exposure alone
+pixel shift     : frame 36 demoted to member 1: witness tiles disagree locally by 0.59 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 39 demoted to member 1: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 42 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 50 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 37 demoted to member 1: witness tiles disagree locally by 0.87 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 52 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 41 demoted to member 1: witness tiles disagree locally by 0.51 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 44 demoted to member 1: witness tiles disagree locally by 1.58 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 49 demoted to member 1: witness tiles disagree locally by 1.10 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 47 demoted to member 1: witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 51 demoted to member 1: witness tiles disagree locally by 0.62 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 54 demoted to member 1: witness tiles disagree locally by 1.28 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 60 demoted to member 1: offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 59 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 55 demoted to member 1: witness tiles disagree locally by 0.58 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 61 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 62 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 68 demoted to member 1: offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 70 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 66 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 63 demoted to member 1: witness tiles disagree locally by 9.86 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 71 demoted to member 1: offsets [(0, -1), (0, -2), (1, -2)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 69 demoted to member 1: witness tiles disagree locally by 0.70 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 73 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 75 demoted to member 1: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 81 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 77 demoted to member 1: offsets [(0, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 82 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 84 demoted to member 1: offsets [(0, -2), (1, -2), (1, 0)] do not cover the four CFA parities
+pixel shift     : frame 86 demoted to member 1: offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 78 demoted to member 1: witness tiles disagree locally by 0.63 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 83 demoted to member 1: witness tiles disagree locally by 1.01 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 85: its shift against the base group is unmeasurable (structure 0.38, offset (-1, 0), remainder [0.96, -1.04] px, flux ratio 1.003); this plane is the base exposure alone
+highlights      : plane 86: its shift against the base group is unmeasurable (structure 0.38, offset (-1, 0), remainder [0.96, -1.04] px, flux ratio 1.003); this plane is the base exposure alone
+pixel shift     : frame 92 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 93 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 94 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 99 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 102 demoted to member 1: offsets [(0, -1), (1, -1), (2, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 97 demoted to member 1: witness tiles disagree locally by 0.57 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 98 demoted to member 1: witness tiles disagree locally by 0.64 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 103 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 110 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 114 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 119 demoted to member 1: offsets [(0, -1), (0, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 118 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 122 demoted to member 1: offsets [(0, -1), (1, -1), (0, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 117 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 130 demoted to member 1: offsets [(0, -1), (2, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 129 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 125: its shift against the base group is unmeasurable (structure 0.79, offset (0, -1), remainder [-0.13, 0.58] px, flux ratio 1.038); this plane is the base exposure alone
+highlights      : plane 126: its shift against the base group is unmeasurable (structure 0.79, offset (0, -1), remainder [-0.13, 0.58] px, flux ratio 1.038); this plane is the base exposure alone
+highlights      : plane 127: its shift against the base group is unmeasurable (structure 0.77, offset (0, 0), remainder [0.10, 0.47] px, flux ratio 1.039); this plane is the base exposure alone
+highlights      : plane 128: its shift against the base group is unmeasurable (structure 0.77, offset (0, 0), remainder [0.10, 0.47] px, flux ratio 1.039); this plane is the base exposure alone
+highlights      : plane 129: its shift against the base group is unmeasurable (structure 0.76, offset (0, 0), remainder [-0.43, -0.03] px, flux ratio 1.041); this plane is the base exposure alone
+highlights      : plane 130: its shift against the base group is unmeasurable (structure 0.76, offset (0, 0), remainder [-0.43, -0.03] px, flux ratio 1.041); this plane is the base exposure alone
+highlights      : plane 131: its shift against the base group is unmeasurable (structure 0.78, offset (0, 0), remainder [-0.10, 0.08] px, flux ratio 1.036); this plane is the base exposure alone
+highlights      : plane 132: its shift against the base group is unmeasurable (structure 0.78, offset (0, 0), remainder [-0.10, 0.08] px, flux ratio 1.036); this plane is the base exposure alone
+pixel shift     : frame 139 demoted to member 1: offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 146 demoted to member 1: offsets [(0, -1), (2, -2), (2, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 145 demoted to member 1: offsets [(0, -1), (0, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 135: its shift against the base group is unmeasurable (structure 0.77, offset (0, 1), remainder [-0.31, -0.03] px, flux ratio 1.028); this plane is the base exposure alone
+pixel shift     : frame 149 demoted to member 1: offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 136: its shift against the base group is unmeasurable (structure 0.77, offset (0, 1), remainder [-0.31, -0.03] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 137: its shift against the base group is unmeasurable (structure 0.78, offset (1, 0), remainder [-0.63, -0.48] px, flux ratio 1.028); this plane is the base exposure alone
+pixel shift     : frame 142 demoted to member 1: witness tiles disagree locally by 0.57 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 138: its shift against the base group is unmeasurable (structure 0.78, offset (1, 0), remainder [-0.63, -0.48] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 139: its shift against the base group is unmeasurable (structure 0.79, offset (0, 0), remainder [-0.39, 0.00] px, flux ratio 1.024); this plane is the base exposure alone
+highlights      : plane 140: its shift against the base group is unmeasurable (structure 0.79, offset (0, 0), remainder [-0.39, 0.00] px, flux ratio 1.024); this plane is the base exposure alone
+highlights      : plane 141: its shift against the base group is unmeasurable (structure 0.77, offset (-1, -1), remainder [0.58, 0.04] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 142: its shift against the base group is unmeasurable (structure 0.77, offset (-1, -1), remainder [0.58, 0.04] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 143: its shift against the base group is unmeasurable (structure 0.68, offset (0, 0), remainder [-0.25, 0.63] px, flux ratio 1.042); this plane is the base exposure alone
+highlights      : plane 144: its shift against the base group is unmeasurable (structure 0.68, offset (0, 0), remainder [-0.25, 0.63] px, flux ratio 1.042); this plane is the base exposure alone
+highlights      : plane 145: its shift against the base group is unmeasurable (structure 0.63, offset (0, 1), remainder [0.49, -0.17] px, flux ratio 1.038); this plane is the base exposure alone
+highlights      : plane 146: its shift against the base group is unmeasurable (structure 0.63, offset (0, 1), remainder [0.49, -0.17] px, flux ratio 1.038); this plane is the base exposure alone
+highlights      : plane 147: its shift against the base group is unmeasurable (structure 0.65, offset (1, -1), remainder [-0.45, 0.13] px, flux ratio 1.033); this plane is the base exposure alone
+highlights      : plane 148: its shift against the base group is unmeasurable (structure 0.65, offset (1, -1), remainder [-0.45, 0.13] px, flux ratio 1.033); this plane is the base exposure alone
+highlights      : plane 149: its shift against the base group is unmeasurable (structure 0.68, offset (0, 0), remainder [0.35, 0.24] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 150: its shift against the base group is unmeasurable (structure 0.68, offset (0, 0), remainder [0.35, 0.24] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 151: its shift against the base group is unmeasurable (structure 0.75, offset (0, 0), remainder [-0.30, -0.33] px, flux ratio 1.014); this plane is the base exposure alone
+highlights      : plane 152: its shift against the base group is unmeasurable (structure 0.75, offset (0, 0), remainder [-0.30, -0.33] px, flux ratio 1.014); this plane is the base exposure alone
+highlights      : plane 153: its shift against the base group is unmeasurable (structure 0.69, offset (0, 0), remainder [-0.37, 0.47] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 154: its shift against the base group is unmeasurable (structure 0.69, offset (0, 0), remainder [-0.37, 0.47] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 155: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [0.25, 0.20] px, flux ratio 1.031); this plane is the base exposure alone
+highlights      : plane 156: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [0.25, 0.20] px, flux ratio 1.031); this plane is the base exposure alone
+pixel shift     : frame 158 demoted to member 1: witness tiles disagree locally by 0.61 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 157: its shift against the base group is unmeasurable (structure 0.68, offset (1, 0), remainder [-0.59, 0.68] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 158: its shift against the base group is unmeasurable (structure 0.68, offset (1, 0), remainder [-0.59, 0.68] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 159: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [-0.14, 0.22] px, flux ratio 1.020); this plane is the base exposure alone
+highlights      : plane 160: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [-0.14, 0.22] px, flux ratio 1.020); this plane is the base exposure alone
+highlights      : plane 161: its shift against the base group is unmeasurable (structure 0.62, offset (0, 0), remainder [0.25, 0.69] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 162: its shift against the base group is unmeasurable (structure 0.62, offset (0, 0), remainder [0.25, 0.69] px, flux ratio 1.029); this plane is the base exposure alone
+pixel shift     : frame 169 demoted to member 1: offsets [(0, -1), (0, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 163: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [-0.74, -0.10] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 164: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [-0.74, -0.10] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 165: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [0.06, 0.11] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 166: its shift against the base group is unmeasurable (structure 0.65, offset (0, 0), remainder [0.06, 0.11] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 167: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [0.30, 0.55] px, flux ratio 1.027); this plane is the base exposure alone
+highlights      : plane 168: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [0.30, 0.55] px, flux ratio 1.027); this plane is the base exposure alone
+highlights      : plane 169: its shift against the base group is unmeasurable (structure 0.55, offset (0, 0), remainder [0.45, 0.07] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 170: its shift against the base group is unmeasurable (structure 0.55, offset (0, 0), remainder [0.45, 0.07] px, flux ratio 1.025); this plane is the base exposure alone
+pixel shift     : frame 170 demoted to member 1: witness tiles disagree locally by 4.26 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 171: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [0.06, -0.15] px, flux ratio 1.021); this plane is the base exposure alone
+pixel shift     : frame 171 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 172: its shift against the base group is unmeasurable (structure 0.63, offset (0, 0), remainder [0.06, -0.15] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 173: its shift against the base group is unmeasurable (structure 0.60, offset (0, 0), remainder [0.58, -0.27] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 174: its shift against the base group is unmeasurable (structure 0.60, offset (0, 0), remainder [0.58, -0.27] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 175: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.05, -0.81] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 176: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.05, -0.81] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 177: its shift against the base group is unmeasurable (structure 0.60, offset (0, 0), remainder [0.08, -0.02] px, flux ratio 1.019); this plane is the base exposure alone
+pixel shift     : frame 185 demoted to member 1: offsets [(0, -2), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 187 demoted to member 1: offsets [(0, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 177 demoted to member 1: witness tiles disagree locally by 0.51 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 178: its shift against the base group is unmeasurable (structure 0.60, offset (0, 0), remainder [0.08, -0.02] px, flux ratio 1.019); this plane is the base exposure alone
+highlights      : plane 179: its shift against the base group is unmeasurable (structure 0.53, offset (0, 1), remainder [-0.61, -0.34] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 180: its shift against the base group is unmeasurable (structure 0.53, offset (0, 1), remainder [-0.61, -0.34] px, flux ratio 1.025); this plane is the base exposure alone
+highlights      : plane 181: its shift against the base group is unmeasurable (structure 0.59, offset (0, 0), remainder [0.06, 0.77] px, flux ratio 1.017); this plane is the base exposure alone
+pixel shift     : frame 188 demoted to member 1: offsets [(0, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 189 demoted to member 1: offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 182: its shift against the base group is unmeasurable (structure 0.59, offset (0, 0), remainder [0.06, 0.77] px, flux ratio 1.017); this plane is the base exposure alone
+highlights      : plane 183: its shift against the base group is unmeasurable (structure 0.48, offset (0, 0), remainder [-0.80, 0.63] px, flux ratio 1.033); this plane is the base exposure alone
+highlights      : plane 184: its shift against the base group is unmeasurable (structure 0.48, offset (0, 0), remainder [-0.80, 0.63] px, flux ratio 1.033); this plane is the base exposure alone
+highlights      : plane 185: its shift against the base group is unmeasurable (structure 0.45, offset (-1, 1), remainder [0.80, -0.62] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 186: its shift against the base group is unmeasurable (structure 0.45, offset (-1, 1), remainder [0.80, -0.62] px, flux ratio 1.029); this plane is the base exposure alone
+highlights      : plane 187: its shift against the base group is unmeasurable (structure 0.46, offset (-1, 1), remainder [0.98, 0.30] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 188: its shift against the base group is unmeasurable (structure 0.46, offset (-1, 1), remainder [0.98, 0.30] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 189: its shift against the base group is unmeasurable (structure 0.43, offset (0, 0), remainder [0.76, -0.12] px, flux ratio 1.030); this plane is the base exposure alone
+highlights      : plane 190: its shift against the base group is unmeasurable (structure 0.43, offset (0, 0), remainder [0.76, -0.12] px, flux ratio 1.030); this plane is the base exposure alone
+pixel shift     : frame 191 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 193 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 191: its shift against the base group is unmeasurable (structure 0.47, offset (0, 0), remainder [-0.23, -0.08] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 192: its shift against the base group is unmeasurable (structure 0.47, offset (0, 0), remainder [-0.23, -0.08] px, flux ratio 1.021); this plane is the base exposure alone
+highlights      : plane 193: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.50, 0.07] px, flux ratio 1.018); this plane is the base exposure alone
+highlights      : plane 194: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.50, 0.07] px, flux ratio 1.018); this plane is the base exposure alone
+highlights      : plane 195: its shift against the base group is unmeasurable (structure 0.50, offset (0, 1), remainder [0.05, 0.18] px, flux ratio 1.021); this plane is the base exposure alone
+pixel shift     : frame 197 demoted to member 1: offsets [(0, -1), (2, -2), (2, -2)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 195 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 196: its shift against the base group is unmeasurable (structure 0.50, offset (0, 1), remainder [0.05, 0.18] px, flux ratio 1.021); this plane is the base exposure alone
+pixel shift     : frame 205 demoted to member 1: offsets [(1, -1), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 203 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 206 demoted to member 1: offsets [(0, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 202 demoted to member 1: offsets [(2, -2), (2, -2), (2, -2)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 196 demoted to member 1: witness tiles disagree locally by 0.78 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 197: its shift against the base group is unmeasurable (structure 0.41, offset (0, 1), remainder [-0.47, -0.46] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 198: its shift against the base group is unmeasurable (structure 0.41, offset (0, 1), remainder [-0.47, -0.46] px, flux ratio 1.028); this plane is the base exposure alone
+highlights      : plane 199: its shift against the base group is unmeasurable (structure 0.44, offset (0, 0), remainder [0.04, -0.09] px, flux ratio 1.024); this plane is the base exposure alone
+pixel shift     : frame 207 demoted to member 1: witness tiles disagree locally by 0.74 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 200: its shift against the base group is unmeasurable (structure 0.44, offset (0, 0), remainder [0.04, -0.09] px, flux ratio 1.024); this plane is the base exposure alone
+pixel shift     : frame 201 demoted to member 1: witness tiles disagree locally by 1.20 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 201: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.57, 0.05] px, flux ratio 1.011); this plane is the base exposure alone
+highlights      : plane 202: its shift against the base group is unmeasurable (structure 0.52, offset (0, 0), remainder [0.57, 0.05] px, flux ratio 1.011); this plane is the base exposure alone
+highlights      : plane 203: its shift against the base group is unmeasurable (structure 0.42, offset (2, -2), remainder [0.85, -2.16] px, flux ratio 1.014); this plane is the base exposure alone
+highlights      : plane 204: its shift against the base group is unmeasurable (structure 0.42, offset (2, -2), remainder [0.85, -2.16] px, flux ratio 1.014); this plane is the base exposure alone
+pixel shift     : frame 204 demoted to member 1: witness tiles disagree locally by 0.68 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 205: its shift against the base group is unmeasurable (structure 0.43, offset (0, -1), remainder [-0.02, -0.29] px, flux ratio 1.012); this plane is the base exposure alone
+highlights      : plane 206: its shift against the base group is unmeasurable (structure 0.43, offset (0, -1), remainder [-0.02, -0.29] px, flux ratio 1.012); this plane is the base exposure alone
+highlights      : plane 207: its shift against the base group is unmeasurable (structure 0.33, offset (0, 0), remainder [0.03, 0.38] px, flux ratio 1.034); this plane is the base exposure alone
+highlights      : plane 208: its shift against the base group is unmeasurable (structure 0.33, offset (0, 0), remainder [0.03, 0.38] px, flux ratio 1.034); this plane is the base exposure alone
+highlights      : plane 209: its shift against the base group is unmeasurable (structure 0.44, offset (0, 0), remainder [0.02, 0.48] px, flux ratio 1.017); this plane is the base exposure alone
+pixel shift     : frame 209 demoted to member 1: offsets [(1, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+highlights      : plane 210: its shift against the base group is unmeasurable (structure 0.44, offset (0, 0), remainder [0.02, 0.48] px, flux ratio 1.017); this plane is the base exposure alone
+pixel shift     : frame 211 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 213 demoted to member 1: offsets [(0, -2), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 210 demoted to member 1: witness pairs misregistered by 0.218 photosite after residual compensation
+highlights      : plane 211: its shift against the base group is unmeasurable (structure 0.36, offset (0, 0), remainder [0.70, 0.68] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 212: its shift against the base group is unmeasurable (structure 0.36, offset (0, 0), remainder [0.70, 0.68] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 213: its shift against the base group is unmeasurable (structure 0.34, offset (0, 0), remainder [0.59, 1.13] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 214: its shift against the base group is unmeasurable (structure 0.34, offset (0, 0), remainder [0.59, 1.13] px, flux ratio 1.026); this plane is the base exposure alone
+highlights      : plane 215: its shift against the base group is unmeasurable (structure 0.36, offset (0, 0), remainder [-0.97, 0.94] px, flux ratio 1.024); this plane is the base exposure alone
+pixel shift     : frame 215 demoted to member 1: witness tiles disagree locally by 0.51 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+highlights      : plane 216: its shift against the base group is unmeasurable (structure 0.36, offset (0, 0), remainder [-0.97, 0.94] px, flux ratio 1.024); this plane is the base exposure alone
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1367 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 21 from the file cache, 843 from the drive unbuffered, 0 buffered; 36.6 GB, 14.5 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 46.1 s since the fold began); fusion off
+reference crops : 223 of the planned tiles' reference crops captured during the fold (1666 captured from the preview's prediction; STREHL_REFERENCE_CAPTURE=off gathers them all again)
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (0.8 s)
+reference tiles : 103 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (13.0 s; 48.8 slot-seconds, 8.5 of them decoding rows)
+
+folded          : 216 / 216 frames in 59.1 s (0.27 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0749 0.0529 0.0107 0.0026
+                  x white       : 1.2080 0.9996 1.0598 1.0852
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 216 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 18.5% 0.2% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble band 0 : 22.8% of coefficients averaged, mean selection 0.758; null measured -- dominance 5.56..6.91, coherence 2.28..3.03, wide 1.249..1.342
+ensemble band 1 : 14.3% of coefficients averaged, mean selection 0.817; null measured -- dominance 4.22..5.05, coherence 2.35..3.09, wide 1.279..1.381
+ensemble band 2 : 9.9% of coefficients averaged, mean selection 0.862; null measured -- dominance 4.43..5.29, coherence 2.49..3.39, wide 1.320..1.449
+ensemble band 3 : 1.2% of coefficients averaged, mean selection 0.975; null measured -- dominance 4.49..5.36, coherence 2.45..3.24, wide 1.311..1.481
+ensemble band 4 : 0.0% of coefficients averaged, mean selection 1.000; null measured -- dominance 4.49..5.38, coherence 2.48..3.30, wide 1.309..1.423
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000; null measured -- dominance 4.48..5.11, coherence 2.53..3.15, wide 1.267..1.353
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000; null measured -- dominance 4.24..4.84, coherence 2.38..2.96, wide 1.276..1.363
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose -2.26 stops (gain 0.209x).
+                  Nothing was applied. Pass --exposure=-2.26 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.54 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  169 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 31 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  R: cutoff 0.589 cycles/px (fitted 0.628, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 1.00/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.75 (0.79) 0.32->0.46 (0.60) 0.16->0.19 (0.40); kernel radius 14 delivers 0.990 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.128 anywhere)
+                  G: cutoff 0.660 cycles/px (fitted 0.580, cube-root 0.701, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.96/0.96/0.96; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.76 (0.79) 0.37->0.52 (0.60) 0.20->0.27 (0.40); kernel radius 32 delivers 0.980 of the designed gain in 0.25-0.40 cycles/px (worst 0.022 of the peak gain there, 0.031 anywhere)
+                  B: cutoff 0.759 cycles/px (fitted 0.628, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.97/0.97; system -> restored (target) MTF at 0.2/0.3/0.4 0.60->0.74 (0.79) 0.42->0.48 (0.60) 0.26->0.26 (0.40); kernel radius 32 delivers 0.957 of the designed gain in 0.25-0.40 cycles/px (worst 0.042 of the peak gain there, 0.051 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.54 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.70
+                  R: noise power in 0.30-0.50 cycles/px x1.52 designed, x1.49 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.25/x1.41/x1.31/x1.09
+                  G: noise power in 0.30-0.50 cycles/px x1.70 designed, x1.63 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.25/x1.37/x1.35/x1.18
+                  B: noise power in 0.30-0.50 cycles/px x1.06 designed, x0.97 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.16/x1.16/x1.01/x0.96
+                  cutoffs R/G/B 0.589/0.660/0.759: one aperture fitted to all three reference channels (relative residual 0.0019; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\n11-out\s29\default\cache-gpu-default\optical-cutoffs.json); highlight guard covers 3.10% of the frame (around the 0.7380% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.4 s
+tone            : black 0.00047, white 4.76651 (linear), contrast 0.55
+linear master   : C:\strehl-scratch\n11-out\s29\default\gpu-default-master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+
+wrote           : C:\strehl-scratch\n11-out\s29\default\gpu-default.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic, optically restored)
+collapse+write  : 3.2 s
+total           : 62.5 s
+group journal   : 0 measurements reused, 243 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\n11-out\s29\default\cache-gpu-default\groups\stack-1795947971615-23060-75d96f6cdd3b87da.jsonl)
+highlights      : 120 planes fused (65 of them a demoted base group's member 1, 52 with a demoted highlight group's member 1), 96 the base exposure alone; ratio 149.275-167.332; 376423869 sites replaced or blended (274510736 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9887 (planes 0.9171-1.0035); 47.0 s summed over the frames (prepared on the decoder threads at once: not wall time)

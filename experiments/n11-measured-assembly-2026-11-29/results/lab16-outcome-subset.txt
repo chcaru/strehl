@@ -1,0 +1,1 @@
+pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, probe, subset): m2 (+0.13, -0.86) field 0.25 w 1.00, m3 (+1.22, -1.10) field 0.27 w 1.00, m4 (+0.78, -0.36) field 0.23 w 1.00; green variance 0.522 of a sample (1.04 x an assembled plane), red 0.879, blue 0.879; 0.9493 % of sites clipped
