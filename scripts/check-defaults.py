@@ -570,7 +570,9 @@ REGISTRY: dict[str, Declared] = {
         backend="pyramid",
         evidence=(
             "merge_cmd/optical-restore.rs convolve(): `off` (or "
-            "STREHL_GPU_FOLD=off) keeps core::convolve on the CPU; otherwise "
+            "STREHL_GPU_FOLD=off) keeps core::convolve on the CPU; unset, empty, "
+            "`on` or `1` use the device and any other value is an error since "
+            "2026-11-28 (restore_device_off_from, survey T4); otherwise "
             "strehl_gpu::convolve, the same live taps in (ky, kx) order, a "
             "multiply then an add each, mirrored borders. Bit-identical: device "
             "test at radii 4/5/17/32 and every scarab convolution under "
@@ -597,8 +599,10 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "merge_cmd/fold-trace.rs: `1` times the GPU fold's steps (waiting "
             "for decodes, upload, probe, fold submit, luma hand-off) and the "
-            "decoder threads' busy and idle time, printed after the fold. Clock "
-            "reads only."
+            "decoder threads' busy and idle time, printed after the fold (and "
+            "the restoration's phases). Clock reads only. Unset, empty, `0` or "
+            "`off` -> off; anything else is an error since 2026-11-28 "
+            "(fold_trace::requested_from, survey T4)."
         ),
         note="Round-2 performance plan stage Q6b (2026-11-18).",
     ),
@@ -615,8 +619,10 @@ REGISTRY: dict[str, Declared] = {
             "computes the blend maps (BandMerge::finish_plan) and the device "
             "resolves, collapses and clamps each plane (GpuFold::finish_planes; "
             "fold.wgsl resolve, expand_add_v, clamp_hull) and absorbs the "
-            "half-stacks (combine). `off` reads every total back and finishes "
-            "on the CPU as before. Bit-identical: strehl-gpu "
+            "half-stacks (combine). `off` (any case) reads every total back and "
+            "finishes on the CPU as before; unset, empty, `on` or `1` keep the "
+            "device finish; anything else is an error since 2026-11-28 "
+            "(device_finish_off_from, survey T4). Bit-identical: strehl-gpu "
             "tests/fold.rs the_device_finish_is_finish_with_report and "
             "STREHL_FINISH_CHECK."
         ),
@@ -631,7 +637,9 @@ REGISTRY: dict[str, Declared] = {
             "merge_cmd.rs finish_check(): `1` also reads every total of a "
             "device-finished pass back, finishes on the CPU and fails unless "
             "each half-stack's planes, the stack's planes and the ensemble "
-            "report are bit-identical."
+            "report are bit-identical. Unset, empty, `0` or `off` -> no check; "
+            "anything else is an error since 2026-11-28 (finish_check_from, "
+            "survey T4)."
         ),
         note="Round-3 performance plan stage R2 (2026-11-19).",
     ),
@@ -1991,6 +1999,2074 @@ REGISTRY: dict[str, Declared] = {
             "correcting a pixel that is not reliably hot spends the same "
             "interpolation on a good pixel as on a bad one."
         ),
+    ),
+    # ---- previously UNDECLARED; declared 2026-11-28 (survey item T4) after
+    # reading each resolving expression. Many are desktop benchmark, fixture
+    # and test variables; each note says so. None was measured here.
+    "STREHL_ARCHIVE_PACKED": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-raw/tests/archive.rs full_cfa_and_metadata_equal_original() (line 30 at time of "
+            "reading): `PathBuf::from(std::env::var_os(\"STREHL_ARCHIVE_PACKED\").unwrap())` -- unset PANICS "
+            "via unwrap; any value is taken as the path of a `.straw` archive and compared with "
+            "STREHL_ARCHIVE_RAW (original bytes, CFA data and metadata must be equal). No product code reads it."
+        ),
+        note=(
+            "Test-only: input fixture for the #[ignore] test full_cfa_and_metadata_equal_original in "
+            "crates/strehl-raw/tests/archive.rs (real capture comparison, read-only)."
+        ),
+    ),
+    "STREHL_ARCHIVE_RAW": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-raw/tests/archive.rs full_cfa_and_metadata_equal_original() (line 29 at time of "
+            "reading): `PathBuf::from(std::env::var_os(\"STREHL_ARCHIVE_RAW\").unwrap())` -- unset PANICS "
+            "via unwrap; any value is taken as the path of the original ARW. No product code reads it."
+        ),
+        note=(
+            "Test-only: the original-RAW half of the pair for the #[ignore] test "
+            "full_cfa_and_metadata_equal_original in crates/strehl-raw/tests/archive.rs."
+        ),
+    ),
+    "STREHL_BENCH_FIXTURE": Declared(
+        kind="control",
+        default="flight (the 61-plane flight fixture)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-capture-tests.rs capture_plane_view_frames(): "
+            "`std::env::var(\"STREHL_BENCH_FIXTURE\").unwrap_or_else(|_| \"flight\".into())` -> `flight` when unset; "
+            "the value is a --capture-fixture name passed to station() and on to load_fixture() "
+            "(e.g. `flight`, `flight+long`, `flight+retakes`). An unknown base name is not a panic: "
+            "load_fixture() returns Err, StrehlApp::from_launch stores it in capture.error, and the "
+            "benchmark runs on a station with no fixture; an unknown `+suffix` is silently ignored."
+        ),
+        note=(
+            "Benchmark-only: read by the ignored GPU benchmark capture_plane_view_frames in "
+            "app-station-capture-tests.rs; never read by the shipping desktop."
+        ),
+    ),
+    "STREHL_BENCH_KEEP_TEXTURES": Declared(
+        kind="control",
+        default="unset (retired tiles are destroyed)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes.rs deck_worker(): under `#[cfg(test)]`, "
+            "`std::env::var_os(\"STREHL_BENCH_KEEP_TEXTURES\").is_some()` -> retired tiles and overview "
+            "are mem::forget-ed instead of dropped; any value (even empty or `0`) counts as set. "
+            "Compiled only into test builds."
+        ),
+        note=(
+            "Benchmark-only: isolates texture destruction cost in the plane-view benchmark "
+            "(capture_plane_view_frames); absent from the shipping binary."
+        ),
+    ),
+    "STREHL_BENCH_NORMAL_PRIORITY": Declared(
+        kind="control",
+        default="unset (plane workers run below normal priority)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes.rs lower_priority(): under `#[cfg(test)]`, "
+            "`std::env::var_os(\"STREHL_BENCH_NORMAL_PRIORITY\").is_some()` returns before "
+            "draft_preview::lower_thread_priority(); any value counts as set. Compiled only into test builds."
+        ),
+        note="Benchmark-only: lets plane-view benchmarks run the deck workers at normal priority; absent from the shipping binary.",
+    ),
+    "STREHL_BENCH_NO_BUILD": Declared(
+        kind="control",
+        default="unset (plane pictures are built)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes.rs deck_worker(): under `#[cfg(test)]`, "
+            "`var_os(\"STREHL_BENCH_NO_BUILD\").is_some()` skips the full build (reads no RAW). "
+            "Also app-station-capture-tests.rs capture_plane_view_frames(): presence makes the settle loop "
+            "not wait for plane_view_settled(). Any value counts as set."
+        ),
+        note="Benchmark-only: a baseline of the plane-view benchmark without RAW builds; absent from the shipping binary.",
+    ),
+    "STREHL_BENCH_NO_DECK": Declared(
+        kind="control",
+        default="unset (the plane deck runs)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): under `#[cfg(test)]`, "
+            "`var_os(\"STREHL_BENCH_NO_DECK\").is_some()` sets station.planes = None; any value counts as set. "
+            "Compiled only into test builds."
+        ),
+        note="Benchmark-only: the flight-view baseline without the plane view's workers; absent from the shipping binary.",
+    ),
+    "STREHL_BENCH_NO_UPLOAD": Declared(
+        kind="control",
+        default="unset (built pictures are uploaded and shown)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes.rs send_image(): under `#[cfg(test)]`, "
+            "`var_os(\"STREHL_BENCH_NO_UPLOAD\").is_some()` returns before upload_overview(), so pictures "
+            "are built but never shown. Also app-station-capture-tests.rs capture_plane_view_frames(): "
+            "presence makes the settle loop not wait for plane_view_settled(). Any value counts as set."
+        ),
+        note="Benchmark-only: separates build cost from upload cost in the plane-view benchmark; absent from the shipping binary.",
+    ),
+    "STREHL_BENCH_OVERLAYS": Declared(
+        kind="control",
+        default="on (sharp and check overlays drawn)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-capture-tests.rs capture_plane_view_frames(): "
+            "`var(\"STREHL_BENCH_OVERLAYS\").map_or(true, |v| v != \"0\")` -> overlays on when unset; only the "
+            "exact string `0` turns them off; any other value (e.g. `off`, `false`) silently leaves them on."
+        ),
+        note="Benchmark-only: read by the ignored GPU benchmark capture_plane_view_frames.",
+    ),
+    "STREHL_BENCH_SECONDS": Declared(
+        kind="control",
+        default="15 (seconds a benchmark phase)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-capture-tests.rs capture_plane_view_frames(): "
+            "`var(\"STREHL_BENCH_SECONDS\").ok().and_then(|s| s.parse().ok()).unwrap_or(15.0)` -> 15 when unset; "
+            "an unparseable value silently falls back to 15."
+        ),
+        note="Benchmark-only: read by the ignored GPU benchmark capture_plane_view_frames.",
+    ),
+    "STREHL_BENCH_SIZE": Declared(
+        kind="control",
+        default="1680x1050 (the offscreen canvas)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-capture-tests.rs capture_plane_view_frames(): `WxH` split on `x` "
+            "and parsed as u32; unset or unparseable silently falls back to [1680, 1050]."
+        ),
+        note="Benchmark-only: read by the ignored GPU benchmark capture_plane_view_frames.",
+    ),
+    "STREHL_CAPTURE_EVIDENCE": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-aids.rs test qr_has_black_modules_and_complete_quiet_zone(): "
+            "`if let Ok(folder) = std::env::var(\"STREHL_CAPTURE_EVIDENCE\")` writes `phone-qr-fixture.png` into "
+            "that folder (unwrap: panics if the folder does not exist); unset -> nothing written."
+        ),
+        note=(
+            "Test-only: an evidence picture from a normal (not ignored) unit test in capture-aids.rs; "
+            "never read by the shipping desktop."
+        ),
+    ),
+    "STREHL_CAPTURE_RUNS": Declared(
+        kind="control",
+        default="unset (the ignored test panics)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-client.rs test real_runs_are_listed(): "
+            "`PathBuf::from(std::env::var_os(\"STREHL_CAPTURE_RUNS\").unwrap())` -> panics when unset; any value "
+            "is a folder whose run subfolders (with result.json) are judged, read only."
+        ),
+        note="Test-only: the ignored test real_runs_are_listed in capture-client.rs reads real capture folders.",
+    ),
+    "STREHL_DECODE_PIN": Declared(
+        kind="control",
+        default="pinned (each decoder thread gets a physical core of its own, Windows only)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/decode-ahead.rs DECODE_PIN_ENV / pin_decoder(): "
+            "`std::env::var(DECODE_PIN_ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case(\"off\"))` "
+            "returns early (no pinning); unset or ANY other value pins decoder i of n to a "
+            "physical core via SetThreadGroupAffinity (no-op off Windows, or with fewer than "
+            "two cores). A typo such as `of` is silently treated as pinned. Called from the "
+            "pyramid fold's decode-ahead pool (merge_cmd.rs, decode_ahead::pin_decoder)."
+        ),
+        note=(
+            "Scheduling only: decoding is a pure function of the file, so output cannot change "
+            "(module docs). The doc comment records a 2.6 s -> 1.95 s batch measurement on the "
+            "9950X3D; not re-measured here."
+        ),
+    ),
+    "STREHL_DECODE_THREADS": Declared(
+        kind="control",
+        default="auto (4 decoders; under GPU preparation half the logical cores, clamped 4..16)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/decode-ahead.rs DECODERS_ENV / decoders(gpu_prep): "
+            "`std::env::var(DECODERS_ENV).ok().and_then(|v| v.trim().parse::<usize>().ok())"
+            ".filter(|n| (1..=64).contains(n))` -> that count; unset, unparseable, 0 or >64 are "
+            "SILENTLY ignored and fall to the default (DECODERS=4, or (cores/2).clamp(4, 16) when "
+            "gpu_prep). Read by the pyramid fold (merge_cmd.rs, decode_ahead::decoders)."
+        ),
+        note=(
+            "Decoder thread count for the decode-ahead pool. Scheduling only; the module docs "
+            "argue output cannot change because decode is a pure function of the file."
+        ),
+    ),
+    "STREHL_DETACHED_ANCHOR": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2198 at "
+            "time of reading): `std::env::var_os(\"STREHL_DETACHED_ANCHOR\").expect(..)` -- unset PANICS; "
+            "any value is a lighting-fusion dump directory whose group 0 is the anchor (load_dump(..).unwrap())."
+        ),
+        note=(
+            "Test-only: input to the #[ignore = \"needs lighting-fusion dumps\"] test "
+            "detached_placement_from_dump (multi-stack build), offline study of detached-layer placement."
+        ),
+    ),
+    "STREHL_DETACHED_AS_LIGHTING": Declared(
+        kind="control",
+        default="unset (placed layers fuse as LayerKind::Detached)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2214 at "
+            "time of reading): `if std::env::var_os(\"STREHL_DETACHED_AS_LIGHTING\").is_some()` -> "
+            "LayerKind::Lighting else LayerKind::Detached. ANY value, including `0` or `off`, selects "
+            "Lighting; a typo or `0` is silently treated as set."
+        ),
+        note=(
+            "Test-only arm selector for the #[ignore] test detached_placement_from_dump: fuse placed "
+            "detached layers as if they were lighting groups, for comparison."
+        ),
+    ),
+    "STREHL_DETACHED_LAYER": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2199 at "
+            "time of reading): `std::env::var(\"STREHL_DETACHED_LAYER\").expect(..)` -- unset or non-Unicode "
+            "PANICS; the value is split on `;` into one-group dump directories, each loaded with "
+            "load_dump(..).unwrap() (a bad path panics)."
+        ),
+        note=(
+            "Test-only: the layers to place onto the anchor in the #[ignore] test "
+            "detached_placement_from_dump."
+        ),
+    ),
+    "STREHL_DETACHED_OUT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2242 at "
+            "time of reading): `if let Some(out) = std::env::var_os(\"STREHL_DETACHED_OUT\")` writes the fused "
+            "planes as a one-group dump via dump(..).unwrap(); unset writes nothing; any value is a directory."
+        ),
+        note=(
+            "Test-only artifact of the #[ignore] test detached_placement_from_dump; its output can be "
+            "developed with STREHL_LIGHTING_FROM_DUMP (per the doc comment on the test)."
+        ),
+    ),
+    "STREHL_DETACHED_PLACED_OUT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2222 at "
+            "time of reading): `if let Some(out) = std::env::var_os(\"STREHL_DETACHED_PLACED_OUT\")` dumps the "
+            "anchor plus every placed layer (before fusion) via dump(..).unwrap(); unset writes nothing."
+        ),
+        note="Test-only artifact of the #[ignore] test detached_placement_from_dump: the placed, unfused groups.",
+    ),
+    "STREHL_DIRECT_CFA": Declared(
+        kind="control",
+        default="off (the original full-resolution gather path)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/direct-cfa-gather.rs enabled() (line 5 at time of reading): NotPresent or "
+            "exactly `off` -> false; exactly `on` -> true but ensure! fails unless built with the "
+            "direct-cfa-gather feature; anything else (including `0`, `1`, `ON`, non-Unicode) -> bail! "
+            "\"expects off or on\". preflight() then requires fullres gather and alignment, refuses active "
+            "STREHL_GPU_GATHER/TEMPORAL_ENERGY/SPATIAL_NOISE_FLOOR/DIRECT_PLANES and any "
+            "STREHL_LOCAL_PLACEMENT_FILE. merge_cmd.rs run() calls preflight() and then requires --merge "
+            "pyramid and no region recipe, printing \"EXPERIMENTAL direct original-CFA lattice gather; no "
+            "photographic quality promotion\"; align_cmd.rs warp_frame_in_place_fullres_outputs() also calls "
+            "preflight() per gather."
+        ),
+        note=(
+            "Experimental arm (Cargo feature direct-cfa-gather, not in default builds): samples the original "
+            "CFA lattice directly instead of the existing gather. No quality claim in code."
+        ),
+    ),
+    "STREHL_DIRECT_PLANES": Declared(
+        kind="control",
+        default="off (no direct gather-to-plane handoff)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "Resolver is outside crates/: experiments/native-direct-planes/implementation.rs "
+            "direct_plane_mode(), include!d into align_cmd.rs only under feature native-direct-planes: "
+            "NotPresent or `off` -> Off, `rounded` -> Rounded, `float` -> Float, anything else -> Err "
+            "(cached in a OnceLock). In crates/ the literal appears only in guards: direct-cfa-gather.rs "
+            "preflight() refuses anything but unset/`off`; lens-research.rs validate_overrides() refuses "
+            "anything but `off`/`0` under STREHL_RESEARCH_LENS_MAP; known-scene-benchmark.rs allows it in the "
+            "benchmark environment only in native-direct-planes builds; lens-research-tests.rs requires it "
+            "unset. In a build WITHOUT native-direct-planes (the default) a set value is never parsed and is "
+            "silently ignored unless one of those guards runs."
+        ),
+        note=(
+            "Experimental arm (Cargo feature native-direct-planes, \"Default-off rounded or floating direct "
+            "gather-to-plane experiment\"); prerequisite for STREHL_LOCAL_PLACEMENT_FILE."
+        ),
+    ),
+    "STREHL_DISPLAY_ROUNDS": Declared(
+        kind="control",
+        default="200 (capability queries per display)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/hdr-display-windows.rs test "
+            "display_capability_replies_are_stable_while_nothing_changes(): "
+            "`var(\"STREHL_DISPLAY_ROUNDS\").ok().and_then(|v| v.parse().ok()).unwrap_or(200usize)`; "
+            "unparseable silently falls back to 200."
+        ),
+        note="Test-only: the ignored Windows display-query test in hdr-display-windows.rs; run explicitly on a desktop.",
+    ),
+    "STREHL_EXPERIMENT": Declared(
+        kind="control",
+        default="unset (never read)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs test command_routes_spaces_as_arguments_and_only_explicit_processing_options(): "
+            "`(\"STREHL_EXPERIMENT\".into(), \"enabled\".into())` is sample input to remove_experimental_overrides(), "
+            "which env_remove()s every inherited name starting with STREHL_ (case-insensitive) from the child "
+            "command; the test asserts it is removed. No code anywhere in crates/ reads this variable."
+        ),
+        note=(
+            "Test fixture name only: proves the desktop strips arbitrary STREHL_* overrides from the child CLI "
+            "(renders and the follow checker). Setting it does nothing."
+        ),
+    ),
+    "STREHL_EXPLORER_BENCH": Declared(
+        kind="control",
+        default="unset (the ignored benchmark panics)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/explorer-preview-cache-tests.rs "
+            "measure_explorer_cold_and_warm_navigation_derivatives(): "
+            "`var_os(\"STREHL_EXPLORER_BENCH\").expect(\"set STREHL_EXPLORER_BENCH\")` -> panics when unset; the "
+            "value is a TIFF path read only."
+        ),
+        note="Benchmark-only: the ignored explorer preview timing test in explorer-preview-cache-tests.rs.",
+    ),
+    "STREHL_FIXTURE_JOURNAL": Declared(
+        kind="control",
+        default="unset (synthetic fixture planes)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): "
+            "`var_os(\"STREHL_FIXTURE_JOURNAL\").and_then(|j| std::fs::read_to_string(j).ok())`; only when both it "
+            "and STREHL_FIXTURE_RUN are set (and the file reads) does the fixture show that run's RAWs. An "
+            "unreadable path silently falls back to the synthetic planes."
+        ),
+        note=(
+            "Fixture harness, compiled into the shipping desktop but reached only under "
+            "`--capture-fixture flight|glance` (not plan); used by the plane-view benchmark and offscreen checks."
+        ),
+    ),
+    "STREHL_FIXTURE_REPLAY_MS": Declared(
+        kind="control",
+        default="unset (the whole run is shown at once)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): read only when STREHL_FIXTURE_RUN and "
+            "STREHL_FIXTURE_JOURNAL took effect; `var(..).ok().and_then(|m| m.parse().ok()).map(Duration::from_millis)` "
+            "-> Some starts a ReplaySource at that pace, None (unset or unparseable, silently) uses "
+            "PlaneDeck::for_run. app-station-capture-tests.rs capture_plane_view_frames() tests only presence "
+            "(`var_os(..).is_some()`) to pick the following phases, so an unparseable value runs the "
+            "following phases against a run that is not replayed."
+        ),
+        note="Fixture harness under `--capture-fixture flight|glance`; used by the plane-view benchmark.",
+    ),
+    "STREHL_FIXTURE_RUN": Declared(
+        kind="control",
+        default="unset (synthetic fixture planes)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): "
+            "`var_os(\"STREHL_FIXTURE_RUN\").map(PathBuf::from)` - a capture folder read only; takes effect only "
+            "together with a readable STREHL_FIXTURE_JOURNAL, otherwise silently ignored."
+        ),
+        note=(
+            "Fixture harness, compiled into the shipping desktop but reached only under "
+            "`--capture-fixture flight|glance`; shows a real run's RAWs in the plane view."
+        ),
+    ),
+    "STREHL_FIXTURE_SHOW": Declared(
+        kind="control",
+        default="unset (no plane is shown)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): "
+            "`var(\"STREHL_FIXTURE_SHOW\").ok().and_then(|p| p.parse().ok())` -> plane_view.show(plane, None) for "
+            "that plane's last try; unparseable silently ignored."
+        ),
+        note="Offscreen-check harness under `--capture-fixture flight|glance`.",
+    ),
+    "STREHL_FIXTURE_SIZE": Declared(
+        kind="control",
+        default="6000x4000 (about 24 MP; 960x640 in test builds)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): on the synthetic branch only (when "
+            "RUN/JOURNAL did not take effect), `WxH` parsed as u32; unset or unparseable silently falls back to "
+            "`if cfg!(test) { [960, 640] } else { [6000, 4000] }`."
+        ),
+        note="Fixture harness under `--capture-fixture flight|glance`; sizes the synthetic planes for benchmarks.",
+    ),
+    "STREHL_FIXTURE_ZOOM": Declared(
+        kind="control",
+        default="unset (fit)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-station.rs load_fixture_planes(): `<screen px a photosite>,<u>,<v>` "
+            "split on commas, each part parsed as f32 with filter_map (unparseable parts silently dropped), "
+            "accepted only if exactly three remain -> plane_view.set_zoom(Some(z), pos2(u, v)); otherwise ignored."
+        ),
+        note="Offscreen-check harness under `--capture-fixture flight|glance`.",
+    ),
+    "STREHL_FOCUS_EVIDENCE": Declared(
+        kind="diagnostic",
+        default="off (no focus-evidence pass; nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/focus-evidence.rs ENV / mode(): if `--focus-evidence` "
+            "was given (REQUESTED) -> On regardless of the variable; else unset, ``, `off`, `0` -> "
+            "Off; `on`, `1` -> On; `placebo` -> runs the whole pass and writes nothing; any other "
+            "value -> error (`use on, off or placebo`). Run by focus_evidence::run_pending() at the "
+            "end of run_pyramid(), after the photograph is written."
+        ),
+        note=(
+            "Harness twin of `stack --focus-evidence` (the flag wins): appends a compact focus "
+            "field (kinds 7-9) to evidence.strehl; the photograph's bytes are unchanged (module "
+            "docs, checked by hash on/off/placebo per ledger rule 26). The desktop opts in through "
+            "the flag (\"Save focus evidence\"), not this variable; jobs.rs strips STREHL_* from "
+            "its child processes."
+        ),
+    ),
+    "STREHL_FOCUS_EVIDENCE_MEMORY_GIB": Declared(
+        kind="control",
+        default="16 (GiB, DEFAULT_MEMORY_GIB, the multi-stack sessions' limit)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/focus-evidence.rs MEMORY_ENV / budget_bytes(): unset "
+            "(any VarError) -> 16.0 GiB; a value parsing as a finite f64 in 1..=4096 -> that many "
+            "GiB; anything else -> error (`use GiB in 1..4096`). Read only when the focus-evidence "
+            "pass runs (STREHL_FOCUS_EVIDENCE / --focus-evidence on or placebo)."
+        ),
+        note=(
+            "Memory reservation limit for the focus-evidence pass; over budget the pass records "
+            "Reason::Memory instead of running. Changes no render pixels."
+        ),
+    ),
+    "STREHL_FOLLOW_TEST_OVERRIDE": Declared(
+        kind="control",
+        default="unset (never read)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-follow.rs test checker_runs_follow_with_the_shared_cache_and_no_overrides(): "
+            "the test set_var()s it to `1`, builds command(), then asserts the child env removes it; command() "
+            "calls jobs::remove_experimental_overrides(), which strips every inherited STREHL_* name. Nothing reads it."
+        ),
+        note="Test-only fixture name proving the follow checker child gets no inherited STREHL_* overrides.",
+    ),
+    "STREHL_FRAME_PARITY": Declared(
+        kind="control",
+        default="unset (every frame is folded)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd.rs frame_parity_keeps() (~7744 at time of reading): "
+            "unset -> Ok(true) for every index; `even` / `odd` keep that index parity; `A-B` keeps "
+            "the inclusive index range; anything else -> bail (`is not even, odd or A-B`). Called "
+            "from prepare_frame_into(), the GPU prep path and depth-guide.rs; fold_decode_plan() "
+            "uses `.unwrap_or(true)` so a bad value only errors at the fold. Also read by "
+            "ca_refine::on_stride() (preview start index) and depth-guide.rs (var_os presence "
+            "disables in-fold depth measurement)."
+        ),
+        note=(
+            "Experiment-only (merge_cmd.rs doc): folds a subset of frames under the whole stack's "
+            "geometry so two half-stack renders are pixel-aligned replicates. tests/byte-freeze.rs "
+            "lists it among the variables cleared from the freeze render environment; jobs.rs "
+            "strips it from desktop renders."
+        ),
+    ),
+    "STREHL_FREEZE_IDS": Declared(
+        kind="control",
+        default="unset (every byte-freeze row is rendered)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/tests/byte-freeze.rs FREEZE_IDS_ENV / selected_freezes(): "
+            "`std::env::var(FREEZE_IDS_ENV)` Err -> all rows; otherwise a comma-separated list of "
+            "row IDs (trimmed, empties dropped); an empty selection panics (`was set but selected "
+            "no byte-freeze rows`) and an unknown ID panics (`requested unknown row`)."
+        ),
+        note=(
+            "Test-only: shards the byte-freeze render arm (crates/strehl-cli/tests/byte-freeze.rs) "
+            "across long-running hosts. Typos fail loudly rather than passing vacuously."
+        ),
+    ),
+    "STREHL_FUSION_STRUCTURE": Declared(
+        kind="control",
+        default="unset (FusionConfig::default() structure parameters)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs detached_placement_from_dump() (line 2226 at "
+            "time of reading): `if let Ok(text) = std::env::var(\"STREHL_FUSION_STRUCTURE\")` splits on `,`, "
+            "parses each as f32 with `.unwrap()` and assigns v[0..4] to structure_sigma, structure_radius "
+            "(as usize), structure_reject, structure_accept. A non-number PANICS; fewer than four values PANICS "
+            "on index; extra values are silently ignored."
+        ),
+        note=(
+            "Test-only parameter override for the #[ignore] test detached_placement_from_dump; the product "
+            "fuse() path does not read it."
+        ),
+    ),
+    "STREHL_GATE_FLOOR_SCALE": Declared(
+        kind="control",
+        default="unset (no scaling; byte-exact no-op)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/gatefloor.rs GATE_FLOOR_SCALE_ENV / scale() (OnceLock) "
+            "and Probe::apply_scale(): unset -> empty Vec, apply_scale returns immediately; else a "
+            "comma-separated list of per-band multipliers, bands extended with the white floor "
+            "first, missing entries 1.0; a non-number PANICS (`is not a number`) and a non-finite "
+            "or non-positive entry PANICS. Applied only through gatefloor::Probe, which exists only "
+            "when gatefloor::enabled() (STREHL_GATE_FLOOR not `white`, merge_cmd.rs Probe::new "
+            "call sites); under `white` the variable is silently unused."
+        ),
+        note=(
+            "Experiment knob (BUILD-GATE-4): per-band multiplier on the measured gate floor; all "
+            "ones reproduces the unset render (its negative control). No quality claim in code. "
+            "lens-research.rs validate_overrides() refuses it in any value."
+        ),
+    ),
+    "STREHL_GATHER_BANDS": Declared(
+        kind="control",
+        default="on (the banded full-resolution gather)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/align_cmd.rs const GATHER_BANDS_ENV, banded_gather_enabled() (lines "
+            "3780-3796 at time of reading): NotPresent -> true; trimmed `` / `on` / `1` -> true; trimmed "
+            "`off` / `0` -> false; anything else -> Err \"expected on or off\" (OnceLock, bailed at the first "
+            "gather). Consumed in warp_frame_in_place_fullres_outputs(), where the banded route also needs "
+            "Catmull-Rom, the non-directional demosaic and no research lens pull."
+        ),
+        note=(
+            "A/B execution switch: `off` restores the whole-plane gather. The doc comment says both produce "
+            "the same bytes; pixel-shift assembly refuses the whole-plane route."
+        ),
+    ),
+    "STREHL_GPU_GATHER": Declared(
+        kind="control",
+        default="off (the CPU full-resolution gather)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "Resolver is outside crates/: experiments/native-gpu-gather/integration.rs gpu_gather_enabled(), "
+            "include!d as align_cmd::native_gpu_integration only under feature native-gpu-gather: NotPresent "
+            "or `off` -> false, `on` -> true, anything else -> Err \"expected off or on\" (OnceLock); "
+            "merge_cmd.rs run() calls it at entry in those builds. In crates/ the literal appears otherwise "
+            "only in guards: direct-cfa-gather.rs preflight() and lens-research.rs validate_overrides() refuse "
+            "an active value. In a build WITHOUT native-gpu-gather (the default) a set value is silently "
+            "ignored unless one of those guards runs."
+        ),
+        note=(
+            "Experimental GPU gather equivalence arm (feature native-gpu-gather, \"Optional current fullres "
+            "GPU gather equivalence controls\"); distinct from the shipping STREHL_GPU_FOLD."
+        ),
+    ),
+    "STREHL_GPU_PREP": Declared(
+        kind="control",
+        default="on (a GPU fold also prepares frames when gpu_prep_refusal() finds no reason not to)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs gpu_prep_refusal() / gpu_prep_off_from() (GPU_PREP_ENV): "
+            "unset, empty, `on` or `1` -> no refusal from the switch, and the route "
+            "checks in gpu_prep_refusal_of_route() decide; `off` -> refused with "
+            "\"STREHL_GPU_PREP=off\", so preparation stays on the CPU while the GPU "
+            "folds; anything else is an error since 2026-11-28 (survey T4; it used to "
+            "be read as on). Only `off` itself is case-sensitive, as before."
+        ),
+        note=(
+            "Performance route; the device preparation mirrors only the default "
+            "full-resolution route (Catmull-Rom, Malvar, integral black level, no "
+            "defect correction, no research consumer). Reached from the CLI's GPU fold "
+            "only; the desktop strips STREHL_* from its render child."
+        ),
+    ),
+    "STREHL_GPU_PROFILE": Declared(
+        kind="diagnostic",
+        default="off (no GPU timestamp profiling)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-gpu/src/lib.rs const PROFILE_ENV (line 603 at time of reading); read in "
+            "crates/strehl-gpu/src/context.rs build(): `std::env::var_os(PROFILE_ENV).is_some() && "
+            "adapter.features().contains(TIMESTAMP_QUERY)`. ANY value, including `0` or `off`, enables it; "
+            "on an adapter without timestamp queries it is silently not enabled. GpuFold::profile_report() "
+            "returns None when not profiling."
+        ),
+        note=(
+            "Per-kernel GPU timing of the fold; the doc comment says each dispatch then runs in its own pass "
+            "and every submit waits, so throughput drops: \"a diagnostic, never a default\"."
+        ),
+    ),
+    "STREHL_GPU_SYNC": Declared(
+        kind="diagnostic",
+        default="off (submissions are not waited on)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-gpu/src/lib.rs GpuFold::submit_with() (line 1939 at time of reading): "
+            "`if std::env::var_os(\"STREHL_GPU_SYNC\").is_some()` polls the device with wait_indefinitely "
+            "after every submit. ANY value, including `0` or `off`, turns it on (silently)."
+        ),
+        note=(
+            "Serialises the GPU fold submit by submit, for timing or fault isolation; changes no arithmetic "
+            "as read, only waiting."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_FUSION": Declared(
+        kind="quality",
+        default="on (fuses a capture's highlight-tier groups when any are recorded)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs ENV / enabled(): unset -> Ok(true); ``, "
+            "`on`, `1` -> true; `off`, `0` -> false (banner: `NOT fused ... the stack is the base "
+            "exposure alone`); any other value -> error. Read only in pair(), from companions(), "
+            "called by pixel_shift_cmd StackGroups::discover (not in the Member1 arm) and only "
+            "AFTER at least one complete highlight group is found, so on a stack without "
+            "highlight tiers even an invalid value is never checked. Companions are consumed in "
+            "the pyramid fold's frame preparation (merge_cmd.rs run_pyramid / Render::begin, "
+            "GPU and CPU prep)."
+        ),
+        note=(
+            "Plan X4 highlight fusion. Docs report measured gates, not an author claim here: "
+            "experiments/subject-highlights-detail-2026-11-23/impl/fusion/results.md (bytes "
+            "identical without tiers; hand-over 0.975-1.005; unpinned areas within 0.15 DN beyond "
+            "1024 px; 30-68 % per colour of the base render's pinned photosites read above the pin "
+            "fused) and docs/a7cr-status.md (default on; 151 of 151 dragonfly planes fused). "
+            "Ledger rule 51 incident: it shipped on before its cost was fixed."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_RATIO_PLANT": Declared(
+        kind="diagnostic",
+        default="unset (factor 1.0; the commanded ratio is the start)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs PLANT_ENV / plant(): unset or blank -> 1.0; "
+            "otherwise parsed as f64, error if not a number or not finite and positive. Read in "
+            "pair() only when highlight groups exist and STREHL_HIGHLIGHT_FUSION is on; a value "
+            "other than 1 adds a `starting ratio is planted` line to the banner."
+        ),
+        note=(
+            "Gate plant: multiplies the starting exposure ratio so the ratio estimator's bounds "
+            "can be exercised (results.md: 5 % corrected on 19 of 21 planes, 25 % refused on 21 of "
+            "21). Must be unset in a product render; jobs.rs strips it from desktop renders."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_REPORT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs REPORT_ENV, note_fused() / note_refused(): "
+            "`if let Ok(path) = std::env::var(REPORT_ENV) && !path.trim().is_empty()` appends one "
+            "JSON line per fused (or first-refused) plane to that path; unset or blank -> nothing. "
+            "A file that cannot be opened or written is SILENTLY skipped (`let _ = writeln!`, "
+            "`if let Ok(file)`)."
+        ),
+        note=(
+            "Per-frame highlight-fusion trace (ratio fit, sites, timings) for gate evidence. "
+            "Changes no pixels."
+        ),
+    ),
+    "STREHL_HULL": Declared(
+        kind="quality",
+        default="input-range (the reconstruction is clamped to the input frames' range)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs hull_default() / hull_from() (HULL_ENV), cached in a "
+            "OnceLock and read by MergeConfig::default(): unset -> Hull::InputRange; "
+            "`input-range`, `per-level` or `unclamped` select that mode; anything else "
+            "is refused (an error exit from pyramid::check_environment(), which "
+            "run_from calls before any command; a panic for an in-process caller that "
+            "skips it)."
+        ),
+        note=(
+            "Hull::InputRange is the fix that took clipping from 1.4043% to 0.0000% "
+            "(see STREHL_MERGE's note). `unclamped` exists so the clamp's effect can be "
+            "measured interventionally on a real subject; `per-level` is the earlier arm."
+        ),
+    ),
+    "STREHL_LENS_TEST_CHILD": Declared(
+        kind="control",
+        default="unset (the child test returns immediately)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/lens-research.rs artifact_tests: "
+            "map_only_defect_selector_is_refused_without_mutating_the_test_environment() re-executes the test "
+            "binary with `.env(\"STREHL_LENS_TEST_CHILD\", mode)` (line 1601) for modes `map-only`, "
+            "`explicit-off`, `invalid-zero`; defect_environment_child() (line 1626) returns when unset, "
+            "expects an Err for `invalid-zero`, Ok for `explicit-off`, and treats ANY other value as the "
+            "map-only case (asserts the guard refuses). No product code reads it."
+        ),
+        note=(
+            "Test-only process-isolation marker so the defect-environment guard can be tested without "
+            "mutating the parent test process's environment (research-lens-warp tests)."
+        ),
+    ),
+    "STREHL_LIGHTING_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-consumer.rs (multi-stack build), lighting/pose layer block of the "
+            "session render: line 1409 at time of reading `if let Some(dir) = "
+            "std::env::var_os(\"STREHL_LIGHTING_DUMP\")` calls session_lighting_fusion::dump(..)? on the "
+            "captured groups before fuse() -- a write failure FAILS the render; line 1317 also dumps each "
+            "detached pass's planes to `<dir>/detached-N`, ignoring write errors. Any value is a directory; "
+            "unset writes nothing. Only reached when there are two or more lighting groups or a detached pass "
+            "and no --only-pass."
+        ),
+        note=(
+            "Writes meta.json plus raw planes so lighting fusion can be studied without re-merging "
+            "(read back by STREHL_LIGHTING_FROM_DUMP and the ignored dump tests). The desktop strips every "
+            "STREHL_* variable from render children (jobs.rs remove_experimental_overrides)."
+        ),
+    ),
+    "STREHL_LIGHTING_DUMP_GROUPS": Declared(
+        kind="diagnostic",
+        default="unset (every group in the dump is used)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-consumer.rs (line 1205 at time of reading), read only under "
+            "STREHL_LIGHTING_FROM_DUMP: `std::env::var(\"STREHL_LIGHTING_DUMP_GROUPS\").ok().and_then(|v| "
+            "v.parse::<usize>().ok())` then `loaded.truncate(n.max(1))`. A value that is not a usize (typo, "
+            "negative, `all`) is SILENTLY IGNORED and every group is kept; `0` keeps one group."
+        ),
+        note="Restricts a develop-from-dump diagnostic run to the dump's first N lighting groups.",
+    ),
+    "STREHL_LIGHTING_DUMP_IN": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs lighting_fusion_from_dump() (line 2258 at time "
+            "of reading): `std::env::var_os(\"STREHL_LIGHTING_DUMP_IN\").expect(..)` -- unset PANICS; any "
+            "value is a dump directory read with load_dump(..).unwrap()."
+        ),
+        note=(
+            "Test-only input to the #[ignore = \"needs a lighting-fusion dump\"] test lighting_fusion_from_dump "
+            "(multi-stack build), which re-runs fuse() offline on a STREHL_LIGHTING_DUMP."
+        ),
+    ),
+    "STREHL_LIGHTING_DUMP_OUT": Declared(
+        kind="diagnostic",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-lighting-fusion.rs lighting_fusion_from_dump() (line 2259 at time "
+            "of reading): `std::env::var_os(\"STREHL_LIGHTING_DUMP_OUT\").expect(..)` -- unset PANICS; any "
+            "value is the directory the fused planes are dumped to (dump(..).unwrap())."
+        ),
+        note="Test-only output artifact of the #[ignore] test lighting_fusion_from_dump.",
+    ),
+    "STREHL_LIGHTING_FROM_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (lighting groups are merged as usual)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-consumer.rs (line 1201 at time of reading, multi-stack build): "
+            "`if let Some(dir) = std::env::var_os(\"STREHL_LIGHTING_FROM_DUMP\")` loads a previous dump with "
+            "session_lighting_fusion::load_dump(..)? (a bad path is an error), ensure!s its size matches the "
+            "canvas, and then merges NO lighting groups (merge_groups is empty), developing from the dump. "
+            "Any value is a directory; unset merges normally."
+        ),
+        note=(
+            "Restricts the session render for diagnosis: develop/fuse from a STREHL_LIGHTING_DUMP instead of "
+            "re-merging; optionally truncated by STREHL_LIGHTING_DUMP_GROUPS."
+        ),
+    ),
+    "STREHL_LOCAL_PLACEMENT_FILE": Declared(
+        kind="control",
+        default="unset (global alignment placement only)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "Resolver is outside crates/: experiments/full-context-placement/implementation.rs "
+            "(include!d as align_cmd::local_placement under feature native-direct-planes) const ENV and "
+            "configuration(): unset -> None; otherwise must be an absolute JSON path, requires "
+            "STREHL_DIRECT_PLANES not off and fullres gather, refuses the directional demosaic and "
+            "STREHL_GATE_FLOOR=debug, and parses JSON with deny_unknown_fields (errors, not defaults). "
+            "merge_cmd.rs run(): with the feature, local placement requires --merge pyramid; WITHOUT it any "
+            "value is refused (ensure!, line 3181). Guards: direct-cfa-gather.rs preflight() and "
+            "lens-research.rs validate_overrides() refuse any value (even `off`); "
+            "merge_cmd/sensor-master.rs Provenance::capture() hashes the named file as an auxiliary input; "
+            "many experiments/ adapters refuse it."
+        ),
+        note=(
+            "Experimental stack-scoped local source placement (\"Geometry is runtime data\"); input file "
+            "naming per-frame source deltas. No quality claim in code."
+        ),
+    ),
+    "STREHL_M194B_": Declared(
+        kind="control",
+        default="unset (the ignored M194b tests fail with `missing STREHL_M194B_<NAME>`)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/known-scene-benchmark.rs (#[cfg(test)] module in "
+            "merge_cmd.rs) const PREFIX, a format! prefix: env(name) reads `STREHL_M194B_` + "
+            "MANIFEST, MANIFEST_SHA256, PLAN, MODE, PLAN_SHA256, SUBSET, OUTPUT, RECEIPT, "
+            "CONFIDENCE, DIAGNOSTIC (only `white-floor-isolation` accepted, paired with "
+            "STREHL_GATE_FLOOR=white). controlled_environment_configured() refuses other STREHL_* "
+            "render overrides but accepts ANY key starting with the prefix, so a misspelt "
+            "STREHL_M194B_ suffix is silently ignored (a required one then fails as missing)."
+        ),
+        note=(
+            "Test-only prefix for the ignored M194b known-scene benchmark tests "
+            "(m194b_known_scene_consumer and feature-gated siblings); production arithmetic "
+            "unchanged."
+        ),
+    ),
+    "STREHL_M194D_ADMISSION": Declared(
+        kind="control",
+        default="unset (the ignored M194d test errors `missing STREHL_M194D_ADMISSION`)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/band-admission-benchmark.rs ADMISSION_ENV / "
+            "parse_admission(): `hard-floor` or `floor-pedestal-v1`, anything else -> bail. "
+            "known-scene-benchmark.rs run_known_scene_consumer_modes() checks the variable equals "
+            "the mode under test and controlled_environment_configured() admits it only for M194d."
+        ),
+        note=(
+            "Benchmark-only: selects the band-admission arm for the ignored test "
+            "m194d_known_scene_consumer (merge_cmd tests). Production MergeConfig default stays "
+            "AdmissionMode::HardFloor (m194d_defaults_and_explicit_option)."
+        ),
+    ),
+    "STREHL_M194F_": Declared(
+        kind="control",
+        default="unset (the ignored M194f bridge test fails with `missing STREHL_M194F_<NAME>`)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/joint-pupil-bridge.rs const F_PREFIX, a format! "
+            "prefix (env(name) at ~1051). The environment check (~1089) rejects any "
+            "`STREHL_M194F_<suffix>` not in its key list (MODE, PLAN, OBSERVER, CONFIDENCE, "
+            "EXPOSURE, WB_MODE, PLAN_SHA256, OUTPUT, RECEIPT, CONFIDENCE_OUTPUT, ...) with "
+            "`unknown bridge environment`, so typos fail."
+        ),
+        note=(
+            "Test-only prefix for the ignored M194f admitted-input bridge test "
+            "m194f_production_bridge; the production fold/writer is unchanged (file header)."
+        ),
+    ),
+    "STREHL_M194G_BRIDGE_": Declared(
+        kind="control",
+        default="unset (the ignored M194g bridge tests fail with `missing STREHL_M194G_BRIDGE_<NAME>`)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/noise-pupil-bridge.rs const GP, a format! prefix "
+            "(~1058). The environment check (~1038) rejects any `STREHL_M194G_BRIDGE_<suffix>` "
+            "outside its allowed list (SCENE, SEED, SUBSET, ADMISSION, OBSERVER, PLAN, PLAN_SHA256, "
+            "OUTPUT, RECEIPT, PRIVATE_OUTPUT, ...) with `bridge unknown namespaced environment`, so "
+            "typos fail."
+        ),
+        note=(
+            "Test-only prefix for the ignored M194g noisy-CFA bridge tests "
+            "(m194g_noise_production_bridge, m194g_private_production_outputs); no alternate "
+            "production arithmetic (file header)."
+        ),
+    ),
+    "STREHL_MAGIC_REVIEW_ENCLOSURE": Declared(
+        kind="control",
+        default="unset (a fixed ellipse at 0.749, 0.48)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/edit-magic-tests.rs magic_real_photo_receipt(): "
+            "`var(\"STREHL_MAGIC_REVIEW_ENCLOSURE\").map(|json| serde_json::from_str::<RegionShape>(&json)"
+            ".expect(..))` -> invalid JSON panics; unset -> RegionShape::Ellipse center [0.749, 0.48] radius [0.045, 0.09]."
+        ),
+        note="Test-only: the ignored manual real-photo receipt test in edit-magic-tests.rs.",
+    ),
+    "STREHL_MAGIC_REVIEW_INPUT": Declared(
+        kind="control",
+        default="unset (the ignored test panics)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/edit-magic-tests.rs magic_real_photo_receipt(): "
+            "`var_os(\"STREHL_MAGIC_REVIEW_INPUT\").expect(\"review TIFF path\")` -> panics when unset; the value is "
+            "a TIFF path loaded with strehl_edit::load_tiff."
+        ),
+        note="Test-only: the ignored manual real-photo receipt test in edit-magic-tests.rs.",
+    ),
+    "STREHL_MAGIC_REVIEW_OUTPUT": Declared(
+        kind="control",
+        default="unset (the ignored test panics)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/edit-magic-tests.rs magic_real_photo_receipt(): "
+            "`var_os(\"STREHL_MAGIC_REVIEW_OUTPUT\").expect(\"receipt JSON path\")` -> panics when unset; the "
+            "segmentation receipt JSON is written to that path."
+        ),
+        note="Test-only: the ignored manual real-photo receipt test in edit-magic-tests.rs.",
+    ),
+    "STREHL_MAGIC_TRACE": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/edit-magic.rs segment(): under `#[cfg(test)]`, "
+            "`if let Some(directory) = var_os(\"STREHL_MAGIC_TRACE\")` creates the directory and writes "
+            "candidate-mask.png and candidate.json (threshold, centers, component areas, score quantiles); "
+            "write errors ignored. Any value is a directory path. Compiled only into test builds."
+        ),
+        note="Test-only trace of the magic-selection candidate mask; absent from the shipping binary.",
+    ),
+    "STREHL_P4_CATALOG": Declared(
+        kind="control",
+        default="unset (the ignored tests panic)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/catalog-removal-tests.rs owner_catalog_copy_delete_plans_are_cheap() and "
+            "catalog-subjects-tests.rs owner_catalog_copy_migrates_without_loss(): "
+            "`var_os(\"STREHL_P4_CATALOG\").expect(..)` -> panics when unset; the value is a copy of a catalog file. "
+            "The migration test asserts the path is not under %LOCALAPPDATA%\\Strehl."
+        ),
+        note="Test-only: two ignored tests on a copy of the owner's catalog (Desktop Studio 2 P4).",
+    ),
+    "STREHL_P4_SHOTS": Declared(
+        kind="diagnostic",
+        default="unset (the ignored tests panic)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-library-tests.rs offscreen_library_rig_and_subject_pictures() and "
+            "library-station-tests.rs offscreen_list_rows_with_signatures(): "
+            "`var_os(\"STREHL_P4_SHOTS\").expect(..)` -> panics when unset; the value is a folder (created) that "
+            "receives offscreen PNGs."
+        ),
+        note="Test-only: ignored GPU tests writing look-check screenshots against the mockups.",
+    ),
+    "STREHL_P5_SHOTS": Declared(
+        kind="diagnostic",
+        default="unset (the ignored test panics)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/activity-tray-tests.rs offscreen_tray_pictures(): "
+            "`var_os(\"STREHL_P5_SHOTS\").expect(..)` -> panics when unset; the value is a folder (created) that "
+            "receives the tray's offscreen PNGs in each theme."
+        ),
+        note="Test-only: an ignored GPU test writing look-check screenshots against capture-flight-jobs.png.",
+    ),
+    "STREHL_PAIR_TRACE_DIR": Declared(
+        kind="diagnostic",
+        default="unset (the ignored test returns without tracing)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-align.rs tests session_align_trace_real_guide_pair() (line 2502 at "
+            "time of reading): `let Some(dir) = std::env::var_os(\"STREHL_PAIR_TRACE_DIR\") else { return; }` "
+            "-- unset returns (passes vacuously); any value is a directory holding two real ARW copies."
+        ),
+        note=(
+            "Test-only: #[ignore = \"requires private RAW copies\"] diagnostic test (multi-stack build) that "
+            "traces the guide estimator's termination at several contrast floors on a real pair."
+        ),
+    ),
+    "STREHL_PLANECHECK_FIXTURES": Declared(
+        kind="control",
+        default="unset (the ignored test panics via `expect`)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/pixel-shift-cmd.rs test planted_faults_on_real_groups (~2543): "
+            "`std::env::var(\"STREHL_PLANECHECK_FIXTURES\").expect(..)`; value is "
+            "`<run dir>|<plane>;...`, each item must split on `|` and the plane parse as u64 or "
+            "the test panics."
+        ),
+        note=(
+            "Test-only: the #[ignore]d plan Q5 gate that plants faults on real four-shot groups, "
+            "read-only over the capture folders named."
+        ),
+    ),
+    "STREHL_PLANE_COUNT": Declared(
+        kind="control",
+        default="6 (tries spread over the run)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes-tests.rs plane_build_cost(): "
+            "`var(\"STREHL_PLANE_COUNT\").ok().and_then(|c| c.parse().ok()).unwrap_or(6)`; unparseable silently "
+            "falls back to 6. Used only when STREHL_PLANE_LIST yields no plane numbers."
+        ),
+        note="Benchmark-only: the ignored plane build cost test in capture-planes-tests.rs.",
+    ),
+    "STREHL_PLANE_JOURNAL": Declared(
+        kind="control",
+        default="unset (no comparison with the checker)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes-tests.rs plane_build_cost(): "
+            "`var_os(\"STREHL_PLANE_JOURNAL\").and_then(|j| read_to_string(j).ok())`, lines parsed as JSON; an "
+            "unreadable path or unparseable lines are silently dropped (empty journal, no comparison)."
+        ),
+        note="Benchmark-only: the ignored plane build cost test compares its verdicts with the checker journal copy.",
+    ),
+    "STREHL_PLANE_LIST": Declared(
+        kind="control",
+        default="unset (STREHL_PLANE_COUNT tries)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes-tests.rs plane_build_cost(): comma list parsed as u64 with "
+            "filter_map (unparseable entries silently dropped); if empty, falls back to STREHL_PLANE_COUNT tries."
+        ),
+        note="Benchmark-only: the ignored plane build cost test in capture-planes-tests.rs.",
+    ),
+    "STREHL_PLANE_RUN": Declared(
+        kind="control",
+        default="unset (the test returns and passes)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-planes-tests.rs plane_build_cost(): "
+            "`let Some(run) = var_os(\"STREHL_PLANE_RUN\").map(PathBuf::from) else { return; }` -> unset makes the "
+            "ignored test pass without doing anything; the value is a capture folder read only."
+        ),
+        note="Benchmark-only: the ignored plane build cost test in capture-planes-tests.rs.",
+    ),
+    "STREHL_PROBE_FILL": Declared(
+        kind="control",
+        default="parallel (row-seeded fill, equal to serial)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/gatefloor.rs PROBE_FILL_ENV / parse_fill_mode(), read "
+            "in fill_probe_noise() and Probe::external_request(): unset or `parallel` -> Parallel; "
+            "`serial` -> Serial; anything else -> error (`must be unset, serial, or parallel`). "
+            "Read only when the measured gate-floor probe runs (STREHL_GATE_FLOOR not `white`)."
+        ),
+        note=(
+            "Execution schedule of the probe's noise fill, never a different noise law: rows are "
+            "seeded so the parallel fill equals the serial one (code comment in external_request)."
+        ),
+    ),
+    "STREHL_PROBE_GATHER": Declared(
+        kind="control",
+        default="green (omits only the unused full-resolution R/B outputs)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd/gatefloor.rs PROBE_GATHER_ENV / "
+            "probe_gather_uses_green() (OnceLock): unset or `green` (case-insensitive) -> true; "
+            "`rgb` -> false (the original four-site warp); anything else -> error. Used by "
+            "Probe::run_impl(), i.e. only when the measured gate-floor probe runs."
+        ),
+        note=(
+            "Probe work selector. lens-research-tests.rs asserts equal floor coefficients for "
+            "green, rgb and default (feature research-lens-warp); not re-run here."
+        ),
+    ),
+    "STREHL_PROOF_OUT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/draft-preview.rs test proof_follows_a_real_run(): "
+            "`var_os(\"STREHL_PROOF_OUT\").map(PathBuf::from)` -> each proof update is saved as "
+            "proof-NNN-M.png in that folder (unwrap: panics if it does not exist). Read only after STREHL_PROOF_RUN is set."
+        ),
+        note="Test-only: pictures from the ignored proof test in draft-preview.rs.",
+    ),
+    "STREHL_PROOF_PACE_MS": Declared(
+        kind="control",
+        default="150 (ms between replayed receipts)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/draft-preview.rs test proof_follows_a_real_run(): "
+            "`var(\"STREHL_PROOF_PACE_MS\").ok().and_then(|v| v.parse().ok()).unwrap_or(150u64)`; unparseable "
+            "silently falls back to 150. Read only after STREHL_PROOF_RUN is set."
+        ),
+        note="Test-only: the ignored proof test in draft-preview.rs.",
+    ),
+    "STREHL_PROOF_RUN": Declared(
+        kind="control",
+        default="unset (the tests return and pass)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/draft-preview.rs proof_follows_a_real_run() and capture-station-tests.rs "
+            "the_station_proof_follows_a_real_run(): `let Some(run) = var_os(\"STREHL_PROOF_RUN\")... else { return; }` "
+            "-> unset makes both ignored tests pass without doing anything. The value is a SCRATCH copy of a run: "
+            "the tests rewrite its transfer-receipts.jsonl, events.jsonl and delete result.json."
+        ),
+        note="Test-only: two ignored proof tests; never point it at a real capture corpus (they write into it).",
+    ),
+    "STREHL_PYRAMID_ENSEMBLE": Declared(
+        kind="quality",
+        default="on (the ensemble gate averages where the stack shows no signal)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs ensemble_gate_default() / ensemble_gate_from() "
+            "(ENSEMBLE_ENV), OnceLock, read by MergeConfig::default(): unset, empty, "
+            "`1`, `on` or `true` -> true; `0`, `off` or `false` -> false; anything else "
+            "is refused (error exit via pyramid::check_environment(); panic in process). "
+            "Applies to SelectMode::SoftPower only."
+        ),
+        note=(
+            "Measured in experiments/image-quality-2026-11-02/results.md (per the doc "
+            "comment): stops a single frame's noise being selected where no frame of "
+            "the stack shows signal. `off` is the comparison arm."
+        ),
+    ),
+    "STREHL_PYRAMID_ENSEMBLE_Q": Declared(
+        kind="control",
+        default="unset (ramp percentiles 0.99 and 0.999, NULL_Q_LO / NULL_Q_HI)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs null_quantiles() / null_quantiles_from() "
+            "(ENSEMBLE_Q_ENV), OnceLock: unset -> (NULL_Q_LO, NULL_Q_HI) = (0.99, "
+            "0.999); `lo,hi` with 0 < lo < hi < 1 replaces them; a value that does not "
+            "give exactly two such numbers is refused (error exit via "
+            "pyramid::check_environment(); panic in process). Lenient in one way, kept "
+            "as it was: comma-separated parts that do not parse are dropped before the "
+            "count, so `0.9,x,0.99` reads as 0.9,0.99."
+        ),
+        note=(
+            "Commissioning only, per its doc comment: the shipped ramp is the "
+            "conservative one of a measured trade (results.md of image-quality-2026-11-02)."
+        ),
+    ),
+    "STREHL_PYRAMID_LOOKAHEAD": Declared(
+        kind="control",
+        default="unset (min(workers, 4 GiB / 128 B per site) clamped to 1..=8 frames prepared ahead)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs prepare_lookahead() (LOOKAHEAD_ENV): an active temporal "
+            "render or a research consumer build returns 1 first; otherwise a "
+            "non-empty value must parse as an integer >= 1 (else an error) and is used "
+            "as given; unset or empty -> the memory-bounded default. A GPU-prepared "
+            "fold uses 1 regardless (run_pyramid_prepared_with_sensor). Frames are "
+            "still folded one at a time in index order."
+        ),
+        note=(
+            "Execution only: speed and memory, never arithmetic (doc comment; bug-4 "
+            "102MSDCF identical pixels at 1 and 4 slots, as recorded there)."
+        ),
+    ),
+    "STREHL_PYRAMID_POOLED_EVIDENCE": Declared(
+        kind="quality",
+        default="on (each band selects on its own and every finer band's evidence)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs pooled_evidence_default() / pooled_evidence_from() "
+            "(POOLED_EVIDENCE_ENV), OnceLock, read by MergeConfig::default(): unset, "
+            "empty, `1`, `on` or `true` -> true; `0`, `off` or `false` -> false; "
+            "anything else is refused (error exit via pyramid::check_environment(); "
+            "panic in process)."
+        ),
+        note=(
+            "Default since 2026-11-02 with the weighted base band: against truth, a "
+            "held-out burst and a tilted slide composite, better than per-band "
+            "evidence (experiments/image-quality-2026-11-02/results.md, cited in "
+            "MergeConfig::default()). `off` restores per-band selection, which draws a "
+            "glow beside bright edges."
+        ),
+    ),
+    "STREHL_PYRAMID_POOLED_RATIO": Declared(
+        kind="quality",
+        default="2.0 (each finer level counts twice its next coarser one)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs pooled_evidence_ratio_default() / "
+            "pooled_evidence_ratio_from() (POOLED_EVIDENCE_RATIO_ENV), OnceLock: unset "
+            "-> 2.0; a finite number >= 1 is used as given; anything else is refused "
+            "(error exit via pyramid::check_environment(); panic in process). Ignored "
+            "when pooled evidence is off."
+        ),
+        note=(
+            "MergeConfig::pooled_evidence_ratio's doc records the measurement "
+            "(image-quality-2026-11-02 section 1e): 2.0 lowered synthetic truth error "
+            "to 0.922x and halved the glow 8-16 px beside a bright edge on bug-4; 4.0 "
+            "made coarse texture up to 1.48x worse."
+        ),
+    ),
+    "STREHL_PYRAMID_SIGNIFICANCE": Declared(
+        kind="control",
+        default="off (0.0: the shipping merge, byte for byte)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs significance_scale_default() / "
+            "significance_scale_from() (SIGNIFICANCE_ENV), OnceLock, read by "
+            "MergeConfig::default(): unset, `0`, `off` or `false` -> 0.0; `1`, `on` or "
+            "`true` -> 1.0; another finite non-negative number is the multiplier; "
+            "anything else (empty included) is refused (error exit via "
+            "pyramid::check_environment(); panic in process)."
+        ),
+        note=(
+            "Control, not a dark quality switch: its doc comment records that it moves "
+            "every byte of a shipping render while failing the criterion it was built "
+            "for, so it stays off; kept as the instrument behind the band-0 result."
+        ),
+    ),
+    "STREHL_PYRAMID_WEIGHT_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs weight_dump_prefix() / weight_dump_from() "
+            "(WEIGHT_DUMP_ENV): unset -> None, and the dump buffers (dmax, darg, dsq) "
+            "stay empty; a non-empty value is the path prefix of the per-band weight "
+            "dumps; set but empty is refused (error exit via "
+            "pyramid::check_environment(); panic in process). A write failure during "
+            "the dump still panics."
+        ),
+        note="Instrument for the per-pixel weight concentration claim; changes no output pixel.",
+    ),
+    "STREHL_RAW_DECODER": Declared(
+        kind="control",
+        default="unset (the native lossless-JPEG decoder where it applies)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-raw/src/lib.rs const DECODER_ENV (line 636 at time of reading) and "
+            "native_decoder_enabled(): `std::env::var(DECODER_ENV).map_or(true, |v| "
+            "!v.trim().eq_ignore_ascii_case(\"rawler\"))` cached in a OnceLock. Only `rawler` (trimmed, any "
+            "case) selects the linked decoder for every pixel; ANY other value (typo, `off`, `linked`) is "
+            "SILENTLY IGNORED and the native decoder stays on."
+        ),
+        note=(
+            "A/B switch between the native lossless-JPEG decoder and the linked rawler decoder; the doc "
+            "comment says both produce the same samples and the switch exists to show it "
+            "(tests/lossless-jpeg.rs compares them)."
+        ),
+    ),
+    "STREHL_RAW_VERIFY_DIRS": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-raw/tests/lossless-jpeg.rs the_native_decoder_matches_the_linked_decoder_on_every_file() "
+            "(line 92 at time of reading): `std::env::var(\"STREHL_RAW_VERIFY_DIRS\").expect(..)` -- unset "
+            "PANICS; the value is split on `;` (blank entries skipped) into directories searched for .ARW "
+            "files, and the test asserts at least one is found."
+        ),
+        note=(
+            "Test-only corpus list for the #[ignore = \"needs RAW captures\"] test that checks the native "
+            "decoder against the linked decoder on every file."
+        ),
+    ),
+    "STREHL_RC": Declared(
+        kind="control",
+        default="unset (build.rs searches for rc.exe / llvm-rc, or windres on GNU)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "BUILD-TIME variable. crates/strehl-ui/build.rs compilers(): "
+            "`env::var_os(\"STREHL_RC\").or_else(|| env::var_os(\"RC\"))` -> when set, its value "
+            "is the ONLY resource compiler tried (any value is a path; a wrong path fails the "
+            "build in main() with the panic that names STREHL_RC). Unset falls through to `RC`, "
+            "then rc.exe / llvm-rc on PATH and the Windows SDK roots (MSVC) or "
+            "<target>-windres / windres (GNU). Listed in main()'s cargo:rerun-if-env-changed "
+            "loop; only read when CARGO_CFG_TARGET_OS is windows. Not present in "
+            "crates/strehl-cli/build.rs. Also named in crates/strehl-ui/assets/README.md."
+        ),
+        note=(
+            "Build infrastructure: overrides the Windows resource compiler that embeds the "
+            "desktop icon and version info; never read by the running program."
+        ),
+    ),
+    "STREHL_RECYCLE_SCRATCH": Declared(
+        kind="control",
+        default="unset (the by-hand test panics with `set it`)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/library-delete-tests.rs "
+            "recycling_a_scratch_folder_moves_it_to_the_recycle_bin(): "
+            "`std::env::var_os(\"STREHL_RECYCLE_SCRATCH\").expect(\"set it\")` -> panics when "
+            "unset; any value is a folder path, asserted to lie under C:\\strehl-scratch "
+            "(path_within) or the test fails."
+        ),
+        note=(
+            "Test-only: the #[ignore]d by-hand test that moves a scratch folder to the Recycle "
+            "Bin (cfg(test) module of library-delete.rs)."
+        ),
+    ),
+    "STREHL_REFINE_CA": Declared(
+        kind="quality",
+        default="on (preview pass, measured residual installed, full render; skipped where not applicable)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd.rs mod ca_refine, ENV / requested() (~9795): "
+            "NotPresent -> Ok(true); ``, `0`, `off` -> false; `on`, `1` -> true; other -> bail "
+            "(`is not on or off`). run_pyramid() runs run_refined() when requested() && "
+            "applicable() (demosaic output, alignment on, a matching CA profile with --fix-ca not "
+            "off); session-consumer.rs reads it too. FLAG: lib.rs `--refine-ca on|off` is checked "
+            "(other values error) and written into this variable with set_var before any thread "
+            "starts, so the flag overrides the environment; absent flag leaves the environment."
+        ),
+        note=(
+            "Per-capture lateral-CA refinement, MEASURED and shipped default on (owner decision "
+            "2026-11-03, experiments/image-quality-2026-11-02/results.md section 3c). The desktop "
+            "passes --refine-ca=off only when its control is unticked (jobs.rs) and strips "
+            "STREHL_*. STALE COMMENT: tests/byte-freeze.rs still calls it `OFF by default`."
+        ),
+    ),
+    "STREHL_RESEARCH_LENS_MAP": Declared(
+        kind="control",
+        default="unset (no research lens warp)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/lens-research.rs const ENV (line 24 at time of reading). lib.rs run (line "
+            "1165): if set, ensure! a research-lens-warp feature build and the `stack` command. merge_cmd.rs "
+            "run() (line 3127): without the feature any value is refused; with it lens_research::preflight() "
+            "returns Ok when unset, else validate_modes() requires --merge pyramid, --cover crop, Catmull-Rom, "
+            "fullres, no repairs/subset; defects must be off; validate_overrides() refuses several other "
+            "switches. load_for_render() treats the value as an envelope path that STREHL_WARPMAP must also "
+            "name (canonicalized). Any value is a path, so `0`/`off` is an error, not silently off."
+        ),
+        note=(
+            "Hash-bound nonlinear lens research consumer (feature research-lens-warp); module header says "
+            "\"Default-off ... No calibration/quality claim\". lens-research-tests.rs "
+            "lens_research_actual_consumer_commission requires it unset."
+        ),
+    ),
+    "STREHL_REUSE_CA_FROM": Declared(
+        kind="control",
+        default="unset (the render measures its own refinement)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/merge_cmd.rs ca_refine::REUSE_ENV / reused() (~9977): "
+            "`std::env::var_os(REUSE_ENV).filter(|v| !v.is_empty())` -> None when unset or empty; "
+            "otherwise a render-log path that must open and parse (parse_reused) or the render "
+            "errors. When Some, run_pyramid() installs it and renders once with no preview, "
+            "regardless of STREHL_REFINE_CA. FLAG: lib.rs `--reuse-ca-from <RENDER_LOG>` is "
+            "written into this variable with set_var, so the flag overrides the environment."
+        ),
+        note=(
+            "Reproduces an earlier render's lateral-CA refinement (from its log's exact line) so "
+            "a region-only repair gathers exactly as the original; run_pyramid() refuses "
+            "--region-only with refinement on unless this is given."
+        ),
+    ),
+    "STREHL_RIG_STILL": Declared(
+        kind="control",
+        default="unset (the test returns without checking anything)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-stillness.rs tests::stillness_on_the_rigs_frames(): "
+            "`std::env::var_os(\"STREHL_RIG_STILL\")` -> unset returns early (passes vacuously); "
+            "any value is a folder of still-<seconds>.jpg plus still.json (`ratio`), unwrap()s "
+            "panic if those are missing."
+        ),
+        note=(
+            "Test-only: the #[ignore]d rig-frames test for plan Q7's stillness gate; prints what "
+            "the check would say."
+        ),
+    ),
+    "STREHL_RIG_STOPPED": Declared(
+        kind="control",
+        default="unset (the test returns without checking anything)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-client.rs tests::a_rig_capture_stopped_by_hand_is_offered(): "
+            "`std::env::var_os(\"STREHL_RIG_STOPPED\")` -> unset returns early (passes "
+            "vacuously); any value is a capture folder passed to verify_stopped()."
+        ),
+        note=(
+            "Test-only: the #[ignore]d test of plan Q6's stopped-capture gate on a real capture "
+            "stopped by hand."
+        ),
+    ),
+    "STREHL_RIG_SWEEP": Declared(
+        kind="control",
+        default="unset (the test returns without checking anything)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-auto-subject.rs tests::auto_on_the_rigs_sweep(): "
+            "`std::env::var_os(\"STREHL_RIG_SWEEP\")` -> unset returns early (passes vacuously); "
+            "any value is a folder whose *.jpg files (live-<focus>.jpg) are read."
+        ),
+        note=(
+            "Test-only: the #[ignore]d test of plan S2/S3's live Auto subject outline on the "
+            "rig's recorded sweep; prints a summary."
+        ),
+    ),
+    "STREHL_S4_FIXTURES": Declared(
+        kind="control",
+        default="unset (the ignored test cannot run)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "subject-use.rs test planted_backdrop_and_subject_faults_on_real_groups "
+            "(#[ignore]): `std::env::var(\"STREHL_S4_FIXTURES\").expect(..)`, so the "
+            "test panics when it is unset; the value is `<run dir>|<plane>|<subject "
+            "json>;...`, and a malformed item panics on its unwrap. Read-only on the "
+            "capture folders."
+        ),
+        note="Test-only: plan S4's checker gate, planting a 2 px shot-3 shift on real groups.",
+    ),
+    "STREHL_SONY_FOCUS_AUDIT": Declared(
+        kind="control",
+        default="on (the read-only focus-metadata preflight runs)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/sony-focus-cmd.rs print_preflight() (line 591 at time of reading) and "
+            "preflight_enabled(): `setting != Some(OsStr::new(\"0\"))`. Only the exact value `0` disables it; "
+            "unset and ANY other value (including `off`, `false`, empty) leave it on -- so `off` is silently "
+            "ignored (pinned by the test normal_stack_preflight_is_on_unless_explicitly_disabled). Called from "
+            "merge_cmd.rs at lines 3408 and 9603."
+        ),
+        note=(
+            "Nonfatal, read-only Sony focus-metadata audit printed on the normal stack path; changes no pixels "
+            "(\"pixel decoding and frame selection continue unchanged\"). Opt-out, default on."
+        ),
+    ),
+    "STREHL_SONY_FOCUS_RAW": Declared(
+        kind="control",
+        default="unset (the ignored test panics if run without it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-raw/src/sony-focus.rs tests real_first_witness_agrees_with_independent_python_decode() "
+            "(line 694 at time of reading): `std::env::var_os(\"STREHL_SONY_FOCUS_RAW\").expect(..)` -- unset "
+            "PANICS; the value is the path of the private first-witness ARW."
+        ),
+        note=(
+            "Test-only: #[ignore] test that checks the Sony focus-metadata reader against an independent "
+            "Python decode on 119MSDCF/DSC00024.ARW."
+        ),
+    ),
+    "STREHL_SOURCE_PREVIEW_CACHE": Declared(
+        kind="control",
+        default="unset (a source-previews folder beside the workspace history; none in unit tests)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/source-preview-disk.rs root(): a test/benchmark set_root() "
+            "override wins; else `std::env::var_os(\"STREHL_SOURCE_PREVIEW_CACHE\")` -> the exact "
+            "value `off` disables the disk tier, ANY other value (including `OFF`, `0` or an "
+            "empty string) is used as the folder path. Unset -> "
+            "workspace_history::default_path()'s parent joined with `source-previews` in the "
+            "product, None under cfg(test). A typo of `off` is silently taken as a relative path."
+        ),
+        note=(
+            "Cache location for the desktop's persistent camera-preview derivatives (160 MiB / "
+            "1,024 entries); `off` lets benchmarks measure cold and reopened stacks apart. Read "
+            "by the desktop process itself, not the render child."
+        ),
+    ),
+    "STREHL_SPATIAL_NOISE_FLOOR": Declared(
+        kind="control",
+        default="off (Mode::Off; and not compiled in default builds)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-core/src/spatial-noise-floor.rs Mode::from_environment(): unset, "
+            "`off`, `0` -> Off; `on`, `1` -> On; `shift` -> Shift; `smooth` -> Smooth; anything "
+            "else PANICS. Read by Scratch::prepare()/is_off() unless a mode override is set; the "
+            "module exists only with the non-default `spatial-noise-floor` feature (strehl-core "
+            "lib.rs cfg, strehl-cli default = [\"gpu\"]), so in a default build any value is "
+            "silently unused, except guards that refuse it: direct-cfa-gather.rs preflight "
+            "(anything but unset/`off`), lens-research.rs validate_overrides (anything but "
+            "`off`/`0`), temporal-cpu.rs (feature-gated)."
+        ),
+        note=(
+            "Experimental spatial correction of the first two bands' noise floor (module doc: "
+            "`runtime default is off`); no quality claim in code. jobs.rs strips it from desktop "
+            "renders (temporal-energy-tests.rs asserts the removal)."
+        ),
+    ),
+    "STREHL_SWEEP_FRAMES": Declared(
+        kind="control",
+        default="unset (the test returns without checking anything)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-sweep.rs tests::the_recorded_dragonfly_sweep_finds_its_range(): "
+            "`std::env::var(\"STREHL_SWEEP_FRAMES\")` -> unset returns early (passes "
+            "vacuously); any value is a folder of <position>-<k>.jpg files; names that do not "
+            "parse as <position>-... are skipped."
+        ),
+        note=(
+            "Test-only: the #[ignore]d replay of the dragonfly's 2026-11-27 focus sweep against "
+            "spec S1's rig gate."
+        ),
+    ),
+    "STREHL_TEMPORAL_ENERGY": Declared(
+        kind="control",
+        default="off (the ordinary fold; the desktop sends `off` unless Temporal detail smoothing is checked)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "ENGINE: crates/strehl-cli/src/merge_cmd.rs run() (line 3130 at time of reading) reads it; "
+            "NotPresent -> None, non-Unicode -> error. preflight_temporal_dispatch(): None or `off` -> Ok; "
+            "`on`/`shift` require a temporal-energy feature build and --merge pyramid (estimator refused); "
+            "anything else -> bail! \"use off/on/shift\". merge_cmd/temporal-cpu.rs const ENV, parse_mode() "
+            "(None/`off` -> Off, `on` -> On, `shift` -> ShiftNeighbors, else bail!) and environment_mode(), "
+            "called in run_pyramid_prepared_with_sensor(); when active it forces the MEAN base band for that "
+            "render and temporal_cpu::preflight() requires SoftPower/HardFloor/Mean and refuses GPU gather, "
+            "spatial noise floor, region repair and sensor-master output. Inactive during a lateral-CA "
+            "preview. DESKTOP: crates/strehl-ui/src/jobs.rs configure_render_environment() first strips every "
+            "inherited STREHL_* (remove_experimental_overrides) and then always sets `on` or `off` from "
+            "RenderSettings.temporal_energy (default false; checkbox \"Temporal detail smoothing\" in "
+            "controls.rs); the desktop never sends `shift`. temporal-energy-tests.rs "
+            "temporal_energy_worker_environment_comes_from_recipe_even_with_inherited_shift pins this."
+        ),
+        note=(
+            "Experimental temporal-energy guide arm (feature temporal-energy; the desktop compiles it). The "
+            "engine banner says \"EXPERIMENTAL ... weak single-frame detail can be lost. Default remains "
+            "Off\"; no measured quality promotion in code, so it is an opt-in arm, not a dark quality default."
+        ),
+    ),
+    "STREHL_TEST_DEFAULT_OUTPUT_RECEIPT": Declared(
+        kind="control",
+        default="unset (the witness test is a no-op)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/output-destination.rs tests, const RECEIPT: "
+            "default_output_launch_witness() returns when `std::env::var_os(RECEIPT)` is None; "
+            "any value is a path the child writes default_output() to as JSON. Set by the parent "
+            "test default_output_ignores_application_launch_directory() via `.env(RECEIPT, "
+            "&receipt)` on a re-invocation of the test binary."
+        ),
+        note=(
+            "Test-only: parent/child fixture proving the default output folder ignores the "
+            "launch directory."
+        ),
+    ),
+    "STREHL_TEST_FOCUS_REFUSAL": Declared(
+        kind="control",
+        default="unset (the child test fails its assertion; it is #[ignore]d so never runs alone)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/lib.rs tests: "
+            "the_focus_selector_is_on_stack_and_is_refused_under_the_pyramid() strips every "
+            "STREHL_* variable from a child test process and sets `STREHL_TEST_FOCUS_REFUSAL=1`; "
+            "focus_wrong_backend_child() asserts `std::env::var(\"STREHL_TEST_FOCUS_REFUSAL\")"
+            ".as_deref() == Ok(\"1\")`, so any other value or unset fails the child. It then runs "
+            "the real CLI entry with `--merge pyramid` and `--focus` on a nonexistent source."
+        ),
+        note=(
+            "Test-only: guard that the isolated child test runs only when launched by its parent, "
+            "which checks the CLI refuses --focus under the pyramid before source I/O."
+        ),
+    ),
+    "STREHL_TEST_METADATA_JSON": Declared(
+        kind="control",
+        default="unset (only read when STREHL_TEST_METADATA_MODE is set)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/camera-metadata-tests.rs metadata_child_fixture(): read only "
+            "under STREHL_TEST_METADATA_MODE; "
+            "`std::env::var_os(\"STREHL_TEST_METADATA_JSON\").unwrap()` -> panics if unset then; "
+            "any value is the report path the child writes. Set by child() for the parent tests."
+        ),
+        note=(
+            "Test-only: the output path of the fake metadata child in the camera-metadata worker "
+            "tests."
+        ),
+    ),
+    "STREHL_TEST_METADATA_MODE": Declared(
+        kind="control",
+        default="unset (the child fixture test is a no-op)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/camera-metadata-tests.rs metadata_child_fixture(): "
+            "`std::env::var(\"STREHL_TEST_METADATA_MODE\")` -> unset returns (no-op in a normal "
+            "test run). `failure` exits 7; `wait` writes `child started` and sleeps 15 s; "
+            "`mutate` writes the report then changes the source; any other value (including "
+            "`success` and typos) silently behaves as success and writes the report. Set by "
+            "child() for camera_metadata_worker_success_failure_mutation_and_cancellation()."
+        ),
+        note=(
+            "Test-only: selects the fake metadata child's behaviour in the camera-metadata worker "
+            "lifecycle tests."
+        ),
+    ),
+    "STREHL_TEST_METADATA_SOURCE": Declared(
+        kind="control",
+        default="unset (only read when STREHL_TEST_METADATA_MODE is set)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/camera-metadata-tests.rs metadata_child_fixture(): read only "
+            "under STREHL_TEST_METADATA_MODE; "
+            "`std::env::var_os(\"STREHL_TEST_METADATA_SOURCE\").unwrap()` -> panics if unset "
+            "then; any value is a RAW file or folder to report on. Set by child()."
+        ),
+        note="Test-only: the source path given to the fake metadata child.",
+    ),
+    "STREHL_TEST_TMP": Declared(
+        kind="control",
+        default="unset (std::env::temp_dir())",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/session-cmd.rs session_single_pass_publication_checks_census_hashes_and_completion(), "
+            "session-independent-views-tests.rs Fixture::new(), session-transfer-cache.rs "
+            "session_transfer_cache_exact_bits_hit_corruption_and_changed_operator(), "
+            "session-transfer-prefetch.rs TestRoot::new(): each `std::env::var_os(\"STREHL_TEST_TMP\")"
+            ".map(PathBuf::from).unwrap_or_else(std::env::temp_dir)` -- unset uses the system temp dir; any "
+            "value is a directory under which a per-process test root is created."
+        ),
+        note=(
+            "Test-only scratch-root override for session tests (multi-stack build), e.g. to keep fixtures on "
+            "a chosen disk."
+        ),
+    ),
+    "STREHL_UI_BENCH_CACHE": Declared(
+        kind="control",
+        default="unset (the benchmark runs with the disk preview tier disabled)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/source-browser-resident-benchmark.rs "
+            "long_stack_scrub_publication(): `std::env::var_os(\"STREHL_UI_BENCH_CACHE\")"
+            ".map(PathBuf::from)`; when set the folder is DELETED (`remove_dir_all`, error "
+            "ignored) and then passed to source_preview::disk::set_root(); unset passes None, "
+            "which disables the disk tier. Any value is a path."
+        ),
+        note=(
+            "Benchmark-only: the ignored long-stack scrub benchmark in "
+            "source-browser-resident-benchmark.rs (included from source-browser-v26-tests.rs). "
+            "It removes whatever folder it names."
+        ),
+    ),
+    "STREHL_UI_BENCH_EXPORT": Declared(
+        kind="control",
+        default="unset (the export comparisons run)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/photo-viewport-bench.rs zoom_benchmark_on_a_real_master(): "
+            "`std::env::var(\"STREHL_UI_BENCH_EXPORT\").as_deref() != Ok(\"0\")` -> only the "
+            "exact value `0` skips compare_with_export/compare_export_view; any other value or "
+            "unset runs them."
+        ),
+        note=(
+            "Benchmark-only: the ignored real-master zoom benchmark (cfg(test) module of "
+            "photo-viewport.rs); `0` skips its export-equality comparisons."
+        ),
+    ),
+    "STREHL_UI_BENCH_FRAMES": Declared(
+        kind="control",
+        default="130 (the baseline fixture's capture count)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/process-theater-v26-perf-tests.rs static FRAMES: "
+            "`std::env::var(\"STREHL_UI_BENCH_FRAMES\").ok().and_then(parse).filter(> 65)"
+            ".unwrap_or(130)` -> unset, non-numeric or <= 65 all silently fall back to 130."
+        ),
+        note=(
+            "Test/benchmark fixture size for the process-theater workspace tests (cfg(test) "
+            "module of process-theater.rs). Fixture::new() reads it, so it also changes the "
+            "non-ignored tests that build the fixture, not only the ignored benchmarks."
+        ),
+    ),
+    "STREHL_UI_BENCH_OUT": Declared(
+        kind="control",
+        default="unset (`bench-out`, relative to the current directory)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/photo-viewport-bench.rs zoom_benchmark_on_a_real_master(): "
+            "`std::env::var(\"STREHL_UI_BENCH_OUT\").unwrap_or_else(|_| \"bench-out\".into())` -> "
+            "any value is the report folder, created with create_dir_all. Read only when "
+            "STREHL_UI_BENCH_RUN is set."
+        ),
+        note="Benchmark-only: output folder of the ignored real-master zoom benchmark.",
+    ),
+    "STREHL_UI_BENCH_PAN_REPEAT": Declared(
+        kind="control",
+        default="0 (no repeated pans)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/photo-viewport-bench.rs run_interactions(): "
+            "`std::env::var(\"STREHL_UI_BENCH_PAN_REPEAT\").ok().and_then(|v| v.parse().ok())"
+            ".unwrap_or(0)` -> a usize count; unset or unparsable silently means 0."
+        ),
+        note=(
+            "Benchmark-only: repeated pan count in the ignored real-master zoom benchmark (read "
+            "only under STREHL_UI_BENCH_RUN)."
+        ),
+    ),
+    "STREHL_UI_BENCH_REPORT": Declared(
+        kind="control",
+        default="unset (the benchmarks panic via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "`std::env::var_os(\"STREHL_UI_BENCH_REPORT\").expect(...)` in "
+            "crates/strehl-ui/src/source-browser-resident-benchmark.rs "
+            "benchmark_real_stack_scrub_publication(), source-preview-v25-tests.rs "
+            "benchmark_real_source_tiers() and source-preview.rs tests::"
+            "benchmark_real_filmstrip_parallel() -> panics when unset; any value is the JSON "
+            "report path."
+        ),
+        note=(
+            "Benchmark-only: JSON report path for three #[ignore]d source-preview benchmarks; "
+            "paired with STREHL_UI_BENCH_SOURCE."
+        ),
+    ),
+    "STREHL_UI_BENCH_RUN": Declared(
+        kind="control",
+        default="unset (the benchmark prints `not set` and returns)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "`std::env::var(\"STREHL_UI_BENCH_RUN\")` in crates/strehl-ui/src/"
+            "photo-viewport-bench.rs zoom_benchmark_on_a_real_master() and "
+            "app-station-develop-tests.rs benchmark_develop_latency_on_a_real_master() -> unset "
+            "prints `STREHL_UI_BENCH_RUN is not set` and returns (passes vacuously); any value "
+            "is a render folder (result.tiff, master.tiff)."
+        ),
+        note=(
+            "Benchmark-only: names a COPY of a render folder for the ignored zoom and develop "
+            "latency benchmarks; the editor may write recovery/sidecar files beside it."
+        ),
+    ),
+    "STREHL_UI_BENCH_RUN_LOG": Declared(
+        kind="control",
+        default="unset (only the synthetic cases run)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/app-station-stack-tests.rs "
+            "benchmark_stack_station_pointer_sweeps(): "
+            "`std::env::var_os(\"STREHL_UI_BENCH_RUN_LOG\").map(PathBuf::from)` -> when set, "
+            "adds a `real` case whose render log benchmark_app() streams into PipelineProgress "
+            "(read-only; panics if unreadable); unset runs the three synthetic lengths only."
+        ),
+        note=(
+            "Benchmark-only: the ignored Stack station paint/tessellation benchmark (file has "
+            "uncommitted edits by another lane at time of reading)."
+        ),
+    ),
+    "STREHL_UI_BENCH_SOURCE": Declared(
+        kind="control",
+        default="unset (the benchmarks panic via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "`std::env::var_os(\"STREHL_UI_BENCH_SOURCE\").expect(...)` in "
+            "crates/strehl-ui/src/source-browser-resident-benchmark.rs "
+            "benchmark_real_stack_scrub_publication(), source-preview-v25-tests.rs "
+            "benchmark_real_source_tiers(), source-preview-v25-image-tests.rs "
+            "export_real_source_preview_pairs() and source-preview.rs tests::"
+            "benchmark_real_filmstrip_parallel() -> panics when unset; any value is a RAW folder "
+            "(the v25 and filmstrip benchmarks require exactly twelve .arw files)."
+        ),
+        note=(
+            "Benchmark-only: read-only RAW sample folder for four #[ignore]d source-preview "
+            "benchmarks/exports."
+        ),
+    ),
+    "STREHL_UI_BENCH_SYNTH_FROM": Declared(
+        kind="control",
+        default="unset (the generator prints `not set` and returns)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/photo-viewport-bench.rs make_synthetic_four_shot_render(): "
+            "`(std::env::var(\"STREHL_UI_BENCH_SYNTH_FROM\"), "
+            "std::env::var(\"STREHL_UI_BENCH_SYNTH_TO\"))` -> unless BOTH are set it prints and "
+            "returns; FROM is a render folder whose master.tiff is upsampled 2x."
+        ),
+        note=(
+            "Benchmark-only: source render of the ignored fixture generator that writes a 1.6 GB "
+            "synthetic four-shot master for the zoom benchmark."
+        ),
+    ),
+    "STREHL_UI_BENCH_SYNTH_TO": Declared(
+        kind="control",
+        default="unset (the generator prints `not set` and returns)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/photo-viewport-bench.rs make_synthetic_four_shot_render(): read "
+            "together with STREHL_UI_BENCH_SYNTH_FROM; both must be set. TO is the destination "
+            "folder, asserted not to contain master.tiff, then created."
+        ),
+        note=(
+            "Benchmark-only: destination of the ignored synthetic four-shot master generator "
+            "(writes about 1.6 GB)."
+        ),
+    ),
+    "STREHL_UI_CHROME_TRACE": Declared(
+        kind="diagnostic",
+        default="off (no chrome trace lines)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/window-native.rs trace(): `std::env::var(\"STREHL_UI_CHROME_TRACE\")"
+            ".is_ok_and(|value| value == \"1\")`, cached in a OnceLock -> only the exact value "
+            "`1` enables; any other value (`true`, `on`, typos) is silently off. When on, prints "
+            "at most 32 `STREHL_CHROME ...` lines to stderr."
+        ),
+        note=(
+            "Desktop product code (Windows native window chrome / drag subclass): traces the "
+            "custom title-bar message handling for diagnosis."
+        ),
+    ),
+    "STREHL_UI_COMPARE_OUTPUT": Declared(
+        kind="control",
+        default="unset (the export panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/source-preview-v25-image-tests.rs "
+            "export_real_source_preview_pairs(): "
+            "`std::env::var_os(\"STREHL_UI_COMPARE_OUTPUT\").expect(...)` -> panics when unset; "
+            "the value must be an absolute path under the workspace's outputs/ folder or an "
+            "assertion fails."
+        ),
+        note=(
+            "Test-only: output folder for the #[ignore]d before/after source-preview image export "
+            "(writes images, no timings)."
+        ),
+    ),
+    "STREHL_UI_E2E_ENGINE": Declared(
+        kind="control",
+        default="unset (the test panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs tests::desktop_render_of_a_real_capture(): "
+            "`std::env::var_os(name).expect(name)` -> panics when unset; any value is the engine "
+            "executable assigned to request.executable."
+        ),
+        note=(
+            "Test-only: engine binary for the #[ignore]d end-to-end desktop render of a real "
+            "capture."
+        ),
+    ),
+    "STREHL_UI_E2E_OUT": Declared(
+        kind="control",
+        default="unset (the test panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs tests::desktop_render_of_a_real_capture(): "
+            "`std::env::var_os(\"STREHL_UI_E2E_OUT\").expect(...)` -> panics when unset; any "
+            "value is the output parent folder passed to request()."
+        ),
+        note="Test-only: output parent for the #[ignore]d end-to-end desktop render.",
+    ),
+    "STREHL_UI_E2E_STACK": Declared(
+        kind="control",
+        default="unset (the test panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs tests::desktop_render_of_a_real_capture(): "
+            "`std::env::var_os(\"STREHL_UI_E2E_STACK\").expect(...)` -> panics when unset; any "
+            "value is the capture folder rendered with all workers and a retained master."
+        ),
+        note="Test-only: capture folder for the #[ignore]d end-to-end desktop render.",
+    ),
+    "STREHL_UI_GEOMETRY_LOG": Declared(
+        kind="control",
+        default="unset (the test panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/process-output-space.rs "
+            "tests::retained_writer_receipt_matches_its_decoded_tiff(): "
+            "`std::env::var_os(\"STREHL_UI_GEOMETRY_LOG\").expect(\"fixture log path\")` -> "
+            "panics when unset; any value is an existing render log read into PipelineProgress."
+        ),
+        note=(
+            "Test-only: render log for the #[ignore]d manual check that the writer receipt "
+            "matches its decoded TIFF extent."
+        ),
+    ),
+    "STREHL_UI_GEOMETRY_TIFF": Declared(
+        kind="control",
+        default="unset (the test panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/process-output-space.rs "
+            "tests::retained_writer_receipt_matches_its_decoded_tiff(): "
+            "`std::env::var_os(\"STREHL_UI_GEOMETRY_TIFF\").expect(\"fixture TIFF path\")` -> "
+            "panics when unset; any value is the TIFF whose dimensions are read."
+        ),
+        note="Test-only: TIFF paired with STREHL_UI_GEOMETRY_LOG in the same #[ignore]d check.",
+    ),
+    "STREHL_UI_PROGRESS": Declared(
+        kind="control",
+        default="off on the CLI (no progress lines); the desktop always sets `1` for its render child",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/ui-progress.rs const ENV and enabled_value(): `value == "
+            "Some(\"1\")` -> only the exact value `1` enables; unset, `0`, `placebo`, empty and "
+            "any typo are silently off (a test asserts None/0/placebo/empty are off). "
+            "Progress::new() caches it in a OnceLock and honours set_muted(); fringe_preview(), "
+            "optical_restore() and highlights() re-read it. When on, STREHL_UI_PROGRESS event "
+            "lines go to stderr and ui-evidence.rs writes evidence.strehl / live.strehl beside "
+            "the output. crates/strehl-ui/src/jobs.rs configure_render_environment() first "
+            "strips every STREHL_* variable (remove_experimental_overrides) then sets "
+            "`STREHL_UI_PROGRESS=1`. The same literal is also the line prefix the desktop parses."
+        ),
+        note=(
+            "The observation protocol between the desktop and its CLI render child; it supplies "
+            "no value back to the pipeline, and output equality is checked by on/off/placebo "
+            "hashes (scripts/verify-ui-progress.py, ledger rule 26)."
+        ),
+    ),
+    "STREHL_UI_TEST_CHILD": Declared(
+        kind="control",
+        default="unset (the fixture panics: it requires an explicit child mode)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs tests::engine_fixture(): "
+            "`std::env::var(\"STREHL_UI_TEST_CHILD\").as_deref()` -> `success` prints and "
+            "returns, `failure` exits 7, `wait` loops writing its pid to STREHL_UI_TEST_READY; "
+            "unset or any other value panics. Set by child_command() for "
+            "owned_child_lifecycle_observes_success_failure_and_cancellation_without_shell()."
+        ),
+        note=(
+            "Test-only: mode of the #[ignore]d fake engine child used by the render-process "
+            "lifecycle test."
+        ),
+    ),
+    "STREHL_UI_TEST_READY": Declared(
+        kind="control",
+        default="unset (only read in `wait` mode, where it panics via expect)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs tests::engine_fixture(): read only under "
+            "STREHL_UI_TEST_CHILD=wait; `std::env::var_os(\"STREHL_UI_TEST_READY\")"
+            ".expect(\"readiness path\")`; any value is a file path the child writes its pid to "
+            "every 25 ms. Set by the lifecycle test's worker thread."
+        ),
+        note=(
+            "Test-only: readiness file proving the fake child started before the lifecycle test "
+            "cancels it."
+        ),
+    ),
+    "STREHL_WARP_WRITEBACK": Declared(
+        kind="control",
+        default="parallel (independent destination rows written in parallel)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/align_cmd.rs warp_writeback_mode() (line 3198 at time of reading): "
+            "NotPresent -> Parallel; `parallel` or `serial` (any case) -> that mode; anything else -> Err "
+            "\"expected serial or parallel\" (OnceLock, bailed at the first gather). Read in "
+            "warp_frame_in_place_fullres_outputs(), direct-cfa-gather.rs warp(), and "
+            "experiments/native-gpu-gather/integration.rs. lens-research-tests.rs "
+            "lens_research_actual_consumer_commission requires it unset."
+        ),
+        note=(
+            "Execution choice for the full-resolution writeback; the enum's doc comment says the arithmetic "
+            "is identical, so `serial` is an A/B or debugging arm."
+        ),
+    ),
+    "STREHL_WEIGHT_MATH": Declared(
+        kind="control",
+        default="portable (crate::portable_math ln/exp, which the GPU reproduces bit for bit)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs platform_weight_math() / platform_weight_math_from() "
+            "(WEIGHT_MATH_ENV), OnceLock: unset, empty or `portable` -> false; "
+            "`platform` -> the C runtime's ln and exp, as every render before "
+            "2026-11-08; anything else is refused (error exit via "
+            "pyramid::check_environment(); panic in process). BandMerge::config_refusal "
+            "declines the external (GPU) fold under `platform`, so the CPU folds."
+        ),
+        note="Exists to attribute the one-time output change of 2026-11-08, not as a mode (doc comment).",
     ),
 }
 

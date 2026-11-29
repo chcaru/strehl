@@ -877,7 +877,7 @@ pub(super) const RESTORE_CHECK_ENV: &str = "STREHL_RESTORE_CHECK";
 /// [`RESTORE_CHECK_ENV`], checked).
 fn convolve(src: &[f32], w: usize, h: usize, k: &core::Kernel) -> Result<Vec<f32>> {
     #[cfg(feature = "gpu")]
-    if !std::env::var(RESTORE_DEVICE_ENV).is_ok_and(|v| v.trim() == "off")
+    if !restore_device_off_from(super::env_switch(RESTORE_DEVICE_ENV)?.as_deref())?
         && std::env::var(super::GPU_FOLD_ENV).map_or(true, |v| v.trim() != "off")
         && let Ok(out) = strehl_gpu::convolve(src, w, h, k.radius, &k.taps)
     {
@@ -896,6 +896,18 @@ fn convolve(src: &[f32], w: usize, h: usize, k: &core::Kernel) -> Result<Vec<f32
         return Ok(out);
     }
     Ok(core::convolve(src, w, h, k))
+}
+
+/// [`RESTORE_DEVICE_ENV`] keeps the convolutions on the CPU: `off` does;
+/// unset, empty, `on` or `1` use the device; anything else is refused rather
+/// than read as the default (review item I4).
+#[cfg_attr(not(feature = "gpu"), allow(dead_code))]
+fn restore_device_off_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("" | "on" | "1") => Ok(false),
+        Some("off") => Ok(true),
+        Some(other) => anyhow::bail!("{RESTORE_DEVICE_ENV}={other:?} is not on or off"),
+    }
 }
 
 /// Keep the two finished half-stacks (odd and even frames).
@@ -1086,7 +1098,7 @@ pub(super) fn restore(
 ) -> Result<bool> {
     let started = Instant::now();
     // `STREHL_FOLD_TRACE=1`: the restoration's phases, timed.
-    let trace = std::env::var(super::fold_trace::ENV).is_ok_and(|v| v.trim() == "1");
+    let trace = super::fold_trace::requested()?;
     let mut last = Instant::now();
     let mut phase = |name: &str| {
         if trace {
@@ -1714,6 +1726,20 @@ fn stand_in(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn restore_device_refuses_a_typo_and_keeps_its_values() {
+        assert!(!restore_device_off_from(None).unwrap());
+        for on in ["", "on", "1", " on "] {
+            assert!(!restore_device_off_from(Some(on)).unwrap(), "{on:?}");
+        }
+        assert!(restore_device_off_from(Some("off")).unwrap());
+        assert!(restore_device_off_from(Some(" off\n")).unwrap());
+        for typo in ["of", "0", "OFF", "cpu"] {
+            let err = restore_device_off_from(Some(typo)).unwrap_err().to_string();
+            assert!(err.starts_with("STREHL_RESTORE_DEVICE="), "{typo:?}: {err}");
+        }
+    }
 
     fn weevil() -> Source {
         Source {

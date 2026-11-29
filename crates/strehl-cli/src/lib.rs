@@ -1157,11 +1157,15 @@ where
         )
         .init();
 
+    let parsed = Cli::parse_from(args).command;
+    // The merge's research knobs are read inside `MergeConfig::default()`,
+    // which cannot fail and panics on an unusable value; check them first so a
+    // typo is an ordinary error exit the desktop can read (review item I5).
+    strehl_core::pyramid::check_environment().map_err(anyhow::Error::msg)?;
     #[cfg(feature = "multi-stack")]
-    let (command, single_pass_completion) =
-        unsafe { session_cmd::route_single_pass(Cli::parse_from(args).command)? };
+    let (command, single_pass_completion) = unsafe { session_cmd::route_single_pass(parsed)? };
     #[cfg(not(feature = "multi-stack"))]
-    let (command, single_pass_completion) = (Cli::parse_from(args).command, None::<NoSinglePass>);
+    let (command, single_pass_completion) = (parsed, None::<NoSinglePass>);
     if std::env::var_os("STREHL_RESEARCH_LENS_MAP").is_some() {
         anyhow::ensure!(
             cfg!(feature = "research-lens-warp"),

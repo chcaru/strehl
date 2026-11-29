@@ -5201,6 +5201,9 @@ struct BandWorker {
     /// half-stacks: every chunk also read back whole and absorbed on the host,
     /// as before round-3 plan R2, for the CPU's finish to compare with.
     check_merged: Option<BandMerge>,
+    /// `STREHL_FINISH_CHECK=1`, read once per pass ([`finish_check`]).
+    #[cfg_attr(not(feature = "gpu"), allow(dead_code))]
+    finish_check: bool,
     /// Frames' luma read back from the device for the depth measurement
     /// taken during the fold.
     #[cfg(feature = "gpu")]
@@ -5412,16 +5415,46 @@ pub const DEVICE_FINISH_ENV: &str = "STREHL_DEVICE_FINISH";
 /// ensemble report are bit-identical.
 pub const FINISH_CHECK_ENV: &str = "STREHL_FINISH_CHECK";
 
-fn finish_check() -> bool {
-    std::env::var(FINISH_CHECK_ENV).is_ok_and(|v| v.trim() == "1")
+/// A switch's raw value: `None` when unset; an error when it is not Unicode
+/// (which no accepted value is), so the strict parsers below see every value.
+pub(crate) fn env_switch(name: &str) -> Result<Option<String>> {
+    match std::env::var(name) {
+        Ok(v) => Ok(Some(v)),
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Err(e) => Err(e).context(name.to_string()),
+    }
+}
+
+fn finish_check() -> Result<bool> {
+    finish_check_from(env_switch(FINISH_CHECK_ENV)?.as_deref())
+}
+
+/// [`FINISH_CHECK_ENV`]: `1` checks; unset, empty, `0` or `off` do not;
+/// anything else is refused rather than read as "no check" (review item I4).
+fn finish_check_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("" | "0" | "off") => Ok(false),
+        Some("1") => Ok(true),
+        Some(other) => anyhow::bail!("{FINISH_CHECK_ENV}={other:?} is not 1 or 0"),
+    }
+}
+
+/// [`DEVICE_FINISH_ENV`] asks for the CPU finish: `off` (any case) does;
+/// unset, empty, `on` or `1` keep the device finish; anything else is refused
+/// rather than read as the default (review item I4).
+fn device_finish_off_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("" | "on" | "1") => Ok(false),
+        Some(off) if off.eq_ignore_ascii_case("off") => Ok(true),
+        Some(other) => anyhow::bail!("{DEVICE_FINISH_ENV}={other:?} is not on or off"),
+    }
 }
 
 /// Whether a pass's merge is finished on the device (round-3 plan R2): a GPU
 /// fold with no region repair (which finishes merges of its own on the CPU).
-fn device_finish_wanted(gpu_active: bool, repairs: &region_repair::Repairs) -> bool {
-    gpu_active
-        && !repairs.active()
-        && !std::env::var(DEVICE_FINISH_ENV).is_ok_and(|v| v.trim().eq_ignore_ascii_case("off"))
+fn device_finish_wanted(gpu_active: bool, repairs: &region_repair::Repairs) -> Result<bool> {
+    let off = device_finish_off_from(env_switch(DEVICE_FINISH_ENV)?.as_deref())?;
+    Ok(gpu_active && !repairs.active() && !off)
 }
 
 /// The GPU that holds a device-finish pass's totals after its fold.
@@ -5555,10 +5588,34 @@ fn finish_device_chunk_partial(
 /// only: Catmull-Rom, Malvar, no defect correction, an integral black level
 /// (the probe's exact mean), the probe's ordinary measurement, and no research
 /// consumer compiled in. `STREHL_GPU_PREP=off` keeps preparation on the CPU.
-fn gpu_prep_refusal(warps: Option<&WarpMap>, defect: bool, levels: Levels) -> Option<&'static str> {
-    if std::env::var(GPU_PREP_ENV).is_ok_and(|v| v.trim() == "off") {
-        return Some("STREHL_GPU_PREP=off");
+fn gpu_prep_refusal(
+    warps: Option<&WarpMap>,
+    defect: bool,
+    levels: Levels,
+) -> Result<Option<&'static str>> {
+    if gpu_prep_off_from(env_switch(GPU_PREP_ENV)?.as_deref())? {
+        return Ok(Some("STREHL_GPU_PREP=off"));
     }
+    Ok(gpu_prep_refusal_of_route(warps, defect, levels))
+}
+
+/// [`GPU_PREP_ENV`] keeps preparation on the CPU: `off` does; unset, empty,
+/// `on` or `1` let the device prepare; anything else is refused rather than
+/// read as the default (review item I4).
+fn gpu_prep_off_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("" | "on" | "1") => Ok(false),
+        Some("off") => Ok(true),
+        Some(other) => anyhow::bail!("{GPU_PREP_ENV}={other:?} is not on or off"),
+    }
+}
+
+/// [`gpu_prep_refusal`] for everything but the switch itself.
+fn gpu_prep_refusal_of_route(
+    warps: Option<&WarpMap>,
+    defect: bool,
+    levels: Levels,
+) -> Option<&'static str> {
     // Pixel-shift groups are assembled on the device (`assemble`) and the
     // carried channels gathered there; these are what it does not mirror.
     if self_flat::mode().map_or(true, |m| m != self_flat::Mode::Off) {
@@ -6663,6 +6720,7 @@ impl BandWorker {
             device_finish: None,
             chunk_acc: 0,
             check_merged: None,
+            finish_check: false,
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
         }
@@ -6718,6 +6776,7 @@ impl BandWorker {
             device_finish: None,
             chunk_acc: 0,
             check_merged: None,
+            finish_check: false,
             #[cfg(feature = "gpu")]
             luma_tap: LumaTap::default(),
         }
@@ -7372,7 +7431,7 @@ impl BandWorker {
         #[cfg(feature = "gpu")]
         if let Some(gpu) = self.gpu.as_mut() {
             gpu.select_accumulator(0);
-            if self.device_finish.is_some() && self.alt.is_none() && finish_check() {
+            if self.device_finish.is_some() && self.alt.is_none() && self.finish_check {
                 // The chunk read whole before the device combines it.
                 gpu.select_accumulator(self.chunk_acc);
                 finish_device_chunk(gpu, &self.merge, &mut self.check_merged, g);
@@ -10608,7 +10667,7 @@ fn run_pyramid_prepared_with_sensor(
         domain,
         cfg,
         temporal_active,
-        gpu_prep_refusal(warps, defect_plan.is_some(), levels),
+        gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
     // The desktop's per-plane maps (implementation plan 6.8): the evidence
@@ -10695,7 +10754,10 @@ fn run_pyramid_prepared_with_sensor(
     // finished on the device; with the desktop observing, the green planes'
     // totals its accumulator view reads come back too.
     worker.device_finish =
-        device_finish_wanted(worker.gpu_active(), &repairs).then(|| progress.observer().is_some());
+        device_finish_wanted(worker.gpu_active(), &repairs)?.then(|| progress.observer().is_some());
+    // `STREHL_FINISH_CHECK`, read (and a typo refused) once per pass.
+    let finish_checked = finish_check()?;
+    worker.finish_check = finish_checked;
     // Several canonical chunks and no half-stacks: the second accumulator
     // takes every chunk after the first; without room for it, finish on the
     // CPU as before.
@@ -10758,7 +10820,7 @@ fn run_pyramid_prepared_with_sensor(
         );
     }
     let source = &ahead;
-    fold_trace::begin();
+    fold_trace::begin()?;
     let t_trace = Instant::now();
     std::thread::scope(|scope| -> Result<()> {
         let pin = worker.gpu_prep;
@@ -11127,7 +11189,7 @@ fn run_pyramid_prepared_with_sensor(
                         rayon::join(|| merge.finish_plan(), || odd.finish_plan());
                     let even_planes = device_finish(dev, 0, &even_plan)?;
                     let odd_planes = device_finish(dev, 1, &odd_plan)?;
-                    if finish_check() {
+                    if finish_checked {
                         let mut host_even = host_merge(dev, 0, &merge, g);
                         let host_odd = host_merge(dev, 1, &odd, g);
                         same_planes(
@@ -13466,6 +13528,50 @@ fn write_merged_observed_with_reconstruction(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finish_check_refuses_a_typo_and_keeps_its_values() {
+        assert!(!finish_check_from(None).unwrap());
+        for off in ["", "0", "off", " 0 "] {
+            assert!(!finish_check_from(Some(off)).unwrap(), "{off:?}");
+        }
+        assert!(finish_check_from(Some("1")).unwrap());
+        assert!(finish_check_from(Some(" 1\n")).unwrap());
+        for typo in ["on", "true", "l", "2"] {
+            let err = finish_check_from(Some(typo)).unwrap_err().to_string();
+            assert!(err.starts_with("STREHL_FINISH_CHECK="), "{typo:?}: {err}");
+        }
+    }
+
+    #[test]
+    fn device_finish_refuses_a_typo_and_keeps_its_values() {
+        assert!(!device_finish_off_from(None).unwrap());
+        for on in ["", "on", "1", " on "] {
+            assert!(!device_finish_off_from(Some(on)).unwrap(), "{on:?}");
+        }
+        // `off` in any case, as before.
+        for off in ["off", "OFF", " Off\n"] {
+            assert!(device_finish_off_from(Some(off)).unwrap(), "{off:?}");
+        }
+        for typo in ["of", "0", "false", "cpu"] {
+            let err = device_finish_off_from(Some(typo)).unwrap_err().to_string();
+            assert!(err.starts_with("STREHL_DEVICE_FINISH="), "{typo:?}: {err}");
+        }
+    }
+
+    #[test]
+    fn gpu_prep_refuses_a_typo_and_keeps_its_values() {
+        assert!(!gpu_prep_off_from(None).unwrap());
+        for on in ["", "on", "1", " on "] {
+            assert!(!gpu_prep_off_from(Some(on)).unwrap(), "{on:?}");
+        }
+        assert!(gpu_prep_off_from(Some("off")).unwrap());
+        assert!(gpu_prep_off_from(Some(" off\n")).unwrap());
+        for typo in ["of", "0", "OFF", "cpu"] {
+            let err = gpu_prep_off_from(Some(typo)).unwrap_err().to_string();
+            assert!(err.starts_with("STREHL_GPU_PREP="), "{typo:?}: {err}");
+        }
+    }
 
     #[cfg(feature = "native-gpu-gather")]
     mod native_gpu_gather_controls {

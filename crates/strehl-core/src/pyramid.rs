@@ -1027,7 +1027,8 @@ pub const MEAN_COARSE_ENV: &str = "STREHL_PYRAMID_MEAN_COARSE";
 /// execute. An argued mechanism and a measured one are not the same evidence,
 /// and this is the cheapest way to make it measurable rather than arguable.
 ///
-/// A set-but-unusable value panics rather than silently skipping the dump, for
+/// A set-but-unusable value is refused rather than silently skipping the dump
+/// (an error from [`check_environment`], a panic here), for
 /// [`MEAN_COARSE_ENV`]'s reason: a diagnostic that quietly writes nothing is
 /// indistinguishable at the terminal from one that found nothing to report.
 pub const WEIGHT_DUMP_ENV: &str = "STREHL_PYRAMID_WEIGHT_DUMP";
@@ -1035,15 +1036,20 @@ pub const WEIGHT_DUMP_ENV: &str = "STREHL_PYRAMID_WEIGHT_DUMP";
 /// The dump prefix, if [`WEIGHT_DUMP_ENV`] is set to a non-empty value.
 #[must_use]
 pub fn weight_dump_prefix() -> Option<String> {
-    match std::env::var(WEIGHT_DUMP_ENV) {
-        Err(_) => None,
+    weight_dump_from(std::env::var(WEIGHT_DUMP_ENV)).unwrap_or_else(|e| panic!("{e}"))
+}
+
+fn weight_dump_from(var: Result<String, std::env::VarError>) -> Result<Option<String>, String> {
+    match var {
+        Err(_) => Ok(None),
         Ok(raw) => {
             let t = raw.trim();
-            assert!(
-                !t.is_empty(),
-                "{WEIGHT_DUMP_ENV} is set but empty; unset it or give a path prefix"
-            );
-            Some(t.to_string())
+            if t.is_empty() {
+                return Err(format!(
+                    "{WEIGHT_DUMP_ENV} is set but empty; unset it or give a path prefix"
+                ));
+            }
+            Ok(Some(t.to_string()))
         }
     }
 }
@@ -1053,19 +1059,51 @@ pub fn weight_dump_prefix() -> Option<String> {
 #[must_use]
 pub fn mean_coarse_default() -> usize {
     static CACHED: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(MEAN_COARSE_ENV) {
-        Err(_) => DEFAULT_MEAN_COARSE,
-        Ok(raw) => {
-            let n: usize = raw.trim().parse().unwrap_or_else(|_| {
-                panic!("{MEAN_COARSE_ENV}={raw:?} is not a non-negative integer")
-            });
-            assert!(
-                n <= 16,
-                "{MEAN_COARSE_ENV}={n} is outside the supported range 0..=16"
-            );
-            n
-        }
+    *CACHED.get_or_init(|| {
+        mean_coarse_from(std::env::var(MEAN_COARSE_ENV)).unwrap_or_else(|e| panic!("{e}"))
     })
+}
+
+fn mean_coarse_from(var: Result<String, std::env::VarError>) -> Result<usize, String> {
+    match var {
+        Err(_) => Ok(DEFAULT_MEAN_COARSE),
+        Ok(raw) => {
+            let n: usize = raw
+                .trim()
+                .parse()
+                .map_err(|_| format!("{MEAN_COARSE_ENV}={raw:?} is not a non-negative integer"))?;
+            if n > 16 {
+                return Err(format!(
+                    "{MEAN_COARSE_ENV}={n} is outside the supported range 0..=16"
+                ));
+            }
+            Ok(n)
+        }
+    }
+}
+
+/// Every research knob of this module read from the environment, as the
+/// cached defaults above and below read it, with the first unusable value
+/// returned as an error rather than a panic.
+///
+/// The defaults themselves still panic on such a value (they are read deep
+/// inside `MergeConfig::default()`, which cannot fail), so an engine that
+/// calls this first turns a typo into an ordinary error exit -- which the
+/// desktop, running the engine as a child, reads from its exit status and
+/// stderr -- instead of a crash. Values that parse resolve exactly as
+/// before; this changes no default.
+pub fn check_environment() -> Result<(), String> {
+    use std::env::var;
+    weight_dump_from(var(WEIGHT_DUMP_ENV))?;
+    mean_coarse_from(var(MEAN_COARSE_ENV))?;
+    hull_from(var(HULL_ENV))?;
+    significance_scale_from(var(SIGNIFICANCE_ENV))?;
+    null_quantiles_from(var(ENSEMBLE_Q_ENV))?;
+    pooled_evidence_ratio_from(var(POOLED_EVIDENCE_RATIO_ENV))?;
+    pooled_evidence_from(var(POOLED_EVIDENCE_ENV))?;
+    ensemble_gate_from(var(ENSEMBLE_ENV))?;
+    platform_weight_math_from(var(WEIGHT_MATH_ENV))?;
+    Ok(())
 }
 
 /// Which [`Hull`] mode the merge runs, overriding the built-in default.
@@ -1084,7 +1122,8 @@ pub fn mean_coarse_default() -> usize {
 /// Accepts `input-range`, `per-level` or `unclamped`. Unset leaves the default
 /// untouched and is byte-identical to the code before this existed.
 ///
-/// A set-but-unrecognised value panics rather than falling back, for
+/// A set-but-unrecognised value is refused rather than falling back (an error
+/// from [`check_environment`], a panic in [`hull_default`]), for
 /// [`MEAN_COARSE_ENV`]'s reason and for the one the `--merge` help states
 /// outright: a flag that parses and does nothing is indistinguishable from one
 /// that works, and this project has shipped that failure before.
@@ -1094,18 +1133,22 @@ pub const HULL_ENV: &str = "STREHL_HULL";
 #[must_use]
 pub fn hull_default() -> Hull {
     static CACHED: std::sync::OnceLock<Hull> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(HULL_ENV) {
-        Err(_) => Hull::InputRange,
+    *CACHED.get_or_init(|| hull_from(std::env::var(HULL_ENV)).unwrap_or_else(|e| panic!("{e}")))
+}
+
+fn hull_from(var: Result<String, std::env::VarError>) -> Result<Hull, String> {
+    match var {
+        Err(_) => Ok(Hull::InputRange),
         Ok(raw) => match raw.trim() {
-            "input-range" => Hull::InputRange,
-            "per-level" => Hull::PerLevel,
-            "unclamped" => Hull::Unclamped,
-            other => panic!(
+            "input-range" => Ok(Hull::InputRange),
+            "per-level" => Ok(Hull::PerLevel),
+            "unclamped" => Ok(Hull::Unclamped),
+            other => Err(format!(
                 "{HULL_ENV}={other:?} is not one of \
                  input-range, per-level, unclamped"
-            ),
+            )),
         },
-    })
+    }
 }
 
 /// Whether the reconstruction is confined to the range of values the input
@@ -1558,20 +1601,26 @@ pub struct MergeConfig {
 /// an A/B.
 pub fn significance_scale_default() -> f32 {
     static CACHED: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(SIGNIFICANCE_ENV) {
-        Err(_) => 0.0,
+    *CACHED.get_or_init(|| {
+        significance_scale_from(std::env::var(SIGNIFICANCE_ENV)).unwrap_or_else(|e| panic!("{e}"))
+    })
+}
+
+fn significance_scale_from(var: Result<String, std::env::VarError>) -> Result<f32, String> {
+    match var {
+        Err(_) => Ok(0.0),
         Ok(raw) => match raw.trim() {
-            "0" | "off" | "false" => 0.0,
-            "1" | "on" | "true" => 1.0,
+            "0" | "off" | "false" => Ok(0.0),
+            "1" | "on" | "true" => Ok(1.0),
             other => match other.parse::<f32>() {
-                Ok(v) if v.is_finite() && v >= 0.0 => v,
-                _ => panic!(
+                Ok(v) if v.is_finite() && v >= 0.0 => Ok(v),
+                _ => Err(format!(
                     "{SIGNIFICANCE_ENV}={other:?} is not 0/1/off/on/false/true \
                      nor a finite non-negative multiplier"
-                ),
+                )),
             },
         },
-    })
+    }
 }
 
 /// Environment override for [`significance_scale_default`].
@@ -1858,19 +1907,30 @@ const NULL_Q_HI: f64 = 0.999;
 /// `STREHL_PYRAMID_ENSEMBLE_Q=lo,hi` (both in (0, 1), lo < hi).
 fn null_quantiles() -> (f64, f64) {
     static CACHED: std::sync::OnceLock<(f64, f64)> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var("STREHL_PYRAMID_ENSEMBLE_Q") {
-        Err(_) => (NULL_Q_LO, NULL_Q_HI),
+    *CACHED.get_or_init(|| {
+        null_quantiles_from(std::env::var(ENSEMBLE_Q_ENV)).unwrap_or_else(|e| panic!("{e}"))
+    })
+}
+
+/// Environment override for the ensemble gate's ramp percentiles.
+pub const ENSEMBLE_Q_ENV: &str = "STREHL_PYRAMID_ENSEMBLE_Q";
+
+fn null_quantiles_from(var: Result<String, std::env::VarError>) -> Result<(f64, f64), String> {
+    match var {
+        Err(_) => Ok((NULL_Q_LO, NULL_Q_HI)),
         Ok(raw) => {
             let v: Vec<f64> = raw
                 .split(',')
                 .filter_map(|t| t.trim().parse().ok())
                 .collect();
             match v[..] {
-                [lo, hi] if 0.0 < lo && lo < hi && hi < 1.0 => (lo, hi),
-                _ => panic!("STREHL_PYRAMID_ENSEMBLE_Q={raw:?} is not lo,hi with 0 < lo < hi < 1"),
+                [lo, hi] if 0.0 < lo && lo < hi && hi < 1.0 => Ok((lo, hi)),
+                _ => Err(format!(
+                    "{ENSEMBLE_Q_ENV}={raw:?} is not lo,hi with 0 < lo < hi < 1"
+                )),
             }
         }
-    })
+    }
 }
 /// Null samples expected above a percentile before it is read rather than
 /// extrapolated: the ramp start needs `NULL_ABOVE_LO`, the end `NULL_ABOVE_HI`.
@@ -4467,13 +4527,22 @@ pub const POOLED_EVIDENCE_RATIO_ENV: &str = "STREHL_PYRAMID_POOLED_RATIO";
 #[must_use]
 pub fn pooled_evidence_ratio_default() -> f32 {
     static CACHED: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(POOLED_EVIDENCE_RATIO_ENV) {
-        Err(_) => 2.0,
-        Ok(raw) => match raw.trim().parse::<f32>() {
-            Ok(v) if v.is_finite() && v >= 1.0 => v,
-            _ => panic!("{POOLED_EVIDENCE_RATIO_ENV}={raw:?} is not a finite number >= 1"),
-        },
+    *CACHED.get_or_init(|| {
+        pooled_evidence_ratio_from(std::env::var(POOLED_EVIDENCE_RATIO_ENV))
+            .unwrap_or_else(|e| panic!("{e}"))
     })
+}
+
+fn pooled_evidence_ratio_from(var: Result<String, std::env::VarError>) -> Result<f32, String> {
+    match var {
+        Err(_) => Ok(2.0),
+        Ok(raw) => match raw.trim().parse::<f32>() {
+            Ok(v) if v.is_finite() && v >= 1.0 => Ok(v),
+            _ => Err(format!(
+                "{POOLED_EVIDENCE_RATIO_ENV}={raw:?} is not a finite number >= 1"
+            )),
+        },
+    }
 }
 
 /// The total weight of pooled levels `0..=k` when each finer level counts
@@ -4499,14 +4568,25 @@ pub(crate) fn pooled_levels(ratio: f32, k: usize) -> f32 {
 /// shipping floor, gate and exponent ladder are unchanged.
 pub fn pooled_evidence_default() -> bool {
     static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(POOLED_EVIDENCE_ENV) {
-        Err(_) => true,
-        Ok(raw) => match raw.trim() {
-            "" | "1" | "on" | "true" => true,
-            "0" | "off" | "false" => false,
-            other => panic!("{POOLED_EVIDENCE_ENV}={other:?} is not 0/1/off/on/false/true"),
-        },
+    *CACHED.get_or_init(|| {
+        pooled_evidence_from(std::env::var(POOLED_EVIDENCE_ENV)).unwrap_or_else(|e| panic!("{e}"))
     })
+}
+
+fn pooled_evidence_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    on_off_from(POOLED_EVIDENCE_ENV, var)
+}
+
+/// A default-on `0/1/off/on/false/true` research switch (empty is on).
+fn on_off_from(name: &str, var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match var {
+        Err(_) => Ok(true),
+        Ok(raw) => match raw.trim() {
+            "" | "1" | "on" | "true" => Ok(true),
+            "0" | "off" | "false" => Ok(false),
+            other => Err(format!("{name}={other:?} is not 0/1/off/on/false/true")),
+        },
+    }
 }
 
 /// Environment override for the ensemble gate's default (`0`/`off` disables).
@@ -4551,14 +4631,13 @@ pub struct EnsembleLevel {
 /// `experiments/image-quality-2026-11-02/results.md` for the measurements.
 pub fn ensemble_gate_default() -> bool {
     static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *CACHED.get_or_init(|| match std::env::var(ENSEMBLE_ENV) {
-        Err(_) => true,
-        Ok(raw) => match raw.trim() {
-            "" | "1" | "on" | "true" => true,
-            "0" | "off" | "false" => false,
-            other => panic!("{ENSEMBLE_ENV}={other:?} is not 0/1/off/on/false/true"),
-        },
+    *CACHED.get_or_init(|| {
+        ensemble_gate_from(std::env::var(ENSEMBLE_ENV)).unwrap_or_else(|e| panic!("{e}"))
     })
+}
+
+fn ensemble_gate_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    on_off_from(ENSEMBLE_ENV, var)
 }
 
 /// The ramp ends (null `NULL_Q_LO` and `NULL_Q_HI` percentiles) of one level's statistics.
@@ -5193,14 +5272,22 @@ pub const WEIGHT_MATH_ENV: &str = "STREHL_WEIGHT_MATH";
 
 fn platform_weight_math() -> bool {
     static CHOICE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *CHOICE.get_or_init(|| match std::env::var(WEIGHT_MATH_ENV) {
-        Err(_) => false,
-        Ok(v) => match v.trim() {
-            "" | "portable" => false,
-            "platform" => true,
-            other => panic!("{WEIGHT_MATH_ENV}={other:?} is not portable or platform"),
-        },
+    *CHOICE.get_or_init(|| {
+        platform_weight_math_from(std::env::var(WEIGHT_MATH_ENV)).unwrap_or_else(|e| panic!("{e}"))
     })
+}
+
+fn platform_weight_math_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match var {
+        Err(_) => Ok(false),
+        Ok(v) => match v.trim() {
+            "" | "portable" => Ok(false),
+            "platform" => Ok(true),
+            other => Err(format!(
+                "{WEIGHT_MATH_ENV}={other:?} is not portable or platform"
+            )),
+        },
+    }
 }
 
 #[inline]
@@ -5272,6 +5359,69 @@ mod accumulator_range_bounds {
         env!("CARGO_MANIFEST_DIR"),
         "/../../experiments/pyramid-accumulator-range/range-bound-controls.rs"
     ));
+}
+
+#[cfg(test)]
+mod environment_tests {
+    use super::*;
+    use std::env::VarError;
+
+    fn set(v: &str) -> Result<String, VarError> {
+        Ok(v.to_string())
+    }
+
+    #[test]
+    fn research_knobs_refuse_a_typo_and_resolve_what_they_accepted() {
+        let unset = || Err(VarError::NotPresent);
+        // Unset: the shipped defaults, exactly as before.
+        assert_eq!(weight_dump_from(unset()), Ok(None));
+        assert_eq!(mean_coarse_from(unset()), Ok(DEFAULT_MEAN_COARSE));
+        assert_eq!(hull_from(unset()), Ok(Hull::InputRange));
+        assert_eq!(significance_scale_from(unset()), Ok(0.0));
+        assert_eq!(null_quantiles_from(unset()), Ok((NULL_Q_LO, NULL_Q_HI)));
+        assert_eq!(pooled_evidence_ratio_from(unset()), Ok(2.0));
+        assert_eq!(pooled_evidence_from(unset()), Ok(true));
+        assert_eq!(ensemble_gate_from(unset()), Ok(true));
+        assert_eq!(platform_weight_math_from(unset()), Ok(false));
+        // Every value accepted before resolves as before.
+        assert_eq!(weight_dump_from(set(" d/p ")), Ok(Some("d/p".into())));
+        assert_eq!(mean_coarse_from(set("16")), Ok(16));
+        assert_eq!(hull_from(set("per-level")), Ok(Hull::PerLevel));
+        assert_eq!(hull_from(set("unclamped")), Ok(Hull::Unclamped));
+        assert_eq!(hull_from(set("input-range")), Ok(Hull::InputRange));
+        assert_eq!(significance_scale_from(set("on")), Ok(1.0));
+        assert_eq!(significance_scale_from(set("false")), Ok(0.0));
+        assert_eq!(significance_scale_from(set("2.5")), Ok(2.5));
+        assert_eq!(null_quantiles_from(set("0.9, 0.99")), Ok((0.9, 0.99)));
+        assert_eq!(pooled_evidence_ratio_from(set("1")), Ok(1.0));
+        assert_eq!(pooled_evidence_from(set("off")), Ok(false));
+        assert_eq!(pooled_evidence_from(set("")), Ok(true));
+        assert_eq!(ensemble_gate_from(set("0")), Ok(false));
+        assert_eq!(platform_weight_math_from(set("platform")), Ok(true));
+        assert_eq!(platform_weight_math_from(set("portable")), Ok(false));
+        // A typo is an error naming the switch, not a default.
+        for (err, name) in [
+            (weight_dump_from(set("  ")).err(), WEIGHT_DUMP_ENV),
+            (mean_coarse_from(set("two")).err(), MEAN_COARSE_ENV),
+            (mean_coarse_from(set("17")).err(), MEAN_COARSE_ENV),
+            (hull_from(set("perlevel")).err(), HULL_ENV),
+            (significance_scale_from(set("-1")).err(), SIGNIFICANCE_ENV),
+            (null_quantiles_from(set("0.99,0.9")).err(), ENSEMBLE_Q_ENV),
+            (
+                pooled_evidence_ratio_from(set("0.5")).err(),
+                POOLED_EVIDENCE_RATIO_ENV,
+            ),
+            (pooled_evidence_from(set("of")).err(), POOLED_EVIDENCE_ENV),
+            (ensemble_gate_from(set("yes")).err(), ENSEMBLE_ENV),
+            (
+                platform_weight_math_from(set("native")).err(),
+                WEIGHT_MATH_ENV,
+            ),
+        ] {
+            let err = err.unwrap_or_else(|| panic!("{name}: a typo was accepted"));
+            assert!(err.starts_with(name), "{name}: {err}");
+        }
+    }
 }
 
 #[cfg(test)]

@@ -67,12 +67,47 @@ static NANOS: [AtomicU64; STEPS] = [const { AtomicU64::new(0) }; STEPS];
 static COUNT: [AtomicU64; STEPS] = [const { AtomicU64::new(0) }; STEPS];
 
 /// Read the switch and clear the totals (once per fold).
-pub(super) fn begin() {
-    let on = std::env::var(ENV).is_ok_and(|v| v.trim() == "1");
+pub(super) fn begin() -> anyhow::Result<()> {
+    let on = requested()?;
     ON.store(on, Ordering::Relaxed);
     for (n, c) in NANOS.iter().zip(&COUNT) {
         n.store(0, Ordering::Relaxed);
         c.store(0, Ordering::Relaxed);
+    }
+    Ok(())
+}
+
+/// Whether [`ENV`] asks for a trace.
+pub(super) fn requested() -> anyhow::Result<bool> {
+    requested_from(super::env_switch(ENV)?.as_deref())
+}
+
+/// `1` traces; unset, empty, `0` or `off` do not; anything else is refused
+/// rather than read as "no trace" (review item I4).
+fn requested_from(v: Option<&str>) -> anyhow::Result<bool> {
+    match v.map(str::trim) {
+        None | Some("" | "0" | "off") => Ok(false),
+        Some("1") => Ok(true),
+        Some(other) => anyhow::bail!("{ENV}={other:?} is not 1 or 0"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::requested_from;
+
+    #[test]
+    fn fold_trace_refuses_a_typo_and_keeps_its_values() {
+        assert!(!requested_from(None).unwrap());
+        for off in ["", "0", "off", " 0 "] {
+            assert!(!requested_from(Some(off)).unwrap(), "{off:?}");
+        }
+        assert!(requested_from(Some("1")).unwrap());
+        assert!(requested_from(Some(" 1\n")).unwrap());
+        for typo in ["on", "true", "l", "2"] {
+            let err = requested_from(Some(typo)).unwrap_err().to_string();
+            assert!(err.starts_with("STREHL_FOLD_TRACE="), "{typo:?}: {err}");
+        }
     }
 }
 
