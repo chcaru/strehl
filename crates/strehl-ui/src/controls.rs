@@ -82,7 +82,7 @@ impl Controls {
                 note(ui, "Experimental. May remove faint detail visible in only one capture.");
                 if self.four_shot {
                     ui.checkbox(&mut self.settings.rebuild_refused_groups, "Rebuild refused four-shot groups")
-                        .on_hover_text("A four-shot group whose members slipped or swayed is rebuilt from where each member was measured, instead of falling back to its first exposure alone. On the 2026-11-29 wing (106 of 216 groups refused, error correction off) it about halved plain-ground noise and doubled the finest detail's signal-to-noise; on a stack whose groups all pass it changes nothing. Slower: each refused group is assembled on the CPU.");
+                        .on_hover_text("A four-shot group whose members slipped or swayed is rebuilt from where each member was measured, instead of falling back to its first exposure alone. On the 2026-11-29 wing (106 of 216 groups refused, error correction off) it about halved plain-ground noise and doubled the finest detail's signal-to-noise; on a stack whose groups all pass it changes nothing. Slower: about 1 to 1.5 s more render time per refused group (that wing 47 s to 163 s on the GPU fold); none where no group is refused.");
                 }
                 egui::CollapsingHeader::new("Scale controls").id_salt("pyramid").show(ui, |ui| {
                     ui.horizontal(|ui| {
