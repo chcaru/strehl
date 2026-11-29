@@ -1,0 +1,10 @@
+s29-gpu-off-par      wall=  48.53 result=bbfeb299ff4c5d96 other=5.2
+s29-gpu-n11par-1     wall= 164.42 result=0bb04db8bd4c7cc4 other=4.2
+s29-gpu-n11par-2     wall= 162.24 result=0bb04db8bd4c7cc4 other=3.9
+s28-gpu-n11par-1     wall=  69.72 result=a0fbfe2cb5a84cca other=5.4
+s28-gpu-off-par      wall=  52.98 result=efdb333135e904c7 other=5.4
+s28-gpu-n11par-2     wall=  66.82 result=a0fbfe2cb5a84cca other=5
+s29-cpu-n11par       wall= 366.35 result=0bb04db8bd4c7cc4 other=4.9
+s28-cpu-n11par       wall= 274.39 result=a0fbfe2cb5a84cca other=5.4
+
+[exited with code 0]

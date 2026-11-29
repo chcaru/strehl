@@ -125,18 +125,37 @@ managed power on.
 | U63 (`34c3df1ca`, delegated, report reviewed here) | `--input-script JSON --frame-trace OUT.json` play a fixed scrub, zoom and pan into the desktop's own input and record every frame's stages (poll, update, tessellate, upload with bytes, acquire, submit, present; DXGI vblank as `scanout_ms` in a DX12 window) through an opt-in observer added to the patched egui-wgpu; `scripts/check-smoothness.py run/summarize/compare` (gate: p95 or p99 over the base by more than 10 % + 1 ms exits 1). Nothing is recorded or hooked without the options. | Tests: strehl-ui 1620 passed; the script's 13 (the gate fails on a synthetic delay). Smoke runs offscreen while the owner gamed, NOT evidence: A/A passed, a 30 ms and a 3 ms per-frame delay each failed the gate. Owed on an idle PC: A/A and ABBA runs to calibrate the tolerance, the real-window run (`--window`), and the Stack station on a saved render, which never becomes ready offscreen with a fresh LOCALAPPDATA (predates this). [Record](../u63-smoothness-harness-2026-11-28/README.md). |
 | Q26 ground noise (`484d25294`, delegated, report reviewed here) | `STREHL_PYRAMID_WEIGHT_DUMP` names each frame and its per-tile energy in its own noise units; `STREHL_DEMOTED_NOISE=relative|model|placebo:I,J` (default off) gives each frame its own variance scale of the one injected model, CPU and GPU fold. | MEASURED on the 2026-11-28 wing: on plain ground a demoted (single-exposure) plane holds the largest weight at 90.5 to 99.1 % of coefficients in bands 0-3 (10 of 216 planes), as each reads 2.6 to 3.2 times an assembled plane's noise; the mechanism the Q26 record derived is confirmed (its factor of 2 is low). `relative` brings ground noise power to 0.22-0.27 of the default; the placebo (10 random assembled planes) to 0.99. Cost: on the tiles where a demoted plane is in focus, green S/N falls 10-35 % below 0.32 cycles/px (it takes weight from those planes where they are sharpest; folding their members, Q26 step 1, does not). The two switches do not combine as built. Default photograph and master byte-identical, CPU and GPU. One subject; owner's decision. [Record](../q26-demoted-noise-2026-11-28/README.md). |
 
-The Pi now runs the new controller (installed for the timing; the owner asked for it to be
-installed). Its backup of the original is `/root/strehl-before-impl-1795929682`. After the
-runs: camera and light off, managed power on, shutter 2.5 s, step 1, no highlight groups.
-The small runs left the host's start and end marks at 57,300 and 57,454; the next
-calibration sets them.
+## Sixth batch (2026-11-29, the PC idle; the owner asked for the rest of the list)
+
+| Item | Change | Evidence |
+| --- | --- | --- |
+| H1, H2 closing arms | None (measurement). A full ABBA set the same morning: new controller (`fb685b6c…`, the H1/H2 change plus `start` with `keep_power_on`), original (`608bca40…`), original, new; `rig/h1h2-ab.py` as before. | MEASURED on the rig, 12 planes at step 14 from 57,300, 1/10 s highlight groups every second plane: run 192.2 and 193.2 s (new) against 203.5 and 207.7 s (original), 5.5 to 7.0 % shorter; exposure change median 0.265 and 0.278 s against 1.004 and 1.433 s (the original's waits on the upload queue and varies run to run; it read 0.645 s the night before). Plane period without a highlight group 13.1 s against 13.9 s, with one 18.3 s against 19.3 s. The new arms match the night before's idle-PC arms (191.7, 192.0 s) although the PC was 52 to 91 % busy with the engine agents, so the Pi's timing does not depend on the PC's load. RAWs deleted; `host-checks.jsonl`. |
+| Guide frames (capture) | The plan's "Guide frames before and after" and `start_capture` (`207a38fce`, `e4f361c75`); host `start` with `keep_power_on`. | VERIFIED on the rig through a headless desktop. [Record](../guide-frames-2026-11-29/README.md), with the 216-plane dataset and its 14 guide frames. |
+| N3 | `STREHL_GUIDE_ALIGN=on` (default off): guide frames as nodes of the global solve, direct edges from each plane (`9557d9ab6`, delegated, report reviewed here). Desktop: "Align to guide frames" under Geometry, shown only for a capture with guide frames, off (`b0f5d843e`). | MEASURED on the new stack: consistency against guide frames the solve never saw 2.95 to 1.84 px, but the long-span ladder holdout worse (3.63 to 5.35 px); Q6 placement near focus median 0.577 to 0.519 px; crops unchanged; walk before to after 0.83 mrad and (-2.7, +1) px. Placebos fail as they should. A per-stack option, not a default. [Record](../n3-guide-align-2026-11-29/README.md). |
+| N4 | `STREHL_GUIDE_TONE=on` (default off): the merged result's coarse bands from the fused, registered, flux-matched guide frames (`642299899`, `d4d330ce7`, delegated, report reviewed here). Not wired to the desktop. | MEASURED: off arm byte-identical GPU and CPU; fine bands 1.000 of default; no reduction of glow beside the subject (140/70/49/36 DN against 141/71/50/36); a soft haze on small bright features; the f/22 frames carry more light beside the wing than the stack (17 to 20 % brighter, diffraction). Fails its purpose at f/22. [Record](../n4-guide-tone-2026-11-29/README.md). |
+| N11 | `STREHL_PIXEL_SHIFT_ASSEMBLY=measured|refused` (default `gated`): every pixel-shift group assembled from where its members were measured (`87d13e769`, `e0ed37a5c`, delegated, report reviewed here). Desktop: "Rebuild refused four-shot groups" (`refused`) under Merge for four-shot captures, off, with its cost in the hover (`f837bf1b4`, `99c488562`). `measured` is not offered. Refused groups now assemble on the shared pool (`207bdfe9c`). | MEASURED on the 2026-11-29 wing (106 refused groups): finest-band S/N 2.16/2.28/2.59 to 3.35/3.29/3.61 (R/G/B) with `refused`, plain-ground noise about halved; better than Q26's `fold` and `relative` on both; placebo worse on the subject. Nothing on a stack with no refused group (same file). Default byte-identical, GPU and CPU. Cost about 1.1 to 1.5 s of render per refused group after the change (timings below). [Record](../n11-measured-assembly-2026-11-29/README.md). Q26's switches are not wired: N11 `refused` does better on both measures. |
+| Rule 51 timings, U63 runs | None (measurement). | [Record](../timings-2026-11-29/README.md): N11 `refused` 46 to 163 s on the 2026-11-29 wing, 53 to 68 s on the 2026-11-28 one, 0 on 2026-11-26; N3 +13.5 s on a first render, 0 on later ones; highlight fusion about 60 % of a GPU render with highlight groups (46 against 18 s); U63 ABBA, Stack station and real-window runs all pass the gate. |
+| Installs | Desktop `desktop-c9f84063dd8dc652` installed in place (receiver stopped, files replaced and hash-checked, receiver started hidden); the Pi already ran this tree's host (`fb685b6c…`). | VERIFIED: hashes match the package manifest; the host reports PC storage and `start_keep_power`. |
+| U63 Stack station | Offscreen readiness no longer waits for source contacts that cannot load (an imported run reopens without a source scan) (`69ead9e31`). | VERIFIED: the 130-plane chia-seeds render reopened offscreen with a fresh `LOCALAPPDATA` timed out before and saves its picture now. |
+| Q47 desktop | Not wired. The lift exists only in the engine's TIFF writer; the desktop's Develop works from the linear master with its own recipe, so a render toggle would change the exported TIFF and not what Develop shows. Wiring it needs the body curve in the edit recipe; the owner has not approved the look. | ARGUED from `edit-workspace.rs` `open` (loads `master.tiff` and its baked recipe). |
+
+The Pi runs controller `fb685b6c…` with bridge `4e8340f8…` (2026-11-29; backup of the
+original `/root/strehl-before-impl-1795952165`, the older backups of this work deleted).
+Camera and light off, managed power on, shutter 2.5 s, f/5.6, four shots, error correction
+off as found; plan marks 57,300 and 57,454 at step 14, no highlight groups (the next
+calibration sets the plan).
 
 ## Owed
 
-- **Timings (held while the owner may be gaming):** the closing old-controller arm of
-  H1/H2 (needs a rollback and a reinstall); U63's calibration and real-window runs;
-  highlight fusion on/off (P3b).
-- **Install:** the owner's desktop (the owner said yes; done at the end of the session).
+- **N11 speed:** about 1.1 to 1.5 s of render per refused group remains in the assembly's
+  arithmetic (stencils, two robustness passes); the owner accepts it or it is optimized
+  before `refused` could be a default. N11's own owed items: the 2026-11-28 harness arm, a
+  field plausibility cap, the clean-stack half-stack difference, a second subject.
+- **Highlight fusion's cost** (P3b): about 60 % of a GPU render on a stack with highlight
+  groups; measured, not optimized.
+- **N4** at f/22 does not do what it was for; a less stopped-down sweep (f/11 to f/16) or the
+  base band alone are the next trials (its record).
+- **Q47** in the desktop needs the body curve in the edit recipe, and the owner's look.
 - H22b's real cause. ARGUED from reading the current code (not reproduced): the host
   answers 200 only after a worker command is queued with no other pending, plan
   commands check both revisions, and the desktop sends error correction and positions
