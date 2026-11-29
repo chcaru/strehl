@@ -1380,11 +1380,15 @@ impl CaptureWorkspace {
                     subject_depth: self.auto_subject.depth_range(),
                     stillness: (self.stillness.stage(), self.stillness.line(Instant::now())),
                     proof_picture: (self.proof_picture.running(), self.proof_picture.line()),
+                    guide_frames: self.guide_frames.line(),
                     switches: Switches {
                         check: self.follow_enabled,
                         retake: s.host.error_correction,
                         stack_when_done: self.stack_when_done,
                         power_down: s.host.power.as_ref().map(|p| p.manage_stack),
+                        guide_frames: (s.host.capabilities.aperture
+                            && s.host.capabilities.survey_kind)
+                            .then_some(self.guide_frames_on),
                     },
                     engine: self.engine.is_some(),
                     subjects: &self.station.subjects,
@@ -1822,11 +1826,12 @@ impl CaptureWorkspace {
             PlanIntent::SetStackWhenDone(on) => self.stack_when_done = on,
             PlanIntent::SetPowerDown(on) => self.command(s, Command::PowerPlan { enabled: on }),
             PlanIntent::Start => {
-                if preflight::start_blockers(s, self).is_empty() {
-                    self.drop_survey_run();
-                    self.command(s, Command::Start {});
+                if preflight::start_blockers(s, self).is_empty() && !self.guide_frames.running() {
+                    let result = self.start_capture(s);
+                    self.record(result);
                 }
             }
+            PlanIntent::SetGuideFrames(on) => self.guide_frames_on = on,
             PlanIntent::Schedule => self.schedule_ui.open(s),
             PlanIntent::OpenSettings => self.station.settings_open = true,
             PlanIntent::Fix(fix) => self.apply_fix(s, fix),

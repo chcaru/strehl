@@ -127,6 +127,14 @@ pub(crate) enum AgentCommand {
     /// developed for the canvas; the camera's shots, aperture and shutter are
     /// put back and the RAW is deleted (`capture.tools.proof_picture`).
     ProofPicture {},
+    /// The capture's Start, as the owner's button (its preflight); with
+    /// `guide_frames`, single f/22 frames across the range are taken before
+    /// the stack and after it, kept in the stack's `guide/` folder
+    /// (`capture.tools.guide_frames`). Moves the lens and takes RAWs.
+    StartCapture {
+        #[serde(default)]
+        guide_frames: bool,
+    },
     /// Stop the calibration pass or the step calibration; what was measured
     /// stays.
     StopCalibration {},

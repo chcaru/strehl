@@ -245,6 +245,10 @@ impl Session {
             // `pixel_shift_interval` and `exposure.pixel_shift_interval_options`
             // (H26).
             "pixel_shift_interval": true,
+            // `start` with `keep_power_on`: with "manage power" on, the rig
+            // is still woken but left on after the stack, for the desktop's
+            // guide frames after it (N3/N4); the desktop powers it down.
+            "start_keep_power": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -685,7 +689,7 @@ impl Session {
                         }
                         c.plan.subject = subject;
                     }
-                    Command::Start {} => {
+                    Command::Start { keep_power_on } => {
                         ensure!(c.start_set && c.end_set, "Mark both focus bounds first");
                         c.plan.validate()?;
                         within_travel(&s.lens_travel, &c.plan, &c.plan.positions()?)?;
@@ -694,7 +698,7 @@ impl Session {
                             plan: c.plan.clone(),
                             root: c.root.clone(),
                             positions: None,
-                            keep_power_on: false,
+                            keep_power_on,
                             kind: PositionsKind::Positions,
                             shutters: None,
                         });
@@ -960,7 +964,14 @@ pub enum Command {
     Roi {
         roi: Roi,
     },
-    Start {},
+    Start {
+        /// With "manage power" on, still wake the camera and light but leave
+        /// them on after the stack (guide frames follow it). Omitted when
+        /// false, so older controllers accept an ordinary start; send it only
+        /// to a controller whose state has `capabilities.start_keep_power`.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        keep_power_on: bool,
+    },
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {
         positions: Vec<u16>,
@@ -1095,6 +1106,32 @@ mod tests {
             shutters: None,
         };
         assert_eq!(serde_json::to_value(&kept).unwrap()["keep_power_on"], true);
+    }
+    /// Guide frames: an ordinary start serialises as before (an older
+    /// controller accepts it) and only a kept-power start names the field.
+    #[test]
+    fn start_keeps_power_only_when_asked_and_stays_compatible() {
+        let old: Command = serde_json::from_value(json!({"op":"start"})).unwrap();
+        assert!(matches!(
+            old,
+            Command::Start {
+                keep_power_on: false
+            }
+        ));
+        assert_eq!(
+            serde_json::to_value(Command::Start {
+                keep_power_on: false
+            })
+            .unwrap(),
+            json!({"op":"start"})
+        );
+        assert_eq!(
+            serde_json::to_value(Command::Start {
+                keep_power_on: true
+            })
+            .unwrap(),
+            json!({"op":"start","keep_power_on":true})
+        );
     }
     /// H2: the test kind is additive. Old requests (no `kind`) still parse as
     /// an ordinary burst, an ordinary burst serialises without the field (so
@@ -1282,7 +1319,13 @@ mod tests {
             ))
             .unwrap();
         session
-            .dispatch(request(&session, "tiers-start", Command::Start {}))
+            .dispatch(request(
+                &session,
+                "tiers-start",
+                Command::Start {
+                    keep_power_on: false,
+                },
+            ))
             .unwrap();
         let done = until(&session, |s| {
             s.phase == Phase::Complete && !s.command_pending
@@ -1848,7 +1891,13 @@ mod tests {
             until(&session, |s| !s.command_pending && s.phase == Phase::Ready);
         }
         session
-            .dispatch(request(&session, "start-rt-01", Command::Start {}))
+            .dispatch(request(
+                &session,
+                "start-rt-01",
+                Command::Start {
+                    keep_power_on: false,
+                },
+            ))
             .unwrap();
         until(&session, |s| s.completed >= 2);
         session
@@ -2036,12 +2085,24 @@ mod tests {
                 .is_err()
         );
         assert_eq!(session.controls.lock().unwrap().plan, settings);
-        let start = request(&session, "start-run-01", Command::Start {});
+        let start = request(
+            &session,
+            "start-run-01",
+            Command::Start {
+                keep_power_on: false,
+            },
+        );
         session.dispatch(start.clone()).unwrap();
         assert!(session.dispatch(start).is_err());
         assert!(
             session
-                .dispatch(request(&session, "double-start", Command::Start {}))
+                .dispatch(request(
+                    &session,
+                    "double-start",
+                    Command::Start {
+                        keep_power_on: false
+                    }
+                ))
                 .is_err()
         );
         until(&session, |s| s.completed >= 1);

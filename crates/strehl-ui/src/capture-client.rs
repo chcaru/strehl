@@ -1240,14 +1240,30 @@ mod tests {
             ..Default::default()
         };
         s.set_state(json!({"camera_revision":7,"plan_revision":9,"sequence_id":4}));
-        let a = s.request(Command::Start {}).unwrap();
+        let a = s
+            .request(Command::Start {
+                keep_power_on: false,
+            })
+            .unwrap();
         s.set_state(json!({"camera_revision":8,"plan_revision":9,"sequence_id":4}));
         assert_eq!(a.camera_revision, 7);
         assert_eq!(a.plan_revision, 9);
         assert_eq!(a.sequence_id, 4);
-        assert_eq!(s.request(Command::Start {}).unwrap().camera_revision, 8);
+        assert_eq!(
+            s.request(Command::Start {
+                keep_power_on: false
+            })
+            .unwrap()
+            .camera_revision,
+            8
+        );
         s.online = false;
-        assert!(s.request(Command::Start {}).is_err());
+        assert!(
+            s.request(Command::Start {
+                keep_power_on: false
+            })
+            .is_err()
+        );
     }
     /// A state the desktop cannot read sends nothing: the typed state falls
     /// back to "disconnected" and every request names the problem.
@@ -1264,7 +1280,12 @@ mod tests {
         assert!(s.host_error.as_deref().unwrap().contains("cannot read"));
         assert!(!s.host.editable && s.host.camera_revision.is_none());
         assert_eq!(s.state["editable"], "yes", "the raw state passes through");
-        let error = s.request(Command::Start {}).unwrap_err().to_string();
+        let error = s
+            .request(Command::Start {
+                keep_power_on: false,
+            })
+            .unwrap_err()
+            .to_string();
         assert!(error.contains("cannot read"), "{error}");
         s.set_state(json!({"camera_revision":7,"plan_revision":9,"sequence_id":4,"editable":true}));
         assert!(s.host_error.is_none() && s.host.editable);

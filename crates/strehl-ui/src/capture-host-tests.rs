@@ -81,6 +81,7 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             lens_restore: true,
             aperture: true,
             sixteen_shot: true,
+            start_keep_power: true,
         }
     );
     assert_eq!(host.lens_restored, None, "not connected yet");
@@ -135,7 +136,13 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
     assert_eq!(host.initial_seconds, state["initial_seconds"].as_f64());
     assert_eq!(host.plan_error, None);
 
-    send(&session, "start-typed", Command::Start {});
+    send(
+        &session,
+        "start-typed",
+        Command::Start {
+            keep_power_on: false,
+        },
+    );
     let (state, host) = until(&session, |h| h.phase.capturing());
     // The approach may be under way: `starting`, read typed when sent.
     let mut sent = keys(&state);

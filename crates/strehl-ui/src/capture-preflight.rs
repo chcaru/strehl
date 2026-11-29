@@ -245,6 +245,13 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
                 },
                 None,
             ));
+        } else if ui.guide_frames.running() {
+            out.push(blocker(
+                C::NotEditable,
+                "Busy",
+                "Guide frames are being taken; the stack follows them",
+                None,
+            ));
         }
         if host.connected
             && let Some(problem) = host.exposure_problem()

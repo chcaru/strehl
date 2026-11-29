@@ -265,6 +265,8 @@ pub(crate) struct Capabilities {
     pub aperture: bool,
     /// `pixel_shift` takes 16 where offered; a capture at 16 is refused (H25).
     pub sixteen_shot: bool,
+    /// `start` with `keep_power_on` (guide frames after the stack).
+    pub start_keep_power: bool,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at

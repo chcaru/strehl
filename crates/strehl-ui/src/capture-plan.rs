@@ -94,6 +94,9 @@ pub(crate) struct Switches {
     pub stack_when_done: bool,
     /// "Manage power"; `None` without studio outlets.
     pub power_down: Option<bool>,
+    /// Guide frames before and after the stack (N3/N4); `None` from a host
+    /// that cannot set the aperture or take a survey run.
+    pub guide_frames: Option<bool>,
 }
 
 /// Everything the inspector shows.
@@ -111,6 +114,8 @@ pub(crate) struct PlanInputs<'a> {
     pub stillness: (&'static str, Option<String>),
     /// N1: whether a proof picture is being taken, and its line.
     pub proof_picture: (bool, Option<String>),
+    /// Guide frames (N3/N4): their line while taken and after.
+    pub guide_frames: Option<String>,
     /// Plan S4: the focus range the subject is sharp over (Auto's), offered
     /// as the bounds.
     pub subject_depth: Option<(u16, u16)>,
@@ -193,6 +198,8 @@ pub(crate) enum PlanIntent {
     SetMaxRetakes(u8),
     SetStackWhenDone(bool),
     SetPowerDown(bool),
+    /// Guide frames before and after the stack (N3/N4).
+    SetGuideFrames(bool),
     Start,
     Schedule,
     /// The connection, storage and past captures window.
@@ -2738,6 +2745,21 @@ fn after_step(
     let between = s.fresh() && !s.pending && !s.host.phase.active();
     step(ui, 0, true, palette, |ui| {
         style::text(ui, "While it runs, and after", 13.0, palette.ink);
+        if let Some(guide) = sw.guide_frames
+            && style::option(
+                ui,
+                guide,
+                "Guide frames before and after",
+                Some("f/22 across the range, about 3 min each; for guide alignment and tone"),
+                between,
+                palette,
+            )
+        {
+            out.push(PlanIntent::SetGuideFrames(!guide));
+        }
+        if let Some(line) = &inputs.guide_frames {
+            note(ui, line, palette);
+        }
         if style::option(
             ui,
             sw.check,

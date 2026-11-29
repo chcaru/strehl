@@ -85,7 +85,9 @@ fn plan_intents_send_the_hosts_commands() {
     ));
     assert!(matches!(
         sent(&mut ws, PlanIntent::Start),
-        Some(Command::Start {})
+        Some(Command::Start {
+            keep_power_on: false
+        })
     ));
     assert!(matches!(
         sent(&mut ws, PlanIntent::TestShot),
@@ -598,7 +600,9 @@ fn each_capture_names_its_subject_and_the_next_one_starts_unnamed() {
     ws.set_plan_subject(7, "Blue weevil");
     assert!(matches!(
         sent(&mut ws, PlanIntent::Start),
-        Some(Command::Start {})
+        Some(Command::Start {
+            keep_power_on: false
+        })
     ));
     // A new subject, named: the capture that starts takes the names.
     ws.clear_plan_subject();

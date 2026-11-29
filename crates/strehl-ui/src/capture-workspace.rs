@@ -36,6 +36,8 @@ pub(crate) mod follow;
 pub(crate) mod glance;
 #[path = "capture-guide.rs"]
 pub(crate) mod guide;
+#[path = "capture-guide-frames.rs"]
+pub(crate) mod guide_frames;
 #[path = "capture-live.rs"]
 pub(crate) mod live;
 #[path = "capture-measure.rs"]
@@ -130,6 +132,10 @@ pub(crate) struct CaptureWorkspace {
     test_shot: test_shot::TestShot,
     /// N1: the stopped-down proof picture.
     pub(crate) proof_picture: proof_picture::ProofPicture,
+    /// Guide frames before and after the stack (N3/N4): the owner's choice
+    /// for the next Start (off for each new desktop), and their stages.
+    pub(crate) guide_frames_on: bool,
+    pub(crate) guide_frames: guide_frames::GuideFrames,
     /// The ISO and shutter codes the test shot was taken at, for the
     /// exposure guidance.
     test_shot_exposure: Option<(u64, u64)>,
@@ -260,6 +266,8 @@ impl CaptureWorkspace {
             compact_confirm: false,
             test_shot: test_shot::TestShot::Idle,
             proof_picture: proof_picture::ProofPicture::Idle,
+            guide_frames_on: false,
+            guide_frames: guide_frames::GuideFrames::Idle,
             test_shot_exposure: None,
             connect_wait: None,
             connect_note: None,
@@ -711,6 +719,9 @@ impl CaptureWorkspace {
         }
         let mut send = |command| -> anyhow::Result<()> { connection.command(s.request(command)?) };
         if let Some(run) = self.proof_picture.poll(&s, now, &mut send) {
+            connection.mark_test_run(run);
+        }
+        if let Some(run) = self.guide_frames.poll(&s, now, &mut send) {
             connection.mark_test_run(run);
         }
         // The light's time on, and the lens where the camera connected.
@@ -2028,6 +2039,7 @@ impl CaptureWorkspace {
             "compact_estimate":self.compact_estimate.public(),
             "compact":self.compact_apply.public(),
             "test_shot":self.test_shot.public(now),"proof_picture":{"stage":self.proof_picture.stage(),"line":self.proof_picture.line()},
+            "guide_frames":{"on":self.guide_frames_on,"stage":self.guide_frames.stage(),"line":self.guide_frames.line()},
             "connect_wait":self.connect_wait.as_ref().map(|w| json!({"gives_up_seconds":w.gives_up_in(now).as_secs_f64()})),
             "connect_note":self.connect_note})
     }
@@ -3056,6 +3068,51 @@ impl CaptureWorkspace {
         let plan = proof_picture::plan(&s)?;
         self.proof_picture = proof_picture::ProofPicture::start(&plan);
         Ok(())
+    }
+    /// The owner's Start (preflight passed): the stack, or with guide
+    /// frames on, the sweep before it first; the stack follows that sweep
+    /// and the second sweep follows the stack.
+    pub(crate) fn start_capture(&mut self, s: &Snapshot) -> anyhow::Result<()> {
+        anyhow::ensure!(!self.guide_frames.running(), "Guide frames are being taken");
+        anyhow::ensure!(
+            !self.proof_picture.running(),
+            "A proof picture is being taken"
+        );
+        if self.guide_frames_on {
+            let plan = guide_frames::plan(s)?;
+            self.drop_survey_run();
+            self.guide_frames = guide_frames::GuideFrames::start(plan);
+        } else {
+            self.drop_survey_run();
+            self.command(
+                s,
+                Command::Start {
+                    keep_power_on: false,
+                },
+            );
+        }
+        Ok(())
+    }
+    /// The capture's Start for agents (`start_capture`): the owner's Start
+    /// with its preflight, guide frames as asked.
+    pub fn start_capture_for_agent(&mut self, guide_frames: bool) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        let blockers = preflight::start_blockers(&s, self);
+        anyhow::ensure!(
+            blockers.is_empty(),
+            "The capture cannot start: {}",
+            blockers
+                .iter()
+                .map(|b| b.sentence.as_str())
+                .collect::<Vec<_>>()
+                .join("; ")
+        );
+        self.guide_frames_on = guide_frames;
+        self.start_capture(&s)
     }
     /// Stops waiting for a test shot; a run still being written is not
     /// followed.

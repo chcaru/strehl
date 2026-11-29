@@ -297,6 +297,22 @@ shutter back even after a failure, develops the frame for the canvas and deletes
 RAW; `capture.tools.proof_picture` reports its `stage` and `line`. It needs a host
 with `capabilities.aperture`.
 
+`start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`); with
+`"guide_frames": true` it first takes guide frames: single frames at f/22 (the shutter
+that keeps the exposure, 30 s at most) every 36 plan steps across the marked range,
+ends included (at most 12), as a survey run, puts the camera's shots, aperture and
+shutter back, starts the stack, moves those frames into the stack's `guide/` folder
+once it exists, and takes the same frames again after the stack completes.
+`guide/guide.json` (schema `strehl-guide-v1`) lists each frame's file, focus position,
+`when` (`before`/`after`), f-number, ISO and shutter; each sweep's journal is kept
+beside them. With "power the rig down" on, the stack is started with the power kept
+on (`start` with `keep_power_on`, a host with `capabilities.start_keep_power`) and the
+light and camera are switched off after the second sweep. A failed first sweep starts
+no stack; a stack that does not complete gets no second sweep.
+`capture.tools.guide_frames` reports `on`, `stage` (`idle`, `before`, `stack`,
+`after`, `done`, `failed`) and `line`. The plan's "Guide frames before and after"
+option is the owner's switch for the next Start (off in each new desktop).
+
 `calibrate_step` (with the start and end marked and the camera idle) takes
 single RAWs across the marked range and measures how far detail stays sharp: on a
 host with `exposure_tiers`, a survey at two shutters read by `strehl survey`
