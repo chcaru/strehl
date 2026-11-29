@@ -1363,226 +1363,590 @@ pub fn assemble(
     let clip = l.clip();
     let bands = h.div_ceil(TILE);
     let tiles_x = w.div_ceil(TILE);
-    let interior = |x0: usize, y0: usize| {
-        x0 >= reach && x0 + TILE + reach <= w && y0 >= reach && y0 + TILE + reach <= h
+    // Every read below is of this copy of the members' samples as they
+    // were, so the rebuilt values are written in place in any order and the
+    // strips run in parallel (the copy is the frame's size per member; at
+    // most ASSEMBLY_SLOTS groups hold one at a time).
+    let _slot = AssemblySlot::take();
+    let snap = {
+        let views: Vec<&[u16]> = bufs.iter().map(|b| &**b).collect();
+        Snap::take(&views[..members], l)
     };
-    // Stencils shared by the tiles of a block whose weights are all 1, by
-    // block row (a band lies in one block row: BLOCK is a multiple of TILE).
-    let ones = vec![1f32; members];
-    let block_row = |row: usize| -> Vec<BlockSet> {
+    let ctx = Ctx {
+        l,
+        srcs: &srcs,
+        grid: &grid,
+        rtx,
+        rty,
+        reach,
+        clip,
+        params,
+        snap: &snap,
+        tiles_x,
+        bands,
+    };
+    // Strips of whole block rows, each with its own rolling window of green.
+    let strips: Vec<(usize, usize)> = (0..bands)
+        .step_by(STRIP_BANDS)
+        .map(|s| (s, (s + STRIP_BANDS).min(bands)))
+        .collect();
+    // Each target's buffer cut where the next strip's writes begin, so each
+    // strip owns the rows it writes (target `j` writes rows `oy` below).
+    let mut owned: Vec<Vec<(usize, &mut [u16])>> = Vec::with_capacity(4);
+    {
+        let mut by_index: Vec<Option<&mut [u16]>> =
+            bufs.iter_mut().map(|b| Some(&mut **b)).collect();
+        for (j, &(_, oy)) in OUTPUT_OFFSETS.iter().enumerate() {
+            let mut rest: &mut [u16] = by_index[targets[j]].take().expect("distinct targets");
+            let mut row0 = 0usize;
+            let mut parts = Vec::with_capacity(strips.len());
+            for i in 0..strips.len() {
+                if i + 1 == strips.len() {
+                    parts.push((row0, std::mem::take(&mut rest)));
+                    break;
+                }
+                let next = (l.ay as isize + (strips[i + 1].0 * TILE) as isize + oy) as usize;
+                let (a, b) = std::mem::take(&mut rest).split_at_mut((next - row0) * l.stride);
+                parts.push((row0, a));
+                rest = b;
+                row0 = next;
+            }
+            owned.push(parts);
+        }
+    }
+    let mut per_strip: Vec<[(usize, &mut [u16]); 4]> = Vec::with_capacity(strips.len());
+    {
+        let mut columns: Vec<std::vec::IntoIter<(usize, &mut [u16])>> =
+            owned.into_iter().map(|v| v.into_iter()).collect();
+        for _ in 0..strips.len() {
+            per_strip.push(std::array::from_fn(|j| {
+                columns[j].next().expect("one part per strip")
+            }));
+        }
+    }
+    let results: Vec<StripStats> = strips
+        .into_par_iter()
+        .zip(per_strip)
+        .map(|((s0, s1), outs)| run_strip(&ctx, s0, s1, outs))
+        .collect();
+    // The statistics in the order one pass top to bottom adds them.
+    let (mut gsq, mut gsites) = (0f64, 0u64);
+    let (mut rsq, mut bsq, mut csites, mut clipped) = (0f64, 0f64, 0u64, 0u64);
+    for r in &results {
+        for &(sq, n) in &r.green {
+            gsq += sq;
+            gsites += n;
+        }
+        for band in &r.colour {
+            for &(rq, bq, n, nc) in band {
+                rsq += rq;
+                bsq += bq;
+                csites += n;
+                clipped += nc;
+            }
+        }
+    }
+    out.green_factor = gsq / gsites.max(1) as f64;
+    out.red_factor = rsq / csites.max(1) as f64;
+    out.blue_factor = bsq / csites.max(1) as f64;
+    out.clipped = clipped;
+    out.sites = csites;
+    out
+}
+
+/// Bands per strip: one block row, so a strip builds the block stencils of
+/// its own row and the next.
+const STRIP_BANDS: usize = BLOCK / TILE;
+
+/// Groups assembled at once in the process: each holds a copy of its
+/// members' samples, and one alone already uses every core.
+const ASSEMBLY_SLOTS: usize = 2;
+
+/// One of [`ASSEMBLY_SLOTS`], held for an assembly.
+struct AssemblySlot;
+
+fn slots() -> &'static (Mutex<usize>, std::sync::Condvar) {
+    static SLOTS: OnceLock<(Mutex<usize>, std::sync::Condvar)> = OnceLock::new();
+    SLOTS.get_or_init(|| (Mutex::new(0), std::sync::Condvar::new()))
+}
+
+impl AssemblySlot {
+    fn take() -> Self {
+        let (m, cv) = slots();
+        let mut n = m.lock().unwrap();
+        while *n >= ASSEMBLY_SLOTS {
+            n = cv.wait(n).unwrap();
+        }
+        *n += 1;
+        Self
+    }
+}
+
+impl Drop for AssemblySlot {
+    fn drop(&mut self) {
+        let (m, cv) = slots();
+        *m.lock().unwrap() -= 1;
+        cv.notify_one();
+    }
+}
+
+/// The members' samples by colour, two to a row each: `g` the greens and
+/// `c` the reds (even rows) and blues (odd rows), at `y * w2 + x / 2` in
+/// active coordinates. A stencil's taps of one colour then read runs of
+/// consecutive values for the sites of one parity.
+struct Snap {
+    w2: usize,
+    g: Vec<Vec<u16>>,
+    c: Vec<Vec<u16>>,
+}
+
+impl Snap {
+    fn take(views: &[&[u16]], l: &Layout) -> Self {
+        let w2 = l.w.div_ceil(2);
+        let split = |v: &[u16]| -> (Vec<u16>, Vec<u16>) {
+            let mut g = vec![0u16; l.h * w2];
+            let mut c = vec![0u16; l.h * w2];
+            g.par_chunks_mut(w2)
+                .zip(c.par_chunks_mut(w2))
+                .enumerate()
+                .for_each(|(y, (gr, cr))| {
+                    let i0 = l.index(0, y as isize);
+                    let row = &v[i0..i0 + l.w];
+                    // Row parity decides which column parity is green.
+                    let (gp, cp) = if y % 2 == 0 { (1, 0) } else { (0, 1) };
+                    for (i, s) in gr.iter_mut().enumerate() {
+                        if let Some(&x) = row.get(2 * i + gp) {
+                            *s = x;
+                        }
+                    }
+                    for (i, s) in cr.iter_mut().enumerate() {
+                        if let Some(&x) = row.get(2 * i + cp) {
+                            *s = x;
+                        }
+                    }
+                });
+            (g, c)
+        };
+        let (g, c) = views.par_iter().map(|v| split(v)).unzip();
+        Self { w2, g, c }
+    }
+
+    /// Member `k`'s sample at active `(x, y)` (inside the active area).
+    #[inline]
+    fn at(&self, k: usize, x: isize, y: isize) -> u16 {
+        let i = y as usize * self.w2 + (x as usize >> 1);
+        if (x + y) & 1 == 1 {
+            self.g[k][i]
+        } else {
+            self.c[k][i]
+        }
+    }
+}
+
+/// What every strip reads.
+struct Ctx<'a> {
+    l: &'a Layout,
+    srcs: &'a [Option<Src>],
+    grid: &'a [Vec<f32>],
+    rtx: usize,
+    rty: usize,
+    reach: usize,
+    clip: f32,
+    params: &'a Params,
+    snap: &'a Snap,
+    tiles_x: usize,
+    bands: usize,
+}
+
+impl Ctx<'_> {
+    fn interior(&self, x0: usize, y0: usize) -> bool {
+        let (w, h, r) = (self.l.w, self.l.h, self.reach);
+        x0 >= r && x0 + TILE + r <= w && y0 >= r && y0 + TILE + r <= h
+    }
+
+    /// The stencils of block row `row`, every member at weight 1.
+    fn block_row(&self, row: usize) -> Vec<BlockSet> {
+        let (w, h) = (self.l.w, self.l.h);
+        let ones = vec![1f32; self.srcs.len()];
         (0..w.div_ceil(BLOCK))
             .into_par_iter()
             .map(|bx| {
                 let (x0, y0) = (bx * BLOCK, row * BLOCK);
                 let c = block_centre(x0, y0, w, h);
-                [0, 1, 2]
-                    .map(|colour| tile_stencils(&srcs, &ones, colour, x0, y0, c, params, l.stride))
+                [0, 1, 2].map(|colour| {
+                    tile_stencils(
+                        self.srcs,
+                        &ones,
+                        colour,
+                        x0,
+                        y0,
+                        c,
+                        self.params,
+                        self.l.stride,
+                    )
+                })
             })
             .collect()
-    };
-    let mut cache: HashMap<usize, Vec<BlockSet>> = HashMap::new();
-    let need = |cache: &mut HashMap<usize, Vec<BlockSet>>, band: usize| {
+    }
+
+    fn need(&self, cache: &mut HashMap<usize, Vec<BlockSet>>, band: usize) {
         let row = band * TILE / BLOCK;
         if !cache.contains_key(&row) {
             cache.retain(|r, _| *r + 1 >= row);
-            cache.insert(row, block_row(row));
+            cache.insert(row, self.block_row(row));
         }
-    };
-    // Window row `r` holds image row `(b - 1) * TILE + r` while band `b` is
-    // done.
-    let mut gwin = vec![f32::NAN; 3 * TILE * w];
-    let green_band = |views: &[&[u16]],
-                      cache: &HashMap<usize, Vec<BlockSet>>,
-                      band: usize|
-     -> (Vec<f32>, f64, u64) {
+    }
+
+    /// The tiles of band row `y0` grouped as their stencils allow: a whole
+    /// block when every tile of it is interior and at weight 1 (they share
+    /// the block's cached stencils: `None`), else one tile at a time with its
+    /// members' weights. Per group: first column and width.
+    fn regions(&self, y0: usize) -> Vec<(usize, usize, Option<Vec<f32>>)> {
+        let w = self.l.w;
+        let per_block = BLOCK / TILE;
+        let mut out = Vec::new();
+        for bx in 0..w.div_ceil(BLOCK) {
+            let first = bx * per_block;
+            let last = ((bx + 1) * per_block).min(self.tiles_x);
+            let wts: Vec<Vec<f32>> = (first..last)
+                .map(|ti| {
+                    weights_at(
+                        self.grid,
+                        self.rtx,
+                        self.rty,
+                        (ti * TILE + TILE / 2) as f64,
+                        (y0 + TILE / 2) as f64,
+                    )
+                })
+                .collect();
+            let shared = wts.iter().all(|v| v.iter().all(|x| *x == 1.0))
+                && (first..last).all(|ti| self.interior(ti * TILE, y0));
+            if shared {
+                let x0 = first * TILE;
+                out.push((x0, (last * TILE).min(w) - x0, None));
+            } else {
+                for (ti, wv) in (first..last).zip(wts) {
+                    let x0 = ti * TILE;
+                    out.push((x0, TILE.min(w - x0), Some(wv)));
+                }
+            }
+        }
+        out
+    }
+
+    /// A region's stencils of `colour`: its block's, or its one tile's.
+    fn region_stencils<'c>(
+        &self,
+        cache: &'c HashMap<usize, Vec<BlockSet>>,
+        colour: usize,
+        x0: usize,
+        y0: usize,
+        wts: &Option<Vec<f32>>,
+    ) -> std::borrow::Cow<'c, [Stencil; 4]> {
+        match wts {
+            None => std::borrow::Cow::Borrowed(&cache[&(y0 / BLOCK)][x0 / BLOCK][colour]),
+            Some(wv) => stencils_for(
+                cache,
+                self.srcs,
+                wv,
+                colour,
+                (x0, y0),
+                (self.l.w, self.l.h),
+                self.params,
+                self.l.stride,
+            ),
+        }
+    }
+
+    /// Green over band `band`'s rows (`TILE * w`, NaN past the frame), the
+    /// sum of its sites' `sum c^2` and their count.
+    fn green_band(
+        &self,
+        cache: &HashMap<usize, Vec<BlockSet>>,
+        band: usize,
+    ) -> (Vec<f32>, f64, u64) {
+        let l = self.l;
+        let (w, h) = (l.w, l.h);
         let y0 = band * TILE;
         let rows = TILE.min(h - y0);
-        let tiles: Vec<(Vec<f32>, f64, u64)> = (0..tiles_x)
+        type Part = (usize, usize, Vec<f32>, Vec<(f64, u64)>);
+        let parts: Vec<Part> = self
+            .regions(y0)
             .into_par_iter()
-            .map(|ti| {
-                let x0 = ti * TILE;
-                let cols = TILE.min(w - x0);
-                let wts = weights_at(
-                    &grid,
-                    rtx,
-                    rty,
-                    (x0 + TILE / 2) as f64,
-                    (y0 + TILE / 2) as f64,
-                );
-                let st = stencils_for(cache, &srcs, &wts, 1, (x0, y0), (w, h), params, l.stride);
-                let inner = interior(x0, y0);
-                let mut vals = vec![f32::NAN; rows * cols];
-                let mut sq = 0f64;
-                let mut sites = 0u64;
-                for yy in 0..rows {
-                    let y = (y0 + yy) as isize;
-                    for xx in 0..cols {
-                        let x = (x0 + xx) as isize;
-                        let s = &st[(yy % 2) * 2 + xx % 2];
-                        let mut acc = 0f32;
-                        let mut nan = s.taps.is_empty();
-                        if inner {
-                            let base = l.index(x, y) as isize;
-                            for t in &s.taps {
-                                let v = f32::from(views[t.k][(base + t.off) as usize]) - l.black;
-                                if !(v < clip) {
-                                    if t.sig {
-                                        nan = true;
-                                        break;
-                                    }
-                                    continue;
-                                }
-                                acc += t.c * v;
-                            }
-                        } else {
-                            for t in &s.taps {
-                                let i = l.index(reflect(x + t.dx, w), reflect(y + t.dy, h));
-                                let v = f32::from(views[t.k][i]) - l.black;
-                                if !(v < clip) {
-                                    if t.sig {
-                                        nan = true;
-                                        break;
-                                    }
-                                    continue;
-                                }
-                                acc += t.c * v;
-                            }
-                        }
-                        vals[yy * cols + xx] = if nan { f32::NAN } else { acc * l.wb[1] };
-                        sq += f64::from(s.sq);
-                        sites += 1;
-                    }
-                }
-                (vals, sq, sites)
+            .map(|(x0, cols, wts)| {
+                let st = self.region_stencils(cache, 1, x0, y0, &wts);
+                let inner = wts.is_none() || self.interior(x0, y0);
+                let (vals, tiles) = self.green_region(&st, x0, cols, y0, rows, inner);
+                (x0, cols, vals, tiles)
             })
             .collect();
         let mut rowsv = vec![f32::NAN; TILE * w];
         let (mut sq, mut sites) = (0f64, 0u64);
-        for (ti, (vals, s, n)) in tiles.into_iter().enumerate() {
-            let x0 = ti * TILE;
-            let cols = TILE.min(w - x0);
+        for (x0, cols, vals, tiles) in parts {
             for yy in 0..rows {
                 rowsv[yy * w + x0..yy * w + x0 + cols]
                     .copy_from_slice(&vals[yy * cols..(yy + 1) * cols]);
             }
-            sq += s;
-            sites += n;
+            for (s, n) in tiles {
+                sq += s;
+                sites += n;
+            }
         }
         (rowsv, sq, sites)
+    }
+
+    /// Green over one region (`rows x cols` from `(x0, y0)`), and per tile of
+    /// it, in order, its sites' `sum c^2` and count (each tile summed from
+    /// zero, row by row, as one tile at a time sums it).
+    fn green_region(
+        &self,
+        st: &[Stencil; 4],
+        x0: usize,
+        cols: usize,
+        y0: usize,
+        rows: usize,
+        inner: bool,
+    ) -> (Vec<f32>, Vec<(f64, u64)>) {
+        let l = self.l;
+        let (w, h) = (l.w, l.h);
+        let (clip, black, wb) = (self.clip, l.black, l.wb[1]);
+        let snap = self.snap;
+        let mut vals = vec![f32::NAN; rows * cols];
+        if inner {
+            // Per row and column parity, tap by tap over that parity's
+            // sites: each site adds its taps in the stencil's order, as one
+            // site at a time would, so the sums are the same.
+            let mut acc = [0f32; BLOCK / 2];
+            let mut nan = [false; BLOCK / 2];
+            for yy in 0..rows {
+                let y = (y0 + yy) as isize;
+                for px in 0..2 {
+                    let n = (cols + 1 - px) / 2;
+                    let s = &st[(yy % 2) * 2 + px];
+                    let (acc, nan) = (&mut acc[..n], &mut nan[..n]);
+                    acc.fill(0.0);
+                    nan.fill(s.taps.is_empty());
+                    for t in &s.taps {
+                        let x = (x0 + px) as isize + t.dx;
+                        let i = (y + t.dy) as usize * snap.w2 + (x as usize >> 1);
+                        let src = &snap.g[t.k][i..i + n];
+                        let (c, sig) = (t.c, t.sig);
+                        for ((a, z), &v) in acc.iter_mut().zip(nan.iter_mut()).zip(src) {
+                            let v = f32::from(v) - black;
+                            let ok = v < clip;
+                            *a += if ok { c * v } else { 0.0 };
+                            *z |= !ok & sig;
+                        }
+                    }
+                    for i in 0..n {
+                        vals[yy * cols + px + 2 * i] = if nan[i] { f32::NAN } else { acc[i] * wb };
+                    }
+                }
+            }
+        } else {
+            for yy in 0..rows {
+                let y = (y0 + yy) as isize;
+                for xx in 0..cols {
+                    let x = (x0 + xx) as isize;
+                    let s = &st[(yy % 2) * 2 + xx % 2];
+                    let mut acc = 0f32;
+                    let mut nan = s.taps.is_empty();
+                    for t in &s.taps {
+                        let v = f32::from(snap.at(t.k, reflect(x + t.dx, w), reflect(y + t.dy, h)))
+                            - black;
+                        if !(v < clip) {
+                            if t.sig {
+                                nan = true;
+                                break;
+                            }
+                            continue;
+                        }
+                        acc += t.c * v;
+                    }
+                    vals[yy * cols + xx] = if nan { f32::NAN } else { acc * wb };
+                }
+            }
+        }
+        let tiles = (0..cols.div_ceil(TILE))
+            .map(|tt| {
+                let tcols = TILE.min(cols - tt * TILE);
+                let mut sq = 0f64;
+                let mut sites = 0u64;
+                for yy in 0..rows {
+                    for xx in 0..tcols {
+                        sq += f64::from(st[(yy % 2) * 2 + xx % 2].sq);
+                        sites += 1;
+                    }
+                }
+                (sq, sites)
+            })
+            .collect();
+        (vals, tiles)
+    }
+}
+
+/// A strip's statistics: per band of it, green's `(sum c^2, sites)` and per
+/// tile red's and blue's `sum c^2`, the sites and those clipped.
+struct StripStats {
+    green: Vec<(f64, u64)>,
+    colour: Vec<Vec<(f64, f64, u64, u64)>>,
+}
+
+/// One member's colour differences and plain colours over a band's rows,
+/// at its red and blue photosites (`(y - qa) * w2 + x / 2`); NaN where the
+/// sample is pinned.
+struct DPlane {
+    qa: isize,
+    rows: usize,
+    d: Vec<f32>,
+    p: Vec<f32>,
+}
+
+/// Bands `s0..s1`: green into a window of three bands, then red and blue,
+/// each band written into `outs` (target `j`'s rows from buffer row
+/// `outs[j].0`) as soon as it is done.
+fn run_strip(
+    ctx: &Ctx<'_>,
+    s0: usize,
+    s1: usize,
+    mut outs: [(usize, &mut [u16]); 4],
+) -> StripStats {
+    let l = ctx.l;
+    let (w, h) = (l.w, l.h);
+    let srcs = ctx.srcs;
+    let clip = ctx.clip;
+    let w2 = ctx.snap.w2;
+    let mut cache: HashMap<usize, Vec<BlockSet>> = HashMap::new();
+    let mut stats = StripStats {
+        green: Vec::new(),
+        colour: Vec::new(),
     };
-    let (mut gsq, mut gsites) = (0f64, 0u64);
-    {
-        let views: Vec<&[u16]> = bufs.iter().map(|b| &**b).collect();
-        for band in 0..2.min(bands) {
-            need(&mut cache, band);
-            let (rows, sq, n) = green_band(&views[..members], &cache, band);
-            gwin[(band + 1) * TILE * w..(band + 2) * TILE * w].copy_from_slice(&rows);
-            gsq += sq;
-            gsites += n;
+    // Window slot `i` holds band `b - 1 + i` while band `b` is done.
+    let mut gwin = vec![f32::NAN; 3 * TILE * w];
+    for (slot, band) in [
+        (0usize, s0.checked_sub(1)),
+        (1, Some(s0)),
+        (2, Some(s0 + 1)),
+    ] {
+        let Some(band) = band.filter(|b| *b < ctx.bands) else {
+            continue;
+        };
+        ctx.need(&mut cache, band);
+        let (rows, sq, n) = ctx.green_band(&cache, band);
+        gwin[slot * TILE * w..(slot + 1) * TILE * w].copy_from_slice(&rows);
+        if band >= s0 && band < s1 {
+            stats.green.push((sq, n));
         }
     }
-    // A site whose stencil leans on a pinned sample is written pinned; a
-    // computed value stays under the pin, so no consumer reads it as one.
-    let clip_u16 = CONTAINER_MAX_DN;
-    let top = f32::from(CONTAINER_MAX_DN - 3);
-    // One band's output: per tile, its origin and size and, per virtual
-    // member, each site's value.
-    type BandOut = Vec<(usize, usize, usize, usize, [Vec<u16>; 4])>;
-    let mut pending: Option<BandOut> = None;
-    let (mut rsq, mut bsq, mut csites, mut clipped) = (0f64, 0f64, 0u64, 0u64);
-    let write = |bufs: &mut [&mut [u16]], band: BandOut| {
-        for (x0, y0, cols, rows, vals) in band {
-            for (j, (ox, oy)) in OUTPUT_OFFSETS.iter().enumerate() {
-                let dst = &mut *bufs[targets[j]];
-                for yy in 0..rows {
-                    let i0 = l.index((x0 as isize) + ox, (y0 + yy) as isize + oy);
-                    dst[i0..i0 + cols].copy_from_slice(&vals[j][yy * cols..(yy + 1) * cols]);
-                }
-            }
-        }
-    };
-    for b in 0..bands {
+    for b in s0..s1 {
         let y0 = b * TILE;
         let rows = TILE.min(h - y0);
-        let band_out: BandOut = {
-            let views: Vec<&[u16]> = bufs.iter().map(|bb| &**bb).collect();
-            let views = &views[..members];
-            if b > 0 {
-                gwin.copy_within(TILE * w.., 0);
-                if b + 1 < bands {
-                    need(&mut cache, b + 1);
-                    let (r, sq, n) = green_band(views, &cache, b + 1);
-                    gwin[2 * TILE * w..].copy_from_slice(&r);
-                    gsq += sq;
-                    gsites += n;
-                } else {
-                    gwin[2 * TILE * w..].fill(f32::NAN);
+        if b > s0 {
+            gwin.copy_within(TILE * w.., 0);
+            if b + 1 < ctx.bands {
+                ctx.need(&mut cache, b + 1);
+                let (r, sq, n) = ctx.green_band(&cache, b + 1);
+                gwin[2 * TILE * w..].copy_from_slice(&r);
+                if b + 1 < s1 {
+                    stats.green.push((sq, n));
                 }
+            } else {
+                gwin[2 * TILE * w..].fill(f32::NAN);
             }
-            let wrow_lo = (b as isize - 1) * TILE as isize;
-            let g_at = |x: isize, y: isize| -> f32 {
-                let yc = y.clamp(0, h as isize - 1).clamp(
-                    wrow_lo.max(0),
-                    (wrow_lo + 3 * TILE as isize - 1).min(h as isize - 1),
-                );
-                let xc = x.clamp(0, w as isize - 1);
-                gwin[((yc - wrow_lo) as usize) * w + xc as usize]
-            };
-            // Rows `win_lo..=win_hi` of the window hold green (a bilinear read
-            // at `gy` needs rows `gy` and `gy + 1`).
-            let win_lo = wrow_lo.max(0);
-            let win_hi = (wrow_lo + 3 * TILE as isize - 1).min(h as isize - 1);
-            // Each member's red and blue photosites over the rows this band
-            // reads: the colour difference (the sample less the rebuilt green
-            // at its scene point) and the plain sample, gain-corrected and
-            // white-balanced. A pinned sample is NaN in both; a pinned green
-            // makes only the difference NaN, so the colour falls back to its
-            // own samples there (each colour is pinned on its own samples).
-            type Plane = Vec<[f32; 2]>;
-            let dplanes: Vec<Option<(isize, Plane)>> = srcs
-                .iter()
-                .enumerate()
-                .map(|(k, s)| {
-                    let s = (*s)?;
-                    // The band's rows of this member, over its field.
-                    let ys = [0.0, w as f64]
-                        .map(|x| [y0 as f64, (y0 + rows) as f64].map(|y| s.at(x, y).shift[1]));
-                    let lo = ys.iter().flatten().copied().fold(f64::INFINITY, f64::min);
-                    let hi = ys
-                        .iter()
-                        .flatten()
-                        .copied()
-                        .fold(f64::NEG_INFINITY, f64::max);
-                    let qa = (y0 as isize + lo.floor() as isize - 3).clamp(0, h as isize - 1);
-                    let qb =
-                        ((y0 + rows) as isize + hi.floor() as isize + 3).clamp(0, h as isize - 1);
-                    let n = (qb - qa + 1) as usize;
-                    let mut d = vec![[f32::NAN; 2]; n * w];
-                    d.par_chunks_mut(w).enumerate().for_each(|(r, row)| {
+        }
+        let wrow_lo = (b as isize - 1) * TILE as isize;
+        let g_at = |x: isize, y: isize| -> f32 {
+            let yc = y.clamp(0, h as isize - 1).clamp(
+                wrow_lo.max(0),
+                (wrow_lo + 3 * TILE as isize - 1).min(h as isize - 1),
+            );
+            let xc = x.clamp(0, w as isize - 1);
+            gwin[((yc - wrow_lo) as usize) * w + xc as usize]
+        };
+        let win_lo = wrow_lo.max(0);
+        let win_hi = (wrow_lo + 3 * TILE as isize - 1).min(h as isize - 1);
+        // Each member's red and blue photosites over the rows this band
+        // reads: the colour difference (the sample less the rebuilt green at
+        // its scene point) and the plain sample, gain-corrected and
+        // white-balanced. A pinned sample is NaN in both; a pinned green
+        // makes only the difference NaN.
+        let dplanes: Vec<Option<DPlane>> = srcs
+            .par_iter()
+            .enumerate()
+            .map(|(k, s)| {
+                let s = (*s)?;
+                let ys = [0.0, w as f64]
+                    .map(|x| [y0 as f64, (y0 + rows) as f64].map(|y| s.at(x, y).shift[1]));
+                let lo = ys.iter().flatten().copied().fold(f64::INFINITY, f64::min);
+                let hi = ys
+                    .iter()
+                    .flatten()
+                    .copied()
+                    .fold(f64::NEG_INFINITY, f64::max);
+                let qa = (y0 as isize + lo.floor() as isize - 3).clamp(0, h as isize - 1);
+                let qb = ((y0 + rows) as isize + hi.floor() as isize + 3).clamp(0, h as isize - 1);
+                let n = (qb - qa + 1) as usize;
+                let mut d = vec![f32::NAN; n * w2];
+                let mut p = vec![f32::NAN; n * w2];
+                d.par_chunks_mut(w2)
+                    .zip(p.par_chunks_mut(w2))
+                    .enumerate()
+                    .for_each(|(r, (drow, prow))| {
                         let qy = qa + r as isize;
                         let mut qx = qy.rem_euclid(2);
-                        // Bilinear position of a photosite's scene point,
-                        // the member placed as at its block's centre.
-                        let mut seg = usize::MAX;
-                        let (mut ix, mut iy, mut fx, mut fy2) = (0isize, 0isize, 0f32, 0f32);
                         let scene_y = (qy as f64 - s.shift[1]).clamp(0.0, (h - 1) as f64) as usize;
-                        // Red or blue: the even columns of even rows (red)
-                        // and the odd columns of odd rows (blue).
+                        // Block by block: the member's placement is that of
+                        // the block's centre, so within a block the scene
+                        // point's offset and weights are constant and, away
+                        // from the window's and frame's edges, the loop reads
+                        // consecutive values without a clamp.
+                        let c = cfa_colour(qx, qy);
+                        let wbc = l.wb[c];
+                        let crow = &ctx.snap.c[k][qy as usize * w2..(qy as usize + 1) * w2];
                         while (qx as usize) < w {
-                            if qx as usize / BLOCK != seg {
-                                seg = qx as usize / BLOCK;
-                                let c = block_centre(seg * BLOCK, scene_y, w, h);
-                                let here = s.at(c.0, c.1);
-                                let (px0, py0) = (-here.shift[0], -here.shift[1]);
-                                let (fxx, fyy) = (px0.floor(), py0.floor());
-                                fx = (px0 - fxx) as f32;
-                                fy2 = (py0 - fyy) as f32;
-                                ix = fxx as isize;
-                                iy = fyy as isize;
+                            let seg = qx as usize / BLOCK;
+                            let cb = block_centre(seg * BLOCK, scene_y, w, h);
+                            let here = s.at(cb.0, cb.1);
+                            let (px0, py0) = (-here.shift[0], -here.shift[1]);
+                            let (fxx, fyy) = (px0.floor(), py0.floor());
+                            let fx = (px0 - fxx) as f32;
+                            let fy2 = (py0 - fyy) as f32;
+                            let ix = fxx as isize;
+                            let iy = fyy as isize;
+                            let end = ((seg + 1) * BLOCK).min(w) as isize;
+                            let n = ((end - qx + 1) / 2) as usize;
+                            let last = qx + 2 * (n as isize - 1);
+                            let gy = qy + iy;
+                            let fast = gy >= win_lo
+                                && gy < win_hi
+                                && qx + ix >= 0
+                                && last + ix + 1 < w as isize;
+                            let i0 = qx as usize >> 1;
+                            if fast {
+                                let base = (gy - wrow_lo) as usize * w + (qx + ix) as usize;
+                                let r0 = &gwin[base..base + 2 * n];
+                                let r1 = &gwin[base + w..base + w + 2 * n];
+                                let src = &crow[i0..i0 + n];
+                                let (dd, pp) = (&mut drow[i0..i0 + n], &mut prow[i0..i0 + n]);
+                                for (((dv, pv), &raw), (a, b)) in
+                                    dd.iter_mut().zip(pp.iter_mut()).zip(src).zip(
+                                        r0.as_chunks::<2>().0.iter().zip(r1.as_chunks::<2>().0),
+                                    )
+                                {
+                                    let v = f32::from(raw) - l.black;
+                                    let top = a[0] * (1.0 - fx) + a[1] * fx;
+                                    let bottom = b[0] * (1.0 - fx) + b[1] * fx;
+                                    let g = top * (1.0 - fy2) + bottom * fy2;
+                                    let plain = wbc * v * s.inv;
+                                    let ok = v < clip;
+                                    *dv = if ok { plain - g } else { f32::NAN };
+                                    *pv = if ok { plain } else { f32::NAN };
+                                }
+                                qx = last + 2;
+                                continue;
                             }
-                            let c = cfa_colour(qx, qy);
-                            if c != 1 {
-                                let v = f32::from(views[k][l.index(qx, qy)]) - l.black;
+                            while qx < end {
+                                let v = f32::from(crow[qx as usize >> 1]) - l.black;
                                 if v < clip {
                                     let (gx, gy) = (qx + ix, qy + iy);
                                     let (g00, g10, g01, g11) = if gx >= 0
@@ -1590,7 +1954,6 @@ pub fn assemble(
                                         && gy >= win_lo
                                         && gy < win_hi
                                     {
-                                        // Inside the window: no clamp.
                                         let i = (gy - wrow_lo) as usize * w + gx as usize;
                                         (gwin[i], gwin[i + 1], gwin[i + w], gwin[i + w + 1])
                                     } else {
@@ -1604,157 +1967,54 @@ pub fn assemble(
                                     let top = g00 * (1.0 - fx) + g10 * fx;
                                     let bottom = g01 * (1.0 - fx) + g11 * fx;
                                     let g = top * (1.0 - fy2) + bottom * fy2;
-                                    let plain = l.wb[c] * v * s.inv;
-                                    row[qx as usize] = [plain - g, plain];
+                                    let plain = wbc * v * s.inv;
+                                    let i = qx as usize >> 1;
+                                    drow[i] = plain - g;
+                                    prow[i] = plain;
                                 }
+                                qx += 2;
                             }
-                            qx += 2;
                         }
                     });
-                    Some((qa, d))
-                })
-                .collect();
-            need(&mut cache, b);
-            let cache = &cache;
-            let tiles: Vec<_> = (0..tiles_x)
-                .into_par_iter()
-                .map(|ti| {
-                    let x0 = ti * TILE;
-                    let cols = TILE.min(w - x0);
-                    let wts = weights_at(
-                        &grid,
-                        rtx,
-                        rty,
-                        (x0 + TILE / 2) as f64,
-                        (y0 + TILE / 2) as f64,
-                    );
-                    let (rs, bs) = (
-                        stencils_for(cache, &srcs, &wts, 0, (x0, y0), (w, h), params, l.stride),
-                        stencils_for(cache, &srcs, &wts, 2, (x0, y0), (w, h), params, l.stride),
-                    );
-                    let mut vals: [Vec<u16>; 4] = std::array::from_fn(|_| vec![0u16; rows * cols]);
-                    let (mut rq, mut bq, mut n, mut nclip) = (0f64, 0f64, 0u64, 0u64);
-                    let inner = interior(x0, y0);
-                    // The colour at `(x, y)`: green plus the colour difference,
-                    // or where that leans on a pinned green, the colour's own
-                    // samples by the same stencil (its coefficients sum to
-                    // one); NaN where it leans on a pinned sample of its own.
-                    let diff = |st: &Stencil, x: isize, y: isize, g: f32| -> f32 {
-                        if st.taps.is_empty() {
-                            return f32::NAN;
-                        }
-                        let (mut acc_d, mut acc_p) = (g, 0f32);
-                        let (mut nan_d, mut nan_p) = (g.is_nan(), false);
-                        for t in &st.taps {
-                            let Some((qa, d)) = dplanes[t.k].as_ref() else {
-                                continue;
-                            };
-                            let v = if inner {
-                                // Every tap lies inside its member's plane
-                                // (the plane's rows reach three past the band).
-                                d[(y + t.dy - qa) as usize * w + (x + t.dx) as usize]
-                            } else {
-                                let (qx, qy) = (reflect(x + t.dx, w), reflect(y + t.dy, h));
-                                let r = qy - qa;
-                                if r >= 0 && ((r as usize) * w) < d.len() {
-                                    d[r as usize * w + qx as usize]
-                                } else {
-                                    [f32::NAN; 2]
-                                }
-                            };
-                            if v[0].is_nan() {
-                                nan_d |= t.sig;
-                            } else {
-                                acc_d += t.c * v[0];
-                            }
-                            if v[1].is_nan() {
-                                nan_p |= t.sig;
-                            } else {
-                                acc_p += t.c * v[1];
-                            }
-                        }
-                        if !nan_d {
-                            acc_d
-                        } else if !nan_p {
-                            acc_p
-                        } else {
-                            f32::NAN
-                        }
-                    };
-                    for yy in 0..rows {
-                        let y = (y0 + yy) as isize;
-                        for xx in 0..cols {
-                            let x = (x0 + xx) as isize;
-                            let p = (yy % 2) * 2 + xx % 2;
-                            let g = g_at(x, y);
-                            let r = diff(&rs[p], x, y, g);
-                            let bl = diff(&bs[p], x, y, g);
-                            rq += f64::from(rs[p].sq);
-                            bq += f64::from(bs[p].sq);
-                            n += 1;
-                            if g.is_nan() || r.is_nan() || bl.is_nan() {
-                                nclip += 1;
-                            }
-                            let raw = |v: f32, c: usize| -> f32 { v / l.wb[c] };
-                            let enc = |v: f32| -> u16 {
-                                if v.is_nan() {
-                                    clip_u16
-                                } else {
-                                    (l.black + v).round().clamp(0.0, top) as u16
-                                }
-                            };
-                            let gr = raw(g, 1);
-                            // Green over its two virtual samples, keeping half
-                            // a DN in their mean.
-                            let (ga, gb) = if gr.is_nan() {
-                                (clip_u16, clip_u16)
-                            } else {
-                                let twice =
-                                    (2.0 * (l.black + gr)).round().clamp(0.0, 2.0 * top) as u32;
-                                ((twice / 2) as u16, (twice - twice / 2) as u16)
-                            };
-                            let mut first_green = true;
-                            let i = yy * cols + xx;
-                            for (j, (ox, oy)) in OUTPUT_OFFSETS.iter().enumerate() {
-                                vals[j][i] = match cfa_colour(x + ox, y + oy) {
-                                    0 => enc(raw(r, 0)),
-                                    2 => enc(raw(bl, 2)),
-                                    _ => {
-                                        let v = if first_green { ga } else { gb };
-                                        first_green = false;
-                                        v
-                                    }
-                                };
-                            }
-                        }
-                    }
-                    ((x0, y0, cols, rows, vals), rq, bq, n, nclip)
-                })
-                .collect();
-            let mut band_out = Vec::with_capacity(tiles.len());
-            for (t, rq, bq, n, nc) in tiles {
-                band_out.push(t);
-                rsq += rq;
-                bsq += bq;
-                csites += n;
-                clipped += nc;
-            }
-            band_out
+                Some(DPlane { qa, rows: n, d, p })
+            })
+            .collect();
+        ctx.need(&mut cache, b);
+        let cache = &cache;
+        let gw = GWin {
+            g: &gwin,
+            wrow_lo,
+            w,
+            h,
         };
-        if let Some(prev) = pending.take() {
-            write(bufs, prev);
+        type Part = (usize, usize, [Vec<u16>; 4], Vec<ColourStats>);
+        let parts: Vec<Part> = ctx
+            .regions(y0)
+            .into_par_iter()
+            .map(|(x0, cols, wts)| {
+                let rs = ctx.region_stencils(cache, 0, x0, y0, &wts);
+                let bs = ctx.region_stencils(cache, 2, x0, y0, &wts);
+                let inner = wts.is_none() || ctx.interior(x0, y0);
+                let (vals, st) =
+                    colour_region(ctx, &dplanes, &gw, &rs, &bs, (x0, cols), (y0, rows), inner);
+                (x0, cols, vals, st)
+            })
+            .collect();
+        let mut band_stats = Vec::with_capacity(ctx.tiles_x);
+        for (x0, cols, vals, st) in parts {
+            for (j, (ox, oy)) in OUTPUT_OFFSETS.iter().enumerate() {
+                let (row0, dst) = &mut outs[j];
+                for yy in 0..rows {
+                    let i0 =
+                        l.index((x0 as isize) + ox, (y0 + yy) as isize + oy) - *row0 * l.stride;
+                    dst[i0..i0 + cols].copy_from_slice(&vals[j][yy * cols..(yy + 1) * cols]);
+                }
+            }
+            band_stats.extend(st);
         }
-        pending = Some(band_out);
+        stats.colour.push(band_stats);
     }
-    if let Some(prev) = pending.take() {
-        write(bufs, prev);
-    }
-    out.green_factor = gsq / gsites.max(1) as f64;
-    out.red_factor = rsq / csites.max(1) as f64;
-    out.blue_factor = bsq / csites.max(1) as f64;
-    out.clipped = clipped;
-    out.sites = csites;
-    out
+    stats
 }
 
 /// Whether `l`'s buffer has the one photosite of margin right of and below
@@ -2761,4 +3021,265 @@ mod tests {
         }
         assert!(chosen <= 1.15 * best, "chosen {chosen:.1}, best {best:.1}");
     }
+}
+
+/// The band's window of rebuilt green: rows of bands `b - 1 ..= b + 1`.
+struct GWin<'a> {
+    g: &'a [f32],
+    wrow_lo: isize,
+    w: usize,
+    h: usize,
+}
+
+impl GWin<'_> {
+    /// Green at `(x, y)`, clamped into the frame and the window.
+    #[inline]
+    fn at(&self, x: isize, y: isize) -> f32 {
+        let (w, h) = (self.w as isize, self.h as isize);
+        let yc = y.clamp(0, h - 1).clamp(
+            self.wrow_lo.max(0),
+            (self.wrow_lo + 3 * TILE as isize - 1).min(h - 1),
+        );
+        let xc = x.clamp(0, w - 1);
+        self.g[((yc - self.wrow_lo) as usize) * self.w + xc as usize]
+    }
+}
+
+/// Per tile of a colour region: red's and blue's `sum c^2`, sites, clipped.
+type ColourStats = (f64, f64, u64, u64);
+
+/// Red and blue over one region (`rows x cols` from `(x0, y0)`), sharing
+/// stencils `rs` and `bs`, encoded with green into the four virtual
+/// members' values, and per tile of it, in order, its statistics.
+#[allow(clippy::too_many_arguments)]
+fn colour_region(
+    ctx: &Ctx<'_>,
+    dplanes: &[Option<DPlane>],
+    gwin: &GWin<'_>,
+    rs: &[Stencil; 4],
+    bs: &[Stencil; 4],
+    (x0, cols): (usize, usize),
+    (y0, rows): (usize, usize),
+    inner: bool,
+) -> ([Vec<u16>; 4], Vec<ColourStats>) {
+    let l = ctx.l;
+    let (w, h) = (l.w, l.h);
+    let w2 = ctx.snap.w2;
+    let clip_u16 = CONTAINER_MAX_DN;
+    let top = f32::from(CONTAINER_MAX_DN - 3);
+    // The colour at each site: green plus the colour difference, or where
+    // that leans on a pinned green, the colour's own samples by the same
+    // stencil (its coefficients sum to one); NaN where it leans on a pinned
+    // sample of its own.
+    let mut greens = vec![f32::NAN; rows * cols];
+    let mut red = vec![f32::NAN; rows * cols];
+    let mut blue = vec![f32::NAN; rows * cols];
+    let mut acc_d = [0f32; BLOCK / 2];
+    let mut acc_p = [0f32; BLOCK / 2];
+    let mut nan_d = [false; BLOCK / 2];
+    let mut nan_p = [false; BLOCK / 2];
+    for yy in 0..rows {
+        let y = (y0 + yy) as isize;
+        if inner {
+            // Inside the frame and the window: no clamp.
+            let i = (y - gwin.wrow_lo) as usize * w + x0;
+            greens[yy * cols..(yy + 1) * cols].copy_from_slice(&gwin.g[i..i + cols]);
+        } else {
+            for xx in 0..cols {
+                greens[yy * cols + xx] = gwin.at((x0 + xx) as isize, y);
+            }
+        }
+        for px in 0..2 {
+            let n = (cols + 1 - px) / 2;
+            let p = (yy % 2) * 2 + px;
+            for (st, outv) in [(&rs[p], &mut red), (&bs[p], &mut blue)] {
+                if st.taps.is_empty() {
+                    continue; // NaN
+                }
+                let (acc_d, acc_p) = (&mut acc_d[..n], &mut acc_p[..n]);
+                let (nan_d, nan_p) = (&mut nan_d[..n], &mut nan_p[..n]);
+                for i in 0..n {
+                    let g = greens[yy * cols + px + 2 * i];
+                    acc_d[i] = g;
+                    nan_d[i] = g.is_nan();
+                }
+                acc_p.fill(0.0);
+                nan_p.fill(false);
+                for t in &st.taps {
+                    let Some(dp) = dplanes[t.k].as_ref() else {
+                        continue;
+                    };
+                    let (c, sig) = (t.c, t.sig);
+                    if inner {
+                        let x = (x0 + px) as isize + t.dx;
+                        let i = (y + t.dy - dp.qa) as usize * w2 + (x as usize >> 1);
+                        // The plain colours only where the difference fails,
+                        // below.
+                        let sd = &dp.d[i..i + n];
+                        for ((ad, zd), &vd) in acc_d.iter_mut().zip(nan_d.iter_mut()).zip(sd) {
+                            let bd = vd.is_nan();
+                            *ad += if bd { 0.0 } else { c * vd };
+                            *zd |= bd & sig;
+                        }
+                    } else {
+                        for j in 0..n {
+                            let x = (x0 + px + 2 * j) as isize;
+                            let (qx, qy) = (reflect(x + t.dx, w), reflect(y + t.dy, h));
+                            let r = qy - dp.qa;
+                            let (vd, vp) = if r >= 0 && (r as usize) < dp.rows {
+                                let i = r as usize * w2 + (qx as usize >> 1);
+                                (dp.d[i], dp.p[i])
+                            } else {
+                                (f32::NAN, f32::NAN)
+                            };
+                            if vd.is_nan() {
+                                nan_d[j] |= sig;
+                            } else {
+                                acc_d[j] += c * vd;
+                            }
+                            if vp.is_nan() {
+                                nan_p[j] |= sig;
+                            } else {
+                                acc_p[j] += c * vp;
+                            }
+                        }
+                    }
+                }
+                if inner {
+                    // A site whose difference leans on a pinned sample: its
+                    // plain colours, tap by tap in order, as above.
+                    for j in 0..n {
+                        if !nan_d[j] {
+                            continue;
+                        }
+                        for t in &st.taps {
+                            let Some(dp) = dplanes[t.k].as_ref() else {
+                                continue;
+                            };
+                            let x = (x0 + px + 2 * j) as isize + t.dx;
+                            let vp = dp.p[(y + t.dy - dp.qa) as usize * w2 + (x as usize >> 1)];
+                            if vp.is_nan() {
+                                nan_p[j] |= t.sig;
+                            } else {
+                                acc_p[j] += t.c * vp;
+                            }
+                        }
+                    }
+                }
+                for j in 0..n {
+                    outv[yy * cols + px + 2 * j] = if !nan_d[j] {
+                        acc_d[j]
+                    } else if !nan_p[j] {
+                        acc_p[j]
+                    } else {
+                        f32::NAN
+                    };
+                }
+            }
+        }
+    }
+    let mut vals: [Vec<u16>; 4] = std::array::from_fn(|_| vec![0u16; rows * cols]);
+    // `(l.black + v).round().clamp(0, top)`, row by row so it vectorizes:
+    // for a value at or above zero, rounding half away from zero is the
+    // truncation plus one where the fraction is at least a half (exact in
+    // this range); below zero any result clamps to zero, as the round's.
+    #[inline]
+    fn round_clamp(x: f32, top: f32) -> f32 {
+        // `trunc` through an integer: one instruction on the baseline
+        // x86-64 target (`f32::trunc` is a library call there), the same
+        // value below 2^31; anything larger clamps to `top` either way.
+        let t = (x as i32) as f32;
+        let r = if x - t >= 0.5 { t + 1.0 } else { t };
+        r.clamp(0.0, top)
+    }
+    // Which value each virtual member takes at a site, by the site's row
+    // and column parity: red, blue, or the first or second green half.
+    let which: [[[u8; 4]; 2]; 2] = std::array::from_fn(|py| {
+        std::array::from_fn(|px| {
+            let mut first_green = true;
+            std::array::from_fn(|j| {
+                let (ox, oy) = OUTPUT_OFFSETS[j];
+                match cfa_colour(px as isize + ox, py as isize + oy) {
+                    0 => 0,
+                    2 => 2,
+                    _ => {
+                        let v = if first_green { 1 } else { 3 };
+                        first_green = false;
+                        v
+                    }
+                }
+            })
+        })
+    });
+    let (black, wbr, wbg, wbb) = (l.black, l.wb[0], l.wb[1], l.wb[2]);
+    let mut er = vec![0u16; cols];
+    let mut eb = vec![0u16; cols];
+    let mut ga = vec![0u16; cols];
+    let mut gb = vec![0u16; cols];
+    for yy in 0..rows {
+        let py = (y0 + yy) % 2;
+        let row = yy * cols..(yy + 1) * cols;
+        for (e, &r) in er.iter_mut().zip(&red[row.clone()]) {
+            let v = round_clamp(black + r / wbr, top) as i32 as u16;
+            *e = if r.is_nan() { clip_u16 } else { v };
+        }
+        for (e, &b) in eb.iter_mut().zip(&blue[row.clone()]) {
+            let v = round_clamp(black + b / wbb, top) as i32 as u16;
+            *e = if b.is_nan() { clip_u16 } else { v };
+        }
+        // Green over its two virtual samples, keeping half a DN in their
+        // mean.
+        for ((a, z), &g) in ga.iter_mut().zip(gb.iter_mut()).zip(&greens[row.clone()]) {
+            let gr = g / wbg;
+            let twice = round_clamp(2.0 * (black + gr), 2.0 * top) as i32 as u32;
+            let nan = gr.is_nan();
+            *a = if nan { clip_u16 } else { (twice / 2) as u16 };
+            *z = if nan {
+                clip_u16
+            } else {
+                (twice - twice / 2) as u16
+            };
+        }
+        for (j, v) in vals.iter_mut().enumerate() {
+            let src = |p: u8| -> &[u16] {
+                match p {
+                    0 => &er,
+                    2 => &eb,
+                    1 => &ga,
+                    _ => &gb,
+                }
+            };
+            // Columns of even parity take one value, odd the other.
+            let (se, so) = (src(which[py][0][j]), src(which[py][1][j]));
+            let dst = &mut v[row.clone()];
+            for ((d, e), o) in dst.chunks_mut(2).zip(se.chunks(2)).zip(so.chunks(2)) {
+                d[0] = e[0];
+                if let (Some(d1), Some(o1)) = (d.get_mut(1), o.get(1)) {
+                    *d1 = *o1;
+                }
+            }
+        }
+    }
+
+    let stats = (0..cols.div_ceil(TILE))
+        .map(|tt| {
+            let tx0 = tt * TILE;
+            let tcols = TILE.min(cols - tx0);
+            let (mut rq, mut bq, mut n, mut nclip) = (0f64, 0f64, 0u64, 0u64);
+            for yy in 0..rows {
+                for xx in 0..tcols {
+                    let p = (yy % 2) * 2 + xx % 2;
+                    let i = yy * cols + tx0 + xx;
+                    rq += f64::from(rs[p].sq);
+                    bq += f64::from(bs[p].sq);
+                    n += 1;
+                    if greens[i].is_nan() || red[i].is_nan() || blue[i].is_nan() {
+                        nclip += 1;
+                    }
+                }
+            }
+            (rq, bq, n, nclip)
+        })
+        .collect();
+    (vals, stats)
 }

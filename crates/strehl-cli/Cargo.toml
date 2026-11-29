@@ -86,6 +86,10 @@ name = "n11-probe"
 path = "../../experiments/n11-measured-assembly-2026-11-29/probe.rs"
 
 [[example]]
+name = "n11-bench"
+path = "../../experiments/n11-perf-2026-11-29/bench.rs"
+
+[[example]]
 name = "a7cr-single-group"
 path = "../../experiments/a7cr-impl-2026-11-14/single-group.rs"
 
