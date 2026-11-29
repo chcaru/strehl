@@ -114,12 +114,24 @@ managed power on.
 
 `scripts/second-subject.py` on the 2026-11-26 dragonfly (`stack-1795713444768-14989`, 151 four-shot planes), `STREHL_CA_COMPONENTS=on` against the default, GPU fold, installed engine: [report](results/harness-ca-components-dragonfly-2026-11-26.md). MEASURED, author-run, one stack. The flat-ground control passed in every channel (89 tiles). Red: shared detail 1.03 to 1.11 times the default's in the 0.08 to 0.45 cycles/px bands, subject noise 0.62 to 0.76 in the two coarsest bands and 1.06 to 1.10 in the two finest, plain-ground noise 1.23 to 1.27 in the middle bands. Green: shared detail 0.96 to 0.98, S/N about 4 % lower. Blue: unchanged within 1 %. The instrument scores each channel against itself, so it cannot see what the switch is for (red placed where green is): that needs a cross-channel registration measure before a default-on decision. Wall times are not evidence (the machine was 5 to 41 % busy before the renders).
 
+## Fifth batch (later the same night)
+
+| Item | Change | Evidence |
+| --- | --- | --- |
+| H1, H2 timing | None (measurement). `rig/h1h2-ab.py` sets highlight groups for one run of `rig/small-run.py` and puts the plan's highlight groups and step back afterwards. | MEASURED on the rig with the PC idle (CPU 2 %, GPU 0 % before the first arm; the owner was not gaming), 12 four-shot planes at step 14 from 57,300, base shutter 2.5 s, a 1/10 s four-shot highlight group every second plane (6 groups), the owner's receiver taking the RAWs. Old controller (the original build) one arm, new controller (`098883a6…`, `4e8340f8…`) two arms, in that order: exposure change median 0.645 s old against 0.284 and 0.306 s new; plane period without a highlight group 13.87 to 13.95 s against 13.06 to 13.16 s; with one 18.47 to 18.90 s against 18.13 to 18.35 s; run 199.3 s against 191.7 and 192.0 s (3.8 % shorter). About 1.3 s saved per highlight plane and the base plane after it. The closing old arm was not run (the owner started gaming; rule 51), so drift between arms is not excluded. RAWs deleted; `host-checks.jsonl`. |
+| H3 | Not built. DERIVED from the H1 timing: with a shutter change at about 0.3 s, two passes instead of alternating shutters would save about 0.3 s per survey frame, about 20 s per calibration. Small beside its cost. | — |
+| Q47 ground black | After the owner's look ("the grey background has bad banding/light gradient and should be pure black"): under `STREHL_TONE_BODY=on` the background is found over the whole frame (the largest connected region of dark flat blocks) and the black is placed 3 toe widths over its p99.5. Default off as before. | MEASURED on both wings: ground's brightest channel at 8-bit 0 over 99.41 % and 94.23 % of the background (median 10 and 22 in the lifted arm). Default photograph and master byte-identical to the recorded hashes, and the on-arm masters still equal the off arm's. Tests for the region (cells at the ground's level excluded; cells-only input fails) and the development. [Record](../q47-body-tone-2026-11-28/README.md#the-owners-look-and-the-ground-black-same-evening). |
+
+The Pi now runs the new controller (installed for the timing; the owner asked for it to be
+installed). Its backup of the original is `/root/strehl-before-impl-1795929682`. After the
+runs: camera and light off, managed power on, shutter 2.5 s, step 1, no highlight groups.
+The small runs left the host's start and end marks at 57,300 and 57,454; the next
+calibration sets them.
+
 ## Owed
 
-- **Timings (held while the owner may be gaming):** the H1/H2 before-and-after on the old
-  and new controller under an idle PC (the old build's drain waits on the PC's receiver,
-  so PC load biases the comparison); H3 (survey in two passes) decided from it.
-- **Install:** the owner's desktop and the Pi controller (needs the owner's yes). The Pi
-  runs its original build; install with `rig/deploy.py install <arm64 folder>`.
+- **Timings (held while the owner may be gaming):** the closing old-controller arm of
+  H1/H2 (needs a rollback and a reinstall).
+- **Install:** the owner's desktop (the owner said yes; done at the end of the session).
 - H22b's real cause.
 - Why four-shot yield fell over 25 minutes at one position (H26 runs).

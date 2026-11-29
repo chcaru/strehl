@@ -49,6 +49,7 @@ When the body is 5 or more stops under the top:
    before (the top ends at 0.8442 in both arms).
 
 Black point, toe, gamut map, sRGB transfer and display contrast (0.55) are untouched.
+(Since the owner's look the black moves to the background; see "The ground black" below.)
 Under the trigger, or with the body at or under the black point, the tone is the
 subject tone unchanged. A body just over the trigger is lifted one stop (5 under to 4
 under), so the placement jumps by one stop at the trigger.
@@ -187,11 +188,82 @@ Questions only the owner can answer: whether a body at 0.053 is the right bright
 whether the lifted ground (8-bit 10 and 22) is acceptable or needs its own black, and
 whether the compressed bands still read as iridescent.
 
+## The owner's look, and the ground black (same evening)
+
+The owner, on the crops above: "definitely not as a default. the grey background has bad
+banding/light gradient and should be pure black." The switch stays off by default. Under
+it, the background is now placed at black.
+
+**What changed** (`tone-subject.rs` `measure_ground`, `body_tone_on`; `image_out.rs`
+`BodyCurve.base_black`):
+
+1. The background is measured over the whole frame, not from the outline (the
+   2026-11-28 outline is a stale one that holds wing and ground). It is the largest
+   4-connected region of 16-quad blocks that are dark (median luminance at most 2 times
+   the frame's 5th percentile of block medians) and flat (95th percentile at most 1.5
+   times the median). It must cover 2 % of the frame or more. The region's 99.5th
+   percentile of luminance is the ground level.
+2. The black moves over the ground level by 3 toe widths (in the placed range), so the
+   ground's level develops under the toe. The body is then placed at 0.0531 and the top
+   at 0.85 from that black, as before.
+3. It is skipped, and the log says why, when there is no such region or the ground is
+   less than one stop under the body. The trigger (5 stops) is judged from the subject
+   tone's black, as before. Without the trigger the ground is not measured.
+
+**The wing's cells.** The membrane is transparent, so many cells sit at the ground's own
+level (0.0009 linear on 2026-11-28, the ground's median). A global black cannot separate
+them from the ground. The block test found them dark and flat too, which is why only the
+largest connected region counts: the cells are scattered and the background is one piece.
+Cells at the ground's level now show black between their veins. The veins, the wax and
+the iridescent bands keep the lift.
+
+### Results (MEASURED; same renders, build and cache as above, `crops.py region`)
+
+| | 2026-11-26 (x 0-1500) | 2026-11-28 (y 0-1000) |
+| --- | --- | --- |
+| Background found | 37.2 % of the frame | 25.5 % |
+| Ground median, p99.5 (luminance, linear) | 0.00097, 0.00166 | 0.00088, 0.00130 |
+| Black: subject tone, lifted, on the ground | 0.00042, 0.00042, 0.00279 | 0.00014, 0.00014, 0.00182 |
+| Ground's brightest channel at 8-bit 0 | 99.41 % (1 in 0.58 %) | 94.23 % (1 in 5.61 %) |
+| Ground's median 8-bit (lifted arm, above) | 10 | 22 |
+
+The first version placed black at 2 toe widths over the ground level. That left the
+ground's blue at 8-bit 1 over 82 % and 70 % of these regions, so the margin went to 3.
+
+**Byte identity.**
+* Default (switch unset): the photograph and the master of the 2026-11-28 stack match the
+  hashes in the table above (`a022a78c…`, `1ea84c2f…`; build stamped `q47-check` from
+  this tree).
+* Switch on: the masters still equal the off arm's on both stacks (`2a6833f0…`,
+  `1ea84c2f…`). The master's baseline keeps the subject tone's black and white.
+
+**Tests** (`cargo test --locked -p strehl-cli --lib tone_subject`, 11 passed):
+* `the_ground_is_the_background_and_not_the_cells`: a band with an 18 % gradient over a
+  textured subject holding isolated flat cells at the ground's level. The band is found
+  at its own p99.5, and the cells are excluded.
+* Failing input: cells only; the error names "no background region" and the black
+  stays the frame's.
+* `the_ground_black_develops_the_background_black`: the ground's median and the
+  gradient's bright end develop to 8-bit 0, while the lifted tone shows them at 5 or
+  more. The body and top keep their places. A ground at the body, under black, or NaN
+  is ignored.
+* The trigger test now also checks that the ground is not measured under the trigger.
+
+**Crops:** `crops/s1-ground-*` and `crops/s2-ground-*`, at the same positions and with
+the same conversion as the `off` and `on` crops. Seen: the ground is black, and so are
+cell interiors at the ground's level. Veins, wax and bands are visible as in the lifted
+arm, with more contrast. The dark blue holes the lifted arm showed inside glints at
+`s2 x4752-y4435` no longer stand out.
+
+Still the owner's call: whether the lift itself (body at 0.053) is right now that the
+ground is black. Timings for the extra pass over the frame were not run (rule 51; the
+switch is off by default).
+
 ## Files
 
 * `crops.py`: the statistics, crops and overviews.
-* `crops/`: 16 crops (3 positions on the 2026-11-26 stack, 5 on the 2026-11-28 stack,
-  each in both arms) and 4 overviews.
+* `crops/`: 24 crops (3 positions on the 2026-11-26 stack, 5 on the 2026-11-28 stack,
+  each in the off, on and ground arms) and 6 overviews.
   The repository ignores `*.png`; these are added with `git add -f`, as earlier
   experiments' pictures were.
 * `stats-2026-11-26.json`, `stats-2026-11-28.json`: the photograph statistics.

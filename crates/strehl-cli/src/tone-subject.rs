@@ -45,8 +45,12 @@
 //! compressed by one global curve ([`super::BodyCurve`]) solved so the diffuse
 //! top still lands at [`SUBJECT_WHITE_TARGET`]; the shoulder from
 //! [`SHOULDER_KNEE`] then rolls the glints off as before. Under the trigger
-//! the tone is the rule above, unchanged. The black point, the toe and the
-//! display contrast are untouched.
+//! the tone is the rule above, unchanged. The toe and the display contrast
+//! are untouched. The black moves only to the background
+//! ([`measure_ground`]): lifting the body lifted the ground's flare and its
+//! light gradient to a banded grey (the owner's look, 2026-11-28), so the
+//! black is placed just over the ground's level and the ground develops
+//! black.
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use std::cell::RefCell;
@@ -160,24 +164,207 @@ pub(crate) fn solve_b(u: f64, v: f64) -> Option<f64> {
 /// above it solved so `top` lands at [`SUBJECT_WHITE_TARGET`]. `None` (the
 /// tone unchanged) under the trigger, or when either level is at or under
 /// the black.
+#[cfg(test)]
 pub(crate) fn body_tone(tone: Tone, top: f32, body: f32) -> Option<Tone> {
+    body_tone_on(tone, top, body, None)
+}
+
+/// [`body_tone`] with the black on the ground: when `ground` (the
+/// background's level, [`measure_ground`]) lies over the tone's black,
+/// black moves to it and the body and the top are placed from there, so the
+/// background develops to black instead of being lifted with the body. The
+/// trigger is judged from the subject tone's black, as without a ground.
+pub(crate) fn body_tone_on(tone: Tone, top: f32, body: f32, ground: Option<f32>) -> Option<Tone> {
     let stops = stops_under(&tone, top, body)?;
     if stops < BODY_TRIGGER_STOPS {
         return None;
     }
-    let white = tone.black + (body - tone.black) / BODY_TARGET;
-    // The top, placed under the new white, over the knee: 2^stops (ln).
-    let u = f64::from(stops) * std::f64::consts::LN_2;
+    // On the ground, the black sits GROUND_TOE_MARGIN toe widths over the
+    // ground's level, so that level develops under the toe (8-bit 0 in
+    // every channel) rather than at its knee (8-bit 3): black = g + m t
+    // (white - black), with white - black = (body - black) / BODY_TARGET,
+    // solved.
+    let mt = GROUND_TOE_MARGIN * super::TONE_TOE / BODY_TARGET;
+    let black = ground
+        .filter(|g| g.is_finite() && *g > tone.black)
+        .map(|g| (g + mt * body) / (1.0 + mt))
+        .filter(|b| *b < body)
+        .unwrap_or(tone.black);
+    let white = black + (body - black) / BODY_TARGET;
+    // The top, placed under the new white, over the knee (ln), from the
+    // black the photograph uses.
+    let u = f64::from((top - black) / (body - black)).ln();
     let v = f64::from(SUBJECT_WHITE_TARGET / BODY_TARGET).ln();
     let b = solve_b(u, v)? as f32;
     Some(Tone {
+        black,
         white,
         body: Some(super::BodyCurve {
             knee: BODY_TARGET,
             b,
             base_white: tone.white,
+            base_black: tone.black,
         }),
         ..tone
+    })
+}
+
+/// The background's luminance percentile the ground black is placed at
+/// ([`measure_ground`]): high, so the ground's noise and its light gradient
+/// go under the black too.
+pub(crate) const GROUND_PCT: f64 = 99.5;
+/// The ground black sits this many toe widths ([`super::TONE_TOE`], in the
+/// placed range) over the ground's level ([`body_tone_on`]). At 2 the
+/// ground's blue still rounded to 8-bit 1 over 70 to 82 % of the background
+/// (MEASURED on the 2026-11-26 and 2026-11-28 wings); the owner asked for
+/// the background pure black.
+pub(crate) const GROUND_TOE_MARGIN: f32 = 3.0;
+/// Side of a ground block, quads.
+const GROUND_BLOCK: usize = 16;
+/// A ground block's median luminance is at most this multiple of the
+/// frame's 5th percentile of block medians (the background is the frame's
+/// darkest population; its light gradient spans less than this).
+const GROUND_DARK: f32 = 2.0;
+/// A ground block is flat: its 95th percentile of luminance is at most this
+/// multiple of its median (noise only, no edge or vein).
+const GROUND_FLAT: f32 = 1.5;
+/// The background is one connected region of ground blocks covering at
+/// least this share of the frame. Dark flat patches inside a subject (the
+/// ground seen through a wing's cells) are small and scattered; they are
+/// not measured.
+const GROUND_MIN_SHARE: f64 = 0.02;
+/// The ground black is used only this many stops or more under the body.
+pub(crate) const GROUND_UNDER_BODY_STOPS: f32 = 1.0;
+
+/// What [`measure_ground`] found.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Ground {
+    /// The region's [`GROUND_PCT`]th percentile of luminance, linear.
+    pub level: f32,
+    /// Its median luminance, linear.
+    pub median: f32,
+    /// The region's share of the frame.
+    pub share: f64,
+}
+
+/// The background: the largest 4-connected region of dark, flat blocks
+/// ([`GROUND_DARK`], [`GROUND_FLAT`]) over the whole frame, independent of
+/// the subject's outline (a stale outline holds ground and subject in some
+/// mix). `lum(x, y)` is quad `(x, y)`'s developed linear luminance. `Err`
+/// says why there is none.
+pub(crate) fn measure_ground(
+    qw: usize,
+    qh: usize,
+    lum: impl Fn(usize, usize) -> f32 + Sync,
+) -> std::result::Result<Ground, String> {
+    let (bw, bh) = (qw / GROUND_BLOCK, qh / GROUND_BLOCK);
+    if bw * bh < 64 {
+        return Err("the frame is too small for ground blocks".into());
+    }
+    // Each block's median and 95th percentile.
+    let stats: Vec<(f32, f32)> = (0..bw * bh)
+        .into_par_iter()
+        .map(|b| {
+            let (bx, by) = (b % bw, b / bw);
+            let mut v: Vec<f32> = Vec::with_capacity(GROUND_BLOCK * GROUND_BLOCK);
+            for y in by * GROUND_BLOCK..(by + 1) * GROUND_BLOCK {
+                for x in bx * GROUND_BLOCK..(bx + 1) * GROUND_BLOCK {
+                    let l = lum(x, y);
+                    if l.is_finite() {
+                        v.push(l);
+                    }
+                }
+            }
+            if v.len() * 2 < GROUND_BLOCK * GROUND_BLOCK {
+                return (f32::NAN, f32::NAN);
+            }
+            let m = percentile(&mut v, 50.0);
+            (m, percentile(&mut v, 95.0))
+        })
+        .collect();
+    let mut medians: Vec<f32> = stats
+        .iter()
+        .map(|s| s.0)
+        .filter(|m| m.is_finite())
+        .collect();
+    if medians.len() < 64 {
+        return Err("too few measurable blocks".into());
+    }
+    let floor = percentile(&mut medians, 5.0);
+    if floor <= 0.0 {
+        return Err(format!(
+            "the darkest blocks are at or under zero ({floor:.6})"
+        ));
+    }
+    let candidate: Vec<bool> = stats
+        .iter()
+        .map(|&(m, p95)| m.is_finite() && m <= GROUND_DARK * floor && p95 <= GROUND_FLAT * m)
+        .collect();
+    // The largest 4-connected region of candidates.
+    let mut label = vec![u32::MAX; bw * bh];
+    let (mut best, mut best_len) = (u32::MAX, 0usize);
+    let mut stack = Vec::new();
+    let mut next = 0u32;
+    for start in 0..bw * bh {
+        if !candidate[start] || label[start] != u32::MAX {
+            continue;
+        }
+        let mut len = 0usize;
+        label[start] = next;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            len += 1;
+            let (x, y) = (i % bw, i / bw);
+            let mut visit = |j: usize| {
+                if candidate[j] && label[j] == u32::MAX {
+                    label[j] = next;
+                    stack.push(j);
+                }
+            };
+            if x > 0 {
+                visit(i - 1);
+            }
+            if x + 1 < bw {
+                visit(i + 1);
+            }
+            if y > 0 {
+                visit(i - bw);
+            }
+            if y + 1 < bh {
+                visit(i + bw);
+            }
+        }
+        if len > best_len {
+            (best, best_len) = (next, len);
+        }
+        next += 1;
+    }
+    let share = best_len as f64 / (bw * bh) as f64;
+    if share < GROUND_MIN_SHARE {
+        return Err(format!(
+            "no background region: the largest dark flat region is {:.2} % of the frame (needs {:.0} %)",
+            100.0 * share,
+            100.0 * GROUND_MIN_SHARE
+        ));
+    }
+    let mut v: Vec<f32> = (0..bw * bh)
+        .into_par_iter()
+        .filter(|&b| label[b] == best)
+        .flat_map_iter(|b| {
+            let (bx, by) = (b % bw, b / bw);
+            let lum = &lum;
+            (by * GROUND_BLOCK..(by + 1) * GROUND_BLOCK).flat_map(move |y| {
+                (bx * GROUND_BLOCK..(bx + 1) * GROUND_BLOCK).map(move |x| lum(x, y))
+            })
+        })
+        .filter(|l| l.is_finite())
+        .collect();
+    let level = percentile(&mut v, GROUND_PCT);
+    let median = percentile(&mut v, 50.0);
+    Ok(Ground {
+        level,
+        median,
+        share,
     })
 }
 
@@ -561,7 +748,7 @@ pub(crate) fn place(
     };
     let inside = raster(&subject, qw, qh);
     let wants_body = subject.body != BodyMode::Off;
-    let Some(d) = measure_with(qw, qh, &inside, quad, wants_body) else {
+    let Some(d) = measure_with(qw, qh, &inside, &quad, wants_body) else {
         eprintln!(
             "tone subject    : too few subject samples inside the outline from {}; white from the frame's 99.9th percentile",
             subject.source
@@ -592,13 +779,59 @@ pub(crate) fn place(
         at(&placed, d.median_luminance),
     );
     match d.body {
-        Some(body) if wants_body => place_body(placed, d.top, body),
+        Some(body) if wants_body => {
+            let ground = || {
+                measure_ground(qw, qh, |x, y| {
+                    let v = quad(x, y).0;
+                    0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+                })
+            };
+            place_body(placed, d.top, body, ground)
+        }
         _ => placed,
     }
 }
 
-/// [`body_tone`] on the subject tone, said on stderr either way.
-fn place_body(placed: Tone, top: f32, body: f32) -> Tone {
+/// The ground black [`body_tone_on`] uses, said on stderr: the ground's
+/// level when there is a background at least [`GROUND_UNDER_BODY_STOPS`]
+/// under the body.
+fn ground_black(ground: &std::result::Result<Ground, String>, body: f32) -> Option<f32> {
+    match ground {
+        Err(why) => {
+            eprintln!("tone ground     : not used: {why}; black stays the frame's");
+            None
+        }
+        Ok(g) if g.level <= 0.0 || body / g.level < GROUND_UNDER_BODY_STOPS.exp2() => {
+            eprintln!(
+                "tone ground     : not used: the background's p{GROUND_PCT} {:.5} is under {GROUND_UNDER_BODY_STOPS} \
+                 stop(s) below the body {body:.5}; black stays the frame's",
+                g.level
+            );
+            None
+        }
+        Ok(g) => {
+            eprintln!(
+                "tone ground     : background {:.1} % of the frame (the largest region of dark flat \
+                 {GROUND_BLOCK}-quad blocks), median luminance {:.5}, p{GROUND_PCT} {:.5} ({:.2} stops \
+                 under the body): black placed {GROUND_TOE_MARGIN} toe widths over it, so the \
+                 background develops black",
+                100.0 * g.share,
+                g.median,
+                g.level,
+                (body / g.level).log2()
+            );
+            Some(g.level)
+        }
+    }
+}
+
+/// [`body_tone_on`] on the subject tone, said on stderr either way.
+fn place_body(
+    placed: Tone,
+    top: f32,
+    body: f32,
+    ground: impl FnOnce() -> std::result::Result<Ground, String>,
+) -> Tone {
     let at = |t: &Tone, l: f32| (l - t.black) / (t.white - t.black);
     let stops = stops_under(&placed, top, body);
     let head = format!(
@@ -610,7 +843,11 @@ fn place_body(placed: Tone, top: f32, body: f32) -> Tone {
             None => "at or under the black point".to_string(),
         }
     );
-    let Some(t) = body_tone(placed, top, body) else {
+    if stops.is_none_or(|s| s < BODY_TRIGGER_STOPS) {
+        eprintln!("{head}; not placed: the tone is the subject tone, unchanged");
+        return placed;
+    }
+    let Some(t) = body_tone_on(placed, top, body, ground_black(&ground(), body)) else {
         eprintln!("{head}; not placed: the tone is the subject tone, unchanged");
         return placed;
     };
@@ -788,7 +1025,13 @@ mod tests {
         assert!(body_tone(placed, top, body_at(5.05)).is_some());
         // The failing input: 4.9 stops under.
         assert_eq!(body_tone(placed, top, body_at(4.9)), None);
-        assert_eq!(place_body(placed, top, body_at(4.9)), placed);
+        // ... and the ground is not even measured.
+        assert_eq!(
+            place_body(placed, top, body_at(4.9), || panic!(
+                "the ground measured under the trigger"
+            )),
+            placed
+        );
         assert_eq!(body_tone(placed, top, body_at(1.0)), None);
         // A body at or under the black point is not placed (it is not a body).
         assert_eq!(body_tone(placed, top, placed.black), None);
@@ -846,6 +1089,119 @@ mod tests {
         );
         let under = super::super::develop_pixel([body; 3], &dev(placed))[1] as f32;
         assert!(under < 0.5 * shown(BODY_TARGET, t.contrast), "{under}");
+    }
+
+    /// A deterministic jitter in [-1, 1) for synthetic frames.
+    fn jitter(x: usize, y: usize) -> f32 {
+        let h = (x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            ^ (y as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
+        let h = (h ^ (h >> 29)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        ((h >> 40) as f32 / (1u64 << 24) as f32) * 2.0 - 1.0
+    }
+
+    /// A wing over black ground, as on 2026-11-28: a background band (the
+    /// top third) at about 0.0009 with an 18 % light gradient across it, and
+    /// a textured subject holding isolated flat cells at the ground's own
+    /// level (the ground seen through the membrane). `band` false: subject
+    /// everywhere, no background.
+    fn ground_frame(band: bool) -> impl Fn(usize, usize) -> f32 + Sync {
+        move |x, y| {
+            if band && y < 80 {
+                return 0.0009 * (1.0 + 0.18 * x as f32 / 320.0) * (1.0 + 0.08 * jitter(x, y));
+            }
+            let (bx, by) = (x / 16, y / 16);
+            if by >= 6 && by % 2 == 0 && bx % 2 == 0 {
+                // A cell: flat, at the ground's level, touching nothing.
+                return 0.0009 * (1.0 + 0.08 * jitter(x, y));
+            }
+            // Membrane with a vein every 8th column.
+            if x % 8 == 0 {
+                0.02
+            } else {
+                0.004 * (1.0 + 0.3 * jitter(x, y))
+            }
+        }
+    }
+
+    /// The background is the large connected dark flat region: the band, at
+    /// its p99.5 with the gradient under it, not the cells. Without a
+    /// background (the failing input) nothing is found.
+    #[test]
+    fn the_ground_is_the_background_and_not_the_cells() {
+        let lum = ground_frame(true);
+        let g = measure_ground(320, 240, &lum).expect("a background");
+        // The band is 5 of 15 block rows; the cells are not joined to it.
+        assert!((g.share - 100.0 / 300.0).abs() < 1e-9, "{}", g.share);
+        let mut band: Vec<f32> = (0..80)
+            .flat_map(|y| (0..320).map(move |x| (x, y)))
+            .map(|(x, y)| lum(x, y))
+            .collect();
+        let want = percentile(&mut band, GROUND_PCT);
+        assert_eq!(g.level, want);
+        // Over the brightest end of the gradient's median, under the cells' membrane.
+        assert!(
+            g.level > 0.0009 * 1.18 && g.level < 0.004 * 0.5,
+            "{}",
+            g.level
+        );
+        // Cells only: the largest dark flat region is one block.
+        let why = measure_ground(320, 240, ground_frame(false)).expect_err("no background");
+        assert!(why.contains("no background region"), "{why}");
+        // A frame too small for blocks.
+        assert!(measure_ground(64, 64, &lum).is_err());
+    }
+
+    /// With a ground the black moves over it: the background develops to
+    /// 8-bit 0 (its p99.5 to 1 at most), the body still lands on the target
+    /// and the top on SUBJECT_WHITE_TARGET; the master keeps the subject
+    /// tone's black and white. A ground at or over the body is ignored.
+    #[test]
+    fn the_ground_black_develops_the_background_black() {
+        let (placed, top) = wing_tone();
+        let (body, g) = (0.003f32, 0.0012f32);
+        let t = body_tone_on(placed, top, body, Some(g)).expect("placed");
+        let c = t.body.expect("a curve");
+        assert!(t.black > g && t.black < body, "{}", t.black);
+        assert_eq!((c.base_black, c.base_white), (placed.black, placed.white));
+        let at = |l: f32| (l - t.black) / (t.white - t.black);
+        assert!((at(body) - BODY_TARGET).abs() < 1e-6, "{}", at(body));
+        assert!((c.map(at(top)) - SUBJECT_WHITE_TARGET).abs() < 1e-4);
+        // The ground's level sits GROUND_TOE_MARGIN toe widths under black.
+        assert!(
+            (at(g) + GROUND_TOE_MARGIN * super::super::TONE_TOE).abs() < 1e-6,
+            "{}",
+            at(g)
+        );
+        let dev = super::super::Develop {
+            matrix: None,
+            srgb: true,
+            tone: Some(t),
+            wants_tone: true,
+            exposure_gain: 1.0,
+        };
+        let eight = |l: f32| (super::super::develop_pixel([l; 3], &dev)[1] as f32 / 257.0).round();
+        assert!(eight(g) <= 1.0, "ground p99.5 at 8-bit {}", eight(g));
+        assert_eq!(eight(0.0009), 0.0, "ground median");
+        assert_eq!(eight(0.0009 * 1.18), 0.0, "the gradient's bright end");
+        // Without the ground the same median shows grey.
+        let lifted = super::super::Develop {
+            tone: body_tone(placed, top, body),
+            ..dev
+        };
+        assert!(super::super::develop_pixel([0.0009; 3], &lifted)[1] as f32 / 257.0 >= 5.0);
+        // A ground at or over the body, or under the tone's black, is not used.
+        assert_eq!(
+            body_tone_on(placed, top, body, Some(body)),
+            body_tone(placed, top, body)
+        );
+        assert_eq!(
+            body_tone_on(placed, top, body, Some(placed.black * 0.5)),
+            body_tone(placed, top, body)
+        );
+        assert_eq!(
+            body_tone_on(placed, top, body, Some(f32::NAN)),
+            body_tone(placed, top, body)
+        );
     }
 
     /// The switch's values; the body is measured only when asked, and is the

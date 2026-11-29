@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "strehl-capture-headless": "098883a6f13579c0ba6e6e0f5ac1310a44ee2fc8df15a196882ae8eda45cc9e7",
+    "strehl-sony-ptp": "4e8340f8c5dbc911671f51b4d78e7e863fedd826095de71ab61fac77c4706862"
+  },
+  "backup": "/root/strehl-before-impl-1795929682",
+  "mount": [
+    "/run/strehl-raw"
+  ]
+}

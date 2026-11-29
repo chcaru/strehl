@@ -201,8 +201,21 @@ fn color_description(dev: &Develop) -> String {
                 Some(c) => format!(
                     " Body placement (STREHL_TONE_BODY): the subject's body at {:.4} placed \
                      linear; above it the brightest channel m goes to k(1 + b ln(m/k))^(1/b), \
-                     k {:.4}, b {:.5}; white before it {:.6}.",
-                    c.knee, c.knee, c.b, c.base_white
+                     k {:.4}, b {:.5}; white before it {:.6}.{}",
+                    c.knee,
+                    c.knee,
+                    c.b,
+                    c.base_white,
+                    if c.base_black == t.black {
+                        String::new()
+                    } else {
+                        format!(
+                            " Black on the ground (the background's {}th percentile of \
+                             luminance), {:.6} before it.",
+                            tone_subject::GROUND_PCT,
+                            c.base_black
+                        )
+                    }
                 ),
                 None => String::new(),
             }
@@ -1032,6 +1045,11 @@ pub struct BodyCurve {
     /// baseline cannot carry the curve: the desktop's view of the master is
     /// the subject tone's, not the photograph's.
     pub base_white: f32,
+    /// The black point before the body placement (the subject tone's). With
+    /// a ground black ([`tone_subject::GROUND_PCT`]) the photograph's black
+    /// is the ground's and this one differs; the linear master's baseline
+    /// records this one, as it records [`Self::base_white`].
+    pub base_black: f32,
 }
 
 impl BodyCurve {
@@ -1184,8 +1202,15 @@ impl Tone {
         };
         let body = match self.body {
             Some(c) => format!(
-                ", body placed at {:.4} with compression above it (b {:.4}; white before {:.5})",
-                c.knee, c.b, c.base_white
+                ", body placed at {:.4} with compression above it (b {:.4}; white before {:.5}{})",
+                c.knee,
+                c.b,
+                c.base_white,
+                if c.base_black == self.black {
+                    String::new()
+                } else {
+                    format!("; black on the ground, before {:.5}", c.base_black)
+                }
             ),
             None => String::new(),
         };
@@ -1676,7 +1701,7 @@ pub(crate) fn write_demosaiced_with_master_coverage(
             width: width as u32, height: height as u32, pixels,
             origin: strehl_edit::ImageOrigin::SceneLinear,
             baseline: dev.tone.map(|tone| strehl_edit::DisplayBaseline {
-                black: tone.black, white: tone.body.map_or(tone.white, |c| c.base_white), contrast: tone.contrast,
+                black: tone.body.map_or(tone.black, |c| c.base_black), white: tone.body.map_or(tone.white, |c| c.base_white), contrast: tone.contrast,
                 exposure_gain: dev.exposure_gain, shoulder: tone.shoulder,
             }),
             baked_recipe: baked_recipe.cloned(),
@@ -1778,7 +1803,7 @@ pub(crate) fn write_rgb_full(
             pixels,
             origin: strehl_edit::ImageOrigin::SceneLinear,
             baseline: dev.tone.map(|tone| strehl_edit::DisplayBaseline {
-                black: tone.black,
+                black: tone.body.map_or(tone.black, |c| c.base_black),
                 white: tone.body.map_or(tone.white, |c| c.base_white),
                 contrast: tone.contrast,
                 exposure_gain: dev.exposure_gain,
