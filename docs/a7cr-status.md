@@ -120,9 +120,18 @@ From the survey's short list unless another source is named. Each is author-run.
   whole-photosite slip (MEASURED, survey 1.2 item 6 and 3.6).
 - **The default tone hides the picture.** On the dragonfly the product's tone gives
   stripes of glare on black; the linear master lifted 24 times shows the whole wing
-  (MEASURED, survey 3.6).
+  (MEASURED, survey 3.6). A body placement is built behind `STREHL_TONE_BODY` with crops
+  for the owner to judge ([record](../experiments/q47-body-tone-2026-11-28/README.md)).
+- **Single-shot planes and ground noise.** Folding a demoted group's members
+  (`STREHL_DEMOTED_MEMBERS=fold`) halved plain-ground noise across the whole 2026-11-28
+  wing, not just near its 10 demoted planes (MEASURED, one subject;
+  [record](../experiments/q26-demoted-members-2026-11-28/README.md)).
 - **Alignment.** Held-out error "NOT MEASURED" on today's stack; on the 2026-11-26 stack
   6.5 plane px with a rotation of unexplained cause (MEASURED, survey 3.6, 3.8).
+  Constraining the rotation does not fix it: the V is in the pair measurements
+  themselves ([Q2 record](../experiments/q2-rotation-2026-11-28/README.md)). A placement
+  check against the merged result moves with the frame it checks, so it cannot replace
+  the corner figure as built ([Q6 record](../experiments/q6-placement-2026-11-28/README.md)).
 - **Color detail measured and then blurred** by the 1 px chroma smoothing; the fix is
   built behind two switches (survey 1.2 item 10).
 - **Highlight fusion cost.** Its timer reads 39.7 s of a 49.3 s main pass on the
