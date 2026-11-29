@@ -1909,20 +1909,26 @@ pub(crate) mod tests {
         let partial = Path::new("out/result.partial.tiff");
         let four = capture_folder("guided", &[(0, "b", 4), (1, "a", 4)], &[]);
         let guided = |command: &Command| {
-            command.get_envs().any(|(n, v)| {
-                n == "STREHL_GUIDE_ALIGN" && v == Some(std::ffi::OsStr::new("on"))
-            })
+            command
+                .get_envs()
+                .any(|(n, v)| n == "STREHL_GUIDE_ALIGN" && v == Some(std::ffi::OsStr::new("on")))
         };
         let mut request = request(four.path().to_path_buf(), PathBuf::from("out"));
         request.settings.guide_align = true;
-        assert!(!guided(&render_command(&request, four.path(), partial).unwrap()));
+        assert!(!guided(
+            &render_command(&request, four.path(), partial).unwrap()
+        ));
         let guide = four.path().join("guide");
         fs::create_dir_all(&guide).unwrap();
         fs::write(guide.join("guide.json"), b"{}").unwrap();
         fs::write(guide.join("before-1.ARW.straw"), b"raw").unwrap();
-        assert!(guided(&render_command(&request, four.path(), partial).unwrap()));
+        assert!(guided(
+            &render_command(&request, four.path(), partial).unwrap()
+        ));
         request.settings.guide_align = false;
-        assert!(!guided(&render_command(&request, four.path(), partial).unwrap()));
+        assert!(!guided(
+            &render_command(&request, four.path(), partial).unwrap()
+        ));
         let scan = scan(four.path(), &AtomicBool::new(false)).unwrap();
         assert_eq!(scan.frames.len(), 2, "the guide frames are not planes");
     }
