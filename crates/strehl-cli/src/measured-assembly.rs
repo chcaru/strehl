@@ -295,19 +295,22 @@ pub fn measure_fields(
     );
     let v0 = view(first);
     // Per tile: its centre and each member's fit there.
-    let mut tiles: Vec<([f64; 2], Vec<strehl_core::pixel_shift::Fit>)> = Vec::new();
-    for ty in 0..FIELD_TILES[1] as isize {
-        for tx in 0..FIELD_TILES[0] as isize {
+    // The tiles in parallel, collected in row order (the same result).
+    let tiles: Vec<([f64; 2], Vec<strehl_core::pixel_shift::Fit>)> = (0..FIELD_TILES[0]
+        * FIELD_TILES[1])
+        .into_par_iter()
+        .map(|i| {
+            let (tx, ty) = ((i % FIELD_TILES[0]) as isize, (i / FIELD_TILES[0]) as isize);
             let roi = [inset + tx * tw, inset + ty * th, tw, th];
             let r = strehl_core::pixel_shift::Reference::new_in(&v0, 2, roi);
             // Every fourth position each way: a tile is about 2,000 x 2,000.
             let f = members.iter().map(|m| r.register(&view(m), 4)).collect();
-            tiles.push((
+            (
                 [(roi[0] + roi[2] / 2) as f64, (roi[1] + roi[3] / 2) as f64],
                 f,
-            ));
-        }
-    }
+            )
+        })
+        .collect();
     let centre = [w as f64 / 2.0, h as f64 / 2.0];
     fits.iter()
         .enumerate()

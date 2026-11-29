@@ -1864,12 +1864,11 @@ impl StackGroups {
         let fields = match known {
             Some(f) => f,
             None => {
-                let measure = || crate::measured_assembly::measure_fields(frame, &members, &fits);
-                let f = if serial {
-                    on_one_thread(measure)
-                } else {
-                    measure()
-                };
+                // On the shared pool even from a serial decoder thread: one
+                // refused group's fits held the fold for seconds on one thread
+                // while the other decoder threads idled (rule 51 timing,
+                // 2026-11-29). Its loops are ordered, so the result is the same.
+                let f = crate::measured_assembly::measure_fields(frame, &members, &fits);
                 measured_fields().lock().unwrap().insert(key, f.clone());
                 f
             }
@@ -1879,7 +1878,9 @@ impl StackGroups {
                 frame, members, &fits, &fields, sign, noise, &params,
             )
         };
-        let done = if serial { on_one_thread(run) } else { run() };
+        // The shared pool, as the fields above.
+        let _ = serial;
+        let done = run();
         let (outcome, three, _rest) = match done {
             Ok(v) => v,
             Err(members) => {
