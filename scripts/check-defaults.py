@@ -3055,7 +3055,32 @@ REGISTRY: dict[str, Declared] = {
             "21). Must be unset in a product render; jobs.rs strips it from desktop renders."
         ),
     ),
-    "STREHL_HIGHLIGHT_REPORT": Declared(
+    "STREHL_HIGHLIGHT_WARM": Declared(
+        kind="control",
+        default="pool (each frame's fusion planning spreads its loops over the shared pool)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs WARM_ENV / warm_mode(): unset, empty or `pool` "
+            "-> false (the shared pool); `one-thread` -> true (a one-thread pool per decoder); "
+            "anything else -> error, asked once by companions() before the render."
+        ),
+        note=(
+            "Scheduling only: the same arithmetic in the same order (pixel identity checked in "
+            "experiments/fusion-perf-2026-11-29). Default pool until timed on an idle PC."
+        ),
+    ),
+    "STREHL_FUSION_BENCH": Declared(
+        kind="diagnostic",
+        default="unset (the ignored bench returns at once)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs test bench_planning_steps (#[ignore]): "
+            "`let Ok(dir) = std::env::var(..) else { return }`; any value is a stack folder, read only."
+        ),
+        note="Times each step of one frame's fusion planning on a real capture; test only.",
+    ),    "STREHL_HIGHLIGHT_REPORT": Declared(
         kind="diagnostic",
         default="unset (nothing is written)",
         verified="code",
