@@ -30,6 +30,25 @@ a setting the camera will not take still fails the connect, by name. The
 between captures; a capture still stops if the aperture changes during it.
 `GET /api/camera-properties` (same pairing key as `/api/state`) returns every
 property the camera reports, for diagnostics; it is refused while a sequence runs.
+The `pixel_shift_interval` command sets the time between a group's shots
+(0xd23b) from the camera's list (`exposure.pixel_shift_interval_options`: 65535 is
+its shortest, otherwise seconds); every connect starts at the shortest. The
+interval runs from one shot's start to the next, so at a 1 s shutter a 1 s interval
+changes nothing, and on the rig a 3 s interval made each plane 64 % longer without
+fewer failed groups (MEASURED 2026-11-28, 48 groups an arm,
+[improvements log](../experiments/improvements-impl-2026-11-28/README.md) H26).
+Leave it at the shortest.
+
+The bridge reports the body's firmware (0xd040, `BodyFirmware`) and the lens's
+name (0xd07b, `LensName`, for example "FE 100mm F2.8 Macro GM OSS + 2X
+Teleconverter") in every status, so each group's journal carries them. The lens's
+travel ends (`lens-travel.json`) and the position the lens goes back to after a
+camera power cycle (`lens-position.json`, in the state directory) record that
+name; after a lens change they are not used, the ends are found again, and the
+connect message says so. Files written before the name was kept are taken as the
+connected lens's. No property for SteadyShot or the shutter type has been
+identified in the camera's list (census 2026-11-28): keep SteadyShot off on the
+camera.
 
 The [physical A7CR qualification](../experiments/sony-a7cr-2026-11-13/results.md)
 records complete group tags, original-file checksums, full RAW decodes, focus

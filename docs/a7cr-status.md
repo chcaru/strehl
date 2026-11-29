@@ -30,7 +30,7 @@ author-run, and has had no independent review
 
 | Part | What it does now | Source |
 | --- | --- | --- |
-| Pi controller and bridge | `strehl-capture-headless` owns the sequence; the Rust bridge `strehl-sony-ptp` speaks Sony PTP 3. One half press fires the camera's own Pixel Shift Multi Shooting; each member is fetched as it arrives. The product bridge sets 1 or 4 shots and reads but never writes the aperture | [capture review](../experiments/improvement-opportunities-2026-11-28/reviews/capture-review.md) A1, A2 |
+| Pi controller and bridge | `strehl-capture-headless` owns the sequence; the Rust bridge `strehl-sony-ptp` speaks Sony PTP 3. One half press fires the camera's own Pixel Shift Multi Shooting; each member is fetched as it arrives. The product bridge sets 1, 4 or 16 shots (16 refused at capture until the engine assembles it), the aperture and the pixel-shift interval from the camera's lists, and reports the lens's name and the body's firmware ([Pi capture](pi-capture.md)) | [capture review](../experiments/improvement-opportunities-2026-11-28/reviews/capture-review.md) A1, A2 |
 | Focus | Absolute 16-bit lens positions, approached from one side (128 units). The lens leaves for the next plane once the group's last exposure is in the camera; the settle counts from the camera's focus-result event; the first plane after the approach settles 2000 ms | [Pi capture](pi-capture.md); `crates/strehl-capture/src/ptp.rs`, `worker.rs` |
 | Transfer | 2 GiB RAM spool, at most 8 RAWs awaiting the PC, 2 uploads at once, each RAW hashed on the Pi and checked by the receiver; stored as lossless `.ARW.straw`, archive format 2 by default | [Pi capture](pi-capture.md); [native Capture](native-capture.md) |
 | Capture station | The desktop's **Capture** plans and runs the stack on the host: pre-flight, live view, focus rail and marks, plan, schedule, per-plane checks | [desktop guide](../crates/strehl-ui/README.md); [native Capture](native-capture.md) |
@@ -127,27 +127,34 @@ From the survey's short list unless another source is named. Each is author-run.
   built behind two switches (survey 1.2 item 10).
 - **Highlight fusion cost.** Its timer reads 39.7 s of a 49.3 s main pass on the
   dragonfly; what the timer measures is not yet established (indicative, survey P3b).
-- **The render hides what it gave up.** Since `beb1009df` the Checks tab shows four-shot
-  yield and alignment against the engine's usable line; a restoration run from another
-  capture's fit is not among the new rows, and the render receipt (Q40) is open ([improvements log](../experiments/improvements-impl-2026-11-28/README.md) Q29, Q2; survey 1.1 item 4).
+- **The render hides what it gave up.** Largely closed: the Checks tab shows four-shot
+  yield, alignment against the engine's usable line, restoration from a stand-in fit,
+  highlight groups, the lateral-color refinement and the field of view, for a live
+  render and a reopened one, and agents read the same rows as `diagnostics.checks`
+  ([improvements log](../experiments/improvements-impl-2026-11-28/README.md) Q29, Q2,
+  Q40). The command line writes no receipt file beside the output; the saved
+  `render.log` is the record.
 - **Dropped commands.** Two host commands were answered 200 and not carried out
   (OBSERVED twice); the host's revision check was ruled out and the cause is open
   ([improvements log](../experiments/improvements-impl-2026-11-28/README.md) H22b).
 - **The light.** The host's default warm-up is 5 s; the lamp needs about 150-167 s to
   settle ([Pi capture](pi-capture.md); [setup-page results](../experiments/setup-page-2026-11-27/results.md)).
-- **Optics identity.** Lens memory, lens travel and the cutoff store carry no lens,
+- **Optics identity.** The Pi's lens travel and lens position are kept by lens name
+  (H29); the desktop's lens memory and the engine's cutoff store still carry no lens,
   converter, aperture or body key (survey S3).
-- **Tests.** CI does not run the engine suites; the switch ratchet fails (129 of 218
-  switches undeclared) (survey T1, T4).
+- **Four-shot yield drifts within a session.** On 2026-11-28 the share of groups passing
+  the check fell from 8 of 24 to 0 of 24 over about 25 minutes at one lens position,
+  whatever the pixel-shift interval (MEASURED, one subject; cause not found).
+- **Tests.** CI runs the core and capture suites (T1). The switch ratchet declares all
+  219 switches and fails only on `STREHL_RESTORE`, which its own note keeps open (T4).
 - **Owed from today:** the H1/H2 timings on an idle PC, installing the desktop and the
   Pi controller ([improvements log](../experiments/improvements-impl-2026-11-28/README.md), "Owed").
 
 ## Not built
 
-- Sixteen-shot pixel shift and aperture control: at `beb1009df` exercised only through a
-  lab copy of the bridge on 2026-11-28, never the product's (survey 3.3). Commands for
-  both are being added to the bridge in a separate change; check
-  [Pi capture](pi-capture.md) for what has landed.
+- Sixteen-shot assembly in the engine: the bridge can select sixteen shots and the
+  aperture (`54b03cae7`, rig-checked), but a sixteen-shot capture is refused until the
+  engine can stack one (survey 3.3, 5.4).
 - The Setup page for other cameras and rigs: specified with eleven mockups, nothing
   built, seven owner decisions open ([setup spec](proposals/2026-11-setup-page-spec.md)).
 - Tiled capture (deferred by the owner) and multi-stack sessions (paused, built behind
