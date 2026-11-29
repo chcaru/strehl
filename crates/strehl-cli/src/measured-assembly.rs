@@ -634,7 +634,6 @@ struct Tap {
     k: usize,
     dx: isize,
     dy: isize,
-    off: isize,
     c: f32,
     sig: bool,
 }
@@ -705,7 +704,6 @@ fn stencil(
     sigma_slope: f64,
     degree: usize,
     ridge: f64,
-    stride: usize,
 ) -> Stencil {
     // Candidates: (k, dx, dy, rel x, rel y, near weight, slope weight).
     type Cand = (usize, isize, isize, f64, f64, f64, f64);
@@ -812,7 +810,6 @@ fn stencil(
             k,
             dx,
             dy,
-            off: dy * stride as isize + dx,
             c: c as f32,
             sig: c.abs() as f32 >= SIGNIFICANT,
         });
@@ -896,7 +893,7 @@ fn reflect(q: isize, n: usize) -> isize {
 /// about 1, even on detail), each other member weighted by `prior` (the
 /// first pass's weights, or 1). `NaN` where a tile has too few samples.
 fn check(
-    views: &[&[u16]],
+    snap: &Snap,
     srcs: &[Option<Src>],
     l: &Layout,
     noise: &NoiseModel,
@@ -943,7 +940,6 @@ fn check(
                 params.sigma_green,
                 params.green_degree,
                 params.ridge,
-                l.stride,
             );
             for t in &mut st.taps {
                 t.c *= rel[t.k].expect("placed").inv;
@@ -1031,6 +1027,10 @@ fn check(
                     if py < 0.0 || py >= l.h as f64 {
                         continue;
                     }
+                    // The row's greens in runs of one robustness tile (and so
+                    // one stencil): tap by tap over a run from the copy, then
+                    // each site's term added in column order, as before.
+                    let mut sites: Vec<(isize, usize)> = Vec::new();
                     let mut qx = (qy + 1).rem_euclid(2);
                     while qx < w {
                         let x = qx;
@@ -1042,41 +1042,61 @@ fn check(
                         if px < 0.0 || px >= l.w as f64 {
                             continue;
                         }
-                        let tile = (px as usize / ROBUST_TILE).min(tx - 1);
+                        sites.push((x, (px as usize / ROBUST_TILE).min(tx - 1)));
+                    }
+                    let plane =
+                        CfaPlane::rggb_at(((qy + 1).rem_euclid(2)) as usize, qy as usize % 2);
+                    let row = qy as usize * snap.w2;
+                    let mut a = 0;
+                    while a < sites.len() {
+                        let (x_a, tile) = sites[a];
+                        let mut b = a + 1;
+                        while b < sites.len()
+                            && sites[b].1 == tile
+                            && sites[b].0 == sites[b - 1].0 + 2
+                        {
+                            b += 1;
+                        }
+                        let n = b - a;
+                        let px = x_a as f64 - sk.shift[0];
                         let st = match &under[tile] {
                             Some(s) => s,
                             None => &blk[byi * bx + (px as usize / CHECK_BLOCK).min(bx - 1)].1,
                         };
                         // Green photosites: (odd, even) or (even, odd).
-                        let s = &st[if x.rem_euclid(2) == 1 { 0 } else { 1 }];
-                        if s.taps.is_empty() {
-                            continue;
-                        }
-                        let i = l.index(x, qy);
-                        let v = f32::from(views[k][i]) - l.black;
-                        if !(v < clip) {
-                            continue;
-                        }
-                        let mut est = 0f32;
-                        let mut clipped = false;
-                        for t in &s.taps {
-                            let u = f32::from(views[t.k][(i as isize + t.off) as usize]) - l.black;
-                            if !(u < clip) {
-                                clipped = true;
-                                break;
+                        let s = &st[if x_a.rem_euclid(2) == 1 { 0 } else { 1 }];
+                        if !s.taps.is_empty() {
+                            let mut est = [0f32; ROBUST_TILE / 2 + 1];
+                            let mut clipped = [false; ROBUST_TILE / 2 + 1];
+                            let (est, clipped) = (&mut est[..n], &mut clipped[..n]);
+                            for t in &s.taps {
+                                let i =
+                                    (qy + t.dy) as usize * snap.w2 + ((x_a + t.dx) as usize >> 1);
+                                let src = &snap.g[t.k][i..i + n];
+                                let c = t.c;
+                                for ((e, z), &u) in est.iter_mut().zip(clipped.iter_mut()).zip(src)
+                                {
+                                    let u = f32::from(u) - l.black;
+                                    let ok = u < clip;
+                                    *e += if ok { c * u } else { 0.0 };
+                                    *z |= !ok;
+                                }
                             }
-                            est += t.c * u;
+                            let own = &snap.g[k][row + (x_a as usize >> 1)..][..n];
+                            for j in 0..n {
+                                let v = f32::from(own[j]) - l.black;
+                                if !(v < clip) || clipped[j] {
+                                    continue;
+                                }
+                                let vv = v * sk.inv;
+                                let var = noise.variance(plane, vv.max(0.0)) * (1.0 + s.sq);
+                                let e = vv - est[j];
+                                let cell = &mut sums[k * tx + tile];
+                                cell.0 += f64::from(e * e / var.max(1e-6));
+                                cell.1 += 1;
+                            }
                         }
-                        if clipped {
-                            continue;
-                        }
-                        let vv = v * sk.inv;
-                        let plane = CfaPlane::rggb_at(x as usize % 2, qy as usize % 2);
-                        let var = noise.variance(plane, vv.max(0.0)) * (1.0 + s.sq);
-                        let e = vv - est;
-                        let cell = &mut sums[k * tx + tile];
-                        cell.0 += f64::from(e * e / var.max(1e-6));
-                        cell.1 += 1;
+                        a = b;
                     }
                 }
             }
@@ -1202,7 +1222,6 @@ fn tile_stencils(
     y0: usize,
     centre: (f64, f64),
     params: &Params,
-    stride: usize,
 ) -> [Stencil; 4] {
     let (slope, degree) = if colour == 1 {
         (params.sigma_green, params.green_degree)
@@ -1222,7 +1241,6 @@ fn tile_stencils(
             slope,
             degree,
             params.ridge,
-            stride,
         );
         if colour == 1 {
             // Fold each member's exposure gain into its coefficients.
@@ -1249,13 +1267,12 @@ fn stencils_for<'a>(
     (x0, y0): (usize, usize),
     (w, h): (usize, usize),
     params: &Params,
-    stride: usize,
 ) -> std::borrow::Cow<'a, [Stencil; 4]> {
     if wts.iter().all(|v| *v == 1.0) {
         std::borrow::Cow::Borrowed(&cache[&(y0 / BLOCK)][x0 / BLOCK][colour])
     } else {
         let c = block_centre(x0, y0, w, h);
-        std::borrow::Cow::Owned(tile_stencils(srcs, wts, colour, x0, y0, c, params, stride))
+        std::borrow::Cow::Owned(tile_stencils(srcs, wts, colour, x0, y0, c, params))
     }
 }
 
@@ -1306,12 +1323,20 @@ pub fn assemble(
     // Pass A: the robustness weights, in two rounds: the second judges each
     // member against the others weighted by the first, so a member that
     // moved no longer spoils the others' estimates.
-    let grid = {
+    // Every read below is of this copy of the members' samples as they
+    // were, so the rebuilt values are written in place in any order and the
+    // strips run in parallel (the copy is the frame's size per member; at
+    // most ASSEMBLY_SLOTS groups hold one at a time).
+    let _slot = AssemblySlot::take();
+    let snap = {
         let views: Vec<&[u16]> = bufs.iter().map(|b| &**b).collect();
+        Snap::take(&views[..members], l)
+    };
+    let grid = {
         if params.robust {
-            let first = check(&views[..members], &srcs, l, noise, params, None);
+            let first = check(&snap, &srcs, l, noise, params, None);
             let prior = weights_from(&first, &srcs, rtx, rty, false);
-            let chi = check(&views[..members], &srcs, l, noise, params, Some(&prior));
+            let chi = check(&snap, &srcs, l, noise, params, Some(&prior));
             weights_from(&chi, &srcs, rtx, rty, true)
         } else {
             vec![vec![1f32; rtx * rty]; members]
@@ -1363,15 +1388,6 @@ pub fn assemble(
     let clip = l.clip();
     let bands = h.div_ceil(TILE);
     let tiles_x = w.div_ceil(TILE);
-    // Every read below is of this copy of the members' samples as they
-    // were, so the rebuilt values are written in place in any order and the
-    // strips run in parallel (the copy is the frame's size per member; at
-    // most ASSEMBLY_SLOTS groups hold one at a time).
-    let _slot = AssemblySlot::take();
-    let snap = {
-        let views: Vec<&[u16]> = bufs.iter().map(|b| &**b).collect();
-        Snap::take(&views[..members], l)
-    };
     let ctx = Ctx {
         l,
         srcs: &srcs,
@@ -1573,18 +1589,8 @@ impl Ctx<'_> {
             .map(|bx| {
                 let (x0, y0) = (bx * BLOCK, row * BLOCK);
                 let c = block_centre(x0, y0, w, h);
-                [0, 1, 2].map(|colour| {
-                    tile_stencils(
-                        self.srcs,
-                        &ones,
-                        colour,
-                        x0,
-                        y0,
-                        c,
-                        self.params,
-                        self.l.stride,
-                    )
-                })
+                [0, 1, 2]
+                    .map(|colour| tile_stencils(self.srcs, &ones, colour, x0, y0, c, self.params))
             })
             .collect()
     }
@@ -1653,7 +1659,6 @@ impl Ctx<'_> {
                 (x0, y0),
                 (self.l.w, self.l.h),
                 self.params,
-                self.l.stride,
             ),
         }
     }
