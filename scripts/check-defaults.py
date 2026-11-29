@@ -491,6 +491,40 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Survey item O1 (2026-11-28): the depth map as an output.",
     ),
+    "STREHL_PLACEMENT_CHECK": Declared(
+        kind="control",
+        default="off (nothing is measured or written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/placement-check.rs parse_mode()/run_if_requested(): "
+            "unset, empty, `0` or `off` -> Mode::Off and an immediate return "
+            "(refusing a stray STREHL_PLACEMENT_CHECK_PLANT); `on` gathers every "
+            "frame again through the render's map after the finish and registers "
+            "its in-focus tiles against the merged planes, writing "
+            "<stem>.placement.json; `self` is the null (the frame against itself). "
+            "It reads the planes and writes only its report, so the output "
+            "pixels are unchanged. Not run for a lateral-colour preview."
+        ),
+        note=(
+            "Survey item Q6 (2026-11-28): an instrument, default off. Reachable by "
+            "default only after rule 51's timings. "
+            "Record: experiments/q6-placement-2026-11-28/README.md."
+        ),
+    ),
+    "STREHL_PLACEMENT_CHECK_PLANT": Declared(
+        kind="control",
+        default="unset (no plant)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/placement-check.rs parse_plants()/planted_map(): "
+            "`frame:dx:dy[,...]` moves those frames' content in the check's own "
+            "gather only; the render's map and pixels are untouched. Refused "
+            "unless STREHL_PLACEMENT_CHECK is on."
+        ),
+        note="Control for survey item Q6: a known shift the check must read back.",
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",

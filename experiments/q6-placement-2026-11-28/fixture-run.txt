@@ -1,0 +1,40 @@
+test merge_cmd::placement_check::tests::placement_check_plant_is_a_content_shift ... ok
+test merge_cmd::placement_check::tests::placement_check_score_fits_scale_and_translation ... ok
+test merge_cmd::placement_check::tests::placement_check_switches_parse_strictly ... ok
+test merge_cmd::placement_check::tests::placement_check_null_reads_zero ... ok
+test merge_cmd::placement_check::tests::placement_check_refuses_noise_and_out_of_range ... ok
+test merge_cmd::placement_check::tests::placement_check_recovers_planted_shifts ... ok
+Q6 fixture exact     frame 0: (-0.0001, -0.0000) px over 3 tiles
+Q6 fixture exact     frame 1: (-0.0001, +0.0001) px over 3 tiles
+Q6 fixture exact     frame 2: (-0.0001, -0.0000) px over 3 tiles
+Q6 fixture exact     frame 3: (-0.0001, -0.0001) px over 3 tiles
+Q6 fixture exact     frame 4: (-0.0003, +0.0000) px over 3 tiles
+Q6 fixture exact     frame 5: (+0.0001, -0.0001) px over 3 tiles
+Q6 fixture plant     frame 2: planted (+0.300, -0.200) read (+0.2966, -0.1880) over 3 tiles
+Q6 fixture plant     frame 4: planted (+3.000, +1.000) read (+2.9997, +1.0000) over 3 tiles
+Q6 fixture self plant frame 2: planted (+0.300, -0.200) read (+0.2967, -0.1880)
+Q6 fixture self plant frame 4: planted (+3.000, +1.000) read (+3.0000, +1.0000)
+Q6 fixture edited map, width 50: frame 2 planted (+0.300, -0.200); in focus read (+0.0030, -0.0026) over 3 tiles, response 0.011; near focus read (+0.0000, +0.0000) over 0 tiles, response 0.000 (instrument-only plant read (+0.2966, -0.1880))
+Q6 fixture edited map, width 50: frame 4 planted (+3.000, +1.000); in focus read (+0.0892, -0.0121) over 3 tiles, response 0.026; near focus read (+2.9061, +1.0007) over 1 tiles, response 0.972 (instrument-only plant read (+2.9997, +1.0000))
+Q6 fixture edited map, width 90: frame 2 planted (+0.300, -0.200); in focus read (+0.0100, -0.0080) over 3 tiles, response 0.035; near focus read (+0.1963, -0.1615) over 6 tiles, response 0.701 (instrument-only plant read (+0.2966, -0.1880))
+Q6 fixture edited map, width 90: frame 4 planted (+3.000, +1.000); in focus read (+0.3547, -0.0132) over 3 tiles, response 0.105; near focus read (+2.7799, +1.0270) over 6 tiles, response 0.937 (instrument-only plant read (+2.9997, +1.0000))
+Q6 fixture edited map, width 140: frame 2 planted (+0.300, -0.200); in focus read (-0.0015, -0.0136) over 3 tiles, response 0.017; near focus read (-0.3986, -0.3815) over 12 tiles, response -0.331 (instrument-only plant read (+0.2966, -0.1880))
+Q6 fixture edited map, width 140: frame 4 planted (+3.000, +1.000); in focus read (+0.6846, +0.0979) over 3 tiles, response 0.215; near focus read (+2.6113, +1.0730) over 9 tiles, response 0.892 (instrument-only plant read (+2.9997, +1.0000))
+test merge_cmd::placement_check::tests::placement_check_through_the_render ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 373 filtered out; finished in 11.54s
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_score_fits_scale_and_translation ... ok
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_plant_is_a_content_shift ... FAILED
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_switches_parse_strictly ... ok
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_null_reads_zero ... ok
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_refuses_noise_and_out_of_range ... ok
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_recovers_planted_shifts ... ok
+mutation-plant-sign: test merge_cmd::placement_check::tests::placement_check_through_the_render ... FAILED
+mutation-plant-sign: test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 373 filtered out; finished in 3.59s
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_plant_is_a_content_shift ... ok
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_score_fits_scale_and_translation ... ok
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_switches_parse_strictly ... ok
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_null_reads_zero ... ok
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_recovers_planted_shifts ... FAILED
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_refuses_noise_and_out_of_range ... ok
+mutation-no-refinement: test merge_cmd::placement_check::tests::placement_check_through_the_render ... FAILED
+mutation-no-refinement: test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 373 filtered out; finished in 3.23s

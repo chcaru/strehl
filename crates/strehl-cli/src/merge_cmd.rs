@@ -95,6 +95,8 @@ pub(crate) mod halo;
 mod optical_restore;
 /// `stack --detail` (plan D2).
 pub(crate) use optical_restore::{DETAIL_ENV, Detail};
+#[path = "merge_cmd/placement-check.rs"]
+mod placement_check;
 #[path = "merge_cmd/region-only.rs"]
 mod region_only;
 #[path = "merge_cmd/region-repair.rs"]
@@ -11506,6 +11508,22 @@ fn run_pyramid_prepared_with_sensor(
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).ok();
     }
+    // `STREHL_PLACEMENT_CHECK` (default off; survey Q6): every frame gathered
+    // again as the fold gathered it and registered against these planes where
+    // it is the in-focus frame. Reads the planes; writes only its report.
+    placement_check::run_if_requested(
+        source,
+        placement_check::Inputs {
+            paths,
+            domain,
+            levels,
+            warps,
+            defect,
+            frame_bytes,
+            planes: &planes,
+            out: path,
+        },
+    )?;
     let restore = match (
         strehl_core::restore::gain_cap_from_env(),
         alignment.as_ref(),
