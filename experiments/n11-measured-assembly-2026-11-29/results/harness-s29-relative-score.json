@@ -1,0 +1,28 @@
+{
+ "stack": "D:\\StrehlCaptures\\stack-1795947971615-23060",
+ "switch": "STREHL_DEMOTED_NOISE=relative",
+ "harness_exit": 0,
+ "ground": {
+  "ground_tiles": 178,
+  "highpass_sd_switch_over_default": 0.5308951542341109,
+  "half_difference_sd_switch_over_default": 0.49022987484931946
+ },
+ "log": {
+  "n11_assembled": 0,
+  "n11_passed_gate": 0,
+  "n11_refused_by_gate": 0,
+  "n11_incomplete_or_other": 0,
+  "n11_not_placed": 0,
+  "gate_demoted_lines": 106,
+  "folded_demoted_lines": 0
+ },
+ "default_log": {
+  "n11_assembled": 0,
+  "n11_passed_gate": 0,
+  "n11_refused_by_gate": 0,
+  "n11_incomplete_or_other": 0,
+  "n11_not_placed": 0,
+  "gate_demoted_lines": 106,
+  "folded_demoted_lines": 0
+ }
+}

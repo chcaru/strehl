@@ -1,0 +1,106 @@
+{
+ "arms": [
+  "n11",
+  "negate",
+  "subset",
+  "default-subset",
+  "member1"
+ ],
+ "crops": [
+  {
+   "crop": [
+    4288,
+    3568,
+    384,
+    384
+   ],
+   "png": "crops\\lab16-crop0-x4288-y3568-384.png",
+   "display": "linear x 1.158e-03, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "subset",
+    "default-subset",
+    "member1"
+   ]
+  },
+  {
+   "crop": [
+    3568,
+    2848,
+    384,
+    384
+   ],
+   "png": "crops\\lab16-crop1-x3568-y2848-384.png",
+   "display": "linear x 2.449e-05, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "subset",
+    "default-subset",
+    "member1"
+   ]
+  },
+  {
+   "crop": [
+    4608,
+    288,
+    384,
+    384
+   ],
+   "png": "crops\\lab16-crop2-x4608-y288-384.png",
+   "display": "linear x 1.851e-02, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "subset",
+    "default-subset",
+    "member1"
+   ],
+   "highpass_noise_rgb": {
+    "n11": [
+     2.508,
+     1.403,
+     3.44
+    ],
+    "negate": [
+     2.505,
+     1.393,
+     3.43
+    ],
+    "subset": [
+     4.856,
+     2.804,
+     6.644
+    ],
+    "default-subset": [
+     4.981,
+     2.758,
+     6.883
+    ],
+    "member1": [
+     4.945,
+     3.844,
+     5.65
+    ]
+   }
+  },
+  {
+   "crop": [
+    3168,
+    5008,
+    384,
+    384
+   ],
+   "png": "crops\\lab16-crop3-x3168-y5008-384.png",
+   "display": "linear x 6.913e-04, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "subset",
+    "default-subset",
+    "member1"
+   ]
+  }
+ ]
+}

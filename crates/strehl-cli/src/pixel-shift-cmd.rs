@@ -1124,6 +1124,72 @@ pub struct StackGroups {
     /// A demoted group's decoded members and measurement, between
     /// [`Self::prepare_with`] and [`Self::fold_demoted`].
     demoted_members: std::sync::Mutex<HashMap<usize, ([strehl_raw::Frame; 3], GroupCheck)>>,
+    /// Survey N11 (`STREHL_PIXEL_SHIFT_ASSEMBLY`): which groups are
+    /// assembled from where their members were measured
+    /// ([`crate::measured_assembly`]).
+    assembly: crate::measured_assembly::Mode,
+    /// N11: each incomplete group's, or other-than-four-member group's,
+    /// stacked path to its other durable members. Empty with N11 off.
+    extra: HashMap<PathBuf, Vec<PathBuf>>,
+    /// N11: a group's decoded members, their fits and why it is assembled
+    /// here, between [`Self::prepare_with`] and [`Self::assemble_measured`].
+    measured_members: std::sync::Mutex<HashMap<usize, MeasuredMembers>>,
+}
+
+/// N11: a group's decoded members (the stacked frame excluded), each one's
+/// fit against it, and why the group is assembled from measured positions.
+type MeasuredMembers = (
+    Vec<strehl_raw::Frame>,
+    Vec<crate::measured_assembly::MemberFit>,
+    &'static str,
+);
+
+/// N11: every incomplete group with at least two durable members, and every
+/// complete group of other than one or four members (a sixteen-shot group),
+/// by the path the stack folds it as (its first durable member, as
+/// [`plane_list`] chooses) to its other durable members.
+fn extra_groups(groups: &[RecordedGroup]) -> HashMap<PathBuf, Vec<PathBuf>> {
+    let mut out = HashMap::new();
+    for g in groups {
+        if g.complete && matches!(g.files.len(), 1 | 4) {
+            continue;
+        }
+        let durable: Vec<&BoundFile> = g.files.iter().filter(|f| f.durable).collect();
+        if durable.len() >= 2 {
+            out.insert(
+                durable[0].path.clone(),
+                durable[1..].iter().map(|f| f.path.clone()).collect(),
+            );
+        }
+    }
+    out
+}
+
+/// Fits of the extra groups measured in this process, by their files.
+fn measured_extras()
+-> &'static std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>> {
+    static FITS: std::sync::OnceLock<
+        std::sync::Mutex<HashMap<Vec<PathBuf>, Vec<crate::measured_assembly::MemberFit>>>,
+    > = std::sync::OnceLock::new();
+    FITS.get_or_init(Default::default)
+}
+
+/// N11: each group's measured placement fields, by its files.
+type FieldMap = HashMap<Vec<PathBuf>, Vec<Option<crate::measured_assembly::Field>>>;
+fn measured_fields() -> &'static std::sync::Mutex<FieldMap> {
+    static FIELDS: std::sync::OnceLock<std::sync::Mutex<FieldMap>> = std::sync::OnceLock::new();
+    FIELDS.get_or_init(Default::default)
+}
+
+/// Whether this is the first time this process reports assembling the
+/// group whose stacked frame is `path` from measured positions.
+fn first_assembly_report(path: &Path) -> bool {
+    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<PathBuf>>> =
+        std::sync::OnceLock::new();
+    SEEN.get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .insert(path.to_path_buf())
 }
 
 fn views_of<'a>(frames: [&'a strehl_raw::Frame; 4]) -> [MemberView<'a>; 4] {
@@ -1581,6 +1647,16 @@ impl StackGroups {
             GroupMode::Member1 => crate::demoted_members::Mode::Off,
             _ => crate::demoted_members::Mode::from_env()?,
         };
+        // Survey N11: likewise ignored by the member-1 comparison arm.
+        let assembly = match mode {
+            GroupMode::Member1 => crate::measured_assembly::Mode::Gated,
+            _ => crate::measured_assembly::Mode::from_env()?,
+        };
+        let extra = if assembly.active() {
+            extra_groups(&base)
+        } else {
+            HashMap::new()
+        };
         // Plan X4: each base plane's highlight companion, installed for the
         // render by member-1 path (none in the member-1 comparison arm).
         let companion_line = match mode {
@@ -1607,6 +1683,9 @@ impl StackGroups {
             companion_line,
             fold_demoted,
             demoted_members: Default::default(),
+            assembly,
+            extra,
+            measured_members: Default::default(),
         })
     }
 
@@ -1649,11 +1728,217 @@ impl StackGroups {
                   a demoted group's members 2-4 FOLDED into member 1 as single-shot light at their measured offsets plus residuals, noise-gated against member 1 (STREHL_DEMOTED_MEMBERS=fold)",
             crate::demoted_members::Mode::Negate => "
                   a demoted group's members 2-4 folded with their residuals REVERSED: placebo arm (STREHL_DEMOTED_MEMBERS=negate)",
-        } + &self
+        } + &self.assembly_line() + &self
             .companion_line
             .as_ref()
             .map(|l| format!("\n{l}"))
             .unwrap_or_default()
+    }
+
+    /// The banner's N11 line (empty with the switch at its default).
+    fn assembly_line(&self) -> String {
+        use crate::measured_assembly::{ENV, Mode};
+        let which = match self.assembly {
+            Mode::Gated => return String::new(),
+            Mode::Measured => "every group of two or more members",
+            Mode::Refused => {
+                "the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above)"
+            }
+            Mode::Negate => "every group of two or more members, residuals REVERSED: placebo arm",
+            Mode::Unscaled => {
+                "every group of two or more members, every plane gated at the stack's model (diagnostic arm)"
+            }
+        };
+        format!(
+            "\n                  N11: {which} ASSEMBLED FROM MEASURED POSITIONS ({ENV}={}): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; {} incomplete or other-sized groups among them; such a plane is gated at its own noise",
+            self.assembly.name(),
+            self.extra.len()
+        )
+    }
+
+    /// The noise model, from the first frame decoded.
+    fn noise_of(&self, first: &strehl_raw::Frame) -> &strehl_core::noise::NoiseModel {
+        self.noise.get_or_init(|| {
+            strehl_core::profile::noise_model_for(
+                &first.camera,
+                first.iso,
+                strehl_core::noise::Levels {
+                    black: first.levels.black,
+                    white: first.levels.white,
+                },
+            )
+        })
+    }
+
+    /// N11: keep frame `index`'s decoded members for
+    /// [`Self::assemble_measured`].
+    fn keep_for_assembly(
+        &self,
+        index: usize,
+        members: Vec<strehl_raw::Frame>,
+        fits: Vec<crate::measured_assembly::MemberFit>,
+        why: &'static str,
+    ) {
+        self.measured_members
+            .lock()
+            .unwrap()
+            .insert(index, (members, fits, why));
+    }
+
+    /// N11: decode and measure an incomplete or other-sized group's members
+    /// (each fit against the stacked frame, once per process).
+    fn prepare_extra(
+        &self,
+        index: usize,
+        path: &Path,
+        first: &strehl_raw::Frame,
+        serial: bool,
+    ) -> Result<()> {
+        let Some(others) = self.extra.get(path) else {
+            return Ok(());
+        };
+        let _ = self.noise_of(first);
+        let decode = |p: &PathBuf| {
+            strehl_raw::decode_serial(p, take_member_buffer())
+                .with_context(|| p.display().to_string())
+        };
+        let members: Vec<strehl_raw::Frame> = if serial {
+            others.iter().map(decode).collect::<Result<_>>()?
+        } else {
+            others.par_iter().map(decode).collect::<Result<_>>()?
+        };
+        let mut key = vec![path.to_path_buf()];
+        key.extend(others.iter().cloned());
+        let known = measured_extras().lock().unwrap().get(&key).cloned();
+        let fits = match known {
+            Some(f) => f,
+            None => {
+                let f = if serial {
+                    on_one_thread(|| crate::measured_assembly::measure_members(first, &members))
+                } else {
+                    crate::measured_assembly::measure_members(first, &members)
+                };
+                measured_extras().lock().unwrap().insert(key, f.clone());
+                f
+            }
+        };
+        let why = if members.len() < 4 {
+            "an incomplete group"
+        } else {
+            "a group of more than four members"
+        };
+        self.keep_for_assembly(index, members, fits, why);
+        Ok(())
+    }
+
+    /// N11 (`STREHL_PIXEL_SHIFT_ASSEMBLY`): rebuild frame `index` from its
+    /// group's members kept by [`Self::prepare_with`], in place, and park the
+    /// virtual group the gather then assembles
+    /// ([`crate::measured_assembly`]). Nothing to do with the switch at its
+    /// default, or for a frame not kept. A group with nothing placed stays
+    /// what the default makes of it (member 1 alone).
+    pub fn assemble_measured(
+        &self,
+        index: usize,
+        frame: &mut strehl_raw::Frame,
+        serial: bool,
+    ) -> Result<()> {
+        if !self.assembly.active() {
+            return Ok(());
+        }
+        let Some((members, fits, why)) = self.measured_members.lock().unwrap().remove(&index)
+        else {
+            return Ok(());
+        };
+        let noise = self
+            .noise
+            .get()
+            .context("a group was kept for assembly before the noise model")?;
+        let sign = self.assembly.sign();
+        let params = crate::measured_assembly::PARAMS;
+        // Each member's placement field over the frame, once per process.
+        let key: Vec<PathBuf> = std::iter::once(frame.path.clone())
+            .chain(members.iter().map(|m| m.path.clone()))
+            .collect();
+        let known = measured_fields().lock().unwrap().get(&key).cloned();
+        let fields = match known {
+            Some(f) => f,
+            None => {
+                let measure = || crate::measured_assembly::measure_fields(frame, &members, &fits);
+                let f = if serial {
+                    on_one_thread(measure)
+                } else {
+                    measure()
+                };
+                measured_fields().lock().unwrap().insert(key, f.clone());
+                f
+            }
+        };
+        let run = || {
+            crate::measured_assembly::assemble_group(
+                frame, members, &fits, &fields, sign, noise, &params,
+            )
+        };
+        let done = if serial { on_one_thread(run) } else { run() };
+        let (outcome, three, _rest) = match done {
+            Ok(v) => v,
+            Err(members) => {
+                if first_assembly_report(&frame.path) {
+                    eprintln!(
+                        "pixel shift     : frame {index} NOT assembled from measured positions ({}): no member could be placed; folded as the default folds it",
+                        crate::measured_assembly::ENV
+                    );
+                }
+                drop(members);
+                return Ok(());
+            }
+        };
+        crate::measured_assembly::record_scale(index, outcome.variance_scale());
+        if first_assembly_report(&frame.path) {
+            eprintln!("{}", outcome.report(index, why));
+        }
+        self.parked.lock().unwrap().insert(
+            index,
+            crate::align_cmd::MeasuredGroup {
+                members: three,
+                offsets: crate::measured_assembly::OUTPUT_OFFSETS,
+                gains: [1.0; 4],
+                residuals: None,
+                keep: false,
+            },
+        );
+        Ok(())
+    }
+
+    /// N11: whether frame `index` (at `path`) is assembled from measured
+    /// positions in this process, so it is decoded whole, never by rows.
+    pub fn assembles_measured(&self, index: usize, path: &Path) -> bool {
+        if !self.assembly.active() {
+            return false;
+        }
+        if self.extra.contains_key(path) {
+            return true;
+        }
+        let (Some(others), Some(noise)) = (self.members.get(path), self.noise.get()) else {
+            return false;
+        };
+        let key = MeasurementKey {
+            members: [
+                path.to_path_buf(),
+                others[0].clone(),
+                others[1].clone(),
+                others[2].clone(),
+            ],
+            noise: format!("{noise:?}"),
+        };
+        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
+    }
+
+    /// N11: the other members of an incomplete or other-sized group whose
+    /// stacked frame is `path` (none with the switch at its default).
+    pub fn extra_members_of(&self, path: &Path) -> Option<&Vec<PathBuf>> {
+        self.extra.get(path)
     }
 
     /// Decode and check frame `index`'s other members; park a passing group.
@@ -1672,6 +1957,10 @@ impl StackGroups {
         serial: bool,
     ) -> Result<()> {
         let Some(others) = self.members.get(path) else {
+            // N11: an incomplete or other-sized group (none when off).
+            if self.assembly.active() {
+                return self.prepare_extra(index, path, first, serial);
+            }
             return Ok(());
         };
         if self.mode == GroupMode::Member1 {
@@ -1725,8 +2014,19 @@ impl StackGroups {
             && let Some(reason) = self.gate(index, m, report)
         {
             // Demoted: the other members are not needed at all, unless
+            // N11 assembles the group from measured positions or
             // `STREHL_DEMOTED_MEMBERS` folds them into member 1.
             self.demoted.lock().unwrap().push((index, reason));
+            if self.assembly.active() {
+                let members = decode_members(others, serial)?;
+                self.keep_for_assembly(
+                    index,
+                    members.into(),
+                    crate::measured_assembly::fits_of_check(&m.check),
+                    "refused by the gate",
+                );
+                return Ok(());
+            }
             if self.fold_demoted.folds() {
                 let members = decode_members(others, serial)?;
                 self.demoted_members
@@ -1766,6 +2066,23 @@ impl StackGroups {
             }
         };
         match reason {
+            Some(reason) if self.assembly.active() => {
+                self.keep_for_assembly(
+                    index,
+                    members.into(),
+                    crate::measured_assembly::fits_of_check(&m.check),
+                    "refused by the gate",
+                );
+                self.demoted.lock().unwrap().push((index, reason));
+            }
+            None if self.assembly.takes_passing() => {
+                self.keep_for_assembly(
+                    index,
+                    members.into(),
+                    crate::measured_assembly::fits_of_check(&m.check),
+                    "passed the gate",
+                );
+            }
             Some(reason) => {
                 if self.fold_demoted.folds() {
                     self.demoted_members
@@ -2808,6 +3125,9 @@ pub(crate) mod tests {
             companion_line: None,
             fold_demoted: fold,
             demoted_members: Default::default(),
+            assembly: crate::measured_assembly::Mode::Gated,
+            extra: HashMap::new(),
+            measured_members: Default::default(),
         }
     }
 
@@ -2894,5 +3214,159 @@ pub(crate) mod tests {
         let mut again = folded.clone();
         groups.fold_demoted(0, &mut again).unwrap();
         assert!(again.data == folded.data, "a second call folded again");
+    }
+
+    /// N11 at its default: a demoted group is untouched by the assembly
+    /// (nothing kept, nothing parked, no row-decode redirect, no banner).
+    #[test]
+    fn n11_off_changes_nothing() {
+        let (first, others, m) = demoted_fixture("n11-off");
+        let groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        groups.prepare_with(0, &first.path, &first, true).unwrap();
+        assert!(groups.measured_members.lock().unwrap().is_empty());
+        let mut after = first.clone();
+        groups.assemble_measured(0, &mut after, true).unwrap();
+        assert!(after.data == first.data);
+        assert!(groups.take(0).is_none());
+        assert!(!groups.assembles_measured(0, &first.path));
+        assert!(!groups.banner().contains(crate::measured_assembly::ENV));
+    }
+
+    /// N11 `refused`: a known demoted group's members are decoded (here
+    /// they do not exist, so the decode fails naming one) and its row
+    /// decodes are redirected to whole ones.
+    #[test]
+    fn n11_refused_decodes_a_demoted_groups_members() {
+        let (first, others, m) = demoted_fixture("n11-on");
+        let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        groups.assembly = crate::measured_assembly::Mode::Refused;
+        let e = groups
+            .prepare_with(0, &first.path, &first, true)
+            .unwrap_err();
+        assert!(format!("{e:#}").contains("q26-n11-on-member-"), "{e:#}");
+        assert!(groups.assembles_measured(0, &first.path));
+        assert!(
+            groups
+                .banner()
+                .contains("STREHL_PIXEL_SHIFT_ASSEMBLY=refused")
+        );
+    }
+
+    /// N11: the kept members are rebuilt into the frame once, and the
+    /// virtual group parked for the gather reads back at the canonical
+    /// offsets with unit gains and no residual.
+    #[test]
+    fn n11_assembles_the_kept_members_into_a_virtual_group() {
+        let (first, others, m) = demoted_fixture("n11-kept");
+        let frames = synthetic_group([(0, 0), (1, 0), (0, 0), (0, 1)], [1.0; 4]);
+        let [_, m2, m3, m4] = frames;
+        let mut groups =
+            one_group_stack(&first, others, m.clone(), crate::demoted_members::Mode::Off);
+        groups.assembly = crate::measured_assembly::Mode::Refused;
+        let _ = groups.noise.set(synthetic_noise());
+        groups.keep_for_assembly(
+            0,
+            vec![m2, m3, m4],
+            crate::measured_assembly::fits_of_check(&m.check),
+            "refused by the gate",
+        );
+        let mut frame = first.clone();
+        groups.assemble_measured(0, &mut frame, true).unwrap();
+        assert!(frame.data != first.data, "the frame was not rebuilt");
+        let g = groups.take(0).expect("a virtual group is parked");
+        assert_eq!(g.offsets, crate::measured_assembly::OUTPUT_OFFSETS);
+        assert_eq!(g.gains, [1.0; 4]);
+        assert!(g.residuals.is_none());
+        assert!(
+            g.members
+                .iter()
+                .all(|f| f.levels == frame.levels && f.active == frame.active)
+        );
+        assert!(groups.measured_members.lock().unwrap().is_empty());
+        let mut again = frame.clone();
+        groups.assemble_measured(0, &mut again, true).unwrap();
+        assert!(again.data == frame.data, "a second call assembled again");
+    }
+
+    /// N11 `measured` takes a group the gate passes, `refused` leaves it to
+    /// the default.
+    #[test]
+    fn n11_measured_takes_passing_groups_and_refused_does_not() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+        let m = measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+        );
+        assert!(
+            judge(&m, ResidualMode::Compensate).is_none(),
+            "fixture must pass"
+        );
+        let [mut first, ..] = frames;
+        first.path = PathBuf::from("n11-pass-member-1.ARW");
+        let others = [2, 3, 4].map(|k| PathBuf::from(format!("n11-pass-member-{k}.ARW")));
+        let mut groups = one_group_stack(&first, others, m, crate::demoted_members::Mode::Off);
+        let _ = groups.noise.set(synthetic_noise());
+        groups.assembly = crate::measured_assembly::Mode::Refused;
+        assert!(!groups.assembles_measured(0, &first.path));
+        groups.assembly = crate::measured_assembly::Mode::Measured;
+        assert!(groups.assembles_measured(0, &first.path));
+    }
+
+    /// N11's extra groups: an incomplete group with two or more durable
+    /// members and a complete sixteen-shot group, by the path the stack
+    /// folds them as; complete one- and four-member groups are not extra.
+    #[test]
+    fn n11_extra_groups_are_incomplete_and_other_sized_ones() {
+        let file = |g: &str, k: u64, n: u64, durable: bool| BoundFile {
+            name: format!("{g}-{k}.ARW"),
+            path: PathBuf::from(format!("{g}-{k}.ARW")),
+            plane: 0,
+            group_id: g.into(),
+            member_index: k,
+            members: n,
+            sha256: String::new(),
+            durable,
+        };
+        let group = |g: &str, files: Vec<BoundFile>, complete: bool| RecordedGroup {
+            plane: 0,
+            target: None,
+            group_id: g.into(),
+            files,
+            complete,
+            tier: Tier::Base,
+            shutter: None,
+        };
+        let groups = vec![
+            group(
+                "four",
+                (1..=4).map(|k| file("four", k, 4, true)).collect(),
+                true,
+            ),
+            group("one", vec![file("one", 1, 1, true)], true),
+            group(
+                "missing",
+                vec![
+                    file("missing", 1, 4, false),
+                    file("missing", 2, 4, true),
+                    file("missing", 3, 4, true),
+                    file("missing", 4, 4, true),
+                ],
+                false,
+            ),
+            group(
+                "sixteen",
+                (1..=16).map(|k| file("sixteen", k, 16, true)).collect(),
+                true,
+            ),
+            group("lonely", vec![file("lonely", 1, 4, true)], false),
+        ];
+        let extra = extra_groups(&groups);
+        assert_eq!(extra.len(), 2, "{extra:?}");
+        assert_eq!(extra[&PathBuf::from("missing-2.ARW")].len(), 2);
+        assert_eq!(extra[&PathBuf::from("sixteen-1.ARW")].len(), 15);
+        // The stack folds them as the same paths.
+        let list = plane_list(&groups);
+        assert!(list.planes.contains(&PathBuf::from("missing-2.ARW")));
+        assert!(list.planes.contains(&PathBuf::from("sixteen-1.ARW")));
     }
 }

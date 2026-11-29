@@ -1,0 +1,86 @@
+{
+ "arms": [
+  "n11",
+  "negate",
+  "member1"
+ ],
+ "crops": [
+  {
+   "crop": [
+    4288,
+    3568,
+    384,
+    384
+   ],
+   "png": "crops\\lab4-crop0-x4288-y3568-384.png",
+   "display": "linear x 1.175e-03, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "member1"
+   ]
+  },
+  {
+   "crop": [
+    3568,
+    2848,
+    384,
+    384
+   ],
+   "png": "crops\\lab4-crop1-x3568-y2848-384.png",
+   "display": "linear x 2.449e-05, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "member1"
+   ]
+  },
+  {
+   "crop": [
+    4608,
+    288,
+    384,
+    384
+   ],
+   "png": "crops\\lab4-crop2-x4608-y288-384.png",
+   "display": "linear x 1.690e-02, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "member1"
+   ],
+   "highpass_noise_rgb": {
+    "n11": [
+     4.431,
+     2.924,
+     5.99
+    ],
+    "negate": [
+     4.429,
+     2.908,
+     5.995
+    ],
+    "member1": [
+     4.922,
+     3.827,
+     5.62
+    ]
+   }
+  },
+  {
+   "crop": [
+    3168,
+    5008,
+    384,
+    384
+   ],
+   "png": "crops\\lab4-crop3-x3168-y5008-384.png",
+   "display": "linear x 6.889e-04, clip, sRGB gamma",
+   "arms_left_to_right": [
+    "n11",
+    "negate",
+    "member1"
+   ]
+  }
+ ]
+}

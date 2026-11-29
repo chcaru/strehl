@@ -1,0 +1,55 @@
+test measured_assembly::tests::a_bright_unpinned_highlight_keeps_its_value ... ok
+clean noise-free: mse [0.08412183882194388, 0.08361867566519751, 0.08364581199075856]; Outcome { members: 4, placed: 4, shifts: [Some([0.0, 0.0]), Some([1.0, 0.0]), Some([1.0, 1.0]), Some([0.0, 1.0])], field_px: [0.0, 0.0, 0.0, 0.0], mean_weight: [1.0, 1.0, 1.0, 1.0], refused_tiles: [0.0, 0.0, 0.0, 0.0], green_factor: 0.5, red_factor: 1.0, blue_factor: 1.0, clipped: 0, sites: 30720 }
+test measured_assembly::tests::a_clean_noise_free_group_comes_back_as_the_truth ... ok
+test measured_assembly::tests::a_group_with_nothing_placed_is_left_alone ... ok
+field: placed by field [950.1148708964336, 1021.4456839758785, 1317.3328113125351], by shift [1097.7799356661083, 1139.7606847363622, 1539.5772234104154] (unweighted [1097.7799356661083, 1380.1832949504071, 1539.5772234104154]); field [0.0, 0.0, 0.40007999200159966, 0.0]
+test measured_assembly::tests::a_member_placed_by_its_field_beats_its_whole_frame_shift ... ok
+moved patch: unweighted [20625.527755349194, 42090.060493052755, 37763.16164071961], weighted [734.3417996415197, 1091.4776164911152, 954.4930450038706], without the member [734.3417996415197, 1091.4776164911152, 954.4930450038706]; [1.0, 1.0, 0.16666667, 1.0]
+test measured_assembly::tests::a_member_that_moved_in_places_is_refused_there ... ok
+missing member: measured [731.6602950683163, 1171.9871711158396, 966.1445788056175], member 1 [7878.608851176652, 4626.72872913159, 6224.836536195943]; Outcome { members: 3, placed: 3, shifts: [Some([0.0, 0.0]), Some([1.03, 0.02]), Some([0.05, 0.97])], field_px: [0.0, 0.0, 0.0], mean_weight: [1.0, 1.0, 1.0], refused_tiles: [0.0, 0.0, 0.0], green_factor: 0.750102162361145, red_factor: 0.8160979077219963, blue_factor: 0.8160979077219963, clipped: 0, sites: 30720 }
+test measured_assembly::tests::a_missing_member_is_three_members ... ok
+test measured_assembly::tests::a_pinned_green_leaves_red_and_blue_their_values ... ok
+sixteen: [292.2266197165605, 820.9895492504761, 434.43226100917326] (0.133), four of them: [771.6152085668831, 780.9111593460988, 995.3299424166963] (0.500)
+test measured_assembly::tests::a_sixteen_shot_group_is_the_same_problem ... ok
+slipped: measured [637.6836154814252, 1037.3725985978458, 887.6032275362802], member 1 [6849.348950945911, 5002.384535028647, 5639.660136213186]; Outcome { members: 4, placed: 4, shifts: [Some([0.0, 0.0]), Some([1.08, 0.05]), Some([0.93, -0.1]), Some([0.04, 1.06])], field_px: [0.0, 0.0, 0.0, 0.0], mean_weight: [1.0, 1.0, 1.0, 1.0], refused_tiles: [0.0, 0.0, 0.0, 0.0], green_factor: 0.6681227385997772, red_factor: 0.6835423447191715, blue_factor: 0.6835423447191715, clipped: 0, sites: 30720 }
+test measured_assembly::tests::a_slipped_member_is_placed_where_it_landed ... ok
+sway: measured [448.5269043631804, 577.0731817668798, 799.1361504798158], integer [1291.0508275153222, 12409.336590504052, 2243.3791318487824], default [658.7003159500206, 782.9946865778958, 1122.6180178957293]
+test measured_assembly::tests::a_swayed_group_is_rebuilt_where_it_was_measured ... ok
+test measured_assembly::tests::clipped_samples_make_clipped_sites ... ok
+placebo: measured [1146.7401936102353, 1408.9986786913082, 1685.196822378219], negated [3393.365647350796, 10727.026795030377, 5514.8944278426925], shuffled [3393.365647350796, 10727.026795030377, 5514.8944278426925] (weights [1.0, 0.0, 0.0, 0.0])
+test measured_assembly::tests::misplaced_members_score_worse ... ok
+test measured_assembly::tests::the_affine_fit_reads_back_a_planted_field ... ok
+sigma near 0.2, green slope 0.5, colour slope 0.6: [1304.9, 1499.2, 1944.5] total 4748.6
+sigma near 0.2, green slope 0.5, colour slope 0.8: [1358.7, 1499.2, 2032.4] total 4890.4
+sigma near 0.2, green slope 0.5, colour slope 1.1: [1415.8, 1499.2, 2124.1] total 5039.1
+sigma near 0.2, green slope 0.7, colour slope 0.6: [1288.4, 1687.2, 1915.6] total 4891.2
+sigma near 0.2, green slope 0.7, colour slope 0.8: [1345.3, 1687.2, 2009.8] total 5042.3
+sigma near 0.2, green slope 0.7, colour slope 1.1: [1404.2, 1687.2, 2105.3] total 5196.8
+sigma near 0.2, green slope 1, colour slope 0.6: [1311.0, 2029.2, 1952.9] total 5293.1
+sigma near 0.2, green slope 1, colour slope 0.8: [1364.9, 2029.2, 2043.2] total 5437.3
+sigma near 0.2, green slope 1, colour slope 1.1: [1422.2, 2029.2, 2138.7] total 5590.1
+sigma near 0.3, green slope 0.5, colour slope 0.6: [1237.7, 1481.5, 1850.7] total 4570.0
+sigma near 0.3, green slope 0.5, colour slope 0.8: [1293.8, 1481.5, 1943.9] total 4719.2
+sigma near 0.3, green slope 0.5, colour slope 1.1: [1353.6, 1481.5, 2041.8] total 4876.9
+sigma near 0.3, green slope 0.7, colour slope 0.6: [1222.5, 1742.3, 1824.1] total 4788.8
+sigma near 0.3, green slope 0.7, colour slope 0.8: [1281.3, 1742.3, 1923.5] total 4947.1
+sigma near 0.3, green slope 0.7, colour slope 1.1: [1344.0, 1742.3, 2027.0] total 5113.3
+sigma near 0.3, green slope 1, colour slope 0.6: [1258.3, 2549.3, 1884.8] total 5692.4
+sigma near 0.3, green slope 1, colour slope 0.8: [1309.2, 2549.3, 1974.9] total 5833.4
+sigma near 0.3, green slope 1, colour slope 1.1: [1379.4, 2549.3, 2093.3] total 6022.0
+sigma near 0.4, green slope 0.5, colour slope 0.6: [1148.0, 1532.3, 1726.7] total 4407.0
+sigma near 0.4, green slope 0.5, colour slope 0.8: [1209.9, 1532.3, 1831.4] total 4573.6
+sigma near 0.4, green slope 0.5, colour slope 1.1: [1274.7, 1532.3, 1938.6] total 4745.6
+sigma near 0.4, green slope 0.7, colour slope 0.6: [1128.8, 1946.4, 1691.5] total 4766.8
+sigma near 0.4, green slope 0.7, colour slope 0.8: [1193.2, 1946.4, 1802.5] total 4942.2
+sigma near 0.4, green slope 0.7, colour slope 1.1: [1262.0, 1946.4, 1918.2] total 5126.6
+sigma near 0.4, green slope 1, colour slope 0.6: [1155.8, 3599.6, 1737.0] total 6492.4
+sigma near 0.4, green slope 1, colour slope 0.8: [1216.1, 3599.6, 1846.8] total 6662.5
+sigma near 0.4, green slope 1, colour slope 1.1: [1307.9, 3599.6, 2004.2] total 6911.7
+test measured_assembly::tests::the_kernel_widths_were_chosen_on_known_truth ... ok
+test measured_assembly::tests::the_switch_parses_and_defaults_to_the_gate ... ok
+flat [[1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]: measured 0.504 of a sample, predicted 0.500
+flat [[1.03, 0.02], [0.05, 0.97]]: measured 0.755 of a sample, predicted 0.750
+flat [[1.12, -0.02], [1.32, 0.89], [-0.31, 0.81]]: measured 0.524 of a sample, predicted 0.520
+test measured_assembly::tests::the_variance_scale_is_the_noise_the_plane_carries ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 410 filtered out; finished in 2.89s

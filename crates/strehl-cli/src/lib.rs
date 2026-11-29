@@ -73,6 +73,8 @@ mod highlight_fusion;
 mod demoted_members;
 #[path = "demoted-noise.rs"]
 mod demoted_noise;
+#[path = "measured-assembly.rs"]
+pub mod measured_assembly;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
 #[path = "sony-focus-cmd.rs"]

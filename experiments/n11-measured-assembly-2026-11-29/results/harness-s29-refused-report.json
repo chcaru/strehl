@@ -1,0 +1,461 @@
+{
+ "stack": "D:\\StrehlCaptures\\stack-1795947971615-23060",
+ "switches": [
+  "STREHL_PIXEL_SHIFT_ASSEMBLY=refused"
+ ],
+ "cli": "C:\\strehl-scratch\\n11-out\\bin\\strehl-n11.exe",
+ "folds": {
+  "gpu": {
+   "timings": [],
+   "comparison": {
+    "red": {
+     "tiles": 888,
+     "ground_tiles": 89,
+     "subject_tiles": 439,
+     "control": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_SN_default": 0.021571699529886246,
+       "ground_SN_switch": 0.06776975095272064,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_SN_default": 0.009564192034304142,
+       "ground_SN_switch": 0.06007266417145729,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_SN_default": 0.0025148994754999876,
+       "ground_SN_switch": 0.0255618654191494,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_SN_default": -0.002074363175779581,
+       "ground_SN_switch": -0.0017986438469961286,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_SN_default": -0.0014123227447271347,
+       "ground_SN_switch": -0.004084309097379446,
+       "pass": true
+      }
+     ],
+     "control_passed": true,
+     "bands": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_noise_switch_over_default": 0.5403398275375366,
+       "subject_noise_switch_over_default": 1.7613416910171509,
+       "subject_signal_switch_over_default": 1.0368058681488037,
+       "subject_SN_default": 320.7387390136719,
+       "subject_SN_switch": 178.5102996826172,
+       "subject_tiles_with_signal": 439
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_noise_switch_over_default": 0.2793945372104645,
+       "subject_noise_switch_over_default": 1.129696011543274,
+       "subject_signal_switch_over_default": 1.122008204460144,
+       "subject_SN_default": 40.71489715576172,
+       "subject_SN_switch": 41.17397689819336,
+       "subject_tiles_with_signal": 437
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_noise_switch_over_default": 0.2704724669456482,
+       "subject_noise_switch_over_default": 1.127968430519104,
+       "subject_signal_switch_over_default": 1.2195812463760376,
+       "subject_SN_default": 13.652789115905762,
+       "subject_SN_switch": 15.767281532287598,
+       "subject_tiles_with_signal": 434
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_noise_switch_over_default": 0.2694735527038574,
+       "subject_noise_switch_over_default": 1.3825465440750122,
+       "subject_signal_switch_over_default": 1.4109139442443848,
+       "subject_SN_default": 7.085916996002197,
+       "subject_SN_switch": 8.279932975769043,
+       "subject_tiles_with_signal": 432
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_noise_switch_over_default": 0.3425544202327728,
+       "subject_noise_switch_over_default": 1.2048025131225586,
+       "subject_signal_switch_over_default": 1.6600086688995361,
+       "subject_SN_default": 2.162554979324341,
+       "subject_SN_switch": 3.3470189571380615,
+       "subject_tiles_with_signal": 375
+      }
+     ]
+    },
+    "green": {
+     "tiles": 888,
+     "ground_tiles": 89,
+     "subject_tiles": 443,
+     "control": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_SN_default": 0.030938109382987022,
+       "ground_SN_switch": 0.03668157383799553,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_SN_default": 0.00394514761865139,
+       "ground_SN_switch": 0.004520620685070753,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_SN_default": 0.008628454990684986,
+       "ground_SN_switch": 0.012555157765746117,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_SN_default": 0.010245108045637608,
+       "ground_SN_switch": 0.0005573644302785397,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_SN_default": -0.005572558380663395,
+       "ground_SN_switch": -0.0019527641125023365,
+       "pass": true
+      }
+     ],
+     "control_passed": true,
+     "bands": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_noise_switch_over_default": 0.4829416871070862,
+       "subject_noise_switch_over_default": 2.024557590484619,
+       "subject_signal_switch_over_default": 1.114273190498352,
+       "subject_SN_default": 413.4964294433594,
+       "subject_SN_switch": 197.00479125976562,
+       "subject_tiles_with_signal": 443
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_noise_switch_over_default": 0.26596900820732117,
+       "subject_noise_switch_over_default": 1.6645325422286987,
+       "subject_signal_switch_over_default": 1.1481927633285522,
+       "subject_SN_default": 84.76176452636719,
+       "subject_SN_switch": 52.452632904052734,
+       "subject_tiles_with_signal": 442
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_noise_switch_over_default": 0.23844318091869354,
+       "subject_noise_switch_over_default": 1.5708487033843994,
+       "subject_signal_switch_over_default": 1.1597251892089844,
+       "subject_SN_default": 25.657365798950195,
+       "subject_SN_switch": 18.353727340698242,
+       "subject_tiles_with_signal": 438
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_noise_switch_over_default": 0.25584131479263306,
+       "subject_noise_switch_over_default": 1.3493083715438843,
+       "subject_signal_switch_over_default": 1.259742259979248,
+       "subject_SN_default": 8.530207633972168,
+       "subject_SN_switch": 8.337308883666992,
+       "subject_tiles_with_signal": 430
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_noise_switch_over_default": 0.3523143231868744,
+       "subject_noise_switch_over_default": 1.182244896888733,
+       "subject_signal_switch_over_default": 1.558559536933899,
+       "subject_SN_default": 2.283595085144043,
+       "subject_SN_switch": 3.289355516433716,
+       "subject_tiles_with_signal": 366
+      }
+     ]
+    },
+    "blue": {
+     "tiles": 888,
+     "ground_tiles": 89,
+     "subject_tiles": 443,
+     "control": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_SN_default": 0.041759051382541656,
+       "ground_SN_switch": 0.059891946613788605,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_SN_default": 0.003657607128843665,
+       "ground_SN_switch": 0.05842607468366623,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_SN_default": -3.4357869935774943e-06,
+       "ground_SN_switch": 0.015143577940762043,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_SN_default": 0.00430113123729825,
+       "ground_SN_switch": 0.0011327030370011926,
+       "pass": true
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_SN_default": -0.005842064972966909,
+       "ground_SN_switch": -0.004140770528465509,
+       "pass": true
+      }
+     ],
+     "control_passed": true,
+     "bands": [
+      {
+       "cycles_per_px": [
+        0.03,
+        0.08
+       ],
+       "ground_noise_switch_over_default": 0.4406590461730957,
+       "subject_noise_switch_over_default": 1.3057842254638672,
+       "subject_signal_switch_over_default": 1.0506054162979126,
+       "subject_SN_default": 401.0150451660156,
+       "subject_SN_switch": 309.0941162109375,
+       "subject_tiles_with_signal": 443
+      },
+      {
+       "cycles_per_px": [
+        0.08,
+        0.16
+       ],
+       "ground_noise_switch_over_default": 0.19123207032680511,
+       "subject_noise_switch_over_default": 1.132858157157898,
+       "subject_signal_switch_over_default": 1.1209155321121216,
+       "subject_SN_default": 71.58718872070312,
+       "subject_SN_switch": 71.5997314453125,
+       "subject_tiles_with_signal": 441
+      },
+      {
+       "cycles_per_px": [
+        0.16,
+        0.24
+       ],
+       "ground_noise_switch_over_default": 0.1779477447271347,
+       "subject_noise_switch_over_default": 1.2383992671966553,
+       "subject_signal_switch_over_default": 1.2138636112213135,
+       "subject_SN_default": 22.5606632232666,
+       "subject_SN_switch": 23.311063766479492,
+       "subject_tiles_with_signal": 440
+      },
+      {
+       "cycles_per_px": [
+        0.24,
+        0.32
+       ],
+       "ground_noise_switch_over_default": 0.21313463151454926,
+       "subject_noise_switch_over_default": 1.297510027885437,
+       "subject_signal_switch_over_default": 1.3186428546905518,
+       "subject_SN_default": 9.153023719787598,
+       "subject_SN_switch": 9.789605140686035,
+       "subject_tiles_with_signal": 426
+      },
+      {
+       "cycles_per_px": [
+        0.32,
+        0.45
+       ],
+       "ground_noise_switch_over_default": 0.32060664892196655,
+       "subject_noise_switch_over_default": 1.1623668670654297,
+       "subject_signal_switch_over_default": 1.5255100727081299,
+       "subject_SN_default": 2.592944860458374,
+       "subject_SN_switch": 3.6075825691223145,
+       "subject_tiles_with_signal": 379
+      }
+     ]
+    }
+   },
+   "registration": {
+    "default": {
+     "tiles_considered": 443,
+     "min_peak": 0.15,
+     "self_check": {
+      "green_vs_green_px": [
+       0.0,
+       0.0
+      ],
+      "planted_px": [
+       [
+        0.25,
+        -0.4
+       ],
+       [
+        1.5,
+        0.75
+       ]
+      ],
+      "recovered_px": [
+       [
+        0.216,
+        -0.373
+       ],
+       [
+        1.499,
+        0.783
+       ]
+      ]
+     },
+     "red": {
+      "tiles": 443,
+      "median_px": 0.098,
+      "p90_px": 0.211,
+      "median_by_radius_third_px": [
+       0.102,
+       0.102,
+       0.076
+      ]
+     },
+     "blue": {
+      "tiles": 443,
+      "median_px": 0.071,
+      "p90_px": 0.186,
+      "median_by_radius_third_px": [
+       0.042,
+       0.07,
+       0.156
+      ]
+     }
+    },
+    "switch": {
+     "tiles_considered": 443,
+     "min_peak": 0.15,
+     "self_check": {
+      "green_vs_green_px": [
+       0.0,
+       0.0
+      ],
+      "planted_px": [
+       [
+        0.25,
+        -0.4
+       ],
+       [
+        1.5,
+        0.75
+       ]
+      ],
+      "recovered_px": [
+       [
+        0.216,
+        -0.372
+       ],
+       [
+        1.499,
+        0.783
+       ]
+      ]
+     },
+     "red": {
+      "tiles": 443,
+      "median_px": 0.087,
+      "p90_px": 0.177,
+      "median_by_radius_third_px": [
+       0.091,
+       0.082,
+       0.098
+      ]
+     },
+     "blue": {
+      "tiles": 443,
+      "median_px": 0.069,
+      "p90_px": 0.192,
+      "median_by_radius_third_px": [
+       0.045,
+       0.066,
+       0.158
+      ]
+     }
+    }
+   }
+  }
+ }
+}
