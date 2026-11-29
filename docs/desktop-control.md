@@ -290,7 +290,12 @@ from the light's wait on. `search_whole_travel` runs the pass after a search of 
 lens's whole travel, 1,200 units apart, for a subject re-staged since the marks (about
 a minute more). `accept_calibration` takes each value a finished pass gives (range, step,
 shutter) that differs from the plan, as the review card's Accept all does; marks that
-already fit the measured in-focus range stay.
+already fit the measured in-focus range stay. `proof_picture` takes one frame where the lens
+stands at one shot and f/22 (or the lens's nearest below), at the shutter that keeps
+the exposure (30 s at most, the shortfall said), puts the camera's shots, aperture and
+shutter back even after a failure, develops the frame for the canvas and deletes its
+RAW; `capture.tools.proof_picture` reports its `stage` and `line`. It needs a host
+with `capabilities.aperture`.
 
 `calibrate_step` (with the start and end marked and the camera idle) takes
 single RAWs across the marked range and measures how far detail stays sharp: on a

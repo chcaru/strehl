@@ -730,6 +730,36 @@ impl Develop {
     }
 }
 
+/// A whole frame as a display picture at most `max_width` wide (N1, the
+/// proof picture): demosaiced at every `stride`-th site with the frame's own
+/// white balance and matrix, its 99.5th percentile placed at 0.9. Returns
+/// the size and sRGB bytes. Worker thread only.
+pub(crate) fn preview_of(frame: &strehl_raw::Frame, max_width: usize) -> ([usize; 2], Vec<u8>) {
+    let (w, h) = (frame.active.width, frame.active.height);
+    let stride = w.div_ceil(max_width.max(1)).max(1);
+    let (pw, ph) = (w.div_ceil(stride), h.div_ceil(stride));
+    let mut dev = Develop::of(frame);
+    let luma: Vec<f32> = (0..ph)
+        .step_by(2)
+        .flat_map(|y| (0..pw).step_by(2).map(move |x| (x, y)))
+        .map(|(x, y)| {
+            strehl_core::color::luminance(dev.linear(bilinear(frame, x * stride, y * stride)))
+        })
+        .collect();
+    dev.gain = Develop::gain_for(luma);
+    let mut rgb = vec![0u8; pw * ph * 3];
+    rgb.par_chunks_mut(pw * 3).enumerate().for_each(|(y, row)| {
+        for x in 0..pw {
+            row[3 * x..3 * x + 3].copy_from_slice(&dev.pixel(bilinear(
+                frame,
+                x * stride,
+                y * stride,
+            )));
+        }
+    });
+    ([pw, ph], rgb)
+}
+
 /// A frame's black-subtracted sample at active coordinates, clamped to its
 /// buffer.
 #[inline]

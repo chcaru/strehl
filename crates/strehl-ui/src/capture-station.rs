@@ -585,6 +585,21 @@ impl CaptureWorkspace {
             });
         }
         self.test_shot_exposure = Some((100, 65544));
+        // `plan+proof` (N1): a proof picture developed, shown in the canvas.
+        if which == Fixture::Plan && open == "proof" {
+            let image = fixture::subject_image(1200, 800, 1.0);
+            let rgb: Vec<u8> = image
+                .pixels
+                .iter()
+                .flat_map(|p| [p.r(), p.g(), p.b()])
+                .collect();
+            self.proof_picture = super::proof_picture::ProofPicture::Done {
+                size: [1200, 800],
+                rgb: Arc::new(rgb),
+                line: "Proof picture · f/22 · 2 s · one shot at 37,556".into(),
+                shown: false,
+            };
+        }
         // `plan+calibrated`: the pass done, its readout and the Depth lens
         // from RAW; `plan+calibrating`: the survey part-way, the lens from
         // the live sweep (spec 9, S2).
@@ -1100,6 +1115,17 @@ impl CaptureWorkspace {
                 self.station.live.core = self.core_ready.clone();
                 self.station.live.core_reading = self.core.is_some();
                 self.station.live.core_error = self.core_error.clone();
+                // N1: the proof picture, once developed, replaces the live view
+                // until the owner goes back to it.
+                if let Some((size, rgb, line)) = self.proof_picture.take_picture() {
+                    let image = egui::ColorImage::from_rgb(size, &rgb);
+                    let texture = ui.ctx().load_texture(
+                        "capture-proof-picture",
+                        image,
+                        egui::TextureOptions::LINEAR,
+                    );
+                    self.station.live.proof = Some((texture, line));
+                }
                 let intents = self.station.live.show(ui, s, &palette);
                 for intent in intents {
                     self.apply_live(s, intent);
@@ -1353,6 +1379,7 @@ impl CaptureWorkspace {
                     },
                     subject_depth: self.auto_subject.depth_range(),
                     stillness: (self.stillness.stage(), self.stillness.line(Instant::now())),
+                    proof_picture: (self.proof_picture.running(), self.proof_picture.line()),
                     switches: Switches {
                         check: self.follow_enabled,
                         retake: s.host.error_correction,
@@ -1674,6 +1701,10 @@ impl CaptureWorkspace {
                 }
             }
             PlanIntent::StopTestShot => self.stop_test_shot(),
+            PlanIntent::ProofPicture => {
+                let result = self.proof_picture();
+                self.record(result);
+            }
             PlanIntent::MarkStart => {
                 self.held.bounds = true;
                 self.marked_at = Some(std::time::SystemTime::now());

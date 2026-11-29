@@ -109,6 +109,8 @@ pub(crate) struct PlanInputs<'a> {
     pub test_shot: TestShotView,
     /// Plan Q7: the stillness check's stage and line.
     pub stillness: (&'static str, Option<String>),
+    /// N1: whether a proof picture is being taken, and its line.
+    pub proof_picture: (bool, Option<String>),
     /// Plan S4: the focus range the subject is sharp over (Auto's), offered
     /// as the bounds.
     pub subject_depth: Option<(u16, u16)>,
@@ -134,6 +136,8 @@ pub(crate) enum PlanIntent {
     },
     TestShot,
     StopTestShot,
+    /// N1: one stopped-down frame to see the whole subject before Start.
+    ProofPicture,
     MarkStart,
     MarkEnd,
     /// The calibration pass (spec 4).
@@ -897,7 +901,16 @@ fn calibrate_step(
                     search_link(ui, editable && inputs.engine && p.available, palette, out);
                 });
             }
-            "done" => search_link(ui, editable && inputs.engine && p.available, palette, out),
+            "done" => {
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 12.0;
+                    search_link(ui, editable && inputs.engine && p.available, palette, out);
+                    proof_link(ui, inputs, editable, palette, out);
+                });
+                if let Some(line) = &inputs.proof_picture.1 {
+                    note(ui, line, palette);
+                }
+            }
             _ => {
                 note(ui, &p.doing, palette);
                 ui.add_space(4.0);
@@ -1191,6 +1204,30 @@ fn review(
             egui::pos2(right, y),
             palette.line2,
         );
+    }
+}
+
+/// N1's "Proof picture": one frame at f/22 where the lens stands, shown in
+/// the canvas, the camera's settings put back after.
+fn proof_link(
+    ui: &mut Ui,
+    inputs: &PlanInputs<'_>,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    let s = inputs.s;
+    let can = editable
+        && s.host.capabilities.aperture
+        && !inputs.proof_picture.0
+        && !matches!(inputs.test_shot.stage, "capturing" | "reading");
+    if style::link(ui, "Proof picture", can, palette)
+        .on_hover_text(
+            "One frame stopped down to f/22 where the lens stands, so the whole subject is sharp: the composition, the glare and the outline before a long capture. The camera's aperture, shutter and shots are put back after; the RAW is not kept",
+        )
+        .clicked()
+    {
+        out.push(PlanIntent::ProofPicture);
     }
 }
 

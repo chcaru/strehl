@@ -469,6 +469,9 @@ pub(crate) struct LiveView {
     pub uploads: u64,
     /// Histogram and trace mesh builds (tests and performance checks).
     pub mesh_builds: u64,
+    /// N1: the proof picture and its line, shown instead of the live view
+    /// until Back to live.
+    pub proof: Option<(TextureHandle, String)>,
 }
 
 impl Default for LiveView {
@@ -505,6 +508,7 @@ impl Default for LiveView {
             trace: FocusTrace::default(),
             uploads: 0,
             mesh_builds: 0,
+            proof: None,
         }
     }
 }
@@ -1062,10 +1066,65 @@ impl LiveView {
     }
 
     /// Draws the live view into the canvas `ui` gives it.
+    /// N1: the proof picture fitted to the canvas, its line, and Back to
+    /// live. True while it is shown.
+    fn show_proof(&mut self, ui: &mut Ui, canvas: Rect, palette: &CapturePalette) -> bool {
+        let Some((texture, line)) = &self.proof else {
+            return false;
+        };
+        let size = texture.size_vec2();
+        let photo = photo_rect(canvas, if size.y > 0.0 { size.x / size.y } else { 1.5 });
+        let p = ui.painter_at(canvas);
+        p.rect_filled(photo, 0.0, Color32::BLACK);
+        p.image(
+            texture.id(),
+            photo,
+            Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0)),
+            Color32::WHITE,
+        );
+        p.rect_stroke(
+            photo,
+            0.0,
+            Stroke::new(1.0_f32, Color32::from_white_alpha(13)),
+            StrokeKind::Outside,
+        );
+        let chip = style::job(line, 12.0, palette.ink, 0.0);
+        let galley = p.layout_job(chip);
+        let at = photo.left_top() + egui::vec2(10.0, 10.0);
+        let back = Rect::from_min_size(
+            egui::pos2(at.x + galley.size().x + 20.0, at.y),
+            egui::vec2(96.0, galley.size().y + 10.0),
+        );
+        let strip = Rect::from_min_max(at, egui::pos2(back.right(), back.bottom()));
+        p.add(glass_shape(strip, palette));
+        p.galley(at + egui::vec2(8.0, 5.0), galley, palette.ink);
+        let response = ui.interact(back, ui.id().with("proof-back"), Sense::click());
+        style::paint_job(
+            &p,
+            back.center(),
+            Align2::CENTER_CENTER,
+            style::caps_job(
+                "Back to live",
+                10.5,
+                if response.hovered() {
+                    palette.ink
+                } else {
+                    palette.ink2
+                },
+            ),
+        );
+        if response.clicked() {
+            self.proof = None;
+        }
+        true
+    }
     pub fn show(&mut self, ui: &mut Ui, s: &Snapshot, palette: &CapturePalette) -> Vec<LiveIntent> {
         let mut out = Vec::new();
         let canvas = ui.max_rect();
         ui.painter().rect_filled(canvas, 0.0, palette.surround);
+        if self.show_proof(ui, canvas, palette) {
+            return out;
+        }
         self.sync_textures(ui.ctx(), s, palette);
         let host = &s.host;
         let now = ui.input(|i| i.time);

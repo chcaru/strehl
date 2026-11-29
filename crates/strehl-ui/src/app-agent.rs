@@ -442,6 +442,9 @@ impl StrehlApp {
             AcceptCalibration {} => {
                 self.capture.accept_calibration()?;
             }
+            ProofPicture {} => {
+                self.capture.proof_picture()?;
+            }
             StopCalibration {} => {
                 self.capture.stop_calibration();
             }

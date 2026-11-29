@@ -190,6 +190,9 @@ pub(crate) struct Exposure {
     /// (`strehl_capture::timing::shutter_seconds`).
     pub shutter: Option<u64>,
     pub f_number: Option<u64>,
+    /// H24: the apertures the host can set; empty from older hosts.
+    #[serde(default, deserialize_with = "lenient")]
+    pub f_number_options: Vec<u64>,
     #[serde(deserialize_with = "lenient")]
     pub iso_options: Vec<u64>,
     #[serde(deserialize_with = "lenient")]

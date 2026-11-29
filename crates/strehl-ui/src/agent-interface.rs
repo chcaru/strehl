@@ -123,6 +123,10 @@ pub(crate) enum AgentCommand {
     /// shutter that differs from the finished calibration's takes its value;
     /// marks that already fit the in-focus range stay.
     AcceptCalibration {},
+    /// N1: one frame stopped down to f/22 at one shot where the lens stands,
+    /// developed for the canvas; the camera's shots, aperture and shutter are
+    /// put back and the RAW is deleted (`capture.tools.proof_picture`).
+    ProofPicture {},
     /// Stop the calibration pass or the step calibration; what was measured
     /// stays.
     StopCalibration {},

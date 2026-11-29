@@ -48,6 +48,8 @@ pub(crate) mod plane_view;
 pub(crate) mod planes;
 #[path = "capture-preflight.rs"]
 pub(crate) mod preflight;
+#[path = "capture-proof-picture.rs"]
+pub(crate) mod proof_picture;
 #[path = "capture-rail.rs"]
 pub(crate) mod rail;
 #[path = "capture-rig-settings.rs"]
@@ -126,6 +128,8 @@ pub(crate) struct CaptureWorkspace {
     compact_confirm: bool,
     /// A test shot at the current focus (Studio 2, 7.4).
     test_shot: test_shot::TestShot,
+    /// N1: the stopped-down proof picture.
+    pub(crate) proof_picture: proof_picture::ProofPicture,
     /// The ISO and shutter codes the test shot was taken at, for the
     /// exposure guidance.
     test_shot_exposure: Option<(u64, u64)>,
@@ -255,6 +259,7 @@ impl CaptureWorkspace {
             compact_apply: Default::default(),
             compact_confirm: false,
             test_shot: test_shot::TestShot::Idle,
+            proof_picture: proof_picture::ProofPicture::Idle,
             test_shot_exposure: None,
             connect_wait: None,
             connect_note: None,
@@ -702,6 +707,10 @@ impl CaptureWorkspace {
             return;
         };
         if let Some(run) = self.test_shot.poll(&s, now) {
+            connection.mark_test_run(run);
+        }
+        let mut send = |command| -> anyhow::Result<()> { connection.command(s.request(command)?) };
+        if let Some(run) = self.proof_picture.poll(&s, now, &mut send) {
             connection.mark_test_run(run);
         }
         // The light's time on, and the lens where the camera connected.
@@ -2018,7 +2027,7 @@ impl CaptureWorkspace {
             "focus_step":self.step_report.public(),
             "compact_estimate":self.compact_estimate.public(),
             "compact":self.compact_apply.public(),
-            "test_shot":self.test_shot.public(now),
+            "test_shot":self.test_shot.public(now),"proof_picture":{"stage":self.proof_picture.stage(),"line":self.proof_picture.line()},
             "connect_wait":self.connect_wait.as_ref().map(|w| json!({"gives_up_seconds":w.gives_up_in(now).as_secs_f64()})),
             "connect_note":self.connect_note})
     }
@@ -3024,6 +3033,28 @@ impl CaptureWorkspace {
             deadline: Instant::now() + test_shot::TEST_SHOT_TIMEOUT + Self::warmup(&s),
             folder: None,
         };
+        Ok(())
+    }
+    /// N1: a proof picture where the lens stands, stopped down to f/22 at
+    /// one shot, the camera's settings put back after (capture.tools.proof_picture).
+    pub fn proof_picture(&mut self) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        anyhow::ensure!(!self.calibrating(), "A calibration is running");
+        anyhow::ensure!(!self.test_shot.running(), "A test shot is running");
+        anyhow::ensure!(
+            !self.proof_picture.running(),
+            "A proof picture is being taken"
+        );
+        anyhow::ensure!(
+            s.fresh() && s.host.editable && !s.pending && !s.host.busy,
+            "The camera is not ready"
+        );
+        let plan = proof_picture::plan(&s)?;
+        self.proof_picture = proof_picture::ProofPicture::start(&plan);
         Ok(())
     }
     /// Stops waiting for a test shot; a run still being written is not
