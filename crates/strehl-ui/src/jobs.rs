@@ -372,6 +372,10 @@ pub struct RenderSettings {
     /// N3: align every plane to the capture's guide frames as well (only
     /// where the capture has `guide/guide.json`; `STREHL_GUIDE_ALIGN`).
     pub guide_align: bool,
+    /// N11: four-shot groups the gate refuses are rebuilt from where their
+    /// members were measured instead of falling back to one exposure
+    /// (`STREHL_PIXEL_SHIFT_ASSEMBLY=refused`; four-shot captures only).
+    pub rebuild_refused_groups: bool,
 }
 
 /// The Detail control (plan D2): how far the restoration may raise the
@@ -441,6 +445,7 @@ impl Default for RenderSettings {
             confidence_map: false,
             detail: Detail::Safe,
             guide_align: false,
+            rebuild_refused_groups: false,
         }
     }
 }
@@ -960,6 +965,9 @@ pub(crate) fn render_command(
         .is_some()
     {
         command.env(strehl_cli::pixel_shift_cmd::PIXEL_SHIFT_ENV, "remosaic");
+        if request.settings.rebuild_refused_groups {
+            command.env("STREHL_PIXEL_SHIFT_ASSEMBLY", "refused");
+        }
     }
     #[cfg(windows)]
     {
@@ -967,6 +975,16 @@ pub(crate) fn render_command(
         command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW, no shell involved.
     }
     Ok(command)
+}
+
+/// A capture recorded as four-shot groups (its manifest), for the options
+/// that only apply to them; the render decides from the groups themselves.
+pub(crate) fn records_four_shot(source: &Path) -> bool {
+    fs::read(source.join("manifest.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .and_then(|m| m["pixel_shift_shots"].as_u64())
+        .is_some_and(|shots| shots >= 4)
 }
 
 /// The capture's guide frames' record (N3/N4), as the engine discovers it.
@@ -1931,6 +1949,23 @@ pub(crate) mod tests {
         ));
         let scan = scan(four.path(), &AtomicBool::new(false)).unwrap();
         assert_eq!(scan.frames.len(), 2, "the guide frames are not planes");
+        // N11: refused groups are rebuilt only when asked, on a four-shot capture.
+        let refused = |command: &Command| {
+            command.get_envs().any(|(n, v)| {
+                n == "STREHL_PIXEL_SHIFT_ASSEMBLY" && v == Some(std::ffi::OsStr::new("refused"))
+            })
+        };
+        assert!(!refused(
+            &render_command(&request, four.path(), partial).unwrap()
+        ));
+        request.settings.rebuild_refused_groups = true;
+        assert!(refused(
+            &render_command(&request, four.path(), partial).unwrap()
+        ));
+        let single = capture_folder("single", &[(0, "a", 1), (1, "b", 1)], &[]);
+        assert!(!refused(
+            &render_command(&request, single.path(), partial).unwrap()
+        ));
     }
 
     #[test]

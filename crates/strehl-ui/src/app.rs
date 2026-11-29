@@ -975,6 +975,7 @@ impl StrehlApp {
                         self.status = format!("{} source frames", stack.frames.len());
                         self.selected = stack.frames.len() / 2;
                         self.controls.guide_frames = jobs::has_guide_frames(&stack.directory);
+                        self.controls.four_shot = jobs::records_four_shot(&stack.directory);
                         self.stack = Some(stack);
                         if self.expected_run.is_none() {
                             self.ensure_project_stack();

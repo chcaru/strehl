@@ -1080,6 +1080,9 @@ impl StrehlApp {
                 "crop_to_coverage" => settings.crop_to_coverage = value.as_bool().unwrap(),
                 "confidence_map" => settings.confidence_map = value.as_bool().unwrap(),
                 "guide_align" => settings.guide_align = value.as_bool().unwrap(),
+                "rebuild_refused_groups" => {
+                    settings.rebuild_refused_groups = value.as_bool().unwrap()
+                }
                 "auto_exposure" => {
                     settings.auto_exposure = value.as_bool().unwrap();
                     if settings.auto_exposure {

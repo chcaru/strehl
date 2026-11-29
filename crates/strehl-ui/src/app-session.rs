@@ -45,6 +45,7 @@ impl StrehlApp {
         self.controls.settings.correct_lateral_ca = false;
         self.controls.settings.refine_lateral_ca = false;
         self.controls.settings.guide_align = false;
+        self.controls.settings.rebuild_refused_groups = false;
     }
 
     /// Discover every capture folder below `root` as a pass of one automatic

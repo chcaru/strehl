@@ -16,6 +16,8 @@ pub struct Controls {
     /// The open capture has guide frames (`guide/guide.json`): their
     /// options are offered.
     pub guide_frames: bool,
+    /// The open capture records four-shot groups: N11's option is offered.
+    pub four_shot: bool,
     machine: MachineResources,
 }
 impl Default for Controls {
@@ -31,6 +33,7 @@ impl Controls {
             gate: None,
             workers: machine.maximum_workers(),
             guide_frames: false,
+            four_shot: false,
             machine,
         }
     }
@@ -67,7 +70,7 @@ impl Controls {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("RENDER SETTINGS").monospace().size(9.0).color(MUTED));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { let guide=self.guide_frames; *self=Self::default(); self.guide_frames=guide; }
+                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { let (guide,four)=(self.guide_frames,self.four_shot); *self=Self::default(); (self.guide_frames,self.four_shot)=(guide,four); }
                 });
             });
             section(ui, "01", "Merge", |ui| {
@@ -77,6 +80,10 @@ impl Controls {
                 ui.checkbox(&mut self.settings.temporal_energy, "Temporal detail smoothing")
                     .on_hover_text("Uses adjacent captures to guide the finest detail layers on the next stack. Compare with this off; this is experimental and is not a post-process filter.");
                 note(ui, "Experimental. May remove faint detail visible in only one capture.");
+                if self.four_shot {
+                    ui.checkbox(&mut self.settings.rebuild_refused_groups, "Rebuild refused four-shot groups")
+                        .on_hover_text("A four-shot group whose members slipped or swayed is rebuilt from where each member was measured, instead of falling back to its first exposure alone. On the 2026-11-29 wing (106 of 216 groups refused, error correction off) it about halved plain-ground noise and doubled the finest detail's signal-to-noise; on a stack whose groups all pass it changes nothing. Slower: each refused group is assembled on the CPU.");
+                }
                 egui::CollapsingHeader::new("Scale controls").id_salt("pyramid").show(ui, |ui| {
                     ui.horizontal(|ui| {
                         ui.label("Scales");
