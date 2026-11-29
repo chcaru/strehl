@@ -122,6 +122,7 @@ fn load(plan: &RegionOnly, size: [usize; 2]) -> Result<Original> {
             white: baseline.white,
             contrast: baseline.contrast,
             shoulder: baseline.shoulder,
+            body: None,
         },
         exposure_gain: baseline.exposure_gain,
     })

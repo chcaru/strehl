@@ -355,6 +355,31 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Plan S4/X6 (2026-11-24): white from the subject's diffuse level with a highlight shoulder.",
     ),
+    "STREHL_TONE_BODY": Declared(
+        kind="control",
+        default="off (white on the subject's diffuse top, as STREHL_SUBJECT places it)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "image_out/tone-subject.rs body_mode_from_env(): unset, empty or "
+            "`off` -> BodyMode::Off; `on` -> Global; anything else is an "
+            "error. Off, measure_with() does not compute the body, place() "
+            "returns placed_tone() as before with Tone.body None, and "
+            "develop_pixel() skips the curve: the write is byte-identical "
+            "(MEASURED on the 2026-11-26 dragonfly, "
+            "experiments/q47-body-tone-2026-11-28/). Needs a subject; without "
+            "one it does nothing."
+        ),
+        note=(
+            "Survey Q47 (2026-11-28): when the subject's body (median brightest "
+            "colour of the kept samples) lies 5 or more stops under the diffuse "
+            "top, place it at 0.0531 and compress the range above with one "
+            "global curve so the top still lands at 0.85. Off because the look "
+            "is the owner's decision and not yet seen; the desktop's view of "
+            "the master keeps the subject tone (the baseline cannot carry the "
+            "curve). Record: experiments/q47-body-tone-2026-11-28/."
+        ),
+    ),
     "STREHL_GROUP_JOURNAL": Declared(
         kind="control",
         default="on (pixel-shift group measurements are kept in cache_root()/groups/)",
@@ -3986,6 +4011,31 @@ REGISTRY: dict[str, Declared] = {
             "Test-only: output folder for the #[ignore]d before/after source-preview image export "
             "(writes images, no timings)."
         ),
+    ),
+    "STREHL_PROOF_RAW": Declared(
+        kind="control",
+        default="unset (the #[ignore]d test panics via unwrap)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-proof-picture-tests.rs "
+            "a_real_raw_develops_for_the_canvas(): `std::env::var(\"STREHL_PROOF_RAW\").unwrap()` "
+            "-> panics when unset; the RAW is decoded read-only. #[ignore]d, so a normal test run "
+            "never reads it."
+        ),
+        note="Test-only (survey N1 proof picture): the RAW the by-hand develop check reads.",
+    ),
+    "STREHL_PROOF_PNG": Declared(
+        kind="control",
+        default="unset (the #[ignore]d test panics via unwrap)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "crates/strehl-ui/src/capture-proof-picture-tests.rs "
+            "a_real_raw_develops_for_the_canvas(): `std::env::var(\"STREHL_PROOF_PNG\").unwrap()` "
+            "-> panics when unset; the developed preview is written there as an 8-bit PNG."
+        ),
+        note="Test-only (survey N1 proof picture): where the by-hand develop check writes its PNG.",
     ),
     "STREHL_UI_E2E_ENGINE": Declared(
         kind="control",

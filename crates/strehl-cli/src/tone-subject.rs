@@ -32,6 +32,21 @@
 //!
 //! The black point is the frame's, as before. Without a subject nothing here
 //! runs and the render is byte for byte what it was.
+//!
+//! **Body placement** (survey Q47, [`BODY_ENV`], default off). On the
+//! dragonfly wing of 2026-11-28 the rule above placed the subject's median at
+//! 0.002 and the photograph read as glare on black, while the linear master
+//! lifted 24 times showed every cell. With `STREHL_TONE_BODY=on` the body is
+//! measured as well: the median of the brightest colour of the samples kept
+//! after the highlight set-aside (the same samples the diffuse top is the
+//! 99.9th percentile of). When it lies [`BODY_TRIGGER_STOPS`] or more under
+//! the diffuse top (both measured from the effective black), white is
+//! re-placed so the body lands at [`BODY_TARGET`], and everything above it is
+//! compressed by one global curve ([`super::BodyCurve`]) solved so the diffuse
+//! top still lands at [`SUBJECT_WHITE_TARGET`]; the shoulder from
+//! [`SHOULDER_KNEE`] then rolls the glints off as before. Under the trigger
+//! the tone is the rule above, unchanged. The black point, the toe and the
+//! display contrast are untouched.
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use std::cell::RefCell;
@@ -68,6 +83,103 @@ pub(crate) const PIN_NEAR: f32 = 0.95;
 pub(crate) const PIN_REACH: usize = 4;
 /// Fewer subject quads than this and the frame rule stands.
 const MIN_QUADS: usize = 4096;
+
+/// The body placement's switch (survey Q47): unset, empty or `off` -> none
+/// (the render is byte for byte what it was); `on` -> the global curve.
+/// Anything else is an error. It needs a subject: without one it does
+/// nothing.
+pub(crate) const BODY_ENV: &str = "STREHL_TONE_BODY";
+/// The body is placed when it lies this many stops or more under the
+/// diffuse top.
+pub(crate) const BODY_TRIGGER_STOPS: f32 = 5.0;
+/// Where the body lands, placed linear: four stops under the diffuse top's
+/// [`SUBJECT_WHITE_TARGET`] (0.0531). The view of the 2026-11-28 wing that
+/// showed every cell (the linear master times 24, survey section 3.6) put
+/// the subject median at 0.053. A body just over the trigger is lifted one
+/// stop, so the placement jumps by one stop at the trigger.
+pub(crate) const BODY_TARGET: f32 = SUBJECT_WHITE_TARGET / 16.0;
+
+/// The body placement [`BODY_ENV`] asks for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum BodyMode {
+    Off,
+    Global,
+}
+
+/// [`BODY_ENV`] parsed.
+pub(crate) fn body_mode_from_env() -> Result<BodyMode> {
+    match std::env::var(BODY_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(BodyMode::Off),
+        Err(e) => Err(e).context(BODY_ENV),
+        Ok(v) => body_mode(&v),
+    }
+}
+
+fn body_mode(v: &str) -> Result<BodyMode> {
+    match v.trim() {
+        "" | "off" => Ok(BodyMode::Off),
+        "on" => Ok(BodyMode::Global),
+        other => anyhow::bail!("{BODY_ENV}={other}: expected `on` or `off`"),
+    }
+}
+
+/// How many stops the body lies under the diffuse top, both measured from
+/// the tone's effective black. `None` when either is at or under the black.
+pub(crate) fn stops_under(tone: &Tone, top: f32, body: f32) -> Option<f32> {
+    let (t, b) = (top - tone.black, body - tone.black);
+    (t > 0.0 && b > 0.0 && t.is_finite() && b.is_finite()).then(|| (t / b).log2())
+}
+
+/// The curve's `b` for a diffuse top `u` (natural-log units) over the knee
+/// to land `v` over it: the root of `ln(1 + b u) / b = v`. The left side
+/// falls strictly from `u` (as `b -> 0`) toward zero, so for `0 < v < u` the
+/// root is unique; bisection on `ln b`. `None` outside that range.
+pub(crate) fn solve_b(u: f64, v: f64) -> Option<f64> {
+    if !(u.is_finite() && v > 0.0 && v < u) {
+        return None;
+    }
+    let h = |b: f64| (b * u).ln_1p() / b;
+    let (mut lo, mut hi) = ((1e-9f64).ln(), (1e9f64).ln());
+    if h(lo.exp()) < v || h(hi.exp()) > v {
+        return None;
+    }
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if h(mid.exp()) > v {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Some((0.5 * (lo + hi)).exp())
+}
+
+/// `tone` (the subject tone, [`placed_tone`]) with the body placed: when
+/// the body lies [`BODY_TRIGGER_STOPS`] or more under the diffuse top `top`,
+/// white re-placed so `body` lands at [`BODY_TARGET`], and the compression
+/// above it solved so `top` lands at [`SUBJECT_WHITE_TARGET`]. `None` (the
+/// tone unchanged) under the trigger, or when either level is at or under
+/// the black.
+pub(crate) fn body_tone(tone: Tone, top: f32, body: f32) -> Option<Tone> {
+    let stops = stops_under(&tone, top, body)?;
+    if stops < BODY_TRIGGER_STOPS {
+        return None;
+    }
+    let white = tone.black + (body - tone.black) / BODY_TARGET;
+    // The top, placed under the new white, over the knee: 2^stops (ln).
+    let u = f64::from(stops) * std::f64::consts::LN_2;
+    let v = f64::from(SUBJECT_WHITE_TARGET / BODY_TARGET).ln();
+    let b = solve_b(u, v)? as f32;
+    Some(Tone {
+        white,
+        body: Some(super::BodyCurve {
+            knee: BODY_TARGET,
+            b,
+            base_white: tone.white,
+        }),
+        ..tone
+    })
+}
 
 /// Whether a camera-RGB triple (white-balanced, normalised, before the
 /// matrix) has a colour at or near the sensor's saturation ceiling. In a
@@ -117,6 +229,8 @@ pub(crate) struct Subject {
     /// The output's rectangle in the active area, normalised (x, y, width,
     /// height); the whole area unless the render crops.
     pub crop: [f64; 4],
+    /// The body placement ([`BODY_ENV`]).
+    pub body: BodyMode,
 }
 
 thread_local! {
@@ -173,6 +287,17 @@ pub(crate) fn rings_from_json(v: &serde_json::Value) -> Result<Option<Vec<Vec<[f
 /// folder's `manifest.json` `plan.subject`. Says which on stderr. `None` when
 /// there is none: the tone is the frame rule's, unchanged.
 pub(crate) fn activate(dir: &Path) -> Result<Option<Active>> {
+    let body = body_mode_from_env()?;
+    let active = activate_subject(dir, body)?;
+    if body != BodyMode::Off && active.is_none() {
+        eprintln!(
+            "tone body       : {BODY_ENV} is set but this render has no subject to measure; the tone is unchanged"
+        );
+    }
+    Ok(active)
+}
+
+fn activate_subject(dir: &Path, body: BodyMode) -> Result<Option<Active>> {
     let given = match std::env::var(ENV) {
         Err(std::env::VarError::NotPresent) => None,
         Err(e) => return Err(e).context(ENV),
@@ -225,6 +350,7 @@ pub(crate) fn activate(dir: &Path) -> Result<Option<Active>> {
             rings,
             source,
             crop: [0.0, 0.0, 1.0, 1.0],
+            body,
         })
     });
     Ok(Some(Active))
@@ -271,16 +397,31 @@ pub(crate) struct Diffuse {
     pub top: f32,
     /// The subject's median luminance (BT.709), developed linear.
     pub median_luminance: f32,
+    /// The body: the kept samples' median brightest colour, developed
+    /// linear; measured only for the body placement ([`BODY_ENV`]).
+    pub body: Option<f32>,
 }
 
 /// Measure the subject's diffuse top on a `qw x qh` quad grid; `quad(x, y)`
 /// is the quad's developed linear triple and whether it is pinned
 /// ([`near_pin`]); `inside` the subject's quads.
+#[cfg(test)]
 pub(crate) fn measure(
     qw: usize,
     qh: usize,
     inside: &[bool],
     quad: impl Fn(usize, usize) -> ([f32; 3], bool) + Sync,
+) -> Option<Diffuse> {
+    measure_with(qw, qh, inside, quad, false)
+}
+
+/// [`measure`], and the body ([`Diffuse::body`]) when `body`.
+pub(crate) fn measure_with(
+    qw: usize,
+    qh: usize,
+    inside: &[bool],
+    quad: impl Fn(usize, usize) -> ([f32; 3], bool) + Sync,
+    body: bool,
 ) -> Option<Diffuse> {
     assert_eq!(inside.len(), qw * qh);
     let quads = inside.iter().filter(|v| **v).count();
@@ -369,6 +510,9 @@ pub(crate) fn measure(
         return None;
     }
     let top = percentile(&mut kept, SUBJECT_PCT);
+    // After the top's selection `kept` is only partitioned, and a second
+    // order statistic over it is still exact.
+    let body = body.then(|| percentile(&mut kept, 50.0));
     let mut l: Vec<f32> = lum.into_iter().filter(|v| !v.is_nan()).collect();
     let median_luminance = percentile(&mut l, 50.0);
     Some(Diffuse {
@@ -378,6 +522,7 @@ pub(crate) fn measure(
         pinned: pinned_count,
         top,
         median_luminance,
+        body,
     })
 }
 
@@ -415,7 +560,8 @@ pub(crate) fn place(
         return tone;
     };
     let inside = raster(&subject, qw, qh);
-    let Some(d) = measure(qw, qh, &inside, quad) else {
+    let wants_body = subject.body != BodyMode::Off;
+    let Some(d) = measure_with(qw, qh, &inside, quad, wants_body) else {
         eprintln!(
             "tone subject    : too few subject samples inside the outline from {}; white from the frame's 99.9th percentile",
             subject.source
@@ -445,7 +591,44 @@ pub(crate) fn place(
         at(&tone, d.median_luminance),
         at(&placed, d.median_luminance),
     );
-    placed
+    match d.body {
+        Some(body) if wants_body => place_body(placed, d.top, body),
+        _ => placed,
+    }
+}
+
+/// [`body_tone`] on the subject tone, said on stderr either way.
+fn place_body(placed: Tone, top: f32, body: f32) -> Tone {
+    let at = |t: &Tone, l: f32| (l - t.black) / (t.white - t.black);
+    let stops = stops_under(&placed, top, body);
+    let head = format!(
+        "tone body       : body (median brightest colour of the kept subject samples) {body:.5} \
+         linear, placed {:.4} under the subject tone; diffuse top {top:.5}; {}",
+        at(&placed, body),
+        match stops {
+            Some(s) => format!("{s:.2} stops under the top (trigger {BODY_TRIGGER_STOPS})"),
+            None => "at or under the black point".to_string(),
+        }
+    );
+    let Some(t) = body_tone(placed, top, body) else {
+        eprintln!("{head}; not placed: the tone is the subject tone, unchanged");
+        return placed;
+    };
+    let c = t.body.expect("body_tone sets the curve");
+    let p_top = at(&t, top);
+    eprintln!(
+        "{head}; white {:.5} -> {:.5} ({:+.2} stops); body -> {:.4}; top {p_top:.3} -> {:.4} by \
+         the curve (b {:.5}; log-slope there {:.3}), {:.4} after the shoulder from {SHOULDER_KNEE}",
+        placed.white,
+        t.white,
+        -((t.white - t.black) / (placed.white - placed.black)).log2(),
+        at(&t, body),
+        c.map(p_top),
+        c.b,
+        1.0 / (1.0 + c.b * (p_top / c.knee).ln()),
+        strehl_edit::highlight_shoulder([c.map(p_top); 3], SHOULDER_KNEE)[0],
+    );
+    t
 }
 
 /// `tone` with the diffuse top `top` placed at [`SUBJECT_WHITE_TARGET`] (from
@@ -517,10 +700,187 @@ mod tests {
             white: 6.0,
             contrast: 0.55,
             shoulder: None,
+            body: None,
         };
         let t = placed_tone(base, d.top);
         assert!(((d.top - t.black) / (t.white - t.black) - SUBJECT_WHITE_TARGET).abs() < 1e-6);
         assert_eq!(t.shoulder, Some(SHOULDER_KNEE));
+    }
+
+    /// The frame tone of the 2026-11-28 wing, about (black 0.0004, white
+    /// 2.60), and a subject tone placed on a diffuse top of 0.78.
+    fn wing_tone() -> (Tone, f32) {
+        let frame = Tone {
+            black: 0.0004,
+            white: 2.60,
+            contrast: 0.55,
+            shoulder: None,
+            body: None,
+        };
+        (placed_tone(frame, 0.78), 0.78)
+    }
+
+    /// The curve: identity at and below the knee, slope one there, the
+    /// diffuse top on SUBJECT_WHITE_TARGET, strictly increasing, the
+    /// log-slope falling, chromaticity kept.
+    #[test]
+    fn the_body_curve_keeps_its_fixed_points_and_rises() {
+        let (placed, top) = wing_tone();
+        let body = 0.003f32;
+        let t = body_tone(placed, top, body).expect("8.2 stops under: placed");
+        let c = t.body.expect("a curve");
+        assert_eq!(c.knee, BODY_TARGET);
+        assert_eq!(c.base_white, placed.white);
+        let at = |l: f32| (l - t.black) / (t.white - t.black);
+        // The body lands on the knee, the curve's fixed point.
+        assert!((at(body) - BODY_TARGET).abs() < 1e-6, "{}", at(body));
+        assert_eq!(c.map(BODY_TARGET), BODY_TARGET);
+        // Below the knee: the identity, exactly.
+        for m in [-0.1f32, 0.0, 1e-4, 0.01, 0.05, BODY_TARGET] {
+            assert_eq!(c.map(m).to_bits(), m.to_bits(), "{m}");
+            assert_eq!(c.apply([m, m * 0.5, m * 0.25]), [m, m * 0.5, m * 0.25]);
+        }
+        // The diffuse top lands where the subject tone put it.
+        let p_top = at(top);
+        assert!(p_top > 1.0, "{p_top}");
+        assert!(
+            (c.map(p_top) - SUBJECT_WHITE_TARGET).abs() < 1e-4,
+            "{}",
+            c.map(p_top)
+        );
+        // ... and below white after the shoulder.
+        assert!(strehl_edit::highlight_shoulder([c.map(p_top); 3], SHOULDER_KNEE)[0] < 1.0);
+        // Slope one at the knee (continuous in value and slope).
+        let h = 1e-4 * BODY_TARGET;
+        let slope = (c.map(BODY_TARGET + h) - BODY_TARGET) / h;
+        assert!((slope - 1.0).abs() < 2e-3, "{slope}");
+        // Strictly increasing, log-slope falling, from the knee to 100 x the top.
+        let (mut m, mut last, mut last_slope) = (BODY_TARGET * 1.01, BODY_TARGET, f32::INFINITY);
+        while m < 100.0 * p_top {
+            let v = c.map(m);
+            assert!(v > last, "not increasing at {m}: {v} after {last}");
+            let s = (c.map(m * 1.01) / v).ln() / 1.01f32.ln();
+            assert!(
+                s > 0.0 && s <= last_slope + 1e-3,
+                "log-slope at {m}: {s} after {last_slope}"
+            );
+            (last, last_slope) = (v, s);
+            m *= 1.01;
+        }
+        // Chromaticity kept above the knee.
+        let v = c.apply([2.0, 4.0, 1.0]);
+        assert!((v[0] / v[1] - 0.5).abs() < 1e-6 && (v[2] / v[1] - 0.25).abs() < 1e-6);
+        assert!((v[1] - c.map(4.0)).abs() < 1e-6);
+    }
+
+    /// The trigger: five stops or more under the top places the body; just
+    /// under five, or a body at the black point, leaves the subject tone
+    /// exactly as it was.
+    #[test]
+    fn the_body_is_placed_from_five_stops_under_and_not_before() {
+        let (placed, top) = wing_tone();
+        let body_at = |stops: f32| placed.black + (top - placed.black) / stops.exp2();
+        let five = body_tone(placed, top, body_at(5.0)).expect("five stops: placed");
+        assert!(five.white < placed.white);
+        // At the trigger the body is lifted one stop (5 under -> 4 under).
+        let lift = ((placed.white - placed.black) / (five.white - five.black)).log2();
+        assert!((lift - 1.0).abs() < 1e-3, "{lift}");
+        assert!(body_tone(placed, top, body_at(5.05)).is_some());
+        // The failing input: 4.9 stops under.
+        assert_eq!(body_tone(placed, top, body_at(4.9)), None);
+        assert_eq!(place_body(placed, top, body_at(4.9)), placed);
+        assert_eq!(body_tone(placed, top, body_at(1.0)), None);
+        // A body at or under the black point is not placed (it is not a body).
+        assert_eq!(body_tone(placed, top, placed.black), None);
+        assert_eq!(body_tone(placed, top, 0.0), None);
+        assert_eq!(
+            stops_under(&placed, top, body_at(6.0)).map(|s| (s * 100.0).round()),
+            Some(600.0)
+        );
+    }
+
+    /// The root of ln(1 + b u) / b = v, and the refusals outside 0 < v < u.
+    #[test]
+    fn the_compression_is_solved() {
+        for (u, v) in [(6.0f64, 2.77), (3.5, 2.77), (20.0, 0.5), (2.78, 2.77)] {
+            let b = solve_b(u, v).expect("a root");
+            assert!(((b * u).ln_1p() / b - v).abs() < 1e-9, "{u} {v} {b}");
+        }
+        assert_eq!(solve_b(2.0, 2.0), None);
+        assert_eq!(solve_b(2.0, 3.0), None);
+        assert_eq!(solve_b(2.0, 0.0), None);
+        assert_eq!(solve_b(f64::NAN, 1.0), None);
+    }
+
+    /// Through the development: a neutral body sample lands on the target
+    /// and the diffuse top on the shoulder of SUBJECT_WHITE_TARGET, as
+    /// displayed; without the curve the same tone develops as before.
+    #[test]
+    fn the_body_placement_reaches_the_pixels() {
+        let (placed, top) = wing_tone();
+        let body = 0.003f32;
+        let t = body_tone(placed, top, body).unwrap();
+        let dev = |tone: Tone| super::super::Develop {
+            matrix: None,
+            srgb: true,
+            tone: Some(tone),
+            wants_tone: true,
+            exposure_gain: 1.0,
+        };
+        let shown = |lin: f32, contrast: f32| {
+            super::super::s_curve(strehl_core::color::srgb_encode(lin), contrast) * u16::MAX as f32
+        };
+        let got = super::super::develop_pixel([body; 3], &dev(t))[1] as f32;
+        let want = shown(BODY_TARGET, t.contrast);
+        assert!((got - want).abs() < 0.01 * want, "body {got} want {want}");
+        let got = super::super::develop_pixel([top; 3], &dev(t))[1] as f32;
+        let k = strehl_edit::highlight_shoulder([SUBJECT_WHITE_TARGET; 3], SHOULDER_KNEE)[0];
+        let want = shown(k, t.contrast);
+        assert!((got - want).abs() < 0.002 * want, "top {got} want {want}");
+        // The subject tone without the curve: the top at the same place, the
+        // body where it was (far under the target).
+        let got = super::super::develop_pixel([top; 3], &dev(placed))[1] as f32;
+        assert!(
+            (got - want).abs() < 0.002 * want,
+            "unplaced top {got} want {want}"
+        );
+        let under = super::super::develop_pixel([body; 3], &dev(placed))[1] as f32;
+        assert!(under < 0.5 * shown(BODY_TARGET, t.contrast), "{under}");
+    }
+
+    /// The switch's values; the body is measured only when asked, and is the
+    /// kept samples' median (glints set aside).
+    #[test]
+    fn the_switch_parses_and_the_body_is_measured_only_when_asked() {
+        assert_eq!(body_mode("").unwrap(), BodyMode::Off);
+        assert_eq!(body_mode("off").unwrap(), BodyMode::Off);
+        assert_eq!(body_mode(" on ").unwrap(), BodyMode::Global);
+        assert!(body_mode("local").is_err() && body_mode("1").is_err());
+        let (qw, qh) = (200usize, 200usize);
+        let inside = vec![true; qw * qh];
+        // Half the samples at 0.01, half at 0.03, one in 50 a glint at 9.
+        let quad = |x: usize, y: usize| -> ([f32; 3], bool) {
+            if (x + 3 * y).is_multiple_of(50) {
+                ([9.0; 3], false)
+            } else if x < qw / 2 {
+                ([0.01; 3], false)
+            } else {
+                ([0.03; 3], false)
+            }
+        };
+        let off = measure(qw, qh, &inside, quad).unwrap();
+        assert_eq!(off.body, None);
+        let on = measure_with(qw, qh, &inside, quad, true).unwrap();
+        assert_eq!(
+            Diffuse {
+                body: None,
+                ..on.clone()
+            },
+            off
+        );
+        let b = on.body.unwrap();
+        assert!(b == 0.01 || b == 0.03, "{b}");
+        assert!(on.top <= 0.03);
     }
 
     /// Too small an outline leaves the frame rule.

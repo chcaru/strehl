@@ -193,8 +193,19 @@ fn color_description(dev: &Develop) -> String {
              {TONE_WHITE_TARGET}), black fraction removed {TONE_BLACK_FRACTION}, display-space \
              contrast {:.3}. Placement is a single luminance-derived gain applied to all three \
              channels, so chromaticity is preserved; the toe is soft, so no channel is clamped \
-             to zero.",
-            t.black, t.white, t.contrast
+             to zero.{}",
+            t.black,
+            t.white,
+            t.contrast,
+            match t.body {
+                Some(c) => format!(
+                    " Body placement (STREHL_TONE_BODY): the subject's body at {:.4} placed \
+                     linear; above it the brightest channel m goes to k(1 + b ln(m/k))^(1/b), \
+                     k {:.4}, b {:.5}; white before it {:.6}.",
+                    c.knee, c.knee, c.b, c.base_white
+                ),
+                None => String::new(),
+            }
         ),
         None => format!("{space} {wb}"),
     }
@@ -985,6 +996,66 @@ pub struct Tone {
     /// ceiling every render had before. Set only when white was placed on the
     /// subject's diffuse level ([`tone_subject`], plan S4/X6).
     pub shoulder: Option<f32>,
+    /// The body placement (survey Q47, [`tone_subject::BODY_ENV`]): `white`
+    /// re-placed so the subject's body lands at the curve's knee and the
+    /// range above it compressed. `None` on every render without the switch,
+    /// and then nothing about the development changes.
+    pub body: Option<BodyCurve>,
+}
+
+/// The compression above the body (survey Q47, [`tone_subject::BODY_ENV`]).
+///
+/// On a placed linear triple whose brightest channel `m` exceeds `knee`,
+/// `m` goes to
+///
+/// ```text
+/// c(m) = knee * (1 + b ln(m / knee))^(1/b)
+/// ```
+///
+/// and the other channels are scaled with it (chromaticity kept, as the
+/// highlight shoulder keeps it); at and below the knee it is the identity.
+/// In log-log terms, with `u = ln(m / knee)`, `ln(c / knee) = ln(1 + b u) /
+/// b`: zero and slope one at the knee (so the curve is continuous with
+/// slope one in linear terms too), strictly increasing, with a log-slope
+/// `1 / (1 + b u)` that falls as `m` rises. It is unbounded; the highlight
+/// shoulder after it keeps every channel below one. `b` is solved so the
+/// subject's diffuse top lands at [`tone_subject::SUBJECT_WHITE_TARGET`]
+/// ([`tone_subject::body_tone`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BodyCurve {
+    /// Where the body lands, placed linear; the curve's fixed point.
+    pub knee: f32,
+    /// The compression's strength (above).
+    pub b: f32,
+    /// The white point before the body placement (the subject tone's). The
+    /// linear master's display baseline records this one, because the
+    /// baseline cannot carry the curve: the desktop's view of the master is
+    /// the subject tone's, not the photograph's.
+    pub base_white: f32,
+}
+
+impl BodyCurve {
+    /// `c(m)` above.
+    #[inline]
+    pub fn map(&self, m: f32) -> f32 {
+        if m.is_nan() || m <= self.knee {
+            return m;
+        }
+        let u = (m / self.knee).ln();
+        self.knee * ((self.b * u).ln_1p() / self.b).exp()
+    }
+
+    /// The curve on a placed triple's brightest channel, the others scaled
+    /// with it.
+    #[inline]
+    pub fn apply(&self, v: [f32; 3]) -> [f32; 3] {
+        let m = v[0].max(v[1]).max(v[2]);
+        if m.is_nan() || m <= self.knee {
+            return v;
+        }
+        let s = self.map(m) / m;
+        v.map(|x| x * s)
+    }
 }
 
 /// Where the black point is taken from, as a percentile of linear luminance.
@@ -1079,6 +1150,7 @@ impl Tone {
                 white: 1.0,
                 contrast: TONE_CONTRAST,
                 shoulder: None,
+                body: None,
             };
         }
         lum.sort_unstable_by(f32::total_cmp);
@@ -1099,6 +1171,7 @@ impl Tone {
             white,
             contrast: TONE_CONTRAST,
             shoulder: None,
+            body: None,
         }
     }
 
@@ -1109,8 +1182,15 @@ impl Tone {
             Some(knee) => format!(", highlight shoulder from {knee:.2}"),
             None => String::new(),
         };
+        let body = match self.body {
+            Some(c) => format!(
+                ", body placed at {:.4} with compression above it (b {:.4}; white before {:.5})",
+                c.knee, c.b, c.base_white
+            ),
+            None => String::new(),
+        };
         format!(
-            "tone            : black {:.5}, white {:.5} (linear), contrast {:.2}{shoulder}",
+            "tone            : black {:.5}, white {:.5} (linear), contrast {:.2}{shoulder}{body}",
             self.black, self.white, self.contrast
         )
     }
@@ -1296,6 +1376,12 @@ pub(crate) fn develop_pixel(lin: [f32; 3], dev: &Develop) -> [u16; 3] {
             // bit-exact -- on every render that did not ask for an exposure.
             let g = t.gain(luma709(v)) * dev.exposure_gain;
             let placed = [v[0] * g, v[1] * g, v[2] * g];
+            // The body placement's compression above the body (Q47); none
+            // without STREHL_TONE_BODY.
+            let placed = match &t.body {
+                Some(c) => c.apply(placed),
+                None => placed,
+            };
             // White on the subject's diffuse level: glints above it roll
             // off rather than clip (the desktop's SDR view calls the same
             // function after its development).
@@ -1590,7 +1676,7 @@ pub(crate) fn write_demosaiced_with_master_coverage(
             width: width as u32, height: height as u32, pixels,
             origin: strehl_edit::ImageOrigin::SceneLinear,
             baseline: dev.tone.map(|tone| strehl_edit::DisplayBaseline {
-                black: tone.black, white: tone.white, contrast: tone.contrast,
+                black: tone.black, white: tone.body.map_or(tone.white, |c| c.base_white), contrast: tone.contrast,
                 exposure_gain: dev.exposure_gain, shoulder: tone.shoulder,
             }),
             baked_recipe: baked_recipe.cloned(),
@@ -1693,7 +1779,7 @@ pub(crate) fn write_rgb_full(
             origin: strehl_edit::ImageOrigin::SceneLinear,
             baseline: dev.tone.map(|tone| strehl_edit::DisplayBaseline {
                 black: tone.black,
-                white: tone.white,
+                white: tone.body.map_or(tone.white, |c| c.base_white),
                 contrast: tone.contrast,
                 exposure_gain: dev.exposure_gain,
                 shoulder: tone.shoulder,
@@ -2480,6 +2566,7 @@ mod tests {
             white: 0.7116,
             contrast: TONE_CONTRAST,
             shoulder: None,
+            body: None,
         };
         let real_dev = Develop {
             matrix: None,
@@ -2572,6 +2659,7 @@ mod tests {
             white: 0.7116,
             contrast: 0.0,
             shoulder: None,
+            body: None,
         };
         let dev = Develop {
             matrix: None,
@@ -3111,6 +3199,7 @@ mod tests {
             white: 1.004_73,
             contrast: TONE_CONTRAST,
             shoulder: None,
+            body: None,
         };
         let with_tone = |matrix, srgb| Develop {
             matrix,

@@ -62,6 +62,7 @@ fn make_dev(
         white: tone[1],
         contrast: tone[2],
         shoulder: None,
+        body: None,
     });
     dev.exposure_gain = 1.0;
     Ok(dev)

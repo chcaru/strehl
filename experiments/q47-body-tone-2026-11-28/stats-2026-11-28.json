@@ -1,0 +1,61 @@
+{
+  "domain": null,
+  "photos": {
+    "C:/strehl-scratch/q47/renders/s2-off/photo.tif": {
+      "size": [
+        9504,
+        6336
+      ],
+      "outline_share": 0.5808171645697293,
+      "subject": {
+        "median_max_channel": 0.030945296406500344,
+        "p90_max_channel": 0.13437094682230868,
+        "p99.9_max_channel": 0.9990539406424048,
+        "clipped_share": 0.0006516890921804829,
+        "at_or_over_0.98": 0.0032200468977120317
+      },
+      "ground": {
+        "median_max_channel": 0.011993591210803388,
+        "p90_max_channel": 0.06945906767376211,
+        "p99.9_max_channel": 0.5731582207980841,
+        "clipped_share": 0.0,
+        "at_or_over_0.98": 3.12573327464297e-05
+      },
+      "frame": {
+        "median_max_channel": 0.022201876859693295,
+        "p90_max_channel": 0.10411230640115969,
+        "p99.9_max_channel": 0.9931944762340734,
+        "clipped_share": 0.000378512210701289,
+        "at_or_over_0.98": 0.0018833610462792912
+      }
+    },
+    "C:/strehl-scratch/q47/renders/s2-on/photo.tif": {
+      "size": [
+        9504,
+        6336
+      ],
+      "outline_share": 0.5808171645697293,
+      "subject": {
+        "median_max_channel": 0.2025177386129549,
+        "p90_max_channel": 0.49495689326314185,
+        "p99.9_max_channel": 0.9918516823071641,
+        "clipped_share": 0.0,
+        "at_or_over_0.98": 0.002241326706669602
+      },
+      "ground": {
+        "median_max_channel": 0.10354772259098192,
+        "p90_max_channel": 0.3519188220035096,
+        "p99.9_max_channel": 0.8378576333257038,
+        "clipped_share": 0.0,
+        "at_or_over_0.98": 5.506678392590277e-06
+      },
+      "frame": {
+        "median_max_channel": 0.15962462806134126,
+        "p90_max_channel": 0.4382543678950179,
+        "p99.9_max_channel": 0.9849851224536508,
+        "clipped_share": 0.0,
+        "at_or_over_0.98": 0.001304109327704656
+      }
+    }
+  }
+}
