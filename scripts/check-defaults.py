@@ -1553,6 +1553,124 @@ REGISTRY: dict[str, Declared] = {
             "merge consumes them. Record: experiments/q2-rotation-2026-11-28/."
         ),
     ),
+    "STREHL_GUIDE_ALIGN": Declared(
+        kind="control",
+        default="off (the ordinary solve, on its ordinary code path)",
+        verified="measured",
+        evidence=(
+            "guide-align.rs enabled()/parse_switch(): NotPresent, empty, `off` or "
+            "`0` -> false; `on`/`1` -> true; anything else is an error. Off, "
+            "align_cmd.rs solve_map_observed() and run_with_frames() build no "
+            "guide Session, pass no frame hook to measure_ladder_streaming_hooked "
+            "(None is the ordinary ladder) and call finish_measured_map(); "
+            "extend_key() returns the solve key unchanged. MEASURED: on "
+            "stack-1795860804269-14989 the default sidecar and the default render "
+            "are byte-identical to the build before (record)."
+        ),
+        note=(
+            "Survey item N3 (2026-11-29): guide frames (stopped-down exposures "
+            "recorded in <stack>/guide/guide.json) as nodes of the global solve, "
+            "each plane with direct edges to the guide frames near it in focus on "
+            "its own sharp tiles. Record: experiments/n3-guide-align-2026-11-29/."
+        ),
+    ),
+    "STREHL_GUIDE_FRAMES": Declared(
+        kind="control",
+        default="unset (the stack's own guide/guide.json, if any)",
+        verified="code",
+        evidence=(
+            "guide-frames.rs record_path(): unset or empty -> "
+            "<stack>/guide/guide.json if it is a file, else no guide frames; set "
+            "-> that guide.json (or <folder>/guide.json), which must exist. Read "
+            "only behind STREHL_GUIDE_ALIGN or STREHL_GUIDE_REPORT."
+        ),
+        note="N3: names a guide record kept outside the capture.",
+    ),
+    "STREHL_GUIDE_SWEEP": Declared(
+        kind="control",
+        default="both (every recorded guide frame)",
+        verified="code",
+        evidence=(
+            "guide-align.rs tuning_from_env(): NotPresent/empty/`both` -> "
+            "Sweep::Both; `before`, `after` select by the record's `when`; "
+            "anything else is an error; a sweep that selects nothing is an "
+            "error. Read only behind STREHL_GUIDE_ALIGN or STREHL_GUIDE_REPORT."
+        ),
+        note="N3: which guide sweeps enter the guided solve.",
+    ),
+    "STREHL_GUIDE_WINDOW": Declared(
+        kind="control",
+        default="600 focus units (DEFAULT_WINDOW)",
+        verified="code",
+        evidence=(
+            "guide-align.rs tuning_from_env(): number_env(GUIDE_WINDOW_ENV, "
+            "DEFAULT_WINDOW), a finite number > 0. A plane pairs with a guide "
+            "frame within this many focus units. Read only behind "
+            "STREHL_GUIDE_ALIGN or STREHL_GUIDE_REPORT."
+        ),
+        note="N3: the guide frame's depth of field at f/22 (survey section 3.10).",
+    ),
+    "STREHL_GUIDE_SHARP": Declared(
+        kind="control",
+        default="0.5 (DEFAULT_SHARP)",
+        verified="code",
+        evidence=(
+            "guide-align.rs tuning_from_env(): number_env(GUIDE_SHARP_ENV, "
+            "DEFAULT_SHARP), finite and >= 0; sharp_mask() admits a tile when the "
+            "plane's band energy is at least this fraction of the tile's best "
+            "over the stack (0: every tile). Read only behind STREHL_GUIDE_ALIGN "
+            "or STREHL_GUIDE_REPORT."
+        ),
+        note="N3: the sharp-tile gate of the plane-to-guide edges.",
+    ),
+    "STREHL_GUIDE_GRID": Declared(
+        kind="control",
+        default="24x16 (DEFAULT_GRID)",
+        verified="code",
+        evidence=(
+            "guide-align.rs tuning_from_env(): NotPresent -> DEFAULT_GRID; "
+            "`<columns>x<rows>`, each 2..=64, else an error. The guide edges' "
+            "fine tile grid; the ladder keeps its own. Read only behind "
+            "STREHL_GUIDE_ALIGN or STREHL_GUIDE_REPORT."
+        ),
+        note="N3: a denser grid gives each plane enough in-focus tiles.",
+    ),
+    "STREHL_GUIDE_REPORT": Declared(
+        kind="diagnostic",
+        default="unset (nothing is measured or written)",
+        verified="code",
+        evidence=(
+            "align_cmd.rs run_with_frames(): `std::env::var_os(GUIDE_REPORT_ENV)` "
+            "unset -> no guide Session unless STREHL_GUIDE_ALIGN is on. Set, "
+            "`strehl align` measures the guide edges and writes the arms report "
+            "(guide-align.rs write_report()); the sidecar is the one "
+            "STREHL_GUIDE_ALIGN alone decides. Read by `strehl align` only."
+        ),
+        note="N3: held-out, consistency, placebo and plant record for comparing arms.",
+    ),
+    "STREHL_GUIDE_PLACEBO": Declared(
+        kind="control",
+        default="off (guide frames at their recorded positions)",
+        verified="code",
+        evidence=(
+            "guide-align.rs tuning_from_env(): NotPresent/empty/`off` -> offset 0; "
+            "`offset:<units>` adds that to every guide frame's recorded position; "
+            "anything else is an error. Hashed into the guided solve key."
+        ),
+        note="N3 placebo: guide frames paired with the wrong planes.",
+    ),
+    "STREHL_GUIDE_PLANT": Declared(
+        kind="control",
+        default="unset (no plant)",
+        verified="code",
+        evidence=(
+            "guide-align.rs plant_from_env(): unset -> None; `ppm:mrad:dx:dy` -> "
+            "every guide edge is measured a second time against guide frames "
+            "warped by that similarity, for the report's recovery check only; "
+            "the solve and sidecar never read the planted edges."
+        ),
+        note="N3 control: a known transform the guide edges must read back.",
+    ),
     "STREHL_ALIGN": Declared(
         kind="control",
         default="on (registration runs)",

@@ -48,6 +48,14 @@ use strehl_core::warpmap::{
 #[path = "align-rotation.rs"]
 pub(crate) mod rotation;
 
+#[path = "guide-align.rs"]
+pub(crate) mod guide_align;
+#[path = "guide-frames.rs"]
+pub(crate) mod guide_frames;
+
+/// A per-frame hook the streaming ladder calls with each frame it decodes.
+type FrameHook<'a> = Option<&'a (dyn Fn(usize, PlaneGeometry, &LadderFrame) + Sync)>;
+
 #[cfg(feature = "research-lens-warp")]
 #[path = "lens-research-geometry.rs"]
 mod lens_research_geometry;
@@ -406,7 +414,7 @@ fn decode_stack_observed(
 
 /// Measure the pairwise edge ladder over a whole decoded stack.
 ///
-/// The ordinary solve now streams ([`measure_ladder_streaming`]); this
+/// The ordinary solve now streams ([`measure_ladder_streaming_hooked`]); this
 /// whole-stack form remains the reference its tests compare against.
 #[cfg(test)]
 fn measure_edges(
@@ -621,13 +629,20 @@ struct LadderFrame {
 /// bit, and a frame no unmeasured pair touches is never decoded; every pair
 /// measured here is added to it. With every pair journalled, nothing is
 /// decoded at all.
-fn measure_ladder_streaming(
+///
+/// # The frame hook
+///
+/// `on_frame` is called with every frame this decodes, on the decoder thread,
+/// after its pyramid is built (guide edges, N3). `None` is the ordinary
+/// ladder, and the hook cannot change any ladder edge: it borrows the frame.
+fn measure_ladder_streaming_hooked(
     paths: &[PathBuf],
     pairs: &[(usize, usize)],
     cfg: &AlignConfig,
     threads: usize,
     progress: Option<&crate::ui_progress::Progress>,
     journal: Option<&edge_journal::EdgeJournal>,
+    on_frame: FrameHook<'_>,
 ) -> Result<(PlaneGeometry, Vec<AlignEdge>)> {
     let keys = match journal {
         Some(_) => edge_journal::EdgeJournal::file_keys(paths),
@@ -685,6 +700,7 @@ fn measure_ladder_streaming(
                 strehl_raw::decode(path).with_context(|| format!("decoding {}", path.display()))?;
             Ok(alignment_plane(&raw))
         },
+        on_frame,
     )?;
     if let Some(journal) = journal {
         let entries: Vec<(String, String, edge_journal::Measured)> = measured
@@ -885,7 +901,7 @@ impl LiveLadder {
     }
 }
 
-/// [`measure_ladder_streaming`] over any plane source: `load(index)` returns
+/// [`measure_ladder_streaming_hooked`] over any plane source: `load(index)` returns
 /// frame `index`'s green-luma plane, and `window_bytes` budgets the window.
 ///
 /// `known[ordinal]` is `Some` for a pair already measured (`Some(None)`: it
@@ -902,6 +918,7 @@ fn measure_ladder_streaming_with(
     window_bytes: usize,
     known: &[Option<Option<AlignEdge>>],
     load: impl Fn(usize) -> Result<(PlaneGeometry, Vec<f32>)> + Sync,
+    on_frame: FrameHook<'_>,
 ) -> Result<(
     PlaneGeometry,
     Vec<AlignEdge>,
@@ -939,6 +956,9 @@ fn measure_ladder_streaming_with(
         }
         let (geom, plane) = load(index)?;
         let frame = ladder_frame(geom, plane, cfg);
+        if let Some(hook) = on_frame {
+            hook(index, geom, &frame);
+        }
         if let Some(progress) = progress {
             progress.alignment_plane_finished(index);
         }
@@ -1183,9 +1203,57 @@ pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result
     }
     let pairs = ladder_pairs(n, &args.spans);
 
+    // N3: guide edges enter the solve under STREHL_GUIDE_ALIGN=on; the
+    // research report measures them either way. Neither set: no guide code.
+    let guide_on = guide_align::enabled()?;
+    let guide_report = std::env::var_os(guide_align::GUIDE_REPORT_ENV).map(PathBuf::from);
+    let guide_session = if guide_on || guide_report.is_some() {
+        if rotation_model != RotationModel::Free {
+            bail!(
+                "{} and {} do not combine: the guided solve is the free one",
+                guide_align::GUIDE_ALIGN_ENV,
+                rotation::ROTATION_ENV
+            );
+        }
+        let tuning = guide_align::tuning_from_env()?;
+        match guide_align::select(&args.dir, &tuning)? {
+            Some(set) => Some(guide_align::Session::open(
+                &args.dir,
+                &paths,
+                set,
+                tuning,
+                &cfg,
+                args.threads,
+            )?),
+            None => bail!(
+                "guide alignment was asked for but {} has no guide record (guide/guide.json, or {})",
+                args.dir.display(),
+                guide_frames::GUIDE_FRAMES_ENV
+            ),
+        }
+    } else {
+        None
+    };
+    let hook = guide_session
+        .as_ref()
+        .map(|s| move |k: usize, g: PlaneGeometry, f: &LadderFrame| s.on_frame(k, g, f));
+
     let t1 = std::time::Instant::now();
     // A measurement command: every pair is measured here, never read.
-    let (geom, edges) = measure_ladder_streaming(&paths, &pairs, &cfg, args.threads, None, None)?;
+    let (geom, edges) = measure_ladder_streaming_hooked(
+        &paths,
+        &pairs,
+        &cfg,
+        args.threads,
+        None,
+        None,
+        hook.as_ref()
+            .map(|h| h as &(dyn Fn(usize, PlaneGeometry, &LadderFrame) + Sync)),
+    )?;
+    let guide_measured = match guide_session {
+        Some(s) => Some(s.finish(&paths, args.threads)?),
+        None => None,
+    };
     println!(
         "  decoded {n} frames and measured {}/{} edges in {:.1} s ({:.1}% refused), plane {}x{}",
         edges.len(),
@@ -1243,6 +1311,16 @@ pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result
         }
         .write(Path::new(&report))?;
     }
+    if let (Some(path), Some(m)) = (&guide_report, &guide_measured) {
+        guide_align::write_report(path, &name, &edges, m, &opts, reference, &placements)?;
+    }
+    let (placements, heldout, guide_note) = match &guide_measured {
+        Some(m) if guide_on => {
+            let g = guide_align::solve_guided(&edges, m, &opts, reference)?;
+            (g.placements, g.heldout, g.note)
+        }
+        _ => (placements, heldout, String::new()),
+    };
 
     let drift = total_drift(&placements, st_geom);
     let warps = ordinary_component_warps(&placements, reference)?;
@@ -1260,7 +1338,8 @@ pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result
                     "strehl align, M86b, spans {:?}, peak-refinement quadratic (experimental)",
                     args.spans
                 ),
-            } + &rotation_note(rotation_model),
+            } + &rotation_note(rotation_model)
+                + &guide_note,
         },
         st_geom,
         resampler,
@@ -1271,12 +1350,16 @@ pub fn run_with_frames(args: &AlignArgs, frames: Option<Vec<PathBuf>>) -> Result
     // are read-only corpus, and this way an explicit `strehl align` populates
     // exactly the entry `strehl stack` will later look for. `--out` still puts
     // the sidecar anywhere the caller asks.
-    let out = args.out.clone().unwrap_or_else(|| {
-        sidecar_path(
+    let out = match args.out.clone() {
+        Some(out) => out,
+        None => sidecar_path(
             &args.dir,
-            solve_config_key(reference, &args.spans, resampler),
-        )
-    });
+            guide_align::extend_key(
+                solve_config_key(reference, &args.spans, resampler),
+                &args.dir,
+            )?,
+        ),
+    };
     save_atomic(&map, &out)?;
 
     println!(
@@ -2394,10 +2477,46 @@ fn solve_map_observed(
     let cfg = AlignConfig::deep();
     let pairs = ladder_pairs(n, spans);
 
+    // N3, default off: with STREHL_GUIDE_ALIGN=on and a guide record, the
+    // guide edges are measured on the ladder's own decodes and enter the solve.
+    let guide_session = if guide_align::enabled()? {
+        let tuning = guide_align::tuning_from_env()?;
+        match guide_align::select(dir, &tuning)? {
+            Some(set) => Some(guide_align::Session::open(
+                dir, paths, set, tuning, &cfg, threads,
+            )?),
+            None => {
+                eprintln!(
+                    "guide frames   : {} is on but {} has no guide record; ordinary solve",
+                    guide_align::GUIDE_ALIGN_ENV,
+                    dir.display()
+                );
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let hook = guide_session
+        .as_ref()
+        .map(|s| move |k: usize, g: PlaneGeometry, f: &LadderFrame| s.on_frame(k, g, f));
+
     let t1 = std::time::Instant::now();
     let journal = edge_journal::EdgeJournal::open(dir, &cfg)?;
-    let (geom, edges) =
-        measure_ladder_streaming(paths, &pairs, &cfg, threads, progress, journal.as_ref())?;
+    let (geom, edges) = measure_ladder_streaming_hooked(
+        paths,
+        &pairs,
+        &cfg,
+        threads,
+        progress,
+        journal.as_ref(),
+        hook.as_ref()
+            .map(|h| h as &(dyn Fn(usize, PlaneGeometry, &LadderFrame) + Sync)),
+    )?;
+    let guide_measured = match guide_session {
+        Some(s) => Some(s.finish(paths, threads)?),
+        None => None,
+    };
     if verbose {
         println!(
             "  decoded {n} frames and measured {}/{} edges in {:.1} s ({:.1}% refused), \
@@ -2422,9 +2541,66 @@ fn solve_map_observed(
         }
     }
 
-    finish_measured_map(
-        identity, geom, n, reference, spans, resampler, &edges, progress,
-    )
+    match &guide_measured {
+        Some(m) => finish_guided_map(
+            identity, geom, n, reference, spans, resampler, &edges, m, progress,
+        ),
+        None => finish_measured_map(
+            identity, geom, n, reference, spans, resampler, &edges, progress,
+        ),
+    }
+}
+
+/// [`finish_measured_map`] with guide edges in the solve (N3).
+#[allow(clippy::too_many_arguments)]
+fn finish_guided_map(
+    identity: StackIdentity,
+    geom: PlaneGeometry,
+    n: usize,
+    reference: usize,
+    spans: &[usize],
+    resampler: Resampler,
+    edges: &[AlignEdge],
+    guide: &guide_align::Measured,
+    progress: Option<&crate::ui_progress::Progress>,
+) -> Result<WarpMap> {
+    if let Some(progress) = progress {
+        progress.alignment_phase("cycle-check", edges.len());
+    }
+    let component_edges = measured_reference_edges(edges, n, reference);
+    let floor = cycle_floor(&component_edges, geom);
+    let mut opts = GlobalOptions::new(geom);
+    opts.weighting = Weighting::Unit;
+    apply_smooth_env(&mut opts);
+    let rotation_model = rotation::rotation_from_env()?;
+    if rotation_model != RotationModel::Free {
+        bail!(
+            "{} and {} do not combine: the guided solve is the free one",
+            guide_align::GUIDE_ALIGN_ENV,
+            rotation::ROTATION_ENV
+        );
+    }
+    if let Some(progress) = progress {
+        progress.alignment_phase("solve", n);
+    }
+    let guided = guide_align::solve_guided(edges, guide, &opts, reference)?;
+    if let Some(progress) = progress {
+        progress.alignment_phase("validate", edges.len());
+    }
+    let warps = ordinary_component_warps(&guided.placements, reference)?;
+    Ok(WarpMap::new(
+        Provenance {
+            stack: identity,
+            strategy: NORMAL_ALIGNMENT_STRATEGY.into(),
+            heldout_px: guided.heldout,
+            cycle_floor_px: floor,
+            reference,
+            note: format!("strehl align, M86b, spans {spans:?}") + &guided.note,
+        },
+        geom,
+        resampler,
+        warps,
+    ))
 }
 
 /// The normal measured-component solve, shared with the observation adapter.
@@ -2536,7 +2712,12 @@ pub(crate) fn load_or_solve_observed(
         .unwrap_or_default();
     let identity = StackIdentity::from_paths(&name, paths)?;
     let (want_ref, spans, want_resampler) = merge_config(paths.len(), resampler);
-    let side = sidecar_path(dir, solve_config_key(want_ref, &spans, want_resampler));
+    // N3: extended only when STREHL_GUIDE_ALIGN is on, so every default key
+    // (and so every cached map) is what it was.
+    let side = sidecar_path(
+        dir,
+        guide_align::extend_key(solve_config_key(want_ref, &spans, want_resampler), dir)?,
+    );
 
     if side.exists() {
         if let Some(progress) = progress {
@@ -5173,11 +5354,18 @@ mod tests {
         // window holds the 16-frame span plus two batches and evicts the rest.
         let unknown = vec![None; pairs.len()];
         for budget in [6 * 4 * geom.pixels(), usize::MAX / 2] {
-            let (g, streamed, measured) =
-                measure_ladder_streaming_with(n, &pairs, &cfg, 3, None, budget, &unknown, |k| {
-                    Ok((geom, plane(k)))
-                })
-                .unwrap();
+            let (g, streamed, measured) = measure_ladder_streaming_with(
+                n,
+                &pairs,
+                &cfg,
+                3,
+                None,
+                budget,
+                &unknown,
+                |k| Ok((geom, plane(k))),
+                None,
+            )
+            .unwrap();
             assert_eq!(g, geom);
             assert_eq!(bits(&whole), bits(&streamed), "budget {budget}");
             assert_eq!(measured.len(), pairs.len());
@@ -5197,12 +5385,21 @@ mod tests {
             "a known refusal"
         );
         let loads = std::sync::Mutex::new(Vec::new());
-        let (g, streamed, measured) =
-            measure_ladder_streaming_with(n, &pairs, &cfg, 3, None, usize::MAX / 2, &known, |k| {
+        let (g, streamed, measured) = measure_ladder_streaming_with(
+            n,
+            &pairs,
+            &cfg,
+            3,
+            None,
+            usize::MAX / 2,
+            &known,
+            |k| {
                 loads.lock().unwrap().push(k);
                 Ok((geom, plane(k)))
-            })
-            .unwrap();
+            },
+            None,
+        )
+        .unwrap();
         assert_eq!(g, geom);
         assert_eq!(bits(&whole), bits(&streamed));
         let mut loads = loads.into_inner().unwrap();

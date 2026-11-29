@@ -437,8 +437,15 @@ pub(super) fn register_tile(
             c = mr - g * mp;
         }
     }
+    // Outside the search window, or not finite (a NaN fails every `>`), the
+    // patch's taps leave the image: refuse the tile. N3 (2026-11-29) met a
+    // final step that left it, and the last resample below then indexed out
+    // of bounds on stack-1795947971615-23060.
+    let outside = |dx: f64, dy: f64| {
+        !(dx.abs() <= f64::from(SEARCH) + 1.0 && dy.abs() <= f64::from(SEARCH) + 1.0)
+    };
     for _ in 0..MAX_ITERATIONS {
-        if dx.abs() > f64::from(SEARCH) + 1.0 || dy.abs() > f64::from(SEARCH) + 1.0 {
+        if outside(dx, dy) {
             return None;
         }
         // Patch with a one-pixel border for central differences.
@@ -475,6 +482,9 @@ pub(super) fn register_tile(
         }
     }
     // Final correlation and the nominal standard error at the solution.
+    if outside(dx, dy) {
+        return None;
+    }
     let p = sample_patch(test, w, x0i, y0i, n, dx, dy);
     let corr = zncc(&r, &p);
     let dof = (n * n) as f64 - 4.0;
