@@ -445,8 +445,12 @@ impl StrehlApp {
             ProofPicture {} => {
                 self.capture.proof_picture()?;
             }
-            StartCapture { guide_frames } => {
-                self.capture.start_capture_for_agent(guide_frames)?;
+            StartCapture {
+                guide_frames,
+                subject,
+            } => {
+                self.capture
+                    .start_capture_for_agent(guide_frames, subject.as_deref())?;
             }
             StopCalibration {} => {
                 self.capture.stop_calibration();

@@ -130,10 +130,13 @@ pub(crate) enum AgentCommand {
     /// The capture's Start, as the owner's button (its preflight); with
     /// `guide_frames`, single f/22 frames across the range are taken before
     /// the stack and after it, kept in the stack's `guide/` folder
-    /// (`capture.tools.guide_frames`). Moves the lens and takes RAWs.
+    /// (`capture.tools.guide_frames`). `subject` names the plan's subject as
+    /// the owner would type it. Moves the lens and takes RAWs.
     StartCapture {
         #[serde(default)]
         guide_frames: bool,
+        #[serde(default)]
+        subject: Option<String>,
     },
     /// Stop the calibration pass or the step calibration; what was measured
     /// stays.
@@ -528,6 +531,10 @@ impl AgentCommand {
             Self::CreateProject { name, .. }
             | Self::RenameNode { name, .. }
             | Self::CreateSubject { name, .. } => text_bound(name, 160, false),
+            Self::StartCapture {
+                subject: Some(name),
+                ..
+            } => text_bound(name, 160, false),
             Self::SetSubjectMeta {
                 notes,
                 optics,

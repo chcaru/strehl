@@ -297,7 +297,9 @@ shutter back even after a failure, develops the frame for the canvas and deletes
 RAW; `capture.tools.proof_picture` reports its `stage` and `line`. It needs a host
 with `capabilities.aperture`.
 
-`start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`); with
+`start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`;
+`"subject"` names the plan's subject as the owner would type it, which the preflight
+requires); with
 `"guide_frames": true` it first takes guide frames: single frames at f/22 (the shutter
 that keeps the exposure, 30 s at most) every 36 plan steps across the marked range,
 ends included (at most 12), as a survey run, puts the camera's shots, aperture and

@@ -304,6 +304,12 @@ impl CaptureWorkspace {
         self.station.plan.chosen = None;
     }
 
+    /// The plan's subject as typed (an existing subject's name chooses it).
+    pub fn type_plan_subject(&mut self, name: &str) {
+        self.station.plan.subject = name.trim().to_owned();
+        self.station.plan.chosen = None;
+    }
+
     /// A new capture from nothing (owner feedback, 2026-11-23: after a
     /// capture there was no way back to a clean plan short of restarting).
     /// Ends the review of the last capture and clears what belonged to it

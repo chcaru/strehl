@@ -1,0 +1,42 @@
+{
+  "phase": "complete",
+  "connected": true,
+  "position": 59850,
+  "plan": {
+    "approach": 128,
+    "capture_timeout_s": 120,
+    "end": 59880,
+    "highlight": {
+      "every": 2,
+      "first_plane": 1,
+      "last_plane": 4294967295,
+      "shots": 4,
+      "shutter": 65596
+    },
+    "settle_ms": 500,
+    "start": 56870,
+    "step": 14
+  },
+  "start_set": true,
+  "end_set": true,
+  "shots_per_plane": 4,
+  "power": {
+    "available": true,
+    "camera": {
+      "errors": null,
+      "on": true,
+      "watts": 3.8
+    },
+    "can_manage": true,
+    "can_start_camera": false,
+    "can_stop_camera": true,
+    "error": null,
+    "light": {
+      "errors": null,
+      "on": true,
+      "watts": 172.6
+    },
+    "manage_stack": false,
+    "warmup_seconds": 10
+  }
+}

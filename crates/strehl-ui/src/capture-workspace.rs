@@ -3095,12 +3095,19 @@ impl CaptureWorkspace {
     }
     /// The capture's Start for agents (`start_capture`): the owner's Start
     /// with its preflight, guide frames as asked.
-    pub fn start_capture_for_agent(&mut self, guide_frames: bool) -> anyhow::Result<()> {
+    pub fn start_capture_for_agent(
+        &mut self,
+        guide_frames: bool,
+        subject: Option<&str>,
+    ) -> anyhow::Result<()> {
         let s = self
             .connection
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
             .snapshot();
+        if let Some(name) = subject {
+            self.type_plan_subject(name);
+        }
         let blockers = preflight::start_blockers(&s, self);
         anyhow::ensure!(
             blockers.is_empty(),
