@@ -593,6 +593,49 @@ REGISTRY: dict[str, Declared] = {
             "experiments/q26-demoted-noise-2026-11-28/."
         ),
     ),
+    "STREHL_GUIDE_TONE": Declared(
+        kind="control",
+        default="off (the merged planes are written as the fold collapsed them)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "guide-tone.rs parse()/mode(): unset, empty, `0` or `off` -> Mode::Off; "
+            "merge_cmd.rs run_pyramid_prepared_with_sensor calls "
+            "guide_tone::apply_if_requested only when mode() != Mode::Off, so off "
+            "reads no guide frame and touches no plane. `on`, `before`, `after` "
+            "take bands STREHL_GUIDE_TONE_LEVEL and coarser and the base from the "
+            "stack's guide frames; `shift:DX,DY` and `far` are placebos."
+        ),
+        note=(
+            "Survey item N4 (2026-11-29): low-frequency truth from stopped-down "
+            "guide frames. Default off pending the owner's look and rule 51's "
+            "timings. Record: experiments/n4-guide-tone-2026-11-29/."
+        ),
+    ),
+    "STREHL_GUIDE_TONE_LEVEL": Declared(
+        kind="control",
+        default="4 (guide-tone.rs DEFAULT_LEVEL; only read when STREHL_GUIDE_TONE is on)",
+        verified="code",
+        backend="pyramid",
+        evidence="guide-tone.rs level_from(): unset or empty -> DEFAULT_LEVEL; 1..=7 accepted, anything else refused.",
+        note="Survey item N4: the finest band taken from the guide reference.",
+    ),
+    "STREHL_GUIDE_TONE_SOURCE": Declared(
+        kind="control",
+        default="<stack>/guide/guide.json (guide-tone.rs discover(); only read when STREHL_GUIDE_TONE is on)",
+        verified="code",
+        backend="pyramid",
+        evidence="guide-tone.rs apply_if_requested(): unset or empty -> discover(stack_dir, None).",
+        note="Survey item N4: a guide.json, its folder, or one RAW.",
+    ),
+    "STREHL_GUIDE_TONE_DEBUG": Declared(
+        kind="diagnostic",
+        default="unset (no dump)",
+        verified="code",
+        backend="pyramid",
+        evidence="guide-tone.rs apply_if_requested(): dump() only when the variable is set and non-empty.",
+        note="Survey item N4: the reference, masks and correction as raw f32 with meta.json.",
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",

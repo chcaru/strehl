@@ -11449,6 +11449,33 @@ fn run_pyramid_prepared_with_sensor(
     if fusion_calibrated::fusion_pass() {
         fusion_calibrated::combine(&mut planes, analysis_geom.width, analysis_geom.height)?;
     }
+    // `STREHL_GUIDE_TONE` (default off; survey N4): the coarsest bands and
+    // the base from the stack's stopped-down guide frames. Off, it returns
+    // before reading anything. Not on a lateral-CA preview, which only
+    // measures channel alignment and writes nothing.
+    if crate::guide_tone::mode()? != crate::guide_tone::Mode::Off
+        && !ca_refine::preview_active()
+    {
+        let sites: Vec<(usize, usize, usize)> = BAND_PLANE_OFFSETS
+            .iter()
+            .map(|&(dx, dy)| (dx, dy, align_cmd::rggb_channel_index(dx, dy)))
+            .chain(
+                align_cmd::CARRIED_SITES
+                    .iter()
+                    .copied()
+                    .filter(|_| planes.len() > BAND_PLANES),
+            )
+            .collect();
+        crate::guide_tone::apply_if_requested(crate::guide_tone::Inputs {
+            planes: &mut planes,
+            sites,
+            width: analysis_geom.width,
+            height: analysis_geom.height,
+            origin: (domain.rect.x, domain.rect.y),
+            pin: levels.white - levels.black,
+            stack_dir: &opts.dir,
+        })?;
+    }
     progress.reconstruction(&planes, sizes[0], paths.len() - 1, folded_total);
     progress.render_step("reconstruct", "finished");
 
