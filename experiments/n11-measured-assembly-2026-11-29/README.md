@@ -267,6 +267,7 @@ render all 106 fold as member 1 alone.
 | N11 `refused` | 103 (refused); 110 by the default | 0.483 0.266 0.238 0.256 0.352 | 2.03 1.67 1.57 1.35 1.18 | 1.11 1.15 1.16 1.26 1.56 | 3.35, 3.29, 3.61 | 0.458 / 0.551 |
 | Q26 `STREHL_DEMOTED_MEMBERS=fold` | 106 folded as single-shot light | 0.472 0.267 0.262 0.270 0.308 | 0.89 0.94 0.93 0.84 0.76 | 0.99 0.97 0.93 0.89 0.89 | 2.52, 2.69, 2.96 | 0.619 / 0.593 |
 | Q26 `STREHL_DEMOTED_NOISE=relative` | none | 0.181 0.230 0.240 0.226 0.239 | 2.40 2.14 1.73 1.26 0.93 | 1.01 0.99 0.95 0.89 0.87 | 2.09, 1.83, 2.02 | 0.531 / 0.490 |
+| N11 `negate` (placebo) | 214 (2 not placed) | 0.351 0.180 0.149 0.141 0.166 | 1.21 1.26 1.21 1.03 0.95 | 1.01 0.99 0.92 0.89 0.94 | 2.33, 2.43, 2.61 | 0.416 / 0.457 |
 | N11 `measured`, restoration off in both arms | 213 | 0.430 0.231 0.203 0.191 0.190 | 1.05 0.98 0.93 0.78 0.55 | 0.99 0.96 0.98 1.03 1.04 | 1.84 -> 4.09, 1.94 -> 4.00, 2.24 -> 4.46 | 0.497 / 0.523 |
 
 - **The restoration refits on every render** (green cutoff 0.660 default, 0.600 `measured`,
@@ -291,11 +292,13 @@ render all 106 fold as member 1 alone.
   0.8 px, all in refused groups). Not placed: frame 63 (a 5 % exposure jump and 9.9 px local
   disagreement), frame 84 (fits under the structure floor), frame 202 (all three members at the
   search's edge: member 1 itself slipped).
-- **Placebo** (`negate`, residuals and fields reversed; rendered with the build before the
-  per-colour pin fix, which changes highlights only): finest S/N 2.21/1.72/1.90 against N11's
-  3.91/3.49/3.52 from the same build, subject noise 1.14-1.39 of the default; member weights
-  median 0.95, minimum 0.60. The placebo's ground improves like N11's (0.407): the ground
-  cannot see placement.
+- **Placebo** (`negate`, residuals and fields reversed, the final build): finest S/N
+  2.33/2.43/2.61 against N11 `measured`'s 3.99/3.81/4.29 (default 2.16/2.28/2.59); subject
+  signal 1.01 0.99 0.92 0.89 0.94 against N11's 1.17-1.50; subject noise 0.95-1.26; member
+  weights median 0.95, 10th percentile 0.87, minimum 0.60 (the robustness weight sees the
+  misplacement); two groups not placed. Its plain ground improves like N11's (high-pass SD
+  0.416, half-difference 0.457): the ground cannot see placement, the subject can.
+  `results/harness-s29-negate-*`.
 - Crops (`master-crops.py`, linear masters, one transform per crop, 256 px, unresampled;
   default, `measured`, `refused`, `negate`, `fold` left to right; `results/s29-crops.txt`):
   four subject cells where demoted planes are in focus (picked by the Q26 `crops.py` logic on
@@ -332,8 +335,8 @@ above).
 
 - One subject (two stagings of one dragonfly wing, and the 2026-11-26 wing); author-run, not
   independently reviewed.
-- Owed: s28 `refused` through the harness; GPU-vs-CPU fold identity under N11; the placebo
-  with the final build; a second subject with refused groups inside the subject.
+- Owed: s28 `refused` through the harness; GPU-vs-CPU fold identity under N11; a second
+  subject with refused groups inside the subject.
 - The field: one member at 2.67 px at a corner (frame 32) is implausible for rigid sway; a
   plausibility cap (refuse fields over about 1 px, or fall back to the translation) is not
   built. The robustness weight limits that member (0.81).

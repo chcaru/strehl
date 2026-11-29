@@ -1,0 +1,43 @@
+{
+ "stack": "D:\\StrehlCaptures\\stack-1795947971615-23060",
+ "switch": "STREHL_PIXEL_SHIFT_ASSEMBLY=negate",
+ "harness_exit": 0,
+ "ground": {
+  "ground_tiles": 178,
+  "highpass_sd_switch_over_default": 0.41639475783770197,
+  "half_difference_sd_switch_over_default": 0.45690929889678955
+ },
+ "log": {
+  "n11_assembled": 214,
+  "n11_passed_gate": 110,
+  "n11_refused_by_gate": 104,
+  "n11_incomplete_or_other": 0,
+  "n11_not_placed": 2,
+  "gate_demoted_lines": 106,
+  "folded_demoted_lines": 0,
+  "variance_scale_median_min_max": [
+   1.06,
+   0.92,
+   1.63
+  ],
+  "member_weight_median_p10_min": [
+   0.95,
+   0.87,
+   0.6
+  ],
+  "field_px_median_p90_max": [
+   0.17,
+   0.42,
+   5.03
+  ]
+ },
+ "default_log": {
+  "n11_assembled": 0,
+  "n11_passed_gate": 0,
+  "n11_refused_by_gate": 0,
+  "n11_incomplete_or_other": 0,
+  "n11_not_placed": 0,
+  "gate_demoted_lines": 106,
+  "folded_demoted_lines": 0
+ }
+}
