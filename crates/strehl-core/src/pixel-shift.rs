@@ -286,6 +286,101 @@ fn normal(r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: 
     Normal { a }
 }
 
+/// The reference's side of [`normal`] over `roi` every `step`-th position:
+/// at each position the luma `c` and its central differences `gx`, `gy`, and
+/// per row of positions the sums of `gx gx`, `gx gy`, `gy gy`, `c` and the
+/// count, each accumulated in `x` order as [`normal`] accumulates it. None of
+/// them depends on the member or its read position, so a fit computes them
+/// once for all its steps (and a [`Reference`] once for all its members)
+/// instead of reading twenty blocks per position each step. Each luma is
+/// summed from the same blocks in the same order as [`Integral::luma`] (the
+/// five lumas share twelve blocks), so every value, and with it every sum,
+/// is bit for bit [`normal`]'s.
+struct Terms {
+    step: usize,
+    xs: Vec<isize>,
+    ys: Vec<isize>,
+    /// `[c, gx, gy]` at each position, row by row.
+    at: Vec<[f64; 3]>,
+    sums: Vec<[f64; 5]>,
+}
+
+impl Terms {
+    fn new(r: &Integral, roi: [isize; 4], step: usize) -> Self {
+        let xs: Vec<isize> = (roi[0]..roi[0] + roi[2]).step_by(step).collect();
+        let ys: Vec<isize> = (roi[1]..roi[1] + roi[3]).step_by(step).collect();
+        let n = xs.len();
+        let mut at = vec![[0f64; 3]; n * ys.len()];
+        let sums: Vec<[f64; 5]> = if n == 0 {
+            vec![[0.0; 5]; ys.len()]
+        } else {
+            at.par_chunks_mut(n)
+                .zip(ys.par_iter())
+                .map(|(row, &y)| {
+                    let mut s = [0f64; 5];
+                    for (o, &x) in row.iter_mut().zip(&xs) {
+                        let b = |dx: isize, dy: isize| r.block(x + dx, y + dy);
+                        let (b00, b10, b01, b11) = (b(0, 0), b(1, 0), b(0, 1), b(1, 1));
+                        let (bl0, bl1, br0, br1) = (b(-1, 0), b(-1, 1), b(2, 0), b(2, 1));
+                        let (bu0, bu1, bd0, bd1) = (b(0, -1), b(1, -1), b(0, 2), b(1, 2));
+                        // `luma(x, y)`, `luma(x +- 1, y)`, `luma(x, y +- 1)`.
+                        let c = b00 + b10 + b01 + b11;
+                        let right = b10 + br0 + b11 + br1;
+                        let left = bl0 + b00 + bl1 + b01;
+                        let down = b01 + b11 + bd0 + bd1;
+                        let up = bu0 + bu1 + b00 + b10;
+                        let gx = 0.5 * (right - left);
+                        let gy = 0.5 * (down - up);
+                        s[0] += gx * gx;
+                        s[1] += gx * gy;
+                        s[2] += gy * gy;
+                        s[3] += c;
+                        s[4] += 1.0;
+                        *o = [c, gx, gy];
+                    }
+                    s
+                })
+                .collect()
+        };
+        Self {
+            step,
+            xs,
+            ys,
+            at,
+            sums,
+        }
+    }
+
+    /// [`normal`] with the reference's side from these terms.
+    fn normal(&self, k: &Integral, o: (isize, isize)) -> Normal {
+        let n = self.xs.len();
+        let rows: Vec<[f64; 9]> = (0..self.ys.len())
+            .into_par_iter()
+            .map(|j| {
+                let y = self.ys[j];
+                let s = self.sums[j];
+                let (mut a3, mut a4, mut a5, mut a7) = (0f64, 0f64, 0f64, 0f64);
+                for (&[c, gx, gy], &x) in self.at[j * n..(j + 1) * n].iter().zip(&self.xs) {
+                    let kk = k.luma(x + o.0, y + o.1);
+                    let e = kk - c;
+                    a3 += gx * e;
+                    a4 += gy * e;
+                    a5 += kk;
+                    a7 += e * e;
+                }
+                [s[0], s[1], s[2], a3, a4, a5, s[3], a7, s[4]]
+            })
+            .collect();
+        let mut a = [0f64; 9];
+        for row in rows {
+            for (t, v) in a.iter_mut().zip(row) {
+                *t += v;
+            }
+        }
+        Normal { a }
+    }
+}
+
 /// Register `member` against `reference`: iterated Lucas-Kanade on block
 /// luma from `(0, 0)`, moving the integer read position until the remainder
 /// rounds to zero (at most `search` photosites each way), then the remainder
@@ -308,6 +403,9 @@ pub struct Reference {
     search: isize,
     window: (isize, isize, usize, usize),
     integral: Integral,
+    /// The reference's terms of the normal equations ([`Terms`]), for the
+    /// first step a member is registered with.
+    terms: std::sync::OnceLock<Terms>,
 }
 
 impl Reference {
@@ -337,6 +435,7 @@ impl Reference {
             search,
             window: (x0, y0, iw, ih),
             integral,
+            terms: std::sync::OnceLock::new(),
         }
     }
 
@@ -344,11 +443,33 @@ impl Reference {
     pub fn register(&self, member: &MemberView<'_>, step: usize) -> Fit {
         let (x0, y0, iw, ih) = self.window;
         let k = Integral::new(member, &self.bal, x0, y0, iw, ih);
-        fit_member(&self.integral, &k, self.roi, self.search, step)
+        // Never built inside `OnceLock::get_or_init`: the build runs parallel
+        // loops, and a worker waiting in them may run another member's
+        // registration, which would wait on the same initialisation for ever
+        // (MEASURED: a one-thread pool hung). A member that finds none
+        // builds its own and offers it; values are the same whoever builds.
+        if self.terms.get().is_none() {
+            // `set` only moves the built value in; a second offer is dropped.
+            let _ = self.terms.set(Terms::new(&self.integral, self.roi, step));
+        }
+        let terms = self.terms.get().filter(|t| t.step == step);
+        fit_member(&self.integral, &k, self.roi, self.search, step, terms)
     }
 }
 
-fn fit_member(r: &Integral, k: &Integral, roi: [isize; 4], search: isize, step: usize) -> Fit {
+fn fit_member(
+    r: &Integral,
+    k: &Integral,
+    roi: [isize; 4],
+    search: isize,
+    step: usize,
+    terms: Option<&Terms>,
+) -> Fit {
+    let normal =
+        |r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: usize| match terms {
+            Some(t) => t.normal(k, o),
+            None => normal(r, k, o, roi, step),
+        };
     let mut o = (0isize, 0isize);
     let unmeasured = Fit {
         offset: o,
@@ -1231,6 +1352,77 @@ mod tests {
         assert_eq!(got.sum.len(), want.len());
         for (i, (a, b)) in got.sum.iter().zip(&want).enumerate() {
             assert_eq!(a.to_bits(), b.to_bits(), "element {i}");
+        }
+    }
+
+    /// The reference's terms computed once give the normal equations, and so
+    /// every fit, bit for bit as reading the reference's blocks each step,
+    /// at every read position, step and region.
+    #[test]
+    fn cached_reference_terms_are_the_normal_equations_bit_for_bit() {
+        let shifts = [(0, 0), (1, 0), (1, 1), (0, 1)];
+        let (data, active) = group(shifts, [1.0, 1.004, 0.997, 1.0]);
+        let m = views(&data, active);
+        let (w, h) = (active[2] as isize, active[3] as isize);
+        for (roi, search) in [
+            ([w / 4, h / 4, w / 2, h / 2], 2isize),
+            ([10, 12, w / 3 + 1, h / 3 + 3], 3),
+        ] {
+            let bal = balance(&m[0]);
+            let pad = search + 2;
+            let (x0, y0) = (roi[0] - pad, roi[1] - pad);
+            let (iw, ih) = (
+                (roi[2] + 2 * pad + BLOCK) as usize,
+                (roi[3] + 2 * pad + BLOCK) as usize,
+            );
+            let r = Integral::new(&m[0], &bal, x0, y0, iw, ih);
+            for step in [1usize, 2, 3, 4] {
+                let terms = Terms::new(&r, roi, step);
+                for member in &m[1..] {
+                    let k = Integral::new(member, &bal, x0, y0, iw, ih);
+                    for oy in -search..=search {
+                        for ox in -search..=search {
+                            let a = normal(&r, &k, (ox, oy), roi, step).a;
+                            let b = terms.normal(&k, (ox, oy)).a;
+                            assert_eq!(a.map(f64::to_bits), b.map(f64::to_bits), "{ox},{oy}");
+                        }
+                    }
+                    let a = fit_member(&r, &k, roi, search, step, None);
+                    let b = fit_member(&r, &k, roi, search, step, Some(&terms));
+                    assert_eq!(a.offset, b.offset);
+                    assert_eq!(a.gain.to_bits(), b.gain.to_bits());
+                    assert_eq!(a.structure.to_bits(), b.structure.to_bits());
+                    assert_eq!(a.residual.map(f64::to_bits), b.residual.map(f64::to_bits));
+                }
+            }
+        }
+    }
+
+    /// Members registered side by side against one reference, on a pool of
+    /// one thread (whose worker runs the other members while it waits in the
+    /// terms' parallel loops) and of several, finish with [`register`]'s fits.
+    #[test]
+    fn a_shared_reference_registers_its_members_in_parallel_on_any_pool() {
+        let shifts = [(0, 0), (1, 0), (1, 1), (0, 1)];
+        let (data, active) = group(shifts, [1.0, 1.004, 0.997, 1.0]);
+        let m = views(&data, active);
+        for threads in [1, 3] {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(threads)
+                .build()
+                .unwrap();
+            let fits: Vec<Fit> = pool.install(|| {
+                let reference = Reference::new(&m[0], 2);
+                m[1..]
+                    .par_iter()
+                    .map(|member| reference.register(member, 2))
+                    .collect()
+            });
+            for (k, f) in fits.iter().enumerate() {
+                let a = register(&m[0], &m[k + 1], 2, 2);
+                assert_eq!(a.offset, f.offset);
+                assert_eq!(a.residual.map(f64::to_bits), f.residual.map(f64::to_bits));
+            }
         }
     }
 

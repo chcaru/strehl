@@ -217,6 +217,8 @@ fn pair(
             )),
         ));
     }
+    // A typo in the scheduling switch is refused before anything is read.
+    warm_mode()?;
     let plan = crate::pixel_shift_cmd::highlight_plan(dir);
     let every = plan.every.unwrap_or(1).max(1);
     let plant = plant()?;
@@ -321,6 +323,48 @@ struct Loaded {
     gate: Option<String>,
 }
 
+impl Drop for Loaded {
+    /// The companion's sample buffers serve the next companion's decode.
+    fn drop(&mut self) {
+        let frames = self
+            .frames
+            .get_mut()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+        if let Some((m1, group)) = frames {
+            recycle_buffer(m1.data);
+            for f in group.into_iter().flat_map(|g| g.members) {
+                recycle_buffer(f.data);
+            }
+        }
+    }
+}
+
+/// Sample buffers of companions no longer kept, for the next companions'
+/// decodes ([`decode_companion`]): at most [`SPARE_KEPT`], emptied when the
+/// run ends ([`Run`]).
+fn spare_buffers() -> &'static Mutex<Vec<Vec<u16>>> {
+    static SPARE: std::sync::OnceLock<Mutex<Vec<Vec<u16>>>> = std::sync::OnceLock::new();
+    SPARE.get_or_init(Default::default)
+}
+
+/// Two companions' buffers (about 1 GB at 61 MP).
+const SPARE_KEPT: usize = 8;
+
+fn spare_buffer() -> Option<Vec<u16>> {
+    spare_buffers()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .pop()
+}
+
+fn recycle_buffer(data: Vec<u16>) {
+    let mut spare = spare_buffers().lock().unwrap_or_else(|e| e.into_inner());
+    if spare.len() < SPARE_KEPT && RUNS.load(std::sync::atomic::Ordering::SeqCst) > 0 {
+        spare.push(data);
+    }
+}
+
 /// Each companion's shift (by group id) against its plane's base member 1,
 /// photosites, measured once per render.
 fn shifts() -> &'static Mutex<HashMap<String, Measured<[f64; 2]>>> {
@@ -331,6 +375,71 @@ fn shifts() -> &'static Mutex<HashMap<String, Measured<[f64; 2]>>> {
 
 /// A measurement, or why it was refused.
 type Measured<T> = std::result::Result<T, String>;
+
+/// Signalled, under the [`shifts`] lock, when a shift is published or a
+/// companion's measuring frame gives up ([`abandoned`]).
+fn shift_published() -> &'static std::sync::Condvar {
+    static CV: std::sync::OnceLock<std::sync::Condvar> = std::sync::OnceLock::new();
+    CV.get_or_init(Default::default)
+}
+
+/// Companions whose pass's first frame was planned on its decoder without
+/// measuring their shift (it was refused earlier, or left to the fold): a
+/// decoder waiting for that shift stops waiting.
+fn abandoned() -> &'static Mutex<std::collections::HashSet<String>> {
+    static GIVEN_UP: std::sync::OnceLock<Mutex<std::collections::HashSet<String>>> =
+        std::sync::OnceLock::new();
+    GIVEN_UP.get_or_init(Default::default)
+}
+
+/// How long a decoder waits for another decoder's shift before leaving its
+/// frame's ratio to the fold, as it did before it waited. A guard only: the
+/// measuring frame is claimed first and its decoder is running.
+const SHIFT_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
+
+/// On a decoder: the shift of companion `key` that its pass's first frame
+/// measures on another decoder, once published; `None` if that frame gives
+/// up or the wait runs out (then the fold measures the ratio, as before).
+/// Waiting cannot change what is measured: the shift is the first frame's,
+/// as the fold would find it.
+fn await_shift(key: &str) -> Option<Measured<[f64; 2]>> {
+    let deadline = std::time::Instant::now() + SHIFT_WAIT;
+    let mut known = shifts().lock().unwrap_or_else(|e| e.into_inner());
+    loop {
+        if let Some(s) = known.get(key) {
+            return Some(s.clone());
+        }
+        if abandoned()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .contains(key)
+        {
+            return None;
+        }
+        let left = deadline.saturating_duration_since(std::time::Instant::now());
+        if left.is_zero() {
+            return None;
+        }
+        known = shift_published()
+            .wait_timeout(known, left)
+            .unwrap_or_else(|e| e.into_inner())
+            .0;
+    }
+}
+
+/// The pass's first frame of companion `key` was planned without publishing
+/// its shift: wake the decoders waiting for it.
+fn abandon_shift(key: &str) {
+    let known = shifts().lock().unwrap_or_else(|e| e.into_inner());
+    if !known.contains_key(key) {
+        abandoned()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(key.to_string());
+    }
+    drop(known);
+    shift_published().notify_all();
+}
 
 /// Every shift the run has measured, by companion, measuring frame and
 /// scale: a pure function of those, kept from pass to pass while a [`Run`]
@@ -348,12 +457,62 @@ fn shift_memo() -> &'static Mutex<HashMap<String, Measured<[f64; 2]>>> {
 /// blocks (or, while it waits inside the decode's own parallel loop, steals
 /// a job that asks for the same companion) could starve or re-enter it. A
 /// worker decodes its own copy instead; the cost is a duplicate decode, never
-/// a deadlock (one was observed with a `OnceLock` here).
+/// a deadlock (one was observed with a `OnceLock` here). A decoder's own
+/// one-thread pool ([`WARM_ENV`]) runs nothing else, so it waits too.
 struct Slot {
+    /// The companion's group id ([`CompanionRef::key`]).
+    key: String,
     paths: [PathBuf; 4],
     state: Mutex<SlotState>,
     ready: std::sync::Condvar,
 }
+
+/// Trim the cache after an insertion (the newest slot is last and is kept).
+///
+/// During a fold pass the pass knows, for every companion, the plan
+/// positions of the frames that use it, and how far the fold has planned
+/// ([`FOLD_AT`]): a companion none of whose users is still to come is
+/// dropped at once, and beyond the pass's capacity the one needed again
+/// furthest ahead goes first (Belady's rule). The capacity covers every
+/// companion the decode-ahead window can need at once, so the decoders'
+/// planning and the fold always find the companion they need decoded, and
+/// none is decoded twice (MEASURED on a 216-plane stack with a group every
+/// second plane: with the old eight-slot first-in-first-out cache the main
+/// pass decoded its 108 companions 209 times, some on the fold's thread).
+/// Outside a pass, the oldest goes first beyond [`LOADED_KEPT`]. Which
+/// companion stays decoded is scheduling only: a decode is a pure function
+/// of the files.
+fn evict(cache: &mut Vec<Arc<Slot>>) {
+    let pass = pass().read().unwrap_or_else(|e| e.into_inner()).clone();
+    let Some(p) = pass else {
+        while cache.len() > LOADED_KEPT {
+            cache.remove(0);
+        }
+        return;
+    };
+    let at = FOLD_AT.load(std::sync::atomic::Ordering::Relaxed);
+    // The next plan position at which the slot's companion is used, if any.
+    let next = |s: &Slot| {
+        p.uses
+            .get(&s.key)
+            .and_then(|u| u.iter().copied().find(|&q| q >= at))
+    };
+    let Some(newest) = cache.pop() else {
+        return;
+    };
+    cache.retain(|s| next(s).is_some());
+    while cache.len() + 1 > p.cap {
+        let Some(victim) = (0..cache.len()).max_by_key(|&i| next(&cache[i])) else {
+            break;
+        };
+        cache.remove(victim);
+    }
+    cache.push(newest);
+}
+
+/// The plan position up to which the current pass's fold has planned its
+/// frames' fusion (one past the last), for [`evict`].
+static FOLD_AT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 enum SlotState {
     Empty,
@@ -398,6 +557,13 @@ fn load_next(r: &CompanionRef) {
     }
 }
 
+thread_local! {
+    /// This thread is a decoder's own one-thread pool ([`warm`]): nothing
+    /// else runs on it, so it may wait for a companion another thread
+    /// decodes.
+    static PRIVATE_POOL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
     let slot = {
         let mut cache = loaded_cache().lock().unwrap_or_else(|e| e.into_inner());
@@ -405,19 +571,18 @@ fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
             Some(s) => Arc::clone(s),
             None => {
                 let s = Arc::new(Slot {
+                    key: r.key.clone(),
                     paths: r.paths.clone(),
                     state: Mutex::new(SlotState::Empty),
                     ready: std::sync::Condvar::new(),
                 });
                 cache.push(Arc::clone(&s));
-                while cache.len() > LOADED_KEPT {
-                    cache.remove(0);
-                }
+                evict(&mut cache);
                 s
             }
         }
     };
-    let may_wait = rayon::current_thread_index().is_none();
+    let may_wait = rayon::current_thread_index().is_none() || PRIVATE_POOL.with(|p| p.get());
     let decode_here = {
         let mut st = slot.state.lock().unwrap_or_else(|e| e.into_inner());
         loop {
@@ -443,10 +608,20 @@ fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
 }
 
 fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
+    // Each file on one thread, the four side by side: the frames
+    // `strehl_raw::decode` returns, for about two thirds of its CPU time
+    // (MEASURED on the A7CR's 61 MP files: 94 ms of CPU a file decoded alone,
+    // against 600 ms for four decoded each in parallel), which the decoders
+    // and the fold need beside it.
+    // Into the sample buffers of companions no longer kept, when there are
+    // any: no fresh 120 MB allocations to fault in (every sample is
+    // overwritten).
     let frames: Vec<strehl_raw::Frame> = r
         .paths
         .par_iter()
-        .map(|p| strehl_raw::decode(p).with_context(|| p.display().to_string()))
+        .map(|p| {
+            strehl_raw::decode_serial(p, spare_buffer()).with_context(|| p.display().to_string())
+        })
         .collect::<Result<_>>()?;
     let first = &frames[0];
     let noise = strehl_core::profile::noise_model_for(
@@ -483,7 +658,15 @@ fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
     };
     // A demoted group is used as its member 1 alone, as the stack folds a
     // demoted base group.
-    let group = gate.is_none().then_some(group);
+    let group = match gate {
+        None => Some(group),
+        Some(_) => {
+            for f in group.members {
+                recycle_buffer(f.data);
+            }
+            None
+        }
+    };
     Ok(Arc::new(Loaded {
         frames: std::sync::RwLock::new(Some((m1, group))),
         gate,
@@ -507,7 +690,18 @@ struct Bright {
 
 impl Bright {
     /// A group's, or a lone frame's (each photosite its own sample).
+    #[cfg(test)]
     fn new(frame: &strehl_raw::Frame, group: Option<&MeasuredGroup>) -> Self {
+        Self::new_rows(frame, group, None)
+    }
+
+    /// [`Self::new`] over only the tile rows `rows` marks (by tile row);
+    /// every other photosite and tile reads 0 and must not be read.
+    fn new_rows(
+        frame: &strehl_raw::Frame,
+        group: Option<&MeasuredGroup>,
+        rows: Option<&[bool]>,
+    ) -> Self {
         match group {
             Some(group) => Self::of(
                 frame,
@@ -518,41 +712,61 @@ impl Bright {
                     &group.members[2].data,
                 ],
                 &group.offsets,
+                rows,
             ),
-            None => Self::of(frame, &[&frame.data], &[(0, 0)]),
+            None => Self::of(frame, &[&frame.data], &[(0, 0)], rows),
         }
     }
 
     /// Over the members `sources` (member 1 first; buffers of `frame`'s
-    /// geometry) at their measured `offsets`.
-    fn of(frame: &strehl_raw::Frame, sources: &[&[u16]], offsets: &[(isize, isize)]) -> Self {
+    /// geometry) at their measured `offsets`: each photosite the largest of
+    /// the members' samples that lie inside the buffer, 0 if none does.
+    /// Computed a row and a member at a time over the columns where the
+    /// member's shifted row is inside the buffer: the same maxima as testing
+    /// each sample, in an order a maximum does not see.
+    fn of(
+        frame: &strehl_raw::Frame,
+        sources: &[&[u16]],
+        offsets: &[(isize, isize)],
+        rows: Option<&[bool]>,
+    ) -> Self {
         let (ax, ay) = (frame.active.x as isize, frame.active.y as isize);
         let (w, h) = (frame.active.width, frame.active.height);
         let (stride, bh) = (frame.stride as isize, frame.buffer_height as isize);
+        let (tw, th) = (w.div_ceil(TILE), h.div_ceil(TILE));
         let mut b = vec![0u16; w * h];
-        b.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
-            for (x, o) in row.iter_mut().enumerate() {
-                let mut m = 0u16;
-                for (src, &(ox, oy)) in sources.iter().zip(offsets) {
-                    let bx = ax + x as isize + ox;
-                    let by = ay + y as isize + oy;
-                    if bx >= 0 && by >= 0 && bx < stride && by < bh {
-                        m = m.max(src[(by * stride + bx) as usize]);
+        let mut tiles = vec![0u16; tw * th];
+        b.par_chunks_mut(TILE * w)
+            .zip(tiles.par_chunks_mut(tw))
+            .enumerate()
+            .for_each(|(ty, (band, trow))| {
+                if rows.is_some_and(|r| !r.get(ty).copied().unwrap_or(false)) {
+                    return;
+                }
+                for (k, row) in band.chunks_mut(w).enumerate() {
+                    let y = (ty * TILE + k) as isize;
+                    for (src, &(ox, oy)) in sources.iter().zip(offsets) {
+                        let by = ay + y + oy;
+                        if by < 0 || by >= bh {
+                            continue;
+                        }
+                        // Columns x with 0 <= ax + x + ox < stride.
+                        let x0 = (-(ax + ox)).clamp(0, w as isize) as usize;
+                        let x1 = (stride - (ax + ox)).clamp(0, w as isize) as usize;
+                        if x0 >= x1 {
+                            continue;
+                        }
+                        let start = (by * stride + ax + ox + x0 as isize) as usize;
+                        let line = &src[start..start + (x1 - x0)];
+                        for (o, &v) in row[x0..x1].iter_mut().zip(line) {
+                            *o = (*o).max(v);
+                        }
+                    }
+                    for (chunk, t) in row.chunks(TILE).zip(trow.iter_mut()) {
+                        *t = chunk.iter().copied().fold(*t, u16::max);
                     }
                 }
-                *o = m;
-            }
-        });
-        let (tw, th) = (w.div_ceil(TILE), h.div_ceil(TILE));
-        let mut tiles = vec![0u16; tw * th];
-        tiles.par_chunks_mut(tw).enumerate().for_each(|(ty, trow)| {
-            for y in ty * TILE..((ty + 1) * TILE).min(h) {
-                for (x, v) in b[y * w..(y + 1) * w].iter().enumerate() {
-                    let t = &mut trow[x / TILE];
-                    *t = (*t).max(*v);
-                }
-            }
-        });
+            });
         Self { w, h, b, tw, tiles }
     }
 
@@ -1168,6 +1382,9 @@ pub(crate) struct Inputs<'a> {
     pub rect: [usize; 4],
     /// Only these gather bands are consumed (`WarpScratch::bands`).
     pub bands: Option<&'a [bool]>,
+    /// Of those, only these full-plane columns of each band
+    /// (`WarpScratch::columns`, with [`Self::bands`]).
+    pub columns: Option<&'a [Vec<(usize, usize)>]>,
     /// The fold carries the eight non-native channels too.
     pub carry: bool,
 }
@@ -1188,16 +1405,79 @@ struct Dilated {
     narrow: Vec<u16>,
 }
 
+/// The padding [`Dilated`] keeps around the active area for a weight window
+/// of `widen`.
+fn dilated_pad(widen: usize) -> usize {
+    widen + 3
+}
+
+/// `out[i]` = the largest of `src[a..=b]`, `(a, b)` the window
+/// `[x - 1 - r, x + 2 + r]` about `x = i - pad`, each end clamped to `src`
+/// ([`Dilated`]'s row maxima). Where the window lies inside `src` it is the
+/// maximum over `4 + 2r` consecutive samples, taken from two overlapping
+/// power-of-two windows (a maximum is exact in any grouping); at the ends,
+/// sample by sample.
+fn row_window_max(src: &[u16], out: &mut [u16], r: usize, pad: usize, pow: &mut Vec<u16>) {
+    let n = src.len();
+    let len = 4 + 2 * r;
+    let span = |x: isize| {
+        let c = |v: isize| v.clamp(0, n as isize - 1) as usize;
+        (c(x - 1 - r as isize), c(x + 2 + r as isize))
+    };
+    // Largest power of two not above `len`, and the maxima over windows of
+    // that many samples starting at each position.
+    let mut p = 1usize;
+    while p * 2 <= len {
+        p *= 2;
+    }
+    let interior = n >= len;
+    if interior {
+        pow.clear();
+        pow.extend_from_slice(src);
+        let mut have = 1usize;
+        while have < p {
+            // pow[s] = max(src[s..s + have]) -> max(src[s..s + 2 have]).
+            for s in 0..n - have {
+                pow[s] = pow[s].max(pow[s + have]);
+            }
+            have *= 2;
+        }
+    }
+    for (i, o) in out.iter_mut().enumerate() {
+        let x = i as isize - pad as isize;
+        let start = x - 1 - r as isize;
+        if interior && start >= 0 && start as usize + len <= n {
+            let s = start as usize;
+            *o = pow[s].max(pow[s + len - p]);
+        } else {
+            let (a, b) = span(x);
+            *o = src[a..=b].iter().copied().max().unwrap_or(0);
+        }
+    }
+}
+
 impl Dilated {
+    #[cfg(test)]
     fn new(bright: &Bright, widen: usize, reach: usize) -> Self {
+        Self::new_rows(bright, widen, reach, None)
+    }
+
+    /// [`Self::new`] over only the padded rows `rows` marks (by padded row
+    /// index, `y + pad`); other rows read 0 and must not be read. `bright`
+    /// must hold every photosite row those rows' windows reach
+    /// ([`Dilated::bright_rows`]).
+    fn new_rows(bright: &Bright, widen: usize, reach: usize, rows: Option<&[bool]>) -> Self {
         let (w, h) = (bright.w, bright.h);
-        let pad = widen + 3;
+        let pad = dilated_pad(widen);
         let (pw, ph) = (w + 2 * pad, h + 2 * pad);
         let (wd, rc) = (widen as isize, reach as isize);
         let span = |x: isize, r: isize, n: usize| {
             let c = |v: isize| v.clamp(0, n as isize - 1) as usize;
             (c(x - 1 - r), c(x + 2 + r))
         };
+        // The photosite rows the wanted rows' windows read (the narrow
+        // window lies inside the wide one).
+        let source_rows: Option<Vec<bool>> = rows.map(|m| Self::bright_rows(m, h, widen));
         // Row maxima over the padded columns, both windows.
         let mut rows_wide = vec![0u16; pw * h];
         let mut rows_narrow = vec![0u16; pw * h];
@@ -1205,15 +1485,13 @@ impl Dilated {
             .par_chunks_mut(pw)
             .zip(rows_narrow.par_chunks_mut(pw))
             .enumerate()
-            .for_each(|(y, (rw, rn))| {
-                let src = &bright.b[y * w..(y + 1) * w];
-                for (i, (ow, on)) in rw.iter_mut().zip(rn.iter_mut()).enumerate() {
-                    let x = i as isize - pad as isize;
-                    let (a, b) = span(x, wd, w);
-                    *ow = src[a..=b].iter().copied().max().unwrap_or(0);
-                    let (a, b) = span(x, rc, w);
-                    *on = src[a..=b].iter().copied().max().unwrap_or(0);
+            .for_each_init(Vec::new, |pow, (y, (rw, rn))| {
+                if source_rows.as_ref().is_some_and(|m| !m[y]) {
+                    return;
                 }
+                let src = &bright.b[y * w..(y + 1) * w];
+                row_window_max(src, rw, widen, pad, pow);
+                row_window_max(src, rn, reach, pad, pow);
             });
         let mut wide = vec![0u16; pw * ph];
         let mut narrow = vec![0u16; pw * ph];
@@ -1221,6 +1499,9 @@ impl Dilated {
             .zip(narrow.par_chunks_mut(pw))
             .enumerate()
             .for_each(|(i, (ow, on))| {
+                if rows.is_some_and(|m| !m[i]) {
+                    return;
+                }
                 let y = i as isize - pad as isize;
                 for (out, rows, r) in [(ow, &rows_wide, wd), (on, &rows_narrow, rc)] {
                     let (a, b) = span(y, r, h);
@@ -1239,6 +1520,20 @@ impl Dilated {
             wide,
             narrow,
         }
+    }
+
+    /// The photosite rows (of `h`) whose samples the padded rows `rows`
+    /// marks read, through the wider window.
+    fn bright_rows(rows: &[bool], h: usize, widen: usize) -> Vec<bool> {
+        let pad = dilated_pad(widen) as isize;
+        let wd = widen as isize;
+        let c = |v: isize| v.clamp(0, h as isize - 1) as usize;
+        let mut out = vec![false; h];
+        for (i, _) in rows.iter().enumerate().filter(|(_, m)| **m) {
+            let y = i as isize - pad;
+            out[c(y - 1 - wd)..=c(y + 2 + wd)].fill(true);
+        }
+        out
     }
 
     /// Both maxima at a photosite floor.
@@ -1281,8 +1576,9 @@ pub(crate) struct Fusion {
     full_geom: PlaneGeometry,
     rect: [usize; 4],
     bands: Option<Vec<bool>>,
-    /// The CPU's brightness maps (`None` on the device).
-    dilated: Option<Dilated>,
+    /// [`Inputs::columns`].
+    columns: Option<Vec<Vec<(usize, usize)>>>,
+    /// The CPU's brightness map (`None` on the device).
     bright_tiles: Option<Bright>,
     record: Record,
     started: std::time::Instant,
@@ -1331,6 +1627,14 @@ fn plan_for(i: Inputs<'_>, mode: Mode) -> Result<Option<Fusion>> {
     let Some(r) = companion_of(&i.frame.path) else {
         return Ok(None);
     };
+    // The fold has come this far in its pass: companions only earlier frames
+    // used need not stay decoded ([`evict`]).
+    if i.bands.is_none()
+        && let Some(p) = pass().read().unwrap_or_else(|e| e.into_inner()).as_ref()
+        && let Some(&pos) = p.position.get(&i.frame.path)
+    {
+        FOLD_AT.fetch_max(pos, std::sync::atomic::Ordering::Relaxed);
+    }
     match prepare(&i, &r, mode) {
         Ok(f) => Ok(Some(f)),
         // A partial consumer without the fold's measurements: silently the
@@ -1499,6 +1803,102 @@ fn fold_sites(carry: bool) -> Vec<(usize, usize, usize)> {
         .collect()
 }
 
+/// The columns in both sorted lists of disjoint half-open spans.
+fn intersect_spans(a: &[(usize, usize)], b: &[(usize, usize)]) -> Vec<(usize, usize)> {
+    let mut out: Vec<(usize, usize)> = Vec::new();
+    let (mut i, mut j) = (0, 0);
+    while i < a.len() && j < b.len() {
+        let (lo, hi) = (a[i].0.max(b[j].0), a[i].1.min(b[j].1));
+        if lo < hi {
+            match out.last_mut() {
+                Some(last) if last.1 == lo => last.1 = hi,
+                _ => out.push((lo, hi)),
+            }
+        }
+        if a[i].1 < b[j].1 {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    out
+}
+
+/// For a CPU consumer of a few gather bands ([`Inputs::bands`]): the padded
+/// rows of [`Dilated`] its sites' pulls can land on, and the tile rows of
+/// [`Bright`] those rows' windows and the blend's span test read (by tile
+/// row). `None` for a whole frame, or when a pull is not finite: everything.
+///
+/// Each band's pulls are affine in the output site, so over the band they
+/// lie between their values at its corners; two rows of slack each way
+/// absorb rounding between the corners and the interior. A row outside these
+/// is never read, so the maps built over these alone hold every value read.
+fn partial_rows(
+    i: &Inputs<'_>,
+    ca: Option<&OpticalProfile>,
+    widen: usize,
+    h: usize,
+) -> Option<(Vec<bool>, Vec<bool>)> {
+    let bands = i.bands?;
+    let band_rows = crate::align_cmd::BAND_ROWS;
+    let (gw, gh) = (i.full.width, i.full.height);
+    let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
+    let [rx, ry, lw, lh] = i.rect;
+    if lw == 0 || lh == 0 || h == 0 {
+        return None;
+    }
+    let pad = dilated_pad(widen) as isize;
+    let hi_row = h as isize + pad - 1;
+    let wd = widen as isize;
+    let sites = fold_sites(i.carry);
+    let pulls: Vec<Similarity> = sites
+        .iter()
+        .map(|&(_, _, ci)| OpticalProfile::compose(ca, channel_of(ci), i.t))
+        .collect();
+    let mut dilated = vec![false; h + 2 * pad as usize];
+    let mut direct = vec![false; h];
+    let c = |v: isize| v.clamp(0, h as isize - 1) as usize;
+    for b in 0..gh.div_ceil(band_rows) {
+        if !bands.get(b).copied().unwrap_or(false) {
+            continue;
+        }
+        let (y0, y1) = ((b * band_rows).max(ry), ((b + 1) * band_rows).min(ry + lh));
+        if y0 >= y1 {
+            continue;
+        }
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        for (&(dx, dy, _), t) in sites.iter().zip(&pulls) {
+            let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
+            for (px, py) in [
+                (rx, y0),
+                (rx + lw - 1, y0),
+                (rx, y1 - 1),
+                (rx + lw - 1, y1 - 1),
+            ] {
+                let (_, sy) = t.apply_at(px as f64 + ox, py as f64 + oy, centre.0, centre.1);
+                let fy = 2.0 * sy;
+                if !fy.is_finite() {
+                    return None;
+                }
+                lo = lo.min(fy);
+                hi = hi.max(fy);
+            }
+        }
+        let (a, z) = (lo.floor() as isize - 2, hi.floor() as isize + 2);
+        let (da, dz) = (a.clamp(-pad, hi_row), z.clamp(-pad, hi_row));
+        dilated[(da + pad) as usize..=(dz + pad) as usize].fill(true);
+        // The blend's span test: tile maxima over
+        // `[floor(y) - 2 - widen, floor(y) + 3 + widen]` about the pulls.
+        direct[c(a - 2 - wd)..=c(z + 3 + wd)].fill(true);
+    }
+    let mut rows = Dilated::bright_rows(&dilated, h, widen);
+    for (r, d) in rows.iter_mut().zip(&direct) {
+        *r |= *d;
+    }
+    let tiles: Vec<bool> = rows.chunks(TILE).map(|t| t.iter().any(|&r| r)).collect();
+    Some((dilated, tiles))
+}
+
 fn prepare(
     i: &Inputs<'_>,
     r: &Arc<CompanionRef>,
@@ -1514,7 +1914,14 @@ fn prepare(
         clock = std::time::Instant::now();
     };
     let l = load(r)?;
-    if mode != Mode::Warm {
+    // The fold takes planes in order, so the next plane's companion is
+    // usually next. During a fold pass its loader decodes them ahead
+    // ([`begin_pass`]); a partial consumer (the restoration's reference
+    // frames) takes its frames grouped by companion, on several slots at
+    // once, and a companion loaded ahead for it would only race the slot
+    // that needs it.
+    let in_pass = pass().read().unwrap_or_else(|e| e.into_inner()).is_some();
+    if mode != Mode::Warm && i.bands.is_none() && !in_pass {
         load_next(r);
     }
     lap(0);
@@ -1612,9 +2019,13 @@ fn prepare(
     let shift = match known {
         Some(s) => s,
         None if partial => return Err(Refusal(String::new())),
-        // A decoder measures only what the fold would measure first.
+        // A decoder measures only what the fold would measure first: another
+        // frame's decoder measures this shift, and this one waits for it.
         None if mode == Mode::Warm && !first_of_companion(i.frame, r) => {
-            return Err(Refusal(String::new()));
+            match await_shift(&r.key) {
+                Some(s) => s,
+                None => return Err(Refusal(String::new())),
+            }
         }
         None => {
             // Scaled by the data's own ratio where it has one: a scale error
@@ -1634,7 +2045,7 @@ fn prepare(
                     let m = if r.companion_plane == r.plane {
                         measure_shift(frame, cm1, scale)
                     } else {
-                        match strehl_raw::decode(&r.anchor_m1) {
+                        match strehl_raw::decode_serial(&r.anchor_m1, None) {
                             Ok(a) => measure_shift(&a, cm1, scale),
                             Err(e) => Err(format!(
                                 "its plane's base member 1 could not be read: {e:#}"
@@ -1652,6 +2063,7 @@ fn prepare(
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .insert(r.key.clone(), measured.clone());
+            shift_published().notify_all();
             measured
         }
     }
@@ -1682,13 +2094,29 @@ fn prepare(
         .unwrap_or_else(|e| e.into_inner())
         .get(&fit_key)
         .cloned();
+    // A partial consumer uses the fold's ratio, and without it leaves the
+    // frame alone.
+    if partial && known.is_none() {
+        return Err(Refusal(String::new()));
+    }
+    // A lone (demoted) frame is demosaiced before the pull: its 5 x 5
+    // stencil reaches two photosites beyond the pull's taps.
+    let reach: usize = if i.group.is_some() { 0 } else { 2 };
+    let widen = GUARD as usize + reach;
+    // A CPU consumer of a few bands reads the brightness maps only about
+    // their pulls: the maps are built over those rows alone.
+    let rows = if cpu {
+        partial_rows(i, ca, widen, frame.active.height)
+    } else {
+        None
+    };
     // The CPU weighs sites from the group's brightness; the device measures
     // it there, so here it is needed only for a ratio not yet fitted.
-    let bright = (cpu || known.is_none()).then(|| Bright::new(frame, i.group));
+    let bright = (cpu || known.is_none())
+        .then(|| Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..])));
     lap(2);
     let fit = match known {
         Some(f) => f,
-        None if partial => return Err(Refusal(String::new())),
         None => {
             let maps: Option<Vec<PointMap>> = [Channel::Red, Channel::Green, Channel::Blue]
                 .into_iter()
@@ -1733,14 +2161,8 @@ fn prepare(
     }
     .map_err(|why| Refusal(format!("its exposure ratio was refused: {why}")))?;
     lap(3);
-    // A lone (demoted) frame is demosaiced before the pull: its 5 x 5
-    // stencil reaches two photosites beyond the pull's taps.
-    let reach: usize = if i.group.is_some() { 0 } else { 2 };
-    let widen = GUARD as usize + reach;
-    let dilated = match (&bright, cpu) {
-        (Some(b), true) => Some(Dilated::new(b, widen, reach)),
-        _ => None,
-    };
+    // The CPU's window maxima are built at the blend, over the rows its
+    // bright spans pull from ([`Fusion::apply_planes`]).
     lap(4);
     let record = Record {
         k: fit.k,
@@ -1768,7 +2190,7 @@ fn prepare(
         full_geom: i.full,
         rect: i.rect,
         bands: i.bands.map(<[bool]>::to_vec),
-        dilated,
+        columns: i.bands.and(i.columns).map(<[Vec<(usize, usize)>]>::to_vec),
         bright_tiles: if cpu { bright } else { None },
         record,
         started,
@@ -1849,8 +2271,7 @@ impl Fusion {
     /// is touched.
     pub(crate) fn apply_planes(&mut self, planes: &mut [Vec<f32>]) -> Result<()> {
         let blend_started = std::time::Instant::now();
-        let (Some(dilated), Some(bright)) = (self.dilated.as_ref(), self.bright_tiles.as_ref())
-        else {
+        let Some(bright) = self.bright_tiles.as_ref() else {
             anyhow::bail!("a device-planned fusion applied on the CPU");
         };
         let geom = self.full_geom;
@@ -1922,10 +2343,54 @@ impl Fusion {
                         }
                     }
                 }
+                // A consumer of a few columns of the band (the restoration's
+                // reference crops) reads only those: the companion is
+                // gathered and blended there alone. Each site's gathered value
+                // does not depend on the columns gathered beside it.
+                if let Some(cols) = self.columns.as_deref() {
+                    out = intersect_spans(&out, cols.get(b).map_or(&[][..], Vec::as_slice));
+                }
                 out
             })
             .collect();
         let gather_bands: Vec<bool> = spans.iter().map(|s| !s.is_empty()).collect();
+        // The window maxima over only the rows the spans' sites pull from:
+        // each span's pulls lie between their values at its corners (the
+        // maps are affine), with two rows of slack each way for rounding.
+        // A site outside the spans has weight 0 and reads none.
+        let pad = dilated_pad(self.widen) as isize;
+        let h = bright.h as isize;
+        let mut rows = vec![false; bright.h + 2 * pad as usize];
+        let mut every = false;
+        for (b, band) in spans.iter().enumerate() {
+            let (y0, y1) = ((b * band_rows).max(ry), ((b + 1) * band_rows).min(ry + lh));
+            for &(c0, c1) in band {
+                let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+                for (&(dx, dy, _), t) in sites.iter().zip(&pulls) {
+                    let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
+                    for (px, py) in [(c0, y0), (c1 - 1, y0), (c0, y1 - 1), (c1 - 1, y1 - 1)] {
+                        let (_, sy) =
+                            t.apply_at(px as f64 + ox, py as f64 + oy, centre.0, centre.1);
+                        lo = lo.min(2.0 * sy);
+                        hi = hi.max(2.0 * sy);
+                    }
+                }
+                if !(lo.is_finite() && hi.is_finite()) {
+                    every = true;
+                    continue;
+                }
+                let a = (lo.floor() as isize - 2).clamp(-pad, h + pad - 1);
+                let z = (hi.floor() as isize + 2).clamp(-pad, h + pad - 1);
+                rows[(a + pad) as usize..=(z + pad) as usize].fill(true);
+            }
+        }
+        let dilated = Dilated::new_rows(
+            bright,
+            self.widen,
+            self.reach,
+            (!every).then_some(&rows[..]),
+        );
+        let dilated = &dilated;
         let n = lw * lh;
         let mut weights = [vec![0f32; n], vec![0f32; n]];
         let mut counts: Counts = [0; 5];
@@ -1948,8 +2413,14 @@ impl Fusion {
                     if !row_gathered(py) {
                         return c;
                     }
-                    for (lx, x) in row.iter_mut().enumerate() {
-                        let px = rx + lx;
+                    // Only the band's spans: outside them no site's window
+                    // reaches the ramp (its weight is 0 and it is skipped).
+                    let columns = spans[py / band_rows]
+                        .iter()
+                        .flat_map(|&(c0, c1)| c0.max(rx)..c1.min(rx + lw));
+                    for px in columns {
+                        let lx = px - rx;
+                        let x = &mut row[lx];
                         let (sx, sy) =
                             t.apply_at(px as f64 + ox, py as f64 + oy, centre.0, centre.1);
                         let (fx, fy) = (2.0 * sx, 2.0 * sy);
@@ -2115,6 +2586,13 @@ struct Pass {
     /// Per companion, the pass's first placed frame using it: the frame
     /// whose fold would measure its shift.
     first: HashMap<String, usize>,
+    /// Per companion, the plan positions of the placed frames using it, in
+    /// order; and each such frame's plan position, by path.
+    uses: HashMap<String, Vec<usize>>,
+    position: HashMap<PathBuf, usize>,
+    /// Companions kept decoded ([`evict`]): every companion any stretch of
+    /// the decode-ahead window (and the fold's frame) can need, and the next.
+    cap: usize,
     full: PlaneGeometry,
     rect: [usize; 4],
     carry: bool,
@@ -2128,7 +2606,9 @@ fn pass() -> &'static std::sync::RwLock<Option<Arc<Pass>>> {
 
 /// A fold pass begins: its decoders may plan each frame's fusion as they
 /// decode it ([`warm`]). `plan` is the fold's order, `placements` every
-/// frame's placement as its gather uses it.
+/// frame's placement as its gather uses it, `window` how many frames the
+/// decoders may hold ahead of the fold.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn begin_pass(
     paths: &[PathBuf],
     plan: &[usize],
@@ -2136,45 +2616,117 @@ pub(crate) fn begin_pass(
     full: PlaneGeometry,
     rect: [usize; 4],
     carry: bool,
+    window: usize,
 ) {
     let mut first: HashMap<String, usize> = HashMap::new();
-    let mut early: Vec<Arc<CompanionRef>> = Vec::new();
-    for &i in plan {
-        if placements.get(i).copied().flatten().is_none() {
+    let mut uses: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut position: HashMap<PathBuf, usize> = HashMap::new();
+    // Each plan position's companion, for the capacity.
+    let mut keys: Vec<Option<String>> = Vec::with_capacity(plan.len());
+    // Each companion with the plan position of its first use, in order.
+    let mut ahead: Vec<(usize, Arc<CompanionRef>)> = Vec::new();
+    for (pos, &i) in plan.iter().enumerate() {
+        let r = paths
+            .get(i)
+            .filter(|_| placements.get(i).copied().flatten().is_some())
+            .and_then(|p| companion_of(p));
+        keys.push(r.as_ref().map(|r| r.key.clone()));
+        let Some(r) = r else {
             continue;
-        }
-        if let Some(r) = paths.get(i).and_then(|p| companion_of(p))
-            && !first.contains_key(&r.key)
-        {
+        };
+        uses.entry(r.key.clone()).or_default().push(pos);
+        position.insert(paths[i].clone(), pos);
+        if !first.contains_key(&r.key) {
             first.insert(r.key.clone(), i);
-            early.push(r);
+            ahead.push((pos, r));
         }
     }
-    // The pass's first companions start decoding now, beside its first
-    // frames, rather than when a decoder reaches the frame that needs one.
-    // On their own thread, not a rayon worker: `load` may wait.
-    early.truncate(LOADED_KEPT);
-    if !early.is_empty() {
-        std::thread::spawn(move || {
-            for r in early {
-                let _ = load(&r);
+    // The most distinct companions in any `window + 1` consecutive plan
+    // positions, one for the next companion loaded ahead ([`load_next`])
+    // and one for a slot still being decoded.
+    let span = window + 1;
+    let mut cap = 0usize;
+    let mut count: HashMap<&str, usize> = HashMap::new();
+    for (pos, key) in keys.iter().enumerate() {
+        if let Some(k) = key {
+            *count.entry(k.as_str()).or_default() += 1;
+        }
+        if pos >= span
+            && let Some(k) = &keys[pos - span]
+            && let Some(c) = count.get_mut(k.as_str())
+        {
+            *c -= 1;
+            if *c == 0 {
+                count.remove(k.as_str());
             }
-        });
+        }
+        cap = cap.max(count.len());
     }
+    let cap = (cap + 2).max(LOADED_KEPT);
+    FOLD_AT.store(0, std::sync::atomic::Ordering::Relaxed);
+    abandoned()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clear();
+    let generation = PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
     *pass().write().unwrap_or_else(|e| e.into_inner()) = (!first.is_empty()).then(|| {
         Arc::new(Pass {
             paths: paths.to_vec(),
             placements,
             first,
+            uses,
+            position,
+            cap,
             full,
             rect,
             carry,
         })
     });
+    // The pass's companions are decoded ahead of the decoders that need them,
+    // one after another in the order of their first use, each no further
+    // ahead than the decode-ahead window reaches past the fold (so the
+    // cache keeps it for its frames): the decoders' planning then finds its
+    // companion decoded instead of decoding it on the frame's own path. On
+    // its own thread, not a rayon worker: `load` may wait. It stops with the
+    // pass. Scheduling only: a decode is a pure function of the files.
+    // Several loaders, each taking the next companion in that order: one
+    // decodes a companion (four files side by side) in about a quarter of a
+    // second under a render's load, slower than the fold uses them.
+    let ahead = Arc::new(ahead);
+    let next = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    for _ in 0..LOADERS.min(ahead.len()) {
+        let (ahead, next) = (Arc::clone(&ahead), Arc::clone(&next));
+        std::thread::spawn(move || {
+            loop {
+                let Some((q, r)) =
+                    ahead.get(next.fetch_add(1, std::sync::atomic::Ordering::SeqCst))
+                else {
+                    return;
+                };
+                loop {
+                    if PASS_GEN.load(std::sync::atomic::Ordering::SeqCst) != generation {
+                        return;
+                    }
+                    if *q <= FOLD_AT.load(std::sync::atomic::Ordering::Relaxed) + window {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+                let _ = load(r);
+            }
+        });
+    }
 }
+
+/// Companion loaders of a pass ([`begin_pass`]).
+const LOADERS: usize = 3;
+
+/// Counts fold passes, so a pass's companion loader stops when it ends.
+static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// The pass's decoders plan no more.
 pub(crate) fn end_pass() {
+    PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     *pass().write().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
@@ -2211,17 +2763,70 @@ pub(crate) fn warm(index: usize, frame: &strehl_raw::Frame, group: Option<&Measu
         return;
     };
     let placements = &p.placements;
-    let inputs = Inputs {
-        frame,
-        group,
-        t,
-        placement: &|q| placements.get(q).copied().flatten(),
-        full: p.full,
-        rect: p.rect,
-        bands: None,
-        carry: p.carry,
+    let (full, rect, carry) = (p.full, p.rect, p.carry);
+    let plan = || {
+        let placement = |q: usize| placements.get(q).copied().flatten();
+        let inputs = Inputs {
+            frame,
+            group,
+            t,
+            placement: &placement,
+            full,
+            rect,
+            bands: None,
+            columns: None,
+            carry,
+        };
+        // Into the render's caches; the fold says why anything is refused.
+        let _ = prepare(&inputs, &r, Mode::Warm).is_ok();
     };
-    let _ = prepare(&inputs, &r, Mode::Warm);
+    if warm_on_one_thread() {
+        thread_local! {
+            static ONE: Option<rayon::ThreadPool> =
+                rayon::ThreadPoolBuilder::new().num_threads(1).build().ok();
+        }
+        ONE.with(|pool| match pool {
+            Some(pool) => pool.install(|| {
+                PRIVATE_POOL.with(|p| p.set(true));
+                plan();
+                PRIVATE_POOL.with(|p| p.set(false));
+            }),
+            None => plan(),
+        });
+    } else {
+        plan();
+    }
+    // The pass's first frame of this companion: if it published no shift,
+    // the decoders waiting for one leave their frames to the fold.
+    if first_of_companion(frame, &r) {
+        abandon_shift(&r.key);
+    }
+}
+
+/// `STREHL_HIGHLIGHT_WARM=one-thread`: each decoder plans its frames'
+/// fusion ([`warm`]) on a one-thread pool of its own, as it decodes them
+/// under GPU preparation, instead of spreading the planning's loops over
+/// the shared pool. Scheduling only (the same arithmetic in the same order);
+/// default off until timed (`experiments/fusion-perf-2026-11-29`).
+pub const WARM_ENV: &str = "STREHL_HIGHLIGHT_WARM";
+
+/// [`WARM_ENV`]: unset, empty or `pool` the shared pool, `one-thread` a
+/// pool of one; anything else is refused ([`companions`] asks first).
+fn warm_mode() -> Result<bool> {
+    match std::env::var(WARM_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(e) => Err(e).context(WARM_ENV),
+        Ok(v) => match v.trim() {
+            "" | "pool" => Ok(false),
+            "one-thread" => Ok(true),
+            other => anyhow::bail!("{WARM_ENV}={other:?} is not pool or one-thread"),
+        },
+    }
+}
+
+fn warm_on_one_thread() -> bool {
+    static ONE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ONE.get_or_init(|| warm_mode().unwrap_or(false))
 }
 
 /// Frames staged on the device, awaiting their counts: by tag, the
@@ -2487,6 +3092,10 @@ impl Drop for Run {
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .clear();
+            spare_buffers()
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clear();
         }
     }
 }
@@ -2506,6 +3115,10 @@ fn clear() {
     order().lock().unwrap_or_else(|e| e.into_inner()).clear();
     table().lock().unwrap_or_else(|e| e.into_inner()).clear();
     shifts().lock().unwrap_or_else(|e| e.into_inner()).clear();
+    abandoned()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clear();
     pair_fits()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
@@ -2645,5 +3258,354 @@ mod tests {
         // (11, 11) is blue: red from the four diagonals.
         let r = (raw(10, 10) + raw(12, 10) + raw(10, 12) + raw(12, 12)) / 4.0;
         assert!((a.sample(0, 11, 11) - r).abs() < 1e-3);
+    }
+
+    fn noise_buffer(n: usize, mut seed: u64) -> Vec<u16> {
+        (0..n)
+            .map(|_| {
+                seed = seed
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                (seed >> 50) as u16
+            })
+            .collect()
+    }
+
+    /// The row-wise brightness is the per-sample definition: each photosite
+    /// the largest of the members' samples inside the buffer (0 if none),
+    /// and each tile the largest of its photosites, for members shifted out
+    /// of the buffer on every side; over chosen tile rows it is the same
+    /// there.
+    #[test]
+    fn the_brightness_is_the_largest_sample_inside_the_buffer() {
+        let mut f = crate::pixel_shift_cmd::tests::synthetic_group([(0, 0); 4], [1.0; 4])
+            .into_iter()
+            .next()
+            .unwrap();
+        let n = f.stride * f.buffer_height;
+        f.data = noise_buffer(n, 3);
+        let members: Vec<Vec<u16>> = (0..3).map(|k| noise_buffer(n, 11 + k)).collect();
+        let (ax, ay) = (f.active.x as isize, f.active.y as isize);
+        let (w, h) = (f.active.width, f.active.height);
+        let (stride, bh) = (f.stride as isize, f.buffer_height as isize);
+        // Offsets reaching past the buffer's left, right, top and bottom.
+        let offsets = [(0, 0), (-ax - 3, 2), (stride, -ay - 1), (1, bh)];
+        let sources: [&[u16]; 4] = [&f.data, &members[0], &members[1], &members[2]];
+        for offsets in [
+            &offsets[..],
+            &[(0, 0), (1, 0), (0, 1), (1, 1)][..],
+            &[(0, 0)][..],
+        ] {
+            let k = offsets.len();
+            let b = Bright::of(&f, &sources[..k], offsets, None);
+            let naive = |x: usize, y: usize| {
+                let mut m = 0u16;
+                for (src, &(ox, oy)) in sources[..k].iter().zip(offsets) {
+                    let bx = ax + x as isize + ox;
+                    let by = ay + y as isize + oy;
+                    if bx >= 0 && by >= 0 && bx < stride && by < bh {
+                        m = m.max(src[(by * stride + bx) as usize]);
+                    }
+                }
+                m
+            };
+            for y in 0..h {
+                for x in 0..w {
+                    assert_eq!(b.b[y * w + x], naive(x, y), "{x},{y} {offsets:?}");
+                }
+            }
+            for ty in 0..h.div_ceil(TILE) {
+                for tx in 0..w.div_ceil(TILE) {
+                    let mut m = 0u16;
+                    for y in ty * TILE..((ty + 1) * TILE).min(h) {
+                        for x in tx * TILE..((tx + 1) * TILE).min(w) {
+                            m = m.max(b.b[y * w + x]);
+                        }
+                    }
+                    assert_eq!(b.tiles[ty * b.tw + tx], m, "tile {tx},{ty}");
+                }
+            }
+            let rows: Vec<bool> = (0..h.div_ceil(TILE)).map(|t| t % 3 == 1).collect();
+            let some = Bright::of(&f, &sources[..k], offsets, Some(&rows));
+            for y in (0..h).filter(|y| rows[y / TILE]) {
+                assert_eq!(some.b[y * w..(y + 1) * w], b.b[y * w..(y + 1) * w]);
+                let t = y / TILE;
+                assert_eq!(
+                    some.tiles[t * b.tw..(t + 1) * b.tw],
+                    b.tiles[t * b.tw..(t + 1) * b.tw]
+                );
+            }
+        }
+    }
+
+    /// Built over chosen rows, the window maxima equal the whole map's
+    /// there, given the photosite rows those rows' windows read.
+    #[test]
+    fn window_maxima_over_chosen_rows_are_the_whole_maps() {
+        let (w, h) = (53usize, 61usize);
+        let mut b = Bright {
+            w,
+            h,
+            b: noise_buffer(w * h, 5),
+            tw: 1,
+            tiles: Vec::new(),
+        };
+        for (widen, reach) in [(2usize, 0usize), (4, 2)] {
+            let whole = Dilated::new(&b, widen, reach);
+            let ph = h + 2 * dilated_pad(widen);
+            let rows: Vec<bool> = (0..ph).map(|i| (i / 5) % 3 == 0 || i == ph - 1).collect();
+            // Only the rows the chosen rows read are kept in the source.
+            let keep = Dilated::bright_rows(&rows, h, widen);
+            let mut thin = b.b.clone();
+            for (y, k) in keep.iter().enumerate() {
+                if !k {
+                    thin[y * w..(y + 1) * w].fill(u16::MAX);
+                }
+            }
+            std::mem::swap(&mut b.b, &mut thin);
+            let some = Dilated::new_rows(&b, widen, reach, Some(&rows));
+            std::mem::swap(&mut b.b, &mut thin);
+            for (i, _) in rows.iter().enumerate().filter(|(_, r)| **r) {
+                let row = i * whole.pw..(i + 1) * whole.pw;
+                assert_eq!(some.wide[row.clone()], whole.wide[row.clone()], "row {i}");
+                assert_eq!(some.narrow[row.clone()], whole.narrow[row], "row {i}");
+            }
+        }
+    }
+
+    #[test]
+    fn spans_intersect_as_column_sets() {
+        let a = [(0, 10), (20, 30), (40, 50)];
+        let b = [(5, 25), (28, 45), (50, 60)];
+        assert_eq!(
+            intersect_spans(&a, &b),
+            vec![(5, 10), (20, 25), (28, 30), (40, 45)]
+        );
+        assert_eq!(intersect_spans(&a, &[]), vec![]);
+        assert_eq!(intersect_spans(&[(0, 8)], &[(0, 4), (4, 8)]), vec![(0, 8)]);
+    }
+
+    /// Every pull of a wanted band's sites lands on a marked row of the
+    /// window maxima, and every photosite row a marked row's window or the
+    /// blend's span test reads lies in a marked tile row.
+    #[test]
+    fn a_partial_consumers_rows_cover_every_pull() {
+        let frame = crate::pixel_shift_cmd::tests::synthetic_group([(0, 0); 4], [1.0; 4])
+            .into_iter()
+            .next()
+            .unwrap();
+        let h = frame.active.height;
+        let full = PlaneGeometry {
+            width: frame.active.width / 2,
+            height: h / 2,
+        };
+        let band_rows = crate::align_cmd::BAND_ROWS;
+        let bands: Vec<bool> = (0..full.height.div_ceil(band_rows))
+            .map(|b| b % 3 == 1)
+            .collect();
+        let rect = [3, 2, full.width - 7, full.height - 5];
+        let t = Similarity {
+            a: Cx::new(0.999, 0.004),
+            b: Cx::new(1.3, -2.1),
+        };
+        let none = |_: usize| None;
+        for (carry, widen) in [(false, 2usize), (true, 4)] {
+            let i = Inputs {
+                frame: &frame,
+                group: None,
+                t,
+                placement: &none,
+                full,
+                rect,
+                bands: Some(&bands),
+                columns: None,
+                carry,
+            };
+            let (dilated, tiles) = partial_rows(&i, None, widen, h).expect("finite pulls");
+            let pad = dilated_pad(widen) as isize;
+            let wd = widen as isize;
+            let centre = (full.width as f64 * 0.5, full.height as f64 * 0.5);
+            let c = |v: isize| v.clamp(0, h as isize - 1) as usize;
+            let [rx, ry, lw, lh] = rect;
+            for py in (ry..ry + lh).filter(|py| bands[py / band_rows]) {
+                for px in rx..rx + lw {
+                    for &(dx, dy, ci) in &fold_sites(carry) {
+                        let s = OpticalProfile::compose(None, channel_of(ci), t);
+                        let (_, sy) = s.apply_at(
+                            px as f64 + dx as f64 * 0.5,
+                            py as f64 + dy as f64 * 0.5,
+                            centre.0,
+                            centre.1,
+                        );
+                        let fy = (2.0 * sy).floor() as isize;
+                        let at = fy.clamp(-pad, h as isize + pad - 1);
+                        assert!(dilated[(at + pad) as usize], "{px},{py}: row {fy}");
+                        for y in c(fy - 2 - wd)..=c(fy + 3 + wd) {
+                            assert!(tiles[y / TILE], "{px},{py}: photosite row {y}");
+                        }
+                    }
+                }
+            }
+            for (k, r) in Dilated::bright_rows(&dilated, h, widen).iter().enumerate() {
+                assert!(!r || tiles[k / TILE], "photosite row {k}");
+            }
+        }
+    }
+
+    /// `STREHL_FUSION_BENCH=<stack dir>`: the time of each step of one
+    /// frame's fusion planning on a real capture (not a check; run with
+    /// `--ignored --nocapture`, release).
+    #[test]
+    #[ignore]
+    fn bench_planning_steps() {
+        let Ok(dir) = std::env::var("STREHL_FUSION_BENCH") else {
+            return;
+        };
+        let dir = PathBuf::from(dir);
+        let groups = crate::pixel_shift_cmd::StackGroups::discover(
+            &dir,
+            None,
+            crate::pixel_shift_cmd::GroupMode::Remosaic,
+        )
+        .expect("groups");
+        let (path, r) = groups
+            .planes
+            .iter()
+            .find_map(|p| {
+                companion_of(p)
+                    .filter(|r| r.plane == r.companion_plane)
+                    .map(|r| (p.clone(), r))
+            })
+            .expect("a plane with its own companion");
+        // The process's CPU seconds (user and kernel), on Windows.
+        let cpu = || -> f64 {
+            #[cfg(windows)]
+            {
+                use windows_sys::Win32::Foundation::FILETIME;
+                use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+                let z = FILETIME {
+                    dwLowDateTime: 0,
+                    dwHighDateTime: 0,
+                };
+                let (mut a, mut b, mut k, mut u) = (z, z, z, z);
+                // SAFETY: valid out-pointers for the current process.
+                unsafe { GetProcessTimes(GetCurrentProcess(), &mut a, &mut b, &mut k, &mut u) };
+                let s = |t: FILETIME| {
+                    ((u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)) as f64 * 1e-7
+                };
+                s(k) + s(u)
+            }
+            #[cfg(not(windows))]
+            0.0
+        };
+        let clock = |name: &str, f: &mut dyn FnMut()| {
+            let (mut best, mut best_cpu) = (f64::INFINITY, f64::INFINITY);
+            for _ in 0..3 {
+                let (t, c) = (std::time::Instant::now(), cpu());
+                f();
+                best = best.min(t.elapsed().as_secs_f64());
+                best_cpu = best_cpu.min(cpu() - c);
+            }
+            eprintln!(
+                "{name:<36} {:8.1} ms wall {:8.1} ms CPU (best of 3)",
+                best * 1e3,
+                best_cpu * 1e3
+            );
+        };
+        let members = groups.members_of(&path).expect("members").clone();
+        let files: Vec<PathBuf> = std::iter::once(path.clone()).chain(members).collect();
+        let mut frames: Vec<strehl_raw::Frame> = Vec::new();
+        clock("base decode (4 files, parallel)", &mut || {
+            frames = files
+                .par_iter()
+                .map(|p| strehl_raw::decode(p).unwrap())
+                .collect();
+        });
+        let noise = strehl_core::profile::noise_model_for(
+            &frames[0].camera,
+            frames[0].iso,
+            strehl_core::noise::Levels {
+                black: frames[0].levels.black,
+                white: frames[0].levels.white,
+            },
+        );
+        let m = crate::pixel_shift_cmd::measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &noise,
+        );
+        let mut it = frames.into_iter();
+        let m1 = it.next().unwrap();
+        let group = MeasuredGroup {
+            members: [it.next().unwrap(), it.next().unwrap(), it.next().unwrap()],
+            offsets: m.check.offsets,
+            gains: m.check.gains,
+            residuals: None,
+            keep: true,
+        };
+        let mut loaded = None;
+        clock("companion decode (journaled check)", &mut || {
+            loaded = Some(decode_companion(&r).unwrap());
+        });
+        let loaded = loaded.unwrap();
+        let guard = loaded.frames.read().unwrap();
+        let (cm1, cgroup) = guard.as_ref().unwrap();
+        let black = m1.levels.black;
+        let full = f32::from(CONTAINER_MAX_DN) - black;
+        let base = Assembled::new(&m1, Some(&group));
+        let comp = Assembled::new(cm1, cgroup.as_ref());
+        let mut start = None;
+        clock("data ratio", &mut || start = data_ratio(&base, &comp, full));
+        let scale = start.unwrap_or(150.0);
+        clock("one file, serial decode", &mut || {
+            let _ = strehl_raw::decode_serial(&path, None).unwrap();
+        });
+        clock("shift's two clipped copies", &mut || {
+            let cap = (black + 0.6 * full) as u16;
+            let a: Vec<u16> = m1.data.par_iter().map(|&v| v.min(cap)).collect();
+            let kf = scale as f32;
+            let c: Vec<u16> = cm1
+                .data
+                .par_iter()
+                .map(|&v| ((f32::from(v) - black) * kf + black).clamp(0.0, f32::from(cap)) as u16)
+                .collect();
+            std::hint::black_box((a, c));
+        });
+        let mut shift = Err(String::new());
+        clock("shift", &mut || shift = measure_shift(&m1, cm1, scale));
+        let mut bright = None;
+        clock("bright", &mut || {
+            bright = Some(Bright::new(&m1, Some(&group)))
+        });
+        let bright = bright.unwrap();
+        let s = shift.clone().unwrap_or([0.0, 0.0]);
+        let t = Similarity {
+            a: Cx::new(1.0, 0.0),
+            b: Cx::new(0.0, 0.0),
+        };
+        let t_c = Similarity {
+            a: t.a,
+            b: t.b + Cx::new(0.5 * s[0], 0.5 * s[1]),
+        };
+        let gw = m1.active.width / 2;
+        let gh = m1.active.height / 2;
+        let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
+        let maps: [PointMap; 3] = [Channel::Red, Channel::Green, Channel::Blue].map(|ch| {
+            PointMap::new(
+                OpticalProfile::compose(None, ch, t),
+                OpticalProfile::compose(None, ch, t_c),
+                centre,
+            )
+            .unwrap()
+        });
+        clock("ratio cells", &mut || {
+            let _ = ratio_cells(&base, &comp, &bright, &maps, &noise, black, full);
+        });
+        clock("hand-over sites", &mut || {
+            let _ = handover_samples(&base, &comp, &bright, &maps, scale, black, full);
+        });
+        clock("window maxima", &mut || {
+            let _ = Dilated::new(&bright, GUARD as usize, 0);
+        });
+        eprintln!("shift {shift:?}, start {start:?}");
     }
 }

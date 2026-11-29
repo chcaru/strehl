@@ -7070,6 +7070,7 @@ impl BandWorker {
                         full: self.domain.full,
                         rect: [r.x, r.y, r.width, r.height],
                         bands: None,
+                        columns: None,
                         carry: carried.is_some(),
                     })
                 })?
@@ -8104,11 +8105,46 @@ fn gather_restoration_references<S: PyramidFrameSource>(
         .collect();
     let again = std::sync::atomic::AtomicUsize::new(0);
     let next = std::sync::atomic::AtomicUsize::new(0);
+    // Plan X4: frames that share a highlight companion are prepared one after
+    // the other on one slot, so it is decoded once for them and no slot
+    // needs a copy of a companion another slot holds. Scheduling only: each
+    // frame's preparation is a pure function of the frame (`observe` files
+    // its crops by frame and tile).
+    let batches: Vec<Vec<usize>> = {
+        let mut by_key: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+        let mut batches: Vec<Vec<usize>> = Vec::new();
+        for (k, (index, ..)) in requests.iter().enumerate() {
+            let key = source
+                .files_of(*index)
+                .first()
+                .and_then(|p| crate::highlight_fusion::companion_of(p))
+                .map(|r| r.key.clone());
+            match key.and_then(|key| match by_key.get(&key) {
+                Some(&b) => Some(b),
+                None => {
+                    by_key.insert(key, batches.len());
+                    None
+                }
+            }) {
+                Some(b) => batches[b].push(k),
+                None => batches.push(vec![k]),
+            }
+        }
+        batches
+    };
     pool.install(|| -> Result<()> {
         slots.par_iter_mut().try_for_each(|slot| -> Result<()> {
-            while let Some((index, mask, cols, _)) =
-                requests.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
-            {
+            // This slot's next request: the rest of its batch, then the next
+            // batch no slot has taken.
+            let mut batch: &[usize] = &[];
+            let mut take = || loop {
+                if let Some((&k, rest)) = batch.split_first() {
+                    batch = rest;
+                    return Some(&requests[k]);
+                }
+                batch = &batches.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))?[..];
+            };
+            while let Some((index, mask, cols, _)) = take() {
                 let index = *index;
                 slot.warp.bands = Some(mask.clone());
                 slot.warp.columns = windowed.then(|| cols.clone());
@@ -8651,6 +8687,7 @@ fn load_frame_impl_observed(
                                 full: domain.full,
                                 rect: [r.x, r.y, r.width, r.height],
                                 bands: scratch.bands.as_deref(),
+                                columns: scratch.columns.as_deref(),
                                 carry,
                             })?;
                     }
@@ -10834,6 +10871,7 @@ fn run_pyramid_prepared_with_sensor(
     // side by side: each decodes its file on its own thread, cache-resident.
     source.decode_serially(worker.gpu_prep);
     let decoders = decode_ahead::decoders(worker.gpu_prep);
+    let window = (2 * lookahead).max(8).max(decoders + 2);
     // Plan X4: the decoders plan each frame's highlight fusion as they
     // decode it (`highlight_fusion::warm`), with the placements its gather
     // will use.
@@ -10850,13 +10888,10 @@ fn run_pyramid_prepared_with_sensor(
                 domain.rect.height,
             ],
             colour_carry::active(),
+            window,
         );
     }
-    let ahead = decode_ahead::DecodeAhead::new(
-        original_source,
-        fold_plan,
-        (2 * lookahead).max(8).max(decoders + 2),
-    );
+    let ahead = decode_ahead::DecodeAhead::new(original_source, fold_plan, window);
     if worker.gpu_prep {
         eprintln!(
             "decode ahead    : {decoders} decoder threads (frame preparation is on the GPU, so the CPU decodes)"
