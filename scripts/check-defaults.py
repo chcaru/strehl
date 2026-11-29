@@ -571,6 +571,28 @@ REGISTRY: dict[str, Declared] = {
             "second subject. Record: experiments/q26-demoted-members-2026-11-28/."
         ),
     ),
+    "STREHL_DEMOTED_NOISE": Declared(
+        kind="control",
+        default="off (every frame of the fold gated against the stack's one model)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "demoted-noise.rs Mode::parse()/from_env(): unset, empty, `0` or `off` "
+            "-> Mode::Off, and frame_model() returns None, so prepare_frame_into() "
+            "and gpu_finish() use the stack's model unchanged; `model` scales each "
+            "frame's model (NoiseModel::with_variance_scale) to its own noise "
+            "(assembled four-shot planes 0.5, single exposures 1, demoted planes "
+            "with folded members 1 / samples per site); `relative` the same ratios "
+            "with assembled planes at 1; `placebo:I,J,...` scales only the listed "
+            "frames by 2. Changes nothing unless STREHL_PIXEL_SHIFT assembles."
+        ),
+        note=(
+            "Survey item Q26 follow-up (2026-11-28): single-exposure planes of a "
+            "four-shot stack win plain ground under one model. Default off until "
+            "rule 51's timings, a second subject and the owner's decision. Record: "
+            "experiments/q26-demoted-noise-2026-11-28/."
+        ),
+    ),
     "STREHL_READ_MODE": Declared(
         kind="control",
         default="auto (each file's first 64 KiB timed: cached files read through the cache, others unbuffered)",
@@ -3429,7 +3451,10 @@ REGISTRY: dict[str, Declared] = {
             "stay empty; a non-empty value is the path prefix of the per-band weight "
             "dumps; set but empty is refused (error exit via "
             "pyramid::check_environment(); panic in process). A write failure during "
-            "the dump still panics."
+            "the dump still panics. Since 2026-11-28 (Q26 noise follow-up) the dump "
+            "also writes each band's ensemble blend, per-frame per-tile energy in "
+            "noise units (dztile) and the frames' stack indices (labels, from "
+            "label_next_frame(), a no-op with the buffers empty)."
         ),
         note="Instrument for the per-pixel weight concentration claim; changes no output pixel.",
     ),

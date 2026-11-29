@@ -2852,6 +2852,10 @@ pub struct WarpScratch {
     /// the banded gather reads each site's measured red, green and blue from
     /// the members instead of estimating them with Malvar. Taken by the warp.
     pub(crate) measured: Option<MeasuredGroup>,
+    /// Whether the frame being prepared had a [`Self::measured`] group when
+    /// its decode handed it over (it is taken by the warp): survey Q26's
+    /// `STREHL_DEMOTED_NOISE` gates an assembled plane at its own noise.
+    pub(crate) assembled: bool,
     /// `STREHL_CARRY_RGB`: also gather each site's two non-native channels
     /// (measured for a pixel-shift group, Malvar otherwise) into
     /// [`Self::carried`], in [`CARRIED_SITES`] order. Banded gather only.
@@ -2997,6 +3001,7 @@ impl WarpScratch {
             site_dst: Vec::new(),
             site_cover: Vec::new(),
             measured: None,
+            assembled: false,
             carry_rgb: false,
             carried: Vec::new(),
             carried_fresh: false,

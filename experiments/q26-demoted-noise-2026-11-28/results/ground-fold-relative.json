@@ -1,0 +1,25 @@
+{
+ "tiles": 888,
+ "ground_tiles": 178,
+ "ground_far_tiles": 137,
+ "ground_highpass_std_switch_over_default": {
+  "median": 0.6577038168907166,
+  "p10": 0.6250622868537903,
+  "p90": 0.7468687891960144
+ },
+ "ground_far_from_demoted_highpass_std_switch_over_default": {
+  "median": 0.6604049801826477,
+  "p10": 0.627928614616394,
+  "p90": 0.7598026394844055
+ },
+ "ground_half_difference_std_switch_over_default": {
+  "median": 0.6576378345489502,
+  "p10": 0.6262627243995667,
+  "p90": 0.7808555364608765
+ },
+ "ground_far_from_demoted_half_difference_std_switch_over_default": {
+  "median": 0.6593571305274963,
+  "p10": 0.6271129846572876,
+  "p90": 0.8050640225410461
+ }
+}

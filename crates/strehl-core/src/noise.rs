@@ -277,6 +277,31 @@ impl NoiseModel {
         m
     }
 
+    /// The model of frames whose temporal variance is `scale` times this
+    /// model's at every signal, read floor included (`scale > 0`, finite):
+    /// gain times `scale`, read noise in electrons over its square root, as
+    /// [`Self::with_added_variance`] does for `1 + fraction`. For a frame
+    /// built from more or fewer exposures than the model describes (survey
+    /// Q26: a four-shot plane's green luma averages twice the samples of a
+    /// single exposure's). One injected model, per frame.
+    ///
+    /// # Panics
+    ///
+    /// On a scale that is not finite and positive.
+    #[must_use]
+    pub fn with_variance_scale(&self, scale: f32) -> Self {
+        assert!(
+            scale.is_finite() && scale > 0.0,
+            "a variance scale must be finite and positive, got {scale}"
+        );
+        let mut m = self.clone();
+        for p in &mut m.planes {
+            p.gain_dn_per_e *= scale;
+            p.read_noise_e /= scale.sqrt();
+        }
+        m
+    }
+
     pub fn plane(&self, p: CfaPlane) -> &PlaneNoise {
         &self.planes[plane_slot(p)]
     }
@@ -416,6 +441,48 @@ mod added_variance_tests {
         assert_eq!(q.plane(CfaPlane::R).levels, p.levels);
         let same = m.with_added_variance(0.0);
         assert_eq!(same.plane(CfaPlane::B), m.plane(CfaPlane::B));
+    }
+
+    #[test]
+    fn a_variance_scale_scales_every_level_both_ways() {
+        let p = PlaneNoise {
+            gain_dn_per_e: 0.404,
+            read_noise_e: 3.3,
+            levels: Levels {
+                black: 512.0,
+                white: 15360.0,
+            },
+        };
+        let m = NoiseModel::new([p; 4], 100.0, Provenance::Profile);
+        for scale in [0.5f32, 2.0, 1.25] {
+            let q = m.with_variance_scale(scale);
+            for s in [0.0f32, 3.0, 100.0, 4000.0, 14000.0] {
+                let r = q.variance(CfaPlane::G2, s) / m.variance(CfaPlane::G2, s);
+                assert!((r - scale).abs() < 1e-5 * scale, "{scale} at {s}: {r}");
+                // The green luma the fold gates on moves by the same factor.
+                let l = (q.green_luma_sigma(s) / m.green_luma_sigma(s)).powi(2);
+                assert!((l - scale).abs() < 1e-5 * scale, "{scale} at {s}: luma {l}");
+            }
+            assert_eq!(q.plane(CfaPlane::R).levels, p.levels);
+            assert_eq!(q.provenance, m.provenance);
+        }
+        // Scale one is the model itself, bit for bit.
+        let one = m.with_variance_scale(1.0);
+        assert_eq!(one.plane(CfaPlane::G1), m.plane(CfaPlane::G1));
+    }
+
+    #[test]
+    #[should_panic(expected = "finite and positive")]
+    fn a_variance_scale_of_zero_is_refused() {
+        let p = PlaneNoise {
+            gain_dn_per_e: 0.404,
+            read_noise_e: 3.3,
+            levels: Levels {
+                black: 512.0,
+                white: 15360.0,
+            },
+        };
+        let _ = NoiseModel::new([p; 4], 100.0, Provenance::Profile).with_variance_scale(0.0);
     }
 }
 

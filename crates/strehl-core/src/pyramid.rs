@@ -1039,6 +1039,49 @@ pub fn weight_dump_prefix() -> Option<String> {
     weight_dump_from(std::env::var(WEIGHT_DUMP_ENV)).unwrap_or_else(|e| panic!("{e}"))
 }
 
+/// Weight dump: side of a `ztile` tile at level 0, in level-0 coefficients
+/// (halved per level, at least one).
+pub const DUMP_TILE0: usize = 128;
+
+/// Weight dump: the levels whose per-frame `ztile` is recorded.
+pub const DUMP_Z_LEVELS: usize = 4;
+
+fn dump_tile(k: usize) -> usize {
+    (DUMP_TILE0 >> k).max(1)
+}
+
+/// `(tile side, tiles across, tiles down)` of level `k`'s `ztile` grid.
+fn dump_tile_grid(sz: LevelSize, k: usize) -> (usize, usize, usize) {
+    let t = dump_tile(k);
+    (t, sz.width.div_ceil(t), sz.height.div_ceil(t))
+}
+
+/// Mean over each `t x t` tile (the last row and column of tiles partial) of
+/// `z = e / max(beta * v, 1)`, the ensemble gate's energy in noise units, in
+/// row-major tile order.
+fn z_tile_means(e: &[f32], v: &[f32], sz: LevelSize, beta: f32, t: usize) -> Vec<f32> {
+    let (w, h) = (sz.width, sz.height);
+    let (tx, ty) = (w.div_ceil(t), h.div_ceil(t));
+    (0..ty)
+        .into_par_iter()
+        .flat_map_iter(|j| {
+            let mut sum = vec![0.0f64; tx];
+            let mut n = vec![0usize; tx];
+            for y in j * t..((j + 1) * t).min(h) {
+                for x in 0..w {
+                    let i = y * w + x;
+                    sum[x / t] += f64::from(e[i] / (beta * v[i].max(0.0)).max(1.0));
+                    n[x / t] += 1;
+                }
+            }
+            sum.into_iter()
+                .zip(n)
+                .map(|(s, n)| (s / n.max(1) as f64) as f32)
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
 fn weight_dump_from(var: Result<String, std::env::VarError>) -> Result<Option<String>, String> {
     match var {
         Err(_) => Ok(None),
@@ -1842,6 +1885,20 @@ pub struct BandMerge {
     /// commissioning bound on 965 647 coefficients of a 19-frame subject, which
     /// is why the bound is checked rather than assumed.
     dsq: Vec<Vec<f64>>,
+    /// DIAGNOSTIC ONLY, empty unless [`WEIGHT_DUMP_ENV`] is set: the caller's
+    /// label (its frame index) for each folded frame, in fold order, from
+    /// [`Self::label_next_frame`]. [`Self::darg`] numbers frames in the order
+    /// the accumulators were absorbed, which is not the stack's order under
+    /// half-stacks and chunks; `dlabel[darg]` is the frame (survey Q26 noise
+    /// follow-up, 2026-11-28).
+    dlabel: Vec<i32>,
+    /// DIAGNOSTIC ONLY, empty unless [`WEIGHT_DUMP_ENV`] is set: per level
+    /// below [`DUMP_Z_LEVELS`], each folded frame's mean band energy in units
+    /// of its own modelled noise energy (the ensemble gate's `z`) over square
+    /// tiles of [`DUMP_TILE0`] level-0 coefficients (halved per level), one
+    /// row of tiles per frame in fold order. On plain ground this reads each
+    /// frame's real noise against the model that gates it.
+    dztile: Vec<Vec<f32>>,
     /// Ensemble gate (see [`ensemble_gate_default`]): per selected level, the
     /// largest and the summed band energy over frames, each in units of that
     /// frame's own modelled noise energy. Empty when the gate is off. Both
@@ -2110,6 +2167,11 @@ impl BandMerge {
             dsq: match weight_dump_prefix() {
                 None => Vec::new(),
                 Some(_) => sizes.iter().map(|s| vec![0.0f64; s.pixels()]).collect(),
+            },
+            dlabel: Vec::new(),
+            dztile: match weight_dump_prefix() {
+                None => Vec::new(),
+                Some(_) => vec![Vec::new(); DUMP_Z_LEVELS.min(sizes.len() - 1)],
             },
             zmax: if cfg.ensemble {
                 per_level()
@@ -2431,6 +2493,15 @@ impl BandMerge {
 
     pub fn frames(&self) -> u32 {
         self.frames
+    }
+
+    /// Diagnostic: name the next frame this merge folds (its index in the
+    /// stack) for the weight dump's `labels`. Does nothing unless
+    /// [`WEIGHT_DUMP_ENV`] is set; changes no arithmetic either way.
+    pub fn label_next_frame(&mut self, label: usize) {
+        if !self.dmax.is_empty() {
+            self.dlabel.push(i32::try_from(label).unwrap_or(i32::MAX));
+        }
     }
 
     /// Why an external executor (the GPU fold) cannot reproduce
@@ -2907,6 +2978,10 @@ impl BandMerge {
         for values in &mut self.dsq {
             values.fill(0.0);
         }
+        self.dlabel.clear();
+        for rows in &mut self.dztile {
+            rows.clear();
+        }
         for win in &mut self.null {
             win.frames = 0;
             for v in [&mut win.zmax, &mut win.zsum, &mut win.lsum, &mut win.esum] {
@@ -3198,6 +3273,14 @@ impl BandMerge {
             #[cfg(feature = "temporal-energy")]
             if let Some(band) = temporal.and_then(|ready| ready.band(k)) {
                 sq.copy_from_slice(&band.energy);
+            }
+            // Diagnostic (`STREHL_PYRAMID_WEIGHT_DUMP` only): this frame's
+            // energy in its own noise units, per tile. Reads, writes nothing
+            // the merge uses.
+            if k < self.dztile.len() {
+                let beta = Self::beta_for(&self.gain, frame_beta, k);
+                let tiles = z_tile_means(sq, ws.var.level(k), sz, beta, dump_tile(k));
+                self.dztile[k].extend_from_slice(&tiles);
             }
             // The coarsest `mean_coarse` bands are averaged, not selected: see
             // `DEFAULT_MEAN_COARSE`. Zeroing the weight routes every coefficient
@@ -3957,6 +4040,11 @@ impl BandMerge {
                     self.dsq[k][i] += other.dsq[k][i];
                 }
             }
+            // The other merge's frames follow this one's, as `base` numbers them.
+            self.dlabel.extend_from_slice(&other.dlabel);
+            for (rows, theirs) in self.dztile.iter_mut().zip(&other.dztile) {
+                rows.extend_from_slice(theirs);
+            }
         }
         self.assert_pedestal_accumulators_finite();
         for (dst, src) in self.zmax.iter_mut().zip(&other.zmax) {
@@ -4027,6 +4115,19 @@ impl BandMerge {
     ///   null value `1/frames` and therefore falls with depth whatever the merge
     ///   does.
     ///
+    /// - `<prefix>-b<k>-blend.f32` — the ensemble gate's blend at each
+    ///   coefficient (`1` keeps the selection, `0` takes the plain mean of all
+    ///   frames), on the levels the gate judges. So a winner in `arg` is the
+    ///   render's winner only where the blend is high.
+    /// - `<prefix>-b<k>-ztile.f32` — for `k` below [`DUMP_Z_LEVELS`], each
+    ///   frame's mean band energy in its own noise units per tile, `frames`
+    ///   rows of `tiles[1] x tiles[0]` (fold order; see `labels`).
+    ///
+    /// `dims.json` also carries `labels`: the caller's label of each folded
+    /// frame in the numbering `arg` and the `ztile` rows use
+    /// ([`Self::label_next_frame`]), or `null` when the caller did not label
+    /// every frame.
+    ///
     /// Raw little-endian arrays with a sidecar `<prefix>-dims.json`, rather than
     /// an image format, because these are measurements and any image writer
     /// would tone-map or quantise them.
@@ -4034,23 +4135,68 @@ impl BandMerge {
         let Some(prefix) = weight_dump_prefix() else {
             return;
         };
+        self.dump_weights_to(&prefix);
+    }
+
+    fn dump_weights_to(&self, prefix: &str) {
         if self.dmax.is_empty() {
             return;
         }
         let mut dims = String::from("{\"frames\":");
         dims.push_str(&self.frames.to_string());
+        dims.push_str(",\"labels\":");
+        if self.dlabel.len() == self.frames as usize {
+            dims.push('[');
+            dims.push_str(
+                &self
+                    .dlabel
+                    .iter()
+                    .map(|l| l.to_string())
+                    .collect::<Vec<_>>()
+                    .join(","),
+            );
+            dims.push(']');
+        } else {
+            dims.push_str("null");
+        }
+        dims.push_str(&format!(",\"tile0\":{DUMP_TILE0}"));
         dims.push_str(",\"bands\":[");
         for (k, sz) in self.sizes.iter().enumerate() {
             if k > 0 {
                 dims.push(',');
             }
+            let (tile, tx, ty) = dump_tile_grid(*sz, k);
+            let blend = self.ensemble_blend_level(k);
             dims.push_str(&format!(
-                "{{\"k\":{},\"w\":{},\"h\":{},\"exponent\":{}}}",
+                "{{\"k\":{},\"w\":{},\"h\":{},\"exponent\":{},\"blend\":{},\"ztile\":{}}}",
                 k,
                 sz.width,
                 sz.height,
-                self.cfg.exponent_at(k, self.sizes.len() - 1)
+                self.cfg.exponent_at(k, self.sizes.len() - 1),
+                blend.is_some(),
+                if k < self.dztile.len() {
+                    format!("{{\"tile\":{tile},\"tiles\":[{tx},{ty}]}}")
+                } else {
+                    "null".to_string()
+                }
             ));
+            let write = |suffix: &str, bytes: &[u8]| {
+                let path = format!("{prefix}-b{k}-{suffix}");
+                std::fs::write(&path, bytes)
+                    .unwrap_or_else(|e| panic!("{WEIGHT_DUMP_ENV}: cannot write {path}: {e}"));
+            };
+            if let Some(b) = blend {
+                write(
+                    "blend.f32",
+                    &b.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>(),
+                );
+            }
+            if let Some(rows) = self.dztile.get(k) {
+                write(
+                    "ztile.f32",
+                    &rows.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>(),
+                );
+            }
             let px = sz.pixels();
             let mut conc: Vec<u8> = Vec::with_capacity(px * 4);
             let mut arg: Vec<u8> = Vec::with_capacity(px * 4);
@@ -4072,11 +4218,6 @@ impl BandMerge {
                 };
                 neff.extend_from_slice(&n.to_le_bytes());
             }
-            let write = |suffix: &str, bytes: &[u8]| {
-                let path = format!("{prefix}-b{k}-{suffix}");
-                std::fs::write(&path, bytes)
-                    .unwrap_or_else(|e| panic!("{WEIGHT_DUMP_ENV}: cannot write {path}: {e}"));
-            };
             write("conc.f32", &conc);
             write("arg.i32", &arg);
             write("neff.f32", &neff);
@@ -8057,5 +8198,232 @@ mod tests {
                 assert!((pooled_levels(ratio, k) - direct).abs() <= 1e-4 * direct, "ratio {ratio} k {k}");
             }
         }
+    }
+
+    /// Survey Q26 noise follow-up: the weight dump's buffers on, as
+    /// [`WEIGHT_DUMP_ENV`] would allocate them (set directly: a process-wide
+    /// variable would turn the dump on for every test running beside this).
+    fn with_dump(mut merge: BandMerge) -> BandMerge {
+        let sizes = merge.sizes.clone();
+        merge.dmax = sizes.iter().map(|s| vec![0.0f32; s.pixels()]).collect();
+        merge.darg = sizes.iter().map(|s| vec![-1i32; s.pixels()]).collect();
+        merge.dsq = sizes.iter().map(|s| vec![0.0f64; s.pixels()]).collect();
+        merge.dztile = vec![Vec::new(); DUMP_Z_LEVELS.min(sizes.len() - 1)];
+        merge
+    }
+
+    /// Fold `frames[range]` of flat ground, each frame's noise `real[i]` (an
+    /// SD) gated against a model of SD `model[i]` (its variance plane and its
+    /// probe), labelled by index. The probe is the CLI's: the model's noise
+    /// through the same pyramid.
+    fn q26_fold(
+        frames: &[Vec<f32>],
+        model: &[f32],
+        range: std::ops::Range<usize>,
+        w: usize,
+        h: usize,
+        dump: bool,
+    ) -> BandMerge {
+        let cfg = MergeConfig {
+            bands: 3,
+            ensemble: true,
+            significance_scale: 0.0,
+            ..Default::default()
+        };
+        let sizes = level_sizes(w, h, cfg.bands);
+        let merge = BandMerge::new(w, h, 1, cfg);
+        let mut merge = if dump { with_dump(merge) } else { merge };
+        let mut fws = FrameWorkspace::new(&sizes, 1);
+        let mut ws = Workspace::new(&sizes);
+        let mut st = 0x5126u64 + range.start as u64;
+        for i in range {
+            let sigma = model[i];
+            let var = vec![sigma * sigma; w * h];
+            let noise = ens_noise(w, h, sigma, &mut st);
+            let mut pyr = Pyramid::zeros(&sizes);
+            pyr.build(&noise, &mut ws);
+            let beta: Vec<f32> = (0..sizes.len() - 1)
+                .map(|k| {
+                    let lv = pyr.level(k);
+                    lv.iter().map(|v| v * v).sum::<f32>() / lv.len() as f32 / (sigma * sigma)
+                })
+                .collect();
+            let levels: Vec<&[f32]> = (0..sizes.len() - 1).map(|k| pyr.level(k)).collect();
+            merge.add_null_frame(&levels, &beta, sigma * sigma);
+            fws.next_frame();
+            merge.label_next_frame(i);
+            let f = &frames[i];
+            merge.add_frame_with_gain(&[f.as_slice()], f, &var, Some(&beta), &mut fws);
+        }
+        merge
+    }
+
+    /// Per frame (by label), its mean `ztile` over level `k`; and the share of
+    /// level `k`'s coefficients the ensemble gate leaves selecting (blend over
+    /// one half) whose winner is in `planted`.
+    fn q26_read(m: &BandMerge, k: usize, planted: &[usize]) -> (Vec<f32>, f64) {
+        let n = m.frames as usize;
+        assert_eq!(m.dlabel.len(), n, "every folded frame labelled");
+        let rows = &m.dztile[k];
+        let per = rows.len() / n;
+        assert_eq!(per * n, rows.len());
+        let mut z = vec![0.0f32; n];
+        for (pos, label) in m.dlabel.iter().enumerate() {
+            let r = &rows[pos * per..(pos + 1) * per];
+            z[*label as usize] = r.iter().sum::<f32>() / per as f32;
+        }
+        let blend = m.ensemble_blend_level(k).expect("the gate judges this level");
+        let sz = m.sizes[k];
+        let (mut sel, mut hit) = (0usize, 0usize);
+        // The interior: the pyramid's edges carry boundary energy.
+        for y in 8..sz.height - 8 {
+            for x in 8..sz.width - 8 {
+                let i = y * sz.width + x;
+                let a = m.darg[k][i];
+                if blend[i] > 0.5 && a >= 0 {
+                    sel += 1;
+                    hit += usize::from(planted.contains(&(m.dlabel[a as usize] as usize)));
+                }
+            }
+        }
+        (z, hit as f64 / sel.max(1) as f64)
+    }
+
+    #[test]
+    fn the_weight_dump_names_the_noisier_frames_that_win_plain_ground() {
+        // 40 planes of flat ground gated against one model. Most carry half
+        // the model's variance (assembled four-shot planes); four carry all
+        // of it (single exposures). The dump must read the four at twice the
+        // others in their own noise units and name them as the winners where
+        // the ensemble gate selects. Folded in two parts absorbed out of
+        // order, so only the labels can say which frame won.
+        let (w, h, n, sigma) = (192usize, 192usize, 40usize, 10.0f32);
+        let planted = [5usize, 13, 26, 34];
+        let real = |noisy: &[usize]| -> Vec<f32> {
+            (0..n)
+                .map(|i| {
+                    if noisy.contains(&i) {
+                        sigma
+                    } else {
+                        sigma * std::f32::consts::FRAC_1_SQRT_2
+                    }
+                })
+                .collect()
+        };
+        let frames_for = |sd: &[f32]| -> Vec<Vec<f32>> {
+            let mut st = 77u64;
+            sd.iter()
+                .map(|s| {
+                    ens_noise(w, h, *s, &mut st)
+                        .iter()
+                        .map(|v| 600.0 + v)
+                        .collect()
+                })
+                .collect()
+        };
+        let model = vec![sigma; n];
+        let fold = |frames: &[Vec<f32>], model: &[f32]| {
+            let mut m = q26_fold(frames, model, 20..n, w, h, true);
+            m.absorb(&q26_fold(frames, model, 0..20, w, h, true));
+            m
+        };
+        let mixed = frames_for(&real(&planted));
+        let m = fold(&mixed, &model);
+        assert_eq!(m.dlabel[0], 20, "the absorbed order is not the stack's");
+        let (z, share) = q26_read(&m, 0, &planted);
+        let zp = planted.iter().map(|&i| z[i]).sum::<f32>() / 4.0;
+        let za = (0..n).filter(|i| !planted.contains(i)).map(|i| z[i]).sum::<f32>() / 36.0;
+        assert!(
+            (zp / za - 2.0).abs() < 0.2,
+            "planted frames' noise in model units {zp}, the others' {za}"
+        );
+        eprintln!("q26 dump: planted z {zp:.3}, others {za:.3}, planted share of winners {share:.3}");
+        // Measured when written: 4 of 40 frames hold most of the winners.
+        assert!(share > 0.5, "planted frames win {share} of selected coefficients");
+
+        // The failing input's null: every frame alike. The same four frames
+        // then win about their share, 4 / 40.
+        let alike = frames_for(&real(&[]));
+        let (z0, null) = q26_read(&fold(&alike, &model), 0, &planted);
+        eprintln!("q26 dump: null share {null:.3}");
+        assert!(null < 0.2, "a null names the planted frames: {null}");
+        let spread = z0.iter().cloned().fold(0.0f32, f32::max)
+            / z0.iter().cloned().fold(f32::INFINITY, f32::min);
+        assert!(spread < 1.3, "null frames' noise in model units spread {spread}");
+
+        // The model change: each frame gated at its own noise (the assembled
+        // planes' model at half the variance). The planted frames stop
+        // winning, and the dump reads every frame alike.
+        let own = real(&planted);
+        let (z1, fixed) = q26_read(&fold(&mixed, &own), 0, &planted);
+        eprintln!("q26 dump: own-noise share {fixed:.3}");
+        assert!(fixed < 0.2, "frames at their own noise still name the planted ones: {fixed}");
+        let spread = z1.iter().cloned().fold(0.0f32, f32::max)
+            / z1.iter().cloned().fold(f32::INFINITY, f32::min);
+        assert!(spread < 1.3, "own-noise frames' noise in model units spread {spread}");
+    }
+
+    #[test]
+    fn the_weight_dump_changes_no_pixel_and_writes_its_labels() {
+        let (w, h, n, sigma) = (96usize, 96usize, 12usize, 8.0f32);
+        let mut st = 5u64;
+        let frames: Vec<Vec<f32>> = (0..n)
+            .map(|_| ens_noise(w, h, sigma, &mut st).iter().map(|v| 300.0 + v).collect())
+            .collect();
+        let model = vec![sigma; n];
+        let sizes = level_sizes(w, h, 3);
+        let bits = |m: &BandMerge| -> Vec<u32> {
+            m.finish(&mut Workspace::new(&sizes))[0]
+                .iter()
+                .map(|v| v.to_bits())
+                .collect()
+        };
+        let plain = q26_fold(&frames, &model, 0..n, w, h, false);
+        let mut dumped = q26_fold(&frames, &model, 6..n, w, h, true);
+        dumped.absorb(&q26_fold(&frames, &model, 0..6, w, h, true));
+        let mut plain_parts = q26_fold(&frames, &model, 6..n, w, h, false);
+        plain_parts.absorb(&q26_fold(&frames, &model, 0..6, w, h, false));
+        assert_eq!(bits(&plain_parts), bits(&dumped), "the dump moved a pixel");
+        assert!(plain.dlabel.is_empty() && plain.dztile.is_empty());
+        let dir = std::env::temp_dir().join(format!("strehl-q26-dump-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let prefix = dir.join("d").to_string_lossy().into_owned();
+        dumped.dump_weights_to(&prefix);
+        let dims = std::fs::read_to_string(format!("{prefix}-dims.json")).unwrap();
+        assert!(
+            dims.contains("\"labels\":[6,7,8,9,10,11,0,1,2,3,4,5]"),
+            "{dims}"
+        );
+        let z = std::fs::read(format!("{prefix}-b0-ztile.f32")).unwrap();
+        let (_, tx, ty) = dump_tile_grid(sizes[0], 0);
+        assert_eq!(z.len(), 4 * n * tx * ty);
+        assert!(std::path::Path::new(&format!("{prefix}-b0-blend.f32")).is_file());
+        // A merge whose frames were not all labelled says so.
+        let mut unlabelled = q26_fold(&frames, &model, 0..n, w, h, true);
+        unlabelled.dlabel.pop();
+        unlabelled.dump_weights_to(&prefix);
+        let dims = std::fs::read_to_string(format!("{prefix}-dims.json")).unwrap();
+        assert!(dims.contains("\"labels\":null"), "{dims}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn z_tile_means_average_each_tile_in_noise_units() {
+        let sz = LevelSize {
+            width: 5,
+            height: 3,
+        };
+        // Energy 8 over variance 2 at beta 2: z = 2; one cell at 4 times.
+        let mut e = vec![8.0f32; 15];
+        e[0] = 32.0;
+        let v = vec![2.0f32; 15];
+        let z = z_tile_means(&e, &v, sz, 2.0, 2);
+        // Tiles 2 x 2 over a 5 x 3 grid: 3 across, 2 down, edges partial.
+        assert_eq!(z.len(), 6);
+        assert!((z[0] - (8.0 + 3.0 * 2.0) / 4.0).abs() < 1e-6, "{z:?}");
+        assert!(z[1..].iter().all(|v| (v - 2.0).abs() < 1e-6), "{z:?}");
+        // A variance under one noise unit is floored as the gate floors it.
+        let z = z_tile_means(&[3.0; 15], &[0.0; 15], sz, 2.0, 5);
+        assert_eq!(z, vec![3.0]);
     }
 }

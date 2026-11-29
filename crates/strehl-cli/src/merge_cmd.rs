@@ -5137,6 +5137,8 @@ enum GpuStarted {
         staged: strehl_gpu::Staged,
         /// The submitted probe and its interiors.
         probe: Option<(strehl_gpu::PendingProbe, Vec<[usize; 5]>)>,
+        /// Its gather assembled a four-shot group (`STREHL_DEMOTED_NOISE`).
+        assembled: bool,
     },
 }
 
@@ -7090,6 +7092,7 @@ impl BandWorker {
             }
         }
         let group = measured.as_ref().map(raw_group);
+        let assembled = measured.is_some();
         let tag = fusion
             .as_ref()
             .map(|_| crate::highlight_fusion::next_tag(strehl_gpu::FUSION_TAGS));
@@ -7199,6 +7202,7 @@ impl BandWorker {
             index,
             staged,
             probe,
+            assembled,
         })
     }
 
@@ -7219,6 +7223,7 @@ impl BandWorker {
             index,
             staged,
             probe,
+            assembled,
         } = started
         else {
             return Ok(false);
@@ -7246,6 +7251,10 @@ impl BandWorker {
             }
             self.beta_n += 1;
         }
+        // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model):
+        // this plane's own noise in the one injected model, as the CPU fold.
+        let frame_noise = crate::demoted_noise::frame_model(noise, index, assembled);
+        let noise = frame_noise.as_ref().unwrap_or(noise);
         let (g1, g2) = (noise.plane(CfaPlane::G1), noise.plane(CfaPlane::G2));
         let green = strehl_gpu::GreenNoise {
             gain: [g1.gain_dn_per_e, g2.gain_dn_per_e],
@@ -7626,6 +7635,8 @@ impl BandWorker {
         #[cfg(all(test, feature = "native-direct-planes"))]
         source.observe_direct_inputs(index, &self.planes, &self.luma, frame_beta)?;
         let refs: Vec<&[f32]> = self.planes.iter().map(|v| v.as_slice()).collect();
+        // `STREHL_PYRAMID_WEIGHT_DUMP` only: the dump names this frame.
+        self.merge.label_next_frame(index);
         if let Some(guide) = depth_guide::active() {
             self.merge.set_guide(guide, index as f32);
         }
@@ -7745,6 +7756,8 @@ impl BandWorker {
             self.beta_n += 1;
         }
         let refs: Vec<&[f32]> = prep.planes.iter().map(|v| v.as_slice()).collect();
+        // `STREHL_PYRAMID_WEIGHT_DUMP` only: the dump names this frame.
+        self.merge.label_next_frame(index);
         if let Some(guide) = depth_guide::active() {
             self.merge.set_guide(guide, index as f32);
         }
@@ -7908,6 +7921,10 @@ fn prepare_frame_into(
     axial_colour::apply(source, index, domain, levels, warps, luma, planes)?;
     #[cfg(feature = "native-pyramid-profile")]
     let variance_phase = native_pyramid_profile::start(native_pyramid_profile::VARIANCE);
+    // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model): this
+    // plane's own noise in the one injected model.
+    let frame_noise = crate::demoted_noise::frame_model(noise, index, warp.assembled);
+    let noise = frame_noise.as_ref().unwrap_or(noise);
     luma_variance(luma, noise, var);
     // Plan X4: replaced greens carry the companion's noise times the ratio.
     if let Some(p) = warp.fusion.as_ref() {
@@ -8493,6 +8510,7 @@ fn load_frame_impl_observed(
             .decode(index)
             .with_context(|| format!("frame {index}"))?;
         scratch.measured = source.take_measured(index);
+        scratch.assembled = scratch.measured.is_some();
         scratch.fusion = None;
         // After a row-range decode, the rows that hold samples: the gather
         // refuses to read any other.
@@ -9661,6 +9679,9 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     let paths = only_frame(paths);
     if let Some(g) = &stack_groups {
         eprintln!("{}", g.banner());
+    }
+    if let Some(line) = crate::demoted_noise::banner()? {
+        eprintln!("{line}");
     }
     if let Some(first) = paths.first()
         && let Some(line) = colour_components::banner(first)?

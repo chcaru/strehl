@@ -1812,6 +1812,8 @@ impl StackGroups {
             .context("a demoted group was decoded before the noise model")?;
         let placed = crate::demoted_members::placements(&check, first, &members, self.fold_demoted);
         let folded = crate::demoted_members::fold_into(first, &members, &placed, noise);
+        // `STREHL_DEMOTED_NOISE` (default off) gates this plane at its samples.
+        crate::demoted_noise::record_folded(index, folded.samples_per_site() as f32);
         recycle_members(members);
         if first_fold_report(&first.path) {
             eprintln!(

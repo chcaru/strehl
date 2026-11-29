@@ -1,0 +1,613 @@
+{
+ "demoted_planes": [
+  7,
+  23,
+  26,
+  27,
+  74,
+  76,
+  78,
+  80,
+  92,
+  134
+ ],
+ "fold_reports_full_render": {},
+ "default_path_identity": {
+  "linear master": {
+   "new_build": "C:\\strehl-scratch\\q26n\\h-relative-nr\\gpu-default-master.tiff",
+   "old_build": "C:\\strehl-scratch\\q26n\\base\\gpu-base-master.tiff",
+   "shape": [
+    6336,
+    9504,
+    3
+   ],
+   "dtype": "float32",
+   "pixels_bit_identical": false,
+   "differing_samples": 180509519,
+   "file_sha256_new": "f545ba000b070ba3211e954355590724f2f29508ab2cd08afecee68f8a91b507",
+   "file_sha256_old": "1ea84c2f12c8c5a201b60ace1bce430fe84e6ee66abe4897971d79d005db6975",
+   "tags_that_differ": {
+    "ImageDescription": [
+     "Strehl scene-linear master v1; RGB32Float; BT.709 primaries; D65; linear transfer; unclipped pre-tone values; 1.0 is sen",
+     "Strehl scene-linear master v1; RGB32Float; BT.709 primaries; D65; linear transfer; unclipped pre-tone values; 1.0 is sen"
+    ]
+   }
+  },
+  "sRGB TIFF": {
+   "new_build": "C:\\strehl-scratch\\q26n\\h-relative-nr\\gpu-default.tiff",
+   "old_build": "C:\\strehl-scratch\\q26n\\base\\gpu-base.tiff",
+   "shape": [
+    6336,
+    9504,
+    3
+   ],
+   "dtype": "uint16",
+   "pixels_bit_identical": false,
+   "differing_samples": 178111624,
+   "file_sha256_new": "dd25399f41dc01b5c2aed79418081b1ae2db06a629e82e60c859f203012a6d3b",
+   "file_sha256_old": "ec91cc88f268704d7431ab77707223a80703d04a3911264fca4bc9bc89ad3203",
+   "tags_that_differ": {
+    "ImageDescription": [
+     "sRGB (IEC 61966-2-1): BT.709-6 primaries, D65 white point, sRGB transfer curve. For viewing. White balance: as-shot per-",
+     "sRGB (IEC 61966-2-1): BT.709-6 primaries, D65 white point, sRGB transfer curve. For viewing. White balance: as-shot per-"
+    ]
+   }
+  }
+ },
+ "where_the_switch_changed_the_picture": {
+  "changed_pixels_fraction": 0.9864010774038788,
+  "cells_with_a_change": 235224,
+  "cells": 235224,
+  "distance_bins_planes": [
+   0,
+   1,
+   2,
+   4,
+   8,
+   16,
+   "inf"
+  ],
+  "changed_cells_by_distance_to_a_demoted_plane": [
+   25286,
+   12561,
+   21320,
+   36562,
+   58418,
+   62550
+  ],
+  "all_cells_by_distance": [
+   25286,
+   12561,
+   21320,
+   36562,
+   58418,
+   62550
+  ],
+  "max_abs_change_linear": 1.2335281372070312
+ },
+ "tiles": {
+  "demoted_tiles": 90,
+  "far_tiles": 555,
+  "all": 888,
+  "demoted_tile_planes": [
+   7,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   91,
+   92,
+   133,
+   134,
+   135
+  ]
+ },
+ "demoted_tiles": {
+  "red": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.212125539779663,
+    "noise_p10_p90": [
+     0.16831037402153015,
+     3.1175320148468018
+    ],
+    "signal_switch_over_default": 0.9837383031845093,
+    "tiles_with_signal": 74,
+    "SN_default": 198.56016540527344,
+    "SN_switch": 110.66683959960938
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.005115270614624,
+    "noise_p10_p90": [
+     0.19796285033226013,
+     2.1394596099853516
+    ],
+    "signal_switch_over_default": 0.9827982783317566,
+    "tiles_with_signal": 73,
+    "SN_default": 26.95751190185547,
+    "SN_switch": 20.501440048217773
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9329246282577515,
+    "noise_p10_p90": [
+     0.21007996797561646,
+     1.5018939971923828
+    ],
+    "signal_switch_over_default": 0.9507126808166504,
+    "tiles_with_signal": 73,
+    "SN_default": 8.398073196411133,
+    "SN_switch": 7.831538200378418
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9806093573570251,
+    "noise_p10_p90": [
+     0.23178687691688538,
+     1.3175556659698486
+    ],
+    "signal_switch_over_default": 0.9595868587493896,
+    "tiles_with_signal": 72,
+    "SN_default": 4.369373321533203,
+    "SN_switch": 3.832242012023926
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.8697232604026794,
+    "noise_p10_p90": [
+     0.2687424421310425,
+     1.108756184577942
+    ],
+    "signal_switch_over_default": 1.0015100240707397,
+    "tiles_with_signal": 49,
+    "SN_default": 1.26230788230896,
+    "SN_switch": 1.511728286743164
+   }
+  ],
+  "green": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.0572211742401123,
+    "noise_p10_p90": [
+     0.22275467216968536,
+     3.5443344116210938
+    ],
+    "signal_switch_over_default": 0.9870730042457581,
+    "tiles_with_signal": 73,
+    "SN_default": 234.57073974609375,
+    "SN_switch": 151.85711669921875
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.127950668334961,
+    "noise_p10_p90": [
+     0.244992196559906,
+     2.727398157119751
+    ],
+    "signal_switch_over_default": 0.965144157409668,
+    "tiles_with_signal": 73,
+    "SN_default": 47.662498474121094,
+    "SN_switch": 32.48881530761719
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.0342423915863037,
+    "noise_p10_p90": [
+     0.24510490894317627,
+     2.074622631072998
+    ],
+    "signal_switch_over_default": 0.9266635179519653,
+    "tiles_with_signal": 73,
+    "SN_default": 12.808134078979492,
+    "SN_switch": 9.960685729980469
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9846352338790894,
+    "noise_p10_p90": [
+     0.24209114909172058,
+     1.515254020690918
+    ],
+    "signal_switch_over_default": 0.948811411857605,
+    "tiles_with_signal": 72,
+    "SN_default": 4.77834415435791,
+    "SN_switch": 4.317316055297852
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.8789772987365723,
+    "noise_p10_p90": [
+     0.26844796538352966,
+     1.1104161739349365
+    ],
+    "signal_switch_over_default": 1.0032989978790283,
+    "tiles_with_signal": 52,
+    "SN_default": 1.1998591423034668,
+    "SN_switch": 1.5141152143478394
+   }
+  ],
+  "blue": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 1.0678527355194092,
+    "noise_p10_p90": [
+     0.19544672966003418,
+     2.208017587661743
+    ],
+    "signal_switch_over_default": 0.992560625076294,
+    "tiles_with_signal": 73,
+    "SN_default": 197.59226989746094,
+    "SN_switch": 138.69647216796875
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9986056685447693,
+    "noise_p10_p90": [
+     0.19907402992248535,
+     1.6294734477996826
+    ],
+    "signal_switch_over_default": 0.989974856376648,
+    "tiles_with_signal": 73,
+    "SN_default": 32.85089874267578,
+    "SN_switch": 30.495216369628906
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9804619550704956,
+    "noise_p10_p90": [
+     0.18802410364151,
+     1.4671647548675537
+    ],
+    "signal_switch_over_default": 0.9919254183769226,
+    "tiles_with_signal": 73,
+    "SN_default": 10.109582901000977,
+    "SN_switch": 8.847810745239258
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.9746856689453125,
+    "noise_p10_p90": [
+     0.2040664255619049,
+     1.3782740831375122
+    ],
+    "signal_switch_over_default": 0.9652796983718872,
+    "tiles_with_signal": 72,
+    "SN_default": 4.7758378982543945,
+    "SN_switch": 4.068344593048096
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 90,
+    "noise_switch_over_default": 0.8620156049728394,
+    "noise_p10_p90": [
+     0.2606399655342102,
+     1.1142686605453491
+    ],
+    "signal_switch_over_default": 1.0019631385803223,
+    "tiles_with_signal": 56,
+    "SN_default": 1.3796443939208984,
+    "SN_switch": 1.5919990539550781
+   }
+  ]
+ },
+ "far_tiles_null": {
+  "red": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9396761059761047,
+    "noise_p10_p90": [
+     0.17662252485752106,
+     1.0728940963745117
+    ],
+    "signal_switch_over_default": 1.0003100633621216,
+    "tiles_with_signal": 389,
+    "SN_default": 354.1663513183594,
+    "SN_switch": 354.2953186035156
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9591399431228638,
+    "noise_p10_p90": [
+     0.1775909662246704,
+     1.0341123342514038
+    ],
+    "signal_switch_over_default": 1.000207781791687,
+    "tiles_with_signal": 389,
+    "SN_default": 65.32754516601562,
+    "SN_switch": 66.54488372802734
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9705725908279419,
+    "noise_p10_p90": [
+     0.18139268457889557,
+     1.013871192932129
+    ],
+    "signal_switch_over_default": 1.0002626180648804,
+    "tiles_with_signal": 389,
+    "SN_default": 22.059064865112305,
+    "SN_switch": 22.454824447631836
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9732465744018555,
+    "noise_p10_p90": [
+     0.2193760871887207,
+     1.015148401260376
+    ],
+    "signal_switch_over_default": 1.0001837015151978,
+    "tiles_with_signal": 385,
+    "SN_default": 11.51288890838623,
+    "SN_switch": 11.615655899047852
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9677334427833557,
+    "noise_p10_p90": [
+     0.2578639090061188,
+     1.0086129903793335
+    ],
+    "signal_switch_over_default": 1.0001897811889648,
+    "tiles_with_signal": 374,
+    "SN_default": 2.9913995265960693,
+    "SN_switch": 3.0285305976867676
+   }
+  ],
+  "green": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9658743739128113,
+    "noise_p10_p90": [
+     0.20958219468593597,
+     1.0937778949737549
+    ],
+    "signal_switch_over_default": 0.9999767541885376,
+    "tiles_with_signal": 391,
+    "SN_default": 584.2166137695312,
+    "SN_switch": 562.8872680664062
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9745200276374817,
+    "noise_p10_p90": [
+     0.2538502514362335,
+     1.0330264568328857
+    ],
+    "signal_switch_over_default": 1.0001180171966553,
+    "tiles_with_signal": 390,
+    "SN_default": 119.24654388427734,
+    "SN_switch": 121.12998962402344
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9774222373962402,
+    "noise_p10_p90": [
+     0.24268092215061188,
+     1.013534426689148
+    ],
+    "signal_switch_over_default": 1.0002540349960327,
+    "tiles_with_signal": 389,
+    "SN_default": 33.25494384765625,
+    "SN_switch": 33.5534553527832
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9707503914833069,
+    "noise_p10_p90": [
+     0.22055862843990326,
+     1.0118350982666016
+    ],
+    "signal_switch_over_default": 1.0002132654190063,
+    "tiles_with_signal": 385,
+    "SN_default": 12.419405937194824,
+    "SN_switch": 13.024917602539062
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9658176302909851,
+    "noise_p10_p90": [
+     0.2566252648830414,
+     1.010421872138977
+    ],
+    "signal_switch_over_default": 1.0000728368759155,
+    "tiles_with_signal": 375,
+    "SN_default": 2.880585193634033,
+    "SN_switch": 2.9540789127349854
+   }
+  ],
+  "blue": [
+   {
+    "cycles_per_px": [
+     0.03,
+     0.08
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9724169373512268,
+    "noise_p10_p90": [
+     0.17827311158180237,
+     1.0766786336898804
+    ],
+    "signal_switch_over_default": 1.00009024143219,
+    "tiles_with_signal": 391,
+    "SN_default": 440.23193359375,
+    "SN_switch": 430.1733093261719
+   },
+   {
+    "cycles_per_px": [
+     0.08,
+     0.16
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9725587368011475,
+    "noise_p10_p90": [
+     0.17545191943645477,
+     1.0252388715744019
+    ],
+    "signal_switch_over_default": 1.0001256465911865,
+    "tiles_with_signal": 389,
+    "SN_default": 92.57837677001953,
+    "SN_switch": 92.43104553222656
+   },
+   {
+    "cycles_per_px": [
+     0.16,
+     0.24
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9716970324516296,
+    "noise_p10_p90": [
+     0.16826750338077545,
+     1.0143262147903442
+    ],
+    "signal_switch_over_default": 1.0000890493392944,
+    "tiles_with_signal": 389,
+    "SN_default": 27.01842498779297,
+    "SN_switch": 27.743844985961914
+   },
+   {
+    "cycles_per_px": [
+     0.24,
+     0.32
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9664376378059387,
+    "noise_p10_p90": [
+     0.1859666407108307,
+     1.0114866495132446
+    ],
+    "signal_switch_over_default": 0.9999756813049316,
+    "tiles_with_signal": 384,
+    "SN_default": 12.428152084350586,
+    "SN_switch": 12.72105598449707
+   },
+   {
+    "cycles_per_px": [
+     0.32,
+     0.45
+    ],
+    "tiles": 555,
+    "noise_switch_over_default": 0.9662370085716248,
+    "noise_p10_p90": [
+     0.2449406534433365,
+     1.0108484029769897
+    ],
+    "signal_switch_over_default": 0.9997905492782593,
+    "tiles_with_signal": 376,
+    "SN_default": 3.128169298171997,
+    "SN_switch": 3.0820672512054443
+   }
+  ]
+ }
+}
