@@ -122,6 +122,9 @@ managed power on.
 | H3 | Not built. DERIVED from the H1 timing: with a shutter change at about 0.3 s, two passes instead of alternating shutters would save about 0.3 s per survey frame, about 20 s per calibration. Small beside its cost. | — |
 | Q47 ground black | After the owner's look ("the grey background has bad banding/light gradient and should be pure black"): under `STREHL_TONE_BODY=on` the background is found over the whole frame (the largest connected region of dark flat blocks) and the black is placed 3 toe widths over its p99.5. Default off as before. | MEASURED on both wings: ground's brightest channel at 8-bit 0 over 99.41 % and 94.23 % of the background (median 10 and 22 in the lifted arm). Default photograph and master byte-identical to the recorded hashes, and the on-arm masters still equal the off arm's. Tests for the region (cells at the ground's level excluded; cells-only input fails) and the development. [Record](../q47-body-tone-2026-11-28/README.md#the-owners-look-and-the-ground-black-same-evening). |
 
+| U63 (`34c3df1ca`, delegated, report reviewed here) | `--input-script JSON --frame-trace OUT.json` play a fixed scrub, zoom and pan into the desktop's own input and record every frame's stages (poll, update, tessellate, upload with bytes, acquire, submit, present; DXGI vblank as `scanout_ms` in a DX12 window) through an opt-in observer added to the patched egui-wgpu; `scripts/check-smoothness.py run/summarize/compare` (gate: p95 or p99 over the base by more than 10 % + 1 ms exits 1). Nothing is recorded or hooked without the options. | Tests: strehl-ui 1620 passed; the script's 13 (the gate fails on a synthetic delay). Smoke runs offscreen while the owner gamed, NOT evidence: A/A passed, a 30 ms and a 3 ms per-frame delay each failed the gate. Owed on an idle PC: A/A and ABBA runs to calibrate the tolerance, the real-window run (`--window`), and the Stack station on a saved render, which never becomes ready offscreen with a fresh LOCALAPPDATA (predates this). [Record](../u63-smoothness-harness-2026-11-28/README.md). |
+| Q26 ground noise (`484d25294`, delegated, report reviewed here) | `STREHL_PYRAMID_WEIGHT_DUMP` names each frame and its per-tile energy in its own noise units; `STREHL_DEMOTED_NOISE=relative|model|placebo:I,J` (default off) gives each frame its own variance scale of the one injected model, CPU and GPU fold. | MEASURED on the 2026-11-28 wing: on plain ground a demoted (single-exposure) plane holds the largest weight at 90.5 to 99.1 % of coefficients in bands 0-3 (10 of 216 planes), as each reads 2.6 to 3.2 times an assembled plane's noise; the mechanism the Q26 record derived is confirmed (its factor of 2 is low). `relative` brings ground noise power to 0.22-0.27 of the default; the placebo (10 random assembled planes) to 0.99. Cost: on the tiles where a demoted plane is in focus, green S/N falls 10-35 % below 0.32 cycles/px (it takes weight from those planes where they are sharpest; folding their members, Q26 step 1, does not). The two switches do not combine as built. Default photograph and master byte-identical, CPU and GPU. One subject; owner's decision. [Record](../q26-demoted-noise-2026-11-28/README.md). |
+
 The Pi now runs the new controller (installed for the timing; the owner asked for it to be
 installed). Its backup of the original is `/root/strehl-before-impl-1795929682`. After the
 runs: camera and light off, managed power on, shutter 2.5 s, step 1, no highlight groups.
@@ -131,7 +134,11 @@ calibration sets them.
 ## Owed
 
 - **Timings (held while the owner may be gaming):** the closing old-controller arm of
-  H1/H2 (needs a rollback and a reinstall).
+  H1/H2 (needs a rollback and a reinstall); U63's calibration and real-window runs;
+  highlight fusion on/off (P3b).
 - **Install:** the owner's desktop (the owner said yes; done at the end of the session).
-- H22b's real cause.
+- H22b's real cause. ARGUED from reading the current code (not reproduced): the host
+  answers 200 only after a worker command is queued with no other pending, plan
+  commands check both revisions, and the desktop sends error correction and positions
+  only on the owner's own intents; no path was found that accepts a command and drops it.
 - Why four-shot yield fell over 25 minutes at one position (H26 runs).
