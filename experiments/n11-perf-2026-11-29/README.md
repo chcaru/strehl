@@ -113,9 +113,25 @@ n2 = items 1 and 2; n3 = n2 plus 3 and 4 (68.1 s); n4 = n3 plus 5. The final eng
 The z stack, picked as the fusion round's zero-cost control, has no highlight group but
 about half its groups refused; the default changes its output (`c4830410bf8ccdff` /
 `bd0f2c5537d81fac` against `6a6c758bf4996fc4` gated) and its first render with the option
-took 48.8 s, fields measured. **Owed** (the owner began playing games; the run was stopped
-during the next arm and that arm discarded): the final engine's CPU folds of s29 and s28 and
-z's later (journaled) render.
+took 48.8 s, fields measured. The owner began playing games during the next arm; that arm
+was discarded and the rest run on 2026-11-30 on an idle PC (`owed2` in `arms.jsonl`, other
+processes 7 to 9 % of the CPU, 0.8 to 4.4 % before each arm):
+
+| Final engine (n5), later render | default (`refused`) | `gated` |
+| --- | --- | --- |
+| z, GPU (about 68 refused) | 36.7, 34.4 s | 15.4 s |
+| s29, CPU fold (106 refused) | 259.7, 256.7 s | 227.2 s |
+| s28, CPU fold (10 refused) | 246.2, 246.9 s | 242.6 s |
+
+The cost is the same per group as on the GPU fold: z about 0.30 s a refused group, s29 on the
+CPU fold about 0.29 s, s28 about 0.4 s (within its arms' spread). Every arm gave the file
+listed above for its stack and switch (z `refused` `c4830410bf8ccdff` / `bd0f2c5537d81fac`,
+gated `6a6c758bf4996fc4` / `16fad1550afba474`, the `new` engine's gated file). Against the
+reference build's CPU folds: s29 `refused` 363.7 to about 258 s, s28 274.3 to about 246 s.
+
+**Desktop option (VERIFIED, offscreen):** the installed `desktop-12d12ac35e727f88`, Stack
+station opened on s28 (`strehl-control.py screenshot --route stack`), shows "Rebuild refused
+four-shot groups" under Merge, ticked by default. Unit tests cover what it sends the engine.
 
 - **First render with the option on** (fields measured, then journaled): s29 GPU 105.9 s
   (`new`) against 82.8 s later.

@@ -83,6 +83,12 @@ PLANS['final'] = [
     ('s29', 'n5', 'auto', [], 'fresh-fields'),
     ('s29', 'n5', 'off', [], ''), ('s28', 'n5', 'off', [], ''),
 ]
+PLANS['owed2'] = [
+    ('z', 'n5', 'auto', [], ''), ('z', 'n5', 'auto', [GATED], ''), ('z', 'n5', 'auto', [], ''),
+    ('s29', 'n5', 'off', [], ''), ('s29', 'n5', 'off', [GATED], ''),
+    ('s28', 'n5', 'off', [], ''), ('s28', 'n5', 'off', [GATED], ''),
+    ('s29', 'n5', 'off', [], ''), ('s28', 'n5', 'off', [], ''),
+]
 ORDER = ['s29gpu', 's28gpu', 'zero', 's29cpu', 's28cpu']
 
 

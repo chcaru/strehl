@@ -155,9 +155,8 @@ calibration sets the plan).
 
 ## Owed
 
-- **N11:** the final engine's CPU-fold arms (s29, s28) and the z stack's later render (the
-  owner began playing games; see its record); the desktop option's UI exercise (offscreen
-  screenshot of the Merge panel; unit tests cover the command). N11's own owed items: the
+- **N11:** done 2026-11-30 (idle PC): the final engine's CPU-fold arms, the z stack's later
+  render and the Merge option's offscreen screenshot (its record). N11's own owed items: the
   2026-11-28 harness arm, a field plausibility cap, the clean-stack half-stack difference,
   a second subject.
 - **Highlight fusion's cost** (P3b): now about +16 s on the s29 GPU render (34 against
