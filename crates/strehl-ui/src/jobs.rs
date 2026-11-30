@@ -374,7 +374,11 @@ pub struct RenderSettings {
     pub guide_align: bool,
     /// N11: four-shot groups the gate refuses are rebuilt from where their
     /// members were measured instead of falling back to one exposure
-    /// (`STREHL_PIXEL_SHIFT_ASSEMBLY=refused`; four-shot captures only).
+    /// (`STREHL_PIXEL_SHIFT_ASSEMBLY`, the engine's default `refused`; off
+    /// passes `gated`; four-shot captures only). On by default since
+    /// 2026-11-29; saved under a new key so settings saved while it was off
+    /// by default (`rebuild_refused_groups`) take the new default.
+    #[serde(rename = "rebuild_refused")]
     pub rebuild_refused_groups: bool,
 }
 
@@ -445,7 +449,7 @@ impl Default for RenderSettings {
             confidence_map: false,
             detail: Detail::Safe,
             guide_align: false,
-            rebuild_refused_groups: false,
+            rebuild_refused_groups: true,
         }
     }
 }
@@ -965,9 +969,16 @@ pub(crate) fn render_command(
         .is_some()
     {
         command.env(strehl_cli::pixel_shift_cmd::PIXEL_SHIFT_ENV, "remosaic");
-        if request.settings.rebuild_refused_groups {
-            command.env("STREHL_PIXEL_SHIFT_ASSEMBLY", "refused");
-        }
+        // N11, named either way so the choice never rests on the engine's
+        // default.
+        command.env(
+            "STREHL_PIXEL_SHIFT_ASSEMBLY",
+            if request.settings.rebuild_refused_groups {
+                "refused"
+            } else {
+                "gated"
+            },
+        );
     }
     #[cfg(windows)]
     {
@@ -1949,23 +1960,36 @@ pub(crate) mod tests {
         ));
         let scan = scan(four.path(), &AtomicBool::new(false)).unwrap();
         assert_eq!(scan.frames.len(), 2, "the guide frames are not planes");
-        // N11: refused groups are rebuilt only when asked, on a four-shot capture.
-        let refused = |command: &Command| {
-            command.get_envs().any(|(n, v)| {
-                n == "STREHL_PIXEL_SHIFT_ASSEMBLY" && v == Some(std::ffi::OsStr::new("refused"))
-            })
+        // N11: refused groups are rebuilt by default on a four-shot capture,
+        // and the choice is named to the engine either way.
+        let assembly = |command: &Command| {
+            command
+                .get_envs()
+                .find(|(n, _)| *n == "STREHL_PIXEL_SHIFT_ASSEMBLY")
+                .and_then(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
         };
-        assert!(!refused(
-            &render_command(&request, four.path(), partial).unwrap()
-        ));
+        assert!(RenderSettings::default().rebuild_refused_groups);
+        assert_eq!(
+            assembly(&render_command(&request, four.path(), partial).unwrap()).as_deref(),
+            Some("refused")
+        );
+        request.settings.rebuild_refused_groups = false;
+        assert_eq!(
+            assembly(&render_command(&request, four.path(), partial).unwrap()).as_deref(),
+            Some("gated")
+        );
         request.settings.rebuild_refused_groups = true;
-        assert!(refused(
-            &render_command(&request, four.path(), partial).unwrap()
-        ));
         let single = capture_folder("single", &[(0, "a", 1), (1, "b", 1)], &[]);
-        assert!(!refused(
-            &render_command(&request, single.path(), partial).unwrap()
-        ));
+        assert_eq!(
+            assembly(&render_command(&request, single.path(), partial).unwrap()),
+            None
+        );
+        // Settings saved while it was off by default take the new default.
+        let old: RenderSettings =
+            serde_json::from_str(r#"{"rebuild_refused_groups": false}"#).unwrap();
+        assert!(old.rebuild_refused_groups);
+        let off: RenderSettings = serde_json::from_str(r#"{"rebuild_refused": false}"#).unwrap();
+        assert!(!off.rebuild_refused_groups);
     }
 
     #[test]

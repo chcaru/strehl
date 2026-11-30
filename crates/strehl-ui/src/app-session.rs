@@ -45,6 +45,7 @@ impl StrehlApp {
         self.controls.settings.correct_lateral_ca = false;
         self.controls.settings.refine_lateral_ca = false;
         self.controls.settings.guide_align = false;
+        // Not exercised with multi-pass sessions: their passes stay gated.
         self.controls.settings.rebuild_refused_groups = false;
     }
 
