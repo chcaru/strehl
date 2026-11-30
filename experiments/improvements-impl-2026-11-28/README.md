@@ -145,14 +145,23 @@ Camera and light off, managed power on, shutter 2.5 s, f/5.6, four shots, error 
 off as found; plan marks 57,300 and 57,454 at step 14, no highlight groups (the next
 calibration sets the plan).
 
+## Seventh batch (2026-11-29 evening: "lightning fast", then N11 on by default)
+
+| Item | Change | Evidence |
+| --- | --- | --- |
+| N11 speed and default | Assembly in parallel strips over a compact copy, vectorized, fields journaled (`cbc14ce56`, `4cd0d6d0a`, `cad5d4a57`); reference frames rebuilt over their rows only, AVX-512 copies, cheaper encode and stencils, strips the only parallel unit (`902017bd0`); `STREHL_PIXEL_SHIFT_ASSEMBLY` unset = `refused` (owner: "once you get this down ... ready to be defaulted on"). Desktop option on by default, new saved key (`e4d10a3c0`). | MEASURED, idle PC: s29 GPU later render 162 s (`64f0d23e5`) to 63 to 67 s, 35 s gated; s28 43 s against 41 s; nothing where no group is refused. Pixels identical to the build before on every arm. [Record](../n11-perf-2026-11-29/README.md). |
+| Highlight fusion speed | Each companion decoded once, planning off the fold thread (`67c82896e`, delegated). | MEASURED, idle PC: s29 GPU 46.6/47.3 s to 34.2/34.3 s (17.5 s off), s28 52.7/53.1 to 39.6/39.5 s, CPU folds 5 to 8 % faster, zero cost without highlight groups; pixels identical. [Record](../fusion-perf-2026-11-29/README.md). |
+| Install | Desktop `desktop-12d12ac35e727f88` in place, receiver restarted (status ok). The Pi needs no change. | VERIFIED: `Strehl.exe` hash matches the package manifest. |
+
 ## Owed
 
-- **N11 speed:** about 1.1 to 1.5 s of render per refused group remains in the assembly's
-  arithmetic (stencils, two robustness passes); the owner accepts it or it is optimized
-  before `refused` could be a default. N11's own owed items: the 2026-11-28 harness arm, a
-  field plausibility cap, the clean-stack half-stack difference, a second subject.
-- **Highlight fusion's cost** (P3b): about 60 % of a GPU render on a stack with highlight
-  groups; measured, not optimized.
+- **N11:** the final engine's CPU-fold arms (s29, s28) and the z stack's later render (the
+  owner began playing games; see its record); the desktop option's UI exercise (offscreen
+  screenshot of the Merge panel; unit tests cover the command). N11's own owed items: the
+  2026-11-28 harness arm, a field plausibility cap, the clean-stack half-stack difference,
+  a second subject.
+- **Highlight fusion's cost** (P3b): now about +16 s on the s29 GPU render (34 against
+  18 s); companion uploads and the reference stage remain (its record's last section).
 - **N4** at f/22 does not do what it was for; a less stopped-down sweep (f/11 to f/16) or the
   base band alone are the next trials (its record).
 - **Q47** in the desktop needs the body curve in the edit recipe, and the owner's look.
