@@ -1,5 +1,6 @@
-//! Survey N11 (`STREHL_PIXEL_SHIFT_ASSEMBLY`, default `gated`): assemble a
-//! pixel-shift group from where its members were measured.
+//! Survey N11 (`STREHL_PIXEL_SHIFT_ASSEMBLY`, default `refused` since
+//! 2026-11-29): assemble a pixel-shift group from where its members were
+//! measured.
 //!
 //! The default assembly (`strehl_core::pixel_shift::assemble`) needs the four
 //! canonical CFA parities and members that agree within the gate
@@ -57,11 +58,14 @@
 //!
 //! # Values
 //!
-//! - `gated` (unset, empty; the default): nothing here runs.
+//! - `refused` (unset, empty; the default): only the groups the gate's
+//!   assembly would not assemble (the gate refuses them, a member is
+//!   missing, or the group is not four members); groups that pass are
+//!   assembled as before. The owner's call on 2026-11-29 once its cost came
+//!   down (`experiments/n11-perf-2026-11-29`).
+//! - `gated`: nothing here runs (each refused group folded as its member 1,
+//!   the default until 2026-11-29).
 //! - `measured`: every group of two or more members, passing or not.
-//! - `refused`: only the groups the default would not assemble (the gate
-//!   refuses them, a member is missing, or the group is not four members);
-//!   groups that pass are assembled by the default.
 //! - `negate`: placebo, `measured` with every member's residual reversed.
 //! - `measured-unscaled`: diagnostic, `measured` with every plane gated at
 //!   the stack's model (no per-frame variance scale).
@@ -86,11 +90,11 @@ pub const ENV: &str = "STREHL_PIXEL_SHIFT_ASSEMBLY";
 /// Which groups this assembly takes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
-    /// The default: the gate decides, and this module does nothing.
+    /// The gate decides, and this module does nothing (`gated`).
     Gated,
     /// Every group of two or more members.
     Measured,
-    /// Only the groups the default would not assemble.
+    /// The default: only the groups the gate's assembly would not assemble.
     Refused,
     /// Placebo: `Measured` with the residuals reversed.
     Negate,
@@ -101,13 +105,13 @@ pub enum Mode {
 }
 
 impl Mode {
-    /// Unset, empty or `gated`: [`Mode::Gated`]; `measured`; `refused`;
-    /// `negate`.
+    /// Unset, empty or `refused`: [`Mode::Refused`]; `gated`; `measured`;
+    /// `negate`; `measured-unscaled`.
     pub fn parse(value: Option<&str>) -> Result<Self> {
         match value.map(str::trim) {
-            None | Some("") | Some("gated") => Ok(Self::Gated),
+            None | Some("") | Some("refused") => Ok(Self::Refused),
+            Some("gated") => Ok(Self::Gated),
             Some("measured") => Ok(Self::Measured),
-            Some("refused") => Ok(Self::Refused),
             Some("negate") => Ok(Self::Negate),
             Some("measured-unscaled") => Ok(Self::Unscaled),
             Some(other) => {
@@ -120,7 +124,7 @@ impl Mode {
 
     pub fn from_env() -> Result<Self> {
         match std::env::var(ENV) {
-            Err(std::env::VarError::NotPresent) => Ok(Self::Gated),
+            Err(std::env::VarError::NotPresent) => Ok(Self::Refused),
             Err(e) => Err(e).context(ENV),
             Ok(v) => Self::parse(Some(&v)),
         }
@@ -436,27 +440,32 @@ pub fn placements(
                 && m.buffer_height == first.buffer_height
                 && m.active == first.active
                 && m.levels == first.levels;
-            let shift = [
-                f.offset.0 as f64 + sign * f.residual[0],
-                f.offset.1 as f64 + sign * f.residual[1],
-            ];
-            (f.structure > MEASURED
-                && f.residual.iter().all(|v| v.is_finite())
-                && f.gain.is_finite()
-                && f.gain > 0.0
-                && shift.iter().all(|s| s.abs() <= MAX_SHIFT)
-                && same)
-                .then_some(Placed {
-                    shift,
-                    gain: f.gain,
-                    field: fields.get(k).copied().flatten().map(|mut fl| {
-                        fl.offset = fl.offset.map(|v| sign * v);
-                        fl.a = fl.a.map(|r| r.map(|v| sign * v));
-                        fl
-                    }),
-                })
+            place(f, fields.get(k).copied().flatten(), sign).filter(|_| same)
         })
         .collect()
+}
+
+/// One member's placement from its fit and field, but for the geometry
+/// test [`placements`] adds.
+fn place(f: &MemberFit, field: Option<Field>, sign: f64) -> Option<Placed> {
+    let shift = [
+        f.offset.0 as f64 + sign * f.residual[0],
+        f.offset.1 as f64 + sign * f.residual[1],
+    ];
+    (f.structure > MEASURED
+        && f.residual.iter().all(|v| v.is_finite())
+        && f.gain.is_finite()
+        && f.gain > 0.0
+        && shift.iter().all(|s| s.abs() <= MAX_SHIFT))
+    .then_some(Placed {
+        shift,
+        gain: f.gain,
+        field: field.map(|mut fl| {
+            fl.offset = fl.offset.map(|v| sign * v);
+            fl.a = fl.a.map(|r| r.map(|v| sign * v));
+            fl
+        }),
+    })
 }
 
 /// The regression's settings.
@@ -899,6 +908,7 @@ fn check(
     noise: &NoiseModel,
     params: &Params,
     prior: Option<&[Vec<f32>]>,
+    tile_rows: Option<&[bool]>,
 ) -> Vec<Vec<f32>> {
     let (tx, ty) = (l.w.div_ceil(ROBUST_TILE), l.h.div_ceil(ROBUST_TILE));
     let placed: Vec<usize> = (0..srcs.len()).filter(|&k| srcs[k].is_some()).collect();
@@ -981,6 +991,10 @@ fn check(
         .into_par_iter()
         .map(|tyi| {
             let mut sums = vec![(0f64, 0u32); srcs.len() * tx];
+            // A partial assembly's rows of tiles not wanted: no samples (NaN).
+            if tile_rows.is_some_and(|r| !r[tyi]) {
+                return sums;
+            }
             let (y_lo, y_hi) = (
                 (tyi * ROBUST_TILE) as f64,
                 ((tyi + 1) * ROBUST_TILE).min(l.h) as f64,
@@ -1069,19 +1083,7 @@ fn check(
                             let mut est = [0f32; ROBUST_TILE / 2 + 1];
                             let mut clipped = [false; ROBUST_TILE / 2 + 1];
                             let (est, clipped) = (&mut est[..n], &mut clipped[..n]);
-                            for t in &s.taps {
-                                let i =
-                                    (qy + t.dy) as usize * snap.w2 + ((x_a + t.dx) as usize >> 1);
-                                let src = &snap.g[t.k][i..i + n];
-                                let c = t.c;
-                                for ((e, z), &u) in est.iter_mut().zip(clipped.iter_mut()).zip(src)
-                                {
-                                    let u = f32::from(u) - l.black;
-                                    let ok = u < clip;
-                                    *e += if ok { c * u } else { 0.0 };
-                                    *z |= !ok;
-                                }
-                            }
+                            check_run(&s.taps, snap, (qy, x_a), [l.black, clip], est, clipped);
                             let own = &snap.g[k][row + (x_a as usize >> 1)..][..n];
                             for j in 0..n {
                                 let v = f32::from(own[j]) - l.black;
@@ -1114,6 +1116,63 @@ fn check(
         }
     }
     chi
+}
+
+/// One run of the check's greens of one parity from row `qy`, column `x_a`
+/// on: each site's estimate from the other members, tap by tap in the
+/// stencil's order, and whether a tap read a pinned sample (`k`:
+/// `[black, clip]`).
+#[inline]
+fn check_run(
+    taps: &[Tap],
+    snap: &Snap,
+    at: (isize, isize),
+    k: [f32; 2],
+    est: &mut [f32],
+    clipped: &mut [bool],
+) {
+    #[cfg(target_arch = "x86_64")]
+    if wide() {
+        // SAFETY: the CPU reports the features the copy is compiled for.
+        return unsafe { check_run_wide(taps, snap, at, k, est, clipped) };
+    }
+    check_run_impl(taps, snap, at, k, est, clipped)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f,avx512vl,avx2")]
+unsafe fn check_run_wide(
+    taps: &[Tap],
+    snap: &Snap,
+    at: (isize, isize),
+    k: [f32; 2],
+    est: &mut [f32],
+    clipped: &mut [bool],
+) {
+    check_run_impl(taps, snap, at, k, est, clipped)
+}
+
+#[inline(always)]
+fn check_run_impl(
+    taps: &[Tap],
+    snap: &Snap,
+    (qy, x_a): (isize, isize),
+    [black, clip]: [f32; 2],
+    est: &mut [f32],
+    clipped: &mut [bool],
+) {
+    let n = est.len();
+    for t in taps {
+        let i = (qy + t.dy) as usize * snap.w2 + ((x_a + t.dx) as usize >> 1);
+        let src = &snap.g[t.k][i..i + n];
+        let c = t.c;
+        for ((e, z), &u) in est.iter_mut().zip(clipped.iter_mut()).zip(src) {
+            let u = f32::from(u) - black;
+            let ok = u < clip;
+            *e += if ok { c * u } else { 0.0 };
+            *z |= !ok;
+        }
+    }
 }
 
 /// Robustness weights from the check: per tile, each member's chi over the
@@ -1291,27 +1350,11 @@ pub fn assemble(
     placed: &[Option<Placed>],
     noise: &NoiseModel,
     params: &Params,
+    plan: Option<&RowPlan>,
 ) -> Outcome {
     assert_eq!(placed.len(), members);
     assert!(targets.iter().all(|&t| t < bufs.len()));
-    let srcs: Vec<Option<Src>> = placed
-        .iter()
-        .enumerate()
-        .map(|(k, p)| {
-            if k == 0 {
-                return Some(Src {
-                    shift: [0.0, 0.0],
-                    inv: 1.0,
-                    field: None,
-                });
-            }
-            p.map(|p| Src {
-                shift: p.shift,
-                inv: (1.0 / p.gain) as f32,
-                field: p.field,
-            })
-        })
-        .collect();
+    let srcs = srcs_of(placed);
     let (w, h) = (l.w, l.h);
     let (rtx, rty) = (w.div_ceil(ROBUST_TILE), h.div_ceil(ROBUST_TILE));
     let mut out = Outcome {
@@ -1330,13 +1373,14 @@ pub fn assemble(
     let _slot = AssemblySlot::take();
     let snap = {
         let views: Vec<&[u16]> = bufs.iter().map(|b| &**b).collect();
-        Snap::take(&views[..members], l)
+        Snap::take(&views[..members], l, plan.map(|p| &p.input[..]))
     };
+    let tile_rows = plan.map(|p| &p.tile_rows[..]);
     let grid = {
         if params.robust {
-            let first = check(&snap, &srcs, l, noise, params, None);
+            let first = check(&snap, &srcs, l, noise, params, None, tile_rows);
             let prior = weights_from(&first, &srcs, rtx, rty, false);
-            let chi = check(&snap, &srcs, l, noise, params, Some(&prior));
+            let chi = check(&snap, &srcs, l, noise, params, Some(&prior), tile_rows);
             weights_from(&chi, &srcs, rtx, rty, true)
         } else {
             vec![vec![1f32; rtx * rty]; members]
@@ -1353,19 +1397,8 @@ pub fn assemble(
 
     // Pass B: green into a window of three bands, then red and blue.
     // The largest shift anywhere (a field is extreme at a corner).
-    let corners = [
-        (0.0, 0.0),
-        (w as f64, 0.0),
-        (0.0, h as f64),
-        (w as f64, h as f64),
-    ];
-    let reach = srcs
-        .iter()
-        .flatten()
-        .flat_map(|s| corners.map(|(x, y)| s.at(x, y)))
-        .map(|s| s.shift[0].abs().max(s.shift[1].abs()).ceil() as usize + 3)
-        .max()
-        .unwrap_or(3);
+    let corners = corners(w, h);
+    let reach = largest_shift(&srcs, w, h) + 3;
     // Each member's largest field displacement, for the report.
     out.field_px = srcs
         .iter()
@@ -1440,10 +1473,18 @@ pub fn assemble(
             }));
         }
     }
+    // A partial assembly runs only its plan's strips (each writes the same
+    // values as in a whole one: it reads only the copy, over the plan's rows).
+    let run: Vec<bool> = (0..strips.len())
+        .map(|i| plan.is_none_or(|p| p.strips[i]))
+        .collect();
+    let cache = ctx.block_rows(&run);
     let results: Vec<StripStats> = strips
         .into_par_iter()
         .zip(per_strip)
-        .map(|((s0, s1), outs)| run_strip(&ctx, s0, s1, outs))
+        .enumerate()
+        .filter(|(i, _)| run[*i])
+        .map(|(_, ((s0, s1), outs))| run_strip(&ctx, &cache, s0, s1, outs))
         .collect();
     // The statistics in the order one pass top to bottom adds them.
     let (mut gsq, mut gsites) = (0f64, 0u64);
@@ -1468,6 +1509,233 @@ pub fn assemble(
     out.clipped = clipped;
     out.sites = csites;
     out
+}
+
+/// The members as the assembly reads them (the reference at shift 0, gain 1).
+fn srcs_of(placed: &[Option<Placed>]) -> Vec<Option<Src>> {
+    placed
+        .iter()
+        .enumerate()
+        .map(|(k, p)| {
+            if k == 0 {
+                return Some(Src {
+                    shift: [0.0, 0.0],
+                    inv: 1.0,
+                    field: None,
+                });
+            }
+            p.map(|p| Src {
+                shift: p.shift,
+                inv: (1.0 / p.gain) as f32,
+                field: p.field,
+            })
+        })
+        .collect()
+}
+
+fn corners(w: usize, h: usize) -> [(f64, f64); 4] {
+    [
+        (0.0, 0.0),
+        (w as f64, 0.0),
+        (0.0, h as f64),
+        (w as f64, h as f64),
+    ]
+}
+
+/// The largest shift of any member anywhere in a `w x h` frame, whole
+/// photosites (rounded up).
+fn largest_shift(srcs: &[Option<Src>], w: usize, h: usize) -> usize {
+    srcs.iter()
+        .flatten()
+        .flat_map(|s| corners(w, h).map(|(x, y)| s.at(x, y)))
+        .map(|s| s.shift[0].abs().max(s.shift[1].abs()).ceil() as usize)
+        .max()
+        .unwrap_or(0)
+}
+
+/// What a partial assembly computes, in active rows: the strips it runs,
+/// the rows of robustness tiles its weights need, and the rows of the
+/// members it reads.
+pub struct RowPlan {
+    strips: Vec<bool>,
+    tile_rows: Vec<bool>,
+    input: Vec<bool>,
+}
+
+/// Rows of photosites one strip covers.
+const STRIP_ROWS: usize = STRIP_BANDS * TILE;
+
+impl RowPlan {
+    /// The plan that writes, at every active row `want` marks and the row
+    /// before it, the values a whole assembly writes (`shift`: the members'
+    /// [`largest_shift`]).
+    ///
+    /// A strip reads the green of the bands on either side of its own, and
+    /// the robustness weights at those bands' tile centres (bilinear: two
+    /// rows of tiles); the weights at a tile take the minimum over the 3 x 3
+    /// neighbouring tiles of a check whose second pass reads its first pass's
+    /// weights in the same tile. Every read of the members' samples lies
+    /// within `3 * shift + 16` rows of the band or tile it is for: a stencil
+    /// reaches `shift + 3` rows from its site, the check's relative stencils
+    /// `2 * shift + 3` from a member's photosite, itself `shift` from the
+    /// site (rule: the assembly's `debug_assert` on `TILE`).
+    fn new(w: usize, h: usize, shift: usize, want: &[bool]) -> Self {
+        let _ = w;
+        let bands = h.div_ceil(TILE);
+        let rty = h.div_ceil(ROBUST_TILE);
+        let mut strips = vec![false; bands.div_ceil(STRIP_BANDS)];
+        for (y, _) in want
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| **v)
+            .take_while(|(y, _)| *y < h)
+        {
+            strips[y / STRIP_ROWS] = true;
+            if y > 0 {
+                strips[(y - 1) / STRIP_ROWS] = true;
+            }
+        }
+        let mut grid = vec![false; rty];
+        for (s, _) in strips.iter().enumerate().filter(|(_, v)| **v) {
+            let (b0, b1) = (s * STRIP_BANDS, ((s + 1) * STRIP_BANDS).min(bands));
+            for band in b0.saturating_sub(1)..(b1 + 1).min(bands) {
+                let cy = (band * TILE + TILE / 2) as f64;
+                let v = (cy / ROBUST_TILE as f64 - 0.5).clamp(0.0, (rty - 1) as f64);
+                let t = v.floor() as usize;
+                grid[t] = true;
+                grid[(t + 1).min(rty - 1)] = true;
+            }
+        }
+        let tile_rows: Vec<bool> = (0..rty)
+            .map(|t| {
+                grid[t.saturating_sub(1)..(t + 2).min(rty)]
+                    .iter()
+                    .any(|v| *v)
+            })
+            .collect();
+        let margin = (3 * shift + 16) as isize;
+        let mut input = vec![false; h];
+        let mut mark = |a: isize, b: isize| {
+            for y in (a - margin).max(0)..(b + margin).min(h as isize) {
+                input[y as usize] = true;
+            }
+        };
+        for (s, _) in strips.iter().enumerate().filter(|(_, v)| **v) {
+            let (b0, b1) = (s * STRIP_BANDS, ((s + 1) * STRIP_BANDS).min(bands));
+            mark(
+                (b0.saturating_sub(1) * TILE) as isize,
+                ((b1 + 1) * TILE) as isize,
+            );
+        }
+        for (t, _) in tile_rows.iter().enumerate().filter(|(_, v)| **v) {
+            mark((t * ROBUST_TILE) as isize, ((t + 1) * ROBUST_TILE) as isize);
+        }
+        Self {
+            strips,
+            tile_rows,
+            input,
+        }
+    }
+
+    /// Active rows `0..=h` at which the virtual group the plan writes holds a
+    /// whole assembly's values in every member, given the rows `decoded` in
+    /// every input: virtual member 1 (and any member at row offset 0) is
+    /// written at its strips' rows, the members at row offset 1 one row lower;
+    /// a row no assembly writes keeps its decoded samples.
+    fn exact_rows(&self, h: usize, decoded: impl Fn(usize) -> bool) -> Vec<bool> {
+        let run = |y: usize| y < h && self.strips[y / STRIP_ROWS];
+        (0..=h)
+            .map(|y| {
+                let zero = if y < h { run(y) } else { decoded(y) };
+                let one = if y == 0 { decoded(0) } else { run(y - 1) };
+                zero && one
+            })
+            .collect()
+    }
+}
+
+/// The input rows (one flag per buffer row) a partial assembly of `first`'s
+/// group needs for the buffer rows `want`, from the members' fits and
+/// fields alone (so before the members are decoded), and the plan.
+pub fn row_plan(
+    first: &strehl_raw::Frame,
+    fits: &[MemberFit],
+    fields: &[Option<Field>],
+    sign: f64,
+    want: &[bool],
+) -> (RowPlan, Vec<bool>) {
+    let l = Layout::of(first);
+    // The members as `placements` places them, but for the geometry test
+    // (a member it refuses there is not read at all).
+    let placed: Vec<Option<Placed>> = std::iter::once(None)
+        .chain(
+            fits.iter()
+                .enumerate()
+                .map(|(k, f)| place(f, fields.get(k).copied().flatten(), sign)),
+        )
+        .collect();
+    let shift = largest_shift(&srcs_of(&placed), l.w, l.h);
+    let active: Vec<bool> = (0..l.h)
+        .map(|y| want.get(l.ay + y).copied().unwrap_or(false))
+        .collect();
+    let plan = RowPlan::new(l.w, l.h, shift, &active);
+    // Rows outside the active area are not read by the assembly; those
+    // wanted are decoded as they are.
+    let mut buffer: Vec<bool> = (0..want.len().max(l.buffer_height))
+        .map(|b| want.get(b).copied().unwrap_or(false) && (b < l.ay || b >= l.ay + l.h))
+        .collect();
+    for (y, v) in plan.input.iter().enumerate() {
+        buffer[l.ay + y] = *v;
+    }
+    (plan, buffer)
+}
+
+/// [`assemble_group`] over only what `plan` covers ([`row_plan`]): the
+/// virtual group's values equal the whole assembly's at the buffer rows the
+/// returned flags mark (`decoded`: the buffer rows every input holds). The
+/// outcome's statistics are of the plan's strips only and are not the
+/// frame's; nothing is reported or recorded.
+#[allow(clippy::too_many_arguments)]
+pub fn assemble_group_rows(
+    first: &mut strehl_raw::Frame,
+    members: Vec<strehl_raw::Frame>,
+    fits: &[MemberFit],
+    fields: &[Option<Field>],
+    sign: f64,
+    noise: &NoiseModel,
+    params: &Params,
+    plan: &RowPlan,
+    decoded: &[bool],
+) -> Result<([strehl_raw::Frame; 3], Vec<bool>), Vec<strehl_raw::Frame>> {
+    if members.len() != 3 {
+        return Err(members);
+    }
+    let l = Layout::of(first);
+    let held = |b: usize| decoded.get(b).copied().unwrap_or(false);
+    if (0..l.h).any(|y| plan.input[y] && !held(l.ay + y)) {
+        return Err(members);
+    }
+    let (_, three, _) = assemble_group_with(
+        first,
+        members,
+        fits,
+        fields,
+        sign,
+        noise,
+        params,
+        Some(plan),
+    )?;
+    let exact = plan.exact_rows(l.h, |y| held(l.ay + y));
+    let valid = (0..decoded.len())
+        .map(|b| {
+            held(b)
+                && match b.checked_sub(l.ay) {
+                    Some(y) if y <= l.h => exact[y],
+                    _ => true,
+                }
+        })
+        .collect();
+    Ok((three, valid))
 }
 
 /// Bands per strip: one block row, so a strip builds the block stencils of
@@ -1517,15 +1785,28 @@ struct Snap {
 }
 
 impl Snap {
-    fn take(views: &[&[u16]], l: &Layout) -> Self {
+    /// The members' copy, of the active rows `rows` marks (`None`: every
+    /// row; the others are left zero and must not be read).
+    fn take(views: &[&[u16]], l: &Layout, rows: Option<&[bool]>) -> Self {
         let w2 = l.w.div_ceil(2);
         let split = |v: &[u16]| -> (Vec<u16>, Vec<u16>) {
             let mut g = vec![0u16; l.h * w2];
             let mut c = vec![0u16; l.h * w2];
-            g.par_chunks_mut(w2)
-                .zip(c.par_chunks_mut(w2))
+            // Blocks of 64 rows a task, rows in turn within one.
+            const ROWS: usize = 64;
+            g.par_chunks_mut(w2 * ROWS)
+                .zip(c.par_chunks_mut(w2 * ROWS))
                 .enumerate()
+                .flat_map_iter(|(b, (gb, cb))| {
+                    gb.chunks_mut(w2)
+                        .zip(cb.chunks_mut(w2))
+                        .enumerate()
+                        .map(move |(r, rows)| (b * ROWS + r, rows))
+                })
                 .for_each(|(y, (gr, cr))| {
+                    if rows.is_some_and(|r| !r[y]) {
+                        return;
+                    }
                     let i0 = l.index(0, y as isize);
                     let row = &v[i0..i0 + l.w];
                     // Row parity decides which column parity is green.
@@ -1595,12 +1876,20 @@ impl Ctx<'_> {
             .collect()
     }
 
-    fn need(&self, cache: &mut HashMap<usize, Vec<BlockSet>>, band: usize) {
-        let row = band * TILE / BLOCK;
-        if !cache.contains_key(&row) {
-            cache.retain(|r, _| *r + 1 >= row);
-            cache.insert(row, self.block_row(row));
-        }
+    /// Every block row's stencils the strips `run` (flags per strip) read:
+    /// each strip's own, the one above (its first band's green window) and
+    /// the one below (its last band's). Each built once, side by side.
+    fn block_rows(&self, run: &[bool]) -> HashMap<usize, Vec<BlockSet>> {
+        let last = (self.bands - 1) * TILE / BLOCK;
+        let mut rows: Vec<usize> = (0..run.len())
+            .filter(|&s| run[s])
+            .flat_map(|s| s.saturating_sub(1)..=(s + 1).min(last))
+            .collect();
+        rows.sort_unstable();
+        rows.dedup();
+        rows.into_par_iter()
+            .map(|r| (r, self.block_row(r)))
+            .collect()
     }
 
     /// The tiles of band row `y0` grouped as their stencils allow: a whole
@@ -1663,33 +1952,30 @@ impl Ctx<'_> {
         }
     }
 
-    /// Green over band `band`'s rows (`TILE * w`, NaN past the frame), the
-    /// sum of its sites' `sum c^2` and their count.
+    /// Green over band `band`'s rows into `dst` (`TILE * w`, NaN past the
+    /// frame), and the sum of its sites' `sum c^2` and their count.
     fn green_band(
         &self,
         cache: &HashMap<usize, Vec<BlockSet>>,
         band: usize,
-    ) -> (Vec<f32>, f64, u64) {
+        dst: &mut [f32],
+    ) -> (f64, u64) {
         let l = self.l;
         let (w, h) = (l.w, l.h);
         let y0 = band * TILE;
         let rows = TILE.min(h - y0);
-        type Part = (usize, usize, Vec<f32>, Vec<(f64, u64)>);
-        let parts: Vec<Part> = self
-            .regions(y0)
-            .into_par_iter()
-            .map(|(x0, cols, wts)| {
-                let st = self.region_stencils(cache, 1, x0, y0, &wts);
-                let inner = wts.is_none() || self.interior(x0, y0);
-                let (vals, tiles) = self.green_region(&st, x0, cols, y0, rows, inner);
-                (x0, cols, vals, tiles)
-            })
-            .collect();
-        let mut rowsv = vec![f32::NAN; TILE * w];
+        dst.fill(f32::NAN);
         let (mut sq, mut sites) = (0f64, 0u64);
-        for (x0, cols, vals, tiles) in parts {
+        // Region by region in turn: the strips are the parallel unit (finer
+        // tasks cost several times the work in scheduling and fresh
+        // buffers: 7.5 CPU-seconds an assembly on 32 threads against 2.0 on
+        // one, MEASURED 2026-11-29).
+        for (x0, cols, wts) in self.regions(y0) {
+            let st = self.region_stencils(cache, 1, x0, y0, &wts);
+            let inner = wts.is_none() || self.interior(x0, y0);
+            let (vals, tiles) = self.green_region(&st, x0, cols, y0, rows, inner);
             for yy in 0..rows {
-                rowsv[yy * w + x0..yy * w + x0 + cols]
+                dst[yy * w + x0..yy * w + x0 + cols]
                     .copy_from_slice(&vals[yy * cols..(yy + 1) * cols]);
             }
             for (s, n) in tiles {
@@ -1697,13 +1983,45 @@ impl Ctx<'_> {
                 sites += n;
             }
         }
-        (rowsv, sq, sites)
+        (sq, sites)
     }
 
     /// Green over one region (`rows x cols` from `(x0, y0)`), and per tile of
     /// it, in order, its sites' `sum c^2` and count (each tile summed from
     /// zero, row by row, as one tile at a time sums it).
     fn green_region(
+        &self,
+        st: &[Stencil; 4],
+        x0: usize,
+        cols: usize,
+        y0: usize,
+        rows: usize,
+        inner: bool,
+    ) -> (Vec<f32>, Vec<(f64, u64)>) {
+        #[cfg(target_arch = "x86_64")]
+        if wide() {
+            // SAFETY: the CPU reports the features the copy is compiled for.
+            return unsafe { self.green_region_wide(st, x0, cols, y0, rows, inner) };
+        }
+        self.green_region_impl(st, x0, cols, y0, rows, inner)
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx512f,avx512vl,avx2")]
+    unsafe fn green_region_wide(
+        &self,
+        st: &[Stencil; 4],
+        x0: usize,
+        cols: usize,
+        y0: usize,
+        rows: usize,
+        inner: bool,
+    ) -> (Vec<f32>, Vec<(f64, u64)>) {
+        self.green_region_impl(st, x0, cols, y0, rows, inner)
+    }
+
+    #[inline(always)]
+    fn green_region_impl(
         &self,
         st: &[Stencil; 4],
         x0: usize,
@@ -1812,6 +2130,7 @@ struct DPlane {
 /// `outs[j].0`) as soon as it is done.
 fn run_strip(
     ctx: &Ctx<'_>,
+    cache: &HashMap<usize, Vec<BlockSet>>,
     s0: usize,
     s1: usize,
     mut outs: [(usize, &mut [u16]); 4],
@@ -1821,13 +2140,14 @@ fn run_strip(
     let srcs = ctx.srcs;
     let clip = ctx.clip;
     let w2 = ctx.snap.w2;
-    let mut cache: HashMap<usize, Vec<BlockSet>> = HashMap::new();
     let mut stats = StripStats {
         green: Vec::new(),
         colour: Vec::new(),
     };
     // Window slot `i` holds band `b - 1 + i` while band `b` is done.
     let mut gwin = vec![f32::NAN; 3 * TILE * w];
+    // Each member's colour-difference buffers, reused band to band.
+    let mut spare: Vec<(Vec<f32>, Vec<f32>)> = vec![Default::default(); srcs.len()];
     for (slot, band) in [
         (0usize, s0.checked_sub(1)),
         (1, Some(s0)),
@@ -1836,9 +2156,11 @@ fn run_strip(
         let Some(band) = band.filter(|b| *b < ctx.bands) else {
             continue;
         };
-        ctx.need(&mut cache, band);
-        let (rows, sq, n) = ctx.green_band(&cache, band);
-        gwin[slot * TILE * w..(slot + 1) * TILE * w].copy_from_slice(&rows);
+        let (sq, n) = ctx.green_band(
+            cache,
+            band,
+            &mut gwin[slot * TILE * w..(slot + 1) * TILE * w],
+        );
         if band >= s0 && band < s1 {
             stats.green.push((sq, n));
         }
@@ -1849,9 +2171,7 @@ fn run_strip(
         if b > s0 {
             gwin.copy_within(TILE * w.., 0);
             if b + 1 < ctx.bands {
-                ctx.need(&mut cache, b + 1);
-                let (r, sq, n) = ctx.green_band(&cache, b + 1);
-                gwin[2 * TILE * w..].copy_from_slice(&r);
+                let (sq, n) = ctx.green_band(cache, b + 1, &mut gwin[2 * TILE * w..]);
                 if b + 1 < s1 {
                     stats.green.push((sq, n));
                 }
@@ -1876,9 +2196,10 @@ fn run_strip(
         // white-balanced. A pinned sample is NaN in both; a pinned green
         // makes only the difference NaN.
         let dplanes: Vec<Option<DPlane>> = srcs
-            .par_iter()
+            .iter()
+            .zip(std::mem::take(&mut spare))
             .enumerate()
-            .map(|(k, s)| {
+            .map(|(k, (s, (mut d, mut p)))| {
                 let s = (*s)?;
                 let ys = [0.0, w as f64]
                     .map(|x| [y0 as f64, (y0 + rows) as f64].map(|y| s.at(x, y).shift[1]));
@@ -1891,10 +2212,13 @@ fn run_strip(
                 let qa = (y0 as isize + lo.floor() as isize - 3).clamp(0, h as isize - 1);
                 let qb = ((y0 + rows) as isize + hi.floor() as isize + 3).clamp(0, h as isize - 1);
                 let n = (qb - qa + 1) as usize;
-                let mut d = vec![f32::NAN; n * w2];
-                let mut p = vec![f32::NAN; n * w2];
-                d.par_chunks_mut(w2)
-                    .zip(p.par_chunks_mut(w2))
+                // The previous band's buffers, refilled (no fresh pages).
+                d.clear();
+                d.resize(n * w2, f32::NAN);
+                p.clear();
+                p.resize(n * w2, f32::NAN);
+                d.chunks_mut(w2)
+                    .zip(p.chunks_mut(w2))
                     .enumerate()
                     .for_each(|(r, (drow, prow))| {
                         let qy = qa + r as isize;
@@ -1933,20 +2257,13 @@ fn run_strip(
                                 let r1 = &gwin[base + w..base + w + 2 * n];
                                 let src = &crow[i0..i0 + n];
                                 let (dd, pp) = (&mut drow[i0..i0 + n], &mut prow[i0..i0 + n]);
-                                for (((dv, pv), &raw), (a, b)) in
-                                    dd.iter_mut().zip(pp.iter_mut()).zip(src).zip(
-                                        r0.as_chunks::<2>().0.iter().zip(r1.as_chunks::<2>().0),
-                                    )
-                                {
-                                    let v = f32::from(raw) - l.black;
-                                    let top = a[0] * (1.0 - fx) + a[1] * fx;
-                                    let bottom = b[0] * (1.0 - fx) + b[1] * fx;
-                                    let g = top * (1.0 - fy2) + bottom * fy2;
-                                    let plain = wbc * v * s.inv;
-                                    let ok = v < clip;
-                                    *dv = if ok { plain - g } else { f32::NAN };
-                                    *pv = if ok { plain } else { f32::NAN };
-                                }
+                                dplane_run(
+                                    dd,
+                                    pp,
+                                    src,
+                                    (r0, r1),
+                                    [l.black, fx, fy2, wbc, s.inv, clip],
+                                );
                                 qx = last + 2;
                                 continue;
                             }
@@ -1984,8 +2301,6 @@ fn run_strip(
                 Some(DPlane { qa, rows: n, d, p })
             })
             .collect();
-        ctx.need(&mut cache, b);
-        let cache = &cache;
         let gw = GWin {
             g: &gwin,
             wrow_lo,
@@ -1995,7 +2310,7 @@ fn run_strip(
         type Part = (usize, usize, [Vec<u16>; 4], Vec<ColourStats>);
         let parts: Vec<Part> = ctx
             .regions(y0)
-            .into_par_iter()
+            .into_iter()
             .map(|(x0, cols, wts)| {
                 let rs = ctx.region_stencils(cache, 0, x0, y0, &wts);
                 let bs = ctx.region_stencils(cache, 2, x0, y0, &wts);
@@ -2018,8 +2333,63 @@ fn run_strip(
             band_stats.extend(st);
         }
         stats.colour.push(band_stats);
+        spare = dplanes
+            .into_iter()
+            .map(|o| o.map_or_else(Default::default, |dp| (dp.d, dp.p)))
+            .collect();
     }
     stats
+}
+
+/// One block segment of a member's colour differences and plain colours
+/// away from every edge: each red or blue photosite less the green
+/// interpolated (bilinear, fractions `fx`, `fy`) from the window rows
+/// `r0`, `r1` at its scene point. `k` is `[black, fx, fy, wb, inv, clip]`.
+#[inline]
+fn dplane_run(dd: &mut [f32], pp: &mut [f32], src: &[u16], r: (&[f32], &[f32]), k: [f32; 6]) {
+    #[cfg(target_arch = "x86_64")]
+    if wide() {
+        // SAFETY: the CPU reports the features the copy is compiled for.
+        return unsafe { dplane_run_wide(dd, pp, src, r, k) };
+    }
+    dplane_run_impl(dd, pp, src, r, k)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f,avx512vl,avx2")]
+unsafe fn dplane_run_wide(
+    dd: &mut [f32],
+    pp: &mut [f32],
+    src: &[u16],
+    r: (&[f32], &[f32]),
+    k: [f32; 6],
+) {
+    dplane_run_impl(dd, pp, src, r, k)
+}
+
+#[inline(always)]
+fn dplane_run_impl(
+    dd: &mut [f32],
+    pp: &mut [f32],
+    src: &[u16],
+    (r0, r1): (&[f32], &[f32]),
+    [black, fx, fy2, wbc, inv, clip]: [f32; 6],
+) {
+    for (((dv, pv), &raw), (a, b)) in dd
+        .iter_mut()
+        .zip(pp.iter_mut())
+        .zip(src)
+        .zip(r0.as_chunks::<2>().0.iter().zip(r1.as_chunks::<2>().0))
+    {
+        let v = f32::from(raw) - black;
+        let top = a[0] * (1.0 - fx) + a[1] * fx;
+        let bottom = b[0] * (1.0 - fx) + b[1] * fx;
+        let g = top * (1.0 - fy2) + bottom * fy2;
+        let plain = wbc * v * inv;
+        let ok = v < clip;
+        *dv = if ok { plain - g } else { f32::NAN };
+        *pv = if ok { plain } else { f32::NAN };
+    }
 }
 
 /// Whether `l`'s buffer has the one photosite of margin right of and below
@@ -2046,13 +2416,29 @@ pub fn frame_like(first: &mut strehl_raw::Frame, data: Vec<u16>) -> strehl_raw::
 /// lacks the margin; nothing is changed then.
 pub fn assemble_group(
     first: &mut strehl_raw::Frame,
-    mut members: Vec<strehl_raw::Frame>,
+    members: Vec<strehl_raw::Frame>,
     fits: &[MemberFit],
     fields: &[Option<Field>],
     sign: f64,
     noise: &NoiseModel,
     params: &Params,
 ) -> Result<(Outcome, [strehl_raw::Frame; 3], Vec<strehl_raw::Frame>), Vec<strehl_raw::Frame>> {
+    assemble_group_with(first, members, fits, fields, sign, noise, params, None)
+}
+
+type Assembled = (Outcome, [strehl_raw::Frame; 3], Vec<strehl_raw::Frame>);
+
+#[allow(clippy::too_many_arguments)]
+fn assemble_group_with(
+    first: &mut strehl_raw::Frame,
+    mut members: Vec<strehl_raw::Frame>,
+    fits: &[MemberFit],
+    fields: &[Option<Field>],
+    sign: f64,
+    noise: &NoiseModel,
+    params: &Params,
+    plan: Option<&RowPlan>,
+) -> Result<Assembled, Vec<strehl_raw::Frame>> {
     let l = Layout::of(first);
     let placed_members = placements(fits, fields, first, &members, sign);
     if !fits_buffer(&l) || !placed_members.iter().any(Option::is_some) {
@@ -2074,7 +2460,7 @@ pub fn assemble_group(
             bufs.push(&mut e[..]);
         }
         let targets = std::array::from_fn(|j| if j < n { j } else { n + (j - n) });
-        assemble(&mut bufs, n, targets, &l, &placed, noise, params)
+        assemble(&mut bufs, n, targets, &l, &placed, noise, params, plan)
     };
     let mut rest: Vec<strehl_raw::Frame> = if members.len() > 3 {
         members.split_off(3)
@@ -2573,13 +2959,14 @@ mod tests {
     }
 
     #[test]
-    fn the_switch_parses_and_defaults_to_the_gate() {
-        assert_eq!(Mode::parse(None).unwrap(), Mode::Gated);
-        for v in ["", " ", "gated"] {
-            assert_eq!(Mode::parse(Some(v)).unwrap(), Mode::Gated, "{v:?}");
+    fn the_switch_parses_and_defaults_to_refused() {
+        assert_eq!(Mode::parse(None).unwrap(), Mode::Refused);
+        for v in ["", " ", "refused", " refused "] {
+            assert_eq!(Mode::parse(Some(v)).unwrap(), Mode::Refused, "{v:?}");
         }
+        assert_eq!(Mode::parse(Some("gated")).unwrap(), Mode::Gated);
+        assert_eq!(Mode::parse(Some(" gated ")).unwrap(), Mode::Gated);
         assert_eq!(Mode::parse(Some("measured")).unwrap(), Mode::Measured);
-        assert_eq!(Mode::parse(Some(" refused ")).unwrap(), Mode::Refused);
         assert_eq!(Mode::parse(Some("negate")).unwrap(), Mode::Negate);
         assert_eq!(
             Mode::parse(Some("measured-unscaled")).unwrap(),
@@ -2593,7 +2980,7 @@ mod tests {
         assert!(!Mode::Gated.active() && Mode::Refused.active());
         assert!(Mode::Measured.takes_passing() && !Mode::Refused.takes_passing());
         assert_eq!(Mode::Negate.sign(), -1.0);
-        // Off, no frame has a recorded scale (and no lock is taken).
+        // A frame nothing assembled has no recorded scale.
         assert_eq!(recorded_scale(3), None);
     }
 
@@ -2787,6 +3174,126 @@ mod tests {
     /// 3 photosites over a patch (local motion). Unweighted it ghosts; the
     /// robustness weight refuses the member there and keeps the error near
     /// a group without it.
+    #[test]
+    fn the_fast_round_is_the_reference_round() {
+        let top = f32::from(CONTAINER_MAX_DN - 3);
+        let special = [
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            0.0,
+            -0.0,
+            0.5,
+            -0.5,
+            1.5,
+            2.5,
+            -1.0,
+            -1.5,
+            top,
+            top + 0.5,
+            top + 1.0,
+            top + 1.5,
+            2.0 * top + 0.5,
+            2.0 * top + 1.0,
+            f32::MAX,
+            f32::MIN,
+            f32::MIN_POSITIVE,
+            0.499_999_97,
+            65_535.5,
+            2.147_483_6e9,
+            -2.147_483_6e9,
+        ];
+        let sweep = (0..u32::MAX / 997).map(|k| f32::from_bits(k * 997));
+        let near = (-200_000i32..200_000).map(|k| k as f32 * 0.25);
+        for x in special.into_iter().chain(sweep).chain(near) {
+            for t in [top, 2.0 * top] {
+                assert_eq!(
+                    round_clamp_fast(x, t).to_bits(),
+                    round_clamp_ref(x, t).to_bits(),
+                    "{x:e} top {t}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_partial_assembly_writes_the_whole_ones_values_where_it_says() {
+        // A swayed group with a member that moved in places (weights under 1
+        // near the patch, so the check's restriction matters) and a field.
+        let scene = Scene::new(61, 1.2);
+        let patch = [40usize, 120, 60, 30];
+        let mut frames = group(&scene, &SWAY, 611);
+        frames[3] = member(&scene, SWAY[2], 1.0, 613, Some((patch, [2.5, 0.5])));
+        let field = Field {
+            centre: [AW as f64 / 2.0, AH as f64 / 2.0],
+            a: [[0.001, -0.002], [0.002, 0.001]],
+            offset: [0.0, 0.0],
+        };
+        let fields = [None, Some(field), None];
+        let fits = fits_for(&SWAY);
+        let noise = synthetic_noise();
+        let mut whole = frames[0].clone();
+        let (_, whole3, _) = assemble_group(
+            &mut whole,
+            frames[1..].to_vec(),
+            &fits,
+            &fields,
+            1.0,
+            &noise,
+            &PARAMS,
+        )
+        .unwrap_or_else(|_| panic!("nothing placed"));
+        let bh = frames[0].buffer_height;
+        let mut partial_rows_seen = 0;
+        for (lo, hi) in [
+            (OY + 150, OY + 156),
+            (OY + 140, OY + 142),
+            (OY + 2, OY + 5),
+            (OY + 127, OY + 129),
+            (0, bh),
+        ] {
+            let want: Vec<bool> = (0..bh).map(|b| b >= lo && b < hi).collect();
+            let (plan, input) = row_plan(&frames[0], &fits, &fields, 1.0, &want);
+            // Every row the plan does not read is garbage, as after a
+            // row-range decode.
+            let mut inputs: Vec<strehl_raw::Frame> = frames.clone();
+            for f in &mut inputs {
+                for (b, keep) in input.iter().enumerate() {
+                    if !keep {
+                        f.data[b * f.stride..(b + 1) * f.stride].fill(65535);
+                    }
+                }
+            }
+            let mut first = inputs.remove(0);
+            let (three, valid) = assemble_group_rows(
+                &mut first, inputs, &fits, &fields, 1.0, &noise, &PARAMS, &plan, &input,
+            )
+            .unwrap_or_else(|_| panic!("refused"));
+            for b in lo..hi {
+                assert!(
+                    valid[b] || b < OY || b > OY + AH,
+                    "row {b} of {lo}..{hi} not exact"
+                );
+            }
+            for (b, ok) in valid.iter().enumerate() {
+                if !ok {
+                    continue;
+                }
+                let row = b * first.stride..(b + 1) * first.stride;
+                assert_eq!(first.data[row.clone()], whole.data[row.clone()], "row {b}");
+                for (m, w) in three.iter().zip(&whole3) {
+                    assert_eq!(m.data[row.clone()], w.data[row.clone()], "row {b}");
+                }
+            }
+            if plan.input.iter().any(|v| !v) && plan.strips.iter().any(|v| !v) {
+                partial_rows_seen += 1;
+            }
+        }
+        // The narrow windows left active rows unread and strips unrun (the
+        // test exercised a partial plan, not only a whole one).
+        assert!(partial_rows_seen >= 2, "{partial_rows_seen}");
+    }
+
     #[test]
     fn a_member_that_moved_in_places_is_refused_there() {
         let scene = Scene::new(29, 1.4);
@@ -3053,11 +3560,89 @@ impl GWin<'_> {
 /// Per tile of a colour region: red's and blue's `sum c^2`, sites, clipped.
 type ColourStats = (f64, f64, u64, u64);
 
+/// `x.round().clamp(0, top)` (half away from zero; NaN to 0), as the
+/// encode first wrote it ([`round_clamp_fast`] is the same value).
+#[cfg(test)]
+fn round_clamp_ref(x: f32, top: f32) -> f32 {
+    // `trunc` through an integer: the same value below 2^31; anything
+    // larger clamps to `top` either way.
+    let t = (x as i32) as f32;
+    let r = if x - t >= 0.5 { t + 1.0 } else { t };
+    r.clamp(0.0, top)
+}
+
+/// [`round_clamp_ref`] without the saturating conversions, so it vectorizes
+/// to plain instructions: the input is first held to `-1..=top + 1` (NaN
+/// to -1), where every value rounds and clamps as before (above `top + 1`
+/// and at it the result is `top`; below -1 and at it, 0), and that range
+/// converts to an integer exactly.
+#[inline(always)]
+fn round_clamp_fast(x: f32, top: f32) -> f32 {
+    let x = x.max(-1.0).min(top + 1.0);
+    // SAFETY: `x` is finite and within `-1..=top + 1` (`top` under 2^24).
+    let t = unsafe { x.to_int_unchecked::<i32>() } as f32;
+    let r = if x - t >= 0.5 { t + 1.0 } else { t };
+    r.clamp(0.0, top)
+}
+
+/// Whether the per-site loops run in their AVX-512 copies
+/// (`strehl_core::align::wide_vectors`, `STREHL_NO_WIDE_VECTORS`): each
+/// site's arithmetic is the same operations in the same order whatever the
+/// vector width (no lane combines with another, and nothing is fused), so
+/// both copies write the same bits.
+#[inline]
+fn wide() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        strehl_core::align::wide_vectors()
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
+
 /// Red and blue over one region (`rows x cols` from `(x0, y0)`), sharing
 /// stencils `rs` and `bs`, encoded with green into the four virtual
 /// members' values, and per tile of it, in order, its statistics.
 #[allow(clippy::too_many_arguments)]
 fn colour_region(
+    ctx: &Ctx<'_>,
+    dplanes: &[Option<DPlane>],
+    gwin: &GWin<'_>,
+    rs: &[Stencil; 4],
+    bs: &[Stencil; 4],
+    cx: (usize, usize),
+    cy: (usize, usize),
+    inner: bool,
+) -> ([Vec<u16>; 4], Vec<ColourStats>) {
+    #[cfg(target_arch = "x86_64")]
+    if wide() {
+        // SAFETY: the CPU reports the features the copy is compiled for.
+        return unsafe { colour_region_wide(ctx, dplanes, gwin, rs, bs, cx, cy, inner) };
+    }
+    colour_region_impl(ctx, dplanes, gwin, rs, bs, cx, cy, inner)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx512f,avx512vl,avx2")]
+#[allow(clippy::too_many_arguments)]
+unsafe fn colour_region_wide(
+    ctx: &Ctx<'_>,
+    dplanes: &[Option<DPlane>],
+    gwin: &GWin<'_>,
+    rs: &[Stencil; 4],
+    bs: &[Stencil; 4],
+    cx: (usize, usize),
+    cy: (usize, usize),
+    inner: bool,
+) -> ([Vec<u16>; 4], Vec<ColourStats>) {
+    colour_region_impl(ctx, dplanes, gwin, rs, bs, cx, cy, inner)
+}
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+fn colour_region_impl(
     ctx: &Ctx<'_>,
     dplanes: &[Option<DPlane>],
     gwin: &GWin<'_>,
@@ -3188,14 +3773,13 @@ fn colour_region(
     // for a value at or above zero, rounding half away from zero is the
     // truncation plus one where the fraction is at least a half (exact in
     // this range); below zero any result clamps to zero, as the round's.
-    #[inline]
-    fn round_clamp(x: f32, top: f32) -> f32 {
-        // `trunc` through an integer: one instruction on the baseline
-        // x86-64 target (`f32::trunc` is a library call there), the same
-        // value below 2^31; anything larger clamps to `top` either way.
-        let t = (x as i32) as f32;
-        let r = if x - t >= 0.5 { t + 1.0 } else { t };
-        r.clamp(0.0, top)
+    use round_clamp_fast as round_clamp;
+    // The result is a whole number in `0..=top`: its integer, unchecked.
+    #[inline(always)]
+    fn int(v: f32) -> i32 {
+        // SAFETY: `round_clamp_fast` returns a finite whole number in
+        // `0..=top` (at most 2^17 here), which an i32 holds.
+        unsafe { v.to_int_unchecked::<i32>() }
     }
     // Which value each virtual member takes at a site, by the site's row
     // and column parity: red, blue, or the first or second green half.
@@ -3225,18 +3809,18 @@ fn colour_region(
         let py = (y0 + yy) % 2;
         let row = yy * cols..(yy + 1) * cols;
         for (e, &r) in er.iter_mut().zip(&red[row.clone()]) {
-            let v = round_clamp(black + r / wbr, top) as i32 as u16;
+            let v = int(round_clamp(black + r / wbr, top)) as u16;
             *e = if r.is_nan() { clip_u16 } else { v };
         }
         for (e, &b) in eb.iter_mut().zip(&blue[row.clone()]) {
-            let v = round_clamp(black + b / wbb, top) as i32 as u16;
+            let v = int(round_clamp(black + b / wbb, top)) as u16;
             *e = if b.is_nan() { clip_u16 } else { v };
         }
         // Green over its two virtual samples, keeping half a DN in their
         // mean.
         for ((a, z), &g) in ga.iter_mut().zip(gb.iter_mut()).zip(&greens[row.clone()]) {
             let gr = g / wbg;
-            let twice = round_clamp(2.0 * (black + gr), 2.0 * top) as i32 as u32;
+            let twice = int(round_clamp(2.0 * (black + gr), 2.0 * top)) as u32;
             let nan = gr.is_nan();
             *a = if nan { clip_u16 } else { (twice / 2) as u16 };
             *z = if nan {

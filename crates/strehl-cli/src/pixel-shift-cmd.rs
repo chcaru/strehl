@@ -1853,7 +1853,7 @@ impl StackGroups {
             .unwrap_or_default()
     }
 
-    /// The banner's N11 line (empty with the switch at its default).
+    /// The banner's N11 line (empty at `gated`).
     fn assembly_line(&self) -> String {
         use crate::measured_assembly::{ENV, Mode};
         let which = match self.assembly {
@@ -2021,7 +2021,8 @@ impl StackGroups {
                 frame, members, &fits, &fields, sign, noise, &params,
             )
         };
-        // The shared pool, as the fields above.
+        // The shared pool, as the fields above (each decoder on its own
+        // thread was no faster: 71 s against 68 s on the 2026-11-29 wing).
         let _ = serial;
         let done = run();
         let (outcome, three, _rest) = match done {
@@ -2077,6 +2078,128 @@ impl StackGroups {
         };
         let m = measured_groups().lock().unwrap().get(&key).cloned();
         m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
+    }
+
+    /// N11 for a consumer of only some rows (the optical restoration's
+    /// reference tiles, `strehl_raw::decode_rows`): frame `index`'s
+    /// four-shot group, already assembled from measured positions in this
+    /// process (its fields known, its plane's noise scale recorded), rebuilt
+    /// over only the strips those rows need and its four files decoded over
+    /// only the rows that reads (`measured_assembly::row_plan`). Returns
+    /// member 1 rebuilt and the buffer rows at which it and the parked
+    /// virtual group hold the whole assembly's values; `None` when the frame
+    /// must be decoded whole instead (any other group, a row the partial
+    /// decode could not give).
+    pub fn assemble_measured_rows(
+        &self,
+        index: usize,
+        path: &Path,
+        rows: &[bool],
+    ) -> Result<Option<(strehl_raw::Frame, Vec<bool>)>> {
+        if !self.assembly.active() || self.extra.contains_key(path) {
+            return Ok(None);
+        }
+        let (Some(others), Some(noise)) = (self.members.get(path), self.noise.get()) else {
+            return Ok(None);
+        };
+        let key = MeasurementKey {
+            members: [
+                path.to_path_buf(),
+                others[0].clone(),
+                others[1].clone(),
+                others[2].clone(),
+            ],
+            noise: format!("{noise:?}"),
+        };
+        let Some(m) = measured_groups().lock().unwrap().get(&key).cloned() else {
+            return Ok(None);
+        };
+        let reason = self.gate(index, &m, false);
+        if reason.is_none() && !self.assembly.takes_passing() {
+            return Ok(None);
+        }
+        let paths: Vec<PathBuf> = key.members.to_vec();
+        let Some(fields) = measured_fields().lock().unwrap().get(&paths).cloned() else {
+            return Ok(None);
+        };
+        if crate::measured_assembly::recorded_scale(index).is_none() {
+            return Ok(None);
+        }
+        let fits = crate::measured_assembly::fits_of_check(&m.check);
+        let sign = self.assembly.sign();
+        // Member 1 over the wanted rows and a margin the plan needs at most
+        // (a member shifted by MAX_SHIFT, a field of a few photosites), then
+        // again if its plan reads further.
+        let margin = 320usize;
+        let mut wide = vec![false; rows.len()];
+        for (b, _) in rows.iter().enumerate().filter(|(_, v)| **v) {
+            wide[b.saturating_sub(margin)..(b + margin + 1).min(rows.len())].fill(true);
+        }
+        let (mut first, mut held) = strehl_raw::decode_rows(path, &wide, None)?;
+        let (plan, input) = crate::measured_assembly::row_plan(&first, &fits, &fields, sign, rows);
+        let covers = |held: &Option<Vec<bool>>| {
+            held.as_ref().is_none_or(|h| {
+                input
+                    .iter()
+                    .enumerate()
+                    .all(|(b, v)| !*v || h.get(b).copied().unwrap_or(false))
+            })
+        };
+        if !covers(&held) {
+            (first, held) = strehl_raw::decode_rows(path, &input, None)?;
+            if !covers(&held) {
+                return Ok(None);
+            }
+        }
+        let decoded: Vec<(strehl_raw::Frame, Option<Vec<bool>>)> = others
+            .par_iter()
+            .map(|p| {
+                strehl_raw::decode_rows(p, &input, take_member_buffer())
+                    .with_context(|| p.display().to_string())
+            })
+            .collect::<Result<_>>()?;
+        let n = first.buffer_height.max(rows.len());
+        let mut all = held.unwrap_or_else(|| vec![true; n]);
+        all.resize(n, false);
+        let mut members = Vec::with_capacity(3);
+        for (frame, r) in decoded {
+            if let Some(r) = r {
+                for (a, b) in all
+                    .iter_mut()
+                    .zip(r.iter().chain(std::iter::repeat(&false)))
+                {
+                    *a &= *b;
+                }
+            }
+            members.push(frame);
+        }
+        let params = crate::measured_assembly::PARAMS;
+        let (three, valid) = match crate::measured_assembly::assemble_group_rows(
+            &mut first, members, &fits, &fields, sign, noise, &params, &plan, &all,
+        ) {
+            Ok(v) => v,
+            Err(members) => {
+                if let Ok(three) = <[strehl_raw::Frame; 3]>::try_from(members) {
+                    recycle_members(three);
+                }
+                return Ok(None);
+            }
+        };
+        // As the whole decode reports it (`prepare_with`).
+        if let Some(reason) = reason {
+            self.demoted.lock().unwrap().push((index, reason));
+        }
+        self.parked.lock().unwrap().insert(
+            index,
+            crate::align_cmd::MeasuredGroup {
+                members: three,
+                offsets: crate::measured_assembly::OUTPUT_OFFSETS,
+                gains: [1.0; 4],
+                residuals: None,
+                keep: false,
+            },
+        );
+        Ok(Some((first, valid)))
     }
 
     /// N11: the other members of an incomplete or other-sized group whose
@@ -3401,7 +3524,7 @@ pub(crate) mod tests {
 
     /// N11 `refused`: a known demoted group's members are decoded (here
     /// they do not exist, so the decode fails naming one) and its row
-    /// decodes are redirected to whole ones.
+    /// decodes go through `assemble_measured_rows` (or whole ones).
     #[test]
     fn n11_refused_decodes_a_demoted_groups_members() {
         let (first, others, m) = demoted_fixture("n11-on");

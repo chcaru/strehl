@@ -5922,7 +5922,8 @@ impl RawPyramidSource<'_> {
                 // (`STREHL_DEMOTED_MEMBERS`; nothing when off).
                 groups.fold_demoted(index, &mut frame)?;
                 // Survey N11: the group rebuilt from measured positions
-                // (`STREHL_PIXEL_SHIFT_ASSEMBLY`; nothing when off).
+                // (`STREHL_PIXEL_SHIFT_ASSEMBLY`, default `refused`;
+                // nothing at `gated`).
                 groups.assemble_measured(index, &mut frame, serial)
             })?;
         }
@@ -5985,11 +5986,18 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .context("Pyramid source index out of bounds")?;
         // Survey Q26: a demoted group whose members are folded into member 1
         // is decoded whole, as the fold saw it.
-        // Survey N11: so is a group assembled from measured positions.
-        if self
-            .groups
-            .is_some_and(|g| g.folds_members_of(index, path) || g.assembles_measured(index, path))
+        if self.groups.is_some_and(|g| g.folds_members_of(index, path)) {
+            return Ok((self.decode(index)?, None));
+        }
+        // Survey N11: a group assembled from measured positions is rebuilt
+        // over the strips these rows need, or else decoded whole.
+        if let Some(groups) = self.groups
+            && groups.assembles_measured(index, path)
         {
+            if let Some((frame, valid)) = groups.assemble_measured_rows(index, path, rows)? {
+                let _ = self.layout.set((frame.active.y, frame.buffer_height));
+                return Ok((frame, Some(valid)));
+            }
             return Ok((self.decode(index)?, None));
         }
         let (frame, mut valid) = strehl_raw::decode_rows(path, rows, None)?;

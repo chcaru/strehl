@@ -638,28 +638,35 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_PIXEL_SHIFT_ASSEMBLY": Declared(
         kind="control",
-        default="gated (the four-shot gate decides; groups it refuses fold as member 1)",
+        default=(
+            "refused (groups the four-shot gate refuses, incomplete and other-sized "
+            "groups rebuilt from their members' measured positions; passing groups "
+            "assembled as before)"
+        ),
         verified="code",
         backend="pyramid",
         evidence=(
             "measured-assembly.rs Mode::parse()/from_env(): unset, empty or "
-            "`gated` -> Mode::Gated; StackGroups::discover keeps no extra groups, "
-            "prepare_with keeps no members for it, assemble_measured() and "
-            "assembles_measured() return at once, recorded_scale() returns None "
-            "without a lock, so demoted_noise::frame_model() is unchanged. "
-            "`measured` rebuilds every group of two or more members from its "
-            "members' measured positions (robustness-weighted stencils) and hands "
-            "the fold a virtual four-shot group; `refused` only groups the gate "
-            "refuses, incomplete and other-sized groups; `negate` is the placebo "
-            "(residuals reversed, every group); `measured-unscaled` is a diagnostic "
-            "arm (`measured` without the per-frame variance scale). Only read under "
+            "`refused` -> Mode::Refused: only groups the gate refuses, incomplete "
+            "and other-sized groups are rebuilt from their members' measured "
+            "positions (robustness-weighted stencils) and handed to the fold as a "
+            "virtual four-shot group; a stack whose groups all pass is unchanged "
+            "(same file, rule 51 arms 2026-11-29). `gated` (the earlier default): "
+            "StackGroups::discover keeps no extra groups, prepare_with keeps no "
+            "members, assemble_measured() and assembles_measured() return at once, "
+            "recorded_scale() returns None without a lock. `measured` every group "
+            "of two or more members; `negate` is the placebo (residuals reversed, "
+            "every group); `measured-unscaled` is a diagnostic arm (`measured` "
+            "without the per-frame variance scale). Only read under "
             "STREHL_PIXEL_SHIFT=remosaic or remosaic-ungated; the member1 arm "
             "ignores it."
         ),
         note=(
             "Survey item N11 (2026-11-29): one assembly on measured positions for "
-            "any burst. Default gated until rule 51's timings and the owner's "
-            "decision. Record: experiments/n11-measured-assembly-2026-11-29/."
+            "any burst. Default refused since 2026-11-29 on the owner's word once "
+            "its cost came down (experiments/n11-perf-2026-11-29); the desktop's "
+            "Merge option turns it off per stack (passes `gated`). Record: "
+            "experiments/n11-measured-assembly-2026-11-29/."
         ),
     ),
     "STREHL_READ_MODE": Declared(
@@ -729,8 +736,9 @@ REGISTRY: dict[str, Declared] = {
         backend="any",
         evidence=(
             "strehl-core/src/align.rs wide_vectors(): set (any value) keeps the "
-            "baseline copy of the NCC offset lanes. The lanes never combine, "
-            "so both copies give the same bits (tested)."
+            "baseline copy of the NCC offset lanes and of the N11 assembly's "
+            "per-site loops (strehl-cli measured-assembly.rs). The lanes never "
+            "combine, so both copies give the same bits (tested)."
         ),
         note="Round-2 performance plan stages Q9a and Q0 (run-time dispatch).",
     ),

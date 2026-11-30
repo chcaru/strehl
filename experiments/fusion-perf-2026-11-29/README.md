@@ -183,9 +183,32 @@ shift 57 / 1016 ms (before the core change); Bright 12 ms; ratio cells 19 ms; ha
   decoders' critical path; the preview pass's 27 distinct companions (it folds every eighth
   frame, so it shares none).
 
-## Arms owed (orchestrator, idle PC, `time-arm.py`, a warm cache per stack)
+## Arms run (orchestrator, idle PC, 2026-11-29 evening; MEASURED)
 
-Engine: release build of this branch's head; reference engine: `64f0d23e5`.
+`time-arm.py` under the bench lock after a quiet-CPU wait, a warm cache per stack and engine,
+other processes 4.8 to 7.6 % of the CPU during the arms; engines: release builds of
+`64f0d23e5` (ref) and `43b7dd12a` (new: this branch merged). Records:
+`experiments/n11-perf-2026-11-29/arms.jsonl` (labels `s29gpu-*`, `s28gpu-*`, `zero-*`,
+`s29cpu-*`, `s28cpu-*`).
+
+| Stack, fold | ref, fusion on | new, fusion on | new, `STREHL_HIGHLIGHT_FUSION=off` |
+| --- | --- | --- | --- |
+| s29, GPU | 46.6, 47.3 s | 34.2, 34.3 s | 17.5, 17.7 s (ref 18.4 s) |
+| s29, CPU | 244.6 s | 229.4 s | 184.8 s |
+| s28, GPU | 52.7, 53.1 s | 39.6, 39.5 s | 19.5 s |
+| s28, CPU | 263.7 s | 241.5 s | |
+| s26 (88 highlight groups), GPU | 37.9 s | 30.1 s | |
+| z (no highlight group), GPU | 14.3 s | 14.3 s | |
+
+- Fusion's overhead on the GPU fold: s29 +29 s to +16.6 s, s28 +33 s to +20 s.
+- `STREHL_HIGHLIGHT_WARM=one-thread`: 34.8, 33.9 s against 34.2, 34.3 s with the pool: no
+  gain, the default stays `pool`.
+- Zero cost where there is nothing to fuse (z: the same time and file on both engines).
+- Pixels (decoded arrays): every new arm equals the ref arm of the same switches, GPU and CPU
+  fold, full renders of s29, s28, s26 and z (hashes in the N11 record's pixel list). Item 6
+  below is done.
+
+The list as it was owed:
 
 1. s29 GPU (`--gpu auto`): this branch, twice; `64f0d23e5`, twice; `STREHL_HIGHLIGHT_FUSION=off`
    on this branch, twice (off must equal the reference's off time and file).

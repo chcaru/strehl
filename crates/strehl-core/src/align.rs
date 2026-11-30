@@ -1155,9 +1155,10 @@ impl NccSearch<'_> {
     }
 }
 
-/// Whether this CPU runs the AVX-512 copy of the lane kernels (once).
+/// Whether this CPU runs the AVX-512 copy of the lane kernels (once): also
+/// the N11 assembly's (`strehl-cli` `measured_assembly`).
 #[cfg(target_arch = "x86_64")]
-fn wide_vectors() -> bool {
+pub fn wide_vectors() -> bool {
     static WIDE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *WIDE.get_or_init(|| {
         std::env::var_os("STREHL_NO_WIDE_VECTORS").is_none()

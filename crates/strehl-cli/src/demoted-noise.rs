@@ -154,8 +154,8 @@ pub fn record_folded(index: usize, samples: f32) {
 pub fn frame_model(noise: &NoiseModel, index: usize, assembled: bool) -> Option<NoiseModel> {
     // Survey N11: a plane assembled from measured positions is gated at the
     // noise its stencils give it, relative to an assembled plane (`model`
-    // puts assembled planes at ASSEMBLED_VARIANCE of the model). `None` with
-    // `STREHL_PIXEL_SHIFT_ASSEMBLY` at its default.
+    // puts assembled planes at ASSEMBLED_VARIANCE of the model). `None` under
+    // `STREHL_PIXEL_SHIFT_ASSEMBLY=gated` and for every frame not so assembled.
     if let Some(s) = crate::measured_assembly::recorded_scale(index) {
         let s = if *mode() == Mode::Model {
             s * ASSEMBLED_VARIANCE

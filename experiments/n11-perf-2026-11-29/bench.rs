@@ -87,5 +87,92 @@ fn main() -> Result<()> {
     let (h, o) = last.expect("one repetition");
     println!("checksum {h:016x}");
     println!("{}", o.report(0, "bench"));
+    if std::env::var("N11_PARTIAL").is_ok_and(|v| v == "1") {
+        partial(&frames, &fits, &fields, &noise)?;
+    }
+    Ok(())
+}
+
+/// Partial assemblies over row windows (the restoration's reference tiles)
+/// against the whole one: every row a partial one calls exact must hold
+/// the whole one's samples in all four virtual members, with every row its
+/// plan does not read overwritten first.
+fn partial(
+    frames: &[strehl_raw::Frame],
+    fits: &[n11::MemberFit],
+    fields: &[Option<n11::Field>],
+    noise: &strehl_core::noise::NoiseModel,
+) -> Result<()> {
+    let mut whole = frames[0].clone();
+    let (_, whole3, _) = n11::assemble_group(
+        &mut whole,
+        frames[1..].to_vec(),
+        fits,
+        fields,
+        1.0,
+        noise,
+        &n11::PARAMS,
+    )
+    .map_err(|_| anyhow::anyhow!("nothing placed"))?;
+    let bh = frames[0].buffer_height;
+    let ay = frames[0].active.y;
+    let ah = frames[0].active.height;
+    let windows = [
+        (ay, ay + 40),
+        (ay + 1270, ay + 1290),
+        (ay + 3000, ay + 3300),
+        (ay + ah - 50, ay + ah + 1),
+        (ay + 500, ay + 520),
+    ];
+    for (lo, hi) in windows {
+        let mut want = vec![false; bh];
+        want[lo..hi.min(bh)].fill(true);
+        // Two windows at once, as a frame with in-focus tiles in two places.
+        want[(lo + 2000).min(bh - 1)..(hi + 2000).min(bh)].fill(true);
+        let (plan, input) = n11::row_plan(&frames[0], fits, fields, 1.0, &want);
+        let mut inputs = frames.to_vec();
+        for f in &mut inputs {
+            for (b, keep) in input.iter().enumerate() {
+                if !keep {
+                    f.data[b * f.stride..(b + 1) * f.stride].fill(65535);
+                }
+            }
+        }
+        let mut first = inputs.remove(0);
+        let t = Instant::now();
+        let (three, valid) = n11::assemble_group_rows(
+            &mut first,
+            inputs,
+            fits,
+            fields,
+            1.0,
+            noise,
+            &n11::PARAMS,
+            &plan,
+            &input,
+        )
+        .map_err(|_| anyhow::anyhow!("partial refused"))?;
+        let ms = t.elapsed().as_secs_f64() * 1e3;
+        let missed = (0..bh).filter(|&b| want[b] && !valid[b]).count();
+        let mut wrong = 0usize;
+        for (b, ok) in valid.iter().enumerate() {
+            if !ok {
+                continue;
+            }
+            let row = b * first.stride..(b + 1) * first.stride;
+            let same = first.data[row.clone()] == whole.data[row.clone()]
+                && three
+                    .iter()
+                    .zip(&whole3)
+                    .all(|(m, w)| m.data[row.clone()] == w.data[row.clone()]);
+            wrong += usize::from(!same);
+        }
+        println!(
+            "partial  rows {lo}..{hi} (+2000): read {} rows, exact {} rows, wanted-not-exact {missed}, differing {wrong}, {ms:.1} ms",
+            input.iter().filter(|v| **v).count(),
+            valid.iter().filter(|v| **v).count()
+        );
+        ensure!(missed == 0 && wrong == 0, "partial assembly differs");
+    }
     Ok(())
 }
