@@ -195,6 +195,35 @@ fn a_slipped_shot_is_retaken_and_named() {
     assert_eq!(Failure::of(&p.feed[0]), Some(Failure::Pattern));
 }
 
+/// Survey N11: a slip the stack rebuilds from where its shots landed is not
+/// retaken, not a failure, and not counted as one shot.
+#[test]
+fn a_rebuilt_slip_is_four_shots_not_one() {
+    let reason = format!(
+        "{}; rebuilt from measured positions, no retake",
+        fixture::SLIP
+    );
+    let line = json!({"plane":9,"group_id":"g9","verdict":"demote","reason":reason,
+        "retake":false,"rebuilt":true,"members":4,"names":["frame-000033.ARW"]});
+    let p = follow::progress(&line.to_string());
+    let item = &p.feed[0];
+    assert_eq!(item.verdict, Verdict::Rebuilt);
+    assert_eq!(Failure::of(item), None);
+    let row = feed_row(item, None, ENDED);
+    assert_eq!((row.status, row.mark), ("rebuilt", Mark::Ok));
+    assert_eq!(row.title, "Rebuilt where the shots landed");
+    assert_eq!(row.retake, RetakeOffer::None);
+    assert_eq!(p.tally.single_shot(), 0);
+    assert_eq!((p.tally.first_try, p.tally.rebuilt), (1, 1));
+    assert_eq!((p.passed, p.attention), (1, 0));
+    assert!(exhausted_planes(&p.feed, ENDED).is_empty());
+    assert_eq!(one_shot_why(item, ENDED), None);
+    assert_eq!(
+        summary_sentence(&p.tally, true),
+        "1 plane checked: 1 passed on the first try. 1 plane slipped and is rebuilt from where its shots landed, not taken again. Every plane is stacked from its four shots."
+    );
+}
+
 /// While the capture runs, a failed try asking for a retake is "retaking"
 /// until its retake is checked; without error correction, or once the
 /// capture ended, it is not retaken and the stack uses its first shot.

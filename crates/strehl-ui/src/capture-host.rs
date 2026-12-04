@@ -267,6 +267,9 @@ pub(crate) struct Capabilities {
     pub sixteen_shot: bool,
     /// `start` with `keep_power_on` (guide frames after the stack).
     pub start_keep_power: bool,
+    /// `highlight.shorter` and `highlight.shortest`: an exposure ladder of
+    /// highlight groups in one visit (survey N13).
+    pub highlight_ladder: bool,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at

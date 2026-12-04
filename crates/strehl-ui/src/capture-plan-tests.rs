@@ -986,15 +986,50 @@ fn the_calibrations_advice_is_offered_three_ways() {
     assert!(
         intents.contains(&PlanIntent::UseAdvice {
             shutter: 65546,
-            highlight: Some(65661)
+            highlight: Some(65661),
+            ladder: Vec::new(),
         }),
         "{intents:?}"
     );
     let intents = click(&ctx, &mut view, &input, "Protect highlights");
     assert!(intents.contains(&PlanIntent::UseAdvice {
         shutter: 65661,
-        highlight: None
+        highlight: None,
+        ladder: Vec::new(),
     }));
+    // Survey N15: a ladder is offered (suggested in the highlight pass's
+    // place) only by a host that takes it, and asks for its shutters.
+    let mut laddered = json!({"width":50.0,"suggested_step":7,"survey":{
+        "census":{"top":4.2},
+        "advice":{"suggested":"highlight_pass",
+            "highlight_pass":{"base_code":65546,"short_code":65661},
+            "protect":{"code":65661},
+            "accept":{"code":65546,"pinned_sites_per_plane":4700.0},
+            "ladder":{"codes":[65546 + 30, 65661],"seconds":[0.03, 0.008],"base_s":0.1,
+                "floor":50.0,"below_floor_one":5200.0,"below_floor":300.0,
+                "median_snr_one":24.0,"median_snr":71.0,
+                "histogram":{"lo_stops":-0.415,"step_stops":0.25,"counts":[900.0,600.0,200.0,40.0,3.0]}}}}});
+    input.calibration.result = laddered.clone();
+    let mut view = PlanView::default();
+    let (out, _) = frame(&ctx, &mut view, &input, 0.0, vec![]);
+    assert!(text_at(&out, "Exposure ladder").is_none(), "an older host");
+    let mut ready_ladder = ready();
+    ready_ladder["capabilities"]["highlight_ladder"] = json!(true);
+    let s2 = snapshot(ready_ladder);
+    let mut input2 = inputs(&s2, &[]);
+    laddered["survey"]["advice"]["ladder"]["codes"] = json!([65576, 65661]);
+    input2.calibration.result = laddered;
+    let mut view = PlanView::default();
+    let _ = frame(&ctx, &mut view, &input2, 0.0, vec![]);
+    let intents = click(&ctx, &mut view, &input2, "Exposure ladder");
+    assert!(
+        intents.contains(&PlanIntent::UseAdvice {
+            shutter: 65546,
+            highlight: Some(65576),
+            ladder: vec![65661],
+        }),
+        "{intents:?}"
+    );
 }
 
 /// The calibration survey's in-focus range (spec 5.2) is read from

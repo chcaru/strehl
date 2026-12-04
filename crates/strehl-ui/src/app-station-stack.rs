@@ -1097,7 +1097,7 @@ impl StrehlApp {
             }),
         });
         if let Some(groups) = p.four_shot_groups {
-            checks.push(four_shot_check(groups, &p.demoted));
+            checks.push(four_shot_check(groups, &p.demoted, &p.rebuilt));
         }
         checks.push(alignment_check(
             p.alignment.as_deref(),
@@ -1402,10 +1402,19 @@ pub(crate) fn coverage_check(plan: crate::pipeline::CoveragePlan) -> StackCheck 
 pub(crate) fn four_shot_check(
     groups: usize,
     demoted: &std::collections::BTreeMap<usize, String>,
+    rebuilt: &std::collections::BTreeSet<usize>,
 ) -> StackCheck {
-    let one = demoted.len().min(groups);
+    // A refused plane rebuilt from where its shots landed (N11) keeps its
+    // four shots' light.
+    let single: Vec<&String> = demoted
+        .iter()
+        .filter(|(f, _)| !rebuilt.contains(f))
+        .map(|(_, why)| why)
+        .collect();
+    let remade = demoted.keys().filter(|f| rebuilt.contains(f)).count();
+    let one = single.len().min(groups);
     let (mut slipped, mut local, mut other) = (0, 0, 0);
-    for why in demoted.values() {
+    for why in single {
         if why.contains("slipped by a whole photosite") {
             slipped += 1;
         } else if why.contains("disagree locally") {
@@ -1415,6 +1424,11 @@ pub(crate) fn four_shot_check(
         }
     }
     let mut fact = format!("{} of {groups} planes from four shots", groups - one);
+    if remade > 0 {
+        fact.push_str(&format!(
+            " \u{b7} {remade} of them rebuilt from where their shots landed"
+        ));
+    }
     if one > 0 {
         let reasons: Vec<String> = [
             (local, "the members disagreed locally"),

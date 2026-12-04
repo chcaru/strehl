@@ -197,9 +197,13 @@ fn the_alignment_check_marks_an_error_above_the_usable_line() {
 #[test]
 fn the_four_shot_check_counts_planes_from_one_shot() {
     let mut demoted = std::collections::BTreeMap::new();
-    assert_eq!(four_shot_check(216, &demoted).mark, Some(w::Mark::Fine));
+    let none = std::collections::BTreeSet::new();
     assert_eq!(
-        four_shot_check(216, &demoted).fact,
+        four_shot_check(216, &demoted, &none).mark,
+        Some(w::Mark::Fine)
+    );
+    assert_eq!(
+        four_shot_check(216, &demoted, &none).fact,
         "216 of 216 planes from four shots"
     );
     for (frame, why) in [
@@ -218,11 +222,24 @@ fn the_four_shot_check_counts_planes_from_one_shot() {
     ] {
         demoted.insert(frame, why.to_owned());
     }
-    let c = four_shot_check(216, &demoted);
+    let c = four_shot_check(216, &demoted, &none);
     assert_eq!(c.mark, Some(w::Mark::Look));
     assert_eq!(
         c.fact,
         "213 of 216 planes from four shots \u{b7} 3 from one shot (2 the members disagreed locally, 1 a shot slipped a whole photosite)"
+    );
+    // N11 rebuilt two of them from where their shots landed: four-shot light.
+    let rebuilt: std::collections::BTreeSet<usize> = [7, 76].into();
+    let c = four_shot_check(216, &demoted, &rebuilt);
+    assert_eq!(c.mark, Some(w::Mark::Look));
+    assert_eq!(
+        c.fact,
+        "215 of 216 planes from four shots \u{b7} 2 of them rebuilt from where their shots landed \u{b7} 1 from one shot (1 the members disagreed locally)"
+    );
+    let all: std::collections::BTreeSet<usize> = [7, 23, 76].into();
+    assert_eq!(
+        four_shot_check(216, &demoted, &all).mark,
+        Some(w::Mark::Fine)
     );
 }
 

@@ -137,6 +137,28 @@ pub(crate) struct AskedRetake {
 /// under a second.
 const ASKED_GRACE: Duration = Duration::from_secs(3);
 
+/// `h` with the ladder's shorter shutters `rungs` (at most two; more are
+/// dropped) below its first.
+pub(crate) fn with_ladder(
+    h: strehl_capture::model::Highlight,
+    rungs: &[u64],
+) -> strehl_capture::model::Highlight {
+    strehl_capture::model::Highlight {
+        shorter: rungs.first().copied(),
+        shortest: rungs.get(1).copied(),
+        ..h
+    }
+}
+
+/// The reaction (survey N16) a new highlight plan takes: the current
+/// plan's, else on where the host takes it.
+fn react_for(s: &Snapshot) -> bool {
+    match s.host.plan.as_ref().and_then(|p| p.highlight) {
+        Some(h) => h.react,
+        None => s.host.capabilities.highlight_ladder,
+    }
+}
+
 /// The planes asked to be retaken and not taken yet, ascending: the host's
 /// (queued, or in its retakes after the capture) and this desktop's own
 /// requests until the plane's next try is checked or, the host no longer
@@ -1650,19 +1672,29 @@ impl CaptureWorkspace {
                 self.drop_survey_run();
                 self.new_capture(false)
             }
-            PlanIntent::UseAdvice { shutter, highlight } => {
+            PlanIntent::UseAdvice {
+                shutter,
+                highlight,
+                ladder,
+            } => {
                 // The exposure now, its highlight plan once the camera has it.
                 let iso = s.host.exposure.as_ref().and_then(|e| e.iso).unwrap_or(100);
                 self.command(s, Command::Exposure { iso, shutter });
                 if s.host.capabilities.exposure_tiers {
-                    self.pending_highlight =
-                        Some(highlight.map(|short| strehl_capture::model::Highlight {
-                            shutter: short,
-                            every: 2,
-                            first_plane: 1,
-                            last_plane: u32::MAX,
-                            shots: s.host.shots() as u8,
-                        }));
+                    let shots = s.host.shots() as u8;
+                    let rungs = if s.host.capabilities.highlight_ladder {
+                        ladder
+                    } else {
+                        Vec::new()
+                    };
+                    let react = react_for(s);
+                    self.pending_highlight = Some(highlight.map(|short| {
+                        let h = strehl_capture::model::Highlight {
+                            react,
+                            ..strehl_capture::model::Highlight::single(short, 2, 1, u32::MAX, shots)
+                        };
+                        with_ladder(h, &rungs)
+                    }));
                 }
             }
             PlanIntent::UseSubjectBounds(lo, hi) => {
@@ -1680,14 +1712,60 @@ impl CaptureWorkspace {
                 }
             }
             PlanIntent::SetHighlight(choice) => {
-                let highlight = choice.map(|(every, shutter)| strehl_capture::model::Highlight {
-                    shutter,
-                    every,
-                    first_plane: 1,
-                    last_plane: u32::MAX,
-                    shots: s.host.shots() as u8,
+                // The ladder below the first shutter stays while it is still
+                // shorter (a new first shutter at or below it drops it).
+                let kept: Vec<u64> = s
+                    .host
+                    .plan
+                    .as_ref()
+                    .and_then(|p| p.highlight)
+                    .map(|h| h.shutters().skip(1).collect())
+                    .unwrap_or_default();
+                let react = react_for(s);
+                let highlight = choice.map(|(every, shutter)| {
+                    let single = strehl_capture::model::Highlight {
+                        react,
+                        ..strehl_capture::model::Highlight::single(
+                            shutter,
+                            every,
+                            1,
+                            u32::MAX,
+                            s.host.shots() as u8,
+                        )
+                    };
+                    let laddered = with_ladder(single, &kept);
+                    if laddered.validate().is_ok() {
+                        laddered
+                    } else {
+                        single
+                    }
                 });
                 self.command(s, Command::Highlight { highlight });
+            }
+            PlanIntent::SetReact(react) => {
+                if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight) {
+                    self.command(
+                        s,
+                        Command::Highlight {
+                            highlight: Some(strehl_capture::model::Highlight { react, ..h }),
+                        },
+                    );
+                }
+            }
+            PlanIntent::SetLadder(rungs) => {
+                if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight) {
+                    let single = strehl_capture::model::Highlight {
+                        shorter: None,
+                        shortest: None,
+                        ..h
+                    };
+                    self.command(
+                        s,
+                        Command::Highlight {
+                            highlight: Some(with_ladder(single, &rungs)),
+                        },
+                    );
+                }
             }
             PlanIntent::CheckStillness => match self.stillness.start(s) {
                 Ok((ratio, x, y)) => self.command(s, Command::Magnify { ratio, x, y }),

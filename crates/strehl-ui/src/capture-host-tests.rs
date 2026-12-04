@@ -82,6 +82,7 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             aperture: true,
             sixteen_shot: true,
             start_keep_power: true,
+            highlight_ladder: true,
         }
     );
     assert_eq!(host.lens_restored, None, "not connected yet");

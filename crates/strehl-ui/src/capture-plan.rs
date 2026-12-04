@@ -183,11 +183,19 @@ pub(crate) enum PlanIntent {
     UseAdvice {
         shutter: u64,
         highlight: Option<u64>,
+        /// Survey N13: the ladder's shorter highlight groups' shutters, each
+        /// shorter than the one before (empty: one highlight shutter).
+        ladder: Vec<u64>,
     },
     /// Plan S4: mark Start and End at the subject's sharp range.
     UseSubjectBounds(u16, u16),
     /// Highlight groups (plan X3): none, or every `every` planes at `shutter`.
     SetHighlight(Option<(u16, u64)>),
+    /// Survey N13: the highlight groups' ladder below the first: none, or
+    /// one or two shorter shutters.
+    SetLadder(Vec<u64>),
+    /// Survey N16: a shorter group where the shortest still pins.
+    SetReact(bool),
     /// Plan Q7: watch the magnified picture for sway, or stop watching.
     CheckStillness,
     StopStillness,
@@ -1978,8 +1986,16 @@ fn advice_rows(
         return;
     }
     let label = |code: Option<u64>| code.map(style::shutter_label).unwrap_or_else(|| "—".into());
-    let suggested = advice["suggested"].as_str().unwrap_or("");
     let census = survey["census"]["top"].as_f64();
+    // Survey N15: a ladder the survey measured to help (two or more
+    // highlight shutters) is offered, and suggested in the highlight pass's
+    // place.
+    let ladder = super::measure::ladder_codes(advice);
+    let laddered = ladder.len() >= 2 && s_highlight_ladder(inputs);
+    let suggested = match advice["suggested"].as_str().unwrap_or("") {
+        "highlight_pass" if laddered => "ladder",
+        other => other,
+    };
     let mut rows = vec![
         (
             "highlight_pass",
@@ -1994,6 +2010,7 @@ fn advice_rows(
             ),
             advice["highlight_pass"]["base_code"].as_u64(),
             advice["highlight_pass"]["short_code"].as_u64(),
+            Vec::new(),
         ),
         (
             "protect",
@@ -2004,6 +2021,7 @@ fn advice_rows(
             ),
             advice["protect"]["code"].as_u64(),
             None,
+            Vec::new(),
         ),
         (
             "accept",
@@ -2017,24 +2035,50 @@ fn advice_rows(
             ),
             advice["accept"]["code"].as_u64(),
             None,
+            Vec::new(),
         ),
     ];
+    if laddered {
+        let l = &advice["ladder"];
+        let n = |k: &str| l[k].as_f64().unwrap_or(0.0);
+        rows.insert(
+            0,
+            (
+                "ladder",
+                "Exposure ladder",
+                format!(
+                    "{} with groups at {}: the highlights just over the clip read from the \
+                     longer group, median signal-to-noise {:.0} where one short group gives {:.0} \
+                     (about {:.0} sites a plane under {:.0}, against {:.0})",
+                    label(advice["highlight_pass"]["base_code"].as_u64()),
+                    ladder
+                        .iter()
+                        .map(|&c| style::shutter_label(c))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    n("median_snr"),
+                    n("median_snr_one"),
+                    n("below_floor"),
+                    n("floor"),
+                    n("below_floor_one"),
+                ),
+                advice["highlight_pass"]["base_code"].as_u64(),
+                Some(ladder[0]),
+                ladder[1..].to_vec(),
+            ),
+        );
+    }
     rows.sort_by_key(|r| r.0 != suggested);
     ui.add_space(4.0);
     style::text(ui, "From the calibration", 12.5, palette.ink2);
     // A ruled list: each choice's button in a column of its own, what it
     // does wrapped beside it (owner, 2026-11-24: the rows were ragged).
     const CHOICE: f32 = 124.0;
-    for (key, name, text, shutter, highlight) in rows {
+    for (key, name, text, shutter, highlight, rungs) in rows {
+        let held = inputs.s.host.plan.as_ref().and_then(|p| p.highlight);
         let current = e.shutter == shutter
-            && inputs
-                .s
-                .host
-                .plan
-                .as_ref()
-                .and_then(|p| p.highlight)
-                .map(|h| h.shutter)
-                == highlight;
+            && held.map(|h| h.shutter) == highlight
+            && held.map_or(Vec::new(), |h| h.shutters().skip(1).collect::<Vec<_>>()) == rungs;
         ui.add_space(4.0);
         ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
@@ -2064,7 +2108,11 @@ fn advice_rows(
             if r.clicked()
                 && let Some(shutter) = shutter
             {
-                out.push(PlanIntent::UseAdvice { shutter, highlight });
+                out.push(PlanIntent::UseAdvice {
+                    shutter,
+                    highlight,
+                    ladder: rungs.clone(),
+                });
             }
             let text = match (current, key == suggested) {
                 (true, _) => format!("In use. {text}"),
@@ -2074,9 +2122,107 @@ fn advice_rows(
             ui.vertical(|ui| {
                 ui.set_max_width(ui.available_width());
                 ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
+                if key == "ladder" {
+                    ladder_histogram(ui, &advice["ladder"], palette);
+                }
             });
         });
     }
+}
+
+/// Whether the host takes an exposure ladder (survey N13).
+fn s_highlight_ladder(inputs: &PlanInputs<'_>) -> bool {
+    inputs.s.host.capabilities.highlight_ladder
+}
+
+/// Survey N15: the highlight sites a plane by how far over the base's full
+/// scale they lie (quarter stops, a ruled bar chart), and under it the
+/// stretch each highlight group reads: the base's hand-over at the left,
+/// each group from where the longer one reaches the ramp.
+fn ladder_histogram(ui: &mut Ui, l: &serde_json::Value, palette: &CapturePalette) {
+    let counts: Vec<f64> = l["histogram"]["counts"]
+        .as_array()
+        .map(|a| a.iter().filter_map(serde_json::Value::as_f64).collect())
+        .unwrap_or_default();
+    let (lo, step) = (
+        l["histogram"]["lo_stops"].as_f64().unwrap_or(0.0),
+        l["histogram"]["step_stops"].as_f64().unwrap_or(0.25),
+    );
+    let seconds: Vec<f64> = l["seconds"]
+        .as_array()
+        .map(|a| a.iter().filter_map(serde_json::Value::as_f64).collect())
+        .unwrap_or_default();
+    if counts.is_empty() || seconds.is_empty() {
+        return;
+    }
+    let width = ui.available_width().clamp(120.0, 420.0);
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 46.0), Sense::hover());
+    let p = ui.painter_at(rect);
+    let chart = egui::Rect::from_min_size(rect.min, egui::vec2(width, 34.0));
+    p.rect_stroke(
+        chart,
+        0.0,
+        egui::Stroke::new(1.0f32, palette.line2),
+        egui::StrokeKind::Inside,
+    );
+    let top = counts.iter().copied().fold(1.0, f64::max).ln_1p();
+    let bw = chart.width() / counts.len() as f32;
+    for (i, &c) in counts.iter().enumerate() {
+        if c <= 0.0 {
+            continue;
+        }
+        let h = (c.ln_1p() / top) as f32 * (chart.height() - 2.0);
+        let x = chart.left() + i as f32 * bw;
+        p.rect_filled(
+            egui::Rect::from_min_max(
+                egui::pos2(x + 0.5, chart.bottom() - 1.0 - h),
+                egui::pos2(x + bw - 0.5, chart.bottom() - 1.0),
+            ),
+            0.0,
+            palette.ink2,
+        );
+    }
+    // Each group reads from where the longer one (the base for the first)
+    // reaches the ramp: base reading 0.75 * (base / longer) ... in stops
+    // over the base's full scale, from the hand-over of the rung above.
+    let base_s = l["base_s"].as_f64().unwrap_or(0.0);
+    let span = (counts.len() as f64) * step;
+    let x_of =
+        |stops: f64| chart.left() + (((stops - lo) / span) as f32).clamp(0.0, 1.0) * chart.width();
+    let band_y = chart.bottom() + 3.0;
+    let mut from = lo;
+    for (i, &t) in seconds.iter().enumerate() {
+        // The stretch this group reads up to: where it reaches the ramp.
+        let to = if i + 1 < seconds.len() && base_s > 0.0 {
+            (0.75 * base_s / t).log2()
+        } else {
+            lo + span
+        };
+        let shade = if i % 2 == 0 {
+            palette.accent
+        } else {
+            palette.ink3
+        };
+        p.rect_filled(
+            egui::Rect::from_min_max(
+                egui::pos2(x_of(from), band_y),
+                egui::pos2(x_of(to).max(x_of(from) + 1.0), band_y + 6.0),
+            ),
+            0.0,
+            shade,
+        );
+        from = to;
+    }
+    response.on_hover_text(format!(
+        "Highlight sites a plane by how far over the base exposure's full scale they lie, a \
+         bar a quarter stop (heights on a log scale). The band under it: the stretch each \
+         highlight group reads ({}), longest at the left.",
+        seconds
+            .iter()
+            .map(|s| format!("{s:.4} s"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    ));
 }
 
 /// The highlight groups' row (plan X3): off, every plane or every second,
@@ -2147,28 +2293,196 @@ fn highlight_row(
             }
         }
     });
+    if let Some(h) = current
+        && s.host.capabilities.highlight_ladder
+    {
+        ladder_row(ui, &h, e, editable, palette, out);
+    }
     if let Some(h) = current {
         let planes = marked_planes(s, inputs.step);
-        let group = strehl_capture::timing::highlight_group(h.shutter, u64::from(h.shots));
+        let shutters: Vec<u64> = h.shutters().collect();
+        // Every group of the ladder, each at its own shutter.
+        let group: Option<f64> = shutters
+            .iter()
+            .map(|&t| {
+                strehl_capture::timing::highlight_group(t, u64::from(h.shots))
+                    .map(|d| d.as_secs_f64())
+            })
+            .sum();
         let base = e.shutter.and_then(strehl_capture::timing::shutter_seconds);
-        let short = strehl_capture::timing::shutter_seconds(h.shutter);
-        let stops = base.zip(short).map(|(b, t)| (b / t).log2());
-        let mut parts = vec![format!(
-            "A {}-shot group at {} after the base group{}",
-            h.shots,
-            style::shutter_label(h.shutter),
-            stops
-                .map(|x| format!(" ({x:.1} stops shorter)"))
-                .unwrap_or_default()
-        )];
+        let stops = |t: u64| {
+            base.zip(strehl_capture::timing::shutter_seconds(t))
+                .map(|(b, t)| (b / t).log2())
+        };
+        let labels: Vec<String> = shutters
+            .iter()
+            .map(|&t| {
+                format!(
+                    "{}{}",
+                    style::shutter_label(t),
+                    stops(t)
+                        .map(|x| format!(" ({x:.1} stops shorter)"))
+                        .unwrap_or_default()
+                )
+            })
+            .collect();
+        let mut parts = vec![if shutters.len() == 1 {
+            format!(
+                "A {}-shot group at {} after the base group",
+                h.shots, labels[0]
+            )
+        } else {
+            format!(
+                "{} {}-shot groups after the base group, at {}",
+                shutters.len(),
+                h.shots,
+                labels.join(", ")
+            )
+        }];
         if let (Some(planes), Some(group)) = (planes, group) {
             let n = highlight_planes(planes, &h);
             parts.push(format!(
                 "{n} of {planes} planes, +{}",
-                style::minutes(group.as_secs_f64() * n as f64)
+                style::minutes(group * n as f64)
             ));
         }
         note(ui, &(parts.join(" · ") + "."), palette);
+    }
+}
+
+/// Survey N13: the highlight groups' ladder: one shutter, or one or two
+/// shorter groups after the first, each with its shutter.
+fn ladder_row(
+    ui: &mut Ui,
+    h: &strehl_capture::model::Highlight,
+    e: &crate::capture_client::host::Exposure,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    let rungs: Vec<u64> = h.shutters().skip(1).collect();
+    // A rung two stops under the one before, from the camera's list.
+    let next = |above: u64| shorter_shutter(&e.shutter_options, above, 2.0);
+    ui.add_space(4.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+        style::text(ui, "Ladder", 12.5, palette.ink2);
+        for (label, n) in [("One shutter", 0usize), ("Two", 1), ("Three", 2)] {
+            let on = rungs.len() == n;
+            // The rungs for `n`: those kept, then each two stops shorter.
+            let mut want: Vec<u64> = rungs.iter().copied().take(n).collect();
+            while want.len() < n {
+                let above = want.last().copied().unwrap_or(h.shutter);
+                match next(above).filter(|&c| c != above) {
+                    Some(c) => want.push(c),
+                    None => break,
+                }
+            }
+            let possible = want.len() == n;
+            if style::button(
+                ui,
+                label,
+                if on {
+                    ButtonKind::On
+                } else {
+                    ButtonKind::Quiet
+                },
+                22.0,
+                editable && possible,
+                palette,
+            )
+            .on_hover_text(
+                "Highlight groups at more than one shutter in the same visit, each shorter \
+                 than the one before. The render fuses them shortest into longest, so a glint \
+                 just over the base exposure's clip is read from the longer group, with more \
+                 light, and only the brightest from the shortest.",
+            )
+            .clicked()
+                && !on
+            {
+                out.push(PlanIntent::SetLadder(want));
+            }
+        }
+    });
+    ui.add_space(4.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+        style::text(ui, "Still clipped", 12.5, palette.ink2);
+        for (label, on) in [("Shorter group", true), ("Leave", false)] {
+            let current = h.react == on;
+            if style::button(
+                ui,
+                label,
+                if current {
+                    ButtonKind::On
+                } else {
+                    ButtonKind::Quiet
+                },
+                22.0,
+                editable,
+                palette,
+            )
+            .on_hover_text(
+                "With error correction on, the PC checks each plane's shortest highlight \
+                 group as it arrives. Where it still has a glint at the pin (64 sites or \
+                 more), the camera goes back to that plane between the next planes and takes \
+                 one more group two stops shorter, as a retake is taken (about 10 s). The \
+                 render fuses it as the ladder's shortest group.",
+            )
+            .clicked()
+                && !current
+            {
+                out.push(PlanIntent::SetReact(on));
+            }
+        }
+    });
+    for (i, &code) in rungs.iter().enumerate() {
+        let above = if i == 0 { h.shutter } else { rungs[i - 1] };
+        let above_s = strehl_capture::timing::shutter_seconds(above);
+        // Only shutters shorter than the rung above.
+        let options: Vec<u64> = e
+            .shutter_options
+            .iter()
+            .copied()
+            .filter(|&c| {
+                strehl_capture::timing::shutter_seconds(c)
+                    .zip(above_s)
+                    .is_some_and(|(t, a)| t < a)
+            })
+            .collect();
+        ui.horizontal(|ui| {
+            style::text(
+                ui,
+                if i == 0 { "Then" } else { "And then" },
+                12.0,
+                palette.ink2,
+            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if let Some(pick) = picker(
+                    ui,
+                    if i == 0 {
+                        "capture-highlight-shorter"
+                    } else {
+                        "capture-highlight-shortest"
+                    },
+                    86.0,
+                    &style::shutter_label(code),
+                    &options,
+                    style::shutter_label,
+                    editable,
+                    palette,
+                ) {
+                    let mut want = rungs.clone();
+                    want[i] = pick;
+                    // A later rung no longer shorter is dropped.
+                    let secs = |c: u64| strehl_capture::timing::shutter_seconds(c).unwrap_or(0.0);
+                    if want.len() == 2 && secs(want[1]) >= secs(want[0]) {
+                        want.truncate(1);
+                    }
+                    out.push(PlanIntent::SetLadder(want));
+                }
+            });
+        });
     }
 }
 

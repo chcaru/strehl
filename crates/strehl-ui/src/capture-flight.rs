@@ -15,7 +15,10 @@
 //! group the PC's checker demotes with `retake: true` is taken again after
 //! the next plane, at most the run's own number of times (the host's
 //! `retakes.max`, 2 on an older host); the plane's last group is the one the
-//! stack uses, folded to its first shot when it failed. A plane left from
+//! stack uses, folded to its first shot when it failed. A group refused only
+//! because a shot slipped by a whole photosite is not retaken: the stack
+//! rebuilds it from where its shots landed (survey N11, [`Verdict::Rebuilt`]).
+//! A plane left from
 //! one shot can be retaken by hand ("Retake" on its row), during the capture
 //! or after it; a run of such planes too long for the calibrated overlap is
 //! named above the feed with what it costs and "Retake planes A–B"
@@ -713,6 +716,25 @@ pub(crate) fn feed_row_with(
         .as_deref()
         .map(|r| format!("\nChecker: {r}"))
         .unwrap_or_default();
+    if item.verdict == Verdict::Rebuilt {
+        // Survey N11: refused, and rebuilt from where each shot landed.
+        return FeedRow {
+            mark: Mark::Ok,
+            status: "rebuilt",
+            title: if item.attempt > 1 {
+                format!("Rebuilt where the shots landed · try {}", item.attempt)
+            } else {
+                "Rebuilt where the shots landed".to_owned()
+            },
+            detail: "A shot slipped; the stack places each shot where it landed.".to_owned(),
+            tip: format!(
+                "Plane {}, try {}: a shot slipped by a whole photosite. The stack rebuilds the plane from all four shots where each one landed (Rebuild refused four-shot groups, on by default), so it is not taken again: four shots' detail there.{engine}",
+                item.plane, item.attempt
+            ),
+            size,
+            retake: RetakeOffer::None,
+        };
+    }
     let Some(failure) = Failure::of(item) else {
         return if item.attempt > 1 {
             FeedRow {
@@ -888,6 +910,14 @@ pub(crate) fn summary_sentence(t: &Tally, ended: bool) -> String {
                 count(t.asked, "plane is", "planes are")
             )
         });
+    }
+    if t.rebuilt > 0 {
+        out.push(format!(
+            "{} slipped and {} rebuilt from where {} shots landed, not taken again.",
+            count(t.rebuilt, "plane", "planes"),
+            if t.rebuilt == 1 { "is" } else { "are" },
+            if t.rebuilt == 1 { "its" } else { "their" },
+        ));
     }
     if t.not_retaken > 0 {
         out.push(format!(

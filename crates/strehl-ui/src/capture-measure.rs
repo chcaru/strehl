@@ -475,30 +475,56 @@ pub(crate) fn fill(
     }
     let advice = &survey["advice"];
     let choice = match advice["suggested"].as_str() {
+        // Survey N15: a ladder the survey measured to help is the highlight
+        // pass's groups (its last rung is the pass's short shutter).
         Some("highlight_pass") => advice["highlight_pass"]["base_code"].as_u64().map(|b| {
-            (
-                b,
-                advice["highlight_pass"]["short_code"].as_u64(),
-                "the exposure with highlight groups",
-            )
+            let rungs = ladder_codes(advice);
+            if rungs.len() >= 2 {
+                (
+                    b,
+                    Some(rungs[0]),
+                    rungs[1..].to_vec(),
+                    "the exposure with an exposure ladder",
+                )
+            } else {
+                (
+                    b,
+                    advice["highlight_pass"]["short_code"].as_u64(),
+                    Vec::new(),
+                    "the exposure with highlight groups",
+                )
+            }
         }),
         Some("protect") => advice["protect"]["code"]
             .as_u64()
-            .map(|c| (c, None, "the exposure")),
+            .map(|c| (c, None, Vec::new(), "the exposure")),
         Some("accept") => advice["accept"]["code"]
             .as_u64()
-            .map(|c| (c, None, "the exposure")),
+            .map(|c| (c, None, Vec::new(), "the exposure")),
         _ => None,
     };
-    if let Some((shutter, highlight, words)) = choice {
+    if let Some((shutter, highlight, ladder, words)) = choice {
         if held.exposure {
             kept.push("the exposure".to_string());
         } else {
-            intents.push(PlanIntent::UseAdvice { shutter, highlight });
+            intents.push(PlanIntent::UseAdvice {
+                shutter,
+                highlight,
+                ladder,
+            });
             set.push(words.to_string());
         }
     }
     (intents, set, kept)
+}
+
+/// Survey N15: the advice's ladder shutters, longest first (empty without
+/// one).
+pub(crate) fn ladder_codes(advice: &serde_json::Value) -> Vec<u64> {
+    advice["ladder"]["codes"]
+        .as_array()
+        .map(|a| a.iter().filter_map(serde_json::Value::as_u64).collect())
+        .unwrap_or_default()
 }
 
 /// The pass and what it found.
@@ -1047,11 +1073,26 @@ mod tests {
             intents[2],
             PlanIntent::UseAdvice {
                 shutter: 851978,
-                highlight: Some(65636)
+                highlight: Some(65636),
+                ladder: Vec::new(),
             }
         );
         assert_eq!(set.len(), 3);
         assert!(kept.is_empty());
+        // Survey N15: a ladder the survey measured to help is used.
+        let laddered = json!({"advice":{"suggested":"highlight_pass",
+            "highlight_pass":{"base_code":851978,"short_code":65636},
+            "ladder":{"codes":[65544, 65636]}}});
+        let (intents, set, _) = fill(&laddered, Held::default(), None);
+        assert_eq!(
+            intents,
+            [PlanIntent::UseAdvice {
+                shutter: 851978,
+                highlight: Some(65544),
+                ladder: vec![65636],
+            }]
+        );
+        assert_eq!(set, ["the exposure with an exposure ladder"]);
         let held = Held {
             bounds: false,
             step: true,

@@ -379,6 +379,10 @@ pub struct PipelineProgress {
     /// engine's reason (Q29: no count of this reached the desktop).
     pub four_shot_groups: Option<usize>,
     pub demoted: BTreeMap<usize, String>,
+    /// Refused planes the engine rebuilt from where their shots were
+    /// measured (survey N11: "frame N assembled from measured positions"):
+    /// four-shot light, not one shot.
+    pub rebuilt: BTreeSet<usize>,
     pub alignment_phase: Option<AlignmentPhase>,
     pub alignment_phase_history: BTreeSet<AlignmentPhase>,
     pub alignment_planes: Option<(usize, usize)>,
@@ -742,6 +746,16 @@ impl PipelineProgress {
                     && frame < MAX_FRAME_OBSERVATIONS
                 {
                     self.demoted.insert(frame, why.trim().to_owned());
+                    return;
+                }
+                // "frame 7 assembled from measured positions (...)": N11.
+                if let Some((frame, _)) = value
+                    .strip_prefix("frame ")
+                    .and_then(|rest| rest.split_once(" assembled from measured positions"))
+                    && let Ok(frame) = frame.trim().parse::<usize>()
+                    && frame < MAX_FRAME_OBSERVATIONS
+                {
+                    self.rebuilt.insert(frame);
                     return;
                 }
                 // "... -- 216 focal planes: 216 four-shot groups assembled ..."
@@ -1680,6 +1694,10 @@ mod tests {
         assert_eq!(progress.four_shot_groups, Some(216));
         assert_eq!(progress.demoted.len(), 2, "one entry a plane");
         assert!(progress.demoted[&76].contains("whole photosite"));
+        assert!(progress.rebuilt.is_empty());
+        // N11: the slipped plane rebuilt from measured positions.
+        progress.ingest("pixel shift     : frame 76 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): 3 of 3 members placed (mean weight 1.00); green variance 0.520 of a sample (1.04 x an assembled plane), red 0.700, blue 0.700; 0.0000 % of sites clipped\n");
+        assert_eq!(progress.rebuilt.iter().copied().collect::<Vec<_>>(), [76]);
     }
 
     // Retained output: outputs/strehl-1792271060583-37452-0/render.log.

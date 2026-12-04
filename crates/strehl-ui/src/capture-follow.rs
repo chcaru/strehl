@@ -131,6 +131,9 @@ pub(crate) enum Verdict {
     Decoded,
     /// A four-shot group the stack folds to its first shot.
     Demote,
+    /// A refused four-shot group the stack rebuilds from where its shots
+    /// landed (survey N11: `demote` with `rebuilt`); not taken again.
+    Rebuilt,
     /// Not readable.
     Failed,
     /// Its RAWs did not all arrive.
@@ -150,9 +153,17 @@ impl Verdict {
             _ => Self::Other,
         }
     }
-    /// The stack uses the group as taken.
+    /// A checker line's verdict: `verdict`, and `rebuilt` on a refused
+    /// group the stack rebuilds.
+    pub fn of_line(v: &Value) -> Self {
+        match Self::of(v["verdict"].as_str().unwrap_or("")) {
+            Self::Demote if v["rebuilt"] == true => Self::Rebuilt,
+            other => other,
+        }
+    }
+    /// The stack uses the group's four shots (as taken, or rebuilt).
     pub fn passed(self) -> bool {
-        matches!(self, Self::Pass | Self::Decoded)
+        matches!(self, Self::Pass | Self::Decoded | Self::Rebuilt)
     }
 }
 
@@ -183,7 +194,7 @@ impl FeedItem {
         Self {
             plane,
             attempt,
-            verdict: Verdict::of(v["verdict"].as_str().unwrap_or("")),
+            verdict: Verdict::of_line(v),
             retake: v["retake"] == true,
             reason: v["reason"].as_str().map(Arc::from),
             seconds: v["seconds"].as_f64().map(|s| s as f32),
@@ -217,6 +228,9 @@ pub(crate) struct Tally {
     pub asked: usize,
     /// Its RAWs did not all arrive.
     pub incomplete: usize,
+    /// Of the passed planes (first try or retake), those whose last try was
+    /// refused and is rebuilt from where its shots landed (N11).
+    pub rebuilt: usize,
     /// The run's limit on error correction's retakes of a plane, which the
     /// counts above are resolved by (h-retake; 2 unless told).
     pub max: usize,
@@ -246,6 +260,7 @@ impl Default for Tally {
             not_retaken: 0,
             asked: 0,
             incomplete: 0,
+            rebuilt: 0,
             max: strehl_capture::worker::MAX_RETAKES,
             asked_by_tries: [0; 8],
             kept_after_retake: 0,
@@ -272,6 +287,9 @@ impl Tally {
             &mut self.kept_first
         };
         *slot = slot.saturating_add_signed(by);
+        if o.verdict == Verdict::Rebuilt {
+            self.rebuilt = self.rebuilt.saturating_add_signed(by);
+        }
         self.planes = self.planes.saturating_add_signed(by);
         self.resolve(self.max);
     }
@@ -346,10 +364,11 @@ struct Counted {
 impl Counted {
     fn of(v: &Value) -> Self {
         let verdict = v["verdict"].as_str().unwrap_or("");
+        let rebuilt = Verdict::of_line(v) == Verdict::Rebuilt;
         Self {
             checked: verdict != "incomplete",
-            passed: verdict == "pass",
-            attention: verdict != "pass" && verdict != "decoded",
+            passed: verdict == "pass" || rebuilt,
+            attention: verdict != "pass" && verdict != "decoded" && !rebuilt,
             retake: v["target"].as_u64().filter(|_| v["retake"] == true),
             align_pairs: v["align_pairs"].as_u64().unwrap_or(0),
         }
@@ -449,7 +468,7 @@ impl JournalReader {
             let (before, last) = self.tries.get(&plane).copied().unzip();
             let attempts = before.map_or(0, |o| o.attempts) + u32::from(new_try);
             let outcome = Outcome {
-                verdict: Verdict::of(v["verdict"].as_str().unwrap_or("")),
+                verdict: Verdict::of_line(v),
                 retake: v["retake"] == true,
                 attempts: attempts.max(1),
             };
@@ -695,10 +714,27 @@ pub(crate) fn verdicts(journal: &str) -> Vec<Value> {
 }
 
 /// One journal line's verdict for the camera host, if it checked a group.
+/// A highlight (or shadow) group's line goes as its group's own check
+/// (`group_verdict`; its `verdict` names the tier, which the receiver does
+/// not take, and would refuse the whole batch with it), never a retake,
+/// with its tier and the sites pinned in it (survey N16).
 fn verdict(v: Value) -> Option<Value> {
-    (v["group_id"].is_string() && v["verdict"].is_string()).then(|| {
-        json!({"group_id":v["group_id"],"plane":v["plane"],"verdict":v["verdict"],
-            "retake":v["retake"] == true,"reason":v["reason"]})
+    let tiered = v["tier"].as_str().is_some_and(|t| t != "base");
+    let verdict = if tiered {
+        v["group_verdict"].clone()
+    } else {
+        v["verdict"].clone()
+    };
+    (v["group_id"].is_string() && verdict.is_string()).then(|| {
+        let mut out = json!({"group_id":v["group_id"],"plane":v["plane"],"verdict":verdict,
+            "retake":v["retake"] == true && !tiered,"reason":v["reason"]});
+        if tiered {
+            out["tier"] = v["tier"].clone();
+        }
+        if let Some(n) = v["pinned"].as_u64() {
+            out["pinned"] = json!(n);
+        }
+        out
     })
 }
 
@@ -1059,6 +1095,27 @@ mod tests {
         // The relayed verdicts are the same whichever way it was read.
         let relayed: Vec<Value> = seen.into_iter().filter_map(verdict).collect();
         assert_eq!(relayed, verdicts(&whole));
+    }
+
+    /// A highlight group's line goes to the camera host as its group's own
+    /// check (the receiver refuses a batch with a tier name for a verdict),
+    /// never a retake, with its tier and pinned sites (survey N16).
+    #[test]
+    fn a_highlight_line_is_relayed_as_its_groups_check() {
+        let journal = concat!(
+            r#"{"plane":2,"group_id":"g2","verdict":"pass","retake":false,"pinned":40}"#,
+            "\n",
+            r#"{"plane":2,"group_id":"h2","verdict":"highlight","tier":"highlight","group_verdict":"demote","retake":false,"pinned":512,"reason":"x"}"#,
+            "\n"
+        );
+        let v = verdicts(journal);
+        assert_eq!(v.len(), 2);
+        assert_eq!(v[0]["verdict"], "pass");
+        assert!(v[0].get("tier").is_none());
+        assert_eq!(v[1]["verdict"], "demote");
+        assert_eq!(v[1]["tier"], "highlight");
+        assert_eq!(v[1]["pinned"], 512);
+        assert_eq!(v[1]["retake"], false);
     }
 
     /// The per-plane records are bounded; the counts still cover every plane.
