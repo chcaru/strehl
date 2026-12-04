@@ -115,10 +115,48 @@ pub struct Highlight {
     pub last_plane: u32,
     /// RAWs a highlight group: 4 (the owner's decision) or 1.
     pub shots: u8,
+    /// An exposure ladder (survey N13): up to two more highlight groups,
+    /// each shorter than the one before, taken in the same visit after the
+    /// first. Omitted when there are none, so older hosts and manifests read
+    /// as before; a host takes them only with `highlight_ladder`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shorter: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shortest: Option<u64>,
+    /// Survey N16: when the PC's checker finds a plane's shortest highlight
+    /// group still pinned, take one more group at a shorter shutter (two
+    /// stops, from the camera's list), between planes, through the approach
+    /// as a retake is. Needs error correction (the checker's answers).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub react: bool,
 }
 
 impl Highlight {
+    /// A ladder's first rung only: `shutter`, every `every` planes.
+    pub fn single(shutter: u64, every: u16, first_plane: u32, last_plane: u32, shots: u8) -> Self {
+        Self {
+            shutter,
+            every,
+            first_plane,
+            last_plane,
+            shots,
+            shorter: None,
+            shortest: None,
+            react: false,
+        }
+    }
+    /// The highlight groups' shutters in the order they are taken (the
+    /// first, then the shorter ones).
+    pub fn shutters(&self) -> impl Iterator<Item = u64> + '_ {
+        std::iter::once(self.shutter)
+            .chain(self.shorter)
+            .chain(self.shortest)
+    }
     pub fn validate(&self) -> Result<()> {
+        ensure!(
+            self.shortest.is_none() || self.shorter.is_some(),
+            "The shortest highlight group needs a shorter one before it"
+        );
         ensure!(
             (1..=16).contains(&self.every),
             "Highlight groups come every 1 to 16 planes"
@@ -132,6 +170,18 @@ impl Highlight {
             "A highlight group is one or four RAWs"
         );
         ensure!(self.shutter != 0, "Choose the highlight groups' shutter");
+        let seconds: Vec<Option<f64>> = self
+            .shutters()
+            .map(crate::timing::shutter_seconds)
+            .collect();
+        ensure!(
+            seconds.len() == 1 || seconds.iter().all(Option::is_some),
+            "A ladder's highlight groups need timed shutters"
+        );
+        ensure!(
+            seconds.windows(2).all(|w| w[1] < w[0]),
+            "Each highlight group of a ladder is shorter than the one before"
+        );
         Ok(())
     }
     /// Whether plane `plane` (1-based) takes a highlight group.

@@ -228,6 +228,9 @@ impl Session {
             // Plan X3: `highlight` groups, `shutters` per position and
             // `queue_pass` (impl/tiers.md).
             "exposure_tiers": true,
+            // Survey N13: `highlight.shorter` and `highlight.shortest`, more
+            // highlight groups in the same visit (an exposure ladder).
+            "highlight_ladder": true,
             // `lens_travel`; a move past an end stops there and the
             // controller stays ready; captures past a known end are refused.
             "lens_travel": true,
@@ -673,7 +676,7 @@ impl Session {
                         if let Some(h) = &highlight {
                             h.validate()?;
                             ensure!(
-                                allowed(&s.status, "ShutterSpeed", h.shutter),
+                                h.shutters().all(|t| allowed(&s.status, "ShutterSpeed", t)),
                                 "The camera does not offer that shutter"
                             );
                         }
@@ -1302,13 +1305,7 @@ mod tests {
             session.dispatch(request(&session, id, command)).unwrap();
             until(&session, |s| !s.command_pending);
         }
-        let highlight = crate::model::Highlight {
-            shutter: short,
-            every: 2,
-            first_plane: 1,
-            last_plane: 4,
-            shots: 1,
-        };
+        let highlight = crate::model::Highlight::single(short, 2, 1, 4, 1);
         session
             .dispatch(request(
                 &session,
@@ -1393,6 +1390,137 @@ mod tests {
                     }
                 ))
                 .is_err()
+        );
+    }
+    /// Survey N13: a ladder's highlight groups are taken in one visit, each
+    /// shorter than the one before, at the base group's focus and plane
+    /// number; a ladder out of order is refused; the camera ends at the base
+    /// shutter.
+    #[test]
+    fn a_highlight_ladder_is_taken_in_one_visit_shortest_last() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        assert_eq!(session.state()["capabilities"]["highlight_ladder"], true);
+        session
+            .dispatch(request(&session, "ladder-connect", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        let state = session.state();
+        let base = state["exposure"]["shutter"]
+            .as_u64()
+            .or_else(|| state["status"]["properties"]["ShutterSpeed"]["value"].as_u64())
+            .unwrap_or(65546);
+        let seconds = |v: u64| crate::timing::shutter_seconds(v).unwrap();
+        let mut rungs: Vec<u64> = [393226u64, 65541, 65546]
+            .into_iter()
+            .filter(|v| *v != base)
+            .collect();
+        rungs.sort_by(|a, b| seconds(*b).total_cmp(&seconds(*a)));
+        let (first, shorter) = (rungs[0], rungs[1]);
+        for (id, command) in [
+            ("ladder-focus-a", Command::Focus { target: 60500 }),
+            ("ladder-mark-a", Command::Mark { start: true }),
+            ("ladder-focus-b", Command::Focus { target: 60503 }),
+            ("ladder-mark-b", Command::Mark { start: false }),
+        ] {
+            session.dispatch(request(&session, id, command)).unwrap();
+            until(&session, |s| !s.command_pending);
+        }
+        let wrong = crate::model::Highlight {
+            shorter: Some(first),
+            ..crate::model::Highlight::single(shorter, 2, 1, 4, 1)
+        };
+        assert!(
+            session
+                .dispatch(request(
+                    &session,
+                    "ladder-wrong",
+                    Command::Highlight {
+                        highlight: Some(wrong)
+                    }
+                ))
+                .is_err(),
+            "a ladder out of order"
+        );
+        let ladder = crate::model::Highlight {
+            shorter: Some(shorter),
+            ..crate::model::Highlight::single(first, 2, 1, 4, 1)
+        };
+        session
+            .dispatch(request(
+                &session,
+                "ladder-plan",
+                Command::Highlight {
+                    highlight: Some(ladder),
+                },
+            ))
+            .unwrap();
+        session
+            .dispatch(request(
+                &session,
+                "ladder-start",
+                Command::Start {
+                    keep_power_on: false,
+                },
+            ))
+            .unwrap();
+        let done = until(&session, |s| {
+            s.phase == Phase::Complete && !s.command_pending
+        });
+        let run = done.journal.unwrap();
+        let manifest: Value =
+            serde_json::from_slice(&std::fs::read(run.join("manifest.json")).unwrap()).unwrap();
+        assert_eq!(manifest["plan"]["highlight"]["shorter"], shorter);
+        let groups: Vec<(String, u64, u64, u64)> =
+            std::fs::read_to_string(run.join("events.jsonl"))
+                .unwrap()
+                .lines()
+                .map(|l| serde_json::from_str::<Value>(l).unwrap())
+                .filter(|e| {
+                    matches!(
+                        e["event"].as_str(),
+                        Some("capture_buffered" | "capture_complete")
+                    )
+                })
+                .map(|e| {
+                    let d = &e["data"];
+                    (
+                        d["tier"].as_str().unwrap().to_owned(),
+                        d["target"].as_u64().unwrap(),
+                        d["exposure"]["shutter"].as_u64().unwrap(),
+                        d["response"]["files"][0]["plane"].as_u64().unwrap_or(0),
+                    )
+                })
+                .collect();
+        let tiers: Vec<(&str, u64)> = groups.iter().map(|g| (g.0.as_str(), g.2)).collect();
+        assert_eq!(
+            tiers,
+            [
+                ("base", base),
+                ("highlight", first),
+                ("highlight", shorter),
+                ("base", base),
+                ("base", base),
+                ("highlight", first),
+                ("highlight", shorter),
+                ("base", base),
+            ],
+            "{groups:?}"
+        );
+        for (b, h) in [(0, 1), (0, 2), (4, 5), (4, 6)] {
+            assert_eq!(groups[b].1, groups[h].1, "same focus");
+            assert_eq!(groups[b].3, groups[h].3, "same plane number");
+        }
+        assert_eq!(
+            session.state()["status"]["properties"]["ShutterSpeed"]["value"]
+                .as_u64()
+                .unwrap_or(base),
+            base,
+            "the camera ends at the base shutter"
         );
     }
     /// Plan S1: an outline is checked, becomes the subject box's bounding

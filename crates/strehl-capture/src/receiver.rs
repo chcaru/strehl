@@ -344,12 +344,20 @@ async fn post_verdicts(
                 .chars()
                 .take(300)
                 .collect();
-            verdicts.insert(
-                &run,
-                group.to_owned(),
-                json!({"verdict":verdict,"retake":v["retake"] == true,"reason":reason,
-                    "plane":v["plane"].as_u64()}),
-            );
+            let mut stored = json!({"verdict":verdict,"retake":v["retake"] == true,"reason":reason,
+                "plane":v["plane"].as_u64()});
+            // A highlight group's check (survey N16): its tier and the sites
+            // pinned in it.
+            if let Some(tier) = v["tier"]
+                .as_str()
+                .filter(|t| matches!(*t, "highlight" | "shadow"))
+            {
+                stored["tier"] = json!(tier);
+            }
+            if let Some(n) = v["pinned"].as_u64() {
+                stored["pinned"] = json!(n);
+            }
+            verdicts.insert(&run, group.to_owned(), stored);
         }
         Ok(list.len())
     })();

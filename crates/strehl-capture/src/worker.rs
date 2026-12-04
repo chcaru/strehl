@@ -1452,11 +1452,12 @@ fn set_shutter(
     Ok(())
 }
 
-/// The highlight group of the plane just taken (plan X3): the shutter set,
-/// the same plane number taken again, the shutter set back. The lens stays
-/// where it is until the group's last exposure is in the camera, then goes on
-/// to `next` as a base group's does (H2: about 1.2 s a highlight plane).
-/// `false` when the run was stopped.
+/// The highlight groups of the plane just taken (plan X3; a ladder of up to
+/// three, survey N13): for each, its shutter set and the same plane number
+/// taken again; then the shutter set back. The lens stays where it is until
+/// the last group's last exposure is in the camera, then goes on to `next`
+/// as a base group's does (H2: about 1.2 s a highlight plane). The last
+/// (shortest) group's record; `None` when the run was stopped.
 #[allow(clippy::too_many_arguments)]
 fn highlight_group(
     c: &mut dyn Camera,
@@ -1467,17 +1468,156 @@ fn highlight_group(
     base: &Value,
     highlight: &crate::model::Highlight,
     next: Option<(u16, u32)>,
+) -> Result<Option<Value>> {
+    let back = property(ctx.initial, "ShutterSpeed").context("The run has no shutter")?;
+    let shutters: Vec<u64> = highlight.shutters().collect();
+    let mut last_taken = None;
+    for (i, &shutter) in shutters.iter().enumerate() {
+        set_shutter(c, ctx.s, log, ordinal, shutter)?;
+        c.retake_plane(plane_of(base));
+        let tier = Tier {
+            name: "highlight",
+            shutter: Some(shutter),
+        };
+        // Only the last group lets the lens go on.
+        let last = i + 1 == shutters.len();
+        let taken = take_group(c, ctx, log, ordinal, target, next.filter(|_| last), tier)?;
+        if taken.is_none() {
+            set_shutter(c, ctx.s, log, ordinal, back)?;
+            return Ok(None);
+        }
+        last_taken = taken;
+    }
+    set_shutter(c, ctx.s, log, ordinal, back)?;
+    Ok(last_taken)
+}
+
+/// Survey N16: sites (2 x 2 quads of member 1, in the subject when the run
+/// has one) at the pin in a plane's shortest highlight group, from which
+/// one shorter group is taken. A few pinned quads are a speck the fusion
+/// neutralises; this many are a glint the ladder did not hold.
+pub const REACT_MIN_SITES: u64 = 64;
+
+/// Survey N16: a shortest highlight group whose check is awaited.
+#[derive(Clone, Debug)]
+struct React {
+    ordinal: usize,
+    target: u16,
+    plane: Option<u64>,
+    group: String,
+    shutter: u64,
+    since: Instant,
+}
+
+/// The offered shutter about two stops shorter than `shutter` (strictly
+/// shorter), from the camera's `ShutterSpeed` list in `status`.
+fn react_shutter(status: &Value, shutter: u64) -> Option<u64> {
+    let seconds = crate::timing::shutter_seconds(shutter)?;
+    let want = seconds / 4.0;
+    status["properties"]["ShutterSpeed"]["allowed"]
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_u64)
+        .filter_map(|c| crate::timing::shutter_seconds(c).map(|t| (c, t)))
+        .filter(|(_, t)| *t < seconds * 0.99)
+        .min_by(|a, b| (a.1 / want).ln().abs().total_cmp(&(b.1 / want).ln().abs()))
+        .map(|(c, _)| c)
+}
+
+/// Survey N16: the PC's checks of the shortest highlight groups awaited;
+/// those still pinned ([`REACT_MIN_SITES`]) each get one shorter group,
+/// returned with its shutter (once a plane). A check that does not come
+/// within [`VERDICT_WAIT`] is let go (nothing else waits on it).
+fn due_reactions(
+    c: &mut dyn Camera,
+    s: &Shared,
+    log: &mut Journal,
+    r: &mut Retakes,
+) -> Result<Vec<(React, u64)>> {
+    let mut due = Vec::new();
+    let mut i = 0;
+    while i < r.reacting.len() {
+        match c.verdict(&r.reacting[i].group) {
+            Ok(Some(v)) => {
+                let a = r.reacting.remove(i);
+                let pinned = v["pinned"].as_u64().unwrap_or(0);
+                if pinned < REACT_MIN_SITES || !r.reacted.insert(a.ordinal) {
+                    continue;
+                }
+                let status = refresh(c, s).unwrap_or(Value::Null);
+                match react_shutter(&status, a.shutter) {
+                    Some(shorter) => {
+                        log.record(
+                            "highlight_reaction",
+                            json!({"ordinal":a.ordinal,"target":a.target,"group":a.group,
+                                "pinned":pinned,"shutter":a.shutter,"shorter":shorter}),
+                        )?;
+                        due.push((a, shorter));
+                    }
+                    None => log.record(
+                        "highlight_reaction",
+                        json!({"ordinal":a.ordinal,"group":a.group,"pinned":pinned,
+                            "shutter":a.shutter,"shorter":null,
+                            "reason":"the camera offers no shorter shutter"}),
+                    )?,
+                }
+                continue;
+            }
+            Ok(None) if r.reacting[i].since.elapsed() < VERDICT_WAIT => {}
+            _ => {
+                r.reacting.remove(i);
+                continue;
+            }
+        }
+        i += 1;
+    }
+    Ok(due)
+}
+
+/// Takes the shorter highlight groups [`due_reactions`] asked for: the
+/// shutter set, the plane visited again through the approach as a retake
+/// is, the group recorded under the plane's own number at tier
+/// `highlight`, the shutter set back. `false` when the run was stopped.
+fn react(
+    c: &mut dyn Camera,
+    ctx: &Run,
+    log: &mut Journal,
+    r: &mut Retakes,
+    due: Vec<(React, u64)>,
+    next: Option<(u16, u32)>,
 ) -> Result<bool> {
     let back = property(ctx.initial, "ShutterSpeed").context("The run has no shutter")?;
-    set_shutter(c, ctx.s, log, ordinal, highlight.shutter)?;
-    c.retake_plane(plane_of(base));
-    let tier = Tier {
-        name: "highlight",
-        shutter: Some(highlight.shutter),
-    };
-    let taken = take_group(c, ctx, log, ordinal, target, next, tier)?;
-    set_shutter(c, ctx.s, log, ordinal, back)?;
-    Ok(taken.is_some())
+    for (a, shorter) in due {
+        set_shutter(c, ctx.s, log, a.ordinal, shorter)?;
+        let o = Owed {
+            ordinal: a.ordinal,
+            target: a.target,
+            plane: a.plane,
+            group: a.group,
+            retakes: 0,
+            since: Instant::now(),
+            manual: false,
+        };
+        let tier = Tier {
+            name: "highlight",
+            shutter: Some(shorter),
+        };
+        let went_on = retake(
+            c,
+            ctx,
+            log,
+            r,
+            o,
+            "its shortest highlight group still pinned",
+            next,
+            tier,
+        )?;
+        set_shutter(c, ctx.s, log, a.ordinal, back)?;
+        if !went_on {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 fn capture(
     c: &mut dyn Camera,
@@ -1655,6 +1795,20 @@ fn capture(
                     return Ok(false);
                 }
             }
+            // Survey N16: a shorter group where the shortest still pinned.
+            let reactions = due_reactions(c, s, &mut log, &mut r)?;
+            if !reactions.is_empty()
+                && !react(
+                    c,
+                    &ctx,
+                    &mut log,
+                    &mut r,
+                    reactions,
+                    Some((target, plan.settle_ms)),
+                )?
+            {
+                return Ok(false);
+            }
             log.record("focus_intent", json!({"ordinal":ordinal,"target":target}))?;
             // The first plane follows the approach move, the run's largest.
             let settle = if ordinal == 0 {
@@ -1694,10 +1848,26 @@ fn capture(
             let Some(response) = take_group(c, &ctx, &mut log, ordinal, target, next, tier)? else {
                 return Ok(false);
             };
-            if let Some(h) = &here
-                && !highlight_group(c, &ctx, &mut log, ordinal, target, &response, h, after)?
-            {
-                return Ok(false);
+            if let Some(h) = &here {
+                let Some(shortest) =
+                    highlight_group(c, &ctx, &mut log, ordinal, target, &response, h, after)?
+                else {
+                    return Ok(false);
+                };
+                // Survey N16: its check, when the PC is checking.
+                if h.react
+                    && r.verify
+                    && let Some(group) = group_key(&shortest)
+                {
+                    r.reacting.push(React {
+                        ordinal,
+                        target,
+                        plane: plane_of(&response),
+                        group,
+                        shutter: h.shutters().last().unwrap_or(h.shutter),
+                        since: Instant::now(),
+                    });
+                }
             }
             completed += 1;
             update(s, |v| {
@@ -1712,8 +1882,20 @@ fn capture(
         // any manual retakes still queued.
         loop {
             let waiting = r.verify && !r.owed.is_empty();
-            if !waiting && s.lock().unwrap().retake_queue.is_empty() {
+            let reacting = !r.reacting.is_empty();
+            if !waiting && !reacting && s.lock().unwrap().retake_queue.is_empty() {
                 break;
+            }
+            // Survey N16: the last highlight groups' checks.
+            let reactions = due_reactions(c, s, &mut log, &mut r)?;
+            if !reactions.is_empty() && !react(c, &ctx, &mut log, &mut r, reactions, None)? {
+                return Ok(false);
+            }
+            if reacting && !waiting {
+                if !checkpoint(c, s, control, Phase::Capturing)? {
+                    return Ok(false);
+                }
+                thread::sleep(Duration::from_millis(150));
             }
             if waiting {
                 update(s, |v| {
@@ -2152,6 +2334,10 @@ struct Retakes {
     max: usize,
     /// Every plane taken, by ordinal.
     planes: std::collections::BTreeMap<usize, PlaneRecord>,
+    /// Survey N16: shortest highlight groups whose checks are awaited, and
+    /// the planes that had their shorter group.
+    reacting: Vec<React>,
+    reacted: std::collections::BTreeSet<usize>,
 }
 
 impl Retakes {
@@ -2484,6 +2670,9 @@ fn retake(
     if o.manual {
         intent["manual"] = json!(true);
         intent["plane"] = json!(o.plane.unwrap_or(o.ordinal as u64 + 1));
+    }
+    if tier != Tier::BASE {
+        intent["tier"] = json!(tier.name);
     }
     log.record("retake_intent", intent)?;
     update(ctx.s, |v| {
@@ -3295,6 +3484,8 @@ mod tests {
         late: usize,
         /// Focus moves and verdicts in the order they happened.
         ops: Vec<String>,
+        /// Groups whose check reports 500 pinned sites (survey N16).
+        pinned: Vec<&'static str>,
     }
     impl Checked {
         fn new(retake: Vec<&'static str>, answer: bool) -> Self {
@@ -3312,12 +3503,17 @@ mod tests {
                 answer,
                 late: 0,
                 ops: Vec::new(),
+                pinned: Vec::new(),
             }
         }
     }
     impl Camera for Checked {
         fn identity(&self) -> Value {
             self.demo.identity()
+        }
+        fn set_exposure(&mut self, iso: u64, shutter: u64) -> Result<()> {
+            self.ops.push(format!("shutter {shutter}"));
+            self.demo.set_exposure(iso, shutter)
         }
         fn status(&mut self) -> Result<Value> {
             let mut s = self.demo.status()?;
@@ -3367,8 +3563,10 @@ mod tests {
             }
             self.ops.push(format!("verdict {group}"));
             let retake = self.retake.contains(&group);
+            let pinned = if self.pinned.contains(&group) { 500 } else { 0 };
             Ok(Some(
-                json!({"state":"checked","retake":retake,"reason":if retake {"witness tiles disagree locally"} else {""}}),
+                json!({"state":"checked","retake":retake,"reason":if retake {"witness tiles disagree locally"} else {""},
+                    "pinned":pinned}),
             ))
         }
         fn repeat_plane(&mut self) {
@@ -3423,6 +3621,91 @@ mod tests {
         let s = shared.lock().unwrap().clone();
         (s, journal)
     }
+    /// Survey N16: a plane whose shortest highlight group the PC finds still
+    /// pinned gets one more highlight group two stops shorter (the nearest
+    /// the camera offers), visited through the approach between planes,
+    /// recorded as a highlight group under the plane's number; once a plane,
+    /// and the camera ends at its base shutter. Without `react`, nothing.
+    #[test]
+    fn a_still_pinned_highlight_group_gets_a_shorter_one() {
+        let run = |react: bool| {
+            let mut camera = Checked::new(vec![], true);
+            camera.pinned = vec!["ptp-test-2"];
+            let base = camera.demo.status().unwrap()["properties"]["ShutterSpeed"]["value"]
+                .as_u64()
+                .unwrap();
+            let temp = tempfile::tempdir().unwrap();
+            let shared = Arc::new(Mutex::new(Snapshot {
+                error_correction: true,
+                ..Snapshot::default()
+            }));
+            // A highlight group at 0.6 s; nearest two stops under it the
+            // camera offers 1/5 s (of 0.6, 1/5 and 1/10).
+            let plan = Plan {
+                start: 60000,
+                end: 60002,
+                step: 1,
+                highlight: Some(crate::model::Highlight {
+                    react,
+                    ..crate::model::Highlight::single(393226, 1, 1, 3, 4)
+                }),
+                ..Plan::default()
+            };
+            capture(
+                &mut camera,
+                &shared,
+                &AtomicU8::new(RUN),
+                plan,
+                temp.path().into(),
+                None,
+                None,
+            )
+            .unwrap();
+            let dir = std::fs::read_dir(temp.path())
+                .unwrap()
+                .next()
+                .unwrap()
+                .unwrap()
+                .path();
+            let journal = std::fs::read_to_string(dir.join("events.jsonl")).unwrap();
+            let last = camera.demo.status().unwrap()["properties"]["ShutterSpeed"]["value"]
+                .as_u64()
+                .unwrap();
+            (camera, journal, base, last)
+        };
+        let (camera, journal, base, last) = run(true);
+        // Three planes, each a base and a highlight group, then plane 1's
+        // shorter group.
+        assert_eq!(camera.captures, 7, "{:?}", camera.ops);
+        assert_eq!(
+            journal.matches("\"event\":\"highlight_reaction\"").count(),
+            1
+        );
+        assert!(journal.contains("\"shorter\":65541"), "{journal}");
+        // Taken between planes 1 and 2, as plane 1's (ordinal 0).
+        let groups: Vec<&str> = journal
+            .lines()
+            .filter(|l| l.contains("\"capture_buffered\""))
+            .collect();
+        // (The demo camera's base shutter is 1/5 s too: a highlight group's.)
+        let shorter =
+            |l: &&&str| l.contains("\"shutter\":65541") && l.contains("\"tier\":\"highlight\"");
+        let reaction = groups.iter().find(shorter).expect("a shorter group");
+        assert!(reaction.contains("\"ordinal\":0"), "{reaction}");
+        assert_eq!(groups.iter().filter(shorter).count(), 1, "once a plane");
+        assert!(shorter(&&groups[2]), "between planes 1 and 2");
+        assert_eq!(last, base, "the camera ends at the base shutter");
+        // The approach before the shorter group, as a retake.
+        assert!(
+            camera.focuses.contains(&(60000 - 128)),
+            "{:?}",
+            camera.focuses
+        );
+        let (camera, journal, _, _) = run(false);
+        assert_eq!(camera.captures, 6);
+        assert!(!journal.contains("highlight_reaction"));
+    }
+
     #[test]
     fn error_correction_retakes_a_failed_plane_later_through_the_approach() {
         let mut camera = Checked::new(vec!["ptp-test-2"], true);
