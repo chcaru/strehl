@@ -3046,6 +3046,43 @@ REGISTRY: dict[str, Declared] = {
             "Ledger rule 51 incident: it shipped on before its cost was fixed."
         ),
     ),
+    "STREHL_HIGHLIGHT_LADDER": Declared(
+        kind="quality",
+        default="on (a plane's shorter highlight groups are fused into its longest)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs LADDER_ENV / ladder_enabled(): unset, ``, "
+            "`on`, `1` -> true; `off`, `0` -> false; any other value -> error. Read only in "
+            "pair(), and only when the capture has a complete four-shot highlight group. On: "
+            "pixel_shift_cmd::highlight_ladders orders a plane's highlight groups longest first "
+            "(the last of each shutter) and merge_ladder fuses the shorter ones into the longest "
+            "at decode. Off: each plane's last highlight group alone (tier_groups), as before. A "
+            "plane with one highlight shutter is the same either way."
+        ),
+        note=(
+            "Survey N13 exposure ladder. Unit test on known truth: "
+            "a_shorter_rung_restores_what_the_longest_pinned (pinned sites 0.8 % from the truth "
+            "fused, 25 % clipped). Record: experiments/exposure-ladder-2026-12-04."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_REBUILD_FIELDS": Declared(
+        kind="diagnostic",
+        default="unset (a rebuilt highlight group is placed by its members' whole-frame fits)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs rebuild_companion(): exactly `measure` -> "
+            "measure_fields() as a base group's are; anything else (unset included) -> no fields. "
+            "Read only when a refused highlight group is rebuilt (STREHL_PIXEL_SHIFT_ASSEMBLY "
+            "rebuilding refused groups)."
+        ),
+        note=(
+            "To compare the rebuilt members' agreement with and without fields "
+            "(experiments/exposure-ladder-2026-12-04: no difference, s29 0.9788 against 0.9779, "
+            "s28 0.9825 against 0.9827, median robustness weight; measuring cost 15 s on s29)."
+        ),
+    ),
     "STREHL_HIGHLIGHT_RATIO_PLANT": Declared(
         kind="diagnostic",
         default="unset (factor 1.0; the commanded ratio is the start)",

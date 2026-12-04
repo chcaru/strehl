@@ -188,6 +188,43 @@ pub fn tier_groups(groups: Vec<RecordedGroup>, tier: &Tier) -> BTreeMap<u64, Rec
     planes
 }
 
+/// Survey N13: each plane's highlight groups as an exposure ladder, longest
+/// first: its complete four-shot highlight groups, the last of each shutter
+/// (a later group at the same shutter is a retake of it). Groups with no
+/// recorded shutter cannot be ordered: of those only the last is kept, after
+/// the timed ones. With one shutter a plane, the first rung is exactly
+/// [`tier_groups`]'s choice among the complete groups.
+pub fn highlight_ladders(groups: &[RecordedGroup]) -> BTreeMap<u64, Vec<RecordedGroup>> {
+    let mut planes: BTreeMap<u64, Vec<RecordedGroup>> = BTreeMap::new();
+    for g in groups
+        .iter()
+        .filter(|g| g.tier == Tier::Highlight && g.complete && g.files.len() == 4)
+    {
+        let rungs = planes.entry(g.plane).or_default();
+        let same = |r: &RecordedGroup| match (r.shutter, g.shutter) {
+            (Some(a), Some(b)) => a == b,
+            (None, None) => true,
+            _ => false,
+        };
+        rungs.retain(|r| !same(r));
+        rungs.push(g.clone());
+    }
+    for rungs in planes.values_mut() {
+        // Longest first; untimed last (a stable sort keeps journal order
+        // among equals).
+        rungs.sort_by(|a, b| {
+            let s = |g: &RecordedGroup| g.shutter.and_then(shutter_seconds);
+            match (s(a), s(b)) {
+                (Some(x), Some(y)) => y.total_cmp(&x),
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => std::cmp::Ordering::Equal,
+            }
+        });
+    }
+    planes
+}
+
 /// The capture's highlight plan (`manifest.json` `plan.highlight`) and the
 /// base shutter, as far as the run records them.
 #[derive(Clone, Debug, Default)]
@@ -453,6 +490,16 @@ pub fn run(args: &PixelShiftArgs) -> Result<()> {
             gate_json["retake"] = json!(weighted.retake);
             gate_json["backdrop_only"] = json!(weighted.backdrop_only);
             gate_json["subject"] = crate::subject_use::check_json(&sub, &gm);
+        }
+        // As the capture checker decides (follow): a slip the render's
+        // measured assembly rebuilds is not retaken.
+        if gate.is_some()
+            && g.tier == Tier::Base
+            && crate::measured_assembly::mode().rebuilds_refused()
+            && assembly_rebuilds(&gm, residual)
+        {
+            gate_json["rebuilt"] = json!(true);
+            gate_json["retake"] = json!(false);
         }
         let c = gm.check.clone();
         let Some(w) = w.filter(|_| c.parities) else {
@@ -1551,6 +1598,40 @@ pub fn retake_helps(m: &GroupMeasurement, residual: ResidualMode) -> bool {
     demotion(m, residual).is_some_and(|(_, retake)| retake)
 }
 
+/// Whether the measured assembly (`STREHL_PIXEL_SHIFT_ASSEMBLY`, N11) will
+/// rebuild this refused group as well as a retake could: its only fault is a
+/// shot that slipped by a whole photosite, every member is placed by its
+/// whole-frame fit (as `measured_assembly::placements` places it), the
+/// exposures agree in level, and nothing moved locally where the witness
+/// can tell. Such a group's members are sharp and only displaced; a retake
+/// would spend about 10 s for what the assembly already recovers (MEASURED
+/// on the 2026-11-28 wing: all 63 retakes were slips). A slipped group has
+/// no witness (its pairs do not share a lattice), so motion in one part of
+/// a slipped member is not seen here; the assembly's robustness weight
+/// refuses that member in the tiles where it moved (less light there, not
+/// a wrong picture).
+pub fn assembly_rebuilds(m: &GroupMeasurement, residual: ResidualMode) -> bool {
+    let c = &m.check;
+    let slip_only = matches!(demotion(m, residual), Some((ref r, true)) if !c.parities && r.ends_with(SLIP_WORDS));
+    let local = m.witness.as_ref().map_or(f64::NAN, |w| w.local_px);
+    let reach = c
+        .offsets
+        .iter()
+        .map(|o| o.0.unsigned_abs().max(o.1.unsigned_abs()))
+        .max()
+        .unwrap_or(0);
+    slip_only
+        && !(local >= LOCAL_TOLERANCE_PX)
+        && m.levels_agree
+        && m.margins.iter().all(|g| *g >= reach)
+        && crate::measured_assembly::fits_of_check(c)
+            .iter()
+            .all(crate::measured_assembly::placeable)
+}
+
+/// The end of a slip's demotion reason.
+const SLIP_WORDS: &str = ": a shot slipped by a whole photosite";
+
 /// The reason a group whose shots disagree in places is demoted.
 fn local_reason(local: f64) -> String {
     format!(
@@ -1605,11 +1686,7 @@ pub(crate) fn demotion(m: &GroupMeasurement, residual: ResidualMode) -> Option<(
             format!(
                 "offsets {:?} do not cover the four CFA parities{}",
                 &c.offsets[1..],
-                if slipped {
-                    ": a shot slipped by a whole photosite"
-                } else {
-                    ""
-                }
+                if slipped { SLIP_WORDS } else { "" }
             ),
             slipped,
         ))
@@ -2836,6 +2913,58 @@ pub(crate) mod tests {
     /// neither a retake nor the plane's group; the tier is read per file,
     /// else per event, and absent means base.
     #[test]
+    fn a_plane_s_highlight_groups_make_a_ladder_longest_first() {
+        let group = |plane: u64, id: &str, tier: Tier, shutter: Option<u64>, complete: bool| {
+            RecordedGroup {
+                plane,
+                target: None,
+                group_id: id.into(),
+                files: (1..=4)
+                    .map(|k| BoundFile {
+                        name: format!("{id}-{k}.ARW"),
+                        path: PathBuf::from(format!("{id}-{k}.ARW")),
+                        plane,
+                        group_id: id.into(),
+                        member_index: k,
+                        members: 4,
+                        sha256: String::new(),
+                        durable: true,
+                    })
+                    .collect(),
+                complete,
+                tier,
+                shutter,
+            }
+        };
+        // Codes: 1/8 s, 1/30 s, 1/125 s (numerator << 16 | denominator).
+        let (s8, s30, s125) = (65544u64, 65566u64, 65661u64);
+        let h = Tier::Highlight;
+        let all = vec![
+            group(1, "b1", Tier::Base, None, true),
+            group(1, "h1-short", h.clone(), Some(s125), true),
+            group(1, "h1-mid", h.clone(), Some(s30), true),
+            group(1, "h1-long", h.clone(), Some(s8), true),
+            // A retake of the 1/30 s group: the later one is kept.
+            group(1, "h1-mid-again", h.clone(), Some(s30), true),
+            // Incomplete: not a rung.
+            group(1, "h1-torn", h.clone(), Some(1u64 << 16 | 500), false),
+            group(2, "h2", h.clone(), Some(s30), true),
+            group(3, "s3", Tier::Other("shadow".into()), Some(65537), true),
+        ];
+        let ladders = highlight_ladders(&all);
+        let ids =
+            |p: u64| -> Vec<&str> { ladders[&p].iter().map(|g| g.group_id.as_str()).collect() };
+        assert_eq!(ids(1), ["h1-long", "h1-mid-again", "h1-short"]);
+        // One rung: the plane's last complete highlight group, as before.
+        assert_eq!(ids(2), ["h2"]);
+        assert_eq!(
+            tier_groups(all.clone(), &Tier::Highlight)[&2].group_id,
+            "h2"
+        );
+        assert!(!ladders.contains_key(&3), "a shadow group is not a rung");
+    }
+
+    #[test]
     fn a_highlight_group_never_replaces_its_plane() {
         let dir = capture_folder(
             "tiers",
@@ -3239,6 +3368,52 @@ pub(crate) mod tests {
         let mut still = m;
         still.check.offsets = [(0, 0); 4];
         assert!(!retake_helps(&still, r));
+    }
+
+    /// A clean slip is rebuilt by the measured assembly and so needs no
+    /// retake; a slip with local motion, a member that cannot be placed
+    /// (past the search window), or a level change still does.
+    #[test]
+    fn a_slip_the_assembly_rebuilds_needs_no_retake() {
+        let r = ResidualMode::Compensate;
+        let slipped = [(0.0, 0.0), (1.0, 0.3), (1.0, 2.3), (0.0, 1.3)];
+        let m = measure_group(&exposed_group(slipped, 1.0, None));
+        assert!(retake_helps(&m, r));
+        assert!(assembly_rebuilds(&m, r), "{m:?}");
+        // The placebo mode and the gate do not rebuild it.
+        assert!(!crate::measured_assembly::Mode::Negate.rebuilds_refused());
+        assert!(!crate::measured_assembly::Mode::Gated.rebuilds_refused());
+        assert!(crate::measured_assembly::Mode::Refused.rebuilds_refused());
+        // A slipped group has no witness: local motion is the assembly's
+        // robustness weight's to refuse, not the checker's.
+        assert!(m.witness.is_none());
+        // Were the witness to read local motion, it would be retaken.
+        let mut moved = m.clone();
+        moved.witness = Some(WitnessSummary {
+            pair_shift: [[0.0; 2]; 2],
+            pair_members: [[0, 1], [2, 3]],
+            tile_ratio: 1.0,
+            local_px: 2.0 * LOCAL_TOLERANCE_PX,
+            local_tiles: 5000,
+        });
+        assert!(!assembly_rebuilds(&moved, r));
+        // Past the search window: that member is not placed.
+        let mut far = m.clone();
+        far.check.precision[2] = 0.0;
+        far.check.residual[2] = [f64::NAN; 2];
+        assert!(retake_helps(&far, r));
+        assert!(!assembly_rebuilds(&far, r));
+        // A level change.
+        let mut levels = m.clone();
+        levels.levels_agree = false;
+        assert!(!assembly_rebuilds(&levels, r));
+        // A group that passes, or fails for another reason, is not "rebuilt".
+        let clean = measure_group(&exposed_group(
+            [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)],
+            1.0,
+            None,
+        ));
+        assert!(!assembly_rebuilds(&clean, r));
     }
 
     /// Plants on real groups (plan Q5's gate), read-only:

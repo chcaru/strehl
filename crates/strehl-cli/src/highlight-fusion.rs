@@ -69,6 +69,22 @@ pub const ENV: &str = "STREHL_HIGHLIGHT_FUSION";
 pub const PLANT_ENV: &str = "STREHL_HIGHLIGHT_RATIO_PLANT";
 /// `STREHL_HIGHLIGHT_REPORT=<path>`: one JSON line per fused frame.
 pub const REPORT_ENV: &str = "STREHL_HIGHLIGHT_REPORT";
+/// `STREHL_HIGHLIGHT_LADDER`: `on` (the default) fuses a plane's shorter
+/// highlight groups into its longest (survey N13, [`merge_ladder`]); `off`
+/// uses each plane's last highlight group alone, as before the ladder.
+pub const LADDER_ENV: &str = "STREHL_HIGHLIGHT_LADDER";
+
+fn ladder_enabled() -> Result<bool> {
+    match std::env::var(LADDER_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(e) => Err(e).context(LADDER_ENV),
+        Ok(v) => match v.trim() {
+            "" | "on" | "1" => Ok(true),
+            "off" | "0" => Ok(false),
+            other => anyhow::bail!("{LADDER_ENV}={other:?} is not on or off"),
+        },
+    }
+}
 
 /// The replacement ramp, as fractions of the raw pin above black.
 pub const RAMP_LO: f32 = 0.75;
@@ -151,8 +167,21 @@ pub struct CompanionRef {
     pub nominal: Option<f64>,
     /// [`PLANT_ENV`].
     pub plant: f64,
+    /// Survey N13: the companion plane's shorter highlight groups, each
+    /// shorter than the one before, fused into this one when it is decoded
+    /// ([`merge_ladder`]). Empty without a ladder.
+    pub rungs: Vec<Rung>,
     journal: Option<Arc<GroupJournal>>,
     residual: ResidualMode,
+}
+
+/// A shorter highlight group of a ladder.
+#[derive(Clone, Debug)]
+pub struct Rung {
+    pub key: String,
+    pub paths: [PathBuf; 4],
+    /// Commanded exposure of the rung before over this one's.
+    pub nominal: Option<f64>,
 }
 
 /// The render's companions by the base frame's member-1 path
@@ -192,11 +221,30 @@ fn pair(
     journal: Option<Arc<GroupJournal>>,
     residual: ResidualMode,
 ) -> Result<Paired> {
-    let highlights: BTreeMap<u64, RecordedGroup> =
+    // Survey N13: with the ladder on, a plane's longest highlight group is
+    // its companion and the shorter ones its rungs; off, its last group
+    // alone (as before the ladder).
+    // Read only when the capture has a highlight group (as `ENV` is).
+    let any = all
+        .iter()
+        .any(|g| g.tier == Tier::Highlight && g.complete && g.files.len() == 4);
+    let ladder = any && ladder_enabled()?;
+    let ladders = if ladder {
+        crate::pixel_shift_cmd::highlight_ladders(all)
+    } else {
+        BTreeMap::new()
+    };
+    let highlights: BTreeMap<u64, RecordedGroup> = if ladder {
+        ladders
+            .iter()
+            .map(|(p, rungs)| (*p, rungs[0].clone()))
+            .collect()
+    } else {
         crate::pixel_shift_cmd::tier_groups(all.to_vec(), &Tier::Highlight)
             .into_iter()
             .filter(|(_, g)| g.complete && g.files.len() == 4)
-            .collect();
+            .collect()
+    };
     let other = all
         .iter()
         .filter(|g| matches!(g.tier, Tier::Other(_)))
@@ -235,6 +283,8 @@ fn pair(
     let seconds = crate::pixel_shift_cmd::shutter_seconds;
     let mut out = HashMap::new();
     let (mut own, mut near, mut uncommanded) = (0usize, 0usize, 0usize);
+    let (mut laddered, mut most_rungs) = (0usize, 0usize);
+    let mut ladder_line: Option<String> = None;
     for g in four.values() {
         let m1 = &g.files[0].path;
         if !index.contains_key(m1.as_path()) {
@@ -272,6 +322,26 @@ fn pair(
             near += 1;
         }
         let paths: [PathBuf; 4] = std::array::from_fn(|k| h.files[k].path.clone());
+        let rungs: Vec<Rung> = ladders
+            .get(&q)
+            .map(|l| {
+                l.windows(2)
+                    .map(|w| Rung {
+                        key: w[1].key(),
+                        paths: std::array::from_fn(|k| w[1].files[k].path.clone()),
+                        nominal: w[0]
+                            .shutter
+                            .and_then(seconds)
+                            .zip(w[1].shutter.and_then(seconds))
+                            .map(|(a, b)| a / b),
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if !rungs.is_empty() {
+            laddered += 1;
+            most_rungs = most_rungs.max(rungs.len() + 1);
+        }
         out.insert(
             m1.clone(),
             Arc::new(CompanionRef {
@@ -283,10 +353,17 @@ fn pair(
                 anchor_index: index.get(anchor.files[0].path.as_path()).copied(),
                 nominal,
                 plant,
+                rungs,
                 journal: journal.clone(),
                 residual,
             }),
         );
+    }
+    if laddered > 0 {
+        ladder_line = Some(format!(
+            "\nexposure ladder : {laddered} planes' highlight groups fused shortest into longest \
+             (up to {most_rungs} rungs; {LADDER_ENV}=off uses each plane's last group alone)"
+        ));
     }
     let mut line = format!(
         "highlights      : {} of {} four-shot planes have a highlight companion ({own} their own \
@@ -302,6 +379,9 @@ fn pair(
     );
     if plant != 1.0 {
         line += &format!("\n                  {PLANT_ENV}={plant}: the starting ratio is planted");
+    }
+    if let Some(l) = ladder_line {
+        line += &l;
     }
     if let Some(o) = other_line {
         line += &format!("\n{o}");
@@ -321,6 +401,13 @@ struct Loaded {
     /// The group's demotion, if the stack's own gate refuses it: then it is
     /// used as its member 1 alone.
     gate: Option<String>,
+    /// The gate refused it and it was rebuilt from where its members were
+    /// measured (N11): the group is the virtual one; its placed members'
+    /// mean robustness weight.
+    rebuilt: bool,
+    rebuilt_weight: Option<f32>,
+    /// Survey N13: the shorter highlight groups fused into it.
+    ladder: Option<LadderOutcome>,
 }
 
 impl Drop for Loaded {
@@ -608,6 +695,40 @@ fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
 }
 
 fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
+    let (mut m1, mut group, gate, rebuilt, noise) = decode_group(
+        &r.paths,
+        r.journal.as_deref(),
+        r.companion_plane,
+        r.residual,
+    )?;
+    // Survey N13: the plane's shorter highlight groups, fused into this one.
+    let ladder = (!r.rungs.is_empty()).then(|| merge_ladder(r, &mut m1, &mut group, &noise));
+    Ok(Arc::new(Loaded {
+        frames: std::sync::RwLock::new(Some((m1, group))),
+        gate,
+        rebuilt: rebuilt.is_some(),
+        rebuilt_weight: rebuilt,
+        ladder,
+    }))
+}
+
+/// A highlight group decoded and judged: member 1, the group (`None` when
+/// demoted and not rebuilt), the demotion, when it was rebuilt from measured
+/// positions its placed members' mean robustness weight, and the noise model.
+type Decoded = (
+    strehl_raw::Frame,
+    Option<MeasuredGroup>,
+    Option<String>,
+    Option<f32>,
+    NoiseModel,
+);
+
+fn decode_group(
+    paths: &[PathBuf; 4],
+    journal: Option<&GroupJournal>,
+    plane: u64,
+    residual: ResidualMode,
+) -> Result<Decoded> {
     // Each file on one thread, the four side by side: the frames
     // `strehl_raw::decode` returns, for about two thirds of its CPU time
     // (MEASURED on the A7CR's 61 MP files: 94 ms of CPU a file decoded alone,
@@ -616,8 +737,7 @@ fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
     // Into the sample buffers of companions no longer kept, when there are
     // any: no fresh 120 MB allocations to fault in (every sample is
     // overwritten).
-    let frames: Vec<strehl_raw::Frame> = r
-        .paths
+    let frames: Vec<strehl_raw::Frame> = paths
         .par_iter()
         .map(|p| {
             strehl_raw::decode_serial(p, spare_buffer()).with_context(|| p.display().to_string())
@@ -633,16 +753,16 @@ fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
         },
     );
     let m = crate::pixel_shift_cmd::measure_cached(
-        r.journal.as_deref(),
-        [&r.paths[0], &r.paths[1], &r.paths[2], &r.paths[3]].map(PathBuf::as_path),
+        journal,
+        [&paths[0], &paths[1], &paths[2], &paths[3]].map(PathBuf::as_path),
         [&frames[0], &frames[1], &frames[2], &frames[3]],
         &noise,
-        r.companion_plane as usize,
+        plane as usize,
     );
     // A highlight group's own check, under the witness's signal floor.
-    let gate = crate::pixel_shift_cmd::judge_highlight(&m, r.residual);
+    let gate = crate::pixel_shift_cmd::judge_highlight(&m, residual);
     let mut it = frames.into_iter();
-    let m1 = it.next().expect("four frames");
+    let mut m1 = it.next().expect("four frames");
     let members: [strehl_raw::Frame; 3] = [
         it.next().expect("four frames"),
         it.next().expect("four frames"),
@@ -653,24 +773,407 @@ fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
         members,
         offsets: c.offsets,
         gains: c.gains,
-        residuals: r.residual.sign().map(|s| (c.residual, s)),
+        residuals: residual.sign().map(|s| (c.residual, s)),
         keep: true,
     };
     // A demoted group is used as its member 1 alone, as the stack folds a
-    // demoted base group.
-    let group = match gate {
-        None => Some(group),
-        Some(_) => {
+    // demoted base group; or, as the stack does with a refused base group
+    // (survey N11, `STREHL_PIXEL_SHIFT_ASSEMBLY`), rebuilt from where its
+    // members were measured into a virtual group.
+    let (group, gate, rebuilt) = match gate {
+        None => (Some(group), None, None),
+        Some(why) if crate::measured_assembly::mode().rebuilds_refused() => {
+            match rebuild_companion(&mut m1, group, &noise, &m) {
+                Some((g, w)) => (Some(g), None, Some(w)),
+                None => (None, Some(why), None),
+            }
+        }
+        Some(why) => {
             for f in group.members {
+                recycle_buffer(f.data);
+            }
+            (None, Some(why), None)
+        }
+    };
+    Ok((m1, group, gate, rebuilt, noise))
+}
+
+/// What a companion's ladder came to ([`merge_ladder`]).
+#[derive(Clone, Debug, Default)]
+struct LadderOutcome {
+    /// Rungs fused, the first included (1: none of the shorter ones).
+    rungs: usize,
+    /// The companion's samples were stored divided by this (above black),
+    /// so the shortest rung's range fits a u16: its ratio is this much
+    /// larger, its variance is computed at `ratio / scale`.
+    scale: f64,
+    /// The stored companion's ceiling over its own full scale: the shortest
+    /// fused rung's pin, in the stored units.
+    top: f64,
+    /// Each fused rung's measured ratio to the rung before, and its shift
+    /// against it.
+    ratios: Vec<f64>,
+    shifts: Vec<[f64; 2]>,
+    /// Why a rung was not fused (the ones after it are not either).
+    refused: Option<String>,
+    /// Photosites (over the members) that took a shorter rung's value.
+    replaced: u64,
+}
+
+/// The u16 container's room above black for a stored companion sample.
+const STORE_MAX: f32 = 65535.0;
+
+/// Survey N13: fuse the companion plane's shorter highlight groups into its
+/// longest, in place, so the fold sees one companion whose samples reach
+/// the shortest rung's pin. Where a photosite of the longest rung lies
+/// within [`GUARD`] photosites of a sample on its ramp (0.75 to 0.90 of the
+/// pin, as the base frame's hand-over), its value is blended toward the
+/// next rung's sample at the same scene point (that rung's own assembled
+/// colour at the measured shift, Catmull-Rom), times the measured ratio;
+/// and so on down the ladder. Every member is rebuilt so (its own colour
+/// and placement), so the gather assembles the fused group as it would the
+/// longest rung. The stored samples are divided by `scale` above black when
+/// the shortest rung's range would not fit a u16.
+///
+/// Each rung is measured against the rung before as a companion against its
+/// base: its shift ([`measure_shift`]) and its ratio ([`fit_pair`], the
+/// shared estimator, its hand-over gate as its own plane's); a rung that
+/// cannot be measured ends the ladder there (said in the log).
+fn merge_ladder(
+    r: &CompanionRef,
+    m1: &mut strehl_raw::Frame,
+    group: &mut Option<MeasuredGroup>,
+    noise: &NoiseModel,
+) -> LadderOutcome {
+    let decoded = r
+        .rungs
+        .iter()
+        .map(|rung| RungInput {
+            key: rung.key.clone(),
+            nominal: rung.nominal,
+            frames: decode_group(
+                &rung.paths,
+                r.journal.as_deref(),
+                r.companion_plane,
+                r.residual,
+            )
+            .map(|(m1, group, ..)| (m1, group))
+            .map_err(|e| format!("it could not be read: {e:#}")),
+        })
+        .collect();
+    fuse_ladder(m1, group, noise, decoded)
+}
+
+/// A shorter rung, decoded ([merge_ladder]).
+struct RungInput {
+    key: String,
+    nominal: Option<f64>,
+    frames: std::result::Result<(strehl_raw::Frame, Option<MeasuredGroup>), String>,
+}
+
+/// [merge_ladder] on decoded rungs.
+fn fuse_ladder(
+    m1: &mut strehl_raw::Frame,
+    group: &mut Option<MeasuredGroup>,
+    noise: &NoiseModel,
+    decoded: Vec<RungInput>,
+) -> LadderOutcome {
+    let mut out = LadderOutcome {
+        rungs: 1,
+        scale: 1.0,
+        top: 1.0,
+        ..Default::default()
+    };
+    let black = m1.levels.black;
+    let full = f32::from(CONTAINER_MAX_DN) - black;
+    // The rungs decoded and measured, each against the one before.
+    struct Measured {
+        m1: strehl_raw::Frame,
+        group: Option<MeasuredGroup>,
+        /// Ratio to rung 1 (cumulative) and shift against rung 1's member 1
+        /// (cumulative): rung 1's photosite `x` sees what this rung's
+        /// `x + shift` does.
+        k: f64,
+        shift: [f64; 2],
+        bright: Bright,
+    }
+    let mut rungs: Vec<Measured> = Vec::new();
+    let first_bright = Bright::new_rows(m1, group.as_ref(), None);
+    let (gw, gh) = (m1.active.width / 2, m1.active.height / 2);
+    let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
+    let identity = Similarity {
+        a: Cx::new(1.0, 0.0),
+        b: Cx::new(0.0, 0.0),
+    };
+    for (i, rung) in decoded.into_iter().enumerate() {
+        let RungInput {
+            key,
+            nominal,
+            frames,
+        } = rung;
+        let measured = (|| -> std::result::Result<Measured, String> {
+            let (rm1, rgroup) = frames?;
+            let (prev_m1, prev_group, prev_bright, prev_k, prev_shift) = match rungs.last() {
+                Some(p) => (&p.m1, p.group.as_ref(), &p.bright, p.k, p.shift),
+                None => (&*m1, group.as_ref(), &first_bright, 1.0, [0.0, 0.0]),
+            };
+            if rm1.levels != prev_m1.levels
+                || rm1.active != prev_m1.active
+                || rm1.stride != prev_m1.stride
+                || rm1.buffer_height != prev_m1.buffer_height
+            {
+                return Err("its geometry or levels differ from the longer group's".into());
+            }
+            let base = Assembled::new(prev_m1, prev_group);
+            let comp = Assembled::new(&rm1, rgroup.as_ref());
+            let start_data = data_ratio(&base, &comp, full);
+            let (start, commanded) = match (nominal, start_data) {
+                (Some(n), _) => (n, true),
+                (None, Some(d)) => (d, false),
+                (None, None) => {
+                    return Err("no commanded exposure and too few well-exposed sites".into());
+                }
+            };
+            let d = measure_shift(prev_m1, &rm1, start_data.unwrap_or(start))?;
+            if !(d[0].hypot(d[1]) <= MAX_SHIFT_PX) {
+                return Err(format!(
+                    "it moved {:.2} photosites against the longer group",
+                    d[0].hypot(d[1])
+                ));
+            }
+            let t_c = Similarity {
+                a: identity.a,
+                b: Cx::new(0.5 * d[0], 0.5 * d[1]),
+            };
+            let maps = [0, 1, 2].map(|_| PointMap::new(identity, t_c, centre).expect("invertible"));
+            let fit = fit_pair(
+                &base,
+                &comp,
+                prev_bright,
+                &maps,
+                noise,
+                start,
+                commanded,
+                false,
+                black,
+                full,
+            )
+            .map_err(|why| format!("its exposure ratio was refused: {why}"))?;
+            let bright = Bright::new_rows(&rm1, rgroup.as_ref(), None);
+            Ok(Measured {
+                k: prev_k * fit.k,
+                shift: [prev_shift[0] + d[0], prev_shift[1] + d[1]],
+                m1: rm1,
+                group: rgroup,
+                bright,
+            })
+        })();
+        match measured {
+            Ok(m) => {
+                out.ratios.push(m.k / rungs.last().map_or(1.0, |p| p.k));
+                let prev = rungs.last().map_or([0.0, 0.0], |p| p.shift);
+                out.shifts
+                    .push([m.shift[0] - prev[0], m.shift[1] - prev[1]]);
+                rungs.push(m);
+            }
+            Err(why) => {
+                out.refused = Some(format!("rung {} ({key}): {why}", i + 2));
+                break;
+            }
+        }
+    }
+    if rungs.is_empty() {
+        return out;
+    }
+    out.rungs = 1 + rungs.len();
+    let k_top = rungs.last().expect("one").k;
+    // Stored above black divided by `scale`: the shortest rung's pin fits.
+    let need = (k_top * f64::from(full)) / f64::from(STORE_MAX - black);
+    out.scale = need.max(1.0);
+    out.top = k_top / out.scale;
+    let inv_scale = (1.0 / out.scale) as f32;
+    let views: Vec<Assembled<'_>> = rungs
+        .iter()
+        .map(|m| Assembled::new(&m.m1, m.group.as_ref()))
+        .collect();
+    let lo = (black + RAMP_LO * full) as u16;
+    // The longest rung's members and where each sits: its photosite `q`
+    // sees what member 1 sees at `q - shift`.
+    let member_shift = |j: usize, g: &MeasuredGroup| -> [f64; 2] {
+        let (ox, oy) = g.offsets[j];
+        let (rx, ry) = match g.residuals {
+            Some((r, s)) => (f64::from(s) * r[j][0], f64::from(s) * r[j][1]),
+            None => (0.0, 0.0),
+        };
+        [ox as f64 + rx, oy as f64 + ry]
+    };
+    // The value at scene point `(x, y)` of rung 1's member-1 grid, colour
+    // `c`, from rung `n` (0-based among `rungs`) down: rung 1 units.
+    let value_from = |c: usize, x: f64, y: f64| -> f32 {
+        let mut n = rungs.len() - 1;
+        // From the shortest up: each longer rung keeps its own sample where
+        // its brightness is under the ramp.
+        let at = |n: usize| {
+            let m = &rungs[n];
+            let (u, v) = (x + m.shift[0], y + m.shift[1]);
+            (m.k as f32) * views[n].interpolate(c, u, v)
+        };
+        let mut acc = at(n);
+        while n > 0 {
+            n -= 1;
+            let m = &rungs[n];
+            let (u, v) = (x + m.shift[0], y + m.shift[1]);
+            let (ui, vi) = (u.round() as isize, v.round() as isize);
+            let top = m
+                .bright
+                .max(ui - GUARD, vi - GUARD, ui + GUARD, vi + GUARD, true);
+            let w = ramp(top, black, full);
+            if w < 1.0 {
+                let own = at(n);
+                acc = own * (1.0 - w) + acc * w;
+            }
+        }
+        acc
+    };
+    let (aw, ah) = (m1.active.width, m1.active.height);
+    // Tiles of rung 1 whose window reaches the ramp, dilated by one tile
+    // (a member sits within 3 photosites of member 1).
+    let (tw, th) = (aw.div_ceil(TILE), ah.div_ceil(TILE));
+    let hot: Vec<bool> = (0..tw * th)
+        .into_par_iter()
+        .map(|t| {
+            let (tx, ty) = ((t % tw) as isize, (t / tw) as isize);
+            let s = TILE as isize;
+            first_bright.max(
+                (tx - 1) * s - GUARD,
+                (ty - 1) * s - GUARD,
+                (tx + 2) * s + GUARD,
+                (ty + 2) * s + GUARD,
+                false,
+            ) >= lo
+        })
+        .collect();
+    let replaced = std::sync::atomic::AtomicU64::new(0);
+    // One member: its raw buffer rewritten in place.
+    let rewrite = |data: &mut [u16], stride: usize, origin: (usize, usize), shift: [f64; 2]| {
+        let rows = data[origin.1 * stride..(origin.1 + ah) * stride].par_chunks_mut(stride);
+        rows.enumerate().for_each(|(y, row)| {
+            let ty = y / TILE;
+            let mut n = 0u64;
+            for x in 0..aw {
+                let at = origin.0 + x;
+                let raw = row[at];
+                let mut v = f32::from(raw) - black;
+                let mut blended = false;
+                if hot[ty * tw + x / TILE] {
+                    // The scene point member 1 sees at this photosite.
+                    let (sx, sy) = (x as f64 - shift[0], y as f64 - shift[1]);
+                    let (si, sj) = (sx.round() as isize, sy.round() as isize);
+                    let top =
+                        first_bright.max(si - GUARD, sj - GUARD, si + GUARD, sj + GUARD, true);
+                    let w = ramp(top, black, full);
+                    if w > 0.0 {
+                        let c = strehl_core::pixel_shift::cfa_colour(x as isize, y as isize);
+                        let shorter = value_from(c, sx, sy);
+                        v = v * (1.0 - w) + shorter * w;
+                        n += 1;
+                        blended = true;
+                    }
+                }
+                if out.scale > 1.0 {
+                    v *= inv_scale;
+                }
+                if out.scale > 1.0 || blended {
+                    row[at] = (v + black).round().clamp(0.0, STORE_MAX) as u16;
+                }
+            }
+            replaced.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
+        });
+    };
+    let origin = (m1.active.x, m1.active.y);
+    let stride = m1.stride;
+    rewrite(&mut m1.data, stride, origin, [0.0, 0.0]);
+    if let Some(g) = group.as_mut() {
+        let shifts: Vec<[f64; 2]> = (1..4).map(|j| member_shift(j, g)).collect();
+        for (k, f) in g.members.iter_mut().enumerate() {
+            let (s, o) = (f.stride, (f.active.x, f.active.y));
+            rewrite(&mut f.data, s, o, shifts[k]);
+        }
+    }
+    out.replaced = replaced.into_inner();
+    drop(views);
+    for m in rungs {
+        recycle_buffer(m.m1.data);
+        for f in m.group.into_iter().flat_map(|g| g.members) {
+            recycle_buffer(f.data);
+        }
+    }
+    out
+}
+
+/// A refused highlight group rebuilt from where its members were measured
+/// (N11, as `StackGroups::assemble_measured` rebuilds a base group, by
+/// their whole-frame fits without fields): the virtual group at the output
+/// offsets. `None` (the members' buffers returned) when no member could be
+/// placed.
+fn rebuild_companion(
+    m1: &mut strehl_raw::Frame,
+    group: MeasuredGroup,
+    noise: &NoiseModel,
+    m: &crate::pixel_shift_cmd::GroupMeasurement,
+) -> Option<(MeasuredGroup, f32)> {
+    let fits = crate::measured_assembly::fits_of_check(&m.check);
+    let members: Vec<strehl_raw::Frame> = group.members.into();
+    // Placed by the whole-frame fits alone: a highlight group's tiles are
+    // mostly dark, and its fields read noise (MEASURED on the 2026-11-29
+    // wing: corners at 0.96 px median against the base groups' 0.23,
+    // taken seconds apart on the same rig; `field-sizes.py` in
+    // `experiments/exposure-ladder-2026-12-04`).
+    // `STREHL_HIGHLIGHT_REBUILD_FIELDS=measure` (diagnostic): measure them
+    // as a base group's are, to compare the members' agreement each way.
+    let fields = if std::env::var("STREHL_HIGHLIGHT_REBUILD_FIELDS").is_ok_and(|v| v == "measure") {
+        crate::measured_assembly::measure_fields(m1, &members, &fits)
+    } else {
+        vec![None; members.len()]
+    };
+    match crate::measured_assembly::assemble_group(
+        m1,
+        members,
+        &fits,
+        &fields,
+        1.0,
+        noise,
+        &crate::measured_assembly::PARAMS,
+    ) {
+        Ok((outcome, three, rest)) => {
+            for f in rest {
+                recycle_buffer(f.data);
+            }
+            // The placed members' mean robustness weight (member 1's is 1).
+            let w: Vec<f32> = outcome
+                .mean_weight
+                .iter()
+                .skip(1)
+                .zip(outcome.shifts.iter().skip(1))
+                .filter(|(_, s)| s.is_some())
+                .map(|(w, _)| *w)
+                .collect();
+            let weight = w.iter().sum::<f32>() / w.len().max(1) as f32;
+            Some((MeasuredGroup {
+                members: three,
+                offsets: crate::measured_assembly::OUTPUT_OFFSETS,
+                gains: [1.0; 4],
+                residuals: None,
+                keep: true,
+            }, weight))
+        }
+        Err(members) => {
+            for f in members {
                 recycle_buffer(f.data);
             }
             None
         }
-    };
-    Ok(Arc::new(Loaded {
-        frames: std::sync::RwLock::new(Some((m1, group))),
-        gate,
-    }))
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1565,6 +2068,11 @@ pub(crate) struct Fusion {
     /// The companion's member 1 and group, until the blend.
     comp: CompanionFrames,
     k: f32,
+    /// The ratio the variance is computed at ([`LadderOutcome::scale`]):
+    /// `k` without a ladder.
+    k_var: f32,
+    /// The black-subtracted companion level counted as near its own pin.
+    companion_pin: f32,
     t: Similarity,
     t_c: Similarity,
     ca: Option<&'static OpticalProfile>,
@@ -1659,6 +2167,11 @@ impl<E: std::fmt::Display> From<E> for Refusal {
 #[derive(Clone, Debug, Default)]
 struct Record {
     k: f64,
+    /// The fused data's ceiling over the base's full scale: `k`, or with a
+    /// ladder the shortest rung's pin.
+    ceiling: f64,
+    /// Survey N13: the ladder fused into the companion.
+    ladder: Option<LadderOutcome>,
     fit: Option<PairFit>,
     shift: [f64; 2],
     sites: usize,
@@ -1672,6 +2185,10 @@ struct Record {
     /// its member 1 alone.
     base_member1: bool,
     companion_member1: Option<String>,
+    /// The companion group was refused and rebuilt from measured positions;
+    /// its placed members' mean robustness weight.
+    companion_rebuilt: bool,
+    companion_weight: Option<f32>,
     /// Planned for a consumer of a few bands (counts cover only those).
     partial: bool,
 }
@@ -1824,6 +2341,95 @@ fn intersect_spans(a: &[(usize, usize)], b: &[(usize, usize)]) -> Vec<(usize, us
     out
 }
 
+/// The bands and columns of the analysis grid whose sites may need the
+/// companion: a block of 32 columns of a band whose pulls (between its
+/// corners', the maps being affine) reach no bright tile of the base group
+/// (`bright`, at or above `lo`) is skipped; an upper bound, never too few.
+/// Only `bands` (all without), and of a consumer of a few columns only
+/// those `columns`.
+#[allow(clippy::too_many_arguments)]
+fn bright_spans(
+    geom: PlaneGeometry,
+    [rx, ry, lw, lh]: [usize; 4],
+    sites: &[(usize, usize, usize)],
+    pulls: &[Similarity],
+    only: Option<&[bool]>,
+    columns: Option<&[Vec<(usize, usize)>]>,
+    bright: &Bright,
+    widen: usize,
+    lo: u16,
+) -> Vec<Vec<(usize, usize)>> {
+    let (gw, gh) = (geom.width, geom.height);
+    let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
+    let widen = widen as isize;
+    let band_rows = crate::align_cmd::BAND_ROWS;
+    let wanted = |py: usize| only.is_none_or(|b| b.get(py / band_rows).copied().unwrap_or(false));
+    // Bands and columns a site may need: a block of 32 columns of a band
+    // whose pulls (between its corners', the maps being affine) reach no
+    // bright tile is skipped. An upper bound: never too few.
+    let bands_n = gh.div_ceil(band_rows);
+    const BLOCK: usize = 32;
+    (0..bands_n)
+        .into_par_iter()
+        .map(|b| {
+            let (y0, y1) = ((b * band_rows).max(ry), ((b + 1) * band_rows).min(ry + lh));
+            let mut out: Vec<(usize, usize)> = Vec::new();
+            if y0 >= y1 || !(y0..y1).any(wanted) {
+                return out;
+            }
+            for b0 in (0..lw).step_by(BLOCK) {
+                let b1 = (b0 + BLOCK).min(lw);
+                let bright_here = sites.iter().zip(pulls).any(|(&(dx, dy, _), t)| {
+                    let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
+                    let corners =
+                        [(b0, y0), (b1 - 1, y0), (b0, y1 - 1), (b1 - 1, y1 - 1)].map(|(lx, py)| {
+                            let (sx, sy) = t.apply_at(
+                                (rx + lx) as f64 + ox,
+                                py as f64 + oy,
+                                centre.0,
+                                centre.1,
+                            );
+                            (2.0 * sx, 2.0 * sy)
+                        });
+                    let xs = corners.map(|c| c.0);
+                    let ys = corners.map(|c| c.1);
+                    let (xa, xb) = (
+                        xs.iter().copied().fold(f64::INFINITY, f64::min),
+                        xs.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+                    );
+                    let (ya, yb) = (
+                        ys.iter().copied().fold(f64::INFINITY, f64::min),
+                        ys.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+                    );
+                    !(xa.is_finite() && xb.is_finite() && ya.is_finite() && yb.is_finite())
+                        || bright.max(
+                            xa.floor() as isize - 2 - widen,
+                            ya.floor() as isize - 2 - widen,
+                            xb.floor() as isize + 3 + widen,
+                            yb.floor() as isize + 3 + widen,
+                            false,
+                        ) >= lo
+                });
+                if bright_here {
+                    let (c0, c1) = (rx + b0, rx + b1);
+                    match out.last_mut() {
+                        Some(last) if last.1 == c0 => last.1 = c1,
+                        _ => out.push((c0, c1)),
+                    }
+                }
+            }
+            // A consumer of a few columns of the band (the restoration's
+            // reference crops) reads only those: the companion is
+            // gathered and blended there alone. Each site's gathered value
+            // does not depend on the columns gathered beside it.
+            if let Some(cols) = columns {
+                out = intersect_spans(&out, cols.get(b).map_or(&[][..], Vec::as_slice));
+            }
+            out
+        })
+        .collect()
+}
+
 /// For a CPU consumer of a few gather bands ([`Inputs::bands`]): the padded
 /// rows of [`Dilated`] its sites' pulls can land on, and the tile rows of
 /// [`Bright`] those rows' windows and the blend's span test read (by tile
@@ -1913,6 +2519,36 @@ fn prepare(
         steps[k] = clock.elapsed().as_secs_f64();
         clock = std::time::Instant::now();
     };
+    // A CPU consumer of a few bands (the restoration's reference crops)
+    // whose sites reach no bright tile of the base group blends nothing:
+    // it is the base exposure there, without loading the companion (a
+    // rebuilt or laddered companion is assembled again at each load).
+    // Exactly what the blend would leave ([`bright_spans`] is its test).
+    let early_bright = if cpu && i.bands.is_some() {
+        let ident = strehl_raw::identity_cached(&frame.path);
+        let ca: Option<&'static OpticalProfile> =
+            strehl_core::optics::profile_for_capture_env(ident.model.as_deref(), ident.lens_type3)?;
+        let reach: usize = if i.group.is_some() { 0 } else { 2 };
+        let widen = GUARD as usize + reach;
+        let rows = partial_rows(i, ca, widen, frame.active.height);
+        let bright = Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..]));
+        let sites = fold_sites(i.carry);
+        let pulls: Vec<Similarity> = sites
+            .iter()
+            .map(|&(_, _, ci)| OpticalProfile::compose(ca, channel_of(ci), i.t))
+            .collect();
+        let black = frame.levels.black;
+        let lo = (black + RAMP_LO * (f32::from(CONTAINER_MAX_DN) - black)) as u16;
+        let spans = bright_spans(
+            i.full, i.rect, &sites, &pulls, i.bands, i.columns, &bright, widen, lo,
+        );
+        if spans.iter().all(Vec::is_empty) {
+            return Err(Refusal(String::new()));
+        }
+        Some(bright)
+    } else {
+        None
+    };
     let l = load(r)?;
     // The fold takes planes in order, so the next plane's companion is
     // usually next. During a fold pass its loader decodes them ahead
@@ -1997,7 +2633,11 @@ fn prepare(
         let comp = Assembled::new(cm1, cgroup);
         data_ratio(&base, &comp, full)
     };
+    // A ladder's stored companion is scaled down by `scale` (above black):
+    // its ratio to the base is that much larger.
+    let scale = l.ladder.as_ref().map_or(1.0, |o| o.scale);
     let (start, commanded) = match (r.nominal, start_data) {
+        (Some(n), _) if scale != 1.0 => (n * scale * r.plant, true),
         (Some(n), _) => (n * r.plant, true),
         (None, Some(d)) => (d * r.plant, false),
         (None, None) => {
@@ -2105,15 +2745,22 @@ fn prepare(
     let widen = GUARD as usize + reach;
     // A CPU consumer of a few bands reads the brightness maps only about
     // their pulls: the maps are built over those rows alone.
-    let rows = if cpu {
-        partial_rows(i, ca, widen, frame.active.height)
-    } else {
-        None
+    // (Measured above for a CPU consumer of a few bands.)
+    let bright = match early_bright {
+        Some(bright) => Some(bright),
+        None => {
+            let rows = if cpu {
+                partial_rows(i, ca, widen, frame.active.height)
+            } else {
+                None
+            };
+            // The CPU weighs sites from the group's brightness; the device
+            // measures it there, so here it is needed only for a ratio not
+            // yet fitted.
+            (cpu || known.is_none())
+                .then(|| Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..])))
+        }
     };
-    // The CPU weighs sites from the group's brightness; the device measures
-    // it there, so here it is needed only for a ratio not yet fitted.
-    let bright = (cpu || known.is_none())
-        .then(|| Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..])));
     lap(2);
     let fit = match known {
         Some(f) => f,
@@ -2164,21 +2811,43 @@ fn prepare(
     // The CPU's window maxima are built at the blend, over the rows its
     // bright spans pull from ([`Fusion::apply_planes`]).
     lap(4);
+    // A ladder: the fused data reaches the shortest rung's pin, `top` times
+    // the stored companion's full scale.
+    let top = l.ladder.as_ref().map_or(1.0, |o| o.top);
     let record = Record {
         k: fit.k,
+        ceiling: if top == 1.0 { fit.k } else { fit.k * top },
         fit: Some(fit.clone()),
         shift,
         steps,
         base_member1: i.group.is_none(),
         companion_member1: l.gate.clone(),
+        companion_rebuilt: l.rebuilt,
+        companion_weight: l.rebuilt_weight,
+        ladder: l.ladder.clone(),
         partial,
         ..Default::default()
     };
     drop(guard);
+    let (_, _, companion_pin) = ramp_levels(full);
     Ok(Fusion {
         r: Arc::clone(r),
         comp,
         k: fit.k as f32,
+        // The variance at the longest rung's own scale (exact for its
+        // samples; a shorter rung's sample is taken as the longest's would
+        // be at that level, which underestimates its shot noise by the
+        // rungs' ratio).
+        k_var: if scale == 1.0 {
+            fit.k as f32
+        } else {
+            (fit.k / scale) as f32
+        },
+        companion_pin: if top == 1.0 {
+            companion_pin
+        } else {
+            companion_pin * top as f32
+        },
         t: i.t,
         t_c,
         ca,
@@ -2204,6 +2873,12 @@ impl Fusion {
         self.k
     }
 
+    /// The ratio the variance is computed at: [`Self::ratio`] unless a
+    /// ladder stored the companion scaled.
+    pub(crate) fn variance_ratio(&self) -> f32 {
+        self.k_var
+    }
+
     /// The companion's placement (its own plane's, plus its shift).
     pub(crate) fn companion_placement(&self) -> Similarity {
         self.t_c
@@ -2224,7 +2899,19 @@ impl Fusion {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.r.key.hash(&mut h);
         self.r.paths.hash(&mut h);
+        // A ladder's fused companion is another upload than its first rung.
+        if !self.r.rungs.is_empty() {
+            for rung in &self.r.rungs {
+                rung.paths.hash(&mut h);
+            }
+        }
         self.record.companion_member1.is_none().hash(&mut h);
+        // A rebuilt companion's virtual group is another upload than its
+        // member 1 or its recorded members (only when rebuilt: the key of
+        // every other companion is as before).
+        if self.record.companion_rebuilt {
+            true.hash(&mut h);
+        }
         h.finish()
     }
 
@@ -2232,7 +2919,8 @@ impl Fusion {
     /// reach), and the ramp's start and span, the pin and the companion's
     /// pin, as the device takes them.
     pub(crate) fn levels(&self) -> (f32, f32, usize, usize, [f32; 2], f32, f32) {
-        let (ramp, pin, companion_pin) = ramp_levels(self.full);
+        let (ramp, pin, _) = ramp_levels(self.full);
+        let companion_pin = self.companion_pin;
         (
             self.black,
             self.full,
@@ -2280,79 +2968,25 @@ impl Fusion {
         let [rx, ry, lw, lh] = self.rect;
         let sites = fold_sites(self.carry);
         let pulls = self.base_pulls();
-        let (_, _, companion_pin) = ramp_levels(self.full);
+        let companion_pin = self.companion_pin;
         let (black, full, k) = (self.black, self.full, self.k);
         let lo = (black + RAMP_LO * full) as u16;
-        let widen = self.widen as isize;
         let band_rows = crate::align_cmd::BAND_ROWS;
         let only = self.bands.as_deref();
         let wanted =
             |py: usize| only.is_none_or(|b| b.get(py / band_rows).copied().unwrap_or(false));
-        // Bands and columns a site may need: a block of 32 columns of a band
-        // whose pulls (between its corners', the maps being affine) reach no
-        // bright tile is skipped. An upper bound: never too few.
-        let bands_n = gh.div_ceil(band_rows);
-        const BLOCK: usize = 32;
-        let spans: Vec<Vec<(usize, usize)>> = (0..bands_n)
-            .into_par_iter()
-            .map(|b| {
-                let (y0, y1) = ((b * band_rows).max(ry), ((b + 1) * band_rows).min(ry + lh));
-                let mut out: Vec<(usize, usize)> = Vec::new();
-                if y0 >= y1 || !(y0..y1).any(wanted) {
-                    return out;
-                }
-                for b0 in (0..lw).step_by(BLOCK) {
-                    let b1 = (b0 + BLOCK).min(lw);
-                    let bright_here = sites.iter().zip(&pulls).any(|(&(dx, dy, _), t)| {
-                        let (ox, oy) = (dx as f64 * 0.5, dy as f64 * 0.5);
-                        let corners = [(b0, y0), (b1 - 1, y0), (b0, y1 - 1), (b1 - 1, y1 - 1)].map(
-                            |(lx, py)| {
-                                let (sx, sy) = t.apply_at(
-                                    (rx + lx) as f64 + ox,
-                                    py as f64 + oy,
-                                    centre.0,
-                                    centre.1,
-                                );
-                                (2.0 * sx, 2.0 * sy)
-                            },
-                        );
-                        let xs = corners.map(|c| c.0);
-                        let ys = corners.map(|c| c.1);
-                        let (xa, xb) = (
-                            xs.iter().copied().fold(f64::INFINITY, f64::min),
-                            xs.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                        );
-                        let (ya, yb) = (
-                            ys.iter().copied().fold(f64::INFINITY, f64::min),
-                            ys.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                        );
-                        !(xa.is_finite() && xb.is_finite() && ya.is_finite() && yb.is_finite())
-                            || bright.max(
-                                xa.floor() as isize - 2 - widen,
-                                ya.floor() as isize - 2 - widen,
-                                xb.floor() as isize + 3 + widen,
-                                yb.floor() as isize + 3 + widen,
-                                false,
-                            ) >= lo
-                    });
-                    if bright_here {
-                        let (c0, c1) = (rx + b0, rx + b1);
-                        match out.last_mut() {
-                            Some(last) if last.1 == c0 => last.1 = c1,
-                            _ => out.push((c0, c1)),
-                        }
-                    }
-                }
-                // A consumer of a few columns of the band (the restoration's
-                // reference crops) reads only those: the companion is
-                // gathered and blended there alone. Each site's gathered value
-                // does not depend on the columns gathered beside it.
-                if let Some(cols) = self.columns.as_deref() {
-                    out = intersect_spans(&out, cols.get(b).map_or(&[][..], Vec::as_slice));
-                }
-                out
-            })
-            .collect();
+        // Bands and columns a site may need ([`bright_spans`]).
+        let spans = bright_spans(
+            geom,
+            self.rect,
+            &sites,
+            &pulls,
+            only,
+            self.columns.as_deref(),
+            bright,
+            self.widen,
+            lo,
+        );
         let gather_bands: Vec<bool> = spans.iter().map(|s| !s.is_empty()).collect();
         // The window maxima over only the rows the spans' sites pull from:
         // each span's pulls lie between their values at its corners (the
@@ -2561,7 +3195,7 @@ impl Fusion {
             g2.gain_dn_per_e,
             g2.read_noise_e * g2.gain_dn_per_e,
         ];
-        let k = self.k;
+        let k = self.k_var;
         let ik = 1.0 / k;
         var.par_iter_mut()
             .zip(luma.par_iter())
@@ -2916,6 +3550,13 @@ fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
             "partial": record.partial,
             "base_member1_only": record.base_member1,
             "companion_member1_only": record.companion_member1,
+            "companion_rebuilt": record.companion_rebuilt,
+            "companion_weight": record.companion_weight,
+            "ceiling": record.ceiling,
+            "ladder": record.ladder.as_ref().map(|o| serde_json::json!({
+                "rungs": o.rungs, "scale": o.scale, "top": o.top, "ratios": o.ratios,
+                "shifts": o.shifts, "refused": o.refused, "replaced": o.replaced,
+            })),
         });
         if let Ok(mut file) = std::fs::OpenOptions::new()
             .create(true)
@@ -2993,6 +3634,35 @@ pub(crate) fn summary() -> Option<String> {
             .filter(|r| r.companion_member1.is_some())
             .count(),
     );
+    let rebuilt = s.fused.values().filter(|r| r.companion_rebuilt).count();
+    // Survey N13: frames whose companion fused a ladder, its rungs at most,
+    // and the ladders a rung of which was refused.
+    let laddered: Vec<&LadderOutcome> =
+        s.fused.values().filter_map(|r| r.ladder.as_ref()).collect();
+    let ladder_note = if laddered.is_empty() {
+        String::new()
+    } else {
+        let full = laddered.iter().filter(|o| o.refused.is_none()).count();
+        let most = laddered.iter().map(|o| o.rungs).max().unwrap_or(1);
+        let mut ratios: Vec<f64> = laddered
+            .iter()
+            .flat_map(|o| o.ratios.iter().copied())
+            .collect();
+        ratios.sort_by(f64::total_cmp);
+        let refused = laddered.iter().find_map(|o| o.refused.clone());
+        format!(
+            "; exposure ladder on {} planes ({full} whole, up to {most} rungs; rung ratios {}){}",
+            laddered.len(),
+            if ratios.is_empty() {
+                "none".to_string()
+            } else {
+                format!("{:.3}-{:.3}", ratios[0], ratios[ratios.len() - 1])
+            },
+            refused
+                .map(|r| format!("; a rung not fused, e.g. {r}"))
+                .unwrap_or_default()
+        )
+    };
     let hand: Vec<f64> = s
         .fused
         .values()
@@ -3009,7 +3679,7 @@ pub(crate) fn summary() -> Option<String> {
          sites replaced or blended ({pinned} with a pinned sample in their footprint, {unreplaced} \
          of those not fully replaced; {companion_pinned} near the companion's own pin); hand-over \
          {}; {:.1} s summed over the frames (prepared on the decoder threads at once: not wall \
-         time)",
+         time){}{ladder_note}",
         s.fused.len(),
         lone.0,
         lone.1,
@@ -3028,7 +3698,15 @@ pub(crate) fn summary() -> Option<String> {
                 h[h.len() - 1]
             )
         },
-        s.seconds
+        s.seconds,
+        if rebuilt > 0 {
+            format!(
+                "; {rebuilt} with a refused highlight group rebuilt from measured positions ({})",
+                crate::measured_assembly::ENV
+            )
+        } else {
+            String::new()
+        }
     ))
 }
 
@@ -3041,7 +3719,7 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
     s.fused
         .values()
         .filter(|r| r.sites > 0)
-        .map(|r| r.k as f32)
+        .map(|r| r.ceiling as f32)
         .reduce(f32::min)
         .filter(|k| k.is_finite() && *k > 1.0)
 }
@@ -3171,6 +3849,188 @@ mod tests {
                 assert!(v1 > v0);
             }
         }
+    }
+
+    /// A ladder rung of a smooth textured scene with bright blobs (the
+    /// glints), as one mosaic: exposure `e` of the scene, seen shifted by
+    /// `shift` photosites, the injected model's noise, pinned at the raw
+    /// container's maximum.
+    fn rung_frame(e: f32, shift: [f32; 2], seed: u64) -> strehl_raw::Frame {
+        let (aw, ah) = (416usize, 400usize);
+        let (ox, oy) = (8usize, 8usize);
+        let (stride, bh) = (aw + 2 * ox, ah + 2 * oy);
+        let n = noise();
+        let mut s = 0x9E37_79B9_7F4A_7C15u64 ^ seed;
+        let mut uniform = move || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        };
+        let mut data = vec![0u16; stride * bh];
+        for by in 0..bh {
+            for bx in 0..stride {
+                let (ax, ay) = (bx as f32 - ox as f32, by as f32 - oy as f32);
+                let c = strehl_core::pixel_shift::cfa_colour(ax as isize, ay as isize);
+                let v = e * [0.8, 1.0, 0.6][c] * truth(ax - shift[0], ay - shift[1]);
+                let sigma = n.variance(CfaPlane::G1, v).sqrt();
+                let g = (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos();
+                data[by * stride + bx] = (512.0 + v + sigma * g as f32)
+                    .round()
+                    .clamp(0.0, f32::from(CONTAINER_MAX_DN))
+                    as u16;
+            }
+        }
+        strehl_raw::Frame {
+            data,
+            stride,
+            buffer_height: bh,
+            active: strehl_raw::Region {
+                x: ox,
+                y: oy,
+                width: aw,
+                height: ah,
+            },
+            levels: strehl_core::noise::Levels {
+                black: 512.0,
+                white: 15360.0,
+            },
+            iso: Some(100.0),
+            wb_coeffs: [2.0, 1.0, 1.5, f32::NAN],
+            xyz_to_cam_rgbe: [[0.0; 3]; 4],
+            color_matrices: Vec::new(),
+            camera: "synthetic".into(),
+            path: PathBuf::from(format!("rung-{seed}")),
+        }
+    }
+
+    /// The ladder test's glints: centre and peak.
+    const GLINTS: [(f32, f32, f32); 4] = [
+        (200.0, 190.0, 40_000.0),
+        (120.0, 300.0, 25_000.0),
+        (300.0, 110.0, 14_000.0),
+        (330.0, 300.0, 6_000.0),
+    ];
+
+    /// The ladder test's scene at exposure 1, green: a textured body and
+    /// four Gaussian glints up to 16 times its level.
+    fn truth(x: f32, y: f32) -> f32 {
+        let body = 2500.0
+            + 1200.0 * ((x * 0.11).sin() * (y * 0.07).cos())
+            + 600.0 * ((x * 0.031 + y * 0.047).sin());
+        let glint = |cx: f32, cy: f32, a: f32| {
+            let r2 = (x - cx).powi(2) + (y - cy).powi(2);
+            a * (-r2 / (2.0 * 4.0f32.powi(2))).exp()
+        };
+        GLINTS
+            .iter()
+            .map(|&(cx, cy, a)| glint(cx, cy, a))
+            .sum::<f32>()
+            + body
+    }
+
+    /// Survey N13: a shorter rung fused into the longest restores the sites
+    /// the longest pinned, at the measured ratio and shift, near the truth;
+    /// a site far from any bright one keeps its sample bit for bit; a rung
+    /// whose range does not fit a u16 scales the stored companion.
+    #[test]
+    fn a_shorter_rung_restores_what_the_longest_pinned() {
+        let n = noise();
+        let shift = [0.4f32, -0.3];
+        let e = 1.0f32;
+        let long = rung_frame(e, [0.0, 0.0], 1);
+        let short = rung_frame(e / 4.0, shift, 2);
+        let mut m1 = long.clone();
+        let mut group = None;
+        let out = fuse_ladder(
+            &mut m1,
+            &mut group,
+            &n,
+            vec![RungInput {
+                key: "short".into(),
+                nominal: Some(4.0),
+                frames: Ok((short, None)),
+            }],
+        );
+        assert_eq!(out.refused, None, "{out:?}");
+        assert_eq!(out.rungs, 2);
+        assert!((out.ratios[0] - 4.0).abs() < 0.04, "{out:?}");
+        let d = out.shifts[0];
+        assert!(
+            (d[0] - 0.4).abs() < 0.1 && (d[1] + 0.3).abs() < 0.1,
+            "{out:?}"
+        );
+        assert_eq!(out.scale, 1.0, "a 4x rung fits a u16");
+        assert!(out.replaced > 0);
+        let (ox, oy, stride) = (long.active.x, long.active.y, long.stride);
+        let pin = CONTAINER_MAX_DN - 2;
+        let (mut errs_long, mut errs_fused, mut same, mut far) = (Vec::new(), Vec::new(), 0, 0);
+        for y in 0..long.active.height {
+            for x in 0..long.active.width {
+                let i = (oy + y) * stride + ox + x;
+                let c = strehl_core::pixel_shift::cfa_colour(x as isize, y as isize);
+                let t = e * [0.8, 1.0, 0.6][c] * truth(x as f32, y as f32);
+                let (a, b) = (
+                    f32::from(long.data[i]) - 512.0,
+                    f32::from(m1.data[i]) - 512.0,
+                );
+                if long.data[i] >= pin && t < 3.5 * 15_871.0 {
+                    errs_long.push(((a - t) / t).abs());
+                    errs_fused.push(((b - t) / t).abs());
+                }
+                let clear = GLINTS
+                    .iter()
+                    .all(|g| (x as f32 - g.0).hypot(y as f32 - g.1) > 20.0);
+                if clear {
+                    far += 1;
+                    same += usize::from(long.data[i] == m1.data[i]);
+                }
+            }
+        }
+        let median = |v: &mut Vec<f32>| {
+            v.sort_by(f32::total_cmp);
+            v[v.len() / 2]
+        };
+        assert!(errs_long.len() > 100, "the glints pin the longest rung");
+        let (el, ef) = (median(&mut errs_long), median(&mut errs_fused));
+        assert!(
+            el > 0.15 && ef < 0.03,
+            "pinned sites: {el} long, {ef} fused"
+        );
+        assert_eq!(same, far, "dim sites keep their samples");
+        // A rung sixteen times shorter: the stored companion is scaled.
+        let mut m1 = long.clone();
+        let out = fuse_ladder(
+            &mut m1,
+            &mut None,
+            &n,
+            vec![RungInput {
+                key: "shortest".into(),
+                nominal: Some(16.0),
+                frames: Ok((rung_frame(e / 16.0, shift, 3), None)),
+            }],
+        );
+        assert_eq!(out.refused, None, "{out:?}");
+        assert!(out.scale > 3.5 && out.scale < 4.5, "{out:?}");
+        assert!((out.top * out.scale - out.ratios[0]).abs() < 1e-9);
+        let i = (oy + 20) * stride + ox + 20;
+        let want = ((f32::from(long.data[i]) - 512.0) / out.scale as f32 + 512.0).round();
+        assert_eq!(f32::from(m1.data[i]), want, "an unblended sample scaled");
+        // A rung that could not be read ends the ladder.
+        let mut m1 = long.clone();
+        let out = fuse_ladder(
+            &mut m1,
+            &mut None,
+            &n,
+            vec![RungInput {
+                key: "lost".into(),
+                nominal: Some(4.0),
+                frames: Err("it could not be read".into()),
+            }],
+        );
+        assert_eq!(out.rungs, 1);
+        assert!(out.refused.is_some());
+        assert_eq!(m1.data, long.data, "nothing changed");
     }
 
     /// The padded window maxima equal `Bright::max` over each window,

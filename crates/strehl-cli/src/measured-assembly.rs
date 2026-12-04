@@ -140,6 +140,12 @@ impl Mode {
         matches!(self, Self::Measured | Self::Negate | Self::Unscaled)
     }
 
+    /// Whether a group the gate refuses is rebuilt from where its members
+    /// were measured (the placebo does not count).
+    pub fn rebuilds_refused(self) -> bool {
+        matches!(self, Self::Refused | Self::Measured | Self::Unscaled)
+    }
+
     /// The sign the members' residuals are applied with.
     pub fn sign(self) -> f64 {
         if self == Self::Negate { -1.0 } else { 1.0 }
@@ -277,6 +283,10 @@ const FIELD_TILES: [usize; 2] = [4, 3];
 /// The affine field is used only when it lowers the tiles' rms
 /// disagreement with the placement by at least this much, photosites.
 const FIELD_GAIN: f64 = 0.02;
+// No cap on a field's size: on the 2026-11-29 wing the one placed member
+// a 1.5 px cap would have changed (2.67 px at a corner, frame 32) agreed
+// with its group less without its field (robustness weight 0.78 against
+// 0.81; MEASURED, `experiments/exposure-ladder-2026-12-04`).
 
 /// Each member's placement field over the frame, from fits on a 4 x 3 grid
 /// of tiles (`Reference::new_in`, as the whole-frame fit), less its
@@ -443,6 +453,12 @@ pub fn placements(
             place(f, fields.get(k).copied().flatten(), sign).filter(|_| same)
         })
         .collect()
+}
+
+/// Whether a member's whole-frame fit places it (what [`place`] tests;
+/// the capture checker asks it before a retake).
+pub fn placeable(f: &MemberFit) -> bool {
+    place(f, None, 1.0).is_some()
 }
 
 /// One member's placement from its fit and field, but for the geometry

@@ -231,6 +231,24 @@ fn check_plane(
                 }
             }
         }
+        // A slip the render's measured assembly rebuilds is not retaken;
+        // the verdict stays the gate's (the render still refuses the
+        // default assembly and rebuilds the group instead).
+        let mode = crate::measured_assembly::mode();
+        if reason.is_some()
+            && g.tier == Tier::Base
+            && mode.rebuilds_refused()
+            && crate::pixel_shift_cmd::assembly_rebuilds(&m, residual)
+        {
+            out["rebuilt"] = json!(true);
+            if out["retake"] == true {
+                out["retake"] = json!(false);
+                out["reason"] = json!(format!(
+                    "{}; rebuilt from measured positions, no retake",
+                    out["reason"].as_str().unwrap_or_default()
+                ));
+            }
+        }
     } else {
         out["verdict"] = json!("decoded");
         out["retake"] = json!(false);
@@ -242,11 +260,7 @@ fn check_plane(
         &frames[0],
         rings.as_deref()
     ));
-    out["pinned_scope"] = json!(if rings.is_some() {
-        "subject"
-    } else {
-        "frame"
-    });
+    out["pinned_scope"] = json!(if rings.is_some() { "subject" } else { "frame" });
     out["seconds"] = json!(started.elapsed().as_secs_f64());
     out
 }

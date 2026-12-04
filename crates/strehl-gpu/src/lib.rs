@@ -940,6 +940,10 @@ pub struct Companion<'a> {
     pub active_size: [usize; 2],
     /// Base units per companion unit.
     pub ratio: f32,
+    /// The ratio the fused pixels' variance is computed at: `ratio`,
+    /// unless the companion's samples are stored scaled (an exposure
+    /// ladder fused into it, the engine's `highlight_fusion`).
+    pub variance_ratio: f32,
     /// The ramp's full scale (the container's maximum code minus black).
     pub full: f32,
     /// The ramp's start and span, fractions of `full`.
@@ -983,6 +987,7 @@ struct StagedFusion {
     widen: usize,
     reach: usize,
     ratio: f32,
+    variance_ratio: f32,
     full: f32,
     ramp: [f32; 2],
     pin: f32,
@@ -2457,7 +2462,10 @@ impl GpuFold {
         if c.widen > FUSION_WIDEN_MAX || c.reach > c.widen {
             return bad("the brightness window is out of range");
         }
-        if !(c.ratio.is_finite() && c.ratio > 0.0) || !(c.full.is_finite() && c.full > 0.0) {
+        if !(c.ratio.is_finite() && c.ratio > 0.0)
+            || !(c.variance_ratio.is_finite() && c.variance_ratio > 0.0)
+            || !(c.full.is_finite() && c.full > 0.0)
+        {
             return bad("a ratio or level out of range");
         }
         if let Some(g) = &f.group {
@@ -2553,6 +2561,7 @@ impl GpuFold {
             widen: c.widen,
             reach: c.reach,
             ratio: c.ratio,
+            variance_ratio: c.variance_ratio,
             full: c.full,
             ramp: c.ramp,
             pin: c.pin,
@@ -2812,7 +2821,7 @@ impl GpuFold {
                 noise.gain[1],
                 noise.read_dn[1],
             ],
-            g: [f.ratio, 1.0 / f.ratio, 0.0, 0.0],
+            g: [f.variance_ratio, 1.0 / f.variance_ratio, 0.0, 0.0],
             ..Default::default()
         }
     }

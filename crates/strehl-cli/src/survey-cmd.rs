@@ -1072,11 +1072,60 @@ pub struct Accept {
     pub pinned_sites_per_plane: f64,
 }
 
+/// Survey N13/N15: highlight groups at more than one shutter, chosen from
+/// the census so that the highlight sites are read at a signal-to-noise of
+/// at least [`LADDER_FLOOR`] where a middle shutter can do it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct LadderAdvice {
+    /// The highlight groups' shutters, longest first; the last is the
+    /// highlight pass's short shutter. One entry: no middle shutter helps.
+    pub codes: Vec<u64>,
+    /// Their effective seconds, and the base exposure's.
+    pub seconds: Vec<f64>,
+    pub base_s: f64,
+    /// Single-sample signal-to-noise below which a highlight site counts.
+    pub floor: f64,
+    /// Highlight sites a plane (those the base exposure reads at or above
+    /// the fusion's ramp) read below the floor: with the highlight pass's
+    /// one short shutter, and with this ladder.
+    pub below_floor_one: f64,
+    pub below_floor: f64,
+    /// Their median signal-to-noise each way.
+    pub median_snr_one: f64,
+    pub median_snr: f64,
+    /// The highlight sites a plane by how far over the base exposure's full
+    /// scale they lie: bins of `step_stops` from `lo_stops` (log2 of the
+    /// base reading).
+    pub histogram: LadderHistogram,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct LadderHistogram {
+    pub lo_stops: f64,
+    pub step_stops: f64,
+    pub counts: Vec<f64>,
+}
+
+/// The fusion's ramp starts here (a fraction of full scale): a rung reads a
+/// site from where the longer one reaches it (`highlight_fusion::RAMP_LO`).
+const LADDER_HANDOVER: f64 = 0.75;
+/// Single-sample signal-to-noise a highlight site should be read at (the
+/// survey's N13: a site just over a 1 s base's clip read from a 1/60 s group
+/// has about 25, from a group at an eighth of the base about 70).
+const LADDER_FLOOR: f64 = 50.0;
+/// A middle shutter is added only when it brings at least this many
+/// highlight sites a plane over the floor, and at least half of those left.
+const LADDER_MIN_SITES: f64 = 200.0;
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct AdviceJson {
     pub highlight_pass: HighlightPass,
     pub protect: OneShutter,
     pub accept: Accept,
+    /// Survey N13/N15: the highlight pass as an exposure ladder (absent
+    /// without highlights or a timed short shutter).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ladder: Option<LadderAdvice>,
     /// `"highlight_pass"` when the census top exceeds the body's top by more
     /// than a stop, else `"accept"`.
     pub suggested: String,
@@ -1294,7 +1343,23 @@ pub fn census(
         .map(|p| expected_pinned(p, levels, accept_t, t_long) as f64)
         .sum::<f64>()
         / pairs.len() as f64;
+    let ladder = census
+        .highlights
+        .then(|| {
+            let short_t = short_code.and_then(code_effective)?;
+            ladder_advice(
+                pairs,
+                &pooled,
+                (black, range),
+                t_long,
+                accept_t,
+                short_t,
+                offered,
+            )
+        })
+        .flatten();
     let advice = AdviceJson {
+        ladder,
         highlight_pass: HighlightPass {
             base_s,
             base_code,
@@ -1327,6 +1392,137 @@ pub fn census(
         census,
         ratio,
         advice,
+    })
+}
+
+/// Survey N13/N15: the highlight pass as a ladder. Each confirmed highlight
+/// site of the census (radiance in the long frame's full scale, per colour)
+/// is read, in a ladder of shutters `base, rungs...`, by the longest under
+/// whose exposure it stays below the fusion's hand-over
+/// ([`LADDER_HANDOVER`]), at that exposure's single-sample signal-to-noise
+/// under the survey's own noise model. Middle shutters (of those offered,
+/// strictly between the base and the short shutter) are added one at a time
+/// while each brings at least [`LADDER_MIN_SITES`] sites a plane, and half
+/// of those left, over [`LADDER_FLOOR`]; at most two. `None` without
+/// highlight sites over the base's hand-over.
+fn ladder_advice(
+    pairs: &[PairResult],
+    pooled: &dyn Fn(usize, bool) -> Vec<(f64, u64)>,
+    (black, range): (f32, f32),
+    t_long: f64,
+    base_t: f64,
+    short_t: f64,
+    offered: &[u64],
+) -> Option<LadderAdvice> {
+    let _ = black;
+    let noise = &pairs[0].noise;
+    let planes = pairs.len() as f64;
+    // The highlight sites: over the base's hand-over.
+    let sites: Vec<(usize, f64, u64)> = (0..3)
+        .flat_map(|c| {
+            pooled(c, true)
+                .into_iter()
+                .filter(|(r, _)| r * base_t / t_long > LADDER_HANDOVER)
+                .map(move |(r, n)| (c, r, n))
+        })
+        .collect();
+    let total: u64 = sites.iter().map(|s| s.2).sum();
+    // (A NaN shutter is no ladder either.)
+    if total == 0 || short_t.partial_cmp(&base_t) != Some(std::cmp::Ordering::Less) {
+        return None;
+    }
+    // (sites a plane below the floor, median signal-to-noise) for rungs
+    // (seconds, longest first, the base not included).
+    let eval = |rungs: &[f64]| -> (f64, f64) {
+        let mut below = 0u64;
+        let mut snr: Vec<(f64, u64)> = sites
+            .iter()
+            .map(|&(c, r, n)| {
+                let t = rungs
+                    .iter()
+                    .copied()
+                    .find(|t| r * t / t_long <= LADDER_HANDOVER)
+                    .unwrap_or(*rungs.last().expect("one rung"));
+                let dn = (r * t / t_long * f64::from(range)).max(0.0);
+                let s = dn / f64::from(noise.sigma(plane_of(c), dn as f32)).max(1e-9);
+                if s < LADDER_FLOOR {
+                    below += n;
+                }
+                (s, n)
+            })
+            .collect();
+        snr.sort_by(|a, b| a.0.total_cmp(&b.0));
+        (
+            below as f64 / planes,
+            weighted_percentile(&snr, 0.5).unwrap_or(0.0),
+        )
+    };
+    let middles: Vec<(u64, f64)> = offered
+        .iter()
+        .filter_map(|&c| Some((c, code_effective(c)?)))
+        .filter(|(_, t)| *t < base_t * (1.0 - 1e-6) && *t > short_t * (1.0 + 1e-6))
+        .collect();
+    let short_code = nearest_code(offered, short_t)?;
+    let one = eval(&[short_t]);
+    let mut chosen: Vec<(u64, f64)> = Vec::new();
+    let mut best = one;
+    for _ in 0..2 {
+        let mut pick: Option<((u64, f64), (f64, f64))> = None;
+        for &m in &middles {
+            if chosen.iter().any(|c| c.0 == m.0) {
+                continue;
+            }
+            let mut rungs: Vec<f64> = chosen.iter().map(|c| c.1).chain([m.1, short_t]).collect();
+            rungs.sort_by(|a, b| b.total_cmp(a));
+            let e = eval(&rungs);
+            let better = match &pick {
+                None => true,
+                // Fewer sites under the floor; then the longer shutter
+                // (cheaper, more light for the sites it reads).
+                Some((pm, pe)) => e.0 < pe.0 || (e.0 == pe.0 && m.1 > pm.1),
+            };
+            if better {
+                pick = Some((m, e));
+            }
+        }
+        let Some((m, e)) = pick else { break };
+        let gain = best.0 - e.0;
+        if gain >= LADDER_MIN_SITES && gain >= 0.5 * best.0 {
+            chosen.push(m);
+            best = e;
+        } else {
+            break;
+        }
+    }
+    chosen.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut codes: Vec<u64> = chosen.iter().map(|c| c.0).collect();
+    codes.push(short_code);
+    let seconds: Vec<f64> = codes.iter().filter_map(|&c| code_effective(c)).collect();
+    // The histogram: stops over the base's full scale, quarter stops from
+    // the hand-over up to the census top.
+    let (lo, step) = (LADDER_HANDOVER.log2(), 0.25);
+    let stops = |r: f64| (r * base_t / t_long).log2();
+    let hi = sites.iter().map(|s| stops(s.1)).fold(lo, f64::max);
+    let bins = (((hi - lo) / step).floor() as usize + 1).min(80);
+    let mut counts = vec![0.0f64; bins];
+    for &(_, r, n) in &sites {
+        let b = (((stops(r) - lo) / step).floor().max(0.0) as usize).min(bins - 1);
+        counts[b] += n as f64 / planes;
+    }
+    Some(LadderAdvice {
+        codes,
+        seconds,
+        base_s: base_t,
+        floor: LADDER_FLOOR,
+        below_floor_one: one.0,
+        below_floor: best.0,
+        median_snr_one: one.1,
+        median_snr: best.1,
+        histogram: LadderHistogram {
+            lo_stops: lo,
+            step_stops: step,
+            counts,
+        },
     })
 }
 

@@ -177,6 +177,66 @@ fn census_of_glints() {
     assert!(code_effective(pc).unwrap() <= a.protect.s);
     assert_eq!(a.accept.code, a.highlight_pass.base_code);
     assert!((a.accept.pinned_sites_per_plane - glints.len() as f64).abs() < 1e-9);
+    // Five glint sites: no middle shutter brings enough of them over the
+    // floor, so the ladder is the short shutter alone.
+    let l = a.ladder.as_ref().unwrap();
+    assert_eq!(l.codes, [a.highlight_pass.short_code.unwrap()]);
+}
+
+/// Survey N13/N15: a broad iridescent band a little over the base's clip
+/// and a few glints far over it. One short shutter (held by the glints)
+/// reads the band at a low signal-to-noise; the advice adds a middle
+/// shutter that reads it near the floor or above, and orders the ladder
+/// longest first, ending at the short shutter.
+#[test]
+fn a_broad_band_over_the_clip_gets_a_middle_shutter() {
+    let ratio = 1.0 / 40.0;
+    let glints = [
+        (20usize, 20usize),
+        (21, 20),
+        (230, 170),
+        (231, 171),
+        (120, 15),
+    ];
+    let mut long = vec![0u16; W * H];
+    let mut short = vec![0u16; W * H];
+    for y in 0..H {
+        for x in 0..W {
+            let band = (60..180).contains(&x) && (50..130).contains(&y);
+            let r = if glints.contains(&(x, y)) {
+                30.0
+            } else if band {
+                // 0.4 to 2.4 times the long frame's full scale.
+                0.4 + 2.0 * ((x - 60) as f64 / 120.0)
+            } else {
+                body_share(x, y)
+            };
+            long[y * W + x] = dn(r);
+            short[y * W + x] = dn(r * ratio);
+        }
+    }
+    let p = pair(25_000, &long, &short, ratio);
+    let offered = [
+        0x10004u64, 0x10008, 0x1000f, 0x1001e, 0x1003c, 0x1007d, 0x100fa, 0x101f4, 0x103e8,
+        0x107d0, 0x10fa0, 393_226, 851_978,
+    ];
+    let r = census(&[p], (BLACK, WHITE), LONG, &offered).unwrap();
+    let a = &r.advice;
+    let l = a.ladder.as_ref().expect("highlights: a ladder");
+    assert!(l.codes.len() >= 2, "{l:?}");
+    assert_eq!(
+        *l.codes.last().unwrap(),
+        a.highlight_pass.short_code.unwrap()
+    );
+    assert!(
+        l.seconds.windows(2).all(|w| w[1] < w[0]),
+        "longest first: {l:?}"
+    );
+    assert!(l.below_floor < 0.5 * l.below_floor_one, "{l:?}");
+    assert!(l.median_snr > l.median_snr_one, "{l:?}");
+    // The histogram holds the highlight sites over the hand-over.
+    let total: f64 = l.histogram.counts.iter().sum();
+    assert!(total > 5000.0, "{total}");
 }
 
 /// A body without highlights reports none and suggests one exposure.

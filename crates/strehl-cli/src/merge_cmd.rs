@@ -7179,6 +7179,7 @@ impl BandWorker {
                                 key: f.companion_key(),
                                 active_size: [frame.active.width, frame.active.height],
                                 ratio: f.ratio(),
+                                variance_ratio: f.variance_ratio(),
                                 full,
                                 ramp,
                                 pin,
