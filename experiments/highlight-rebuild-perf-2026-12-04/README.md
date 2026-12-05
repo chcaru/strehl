@@ -177,6 +177,11 @@ Two more did not survive:
   base frames not yet decoded when the companion is rebuilt. Only the reference tiles could use
   a partial rebuild, and there the change leaves about 0.5 s (9.1 to 9.6 s against base's 8.2).
 
+## Owner's decision
+
+The owner accepted the remaining cost on 2026-12-04 ("it's OK. ship it."). The rebuild stays
+on by default, and none of the options below is to be built for now.
+
 ## What could still bring it down (not done; owner decisions)
 
 - **Keep the preview pass's rebuilt companions for the main pass.** That removes 12 of 69

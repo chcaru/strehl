@@ -133,7 +133,8 @@ less on the GPU fold:
 | s28 | 43.1 s | 58.2 s |
 | s29 | 62.6 s | 77.9 s |
 
-The rest is the rebuild's own work, done again per load. The owner's acceptance is still asked.
+The rest is the rebuild's own work, done again per load. **The owner accepted this cost on
+2026-12-04** ("it's OK. ship it."), with the rebuild on by default.
 
 ## The exposure ladder
 
