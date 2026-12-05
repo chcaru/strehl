@@ -124,6 +124,17 @@ to the irreducible work alone, so **the owner's acceptance is asked** (the optio
 refused four-shot groups" turns it off with the base groups' rebuild; its hover text says so).
 Switched off (`gated`) it costs nothing (s28 l1 gated 40.6 s, the recorded gated file).
 
+**Later the same day:** the assembly's per-tile path was made cheaper
+(`experiments/highlight-rebuild-perf-2026-12-04`). It writes the same files and takes about 2 s
+less on the GPU fold:
+
+| Stack | base (`f6e4b9eb4`) | After the change |
+| --- | --- | --- |
+| s28 | 43.1 s | 58.2 s |
+| s29 | 62.6 s | 77.9 s |
+
+The rest is the rebuild's own work, done again per load. The owner's acceptance is still asked.
+
 ## The exposure ladder
 
 ### N13: more than one highlight shutter
