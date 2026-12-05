@@ -1,0 +1,401 @@
+[
+ {
+  "name": "10-library-2048",
+  "args": [
+   "--route",
+   "library"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-subject-weevil-2048",
+  "args": [
+   "--route",
+   "subject:glitter-weevil"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-capture-plan-calibrated-2048",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-capture-flight-2048",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-capture-flight-done-2048",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight+done"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-capture-glance-2560",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "glance"
+  ],
+  "size": "2560x1440"
+ },
+ {
+  "name": "10-stack-scarab-2048",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-stack-scarab-2560",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack"
+  ],
+  "size": "2560x1440"
+ },
+ {
+  "name": "10-stack-scarab-hold-2560",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--plane-hold",
+   "91"
+  ],
+  "size": "2560x1440"
+ },
+ {
+  "name": "10-develop-scarab-2048",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "develop"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "10-export-weevil-2048",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "export"
+  ],
+  "size": "2048x1152"
+ },
+ {
+  "name": "11-capture-hover-rail",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.40,0.925"
+  ]
+ },
+ {
+  "name": "11-capture-hover-step-row",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.87,0.612"
+  ]
+ },
+ {
+  "name": "11-capture-hover-preflight",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.11,0.057"
+  ]
+ },
+ {
+  "name": "11-capture-hover-ready",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.62,0.057"
+  ]
+ },
+ {
+  "name": "11-capture-hover-canvas",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.37,0.45"
+  ]
+ },
+ {
+  "name": "11-capture-hover-start",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.83,0.955"
+  ]
+ },
+ {
+  "name": "11-capture-hover-needs",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "plan+calibrated",
+   "--screenshot-hover",
+   "0.95,0.916"
+  ]
+ },
+ {
+  "name": "11-flight-hover-feed",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.60,0.285"
+  ]
+ },
+ {
+  "name": "11-flight-hover-chips",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.60,0.216"
+  ]
+ },
+ {
+  "name": "11-flight-hover-strip",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.20,0.826"
+  ]
+ },
+ {
+  "name": "11-flight-hover-rail",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.30,0.935"
+  ]
+ },
+ {
+  "name": "11-flight-hover-worth",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.968,0.065"
+  ]
+ },
+ {
+  "name": "11-flight-hover-topbar",
+  "args": [
+   "--route",
+   "capture",
+   "--capture-fixture",
+   "flight",
+   "--screenshot-hover",
+   "0.81,0.019"
+  ]
+ },
+ {
+  "name": "11-stack-hover-station-mark",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--screenshot-hover",
+   "0.585,0.019"
+  ]
+ },
+ {
+  "name": "11-stack-hover-highlight-check",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--screenshot-hover",
+   "0.833,0.47"
+  ]
+ },
+ {
+  "name": "11-stack-hover-count",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--screenshot-hover",
+   "0.80,0.115"
+  ]
+ },
+ {
+  "name": "11-stack-hover-render-again",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--screenshot-hover",
+   "0.869,0.952"
+  ]
+ },
+ {
+  "name": "11-stack-hover-status",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+   "--route",
+   "stack",
+   "--screenshot-hover",
+   "0.86,0.988"
+  ]
+ },
+ {
+  "name": "11-develop-hover-histogram",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "develop",
+   "--screenshot-hover",
+   "0.87,0.15"
+  ]
+ },
+ {
+  "name": "11-develop-hover-slider",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "develop",
+   "--screenshot-hover",
+   "0.806,0.452"
+  ]
+ },
+ {
+  "name": "11-develop-hover-look",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "develop",
+   "--screenshot-hover",
+   "0.93,0.25"
+  ]
+ },
+ {
+  "name": "11-develop-hover-photo",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "develop",
+   "--screenshot-hover",
+   "0.40,0.50"
+  ]
+ },
+ {
+  "name": "11-export-hover-row",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "export",
+   "--screenshot-hover",
+   "0.40,0.90"
+  ]
+ },
+ {
+  "name": "11-export-hover-effort",
+  "args": [
+   "--open-run",
+   "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+   "--route",
+   "export",
+   "--screenshot-hover",
+   "0.87,0.205"
+  ]
+ },
+ {
+  "name": "11-library-hover-needs",
+  "args": [
+   "--route",
+   "library",
+   "--screenshot-hover",
+   "0.04,0.21"
+  ]
+ },
+ {
+  "name": "11-subject-hover-signature",
+  "args": [
+   "--route",
+   "subject:glitter-weevil",
+   "--screenshot-hover",
+   "0.68,0.15"
+  ]
+ },
+ {
+  "name": "11-subject-hover-journal",
+  "args": [
+   "--route",
+   "subject:glitter-weevil",
+   "--screenshot-hover",
+   "0.55,0.746"
+  ]
+ }
+]

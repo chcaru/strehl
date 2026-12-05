@@ -1,0 +1,279 @@
+{
+ "r2_min": 0.6,
+ "share_min": 0.1,
+ "rings_cycles_per_px": [
+  [
+   0.015,
+   0.03
+  ],
+  [
+   0.03,
+   0.06
+  ],
+  [
+   0.06,
+   0.1
+  ],
+  [
+   0.1,
+   0.15
+  ],
+  [
+   0.15,
+   0.2
+  ],
+  [
+   0.2,
+   0.25
+  ]
+ ],
+ "body_tiles": 358,
+ "selected_tiles": 30,
+ "wide_open": {
+  "fwhm_units": {
+   "n": 30,
+   "median": 70.644,
+   "se": 3.195
+  },
+  "cross_over_auto_at_peak": {
+   "n": 30,
+   "median": 0.959,
+   "se": 0.012
+  },
+  "fit_r2": {
+   "n": 30,
+   "median": 0.991,
+   "se": 0.002
+  }
+ },
+ "arms": {
+  "sharp2-f56-b": {
+   "f_number": 5.6,
+   "against": "sharp2-f56-a",
+   "tiles": 30,
+   "level_ratio": {
+    "n": 30,
+    "median": 1.045,
+    "se": 0.002
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.004,
+    1.004,
+    0.998,
+    0.995,
+    1.0,
+    1.014
+   ],
+   "amplitude_ratio_error": [
+    0.003,
+    0.003,
+    0.005,
+    0.004,
+    0.008,
+    0.016
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.003,
+    1.001,
+    1.0,
+    0.996,
+    0.997,
+    1.012
+   ],
+   "diffraction_only_ratio_by_ring": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "best_focus_shift_units": {
+    "n": 30,
+    "median": 1.0,
+    "se": 0.0
+   },
+   "width_ratio": {
+    "n": 30,
+    "median": 1.0,
+    "se": 0.0
+   },
+   "fwhm_units": {
+    "n": 30,
+    "median": 70.644,
+    "se": 3.195
+   }
+  },
+  "sharp2-f63": {
+   "f_number": 6.3,
+   "against": "mean of both wide-open sweeps",
+   "tiles": 28,
+   "level_ratio": {
+    "n": 28,
+    "median": 1.094,
+    "se": 0.002
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.003,
+    1.02,
+    1.048,
+    1.075,
+    1.101,
+    1.103
+   ],
+   "amplitude_ratio_error": [
+    0.004,
+    0.001,
+    0.005,
+    0.007,
+    0.012,
+    0.006
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.011,
+    1.021,
+    1.045,
+    1.066,
+    1.08,
+    1.093
+   ],
+   "diffraction_only_ratio_by_ring": [
+    0.993,
+    0.985,
+    0.97,
+    0.947,
+    0.914,
+    0.87
+   ],
+   "best_focus_shift_units": {
+    "n": 28,
+    "median": -5.5,
+    "se": 0.351
+   },
+   "width_ratio": {
+    "n": 28,
+    "median": 1.0,
+    "se": 0.003
+   },
+   "fwhm_units": {
+    "n": 28,
+    "median": 70.644,
+    "se": 3.308
+   }
+  },
+  "sharp2-f71": {
+   "f_number": 7.1,
+   "against": "mean of both wide-open sweeps",
+   "tiles": 28,
+   "level_ratio": {
+    "n": 28,
+    "median": 1.083,
+    "se": 0.003
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.018,
+    1.037,
+    1.098,
+    1.176,
+    1.238,
+    1.274
+   ],
+   "amplitude_ratio_error": [
+    0.008,
+    0.005,
+    0.007,
+    0.013,
+    0.02,
+    0.024
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.033,
+    1.046,
+    1.097,
+    1.158,
+    1.2,
+    1.217
+   ],
+   "diffraction_only_ratio_by_ring": [
+    0.984,
+    0.967,
+    0.936,
+    0.887,
+    0.818,
+    0.727
+   ],
+   "best_focus_shift_units": {
+    "n": 28,
+    "median": -7.5,
+    "se": 0.351
+   },
+   "width_ratio": {
+    "n": 28,
+    "median": 1.04,
+    "se": 0.014
+   },
+   "fwhm_units": {
+    "n": 28,
+    "median": 75.354,
+    "se": 3.308
+   }
+  },
+  "sharp2-f8": {
+   "f_number": 8.0,
+   "against": "mean of both wide-open sweeps",
+   "tiles": 28,
+   "level_ratio": {
+    "n": 28,
+    "median": 1.149,
+    "se": 0.005
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.031,
+    1.039,
+    1.121,
+    1.217,
+    1.307,
+    1.351
+   ],
+   "amplitude_ratio_error": [
+    0.011,
+    0.011,
+    0.009,
+    0.016,
+    0.027,
+    0.031
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.045,
+    1.055,
+    1.125,
+    1.197,
+    1.274,
+    1.298
+   ],
+   "diffraction_only_ratio_by_ring": [
+    0.975,
+    0.947,
+    0.898,
+    0.821,
+    0.713,
+    0.573
+   ],
+   "best_focus_shift_units": {
+    "n": 28,
+    "median": -10.25,
+    "se": 0.439
+   },
+   "width_ratio": {
+    "n": 28,
+    "median": 1.116,
+    "se": 0.018
+   },
+   "fwhm_units": {
+    "n": 28,
+    "median": 80.063,
+    "se": 3.308
+   }
+  }
+ }
+}

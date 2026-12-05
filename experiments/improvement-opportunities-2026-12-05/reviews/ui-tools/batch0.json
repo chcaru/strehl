@@ -1,0 +1,5 @@
+[
+  {"name": "01-library", "args": ["--route", "library"]},
+  {"name": "02-capture-plan-calibrated", "args": ["--route", "capture", "--capture-fixture", "plan+calibrated"]},
+  {"name": "03-stack-scarab", "args": ["--open-run", "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0", "--route", "stack"]}
+]

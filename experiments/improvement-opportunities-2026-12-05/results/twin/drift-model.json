@@ -1,0 +1,303 @@
+{
+ "marks_minutes": {
+  "light True": [
+   -2.2,
+   38.4
+  ],
+  "light False": [
+   28.4
+  ],
+  "camera False": [
+   47.0
+  ],
+  "camera True": [
+   57.0
+  ]
+ },
+ "before_lamp_off (p8 to p10)": {
+  "ty": -0.71,
+  "tx": -0.77,
+  "scale_ppm": 33.42,
+  "scale_mid_ppm": 23.81,
+  "rot_urad": 37.2,
+  "resid": 0.07,
+  "minutes": 7.2
+ },
+ "lamp_off (p10 to lamp0)": {
+  "ty": 1.02,
+  "tx": -0.04,
+  "scale_ppm": 44.93,
+  "scale_mid_ppm": 28.72,
+  "rot_urad": 24.07,
+  "resid": 0.05,
+  "minutes": 10.9
+ },
+ "lamp_back_on (lamp0 to lamp7)": {
+  "ty": 0.83,
+  "tx": 0.19,
+  "scale_ppm": 29.09,
+  "scale_mid_ppm": 15.94,
+  "rot_urad": 1.58,
+  "resid": 0.05,
+  "minutes": 7.0
+ },
+ "camera_off (precam to cam0)": {
+  "ty": 6.46,
+  "tx": 0.02,
+  "scale_ppm": -53.82,
+  "scale_mid_ppm": -15.59,
+  "rot_urad": -20.76,
+  "resid": -0.12,
+  "minutes": 10.9
+ },
+ "camera_back_on (cam0 to cam7)": {
+  "ty": -5.02,
+  "tx": -0.72,
+  "scale_ppm": 40.94,
+  "scale_mid_ppm": 20.69,
+  "rot_urad": 17.85,
+  "resid": 0.05,
+  "minutes": 7.0
+ },
+ "after_camera_on ty": {
+  "v_inf": -4.32,
+  "v_on": 2.98,
+  "tau_min": 5.5,
+  "rms_residual": 0.12,
+  "rate_first_2_min_per_min": -0.98,
+  "tau_scan_rms": {
+   "2": 0.53,
+   "4": 0.179,
+   "6": 0.123,
+   "8": 0.165,
+   "12": 0.232,
+   "20": 0.293,
+   "40": 0.341
+  }
+ },
+ "after_camera_on scale_mid_ppm": {
+  "v_inf": 748.37,
+  "v_on": 171.12,
+  "tau_min": 200.0,
+  "rms_residual": 1.452,
+  "rate_first_2_min_per_min": 3.35,
+  "tau_scan_rms": {
+   "2": 3.896,
+   "4": 2.787,
+   "6": 2.318,
+   "8": 2.077,
+   "12": 1.842,
+   "20": 1.665,
+   "40": 1.542
+  }
+ },
+ "first_warm_up ty": {
+  "4": {
+   "t_on_min": -4.2,
+   "v_inf": -4.41,
+   "rms": 0.292
+  },
+  "6": {
+   "t_on_min": -4.5,
+   "v_inf": -4.82,
+   "rms": 0.086
+  },
+  "8": {
+   "t_on_min": -4.7,
+   "v_inf": -5.23,
+   "rms": 0.119
+  },
+  "12": {
+   "t_on_min": -4.8,
+   "v_inf": -6.06,
+   "rms": 0.264
+  },
+  "20": {
+   "t_on_min": -4.7,
+   "v_inf": -7.76,
+   "rms": 0.395
+  }
+ },
+ "rows": [
+  {
+   "label": "twin-p2",
+   "minutes": 2.0,
+   "ty": -1.25,
+   "tx": -0.21,
+   "scale_ppm": 23.35,
+   "scale_mid_ppm": 13.24,
+   "rot_urad": 19.47,
+   "resid": 0.03
+  },
+  {
+   "label": "twin-p3",
+   "minutes": 4.5,
+   "ty": -2.43,
+   "tx": -0.5,
+   "scale_ppm": 49.37,
+   "scale_mid_ppm": 38.05,
+   "rot_urad": 33.0,
+   "resid": 0.06
+  },
+  {
+   "label": "twin-p4",
+   "minutes": 8.0,
+   "ty": -3.45,
+   "tx": -0.93,
+   "scale_ppm": 85.43,
+   "scale_mid_ppm": 68.64,
+   "rot_urad": 52.68,
+   "resid": 0.09
+  },
+  {
+   "label": "twin-p5",
+   "minutes": 12.0,
+   "ty": -4.25,
+   "tx": -0.92,
+   "scale_ppm": 118.05,
+   "scale_mid_ppm": 87.04,
+   "rot_urad": 70.51,
+   "resid": 0.12
+  },
+  {
+   "label": "twin-p6",
+   "minutes": 14.31,
+   "ty": -4.27,
+   "tx": -0.89,
+   "scale_ppm": 128.1,
+   "scale_mid_ppm": 98.48,
+   "rot_urad": 76.29,
+   "resid": 0.14
+  },
+  {
+   "label": "twin-p7",
+   "minutes": 17.98,
+   "ty": -4.7,
+   "tx": -1.16,
+   "scale_ppm": 160.72,
+   "scale_mid_ppm": 112.28,
+   "rot_urad": 83.85,
+   "resid": 0.16
+  },
+  {
+   "label": "twin-p8",
+   "minutes": 20.46,
+   "ty": -4.64,
+   "tx": -1.55,
+   "scale_ppm": 168.96,
+   "scale_mid_ppm": 120.07,
+   "rot_urad": 98.11,
+   "resid": 0.18
+  },
+  {
+   "label": "twin-p9",
+   "minutes": 25.13,
+   "ty": -5.49,
+   "tx": -2.43,
+   "scale_ppm": 201.13,
+   "scale_mid_ppm": 150.64,
+   "rot_urad": 113.58,
+   "resid": 0.21
+  },
+  {
+   "label": "twin-p10-prelamp",
+   "minutes": 27.63,
+   "ty": -5.34,
+   "tx": -2.32,
+   "scale_ppm": 202.39,
+   "scale_mid_ppm": 143.88,
+   "rot_urad": 135.31,
+   "resid": 0.25
+  },
+  {
+   "label": "twin-p11-lamp0",
+   "minutes": 38.5,
+   "ty": -4.32,
+   "tx": -2.36,
+   "scale_ppm": 247.32,
+   "scale_mid_ppm": 172.6,
+   "rot_urad": 159.37,
+   "resid": 0.3
+  },
+  {
+   "label": "twin-p12-lamp2",
+   "minutes": 40.5,
+   "ty": -4.01,
+   "tx": -2.34,
+   "scale_ppm": 264.42,
+   "scale_mid_ppm": 179.32,
+   "rot_urad": 161.46,
+   "resid": 0.32
+  },
+  {
+   "label": "twin-p13-lamp4",
+   "minutes": 42.5,
+   "ty": -3.79,
+   "tx": -2.37,
+   "scale_ppm": 272.36,
+   "scale_mid_ppm": 185.26,
+   "rot_urad": 168.61,
+   "resid": 0.32
+  },
+  {
+   "label": "twin-p14-lamp7",
+   "minutes": 45.5,
+   "ty": -3.49,
+   "tx": -2.18,
+   "scale_ppm": 276.41,
+   "scale_mid_ppm": 188.54,
+   "rot_urad": 160.95,
+   "resid": 0.34
+  },
+  {
+   "label": "twin-p15-precam",
+   "minutes": 46.26,
+   "ty": -3.7,
+   "tx": -2.22,
+   "scale_ppm": 277.65,
+   "scale_mid_ppm": 187.31,
+   "rot_urad": 168.68,
+   "resid": 0.35
+  },
+  {
+   "label": "twin-p16-cam0",
+   "minutes": 57.16,
+   "ty": 2.76,
+   "tx": -2.2,
+   "scale_ppm": 223.83,
+   "scale_mid_ppm": 171.72,
+   "rot_urad": 147.92,
+   "resid": 0.23
+  },
+  {
+   "label": "twin-p17-cam2",
+   "minutes": 59.16,
+   "ty": 0.8,
+   "tx": -2.5,
+   "scale_ppm": 236.53,
+   "scale_mid_ppm": 178.42,
+   "rot_urad": 150.28,
+   "resid": 0.25
+  },
+  {
+   "label": "twin-p18-cam4",
+   "minutes": 61.16,
+   "ty": -1.03,
+   "tx": -2.72,
+   "scale_ppm": 249.11,
+   "scale_mid_ppm": 180.5,
+   "rot_urad": 159.17,
+   "resid": 0.27
+  },
+  {
+   "label": "twin-p19-cam7",
+   "minutes": 64.16,
+   "ty": -2.26,
+   "tx": -2.92,
+   "scale_ppm": 264.78,
+   "scale_mid_ppm": 192.41,
+   "rot_urad": 165.77,
+   "resid": 0.28
+  }
+ ]
+}

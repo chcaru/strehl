@@ -1,0 +1,794 @@
+{
+ "ab-single-a": {
+  "exposures": 40,
+  "glints_used_median": 816,
+  "seconds": 63.5,
+  "rows_covered_fraction_of_frame": [
+   0.378,
+   0.654
+  ],
+  "columns_covered_fraction_of_frame": [
+   0.393,
+   0.678
+  ],
+  "common_shift_rms_about_a_line": [
+   0.218,
+   0.078
+  ],
+  "single_glint_noise_px": [
+   0.073,
+   0.048
+  ],
+  "measured": {
+   "y_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.047,
+    "trace_rms_error": 0.004,
+    "linear_share": 0.73,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.476,
+     0.145,
+     0.083,
+     0.06,
+     0.05,
+     0.045,
+     0.041,
+     0.036,
+     0.021,
+     0.011,
+     0.009,
+     0.002,
+     0.004
+    ],
+    "spectrum_noise_rms": [
+     0.031,
+     0.01,
+     0.007,
+     0.005,
+     0.005,
+     0.005,
+     0.004,
+     0.004,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005
+    ]
+   },
+   "y_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.012,
+    "trace_rms_error": 0.002,
+    "linear_share": 0.25,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.191,
+     0.051,
+     0.026,
+     0.017,
+     0.013,
+     0.012,
+     0.011,
+     0.01,
+     0.007,
+     0.002,
+     0.001,
+     0.0,
+     0.0
+    ],
+    "spectrum_noise_rms": [
+     0.053,
+     0.015,
+     0.009,
+     0.006,
+     0.006,
+     0.005,
+     0.005,
+     0.006,
+     0.006,
+     0.006,
+     0.005,
+     0.005,
+     0.004
+    ]
+   },
+   "x_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.024,
+    "trace_rms_error": 0.002,
+    "linear_share": 0.71,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.204,
+     0.064,
+     0.037,
+     0.027,
+     0.023,
+     0.021,
+     0.02,
+     0.018,
+     0.011,
+     0.006,
+     0.005,
+     0.003,
+     0.002
+    ],
+    "spectrum_noise_rms": [
+     0.042,
+     0.013,
+     0.007,
+     0.006,
+     0.005,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.005
+    ]
+   },
+   "x_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.007,
+    "trace_rms_error": 0.001,
+    "linear_share": 0.22,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.093,
+     0.025,
+     0.013,
+     0.008,
+     0.007,
+     0.006,
+     0.005,
+     0.004,
+     0.002,
+     0.0,
+     0.003,
+     0.003,
+     0.002
+    ],
+    "spectrum_noise_rms": [
+     0.057,
+     0.016,
+     0.008,
+     0.006,
+     0.005,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.003,
+     0.003
+    ]
+   }
+  },
+  "control_rows_shuffled": {
+   "y_by_row": {
+    "trace_rms": 0.0,
+    "linear_share": 0.07
+   },
+   "y_by_column": {
+    "trace_rms": 0.0,
+    "linear_share": 0.06
+   },
+   "x_by_row": {
+    "trace_rms": 0.0,
+    "linear_share": 0.09
+   },
+   "x_by_column": {
+    "trace_rms": 0.0,
+    "linear_share": 0.07
+   }
+  },
+  "control_planted_0.2px_3_cycles": {
+   "y_by_row_trace_rms (expect 0.141)": 0.137,
+   "spectrum_amplitude_rms": [
+    1.406,
+    0.431,
+    0.249,
+    0.183,
+    0.153,
+    0.14,
+    0.135,
+    0.127,
+    0.091,
+    0.043,
+    0.022,
+    0.009,
+    0.006
+   ],
+   "x_by_row_trace_rms (expect 0)": 0.0
+  }
+ },
+ "ab-four": {
+  "exposures": 40,
+  "glints_used_median": 731,
+  "seconds": 36.4,
+  "rows_covered_fraction_of_frame": [
+   0.378,
+   0.654
+  ],
+  "columns_covered_fraction_of_frame": [
+   0.391,
+   0.68
+  ],
+  "common_shift_rms_about_a_line": [
+   0.508,
+   0.498
+  ],
+  "single_glint_noise_px": [
+   0.086,
+   0.07
+  ],
+  "measured": {
+   "y_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.046,
+    "trace_rms_error": 0.006,
+    "linear_share": 0.79,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.357,
+     0.115,
+     0.069,
+     0.053,
+     0.045,
+     0.041,
+     0.038,
+     0.032,
+     0.017,
+     0.009,
+     0.008,
+     0.0,
+     0.004
+    ],
+    "spectrum_noise_rms": [
+     0.072,
+     0.022,
+     0.012,
+     0.009,
+     0.008,
+     0.007,
+     0.006,
+     0.006,
+     0.006,
+     0.006,
+     0.007,
+     0.007,
+     0.005
+    ]
+   },
+   "y_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.007,
+    "trace_rms_error": 0.001,
+    "linear_share": 0.12,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.165,
+     0.044,
+     0.021,
+     0.014,
+     0.011,
+     0.009,
+     0.009,
+     0.009,
+     0.006,
+     0.0,
+     0.004,
+     0.0,
+     0.003
+    ],
+    "spectrum_noise_rms": [
+     0.097,
+     0.027,
+     0.014,
+     0.01,
+     0.008,
+     0.007,
+     0.007,
+     0.007,
+     0.007,
+     0.006,
+     0.006,
+     0.006,
+     0.006
+    ]
+   },
+   "x_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.023,
+    "trace_rms_error": 0.002,
+    "linear_share": 0.62,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.167,
+     0.054,
+     0.032,
+     0.024,
+     0.021,
+     0.019,
+     0.018,
+     0.016,
+     0.009,
+     0.005,
+     0.006,
+     0.003,
+     0.0
+    ],
+    "spectrum_noise_rms": [
+     0.06,
+     0.018,
+     0.01,
+     0.008,
+     0.007,
+     0.006,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.006
+    ]
+   },
+   "x_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.006,
+    "trace_rms_error": 0.001,
+    "linear_share": 0.16,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.065,
+     0.018,
+     0.009,
+     0.007,
+     0.006,
+     0.005,
+     0.005,
+     0.004,
+     0.001,
+     0.0,
+     0.002,
+     0.0,
+     0.005
+    ],
+    "spectrum_noise_rms": [
+     0.078,
+     0.021,
+     0.011,
+     0.007,
+     0.006,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.006,
+     0.005,
+     0.006
+    ]
+   }
+  },
+  "control_rows_shuffled": {
+   "y_by_row": {
+    "trace_rms": 0.004,
+    "linear_share": 0.07
+   },
+   "y_by_column": {
+    "trace_rms": 0.0,
+    "linear_share": 0.08
+   },
+   "x_by_row": {
+    "trace_rms": 0.003,
+    "linear_share": 0.07
+   },
+   "x_by_column": {
+    "trace_rms": 0.002,
+    "linear_share": 0.09
+   }
+  },
+  "control_planted_0.2px_3_cycles": {
+   "y_by_row_trace_rms (expect 0.141)": 0.136,
+   "spectrum_amplitude_rms": [
+    1.45,
+    0.443,
+    0.256,
+    0.189,
+    0.157,
+    0.142,
+    0.135,
+    0.127,
+    0.093,
+    0.042,
+    0.025,
+    0.012,
+    0.002
+   ],
+   "x_by_row_trace_rms (expect 0)": 0.003
+  }
+ },
+ "ab-single-b": {
+  "exposures": 40,
+  "glints_used_median": 803,
+  "seconds": 63.4,
+  "rows_covered_fraction_of_frame": [
+   0.379,
+   0.654
+  ],
+  "columns_covered_fraction_of_frame": [
+   0.395,
+   0.68
+  ],
+  "common_shift_rms_about_a_line": [
+   0.21,
+   0.1
+  ],
+  "single_glint_noise_px": [
+   0.078,
+   0.048
+  ],
+  "measured": {
+   "y_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.06,
+    "trace_rms_error": 0.006,
+    "linear_share": 0.86,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.409,
+     0.137,
+     0.085,
+     0.066,
+     0.057,
+     0.053,
+     0.05,
+     0.043,
+     0.02,
+     0.009,
+     0.012,
+     0.001,
+     0.0
+    ],
+    "spectrum_noise_rms": [
+     0.051,
+     0.015,
+     0.009,
+     0.007,
+     0.006,
+     0.006,
+     0.006,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005
+    ]
+   },
+   "y_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.011,
+    "trace_rms_error": 0.001,
+    "linear_share": 0.23,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.148,
+     0.04,
+     0.02,
+     0.014,
+     0.011,
+     0.01,
+     0.009,
+     0.008,
+     0.004,
+     0.0,
+     0.002,
+     0.003,
+     0.0
+    ],
+    "spectrum_noise_rms": [
+     0.08,
+     0.022,
+     0.011,
+     0.007,
+     0.006,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.005,
+     0.004,
+     0.005,
+     0.005
+    ]
+   },
+   "x_by_row": {
+    "exposures": 40,
+    "trace_rms": 0.027,
+    "trace_rms_error": 0.002,
+    "linear_share": 0.78,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.218,
+     0.069,
+     0.041,
+     0.03,
+     0.026,
+     0.024,
+     0.022,
+     0.019,
+     0.01,
+     0.006,
+     0.005,
+     0.001,
+     0.002
+    ],
+    "spectrum_noise_rms": [
+     0.037,
+     0.011,
+     0.006,
+     0.005,
+     0.004,
+     0.003,
+     0.003,
+     0.003,
+     0.003,
+     0.003,
+     0.004,
+     0.004,
+     0.004
+    ]
+   },
+   "x_by_column": {
+    "exposures": 40,
+    "trace_rms": 0.005,
+    "trace_rms_error": 0.001,
+    "linear_share": 0.21,
+    "spectrum_cycles": [
+     0.5,
+     1,
+     1.5,
+     2,
+     2.5,
+     3,
+     3.5,
+     4,
+     5,
+     6,
+     8,
+     10,
+     12
+    ],
+    "spectrum_amplitude_rms": [
+     0.081,
+     0.022,
+     0.011,
+     0.007,
+     0.006,
+     0.005,
+     0.005,
+     0.004,
+     0.002,
+     0.0,
+     0.002,
+     0.001,
+     0.002
+    ],
+    "spectrum_noise_rms": [
+     0.041,
+     0.011,
+     0.006,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.004,
+     0.003
+    ]
+   }
+  },
+  "control_rows_shuffled": {
+   "y_by_row": {
+    "trace_rms": 0.0,
+    "linear_share": 0.07
+   },
+   "y_by_column": {
+    "trace_rms": 0.0,
+    "linear_share": 0.07
+   },
+   "x_by_row": {
+    "trace_rms": 0.0,
+    "linear_share": 0.06
+   },
+   "x_by_column": {
+    "trace_rms": 0.0,
+    "linear_share": 0.07
+   }
+  },
+  "control_planted_0.2px_3_cycles": {
+   "y_by_row_trace_rms (expect 0.141)": 0.134,
+   "spectrum_amplitude_rms": [
+    1.551,
+    0.467,
+    0.266,
+    0.192,
+    0.158,
+    0.141,
+    0.133,
+    0.125,
+    0.092,
+    0.044,
+    0.026,
+    0.012,
+    0.003
+   ],
+   "x_by_row_trace_rms (expect 0)": 0.0
+  }
+ }
+}

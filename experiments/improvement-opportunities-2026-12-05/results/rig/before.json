@@ -1,0 +1,51 @@
+{
+ "position": 20742,
+ "shots_per_plane": 4,
+ "error_correction": false,
+ "plan": {
+  "approach": 128,
+  "capture_timeout_s": 120,
+  "end": 0,
+  "settle_ms": 500,
+  "start": 0,
+  "step": 1
+ },
+ "roi": {
+  "height": 0.800000011920929,
+  "width": 0.800000011920929,
+  "x": 0.10000000149011612,
+  "y": 0.10000000149011612
+ },
+ "retakes": {
+  "accepted": false,
+  "followup": null,
+  "limit": 5,
+  "max": 2,
+  "queued": [],
+  "run": null
+ },
+ "exposure": {
+  "iso": 100,
+  "shutter": 1638410,
+  "f_number": 560
+ },
+ "power": {
+  "available": true,
+  "camera": {
+   "errors": null,
+   "on": true,
+   "watts": 5.4
+  },
+  "can_manage": true,
+  "can_start_camera": false,
+  "can_stop_camera": true,
+  "error": null,
+  "light": {
+   "errors": null,
+   "on": true,
+   "watts": 0.0
+  },
+  "manage_stack": false,
+  "warmup_seconds": 10
+ }
+}

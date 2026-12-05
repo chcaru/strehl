@@ -1,0 +1,82 @@
+{
+ "arms": {
+  "fsweep-1": {
+   "f_number": 5.6,
+   "tracks": 4913,
+   "fitted": 417,
+   "compact": 266,
+   "diffraction_px2": 0.755,
+   "s0_px2_compact": {
+    "n": 266,
+    "median": 1.277,
+    "se": 0.069,
+    "q25": 0.765,
+    "q75": 2.041
+   },
+   "s0_px2_lowest_decile": 0.494,
+   "disc_px_per_unit_compact": {
+    "n": 266,
+    "median": 0.152,
+    "se": 0.003,
+    "q25": 0.129,
+    "q75": 0.178
+   },
+   "disc_px_per_unit_all_fitted_q90": 0.23
+  },
+  "fsweep-2": {
+   "f_number": 5.6,
+   "tracks": 4767,
+   "fitted": 390,
+   "compact": 258,
+   "diffraction_px2": 0.755,
+   "s0_px2_compact": {
+    "n": 258,
+    "median": 1.136,
+    "se": 0.058,
+    "q25": 0.773,
+    "q75": 1.932
+   },
+   "s0_px2_lowest_decile": 0.51,
+   "disc_px_per_unit_compact": {
+    "n": 258,
+    "median": 0.15,
+    "se": 0.002,
+    "q25": 0.131,
+    "q75": 0.174
+   },
+   "disc_px_per_unit_all_fitted_q90": 0.222
+  }
+ },
+ "pairs": {
+  "fsweep-2 minus fsweep-1": {
+   "matched": 254,
+   "median_displacement_px": [
+    0.0,
+    -1.0
+   ],
+   "s0_change_px2": {
+    "n": 254,
+    "median": -0.046,
+    "se": 0.024,
+    "q25": -0.262,
+    "q75": 0.154
+   },
+   "diffraction_change_px2": 0.0,
+   "z0_change_units": {
+    "n": 254,
+    "median": 1.231,
+    "se": 0.171,
+    "q25": -0.21,
+    "q75": 2.72
+   },
+   "growth_ratio_disc": {
+    "n": 254,
+    "median": 1.009,
+    "se": 0.004,
+    "q25": 0.976,
+    "q75": 1.05
+   },
+   "growth_ratio_expected": 1.0
+  }
+ }
+}

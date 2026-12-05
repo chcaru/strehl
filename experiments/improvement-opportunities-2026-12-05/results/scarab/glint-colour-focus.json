@@ -1,0 +1,44 @@
+{
+ "tracks": 3734,
+ "spearman": -0.113,
+ "p": 4.031216317742359e-12,
+ "placebo_abs_rho_95": 0.032,
+ "by_quartile": [
+  {
+   "red_over_green": [
+    0.02,
+    0.478
+   ],
+   "n": 934,
+   "median_units": 9.53,
+   "se": 0.39
+  },
+  {
+   "red_over_green": [
+    0.478,
+    0.571
+   ],
+   "n": 933,
+   "median_units": 7.48,
+   "se": 0.28
+  },
+  {
+   "red_over_green": [
+    0.571,
+    0.645
+   ],
+   "n": 933,
+   "median_units": 7.52,
+   "se": 0.24
+  },
+  {
+   "red_over_green": [
+    0.645,
+    1.563
+   ],
+   "n": 934,
+   "median_units": 7.0,
+   "se": 0.23
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "r2_min": 0.6,
+ "share_min": 0.1,
+ "rings_cycles_per_px": [
+  [
+   0.015,
+   0.03
+  ],
+  [
+   0.03,
+   0.06
+  ],
+  [
+   0.06,
+   0.1
+  ],
+  [
+   0.1,
+   0.15
+  ],
+  [
+   0.15,
+   0.2
+  ],
+  [
+   0.2,
+   0.25
+  ]
+ ],
+ "body_tiles": 364,
+ "selected_tiles": 10,
+ "wide_open": {
+  "fwhm_units": {
+   "n": 10,
+   "median": 68.289,
+   "se": 4.151
+  },
+  "cross_over_auto_at_peak": {
+   "n": 10,
+   "median": 0.961,
+   "se": 0.015
+  },
+  "fit_r2": {
+   "n": 10,
+   "median": 0.991,
+   "se": 0.003
+  }
+ },
+ "arms": {
+  "sharp-f56-b": {
+   "f_number": 5.6,
+   "against": "sharp-f56-a",
+   "tiles": 10,
+   "level_ratio": {
+    "n": 10,
+    "median": 0.986,
+    "se": 0.002
+   },
+   "amplitude_ratio_by_ring_sums": [
+    0.998,
+    0.999,
+    1.007,
+    1.007,
+    1.007,
+    1.009
+   ],
+   "amplitude_ratio_error": [
+    0.004,
+    0.002,
+    0.003,
+    0.004,
+    0.006,
+    0.007
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    0.996,
+    0.997,
+    1.003,
+    1.003,
+    0.998,
+    1.003
+   ],
+   "diffraction_only_ratio_by_ring": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "best_focus_shift_units": {
+    "n": 10,
+    "median": 2.0,
+    "se": 0.294
+   },
+   "width_ratio": {
+    "n": 10,
+    "median": 1.0,
+    "se": 0.0
+   },
+   "fwhm_units": {
+    "n": 10,
+    "median": 68.289,
+    "se": 4.151
+   }
+  },
+  "sharp-f8": {
+   "f_number": 8.0,
+   "against": "mean of both wide-open sweeps",
+   "tiles": 7,
+   "level_ratio": {
+    "n": 7,
+    "median": 1.096,
+    "se": 0.003
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.041,
+    1.066,
+    1.133,
+    1.221,
+    1.291,
+    1.337
+   ],
+   "amplitude_ratio_error": [
+    0.018,
+    0.012,
+    0.015,
+    0.018,
+    0.024,
+    0.032
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.029,
+    1.053,
+    1.118,
+    1.228,
+    1.299,
+    1.337
+   ],
+   "diffraction_only_ratio_by_ring": [
+    0.975,
+    0.947,
+    0.898,
+    0.821,
+    0.713,
+    0.573
+   ],
+   "best_focus_shift_units": {
+    "n": 7,
+    "median": -11.0,
+    "se": 0.351
+   },
+   "width_ratio": {
+    "n": 7,
+    "median": 1.111,
+    "se": 0.01
+   },
+   "fwhm_units": {
+    "n": 7,
+    "median": 75.354,
+    "se": 6.615
+   }
+  },
+  "sharp-f11": {
+   "f_number": 11.0,
+   "against": "mean of both wide-open sweeps",
+   "tiles": 7,
+   "level_ratio": {
+    "n": 7,
+    "median": 1.109,
+    "se": 0.005
+   },
+   "amplitude_ratio_by_ring_sums": [
+    1.078,
+    1.064,
+    1.136,
+    1.224,
+    1.265,
+    1.266
+   ],
+   "amplitude_ratio_error": [
+    0.045,
+    0.02,
+    0.027,
+    0.033,
+    0.029,
+    0.028
+   ],
+   "amplitude_ratio_by_ring_median_of_tiles": [
+    1.039,
+    1.043,
+    1.098,
+    1.185,
+    1.268,
+    1.287
+   ],
+   "diffraction_only_ratio_by_ring": [
+    0.944,
+    0.882,
+    0.773,
+    0.607,
+    0.39,
+    0.15
+   ],
+   "best_focus_shift_units": {
+    "n": 7,
+    "median": -13.5,
+    "se": 1.053
+   },
+   "width_ratio": {
+    "n": 7,
+    "median": 1.571,
+    "se": 0.041
+   },
+   "fwhm_units": {
+    "n": 7,
+    "median": 103.611,
+    "se": 6.615
+   }
+  }
+ }
+}
