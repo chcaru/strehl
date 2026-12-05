@@ -500,6 +500,10 @@ pub struct Params {
     pub ridge: f64,
     /// Whether the robustness weight is computed (off: every member at 1).
     pub robust: bool,
+    /// Whether a block of tiles each with their own stencils runs as one
+    /// region ([`Lanes`]; off: one tile at a time). The same values either
+    /// way, bit for bit; only the speed differs.
+    pub lanes: bool,
 }
 
 /// The settings a render uses. Chosen on the synthetic groups of the tests
@@ -511,6 +515,7 @@ pub const PARAMS: Params = Params {
     green_degree: 2,
     ridge: 0.02,
     robust: true,
+    lanes: true,
 };
 
 /// Samples within this distance of a site, photosites, are its near
@@ -1332,23 +1337,198 @@ fn tile_stencils(
 type BlockSet = [[Stencil; 4]; 3];
 
 /// A tile's stencils of one colour: its block's (from `cache`, by block
-/// row) when every member's weight is 1, else built for its weights.
+/// row) when every member's weight is 1, else built for its weights, or
+/// taken from `memo` where a tile before it had the same solve.
 #[allow(clippy::too_many_arguments)]
 fn stencils_for<'a>(
     cache: &'a HashMap<usize, Vec<BlockSet>>,
+    memo: &StencilMemo,
     srcs: &[Option<Src>],
     wts: &[f32],
     colour: usize,
     (x0, y0): (usize, usize),
     (w, h): (usize, usize),
     params: &Params,
-) -> std::borrow::Cow<'a, [Stencil; 4]> {
+) -> St<'a> {
     if wts.iter().all(|v| *v == 1.0) {
-        std::borrow::Cow::Borrowed(&cache[&(y0 / BLOCK)][x0 / BLOCK][colour])
-    } else {
-        let c = block_centre(x0, y0, w, h);
-        std::borrow::Cow::Owned(tile_stencils(srcs, wts, colour, x0, y0, c, params))
+        return St::Block(&cache[&(y0 / BLOCK)][x0 / BLOCK][colour]);
     }
+    let c = block_centre(x0, y0, w, h);
+    let key = memo_key(&local(srcs, c.0, c.1), wts, colour, x0, y0);
+    if let Some(st) = memo.0.borrow().get(&key) {
+        return St::Own(std::rc::Rc::clone(st));
+    }
+    let st = std::rc::Rc::new(tile_stencils(srcs, wts, colour, x0, y0, c, params));
+    memo.0.borrow_mut().insert(key, std::rc::Rc::clone(&st));
+    St::Own(st)
+}
+
+/// A tile's stencils of one colour: its block's, from the cache, or its
+/// own, shared with the tiles of its strip that had the same solve.
+enum St<'a> {
+    Block(&'a [Stencil; 4]),
+    Own(std::rc::Rc<[Stencil; 4]>),
+}
+
+impl std::ops::Deref for St<'_> {
+    type Target = [Stencil; 4];
+    fn deref(&self) -> &[Stencil; 4] {
+        match self {
+            St::Block(s) => s,
+            St::Own(s) => s,
+        }
+    }
+}
+
+/// One colour's stencils for a block of tiles each with their own, run as
+/// one region: per parity, the union of the tiles' taps (member and
+/// offset), and for each tap every site's coefficient and significance:
+/// those of its tile's own tap, or 0 and not significant where its tile
+/// has none. [`stencil`] makes a stencil's taps by member, then row, then
+/// column offset, so each tile's taps keep their order within the union;
+/// a tap a tile lacks adds `0 * v` (a signed zero) to its sites' sums,
+/// which leaves each sum as it was, and never marks one pinned. Every
+/// site's estimate is its own tile's stencil's, bit for bit.
+struct Lanes {
+    parity: [LaneParity; 4],
+}
+
+/// [`Lanes`] for one parity: `n` sites a row, the taps (member, column and
+/// row offset), and per tap `n` coefficients and significances (tap-major);
+/// `empty` marks the sites of a tile whose stencil has no tap (no estimate).
+struct LaneParity {
+    n: usize,
+    taps: Vec<(usize, isize, isize)>,
+    c: Vec<f32>,
+    sig: Vec<bool>,
+    empty: Vec<bool>,
+}
+
+impl Lanes {
+    /// The lanes of `tiles` ([`TILE`] columns each from the region's first,
+    /// `cols` in all); `None` if a stencil's taps are not in that order
+    /// (the tiles then run one at a time).
+    fn new(tiles: &[St<'_>], cols: usize) -> Option<Self> {
+        let key = |t: &Tap| (t.k, t.dy, t.dx);
+        let mut parity = Vec::with_capacity(4);
+        for p in 0..4 {
+            let px = p % 2;
+            let n = (cols + 1 - px) / 2;
+            // The union, merged tile by tile (each list sorted and distinct).
+            let mut taps: Vec<(usize, isize, isize)> = Vec::new();
+            for st in tiles {
+                let t = &st[p].taps;
+                if t.windows(2).any(|w| key(&w[0]) >= key(&w[1])) {
+                    return None;
+                }
+                if t.len() == taps.len() && t.iter().zip(&taps).all(|(a, b)| key(a) == *b) {
+                    continue;
+                }
+                let mut merged = Vec::with_capacity(taps.len() + t.len());
+                let (mut a, mut b) = (0, 0);
+                while a < taps.len() || b < t.len() {
+                    let next = match (taps.get(a), t.get(b).map(key)) {
+                        (Some(&u), Some(v)) if u == v => {
+                            a += 1;
+                            b += 1;
+                            u
+                        }
+                        (Some(&u), Some(v)) if u < v => {
+                            a += 1;
+                            u
+                        }
+                        (Some(&u), None) => {
+                            a += 1;
+                            u
+                        }
+                        (_, Some(v)) => {
+                            b += 1;
+                            v
+                        }
+                        (None, None) => unreachable!("one list left"),
+                    };
+                    merged.push(next);
+                }
+                taps = merged;
+            }
+            let mut c = vec![0f32; taps.len() * n];
+            let mut sig = vec![false; taps.len() * n];
+            let mut empty = vec![false; n];
+            for (tt, st) in tiles.iter().enumerate() {
+                // The tile's sites of this parity: lanes `i0..i1`.
+                let i0 = (tt * TILE + 1).saturating_sub(px) / 2;
+                let i1 = (((tt + 1) * TILE + 1 - px) / 2).min(n);
+                if i0 >= i1 {
+                    continue;
+                }
+                let st = &st[p];
+                empty[i0..i1].fill(st.taps.is_empty());
+                // Both in the same order: walk them together.
+                let mut j = 0;
+                for t in &st.taps {
+                    while taps[j] != key(t) {
+                        j += 1;
+                    }
+                    c[j * n + i0..j * n + i1].fill(t.c);
+                    sig[j * n + i0..j * n + i1].fill(t.sig);
+                }
+            }
+            let taps = taps.into_iter().map(|(k, dy, dx)| (k, dx, dy)).collect();
+            parity.push(LaneParity {
+                n,
+                taps,
+                c,
+                sig,
+                empty,
+            });
+        }
+        #[cfg(test)]
+        LANES_BUILT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Some(Self {
+            parity: parity.try_into().ok()?,
+        })
+    }
+}
+
+/// [`Lanes`] built, for the tests to see them used.
+#[cfg(test)]
+static LANES_BUILT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// One strip's tile stencils already solved ([`stencils_for`]), by
+/// [`memo_key`]: in a group with many tiles under weights other than 1 (a
+/// highlight group's dark tiles), neighbouring tiles often share their
+/// weights, and their solves.
+#[derive(Default)]
+struct StencilMemo(std::cell::RefCell<HashMap<Vec<u64>, std::rc::Rc<[Stencil; 4]>>>);
+
+/// Everything [`tile_stencils`] reads that differs from tile to tile: the
+/// colour, the members' weights, and per member (as placed at the tile's
+/// block centre) its gain and, at each of the tile's four parity sites,
+/// the whole and fractional parts of its sample position exactly as
+/// [`stencil`] computes them (`x + shift` rounds alike for every `x` of a
+/// binade, so tiles far apart share them). Equal keys give equal stencils.
+fn memo_key(here: &[Option<Src>], wts: &[f32], colour: usize, x0: usize, y0: usize) -> Vec<u64> {
+    let mut key = Vec::with_capacity(3 + wts.len() + here.len() * 17);
+    key.push(colour as u64);
+    key.push(((x0 & 1) | ((y0 & 1) << 1)) as u64);
+    key.extend(wts.iter().map(|v| u64::from(v.to_bits())));
+    for s in here {
+        let Some(s) = s else {
+            key.push(u64::MAX);
+            continue;
+        };
+        key.push(u64::from(s.inv.to_bits()));
+        for p in 0..4usize {
+            let (x, y) = ((x0 + p % 2) as isize, (y0 + p / 2) as isize);
+            for (q, d) in [(x, s.shift[0]), (y, s.shift[1])] {
+                let v = q as f64 + d;
+                let i = v.floor();
+                key.push((i as isize - q) as u64);
+                key.push((v - i).to_bits());
+            }
+        }
+    }
+    key
 }
 
 /// Rebuild a group in place. `bufs[0..members]` are the members' buffers in
@@ -1909,10 +2089,10 @@ impl Ctx<'_> {
     }
 
     /// The tiles of band row `y0` grouped as their stencils allow: a whole
-    /// block when every tile of it is interior and at weight 1 (they share
-    /// the block's cached stencils: `None`), else one tile at a time with its
-    /// members' weights. Per group: first column and width.
-    fn regions(&self, y0: usize) -> Vec<(usize, usize, Option<Vec<f32>>)> {
+    /// block when every tile of it is interior (at weight 1 they share the
+    /// block's cached stencils, else each has its own, run side by side as
+    /// [`Lanes`]), else one tile at a time with its members' weights.
+    fn regions(&self, y0: usize) -> Vec<Region> {
         let w = self.l.w;
         let per_block = BLOCK / TILE;
         let mut out = Vec::new();
@@ -1930,42 +2110,58 @@ impl Ctx<'_> {
                     )
                 })
                 .collect();
-            let shared = wts.iter().all(|v| v.iter().all(|x| *x == 1.0))
-                && (first..last).all(|ti| self.interior(ti * TILE, y0));
-            if shared {
-                let x0 = first * TILE;
-                out.push((x0, (last * TILE).min(w) - x0, None));
+            let x0 = first * TILE;
+            if (first..last).all(|ti| self.interior(ti * TILE, y0)) {
+                let ones = wts.iter().all(|v| v.iter().all(|x| *x == 1.0));
+                out.push(Region {
+                    x0,
+                    cols: (last * TILE).min(w) - x0,
+                    wts: if ones { Vec::new() } else { wts },
+                    inner: true,
+                });
             } else {
                 for (ti, wv) in (first..last).zip(wts) {
                     let x0 = ti * TILE;
-                    out.push((x0, TILE.min(w - x0), Some(wv)));
+                    out.push(Region {
+                        x0,
+                        cols: TILE.min(w - x0),
+                        wts: vec![wv],
+                        inner: self.interior(x0, y0),
+                    });
                 }
             }
         }
         out
     }
 
-    /// A region's stencils of `colour`: its block's, or its one tile's.
+    /// A region's stencils of `colour`: its block's, or each tile's.
     fn region_stencils<'c>(
         &self,
         cache: &'c HashMap<usize, Vec<BlockSet>>,
+        memo: &StencilMemo,
         colour: usize,
-        x0: usize,
         y0: usize,
-        wts: &Option<Vec<f32>>,
-    ) -> std::borrow::Cow<'c, [Stencil; 4]> {
-        match wts {
-            None => std::borrow::Cow::Borrowed(&cache[&(y0 / BLOCK)][x0 / BLOCK][colour]),
-            Some(wv) => stencils_for(
-                cache,
-                self.srcs,
-                wv,
-                colour,
-                (x0, y0),
-                (self.l.w, self.l.h),
-                self.params,
-            ),
+        r: &Region,
+    ) -> Vec<St<'c>> {
+        if r.wts.is_empty() {
+            return vec![St::Block(&cache[&(y0 / BLOCK)][r.x0 / BLOCK][colour])];
         }
+        r.wts
+            .iter()
+            .enumerate()
+            .map(|(t, wv)| {
+                stencils_for(
+                    cache,
+                    memo,
+                    self.srcs,
+                    wv,
+                    colour,
+                    (r.x0 + t * TILE, y0),
+                    (self.l.w, self.l.h),
+                    self.params,
+                )
+            })
+            .collect()
     }
 
     /// Green over band `band`'s rows into `dst` (`TILE * w`, NaN past the
@@ -1973,6 +2169,7 @@ impl Ctx<'_> {
     fn green_band(
         &self,
         cache: &HashMap<usize, Vec<BlockSet>>,
+        memo: &StencilMemo,
         band: usize,
         dst: &mut [f32],
     ) -> (f64, u64) {
@@ -1986,17 +2183,24 @@ impl Ctx<'_> {
         // tasks cost several times the work in scheduling and fresh
         // buffers: 7.5 CPU-seconds an assembly on 32 threads against 2.0 on
         // one, MEASURED 2026-11-29).
-        for (x0, cols, wts) in self.regions(y0) {
-            let st = self.region_stencils(cache, 1, x0, y0, &wts);
-            let inner = wts.is_none() || self.interior(x0, y0);
-            let (vals, tiles) = self.green_region(&st, x0, cols, y0, rows, inner);
-            for yy in 0..rows {
-                dst[yy * w + x0..yy * w + x0 + cols]
-                    .copy_from_slice(&vals[yy * cols..(yy + 1) * cols]);
-            }
-            for (s, n) in tiles {
-                sq += s;
-                sites += n;
+        for r in self.regions(y0) {
+            let st = self.region_stencils(cache, memo, 1, y0, &r);
+            let lanes = if st.len() > 1 && self.params.lanes {
+                Lanes::new(&st, r.cols)
+            } else {
+                None
+            };
+            for (x0, cols, s) in parts_of(&r, &st, lanes.is_some()) {
+                let (vals, tiles) =
+                    self.green_region(s, lanes.as_ref(), x0, cols, y0, rows, r.inner);
+                for yy in 0..rows {
+                    dst[yy * w + x0..yy * w + x0 + cols]
+                        .copy_from_slice(&vals[yy * cols..(yy + 1) * cols]);
+                }
+                for (s, n) in tiles {
+                    sq += s;
+                    sites += n;
+                }
             }
         }
         (sq, sites)
@@ -2004,10 +2208,14 @@ impl Ctx<'_> {
 
     /// Green over one region (`rows x cols` from `(x0, y0)`), and per tile of
     /// it, in order, its sites' `sum c^2` and count (each tile summed from
-    /// zero, row by row, as one tile at a time sums it).
+    /// zero, row by row, as one tile at a time sums it). `st` holds the
+    /// region's one stencil set, or with `lanes` (an interior region) each
+    /// tile's.
+    #[allow(clippy::too_many_arguments)]
     fn green_region(
         &self,
-        st: &[Stencil; 4],
+        st: &[St<'_>],
+        lanes: Option<&Lanes>,
         x0: usize,
         cols: usize,
         y0: usize,
@@ -2017,29 +2225,33 @@ impl Ctx<'_> {
         #[cfg(target_arch = "x86_64")]
         if wide() {
             // SAFETY: the CPU reports the features the copy is compiled for.
-            return unsafe { self.green_region_wide(st, x0, cols, y0, rows, inner) };
+            return unsafe { self.green_region_wide(st, lanes, x0, cols, y0, rows, inner) };
         }
-        self.green_region_impl(st, x0, cols, y0, rows, inner)
+        self.green_region_impl(st, lanes, x0, cols, y0, rows, inner)
     }
 
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx512f,avx512vl,avx2")]
+    #[allow(clippy::too_many_arguments)]
     unsafe fn green_region_wide(
         &self,
-        st: &[Stencil; 4],
+        st: &[St<'_>],
+        lanes: Option<&Lanes>,
         x0: usize,
         cols: usize,
         y0: usize,
         rows: usize,
         inner: bool,
     ) -> (Vec<f32>, Vec<(f64, u64)>) {
-        self.green_region_impl(st, x0, cols, y0, rows, inner)
+        self.green_region_impl(st, lanes, x0, cols, y0, rows, inner)
     }
 
     #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
     fn green_region_impl(
         &self,
-        st: &[Stencil; 4],
+        st: &[St<'_>],
+        lanes: Option<&Lanes>,
         x0: usize,
         cols: usize,
         y0: usize,
@@ -2051,7 +2263,41 @@ impl Ctx<'_> {
         let (clip, black, wb) = (self.clip, l.black, l.wb[1]);
         let snap = self.snap;
         let mut vals = vec![f32::NAN; rows * cols];
-        if inner {
+        // A tile's own stencils (`tt` counted from the region's first).
+        let own = |tt: usize| -> &[Stencil; 4] { &st[if st.len() == 1 { 0 } else { tt }] };
+        if let Some(lanes) = lanes {
+            // As below, each site with its own tile's coefficients.
+            let mut acc = [0f32; BLOCK / 2];
+            let mut nan = [false; BLOCK / 2];
+            for yy in 0..rows {
+                let y = (y0 + yy) as isize;
+                for px in 0..2 {
+                    let lp = &lanes.parity[(yy % 2) * 2 + px];
+                    let n = lp.n;
+                    let (acc, nan) = (&mut acc[..n], &mut nan[..n]);
+                    acc.fill(0.0);
+                    nan.copy_from_slice(&lp.empty);
+                    for (j, &(k, dx, dy)) in lp.taps.iter().enumerate() {
+                        let x = (x0 + px) as isize + dx;
+                        let i = (y + dy) as usize * snap.w2 + (x as usize >> 1);
+                        let src = &snap.g[k][i..i + n];
+                        let (cs, sg) = (&lp.c[j * n..(j + 1) * n], &lp.sig[j * n..(j + 1) * n]);
+                        for ((((a, z), &v), &c), &s) in
+                            acc.iter_mut().zip(nan.iter_mut()).zip(src).zip(cs).zip(sg)
+                        {
+                            let v = f32::from(v) - black;
+                            let ok = v < clip;
+                            *a += if ok { c * v } else { 0.0 };
+                            *z |= !ok & s;
+                        }
+                    }
+                    for i in 0..n {
+                        vals[yy * cols + px + 2 * i] = if nan[i] { f32::NAN } else { acc[i] * wb };
+                    }
+                }
+            }
+        } else if inner {
+            let st = own(0);
             // Per row and column parity, tap by tap over that parity's
             // sites: each site adds its taps in the stencil's order, as one
             // site at a time would, so the sums are the same.
@@ -2083,6 +2329,7 @@ impl Ctx<'_> {
                 }
             }
         } else {
+            let st = own(0);
             for yy in 0..rows {
                 let y = (y0 + yy) as isize;
                 for xx in 0..cols {
@@ -2109,6 +2356,7 @@ impl Ctx<'_> {
         let tiles = (0..cols.div_ceil(TILE))
             .map(|tt| {
                 let tcols = TILE.min(cols - tt * TILE);
+                let st = own(tt);
                 let mut sq = 0f64;
                 let mut sites = 0u64;
                 for yy in 0..rows {
@@ -2122,6 +2370,34 @@ impl Ctx<'_> {
             .collect();
         (vals, tiles)
     }
+}
+
+/// A region's parts as they run: the whole region (its one stencil set, or
+/// its tiles' side by side when `lanes`), else each tile alone. Per part:
+/// first column, width and its stencils.
+fn parts_of<'r, 's>(
+    r: &Region,
+    st: &'r [St<'s>],
+    lanes: bool,
+) -> Vec<(usize, usize, &'r [St<'s>])> {
+    if st.len() == 1 || lanes {
+        return vec![(r.x0, r.cols, st)];
+    }
+    st.chunks(1)
+        .enumerate()
+        .map(|(t, s)| (r.x0 + t * TILE, TILE.min(r.cols - t * TILE), s))
+        .collect()
+}
+
+/// A run of a band's columns done as one ([`Ctx::regions`]): `cols` from
+/// `x0`. `wts` is empty for a block of tiles sharing its cached stencils,
+/// else holds each tile's members' weights ([`TILE`] columns a tile);
+/// `inner`: every tile is interior.
+struct Region {
+    x0: usize,
+    cols: usize,
+    wts: Vec<Vec<f32>>,
+    inner: bool,
 }
 
 /// A strip's statistics: per band of it, green's `(sum c^2, sites)` and per
@@ -2160,6 +2436,8 @@ fn run_strip(
         green: Vec::new(),
         colour: Vec::new(),
     };
+    // Tiles of this strip that share a solve share it.
+    let memo = StencilMemo::default();
     // Window slot `i` holds band `b - 1 + i` while band `b` is done.
     let mut gwin = vec![f32::NAN; 3 * TILE * w];
     // Each member's colour-difference buffers, reused band to band.
@@ -2174,6 +2452,7 @@ fn run_strip(
         };
         let (sq, n) = ctx.green_band(
             cache,
+            &memo,
             band,
             &mut gwin[slot * TILE * w..(slot + 1) * TILE * w],
         );
@@ -2187,7 +2466,7 @@ fn run_strip(
         if b > s0 {
             gwin.copy_within(TILE * w.., 0);
             if b + 1 < ctx.bands {
-                let (sq, n) = ctx.green_band(cache, b + 1, &mut gwin[2 * TILE * w..]);
+                let (sq, n) = ctx.green_band(cache, &memo, b + 1, &mut gwin[2 * TILE * w..]);
                 if b + 1 < s1 {
                     stats.green.push((sq, n));
                 }
@@ -2324,18 +2603,34 @@ fn run_strip(
             h,
         };
         type Part = (usize, usize, [Vec<u16>; 4], Vec<ColourStats>);
-        let parts: Vec<Part> = ctx
-            .regions(y0)
-            .into_iter()
-            .map(|(x0, cols, wts)| {
-                let rs = ctx.region_stencils(cache, 0, x0, y0, &wts);
-                let bs = ctx.region_stencils(cache, 2, x0, y0, &wts);
-                let inner = wts.is_none() || ctx.interior(x0, y0);
-                let (vals, st) =
-                    colour_region(ctx, &dplanes, &gw, &rs, &bs, (x0, cols), (y0, rows), inner);
-                (x0, cols, vals, st)
-            })
-            .collect();
+        let mut parts: Vec<Part> = Vec::new();
+        for r in ctx.regions(y0) {
+            let rs = ctx.region_stencils(cache, &memo, 0, y0, &r);
+            let bs = ctx.region_stencils(cache, &memo, 2, y0, &r);
+            let lanes = if rs.len() > 1 && ctx.params.lanes {
+                Lanes::new(&rs, r.cols).zip(Lanes::new(&bs, r.cols))
+            } else {
+                None
+            };
+            let lanes_ref = lanes.as_ref().map(|(a, b)| (a, b));
+            for ((x0, cols, rp), (_, _, bp)) in parts_of(&r, &rs, lanes.is_some())
+                .into_iter()
+                .zip(parts_of(&r, &bs, lanes.is_some()))
+            {
+                let (vals, st) = colour_region(
+                    ctx,
+                    &dplanes,
+                    &gw,
+                    rp,
+                    bp,
+                    lanes_ref,
+                    (x0, cols),
+                    (y0, rows),
+                    r.inner,
+                );
+                parts.push((x0, cols, vals, st));
+            }
+        }
         let mut band_stats = Vec::with_capacity(ctx.tiles_x);
         for (x0, cols, vals, st) in parts {
             for (j, (ox, oy)) in OUTPUT_OFFSETS.iter().enumerate() {
@@ -2630,7 +2925,19 @@ mod tests {
         seed: u64,
         moved: Option<([usize; 4], [f64; 2])>,
     ) -> strehl_raw::Frame {
-        let (stride, bh) = (AW + 2 * OX, AH + 2 * OY);
+        member_sized(scene, shift, gain, seed, moved, (AW, AH))
+    }
+
+    /// [`member`] with an active area of `aw x ah`.
+    fn member_sized(
+        scene: &Scene,
+        shift: [f64; 2],
+        gain: f64,
+        seed: u64,
+        moved: Option<([usize; 4], [f64; 2])>,
+        (aw, ah): (usize, usize),
+    ) -> strehl_raw::Frame {
+        let (stride, bh) = (aw + 2 * OX, ah + 2 * OY);
         let model = synthetic_noise();
         let mut rng = Rng(seed);
         let mut data = vec![0u16; stride * bh];
@@ -2666,8 +2973,8 @@ mod tests {
             active: strehl_raw::Region {
                 x: OX,
                 y: OY,
-                width: AW,
-                height: AH,
+                width: aw,
+                height: ah,
             },
             levels: strehl_core::noise::Levels {
                 black: BLACK,
@@ -3510,6 +3817,122 @@ mod tests {
         assert!(p[0].is_none() && p[1].is_some());
     }
 
+    /// The strips' stencil memo is exact: over a 61 MP frame, tiles that
+    /// share a key are given bit for bit the stencils their own solve gives,
+    /// and most tiles share one (`x + shift` rounds alike across a binade).
+    #[test]
+    fn tiles_sharing_a_memo_key_share_their_stencils() {
+        let src = |shift: [f64; 2], gain: f64| {
+            Some(Src {
+                shift,
+                inv: (1.0 / gain) as f32,
+                field: None,
+            })
+        };
+        let srcs = vec![
+            src([0.0, 0.0], 1.0),
+            src([0.937_1, -2.013_3], 1.02),
+            None,
+            src([-0.091_9, 1.006_3], 0.98),
+        ];
+        let same = |a: &[Stencil; 4], b: &[Stencil; 4]| {
+            a.iter().zip(b).all(|(a, b)| {
+                a.sq.to_bits() == b.sq.to_bits()
+                    && a.taps.len() == b.taps.len()
+                    && a.taps.iter().zip(&b.taps).all(|(s, t)| {
+                        (s.k, s.dx, s.dy, s.c.to_bits(), s.sig)
+                            == (t.k, t.dx, t.dy, t.c.to_bits(), t.sig)
+                    })
+            })
+        };
+        let (w, h) = (9_504usize, 6_336usize);
+        for wts in [[1.0, 0.812_5, 1.0, 0.3], [1.0, 0.0, 1.0, 0.999]] {
+            let mut seen: HashMap<Vec<u64>, [Stencil; 4]> = HashMap::new();
+            let (mut tiles, mut shared) = (0usize, 0usize);
+            for y0 in (0..h).step_by(TILE * 7) {
+                for x0 in (0..w).step_by(TILE * 5) {
+                    for colour in 0..3 {
+                        let c = block_centre(x0, y0, w, h);
+                        let st = tile_stencils(&srcs, &wts, colour, x0, y0, c, &PARAMS);
+                        let key = memo_key(&local(&srcs, c.0, c.1), &wts, colour, x0, y0);
+                        tiles += 1;
+                        match seen.get(&key) {
+                            Some(prev) => {
+                                shared += 1;
+                                assert!(same(prev, &st), "tile ({x0}, {y0}) colour {colour}");
+                            }
+                            None => {
+                                seen.insert(key, st);
+                            }
+                        }
+                    }
+                }
+            }
+            assert!(shared * 10 > tiles * 9, "{shared} of {tiles} shared");
+        }
+    }
+
+    /// A block of tiles each with their own stencils run side by side
+    /// ([`Lanes`]) writes the bytes the tiles write one at a time: on a frame
+    /// with interior blocks, a swayed group with a field and members that
+    /// moved in places (weights under 1 over many tiles, so blocks mix
+    /// weights; some at 0, so some tiles lose a member's taps).
+    #[test]
+    fn tiles_side_by_side_write_what_they_write_one_at_a_time() {
+        let size = (512usize, 384usize);
+        let scene = Scene::new(73, 1.1);
+        let mut frames = vec![member_sized(&scene, [0.0, 0.0], 1.0, 731, None, size)];
+        let moved = [
+            None,
+            Some(([150usize, 60, 70, 90], [2.0, -0.5])),
+            Some(([280usize, 170, 120, 40], [-1.5, 2.5])),
+        ];
+        for (k, (s, m)) in SWAY.iter().zip(moved).enumerate() {
+            frames.push(member_sized(&scene, *s, 1.0, 732 + k as u64, m, size));
+        }
+        let field = Field {
+            centre: [size.0 as f64 / 2.0, size.1 as f64 / 2.0],
+            a: [[0.0008, -0.0011], [0.0011, 0.0008]],
+            offset: [0.0, 0.0],
+        };
+        let fields = [None, Some(field), None];
+        let fits = fits_for(&SWAY);
+        let noise = synthetic_noise();
+        let assemble = |params: &Params| {
+            let mut first = frames[0].clone();
+            let (o, three, _) = assemble_group(
+                &mut first,
+                frames[1..].to_vec(),
+                &fits,
+                &fields,
+                1.0,
+                &noise,
+                params,
+            )
+            .unwrap_or_else(|_| panic!("nothing placed"));
+            (first, three, o)
+        };
+        let before = LANES_BUILT.load(std::sync::atomic::Ordering::Relaxed);
+        let (first, three, o) = assemble(&PARAMS);
+        assert!(
+            LANES_BUILT.load(std::sync::atomic::Ordering::Relaxed) > before,
+            "no block ran side by side"
+        );
+        assert!(
+            o.refused_tiles.iter().any(|r| *r > 0.0),
+            "the moved patches must refuse tiles: {o:?}"
+        );
+        let (first1, three1, o1) = assemble(&Params {
+            lanes: false,
+            ..PARAMS
+        });
+        assert_eq!(first.data, first1.data);
+        for (a, b) in three.iter().zip(&three1) {
+            assert_eq!(a.data, b.data);
+        }
+        assert_eq!(format!("{o:?}"), format!("{o1:?}"));
+    }
+
     /// The kernel widths were chosen on known truth: on a swayed noisy group
     /// the defaults are no worse than the neighbouring choices, and a clean
     /// noise-free group stays exact. (Prints the table for the record.)
@@ -3626,8 +4049,9 @@ fn colour_region(
     ctx: &Ctx<'_>,
     dplanes: &[Option<DPlane>],
     gwin: &GWin<'_>,
-    rs: &[Stencil; 4],
-    bs: &[Stencil; 4],
+    rs: &[St<'_>],
+    bs: &[St<'_>],
+    lanes: Option<(&Lanes, &Lanes)>,
     cx: (usize, usize),
     cy: (usize, usize),
     inner: bool,
@@ -3635,9 +4059,9 @@ fn colour_region(
     #[cfg(target_arch = "x86_64")]
     if wide() {
         // SAFETY: the CPU reports the features the copy is compiled for.
-        return unsafe { colour_region_wide(ctx, dplanes, gwin, rs, bs, cx, cy, inner) };
+        return unsafe { colour_region_wide(ctx, dplanes, gwin, rs, bs, lanes, cx, cy, inner) };
     }
-    colour_region_impl(ctx, dplanes, gwin, rs, bs, cx, cy, inner)
+    colour_region_impl(ctx, dplanes, gwin, rs, bs, lanes, cx, cy, inner)
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -3647,13 +4071,14 @@ unsafe fn colour_region_wide(
     ctx: &Ctx<'_>,
     dplanes: &[Option<DPlane>],
     gwin: &GWin<'_>,
-    rs: &[Stencil; 4],
-    bs: &[Stencil; 4],
+    rs: &[St<'_>],
+    bs: &[St<'_>],
+    lanes: Option<(&Lanes, &Lanes)>,
     cx: (usize, usize),
     cy: (usize, usize),
     inner: bool,
 ) -> ([Vec<u16>; 4], Vec<ColourStats>) {
-    colour_region_impl(ctx, dplanes, gwin, rs, bs, cx, cy, inner)
+    colour_region_impl(ctx, dplanes, gwin, rs, bs, lanes, cx, cy, inner)
 }
 
 #[inline(always)]
@@ -3662,8 +4087,9 @@ fn colour_region_impl(
     ctx: &Ctx<'_>,
     dplanes: &[Option<DPlane>],
     gwin: &GWin<'_>,
-    rs: &[Stencil; 4],
-    bs: &[Stencil; 4],
+    rs: &[St<'_>],
+    bs: &[St<'_>],
+    lanes: Option<(&Lanes, &Lanes)>,
     (x0, cols): (usize, usize),
     (y0, rows): (usize, usize),
     inner: bool,
@@ -3698,7 +4124,73 @@ fn colour_region_impl(
         for px in 0..2 {
             let n = (cols + 1 - px) / 2;
             let p = (yy % 2) * 2 + px;
-            for (st, outv) in [(&rs[p], &mut red), (&bs[p], &mut blue)] {
+            if let Some((rl, bl)) = lanes {
+                // As below, each site with its own tile's coefficients.
+                for (tiles, lp, outv) in [
+                    (rs, &rl.parity[p], &mut red),
+                    (bs, &bl.parity[p], &mut blue),
+                ] {
+                    let (acc_d, acc_p) = (&mut acc_d[..n], &mut acc_p[..n]);
+                    let (nan_d, nan_p) = (&mut nan_d[..n], &mut nan_p[..n]);
+                    for i in 0..n {
+                        let g = greens[yy * cols + px + 2 * i];
+                        acc_d[i] = g;
+                        nan_d[i] = g.is_nan();
+                    }
+                    acc_p.fill(0.0);
+                    nan_p.fill(false);
+                    for (j, &(k, dx, dy)) in lp.taps.iter().enumerate() {
+                        let Some(dp) = dplanes[k].as_ref() else {
+                            continue;
+                        };
+                        let x = (x0 + px) as isize + dx;
+                        let i = (y + dy - dp.qa) as usize * w2 + (x as usize >> 1);
+                        let sd = &dp.d[i..i + n];
+                        let (cs, sg) = (&lp.c[j * n..(j + 1) * n], &lp.sig[j * n..(j + 1) * n]);
+                        for ((((ad, zd), &vd), &c), &s) in acc_d
+                            .iter_mut()
+                            .zip(nan_d.iter_mut())
+                            .zip(sd)
+                            .zip(cs)
+                            .zip(sg)
+                        {
+                            let bd = vd.is_nan();
+                            *ad += if bd { 0.0 } else { c * vd };
+                            *zd |= bd & s;
+                        }
+                    }
+                    for j in 0..n {
+                        if !nan_d[j] {
+                            continue;
+                        }
+                        for t in &tiles[(px + 2 * j) / TILE][p].taps {
+                            let Some(dp) = dplanes[t.k].as_ref() else {
+                                continue;
+                            };
+                            let x = (x0 + px + 2 * j) as isize + t.dx;
+                            let vp = dp.p[(y + t.dy - dp.qa) as usize * w2 + (x as usize >> 1)];
+                            if vp.is_nan() {
+                                nan_p[j] |= t.sig;
+                            } else {
+                                acc_p[j] += t.c * vp;
+                            }
+                        }
+                    }
+                    for j in 0..n {
+                        outv[yy * cols + px + 2 * j] = if lp.empty[j] {
+                            f32::NAN
+                        } else if !nan_d[j] {
+                            acc_d[j]
+                        } else if !nan_p[j] {
+                            acc_p[j]
+                        } else {
+                            f32::NAN
+                        };
+                    }
+                }
+                continue;
+            }
+            for (st, outv) in [(&rs[0][p], &mut red), (&bs[0][p], &mut blue)] {
                 if st.taps.is_empty() {
                     continue; // NaN
                 }
@@ -3870,6 +4362,8 @@ fn colour_region_impl(
         .map(|tt| {
             let tx0 = tt * TILE;
             let tcols = TILE.min(cols - tx0);
+            let own = if rs.len() == 1 { 0 } else { tt };
+            let (rs, bs) = (&rs[own], &bs[own]);
             let (mut rq, mut bq, mut n, mut nclip) = (0f64, 0f64, 0u64, 0u64);
             for yy in 0..rows {
                 for xx in 0..tcols {
