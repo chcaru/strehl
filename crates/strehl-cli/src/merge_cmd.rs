@@ -10673,7 +10673,15 @@ fn run_pyramid_prepared_with_sensor(
     let depth_result = if tap.is_some() {
         Ok(None)
     } else {
-        depth_guide::install_if_requested(source, paths.len(), domain, levels, warps, cfg.bands)
+        depth_guide::install_if_requested(
+            source,
+            paths.len(),
+            domain,
+            levels,
+            warps,
+            cfg.bands,
+            &noise,
+        )
     };
     let _depth = match depth_result {
         Ok(d) => d,
@@ -10685,7 +10693,7 @@ fn run_pyramid_prepared_with_sensor(
         }
         Err(e) => return Err(e),
     };
-    if depth_guide::active().is_some() {
+    if let Some(guide) = depth_guide::active() {
         ensure!(
             cfg.select == strehl_core::pyramid::SelectMode::SoftPower,
             "{}=depth replaces the soft election; --pyramid-select hard-max cannot combine with it",
@@ -10696,7 +10704,10 @@ fn run_pyramid_prepared_with_sensor(
             "{}=depth cannot combine with temporal energy",
             depth_guide::ENV
         );
-        cfg.ensemble = false;
+        // The surface prior keeps the election, and with it the ensemble gate.
+        if !guide.is_prior() {
+            cfg.ensemble = false;
+        }
     }
     #[cfg(feature = "native-boundary-radiance")]
     let observed_source =

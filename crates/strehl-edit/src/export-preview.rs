@@ -6,8 +6,8 @@
 //! codes, reduced to 8 bits as the JPEG path reduces them. It always renders
 //! sRGB primaries, which a display shows directly; for an sRGB export the
 //! values equal the file's, for Display P3 or Rec.2020 they are the same
-//! colours before the export's primaries conversion. Codec loss (JPEG, AVIF)
-//! is not simulated.
+//! colours brought into the sRGB gamut, where the wider file keeps colour
+//! outside it (plan GT3). Codec loss (JPEG, AVIF) is not simulated.
 use crate::{
     DevelopmentRecipe, ExportExtras, ExportSettings, LinearImage, OutputColorSpace,
     export::{Job, check_cancel},
@@ -46,6 +46,7 @@ pub fn render_export_preview(
         return Ok(None);
     }
     // Heals and backdrop run on the master's samples before development.
+    let knee = image.srgb_knee();
     let staged = image.with_neighbourhood(recipe);
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
     let extras = ExportExtras {
@@ -59,9 +60,10 @@ pub fn render_export_preview(
         extras: &extras,
         layout: &layout,
         stages: &stages,
+        knee,
         cancel,
     };
-    let Some((buffer, _)) = job.staged_buffer(Domain::Sdr(OutputColorSpace::Srgb))? else {
+    let Some((buffer, _)) = job.staged_buffer(Domain::Sdr(OutputColorSpace::Srgb, knee))? else {
         return Ok(None);
     };
     check_cancel(cancel)?;

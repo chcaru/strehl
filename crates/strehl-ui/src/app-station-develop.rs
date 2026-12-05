@@ -163,6 +163,14 @@ impl StrehlApp {
         self.editor.viewport.want_export(request);
         self.apply_photo_scale_request(ui.ctx());
         if station != Station::Export {
+            // The smoothness harness zooms and pans the photograph here.
+            if let Some((image, clip)) = self.process_space.edit_mapping() {
+                crate::frame_trace::mark_target(
+                    ui.ctx(),
+                    crate::frame_trace::Target::Photo,
+                    image.intersect(clip),
+                );
+            }
             return;
         }
         let (Some((image, clip)), Some(loaded)) = (

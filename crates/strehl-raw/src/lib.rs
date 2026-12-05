@@ -252,6 +252,15 @@ impl Frame {
             return Some((direct, "decoder xyz_to_cam".to_string()));
         }
 
+        // Q44 (opt-in): the camera's tungsten and daylight matrices
+        // interpolated to the as-shot white, as the DNG specification does.
+        if matrix_interpolated()
+            && let Some(found) = self.interpolated_matrix()
+            && usable(found.0)
+        {
+            return Some(found);
+        }
+
         // A camera characterised under tungsten and rendered as if it were
         // daylight is a large, plausible-looking error, so the illuminant is
         // chosen by an explicit preference order and never by hash order.
@@ -266,6 +275,63 @@ impl Frame {
             }
         }
         None
+    }
+
+    /// The illuminant-A and D65 matrices interpolated in inverse colour
+    /// temperature to the as-shot white (the DNG specification's method):
+    /// the white the matrix maps the as-shot neutral to fixes a temperature
+    /// (McCamy's approximation), the temperature a weight, the weight the
+    /// matrix, iterated to a fixed point. `None` without both matrices or a
+    /// usable as-shot white balance.
+    pub fn interpolated_matrix(&self) -> Option<([[f32; 3]; 3], String)> {
+        let find = |names: &[&str]| {
+            self.color_matrices
+                .iter()
+                .find(|(n, _)| names.iter().any(|w| n.eq_ignore_ascii_case(w)))
+                .cloned()
+        };
+        let (a_name, a) = find(&TUNGSTEN_NAMES)?;
+        let (d_name, d) = find(&["D65"])?;
+        let [r, _, b] = self.wb_gains()?;
+        let neutral = [1.0 / f64::from(r), 1.0, 1.0 / f64::from(b)];
+        let mix = |g: f64| -> [[f64; 3]; 3] {
+            let mut m = [[0.0; 3]; 3];
+            for i in 0..3 {
+                for j in 0..3 {
+                    m[i][j] = g * f64::from(a[i][j]) + (1.0 - g) * f64::from(d[i][j]);
+                }
+            }
+            m
+        };
+        let (mut t, mut g) = (5000.0f64, 0.5f64);
+        for _ in 0..40 {
+            g = ((1.0 / t - 1.0 / T_D65) / (1.0 / T_A - 1.0 / T_D65)).clamp(0.0, 1.0);
+            let xyz = solve3(mix(g), neutral)?;
+            let s = xyz[0] + xyz[1] + xyz[2];
+            if !(s.is_finite() && s > 0.0) {
+                return None;
+            }
+            let (x, y) = (xyz[0] / s, xyz[1] / s);
+            let n = (x - 0.3320) / (0.1858 - y);
+            let next = 449.0 * n.powi(3) + 3525.0 * n.powi(2) + 6823.3 * n + 5520.33;
+            if !next.is_finite() {
+                return None;
+            }
+            let done = (next - t).abs() < 0.5;
+            t = next.clamp(1500.0, 25_000.0);
+            if done {
+                break;
+            }
+        }
+        let m = mix(g);
+        let out = m.map(|row| row.map(|v| v as f32));
+        Some((
+            out,
+            format!(
+                "decoder color_matrix[{a_name}] and [{d_name}] interpolated to the as-shot white, \
+                 {t:.0} K (weight of {a_name} {g:.3}; {MATRIX_ENV}=interpolate)"
+            ),
+        ))
     }
 
     /// [`Frame::xyz_to_cam_rgb_with_source`] without the provenance string.
@@ -283,6 +349,57 @@ impl Frame {
 /// `Tungsten` matrix will say so in the CLI's provenance line rather than
 /// quietly looking blue.
 pub const DAYLIGHT_PREFERENCE: [&str; 6] = ["D65", "D55", "Daylight", "FineWeather", "D50", "D75"];
+
+/// `STREHL_COLOUR_MATRIX` (survey Q44; specular-subject plan GT3): `daylight`
+/// (default) takes the daylight matrix in [`DAYLIGHT_PREFERENCE`] order, as
+/// before; `interpolate` takes [`Frame::interpolated_matrix`] when the
+/// decoder offers a tungsten and a D65 matrix. On the green scarab (halogen,
+/// as-shot about 3400 K) it lowers the elytra's negative blue samples from
+/// 40.5 % to 35.6 % and turns the brightest 1 % by 13 degrees of hue
+/// (MEASURED offline, `experiments/specular-subject-impl-2026-12-04/`). Which
+/// is closer to the subject needs a colour target under the rig's lamps.
+pub const MATRIX_ENV: &str = "STREHL_COLOUR_MATRIX";
+
+/// Names the decoder may give the tungsten (CIE illuminant A) matrix.
+const TUNGSTEN_NAMES: [&str; 4] = ["A", "StdA", "StandardLightA", "Tungsten"];
+/// Colour temperatures of illuminant A and D65, kelvin.
+const T_A: f64 = 2856.0;
+const T_D65: f64 = 6504.0;
+
+fn matrix_interpolated() -> bool {
+    match std::env::var(MATRIX_ENV).as_deref().map(str::trim) {
+        Ok("interpolate") => true,
+        Ok("") | Ok("daylight") | Err(_) => false,
+        Ok(other) => {
+            eprintln!(
+                "colour          : {MATRIX_ENV}={other:?} is not daylight or interpolate; daylight"
+            );
+            false
+        }
+    }
+}
+
+/// Solve `m x = v` (Cramer's rule); `None` when singular.
+fn solve3(m: [[f64; 3]; 3], v: [f64; 3]) -> Option<[f64; 3]> {
+    let det = |m: [[f64; 3]; 3]| {
+        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+            - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+    };
+    let d = det(m);
+    if !(d.is_finite() && d.abs() > 1e-12) {
+        return None;
+    }
+    let mut out = [0.0; 3];
+    for (k, o) in out.iter_mut().enumerate() {
+        let mut mk = m;
+        for i in 0..3 {
+            mk[i][k] = v[i];
+        }
+        *o = det(mk) / d;
+    }
+    Some(out)
+}
 
 impl QuadSource for Frame {
     fn geometry(&self) -> PlaneGeometry {
@@ -852,6 +969,54 @@ mod tests {
         // field and absent from the accessor. If a future rawler starts
         // populating it for this body, this assertion is where to notice.
         assert_eq!(f.xyz_to_cam_rgbe[3], [0.0, 0.0, 0.0]);
+    }
+
+    /// Q44: the A7CR's two matrices interpolated to the scarab's halogen
+    /// as-shot white land where the offline check put it (3390 K, weight of A
+    /// 0.719, `analysis/next/q44.py`); a daylight as-shot white takes the D65
+    /// matrix alone; without the tungsten matrix there is nothing to
+    /// interpolate.
+    #[test]
+    fn the_matrices_interpolate_to_the_as_shot_white() {
+        let a = [
+            [0.9185, -0.4857, 0.0505],
+            [-0.3651, 1.1061, 0.2982],
+            [-0.0161, 0.0698, 0.6769],
+        ];
+        let d65 = [
+            [0.82, -0.2976, -0.0719],
+            [-0.4296, 1.2053, 0.2532],
+            [-0.0429, 0.1282, 0.5774],
+        ];
+        let mut f = synthetic();
+        f.xyz_to_cam_rgbe = [[0.0; 3]; 4];
+        f.color_matrices = vec![("A".to_string(), a), ("D65".to_string(), d65)];
+        f.wb_coeffs = [1.7842, 1.0, 2.5732, f32::NAN];
+        let (m, src) = f.interpolated_matrix().expect("both matrices and a white");
+        assert!(
+            src.contains("3390 K") || src.contains("3389 K") || src.contains("3391 K"),
+            "{src}"
+        );
+        let g = (m[0][0] - d65[0][0]) / (a[0][0] - d65[0][0]);
+        assert!((g - 0.719).abs() < 0.002, "weight {g}");
+        // The implied daylight white of the D65 matrix itself: weight 0.
+        let n = [
+            d65[0][0] * 0.95047 + d65[0][1] + d65[0][2] * 1.08883,
+            d65[1][0] * 0.95047 + d65[1][1] + d65[1][2] * 1.08883,
+            d65[2][0] * 0.95047 + d65[2][1] + d65[2][2] * 1.08883,
+        ];
+        f.wb_coeffs = [n[1] / n[0], 1.0, n[1] / n[2], f32::NAN];
+        let (m, _) = f.interpolated_matrix().unwrap();
+        for i in 0..3 {
+            for j in 0..3 {
+                assert!((m[i][j] - d65[i][j]).abs() < 2e-3, "{m:?}");
+            }
+        }
+        f.color_matrices = vec![("D65".to_string(), d65)];
+        assert!(f.interpolated_matrix().is_none());
+        // Off by default: the daylight matrix, as before.
+        f.color_matrices = vec![("A".to_string(), a), ("D65".to_string(), d65)];
+        assert_eq!(f.xyz_to_cam_rgb().unwrap(), d65);
     }
 
     #[test]

@@ -80,6 +80,7 @@ impl LinearImage {
         };
         let mut rgba_linear = vec![0.0; size[1] as usize * linear_row];
         let prepared = recipe.prepare();
+        let knee = self.srgb_knee();
         let source_row = |y: u32| {
             (
                 region.min[1] + (u64::from(y) * u64::from(extent[1]) / u64::from(size[1])) as u32,
@@ -174,7 +175,7 @@ impl LinearImage {
                             (x0 as f32 + x1 as f32) * 0.5 / self.width as f32,
                             (y0 as f32 + y1 as f32) * 0.5 / self.height as f32,
                         ];
-                        let display = self.display_sample(raw, uv, &prepared);
+                        let display = self.display_sample(raw, uv, &prepared, &knee);
                         ensure!(
                             display.iter().all(|v| v.is_finite()),
                             "Non-finite SDR display sample"

@@ -65,6 +65,8 @@ pub struct PreparedSdrDevelopment {
     // neither a store lookup nor another field construction.
     asset: Option<Arc<FrozenSceneAsset>>,
     prepared: Option<Arc<PreparedSceneSdrProfile>>,
+    /// The photograph's sRGB knee (plan GT3), taken once.
+    knee: crate::GamutKnee,
 }
 
 fn check_cancelled(cancelled: &AtomicBool) -> Result<()> {
@@ -134,6 +136,7 @@ impl PreparedSdrDevelopment {
         }
         check_cancelled(cancelled)?;
         let prepared = asset.as_ref().map(|a| a.prepared());
+        let knee = image.srgb_knee();
         Ok(Self {
             id: next_id()?,
             image,
@@ -142,6 +145,7 @@ impl PreparedSdrDevelopment {
             treatment,
             asset,
             prepared,
+            knee,
         })
     }
 
@@ -256,7 +260,7 @@ impl PreparedSdrDevelopment {
         }
         let baseline = self
             .image
-            .display_sample(raw, uv, &*self.recipe)
+            .display_sample(raw, uv, &*self.recipe, &self.knee)
             .map(crate::color::decode_srgb);
         let result = std::array::from_fn(|c| baseline[c] * (1. - amount) + candidate[c] * amount);
         ensure!(
@@ -268,7 +272,9 @@ impl PreparedSdrDevelopment {
 
     fn display_sample(&self, raw: [f32; 3], uv: [f32; 2]) -> Result<[f32; 3]> {
         if !self.is_active() {
-            let display = self.image.display_sample(raw, uv, &*self.recipe);
+            let display = self
+                .image
+                .display_sample(raw, uv, &*self.recipe, &self.knee);
             ensure!(
                 display.iter().all(|v| v.is_finite()),
                 "Nonfinite SDR display sample"

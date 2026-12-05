@@ -424,6 +424,8 @@ pub(crate) struct DevelopView<'a> {
     pub display: Vec<String>,
     /// Plan S4: the capture has a subject outline to make a region of.
     pub subject_outline: bool,
+    /// The ground measurement under way, or why it found no key.
+    pub ground_status: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -447,6 +449,8 @@ pub(crate) enum DevelopIntent {
     RegionDrawing(usize),
     SetScope(Option<String>),
     Adjust(AdjustmentField, f32),
+    /// The whole photograph's Glints (plan GT2); 1 is the capture.
+    SetGlints(f32),
     PickLook(usize),
     /// Double-click on the chosen look: back to that look's parameters.
     ResetToLook(usize),
@@ -470,6 +474,9 @@ pub(crate) enum DevelopIntent {
     StartRepair,
     AddHeal(Heal),
     SetBackdrop(Option<Backdrop>),
+    /// Measure the ground key from the master on a worker; it arrives as
+    /// the backdrop.
+    MeasureGround,
     AddNote([f32; 2]),
     Layer(LayerIntent),
     OpenVersion(String),
@@ -762,49 +769,85 @@ pub(crate) fn control_strip(
                 softness: 1.0,
                 key: BackdropKey::Dark,
                 enabled: true,
+                pedestal: 0.0,
             });
+            let ground = current.key == BackdropKey::Ground;
             let key = style::seg(
                 ui,
                 pal,
-                &["Dark ground", "Light ground"],
-                Some(usize::from(current.key == BackdropKey::Light)),
+                &["Measured", "Dark ground", "Light ground"],
+                Some(match current.key {
+                    BackdropKey::Ground => 0,
+                    BackdropKey::Dark => 1,
+                    BackdropKey::Light => 2,
+                }),
             );
             style::text(ui, "Level", 12.5, pal.ink_2);
-            // Logarithmic: 0.1 % to 100 % of white.
+            // Logarithmic. The measured key is in the master's units over
+            // its ground, 0.001 % to 1 % of white; the others are placed
+            // light, 0.1 % to 100 % of white.
+            let scale = if ground { 1e5 } else { 1e3 };
             let level = style::inline_slider(
                 ui,
                 pal,
-                (current.threshold * 1000.0).log10(),
+                (current.threshold * scale).log10(),
                 0.0..=3.0,
                 100.0,
             );
             style::text(
                 ui,
-                &format!("{:.1} %", current.threshold * 100.0),
+                &if ground {
+                    format!("{:.3} % over the ground", current.threshold * 100.0)
+                } else {
+                    format!("{:.1} %", current.threshold * 100.0)
+                },
                 12.5,
                 pal.ink,
             );
             style::text(ui, "Soft edge", 12.5, pal.ink_2);
             let soft = style::inline_slider(ui, pal, current.softness, 0.0..=4.0, 80.0);
             let mut next = current;
-            if let Some(k) = key {
-                next.key = if k == 0 {
-                    BackdropKey::Dark
-                } else {
-                    BackdropKey::Light
-                };
+            match key {
+                // The measured key comes from a worker, never from a guess.
+                Some(0) if !ground => intents.push(DevelopIntent::MeasureGround),
+                Some(k @ (1 | 2)) => {
+                    next.key = if k == 1 {
+                        BackdropKey::Dark
+                    } else {
+                        BackdropKey::Light
+                    };
+                    if ground {
+                        next.threshold = 0.012;
+                        next.pedestal = 0.0;
+                    }
+                }
+                _ => {}
             }
             if let Some(v) = level.value {
-                next.threshold = (10f32.powf(v) / 1000.0).clamp(0.001, 1.0);
+                next.threshold = if ground {
+                    (10f32.powf(v) / 1e5).clamp(Backdrop::MIN_GROUND_THRESHOLD, 0.01)
+                } else {
+                    (10f32.powf(v) / 1000.0).clamp(Backdrop::MIN_THRESHOLD, 1.0)
+                };
             }
             if let Some(v) = soft.value {
                 next.softness = (v * 10.0).round() / 10.0;
             }
-            if next != current || (view.recipe.backdrop.is_none() && key.is_some()) {
+            if next != current || (view.recipe.backdrop.is_none() && matches!(key, Some(1 | 2))) {
                 intents.push(DevelopIntent::SetBackdrop(Some(next)));
+            }
+            if ground
+                && style::link(ui, pal, "Measure again", false)
+                    .on_hover_text("Measure the ground key from the master again")
+                    .clicked()
+            {
+                intents.push(DevelopIntent::MeasureGround);
             }
             if view.recipe.backdrop.is_some() && style::link(ui, pal, "Remove", false).clicked() {
                 intents.push(DevelopIntent::SetBackdrop(None));
+            }
+            if let Some(status) = &view.ground_status {
+                style::text(ui, status, 12.5, pal.ink_3);
             }
         }
         DevelopTool::ScaleBar => {
@@ -1478,6 +1521,9 @@ fn adjust_tab(
         .map_or(view.recipe.global, |r| r.adjustments);
     style::sect(ui, pal, "Light", None);
     two_columns(ui, pal, &AdjustmentField::LIGHT, &adjustments, intents);
+    if view.scope.is_none() {
+        glints_row(ui, pal, view.recipe.glints(), intents);
+    }
     ui.horizontal(|ui| {
         style::caps(ui, "Colour", style::CAPS, pal.ink_3);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1550,6 +1596,41 @@ fn adjust_tab(
     }
 }
 
+/// Glints (plan GT2), for the whole photograph: the light above four times
+/// the local body level, from 0 (down to the body's level) through 1 (the
+/// capture) to 1.5. Beside it, what the number means.
+fn glints_row(ui: &mut Ui, pal: &StudioPalette, glints: f32, intents: &mut Vec<DevelopIntent>) {
+    let gap = 18.0;
+    let width = ((ui.available_width() - gap) * 0.5).floor();
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = gap;
+        let out = style::slider(
+            ui,
+            pal,
+            "Glints",
+            glints,
+            strehl_edit::GLINTS_RANGE,
+            1.0,
+            Number::Fixed2,
+            width,
+        );
+        if let Some(value) = out.value {
+            intents.push(DevelopIntent::SetGlints(value));
+        }
+        let note = if glints == 1.0 {
+            "as captured"
+        } else if glints < 1.0 {
+            "dimmed toward the surface"
+        } else {
+            "brightened"
+        };
+        ui.vertical(|ui| {
+            ui.add_space(6.0);
+            style::text(ui, note, style::SMALL, pal.ink_3);
+        });
+    });
+}
+
 fn two_columns(
     ui: &mut Ui,
     pal: &StudioPalette,
@@ -1563,6 +1644,17 @@ fn two_columns(
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             for field in pair {
+                if *field == AdjustmentField::Exposure {
+                    // The smoothness harness drags exposure along its track
+                    // (the slider's lower 13 of 42 points after the 24-point
+                    // label field).
+                    let at = ui.cursor().min + egui::vec2(0.0, 24.0);
+                    crate::frame_trace::mark_target(
+                        ui.ctx(),
+                        crate::frame_trace::Target::Scrub,
+                        Rect::from_min_size(at, egui::vec2(width, 13.0)),
+                    );
+                }
                 let out = style::slider(
                     ui,
                     pal,

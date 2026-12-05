@@ -220,7 +220,7 @@ pub(crate) const GROUND_PCT: f64 = 99.5;
 /// the background pure black.
 pub(crate) const GROUND_TOE_MARGIN: f32 = 3.0;
 /// Side of a ground block, quads.
-const GROUND_BLOCK: usize = 16;
+pub(crate) const GROUND_BLOCK: usize = 16;
 /// A ground block's median luminance is at most this multiple of the
 /// frame's 5th percentile of block medians (the background is the frame's
 /// darkest population; its light gradient spans less than this).
@@ -257,6 +257,17 @@ pub(crate) fn measure_ground(
     qh: usize,
     lum: impl Fn(usize, usize) -> f32 + Sync,
 ) -> std::result::Result<Ground, String> {
+    measure_ground_region(qw, qh, lum).map(|(g, _)| g)
+}
+
+/// [`measure_ground`] and its region: one flag per [`GROUND_BLOCK`]-quad
+/// block, `qw / GROUND_BLOCK` blocks a row (the ground key, plan GT1,
+/// measures its threshold there).
+pub(crate) fn measure_ground_region(
+    qw: usize,
+    qh: usize,
+    lum: impl Fn(usize, usize) -> f32 + Sync,
+) -> std::result::Result<(Ground, Vec<bool>), String> {
     let (bw, bh) = (qw / GROUND_BLOCK, qh / GROUND_BLOCK);
     if bw * bh < 64 {
         return Err("the frame is too small for ground blocks".into());
@@ -361,11 +372,14 @@ pub(crate) fn measure_ground(
         .collect();
     let level = percentile(&mut v, GROUND_PCT);
     let median = percentile(&mut v, 50.0);
-    Ok(Ground {
-        level,
-        median,
-        share,
-    })
+    Ok((
+        Ground {
+            level,
+            median,
+            share,
+        },
+        label.iter().map(|&l| l == best).collect(),
+    ))
 }
 
 /// Whether a camera-RGB triple (white-balanced, normalised, before the
@@ -1064,6 +1078,7 @@ mod tests {
         let body = 0.003f32;
         let t = body_tone(placed, top, body).unwrap();
         let dev = |tone: Tone| super::super::Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: true,
             tone: Some(tone),
@@ -1173,6 +1188,7 @@ mod tests {
             at(g)
         );
         let dev = super::super::Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: true,
             tone: Some(t),

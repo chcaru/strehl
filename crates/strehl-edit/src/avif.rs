@@ -137,7 +137,7 @@ pub(crate) fn export_avif_job(
     let domain = if settings.hdr {
         Domain::Hdr(settings.color_space, recipe.hdr.reference_white_nits)
     } else {
-        Domain::Sdr(settings.color_space)
+        Domain::Sdr(settings.color_space, job.knee)
     };
     let staged = job.staged_buffer(domain)?;
     let prepared = recipe.prepare();

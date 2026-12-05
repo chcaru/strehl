@@ -379,3 +379,131 @@ fn a_failed_second_export_cannot_reuse_the_previous_success_receipt() {
     );
     assert!(editor.last_export.is_none());
 }
+
+/// A dark velvet ground with a bright subject disc, large enough for the
+/// ground key's blocks.
+fn velvet(ground: f32) -> LinearImage {
+    let (w, h) = (512u32, 384u32);
+    let mut pixels = Vec::with_capacity((w * h * 3) as usize);
+    for y in 0..h {
+        for x in 0..w {
+            let n = ((x * 7919 + y * 104_729) % 1000) as f32 / 1000.0;
+            let d = (x as f32 - 256.0).hypot(y as f32 - 192.0);
+            let v = if d < 80.0 {
+                0.3
+            } else {
+                ground * (1.0 + 0.3 * n)
+            };
+            pixels.extend([v; 3]);
+        }
+    }
+    LinearImage {
+        width: w,
+        height: h,
+        pixels,
+        origin: ImageOrigin::SceneLinear,
+        baseline: None,
+        baked_recipe: None,
+    }
+}
+
+#[test]
+fn a_first_opening_on_a_dark_ground_seeds_the_measured_key_and_writes_nothing() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &velvet(4e-4)).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    let seeded = editor.recipe.backdrop.expect("a seeded ground key");
+    assert_eq!(seeded.key, strehl_edit::BackdropKey::Ground);
+    assert!(seeded.enabled && seeded.pedestal > 4e-4 && seeded.pedestal < 5.2e-4);
+    assert!(
+        !editor.can_undo(),
+        "the seed is the first recipe, not an edit"
+    );
+    assert_eq!(editor.saved_revision, Some(editor.revision));
+    assert!(!recipe_path(&path).exists(), "opening writes no sidecar");
+    assert!(editor.recipe.ground_key_seeded);
+    // An edited photograph without a backdrop is seeded too (owner,
+    // 2026-12-05), keeping its edits, and its sidecar is not rewritten.
+    let saved = temporary.0.join("saved.tiff");
+    strehl_edit::save_linear_tiff(&saved, &velvet(4e-4)).unwrap();
+    let mut edited = DevelopmentRecipe::default();
+    edited.global.exposure = 0.5;
+    save_recipe(&recipe_path(&saved), &edited).unwrap();
+    let before = std::fs::read(recipe_path(&saved)).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(saved.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert_eq!(editor.recipe.global.exposure, 0.5);
+    assert_eq!(
+        editor.recipe.backdrop.map(|b| b.key),
+        Some(strehl_edit::BackdropKey::Ground)
+    );
+    assert!(!editor.can_undo());
+    assert_eq!(std::fs::read(recipe_path(&saved)).unwrap(), before);
+    // A seeded key the owner removed stays removed.
+    let removed = DevelopmentRecipe {
+        ground_key_seeded: true,
+        ..edited.clone()
+    };
+    save_recipe(&recipe_path(&saved), &removed).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(saved);
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert_eq!(editor.recipe, removed);
+    // A grey ground is not keyed.
+    let grey = temporary.0.join("grey.tiff");
+    strehl_edit::save_linear_tiff(&grey, &velvet(0.18)).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(grey);
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert_eq!(editor.recipe.backdrop, None);
+}
+
+#[test]
+fn measure_the_ground_runs_on_a_worker_and_lands_as_one_undo_step() {
+    let mut editor = EditorState::default();
+    for (ground, keyed) in [(4e-4, true), (0.18, false)] {
+        let image = Arc::new(velvet(ground));
+        editor.loaded = Some(LoadedPhoto {
+            coverage: None,
+            preview: Arc::new(image.preview(128)),
+            image,
+            recipe: Default::default(),
+            source: "velvet.tiff".into(),
+            warnings: vec![],
+        });
+        editor.path = Some("velvet.tiff".into());
+        editor.recipe = DevelopmentRecipe::default();
+        editor
+            .apply_develop(&crate::develop_station::DevelopIntent::MeasureGround, 1.0)
+            .unwrap();
+        assert_eq!(
+            editor.ground_status().as_deref(),
+            Some("measuring the ground…")
+        );
+        poll_until(&mut editor, |state| state.ground.is_none());
+        if keyed {
+            assert_eq!(
+                editor.recipe.backdrop.map(|b| b.key),
+                Some(strehl_edit::BackdropKey::Ground)
+            );
+            assert!(editor.can_undo());
+            assert_eq!(editor.ground_status(), None);
+        } else {
+            assert_eq!(editor.recipe.backdrop, None);
+            let status = editor.ground_status().unwrap();
+            assert!(status.contains("not a dark ground"), "{status}");
+        }
+    }
+}

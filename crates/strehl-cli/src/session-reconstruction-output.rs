@@ -79,6 +79,7 @@ pub(crate) fn prepare_native_camera_image(
         height,
     };
     let develop = resolve_tone(develop, || tone_from_mosaic(&mosaic, develop));
+    let develop = super::with_gamut_knee_mosaic(&develop, &mosaic)?;
     let mut pixels = Vec::new();
     pixels.try_reserve_exact(width * height * 3)?;
     pixels.resize(width * height * 3, 0.);

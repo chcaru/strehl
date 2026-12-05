@@ -13,6 +13,7 @@ use tiff::{
 };
 
 use crate::DevelopmentRecipe;
+use crate::gamut::{GamutKnee, gamut_map};
 use crate::recipe::PixelRecipe;
 
 pub(crate) struct IccBytes<'a>(pub(crate) &'a [u8]);
@@ -177,45 +178,49 @@ impl LinearImage {
                     }
                 }
             });
-        Self {
+        let preview = Self {
             width,
             height,
             pixels,
             origin: self.origin,
             baseline: self.baseline,
             baked_recipe: self.baked_recipe.clone(),
-        }
+        };
+        // The view's gamut knee is the photograph's (GT3): a preview drawn
+        // beside full-size tiles must not take its own limit.
+        crate::gamut::inherit_limit(self, &preview, crate::OutputColorSpace::Srgb);
+        preview
     }
 
     pub fn render_sdr8(&self, recipe: &DevelopmentRecipe) -> Result<Vec<u8>> {
-        self.validate()?;
-        recipe.validate()?;
-        if let Some(staged) = self.with_neighbourhood(recipe) {
-            return staged.render_sdr8(&recipe.without_neighbourhood());
-        }
-        let prepared = recipe.prepare();
-        let mut result = vec![0u8; self.pixels.len()];
-        result.par_chunks_mut(3).enumerate().for_each(|(i, out)| {
-            let rgb = self.display_at(i, &prepared);
-            for c in 0..3 {
-                out[c] = (rgb[c] * 255.0 + 0.5) as u8;
-            }
-        });
-        Ok(result)
+        self.render_sdr(recipe, |v| (v * 255.0 + 0.5) as u8)
     }
 
     pub fn render_sdr16(&self, recipe: &DevelopmentRecipe) -> Result<Vec<u16>> {
+        self.render_sdr(recipe, |v| (v * 65535.0 + 0.5) as u16)
+    }
+
+    /// The whole SDR view, quantized by `code`. The knee is this
+    /// photograph's, also when the neighbourhood stage runs first.
+    fn render_sdr<T: Copy + Default + Send>(
+        &self,
+        recipe: &DevelopmentRecipe,
+        code: impl Fn(f32) -> T + Sync,
+    ) -> Result<Vec<T>> {
         self.validate()?;
         recipe.validate()?;
-        if let Some(staged) = self.with_neighbourhood(recipe) {
-            return staged.render_sdr16(&recipe.without_neighbourhood());
-        }
+        let knee = self.srgb_knee();
+        let staged = self.with_neighbourhood(recipe);
+        let (image, recipe) = match &staged {
+            Some(staged) => (staged, recipe.without_neighbourhood()),
+            None => (self, recipe.clone()),
+        };
         let prepared = recipe.prepare();
-        let mut result = vec![0u16; self.pixels.len()];
+        let mut result = vec![T::default(); image.pixels.len()];
         result.par_chunks_mut(3).enumerate().for_each(|(i, out)| {
-            let rgb = self.display_at(i, &prepared);
+            let rgb = image.display_at(i, &prepared, &knee);
             for c in 0..3 {
-                out[c] = (rgb[c] * 65535.0 + 0.5) as u16;
+                out[c] = code(rgb[c]);
             }
         });
         Ok(result)
@@ -252,6 +257,7 @@ impl LinearImage {
         let width = (rw as f32 / scale.max(1.0)).round().max(1.0) as u32;
         let height = (rh as f32 / scale.max(1.0)).round().max(1.0) as u32;
         let prepared = recipe.prepare();
+        let knee = self.srgb_knee();
         let mut rgb = vec![0u8; (width * height * 3) as usize];
         if recipe.has_neighbourhood() {
             // Stage only the sampled rows, each with its halo.
@@ -266,7 +272,7 @@ impl LinearImage {
                         let i = ((x - x0) * 3) as usize;
                         let raw = [staged[i], staged[i + 1], staged[i + 2]];
                         let (_, uv) = self.raw_uv((y * self.width + x) as usize);
-                        let c = self.display_sample(raw, uv, &prepared);
+                        let c = self.display_sample(raw, uv, &prepared, &knee);
                         for ch in 0..3 {
                             p[ch] = (c[ch] * 255.0 + 0.5) as u8;
                         }
@@ -277,7 +283,7 @@ impl LinearImage {
         rgb.par_chunks_mut(3).enumerate().for_each(|(i, p)| {
             let x = x0 + ((i % width as usize) as u32 * rw / width);
             let y = y0 + ((i / width as usize) as u32 * rh / height);
-            let c = self.display_at((y * self.width + x) as usize, &prepared);
+            let c = self.display_at((y * self.width + x) as usize, &prepared, &knee);
             for ch in 0..3 {
                 p[ch] = (c[ch] * 255.0 + 0.5) as u8;
             }
@@ -325,9 +331,15 @@ impl LinearImage {
         self.developed_at(i, recipe)
     }
 
-    /// `display_pixel` for loops: prepare the recipe once, outside the loop.
-    pub fn display_pixel_prepared(&self, i: usize, recipe: &crate::PreparedRecipe<'_>) -> [f32; 3] {
-        self.display_at(i, recipe)
+    /// `display_pixel` for loops: prepare the recipe and take the knee
+    /// ([`Self::srgb_knee`]) once, outside the loop.
+    pub fn display_pixel_prepared(
+        &self,
+        i: usize,
+        recipe: &crate::PreparedRecipe<'_>,
+        knee: &GamutKnee,
+    ) -> [f32; 3] {
+        self.display_at(i, recipe, knee)
     }
 
     /// Source pixel `i` and its pixel-centre normalized coordinate.
@@ -348,9 +360,19 @@ impl LinearImage {
     }
 
     #[inline]
-    pub(crate) fn display_at<R: PixelRecipe + ?Sized>(&self, i: usize, recipe: &R) -> [f32; 3] {
+    pub(crate) fn display_at<R: PixelRecipe + ?Sized>(
+        &self,
+        i: usize,
+        recipe: &R,
+        knee: &GamutKnee,
+    ) -> [f32; 3] {
         let (raw, uv) = self.raw_uv(i);
-        self.display_sample(raw, uv, recipe)
+        self.display_sample(raw, uv, recipe, knee)
+    }
+
+    /// The sRGB knee for this photograph's SDR view (plan GT3; cached).
+    pub fn srgb_knee(&self) -> GamutKnee {
+        GamutKnee::for_picture(self, crate::OutputColorSpace::Srgb)
     }
 
     pub(crate) fn developed_sample<R: PixelRecipe + ?Sized>(
@@ -387,10 +409,14 @@ impl LinearImage {
     pub fn display_pixel(&self, i: usize, recipe: &DevelopmentRecipe) -> [f32; 3] {
         // Baseline stays fixed while editing. Exposure is applied after its placement
         // so an auto-tone cannot silently cancel a commanded exposure adjustment.
-        self.display_at(i, recipe)
+        self.display_at(i, recipe, &self.srgb_knee())
     }
 
-    pub(crate) fn display_sample<R: PixelRecipe + ?Sized>(
+    /// The SDR view in linear BT.709 before the gamut decision: the recipe on
+    /// the placed sample, then the highlight shoulder as the engine's
+    /// photograph has it (the HDR rendering keeps the headroom).
+    #[inline]
+    pub(crate) fn display_linear<R: PixelRecipe + ?Sized>(
         &self,
         raw: [f32; 3],
         uv: [f32; 2],
@@ -398,16 +424,26 @@ impl LinearImage {
     ) -> [f32; 3] {
         let base = self.baseline.map_or(raw, |b| b.place(raw));
         let rgb = recipe.pixel(base, uv);
-        // The SDR view's highlight shoulder, as the engine's photograph has
-        // it; the HDR rendering keeps the headroom.
-        let rgb = match self.baseline.and_then(|b| b.shoulder) {
+        match self.baseline.and_then(|b| b.shoulder) {
             Some(knee) => highlight_shoulder(rgb, knee),
             None => rgb,
-        };
+        }
+    }
+
+    /// A [`Self::display_linear`] value in `space`'s primaries, brought into
+    /// the gamut (knee, then the grey blend; a placed master only) and coded
+    /// with the sRGB transfer and the baseline's display contrast.
+    #[inline]
+    pub(crate) fn display_finish(
+        &self,
+        v: [f32; 3],
+        knee: &GamutKnee,
+        space: crate::OutputColorSpace,
+    ) -> [f32; 3] {
         let rgb = if self.baseline.is_some() {
-            gamut_map(rgb)
+            gamut_map(knee.apply(v), space)
         } else {
-            rgb
+            v
         };
         rgb.map(|v| {
             let x = srgb_encode(v);
@@ -415,22 +451,21 @@ impl LinearImage {
                 .map_or(x, |b| x + (x * x * (3.0 - 2.0 * x) - x) * b.contrast)
         })
     }
-}
 
-fn gamut_map(v: [f32; 3]) -> [f32; 3] {
-    if v.iter().all(|x| (0.0..=1.0).contains(x)) {
-        return v;
+    #[inline]
+    pub(crate) fn display_sample<R: PixelRecipe + ?Sized>(
+        &self,
+        raw: [f32; 3],
+        uv: [f32; 2],
+        recipe: &R,
+        knee: &GamutKnee,
+    ) -> [f32; 3] {
+        self.display_finish(
+            self.display_linear(raw, uv, recipe),
+            knee,
+            crate::OutputColorSpace::Srgb,
+        )
     }
-    let y = crate::recipe::luma(v).clamp(0.0, 1.0);
-    let mut t = 0.0f32;
-    for c in v {
-        if c < 0.0 && y - c > 1e-6 {
-            t = t.max(-c / (y - c));
-        } else if c > 1.0 && c - y > 1e-6 {
-            t = t.max((c - 1.0) / (c - y));
-        }
-    }
-    v.map(|c| (c + (y - c) * t.clamp(0.0, 1.0)).clamp(0.0, 1.0))
 }
 
 pub(crate) fn image_samples(w: u32, h: u32) -> Result<usize> {

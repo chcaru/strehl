@@ -61,6 +61,9 @@ use super::*;
 use std::sync::{Arc, RwLock};
 use strehl_core::pyramid::{DepthGuide, LevelSize};
 
+#[path = "surface-depth.rs"]
+mod surface;
+
 pub(super) const ENV: &str = "STREHL_FUSION";
 /// Experiment-only multiplier on every measured transfer width.
 pub(super) const WIDTH_ENV: &str = "STREHL_FUSION_WIDTH";
@@ -85,12 +88,50 @@ fn requested_mode() -> Result<bool> {
         Err(e) => Err(e).context(ENV),
         Ok(v) => match v.trim() {
             "" | "0" | "off" | "election" => Ok(false),
-            "depth" => Ok(true),
+            "depth" | "prior" | "surface" => Ok(true),
             // Calibrated fusion (`fusion_calibrated`): its first pass is the
             // plain election, its second the fusion.
             "calibrated" => Ok(!fusion_calibrated::election_pass()),
-            other => anyhow::bail!("{ENV}={other:?} is not off, depth or calibrated"),
+            other => {
+                anyhow::bail!("{ENV}={other:?} is not off, depth, prior, surface or calibrated")
+            }
         },
+    }
+}
+
+/// The surface prior (specular-subject plan GS2): `STREHL_FUSION=prior`
+/// measures the same depth map as `depth` but keeps the merge's election,
+/// multiplying each frame's weights by its closeness to the surface
+/// ([`DepthGuide::into_prior`]), with each level's width capped at
+/// [`PRIOR_CAP`] frames.
+fn prior_requested() -> bool {
+    std::env::var(ENV).is_ok_and(|v| matches!(v.trim(), "prior" | "surface"))
+}
+
+/// GS1 (`STREHL_FUSION=surface`): the prior on the surface depth map
+/// ([`surface`]), with its uncertainty, in place of the per-band peak maps.
+fn surface_requested() -> bool {
+    std::env::var(ENV).is_ok_and(|v| v.trim() == "surface")
+}
+
+/// The prior's widest window, frames: a coarse level's own transfer width
+/// (17 to 27 frames on the green scarab) is what lets a far plane's veil in.
+const PRIOR_CAP: f32 = 6.0;
+/// Experiment: `STREHL_FUSION_PRIOR_CAP=f` sets [`PRIOR_CAP`] (1 to 30 frames).
+pub(super) const PRIOR_CAP_ENV: &str = "STREHL_FUSION_PRIOR_CAP";
+
+fn prior_cap() -> Result<f32> {
+    match std::env::var(PRIOR_CAP_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(PRIOR_CAP),
+        Err(e) => Err(e).context(PRIOR_CAP_ENV),
+        Ok(v) => {
+            let f: f32 = v
+                .trim()
+                .parse()
+                .with_context(|| format!("{PRIOR_CAP_ENV}={v:?}"))?;
+            ensure!((1.0..=30.0).contains(&f), "{PRIOR_CAP_ENV} must be 1 to 30");
+            Ok(f)
+        }
     }
 }
 
@@ -394,6 +435,7 @@ pub(super) fn install_if_requested(
     levels: Levels,
     warps: Option<&WarpMap>,
     bands: usize,
+    noise: &NoiseModel,
 ) -> Result<Option<Installed>> {
     // Optical restoration reads its in-focus tiles and reference frames from
     // the same measurement, so it runs for that too.
@@ -423,6 +465,8 @@ pub(super) fn install_if_requested(
     let mut placed = 0usize;
     let mut placed_frames = vec![false; frames];
     let mut coherence = Coherence::new(w, h, frames);
+    let mut surface_acc = (fusion && surface_requested())
+        .then(|| surface::Accum::new(cw, ch, frames, noise, levels, w, h));
     for i in 0..frames {
         let ok = load_frame(
             source,
@@ -447,6 +491,9 @@ pub(super) fn install_if_requested(
             energy[b][i * cells..(i + 1) * cells].copy_from_slice(&e);
         }
         coherence.add(i, &images, w);
+        if let Some(acc) = surface_acc.as_mut() {
+            acc.add(i, &luma, w, h);
+        }
     }
     let Analysis {
         fits,
@@ -465,6 +512,7 @@ pub(super) fn install_if_requested(
         );
         return Ok(None);
     }
+    let surface = surface_acc.map(surface::Accum::finish);
     fusion_guide(
         &fits,
         &valid,
@@ -472,6 +520,7 @@ pub(super) fn install_if_requested(
         &conf0,
         &band_curve,
         &coherence,
+        surface.as_ref(),
         FusionShape {
             frames,
             cells,
@@ -654,6 +703,7 @@ fn fusion_guide(
     conf0: &[f32],
     curve: &dyn Fn(usize, usize) -> Vec<f64>,
     coherence: &Coherence,
+    surface: Option<&surface::Surface>,
     shape: FusionShape,
 ) -> Result<Option<Installed>> {
     let FusionShape {
@@ -777,8 +827,32 @@ fn fusion_guide(
         })
         .collect();
     let coarse_election = coarse_election()?;
-    let guide = DepthGuide::from_cells(&sizes, CELL, cw, ch, depths, &level_widths, FLOOR, 3);
-    let guide = if coarse_election {
+    let prior = prior_requested();
+    let level_widths: Vec<f32> = if prior {
+        let cap = prior_cap()?;
+        level_widths.iter().map(|s| s.min(cap)).collect()
+    } else {
+        level_widths
+    };
+    let guide = if let Some(s) = surface {
+        DepthGuide::from_cells(
+            &sizes,
+            CELL,
+            cw,
+            ch,
+            std::slice::from_ref(&s.depth),
+            &level_widths,
+            0.0,
+            0,
+        )
+        .into_prior()
+        .with_uncertainty(&sizes, CELL, cw, ch, &s.uncertainty)
+    } else if prior {
+        DepthGuide::from_cells(&sizes, CELL, cw, ch, depths, &level_widths, 0.0, 0).into_prior()
+    } else {
+        DepthGuide::from_cells(&sizes, CELL, cw, ch, depths, &level_widths, FLOOR, 3)
+    };
+    let guide = if coarse_election && !prior {
         guide.with_guided_levels(3)
     } else {
         guide
@@ -797,10 +871,51 @@ fn fusion_guide(
     let mut dq: Vec<f64> = depths[0].iter().map(|d| f64::from(*d)).collect();
     dq.sort_by(f64::total_cmp);
     let q = |p: f64| dq[((dq.len() - 1) as f64 * p).round() as usize];
-    eprintln!(
-        "fusion          : DEPTH-GUIDED ({ENV}=depth) -- every frame weighted by its band's measured through-focus \
-         transfer at its distance from that band's focus plane, measured once from the stack; sum(t L) / sum(t^2)"
-    );
+    if let Some(s) = surface {
+        let cells = (cw * ch) as f64;
+        let mut u: Vec<f32> = s.uncertainty.clone();
+        u.sort_by(f32::total_cmp);
+        eprintln!(
+            "fusion          : SURFACE PRIOR ON THE SURFACE MAP ({ENV}=surface, plan GS1) -- the election's \
+             weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its \
+             uncertainty; map from capped contrast energy, two candidates per cell, regularised; \
+             {:.1} % of cells confident ({:.1} % with a competing second surface, {} switched to it), \
+             {:.1} % filled, {:.1} % ground; uncertainty median {:.1}, p90 {:.1} frames",
+            100.0 * s.confident as f64 / cells,
+            100.0 * s.competing as f64 / cells,
+            s.switched,
+            100.0 * s.filled as f64 / cells,
+            100.0 * s.grounds as f64 / cells,
+            u[u.len() / 2],
+            u[u.len() * 9 / 10],
+        );
+        // `STREHL_FUSION_DUMP`: the surface map as [3, ch, cw] f32 (depth,
+        // uncertainty, ground 0/1) at `<path>.surface`.
+        if let Ok(path) = std::env::var("STREHL_FUSION_DUMP") {
+            let mut bytes = Vec::with_capacity(12 * cw * ch);
+            for v in s
+                .depth
+                .iter()
+                .chain(&s.uncertainty)
+                .copied()
+                .chain(s.ground.iter().map(|g| f32::from(u8::from(*g))))
+            {
+                bytes.extend_from_slice(&v.to_le_bytes());
+            }
+            std::fs::write(format!("{path}.surface"), bytes)?;
+        }
+    } else if prior {
+        eprintln!(
+            "fusion          : SURFACE PRIOR ({ENV}=prior) -- the election's own weights, each frame's times \
+             exp(-j^2 / 2 a^2) at its distance j from that band's focus plane (measured once from the stack), \
+             a the level's transfer width capped at {PRIOR_CAP} frames; averaged levels stay a plain mean"
+        );
+    } else {
+        eprintln!(
+            "fusion          : DEPTH-GUIDED ({ENV}=depth) -- every frame weighted by its band's measured through-focus \
+             transfer at its distance from that band's focus plane, measured once from the stack; sum(t L) / sum(t^2)"
+        );
+    }
     eprintln!(
         "                  depth maps {cw} x {ch} cells of {CELL} plane px, one per band, from {placed} placed \
          frames; finest band's focus plane 5/50/95 % {:.1} / {:.1} / {:.1}; {:.1} s",
@@ -813,7 +928,12 @@ fn fusion_guide(
         eprintln!("                  {l}");
     }
     eprintln!(
-        "                  transfer width per level, frames: {}{}; weights under {FLOOR} are zero",
+        "                  {} per level, frames: {}{}{}",
+        if prior {
+            "prior width"
+        } else {
+            "transfer width"
+        },
         level_widths
             .iter()
             .map(|s| format!("{s:.1}"))
@@ -823,9 +943,14 @@ fn fusion_guide(
             String::new()
         } else {
             format!(" (x{scale} by {WIDTH_ENV}, an experiment)")
+        },
+        if prior {
+            String::new()
+        } else {
+            format!("; weights under {FLOOR} are zero")
         }
     );
-    if coarse_election {
+    if coarse_election && !prior {
         eprintln!(
             "                  levels past the third take the merge's own election ({COARSE_ENV}=election)"
         );

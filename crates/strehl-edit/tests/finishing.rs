@@ -123,6 +123,7 @@ fn option_free_recipes_stay_readable_by_the_older_schema_and_new_fields_are_refu
         key: BackdropKey::Light,
         threshold: 0.8,
         softness: 1.0,
+        pedestal: 0.0,
     });
     variants.push(v);
     let mut v = recipe.clone();
@@ -141,6 +142,85 @@ fn option_free_recipes_stay_readable_by_the_older_schema_and_new_fields_are_refu
         );
         assert_eq!(serde_json::from_str::<DevelopmentRecipe>(&text).unwrap(), v);
     }
+}
+
+/// The backdrop schema before the ground key, field for field.
+mod previous {
+    use serde::Deserialize;
+    #[derive(Deserialize, Debug)]
+    #[serde(deny_unknown_fields)]
+    #[allow(dead_code)]
+    pub struct Backdrop {
+        pub threshold: f32,
+        pub softness: f32,
+        #[serde(default)]
+        pub key: Key,
+        #[serde(default)]
+        pub enabled: Option<bool>,
+    }
+    #[derive(Deserialize, Debug, Default)]
+    #[serde(rename_all = "snake_case")]
+    pub enum Key {
+        #[default]
+        Light,
+        Dark,
+    }
+}
+
+#[test]
+fn backdrops_serialise_as_before_and_the_ground_key_is_refused_by_older_builds() {
+    let dark = Backdrop {
+        threshold: 0.012,
+        softness: 1.0,
+        key: BackdropKey::Dark,
+        enabled: true,
+        pedestal: 0.0,
+    };
+    let hidden_light = Backdrop {
+        threshold: 0.8,
+        key: BackdropKey::Light,
+        enabled: false,
+        ..dark
+    };
+    // Pinned from the build before the ground key (f4d89cf15).
+    for (backdrop, text) in [
+        (dark, r#"{"threshold":0.012,"softness":1.0,"key":"dark"}"#),
+        (
+            hidden_light,
+            r#"{"threshold":0.8,"softness":1.0,"enabled":false}"#,
+        ),
+    ] {
+        assert_eq!(serde_json::to_string(&backdrop).unwrap(), text);
+        assert_eq!(serde_json::from_str::<Backdrop>(text).unwrap(), backdrop);
+        serde_json::from_str::<previous::Backdrop>(text).unwrap();
+    }
+    let ground = Backdrop {
+        threshold: 0.000488,
+        key: BackdropKey::Ground,
+        pedestal: 0.000473,
+        ..dark
+    };
+    ground.validate().unwrap();
+    let text = serde_json::to_string(&ground).unwrap();
+    assert_eq!(
+        text,
+        r#"{"threshold":0.000488,"softness":1.0,"key":"ground","pedestal":0.000473}"#
+    );
+    assert_eq!(serde_json::from_str::<Backdrop>(&text).unwrap(), ground);
+    assert!(serde_json::from_str::<previous::Backdrop>(&text).is_err());
+    // An unknown field is still refused.
+    assert!(
+        serde_json::from_str::<Backdrop>(
+            r#"{"threshold":0.012,"softness":1.0,"key":"dark","floor":1}"#
+        )
+        .is_err()
+    );
+    // The ground key's threshold may sit far under a dark key's floor.
+    let dark_low = Backdrop {
+        threshold: 0.000488,
+        ..dark
+    };
+    assert!(dark_low.validate().is_err());
 }
 
 #[test]
@@ -343,6 +423,7 @@ fn heals_and_backdrops_validate_their_geometry() {
         key: BackdropKey::Light,
         threshold: 0.5,
         softness: 1.0,
+        pedestal: 0.0,
     };
     assert_eq!(backdrop.membership(0.5), 1.0);
     assert_eq!(backdrop.membership(0.25), 0.0);

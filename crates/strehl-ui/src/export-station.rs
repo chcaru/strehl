@@ -60,7 +60,11 @@ pub(crate) fn preset_summary(output: &PresetOutput) -> String {
                     ExportFormat::Tiff => "TIFF 16-bit".into(),
                     format => format_name(format).to_owned(),
                 },
-                space_name(s.color_space, s.hdr).to_owned(),
+                if s.linear {
+                    format!("{} linear", space_name(s.color_space, s.hdr))
+                } else {
+                    space_name(s.color_space, s.hdr).to_owned()
+                },
                 s.resize.map_or("full size".into(), |r| {
                     format!("{} px long edge", r.long_edge)
                 }),
@@ -685,6 +689,7 @@ fn preset_editor(
             s.hdr = s.format == ExportFormat::Avif && s.hdr && view.hdr_photo;
             if s.format != ExportFormat::Tiff {
                 s.embed_recipe = false;
+                s.linear = false;
             }
         }
     });
@@ -703,6 +708,20 @@ fn preset_editor(
             s.color_space = spaces[i];
         }
     });
+    if s.format == ExportFormat::Tiff {
+        // Plan GT3: linear light for print workflows, tagged with a linear
+        // profile of the same primaries.
+        row(ui, pal, "Transfer", |ui| {
+            if let Some(i) = style::seg(
+                ui,
+                pal,
+                &["sRGB curve", "Linear"],
+                Some(usize::from(s.linear)),
+            ) {
+                s.linear = i == 1;
+            }
+        });
+    }
     if s.format == ExportFormat::Avif && view.hdr_photo {
         row(ui, pal, "Range", |ui| {
             if let Some(i) = style::seg(ui, pal, &["HDR", "SDR"], Some(usize::from(!s.hdr))) {

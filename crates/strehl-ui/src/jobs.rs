@@ -380,6 +380,25 @@ pub struct RenderSettings {
     /// by default (`rebuild_refused_groups`) take the new default.
     #[serde(rename = "rebuild_refused")]
     pub rebuild_refused_groups: bool,
+    /// Specular-subject plan GA: register on in-focus tiles, the held-out
+    /// census keeping that map or the ordinary one, whichever is lower
+    /// (`STREHL_ALIGN_TILES`: `infocus`; off passes `ladder`, the ordinary
+    /// map alone). The engine's default since 2026-12-04.
+    pub infocus_alignment: bool,
+    /// GH1: a highlight companion whose shift fails the structure test is
+    /// fused with its measured shift when that is precise, else at zero,
+    /// instead of leaving the plane's pinned light on the base exposure
+    /// (`STREHL_HIGHLIGHT_SHIFT`: `fallback`; off passes `refuse`).
+    /// Captures with highlight groups only.
+    pub highlight_shift_fallback: bool,
+    /// GR1: glints are split off before the optical restoration and carried
+    /// around its filter (`STREHL_RESTORE_GLINTS`: `carry`; off passes
+    /// `guard`, the earlier highlight guard). Four-shot captures only.
+    pub carry_glints: bool,
+    /// GT1: the engine's photograph keys its dark ground to black
+    /// (`STREHL_TONE_GROUND`: `key`; off passes `off`). The Develop key is
+    /// the recipe's own and separate.
+    pub ground_key: bool,
 }
 
 /// The Detail control (plan D2): how far the restoration may raise the
@@ -450,6 +469,10 @@ impl Default for RenderSettings {
             detail: Detail::Safe,
             guide_align: false,
             rebuild_refused_groups: true,
+            infocus_alignment: true,
+            highlight_shift_fallback: true,
+            carry_glints: true,
+            ground_key: true,
         }
     }
 }
@@ -957,6 +980,29 @@ pub(crate) fn render_command(
         command.arg(format!("--detail={}", request.settings.detail.cli_name()));
     }
     configure_render_environment(&mut command, request, std::env::vars_os());
+    // The specular-subject switches, named either way so the choice never
+    // rests on the engine's default (an engine without them ignores them).
+    let s = &request.settings;
+    command.env(
+        "STREHL_ALIGN_TILES",
+        if s.infocus_alignment {
+            "infocus"
+        } else {
+            "ladder"
+        },
+    );
+    command.env(
+        "STREHL_HIGHLIGHT_SHIFT",
+        if s.highlight_shift_fallback {
+            "fallback"
+        } else {
+            "refuse"
+        },
+    );
+    command.env(
+        "STREHL_TONE_GROUND",
+        if s.ground_key { "key" } else { "off" },
+    );
     // N3: only a capture that has guide frames is aligned to them.
     if request.settings.guide_align && has_guide_frames(source) {
         command.env("STREHL_GUIDE_ALIGN", "on");
@@ -979,6 +1025,14 @@ pub(crate) fn render_command(
                 "gated"
             },
         );
+        command.env(
+            "STREHL_RESTORE_GLINTS",
+            if request.settings.carry_glints {
+                "carry"
+            } else {
+                "guard"
+            },
+        );
     }
     #[cfg(windows)]
     {
@@ -996,6 +1050,15 @@ pub(crate) fn records_four_shot(source: &Path) -> bool {
         .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
         .and_then(|m| m["pixel_shift_shots"].as_u64())
         .is_some_and(|shots| shots >= 4)
+}
+
+/// A capture planned with highlight groups (its manifest's `plan.highlight`),
+/// for the options that only apply to them.
+pub(crate) fn records_highlight_groups(source: &Path) -> bool {
+    fs::read(source.join("manifest.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .is_some_and(|m| m["plan"]["highlight"].is_object())
 }
 
 /// The capture's guide frames' record (N3/N4), as the engine discovers it.
@@ -1990,6 +2053,75 @@ pub(crate) mod tests {
         assert!(old.rebuild_refused_groups);
         let off: RenderSettings = serde_json::from_str(r#"{"rebuild_refused": false}"#).unwrap();
         assert!(!off.rebuild_refused_groups);
+    }
+
+    /// GU2: the specular-subject switches are on by default, named to the
+    /// engine either way (an inherited override never decides), and the
+    /// glints switch reaches only four-shot renders.
+    #[test]
+    fn the_specular_subject_switches_are_named_to_the_engine_either_way() {
+        let partial = Path::new("out/result.partial.tiff");
+        let four = capture_folder("specular", &[(0, "b", 4), (1, "a", 4)], &[]);
+        let single = capture_folder("specular-single", &[(0, "a", 1), (1, "b", 1)], &[]);
+        let env = |command: &Command, name: &str| {
+            command
+                .get_envs()
+                .find(|(n, _)| *n == name)
+                .and_then(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+        };
+        let names = [
+            "STREHL_ALIGN_TILES",
+            "STREHL_HIGHLIGHT_SHIFT",
+            "STREHL_RESTORE_GLINTS",
+            "STREHL_TONE_GROUND",
+        ];
+        let defaults = RenderSettings::default();
+        assert!(
+            defaults.infocus_alignment
+                && defaults.highlight_shift_fallback
+                && defaults.carry_glints
+                && defaults.ground_key
+        );
+        let mut request = request(four.path().to_path_buf(), PathBuf::from("out"));
+        let on = render_command(&request, four.path(), partial).unwrap();
+        assert_eq!(
+            names.map(|n| env(&on, n)),
+            [
+                Some("infocus".into()),
+                Some("fallback".into()),
+                Some("carry".into()),
+                Some("key".into())
+            ]
+        );
+        request.settings.infocus_alignment = false;
+        request.settings.highlight_shift_fallback = false;
+        request.settings.carry_glints = false;
+        request.settings.ground_key = false;
+        let off = render_command(&request, four.path(), partial).unwrap();
+        assert_eq!(
+            names.map(|n| env(&off, n)),
+            [
+                Some("ladder".into()),
+                Some("refuse".into()),
+                Some("guard".into()),
+                Some("off".into())
+            ]
+        );
+        let plain = render_command(&request, single.path(), partial).unwrap();
+        assert_eq!(env(&plain, "STREHL_RESTORE_GLINTS"), None, "four-shot only");
+        assert_eq!(env(&plain, "STREHL_ALIGN_TILES").as_deref(), Some("ladder"));
+        // Settings saved before these switches take their defaults.
+        let old: RenderSettings = serde_json::from_str(r#"{"binned": true}"#).unwrap();
+        assert!(old.infocus_alignment && old.highlight_shift_fallback);
+        assert!(old.carry_glints && old.ground_key);
+        // A highlight-group capture is recognised from its plan.
+        assert!(!records_highlight_groups(four.path()));
+        fs::write(
+            four.path().join("manifest.json"),
+            br#"{"plan":{"highlight":{"shutter":65561,"every":2}}}"#,
+        )
+        .unwrap();
+        assert!(records_highlight_groups(four.path()));
     }
 
     #[test]

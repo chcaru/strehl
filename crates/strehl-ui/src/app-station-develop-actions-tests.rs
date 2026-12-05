@@ -550,3 +550,61 @@ fn an_empty_field_writes_nothing_and_a_cleared_description_is_forgotten() {
     assert_eq!(tags, vec![305, 306, 33_432], "{exif:?}");
     assert!(!xmp.contains("dc:creator") && !xmp.contains("dc:description"));
 }
+
+/// GT2: the Glints slider beside the Light controls dims the glints of the
+/// whole photograph and writes nothing while it rests at 1.
+#[test]
+fn the_glints_slider_dims_glints_and_is_absent_at_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = context();
+    let mut time = 0.0;
+    let mut app = on_disk(dir.path());
+    app.go_station(Station::Develop);
+    for _ in 0..3 {
+        time += 0.05;
+        frame(&mut app, &ctx, time, vec![]);
+    }
+    let output = frame(&mut app, &ctx, time, vec![]);
+    let label = find(&output, "Glints").expect("the Glints slider is drawn");
+    assert!(find(&output, "as captured").is_some());
+    assert_eq!(app.editor.recipe.glints, None);
+    let start = egui::pos2(label.left() + 100.0, label.center().y + 18.0);
+    let mut press = vec![
+        egui::Event::PointerMoved(start),
+        egui::Event::PointerButton {
+            pos: start,
+            button: egui::PointerButton::Primary,
+            pressed: true,
+            modifiers: Default::default(),
+        },
+    ];
+    for step in 1..=4 {
+        time += 1.0 / 60.0;
+        frame(&mut app, &ctx, time, std::mem::take(&mut press));
+        press.push(egui::Event::PointerMoved(
+            start - egui::vec2(step as f32 * 15.0, 0.0),
+        ));
+    }
+    let end = start - egui::vec2(60.0, 0.0);
+    press.push(egui::Event::PointerButton {
+        pos: end,
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: Default::default(),
+    });
+    time += 1.0 / 60.0;
+    frame(&mut app, &ctx, time, press);
+    let dimmed = app.editor.recipe.glints.expect("the drag set Glints");
+    assert!((0.0..1.0).contains(&dimmed), "{dimmed}");
+    time += 0.05;
+    let output = frame(&mut app, &ctx, time, vec![]);
+    assert!(find(&output, "dimmed toward the surface").is_some());
+    app.editor
+        .apply_develop(&crate::develop_station::DevelopIntent::SetGlints(1.0), time)
+        .unwrap();
+    assert_eq!(app.editor.recipe.glints, None, "1 is the capture: absent");
+    app.editor
+        .apply_develop(&crate::develop_station::DevelopIntent::SetGlints(9.0), time)
+        .unwrap();
+    assert_eq!(app.editor.recipe.glints, Some(1.5), "clamped to the range");
+}

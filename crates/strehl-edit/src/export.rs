@@ -1,7 +1,7 @@
 //! Color-managed exports. Settings belong to the export, not the development recipe.
 use crate::{
-    DevelopmentRecipe, ExportDateTime, ExportMetadata, ImageOrigin, LinearImage, OutputColorSpace,
-    OutputSharpening, Resize,
+    DevelopmentRecipe, ExportDateTime, ExportMetadata, GamutKnee, ImageOrigin, LinearImage,
+    OutputColorSpace, OutputSharpening, Resize,
     export_pipeline::{
         Buffer, Domain, Layout, StageReport, Stages, develop_buffer, run_stages, sdr_value,
     },
@@ -62,6 +62,11 @@ pub struct ExportSettings {
     /// Burn in the recipe's scale bar; needs the subject's calibration.
     #[serde(skip_serializing_if = "is_false")]
     pub scale_bar: bool,
+    /// Write linear light (identity transfer, tagged with a linear profile)
+    /// instead of the sRGB curve: the same colours, for print workflows.
+    /// SDR TIFF only (plan GT3).
+    #[serde(skip_serializing_if = "is_false")]
+    pub linear: bool,
 }
 impl Default for ExportSettings {
     fn default() -> Self {
@@ -76,6 +81,7 @@ impl Default for ExportSettings {
             resize: None,
             sharpen: None,
             scale_bar: false,
+            linear: false,
         }
     }
 }
@@ -93,6 +99,10 @@ impl ExportSettings {
         ensure!(
             !self.embed_recipe || self.format == ExportFormat::Tiff,
             "the development recipe can be written into TIFF exports only"
+        );
+        ensure!(
+            !self.linear || (self.format == ExportFormat::Tiff && !self.hdr),
+            "linear transfer is written into SDR TIFF exports only"
         );
         self.metadata.validate()?;
         if let Some(resize) = &self.resize {
@@ -230,6 +240,9 @@ pub fn export_image_with(
         "transparent coverage cannot be resized yet; export it at full size"
     );
     let stages = Stages::new(recipe, settings, &layout, extras.um_per_px)?;
+    // The photograph's own knee (plan GT3), read before the neighbourhood
+    // stage so the export matches the Develop view.
+    let knee = GamutKnee::for_picture(image, settings.color_space);
     // Heals and backdrop run on the master's samples before development.
     let staged = image.with_neighbourhood(recipe);
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
@@ -240,6 +253,7 @@ pub fn export_image_with(
         extras,
         layout: &layout,
         stages: &stages,
+        knee,
         cancel,
     };
     let (hdr_metadata, staged, written) = if settings.format == ExportFormat::Avif {
@@ -278,6 +292,8 @@ pub(crate) struct Job<'a> {
     pub extras: &'a ExportExtras<'a>,
     pub layout: &'a Layout,
     pub stages: &'a Stages,
+    /// The SDR knee for the settings' space (plan GT3).
+    pub knee: GamutKnee,
     pub cancel: &'a AtomicBool,
 }
 
@@ -306,8 +322,9 @@ impl Job<'_> {
 /// switch on, this is the exact pre-P7 text.
 fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Result<String> {
     let colour = format!(
-        "{} primaries, D65, sRGB transfer",
-        settings.color_space.label()
+        "{} primaries, D65, {} transfer",
+        settings.color_space.label(),
+        if settings.linear { "linear" } else { "sRGB" }
     );
     let described = metadata::ascii_text(&settings.metadata.description.replace('\n', " "));
     Ok(match (described.is_empty(), settings.embed_recipe) {
@@ -328,7 +345,17 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
     let settings = job.settings;
     let image = job.image;
     let [width, height] = job.layout.output;
-    let domain = Domain::Sdr(settings.color_space);
+    let domain = Domain::Sdr(settings.color_space, job.knee);
+    // The 16-bit code of a coded value: the sRGB curve, or linear light.
+    let code = |v: f32| {
+        let v = v.clamp(0.0, 1.0);
+        let v = if settings.linear {
+            crate::color::decode_srgb(v)
+        } else {
+            v
+        };
+        (v * 65535.0 + 0.5) as u16
+    };
     let (pixels, alpha, staged) = match job.staged_buffer(domain)? {
         Some((buffer, report)) => {
             let mut pixels = vec![0u16; buffer.pixels.len()];
@@ -339,7 +366,7 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
                     for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                         let p = buffer.coded(y * buffer.size[0] as usize + x);
                         for c in 0..3 {
-                            out[c] = (p[c].clamp(0.0, 1.0) * 65535.0 + 0.5) as u16;
+                            out[c] = code(p[c]);
                         }
                     }
                 });
@@ -357,13 +384,14 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
                     check_cancel(job.cancel)?;
                     for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
                         let (raw, uv) = layout.sample(image, x as u32, y as u32);
-                        let p = sdr_value(image, &prepared, settings.color_space, raw, uv);
+                        let p =
+                            sdr_value(image, &prepared, settings.color_space, &job.knee, raw, uv);
                         ensure!(
                             p.iter().all(|v| v.is_finite()),
                             "development produced non-finite output samples"
                         );
                         for c in 0..3 {
-                            out[c] = (p[c].clamp(0.0, 1.0) * 65535.0 + 0.5) as u16;
+                            out[c] = code(p[c]);
                         }
                     }
                     Ok(())
@@ -384,7 +412,7 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
     let xmp = metadata::xmp_packet(meta, date)?;
     let described = metadata::has_text(meta, date);
     let mut written = Vec::new();
-    let profile = crate::icc::icc_output_v2(settings.color_space, false);
+    let profile = crate::icc::icc_output_v2(settings.color_space, settings.linear);
     crate::publish::new_file_checked(
         path,
         |file| {

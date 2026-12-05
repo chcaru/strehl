@@ -121,6 +121,7 @@ fn finishing_intents_edit_the_recipe_and_view_intents_do_not() {
             softness: 1.0,
             key: BackdropKey::Dark,
             enabled: true,
+            pedestal: 0.0,
         })),
         DevelopIntent::AddNote([0.2, 0.3]),
     ] {
@@ -248,6 +249,7 @@ fn view<'a>(
         hdr_available: false,
         hdr_display: false,
         display: Vec::new(),
+        ground_status: None,
     }
 }
 
@@ -358,6 +360,90 @@ fn inspector_clicks_become_intents_and_pointer_motion_raises_none() {
         intents = inspector(ui, &mut panel, &view(&recipe, &versions, &palette), &rows)
     });
     assert_eq!(intents, vec![DevelopIntent::Export]);
+}
+
+fn strip(
+    ctx: &egui::Context,
+    events: Vec<egui::Event>,
+    view: &DevelopView<'_>,
+) -> (egui::FullOutput, Vec<DevelopIntent>) {
+    let canvas = DevelopCanvas {
+        tool: DevelopTool::Backdrop,
+        ..Default::default()
+    };
+    let mut intents = Vec::new();
+    let output = ctx.run(
+        egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1800.0, 60.0))),
+            events,
+            ..Default::default()
+        },
+        |ctx| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| intents = control_strip(ui, view, &canvas));
+                });
+        },
+    );
+    (output, intents)
+}
+
+#[test]
+fn the_backdrop_strip_shows_the_measured_key_and_asks_a_worker_for_it() {
+    let ctx = egui::Context::default();
+    let palette = StudioPalette::GRAPHITE;
+    let versions = Vec::new();
+    let ground = Backdrop {
+        threshold: 0.000476,
+        softness: 1.0,
+        key: BackdropKey::Ground,
+        enabled: true,
+        pedestal: 0.000472,
+    };
+    let recipe = DevelopmentRecipe {
+        backdrop: Some(ground),
+        ..Default::default()
+    };
+    let mut seen = view(&recipe, &versions, &palette);
+    seen.ground_status = Some("measuring the ground…".into());
+    let (output, intents) = strip(&ctx, Vec::new(), &seen);
+    assert!(intents.is_empty());
+    for label in [
+        "Measured",
+        "Dark ground",
+        "0.048 % over the ground",
+        "MEASURE AGAIN",
+        "measuring the ground…",
+    ] {
+        assert!(text_at(&output, label).is_some(), "{label} not drawn");
+    }
+    let again = text_at(&output, "MEASURE AGAIN").unwrap();
+    strip(&ctx, vec![egui::Event::PointerMoved(again)], &seen);
+    let (_, intents) = strip(&ctx, click(again), &seen);
+    assert_eq!(intents, vec![DevelopIntent::MeasureGround]);
+    // Back to a hand-set dark ground: no pedestal, the dark key's level.
+    let dark = text_at(&output, "Dark ground").unwrap();
+    strip(&ctx, vec![egui::Event::PointerMoved(dark)], &seen);
+    let (_, intents) = strip(&ctx, click(dark), &seen);
+    assert_eq!(
+        intents,
+        vec![DevelopIntent::SetBackdrop(Some(Backdrop {
+            threshold: 0.012,
+            key: BackdropKey::Dark,
+            pedestal: 0.0,
+            ..ground
+        }))]
+    );
+    // With no backdrop, "Measured" asks for a measurement, never a guess.
+    let plain = DevelopmentRecipe::default();
+    let empty = view(&plain, &versions, &palette);
+    let (output, _) = strip(&ctx, Vec::new(), &empty);
+    assert!(text_at(&output, "MEASURE AGAIN").is_none());
+    let measured = text_at(&output, "Measured").unwrap();
+    strip(&ctx, vec![egui::Event::PointerMoved(measured)], &empty);
+    let (_, intents) = strip(&ctx, click(measured), &empty);
+    assert_eq!(intents, vec![DevelopIntent::MeasureGround]);
 }
 
 #[test]

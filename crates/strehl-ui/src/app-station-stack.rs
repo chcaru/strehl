@@ -1103,10 +1103,22 @@ impl StrehlApp {
             p.alignment.as_deref(),
             p.alignment_error.as_deref(),
         ));
+        if let Some(census) = &p.alignment_census {
+            // Which map the census chose is the engine's decision, not a
+            // threshold: shown without a mark.
+            checks.push(StackCheck {
+                title: "In-focus alignment",
+                fact: census.fact(),
+                mark: None,
+            });
+        }
         if let Some(restore) = &p.optical_restore {
             checks.push(StackCheck {
                 title: "Optical restoration",
-                fact: restore.fact(),
+                fact: match &p.restore_tiles {
+                    Some(tiles) => format!("{} \u{b7} {}", restore.fact(), tiles.fact()),
+                    None => restore.fact(),
+                },
                 // Whether the stack measured its own cutoff is a fact: a
                 // stand-in fit or no restoration is marked for a look.
                 mark: Some(match restore {
@@ -1126,6 +1138,13 @@ impl StrehlApp {
                 } else {
                     w::Mark::Look
                 }),
+            });
+        }
+        if let Some(knee) = &p.gamut_knee {
+            checks.push(StackCheck {
+                title: "Colour outside sRGB",
+                fact: knee.fact(),
+                mark: None,
             });
         }
         if let Some((applied, fact)) = &p.fringe {

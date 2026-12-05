@@ -52,6 +52,8 @@ pub(crate) mod rotation;
 pub(crate) mod guide_align;
 #[path = "guide-frames.rs"]
 pub(crate) mod guide_frames;
+#[path = "align-infocus.rs"]
+pub(crate) mod infocus;
 
 /// A per-frame hook the streaming ladder calls with each frame it decodes.
 type FrameHook<'a> = Option<&'a (dyn Fn(usize, PlaneGeometry, &LadderFrame) + Sync)>;
@@ -2344,7 +2346,7 @@ pub(crate) enum OrdinaryMapPolicy {
 
 pub(crate) fn ordinary_map_policy(map: &WarpMap) -> OrdinaryMapPolicy {
     match map.provenance().strategy.as_str() {
-        NORMAL_ALIGNMENT_STRATEGY => OrdinaryMapPolicy::Current,
+        NORMAL_ALIGNMENT_STRATEGY | infocus::STRATEGY => OrdinaryMapPolicy::Current,
         "S3-ba-unit" => OrdinaryMapPolicy::Legacy,
         _ => OrdinaryMapPolicy::Nonordinary,
     }
@@ -2714,72 +2716,91 @@ pub(crate) fn load_or_solve_observed(
     let (want_ref, spans, want_resampler) = merge_config(paths.len(), resampler);
     // N3: extended only when STREHL_GUIDE_ALIGN is on, so every default key
     // (and so every cached map) is what it was.
-    let side = sidecar_path(
-        dir,
-        guide_align::extend_key(solve_config_key(want_ref, &spans, want_resampler), dir)?,
-    );
+    let ordinary_key =
+        guide_align::extend_key(solve_config_key(want_ref, &spans, want_resampler), dir)?;
+    // GA: likewise extended only when STREHL_ALIGN_TILES=infocus.
+    let in_focus = infocus::enabled()?;
+    let key = if in_focus {
+        let mut h = DefaultHasher::new();
+        ordinary_key.hash(&mut h);
+        infocus::hash_into(&mut h)?;
+        h.finish()
+    } else {
+        ordinary_key
+    };
+    let side = sidecar_path(dir, key);
 
-    if side.exists() {
+    if let Some(map) = cached_map(
+        &side,
+        &identity,
+        paths.len(),
+        want_ref,
+        want_resampler,
+        progress,
+    ) {
         if let Some(progress) = progress {
-            progress.alignment_phase("cache", paths.len());
+            progress.alignment_result(
+                "cache",
+                map.provenance().reference,
+                map.placed_count(),
+                map.refused_count(),
+            );
+            progress.unplaced_frames(&map);
         }
-        match WarpMap::load(&side) {
-            Ok(map) => match map.check_stack(&identity) {
-                Ok(()) if map.len() != paths.len() => eprintln!(
-                    "alignment      : sidecar has {} frames but the bracket has {}; re-solving",
-                    map.len(),
-                    paths.len()
-                ),
-                // Defence in depth behind the cache key. The key already
-                // separates configurations, so reaching either of these means a
-                // stale, hand-edited or hash-colliding file is sitting on this
-                // entry -- and using it would silently render a registration
-                // nobody asked for, which is the defect the key closes.
-                Ok(()) if map.provenance().reference != want_ref => eprintln!(
-                    "alignment      : sidecar was solved against reference {} but this merge \
-                     uses {want_ref}; re-solving",
-                    map.provenance().reference
-                ),
-                Ok(()) if map.resampler() != want_resampler => eprintln!(
-                    "alignment      : sidecar was solved with resampler {:?} but this merge \
-                     uses {want_resampler:?}; re-solving",
-                    map.resampler()
-                ),
-                Ok(()) if !ordinary_map_policy_matches(&map) => eprintln!(
-                    "alignment      : sidecar predates the measured-reference-component policy; re-solving"
-                ),
-                Ok(()) => {
-                    if let Some(progress) = progress {
-                        progress.alignment_result(
-                            "cache",
-                            map.provenance().reference,
-                            map.placed_count(),
-                            map.refused_count(),
-                        );
-                        progress.unplaced_frames(&map);
-                    }
-                    return Ok(Some((map, "sidecar")));
-                }
-                Err(e) => eprintln!("alignment      : sidecar rejected ({e}); re-solving"),
-            },
-            Err(e) => eprintln!("alignment      : sidecar unreadable ({e}); re-solving"),
+        if in_focus {
+            eprintln!("alignment      : {}", map.provenance().note);
         }
+        return Ok(Some((map, "sidecar")));
     }
 
-    let map = if progress.is_some() {
-        solve_map_observed(
-            dir,
-            paths,
+    // The ordinary map: the in-focus solve's starting point and the other arm
+    // of its census, so it is read from (and written to) its own cache entry.
+    let ordinary_side = sidecar_path(dir, ordinary_key);
+    let cached_ordinary = if in_focus {
+        cached_map(
+            &ordinary_side,
+            &identity,
+            paths.len(),
             want_ref,
-            &spans,
-            threads,
             want_resampler,
-            false,
             progress,
         )
     } else {
-        solve_map(dir, paths, want_ref, &spans, threads, want_resampler, false)
-    }?;
+        None
+    };
+    let map = match cached_ordinary {
+        Some(map) => map,
+        None => {
+            let map = if progress.is_some() {
+                solve_map_observed(
+                    dir,
+                    paths,
+                    want_ref,
+                    &spans,
+                    threads,
+                    want_resampler,
+                    false,
+                    progress,
+                )
+            } else {
+                solve_map(dir, paths, want_ref, &spans, threads, want_resampler, false)
+            }?;
+            if in_focus && let Err(e) = save_atomic(&map, &ordinary_side) {
+                eprintln!(
+                    "alignment      : could not cache the ordinary sidecar ({e}); continuing"
+                );
+            }
+            map
+        }
+    };
+    let map = if in_focus {
+        if let Some(progress) = progress {
+            progress.alignment_phase("solve", paths.len());
+        }
+        infocus_map(dir, paths, map, want_ref, &spans)?
+    } else {
+        map
+    };
     // Best effort: a read-only capture directory must not fail the merge.
     //
     // Write-then-rename, because the cache is shared. M97 measured a torn read
@@ -2789,6 +2810,15 @@ pub(crate) fn load_or_solve_observed(
     // the pid so two processes racing to cache the same stack cannot collide.
     if let Err(e) = save_atomic(&map, &side) {
         eprintln!("alignment      : could not cache sidecar ({e}); continuing");
+    } else if in_focus && dir.join("result.json").is_file() {
+        // The finished run's surveys served their map (GA journal).
+        if let Some(j) = infocus::tuning_from_env()
+            .ok()
+            .and_then(|t| infocus::journal::SurveyJournal::open(dir, &t))
+            && let Err(e) = j.remove()
+        {
+            eprintln!("alignment      : could not remove the in-focus surveys ({e:#}); continuing");
+        }
     }
     if let Some(progress) = progress {
         progress.alignment_result(
@@ -2800,6 +2830,115 @@ pub(crate) fn load_or_solve_observed(
         progress.unplaced_frames(&map);
     }
     Ok(Some((map, "solved")))
+}
+
+/// A cached sidecar at `side`, when it exists and answers this request.
+fn cached_map(
+    side: &Path,
+    identity: &StackIdentity,
+    frames: usize,
+    want_ref: usize,
+    want_resampler: Resampler,
+    progress: Option<&crate::ui_progress::Progress>,
+) -> Option<WarpMap> {
+    if !side.exists() {
+        return None;
+    }
+    if let Some(progress) = progress {
+        progress.alignment_phase("cache", frames);
+    }
+    match WarpMap::load(side) {
+        Ok(map) => match map.check_stack(identity) {
+            Ok(()) if map.len() != frames => eprintln!(
+                "alignment      : sidecar has {} frames but the bracket has {frames}; re-solving",
+                map.len(),
+            ),
+            // Defence in depth behind the cache key. The key already
+            // separates configurations, so reaching either of these means a
+            // stale, hand-edited or hash-colliding file is sitting on this
+            // entry -- and using it would silently render a registration
+            // nobody asked for, which is the defect the key closes.
+            Ok(()) if map.provenance().reference != want_ref => eprintln!(
+                "alignment      : sidecar was solved against reference {} but this merge \
+                 uses {want_ref}; re-solving",
+                map.provenance().reference
+            ),
+            Ok(()) if map.resampler() != want_resampler => eprintln!(
+                "alignment      : sidecar was solved with resampler {:?} but this merge \
+                 uses {want_resampler:?}; re-solving",
+                map.resampler()
+            ),
+            Ok(()) if !ordinary_map_policy_matches(&map) => eprintln!(
+                "alignment      : sidecar predates the measured-reference-component policy; re-solving"
+            ),
+            Ok(()) => return Some(map),
+            Err(e) => eprintln!("alignment      : sidecar rejected ({e}); re-solving"),
+        },
+        Err(e) => eprintln!("alignment      : sidecar unreadable ({e}); re-solving"),
+    }
+    None
+}
+
+/// GA: the in-focus solve on top of the ordinary map (`STREHL_ALIGN_TILES=infocus`).
+fn infocus_map(
+    dir: &Path,
+    paths: &[PathBuf],
+    ordinary: WarpMap,
+    reference: usize,
+    spans: &[usize],
+) -> Result<WarpMap> {
+    let tuning = infocus::tuning_from_env()?;
+    let positions = match guide_frames::plane_positions(dir, paths) {
+        Ok(p) => Some(p),
+        Err(e) => {
+            eprintln!(
+                "alignment      : no focus positions ({e:#}); the in-focus priors use frame order"
+            );
+            None
+        }
+    };
+    let outcome = infocus::solve(
+        dir,
+        paths,
+        positions.as_deref(),
+        &ordinary,
+        reference,
+        spans,
+        &tuning,
+    )?;
+    if !outcome.chose_infocus {
+        let mut provenance = ordinary.provenance().clone();
+        provenance.note += &format!("; {}", outcome.line);
+        return Ok(WarpMap::new(
+            provenance,
+            ordinary.geometry(),
+            ordinary.resampler(),
+            ordinary.warps().to_vec(),
+        ));
+    }
+    let warps = ordinary_component_warps(&outcome.placements, reference)?;
+    Ok(WarpMap::new(
+        Provenance {
+            stack: ordinary.provenance().stack.clone(),
+            strategy: infocus::STRATEGY.into(),
+            heldout_px: None,
+            cycle_floor_px: None,
+            reference,
+            note: format!(
+                "strehl align, in-focus tiles, spans {:?}, kappa {:.1}, scale {}; {}",
+                spans
+                    .iter()
+                    .filter(|&&s| s <= infocus::MAX_SPAN)
+                    .collect::<Vec<_>>(),
+                outcome.kappa,
+                outcome.model,
+                outcome.line
+            ),
+        },
+        ordinary.geometry(),
+        ordinary.resampler(),
+        warps,
+    ))
 }
 
 /// Save `map` to `path` via a uniquely-named temporary in the same directory,

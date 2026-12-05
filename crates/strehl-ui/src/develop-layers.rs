@@ -165,10 +165,18 @@ pub(crate) fn layer_rows(
         rows.push(LayerRow {
             id: LayerId::Backdrop,
             kind: LayerKind::Backdrop,
-            title: "Backdrop".into(),
+            title: if backdrop.key == BackdropKey::Ground {
+                "Ground key".into()
+            } else {
+                "Backdrop".into()
+            },
             detail: match backdrop.key {
                 BackdropKey::Dark => format!("Clean to black below {level} · {edge}"),
                 BackdropKey::Light => format!("Smooth above {level} · {edge}"),
+                BackdropKey::Ground => format!(
+                    "Measured · black to {:.3} % over the ground · {edge}",
+                    backdrop.threshold * 100.0
+                ),
             },
             visible: backdrop.enabled,
             movable: false,

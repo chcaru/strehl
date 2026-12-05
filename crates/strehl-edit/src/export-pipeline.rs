@@ -11,6 +11,7 @@ use crate::{
     ScaleBarStyle,
     color::decode_srgb,
     export::check_cancel,
+    gamut::GamutKnee,
     image::srgb_encode,
     resample::{Resize, catmull_rom, resize_rgb},
     scale_bar::{Burn, ScaleBarReport, burn_scale_bar, scale_bar_font},
@@ -157,8 +158,9 @@ impl Layout {
 /// What a developed value means.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Domain {
-    /// sRGB-coded display values in the output primaries, 0..1.
-    Sdr(OutputColorSpace),
+    /// sRGB-coded display values in the output primaries, 0..1, brought
+    /// into the gamut by the photograph's knee for that space (plan GT3).
+    Sdr(OutputColorSpace, GamutKnee),
     /// Absolute light in the output primaries, nits, unclamped.
     Hdr(OutputColorSpace, f32),
 }
@@ -166,27 +168,30 @@ pub(crate) enum Domain {
 impl Domain {
     pub fn space(self) -> OutputColorSpace {
         match self {
-            Self::Sdr(s) | Self::Hdr(s, _) => s,
+            Self::Sdr(s, _) | Self::Hdr(s, _) => s,
         }
     }
 }
 
-/// The pre-P7 SDR value of one source sample (`export::sdr_pixel`).
+/// The SDR value of one source sample in `space`. sRGB is the display view
+/// itself; a wider space develops the same linear value, converts it to its
+/// primaries and brings it into that gamut there, so colour the sRGB gamut
+/// cannot hold survives (before GT3 the wider spaces were converted from the
+/// sRGB-clipped view and so never left the sRGB gamut).
 #[inline]
 pub(crate) fn sdr_value(
     image: &LinearImage,
     recipe: &PreparedRecipe<'_>,
     space: OutputColorSpace,
+    knee: &GamutKnee,
     raw: [f32; 3],
     uv: [f32; 2],
 ) -> [f32; 3] {
-    let p = image.display_sample(raw, uv, recipe);
     if space == OutputColorSpace::Srgb {
-        return p;
+        return image.display_sample(raw, uv, recipe, knee);
     }
-    space
-        .convert_from_linear_srgb(p.map(decode_srgb))
-        .map(srgb_encode)
+    let v = space.convert_from_linear_srgb(image.display_linear(raw, uv, recipe));
+    image.display_finish(v, knee, space)
 }
 
 #[inline]
@@ -198,7 +203,7 @@ pub(crate) fn develop_value(
     uv: [f32; 2],
 ) -> [f32; 3] {
     match domain {
-        Domain::Sdr(space) => sdr_value(image, recipe, space, raw, uv),
+        Domain::Sdr(space, knee) => sdr_value(image, recipe, space, &knee, raw, uv),
         Domain::Hdr(space, white) => space
             .convert_from_linear_srgb(image.developed_sample(raw, uv, recipe))
             .map(|v| v * white),
@@ -352,7 +357,7 @@ pub(crate) fn run_stages(
     if let Some(settings) = stages.sharpen.as_ref().filter(|s| s.amount > 0.0) {
         buffer.make_linear();
         let coding = match domain {
-            Domain::Sdr(_) => Coding::Srgb,
+            Domain::Sdr(..) => Coding::Srgb,
             Domain::Hdr(..) => Coding::Pq,
         };
         sharpen(
@@ -369,7 +374,7 @@ pub(crate) fn run_stages(
     if let Some((bar, um_per_px)) = &stages.scale_bar {
         buffer.make_linear();
         let level = match domain {
-            Domain::Sdr(_) => 1.0,
+            Domain::Sdr(..) => 1.0,
             Domain::Hdr(_, white) => white,
         };
         let colour = match bar.style {

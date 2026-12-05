@@ -102,6 +102,7 @@ fn studio() -> (LinearImage, DevelopmentRecipe) {
             key: BackdropKey::Light,
             threshold: 0.5,
             softness: 1.0,
+            pedestal: 0.0,
         }),
         ..Default::default()
     };
@@ -204,6 +205,7 @@ fn textured() -> (LinearImage, DevelopmentRecipe) {
         key: BackdropKey::Light,
         threshold: 0.7,
         softness: 0.5,
+        pedestal: 0.0,
     });
     (image, recipe)
 }
@@ -281,6 +283,7 @@ fn a_dark_key_cleans_a_black_ground_to_black_and_keeps_the_subject() {
             softness: 1.0,
             key: BackdropKey::Dark,
             enabled: true,
+            pedestal: 0.0,
         }),
         ..Default::default()
     };

@@ -976,6 +976,8 @@ impl StrehlApp {
                         self.selected = stack.frames.len() / 2;
                         self.controls.guide_frames = jobs::has_guide_frames(&stack.directory);
                         self.controls.four_shot = jobs::records_four_shot(&stack.directory);
+                        self.controls.highlight_groups =
+                            jobs::records_highlight_groups(&stack.directory);
                         self.stack = Some(stack);
                         if self.expected_run.is_none() {
                             self.ensure_project_stack();

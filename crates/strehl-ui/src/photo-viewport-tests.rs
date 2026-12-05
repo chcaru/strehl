@@ -275,6 +275,7 @@ fn detail_tile_pixels_equal_the_full_resolution_development_and_the_export() {
         softness: 1.0,
         key: BackdropKey::Dark,
         enabled: true,
+        pedestal: 0.0,
     });
     recipe.validate().unwrap();
     let developed = source.render_sdr8(&recipe).unwrap();

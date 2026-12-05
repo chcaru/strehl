@@ -137,6 +137,16 @@ pub struct DevelopmentRecipe {
     pub heals: Vec<Heal>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backdrop: Option<Backdrop>,
+    /// Glints (specular-subject plan GT2): the part of each channel over
+    /// [`GLINT_BODY_CAP`] times its local body level is scaled by this, 0 to
+    /// 1.5, in the neighbourhood stage. Absent is 1, the capture.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub glints: Option<f32>,
+    /// The ground key was measured and offered once when the photograph was
+    /// opened (owner, 2026-12-05). Kept after the key is removed, so a removed
+    /// key is not seeded again. Omitted when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ground_key_seeded: bool,
     /// Tone application order of region ids. Regions not listed follow in
     /// list order. The list order stays the engine's repair-blend order, so
     /// reordering layers never invalidates a rebuilt master.
@@ -156,10 +166,18 @@ impl Default for DevelopmentRecipe {
             scale_bar: None,
             heals: Vec::new(),
             backdrop: None,
+            glints: None,
+            ground_key_seeded: false,
             layers_order: Vec::new(),
         }
     }
 }
+
+/// The glints control's range; 1 is the capture.
+pub const GLINTS_RANGE: std::ops::RangeInclusive<f32> = 0.0..=1.5;
+/// A channel's glint is what lies over this multiple of its local body level
+/// (the engine's GR1 cap, `BODY_CAP`).
+pub const GLINT_BODY_CAP: f32 = 4.0;
 
 pub(crate) fn bounded(value: f32, min: f32, max: f32, field: &str) -> Result<()> {
     ensure!(
@@ -478,7 +496,15 @@ impl DevelopmentRecipe {
         if let Some(backdrop) = &self.backdrop {
             backdrop.validate()?;
         }
+        if let Some(glints) = self.glints {
+            bounded(glints, *GLINTS_RANGE.start(), *GLINTS_RANGE.end(), "glints")?;
+        }
         Ok(())
+    }
+
+    /// The glints value in effect: absent is 1, the capture.
+    pub fn glints(&self) -> f32 {
+        self.glints.unwrap_or(1.0)
     }
 
     /// Prefer `prepare` in any loop: with an explicit layer order, or with
@@ -632,6 +658,8 @@ impl DevelopmentRecipe {
             || self.scale_bar.is_some()
             || !self.heals.is_empty()
             || self.backdrop.is_some()
+            || self.glints.is_some()
+            || self.ground_key_seeded
             || !self.layers_order.is_empty()
             || self
                 .regions
@@ -639,11 +667,13 @@ impl DevelopmentRecipe {
                 .any(|r| matches!(r.shape, RegionShape::Stroke { .. }))
     }
 
-    /// The neighbourhood stage (heals, backdrop) has work to do. It runs on
-    /// the photograph's samples, so `apply_pixel` never applies it; the image
-    /// renderers and the export do.
+    /// The neighbourhood stage (heals, backdrop, glints) has work to do. It
+    /// runs on the photograph's samples, so `apply_pixel` never applies it;
+    /// the image renderers and the export do.
     pub fn has_neighbourhood(&self) -> bool {
-        self.heals.iter().any(|h| h.enabled) || self.backdrop.is_some_and(|b| b.enabled)
+        self.heals.iter().any(|h| h.enabled)
+            || self.backdrop.is_some_and(|b| b.enabled)
+            || self.glints() != 1.0
     }
 
     /// For samples that have already been through the neighbourhood stage.
@@ -651,6 +681,7 @@ impl DevelopmentRecipe {
         let mut recipe = self.clone();
         recipe.heals.clear();
         recipe.backdrop = None;
+        recipe.glints = None;
         recipe
     }
 

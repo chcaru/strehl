@@ -106,19 +106,90 @@ pub(crate) fn optical_restore(fields: &str, reason: Option<&str>) {
 /// calibration spec 5.7 point 6), for the Stack station's checks: `planes`
 /// had a highlight companion, `used` of them were fused, and why the first
 /// unused one was not.
-pub(crate) fn highlights(planes: usize, used: usize, reason: Option<&str>) {
+///
+/// `ceiling` (GH3, plan GU1) is set only when some plane was left unfused
+/// while others were fused: `raised` when the develop ceiling still rises for
+/// the whole picture (an unfused plane's pins may render coloured), `held`
+/// under `STREHL_HIGHLIGHT_CEILING=guarded`.
+pub(crate) fn highlights(planes: usize, used: usize, reason: Option<&str>, ceiling: Option<&str>) {
     if enabled_value(std::env::var(ENV).ok().as_deref()) {
-        eprintln!("{}", highlights_line(planes, used, reason));
+        eprintln!("{}", highlights_line(planes, used, reason, ceiling));
     }
 }
 
-fn highlights_line(planes: usize, used: usize, reason: Option<&str>) -> String {
-    match reason {
-        Some(r) => format!(
-            "STREHL_UI_PROGRESS event=highlights planes={planes} used={used} reason={}",
-            reason_token(r)
-        ),
-        None => format!("STREHL_UI_PROGRESS event=highlights planes={planes} used={used}"),
+fn highlights_line(
+    planes: usize,
+    used: usize,
+    reason: Option<&str>,
+    ceiling: Option<&str>,
+) -> String {
+    let mut line = format!("STREHL_UI_PROGRESS event=highlights planes={planes} used={used}");
+    if let Some(c) = ceiling {
+        line.push_str(&format!(" ceiling={c}"));
+    }
+    if let Some(r) = reason {
+        line.push_str(&format!(" reason={}", reason_token(r)));
+    }
+    line
+}
+
+/// The in-focus alignment's census (plan GU1), for the Stack station's
+/// checks: span-4 medians of this solve and of the ordinary map, in px (`na`
+/// when a span had no tiles), the held-out scores, and the map chosen
+/// (`infocus` or `ordinary`).
+pub(crate) fn alignment_census(
+    new_span4: Option<f64>,
+    old_span4: Option<f64>,
+    scores: (f64, f64),
+    chose_infocus: bool,
+) {
+    if enabled_value(std::env::var(ENV).ok().as_deref()) {
+        eprintln!(
+            "{}",
+            alignment_census_line(new_span4, old_span4, scores, chose_infocus)
+        );
+    }
+}
+
+fn alignment_census_line(
+    new_span4: Option<f64>,
+    old_span4: Option<f64>,
+    scores: (f64, f64),
+    chose_infocus: bool,
+) -> String {
+    let v = |x: Option<f64>| {
+        x.filter(|x| x.is_finite())
+            .map_or("na".to_string(), |x| format!("{x:.3}"))
+    };
+    format!(
+        "STREHL_UI_PROGRESS event=alignment-census span4={} ordinary_span4={} score={:.3} ordinary_score={:.3} chosen={}",
+        v(new_span4),
+        v(old_span4),
+        scores.0,
+        scores.1,
+        if chose_infocus { "infocus" } else { "ordinary" }
+    )
+}
+
+#[cfg(test)]
+mod gu1_tests {
+    /// GU1's lines: the desktop parses `key=value` tokens, so nothing may
+    /// carry a space inside a value, and absent facts are omitted or `na`.
+    #[test]
+    fn the_checks_lines_are_tokens() {
+        assert_eq!(
+            super::highlights_line(182, 181, Some("ratio refused"), Some("raised")),
+            "STREHL_UI_PROGRESS event=highlights planes=182 used=181 ceiling=raised reason=ratio-refused"
+        );
+        assert_eq!(
+            super::highlights_line(151, 151, None, None),
+            "STREHL_UI_PROGRESS event=highlights planes=151 used=151"
+        );
+        assert_eq!(
+            super::alignment_census_line(Some(0.4321), None, (0.5, 0.61), true),
+            "STREHL_UI_PROGRESS event=alignment-census span4=0.432 ordinary_span4=na score=0.500 \
+             ordinary_score=0.610 chosen=infocus"
+        );
     }
 }
 

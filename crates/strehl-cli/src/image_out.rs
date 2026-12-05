@@ -109,6 +109,8 @@ pub(crate) use session_alpha_output::apply_mosaic_coverage;
 #[path = "session-reconstruction-output.rs"]
 pub(crate) mod session_reconstruction_output;
 
+#[path = "tone-ground.rs"]
+pub(crate) mod tone_ground;
 /// White from the subject's diffuse level (plan S4/X6).
 #[path = "tone-subject.rs"]
 pub(crate) mod tone_subject;
@@ -827,6 +829,11 @@ pub struct Develop {
     /// arithmetic it always did. Both byte-freeze rows are `srgb=no`, so
     /// `wants_tone` is false and this branch is not even reached for them.
     pub exposure_gain: f32,
+    /// The gamut knee (specular-subject plan GT3; [`strehl_edit::GamutKnee`],
+    /// the desktop's Develop uses the same one) applied to a toned picture
+    /// before [`gamut_map`]; measured per picture by the writers
+    /// ([`with_gamut_knee`]). `None` leaves the grey blend alone, as before.
+    pub gamut_knee: Option<strehl_edit::GamutKnee>,
 }
 
 impl Develop {
@@ -844,6 +851,7 @@ impl Develop {
     /// [`develop_pixel`].
     pub fn measurement(srgb: bool) -> Self {
         Self {
+            gamut_knee: None,
             matrix: None,
             srgb,
             tone: None,
@@ -958,6 +966,7 @@ impl OutputSpace {
     /// the file a human opens is finally rendered like a photograph.
     pub fn develop(self, matrix: Option<color::Render>) -> Develop {
         Develop {
+            gamut_knee: None,
             matrix: if self.wants_matrix() { matrix } else { None },
             srgb: self.applies_curve(),
             tone: None,
@@ -1422,7 +1431,10 @@ pub(crate) fn develop_pixel(lin: [f32; 3], dev: &Develop) -> [u16; 3] {
     // clamp it always had, so its bytes cannot move; the picture gets the
     // hue- and luminance-preserving map.
     let v = if dev.tone.is_some() {
-        gamut_map(v)
+        match &dev.gamut_knee {
+            Some(k) => gamut_map(k.apply(v)),
+            None => gamut_map(v),
+        }
     } else {
         [
             v[0].clamp(0.0, 1.0),
@@ -1607,6 +1619,127 @@ fn region_composite_into<T: Copy + Send + Sync>(
     })
 }
 
+/// `STREHL_GAMUT_KNEE`: `on` (default since 2026-12-05) or `off` (the grey
+/// blend alone, as before).
+pub(crate) const GAMUT_KNEE_ENV: &str = "STREHL_GAMUT_KNEE";
+fn gamut_knee_wanted() -> Result<bool> {
+    match std::env::var(GAMUT_KNEE_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(e) => Err(e).context(GAMUT_KNEE_ENV),
+        Ok(v) => match v.trim() {
+            "" | "on" => Ok(true),
+            "off" => Ok(false),
+            other => anyhow::bail!("{GAMUT_KNEE_ENV}={other:?} is not on or off"),
+        },
+    }
+}
+
+/// The baseline the linear master carries for `dev`'s tone: how the desktop
+/// places the master before its SDR stages.
+fn display_baseline(dev: &Develop) -> Option<strehl_edit::DisplayBaseline> {
+    dev.tone.map(|tone| strehl_edit::DisplayBaseline {
+        black: tone.body.map_or(tone.black, |c| c.base_black),
+        white: tone.body.map_or(tone.white, |c| c.base_white),
+        contrast: tone.contrast,
+        exposure_gain: dev.exposure_gain,
+        shoulder: tone.shoulder,
+    })
+}
+
+/// `dev` with the gamut knee for this picture (GT3), when it is toned:
+/// [`strehl_edit::lattice_limit`] over the photograph's developed linear
+/// samples `at(y, x)` (`width x height`, matrix applied) and the master's
+/// baseline, so the desktop opening the master with neutral settings draws
+/// the same knee. Only lattice points are read. The share of the visible
+/// samples the knee moves goes to the log and the desktop.
+pub(crate) fn with_gamut_knee(
+    dev: &Develop,
+    width: usize,
+    height: usize,
+    at: impl Fn(usize, usize) -> [f32; 3] + Sync,
+) -> Result<Develop> {
+    knee_measured(dev, width, height, at, std::time::Instant::now())
+}
+
+fn knee_measured(
+    dev: &Develop,
+    width: usize,
+    height: usize,
+    at: impl Fn(usize, usize) -> [f32; 3] + Sync,
+    started: std::time::Instant,
+) -> Result<Develop> {
+    if dev.tone.is_none() || dev.gamut_knee.is_some() || !gamut_knee_wanted()? {
+        return Ok(*dev);
+    }
+    let (limit, n, past) = strehl_edit::lattice_limit(
+        width,
+        height,
+        display_baseline(dev),
+        strehl_edit::OutputColorSpace::Srgb,
+        at,
+    );
+    let knee = strehl_edit::GamutKnee::new(limit);
+    let share = if knee.is_identity() || n == 0 {
+        0.0
+    } else {
+        past as f64 / n as f64
+    };
+    eprintln!(
+        "gamut           : knee {} (limit {limit:.3}, the p99.9 distance below the largest channel \
+         over {n} visible samples; threshold {}); it moves {:.1} % of them; measured in {:.2} s ({GAMUT_KNEE_ENV}=off \
+         for the grey blend alone)",
+        if knee.is_identity() {
+            "not needed"
+        } else {
+            "on"
+        },
+        strehl_edit::KNEE_THRESHOLD,
+        100.0 * share,
+        started.elapsed().as_secs_f64()
+    );
+    // The desktop's line (`ui_progress`'s contract; written here because the
+    // examples include this file without that module).
+    if std::env::var("STREHL_UI_PROGRESS").as_deref() == Ok("1") {
+        eprintln!(
+            "STREHL_UI_PROGRESS event=gamut-knee share={share:.4} limit={:.3}",
+            knee.limit
+        );
+    }
+    Ok(Develop {
+        gamut_knee: (!knee.is_identity()).then_some(knee),
+        ..*dev
+    })
+}
+
+/// [`with_gamut_knee`] for a mosaic: only the lattice's rows are demosaiced
+/// (about one in eight on a 60 MP frame), and none when no knee is wanted.
+fn with_gamut_knee_mosaic(dev: &Develop, m: &Mosaic) -> Result<Develop> {
+    if dev.tone.is_none() || dev.gamut_knee.is_some() || !gamut_knee_wanted()? {
+        return Ok(*dev);
+    }
+    let started = std::time::Instant::now();
+    let step = strehl_edit::gamut_lattice_step(m.width, m.height);
+    let rows: Vec<Vec<f32>> = (0..m.height.div_ceil(step))
+        .into_par_iter()
+        .map(|r| {
+            let mut row = vec![0.0f32; m.width * 3];
+            demosaic_row(m, r * step, &mut row);
+            row
+        })
+        .collect();
+    knee_measured(
+        dev,
+        m.width,
+        m.height,
+        |y, x| {
+            let r = &rows[y / step];
+            let v = [r[3 * x], r[3 * x + 1], r[3 * x + 2]];
+            dev.matrix.as_ref().map_or(v, |mm| mm.develop(v))
+        },
+        started,
+    )
+}
+
 fn resolve_tone(dev: &Develop, measure: impl FnOnce() -> Tone) -> Develop {
     if !dev.wants_tone || dev.tone.is_some() {
         return *dev;
@@ -1679,6 +1812,7 @@ pub(crate) fn write_demosaiced_with_master_coverage(
             developed_quad(&m.data[i..], width, dev)
         }),
     });
+    let dev = &with_gamut_knee_mosaic(dev, &m)?;
     if let Some(master) = linear_master {
         let matrix = dev.matrix.context("scene-linear master requires a camera color matrix")?;
         // This is one final merged image, never a volume of aligned source frames.
@@ -1729,6 +1863,9 @@ pub(crate) fn write_demosaiced_with_master_coverage(
         },
     );
     region_composite_into(&mut rgb, dev, |c| (c.photo.as_slice(), &mut c.wrote_photo))?;
+    tone_ground::apply_if_requested(&mut rgb, width, height, dev.tone.is_some(), |qx, qy| {
+        luma709(developed_quad(&m.data[2 * qy * width + 2 * qx..], width, dev).0)
+    })?;
     write_rgb16_described(path, width as u32, height as u32, &rgb, dev)
 }
 
@@ -1789,6 +1926,10 @@ pub(crate) fn write_rgb_full(
             },
         )
     });
+    let dev = &with_gamut_knee(dev, width, height, |y, x| {
+        let v = px[y * width + x];
+        dev.matrix.as_ref().map_or(v, |m| m.develop(v))
+    })?;
     if let Some(master) = linear_master {
         let matrix = dev
             .matrix
@@ -1830,6 +1971,20 @@ pub(crate) fn write_rgb_full(
                 *d = develop_pixel(*s, dev);
             }
         });
+    tone_ground::apply_if_requested(&mut rgb, width, height, dev.tone.is_some(), |qx, qy| {
+        let i = 2 * qy * width + 2 * qx;
+        luma709(
+            developed_triple(
+                [
+                    px[i][0],
+                    0.5 * (px[i + 1][1] + px[i + width][1]),
+                    px[i + width + 1][2],
+                ],
+                dev,
+            )
+            .0,
+        )
+    })?;
     write_rgb16_described(path, width as u32, height as u32, &rgb, dev)
 }
 
@@ -1969,6 +2124,7 @@ mod tests {
         let w=32;let h=24;
         let mosaic:Vec<f32>=(0..w*h).map(|i|0.01+(i%w) as f32*0.08).collect();
         let dev=Develop {
+            gamut_knee: None,
             matrix:Some(color::camera_to_srgb(A7C2).unwrap()),
             srgb:true,wants_tone:true,
             tone:None,exposure_gain:1.0,
@@ -2562,6 +2718,7 @@ mod tests {
         );
 
         let dev = Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: true,
             tone: Some(t),
@@ -2594,6 +2751,7 @@ mod tests {
             body: None,
         };
         let real_dev = Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: true,
             tone: Some(real),
@@ -2636,6 +2794,7 @@ mod tests {
     fn the_tone_curve_does_not_tint_a_neutral() {
         let mut lum: Vec<f32> = (0..2_000).map(|i| 0.01 + i as f32 / 2_000.0).collect();
         let dev = Develop {
+            gamut_knee: None,
             matrix: Some(color::camera_to_srgb(A7C2).expect("invertible")),
             srgb: true,
             tone: Some(Tone::from_luminance(&mut lum)),
@@ -2687,6 +2846,7 @@ mod tests {
             body: None,
         };
         let dev = Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: false,
             tone: Some(tone),
@@ -2732,6 +2892,7 @@ mod tests {
     fn the_tone_curve_cannot_zero_a_channel_that_carries_signal() {
         let mut lum: Vec<f32> = (0..2_000).map(|i| 0.01 + i as f32 / 2_000.0).collect();
         let dev = Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: true,
             tone: Some(Tone::from_luminance(&mut lum)),
@@ -2844,6 +3005,7 @@ mod tests {
             let mut lum: Vec<f32> = gained.iter().map(|&v| luma709(v)).collect();
             let measured = Tone::from_luminance(&mut lum);
             let dev = Develop {
+                gamut_knee: None,
                 matrix: None,
                 srgb: false,
                 tone: Some(Tone {
@@ -2898,6 +3060,7 @@ mod tests {
             ..Tone::from_luminance(&mut lum)
         };
         let dev0 = Develop {
+            gamut_knee: None,
             matrix: None,
             srgb: false,
             tone: Some(t0),
@@ -3005,6 +3168,7 @@ mod tests {
     fn a_measurement_render_still_clamps_per_channel_and_does_not_gamut_map() {
         let m = color::camera_to_srgb(A7C2).expect("invertible");
         let dev = Develop {
+            gamut_knee: None,
             matrix: Some(m),
             srgb: false,
             tone: None,
@@ -3020,6 +3184,74 @@ mod tests {
             [out[0], out[2]],
             [0, 0],
             "a measurement render gamut-mapped instead of clamping: {out:?}"
+        );
+    }
+
+    /// GT3 in the engine: the knee keeps a saturated channel off the floor
+    /// where the grey blend alone pins it at 0, leaves an in-gamut colour
+    /// alone, and the writer measures it only for a toned picture and not
+    /// under `STREHL_GAMUT_KNEE=off`. A measurement render is not touched.
+    #[test]
+    fn the_gamut_knee_keeps_gradation_the_grey_blend_pins() {
+        let tone = Tone {
+            black: 0.0,
+            white: 1.0,
+            contrast: 0.0,
+            shoulder: None,
+            body: None,
+        };
+        let plain = Develop {
+            gamut_knee: None,
+            matrix: None,
+            srgb: false,
+            tone: Some(tone),
+            wants_tone: true,
+            exposure_gain: 1.0,
+        };
+        let knee = strehl_edit::GamutKnee::new(2.5);
+        let kneed = Develop {
+            gamut_knee: Some(knee),
+            ..plain
+        };
+        // Two blues on the edge's far side: the grey blend pins both at 0
+        // red, the knee keeps them apart.
+        let a = develop_pixel([-0.10, 0.05, 0.60], &plain);
+        let b = develop_pixel([-0.20, 0.05, 0.60], &plain);
+        let ka = develop_pixel([-0.10, 0.05, 0.60], &kneed);
+        let kb = develop_pixel([-0.20, 0.05, 0.60], &kneed);
+        assert_eq!((a[0], b[0]), (0, 0), "{a:?} {b:?}");
+        assert!(ka[0] > 0 && ka[0] > kb[0], "{ka:?} {kb:?}");
+        // In gamut and under the threshold: identical.
+        let mild = [0.30f32, 0.40, 0.20];
+        assert_eq!(develop_pixel(mild, &plain), develop_pixel(mild, &kneed));
+        // A measurement render keeps its clamp whatever the knee says.
+        let measuring = Develop {
+            tone: None,
+            wants_tone: false,
+            ..kneed
+        };
+        assert_eq!(develop_pixel([-0.10, 0.05, 0.60], &measuring)[0], 0);
+        // The writer's measurement: saturated samples set a limit over 1.
+        let (w, h) = (64usize, 64usize);
+        let at = |y: usize, x: usize| {
+            if (x + y).is_multiple_of(3) {
+                [-0.15f32, 0.05, 0.60]
+            } else {
+                [0.30, 0.40, 0.20]
+            }
+        };
+        let got = with_gamut_knee(&plain, w, h, at).unwrap();
+        let k = got.gamut_knee.expect("a knee for an out-of-gamut picture");
+        assert!(k.limit > 1.0, "{k:?}");
+        let untoned = Develop {
+            tone: None,
+            ..plain
+        };
+        assert!(
+            with_gamut_knee(&untoned, w, h, at)
+                .unwrap()
+                .gamut_knee
+                .is_none()
         );
     }
 
@@ -3227,6 +3459,7 @@ mod tests {
             body: None,
         };
         let with_tone = |matrix, srgb| Develop {
+            gamut_knee: None,
             matrix,
             srgb,
             tone: Some(toned),

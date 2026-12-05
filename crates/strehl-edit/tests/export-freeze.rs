@@ -330,6 +330,16 @@ fn cases() -> Vec<(String, Vec<u8>)> {
 
 /// Recorded at 61effa01b. AVIF fixtures are one 64x64 superblock, so the
 /// encoder's tile count (thread-dependent) cannot change them.
+///
+/// Changed deliberately by the specular-subject plan's GT3 (2026-12-05),
+/// recorded again for those cases only: every SDR Display P3 and Rec.2020
+/// export (developed in their own primaries instead of converted from the
+/// sRGB view, so colour outside sRGB survives; of the neutral
+/// display-referred fixture only the 16-bit TIFF and PNG changed, as
+/// rounding of the skipped sRGB round trip would), and the placed
+/// fixtures' sRGB exports (the gamut knee replaces the clip for their
+/// out-of-gamut samples). Scene and display-referred sRGB exports are
+/// unchanged.
 const FROZEN: &[(&str, &str)] = &[
     (
         "scene-neutral-Srgb-Tiff-false",
@@ -353,19 +363,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-neutral-DisplayP3-Tiff-false",
-        "ee9df65c677f1b8fbce14e63e59802a57e1cf573d62ae5411831d8b538564322",
+        "8cf5c51002ae3939de438b2b669661f224eaefed1ef7fd59d7a1c1f98622f392",
     ),
     (
         "scene-neutral-DisplayP3-Png-false",
-        "1b49a84ae1d01f845cfec54cd5efe9b182151883e25b12bca8acbc461754b71d",
+        "a45983100568308b8fc8bab085f809a9cbe97224774b42a28c68b4489d2f1504",
     ),
     (
         "scene-neutral-DisplayP3-Jpeg-false",
-        "a546812385a72c7056bff550dd544db42a3f20b15a9e9aae578798860a6e8efe",
+        "d9160c9a9a53955ed6bd944c0df7f6a409d5c5893e490e4e22b406fd56b49e2b",
     ),
     (
         "scene-neutral-DisplayP3-Avif-false",
-        "1e6735625b673d3688bf07dbd4d8168bce4fc27260cee076029732aad2d99953",
+        "dd7bde552c8b0db9dfad3a9bbf75e027ddce4f6eceec0173403cad739cf3205f",
     ),
     (
         "scene-neutral-DisplayP3-Avif-true",
@@ -373,19 +383,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-neutral-Rec2020-Tiff-false",
-        "ec14782d282485e65424cbb90ee3a9cee3548312c6adfb60eefd109f13304a6b",
+        "166abfb332880b1eeab418ab338703db38beec62b375e4ea7d905e80ad3ad94f",
     ),
     (
         "scene-neutral-Rec2020-Png-false",
-        "f80aa68c08aaa905cce90d2f700867d08f670843175351a56e733df3377bd19e",
+        "4fbace35c0fa59bb4999b857bef76ece95d7978d6598b3ceb324f360fccb4eac",
     ),
     (
         "scene-neutral-Rec2020-Jpeg-false",
-        "c0fac5ea07a2c525f5f18c921cd17ee0135fab9fb13c3714ea33a07a36529ebc",
+        "5d2588f3983c058a806edfedcaa6f18924cd6f19cb232fe15776b7443eb400b5",
     ),
     (
         "scene-neutral-Rec2020-Avif-false",
-        "52d526ec66889f54372c3e5044cffb11ee1313633e2dabc2f137c9dfdf859d10",
+        "0badc43b22cbc3a97da65c723ff102a5197a3a3a5e5f062d66dd6b629776113c",
     ),
     (
         "scene-neutral-Rec2020-Avif-true",
@@ -413,19 +423,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-edited-DisplayP3-Tiff-false",
-        "7b263f74f67c45c0dacac3e79a4c48c08f9a99c4f49c3a69460dd7f92b7fe97c",
+        "ce9ae22b44cfe0d0fcca341aa50b6b2bbb6c746c7c1bd9449810830b1debf813",
     ),
     (
         "scene-edited-DisplayP3-Png-false",
-        "e06412bdee060dd002188250b37ff2bda38c95a2062e8bdbf88e356b62406be5",
+        "b1a060cd2ef92cf27dc13e843823f9d7a8f406756a7740ef6fbd1d0cceb1c14c",
     ),
     (
         "scene-edited-DisplayP3-Jpeg-false",
-        "16edaf1195eb4ff9643c200b3ca3e2a858e8df13ad93b93c885146c45e7e415f",
+        "bfe345d3d6ced9d3bf475290003cc9d6715c176b8d7ef40f9208bc10ae140d21",
     ),
     (
         "scene-edited-DisplayP3-Avif-false",
-        "72ef62f6ea2999b2d09fb975e15e4acacff66f9d4042b361a4839b25982a29c0",
+        "86613c88fd1e33e8df097b368450e28c6fa3f07394ab2d2e53718b9f14170915",
     ),
     (
         "scene-edited-DisplayP3-Avif-true",
@@ -433,19 +443,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-edited-Rec2020-Tiff-false",
-        "a01219445fe85772a0229b81c96b3a48b96aa5619f0cae4b70c4c16ef305edd6",
+        "e016b86066e49f91c178d7e1176efa1e2a3d784925c37688311a2a89d9461f4d",
     ),
     (
         "scene-edited-Rec2020-Png-false",
-        "db2f5b62354676c0395a1d4fa1e012b55e5a6a4cac960240d2ce979b8cd6b44e",
+        "bc0abc9d630516cf3629c68244046e8085159a821f1049d43cdc8f45739355a2",
     ),
     (
         "scene-edited-Rec2020-Jpeg-false",
-        "f138972284d6b4bb8324072a3f6ab7df6c8f8b79e6d2bfbfb0dd32dfc7232f83",
+        "c6ca7e5d19af9affac9bc40879ab42480e16c44d9555abccc9c6b42eaa492fc6",
     ),
     (
         "scene-edited-Rec2020-Avif-false",
-        "b93e2f68adc44f45c968b3718305dc4afd71dc5be29a35280c00bfd68d8b65e6",
+        "d85ef71738e5371a56def6c61e5ebd5518df4acecbda53c85b4268302db8aff3",
     ),
     (
         "scene-edited-Rec2020-Avif-true",
@@ -453,19 +463,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-Srgb-Tiff-false",
-        "5483d7b2e13a2b0c166dda0fc107978acd1d07d5d8082ff3a69451040977f727",
+        "3f8d9d08fc44bcf835567f8851d6a69bac3d49c8673252fc627b6bbdfe8a9f98",
     ),
     (
         "placed-neutral-Srgb-Png-false",
-        "17fcc27da6bce74418a431d08aeb2cdebe620eb29789e14b805859459d3d422c",
+        "8e7ab64b40d4eacd1b68e35a88c807256a1da93031fb1535c8aeee73f16b3575",
     ),
     (
         "placed-neutral-Srgb-Jpeg-false",
-        "ecf1fb36d9ef9be4811106e07c2bbd6d7eb9abf95e2cead2829bd7ef290de454",
+        "d7636f32eacdc938731cb81bcdc603367fb6ae79c70ed69d3955d47d02b68235",
     ),
     (
         "placed-neutral-Srgb-Avif-false",
-        "ad8c56f0e06e71817a817ffb8d0fb630198876ff23bd9618dfcdd282f9266075",
+        "2c20d4fb2d277d496166c71abf726ca7917493e7043e190a4b2d80bb9c722ad6",
     ),
     (
         "placed-neutral-Srgb-Avif-true",
@@ -473,19 +483,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-DisplayP3-Tiff-false",
-        "5a6ce451b50825e3c354ec069ffb8af74afa89e9d39c5ff742b7290529c138b9",
+        "3040f334dbacd8e5e4a1ce54a72af9be65c07193d6dc46db58551801ce45a05d",
     ),
     (
         "placed-neutral-DisplayP3-Png-false",
-        "b063b02c6c52e9236551a63fda79842542c463e213b0f93c3e4b725b92249117",
+        "2f066d1913a59e1e91107978fde24885cd53e37b517b42f147cc3f2bdac1f46b",
     ),
     (
         "placed-neutral-DisplayP3-Jpeg-false",
-        "56b2a12ab6a8f3d093d9ee07a70f1285c67dc3c8f53a97e979546b3ead5084b4",
+        "58adfa41825b8bca936e4cd8dcbe82118640a9da79b0fc7775c39e0025a18af3",
     ),
     (
         "placed-neutral-DisplayP3-Avif-false",
-        "e41c4ca0a30f3ad81788f451f95a18bfd11373e24cf5fa90985449c01522b99a",
+        "9f61830f5ebb298427f4768b483f6913b433da4787d9e0d26d5f14f187274227",
     ),
     (
         "placed-neutral-DisplayP3-Avif-true",
@@ -493,19 +503,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-Rec2020-Tiff-false",
-        "cc88f976d7531a976b049884e2a821b22926f55c4b89facfba0d04a2ec8d8a43",
+        "e24c672c4a1f0b2f9885107db799ee96e9a5e5a9e997cde96746ebc9964a04a0",
     ),
     (
         "placed-neutral-Rec2020-Png-false",
-        "26fbed15f10988defe93ba5fe99450ffcd50f7e357ec35d554d9b815d3cd170f",
+        "2531ad8d00c169f3e3fb55d9ef1d41d4c9b5292733f961ea59fdfaf144a001cd",
     ),
     (
         "placed-neutral-Rec2020-Jpeg-false",
-        "dfb0817c82440f42a3ba1c9532d00ebffa2b77ddd010ef0f2ef9961dae97f3b7",
+        "5e28128c32dd5ff335d7f752f6386790800bb75e97fa8aeb717c8976e1dd9d90",
     ),
     (
         "placed-neutral-Rec2020-Avif-false",
-        "06d5c871b1f42ff2b8f4d8061d4593b7dc5ca74ae5470dbda8073b94a45ec700",
+        "f343f22e841502aa543f74ae0f0a6f7eb63757117c787845c8bb92e8495eefa9",
     ),
     (
         "placed-neutral-Rec2020-Avif-true",
@@ -513,19 +523,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-Srgb-Tiff-false",
-        "e73122d0c9593cdce747b439791fe9f6149177469e7d9d938b00c39cff62d319",
+        "080a2e98764b4a80c16f581f11b3a1ea3bfc909788f592a6ac88b1463b4a3b6e",
     ),
     (
         "placed-edited-Srgb-Png-false",
-        "3cbaf2c3d479ec263ef3737976006cdebd6199bb3f8743044bc8001b0a9271f9",
+        "8a92163ebc11bd664b7f9a855e11b391ae9eb0e438b0c63875b18586b5680f66",
     ),
     (
         "placed-edited-Srgb-Jpeg-false",
-        "1bcc388c20a7007d215785663b9436c085eaae9c5a79a5cb0403430a53ea11da",
+        "42ddef3bce3db6dcf9084e63dc6f96b3d878461d449b4180fd47d98bdb8f2268",
     ),
     (
         "placed-edited-Srgb-Avif-false",
-        "bc39a59a2e27652c1eba174e211650fca6078b9d46920b75fd794628867461fa",
+        "2fa2aedc9e13f194cb98076940231702824c2f54b4c79fb19fa777e49de07bf2",
     ),
     (
         "placed-edited-Srgb-Avif-true",
@@ -533,19 +543,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-DisplayP3-Tiff-false",
-        "f1bfa2948a6fbe10c3b14271306ffaf23d06a66fe285cfe5b1757d94c019f83a",
+        "cb089a4f027ee867c5a65daf07d254bbab1913fd1bdf5d6a9d6156c186069408",
     ),
     (
         "placed-edited-DisplayP3-Png-false",
-        "07c5c2f51c92780459cafa7cf14ca9a5ab1c75ee76f659e604d8b517a1b36a93",
+        "d217e01280e4f38c89946a0cd0479799c1b5de2b9cab860e0d3174f6d5d7541a",
     ),
     (
         "placed-edited-DisplayP3-Jpeg-false",
-        "cc76c39dde56300739acf6c504aea94bf73e8a8412b38cf05093da2afff3e0c7",
+        "1617c53dbc019a20110bdbb4fa3ff75fbc0bd1a8ea3d7b88b9c1ff08ebad2bcb",
     ),
     (
         "placed-edited-DisplayP3-Avif-false",
-        "1f94e5ec6a55015b06e266d847b11d8c1ad6592a3cca1fdb42bed5a27ffb149d",
+        "00c65b75f75ffb87539395796bde3dad4c9cb32789cf7cba44e1036bdd9d987b",
     ),
     (
         "placed-edited-DisplayP3-Avif-true",
@@ -553,19 +563,19 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-Rec2020-Tiff-false",
-        "a03bb64d80f9fab9ebd4394f2b312ec710273380c7c9dd3485cf7cbfd6128d27",
+        "951ddefb98ba2b6dfcd9f099d5118beab7d48021e5a08d0cb571f1a51601886e",
     ),
     (
         "placed-edited-Rec2020-Png-false",
-        "d9e2f6fa272756fd46fd0a4a4c2e89ed09aef7f1bf9bb27fd71cad521e1d8b86",
+        "60a54f3281436f07203beead84d844741465440bb6dfb55b5c88d82467738817",
     ),
     (
         "placed-edited-Rec2020-Jpeg-false",
-        "310596f2a7453cba4f97d44a1e2dedd7f99eb638b5f077fb70939bb2a4f83ccb",
+        "3dac38113e08bd1d56bbc9a94d50d3c8428e93f7f2655d387291db9a0345240a",
     ),
     (
         "placed-edited-Rec2020-Avif-false",
-        "2b8d90528a5d3b36faa736c82c35dcdfd613c0502f2c5edb4b3338a2fdac7aa5",
+        "429cf025d013168cdc26ba9e7c5d4e2a22293aaa9b3321d5d3fa518951ace763",
     ),
     (
         "placed-edited-Rec2020-Avif-true",
@@ -589,11 +599,11 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "display-neutral-DisplayP3-Tiff-false",
-        "ee9df65c677f1b8fbce14e63e59802a57e1cf573d62ae5411831d8b538564322",
+        "f1f6763f2f07200bb9de832ed964896a071e2d7d9a19fb83492b0393ca24b695",
     ),
     (
         "display-neutral-DisplayP3-Png-false",
-        "1b49a84ae1d01f845cfec54cd5efe9b182151883e25b12bca8acbc461754b71d",
+        "967e1fd6af9a674039c07c4ef22f976e6cdc386f1be50f8384ecc36dfce6d34c",
     ),
     (
         "display-neutral-DisplayP3-Jpeg-false",
@@ -605,11 +615,11 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "display-neutral-Rec2020-Tiff-false",
-        "ec14782d282485e65424cbb90ee3a9cee3548312c6adfb60eefd109f13304a6b",
+        "70c4480690c596fe64ad26bcb05da6f67e4ee4b282e24a4722901dec20273973",
     ),
     (
         "display-neutral-Rec2020-Png-false",
-        "f80aa68c08aaa905cce90d2f700867d08f670843175351a56e733df3377bd19e",
+        "5ecd2ddb672a68b4a7d337d647cf928b6758dea754abee7af9a7bce7f37d732b",
     ),
     (
         "display-neutral-Rec2020-Jpeg-false",
@@ -637,35 +647,35 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "display-edited-DisplayP3-Tiff-false",
-        "9047bf705644daf40517c524b48621ef8726f618ea79234c9d2b9dfa00e7dc85",
+        "b14f9e0c6569bf9099c1ed9fa6d1a75b7dec6cf00a081157823bb7f9cc2a02de",
     ),
     (
         "display-edited-DisplayP3-Png-false",
-        "66370696f56899a1f89561601cce23d7b89daece11ce0993ff4de2d0fa6a7840",
+        "75e815c7e107ff2e4365cccbde87cb937312e805e34cb459289e04ab062fba71",
     ),
     (
         "display-edited-DisplayP3-Jpeg-false",
-        "19f11d144570e8bdacf9a79dc7deff0147fbaf50181272af337317ee12d7f842",
+        "314aecd0b01f345c5e789ea9b6b77a7dcc2484cfecb3641d3e49cc204b598cf8",
     ),
     (
         "display-edited-DisplayP3-Avif-false",
-        "468cdd97ccc161f5cd16a371b819f5404df090fd9cb0ac8a3e37f6864af56883",
+        "b2b7b3c903836d3599589a06fe4914831fc8af43d1fce401730780359bd74155",
     ),
     (
         "display-edited-Rec2020-Tiff-false",
-        "9d22fa1ab5b11a5f2bef5ebb7a2d1bc71d93e87bda05bdc9bd20df9154379f8e",
+        "614acf138af30ffdbded631c98320b486d3d2413cb61e6f0a6f43b2404752392",
     ),
     (
         "display-edited-Rec2020-Png-false",
-        "dd51e7bbd434bef8971d227349800ca107682de1147c6ceae18071bbdb3a607e",
+        "438793aa5084fc7df571d3d52ba892eaec3146ed73980a41b3df5fc6f4c5229a",
     ),
     (
         "display-edited-Rec2020-Jpeg-false",
-        "750624b94f45e7c4ef00e31dce4a11b5a796c88f1d18d6482a8b71d55529487b",
+        "ffbb4411d86bc47607a9065aad3bb9a5c0d39089f00bb35d49d64e4d905cc023",
     ),
     (
         "display-edited-Rec2020-Avif-false",
-        "073196295dbfdc847c415698671dcae3a2d66c92dd17e32543332720f25bde73",
+        "3e2bf7ac1bc90f84cf7c2616b842db95174d1df263e620ee7eda0ff0546a6000",
     ),
     (
         "coverage-Tiff",

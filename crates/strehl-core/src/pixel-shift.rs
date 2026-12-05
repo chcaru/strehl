@@ -243,6 +243,12 @@ pub struct Fit {
     pub structure: f64,
     /// Member flux over member 1's (exposure gain).
     pub gain: f64,
+    /// Standard error of `offset + residual` on its worse axis, px: the
+    /// residual variance through the inverse normal matrix, divided by the
+    /// attenuation like `residual`, and inflated by the overlap of the luma
+    /// windows the positions read (`2 BLOCK / step` per axis), which makes
+    /// neighbouring positions far from independent. Infinite when unmeasured.
+    pub se: f64,
 }
 
 struct Normal {
@@ -476,6 +482,7 @@ fn fit_member(
         residual: [f64::NAN; 2],
         structure: 0.0,
         gain: 1.0,
+        se: f64::INFINITY,
     };
     // Raw Gauss-Newton steps move the integer read position; the remainder is
     // judged only once the position has converged, because before that the
@@ -519,11 +526,15 @@ fn fit_member(
     let grad_noise = var_e / (4.0 * BLOCK as f64);
     let lx = 1.0 - grad_noise / (a[0] / a[8]).max(f64::MIN_POSITIVE);
     let ly = 1.0 - grad_noise / (a[2] / a[8]).max(f64::MIN_POSITIVE);
+    let overlap = (2 * BLOCK) as f64 / step.max(1) as f64;
+    let se_x = (var_e * a[2] / det).sqrt() / lx.max(0.05);
+    let se_y = (var_e * a[0] / det).sqrt() / ly.max(0.05);
     Fit {
         offset: o,
         residual: [-d[0] / lx.max(0.05), -d[1] / ly.max(0.05)],
         structure: lx.min(ly).clamp(0.0, 1.0),
         gain: a[5] / a[6].max(f64::MIN_POSITIVE),
+        se: overlap * se_x.max(se_y),
     }
 }
 
@@ -1253,6 +1264,43 @@ mod tests {
             black: 512.0,
             white: 15360.0,
         })
+    }
+
+    /// GH1: a fit's standard error grows in proportion to the member's
+    /// noise (here about four times for four times the noise), stays well
+    /// under the fallback's 0.15 photosite on a textured member at modest
+    /// noise, and is infinite when nothing was measured.
+    #[test]
+    fn the_standard_error_follows_the_noise() {
+        let se_at = |sd: f32| {
+            let (mut data, active) = group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0; 4]);
+            let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+            for v in data[1].iter_mut() {
+                seed ^= seed << 13;
+                seed ^= seed >> 7;
+                seed ^= seed << 17;
+                let u = (seed >> 40) as f32 / (1u64 << 24) as f32 - 0.5;
+                *v = (f32::from(*v) + u * 12f32.sqrt() * sd).round() as u16;
+            }
+            let v = views(&data, active);
+            let fit = register(&v[0], &v[1], 2, 2);
+            assert!(fit.structure > 0.8, "sd {sd}: structure {}", fit.structure);
+            fit.se
+        };
+        let (lo, hi) = (se_at(10.0), se_at(40.0));
+        assert!(lo.is_finite() && lo < 0.05, "se at sd 10: {lo}");
+        assert!((2.5..6.0).contains(&(hi / lo)), "se {lo} -> {hi}");
+        let (data, active) = group([(0, 0); 4], [1.0; 4]);
+        let mut flat = data[0].clone();
+        flat.fill(512);
+        let mut v = views(&data, active);
+        v[1].data = &flat;
+        let fit = register(&v[0], &v[1], 2, 2);
+        assert!(
+            !(fit.structure > 0.8) || fit.se.is_infinite() || fit.se > 0.15,
+            "{}",
+            fit.se
+        );
     }
 
     /// `witness_without_ptc` (the per-row form) gives every field of

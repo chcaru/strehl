@@ -267,6 +267,140 @@ impl OpticalRestore {
     }
 }
 
+/// The tiles the restoration measured its response on, and what it did
+/// with glints (`event=optical-restore ... tiles= planned= hot= glints=`;
+/// specular-subject plan GU1). Older engines omit them.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct RestoreTiles {
+    pub used: usize,
+    pub planned: usize,
+    /// Planned tiles left out for being near clipping.
+    pub hot: usize,
+    /// `Some(true)`: glints were split off and carried around the filter;
+    /// `Some(false)`: kept out by the highlight guard.
+    pub glints_carried: Option<bool>,
+}
+
+impl RestoreTiles {
+    fn parse<'a>(field: &impl Fn(&str) -> Option<&'a str>) -> Option<Self> {
+        let count = |name: &str| field(name)?.parse::<usize>().ok();
+        let (used, planned, hot) = (count("tiles")?, count("planned")?, count("hot")?);
+        (used <= planned && hot <= planned).then(|| Self {
+            used,
+            planned,
+            hot,
+            glints_carried: match field("glints") {
+                Some("carried") => Some(true),
+                Some("guarded") => Some(false),
+                _ => None,
+            },
+        })
+    }
+
+    /// For example `36 of 200 tiles measured (164 near clipping) · glints
+    /// carried around the filter`.
+    pub(crate) fn fact(&self) -> String {
+        let mut line = format!("{} of {} tiles measured", self.used, self.planned);
+        if self.hot > 0 {
+            line.push_str(&format!(" ({} near clipping)", self.hot));
+        }
+        match self.glints_carried {
+            Some(true) => line.push_str(" \u{b7} glints carried around the filter"),
+            Some(false) => line.push_str(" \u{b7} glints held out by the highlight guard"),
+            None => {}
+        }
+        line
+    }
+}
+
+/// The in-focus alignment's census (`event=alignment-census`; plan GU1):
+/// span-4 medians of the in-focus solve and of the ordinary map, px, and
+/// which map the render used.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct AlignmentCensus {
+    pub span4: Option<f32>,
+    pub ordinary_span4: Option<f32>,
+    pub score: f32,
+    pub ordinary_score: f32,
+    pub infocus_chosen: bool,
+}
+
+impl AlignmentCensus {
+    fn parse<'a>(field: &impl Fn(&str) -> Option<&'a str>) -> Option<Self> {
+        let number = |name: &str| {
+            field(name)
+                .and_then(|v| v.parse::<f32>().ok())
+                .filter(|v| v.is_finite())
+        };
+        // `na`: a span with no tiles.
+        let span = |name: &str| match field(name)? {
+            "na" => Some(None),
+            v => v.parse::<f32>().ok().filter(|v| v.is_finite()).map(Some),
+        };
+        Some(Self {
+            span4: span("span4")?,
+            ordinary_span4: span("ordinary_span4")?,
+            score: number("score")?,
+            ordinary_score: number("ordinary_score")?,
+            infocus_chosen: match field("chosen")? {
+                "infocus" => true,
+                "ordinary" => false,
+                _ => return None,
+            },
+        })
+    }
+
+    /// For example `In-focus census 0.26 px (ordinary map 0.42 px) · in-focus
+    /// map chosen`.
+    pub(crate) fn fact(&self) -> String {
+        let px = |v: Option<f32>| v.map_or("not measured".into(), |v| format!("{v:.2} px"));
+        format!(
+            "In-focus census {} (ordinary map {}) \u{b7} {} map chosen",
+            px(self.span4),
+            px(self.ordinary_span4),
+            if self.infocus_chosen {
+                "in-focus"
+            } else {
+                "ordinary"
+            }
+        )
+    }
+}
+
+/// The SDR photograph's gamut knee (plan GT3/GU1,
+/// `event=gamut-knee share=<0..1> limit=<distance>`): the share of output
+/// samples the knee compressed and the picture's limit. Written by an
+/// engine whose photograph uses the knee; none does yet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct GamutKneeUse {
+    pub share: f32,
+    pub limit: f32,
+}
+
+impl GamutKneeUse {
+    fn parse<'a>(field: &impl Fn(&str) -> Option<&'a str>) -> Option<Self> {
+        let number = |name: &str| {
+            field(name)
+                .and_then(|v| v.parse::<f32>().ok())
+                .filter(|v| v.is_finite())
+        };
+        let (share, limit) = (number("share")?, number("limit")?);
+        ((0.0..=1.0).contains(&share) && limit >= 0.0).then_some(Self { share, limit })
+    }
+
+    /// For example `0.84 % of samples brought into sRGB by the knee (limit 1.42)`.
+    pub(crate) fn fact(&self) -> String {
+        if self.share == 0.0 {
+            return "Every sample inside sRGB; the knee changed nothing".into();
+        }
+        format!(
+            "{:.2} % of samples brought into sRGB by the knee (limit {:.2})",
+            self.share * 100.0,
+            self.limit
+        )
+    }
+}
+
 /// Whether a capture's highlight groups reached the picture
 /// (`event=highlights`; capture calibration spec 5.7 point 6).
 #[derive(Clone, Debug, PartialEq)]
@@ -276,6 +410,11 @@ pub(crate) struct HighlightUse {
     pub used: usize,
     /// Why the first unused plane was not.
     pub reason: Option<String>,
+    /// With a plane left unfused, whether the fused planes raised the white
+    /// ceiling for the whole picture (`Some(true)`, `ceiling=raised`) or it
+    /// was held at the clip (`Some(false)`, `ceiling=held`). Older engines
+    /// omit it.
+    pub ceiling_raised: Option<bool>,
 }
 
 impl HighlightUse {
@@ -286,16 +425,31 @@ impl HighlightUse {
             planes,
             used,
             reason: field("reason").map(|r| r.replace('-', " ").chars().take(160).collect()),
+            ceiling_raised: match field("ceiling") {
+                Some("raised") => Some(true),
+                Some("held") => Some(false),
+                _ => None,
+            },
         })
     }
 
-    /// The check's line: "Used on 151 of 151 planes", or with the reason.
+    /// The check's line: "Used on 151 of 151 planes", or with the reason and
+    /// what the white ceiling did.
     pub(crate) fn fact(&self) -> String {
-        let head = format!("Used on {} of {} planes", self.used, self.planes);
-        match (&self.reason, self.used < self.planes) {
-            (Some(r), true) => format!("{head}; plane not fused: {r}"),
-            _ => head,
+        let mut line = format!("Used on {} of {} planes", self.used, self.planes);
+        if let (Some(r), true) = (&self.reason, self.used < self.planes) {
+            line.push_str(&format!("; plane not fused: {r}"));
         }
+        match self.ceiling_raised {
+            Some(true) => line.push_str(
+                "; the fused planes raised the white ceiling, so an unfused plane's clipped \
+                 glints may render coloured",
+            ),
+            Some(false) => line
+                .push_str("; the white ceiling was held at the clip, so unfused glints stay white"),
+            None => {}
+        }
+        line
     }
 
     /// Every plane with a highlight group used it.
@@ -429,6 +583,12 @@ pub struct PipelineProgress {
     pub tone: Option<String>,
     /// What the optical restoration did (`event=optical-restore`).
     pub(crate) optical_restore: Option<OpticalRestore>,
+    /// Its tiles and glints, from the same line (newer engines only).
+    pub(crate) restore_tiles: Option<RestoreTiles>,
+    /// The in-focus alignment's census (`event=alignment-census`).
+    pub(crate) alignment_census: Option<AlignmentCensus>,
+    /// The photograph's gamut knee (`event=gamut-knee`).
+    pub(crate) gamut_knee: Option<GamutKneeUse>,
     /// Whether the highlight groups were used (`event=highlights`).
     pub(crate) highlights: Option<HighlightUse>,
     /// Whether the lateral-colour refinement went into the render, and the
@@ -985,6 +1145,19 @@ impl PipelineProgress {
         if field("event") == Some("optical-restore") {
             if let Some(report) = OpticalRestore::parse(&field) {
                 self.optical_restore = Some(report);
+                self.restore_tiles = RestoreTiles::parse(&field);
+            }
+            return;
+        }
+        if field("event") == Some("alignment-census") {
+            if let Some(census) = AlignmentCensus::parse(&field) {
+                self.alignment_census = Some(census);
+            }
+            return;
+        }
+        if field("event") == Some("gamut-knee") {
+            if let Some(knee) = GamutKneeUse::parse(&field) {
+                self.gamut_knee = Some(knee);
             }
             return;
         }
@@ -1749,6 +1922,104 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
         assert!(
             matches!(progress.optical_restore, Some(OpticalRestore::Off { .. })),
             "an incomplete report is ignored"
+        );
+    }
+
+    /// Plan GU1: the restoration's tiles and glints, the in-focus census and
+    /// the highlight ceiling; an older engine's lines still read as before.
+    #[test]
+    fn the_specular_subject_checks_are_read_and_older_lines_still_work() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740 \
+             tiles=36 planned=200 hot=164 glints=carried\n",
+        );
+        assert_eq!(
+            progress.optical_restore,
+            Some(OpticalRestore::Measured { cutoff: 0.740 })
+        );
+        let tiles = progress.restore_tiles.unwrap();
+        assert_eq!(
+            tiles.fact(),
+            "36 of 200 tiles measured (164 near clipping) \u{b7} glints carried around the filter"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.740 \
+             tiles=200 planned=200 hot=0 glints=guarded\n",
+        );
+        assert_eq!(
+            progress.restore_tiles.unwrap().fact(),
+            "200 of 200 tiles measured \u{b7} glints held out by the highlight guard"
+        );
+        // An older engine: no tiles, and none are kept from a previous line.
+        progress.ingest("STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.700\n");
+        assert_eq!(
+            progress.optical_restore,
+            Some(OpticalRestore::Measured { cutoff: 0.700 })
+        );
+        assert_eq!(progress.restore_tiles, None);
+
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=alignment-census span4=0.264 ordinary_span4=0.421 \
+             score=0.500 ordinary_score=0.610 chosen=infocus\n",
+        );
+        assert_eq!(
+            progress.alignment_census.unwrap().fact(),
+            "In-focus census 0.26 px (ordinary map 0.42 px) \u{b7} in-focus map chosen"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=alignment-census span4=na ordinary_span4=0.432 \
+             score=0.700 ordinary_score=0.610 chosen=ordinary\n",
+        );
+        assert_eq!(
+            progress.alignment_census.unwrap().fact(),
+            "In-focus census not measured (ordinary map 0.43 px) \u{b7} ordinary map chosen"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=alignment-census span4=0.2 ordinary_span4=0.4 \
+             score=0.5 ordinary_score=0.6 chosen=maybe\n",
+        );
+        assert!(
+            !progress.alignment_census.unwrap().infocus_chosen,
+            "a malformed census is ignored"
+        );
+
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=182 used=181 ceiling=raised \
+             reason=ratio-refused\n",
+        );
+        let h = progress.highlights.clone().unwrap();
+        assert_eq!(h.ceiling_raised, Some(true));
+        assert_eq!(
+            h.fact(),
+            "Used on 181 of 182 planes; plane not fused: ratio refused; the fused planes raised \
+             the white ceiling, so an unfused plane's clipped glints may render coloured"
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=highlights planes=182 used=181 ceiling=held \
+             reason=ratio-refused\n",
+        );
+        assert!(
+            progress
+                .highlights
+                .as_ref()
+                .unwrap()
+                .fact()
+                .ends_with("held at the clip, so unfused glints stay white")
+        );
+        progress.ingest("STREHL_UI_PROGRESS event=highlights planes=151 used=151\n");
+        assert_eq!(progress.highlights.as_ref().unwrap().ceiling_raised, None);
+
+        progress.ingest("STREHL_UI_PROGRESS event=gamut-knee share=0.0084 limit=1.42\n");
+        assert_eq!(
+            progress.gamut_knee.unwrap().fact(),
+            "0.84 % of samples brought into sRGB by the knee (limit 1.42)"
+        );
+        progress.ingest("STREHL_UI_PROGRESS event=gamut-knee share=2 limit=1.42\n");
+        assert_eq!(
+            progress.gamut_knee.unwrap().share,
+            0.0084,
+            "a share over 1 is ignored"
         );
     }
 

@@ -311,7 +311,7 @@ fn amount_endpoints_and_linear_mix_keep_complete_branches_and_edit_order() {
             .unwrap()
             .map(crate::image::srgb_encode)
             != encoded;
-        saw_baseline |= image.display_sample(scene, uv, &edits) != encoded;
+        saw_baseline |= image.display_sample(scene, uv, &edits, &image.srgb_knee()) != encoded;
         saw_encoded_difference |=
             std::array::from_fn::<_, 3, _>(|c| baseline[c] * (1. - 0.37) + encoded[c] * 0.37)
                 != mixed;

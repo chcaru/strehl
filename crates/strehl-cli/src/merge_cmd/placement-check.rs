@@ -62,11 +62,53 @@
 //!   placement composed with a translation); the render is untouched. Under
 //!   `self` the frame must read `(dx, dy)`; under `on` the plant adds to
 //!   whatever the frame already reads.
+//! - `STREHL_PLACEMENT_CHECK_GLINTS=exclude` (default `keep`): a tile is not
+//!   registered when the merged result or the gathered frame reaches
+//!   [`GLINT_LEVEL`] of the pin anywhere within [`GLINT_MARGIN`] px of it. A
+//!   glint is the lamp's image: it moves through focus on its own and, once
+//!   fused (GH1), carries 8 to 40 times the body's contrast into a tile's
+//!   fit. Clipped and fused glints both reach the level, so the excluded
+//!   tiles are the same whether or not highlight fusion ran there.
 use super::*;
 use strehl_core::align::{Cx, Similarity};
 
 pub(super) const ENV: &str = "STREHL_PLACEMENT_CHECK";
 pub(super) const PLANT_ENV: &str = "STREHL_PLACEMENT_CHECK_PLANT";
+pub(super) const GLINT_ENV: &str = "STREHL_PLACEMENT_CHECK_GLINTS";
+/// Near clipping: this fraction of the pin (white less black).
+const GLINT_LEVEL: f32 = 0.75;
+/// Reach of the band-pass (three coarse sigmas), plane px.
+const GLINT_MARGIN: usize = 9;
+
+fn exclude_glints() -> Result<bool> {
+    match std::env::var(GLINT_ENV).ok().as_deref().map(str::trim) {
+        None | Some("") | Some("keep") => Ok(false),
+        Some("exclude") => Ok(true),
+        Some(other) => anyhow::bail!("{GLINT_ENV}={other:?} is not keep or exclude"),
+    }
+}
+
+/// Per tile: does `luma` reach `level` within `GLINT_MARGIN` of it?
+fn glint_tiles(
+    luma: &[f32],
+    w: usize,
+    h: usize,
+    origins: &[(usize, usize)],
+    level: f32,
+) -> Vec<bool> {
+    origins
+        .par_iter()
+        .map(|&(x0, y0)| {
+            let (xa, ya) = (
+                x0.saturating_sub(GLINT_MARGIN),
+                y0.saturating_sub(GLINT_MARGIN),
+            );
+            let xb = (x0 + TILE + GLINT_MARGIN).min(w);
+            let yb = (y0 + TILE + GLINT_MARGIN).min(h);
+            (ya..yb).any(|y| luma[y * w + xa..y * w + xb].iter().any(|v| *v >= level))
+        })
+        .collect()
+}
 
 /// Tile side, plane px.
 const TILE: usize = 64;
@@ -667,10 +709,13 @@ pub(super) struct Inputs<'a> {
 pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>) -> Result<()> {
     let m = mode()?;
     let plants = plants()?;
+    let glints = exclude_glints()?;
     if m == Mode::Off {
         ensure!(plants.is_empty(), "{PLANT_ENV} is set but {ENV} is off");
+        ensure!(!glints, "{GLINT_ENV} is set but {ENV} is off");
         return Ok(());
     }
+    let glint_level = GLINT_LEVEL * (inp.levels.white - inp.levels.black);
     if ca_refine::preview_active() {
         return Ok(());
     }
@@ -693,13 +738,19 @@ pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>
         .map(|(a, b)| 0.5 * (a + b))
         .collect();
     let merged_bp = band_pass(&merged_luma, w, h);
-    drop(merged_luma);
     let origins = tile_origins(w, h);
+    let merged_glint = if glints {
+        glint_tiles(&merged_luma, w, h, &origins, glint_level)
+    } else {
+        vec![false; origins.len()]
+    };
+    drop(merged_luma);
     let merged_energy: Vec<f64> = origins
         .iter()
         .map(|&(x, y)| tile_energy(&merged_bp, w, x, y))
         .collect();
     let structured: Vec<bool> = merged_energy.iter().map(|e| *e > 0.0).collect();
+    let glint_excluded = std::sync::atomic::AtomicUsize::new(0);
     let frames = inp.paths.len();
     let indexed: Vec<usize> = (0..frames).collect();
     let per = chunk(frames, inp.domain, inp.frame_bytes);
@@ -756,6 +807,11 @@ pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>
                     continue;
                 }
                 let bp = band_pass(&luma, w, h);
+                let frame_glint = if glints {
+                    glint_tiles(&luma, w, h, &origins, glint_level)
+                } else {
+                    vec![false; origins.len()]
+                };
                 let reference = own_bp.as_deref().unwrap_or(&merged_bp);
                 let e: Vec<f64> = origins
                     .iter()
@@ -766,6 +822,10 @@ pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>
                     .enumerate()
                     .map(|(t, &(x, y))| {
                         if !structured[t] || e[t] < CANDIDATE * merged_energy[t] {
+                            return None;
+                        }
+                        if merged_glint[t] || frame_glint[t] {
+                            glint_excluded.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                             return None;
                         }
                         register_tile(reference, &bp, w, h, x, y).map(|fit| Record {
@@ -956,6 +1016,10 @@ pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>
             "used": used.len(),
             "rejected_in_focus": rejected,
             "near_focus_used": near.len(),
+            "glints": if glints { "exclude" } else { "keep" },
+            "glint_level_dn": if glints { Some(glint_level) } else { None },
+            "glint_tiles_merged": merged_glint.iter().filter(|g| **g).count(),
+            "glint_frame_tiles_excluded": glint_excluded.load(std::sync::atomic::Ordering::Relaxed),
         },
         "summary": {
             "frames": frames,
@@ -1028,6 +1092,15 @@ pub(super) fn run_if_requested(source: &impl PyramidFrameSource, inp: Inputs<'_>
         near.len(),
         overall_near.rms
     );
+    if glints {
+        eprintln!(
+            "                  glints excluded ({GLINT_ENV}=exclude, {glint_level:.0} DN): {} of {} \
+             merged tiles, {} frame tiles",
+            merged_glint.iter().filter(|g| **g).count(),
+            origins.len(),
+            glint_excluded.load(std::sync::atomic::Ordering::Relaxed)
+        );
+    }
     for &(k, dx, dy) in &plants {
         let (s, n) = (&scores[k], &scores_near[k]);
         eprintln!(
@@ -1520,6 +1593,23 @@ mod tests {
                 assert!(g0 > -0.1, "width {width} frame {k}: response {g0}");
             }
         }
+    }
+
+    /// A glint excludes the tiles within the band-pass's reach of it and no
+    /// other; a sample just under the level excludes nothing.
+    #[test]
+    fn placement_check_glints_exclude_only_their_reach() {
+        let (w, h) = (256, 192);
+        let origins = tile_origins(w, h);
+        let mut luma = vec![10.0f32; w * h];
+        let (gx, gy) = (origins[0].0 + TILE + GLINT_MARGIN - 1, origins[0].1 + 5);
+        luma[gy * w + gx] = 100.0;
+        let g = glint_tiles(&luma, w, h, &origins, 100.0);
+        let hit: Vec<usize> = (0..origins.len()).filter(|&t| g[t]).collect();
+        // Inside tile 1, and within the margin of tile 0.
+        assert_eq!(hit, vec![0, 1], "{origins:?}");
+        let none = glint_tiles(&luma, w, h, &origins, 100.5);
+        assert!(none.iter().all(|g| !g));
     }
 
     #[test]

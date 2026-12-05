@@ -348,6 +348,7 @@ impl StrehlApp {
             hdr_available: self.editor.viewport.hdr_available(loaded.image.origin),
             hdr_display: self.editor.viewport.hdr_active(loaded.image.origin),
             display: self.develop_display_lines(),
+            ground_status: self.editor.ground_status(),
         };
         let canvas = &self.editor.develop;
         let panel = &mut self.edit_pane.develop.panel;

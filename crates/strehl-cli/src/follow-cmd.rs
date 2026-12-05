@@ -129,6 +129,7 @@ fn check_plane(
     noise: &mut Option<strehl_core::noise::NoiseModel>,
     journal: Option<&crate::pixel_shift_cmd::GroupJournal>,
     ladder: Option<&mut crate::align_cmd::LiveLadder>,
+    surveys: Option<&mut crate::align_cmd::infocus::journal::LiveSurveys>,
     subject: Option<&mut SubjectState>,
 ) -> Value {
     let started = Instant::now();
@@ -170,6 +171,13 @@ fn check_plane(
                 out["align_seconds"] = json!(t.elapsed().as_secs_f64());
             }
             Err(e) => out["align_error"] = json!(format!("{e:#}")),
+        }
+    }
+    // And its in-focus survey (GA), into the journal the render reads.
+    if let Some(surveys) = surveys {
+        let t = Instant::now();
+        if surveys.push(&g.files[0].path, first) {
+            out["survey_seconds"] = json!(t.elapsed().as_secs_f64());
         }
     }
     if frames.len() == 4 {
@@ -332,6 +340,11 @@ pub fn run(args: &FollowArgs) -> Result<()> {
     let groups_journal = crate::pixel_shift_cmd::GroupJournal::open(&args.dir)?;
     // And its alignment pairs (`STREHL_EDGE_JOURNAL`, `STREHL_FOLLOW_ALIGN_MB`).
     let mut ladder = crate::align_cmd::LiveLadder::open(&args.dir)?;
+    // And the in-focus surveys (GA), when the render will solve on them.
+    let mut surveys = crate::align_cmd::infocus::journal::LiveSurveys::open(&args.dir)?;
+    if surveys.is_some() {
+        println!("in-focus survey : measured as planes arrive (survey journal)");
+    }
     println!(
         "alignment pairs : {}",
         if ladder.is_some() {
@@ -397,6 +410,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                     &mut noise,
                     groups_journal.as_ref(),
                     None,
+                    None,
                     subject.as_mut(),
                 );
                 v["group_verdict"] = v["verdict"].clone();
@@ -425,6 +439,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                 &mut noise,
                 groups_journal.as_ref(),
                 ladder.as_mut(),
+                surveys.as_mut(),
                 subject.as_mut(),
             );
             if forced.contains(&g.plane) && forced_done.insert(g.plane) {

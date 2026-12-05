@@ -2939,7 +2939,7 @@ impl BandMerge {
     /// would otherwise apply on top of weights it did not compute.
     pub fn set_guide(&mut self, guide: std::sync::Arc<DepthGuide>, frame: f32) {
         assert!(
-            self.cfg.select == SelectMode::SoftPower && !self.cfg.ensemble,
+            self.cfg.select == SelectMode::SoftPower && (guide.is_prior() || !self.cfg.ensemble),
             "depth-guided fusion needs soft selection with the ensemble gate off"
         );
         assert!(frame.is_finite());
@@ -3505,6 +3505,15 @@ impl BandMerge {
             );
             #[cfg(feature = "native-sensor-transfer")]
             native_sensor_transfer::band(self, k, averaged, frame_beta, lv, ws.var.level(k), sq, w);
+            // The surface prior (`DepthGuide::into_prior`): the election's own
+            // weights, times this frame's closeness to the measured surface.
+            // An averaged level's zero weights stay zero (a plain mean).
+            if let Some((guide, frame)) = &self.guide
+                && guide.is_prior()
+                && !averaged
+            {
+                guide.multiply(k, *frame, w);
+            }
             if let Some(observer) = observer {
                 let observed_variance = ws.var.level(k);
                 #[cfg(feature = "spatial-noise-floor")]

@@ -163,6 +163,234 @@ const MARGIN: usize = 4;
 const SIDE: usize = TP + 2 * MARGIN;
 const MAX_TILES: usize = 200;
 const MIN_TILES: usize = 8;
+
+/// `STREHL_RESTORE_TILES` (specular-subject plan GR2; default `whole`): which
+/// in-focus tiles measure the system's response. `whole` refuses a tile with
+/// any merged sample over [`CLIP_FRACTION`] in it, as before. `capped` also
+/// takes a tile whose samples over it, in any of its four images (the two
+/// half-stacks and the two reference frames) or the merge, dilated by
+/// [`CAPPED_GUARD`], cover at most [`CAPPED_SHARE`] of it: each masked sample
+/// is replaced by its plane's median over the rest, in every image alike, so
+/// the halves and the references lose the same glints. On the green scarab
+/// 162 to 170 of 200 tiles held a glint and the fit fell back to another
+/// stack's stored cutoffs.
+pub(super) const TILES_ENV: &str = "STREHL_RESTORE_TILES";
+/// Plane px the near-clip mask is grown by.
+const CAPPED_GUARD: usize = 4;
+/// Largest masked share of a tile `capped` takes.
+const CAPPED_SHARE: f64 = 0.05;
+
+/// `STREHL_RESTORE_GLINTS` (specular-subject plan GR1; default `carry` since
+/// 2026-12-05): how the filter treats glints. `guard` keeps the unrestored
+/// value within about ten photosites of a pinned merged sample, as before.
+/// `carry` removes the guard and, per channel in the square-root domain,
+/// filters only `min(root, cap)` and adds the excess back unfiltered, `cap`
+/// the root of [`BODY_CAP`] times the local body level (the median of the
+/// channel over [`BODY_BLOCK`] px blocks, the largest of each block's 3 x 3
+/// neighbourhood, interpolated). A glint then cannot ring its surround: the
+/// filter sees a plateau at most `sqrt(BODY_CAP)` over the body, not the
+/// glint's 8 to 40 times full scale; the body under and around it, which the
+/// guard left unrestored, is restored. On the green scarab (2026-12-05,
+/// record `experiments/specular-subject-impl-2026-12-04/`) at cap 4: detail
+/// far from glints 2.80 times the unrestored against the guard's 2.10, glint
+/// cores changed 7.4 % (guard 37.5 %), 13.5 % of the samples 3 to 8 px
+/// outside glints darkened by half (guard 20.0 %).
+pub(super) const GLINTS_ENV: &str = "STREHL_RESTORE_GLINTS";
+/// Side of the blocks the local body level is the median of, master px.
+const BODY_BLOCK: usize = 32;
+/// The carried layer starts at this multiple of the local body level (8 and
+/// 2.5 measured too: 8 darkens as many samples beside glints as the guard,
+/// 2.5 leaves bright body texture unrestored).
+const BODY_CAP: f32 = 4.0;
+
+/// Experiment: `STREHL_RESTORE_GLINTS_CAP=k` sets [`BODY_CAP`] (1 to 64).
+pub(super) const GLINTS_CAP_ENV: &str = "STREHL_RESTORE_GLINTS_CAP";
+
+fn body_cap() -> Result<f32> {
+    match std::env::var(GLINTS_CAP_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(BODY_CAP),
+        Err(e) => Err(e).context(GLINTS_CAP_ENV),
+        Ok(v) => {
+            let k: f32 = v
+                .trim()
+                .parse()
+                .with_context(|| format!("{GLINTS_CAP_ENV}={v:?}"))?;
+            ensure!(
+                (1.0..=64.0).contains(&k),
+                "{GLINTS_CAP_ENV} must be 1 to 64"
+            );
+            Ok(k)
+        }
+    }
+}
+
+fn glints_carried() -> Result<bool> {
+    match std::env::var(GLINTS_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(e) => Err(e).context(GLINTS_ENV),
+        Ok(v) => match v.trim() {
+            "guard" | "off" => Ok(false),
+            "" | "carry" | "on" => Ok(true),
+            other => anyhow::bail!("{GLINTS_ENV}={other:?} is not guard or carry"),
+        },
+    }
+}
+
+/// The local body level of a `w x h` channel: per [`BODY_BLOCK`] block its
+/// median, then the largest over each block's 3 x 3 neighbourhood (so a
+/// block at the subject's edge takes the subject's level, not the
+/// ground's). Returns the block grid and its size.
+fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, usize) {
+    let (bw, bh) = (w.div_ceil(BODY_BLOCK), h.div_ceil(BODY_BLOCK));
+    let med: Vec<f32> = (0..bw * bh)
+        .into_par_iter()
+        .map(|b| {
+            let (bx, by) = (b % bw * BODY_BLOCK, b / bw * BODY_BLOCK);
+            let mut v: Vec<f32> = (by..(by + BODY_BLOCK).min(h))
+                .flat_map(|y| {
+                    x[y * w + bx..y * w + (bx + BODY_BLOCK).min(w)]
+                        .iter()
+                        .copied()
+                })
+                .filter(|v| v.is_finite())
+                .collect();
+            if v.is_empty() {
+                return 0.0;
+            }
+            let k = v.len() / 2;
+            *v.select_nth_unstable_by(k, f32::total_cmp).1
+        })
+        .collect();
+    let grown = (0..bw * bh)
+        .map(|b| {
+            let (bx, by) = ((b % bw) as isize, (b / bw) as isize);
+            let mut m = f32::NEG_INFINITY;
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    let (x, y) = (bx + dx, by + dy);
+                    if x >= 0 && y >= 0 && x < bw as isize && y < bh as isize {
+                        m = m.max(med[y as usize * bw + x as usize]);
+                    }
+                }
+            }
+            m
+        })
+        .collect();
+    (grown, bw, bh)
+}
+
+/// Bilinear read of the block grid at pixel `(x, y)` (block centres at
+/// `BODY_BLOCK / 2`).
+#[inline]
+fn body_at(g: &[f32], bw: usize, bh: usize, x: usize, y: usize) -> f32 {
+    let half = BODY_BLOCK as f32 / 2.0;
+    let fx = ((x as f32 + 0.5 - half) / BODY_BLOCK as f32).clamp(0.0, (bw - 1) as f32);
+    let fy = ((y as f32 + 0.5 - half) / BODY_BLOCK as f32).clamp(0.0, (bh - 1) as f32);
+    let (x0, y0) = (fx as usize, fy as usize);
+    let (x1, y1) = ((x0 + 1).min(bw - 1), (y0 + 1).min(bh - 1));
+    let (tx, ty) = (fx - x0 as f32, fy - y0 as f32);
+    let top = g[y0 * bw + x0] + (g[y0 * bw + x1] - g[y0 * bw + x0]) * tx;
+    let bottom = g[y1 * bw + x0] + (g[y1 * bw + x1] - g[y1 * bw + x0]) * tx;
+    top + (bottom - top) * ty
+}
+
+/// GR1's split of one channel's square-root samples: `(filtered part,
+/// carried excess)`, the first `min(root, cap)`.
+fn split_glints(
+    x: &[f32],
+    root: &[f32],
+    w: usize,
+    h: usize,
+    off: f32,
+    times: f32,
+) -> (Vec<f32>, Vec<f32>) {
+    let (g, bw, bh) = body_blocks(x, w, h);
+    let mut d = vec![0f32; w * h];
+    let mut s = vec![0f32; w * h];
+    d.par_chunks_mut(w)
+        .zip(s.par_chunks_mut(w))
+        .enumerate()
+        .for_each(|(y, (dl, sl))| {
+            for xx in 0..w {
+                let body = body_at(&g, bw, bh, xx, y).max(off);
+                let cap = (times * body + off).sqrt();
+                let r = root[y * w + xx];
+                dl[xx] = r.min(cap);
+                sl[xx] = (r - cap).max(0.0);
+            }
+        });
+    (d, s)
+}
+
+fn tiles_capped() -> Result<bool> {
+    match std::env::var(TILES_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(e) => Err(e).context(TILES_ENV),
+        Ok(v) => match v.trim() {
+            "" | "whole" => Ok(false),
+            "capped" => Ok(true),
+            other => anyhow::bail!("{TILES_ENV}={other:?} is not whole or capped"),
+        },
+    }
+}
+
+/// The near-clip mask of a tile's `SIDE x SIDE` images, grown by
+/// [`CAPPED_GUARD`]; `None` when it covers more than [`CAPPED_SHARE`].
+fn capped_mask(images: &[&[Vec<f32>]], clip: f32) -> Option<Vec<bool>> {
+    let mut hot = vec![false; SIDE * SIDE];
+    for planes in images {
+        for p in planes.iter() {
+            for (h, v) in hot.iter_mut().zip(p) {
+                *h |= *v > clip;
+            }
+        }
+    }
+    let r = CAPPED_GUARD;
+    let mut grown = vec![false; SIDE * SIDE];
+    for y in 0..SIDE {
+        for x in 0..SIDE {
+            if hot[y * SIDE + x] {
+                for yy in y.saturating_sub(r)..(y + r + 1).min(SIDE) {
+                    for xx in x.saturating_sub(r)..(x + r + 1).min(SIDE) {
+                        grown[yy * SIDE + xx] = true;
+                    }
+                }
+            }
+        }
+    }
+    let share = grown.iter().filter(|&&m| m).count() as f64 / (SIDE * SIDE) as f64;
+    (share <= CAPPED_SHARE).then_some(grown)
+}
+
+/// `planes` with the masked samples replaced by each plane's median of the
+/// unmasked ones.
+fn masked<'a>(planes: &'a [Vec<f32>], mask: Option<&[bool]>) -> std::borrow::Cow<'a, [Vec<f32>]> {
+    let Some(mask) = mask else {
+        return std::borrow::Cow::Borrowed(planes);
+    };
+    let out: Vec<Vec<f32>> = planes
+        .iter()
+        .map(|p| {
+            let mut rest: Vec<f32> = p
+                .iter()
+                .zip(mask)
+                .filter(|(_, m)| !**m)
+                .map(|(v, _)| *v)
+                .collect();
+            let fill = if rest.is_empty() {
+                0.0
+            } else {
+                let k = rest.len() / 2;
+                *rest.select_nth_unstable_by(k, f32::total_cmp).1
+            };
+            p.iter()
+                .zip(mask)
+                .map(|(v, m)| if *m { fill } else { *v })
+                .collect()
+        })
+        .collect();
+    std::borrow::Cow::Owned(out)
+}
 /// Kernel radius cap and truncation tolerance (gain units).
 const MAX_RADIUS: usize = 32;
 const TOLERANCE: f64 = 0.02;
@@ -1145,6 +1373,11 @@ pub(super) fn restore(
     // the same order as adding tile by tile.
     let (mut no_ref, mut hot) = (0usize, 0usize);
     let mut usable: Vec<UsableTile<'_>> = Vec::new();
+    // Under `STREHL_RESTORE_TILES=capped`, each usable tile's mask (`None`:
+    // nothing masked).
+    let capped = tiles_capped()?;
+    let mut masks: Vec<Option<Vec<bool>>> = Vec::new();
+    let mut rescued = 0usize;
     // Experiment record (`STREHL_OPTICAL_RESTORE_DUMP`): every tile with its
     // reference frames, near clipping or not, measured on its own.
     let dumping = std::env::var_os(DUMP_ENV).is_some();
@@ -1159,26 +1392,53 @@ pub(super) fn restore(
             per_tile.push(((t, r0, r1), is_hot));
         }
         if is_hot {
-            hot += 1;
+            let mask = capped
+                .then(|| {
+                    let (a, b, m) = (
+                        crop(&ha, gw, t.x0, t.y0),
+                        crop(&hb, gw, t.x0, t.y0),
+                        crop(merged, gw, t.x0, t.y0),
+                    );
+                    capped_mask(&[&a, &b, &m, r0, r1], clip)
+                })
+                .flatten();
+            let Some(mask) = mask else {
+                hot += 1;
+                continue;
+            };
+            rescued += 1;
+            masks.push(Some(mask));
+            usable.push((t, r0, r1));
             continue;
         }
+        masks.push(None);
         usable.push((t, r0, r1));
     }
     let used = usable.len();
+    if capped {
+        eprintln!(
+            "optical restore : {rescued} tiles with glints kept for the response, their samples over \
+             {CLIP_FRACTION} of range (grown {CAPPED_GUARD} px, at most {:.0} % of a tile) replaced by \
+             each plane's median in all four images ({TILES_ENV}=capped)",
+            100.0 * CAPPED_SHARE
+        );
+    }
     let tile_dump: Vec<serde_json::Value> = if dumping {
         tile_records(&per_tile, &ha, &hb, merged, gw, norm)
     } else {
         Vec::new()
     };
     const BATCH: usize = 32;
-    for batch in usable.chunks(BATCH) {
+    for (batch, batch_masks) in usable.chunks(BATCH).zip(masks.chunks(BATCH)) {
         let terms: Vec<_> = batch
             .par_iter()
-            .map(|(t, r0, r1)| {
-                let a = tile_rgb(&crop(&ha, gw, t.x0, t.y0), norm);
-                let b = tile_rgb(&crop(&hb, gw, t.x0, t.y0), norm);
-                let ra = tile_rgb(r0, norm);
-                let rb = tile_rgb(r1, norm);
+            .zip(batch_masks.par_iter())
+            .map(|((t, r0, r1), mask)| {
+                let mask = mask.as_deref();
+                let a = tile_rgb(&masked(&crop(&ha, gw, t.x0, t.y0), mask), norm);
+                let b = tile_rgb(&masked(&crop(&hb, gw, t.x0, t.y0), mask), norm);
+                let ra = tile_rgb(&masked(r0, mask), norm);
+                let rb = tile_rgb(&masked(r1, mask), norm);
                 let own: Vec<_> = (0..3).map(|c| out[c].pair_terms(&a[c], &b[c])).collect();
                 let reference: Vec<_> =
                     (0..3).map(|c| refs[c].pair_terms(&ra[c], &rb[c])).collect();
@@ -1405,10 +1665,27 @@ pub(super) fn restore(
     let keep: Vec<f32> = soft.iter().map(|v| 1.0 - v.clamp(0.0, 1.0)).collect();
     let guarded = keep.iter().filter(|v| **v < 0.999).count() as f64 / keep.len() as f64;
     phase("highlight guard");
+    let carry = glints_carried()?;
+    let times = body_cap()?;
+    let mut carried = [0usize; 3];
     for c in 0..3 {
         let off = ROOT_OFFSET_DN * norm.scale(c);
         let x: Vec<f32> = rgb.par_chunks_exact(3).map(|p| p[c]).collect();
         let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
+        if carry {
+            // GR1: filter the capped layer, add the excess back; no guard.
+            let (capped, excess) = split_glints(&x, &root, mw, mh, off, times);
+            drop(root);
+            carried[c] = excess.par_iter().filter(|s| **s > 0.0).count();
+            let y = convolve(&capped, mw, mh, &kernels[c])?;
+            rgb.par_chunks_exact_mut(3)
+                .zip(y.par_iter().zip(excess.par_iter()))
+                .for_each(|(p, (y, s))| {
+                    p[c] = (y.max(0.0) + s).powi(2) - off;
+                });
+            phase("a channel's restoration (glints carried)");
+            continue;
+        }
         let y = convolve(&root, mw, mh, &kernels[c])?;
         rgb.par_chunks_exact_mut(3)
             .zip(y.par_iter().zip(x.par_iter()))
@@ -1419,6 +1696,17 @@ pub(super) fn restore(
                 p[c] = x + k * (restored - x);
             });
         phase("a channel's restoration");
+    }
+    if carry {
+        let n = (mw * mh) as f64;
+        eprintln!(
+            "                  glints carried around the filter ({GLINTS_ENV}=carry): no highlight \
+             guard; samples over {times} x the local body level ({BODY_BLOCK} px block medians) \
+             R/G/B {:.3}/{:.3}/{:.3} % of the frame",
+            100.0 * carried[0] as f64 / n,
+            100.0 * carried[1] as f64 / n,
+            100.0 * carried[2] as f64 / n
+        );
     }
     // The measured chroma filter, on the restored image: per colour
     // difference, the Wiener filter of the difference the restored halves
@@ -1559,6 +1847,13 @@ pub(super) fn restore(
     if let Some(line) = &chroma_line {
         eprintln!("{line}");
     }
+    // GU1: the tiles that measured the response, and how glints were kept
+    // out of the filter.
+    let event = format!(
+        "{event} tiles={used} planned={} hot={hot} glints={}",
+        st.tiles.len(),
+        if carry { "carried" } else { "guarded" }
+    );
     crate::ui_progress::optical_restore(&event, None);
     Ok(chroma_line.is_some())
 }
@@ -1726,6 +2021,97 @@ fn stand_in(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// GR1: with nothing over the cap the split is the identity (the filtered
+    /// part is the whole root, nothing carried); a glint is carried only
+    /// where it exceeds 8 times the body, and the two parts always add back
+    /// to the root exactly, so an identity filter returns the input.
+    #[test]
+    fn the_glint_split_carries_only_the_excess_and_adds_back() {
+        let (w, h) = (128usize, 96usize);
+        let off = 25.0f32;
+        let body: Vec<f32> = (0..w * h)
+            .map(|i| {
+                400.0 + 50.0 * ((i % w) as f32 * 0.3).sin() + 30.0 * ((i / w) as f32 * 0.2).cos()
+            })
+            .collect();
+        let root = |x: &[f32]| {
+            x.iter()
+                .map(|v| (v.max(0.0) + off).sqrt())
+                .collect::<Vec<_>>()
+        };
+        let (d, s) = split_glints(&body, &root(&body), w, h, off, BODY_CAP);
+        assert!(
+            s.iter().all(|v| *v == 0.0),
+            "a body under the cap carried something"
+        );
+        assert_eq!(d, root(&body));
+        let mut glint = body.clone();
+        for y in 40..44 {
+            for x in 60..64 {
+                glint[y * w + x] = 40.0 * 16000.0;
+            }
+        }
+        let r = root(&glint);
+        let (d, s) = split_glints(&glint, &r, w, h, off, BODY_CAP);
+        let carried: Vec<usize> = (0..w * h).filter(|&i| s[i] > 0.0).collect();
+        assert_eq!(carried.len(), 16, "only the glint is carried");
+        assert!(
+            carried
+                .iter()
+                .all(|&i| (40..44).contains(&(i / w)) && (60..64).contains(&(i % w)))
+        );
+        let cap = d[42 * w + 62];
+        assert!(
+            cap * cap < BODY_CAP * 520.0 + off && cap * cap > BODY_CAP * 300.0,
+            "cap {}",
+            cap * cap
+        );
+        for i in 0..w * h {
+            let back = (d[i] + s[i]).powi(2) - off;
+            assert!(
+                (back - glint[i]).abs() <= 1e-3 * glint[i].max(1.0),
+                "{i}: {back} vs {}",
+                glint[i]
+            );
+        }
+    }
+
+    /// GR2: one hot sample in one image masks a guard square in every
+    /// image alike; the masked samples take each plane's median of the rest;
+    /// too many hot samples refuse the tile; no mask borrows the planes.
+    #[test]
+    fn a_capped_tile_masks_the_same_samples_everywhere() {
+        let n = SIDE * SIDE;
+        let plane = |seed: f32| -> Vec<f32> { (0..n).map(|i| seed + (i % 7) as f32).collect() };
+        let a = vec![plane(10.0), plane(20.0)];
+        let mut b = vec![plane(10.0), plane(20.0)];
+        let (cx, cy) = (40usize, 50usize);
+        b[1][cy * SIDE + cx] = 1000.0;
+        let mask = capped_mask(&[&a, &b], 500.0).expect("one glint is a small share");
+        let side = 2 * CAPPED_GUARD + 1;
+        assert_eq!(mask.iter().filter(|&&m| m).count(), side * side);
+        assert!(mask[(cy + CAPPED_GUARD) * SIDE + cx - CAPPED_GUARD]);
+        assert!(!mask[(cy + CAPPED_GUARD + 1) * SIDE + cx]);
+        let ma = masked(&a, Some(&mask));
+        let mb = masked(&b, Some(&mask));
+        assert_eq!(
+            mb[1][cy * SIDE + cx],
+            ma[1][cy * SIDE + cx],
+            "same fill in both images"
+        );
+        assert!(ma[1][cy * SIDE + cx] >= 20.0 && ma[1][cy * SIDE + cx] <= 26.0);
+        assert_eq!(ma[0][0], a[0][0], "unmasked samples are kept");
+        assert!(matches!(masked(&a, None), std::borrow::Cow::Borrowed(_)));
+        let mut many = vec![plane(0.0)];
+        for i in (0..n).step_by(16) {
+            many[0][i] = 1000.0;
+        }
+        assert!(
+            capped_mask(&[&many], 500.0).is_none(),
+            "a tile full of glints is refused"
+        );
+    }
 
     #[test]
     fn restore_device_refuses_a_typo_and_keeps_its_values() {

@@ -256,18 +256,26 @@ pub enum BackdropKey {
     Light,
     /// A dark ground at or below the threshold, cleaned to black.
     Dark,
+    /// The measured ground key (the engine's GT1, carried into Develop): the
+    /// master's own luminance less `pedestal`, blurred and taken at its
+    /// maximum over a small disc, so a seta one pixel wide keeps the light
+    /// of its neighbourhood; at or below the threshold it is black. It reads
+    /// the master before placement and exposure, so it stays put while the
+    /// photograph is developed. `measure_ground_key` seeds it.
+    Ground,
 }
 
 fn is_light(key: &BackdropKey) -> bool {
     *key == BackdropKey::Light
 }
 
-/// Backdrop clean-up, keyed on the local light (post-placement luminance,
-/// a small mean). A light key replaces the ground at or above `threshold` by
-/// a smoothed ground built only from ground pixels; a dark key takes the
-/// ground at or below `threshold` to black. `softness` is the width, in
-/// stops, of the transition into the subject; 0 is a hard key. Pixels past
-/// the transition are left bit-identical.
+/// Backdrop clean-up. A light key replaces the ground at or above
+/// `threshold` by a smoothed ground built only from ground pixels; a dark key
+/// takes the ground at or below `threshold` to black. Both read the local
+/// light as post-placement luminance, a small mean. The ground key reads the
+/// master's luminance over `pedestal` instead (see [`BackdropKey::Ground`]).
+/// `softness` is the width, in stops, of the transition into the subject; 0
+/// is a hard key. Pixels past the transition are left bit-identical.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Backdrop {
@@ -277,11 +285,38 @@ pub struct Backdrop {
     pub key: BackdropKey,
     #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
     pub enabled: bool,
+    /// The ground key's pedestal: the background's median luminance in
+    /// master units, subtracted before keying. Zero, and omitted, for the
+    /// other keys.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub pedestal: f32,
 }
 
 impl Backdrop {
+    /// Lowest threshold of a light or dark key (post-placement units).
+    pub const MIN_THRESHOLD: f32 = 0.001;
+    /// Lowest threshold of the ground key, master units over its pedestal.
+    /// The scarab's measured key is 0.000488.
+    pub const MIN_GROUND_THRESHOLD: f32 = 1e-6;
+
     pub fn validate(&self) -> Result<()> {
-        bounded(self.threshold, 0.001, 16.0, "backdrop threshold")?;
+        if self.key == BackdropKey::Ground {
+            bounded(
+                self.threshold,
+                Self::MIN_GROUND_THRESHOLD,
+                16.0,
+                "ground key threshold",
+            )?;
+            bounded(self.pedestal, 0.0, 1.0, "ground key pedestal")?;
+        } else {
+            bounded(
+                self.threshold,
+                Self::MIN_THRESHOLD,
+                16.0,
+                "backdrop threshold",
+            )?;
+            ensure!(self.pedestal == 0.0, "only the ground key has a pedestal");
+        }
         bounded(self.softness, 0.0, 6.0, "backdrop softness")
     }
 
@@ -292,17 +327,17 @@ impl Backdrop {
         }
         if light <= 0.0 {
             // Black is dark ground, never light ground.
-            return if self.key == BackdropKey::Dark {
-                1.0
-            } else {
+            return if self.key == BackdropKey::Light {
                 0.0
+            } else {
+                1.0
             };
         }
         let stops = (light / self.threshold).log2();
         // Distance into the ground, in stops: positive inside it.
         let depth = match self.key {
             BackdropKey::Light => stops,
-            BackdropKey::Dark => -stops,
+            BackdropKey::Dark | BackdropKey::Ground => -stops,
         };
         if self.softness <= 0.0 {
             return if depth >= 0.0 { 1.0 } else { 0.0 };

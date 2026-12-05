@@ -73,6 +73,50 @@ pub const REPORT_ENV: &str = "STREHL_HIGHLIGHT_REPORT";
 /// highlight groups into its longest (survey N13, [`merge_ladder`]); `off`
 /// uses each plane's last highlight group alone, as before the ladder.
 pub const LADDER_ENV: &str = "STREHL_HIGHLIGHT_LADDER";
+/// `STREHL_HIGHLIGHT_SHIFT` (specular-subject plan GH1, default `refuse`):
+/// what a companion whose shift against its base group fails the structure
+/// test gets. `refuse` leaves the plane the base exposure alone, as before.
+/// `fallback` accepts the measured shift when its standard error is at most
+/// [`SHIFT_SE_MAX`] photosites, and otherwise fuses at zero shift (the rig
+/// holds a short group within about 0.1 photosite of its base group): a
+/// plane with pinned light is never left on the base exposure alone because
+/// its dark content could not register a frame 80 times shorter.
+pub const SHIFT_ENV: &str = "STREHL_HIGHLIGHT_SHIFT";
+/// Largest standard error, photosites, at which a shift that failed the
+/// structure test is still used under `STREHL_HIGHLIGHT_SHIFT=fallback`.
+pub const SHIFT_SE_MAX: f64 = 0.15;
+/// Largest such shift used, photosites; a larger one is fused at zero. On
+/// the green scarab of 2026-12-04 the 94 shifts that passed the structure
+/// test measured at most 0.456 (median 0.161), while four that failed it
+/// read 0.61 to 1.47 at standard errors of 0.03 to 0.12: a standard error
+/// assumes the model holds, which a structure near zero says it does not.
+pub const SHIFT_FALLBACK_MAX: f64 = 0.5;
+
+fn shift_fallback() -> bool {
+    static CHOICE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    // The fallback is the default since 2026-12-04 (rule 51 record:
+    // experiments/specular-subject-impl-2026-12-04/).
+    *CHOICE.get_or_init(|| match std::env::var(SHIFT_ENV) {
+        Err(_) => true,
+        Ok(v) => match v.trim() {
+            "refuse" | "off" => false,
+            "" | "fallback" | "on" => true,
+            other => {
+                eprintln!(
+                    "highlights      : {SHIFT_ENV}={other:?} is not refuse or fallback; falling back, the default"
+                );
+                true
+            }
+        },
+    })
+}
+
+/// Shifts taken by `STREHL_HIGHLIGHT_SHIFT=fallback`: by their standard
+/// error, and at zero.
+static SHIFT_FALLBACKS: [std::sync::atomic::AtomicUsize; 2] = [
+    std::sync::atomic::AtomicUsize::new(0),
+    std::sync::atomic::AtomicUsize::new(0),
+];
 
 fn ladder_enabled() -> Result<bool> {
     match std::env::var(LADDER_ENV) {
@@ -1546,6 +1590,30 @@ fn measure_shift(
         }
     }
     let fit = strehl_core::pixel_shift::register(&view(&a, anchor), &view(&c, companion), 2, 2);
+    if !(fit.structure > 0.8) && shift_fallback() {
+        use std::sync::atomic::Ordering;
+        let measured = [
+            fit.offset.0 as f64 + fit.residual[0],
+            fit.offset.1 as f64 + fit.residual[1],
+        ];
+        let usable = fit.se <= SHIFT_SE_MAX
+            && measured[0].hypot(measured[1]) <= SHIFT_FALLBACK_MAX
+            && measured.iter().all(|v| v.is_finite());
+        eprintln!(
+            "highlights      : {}: structure {:.2}, shift {:.3?} +- {:.3} photosites; {} ({SHIFT_ENV}=fallback)",
+            companion.path.display(),
+            fit.structure,
+            measured,
+            fit.se,
+            if usable {
+                "used"
+            } else {
+                "fused at zero shift"
+            }
+        );
+        SHIFT_FALLBACKS[usize::from(!usable)].fetch_add(1, Ordering::Relaxed);
+        return Ok(if usable { measured } else { [0.0, 0.0] });
+    }
     if !(fit.structure > 0.8) {
         return Err(format!(
             "its shift against the base group is unmeasurable (structure {:.2}, offset {:?}, \
@@ -3517,6 +3585,8 @@ struct Stats {
     /// decoder threads concurrently, so this is not wall time and can exceed
     /// the pass (P3b: 67.2 s beside a 43.8 s main pass).
     seconds: f64,
+    /// GH3's note about unfused planes under a raised ceiling was printed.
+    ceiling_noted: bool,
 }
 
 fn stats() -> &'static Mutex<Stats> {
@@ -3609,10 +3679,12 @@ pub(crate) fn report_use() {
     if planes == 0 {
         return;
     }
+    let raised = !s.refused.is_empty() && s.fused.values().any(|r| r.sites > 0 && r.ceiling > 1.0);
     crate::ui_progress::highlights(
         planes,
         s.fused.len(),
         s.refused.values().next().map(String::as_str),
+        raised.then(|| if ceiling_guarded() { "held" } else { "raised" }),
     );
 }
 
@@ -3663,6 +3735,20 @@ pub(crate) fn summary() -> Option<String> {
                 .unwrap_or_default()
         )
     };
+    let shift_note = {
+        use std::sync::atomic::Ordering;
+        let (by_se, zero) = (
+            SHIFT_FALLBACKS[0].load(Ordering::Relaxed),
+            SHIFT_FALLBACKS[1].load(Ordering::Relaxed),
+        );
+        if by_se + zero > 0 {
+            format!(
+                "; {by_se} shifts that failed the structure test used by their standard error, {zero} fused at zero shift ({SHIFT_ENV}=fallback)"
+            )
+        } else {
+            String::new()
+        }
+    };
     let hand: Vec<f64> = s
         .fused
         .values()
@@ -3679,7 +3765,7 @@ pub(crate) fn summary() -> Option<String> {
          sites replaced or blended ({pinned} with a pinned sample in their footprint, {unreplaced} \
          of those not fully replaced; {companion_pinned} near the companion's own pin); hand-over \
          {}; {:.1} s summed over the frames (prepared on the decoder threads at once: not wall \
-         time){}{ladder_note}",
+         time){}{ladder_note}{shift_note}",
         s.fused.len(),
         lone.0,
         lone.1,
@@ -3714,14 +3800,62 @@ pub(crate) fn summary() -> Option<String> {
 /// the smallest ratio of the frames that replaced sites (a site is
 /// neutralised only where the companion is pinned too). `None` without
 /// fused sites: the writer is exactly as before.
+///
+/// GH3 of the specular-subject plan: a plane left on the base exposure
+/// alone (its ratio refused) keeps its pinned samples at the base pin, which
+/// the raised ceiling no longer neutralises. The log says so whenever both
+/// hold; under [`CEILING_ENV`]`=guarded` the ceiling then stays at the base
+/// pin (no fused glint renders above it, and no pin renders coloured). A
+/// per-pixel ceiling (raised only where no unfused plane was pinned) needs
+/// the gather to mark those sites; it is not built, and no stack in hand
+/// leaves a pinned plane unfused under GH1.
 pub(crate) fn ceiling_factor() -> Option<f32> {
-    let s = stats().lock().unwrap_or_else(|e| e.into_inner());
-    s.fused
+    let mut s = stats().lock().unwrap_or_else(|e| e.into_inner());
+    let k = s
+        .fused
         .values()
         .filter(|r| r.sites > 0)
         .map(|r| r.ceiling as f32)
         .reduce(f32::min)
-        .filter(|k| k.is_finite() && *k > 1.0)
+        .filter(|k| k.is_finite() && *k > 1.0)?;
+    if s.refused.is_empty() {
+        return Some(k);
+    }
+    let guarded = ceiling_guarded();
+    if !s.ceiling_noted {
+        s.ceiling_noted = true;
+        eprintln!(
+            "highlights      : {} plane(s) left on the base exposure alone; {} ({CEILING_ENV}={})",
+            s.refused.len(),
+            if guarded {
+                "the develop ceiling stays at the base pin so their pins are neutralised"
+                    .to_string()
+            } else {
+                format!(
+                    "the develop ceiling is raised x{k:.1} for the fused planes, so a pin on those \
+                     planes is not neutralised and may render coloured"
+                )
+            },
+            if guarded { "guarded" } else { "image" }
+        );
+    }
+    (!guarded).then_some(k)
+}
+
+/// `STREHL_HIGHLIGHT_CEILING`: `image` (default) raises the develop ceiling
+/// for the whole picture by the smallest fused ratio; `guarded` keeps it at
+/// the base pin when any plane was left unfused (GH3).
+pub(crate) const CEILING_ENV: &str = "STREHL_HIGHLIGHT_CEILING";
+
+fn ceiling_guarded() -> bool {
+    match std::env::var(CEILING_ENV).as_deref().map(str::trim) {
+        Ok("guarded") => true,
+        Ok("") | Ok("image") | Err(_) => false,
+        Ok(other) => {
+            eprintln!("highlights      : {CEILING_ENV}={other:?} is not image or guarded; image");
+            false
+        }
+    }
 }
 
 /// One render pass's highlight account: cleared when it begins and when it

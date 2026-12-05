@@ -24,6 +24,23 @@ fn preset_lines_match_the_mockup() {
     assert_eq!(line("HDR"), "AVIF · Rec.2020 PQ · full size · 10-bit");
     assert_eq!(line("Print"), "TIFF 16-bit · Display P3 · full size");
     assert_eq!(line("Archive"), "Linear master and the develop recipe");
+    // GT3: a linear print TIFF says so.
+    let mut print = lib
+        .presets
+        .iter()
+        .find(|p| p.name == "Print")
+        .unwrap()
+        .output
+        .clone();
+    if let PresetOutput::Image(image) = &mut print {
+        image.settings.color_space = OutputColorSpace::Rec2020;
+        image.settings.linear = true;
+        image.settings.validate().unwrap();
+    }
+    assert_eq!(
+        preset_summary(&print),
+        "TIFF 16-bit · Rec.2020 linear · full size"
+    );
     let web = &lib.presets[0].output;
     assert_eq!(output_size(web, [7032, 4688]), [2560, 1707]);
     assert_eq!(human_bytes(estimate_bytes(web, [7032, 4688])), "1.7 MB");

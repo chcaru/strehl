@@ -60,6 +60,7 @@ fn recipe() -> DevelopmentRecipe {
             softness: 1.0,
             key: BackdropKey::Dark,
             enabled: true,
+            pedestal: 0.0,
         }),
         scale_bar: Some(ScaleBar {
             length_um: 1000.0,
@@ -108,6 +109,34 @@ fn rows_list_every_layer_top_first_with_the_mockup_details() {
         (LayerKind::DepthRepair, true)
     );
     assert!(rows.iter().filter(|r| r.movable).count() == 3);
+}
+
+#[test]
+fn the_measured_ground_key_reads_as_itself_and_hides_like_any_backdrop() {
+    let mut recipe = recipe();
+    recipe.backdrop = Some(Backdrop {
+        threshold: 0.000476,
+        softness: 1.0,
+        key: BackdropKey::Ground,
+        enabled: true,
+        pedestal: 0.000472,
+    });
+    let rows = layer_rows(&recipe, |_| false);
+    let row = rows.iter().find(|r| r.id == LayerId::Backdrop).unwrap();
+    assert_eq!(row.title, "Ground key");
+    assert_eq!(
+        row.detail,
+        "Measured · black to 0.048 % over the ground · soft edge"
+    );
+    let hidden = apply_layer_intent(&recipe, &LayerIntent::SetVisible(LayerId::Backdrop, false))
+        .unwrap()
+        .unwrap();
+    assert!(!hidden.backdrop.unwrap().enabled);
+    assert_eq!(hidden.backdrop.unwrap().pedestal, 0.000472);
+    let removed = apply_layer_intent(&recipe, &LayerIntent::Remove(LayerId::Backdrop))
+        .unwrap()
+        .unwrap();
+    assert_eq!(removed.backdrop, None);
 }
 
 #[test]

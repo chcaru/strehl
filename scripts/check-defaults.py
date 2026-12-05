@@ -164,9 +164,15 @@ REGISTRY: dict[str, Declared] = {
             "`calibrated` (2026-11-17, merge_cmd/fusion-calibrated.rs) folds the "
             "election, then the fusion, and writes the fusion's bands up to "
             "16 plane px brought to the election's amplitude over the "
-            "election's coarse remainder; anything else is an error. Refused "
-            "with the GPU fold, temporal energy, hard-max selection and the "
-            "estimator."
+            "election's coarse remainder; `prior` (specular-subject plan GS2, "
+            "2026-12-04) measures the same depth map and multiplies the "
+            "election's own weights by exp(-j^2 / 2 a^2), a the level's width "
+            "capped at 6 frames, keeping the ensemble gate; `surface` (GS1, "
+            "2026-12-05, merge_cmd/surface-depth.rs) is the prior on a depth map "
+            "from capped contrast energy with an uncertainty and a ground label, "
+            "exp(-j^2 / 2 (a^2 + u^2)); anything else is an "
+            "error. Refused with the GPU fold, temporal energy, hard-max "
+            "selection and the estimator."
         ),
         note=(
             "Opt-in: on the A7CR scarab it reads 0.53x the default's "
@@ -1628,6 +1634,357 @@ REGISTRY: dict[str, Declared] = {
             "rotation the dragonfly solve shows. A research arm; off is right "
             "because no arm has been shown to place frames better where the "
             "merge consumes them. Record: experiments/q2-rotation-2026-11-28/."
+        ),
+    ),
+    "STREHL_ALIGN_TILES": Declared(
+        kind='quality',
+        default='on (infocus: the in-focus solve, kept when it beats the ordinary map on a held-out census)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'align-infocus.rs enabled(): unset, empty, `infocus`, `in-focus` or '
+            '`on` -> true (default since 2026-12-04); `off` or `ladder` -> false; '
+            'anything else is an error. Off, align_cmd.rs load_or_solve_observed() '
+            'uses the ordinary key and sidecar exactly as before and '
+            'infocus::hash_into adds nothing. On, the ordinary map is solved or read '
+            'under its own key, then infocus::solve measures translations on '
+            'in-focus, glint-masked tiles (surveys read from the follower\'s journal '
+            'where it made them), solves an information-weighted track, and keeps '
+            'whichever of it and the ordinary map scores lower on a held-out census. '
+            'MEASURED: the build with it `off` writes the same bytes as the build '
+            'before the default.'
+        ),
+        note=(
+            'Specular-subject plan GA (2026-12-04). MEASURED: scarab census span 4 '
+            '0.26 px against 0.42, placement-check median frame rms 0.131 against '
+            '0.282; wing 0.144 against 0.184. Rule 51: costs a closing render (no '
+            'cached map) the tile pass; a later render reads the cached map and pays '
+            f'nothing. Record: experiments/specular-subject-impl-2026-12-04/README.md (section Performance)'
+        ),
+    ),
+    "STREHL_ALIGN_INFOCUS_FLOOR": Declared(
+        kind='control',
+        default='4 (a cell is content only when its survey energy is over 4 x the band\'s noise energy)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): a positive multiple of '
+            'noise_energy(), the band\'s analytic energy for unit noise (0.0566; '
+            'measured quiet cells read 0.0599 to 0.0602); anything else is an '
+            'error. Read only when STREHL_ALIGN_TILES is on, and hashed into the '
+            'in-focus sidecar key only then.'
+        ),
+        note=(
+            'Without it a cell of noise alone was "in focus" at its own best, and '
+            '92.6 % of the scarab\'s tiles were fitted only to fail significance '
+            '(tile fits 526 thread-seconds, 54 with the floor; census unchanged '
+            f'within 0.01 px). Record: experiments/specular-subject-impl-2026-12-04/README.md (section Performance)'
+        ),
+    ),
+    "STREHL_ALIGN_CAP": Declared(
+        kind='control',
+        default="unset (8 x the outlined subject's median, not below 0.02 of full scale)",
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): a fraction of full scale in (0, '
+            '1]; anything else is an error. Read only when STREHL_ALIGN_TILES is '
+            'on, and hashed into the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA: the level above which alignment samples are capped and glints '
+            'masked. Arms 0.08 and 0.25 measured worse than the subject rule on the '
+            'scarab.'
+        ),
+    ),
+    "STREHL_ALIGN_GLINTS": Declared(
+        kind='control',
+        default='mask (zero weight within 6 px of a capped sample)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): `mask` or `keep`; anything else is '
+            'an error. Read only when STREHL_ALIGN_TILES is on, and hashed into the '
+            'in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA arm: `keep` scored 0.726 px against 0.507 with the mask (scarab, '
+            'cap 0.25).'
+        ),
+    ),
+    "STREHL_ALIGN_INFOCUS": Declared(
+        kind='control',
+        default='0.3 (a cell is in focus at 0.3 of its best energy through focus)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): a fraction in (0, 1); anything '
+            'else is an error. Read only when STREHL_ALIGN_TILES is on, and hashed '
+            'into the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA tuning knob for the in-focus mask.'
+        ),
+    ),
+    "STREHL_ALIGN_INFOCUS_ROTATION": Declared(
+        kind='control',
+        default='zero (rotation held at zero in the in-focus track)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): `zero` or `free`; anything else is '
+            'an error. Read only when STREHL_ALIGN_TILES is on, and hashed into the '
+            'in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA: the rotation arm of the in-focus track (Q2 found no rotation to '
+            'fit).'
+        ),
+    ),
+    "STREHL_ALIGN_SCALE": Declared(
+        kind='control',
+        default="auto (Chebyshev degree 3 kept if its held-out score is within 5 % of the track's)",
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): `auto`, `track` or `poly`; '
+            'anything else is an error. Read only when STREHL_ALIGN_TILES is on, '
+            'and hashed into the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA: the scale model of the in-focus solve.'
+        ),
+    ),
+    "STREHL_ALIGN_CHOICE": Declared(
+        kind='control',
+        default='census (the lower held-out census score wins)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): `census`, `infocus` or `ladder`; '
+            'anything else is an error. Read only when STREHL_ALIGN_TILES is on, '
+            'and hashed into the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA: forces either map for comparisons.'
+        ),
+    ),
+    "STREHL_ALIGN_CENSUS_PLANT": Declared(
+        kind='diagnostic',
+        default='unset (no plant)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs tuning_from_env(): `frame:dx:dy` moves that frame of '
+            "the ordinary map in the census only, and reports the planted edges' "
+            'residuals. Read only when STREHL_ALIGN_TILES is on, and hashed into '
+            'the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA control: a 0.5 px plant on frame 60 reads back as -0.50 and +0.50 '
+            'px on its two edges (scarab).'
+        ),
+    ),
+    "STREHL_ALIGN_INFOCUS_REPORT": Declared(
+        kind='diagnostic',
+        default='unset (no report)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs write_report(): a directory receives '
+            'infocus-outcome.json, infocus-tiles.csv and infocus-tracks.csv; the '
+            'map is the same with or without it. Read only when STREHL_ALIGN_TILES '
+            'is on, and hashed into the in-focus sidecar key only then.'
+        ),
+        note=(
+            'GA research record.'
+        ),
+    ),
+    "STREHL_ALIGN_INFOCUS_STOP": Declared(
+        kind='diagnostic',
+        default='unset (the render continues)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'align-infocus.rs: set, `strehl stack` stops with an error after the '
+            'in-focus solve has printed its census. Read only when '
+            'STREHL_ALIGN_TILES is on, and hashed into the in-focus sidecar key '
+            'only then.'
+        ),
+        note=(
+            'GA research arm for alignment-only variants.'
+        ),
+    ),
+    "STREHL_HIGHLIGHT_SHIFT": Declared(
+        kind='quality',
+        default='fallback (a companion that fails the structure test is fused at its measured shift when trustworthy, else at zero)',
+        verified='measured',
+        backend='pyramid',
+        evidence=(
+            'highlight-fusion.rs shift_fallback(): unset, empty, `fallback` or `on` '
+            '-> true (default since 2026-12-04): a failed structure test takes the '
+            'measured shift when pixel_shift::Fit::se <= SHIFT_SE_MAX (0.15 '
+            'photosite) and it is at most SHIFT_FALLBACK_MAX (0.5 photosite), else '
+            'zero shift, and the summary counts both; `refuse` or `off` -> false and '
+            'measure_shift returns its error exactly as before; another value is '
+            'reported and falls back. MEASURED: `refuse` writes the same bytes as '
+            'the build before the default.'
+        ),
+        note=(
+            'Specular-subject plan GH1: planes whose dark content cannot register '
+            'an 80x shorter companion are fused instead of left unfused. MEASURED on '
+            'the green scarab: 182 of 182 planes fused against 94. Rule 51: the cost '
+            'is the fusion of the planes it adds, at or under the per-plane cost the '
+            f'default already paid. Record: experiments/specular-subject-impl-2026-12-04/README.md (section Performance)'
+        ),
+    ),
+    "STREHL_TONE_GROUND": Declared(
+        kind='quality',
+        default='on (key: a dark ground is keyed to exactly black on a toned render)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'tone-ground.rs enabled(): unset, empty, `key` or `on` -> true (default '
+            'since 2026-12-04); `off` -> false and apply_if_requested returns before '
+            'measuring anything; anything else is an error. On a toned render the '
+            'background is keyed to exactly black on the developed photograph '
+            '(image_out.rs write_demosaiced_with_master_coverage and write_rgb_full, '
+            'after development) when Key::measure finds a dark ground (median under '
+            '1/128 of display white, at least 10 % of the frame); otherwise it says '
+            'why and leaves the photograph alone. The linear master is never touched. '
+            'MEASURED: `off` writes the same bytes as the build before the default.'
+        ),
+        note=(
+            'Specular-subject plan GT1, a key measured from the picture: the capture '
+            'outline cuts off claws and setae (scarab) and is a region of interest '
+            'across the wing, so it cannot be a matte. The desktop\'s Develop and '
+            'export start from the linear master and do not carry the key yet (the '
+            'Develop backdrop "Clean to black" is the by-hand route). Never paired '
+            'with STREHL_TONE_BODY by default. Rule 51: about 0 s. Record: '
+            f'experiments/specular-subject-impl-2026-12-04/README.md (section Performance)'
+        ),
+    ),
+    "STREHL_RESTORE_TILES": Declared(
+        kind='control',
+        default='whole (a tile with any merged sample over 0.8 of range is refused, as before)',
+        verified='code',
+        backend='pyramid',
+        evidence=(
+            'optical-restore.rs tiles_capped(): unset, empty or `whole` -> false; '
+            'the masks are all None and masked() borrows each crop unchanged, so '
+            'the spectra see the same values; `capped` keeps a hot tile whose '
+            'near-clip mask (all four images and the merge, grown 4 px) covers at '
+            'most 5 %, the masked samples replaced by each plane\'s median in every '
+            'image alike; anything else is an error.'
+        ),
+        note=(
+            'Specular-subject plan GR2: on the green scarab 162 to 170 of 200 '
+            'restoration tiles held a glint and the fit fell back to another '
+            'stack\'s stored cutoffs. Record: '
+            'experiments/green-scarab-quality-2026-12-04/'
+        ),
+    ),
+    "STREHL_RESTORE_GLINTS": Declared(
+        kind='quality',
+        default='carry (since 2026-12-05; `guard` is the old behaviour)',
+        verified='measured',
+        backend='pyramid',
+        evidence=(
+            'optical-restore.rs glints_carried(): `guard` or `off` -> false and '
+            'the per-channel loop is the old one; unset, empty, `carry` or `on` (plan '
+            'GR1) splits each '
+            'channel\'s square-root samples at the root of 4 x the local body level '
+            '(32 px block medians, 3 x 3 maximum), filters the capped part, adds the '
+            'excess back and uses no guard; anything else is an error.'
+        ),
+        note=(
+            'Specular-subject plan GR1. Record: '
+            'experiments/specular-subject-impl-2026-12-04/README.md (third round)'
+        ),
+    ),
+    "STREHL_GAMUT_KNEE": Declared(
+        kind='quality',
+        default='on (since 2026-12-05; `off` is the grey blend alone, as before)',
+        verified='measured',
+        evidence=(
+            'image_out.rs gamut_knee_wanted(): unset, empty or `on` -> true; `off` -> false '
+            'and Develop::gamut_knee stays None, so develop_pixel runs gamut_map(v) as '
+            'before; with_gamut_knee() measures strehl_edit::lattice_limit (the desktop\'s '
+            'own limit) on toned pictures only; measurement renders keep their clamp.'
+        ),
+        note=(
+            'Specular-subject plan GT3, the engine half of the desktop\'s knee (record '
+            'gt2-gt3-gu.md): on the scarab\'s elytra clipped channels 13.7 % -> 0.3 %, '
+            'hue of the brightest 1 % within 0.23 degrees. Record: '
+            'experiments/specular-subject-impl-2026-12-04/README.md (third round)'
+        ),
+    ),
+    "STREHL_COLOUR_MATRIX": Declared(
+        kind='control',
+        default='daylight (the D65 matrix, as before)',
+        verified='code',
+        evidence=(
+            'strehl-raw lib.rs matrix_interpolated(): unset, empty or `daylight` -> false '
+            'and xyz_to_cam_rgb_with_source() is unchanged; `interpolate` returns '
+            'Frame::interpolated_matrix() (illuminant A and D65 in inverse colour '
+            'temperature at the as-shot white) when the decoder offers both.'
+        ),
+        note=(
+            'Survey Q44 / plan GT3. Off by default: which matrix is closer needs a colour '
+            'target under the rig\'s lamps. Record: '
+            'experiments/specular-subject-impl-2026-12-04/README.md (third round)'
+        ),
+    ),
+    "STREHL_FUSION_PRIOR_CAP": Declared(
+        kind='control',
+        default='6 (the surface prior\'s widest window, frames)',
+        verified='code',
+        backend='pyramid',
+        evidence=(
+            'merge_cmd/depth-guide.rs prior_cap(): unset -> PRIOR_CAP 6; a number 1 to 30 '
+            'otherwise; read only under STREHL_FUSION=prior or surface.'
+        ),
+        note='Experiment knob for GS2 (specular-subject plan).',
+    ),
+    "STREHL_RESTORE_GLINTS_CAP": Declared(
+        kind='control',
+        default='4 (the carried layer starts at 4 x the local body level)',
+        verified='code',
+        backend='pyramid',
+        evidence=(
+            'optical-restore.rs body_cap(): unset -> BODY_CAP 4; a number 1 to 64 '
+            'otherwise; read only when STREHL_RESTORE_GLINTS carries.'
+        ),
+        note='Experiment knob for GR1.',
+    ),
+    "STREHL_HIGHLIGHT_CEILING": Declared(
+        kind='control',
+        default='image (the develop ceiling raised by the smallest fused ratio, as before)',
+        verified='code',
+        evidence=(
+            'highlight-fusion.rs ceiling_factor(): unchanged unless a plane was left on '
+            'the base exposure, which is then logged; `guarded` keeps the ceiling at the '
+            'base pin in that case (plan GH3).'
+        ),
+        note=(
+            'Specular-subject plan GH3. No stack in hand leaves a pinned plane '
+            'unfused under GH1. Record: '
+            'experiments/specular-subject-impl-2026-12-04/README.md (third round)'
+        ),
+    ),
+    "STREHL_PLACEMENT_CHECK_GLINTS": Declared(
+        kind='control',
+        default='keep (every tile registered, as before)',
+        verified='code',
+        evidence=(
+            'placement-check.rs exclude_glints(): unset, empty or `keep` -> false; '
+            '`exclude` skips a tile when the merged result or the frame reaches 0.75 '
+            'of the pin within 9 px; an error unless STREHL_PLACEMENT_CHECK is on.'
+        ),
+        note=(
+            'Next-work item 1 (2026-12-05): GH1\'s placement rise was glints scored '
+            'as placement. Record: '
+            'experiments/specular-subject-impl-2026-12-04/README.md (third round)'
         ),
     ),
     "STREHL_GUIDE_ALIGN": Declared(

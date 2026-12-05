@@ -11,6 +11,9 @@ mod export;
 mod export_pipeline;
 #[path = "export-preview.rs"]
 mod export_preview;
+mod gamut;
+#[path = "ground-key.rs"]
+mod ground_key;
 mod icc;
 mod image;
 #[path = "learned-asset.rs"]
@@ -53,6 +56,11 @@ pub use export::{
     export_image_with_coverage,
 };
 pub use export_preview::{ExportPreview, render_export_preview};
+pub use gamut::{
+    GamutCensus, GamutKnee, KNEE_THRESHOLD, gamut_census, gamut_crops, gamut_lattice_step, hue_deg,
+    lattice_limit,
+};
+pub use ground_key::{GROUND_SOFT_STOPS, GroundKey, measure_ground_key};
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,
     save_linear_tiff, save_sdr_tiff,
@@ -61,9 +69,10 @@ pub use metadata::{CREATOR_TOOL, ExportDateTime, ExportMetadata};
 pub use neighbourhood::Neighbourhood;
 pub use recipe::{
     AdaptiveParameters, AdaptiveToneRange, Adjustments, Backdrop, BackdropKey, Crop,
-    DevelopmentRecipe, HdrSettings, Heal, MAX_HEALS, MAX_RECIPE_STROKE_POINTS,
-    MAX_SPATIAL_TREATMENTS, MAX_STROKE_POINTS, PreparedRecipe, PreparedShape, RegionAdjustment,
-    RegionShape, ScaleBar, ScaleBarCorner, ScaleBarStyle, SourceRange, SpatialTreatment,
+    DevelopmentRecipe, GLINT_BODY_CAP, GLINTS_RANGE, HdrSettings, Heal, MAX_HEALS,
+    MAX_RECIPE_STROKE_POINTS, MAX_SPATIAL_TREATMENTS, MAX_STROKE_POINTS, PreparedRecipe,
+    PreparedShape, RegionAdjustment, RegionShape, ScaleBar, ScaleBarCorner, ScaleBarStyle,
+    SourceRange, SpatialTreatment,
 };
 pub use resample::{Resize, ResizeFilter};
 pub use scalar_tiff::{ScalarImage, ScalarSamples, read_scalar_tiff};

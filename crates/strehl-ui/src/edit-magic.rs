@@ -328,7 +328,12 @@ fn segment(
                     let pixel = if scene {
                         image.developed_pixel_prepared(index, &prepared)
                     } else {
-                        image.display_pixel_prepared(index, &prepared)
+                        // A display-referred photograph has no gamut stage.
+                        image.display_pixel_prepared(
+                            index,
+                            &prepared,
+                            &strehl_edit::GamutKnee::IDENTITY,
+                        )
                     };
                     anyhow::ensure!(
                         pixel.iter().all(|v| v.is_finite()),

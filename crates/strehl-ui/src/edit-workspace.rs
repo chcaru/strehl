@@ -8,7 +8,9 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use strehl_edit::{Adjustments, DevelopmentRecipe, LinearImage, RegionAdjustment, RegionShape};
+use strehl_edit::{
+    Adjustments, DevelopmentRecipe, ImageOrigin, LinearImage, RegionAdjustment, RegionShape,
+};
 
 #[path = "edit-magic.rs"]
 mod magic;
@@ -141,6 +143,10 @@ pub(crate) struct EditorState {
     clip_task: Option<Task<ClipOverlay>>,
     /// The subject's scale calibration, set by the app for the overlay.
     pub(crate) um_per_px: Option<f64>,
+    /// "Measure the ground": the photograph it runs for and its worker.
+    ground: Option<(PathBuf, Task<strehl_edit::GroundKey>)>,
+    /// Why the last measurement found no ground key.
+    ground_refused: Option<String>,
 }
 
 impl EditorState {
@@ -435,14 +441,14 @@ impl EditorState {
             let recipe = match read_bounded(&sidecar, 2 * 1024 * 1024) {
                 Ok(bytes) => {
                     match serde_json::from_slice::<DevelopmentRecipe>(&bytes) {
-                        Ok(recipe) if recipe.validate().is_ok() => recipe,
+                        Ok(recipe) if recipe.validate().is_ok() => seed_ground_key(&image, recipe),
                         _ => {
                             warnings.push("The saved edit recipe could not be read. Original pixels are intact.".into());
                             fallback.clone()
                         }
                     }
                 }
-                Err(_) if !sidecar.exists() => fallback.clone(),
+                Err(_) if !sidecar.exists() => seed_ground_key(&image, fallback.clone()),
                 _ => {
                     warnings.push("The saved edit recipe is unavailable or exceeds 2 MiB.".into());
                     fallback
@@ -459,8 +465,63 @@ impl EditorState {
         }));
     }
 
+    /// Start measuring the ground key of the open photograph on a worker.
+    fn measure_ground(&mut self) -> anyhow::Result<()> {
+        let (Some(loaded), Some(path)) = (&self.loaded, &self.path) else {
+            anyhow::bail!("Open a completed photograph first");
+        };
+        if self.ground.is_some() {
+            return Ok(());
+        }
+        let image = Arc::clone(&loaded.image);
+        self.ground_refused = None;
+        self.ground = Some((
+            path.clone(),
+            spawn_task("strehl-ground-key", move |_| {
+                strehl_edit::measure_ground_key(&image).map_err(anyhow::Error::msg)
+            }),
+        ));
+        Ok(())
+    }
+
+    /// The measured key arrives: it becomes the backdrop, one undo step.
+    fn poll_ground(&mut self) {
+        let Some(result) = self
+            .ground
+            .as_ref()
+            .and_then(|(_, task)| task.receiver.try_recv().ok())
+        else {
+            return;
+        };
+        let (path, _) = self.ground.take().unwrap();
+        if self.path.as_ref() != Some(&path) || self.loaded.is_none() {
+            return;
+        }
+        match result {
+            Ok(key) => {
+                let mut next = self.recipe.clone();
+                next.backdrop = Some(key.backdrop);
+                if let Err(error) = self.replace(next) {
+                    self.error = Some(error.to_string());
+                }
+            }
+            Err(why) => self.ground_refused = Some(why),
+        }
+    }
+
+    /// The ground measurement's state, in the control strip's words.
+    pub(crate) fn ground_status(&self) -> Option<String> {
+        if self.ground.is_some() {
+            return Some("measuring the ground…".into());
+        }
+        self.ground_refused
+            .as_ref()
+            .map(|why| format!("no ground key: {why}"))
+    }
+
     pub fn poll(&mut self, ctx: &egui::Context, max_texture_side: u32) {
         self.poll_magic(ctx);
+        self.poll_ground();
         if let Some(result) = self
             .preset
             .as_ref()
@@ -698,6 +759,7 @@ impl EditorState {
         }
         if self.loading.is_some()
             || self.developing.is_some()
+            || self.ground.is_some()
             || self.before_task.is_some()
             || self.clip_task.is_some()
             || self.exporting.is_some()
@@ -1181,6 +1243,20 @@ impl EditorState {
                     self.begin_edit(before, time);
                 }
             }
+            I::SetGlints(value) => {
+                let range = strehl_edit::GLINTS_RANGE;
+                let value = if value.is_finite() {
+                    value.clamp(*range.start(), *range.end())
+                } else {
+                    1.0
+                };
+                // Absent at 1, the capture, so untouched sidecars keep their bytes.
+                self.recipe.glints = ((value - 1.0).abs() > 1e-3).then_some(value);
+                if self.recipe != before {
+                    self.before = false;
+                    self.begin_edit(before, time);
+                }
+            }
             I::SetCrop(crop) => {
                 let mut next = self.recipe.clone();
                 next.crop = *crop;
@@ -1195,7 +1271,9 @@ impl EditorState {
                 let mut next = self.recipe.clone();
                 next.backdrop = *backdrop;
                 self.replace(next)?;
+                self.ground_refused = None;
             }
+            I::MeasureGround => self.measure_ground()?,
             I::AddHeal(heal) => {
                 heal.validate()?;
                 let mut next = self.recipe.clone();
@@ -1277,6 +1355,45 @@ impl EditorState {
         }
         Ok(true)
     }
+}
+
+/// The recipe a photograph opens with: a dark ground is measured from the
+/// master and seeded as the backdrop's ground key (the engine's GT1, which
+/// keys `result.tiff`; owner, 2026-12-05: measured in Develop, not baked into
+/// the master, and offered for photographs already edited too). Runs on the
+/// loader thread; nothing is written until the photograph is edited. A
+/// recipe that has a backdrop keeps it, and one whose seeded key was removed
+/// (`ground_key_seeded`) is not seeded again.
+pub(crate) fn seed_ground_key(
+    image: &LinearImage,
+    mut recipe: DevelopmentRecipe,
+) -> DevelopmentRecipe {
+    if recipe.backdrop.is_some()
+        || recipe.ground_key_seeded
+        || image.origin != ImageOrigin::SceneLinear
+    {
+        return recipe;
+    }
+    let started = Instant::now();
+    match strehl_edit::measure_ground_key(image) {
+        Ok(key) => {
+            eprintln!(
+                "ground key      : seeded on opening ({:.2} s): background {:.1} % of the frame, \
+                 pedestal {:.6}, threshold {:.6}",
+                started.elapsed().as_secs_f64(),
+                100.0 * key.background_share,
+                key.median,
+                key.backdrop.threshold
+            );
+            recipe.backdrop = Some(key.backdrop);
+            recipe.ground_key_seeded = true;
+        }
+        Err(why) => eprintln!(
+            "ground key      : not seeded ({:.2} s): {why}",
+            started.elapsed().as_secs_f64()
+        ),
+    }
+    recipe
 }
 
 pub(crate) fn recipe_path(image: &Path) -> PathBuf {

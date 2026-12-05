@@ -18,6 +18,9 @@ pub struct Controls {
     pub guide_frames: bool,
     /// The open capture records four-shot groups: N11's option is offered.
     pub four_shot: bool,
+    /// The open capture was planned with highlight groups: GH1's option is
+    /// offered.
+    pub highlight_groups: bool,
     machine: MachineResources,
 }
 impl Default for Controls {
@@ -34,6 +37,7 @@ impl Controls {
             workers: machine.maximum_workers(),
             guide_frames: false,
             four_shot: false,
+            highlight_groups: false,
             machine,
         }
     }
@@ -70,7 +74,7 @@ impl Controls {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("RENDER SETTINGS").monospace().size(9.0).color(MUTED));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { let (guide,four)=(self.guide_frames,self.four_shot); *self=Self::default(); (self.guide_frames,self.four_shot)=(guide,four); }
+                    if ui.add(egui::Button::new(RichText::new("Reset").size(10.0).color(MUTED)).frame(false)).clicked() { let (guide,four,high)=(self.guide_frames,self.four_shot,self.highlight_groups); *self=Self::default(); (self.guide_frames,self.four_shot,self.highlight_groups)=(guide,four,high); }
                 });
             });
             section(ui, "01", "Merge", |ui| {
@@ -83,6 +87,10 @@ impl Controls {
                 if self.four_shot {
                     ui.checkbox(&mut self.settings.rebuild_refused_groups, "Rebuild refused four-shot groups")
                         .on_hover_text("On by default. A four-shot group whose members slipped or swayed is rebuilt from where each member was measured, instead of falling back to its first exposure alone. On the 2026-11-29 wing (106 of 216 groups refused, error correction off) it about halved plain-ground noise and doubled the finest detail's signal-to-noise; on a stack whose groups all pass it changes nothing and costs nothing. It costs about 0.3 s of render time per refused group on the GPU fold (that wing 34 s to about 65 s; the 2026-11-28 wing with 10 refused groups about 3 s more). Refused highlight groups are rebuilt the same way (the glints from four shots, not the first shot's demosaic), at about 0.4-0.5 s each (the 2026-11-28 wing, 43 of them, about 16 s more). With it on, a capture's checker does not retake a group that only slipped, since it is rebuilt. Turn it off to see the first exposures alone.");
+                }
+                if self.highlight_groups {
+                    ui.checkbox(&mut self.settings.highlight_shift_fallback, "Fuse highlight groups that fail the shift test")
+                        .on_hover_text("On by default. A highlight group whose shift against its plane fails the structure test is fused with the measured shift when that shift is precise (standard error at most 0.15 photosite), else at zero, instead of leaving the plane's clipped light on the base exposure alone. The Stack checks say how many planes fused. Turn it off to refuse those groups, as before 2026-12-04.");
                 }
                 egui::CollapsingHeader::new("Scale controls").id_salt("pyramid").show(ui, |ui| {
                     ui.horizontal(|ui| {
@@ -113,10 +121,17 @@ impl Controls {
                 ui.add_enabled(self.settings.correct_lateral_ca, egui::Checkbox::new(&mut self.settings.refine_lateral_ca,"Refine fringing per stack"))
                     .on_hover_text("Measure the red and blue fringing the profile leaves on a quick preview of every 8th frame, then render with the correction fitted to this stack. About 18% more time; skipped for half-size TIFFs.");
                 self.detail_row(ui);
+                if self.four_shot {
+                    ui.checkbox(&mut self.settings.carry_glints, "Carry glints around the restoration")
+                        .on_hover_text("On by default. Each channel is split, in the square-root domain, at four times its local body level: the body is restored and the glints above it are added back unfiltered, so they do not ring dark around their edges and the body beside them is restored too. Off keeps the earlier highlight guard, which leaves the area around clipped light unrestored.");
+                }
+                ui.checkbox(&mut self.settings.ground_key, "Key the dark ground to black")
+                    .on_hover_text("On by default. The engine measures the dark ground around the subject and keys it to exactly black, keeping lit setae and claws, in the photograph it writes. Develop has its own key (Backdrop: Measured), saved with the edit. Off writes the ground as captured.");
                 note(ui,"As-shot WB / sRGB tone");
             });
             section(ui,"03","Geometry", |ui| {
                 ui.checkbox(&mut self.settings.crop_to_coverage,"Shared coverage crop").on_hover_text("Use the area covered by placed frames instead of the engine's normal canvas policy.");
+                ui.checkbox(&mut self.settings.infocus_alignment,"In-focus alignment").on_hover_text("On by default. Planes are registered on tiles in focus in both planes, with glints masked, and a held-out census of the in-focus pairs keeps this map or the ordinary one, whichever fits better; the Stack checks show both figures. Off uses the ordinary map alone.");
                 if self.guide_frames {
                     ui.checkbox(&mut self.settings.guide_align,"Align to guide frames").on_hover_text("Each plane is also registered directly to the capture's f/22 guide frames near its focus, a fixed reference with no chain. On the 2026-11-29 wing it placed planes closer to guide frames the solve never saw (2.95 to 1.84 px) but agreed less with long ladder spans (3.6 to 5.4 px), and the render changed little. A per-stack choice; compare with it off.");
                 }
