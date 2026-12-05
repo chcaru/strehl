@@ -1,0 +1,14 @@
+# analysis/next/ring1.py one-on one-off (cli-s sha256 5FC2AD8E...; STREHL_FRAME_PARITY=80-80, STREHL_OPTICAL_RESTORE=off; off arm STREHL_HIGHLIGHT_FUSION=off)
+on/off global scale 1.000000 (median over 1e-4..0.5)
+replaced 5803137 px, pinned plateau 279 px, ring (replaced, not pinned) 3204 px
+ring   : off level median 0.1738; on-off: median +9.868e-05, MAD 0.01424, high-pass MAD 0.01068; off high-pass MAD 0.02655; ratio (diff hp / off hp) 0.40
+pinned : off level median 1.2266; on-off: median +0.4155, MAD 0.5859, high-pass MAD 0.26; off high-pass MAD 0.08726; ratio (diff hp / off hp) 2.98
+far    : off level median 0.00059107; on-off: median +1.008e-05, MAD 3.007e-05, high-pass MAD 8.292e-06; off high-pass MAD 8.009e-05; ratio (diff hp / off hp) 0.10
+highlights      : 1 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 80.261-80.261; 22601 sites replaced or blended (4290 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9934 (planes 0.9934-0.9934); 0.7 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 1 shifts that failed the structure test used by their standard error, 0 fused at zero shift (STREHL_HIGHLIGHT_SHIFT=fallback)
+highlights      : 1 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 80.261-80.261; 67868 sites replaced or blended (12785 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9934 (planes 0.9934-0.9934); 0.7 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 1 shifts that failed the structure test used by their standard error, 0 fused at zero shift (STREHL_HIGHLIGHT_SHIFT=fallback)
+# analysis/next/ring.py r-hf-off r-guard (whole stack; high-pass MAD confounded by glint-skirt structure)
+cores: 0.1500 % of the frame at or over 1.2534 (fusion-off p99.999 1.3926)
+fusion off ring 2-6 px            : level 0.32444, noise (MAD of high-pass) 0.032256, over sqrt(level) 0.0566
+fusion off ring 12-20 px (control): level 0.030981, noise (MAD of high-pass) 0.0024338, over sqrt(level) 0.0138
+fusion on  ring 2-6 px            : level 0.27682, noise (MAD of high-pass) 0.052813, over sqrt(level) 0.1004
+fusion on  ring 12-20 px (control): level 0.027007, noise (MAD of high-pass) 0.003223, over sqrt(level) 0.0196

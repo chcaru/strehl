@@ -1,0 +1,7 @@
+ga2 | elytra p99 2.318 >1 2.71 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0931 | haze tarsus 0.000553, hindleg 0.000411 | flat noise tarsus 0.000077, hindleg 0.000060
+gs-base | elytra p99 2.318 >1 2.71 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0931 | haze tarsus 0.000553, hindleg 0.000411 | flat noise tarsus 0.000077, hindleg 0.000060
+gs-prior | elytra p99 3.263 >1 3.79 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0906 | haze tarsus 0.000644, hindleg 0.000371 | flat noise tarsus 0.000063, hindleg 0.000053
+wing-ga | elytra p99 0.024 >1 0.00 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0024 | haze tarsus 0.001187, hindleg 0.001013 | flat noise tarsus 0.000222, hindleg 0.000107
+wing-gs-base | elytra p99 0.024 >1 0.00 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0024 | haze tarsus 0.001187, hindleg 0.001013 | flat noise tarsus 0.000222, hindleg 0.000107
+wing-gs-prior | elytra p99 0.026 >1 0.00 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0028 | haze tarsus 0.001299, hindleg 0.001041 | flat noise tarsus 0.000297, hindleg 0.000083
+gh1 | elytra p99 2.351 >1 2.72 % | elytra detail (top-quartile block |lap|, capped 0.5) 0.0932 | haze tarsus 0.000554, hindleg 0.000410 | flat noise tarsus 0.000076, hindleg 0.000059

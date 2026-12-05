@@ -1,0 +1,19 @@
+# Defaults off against the build before the defaults (2026-12-04, later render, cached ordinary map)
+# old: cli-q.exe sha256 551ff36a3d54e81519bbc19296ff3ffb5f8c2de472441673b10567a300454189 (f4d89cf15-dirty, before the defaults; every switch unset)
+# new: cli-d.exe sha256 b6d47dc03a7d55a6e02ac9e268ed79085cd4fb64990b3d9f1e82080a3283fd05 with STREHL_ALIGN_TILES=off STREHL_HIGHLIGHT_SHIFT=refuse STREHL_TONE_GROUND=off
+# run by analysis/perf/batch2.sh (run.py later scenario: private cache seeded from the owner's journals and the kept ordinary sidecar)
+s-id result.tiff old ce749357b8e66c10fb1a33ed36fd8c9d3882cdff0ee8107feebbc084150548c6 new ce749357b8e66c10fb1a33ed36fd8c9d3882cdff0ee8107feebbc084150548c6 IDENTICAL
+s-id master.tiff old 773fae90b681d7270ce3ebd94870633a0eb83f75874c9090afe7fc609716189c new 773fae90b681d7270ce3ebd94870633a0eb83f75874c9090afe7fc609716189c IDENTICAL
+w-id result.tiff old baa087bc1c8b514c971faee497d792fc02da9461a6355d895d85817dfa1f7843 new baa087bc1c8b514c971faee497d792fc02da9461a6355d895d85817dfa1f7843 IDENTICAL
+w-id master.tiff old 4aab909f12e4566368b99d2da22dd4246ee6e1ffe3481856045e8899a4d84f9f new 4aab909f12e4566368b99d2da22dd4246ee6e1ffe3481856045e8899a4d84f9f IDENTICAL
+# the survey journal: the closing render's in-focus map with surveys from strehl follow against surveyed in the render (cli-d)
+5db2a3fa5fd29bfb90fd64e9dc04b6b7 *runs/s-close-d/stack-1796268703331-23913-2238612f65950ee3.warpmap.txt
+5db2a3fa5fd29bfb90fd64e9dc04b6b7 *runs/s-close-dj/stack-1796268703331-23913-2238612f65950ee3.warpmap.txt
+# preparation on the decoding threads (cli-p) against cli-d, journal scenario
+5db2a3fa5fd29bfb90fd64e9dc04b6b7 *runs/s-cl-pj-1/stack-1796268703331-23913-2238612f65950ee3.warpmap.txt
+5db2a3fa5fd29bfb90fd64e9dc04b6b7 *runs/s-cl-onj-2/stack-1796268703331-23913-2238612f65950ee3.warpmap.txt
+24907213ecad6d6afbcdcdb21f6d60fc *runs/w-cl-pj-1/stack-1795860804269-14989-2e304e75fd1ce9f3.warpmap.txt
+24907213ecad6d6afbcdcdb21f6d60fc *runs/w-cl-onj-2/stack-1795860804269-14989-2e304e75fd1ce9f3.warpmap.txt
+# final binary 340e4fc221c79ec8f3988f88e0b993f0de38f0b5c25d48629d713481ce21cb59: map and result.tiff against cli-p's
+5db2a3fa5fd29bfb90fd64e9dc04b6b7 *runs/s-final/stack-1796268703331-23913-2238612f65950ee3.warpmap.txt
+result.tiff s-final vs s-place: IDENTICAL

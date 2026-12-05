@@ -1,0 +1,50 @@
+# analysis/next/gh1-glints.sh, cli-g sha256 6A1FF78EBE03EB18058CCE860D9592E71D7305F9B29A5E78D092FA0988D59636
+== g-refuse-keep
+placement check : 170 of 182 frames scored on 1384 in-focus tiles; residual against the merged result rms 0.591 plane px (median 0.125, p95 0.744; median frame rms 0.129); worst frame 8 rms 5.037 over 3 tiles; worst tile 8.723 px at (3052, 812); nominal se 0.013 px (STREHL_PLACEMENT_CHECK=on, 104.8 s) -> C:\strehl-scratch\next\runs\g-refuse-keep\result.placement.json
+near focus (a candidate, not the sharpest): 30001 tiles, rms 1.269 plane px; in focus the merge holds much of the frame itself, so a real misplacement reads short there
+== g-refuse-exclude
+placement check : 164 of 182 frames scored on 590 in-focus tiles; residual against the merged result rms 0.766 plane px (median 0.054, p95 0.279; median frame rms 0.077); worst frame 8 rms 5.037 over 3 tiles; worst tile 8.723 px at (3052, 812); nominal se 0.005 px (STREHL_PLACEMENT_CHECK=on, 97.8 s) -> C:\strehl-scratch\next\runs\g-refuse-exclude\result.placement.json
+near focus (a candidate, not the sharpest): 12526 tiles, rms 1.540 plane px; in focus the merge holds much of the frame itself, so a real misplacement reads short there
+glints excluded (STREHL_PLACEMENT_CHECK_GLINTS=exclude, 11136 DN): 634 of 3577 merged tiles, 23134 frame tiles
+== g-fallback-keep
+placement check : 169 of 182 frames scored on 1383 in-focus tiles; residual against the merged result rms 0.598 plane px (median 0.130, p95 0.788; median frame rms 0.148); worst frame 8 rms 5.035 over 3 tiles; worst tile 8.720 px at (3052, 812); nominal se 0.013 px (STREHL_PLACEMENT_CHECK=on, 106.3 s) -> C:\strehl-scratch\next\runs\g-fallback-keep\result.placement.json
+near focus (a candidate, not the sharpest): 30115 tiles, rms 1.257 plane px; in focus the merge holds much of the frame itself, so a real misplacement reads short there
+== g-fallback-exclude
+placement check : 166 of 182 frames scored on 587 in-focus tiles; residual against the merged result rms 0.768 plane px (median 0.054, p95 0.290; median frame rms 0.080); worst frame 8 rms 5.035 over 3 tiles; worst tile 8.720 px at (3052, 812); nominal se 0.005 px (STREHL_PLACEMENT_CHECK=on, 103.1 s) -> C:\strehl-scratch\next\runs\g-fallback-exclude\result.placement.json
+near focus (a candidate, not the sharpest): 12876 tiles, rms 1.532 plane px; in focus the merge holds much of the frame itself, so a real misplacement reads short there
+glints excluded (STREHL_PLACEMENT_CHECK_GLINTS=exclude, 11136 DN): 584 of 3577 merged tiles, 22579 frame tiles
+== perframe keep
+frame: g-refuse-keep tiles, rms | g-fallback-keep tiles, rms
+15 (0, 0.0) (0, 0.0)
+17 (0, 0.0) (0, 0.0)
+52 (3, 0.06048768578198063) (5, 0.5110242323715841)
+53 (4, 0.03714454557020462) (4, 0.03713412603867501)
+59 (5, 0.07586267218743088) (5, 0.07577373356818168)
+69 (1, 0.014880913889316163) (4, 0.1320997581827217)
+78 (4, 0.14501656354989004) (9, 0.49414447782010695)
+79 (2, 0.16295516585160827) (2, 0.22450100173123058)
+84 (4, 0.046080837454285886) (2, 0.04694324211191778)
+86 (5, 0.4302699793485251) (2, 0.2405561872907266)
+largest rises: [(14, 3.55, 4.124), (83, 0.022, 0.515), (52, 0.06, 0.511), (78, 0.145, 0.494), (51, 0.025, 0.338), (77, 0.04, 0.346), (58, 0.064, 0.362), (16, 0.348, 0.645), (85, 0.099, 0.318), (68, 0.053, 0.25)]
+frames scored in both 169 median change 0.0
+median frame rms 0.1283 0.1479
+== perframe exclude
+frame: g-refuse-exclude tiles, rms | g-fallback-exclude tiles, rms
+15 (0, 0.0) (0, 0.0)
+17 (0, 0.0) (0, 0.0)
+52 (3, 0.06048768578198063) (3, 0.06045899560373899)
+53 (4, 0.03714454557020462) (4, 0.03713412603867501)
+59 (5, 0.07586267218743088) (5, 0.07577373356818168)
+69 (1, 0.014880913889316163) (2, 0.096433553215434)
+78 (4, 0.14501656354989004) (4, 0.14569835625830782)
+79 (0, 0.0) (2, 0.22450100173123058)
+84 (1, 0.03969867861888146) (1, 0.039688195644828804)
+86 (1, 0.07537044022636522) (1, 0.07537044022636522)
+largest rises: [(14, 4.097, 5.016), (69, 0.015, 0.096), (40, 0.059, 0.114), (45, 0.07, 0.124), (74, 0.081, 0.108), (178, 0.022, 0.045), (30, 0.366, 0.376), (67, 0.053, 0.059), (135, 0.102, 0.106), (66, 0.035, 0.038)]
+frames scored in both 164 median change 0.0
+median frame rms 0.0763 0.079
+{"tag": "g-keep", "stack": "scarab", "scenario": "keep", "cli": "C:/strehl-scratch/next/bin/cli-g.exe", "switches": [], "exit": 0, "wall_s": 55.33, "totals": ["10.5 s", "30.6 s"], "peak_gb": 22.18, "load_before": {"cpu_pct": "1.9", "gpu_pct": "0"}, "load_after": {"cpu_pct": "3", "gpu_pct": "2"}, "at": "2026-12-05 00:35:06"}
+{"tag": "g-refuse-keep", "stack": "scarab", "scenario": "later", "cli": "C:/strehl-scratch/next/bin/cli-g.exe", "switches": ["STREHL_HIGHLIGHT_SHIFT=refuse", "STREHL_PLACEMENT_CHECK=on", "STREHL_PLACEMENT_CHECK_GLINTS=keep"], "exit": 0, "wall_s": 138.09, "totals": ["6.0 s", "131.1 s"], "peak_gb": 22.73, "load_before": {"cpu_pct": "1.8", "gpu_pct": "1"}, "load_after": {"cpu_pct": "1.4", "gpu_pct": "0"}, "at": "2026-12-05 00:37:29"}
+{"tag": "g-refuse-exclude", "stack": "scarab", "scenario": "later", "cli": "C:/strehl-scratch/next/bin/cli-g.exe", "switches": ["STREHL_HIGHLIGHT_SHIFT=refuse", "STREHL_PLACEMENT_CHECK=on", "STREHL_PLACEMENT_CHECK_GLINTS=exclude"], "exit": 0, "wall_s": 132.8, "totals": ["7.6 s", "124.3 s"], "peak_gb": 22.04, "load_before": {"cpu_pct": "2.1", "gpu_pct": "0"}, "load_after": {"cpu_pct": "2.6", "gpu_pct": "1"}, "at": "2026-12-05 00:39:47"}
+{"tag": "g-fallback-keep", "stack": "scarab", "scenario": "later", "cli": "C:/strehl-scratch/next/bin/cli-g.exe", "switches": ["STREHL_HIGHLIGHT_SHIFT=fallback", "STREHL_PLACEMENT_CHECK=on", "STREHL_PLACEMENT_CHECK_GLINTS=keep"], "exit": 0, "wall_s": 143.73, "totals": ["7.4 s", "135.5 s"], "peak_gb": 22.26, "load_before": {"cpu_pct": "1.8", "gpu_pct": "0"}, "load_after": {"cpu_pct": "2.1", "gpu_pct": "0"}, "at": "2026-12-05 00:42:16"}
+{"tag": "g-fallback-exclude", "stack": "scarab", "scenario": "later", "cli": "C:/strehl-scratch/next/bin/cli-g.exe", "switches": ["STREHL_HIGHLIGHT_SHIFT=fallback", "STREHL_PLACEMENT_CHECK=on", "STREHL_PLACEMENT_CHECK_GLINTS=exclude"], "exit": 0, "wall_s": 140.4, "totals": ["7.3 s", "132.3 s"], "peak_gb": 21.85, "load_before": {"cpu_pct": "3.6", "gpu_pct": "1"}, "load_after": {"cpu_pct": "14.9", "gpu_pct": "1"}, "at": "2026-12-05 00:44:41"}

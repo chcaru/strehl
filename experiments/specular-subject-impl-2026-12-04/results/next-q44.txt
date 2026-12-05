@@ -1,0 +1,5 @@
+# q44.py s-base (A7CR matrices from frame-000001 of stack-1796268703331-23913)
+as-shot white: CCT 3390 K by the interpolated matrix (weight of A 0.719); D65 matrix alone puts it at 3529 K, A alone at 3336 K
+D65 (as rendered) : negative R/G/B   2.8/  0.0/ 40.5 % of the elytra; brighter half  58.6 % with any channel negative; brightest 1 % hue   60.0 deg, any negative  45.0 %
+interpolated      : negative R/G/B   1.6/  0.0/ 35.6 % of the elytra; brighter half  52.4 % with any channel negative; brightest 1 % hue   47.3 deg, any negative  40.1 %
+A                 : negative R/G/B   1.4/  0.0/ 33.9 % of the elytra; brighter half  50.3 % with any channel negative; brightest 1 % hue   43.5 deg, any negative  38.1 %

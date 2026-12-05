@@ -1,0 +1,77 @@
+# analysis/next/gr1.sh (cli-r 205151ED...) and gs1.sh cap variants (cli-s 5FC2AD8E...); grgate.py; scarab and wing later renders, in-focus map
+base r-off: 9504x6336, cores 0.1770 % of the frame, annulus 1.536 %
+  base annulus mean 0.125957, core mean 1.56388
+  detail region 13.0 % of the frame
+r-guard: detail (band energy far from glints) / unrestored 2.1029
+r-guard: annulus mean / base 1.0117; annulus samples under half the base 20.01 %; core median |change| 37.529 %; far from glints mean |change| 0.0017 (base mean 0.008554)
+r-carry: detail (band energy far from glints) / unrestored 3.4722
+r-carry: annulus mean / base 1.1122; annulus samples under half the base 20.11 %; core median |change| 20.615 %; far from glints mean |change| 0.001994 (base mean 0.008554)
+r-carry4: detail (band energy far from glints) / unrestored 2.8030
+r-carry4: annulus mean / base 1.1095; annulus samples under half the base 13.50 %; core median |change| 7.414 %; far from glints mean |change| 0.001839 (base mean 0.008554)
+r-carry2: detail (band energy far from glints) / unrestored 2.1763
+r-carry2: annulus mean / base 1.0883; annulus samples under half the base 8.71 %; core median |change| 3.192 %; far from glints mean |change| 0.001587 (base mean 0.008554)
+base w-off: 9504x6336, cores 0.0406 % of the frame, annulus 0.385 %
+  base annulus mean 0.0783225, core mean 1.07586
+  detail region 25.0 % of the frame
+w-keep: detail (band energy far from glints) / unrestored 1.0042
+w-keep: annulus mean / base 1.0064; annulus samples under half the base 0.59 %; core median |change| 9.562 %; far from glints mean |change| 0.0001855 (base mean 0.01637)
+w-carry: detail (band energy far from glints) / unrestored 1.2308
+w-carry: annulus mean / base 1.0362; annulus samples under half the base 0.67 %; core median |change| 4.309 %; far from glints mean |change| 0.0005503 (base mean 0.01637)
+== r-guard
+restore trace   : tile spectra 77 ms
+restore trace   : fits and kernel design 79 ms
+restore trace   : highlight guard 52 ms
+restore trace   : a channel's restoration 415 ms
+restore trace   : a channel's restoration 388 ms
+restore trace   : a channel's restoration 370 ms
+36 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 164 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 20108; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.884 cycles/px; per channel 0.832/0.792/0.900); highlight guard covers 5.68% of the frame (around the 0.1700% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.4 s
+== r-carry
+restore trace   : tile spectra 73 ms
+restore trace   : fits and kernel design 79 ms
+restore trace   : highlight guard 52 ms
+restore trace   : a channel's restoration (glints carried) 426 ms
+restore trace   : a channel's restoration (glints carried) 394 ms
+restore trace   : a channel's restoration (glints carried) 435 ms
+glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 8 x the local body level (32 px block medians) R/G/B 0.360/0.426/0.228 % of the frame
+36 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 164 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 20108; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.884 cycles/px; per channel 0.832/0.792/0.900); highlight guard covers 5.68% of the frame (around the 0.1700% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.5 s
+== r-carry4
+restore trace   : tile spectra 85 ms
+restore trace   : fits and kernel design 105 ms
+restore trace   : highlight guard 59 ms
+restore trace   : a channel's restoration (glints carried) 454 ms
+restore trace   : a channel's restoration (glints carried) 422 ms
+restore trace   : a channel's restoration (glints carried) 488 ms
+glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 1.019/1.154/0.804 % of the frame
+36 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 164 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 20108; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.884 cycles/px; per channel 0.832/0.792/0.900); highlight guard covers 5.68% of the frame (around the 0.1700% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.6 s
+== r-carry2
+restore trace   : tile spectra 85 ms
+restore trace   : fits and kernel design 90 ms
+restore trace   : highlight guard 54 ms
+restore trace   : a channel's restoration (glints carried) 487 ms
+restore trace   : a channel's restoration (glints carried) 425 ms
+restore trace   : a channel's restoration (glints carried) 532 ms
+glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 2.5 x the local body level (32 px block medians) R/G/B 1.814/2.076/1.641 % of the frame
+36 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 164 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 20108; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.884 cycles/px; per channel 0.832/0.792/0.900); highlight guard covers 5.68% of the frame (around the 0.1700% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.7 s
+== w-keep
+restore trace   : tile spectra 297 ms
+restore trace   : fits and kernel design 123 ms
+restore trace   : highlight guard 72 ms
+restore trace   : a channel's restoration 401 ms
+restore trace   : a channel's restoration 360 ms
+restore trace   : a channel's restoration 353 ms
+149 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 51 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.760/0.852/0.980: one aperture fitted to all three reference channels (relative residual 0.0125; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\next\cache-run\optical-cutoffs.json); highlight guard covers 1.49% of the frame (around the 0.2985% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.6 s
+== w-carry
+restore trace   : tile spectra 305 ms
+restore trace   : fits and kernel design 88 ms
+restore trace   : highlight guard 63 ms
+restore trace   : a channel's restoration (glints carried) 485 ms
+restore trace   : a channel's restoration (glints carried) 410 ms
+restore trace   : a channel's restoration (glints carried) 493 ms
+glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 8 x the local body level (32 px block medians) R/G/B 0.077/0.121/0.083 % of the frame
+149 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 51 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+cutoffs R/G/B 0.760/0.852/0.980: one aperture fitted to all three reference channels (relative residual 0.0125; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\next\cache-run\optical-cutoffs.json); highlight guard covers 1.49% of the frame (around the 0.2985% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.8 s

@@ -1,0 +1,39 @@
+# t51.sh + wing CPU reruns (cli-k EC184978...; cli-g the second-round build); knee timer cli-k2 306714E5...; later renders; host idle, no game; walls from runs.jsonl
+t-before                                                                wall   42.88 totals 10.2 s,31.5 s load 5/3
+t-off      STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off            wall   43.38 totals 10.1 s,32.1 s load 4.4/7.6
+t-def                                                                   wall   41.17 totals 7.2 s,33.0 s load 7.8/3.4
+t-off2     STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off            wall   41.08 totals 7.3 s,32.8 s load 2.1/4.1
+t-def2                                                                  wall   42.24 totals 7.8 s,33.5 s load 2.8/1.9
+t-noknee   STREHL_GAMUT_KNEE=off                                        wall   40.65 totals 6.9 s,32.9 s load 2.9/6.7
+t-guard    STREHL_RESTORE_GLINTS=guard                                  wall   41.45 totals 7.7 s,32.7 s load 4.9/2.9
+tw-off     STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off            wall   68.66 totals 11.9 s,55.6 s load 7.1/4.5
+tw-def                                                                  wall   66.96 totals 11.7 s,54.5 s load 1.9/5
+tw-off2    STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off            wall   66.65 totals 11.4 s,54.3 s load 1.1/8.4
+tw-def2                                                                 wall   65.72 totals 11.4 s,53.6 s load 7.2/8.4
+tc-off     STREHL_GPU_FOLD=off STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off wall  236.96 totals 18.4 s,217.2 s load 10.2/12.4
+tc-def     STREHL_GPU_FOLD=off                                          wall  237.75 totals 19.2 s,217.0 s load 7.4/13.7
+twc-off    STREHL_GPU_FOLD=off STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off wall  307.13 totals 24.5 s,281.1 s load 24.4/12.3
+twc-def    STREHL_GPU_FOLD=off                                          wall  324.06 totals 24.8 s,297.8 s load 9.3/10.6
+twc-def2   STREHL_GPU_FOLD=off                                          wall  325.03 totals 26.2 s,297.7 s load 14.5/1.6
+twc-off2   STREHL_GPU_FOLD=off STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off wall  318.56 totals 23.9 s,293.2 s load 1.6/8.3
+twc-off3   STREHL_GPU_FOLD=off STREHL_RESTORE_GLINTS=guard STREHL_GAMUT_KNEE=off wall  313.03 totals 25.0 s,286.9 s load 8.8/7.2
+twc-def3   STREHL_GPU_FOLD=off                                          wall  293.16 totals 22.5 s,269.5 s load 3.9/4.8
+tk-scarab                                                               wall    44.1 totals 10.4 s,32.6 s load 5.8/7.5
+tk-wing                                                                 wall    67.6 totals 11.3 s,55.7 s load 7/1.7
+tkc-scarab STREHL_GPU_FOLD=off                                          wall  225.15 totals 17.8 s,206.3 s load 8.3/5.2
+## pixel identity
+result.tiff: (6336, 9504, 3) uint16: IDENTICAL
+master.tiff: (6336, 9504, 3) float32: IDENTICAL
+## restoration stage per channel (ms)
+t-def     481/424/413 (sum 1318)
+t-off     408/371/417 (sum 1196)
+tw-def    459/435/468 (sum 1362)
+tw-off    392/363/397 (sum 1152)
+tc-def    648/876/626 (sum 2150)
+tc-off    582/587/584 (sum 1753)
+twc-def2  624/782/615 (sum 2021)
+twc-off2  592/633/626 (sum 1851)
+## knee
+tk-scarab | gamut           : knee on (limit 2.985, the p99.9 distance below the largest channel over 244606 visible samples; threshold 0.8); it moves 53.0 % of them; measured in 0.00 s (STREHL_GAMUT_KNEE=off for the grey blend alone)
+tk-wing | gamut           : knee on (limit 1.307, the p99.9 distance below the largest channel over 501891 visible samples; threshold 0.8); it moves 21.0 % of them; measured in 0.01 s (STREHL_GAMUT_KNEE=off for the grey blend alone)
+tkc-scarab | gamut           : knee on (limit 2.985, the p99.9 distance below the largest channel over 244606 visible samples; threshold 0.8); it moves 53.0 % of them; measured in 0.00 s (STREHL_GAMUT_KNEE=off for the grey blend alone)

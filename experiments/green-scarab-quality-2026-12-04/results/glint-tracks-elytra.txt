@@ -1,0 +1,12 @@
+planes 110 .. 180 count 36
+diffuse texture residual drift against the warp, px (half-res), every 4th short plane: [[0.0, 0.0], [0.1, 0.42], [0.16, 1.05], [0.3, 2.29], [0.28, 3.05], [0.25, 3.14], [0.15, 2.69], [-0.14, 1.6], [-0.82, 0.9]]
+glints 1010
+tracked over at least 5 short planes: 1010
+glints with a fitted track: 758
+compact over (planes): median 14.0 quartiles [10. 24.]
+peak brightness above half its maximum over (planes): median 10.0 quartiles [ 8. 12.]
+speed relative to the surface texture, half-res px per plane: median 0.094 quartiles [0.06  0.142 0.229]
+mean velocity (x, y) px/plane: [0.0101 0.0112]  scatter (sd): [0.1127 0.1195]
+track straightness (rms residual px): median 0.208
+sideways travel while compact, half-res px: median 1.40 quartiles [0.76 2.85 6.81]  (output px = twice this)
+direction histogram (speed-weighted, 45 degree bins from -180): [ 8.   11.13 12.31  9.42 13.76 17.58 13.01  7.65]

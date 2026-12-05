@@ -1,0 +1,28 @@
+# gs1.sh (cli-s 5FC2AD8E...), gs2.sh (cli-t2 26D67558...), s-surface3 (cli-t3 2C341B0D...); gsmeas.py on linear masters; CPU fold, later renders, restoration guard
+s-base | elytra p99 2.285 >1 2.98 % | detail 0.0959 | haze tarsus 0.000557, hindleg 0.000407 | flat noise tarsus 0.000077, hindleg 0.000060
+s-prior | elytra p99 3.232 >1 3.90 % | detail 0.0940 | haze tarsus 0.000647, hindleg 0.000369 | flat noise tarsus 0.000076, hindleg 0.000064
+s-surface | elytra p99 3.225 >1 3.90 % | detail 0.0947 | haze tarsus 0.000609, hindleg 0.000368 | flat noise tarsus 0.000078, hindleg 0.000065
+s-surface2 | elytra p99 3.078 >1 3.64 % | detail 0.0947 | haze tarsus 0.000669, hindleg 0.000482 | flat noise tarsus 0.000075, hindleg 0.000064
+s-surface2c3 | elytra p99 3.444 >1 4.43 % | detail 0.0918 | haze tarsus 0.000678, hindleg 0.000482 | flat noise tarsus 0.000069, hindleg 0.000064
+s-surface3 | elytra p99 3.078 >1 3.64 % | detail 0.0947 | haze tarsus 0.000669, hindleg 0.000483 | flat noise tarsus 0.000075, hindleg 0.000065
+ws-base | elytra p99 0.024 >1 0.00 % | detail 0.0024 | haze tarsus 0.001188, hindleg 0.001011 | flat noise tarsus 0.000225, hindleg 0.000110
+ws-surface | elytra p99 0.025 >1 0.00 % | detail 0.0025 | haze tarsus 0.001186, hindleg 0.001069 | flat noise tarsus 0.000232, hindleg 0.000067
+ws-surface2 | elytra p99 0.025 >1 0.00 % | detail 0.0028 | haze tarsus 0.001189, hindleg 0.001072 | flat noise tarsus 0.000288, hindleg 0.000078
+  detail region 24.7 % of the frame
+ws-surface: detail (band energy far from glints) / unrestored 1.0585
+ws-surface2: detail (band energy far from glints) / unrestored 1.0720
+== s-surface
+fusion          : SURFACE PRIOR ON THE SURFACE MAP (STREHL_FUSION=surface, plan GS1) -- the election's weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its uncertainty; map from capped contrast energy, two candidates per cell, regularised; 36.1 % of cells confident (8.4 % with a competing second surface, 3825 switched to it), 63.9 % filled, 0.0 % ground; uncertainty median 3.8, p90 5.2 frames
+prior width per level, frames: 3.7 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+== s-surface2
+fusion          : SURFACE PRIOR ON THE SURFACE MAP (STREHL_FUSION=surface, plan GS1) -- the election's weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its uncertainty; map from capped contrast energy, two candidates per cell, regularised; 26.0 % of cells confident (3.4 % with a competing second surface, 1871 switched to it), 74.0 % filled, 0.1 % ground; uncertainty median 6.2, p90 12.0 frames
+prior width per level, frames: 3.7 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+== s-surface3
+fusion          : SURFACE PRIOR ON THE SURFACE MAP (STREHL_FUSION=surface, plan GS1) -- the election's weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its uncertainty; map from capped contrast energy, two candidates per cell, regularised; 26.0 % of cells confident (3.4 % with a competing second surface, 1871 switched to it), 34.5 % filled, 39.6 % ground; uncertainty median 0.0, p90 10.5 frames
+prior width per level, frames: 3.7 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+== ws-surface
+fusion          : SURFACE PRIOR ON THE SURFACE MAP (STREHL_FUSION=surface, plan GS1) -- the election's weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its uncertainty; map from capped contrast energy, two candidates per cell, regularised; 74.6 % of cells confident (15.6 % with a competing second surface, 7843 switched to it), 25.4 % filled, 0.0 % ground; uncertainty median 0.0, p90 5.0 frames
+prior width per level, frames: 3.6 5.7 6.0 6.0 6.0 6.0 6.0 6.0
+== ws-surface2
+fusion          : SURFACE PRIOR ON THE SURFACE MAP (STREHL_FUSION=surface, plan GS1) -- the election's weights times exp(-j^2 / 2 (a^2 + u^2)), j the frame's distance from the surface map, u its uncertainty; map from capped contrast energy, two candidates per cell, regularised; 50.3 % of cells confident (4.2 % with a competing second surface, 2602 switched to it), 49.7 % filled, 0.0 % ground; uncertainty median 3.2, p90 12.0 frames
+prior width per level, frames: 3.6 5.7 6.0 6.0 6.0 6.0 6.0 6.0

@@ -1,0 +1,37 @@
+== plant
+alignment      : census plant (STREHL_ALIGN_CENSUS_PLANT): frame 60 of the ordinary map moved by (0.5, 0) px in the census only
+alignment      : census plant, edge 59-60: median signed residual x -0.019 -> -0.519, y -0.255 -> -0.255 px (17 tiles)
+alignment      : census plant, edge 60-61: median signed residual x -0.009 -> +0.491, y -0.176 -> -0.176 px (17 tiles)
+alignment      : in-focus census, span 4: 0.26 px (the ordinary map 0.42 px); score 0.498 against 0.675 px; in-focus map chosen
+wing-base exit 0 213.2 s
+wing-ga exit 0 222.3 s
+== wing-base
+  coverage      : field of view scaled to 0.9599 so that EVERY frame covers every pixel (4.0% of width dropped, then upsampled to keep the output dimensions).
+total           : 15.1 s
+  coverage      : field of view scaled to 0.9599 so that EVERY frame covers every pixel (4.0% of width dropped, then upsampled to keep the output dimensions).
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 59.6 s since the fold began); fusion off
+reference tiles : 122 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (10.1 s; 38.4 slot-seconds, 12.2 of them decoding rows)
+placement check : 213 of 216 frames scored on 2591 in-focus tiles; residual against the merged result rms 0.575 plane px (median 0.139, p95 0.728; median frame rms 0.184); worst frame 91 rms 2.637 over 11 tiles; worst tile 7.820 px at (2284, 1260); nominal se 0.007 px (STREHL_PLACEMENT_CHECK=on, 124.3 s) -> C:\strehl-scratch\ga-impl\out\wing-base\result.placement.json
+                  148 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 52 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+total           : 197.4 s
+== wing-ga
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 464 DN (0.031 of full scale; the outlined subject's median 58 DN), glints masked, in focus at 0.30 of a cell's best
+alignment      : scale model, held-out census score: track 0.338 px, Chebyshev degree 3 0.338 px
+                  span 1: 0.099 / 0.325 (2311)   0.119 / 0.382 (2135)   0.094 / 0.270 (1281)
+                  span 2: 0.134 / 0.517 (1976)   0.144 / 0.491 (1848)   0.159 / 0.451 (1212)
+                  span 4: 0.156 / 0.554 (1401)   0.166 / 0.573 (1316)   0.243 / 0.801 (944)
+                  span 8: 0.172 / 0.509 (773)   0.190 / 0.643 (691)   0.259 / 0.780 (454)
+                  span 1: 0.139 / 0.351 (2311)   0.123 / 0.362 (2135)   0.110 / 0.304 (1281)
+                  span 2: 0.238 / 0.549 (1976)   0.165 / 0.521 (1848)   0.192 / 0.537 (1212)
+                  span 4: 0.386 / 0.842 (1401)   0.221 / 0.621 (1316)   0.317 / 0.982 (944)
+                  span 8: 0.645 / 1.343 (773)   0.333 / 0.882 (691)   0.526 / 1.257 (454)
+alignment      : in-focus census, span 4: 0.17 px (the ordinary map 0.31 px); score 0.338 against 0.497 px; in-focus map chosen
+alignment      : in-focus solve: 1593 pairs measured, 0 absent (nothing in focus in both); 233253 tiles, 33684 kept; kappa 82.7; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; survey 12.2 s, tiles 23.6 s, solve 1.1 s
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32, 64, 96, 128], kappa 82.7, scale poly3; in-focus census, span 4: 0.17 px (the ordinary map 0.31 px); score 0.338 against 0.497 px; in-focus map chosen
+  coverage      : field of view scaled to 0.9717 so that EVERY frame covers every pixel (2.8% of width dropped, then upsampled to keep the output dimensions).
+total           : 13.1 s
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32, 64, 96, 128], kappa 82.7, scale poly3; in-focus census, span 4: 0.17 px (the ordinary map 0.31 px); score 0.338 against 0.497 px; in-focus map chosen
+  coverage      : field of view scaled to 0.9717 so that EVERY frame covers every pixel (2.8% of width dropped, then upsampled to keep the output dimensions).
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 36.8 s since the fold began); fusion off
+reference tiles : 131 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (10.3 s; 39.0 slot-seconds, 12.1 of them decoding rows)
+placement check : 213 of 216 frames scored on 2560 in-focus tiles; residual against the merged result rms 0.529 plane px (median 0.077, p95 0.591; median frame rms 0.144); worst frame 123 rms 2.609 over 6 tiles; worst tile 8.435 px at (2924, 812); nominal se 0.005 px (STREHL_PLACEMENT_CHECK=on, 120.2 s) -> C:\strehl-scratch\ga-impl\out\wing-ga\result.placement.json

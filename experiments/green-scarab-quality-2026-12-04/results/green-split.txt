@@ -1,0 +1,5 @@
+plane   0 | sum 100-400: n 10706 median +0.00% block p5/p95 -0.75/+0.73% | sum 400-1500: n 5253 median -0.14% block p5/p95 -0.78/+0.23% | sum 1500-6000: n 555 median -0.36% block p5/p95 -0.62/-0.01% | sum 6000-24000: n 0
+plane  20 | sum 100-400: n 5076 median +0.00% block p5/p95 -0.74/+0.58% | sum 400-1500: n 2165 median -0.16% block p5/p95 -0.48/+0.48% | sum 1500-6000: n 888 median -0.10% block p5/p95 -0.65/+0.01% | sum 6000-24000: n 0
+plane  40 | sum 100-400: n 3121 median +0.00% block p5/p95 -0.80/+0.26% | sum 400-1500: n 694 median +0.00% block p5/p95 +0.06/+0.37% | sum 1500-6000: n 499 | sum 6000-24000: n 0
+plane  60 | sum 100-400: n 9519 median +0.00% block p5/p95 -0.83/+0.48% | sum 400-1500: n 1351 median +0.27% block p5/p95 -0.04/+0.39% | sum 1500-6000: n 0 | sum 6000-24000: n 0
+plane  80 | sum 100-400: n 17933 median +0.00% block p5/p95 -0.83/+0.52% | sum 400-1500: n 4451 median +0.14% block p5/p95 -0.86/+0.64% | sum 1500-6000: n 392 | sum 6000-24000: n 0

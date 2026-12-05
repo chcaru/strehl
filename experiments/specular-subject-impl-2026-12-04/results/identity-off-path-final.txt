@@ -1,0 +1,34 @@
+bf595dd3766b5fb341ccc3bc584809abcfc74f0bc48720f11960b509ef625282 */c/strehl-scratch/ga-impl/strehl-cli.exe
+c8057ed8e0e3d0c44f108926c41efed9077cd3050ca9b1d7153855c3a2dde85b */c/strehl-scratch/ga-impl/strehl-head.exe
+head render exit 0
+gpu
+groups
+stack-1796268703331-23913-8a5aaeddca36db32.warpmap.txt
+cur render exit 0
+gpu
+groups
+stack-1796268703331-23913-8a5aaeddca36db32.warpmap.txt
+0
+result.tiff: (6336, 9504, 3) uint16; pixels byte-identical: True
+master.tiff: (6336, 9504, 3) float32; pixels byte-identical: True
+log lines 335 / 335; differing after stripping timings: 10
+  head: build           : strehl 0.1.0-alpha.6 (f4d89cf15b69)
+  cur : build           : strehl 0.1.0-alpha.6 (f4d89cf15b69-dirty)
+  head: [2m2026-12-05T04:31:55.616782Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 6 cooperative matrix configurations supported by wgpu
+  cur : [2m2026-12-05T04:32:53.223990Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 6 cooperative matrix configurations supported by wgpu
+  head: [2m2026-12-05T04:31:55.616991Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 3 cooperative matrix configurations supported by wgpu
+  cur : [2m2026-12-05T04:32:53.224204Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 3 cooperative matrix configurations supported by wgpu
+  head: file reads      : 1 from the file cache, 43 from the drive unbuffered, 0 buffered; <t>, 1.6 reader-seconds (STREHL_READ_MODE)
+  cur : file reads      : 1 from the file cache, 31 from the drive unbuffered, 0 buffered; <t>, 1.4 reader-seconds (STREHL_READ_MODE)
+  head: group journal   : 0 measurements reused, 46 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\ga-impl\cache-head\groups\stack-1796268703331-23913-dc58c
+  cur : group journal   : 0 measurements reused, 46 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\ga-impl\cache-cur\groups\stack-1796268703331-23913-dc58c2
+  head: file reads      : 49 from the file cache, 671 from the drive unbuffered, 0 buffered; <t>, 11.3 reader-seconds (STREHL_READ_MODE)
+  cur : file reads      : 39 from the file cache, 677 from the drive unbuffered, 0 buffered; <t>, 11.5 reader-seconds (STREHL_READ_MODE)
+  head: reference tiles : 52 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (<t>; <t>, 3.2 of them decoding rows)
+  cur : reference tiles : 52 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (<t>; <t>, 4.6 of them decoding rows)
+  head: linear master   : C:\strehl-scratch\ga-impl\out\id-head\master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+  cur : linear master   : C:\strehl-scratch\ga-impl\out\id-cur\master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+  head: wrote           : C:\strehl-scratch\ga-impl\out\id-head\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, col
+  cur : wrote           : C:\strehl-scratch\ga-impl\out\id-cur\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colo
+  head: group journal   : 0 measurements reused, 227 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\ga-impl\cache-head\groups\stack-1796268703331-23913-dc58
+  cur : group journal   : 0 measurements reused, 227 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\ga-impl\cache-cur\groups\stack-1796268703331-23913-dc58c

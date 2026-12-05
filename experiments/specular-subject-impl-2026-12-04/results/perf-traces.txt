@@ -1,0 +1,628 @@
+===== s-lat-off-1
+fold trace      : 4.63 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      1.98 s over    23 (86.0 ms each)
+                  upload (stage)                       1.66 s over    23 (72.1 ms each)
+                  probe submit                         0.03 s over    23 (1.3 ms each)
+                  probe collect                        0.40 s over    23 (17.6 ms each)
+                  fold submit                          0.02 s over    23 (1.0 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            44.91 s over    23 (1952.8 ms each)
+                  decoder threads idle                 0.71 s over    39 (18.3 ms each)
+                    of which member 1's decode         6.68 s over    23 (290.7 ms each)
+                    of which identity                  0.00 s over    23 (0.2 ms each)
+                    of which members 2-4              16.96 s over    23 (737.3 ms each)
+                    of which highlight planning       21.27 s over    23 (924.7 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.23 s over     2 (113.3 ms each)
+                  highlight planning (fold thread)     0.14 s over    23 (6.2 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 185 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 2 from the file cache, 42 from the drive unbuffered, 0 buffered; 1.6 GB, 1.8 reader-seconds (STREHL_READ_MODE)
+reference crops : 198 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 5.4 s (0.23 s per frame, 32 execution threads)
+total           : 6.4 s
+highlights      : 12 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 11 the base exposure alone; ratio 78.670-82.389; 4888113 sites replaced or blended (1817573 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9927-0.9972); 0.9 s summed over the frames (prepared on the decoder threads at once: not wall time)
+fold trace      : 17.48 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      7.29 s over   182 (40.0 ms each)
+                  upload (stage)                       6.96 s over   182 (38.2 ms each)
+                  probe submit                         0.11 s over   182 (0.6 ms each)
+                  probe collect                        0.56 s over   182 (3.1 ms each)
+                  fold submit                          0.52 s over   182 (2.9 ms each)
+                  luma hand-off                        0.02 s over   182 (0.1 ms each)
+                  decoder threads decoding           235.38 s over   182 (1293.3 ms each)
+                  decoder threads idle                25.30 s over   198 (127.8 ms each)
+                    of which member 1's decode        46.51 s over   182 (255.5 ms each)
+                    of which identity                  0.03 s over   182 (0.2 ms each)
+                    of which members 2-4             138.51 s over   182 (761.0 ms each)
+                    of which highlight planning       50.33 s over   182 (276.5 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.30 s over     1 (301.7 ms each)
+                  highlight planning (fold thread)     1.61 s over   182 (8.8 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 67 from the file cache, 645 from the drive unbuffered, 0 buffered; 25.4 GB, 13.4 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 17.6 s since the fold began); fusion off
+folded          : 182 / 182 frames in 21.5 s (0.12 s per frame, 32 execution threads)
+total           : 25.1 s
+highlights      : 94 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 88 the base exposure alone; ratio 78.568-82.389; 117400733 sites replaced or blended (43679108 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9946 (planes 0.9053-1.0573); 14.5 s summed over the frames (prepared on the decoder threads at once: not wall time)
+===== s-lat-gh1-1
+fold trace      : 5.28 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      2.76 s over    23 (120.1 ms each)
+                  upload (stage)                       1.70 s over    23 (74.0 ms each)
+                  probe submit                         0.01 s over    23 (0.3 ms each)
+                  probe collect                        0.15 s over    23 (6.4 ms each)
+                  fold submit                          0.02 s over    23 (1.0 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            43.53 s over    23 (1892.6 ms each)
+                  decoder threads idle                20.39 s over    39 (522.8 ms each)
+                    of which member 1's decode         6.40 s over    23 (278.4 ms each)
+                    of which identity                  0.00 s over    23 (0.1 ms each)
+                    of which members 2-4              14.76 s over    23 (641.9 ms each)
+                    of which highlight planning       22.36 s over    23 (972.2 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.41 s over     2 (205.6 ms each)
+                  highlight planning (fold thread)     0.13 s over    23 (5.8 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 185 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 3 from the file cache, 37 from the drive unbuffered, 0 buffered; 1.5 GB, 1.7 reader-seconds (STREHL_READ_MODE)
+reference crops : 198 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 6.0 s (0.26 s per frame, 32 execution threads)
+total           : 7.0 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4928193 sites replaced or blended (1824586 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 1.8 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by 
+fold trace      : 21.36 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     10.02 s over   182 (55.1 ms each)
+                  upload (stage)                       8.02 s over   182 (44.1 ms each)
+                  probe submit                         0.12 s over   182 (0.6 ms each)
+                  probe collect                        0.43 s over   182 (2.3 ms each)
+                  fold submit                          0.55 s over   182 (3.0 ms each)
+                  luma hand-off                        0.01 s over   182 (0.1 ms each)
+                  decoder threads decoding           278.80 s over   182 (1531.9 ms each)
+                  decoder threads idle                42.47 s over   198 (214.5 ms each)
+                    of which member 1's decode        49.92 s over   182 (274.3 ms each)
+                    of which identity                  0.03 s over   182 (0.2 ms each)
+                    of which members 2-4             149.68 s over   182 (822.4 ms each)
+                    of which highlight planning       79.17 s over   182 (435.0 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.43 s over     1 (431.0 ms each)
+                  highlight planning (fold thread)     1.58 s over   182 (8.7 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 88 from the file cache, 624 from the drive unbuffered, 0 buffered; 25.4 GB, 12.0 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 21.5 s since the fold began); fusion off
+folded          : 182 / 182 frames in 25.6 s (0.14 s per frame, 32 execution threads)
+total           : 29.2 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.568-82.389; 118788533 sites replaced or blended (43936909 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9053-1.0573); 18.6 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test us
+===== s-cpu-off
+fold trace      : 14.92 s of fold (STREHL_FOLD_TRACE)
+                  decoder threads decoding            24.53 s over    23 (1066.6 ms each)
+                  decoder threads idle                14.30 s over    27 (529.5 ms each)
+                    of which member 1's decode         3.66 s over    23 (159.1 ms each)
+                    of which identity                  0.01 s over    23 (0.2 ms each)
+                    of which members 2-4               7.08 s over    23 (307.9 ms each)
+                    of which highlight planning       13.79 s over    23 (599.4 ms each)
+                  totals read back                     0.20 s over     2 (100.7 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 185 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+
+folded          : 23 / 182 frames in 15.2 s (0.66 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0660 0.0505 0.0102 0.0024
+                  x white       : 1.1980 0.9531 1.0060 1.0307
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 23 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+total           : 16.2 s
+highlights      : 12 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 11 the base exposure alone; ratio 78.670-82.389; 4888113 sites replaced or blended (1817573 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9927-0.9972); 5.2 s summed over the frames (prepared on the decoder threads at once: not wall time)
+fold trace      : 169.50 s of fold (STREHL_FOLD_TRACE)
+                  decoder threads decoding           117.43 s over   182 (645.2 ms each)
+                  decoder threads idle               527.89 s over   186 (2838.1 ms each)
+                    of which member 1's decode        24.70 s over   182 (135.7 ms each)
+                    of which identity                  0.08 s over   182 (0.5 ms each)
+                    of which members 2-4              56.30 s over   182 (309.3 ms each)
+                    of which highlight planning       36.35 s over   182 (199.7 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1269 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 170.5 s since the fold began); fusion off
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (2.0 s)
+reference tiles : 88 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (7.0 s; 26.2 slot-seconds, 6.5 of them decoding rows)
+
+folded          : 182 / 182 frames in 177.5 s (0.98 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0661 0.0505 0.0102 0.0024
+                  x white       : 1.1981 0.9530 1.0057 1.0287
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 182 warped
+  frames. The line above it is the white-noise constant, which is
+total           : 181.2 s
+highlights      : 94 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 88 the base exposure alone; ratio 78.568-82.389; 117400733 sites replaced or blended (43679108 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9946 (planes 0.9053-1.0573); 106.5 s summed over the frames (prepared on the decoder threads at once: not wall time)
+===== s-cpu-both
+fold trace      : 15.63 s of fold (STREHL_FOLD_TRACE)
+                  decoder threads decoding            15.48 s over    23 (673.0 ms each)
+                  decoder threads idle                26.82 s over    27 (993.4 ms each)
+                    of which member 1's decode         2.21 s over    23 (96.2 ms each)
+                    of which identity                  0.01 s over    23 (0.2 ms each)
+                    of which members 2-4               6.88 s over    23 (299.0 ms each)
+                    of which highlight planning        6.38 s over    23 (277.5 ms each)
+                  totals read back                     0.18 s over     2 (88.6 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 185 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+
+folded          : 23 / 182 frames in 15.9 s (0.69 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0660 0.0505 0.0102 0.0024
+                  x white       : 1.1980 0.9531 1.0060 1.0307
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 23 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+total           : 17.1 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4928193 sites replaced or blended (1824586 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 10.2 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by
+fold trace      : 181.21 s of fold (STREHL_FOLD_TRACE)
+                  decoder threads decoding           130.02 s over   182 (714.4 ms each)
+                  decoder threads idle               561.87 s over   186 (3020.8 ms each)
+                    of which member 1's decode        23.06 s over   182 (126.7 ms each)
+                    of which identity                  0.09 s over   182 (0.5 ms each)
+                    of which members 2-4              55.35 s over   182 (304.1 ms each)
+                    of which highlight planning       51.52 s over   182 (283.1 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1445 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 182.0 s since the fold began); fusion off
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (2.4 s)
+reference tiles : 88 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (7.5 s; 28.3 slot-seconds, 7.5 of them decoding rows)
+
+folded          : 182 / 182 frames in 189.5 s (1.04 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0661 0.0505 0.0102 0.0024
+                  x white       : 1.1981 0.9530 1.0057 1.0287
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 182 warped
+  frames. The line above it is the white-noise constant, which is
+tone ground key : background 39.9 % of the frame, median luminance 0.000481; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000484 (the background's p99.9 0.000242, +1 stop), feather 1 stop; 67.9 % of the frame developed black, 0.61 % feathered (STREHL_TONE_GROUND=key)
+total           : 194.0 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.568-82.389; 118788533 sites replaced or blended (43936909 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9053-1.0573); 194.1 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test u
+===== w-lat-off-2
+fold trace      : 8.89 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      4.56 s over    27 (168.9 ms each)
+                  upload (stage)                       3.50 s over    27 (129.8 ms each)
+                  probe submit                         0.01 s over    27 (0.4 ms each)
+                  probe collect                        0.18 s over    27 (6.5 ms each)
+                  fold submit                          0.03 s over    27 (1.2 ms each)
+                  luma hand-off                        0.00 s over    27 (0.0 ms each)
+                  decoder threads decoding            85.15 s over    27 (3153.9 ms each)
+                  decoder threads idle                25.89 s over    43 (602.0 ms each)
+                    of which member 1's decode         7.48 s over    27 (277.0 ms each)
+                    of which identity                  0.00 s over    27 (0.2 ms each)
+                    of which members 2-4              25.07 s over    27 (928.6 ms each)
+                    of which highlight planning       52.60 s over    27 (1948.1 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.35 s over     2 (175.9 ms each)
+                  highlight planning (fold thread)     0.20 s over    27 (7.5 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 217 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 2 from the file cache, 46 from the drive unbuffered, 0 buffered; 1.7 GB, 2.1 reader-seconds (STREHL_READ_MODE)
+reference crops : 106 candidate tiles predicted from the preview's 27 frames, to be captured during the fold
+folded          : 27 / 216 frames in 9.6 s (0.36 s per frame, 32 execution threads)
+total           : 10.7 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 4 the base exposure alone; ratio 62.671-64.372; 9738543 sites replaced or blended (5940681 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9979 (planes 0.9940-0.9988); 3.6 s summed over the frames (prepared on the decoder threads at once: not wall time); 12 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY)
+fold trace      : 35.19 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     19.24 s over   216 (89.1 ms each)
+                  upload (stage)                      12.20 s over   216 (56.5 ms each)
+                  probe submit                         0.13 s over   216 (0.6 ms each)
+                  probe collect                        0.37 s over   216 (1.7 ms each)
+                  fold submit                          0.66 s over   216 (3.0 ms each)
+                  luma hand-off                        0.00 s over   216 (0.0 ms each)
+                  decoder threads decoding           445.51 s over   216 (2062.6 ms each)
+                  decoder threads idle               101.61 s over   232 (438.0 ms each)
+                    of which member 1's decode        57.66 s over   216 (267.0 ms each)
+                    of which identity                  0.05 s over   216 (0.2 ms each)
+                    of which members 2-4             203.52 s over   216 (942.2 ms each)
+                    of which highlight planning      184.28 s over   216 (853.1 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.43 s over     1 (430.5 ms each)
+                  highlight planning (fold thread)     2.01 s over   216 (9.3 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1289 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 16 from the file cache, 836 from the drive unbuffered, 0 buffered; 31.0 GB, 13.8 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 35.4 s since the fold began); fusion off
+folded          : 216 / 216 frames in 44.4 s (0.21 s per frame, 32 execution threads)
+total           : 48.0 s
+highlights      : 180 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 36 the base exposure alone; ratio 62.657-64.436; 229091578 sites replaced or blended (139940477 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9979 (planes 0.9734-1.0111); 34.8 s summed over the frames (prepared on the decoder threads at once: not wall time); 86 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY)
+===== w-lat-both-2
+fold trace      : 8.08 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      3.70 s over    27 (136.9 ms each)
+                  upload (stage)                       3.21 s over    27 (118.9 ms each)
+                  probe submit                         0.02 s over    27 (0.6 ms each)
+                  probe collect                        0.30 s over    27 (10.9 ms each)
+                  fold submit                          0.04 s over    27 (1.4 ms each)
+                  luma hand-off                        0.00 s over    27 (0.0 ms each)
+                  decoder threads decoding            85.13 s over    27 (3152.9 ms each)
+                  decoder threads idle                21.30 s over    43 (495.3 ms each)
+                    of which member 1's decode         7.92 s over    27 (293.5 ms each)
+                    of which identity                  0.00 s over    27 (0.2 ms each)
+                    of which members 2-4              27.12 s over    27 (1004.3 ms each)
+                    of which highlight planning       50.08 s over    27 (1854.9 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.1 ms each)
+                  totals read back                     0.52 s over     2 (262.3 ms each)
+                  highlight planning (fold thread)     0.23 s over    27 (8.5 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 217 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 2 from the file cache, 54 from the drive unbuffered, 0 buffered; 2.0 GB, 2.2 reader-seconds (STREHL_READ_MODE)
+reference crops : 105 candidate tiles predicted from the preview's 27 frames, to be captured during the fold
+folded          : 27 / 216 frames in 8.9 s (0.33 s per frame, 32 execution threads)
+total           : 10.1 s
+highlights      : 27 planes fused (0 of them a demoted base group's member 1, 2 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.671-64.372; 10619065 sites replaced or blended (6392040 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9979 (planes 0.9940-0.9988); 3.4 s summed over the frames (prepared on the decoder threads at once: not wall time); 12 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 3 shifts that failed the structure test used by
+fold trace      : 36.48 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     22.14 s over   216 (102.5 ms each)
+                  upload (stage)                      10.70 s over   216 (49.5 ms each)
+                  probe submit                         0.14 s over   216 (0.7 ms each)
+                  probe collect                        0.48 s over   216 (2.2 ms each)
+                  fold submit                          0.58 s over   216 (2.7 ms each)
+                  luma hand-off                        0.00 s over   216 (0.0 ms each)
+                  decoder threads decoding           442.98 s over   216 (2050.8 ms each)
+                  decoder threads idle               121.96 s over   232 (525.7 ms each)
+                    of which member 1's decode        59.01 s over   216 (273.2 ms each)
+                    of which identity                  0.06 s over   216 (0.3 ms each)
+                    of which members 2-4             205.37 s over   216 (950.8 ms each)
+                    of which highlight planning      178.53 s over   216 (826.5 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.37 s over     1 (372.4 ms each)
+                  highlight planning (fold thread)     1.87 s over   216 (8.6 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1289 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 74 from the file cache, 774 from the drive unbuffered, 0 buffered; 30.9 GB, 13.0 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 36.6 s since the fold began); fusion off
+folded          : 216 / 216 frames in 46.5 s (0.22 s per frame, 32 execution threads)
+tone ground key : background 25.5 % of the frame, median luminance 0.000887; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000569 (the background's p99.9 0.000285, +1 stop), feather 1 stop; 31.6 % of the frame developed black, 8.44 % feathered (STREHL_TONE_GROUND=key)
+total           : 50.1 s
+highlights      : 216 planes fused (0 of them a demoted base group's member 1, 18 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.657-64.436; 252390322 sites replaced or blended (151891991 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9980 (planes 0.9734-1.0111); 36.2 s summed over the frames (prepared on the decoder threads at once: not wall time); 90 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test 
+===== s-cl-onj-1
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 182 of 182 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0560; 39.1 % of cells are content
+alignment      : in-focus census, span 4: 0.29 px (the ordinary map 0.45 px); score 0.532 against 0.692 px; in-focus map chosen
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 61049 tiles, 30379 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 9.3 s (prepared frames held at most 3.8 GB), solve 0.5 s (thread-seconds: decode 49.5, prepare 6.8, tile fits 71.1)
+fold trace      : 6.38 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      3.69 s over    23 (160.4 ms each)
+                  upload (stage)                       2.06 s over    23 (89.6 ms each)
+                  probe submit                         0.01 s over    23 (0.3 ms each)
+                  probe collect                        0.13 s over    23 (5.8 ms each)
+                  fold submit                          0.02 s over    23 (0.9 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            61.56 s over    23 (2676.7 ms each)
+                  decoder threads idle                19.76 s over    39 (506.8 ms each)
+                    of which member 1's decode         5.53 s over    23 (240.5 ms each)
+                    of which identity                  0.00 s over    23 (0.2 ms each)
+                    of which members 2-4              16.54 s over    23 (719.1 ms each)
+                    of which highlight planning       39.48 s over    23 (1716.4 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.24 s over     2 (120.9 ms each)
+                  highlight planning (fold thread)     0.11 s over    23 (4.6 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 368 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 2 from the file cache, 34 from the drive unbuffered, 0 buffered; 1.3 GB, 1.4 reader-seconds (STREHL_READ_MODE)
+reference crops : 186 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 7.2 s (0.31 s per frame, 32 execution threads)
+total           : 8.1 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4828305 sites replaced or blended (1786714 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 2.2 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by 
+fold trace      : 22.11 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     11.13 s over   182 (61.2 ms each)
+                  upload (stage)                       7.87 s over   182 (43.3 ms each)
+                  probe submit                         0.11 s over   182 (0.6 ms each)
+                  probe collect                        0.40 s over   182 (2.2 ms each)
+                  fold submit                          0.54 s over   182 (3.0 ms each)
+                  luma hand-off                        0.00 s over   182 (0.0 ms each)
+                  decoder threads decoding           286.82 s over   182 (1575.9 ms each)
+                  decoder threads idle                45.96 s over   198 (232.1 ms each)
+                    of which member 1's decode        49.45 s over   182 (271.7 ms each)
+                    of which identity                  0.04 s over   182 (0.2 ms each)
+                    of which members 2-4             152.29 s over   182 (836.8 ms each)
+                    of which highlight planning       85.03 s over   182 (467.2 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.29 s over     1 (288.5 ms each)
+                  highlight planning (fold thread)     1.57 s over   182 (8.6 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 91 from the file cache, 625 from the drive unbuffered, 0 buffered; 25.5 GB, 13.4 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 22.2 s since the fold began); fusion off
+folded          : 182 / 182 frames in 27.2 s (0.15 s per frame, 32 execution threads)
+tone ground key : background 37.5 % of the frame, median luminance 0.000473; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000488 (the background's p99.9 0.000244, +1 stop), feather 1 stop; 68.4 % of the frame developed black, 0.55 % feathered (STREHL_TONE_GROUND=key)
+total           : 30.9 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.567-82.389; 116465035 sites replaced or blended (43079296 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9085-1.0579); 21.4 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test us
+===== s-cl-pj-1
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 182 of 182 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0560; 39.1 % of cells are content
+alignment      : in-focus census, span 4: 0.29 px (the ordinary map 0.45 px); score 0.532 against 0.692 px; in-focus map chosen
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 61049 tiles, 30379 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 8.1 s (prepared frames held at most 3.8 GB), solve 0.5 s (thread-seconds: decode 55.9, prepare 45.0, tile fits 69.3)
+fold trace      : 6.32 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      3.88 s over    23 (168.9 ms each)
+                  upload (stage)                       1.85 s over    23 (80.6 ms each)
+                  probe submit                         0.01 s over    23 (0.3 ms each)
+                  probe collect                        0.13 s over    23 (5.7 ms each)
+                  fold submit                          0.02 s over    23 (1.0 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            61.04 s over    23 (2653.8 ms each)
+                  decoder threads idle                18.62 s over    39 (477.4 ms each)
+                    of which member 1's decode         7.70 s over    23 (334.7 ms each)
+                    of which identity                  0.00 s over    23 (0.1 ms each)
+                    of which members 2-4              17.90 s over    23 (778.0 ms each)
+                    of which highlight planning       35.44 s over    23 (1540.9 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.24 s over     2 (120.6 ms each)
+                  highlight planning (fold thread)     0.12 s over    23 (5.1 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 368 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 0 from the file cache, 32 from the drive unbuffered, 0 buffered; 1.2 GB, 1.3 reader-seconds (STREHL_READ_MODE)
+reference crops : 186 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 9.6 s (0.42 s per frame, 32 execution threads)
+total           : 10.6 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4828305 sites replaced or blended (1786714 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 2.0 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by 
+fold trace      : 21.14 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      9.96 s over   182 (54.7 ms each)
+                  upload (stage)                       8.03 s over   182 (44.1 ms each)
+                  probe submit                         0.10 s over   182 (0.6 ms each)
+                  probe collect                        0.36 s over   182 (2.0 ms each)
+                  fold submit                          0.53 s over   182 (2.9 ms each)
+                  luma hand-off                        0.00 s over   182 (0.0 ms each)
+                  decoder threads decoding           286.85 s over   182 (1576.1 ms each)
+                  decoder threads idle                31.11 s over   198 (157.1 ms each)
+                    of which member 1's decode        49.34 s over   182 (271.1 ms each)
+                    of which identity                  0.03 s over   182 (0.2 ms each)
+                    of which members 2-4             149.28 s over   182 (820.2 ms each)
+                    of which highlight planning       88.19 s over   182 (484.6 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.36 s over     1 (355.9 ms each)
+                  highlight planning (fold thread)     1.61 s over   182 (8.8 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 31 from the file cache, 685 from the drive unbuffered, 0 buffered; 25.5 GB, 12.2 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 21.3 s since the fold began); fusion off
+folded          : 182 / 182 frames in 26.4 s (0.14 s per frame, 32 execution threads)
+tone ground key : background 37.5 % of the frame, median luminance 0.000473; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000488 (the background's p99.9 0.000244, +1 stop), feather 1 stop; 68.4 % of the frame developed black, 0.55 % feathered (STREHL_TONE_GROUND=key)
+total           : 29.8 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.567-82.389; 116465035 sites replaced or blended (43079296 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9085-1.0579); 21.9 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test us
+===== w-cl-pj-1
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 464 DN (0.031 of full scale; the outlined subject's median 58 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 216 of 216 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0570; 74.6 % of cells are content
+alignment      : in-focus census, span 4: 0.17 px (the ordinary map 0.30 px); score 0.333 against 0.487 px; in-focus map chosen
+alignment      : in-focus solve: 1233 pairs measured, 0 absent (nothing in focus in both); 68549 tiles, 33859 kept; kappa 79.5; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 9.6 s (prepared frames held at most 3.8 GB), solve 0.9 s (thread-seconds: decode 72.5, prepare 53.2, tile fits 76.0)
+fold trace      : 9.93 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      4.23 s over    27 (156.8 ms each)
+                  upload (stage)                       4.61 s over    27 (170.7 ms each)
+                  probe submit                         0.01 s over    27 (0.4 ms each)
+                  probe collect                        0.16 s over    27 (6.0 ms each)
+                  fold submit                          0.03 s over    27 (1.2 ms each)
+                  luma hand-off                        0.00 s over    27 (0.0 ms each)
+                  decoder threads decoding           105.99 s over    27 (3925.7 ms each)
+                  decoder threads idle                18.29 s over    43 (425.4 ms each)
+                    of which member 1's decode         7.13 s over    27 (264.2 ms each)
+                    of which identity                  0.01 s over    27 (0.2 ms each)
+                    of which members 2-4              34.80 s over    27 (1289.0 ms each)
+                    of which highlight planning       64.05 s over    27 (2372.3 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.52 s over     2 (261.7 ms each)
+                  highlight planning (fold thread)     0.17 s over    27 (6.4 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 434 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 4 from the file cache, 52 from the drive unbuffered, 0 buffered; 2.0 GB, 2.1 reader-seconds (STREHL_READ_MODE)
+reference crops : 119 candidate tiles predicted from the preview's 27 frames, to be captured during the fold
+folded          : 27 / 216 frames in 10.7 s (0.40 s per frame, 32 execution threads)
+total           : 11.8 s
+highlights      : 27 planes fused (0 of them a demoted base group's member 1, 2 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.671-64.372; 10372792 sites replaced or blended (6240429 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9979 (planes 0.9940-0.9988); 4.8 s summed over the frames (prepared on the decoder threads at once: not wall time); 12 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 3 shifts that failed the structure test used by
+fold trace      : 36.26 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     20.79 s over   216 (96.3 ms each)
+                  upload (stage)                      11.67 s over   216 (54.0 ms each)
+                  probe submit                         0.16 s over   216 (0.7 ms each)
+                  probe collect                        0.44 s over   216 (2.0 ms each)
+                  fold submit                          0.67 s over   216 (3.1 ms each)
+                  luma hand-off                        0.00 s over   216 (0.0 ms each)
+                  decoder threads decoding           453.26 s over   216 (2098.4 ms each)
+                  decoder threads idle               107.14 s over   232 (461.8 ms each)
+                    of which member 1's decode        57.14 s over   216 (264.5 ms each)
+                    of which identity                  0.07 s over   216 (0.3 ms each)
+                    of which members 2-4             200.42 s over   216 (927.9 ms each)
+                    of which highlight planning      195.61 s over   216 (905.6 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.32 s over     1 (321.9 ms each)
+                  highlight planning (fold thread)     1.97 s over   216 (9.1 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1289 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 20 from the file cache, 828 from the drive unbuffered, 0 buffered; 30.9 GB, 13.0 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 36.4 s since the fold began); fusion off
+folded          : 216 / 216 frames in 46.2 s (0.21 s per frame, 32 execution threads)
+tone ground key : background 25.9 % of the frame, median luminance 0.000872; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000539 (the background's p99.9 0.000269, +1 stop), feather 1 stop; 31.5 % of the frame developed black, 8.03 % feathered (STREHL_TONE_GROUND=key)
+total           : 50.2 s
+highlights      : 216 planes fused (0 of them a demoted base group's member 1, 18 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.635-64.460; 246573834 sites replaced or blended (148312094 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9980 (planes 0.9753-1.0113); 35.5 s summed over the frames (prepared on the decoder threads at once: not wall time); 90 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test 
+===== s-place
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 182 of 182 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0560; 39.1 % of cells are content
+alignment      : in-focus census, span 4: 0.29 px (the ordinary map 0.45 px); score 0.532 against 0.692 px; in-focus map chosen
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 61049 tiles, 30379 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 8.3 s (prepared frames held at most 3.8 GB), solve 0.5 s (thread-seconds: decode 55.2, prepare 44.1, tile fits 69.8)
+fold trace      : 5.43 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      3.14 s over    23 (136.3 ms each)
+                  upload (stage)                       1.69 s over    23 (73.5 ms each)
+                  probe submit                         0.01 s over    23 (0.4 ms each)
+                  probe collect                        0.14 s over    23 (6.2 ms each)
+                  fold submit                          0.02 s over    23 (0.8 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            43.75 s over    23 (1902.4 ms each)
+                  decoder threads idle                21.40 s over    39 (548.7 ms each)
+                    of which member 1's decode         6.20 s over    23 (269.5 ms each)
+                    of which identity                  0.00 s over    23 (0.1 ms each)
+                    of which members 2-4              16.82 s over    23 (731.4 ms each)
+                    of which highlight planning       20.73 s over    23 (901.4 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.25 s over     2 (122.6 ms each)
+                  highlight planning (fold thread)     0.11 s over    23 (4.8 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 368 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 4 from the file cache, 40 from the drive unbuffered, 0 buffered; 1.6 GB, 1.7 reader-seconds (STREHL_READ_MODE)
+reference crops : 186 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 6.2 s (0.27 s per frame, 32 execution threads)
+total           : 7.2 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4828305 sites replaced or blended (1786714 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 1.8 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by 
+fold trace      : 20.94 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      9.86 s over   182 (54.2 ms each)
+                  upload (stage)                       8.05 s over   182 (44.2 ms each)
+                  probe submit                         0.14 s over   182 (0.8 ms each)
+                  probe collect                        0.18 s over   182 (1.0 ms each)
+                  fold submit                          0.62 s over   182 (3.4 ms each)
+                  luma hand-off                        0.00 s over   182 (0.0 ms each)
+                  decoder threads decoding           286.38 s over   182 (1573.5 ms each)
+                  decoder threads idle                31.20 s over   198 (157.6 ms each)
+                    of which member 1's decode        50.87 s over   182 (279.5 ms each)
+                    of which identity                  0.04 s over   182 (0.2 ms each)
+                    of which members 2-4             144.48 s over   182 (793.8 ms each)
+                    of which highlight planning       90.99 s over   182 (499.9 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.26 s over     1 (255.2 ms each)
+                  highlight planning (fold thread)     1.64 s over   182 (9.0 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 70 from the file cache, 646 from the drive unbuffered, 0 buffered; 25.5 GB, 12.7 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 21.2 s since the fold began); fusion off
+folded          : 182 / 182 frames in 26.0 s (0.14 s per frame, 32 execution threads)
+placement check : 169 of 182 frames scored on 1383 in-focus tiles; residual against the merged result rms 0.598 plane px (median 0.130, p95 0.788; median frame rms 0.148); worst frame 8 rms 5.035 over 3 tiles; worst tile 8.720 px at (3052, 812); nominal se 0.013 px (STREHL_PLACEMENT_CHECK=on, 102.7 s) -> C:\strehl-scratch\perf\runs\s-place\result.placement.json
+tone ground key : background 37.5 % of the frame, median luminance 0.000473; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000488 (the background's p99.9 0.000244, +1 stop), feather 1 stop; 68.4 % of the frame developed black, 0.55 % feathered (STREHL_TONE_GROUND=key)
+total           : 132.4 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.567-82.389; 38819758 sites replaced or blended (14358989 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9085-1.0579); 249.9 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test us
+===== s-place-gh0
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 182 of 182 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0560; 39.1 % of cells are content
+alignment      : in-focus census, span 4: 0.29 px (the ordinary map 0.45 px); score 0.532 against 0.692 px; in-focus map chosen
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 61049 tiles, 30379 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 8.4 s (prepared frames held at most 3.8 GB), solve 0.6 s (thread-seconds: decode 65.3, prepare 44.7, tile fits 69.3)
+fold trace      : 6.78 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      4.32 s over    23 (187.6 ms each)
+                  upload (stage)                       1.61 s over    23 (69.8 ms each)
+                  probe submit                         0.01 s over    23 (0.3 ms each)
+                  probe collect                        0.29 s over    23 (12.8 ms each)
+                  fold submit                          0.02 s over    23 (0.9 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            72.04 s over    23 (3132.1 ms each)
+                  decoder threads idle                12.74 s over    39 (326.7 ms each)
+                    of which member 1's decode         6.56 s over    23 (285.3 ms each)
+                    of which identity                  0.00 s over    23 (0.1 ms each)
+                    of which members 2-4              27.08 s over    23 (1177.6 ms each)
+                    of which highlight planning       38.39 s over    23 (1669.0 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.26 s over     2 (128.4 ms each)
+                  highlight planning (fold thread)     0.14 s over    23 (5.9 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 368 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 1 from the file cache, 43 from the drive unbuffered, 0 buffered; 1.6 GB, 1.8 reader-seconds (STREHL_READ_MODE)
+reference crops : 186 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 7.9 s (0.34 s per frame, 32 execution threads)
+total           : 9.0 s
+highlights      : 12 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 11 the base exposure alone; ratio 78.670-82.389; 4788857 sites replaced or blended (1779769 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9927-0.9972); 1.0 s summed over the frames (prepared on the decoder threads at once: not wall time)
+fold trace      : 18.40 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      7.81 s over   182 (42.9 ms each)
+                  upload (stage)                       7.41 s over   182 (40.7 ms each)
+                  probe submit                         0.11 s over   182 (0.6 ms each)
+                  probe collect                        0.56 s over   182 (3.1 ms each)
+                  fold submit                          0.56 s over   182 (3.1 ms each)
+                  luma hand-off                        0.00 s over   182 (0.0 ms each)
+                  decoder threads decoding           244.71 s over   182 (1344.5 ms each)
+                  decoder threads idle                29.01 s over   198 (146.5 ms each)
+                    of which member 1's decode        48.10 s over   182 (264.3 ms each)
+                    of which identity                  0.04 s over   182 (0.2 ms each)
+                    of which members 2-4             139.69 s over   182 (767.5 ms each)
+                    of which highlight planning       56.88 s over   182 (312.5 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.27 s over     1 (270.1 ms each)
+                  highlight planning (fold thread)     1.56 s over   182 (8.6 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 29 from the file cache, 687 from the drive unbuffered, 0 buffered; 25.5 GB, 12.3 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 18.5 s since the fold began); fusion off
+folded          : 182 / 182 frames in 23.2 s (0.13 s per frame, 32 execution threads)
+placement check : 170 of 182 frames scored on 1384 in-focus tiles; residual against the merged result rms 0.591 plane px (median 0.125, p95 0.744; median frame rms 0.129); worst frame 8 rms 5.037 over 3 tiles; worst tile 8.723 px at (3052, 812); nominal se 0.013 px (STREHL_PLACEMENT_CHECK=on, 101.0 s) -> C:\strehl-scratch\perf\runs\s-place-gh0\result.placement.json
+tone ground key : background 37.7 % of the frame, median luminance 0.000475; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000488 (the background's p99.9 0.000244, +1 stop), feather 1 stop; 68.4 % of the frame developed black, 0.54 % feathered (STREHL_TONE_GROUND=key)
+total           : 127.4 s
+highlights      : 94 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 88 the base exposure alone; ratio 78.567-82.389; 38365491 sites replaced or blended (14274268 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9946 (planes 0.9085-1.0579); 137.4 s summed over the frames (prepared on the decoder threads at once: not wall time)
+===== w-place
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 464 DN (0.031 of full scale; the outlined subject's median 58 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 216 of 216 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0570; 74.6 % of cells are content
+alignment      : in-focus census, span 4: 0.17 px (the ordinary map 0.30 px); score 0.333 against 0.487 px; in-focus map chosen
+alignment      : in-focus solve: 1233 pairs measured, 0 absent (nothing in focus in both); 68549 tiles, 33859 kept; kappa 79.5; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 9.7 s (prepared frames held at most 3.8 GB), solve 0.9 s (thread-seconds: decode 72.3, prepare 54.4, tile fits 76.9)
+fold trace      : 12.32 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      5.51 s over    27 (203.9 ms each)
+                  upload (stage)                       5.78 s over    27 (213.9 ms each)
+                  probe submit                         0.01 s over    27 (0.4 ms each)
+                  probe collect                        0.19 s over    27 (7.2 ms each)
+                  fold submit                          0.03 s over    27 (1.0 ms each)
+                  luma hand-off                        0.00 s over    27 (0.0 ms each)
+                  decoder threads decoding           140.40 s over    27 (5200.1 ms each)
+                  decoder threads idle                28.60 s over    43 (665.1 ms each)
+                    of which member 1's decode         7.18 s over    27 (265.8 ms each)
+                    of which identity                  0.00 s over    27 (0.2 ms each)
+                    of which members 2-4              48.24 s over    27 (1786.8 ms each)
+                    of which highlight planning       84.98 s over    27 (3147.3 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.52 s over     2 (258.8 ms each)
+                  highlight planning (fold thread)     0.18 s over    27 (6.7 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 434 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 3 from the file cache, 53 from the drive unbuffered, 0 buffered; 2.0 GB, 2.1 reader-seconds (STREHL_READ_MODE)
+reference crops : 119 candidate tiles predicted from the preview's 27 frames, to be captured during the fold
+folded          : 27 / 216 frames in 13.2 s (0.49 s per frame, 32 execution threads)
+total           : 14.4 s
+highlights      : 27 planes fused (0 of them a demoted base group's member 1, 2 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.671-64.372; 10372792 sites replaced or blended (6240429 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9979 (planes 0.9940-0.9988); 6.0 s summed over the frames (prepared on the decoder threads at once: not wall time); 12 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 3 shifts that failed the structure test used by
+fold trace      : 37.18 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     21.05 s over   216 (97.5 ms each)
+                  upload (stage)                      11.95 s over   216 (55.3 ms each)
+                  probe submit                         0.16 s over   216 (0.7 ms each)
+                  probe collect                        0.49 s over   216 (2.3 ms each)
+                  fold submit                          1.03 s over   216 (4.8 ms each)
+                  luma hand-off                        0.02 s over   216 (0.1 ms each)
+                  decoder threads decoding           460.47 s over   216 (2131.8 ms each)
+                  decoder threads idle               109.90 s over   232 (473.7 ms each)
+                    of which member 1's decode        59.71 s over   216 (276.4 ms each)
+                    of which identity                  0.05 s over   216 (0.2 ms each)
+                    of which members 2-4             221.71 s over   216 (1026.4 ms each)
+                    of which highlight planning      179.00 s over   216 (828.7 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.25 s over     1 (250.7 ms each)
+                  highlight planning (fold thread)     2.04 s over   216 (9.5 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1289 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 19 from the file cache, 829 from the drive unbuffered, 0 buffered; 30.9 GB, 13.3 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 216 placed frames, 37.3 s since the fold began); fusion off
+folded          : 216 / 216 frames in 46.9 s (0.22 s per frame, 32 execution threads)
+placement check : 215 of 216 frames scored on 2564 in-focus tiles; residual against the merged result rms 0.550 plane px (median 0.076, p95 0.591; median frame rms 0.149); worst frame 0 rms 3.874 over 1 tiles; worst tile 8.440 px at (2092, 1260); nominal se 0.005 px (STREHL_PLACEMENT_CHECK=on, 121.3 s) -> C:\strehl-scratch\perf\runs\w-place\result.placement.json
+tone ground key : background 25.9 % of the frame, median luminance 0.000872; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000539 (the background's p99.9 0.000269, +1 stop), feather 1 stop; 31.5 % of the frame developed black, 8.03 % feathered (STREHL_TONE_GROUND=key)
+total           : 171.9 s
+highlights      : 216 planes fused (0 of them a demoted base group's member 1, 18 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 62.635-64.460; 82185227 sites replaced or blended (49434141 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9980 (planes 0.9753-1.0113); 353.2 s summed over the frames (prepared on the decoder threads at once: not wall time); 90 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test u
+===== s-final
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 182 of 182 planes from the follower's journal, 0 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0560; 39.1 % of cells are content
+alignment      : in-focus census, span 4: 0.29 px (the ordinary map 0.45 px); score 0.532 against 0.692 px; in-focus map chosen
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 61049 tiles, 30379 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.2 s, tiles 9.2 s (prepared frames held at most 3.8 GB), solve 0.6 s (thread-seconds: decode 60.3, prepare 44.8, tile fits 74.4)
+fold trace      : 7.68 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes      5.29 s over    23 (230.1 ms each)
+                  upload (stage)                       1.76 s over    23 (76.5 ms each)
+                  probe submit                         0.01 s over    23 (0.3 ms each)
+                  probe collect                        0.13 s over    23 (5.6 ms each)
+                  fold submit                          0.02 s over    23 (1.1 ms each)
+                  luma hand-off                        0.00 s over    23 (0.0 ms each)
+                  decoder threads decoding            73.15 s over    23 (3180.4 ms each)
+                  decoder threads idle                26.58 s over    39 (681.6 ms each)
+                    of which member 1's decode         6.25 s over    23 (271.7 ms each)
+                    of which identity                  0.00 s over    23 (0.1 ms each)
+                    of which members 2-4              29.74 s over    23 (1293.0 ms each)
+                    of which highlight planning       37.16 s over    23 (1615.6 ms each)
+                  device draining queued fold work     0.00 s over     2 (0.0 ms each)
+                  totals read back                     0.24 s over     2 (121.1 ms each)
+                  highlight planning (fold thread)     0.14 s over    23 (6.2 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 368 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 0 from the file cache, 44 from the drive unbuffered, 0 buffered; 1.6 GB, 1.7 reader-seconds (STREHL_READ_MODE)
+reference crops : 186 candidate tiles predicted from the preview's 23 frames, to be captured during the fold
+folded          : 23 / 182 frames in 11.0 s (0.48 s per frame, 32 execution threads)
+total           : 12.0 s
+highlights      : 23 planes fused (0 of them a demoted base group's member 1, 10 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.670-82.389; 4828305 sites replaced or blended (1786714 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9951 (planes 0.9861-0.9978); 1.9 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 2 shifts that failed the structure test used by 
+fold trace      : 22.24 s of fold (STREHL_FOLD_TRACE)
+                  fold thread waiting for decodes     10.39 s over   182 (57.1 ms each)
+                  upload (stage)                       8.26 s over   182 (45.4 ms each)
+                  probe submit                         0.11 s over   182 (0.6 ms each)
+                  probe collect                        0.38 s over   182 (2.1 ms each)
+                  fold submit                          0.72 s over   182 (3.9 ms each)
+                  luma hand-off                        0.02 s over   182 (0.1 ms each)
+                  decoder threads decoding           289.50 s over   182 (1590.7 ms each)
+                  decoder threads idle                43.12 s over   198 (217.8 ms each)
+                    of which member 1's decode        49.57 s over   182 (272.4 ms each)
+                    of which identity                  0.05 s over   182 (0.2 ms each)
+                    of which members 2-4             149.56 s over   182 (821.7 ms each)
+                    of which highlight planning       90.33 s over   182 (496.3 ms each)
+                  device draining queued fold work     0.00 s over     1 (0.0 ms each)
+                  totals read back                     0.36 s over     1 (362.3 ms each)
+                  highlight planning (fold thread)     1.70 s over   182 (9.3 ms each)
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 1085 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 35 from the file cache, 681 from the drive unbuffered, 0 buffered; 25.5 GB, 13.0 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 22.4 s since the fold began); fusion off
+folded          : 182 / 182 frames in 27.3 s (0.15 s per frame, 32 execution threads)
+tone ground key : background 37.5 % of the frame, median luminance 0.000473; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000488 (the background's p99.9 0.000244, +1 stop), feather 1 stop; 68.4 % of the frame developed black, 0.55 % feathered (STREHL_TONE_GROUND=key)
+total           : 31.2 s
+highlights      : 182 planes fused (0 of them a demoted base group's member 1, 80 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 78.567-82.389; 116465035 sites replaced or blended (43079296 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9939 (planes 0.9085-1.0579); 21.8 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); 12 shifts that failed the structure test us
