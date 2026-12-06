@@ -2009,6 +2009,20 @@ const NULL_ABOVE_HI: f64 = 10.0;
 // bit-identical for arbitrary f32 inputs.
 const SOFT_NUMERATOR_SCALE: f32 = 65536.0;
 
+/// The selection weight's log bounds: `w = exp(clamp(p ln r, MIN, MAX))`.
+/// The lower bound was -80 until survey 2026-12-05 E10: `exp(-80)` times a
+/// coefficient over SOFT_NUMERATOR_SCALE is below the smallest normal f32
+/// for every coefficient under 43 DN, so the numerator was subnormal by
+/// design and a device that flushes subnormals changed 3.5 % of samples by
+/// up to 6,213 DN. At -60 it stays normal for every coefficient above about
+/// 1e-7 DN. Only a site where a frame's weight would fall under `exp(-60)`
+/// changes (its `r` is under about 1e-3 at the default exponents: noise far
+/// under the floor), and there the frames' weights move toward equal. The
+/// upper bound stays: lowering it would weigh the two sharpest frames of a
+/// strong edge alike.
+pub const WEIGHT_LN_MIN: f32 = -60.0;
+pub const WEIGHT_LN_MAX: f32 = 80.0;
+
 #[inline]
 fn resolve_soft_numerator(numerator: f32, denominator: f32) -> f32 {
     (numerator / denominator) * SOFT_NUMERATOR_SCALE
@@ -5541,10 +5555,11 @@ fn select_weight(excess: f32, floor: f32, p: f32, r_floor: f32) -> f32 {
     } else if p == 2.0 {
         r * r
     } else {
-        // `exp(+-80)` spans `[2e-35, 6e34]`; its sum stays inside f32 on a
-        // 1000-frame stack. The weighted coefficient sum additionally needs
-        // SOFT_NUMERATOR_SCALE: finite weights alone do not make it safe.
-        weight_exp((p * weight_ln(r)).clamp(-80.0, 80.0))
+        // `exp([-60, 80])` spans `[9e-27, 6e34]`; its sum stays inside f32
+        // on a 1000-frame stack. The weighted coefficient sum additionally
+        // needs SOFT_NUMERATOR_SCALE: finite weights alone do not make it
+        // safe. See [`WEIGHT_LN_MIN`] for the lower bound.
+        weight_exp((p * weight_ln(r)).clamp(WEIGHT_LN_MIN, WEIGHT_LN_MAX))
     }
 }
 
@@ -5610,7 +5625,7 @@ fn pedestal_weight(energy: f32, floor: f32, p: f32) -> f32 {
     let excess = (energy - floor).max(0.0);
     let a = excess / floor.max(1.0);
     let r = a.hypot(1.0) / SNR_REF;
-    weight_exp((p * weight_ln(r)).clamp(-80.0, 80.0))
+    weight_exp((p * weight_ln(r)).clamp(WEIGHT_LN_MIN, WEIGHT_LN_MAX))
 }
 
 #[cfg(test)]
@@ -6242,7 +6257,7 @@ mod tests {
                         } else if p == 2.0 {
                             r * r
                         } else {
-                            weight_exp((p * weight_ln(r)).clamp(-80.0, 80.0))
+                            weight_exp((p * weight_ln(r)).clamp(WEIGHT_LN_MIN, WEIGHT_LN_MAX))
                         }
                     };
                     let got = select_weight(excess, floor, p, 0.0);
@@ -6286,10 +6301,18 @@ mod tests {
         // there is no evidence either is better. Shipping gives one of them
         // 256x the other purely on a noise fluctuation -- that is the mottle
         // mechanism stated arithmetically.
-        let (floor, p) = (100.0f32, 8.0);
+        // Exponent 7 and z = 0.015 and 0.03: both far inside the noise of
+        // the estimate. (Exponent 8 and z = 0.01, 0.02 until survey
+        // 2026-12-05 E10: there the shipping weights now sit at
+        // WEIGHT_LN_MIN, equal, as this test asks of the fix, so the
+        // potency check below could not hold.)
+        let (floor, p) = (100.0f32, 7.0);
         let rf = significance_floor(2.0);
-        // z = 0.05 and 0.10: both far inside the noise of the estimate.
-        let (lo, hi) = (1.0f32, 2.0f32);
+        let (lo, hi) = (1.5f32, 3.0f32);
+        assert!(
+            p * (lo / floor / SNR_REF).ln() > WEIGHT_LN_MIN,
+            "above the clamp"
+        );
 
         let ship_ratio = select_weight(hi, floor, p, 0.0) / select_weight(lo, floor, p, 0.0);
         let fix_ratio = select_weight(hi, floor, p, rf) / select_weight(lo, floor, p, rf);

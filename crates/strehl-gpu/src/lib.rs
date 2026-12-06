@@ -18,9 +18,13 @@
 //! tested against the CPU fold bit for bit (`tests/fold.rs`). A different
 //! device or driver must pass the same tests before it is trusted.
 //!
-//! Subnormal f32 values may be flushed on the device. The fold's values are
-//! DN-scale band coefficients and energies, so this is not expected to occur;
-//! the end-to-end pixel comparison is the check.
+//! Subnormal f32 values may be flushed on the device. Until survey
+//! 2026-12-05 E10 the soft-power numerator was subnormal by design wherever
+//! every frame's weight sat at the exp(-80) clamp (`strict.rs` asks for
+//! DenormPreserve because of it); since the bound is exp(-60)
+//! (`strehl_core::pyramid::WEIGHT_LN_MIN`) it stays normal for every
+//! coefficient above about 1e-7 DN. The end-to-end pixel comparison is the
+//! check.
 
 use rayon::prelude::*;
 use strehl_core::portable_math::{

@@ -80,10 +80,13 @@ fn decorate(words: &[u32]) -> Result<(Vec<u32>, usize), String> {
     if results.is_empty() {
         return Err("no float arithmetic to decorate".into());
     }
-    // Subnormals must survive: the CPU keeps them, and the fold's soft-power
-    // numerator is routinely subnormal where every frame's weight sits at the
-    // exp(-80) clamp. A device that flushes them turns such a coefficient into
-    // zero (MEASURED on bug-7 before this: 3.5% of samples, up to 6213 DN).
+    // Subnormals must survive: the CPU keeps them. The fold's soft-power
+    // numerator was routinely subnormal where every frame's weight sat at the
+    // exp(-80) clamp, and a device that flushes them turned such a coefficient
+    // into zero (MEASURED on bug-7 before this: 3.5% of samples, up to
+    // 6213 DN). Since survey 2026-12-05 E10 the bound is exp(-60) and the
+    // numerator stays normal above about 1e-7 DN; the decoration stays as a
+    // guard for anything smaller.
     // So every entry point gets DenormPreserve for f32 and f64
     // (SPV_KHR_float_controls). wgpu cannot query whether a device honours
     // it, so the equivalence test, which fails on a flushing device, is the

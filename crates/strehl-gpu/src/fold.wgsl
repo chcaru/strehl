@@ -306,9 +306,10 @@ fn exp_screen(x: f32) -> Screen {
     return Screen(d.y.x * bitcast<f32>(u32(d.k + 127) << 23u), true);
 }
 
-// Rust f32::clamp(-80, 80) for a non-NaN value.
+// Rust f32::clamp(WEIGHT_LN_MIN, WEIGHT_LN_MAX) = clamp(-60, 80) for a
+// non-NaN value (pyramid.rs; the lower bound was -80 until survey E10).
 fn clamp80(x: f32) -> f32 {
-    if (x < -80.0) { return -80.0; }
+    if (x < -60.0) { return -60.0; }
     if (x > 80.0) { return 80.0; }
     return x;
 }
