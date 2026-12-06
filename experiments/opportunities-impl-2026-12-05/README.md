@@ -422,6 +422,60 @@ Full desktop suite: 1657 of 1658 passed once, the failure being
 due yet"), a timing test that passed alone three times and in the previous full run (load-sensitive,
 not this change).
 
+## E14: glints as their own layer -- premise refuted on the green-and-gold scarab (not built)
+
+E14 rests on a glint being the lamp's mirror image half a radius of curvature behind the cuticle,
+so in focus at another depth than the surface under it. First step, before any engine code: does
+it? Stack `D:\StrehlCaptures\stack-1796516720085-650` (135 four-shot planes, 6 lens units apart; a
+1/15 s highlight group on every second plane against 0.4 s, measured ratio 6.3).
+
+```
+python ../../improvement-opportunities-2026-12-05/analysis/stack-index.py <stack> S/index.json
+python ../../improvement-opportunities-2026-12-05/analysis/glint-cache.py <stack> S/index.json S/hl 1 highlight
+python ../../improvement-opportunities-2026-12-05/analysis/glint-cache.py <stack> S/index.json S/base 1 base
+python ../../improvement-opportunities-2026-12-05/analysis/glint-track.py S/hl S/glints.npz
+python e14-glint-depth.py S/hl S/glints.npz S/base S/e14-depth-wide.json --s0max 25
+python e14-same-metric.py S          python e14-sign-check.py S
+python e14-hl-clip.py S              python e14-witness.py S <render>/result.tiff
+```
+
+(Members are numbered from 1 in this stack; member 0 selects nothing.) The tracker's own control
+read a synthetic 1.0/0.7/0.2 px^2 glint as 0.998/0.699/0.198. Short and long exposures of one
+plane register within 0.1 px (three planes), so glint positions carry across directly.
+
+MEASURED:
+- **This subject has few compact glints.** 102,000 tracks; 77 compact (in-focus size under
+  3 px^2, the earlier green scarab's kind) and 160 under 25 px^2. Its specular light is broad
+  sheens on the silver stripes and a fine sparkle from the green cuticle's microstructure.
+- **Glint focus against the surface around it** (texture energy in a 12-60 px annulus of the long
+  frames, capped at 8 x the median, capped pixels and a 3 px border excluded; 135 of 160 confident):
+  by the glint's smallest size, +3.1 planes (se 0.46, sigma 4.2). The null, two independent
+  half-annulus estimates of one surface, disagrees by sigma 1.9 planes per estimate. The offset did
+  **not** grow with glint size as mirror curvature predicts (+3.5, +3.2, +1.3 planes for in-focus
+  sizes under 3, 3-8, 8-25 px^2; correlation -0.19), and which lens direction is "behind" could not
+  be settled from the legs (fore tarsus sharpest at plane 51, hind tarsus 113).
+- **Same criterion both sides** (the glint's core located by the same fine-band energy as the
+  surface): **+1.1 planes (se 0.20), sigma 1.89**, the null's own spread. Two thirds of the first
+  offset was "smallest size" against "most fine detail", which a lens with spherical aberration
+  puts at different focus; what remains has no glint-specific spread. At 1.1 planes the glint's
+  disc at the surface's focus is about 0.7 px.
+- **One-frame witness** on the brightest sheen (crop origin x 4042, y 2651, 400 px): the sheen's
+  fine detail and the texture beside it peak at the same plane (109). At 1:1 under one display
+  transform the render's sheen is not softer than the single frame at that plane; it holds more
+  sparkle.
+- **What the highlights do lack is range.** Every short frame has clipped photosites (median 10,498,
+  at most 14,736); 20 of 68 clip inside the two stripe crops. The render log: 1.453 % of the
+  subject pinned (a colour at 0.95 of saturation in the short exposure too), 3,251,573 fused sites
+  near the companion's own pin. The orange and blue blotches inside the brightest sheen sit partly
+  on those sites. The fix is a deeper highlight group (the N13-N16 ladder, built, never captured),
+  not a layer.
+
+DERIVED: on this subject the reflecting features are far smaller than a plane's depth of field, so
+their mirror image lies within about a plane of the surface; a two-layer fusion would not change
+the picture. Not measured: the earlier green scarab (`stack-1796268703331-23913`), whose compact
+glints E14 was written from; the same scripts run on it in about an hour of machine time. Caches
+(24 GB) deleted.
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

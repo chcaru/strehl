@@ -1177,6 +1177,12 @@ the outside reviews and from section 3.
   known (A22), and their best focus is measurable to a fraction of a lens unit. The plan's
   GS4 (glint tracks as data) is the same lane and should own this; what is new here is the
   two-layer statement and its physics. Effort L.
+  **Status 2026-12-06: premise refuted on the green-and-gold scarab, not built.** Measured by the
+  same fine-detail criterion, glints come into focus +1.1 planes (se 0.2) from the surface around
+  them, with no spread beyond the measurement's own; the sheen's detail and the texture beside it
+  peak at the same plane. Its highlight damage is clipping in the 1/15 s group (1.45 % of the
+  subject), which the exposure ladder addresses. Record:
+  [E14 section](../../experiments/opportunities-impl-2026-12-05/README.md#e14-glints-as-their-own-layer----premise-refuted-on-the-green-and-gold-scarab-not-built).
 - **E15. A tile-wise layered fit at bristle crossings.** Where a bristle crosses textured
   cuticle no single plane is right and selection leaves a halo. Fit two or three layers
   with opacity to a 512 px, 40-plane tile under a measured blur (A28), with the stopped-down
