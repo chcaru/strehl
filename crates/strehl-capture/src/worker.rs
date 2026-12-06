@@ -44,6 +44,9 @@ pub struct Snapshot {
     pub suggestion: Option<Suggestion>,
     pub connected: bool,
     pub timing: Option<RunTiming>,
+    /// The camera plug's age at the run's start, and whether it is known
+    /// (survey 2026-12-05 B1); journalled as `camera_power`.
+    pub camera_on: Option<(Duration, bool)>,
     pub command_pending: bool,
     /// The revision [`Worker::send`] gave the queued command. The worker
     /// carries out the command whose envelope still matches it, not the one
@@ -137,6 +140,7 @@ impl Default for Snapshot {
             suggestion: None,
             connected: false,
             timing: None,
+            camera_on: None,
             command_pending: false,
             pending_revision: None,
             sequence_id: 0,
@@ -1341,7 +1345,11 @@ fn run_stack(
         shutters: run.shutters,
     });
     let c = camera.as_mut().context("Connect a camera first")?.as_mut();
-    update(s, |v| v.starting = None);
+    let camera_on = rig.and_then(RigPower::camera_on_for);
+    update(s, |v| {
+        v.starting = None;
+        v.camera_on = camera_on;
+    });
     match run.followup {
         Some((planes, pass)) => followup(c, s, control, planes, pass, lamp)?,
         None => capture(c, s, control, run.plan, run.root, explicit, lamp)?,
@@ -1754,6 +1762,15 @@ fn capture(
         log.record(
             "error_correction",
             json!({"enabled":r.verify,"max_retakes":max_retakes}),
+        )?;
+    }
+    // Survey 2026-12-05 B1: how warm the camera is (its drift follows the
+    // minutes since it was powered); `known` false is a lower bound.
+    let camera_on = s.lock().unwrap().camera_on.take();
+    if let Some((age, known)) = camera_on {
+        log.record(
+            "camera_power",
+            json!({"on_for_s":age.as_secs(),"known":known}),
         )?;
     }
     let result = (|| -> Result<bool> {

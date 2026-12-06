@@ -50,6 +50,36 @@ pub struct RigPower {
     /// When this controller switched the light on; `None` when it is off or
     /// was found on (how long it has been warm is then unknown).
     light_since: Mutex<Option<Instant>>,
+    /// When the camera's plug was first read on (survey 2026-12-05 B1, C15:
+    /// the picture walks about 1 px a minute in the first minutes after the
+    /// camera is powered); `known` once a reading has said off first, so the
+    /// age is not only a lower bound from this controller's start.
+    camera_on: Mutex<CameraOn>,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct CameraOn {
+    since: Option<Instant>,
+    known: bool,
+    seen_off: bool,
+}
+
+impl CameraOn {
+    /// A reading of the camera's plug: on, off, or no answer (`None`).
+    fn read(&mut self, on: Option<bool>, now: Instant) {
+        match on {
+            Some(true) if self.since.is_none() => {
+                self.since = Some(now);
+                self.known = self.seen_off;
+            }
+            Some(false) => {
+                self.since = None;
+                self.known = false;
+                self.seen_off = true;
+            }
+            _ => {}
+        }
+    }
 }
 impl RigPower {
     pub fn new(config: PowerConfig, lan: Lan) -> Result<Arc<Self>> {
@@ -92,6 +122,7 @@ impl RigPower {
             operation: Mutex::new(()),
             readings: Mutex::new([None, None]),
             light_since: Mutex::new(None),
+            camera_on: Mutex::new(CameraOn::default()),
         });
         let weak = Arc::downgrade(&rig);
         thread::Builder::new()
@@ -117,6 +148,12 @@ impl RigPower {
             .is_some_and(|(_, reading)| reading["on"] == false);
         (!off).then(|| since.elapsed())
     }
+    /// How long the camera's plug has been on, and whether that is known
+    /// (`false`: on since at least this controller's first reading).
+    pub fn camera_on_for(&self) -> Option<(Duration, bool)> {
+        let c = *self.camera_on.lock().unwrap();
+        c.since.map(|t| (t.elapsed(), c.known))
+    }
     pub fn warmup_seconds(&self) -> u32 {
         self.warmup.load(Ordering::Relaxed)
     }
@@ -129,7 +166,12 @@ impl RigPower {
             Some((when, value)) if when.elapsed() < Duration::from_secs(20) => value.clone(),
             _ => json!({"error":"Waiting for outlet status"}),
         };
-        json!({"light":sample(0),"camera":sample(1),"warmup_seconds":self.warmup_seconds()})
+        let mut camera = sample(1);
+        if let (Some((age, known)), Some(c)) = (self.camera_on_for(), camera.as_object_mut()) {
+            c.insert("on_for_s".into(), json!(age.as_secs()));
+            c.insert("on_for_known".into(), json!(known));
+        }
+        json!({"light":sample(0),"camera":camera,"warmup_seconds":self.warmup_seconds()})
     }
     fn rpc(&self, ip: Ipv4Addr, method: &str, params: Value) -> Result<Value> {
         let response = self
@@ -200,6 +242,10 @@ impl RigPower {
             Ok(v) => v.clone(),
             Err(e) => json!({"error":format!("{e:#}")}),
         };
+        if device == Outlet::Camera {
+            let on = result.as_ref().ok().and_then(|v| v["on"].as_bool());
+            self.camera_on.lock().unwrap().read(on, Instant::now());
+        }
         self.readings.lock().unwrap()[if device == Outlet::Light { 0 } else { 1 }] =
             Some((Instant::now(), value));
     }
@@ -249,6 +295,27 @@ impl RigPower {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Survey 2026-12-05 B1: the camera's age runs from the first on reading,
+    /// is known only after an off reading, and survives readings that fail.
+    #[test]
+    fn the_camera_age_runs_from_its_first_on_reading() {
+        let t0 = Instant::now();
+        let mut c = CameraOn::default();
+        c.read(None, t0);
+        assert!(c.since.is_none());
+        c.read(Some(true), t0);
+        assert_eq!((c.since, c.known), (Some(t0), false));
+        let t1 = t0 + Duration::from_secs(60);
+        c.read(Some(true), t1);
+        c.read(None, t1);
+        assert_eq!(c.since, Some(t0), "on and failed readings keep the age");
+        c.read(Some(false), t1);
+        assert!(c.since.is_none());
+        let t2 = t1 + Duration::from_secs(600);
+        c.read(Some(true), t2);
+        assert_eq!((c.since, c.known), (Some(t2), true));
+    }
     use axum::{Json, Router, http::StatusCode, routing::post};
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -326,8 +393,14 @@ mod tests {
             operation: Mutex::new(()),
             readings: Mutex::new([None, None]),
             light_since: Mutex::new(None),
+            camera_on: Mutex::new(CameraOn::default()),
         };
+        assert!(rig.camera_on_for().is_none());
         assert_eq!(rig.set(Outlet::Camera, true).unwrap()["on"], true);
+        // Found on: an age from this controller's first reading, not known.
+        let (_, known) = rig.camera_on_for().unwrap();
+        assert!(!known);
+        assert_eq!(rig.status()["camera"]["on_for_known"], false);
         assert_eq!(rig.set(Outlet::Camera, true).unwrap()["on"], true);
         // Q3: the camera's outlet starts no light timer.
         assert!(rig.light_on_for().is_none());
