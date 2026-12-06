@@ -1278,37 +1278,54 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
             }
         });
     });
-    // The mockup's columns at 1,100 px, scaled to the table, and every cell
-    // cut to its column (U4: a long name ran into the Preset column at fixed
-    // offsets).
-    let k = ((rect.width() - 28.0) / 1100.0).clamp(0.6, 1.4);
+    // Actions keep a fixed right-hand column (X59: "Export again" ran out
+    // of the panel); the other columns are the mockup's at 1,100 px, scaled
+    // into what is left, and every cell is cut to its column (U4).
+    const ACTIONS: [&str; 3] = ["Reveal", "Copy path", "Export again"];
+    const GAP: f32 = 12.0;
+    let slots: Vec<f32> = ACTIONS
+        .iter()
+        .map(|label| {
+            ui.painter()
+                .layout_job(style::caps_job(label, style::CAPS, pal.ink_2))
+                .size()
+                .x
+        })
+        .collect();
+    let actions_w = slots.iter().sum::<f32>() + GAP * (ACTIONS.len() - 1) as f32;
+    let body = (rect.width() - 28.0 - actions_w - 2.0 * GAP).max(240.0);
+    let k = (body / 1100.0).clamp(0.4, 1.4);
     let columns = [0.0, 228.0, 407.0, 593.0, 812.0, 925.0].map(|c: f32| c * k);
     let headers = ["File", "Preset", "Size", "From version", "When", ""];
     let top = ui.cursor().top() + 4.0;
-    let painter = ui.painter().clone();
+    let left = ui.max_rect().left();
     for (x, header) in columns.iter().zip(headers) {
-        painter.galley(
-            egui::pos2(rect.left() + 14.0 + x, top),
-            painter.layout_job(style::caps_job(header, 9.5, pal.ink_3)),
+        ui.painter().galley(
+            egui::pos2(left + x, top),
+            ui.painter()
+                .layout_job(style::caps_job(header, 9.5, pal.ink_3)),
             pal.ink_3,
         );
     }
-    let mut y = top + 18.0;
+    ui.add_space(22.0);
+    // Rows are laid out in the scroll area's own coordinates and painted
+    // with its clipped painter, so they scroll and its bar sits at the
+    // right (X59: rows were painted at fixed places outside it).
     egui::ScrollArea::vertical()
         .id_salt("export-history")
+        .auto_shrink([false, false])
         .show(ui, |ui| {
             for row in view.history {
-                let line = Rect::from_min_max(
-                    egui::pos2(rect.left(), y),
-                    egui::pos2(rect.right(), y + 32.0),
-                );
-                style::hairline(&painter, line.left_top(), line.right_top(), pal.line);
+                let (line, _) =
+                    ui.allocate_exact_size(egui::vec2(ui.available_width(), 32.0), Sense::hover());
+                let painter = ui.painter();
+                style::hairline(painter, line.left_top(), line.right_top(), pal.line);
                 let cy = line.center().y;
-                let x = |i: usize| rect.left() + 14.0 + columns[i];
+                let x = |i: usize| line.left() + columns[i];
                 let name = row.path.file_name().unwrap_or_default().to_string_lossy();
-                let room = |i: usize| columns[i + 1] - columns[i] - 12.0;
+                let room = |i: usize| columns[i + 1] - columns[i] - GAP;
                 paint_fitted(
-                    &painter,
+                    painter,
                     egui::pos2(x(0), cy),
                     &name,
                     egui::FontId::monospace(11.5),
@@ -1322,7 +1339,7 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
                     (4, &row.when),
                 ] {
                     paint_fitted(
-                        &painter,
+                        painter,
                         egui::pos2(x(i), cy),
                         text,
                         egui::FontId::proportional(12.5),
@@ -1337,52 +1354,47 @@ pub(crate) fn history_table(ui: &mut Ui, view: &ExportView<'_>) -> Vec<ExportInt
                     HistoryStatus::Missing => (Mark::Bad, "missing"),
                     HistoryStatus::Older => (Mark::Warn, "older than the current version"),
                 };
-                style::mark(&painter, egui::pos2(x(5) + 4.0, cy), mark, pal);
-                let after = style::paint_text(
-                    &painter,
+                let actions_left = line.right() - actions_w - 4.0;
+                style::mark(painter, egui::pos2(x(5) + 4.0, cy), mark, pal);
+                paint_fitted(
+                    painter,
                     egui::pos2(x(5) + 12.0, cy),
-                    Align2::LEFT_CENTER,
                     words,
-                    12.5,
+                    egui::FontId::proportional(12.5),
                     pal.ink_2,
+                    actions_left - GAP - (x(5) + 12.0),
                 );
-                let mut at = after.right() + 10.0;
-                let mut action = |label: &str, intent: ExportIntent, available: bool| {
-                    if !available {
-                        return;
-                    }
-                    let galley = painter.layout_job(style::caps_job(label, style::CAPS, pal.ink_2));
-                    let hit = Rect::from_min_size(egui::pos2(at, cy - 7.0), galley.size());
-                    let response = ui.interact(hit, ui.id().with((&row.id, label)), Sense::click());
-                    painter.galley_with_override_text_color(
-                        hit.min,
-                        galley,
-                        if response.hovered() {
-                            pal.ink
-                        } else {
-                            pal.ink_2
-                        },
-                    );
-                    if response.clicked() {
-                        intents.push(intent);
-                    }
-                    at = hit.right() + 12.0;
-                };
                 let present = row.status != HistoryStatus::Missing;
-                action("Reveal", ExportIntent::Reveal(row.path.clone()), present);
-                action(
-                    "Copy path",
-                    ExportIntent::CopyPath(row.path.clone()),
-                    present,
-                );
-                action(
-                    "Export again",
-                    ExportIntent::ExportAgain(row.id.clone()),
-                    true,
-                );
-                y += 32.0;
+                let mut at = actions_left;
+                for ((label, width), (intent, available)) in ACTIONS.iter().zip(&slots).zip([
+                    (ExportIntent::Reveal(row.path.clone()), present),
+                    (ExportIntent::CopyPath(row.path.clone()), present),
+                    (ExportIntent::ExportAgain(row.id.clone()), true),
+                ]) {
+                    // An unavailable action keeps its slot: the columns stay put.
+                    if available {
+                        let galley =
+                            ui.painter()
+                                .layout_job(style::caps_job(label, style::CAPS, pal.ink_2));
+                        let hit = Rect::from_min_size(egui::pos2(at, cy - 7.0), galley.size());
+                        let response =
+                            ui.interact(hit, ui.id().with((&row.id, *label)), Sense::click());
+                        ui.painter().galley_with_override_text_color(
+                            hit.min,
+                            galley,
+                            if response.hovered() {
+                                pal.ink
+                            } else {
+                                pal.ink_2
+                            },
+                        );
+                        if response.clicked() {
+                            intents.push(intent);
+                        }
+                    }
+                    at += width + GAP;
+                }
             }
-            ui.allocate_space(egui::vec2(1.0, (y - top).max(0.0)));
         });
     intents
 }
