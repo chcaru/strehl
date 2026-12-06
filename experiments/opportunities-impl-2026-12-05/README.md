@@ -516,7 +516,8 @@ python ladder-referee.py  out/ladder-nr-base/master.tiff out/ladder-nr-on/master
 - Defect, open: the ladder leaves a two-column alternation of about +-0.02 (8 %) on the dark side
   of that edge (green 0.224, 0.241 where the base falls 0.239, 0.221), present before the
   restoration and amplified by it (0.201, 0.232, 0.152): a visible green-yellow zipper at 1:1.
-  Followed up below ("The ladder zipper"): it is not made by the ladder.
+  Followed up below ("The ladder zipper"): the fold makes it, in every four-shot stack; the
+  ladder shows more of it. Fix specified, not built.
 
 - Time: the second render pass 37.2 s with the ladder against 22.4 s with the 1/125 s group
   alone (wall 46.6 against 28.4 s), one run each, 03:40 with the household asleep, nothing else
@@ -530,56 +531,120 @@ clipping; the zipper at bright edges is the open defect.
 
 ### The ladder zipper: what it is and what it is not
 
-Restoration off throughout; GPU fold unless stated; reference arm `STREHL_HIGHLIGHT_LADDER=off`.
-`analysis/zipper-self.py <reference master> <arm master> ...` scores, per 8 px block and colour,
-the signed coherent period-2 amplitudes (`mean((-1)^x v)`, `mean((-1)^y v)`) differenced against
-the reference, over the reference block's level (control: a planted 5 % reads 0.0500 inside and
-0.0000 outside). It counts blocks over 3/6/12 %. Its worst blocks sit on thin bright lines, where
-the line's own texture dominates the index, so crops decided every arm and the counts only ranked
-them.
+**Corrected 2026-12-06.** The first version of this section (commit `f0f6f8eca`) concluded that
+every single frame already carries the alternation. That is withdrawn: its metric reads a smooth
+ramp as an alternation. The fold makes the zipper. The fix is specified, with its evidence, in
+[the site-lift spec](../../docs/proposals/2026-12-site-lift-fold-spec.md); nothing is built.
 
-- Ladder on against off: 4529 / 2819 / 1660 blocks. MEASURED.
-- Ruled out, each by a render that left the zipper in place (MEASURED): the N11 rebuild of refused
-  groups (`STREHL_PIXEL_SHIFT_ASSEMBLY=gated`, identical); the members' residual compensation
-  (`STREHL_PIXEL_SHIFT_RESIDUAL=off`, no change at the site); GPU against CPU fold (identical);
-  the ladder's rewrite of dark sites (at most 1 DN of rounding); the rung groups' own assembly;
-  `k_var = k`.
-- Variance arms (prototypes, not kept), MEASURED: the fused samples' variance times 8 (the
-  1/125 s rung's own shot noise, 64 times in read noise) gives 937 / 448 / 185 and clean crops.
-  But the ladder's highlight ridges go soft, like the arm without the ladder: it gives back the
-  detail the ladder was for. A relative term `(eps s)^2` gives 4459 / 3195 blocks
-  (eps 0.01 / 0.04). The 8x applied only where the luma's 7 px window reaches the longer rung's
-  pin (the ladder's own hand-over rule) gives 5229 blocks, worse. It penalises the sharp frame's
-  dark flank (read noise) more than the defocused frame's bright one (shot noise).
-- Fold-domain arms (prototypes, not kept), MEASURED, each worse: folding fused samples
-  log-compressed above full scale and expanding at the writer (7691 blocks, plus a magenta veil
-  beside edges); the election alone on a log-compressed luma (6097, a wider glow);
-  `STREHL_HULL=per-level` (7558); each band's weights evaluated at each photosite's own position,
-  +-0.25 quad / 2^k with a normaliser per position (a checker pattern beside edges, either sign).
-- A narrow notch at the photosite Nyquist frequency, applied to the master offline (demodulate,
-  Gaussian along the axis, remodulate, subtract), MEASURED: sigma 3 px leaves power in 0.25-0.35
-  cycles/photosite within 2 % but leaves stripes that hug an edge; sigma 1.5 px removes them and
-  takes 28 % of that band's power. No setting does both.
-- Where the alternation comes from, MEASURED with `STREHL_ONLY_FRAME=<plane>` (single-frame
-  renders with no election), at the site-3 edge (master x 4955-4995, y 4590-4670, green):
-  **every single frame already carries a coherent column alternation**: 3 % of level where the
-  dark side is flat and dark (planes 98-110), rising to 8-10 % where a defocused highlight's glow
-  ramps across it (planes 82-90 and 126-134), on planes with and without highlight groups. The
-  merges read 6.8 % (ladder on), 4.5 % (off). At the line site (4836-4852, 2174-2186), single
-  frames with the ladder on and off agree to within 1 %. The merges still differ (flank 1.03
-  against 0.25). What differs is the variance the fold assigns: with the ladder the fused samples
-  carry the 1/15 s rung's ratio (`k_var` 6.3), without it the 1/125 s group's (about 50), so the
-  ladder render trusts the defocused frames' bright glow, and the alternation it carries, more.
-  This is also why the 8x arm looks like the arm without the ladder.
-- DERIVED: the zipper is a four-shot alternation in each frame's own data, proportional to the
-  local gradient plus a floor of about 3 %. The ladder does not create it. It makes it visible
-  because the fold trusts the fused glow beside bright edges more. ARGUED: the
-  gradient-proportional part is a sub-photosite placement difference between the members that
-  survives the first-order residual compensation (glints move with the smallest vibration; the
-  witness pairs on this stack report misregistration up to 0.39 photosite after compensation).
-- Next step: measure each member's placement locally beside bright edges (the residual is fitted
-  once per group), and test a local correction in the assembly against single-frame renders before
-  any fold change.
+Restoration off throughout; GPU fold unless stated; stack
+`D:/StrehlCaptures/stack-1796555766941-2293`; "site 3 dark side" is master x 4955-4995,
+y 4590-4670.
+
+**The metric.** `analysis/period2.py`: the demodulated second difference
+`(-1)^x * ([-1/4, 1/2, -1/4] along x) v`, and the same along y and for the checker, as a fraction
+of the box's level. Controls (`python period2.py control`), MEASURED: a planted 5 % alternation
+reads 0.0501; a flat field, a 16 % per photosite linear ramp and a 16 % per photosite exponential
+falloff read 0.0000. The withdrawn metric, `mean((-1)^x v)` in `zipper-self.py` (deleted), reads
+that exponential as +0.0798. Blind spot of the new one: on a sharp real edge or a thin line the
+second difference is the structure itself, so blocks on glints read high in every arm; crops
+decide those.
+
+**Where it comes from.** Column alternation at site 3 dark side, R / G / B, MEASURED:
+
+| Render | Column alternation |
+| --- | --- |
+| One frame alone (`STREHL_ONLY_FRAME=86`, plane 87) | -0.1 % |
+| Merge, `STREHL_HIGHLIGHT_LADDER=off` | -0.35 / -0.30 / -0.34 % |
+| Merge, ladder on | -2.31 / -2.02 / -2.50 % |
+| Merge, ladder on, `STREHL_HULL=unclamped` | -22.7 / -17.1 / -34.0 % |
+
+The frames are clean and the merge is not. The input-range hull hides most of what the fold
+makes. ARGUED: the ladder shows more of it because its fused frames carry an unclipped, steeper
+glow and a wider input range, so the clamp removes less.
+
+**Cause.** DERIVED, then confirmed by the prototype and its placebo below. A colour's four site
+planes are one image sampled half a photosite either side of the quad centre, and the fold gives
+all twelve planes of a frame one weight map per band. The difference between two neighbouring
+sites of a weighted blend contains the change of the weights across that half photosite times the
+frames' values; the fold omits it. The omission alternates in sign from site to site and is large
+where the weights hand over between frames that disagree by a lot: a defocused glow falling over
+a sharp dark surface.
+
+**Ruled out.**
+
+- Each by a render that left the zipper in place, decided by crops (MEASURED): the N11 rebuild of
+  refused groups (`STREHL_PIXEL_SHIFT_ASSEMBLY=gated`, identical); the members' residual
+  compensation (`STREHL_PIXEL_SHIFT_RESIDUAL=off`); GPU against CPU fold (identical); the ladder's
+  rewrite of dark sites (at most 1 DN of rounding); the rung groups' own assembly; `k_var = k`.
+- The four-shot data (MEASURED 2026-12-06 with `strehl pixel-shift <capture> --json <path>` over
+  the stack's groups and a direct fit of plane 87's four RAW members; the summary scripts were
+  not kept): residual after compensation median 0.062 px, p90 0.117; green witness pair shift
+  median 0.068 px, max 0.183, and at most 0.04 px on plane 87; member gain mismatch at most 0.2 %
+  after the gains the pipeline divides out (those spread 0.83 % in the median, 8.2 % at most,
+  within a group); black offsets at most 0.4 DN; no row banding.
+- Arms that removed it at a cost, or made it worse (prototypes, not kept; ranked by crops; their
+  block counts came from the withdrawn metric and are not repeated here): the fused samples'
+  variance times 8 (clean, but the ladder's highlight ridges go soft); a relative variance term;
+  the 8x only at the hand-over; folding log-compressed samples (a magenta veil); the election on
+  a log-compressed luma (a wider glow); `STREHL_HULL=per-level`; each band's weights evaluated at
+  every photosite's own position (a checker pattern beside edges, either sign).
+- A notch at the photosite Nyquist frequency on the master, MEASURED: sigma 3 px keeps the
+  0.25-0.35 band within 2 % but leaves stripes that hug an edge; sigma 1.5 px removes them and
+  takes 28 % of that band. No setting does both.
+
+**Withdrawn** from the first version: "every single frame already carries a coherent column
+alternation" (3 %, 8-10 %: ramps read by the old metric); "the zipper is a four-shot alternation
+in each frame's own data"; the argued sub-photosite placement difference between members; the
+next step of a local correction in the assembly.
+
+**The fix, on a CPU prototype.** `analysis/site-lift-prototype.py` (a patch script against
+`f0f6f8eca`; `analysis/patch-revert.py` removes it) folds each colour's four site planes as their
+quad mean and three details, with the part of the details that the mean's own gradient predicts
+taken out before the fold and put back from the merged mean after it. CPU fold
+(`STREHL_GPU_FOLD=off`), ladder on, env `STREHL_TMP_SITE_LIFT`. Site 3 dark side, column, R / G / B,
+MEASURED:
+
+| Arm | Hull on | Hull off (`STREHL_HULL=unclamped`) |
+| --- | --- | --- |
+| Baseline | -2.31 / -2.02 / -2.50 % | -22.7 / -17.1 / -34.0 % |
+| `haar`: the change of basis alone (placebo) | -2.31 / -2.02 / -2.50 %; the master equals the baseline, max difference 0.0000 | not run |
+| `on`: gradient prediction | -0.02 / -0.02 / -0.00 % | -1.7 / -1.3 / -2.5 % |
+| `on-hh`: `on` plus the diagonal term (specified) | -0.02 / -0.02 / -0.01 % | not run |
+| `on5`: 5-tap gradient | +0.11 / +0.09 / +0.14 % | -0.5 / -0.35 / -0.7 % |
+| `on-mc`: limited slope | -0.60 / -0.53 / -0.64 % | -3.6 / -2.7 / -5.3 % |
+
+- Other boxes, green column, baseline to `on-hh`: dark C (1872, 3488, 1888, 3520) -23.6 % to
+  -2.6 %; dark D (5552, 1248, 5568, 1280) +25.6 % to -0.2 %; the line site (4836, 2174, 4852,
+  2186) +1.5 % to +1.3 % with its checker +2.2 % to +2.1 % (real line texture, kept).
+- Worse in relative terms, at the foot of bright point glints in near-black: glint A (3856, 1168,
+  3872, 1184; level 0.0012) +7.4 % to +28.7 %; glint B (6000, 3312, 6016, 3328; level 0.031)
+  +16.1 % to +22.9 %. At glint A, at 6x and extreme gain, the lift shows a faint grid where the
+  baseline shows stripes; neither shows at a normal white (VERIFIED by eye). Glint B was read
+  from photosite profiles only: most of its reading is the real edge of a 3-photosite glint in
+  both arms.
+- Whole frame, `on-hh` against baseline: 1.6 % of green photosites change by more than 1 %, 0.2 %
+  by more than 5 %. Blocks of 16 photosites whose green alternation exceeds 3 / 6 / 12 % of level
+  (`period2.py map`): column 894 / 171 / 19 to 698 / 113 / 8; row 445 / 69 / 6 to 320 / 48 / 4.
+- One frame alone (`STREHL_ONLY_FRAME=100`): identical with the lift, max difference 0.
+- An earlier prototype that clamped the hull in the lifted basis made site 3 worse (-3.1 %, a
+  two-photosite staircase): the bounds and the clamp must stay on the site planes.
+- Detail: power in bands up to 0.35 cycles per photosite agrees within 2 % in three texture crops
+  (4 % in the darkest); above that it falls in two crops (0.47-0.50: 24 and 40 %). A spectrum
+  cannot tell a removed alternation from removed detail, so see the known truth below.
+- Known truths (`analysis/site-lift-known-truth-test.rs`, two tests for `strehl-core`), MEASURED:
+  a smooth glow handing over to a textured dark frame, both free of any period-2 pattern, merges
+  with a pattern of 0.0052 (0.0088 with four octaves of texture) on `main` and 0.0001 to 0.0006
+  with the prototype; the test fails on `main`, passes with `on-hh`, fails with `haar`. A focus
+  hand-over at one brightness with texture of period 2.9 photosites stays within 0.0010 of the
+  sharper frame (fraction of the texture's rms) on `main` and 0.0013 to 0.0015 with the lift;
+  detail gain in the hand-over 0.8492 and 0.8491.
+- Crops (6x, one linear transform per crop): site 3 shows column stripes beside the edge in the
+  baseline and none with the lift; the three 64 px blocks that differ most over the frame
+  ((4864, 2176), (4288, 4544), (4736, 2240)) show no new pattern. VERIFIED by eye.
+
+Helpers kept for the implementation: `analysis/zipper-arms.py` (render arms and print the boxes),
+`zipper-compare.py`, `zipper-crops.py`, `zipper-rows.py`, `zipper-spectrum.py`. The masters were deleted and the tree
+holds no prototype code.
 
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 
