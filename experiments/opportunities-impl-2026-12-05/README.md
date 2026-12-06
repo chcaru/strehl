@@ -96,6 +96,45 @@ blur can raise it) weighs more against the finer bands' focus evidence in the po
 keeps the pool's balance and corrects only the floor comparison is the next thing to try; the
 pool's ratio would need retuning against the same test.
 
+## E3: each band's measured noise in model units, in every render (734175c38)
+
+At the finish, per level, the median of `zsum / N` (each coefficient's mean band energy across
+the frames, in the injected model's noise units) over the coefficients all three ensemble tests
+leave at their null, on a regular subsample of about 1 M. The run log's ensemble lines carry it
+as "measured noise X of the model". The tests that pick those coefficients are scale-free
+ratios, so the pick does not set the scale. Plant (unit test): told twice the variance, a pure
+noise fold reads half. CPU and device folds report the same (one computation in
+`finish_plan`); the subsample reads the same as the full median to three decimals.
+
+MEASURED, green-and-gold f/5.6 (preview pass, then main pass):
+
+| Floor | Band 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| default (1 DN^2) | 0.265, 0.268 | 0.024 | 0.005 | 0.001 | 0.001 | 0.000 |
+| `STREHL_NOISE_UNIT_MIN=on` | 0.266, 0.269 | 0.425, 0.428 | 0.430, 0.424 | 0.509, 0.527 | 1.03, 0.86 | 1.18, 1.20 |
+
+Band 0 reproduces the review's 0.27 (read from a dump) independently. With the default floor the
+clamp inflates the unit 40x to over 1000x on the averaged dark ground of bands 1 to 5. In true
+units the model overstates an assembled plane's noise about 4x at band 0 and 2x at bands 1 to 3;
+bands 4 and 5 average under 2 % of their coefficients, and some of those may hold structure.
+Scaling the floor by this figure (E3's apply half, effort M) is not done; with E4's green twin it
+is the route to a gate at the measured noise.
+
+## Desktop defects X56, X57, X58, X59, X60, X62, X2/X61 (merged 7e6a01519)
+
+Built by a delegated agent in a worktree (branch `ui-defects-2026-12-05`, eight commits) and
+merged here: an over-limit saved render opens with a note in Checks; a failed render shows why
+it stopped (from the log's last 64 KiB) and offers "Render again on the CPU"
+(`STREHL_GPU_FOLD=off`); "Shoot again with these settings" applies the stack's plan (shots,
+exposure, aperture, rig settings, highlight groups, subject outline, both marks), each step
+checked against the host's capabilities; the engine's reason tokens are percent-encoded, so
+"remainder [-1.81, -4.47] px" survives, and older logs are decoded by a stated heuristic; the
+export history scrolls and keeps an actions column; the four-shot row names its planes; the rig
+strip takes the plan's names. Its checks: `cargo test -p strehl-ui` 1648 passed, clippy
+`-D warnings` clean, offscreen screenshots before and after on the owner's saved runs (read
+only). UNVERIFIED: X57 against the live host, a CPU re-render run to completion from the sheet,
+scrolling the history to its fourth row.
+
 ## Aperture: f/7.1 and f/8 against f/5.6 on one subject
 
 MEASURED, half-stacks rendered with the old gate (E1 and E2 off) so the arms differ only in the
@@ -131,6 +170,16 @@ The aperture default is the owner's decision (survey 15.2); nothing in the produ
 
 `cargo test -p strehl-capture`: 107 passed; clippy `-D warnings` clean. Deployed with
 `experiments/capture-implementation-2026-11-20/deploy.py install`; records in [rig/pi](rig/pi).
+
+## B1, C15: the camera's power age (87ac9d425, on the Pi since 2026-12-05 19:22)
+
+The host keeps the camera plug's age from its own readings: from the first "on" reading, and
+`known` only once an "off" reading came first, otherwise a lower bound from the controller's
+start. The power state carries `camera.on_for_s` and `on_for_known`; every run's journal opens
+with `camera_power {on_for_s, known}`, the covariate A25's warm-up law and I13 need. VERIFIED on
+the rig after the deploy: `{"on": true, "on_for_s": 5, "on_for_known": false, "watts": 3.9}`
+(the plug had been on through the restart). Not built yet: the desktop clock in Capture ("camera
+on 14 min").
 
 ## C12: the RAM spool
 
