@@ -1598,31 +1598,24 @@ pub(crate) fn coverage_check(plan: crate::pipeline::CoveragePlan) -> StackCheck 
 }
 
 /// The four-shot row (Q29): planes assembled from four shots, and those
-/// stacked from their first member alone, by the engine's reason.
+/// stacked from their first member alone, each named with the engine's
+/// reason (X60): the first three, then a count by kind.
 pub(crate) fn four_shot_check(
     groups: usize,
     demoted: &std::collections::BTreeMap<usize, String>,
     rebuilt: &std::collections::BTreeSet<usize>,
 ) -> StackCheck {
+    /// Planes named with their reason before the rest are counted.
+    const NAMED: usize = 3;
     // A refused plane rebuilt from where its shots landed (N11) keeps its
     // four shots' light.
-    let single: Vec<&String> = demoted
+    let single: Vec<(usize, &String)> = demoted
         .iter()
         .filter(|(f, _)| !rebuilt.contains(f))
-        .map(|(_, why)| why)
+        .map(|(f, why)| (*f, why))
         .collect();
     let remade = demoted.keys().filter(|f| rebuilt.contains(f)).count();
     let one = single.len().min(groups);
-    let (mut slipped, mut local, mut other) = (0, 0, 0);
-    for why in single {
-        if why.contains("slipped by a whole photosite") {
-            slipped += 1;
-        } else if why.contains("disagree locally") {
-            local += 1;
-        } else {
-            other += 1;
-        }
-    }
     let mut fact = format!("{} of {groups} planes from four shots", groups - one);
     if remade > 0 {
         fact.push_str(&format!(
@@ -1630,19 +1623,48 @@ pub(crate) fn four_shot_check(
         ));
     }
     if one > 0 {
-        let reasons: Vec<String> = [
-            (local, "the members disagreed locally"),
-            (slipped, "a shot slipped a whole photosite"),
-            (other, "other reasons"),
-        ]
-        .into_iter()
-        .filter(|(n, _)| *n > 0)
-        .map(|(n, why)| format!("{n} {why}"))
-        .collect();
-        fact.push_str(&format!(
-            " \u{b7} {one} from one shot ({})",
-            reasons.join(", ")
-        ));
+        // The engine's frame index is zero-based; planes are numbered as
+        // the rail numbers them, from 1.
+        let named: Vec<String> = single
+            .iter()
+            .take(NAMED)
+            .map(|(frame, why)| format!("plane {} from one shot: {why}", frame + 1))
+            .collect();
+        fact.push_str(&format!(" \u{b7} {}", named.join("; ")));
+        let rest = &single[NAMED.min(single.len())..];
+        if !rest.is_empty() {
+            let (mut slipped, mut local, mut other) = (0, 0, 0);
+            for (_, why) in rest {
+                if why.contains("slipped by a whole photosite") {
+                    slipped += 1;
+                } else if why.contains("disagree locally") {
+                    local += 1;
+                } else {
+                    other += 1;
+                }
+            }
+            let kinds: Vec<String> = [
+                (local, "where the members disagreed locally"),
+                (slipped, "where a shot slipped a whole photosite"),
+                (
+                    other,
+                    if other == 1 {
+                        "for another reason"
+                    } else {
+                        "for other reasons"
+                    },
+                ),
+            ]
+            .into_iter()
+            .filter(|(n, _)| *n > 0)
+            .map(|(n, why)| format!("{n} {why}"))
+            .collect();
+            fact.push_str(&format!(
+                "; {} more from one shot ({})",
+                rest.len(),
+                kinds.join(", ")
+            ));
+        }
     }
     StackCheck {
         title: "Four-shot planes",
