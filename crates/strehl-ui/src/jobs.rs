@@ -1101,6 +1101,10 @@ fn configure_render_environment(
             "off"
         },
     );
+    // The library's photograph compressed (Deflate, horizontal predictor):
+    // the same pixels, about 38 % smaller; the master is not (the editor
+    // opens it) (survey 2, E12).
+    command.env(strehl_cli::TIFF_COMPRESS_ENV, "deflate");
     command.env_remove("RAYON_NUM_THREADS");
     if let Some(threads) = request.worker_threads {
         command.env("RAYON_NUM_THREADS", threads.to_string());

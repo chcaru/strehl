@@ -4,6 +4,8 @@ mod align_cmd;
 mod develop_cmd;
 mod focus_plugin;
 mod image_out;
+/// The photograph's compression switch (`deflate` | `off`), for the desktop.
+pub use image_out::COMPRESS_ENV as TIFF_COMPRESS_ENV;
 
 /// The engine's global allocator, declared by each executable that runs the
 /// engine (`strehl` and the desktop, which re-runs itself as the engine).

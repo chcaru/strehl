@@ -357,6 +357,34 @@ The restoration's device convolution fell back to the CPU without a line
 bits, slower). Not done from the review's list: an out-of-memory scope on the first allocations
 and the raw/colour buffers in `device_bytes`.
 
+## E12: the library's photograph compressed (desktop default; CLI unchanged)
+
+`STREHL_TIFF_COMPRESS=deflate` writes the photograph (the file with a colour profile) with Deflate
+and the horizontal predictor, 32-row strips compressed in parallel (`image_out.rs`
+`write_rgb16_deflate`); unset or `off`, uncompressed as before. A measurement file (no profile) is
+never compressed. The desktop sets it in `configure_render_environment`, so the library is
+compressed; the CLI's default is unchanged, because many closed experiments memory-map
+`result.tiff` with `tifffile.memmap`. The master is not compressed: the editor decodes it on open,
+and a probe of the owner's latest render put the float master's saving at 19 % only.
+
+MEASURED, green scarab, `render.py` (`--srgb`, 32 workers), alternating arms, two each, files kept
+([analysis/e12-compare.py](analysis/e12-compare.py)): `result.tiff` 361.3 MB -> 97.4 MB (0.269);
+decoded pixels identical (tifffile) in both pairs; `collapse+write` 3.4 / 3.2 s off against 3.3 /
+3.4 s on; wall 40.1 / 36.3 s off against 36.9 / 36.6 s on (no cost within noise). On the owner's
+latest library render a probe gave 0.62 (345 -> 225 MB): less black in that frame. Windows' own
+decoder (WIC, which Explorer and Photos use) reads the compressed file to the same bytes over
+sampled rows.
+
+The library thumbnail's fast path seeked uncompressed strips; a compressed file fell back to a
+full decode, 0.51 s against 8 ms (MEASURED, release, three reads each,
+`thumbnail_timing` in `image-thumbnail-tests.rs`). The thumbnail now decodes only the strips
+holding its sampled rows, in parallel, one decoder per worker: 38 ms. Once per photograph (the
+explorer caches it) and off the interface thread. VERIFIED: compressed (Deflate with predictor,
+LZW) thumbnails equal the uncompressed one bit for bit at a downsampling and a native size; the
+byte-freeze test passes (`the_frozen_renders_still_produce_their_recorded_bytes`, 461 s); 1656
+desktop tests pass. The 16 photographs already in the library are uncompressed; recompressing them
+is the owner's call (about 2 to 4 GB).
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

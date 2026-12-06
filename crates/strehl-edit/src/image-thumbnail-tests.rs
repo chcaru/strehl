@@ -1,6 +1,30 @@
 use super::*;
 use std::fs;
 
+/// Rule 51 timing (survey 2, E12): the library thumbnail of each photograph
+/// named in `STREHL_THUMB_TIMING` (paths separated by `;`), three reads each,
+/// the explorer's 384 px side. Run explicitly with `--ignored --nocapture`.
+#[test]
+#[ignore = "times real photographs named in STREHL_THUMB_TIMING"]
+fn thumbnail_timing() {
+    let Ok(paths) = std::env::var("STREHL_THUMB_TIMING") else {
+        eprintln!("STREHL_THUMB_TIMING is not set");
+        return;
+    };
+    for path in paths.split(';').filter(|p| !p.is_empty()) {
+        let times: Vec<f64> = (0..3)
+            .map(|_| {
+                let t = std::time::Instant::now();
+                let (image, aperture) =
+                    load_tiff_thumbnail(Path::new(path), 384, &AtomicBool::new(false)).unwrap();
+                assert!(image.width <= 384 && aperture[0] > 384);
+                t.elapsed().as_secs_f64()
+            })
+            .collect();
+        eprintln!("thumbnail {path}: {times:.3?} s");
+    }
+}
+
 #[test]
 fn sparse_thumbnail_matches_native_linear_samples_and_preserves_metadata() {
     let root = tempfile::tempdir().unwrap();
@@ -176,6 +200,62 @@ fn known_wide_primaries_and_compressed_fallback_match_managed_decoder() {
             "wide primaries must actually affect this fixture"
         );
     }
+}
+
+/// E12: a compressed photograph's thumbnail (strips decoded in parallel) is
+/// the uncompressed one's, bit for bit, at a downsampling size and at native
+/// size, for Deflate with the horizontal predictor and for LZW; and a
+/// cancelled read still stops.
+#[test]
+fn compressed_strips_give_the_uncompressed_thumbnail() {
+    use tiff::encoder::{Compression, DeflateLevel, Predictor};
+    let root = tempfile::tempdir().unwrap();
+    let (w, h) = (211u32, 157u32);
+    let values: Vec<u16> = (0..w * h)
+        .flat_map(|i| {
+            let (x, y) = (i % w, i / w);
+            [
+                (x * 300 + y * 7) as u16,
+                ((x ^ y) * 251) as u16,
+                if (x + y) % 5 == 0 {
+                    65535
+                } else {
+                    (y * 400) as u16
+                },
+            ]
+        })
+        .collect();
+    let write = |name: &str, compression: Compression, predictor: Predictor| {
+        let path = root.path().join(name);
+        let encoder = TiffEncoder::new(File::create(&path).unwrap())
+            .unwrap()
+            .with_compression(compression)
+            .with_predictor(predictor);
+        let mut encoder = encoder;
+        let mut output = encoder.new_image::<colortype::RGB16>(w, h).unwrap();
+        output.rows_per_strip(8).unwrap();
+        output.write_data(&values).unwrap();
+        path
+    };
+    let plain = write("plain.tiff", Compression::Uncompressed, Predictor::None);
+    let packed = [
+        write(
+            "deflate.tiff",
+            Compression::Deflate(DeflateLevel::Fast),
+            Predictor::Horizontal,
+        ),
+        write("lzw.tiff", Compression::Lzw, Predictor::None),
+    ];
+    for edge in [40, 384] {
+        let (want, size) = load_tiff_thumbnail(&plain, edge, &AtomicBool::new(false)).unwrap();
+        for path in &packed {
+            let (got, got_size) = load_tiff_thumbnail(path, edge, &AtomicBool::new(false)).unwrap();
+            assert_eq!(got_size, size);
+            assert_eq!([got.width, got.height], [want.width, want.height]);
+            assert_eq!(got.pixels, want.pixels, "{} at {edge}", path.display());
+        }
+    }
+    assert!(load_tiff_thumbnail(&packed[0], 40, &AtomicBool::new(true)).is_err());
 }
 
 #[test]
