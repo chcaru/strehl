@@ -1057,9 +1057,16 @@ fn dump_tile_grid(sz: LevelSize, k: usize) -> (usize, usize, usize) {
 }
 
 /// Mean over each `t x t` tile (the last row and column of tiles partial) of
-/// `z = e / max(beta * v, 1)`, the ensemble gate's energy in noise units, in
-/// row-major tile order.
-fn z_tile_means(e: &[f32], v: &[f32], sz: LevelSize, beta: f32, t: usize) -> Vec<f32> {
+/// `z = e / max(beta * v, unit_min)`, the ensemble gate's energy in noise
+/// units, in row-major tile order.
+fn z_tile_means(
+    e: &[f32],
+    v: &[f32],
+    sz: LevelSize,
+    beta: f32,
+    unit_min: f32,
+    t: usize,
+) -> Vec<f32> {
     let (w, h) = (sz.width, sz.height);
     let (tx, ty) = (w.div_ceil(t), h.div_ceil(t));
     (0..ty)
@@ -1070,7 +1077,7 @@ fn z_tile_means(e: &[f32], v: &[f32], sz: LevelSize, beta: f32, t: usize) -> Vec
             for y in j * t..((j + 1) * t).min(h) {
                 for x in 0..w {
                     let i = y * w + x;
-                    sum[x / t] += f64::from(e[i] / (beta * v[i].max(0.0)).max(1.0));
+                    sum[x / t] += f64::from(e[i] / (beta * v[i].max(0.0)).max(unit_min));
                     n[x / t] += 1;
                 }
             }
@@ -3283,7 +3290,14 @@ impl BandMerge {
             // the merge uses.
             if k < self.dztile.len() {
                 let beta = Self::beta_for(&self.gain, frame_beta, k);
-                let tiles = z_tile_means(sq, ws.var.level(k), sz, beta, dump_tile(k));
+                let tiles = z_tile_means(
+                    sq,
+                    ws.var.level(k),
+                    sz,
+                    beta,
+                    noise_unit_min(),
+                    dump_tile(k),
+                );
                 self.dztile[k].extend_from_slice(&tiles);
             }
             // The coarsest `mean_coarse` bands are averaged, not selected: see
@@ -3377,7 +3391,8 @@ impl BandMerge {
                         // this grid. Coarse band energy barely depends on focus (a
                         // defocused frame's blur spreads light, which can raise it),
                         // while the finer bands it summarises do.
-                        let unit = |v: f32| (beta * v.max(0.0)).max(1.0);
+                        let unit_min = noise_unit_min();
+                        let unit = |v: f32| (beta * v.max(0.0)).max(unit_min);
                         let ratio = self.cfg.pooled_evidence_ratio;
                         // Element-wise, so parallel: these were serial passes over
                         // every coefficient and set a floor on the fold's speed.
@@ -3444,7 +3459,7 @@ impl BandMerge {
                             .zip(sq.par_iter())
                             .zip(vv)
                             .for_each(|(((zm, zs), e), v)| {
-                                let z = *e / (beta * v.max(0.0)).max(1.0);
+                                let z = *e / (beta * v.max(0.0)).max(noise_unit_min());
                                 *zm = zm.max(z);
                                 *zs += z;
                             });
@@ -4889,23 +4904,40 @@ impl Parametric {
     }
 }
 
-/// `(ln x - ln lo) / (ln hi - ln lo)`, clamped to `[0, 1]`; 0 for `x <= lo`.
-#[inline]
-/// `STREHL_NOISE_UNIT_MIN` (experiment, survey 2026-12-05 E1): the smallest
-/// noise unit, in DN^2, a band's energy is measured in for the evidence pool
-/// and the ensemble gate's `z`. Unset: 1.0, as every render before. The floor
-/// it is compared with is never clamped, so where `beta_k * v` is below this
-/// the two stop cancelling and pure noise can reach the floor. CPU fold only;
-/// the device's fold keeps 1.0 (`fold.wgsl`), so set `STREHL_GPU_FOLD=off`.
+/// `STREHL_NOISE_UNIT_MIN` (survey 2026-12-05 E1, an option): the smallest
+/// noise unit, in the level's DN^2, a band's energy is measured in for the
+/// evidence pool and the ensemble gate's `z`, on the CPU fold, the device's
+/// (`fold.wgsl` reads it as `g.y`) and session fusion alike. Default 1.0;
+/// `on` gives [`NOISE_UNIT_MIN_E1`], a guard against a zero variance only.
+/// The floor the evidence is compared with is never clamped, so where
+/// `beta_k * v` falls below 1 (the coarse bands of dark tone) the clamp
+/// weights the finer bands' focus evidence above a band's own energy.
+/// MEASURED both ways (experiments/opportunities-impl-2026-12-05): `on`
+/// lowers ground noise power to 0.51-0.87 of before in the four coarse
+/// rings of the green-and-gold scarab's half-stacks, but narrow bright
+/// detail loses level: the glow test's bars err 16.3 DN of 1000 against 8.6
+/// (glow 0.52 against 0.94), and the scarab's subject cross power in the
+/// lowest ring reads 0.993. Not the default for that.
 pub fn noise_unit_min() -> f32 {
     static MIN: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
-    *MIN.get_or_init(|| {
-        std::env::var("STREHL_NOISE_UNIT_MIN")
-            .ok()
-            .and_then(|v| v.trim().parse::<f32>().ok())
-            .filter(|v| v.is_finite() && *v > 0.0)
-            .unwrap_or(1.0)
-    })
+    *MIN.get_or_init(|| noise_unit_min_from(std::env::var("STREHL_NOISE_UNIT_MIN").ok()))
+}
+
+/// The noise unit's floor by default (every render before E1).
+pub const NOISE_UNIT_MIN_DEFAULT: f32 = 1.0;
+/// The floor `STREHL_NOISE_UNIT_MIN=on` gives: a guard against a zero
+/// variance only.
+pub const NOISE_UNIT_MIN_E1: f32 = 1e-6;
+
+fn noise_unit_min_from(v: Option<String>) -> f32 {
+    match v.as_deref().map(str::trim) {
+        None | Some("" | "off") => NOISE_UNIT_MIN_DEFAULT,
+        Some("on") => NOISE_UNIT_MIN_E1,
+        Some(n) => match n.parse::<f32>() {
+            Ok(n) if n.is_finite() && n > 0.0 => n,
+            _ => panic!("STREHL_NOISE_UNIT_MIN={n:?}: give a positive DN^2, on or off"),
+        },
+    }
 }
 
 /// `STREHL_ENSEMBLE_N_REF` (survey 2026-12-05 E2; on by default since
@@ -4950,6 +4982,8 @@ fn depth_scaled(t: (f32, f32), frames: u32, n_ref: Option<f32>) -> (f32, f32) {
     }
 }
 
+/// `(ln x - ln lo) / (ln hi - ln lo)`, clamped to `[0, 1]`; 0 for `x <= lo`.
+#[inline]
 fn log_ramp(x: f32, lo: f32, hi: f32) -> f32 {
     if x.is_nan() || x <= lo {
         0.0
@@ -8088,6 +8122,16 @@ mod tests {
     }
 
     #[test]
+    fn the_noise_unit_floor_is_one_unless_switched_on() {
+        assert_eq!(noise_unit_min_from(None), 1.0);
+        assert_eq!(noise_unit_min_from(Some("off".into())), 1.0);
+        assert_eq!(noise_unit_min_from(Some("on".into())), NOISE_UNIT_MIN_E1);
+        assert_eq!(noise_unit_min_from(Some(" 0.25 ".into())), 0.25);
+        assert!(std::panic::catch_unwind(|| noise_unit_min_from(Some("0".into()))).is_err());
+        assert!(std::panic::catch_unwind(|| noise_unit_min_from(Some("low".into()))).is_err());
+    }
+
+    #[test]
     fn the_coherence_thresholds_scale_with_depth_beyond_the_reference() {
         assert_eq!(ensemble_n_ref_from(None), Some(ENSEMBLE_N_REF_DEFAULT));
         assert_eq!(ensemble_n_ref_from(Some("on".into())), Some(17.0));
@@ -8505,13 +8549,13 @@ mod tests {
         let mut e = vec![8.0f32; 15];
         e[0] = 32.0;
         let v = vec![2.0f32; 15];
-        let z = z_tile_means(&e, &v, sz, 2.0, 2);
+        let z = z_tile_means(&e, &v, sz, 2.0, 1.0, 2);
         // Tiles 2 x 2 over a 5 x 3 grid: 3 across, 2 down, edges partial.
         assert_eq!(z.len(), 6);
         assert!((z[0] - (8.0 + 3.0 * 2.0) / 4.0).abs() < 1e-6, "{z:?}");
         assert!(z[1..].iter().all(|v| (v - 2.0).abs() < 1e-6), "{z:?}");
         // A variance under one noise unit is floored as the gate floors it.
-        let z = z_tile_means(&[3.0; 15], &[0.0; 15], sz, 2.0, 5);
+        let z = z_tile_means(&[3.0; 15], &[0.0; 15], sz, 2.0, 1.0, 5);
         assert_eq!(z, vec![3.0]);
     }
 }

@@ -463,7 +463,7 @@ fn smooth_v(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
 // One level's evidence, weight and ensemble sums (fused_pooled_level).
 // a = (sq, vv, lv, ev), b = (ev_next, weight, n, flags: 1 first, 2 ensemble,
 // 4 averaged), c = (zmax, zsum, lsum, esum), f = (beta, gate, p, ratio),
-// g.x = levels.
+// g.x = levels, g.y = the noise unit's floor (noise_unit_min).
 @compute @workgroup_size(256)
 fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
@@ -476,7 +476,7 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) 
     let beta = p.f.x; let gate = p.f.y; let pw = p.f.z; let ratio = p.f.w;
     let v = work[p.a.y + i];
     let e = work[p.a.x + i];
-    let u = max(beta * max(v, 0.0), 1.0);
+    let u = max(beta * max(v, 0.0), p.g.y);
     var ev: f32;
     if ((flags & 1u) != 0u) {
         ev = div(e, u);
@@ -489,7 +489,7 @@ fn level(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) 
     let excess = max(eff - fl, 0.0);
     work[p.b.y + i] = select_weight(excess, fl, pw);
     if ((flags & 2u) != 0u) {
-        let z = div(e, max(beta * max(v, 0.0), 1.0));
+        let z = div(e, max(beta * max(v, 0.0), p.g.y));
         acc_st(p.c.x + i, max(acc_ld(p.c.x + i), z));
         acc_st(p.c.y + i, acc_ld(p.c.y + i) + z);
         acc_st(p.c.z + i, acc_ld(p.c.z + i) + work[p.a.z + i]);

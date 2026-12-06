@@ -2125,7 +2125,7 @@ impl GpuFold {
                     b: [l.ev_b, l.weight, px as u32, flags],
                     c: ens,
                     f: [sc.beta, sc.gate, sc.p, sc.ratio],
-                    g: [sc.levels, 0.0, 0.0, 0.0],
+                    g: [sc.levels, strehl_core::pyramid::noise_unit_min(), 0.0, 0.0],
                     ..Default::default()
                 },
                 px,

@@ -11501,10 +11501,11 @@ fn run_pyramid_prepared_with_sensor(
                 "ensemble depth  : STREHL_ENSEMBLE_N_REF={n_ref}: coherence thresholds below scaled by max(1, N / {n_ref}) at use"
             );
         }
-        if strehl_core::pyramid::noise_unit_min() != 1.0 {
+        if strehl_core::pyramid::noise_unit_min() != strehl_core::pyramid::NOISE_UNIT_MIN_DEFAULT {
             eprintln!(
-                "noise unit      : STREHL_NOISE_UNIT_MIN={} DN^2 (CPU fold; 1 before)",
-                strehl_core::pyramid::noise_unit_min()
+                "noise unit      : STREHL_NOISE_UNIT_MIN={} DN^2 (default {})",
+                strehl_core::pyramid::noise_unit_min(),
+                strehl_core::pyramid::NOISE_UNIT_MIN_DEFAULT
             );
         }
         for l in levels {

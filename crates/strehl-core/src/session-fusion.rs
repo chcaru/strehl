@@ -1198,7 +1198,8 @@ impl GroupWorkspace {
                     // The same clamp as the ordinary merge (`pyramid.rs`), so the
                     // two consumers select identically (pinned by
                     // `pooled_evidence_and_weighted_base_match_the_ordinary_merge`).
-                    let unit = |v: f32| v.max(1.0);
+                    let unit_min = super::noise_unit_min();
+                    let unit = |v: f32| v.max(unit_min);
                     let variance = source.variance.level(k);
                     if k == 0 {
                         for ((ev, e), v) in self.ev[..n].iter_mut().zip(&self.energy[..n]).zip(variance) {
@@ -1630,7 +1631,7 @@ impl SessionMerge {
                         }
                         // `variance` is the band noise energy (gain included);
                         // the same unit as the pooled evidence above.
-                        let z = energy[i] / variance[i].max(1.0);
+                        let z = energy[i] / variance[i].max(super::noise_unit_min());
                         zmax[j] = zmax[j].max(z);
                         zsum[j] += z;
                         lsum[j] += green[i];
