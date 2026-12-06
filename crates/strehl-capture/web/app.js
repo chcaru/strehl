@@ -137,7 +137,7 @@ function render(){
  $('focus-target').textContent=slider.value;
  $('pixel-shift').disabled=!edit||!s.pixel_shift_options?.includes(4)||!!focusFlight;
  $('pixel-shift').checked=shots===4;
- $('capacity-info').textContent=s.storage_error||(s.storage_required_bytes?`Up to ${(s.storage_required_bytes/1e9).toFixed(2)} GB including headroom. Compression savings are extra.`:'');
+ $('capacity-info').textContent=s.storage_error||(s.storage_required_bytes?`Up to ${(s.storage_required_bytes/1e9).toFixed(2)} GB including headroom${s.storage&&s.storage.stored_max_bytes?' (each RAW at twice the largest saved this session)':' (no RAW saved this session yet: each at its uncompressed limit)'}.`:'');
  if(focusPending!==null&&!focusFlight&&!sending&&s.editable)queueMicrotask(flushFocus);
  $('settings-actions').hidden=!dirty;$('settings-actions').querySelector('button').disabled=!edit;
  $('plan-count').textContent=s.plan_error|| (s.planned?`${s.planned.toLocaleString()} ${shots===4?`planes / ${(s.planned*shots).toLocaleString()} RAWs`:"RAWs"} · ${s.plan.end>=s.plan.start?'increasing':'decreasing'} sweep`:'Mark both focus bounds');

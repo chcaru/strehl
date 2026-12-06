@@ -1670,7 +1670,7 @@ fn capture(
             h.shots
         );
     }
-    let frames = positions.len() * shots as usize;
+    let frames = crate::capacity::plan_frames(positions.len(), shots, highlight.as_ref());
     ensure!(
         host || property(&status, "MediaSLOT1_RemainingNumber").is_some_and(|n| n >= frames as u64),
         "The card does not report enough remaining captures for this plan"

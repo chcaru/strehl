@@ -98,6 +98,21 @@ impl Sink {
             ),
         })
     }
+    /// Keep the largest RAW file the receiver has stored (its receipt's
+    /// `storage_bytes`) as `stored_max_bytes`, which bounds the disk
+    /// admission ([`crate::capacity::frame_bound`]). The receiver's status
+    /// carries its latest receipt, so a restarted controller does not count
+    /// every RAW at its uncompressed limit until it has saved one itself.
+    fn fold_stored(&self, storage_bytes: Option<u64>) {
+        let mut report = self.report.lock().unwrap();
+        if !report.is_object() {
+            *report = json!({});
+        }
+        if let Some(n) = storage_bytes.filter(|&n| n > 0) {
+            let max = report["stored_max_bytes"].as_u64().map_or(n, |m| m.max(n));
+            report["stored_max_bytes"] = json!(max);
+        }
+    }
     fn note(&self, value: Value) {
         let mut report = self.report.lock().unwrap();
         if !report.is_object() {
@@ -195,7 +210,9 @@ impl Sink {
             Self::response(response)?
         };
         self.note(json!({"free_bytes":value["free_bytes"],"folder":value["folder"]}));
-        crate::capacity::check(value["free_bytes"].as_u64(), frames, raw_bytes)?;
+        self.fold_stored(value["latest"]["storage_bytes"].as_u64());
+        let bound = crate::capacity::frame_bound(raw_bytes, &self.report.lock().unwrap());
+        crate::capacity::check(value["free_bytes"].as_u64(), frames, bound)?;
         Ok(())
     }
     fn refresh_capacity(&self) {
@@ -206,7 +223,10 @@ impl Sink {
             .map_err(anyhow::Error::from)
             .and_then(Self::response);
         match result {
-            Ok(v) => self.note(json!({"free_bytes":v["free_bytes"],"folder":v["folder"]})),
+            Ok(v) => {
+                self.note(json!({"free_bytes":v["free_bytes"],"folder":v["folder"]}));
+                self.fold_stored(v["latest"]["storage_bytes"].as_u64());
+            }
             Err(_) => self.note(json!({"free_bytes":null})),
         }
     }
@@ -230,6 +250,7 @@ impl Sink {
         self.journal_append
             .store(value["journal_append"] == 1, Ordering::Relaxed);
         self.note(json!({"mode":"host-pc","state":"ready","folder":value["folder"],"free_bytes":value["free_bytes"],"message":"Lossless RAW L → PC · images buffered in RAM only"}));
+        self.fold_stored(value["latest"]["storage_bytes"].as_u64());
         Ok(())
     }
     /// Transfer an existing file through the normal negotiated HTTP path without
@@ -485,6 +506,7 @@ impl Sink {
         std::fs::remove_file(path)?;
         std::fs::remove_file(pending)?;
         self.note(json!({"mode":"host-pc","state":"saved","message":"RAW verified and saved on PC","receipt":receipt,"upload_MB_per_second":receipt["upload_MB_per_second"]}));
+        self.fold_stored(receipt["storage_bytes"].as_u64());
         Ok(receipt)
     }
 }

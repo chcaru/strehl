@@ -111,22 +111,19 @@ impl Session {
             .as_ref()
             .map(|report| report.lock().unwrap().clone())
             .unwrap_or_else(|| json!({"mode":"camera-sd"}));
-        let storage_required = planned.and_then(|n| {
-            crate::capacity::required(n * shots as usize, crate::capacity::raw_limit(&s.status))
-                .ok()
-        });
+        let frames = |n: usize| crate::capacity::plan_frames(n, shots, c.plan.highlight.as_ref());
+        let frame_bound =
+            crate::capacity::frame_bound(crate::capacity::raw_limit(&s.status), &storage);
+        let storage_required =
+            planned.and_then(|n| crate::capacity::required(frames(n), frame_bound).ok());
         let storage_error = planned.and_then(|n| {
             if storage["mode"] == "host-pc" {
-                crate::capacity::check(
-                    storage["free_bytes"].as_u64(),
-                    n * shots as usize,
-                    crate::capacity::raw_limit(&s.status),
-                )
-                .err()
-                .map(|e| e.to_string())
+                crate::capacity::check(storage["free_bytes"].as_u64(), frames(n), frame_bound)
+                    .err()
+                    .map(|e| e.to_string())
             } else if !self.demo
                 && !property(&s.status, "MediaSLOT1_RemainingNumber")
-                    .is_some_and(|free| free >= n as u64 * shots)
+                    .is_some_and(|free| free >= frames(n) as u64)
             {
                 Some("The SD card cannot fit this stack".into())
             } else {
@@ -473,12 +470,20 @@ impl Session {
                     warmup_seconds.unwrap_or_else(|| rig.map_or(0, |r| r.warmup_seconds()));
                 ensure!(warmup <= 300, "Choose a light warmup from 0 to 300 seconds");
                 let recipe = Recipe::from_live(&c.plan, &s.status, power, warmup)?;
-                let raw_count = c.plan.positions()?.len() * recipe.shots;
+                let raw_count = crate::capacity::plan_frames(
+                    c.plan.positions()?.len(),
+                    recipe.shots as u64,
+                    c.plan.highlight.as_ref(),
+                );
                 if let Some(report) = &self.transfer {
+                    let report = report.lock().unwrap();
                     crate::capacity::check(
-                        report.lock().unwrap()["free_bytes"].as_u64(),
+                        report["free_bytes"].as_u64(),
                         raw_count,
-                        crate::capacity::raw_limit(&s.status),
+                        crate::capacity::frame_bound(
+                            crate::capacity::raw_limit(&s.status),
+                            &report,
+                        ),
                     )?;
                 } else if !self.demo {
                     ensure!(
