@@ -318,7 +318,9 @@ and the native platform SDK/compiler. These normal system tools are not bundled.
 On Windows use the MSVC Build Tools and Windows SDK in a developer shell. On
 macOS install Xcode command line tools. On Ubuntu 22.04 or newer install
 build-essential, pkg-config, libx11-dev, libxi-dev, libxcursor-dev, libxrandr-dev,
-libxkbcommon-dev, libxkbcommon-x11-dev and libwayland-dev.
+libxkbcommon-dev, libxkbcommon-x11-dev and libwayland-dev. x86-64 builds also need
+NASM 2.15 or newer on PATH (or named by the NASM environment variable) for the
+AVIF encoder's SIMD kernels; Apple silicon builds do not.
 
 From this directory, build entirely from the vendored crates:
 

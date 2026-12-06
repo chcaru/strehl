@@ -60,6 +60,16 @@ jobs:
             build-essential pkg-config libssl-dev libx11-dev libxi-dev \
             libxcursor-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev \
             libwayland-dev libvulkan1 libegl1 libgl1
+      - name: Install NASM for the AVIF encoder's x86-64 kernels
+        if: runner.arch == 'X64'
+        run: |
+          case "$RUNNER_OS" in
+            Windows)
+              choco install nasm --no-progress -y
+              echo "C:/Program Files/NASM" >> "$GITHUB_PATH" ;;
+            Linux) sudo apt-get install --no-install-recommends -y nasm ;;
+            macOS) brew install nasm ;;
+          esac
       - name: Read the repository's pinned Rust toolchain
         run: |
           python - <<'PY'

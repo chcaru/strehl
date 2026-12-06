@@ -1,0 +1,25 @@
+loaded 9504x6336 in 0.1 s
+hdr:100:10	seconds=166.80	bytes=34562790
+hdr:100:4	seconds=14.95	bytes=34734836
+sdr:50:4	seconds=7.50	bytes=2518132
+sdr:70:4	seconds=8.90	bytes=5154170
+sdr:85:4	seconds=9.58	bytes=10021981
+sdr:90:4	seconds=9.98	bytes=14121734
+sdr:95:4	seconds=10.56	bytes=23107619
+sdr:100:4	seconds=12.83	bytes=40171807
+hdr:50:4	seconds=9.58	bytes=1441447
+hdr:70:4	seconds=10.62	bytes=3201824
+hdr:85:4	seconds=11.50	bytes=6825969
+hdr:90:4	seconds=12.12	bytes=10304640
+hdr:95:4	seconds=12.98	bytes=18505427
+hdr:100:0	seconds=8.08	bytes=36883386
+hdr:100:8	seconds=52.41	bytes=34696316
+sdr:85:0	seconds=4.96	bytes=11225001
+sdr:85:8	seconds=27.91	bytes=9593691
+sdr:85:10	seconds=72.10	bytes=9410443
+hdr:85:0	seconds=7.62	bytes=7713359
+hdr:85:8	seconds=28.74	bytes=6445032
+hdr:85:10	seconds=74.03	bytes=6275046
+sdr:50:0	seconds=5.16	bytes=2675020
+sdr:50:8	seconds=18.27	bytes=2425733
+hdr:70:6	seconds=15.81	bytes=3148538

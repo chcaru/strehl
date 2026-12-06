@@ -15,6 +15,19 @@ foreach ($entry in $manifest.files) {
         throw "Source manifest mismatch: $($entry.path)"
     }
 }
+# The AVIF encoder's x86-64 SIMD kernels are assembled with NASM. Use one on
+# PATH or named by NASM; otherwise look where winget and the NASM installer put it.
+$previousNasm = $env:NASM
+if (!$env:NASM -and !(Get-Command nasm -ErrorAction SilentlyContinue)) {
+    $nasm = @(
+        (Join-Path $env:LOCALAPPDATA 'bin\NASM\nasm.exe'),
+        (Join-Path $env:ProgramFiles 'NASM\nasm.exe')
+    ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (!$nasm) {
+        throw 'NASM is required for the AVIF encoder (winget install NASM.NASM); see docs/desktop-build.md.'
+    }
+    $env:NASM = $nasm
+}
 $previousStamp = $env:STREHL_BUILD_ID
 $previousFlags = $env:RUSTFLAGS
 $previousEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
@@ -39,6 +52,7 @@ try {
     $env:STREHL_BUILD_ID = $previousStamp
     $env:RUSTFLAGS = $previousFlags
     $env:CARGO_ENCODED_RUSTFLAGS = $previousEncodedFlags
+    $env:NASM = $previousNasm
     foreach ($override in $ambientBuildOverrides) {
         [Environment]::SetEnvironmentVariable($override.Name, $override.Value, 'Process')
     }

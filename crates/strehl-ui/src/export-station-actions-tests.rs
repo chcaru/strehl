@@ -109,34 +109,37 @@ fn effort_is_ten_minus_speed_and_defaults_to_four() {
 
 #[test]
 fn the_time_estimate_follows_quality_range_and_effort() {
-    // MEASURED on the 7032 x 4688 weevil, release build (g-develop note):
-    // (quality, HDR, effort, seconds). The last three were held out of the
-    // fit and measured after it.
-    let measured: [(u8, bool, u8, f64); 22] = [
-        // The single q100 curve said 46 s here.
-        (50, false, 4, 12.75),
-        (70, false, 4, 15.23),
-        (85, false, 4, 17.36),
-        (90, false, 4, 19.66),
-        (95, false, 4, 22.59),
-        (100, false, 4, 35.49),
-        (50, true, 4, 14.28),
-        (70, true, 4, 19.44),
-        (85, true, 4, 22.05),
-        (90, true, 4, 23.80),
-        (95, true, 4, 32.22),
-        (100, true, 4, 39.04),
-        (100, true, 4, 33.43),
-        (100, true, 0, 11.80),
-        (100, true, 8, 172.50),
-        (85, false, 0, 5.55),
-        (85, false, 8, 97.02),
-        (85, true, 0, 9.41),
-        (85, true, 8, 101.92),
+    // MEASURED 2026-12-05 through `export_image` on the 9504 x 6336 glitter
+    // weevil, release build with 256 tiles, every core and rav1e's SIMD
+    // (experiments/avif-encoder-2026-12-05): (quality, HDR, effort, seconds).
+    // The last three were held out of the fit. Before that change the
+    // owner's preset (HDR, quality 100, effort 10) took 729.13 s.
+    let measured: [(u8, bool, u8, f64); 24] = [
+        (50, false, 4, 7.50),
+        (70, false, 4, 8.90),
+        (85, false, 4, 9.58),
+        (90, false, 4, 9.98),
+        (95, false, 4, 10.56),
+        (100, false, 4, 12.83),
+        (50, true, 4, 9.58),
+        (70, true, 4, 10.62),
+        (85, true, 4, 11.50),
+        (90, true, 4, 12.12),
+        (95, true, 4, 12.98),
+        (100, true, 4, 14.95),
+        (100, true, 0, 8.08),
+        (100, true, 8, 52.41),
+        (100, true, 10, 166.80),
+        (85, false, 0, 4.96),
+        (85, false, 8, 27.91),
+        (85, false, 10, 72.10),
+        (85, true, 0, 7.62),
+        (85, true, 8, 28.74),
+        (85, true, 10, 74.03),
         // Held out.
-        (50, false, 0, 4.65),
-        (50, false, 8, 74.25),
-        (70, true, 6, 47.88),
+        (50, false, 0, 5.16),
+        (50, false, 8, 18.27),
+        (70, true, 6, 15.81),
     ];
     let avif = |quality, hdr, effort| {
         PresetOutput::Image(crate::export_presets::ImagePreset {
@@ -157,7 +160,7 @@ fn the_time_estimate_follows_quality_range_and_effort() {
         })
     };
     for (quality, hdr, effort, seconds) in measured {
-        let estimate = estimate_seconds(&[&avif(quality, hdr, effort)], [7032, 4688]);
+        let estimate = estimate_seconds(&[&avif(quality, hdr, effort)], [9504, 6336]);
         assert!(
             (estimate / seconds - 1.0).abs() < 0.2,
             "q{quality} hdr {hdr} effort {effort}: estimate {estimate:.1} s, measured {seconds} s"

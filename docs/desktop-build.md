@@ -6,14 +6,22 @@ working graphics driver.
 
 | Platform | Build prerequisites |
 | --- | --- |
-| Windows x64 | MSVC Rust host, Microsoft C++ Build Tools, and Windows SDK |
-| Linux x64 | GCC/build-essential, pkg-config, libssl-dev, libx11-dev, libxi-dev, libxcursor-dev, libxrandr-dev, libxkbcommon-dev, libxkbcommon-x11-dev, libwayland-dev |
-| macOS | Xcode command line tools; native Apple silicon or Intel Rust host |
+| Windows x64 | MSVC Rust host, Microsoft C++ Build Tools, Windows SDK, and NASM |
+| Linux x64 | GCC/build-essential, pkg-config, nasm, libssl-dev, libx11-dev, libxi-dev, libxcursor-dev, libxrandr-dev, libxkbcommon-dev, libxkbcommon-x11-dev, libwayland-dev |
+| macOS | Xcode command line tools; native Apple silicon or Intel Rust host; NASM on Intel |
+
+NASM 2.15 or newer assembles the AVIF encoder's (rav1e's) x86-64 SIMD
+kernels; without them every AVIF export would run scalar fallback code, so
+an x86-64 build fails without NASM. Put `nasm` on `PATH` or name it with the
+`NASM` environment variable. On Windows, `winget install NASM.NASM` installs
+it under `%LOCALAPPDATA%\bin\NASM`, where `scripts/rebuild-desktop.ps1`
+(which `scripts/package-desktop.ps1` runs) finds it. Apple silicon builds use
+the system assembler and need no NASM.
 
 On Ubuntu 22.04:
 
 ```sh
-sudo apt-get install build-essential pkg-config libssl-dev libx11-dev libxi-dev \
+sudo apt-get install build-essential pkg-config nasm libssl-dev libx11-dev libxi-dev \
   libxcursor-dev libxrandr-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
 ```
 

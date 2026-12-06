@@ -104,21 +104,32 @@ const AVIF_BYTES_PER_PIXEL: [(u8, f64, f64); 6] = [
     (100, 1.1004, 1.7947),
 ];
 
-/// AVIF encode (with development) seconds per megapixel at encoder effort
-/// 4: (quality, SDR, HDR), measured with the sizes above. HDR quality 100 is
-/// the mean of two runs (39.04 s and 33.43 s).
+/// AVIF export (development and encoding) seconds per megapixel at encoder
+/// effort 4: (quality, SDR, HDR). MEASURED 2026-12-05 through `export_image`
+/// on the 9504 x 6336 glitter weevil with its own recipe, after the encoder
+/// took 256 tiles, every core and rav1e's SIMD kernels
+/// (experiments/avif-encoder-2026-12-05, `export-timing` example).
 const AVIF_SECONDS_PER_MP: [(u8, f64, f64); 6] = [
-    (50, 0.3868, 0.4332),
-    (70, 0.4620, 0.5897),
-    (85, 0.5266, 0.6689),
-    (90, 0.5964, 0.7220),
-    (95, 0.6853, 0.9774),
-    (100, 1.0766, 1.0992),
+    (50, 0.1245, 0.1591),
+    (70, 0.1478, 0.1764),
+    (85, 0.1591, 0.1910),
+    (90, 0.1657, 0.2013),
+    (95, 0.1754, 0.2156),
+    (100, 0.2131, 0.2483),
 ];
 
-/// Encode time against effort, relative to effort 4: geometric means of the
-/// ratios measured at SDR quality 85, HDR quality 85 and HDR quality 100.
-const AVIF_EFFORT_TIME: [(u8, f64); 3] = [(0, 0.3455), (4, 1.0), (8, 4.851)];
+/// Export time against effort, relative to effort 4: (effort, at quality 85,
+/// at quality 100). The cost of high effort grows with quality (effort 10 is
+/// 7x effort 4 at quality 85 but 11x at quality 100), so the factor is
+/// interpolated between the two rows by quality. The quality-85 row is the
+/// geometric mean of SDR and HDR; the quality-100 row is HDR. Same
+/// measurements as `AVIF_SECONDS_PER_MP`.
+const AVIF_EFFORT_TIME: [(u8, f64, f64); 4] = [
+    (0, 0.5857, 0.5405),
+    (4, 1.0, 1.0),
+    (8, 2.6983, 3.5057),
+    (10, 6.9605, 11.1572),
+];
 
 /// Straight lines through `points` in log value, continued past either end
 /// with the nearest segment's slope.
@@ -141,13 +152,19 @@ pub(crate) fn avif_bytes_per_pixel(quality: u8, hdr: bool) -> f64 {
 }
 
 /// Seconds per megapixel to develop and encode an AVIF: the quality table
-/// at effort 4 times the effort factor (both interpolated in log time).
+/// at effort 4 times the effort factor, all interpolated in log time. The
+/// effort factor moves from its quality-85 row to its quality-100 row across
+/// that range and holds the nearer row outside it.
 pub(crate) fn avif_seconds_per_mp(quality: u8, hdr: bool, effort: u8) -> f64 {
+    let quality = quality.clamp(1, 100);
     let quality_points =
         AVIF_SECONDS_PER_MP.map(|(q, sdr, high)| (f64::from(q), if hdr { high } else { sdr }));
-    let effort_points = AVIF_EFFORT_TIME.map(|(e, factor)| (f64::from(e), factor));
-    log_interpolate(&quality_points, f64::from(quality.clamp(1, 100)))
-        * log_interpolate(&effort_points, f64::from(effort.min(10)))
+    let effort = f64::from(effort.min(10));
+    let at85 = log_interpolate(&AVIF_EFFORT_TIME.map(|(e, f, _)| (f64::from(e), f)), effort);
+    let at100 = log_interpolate(&AVIF_EFFORT_TIME.map(|(e, _, f)| (f64::from(e), f)), effort);
+    let t = ((f64::from(quality) - 85.0) / 15.0).clamp(0.0, 1.0);
+    let factor = (at85.ln() + t * (at100.ln() - at85.ln())).exp();
+    log_interpolate(&quality_points, f64::from(quality)) * factor
 }
 
 /// A rough file size: bytes per pixel measured on the owner's 33 MP weevil

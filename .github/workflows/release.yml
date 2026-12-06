@@ -180,6 +180,16 @@ jobs:
             libxinerama1 libxrender1 libxfixes3 libx11-xcb1 libxcb1 \
             libwayland-client0 libwayland-cursor0 libwayland-egl1 libdecor-0-0 xkb-data \
             xvfb xauth mesa-vulkan-drivers
+      - name: Install NASM for the AVIF encoder's x86-64 kernels
+        if: runner.arch == 'X64'
+        run: |
+          case "$RUNNER_OS" in
+            Windows)
+              choco install nasm --no-progress -y
+              echo "C:/Program Files/NASM" >> "$GITHUB_PATH" ;;
+            Linux) sudo apt-get install --no-install-recommends -y nasm ;;
+            macOS) brew install nasm ;;
+          esac
       - name: Install pinned native Rust
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --target "$TARGET"

@@ -64,6 +64,21 @@ pub fn export_hdr_avif(
     .context("HDR export produced no HDR report")
 }
 
+/// Pixels per AV1 tile requested from rav1e, and the most tiles requested.
+const AVIF_TILE_PIXELS: u64 = 1 << 18;
+const AVIF_MAX_TILES: u64 = 256;
+
+/// Tiles to request for an image: one per `AVIF_TILE_PIXELS` (512 x 512),
+/// at most `AVIF_MAX_TILES`. rav1e rounds up to a power-of-two grid and
+/// clamps it to what the AV1 tile limits allow. The count depends on the
+/// image alone, never on the machine, so the same export encodes to the
+/// same bytes on any host.
+pub(crate) fn avif_tiles(width: u32, height: u32) -> usize {
+    (u64::from(width) * u64::from(height))
+        .div_ceil(AVIF_TILE_PIXELS)
+        .clamp(1, AVIF_MAX_TILES) as usize
+}
+
 /// Rows developed in parallel before the sequential statistics and coding,
 /// which keep the pre-P7 row-major summation order.
 const BAND_ROWS: usize = 64;
@@ -125,10 +140,13 @@ pub(crate) fn export_avif_job(
         transfer_characteristics: transfer,
         matrix_coefficients: matrix,
     });
-    let threads = std::thread::available_parallelism()
-        .map_or(1, usize::from)
-        .min(16);
-    config.tiles = threads;
+    // rav1e parallelises a still picture only across tiles, so the tiles
+    // set the usable cores. A subject over a black ground loads tiles very
+    // unequally; many small tiles keep every core busy to the end
+    // (experiments/avif-encoder-2026-12-05: 60 MP, effort 10, 16 tiles on
+    // 16 threads 557 s, 256 tiles on 32 threads 164 s, file +0.3 %).
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    config.tiles = avif_tiles(width, height);
     let mut context: Context<u16> = Config::new()
         .with_encoder_config(config)
         .with_threads(threads)
@@ -274,4 +292,21 @@ pub(crate) fn export_avif_job(
         bytes: data.len(),
     };
     Ok((report, staged.map(|(_, r)| r), written))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::avif_tiles;
+
+    #[test]
+    fn tiles_follow_image_area_and_cap() {
+        assert_eq!(avif_tiles(64, 40), 1);
+        assert_eq!(avif_tiles(512, 512), 1);
+        assert_eq!(avif_tiles(513, 512), 2);
+        // The 2546-pixel web size: 2546 x 1698 is 16.5 tiles' worth.
+        assert_eq!(avif_tiles(2546, 1698), 17);
+        // A 60 MP four-shot master: 230, which rav1e rounds up to 16 x 16.
+        assert_eq!(avif_tiles(9504, 6336), 230);
+        assert_eq!(avif_tiles(16384, 16384), 256);
+    }
 }

@@ -41,6 +41,18 @@ The color signaling follows the
 [AV1 specification](https://aomediacodec.github.io/av1-spec/#color-config-semantics)
 and [AVIF specification](https://aomediacodec.github.io/av1-avif/latest-approved.html).
 
+rav1e encodes a still picture in parallel only across AV1 tiles. Strehl asks
+for one tile per 512 x 512 pixels, at most 256, and gives the encoder every
+core. The tile count depends only on the image size, so an export encodes to
+the same bytes on any machine. Builds for x86-64 include rav1e's SIMD kernels
+(NASM; see [the build guide](desktop-build.md)); they do not change the output.
+On a 60 MP HDR master at quality 100, effort 10 takes about 2.8 minutes
+(12.2 before 2026-12-05), and effort 8 takes about 52 s for a file within
+0.4 % of effort 10's at equal PSNR
+([measurements](../experiments/avif-encoder-2026-12-05/README.md)). A
+true-lossless AVIF would need another encoder;
+[the libaom proposal](proposals/2026-12-avif-libaom-backend.md) records how.
+
 Exports publish a complete, synced file under a new name. They never overwrite
 an existing destination, including one created by another process during
 encoding. Cancellation is checked during pixel preparation and before

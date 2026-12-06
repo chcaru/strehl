@@ -19,7 +19,7 @@ quick-xml = "0.41"
 # Scale-bar labels, rasterised from a system font at run time.
 ab_glyph = "0.2.32"
 # Pure Rust builds avoid an external encoder, DLL, assembler or subprocess.
-rav1e = { version = "0.8.1", default-features = false, features = ["threading"] }
+rav1e = { version = "0.8.1", default-features = false, features = ["threading", "asm"] }
 avif-serialize = "0.8.9"
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
 
