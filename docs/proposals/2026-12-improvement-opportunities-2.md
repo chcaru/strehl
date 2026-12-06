@@ -463,6 +463,11 @@ measurements change their case.
    aperture with the present lamps, which is the dome's case in a number.
 3. **N13, N15, N16 (the exposure ladder and the reaction)** are built and have never met the
    camera. F2 below (a reaction dropped in silence) should be fixed before they do.
+   **Status 2026-12-06: N13 met the camera** on the green-and-gold scarab (1/15 then 1/125 s,
+   135 planes, no retake): sites near the companion's pin 3,251,573 to 6; the fused ladder keeps
+   highlight texture the 1/125 s group alone smears and tracks the base exposure where it is
+   valid. Open defect: a two-column zipper on the dark side of bright edges. Record:
+   [N13 section](../../experiments/opportunities-impl-2026-12-05/README.md#n13-on-the-camera-the-green-and-gold-scarab-with-a-1125-s-rung-captured-2026-12-06).
 4. **N1 to N7 (guide frames) and the plan's GC3 (a stopped-down alignment sweep).** New
    dependency, measured today: the lens's best focus moves by about 13 lens units, nearly
    two planes, between f/5.6 and f/8 (section 3.4). A stopped-down frame taken "at the same

@@ -469,6 +469,67 @@ DERIVED: the blur has to be measured on a known object, which is A28. Also: a st
 with no stored fit (f/8, now offered in the desktop) that also cannot measure is written unrestored
 (`Gear::matches` requires the same f-number).
 
+## N13 on the camera: the green-and-gold scarab with a 1/125 s rung (captured 2026-12-06)
+
+E14 traced this subject's highlight damage to clipping in its 1/15 s group. The same plan was run
+again on the rig the same night with a second, shorter rung: base 0.4 s f/5.6 ISO 100, highlight
+groups every second plane at 1/15 s then 1/125 s (`shorter` 65661), four shots each, 135 planes.
+
+- Capture `D:/StrehlCaptures/stack-1796555766941-2293`: 1,084 RAWs (540 base, 272 + 272 highlight;
+  exposures read back from `events.jsonl`: 68 of each shutter), 27 GB, 20.8 min, no retake. The
+  earlier plan (one rung) took 16.6 min and 21 GB. MEASURED.
+- A deeper plan (1/60 then 1/250 s) was refused at start: it needed 76.33 GB with headroom, with
+  76.03 GB free. One attempt stopped at plane 27 when the Pi lost its route to the receiver
+  ("No route to host"; the Pi reached the receiver's port again a minute later); its partial
+  folders were deleted. A recovered fault clears the marked range and keeps the plan.
+- **The clipping is gone.** Sites near the companion's own pin: 3,251,573 on the one-rung stack,
+  6 with the ladder fused, 10 with the 1/125 s group alone (the render logs' highlight lines).
+  MEASURED.
+
+Ladder on (the default) against `STREHL_HIGHLIGHT_LADDER=off` (the 1/125 s group alone) on this
+capture, with `STREHL_HIGHLIGHT_FUSION=off` (base exposure alone) as the referee:
+
+```
+python render.py ladder-on-1  <capture> --keep
+python render.py ladder-off-1 <capture> STREHL_HIGHLIGHT_LADDER=off --keep
+python render.py ladder-nr-{on,off,base} <capture> [arm switch] STREHL_OPTICAL_RESTORE=off --keep
+python ladder-compare.py  out/ladder-on-1/master.tiff out/ladder-off-1/master.tiff
+python ladder-crops.py    out/ladder-on-1/master.tiff out/ladder-off-1/master.tiff crops.png 1.0 2.0 --white 2.0
+python ladder-referee.py  out/ladder-nr-base/master.tiff out/ladder-nr-on/master.tiff out/ladder-nr-off/master.tiff
+```
+
+- One scale: the two masters agree within 1 % below the hand-over and within -4 % to +12 % above
+  it (binned on the mean of the two). The ladder's reported base ratio (11.3-12.8, not the nominal
+  6) is the stored units: the fused companion is stored divided by `scale` (1.95 here) so the
+  1/125 s pin fits a u16. MEASURED.
+- Detail: on five highlight ridges ranked by difference, the 1/125 s group alone renders four
+  of them blocky and smeared, and the ladder keeps their fine texture (native 96 px crops, x4,
+  one linear transform per crop from the off master's p98; origins (4512, 2496), (2176, 4512),
+  (7232, 3360), (4800, 2112), (7072, 4928)). VERIFIED by eye.
+- Faithfulness, restoration off: across the falloff beside a bright stripe (master x 4947-4952,
+  y 4620-4650), where the base is valid (green 0.47 down to 0.22, pin 1.41), the ladder reads
+  0.500/0.398/0.331/0.297/0.224/0.241 against the base's 0.465/0.374/0.333/0.292/0.239/0.221; the
+  1/125 s group alone reads 0.457/0.346/0.280/0.244/0.193/0.186, 15-20 % dark. Over the frame,
+  at sites the fusion changed where the base is valid, the ladder is nearer the base in every
+  band above 0.1 of the pin (0.5-0.7: green 0.754 against 0.673). Neither is near 1 there (the
+  base-alone render is not a clean truth beside its own clipped neighbours). MEASURED.
+- Defect, open: the ladder leaves a two-column alternation of about +-0.02 (8 %) on the dark side
+  of that edge (green 0.224, 0.241 where the base falls 0.239, 0.221), present before the
+  restoration and amplified by it (0.201, 0.232, 0.152): a visible green-yellow zipper at 1:1.
+  Not seen with the 1/125 s group alone. Its extent over the frame is not measured (a coherent
+  even/odd index per 32 px block did not separate the arms: texture and white-balanced pins
+  dominate it). First suspect, ARGUED: the rung blend's Catmull-Rom interpolation of a shorter
+  rung's assembled colour across a step edge, inside `GUARD` of the longer rung's ramp.
+- Time: the second render pass 37.2 s with the ladder against 22.4 s with the 1/125 s group
+  alone (wall 46.6 against 28.4 s), one run each, 03:40 with the household asleep, nothing else
+  running. MEASURED, single runs.
+- Tone: the subject's diffuse top differs (0.367 on, 0.485 off) and white lands 0.63 stops
+  apart (+2.05 against +1.42), because the ladder's brighter (truer) hand-over puts more of the
+  subject at 0.95 of the base ceiling (pinned 1.449 % against 1.122 %).
+
+DERIVED: on this subject the ladder is the better render and the 1/125 s rung is what removed the
+clipping; the zipper at bright edges is the open defect.
+
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 
 A15 says the cutoff has to come from a known object. The cheapest known objects on disk are the
