@@ -650,6 +650,15 @@ const RENDER_ENV: &[&str] = &[
     // the condition the five comments above describe forgetting under.
     "STREHL_HULL",
     "STREHL_PYRAMID_MEAN_COARSE",
+    // Survey 2026-12-05 (experiments/opportunities-impl-2026-12-05). E2's
+    // depth scaling is the default and moved `coffee-bean-20-gate2-pyramid`
+    // (20 frames, beyond its reference depth of 17); `off` restores the
+    // fixed thresholds. The other three are default-off arms of the pyramid
+    // fold, each of which changes its output when set.
+    "STREHL_ENSEMBLE_N_REF",
+    "STREHL_NOISE_UNIT_MIN",
+    "STREHL_ENERGY_LOO",
+    "STREHL_BAND_NOISE_SCALE",
 ];
 
 impl Freeze {
