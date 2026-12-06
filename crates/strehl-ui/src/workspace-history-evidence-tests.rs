@@ -93,7 +93,7 @@ fn a_run_with_an_evidence_file_reopens_with_its_plane_maps() {
     );
     assert_eq!(
         progress.unplaced_frames.get(&2).map(String::as_str),
-        Some("outside-the-reference-component")
+        Some("outside the reference component")
     );
     let archive = &progress.admission_archive;
     assert_eq!(archive.len(), 3);

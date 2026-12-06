@@ -181,6 +181,13 @@ mod gu1_tests {
             super::highlights_line(182, 181, Some("ratio refused"), Some("raised")),
             "STREHL_UI_PROGRESS event=highlights planes=182 used=181 ceiling=raised reason=ratio-refused"
         );
+        // X58: signs, brackets and `=` survive; the token has no space.
+        assert_eq!(
+            super::reason_token("remainder [-1.81, -4.47] px, a=b 50%"),
+            "remainder-%5B%2D1.81,-%2D4.47%5D-px,-a%3Db-50%25"
+        );
+        assert_eq!(super::reason_token("  "), "unstated");
+        assert_eq!(super::reason_token("µm"), "%C2%B5m");
         assert_eq!(
             super::highlights_line(151, 151, None, None),
             "STREHL_UI_PROGRESS event=highlights planes=151 used=151"
@@ -495,20 +502,27 @@ fn enabled_value(value: Option<&str>) -> bool {
     value == Some("1")
 }
 
-/// A refusal reason as one `key=value` token: whitespace and `=` become
-/// `-`, other characters outside a plain set `_`, at most 160 characters.
+/// A refusal reason as one `key=value` token, at most 160 characters of it:
+/// whitespace becomes `-`; a `-` of its own and every character outside a
+/// plain set are percent-encoded (UTF-8 bytes as `%2D`), so the desktop
+/// gets the words back exactly (X58: "remainder [-1.81, -4.47] px" read as
+/// "remainder _ 1.81, 4.47_ px"). Older tokens had no `%`: `-` for both,
+/// `_` for the rest.
 fn reason_token(reason: &str) -> String {
-    let token: String = reason
-        .trim()
-        .chars()
-        .map(|c| match c {
-            c if c.is_ascii_alphanumeric() => c,
-            '-' | '_' | '.' | ',' | ':' | '(' | ')' | '/' | '+' => c,
-            c if c.is_whitespace() || c == '=' => '-',
-            _ => '_',
-        })
-        .take(160)
-        .collect();
+    let mut token = String::new();
+    for c in reason.trim().chars().take(160) {
+        match c {
+            c if c.is_ascii_alphanumeric() => token.push(c),
+            '_' | '.' | ',' | ':' | '(' | ')' | '/' | '+' => token.push(c),
+            c if c.is_whitespace() => token.push('-'),
+            c => {
+                let mut bytes = [0u8; 4];
+                for b in c.encode_utf8(&mut bytes).bytes() {
+                    token.push_str(&format!("%{b:02X}"));
+                }
+            }
+        }
+    }
     if token.is_empty() {
         "unstated".into()
     } else {

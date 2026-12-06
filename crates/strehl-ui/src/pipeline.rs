@@ -229,12 +229,7 @@ impl OpticalRestore {
                 focus: number("focus")?,
             }),
             "off" => Some(Self::Off {
-                reason: field("reason")
-                    .unwrap_or("unstated")
-                    .replace('-', " ")
-                    .chars()
-                    .take(160)
-                    .collect(),
+                reason: reason_words(field("reason").unwrap_or("unstated")),
             }),
             _ => None,
         }
@@ -424,7 +419,7 @@ impl HighlightUse {
         (used <= planes).then(|| Self {
             planes,
             used,
-            reason: field("reason").map(|r| r.replace('-', " ").chars().take(160).collect()),
+            reason: field("reason").map(reason_words),
             ceiling_raised: match field("ceiling") {
                 Some("raised") => Some(true),
                 Some("held") => Some(false),
@@ -1214,7 +1209,7 @@ impl PipelineProgress {
                     || self.unplaced_frames.contains_key(&frame))
             {
                 self.unplaced_frames
-                    .insert(frame, field("reason").unwrap_or("unstated").to_owned());
+                    .insert(frame, reason_words(field("reason").unwrap_or("unstated")));
             }
             return;
         }
@@ -1671,6 +1666,50 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
 
 /// The lateral-colour refinement's state from a `CA refinement :` line, when
 /// the line decides it (a measured fit waits for its APPLIED line).
+/// The engine's reason token (`reason=`, `strehl-cli/src/ui-progress.rs`)
+/// as words, at most 160 characters (X58). A token with `%` escapes is
+/// exact: `-` was a space, `%2D` a minus. An older engine's token wrote `-`
+/// for both, and `_` for brackets and the like: there a `-` before a digit
+/// that follows `-`, `_`, `(` or the start reads as a minus sign; the `_`
+/// cannot be recovered.
+pub(crate) fn reason_words(token: &str) -> String {
+    let words = if token.contains('%') {
+        let mut bytes = Vec::with_capacity(token.len());
+        let raw = token.as_bytes();
+        let mut i = 0;
+        while i < raw.len() {
+            let hex = (raw[i] == b'%')
+                .then(|| token.get(i + 1..i + 3))
+                .flatten()
+                .and_then(|h| u8::from_str_radix(h, 16).ok());
+            match (raw[i], hex) {
+                (b'%', Some(byte)) => {
+                    bytes.push(byte);
+                    i += 3;
+                    continue;
+                }
+                (b'-', _) => bytes.push(b' '),
+                (b, _) => bytes.push(b),
+            }
+            i += 1;
+        }
+        String::from_utf8_lossy(&bytes).into_owned()
+    } else {
+        let chars: Vec<char> = token.chars().collect();
+        chars
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| {
+                let minus = c == '-'
+                    && chars.get(i + 1).is_some_and(char::is_ascii_digit)
+                    && (i == 0 || matches!(chars[i - 1], '-' | '_' | '('));
+                if c == '-' && !minus { ' ' } else { c }
+            })
+            .collect()
+    };
+    words.chars().take(160).collect()
+}
+
 fn fringe_state(value: &str) -> Option<(bool, String)> {
     if value.starts_with("NOT APPLIED") {
         return Some((
@@ -1758,6 +1797,42 @@ impl Utf8LogDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// X58: the scarab's highlight reason, from the engine's new token and
+    /// from the token its 2026-12-04 log carries.
+    #[test]
+    fn reason_tokens_keep_their_minus_signs() {
+        let new = "its-shift-against-the-base-group-is-unmeasurable-(structure-0.00,-offset-\
+                   (0,-0),-remainder-%5B%2D1.81,-%2D4.47%5D-px,-flux-ratio-1.031)";
+        assert_eq!(
+            reason_words(new),
+            "its shift against the base group is unmeasurable (structure 0.00, offset (0, 0), \
+             remainder [-1.81, -4.47] px, flux ratio 1.031)"
+        );
+        assert_eq!(reason_words("a%3Db-50%25-%C2%B5m"), "a=b 50% µm");
+        // A stray `%` is kept.
+        assert_eq!(reason_words("50%-of%ZZ"), "50% of%ZZ");
+        let old = "its-shift-against-the-base-group-is-unmeasurable-(structure-0.00,-offset-\
+                   (0,-0),-remainder-_-1.81,--4.47_-px,-flux-ratio-1.031)";
+        assert_eq!(
+            reason_words(old),
+            "its shift against the base group is unmeasurable (structure 0.00, offset (0, 0), \
+             remainder _-1.81, -4.47_ px, flux ratio 1.031)"
+        );
+        assert_eq!(reason_words("-2.5-stops-under"), "-2.5 stops under");
+        assert_eq!(reason_words("by-1.5-px"), "by 1.5 px");
+        let mut progress = PipelineProgress::default();
+        progress.ingest(&format!(
+            "STREHL_UI_PROGRESS event=highlights planes=182 used=94 ceiling=raised reason={new}\n"
+        ));
+        assert!(
+            progress
+                .highlights
+                .unwrap()
+                .fact()
+                .contains("remainder [-1.81, -4.47] px")
+        );
+    }
 
     #[test]
     fn regional_repair_progress_is_actual_work_and_never_rewinds_global_counts() {
