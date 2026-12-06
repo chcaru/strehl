@@ -475,3 +475,49 @@ fn a_pass_and_a_positions_runs_shutters_are_journalled() {
         "the camera is back at the run's own shutter"
     );
 }
+
+/// Survey 2026-12-05 F1: a positions run with a shutter of its own per
+/// position, error correction on: a plane retaken after the camera has
+/// moved to the next position's shutter is retaken at its own shutter, and
+/// the run goes on (it stopped: "ShutterSpeed changed during the run").
+#[test]
+fn a_positions_run_retakes_a_plane_at_its_own_shutter() {
+    let mut probe = PcSim::new(vec![]);
+    let base = property(&probe.demo.status().unwrap(), "ShutterSpeed").unwrap();
+    let short = [393226u64, 65546, 65541]
+        .into_iter()
+        .find(|v| *v != base)
+        .unwrap();
+    let bench = Bench::new(2, 2);
+    // Plane 1's check comes in late, after plane 2 (at the short shutter)
+    // has been taken; plane 2 is retaken too, at the end.
+    let mut camera = PcSim::new(vec![((1, 1), Fail::Retake), ((2, 1), Fail::Retake)]);
+    camera.late = 3;
+    capture(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        bench.plan.clone(),
+        bench.temp.path().into(),
+        Some(Explicit {
+            positions: vec![60000, 60001],
+            kind: crate::session::PositionsKind::Positions,
+            shutters: Some(vec![base, short]),
+        }),
+        None,
+    )
+    .unwrap();
+    let groups = bench.named("capture_buffered");
+    assert_eq!(groups.len(), 4, "two planes, each retaken once");
+    for b in &groups {
+        let own = [base, short][b["ordinal"].as_u64().unwrap() as usize];
+        assert_eq!(b["exposure"]["shutter"], own, "{b}");
+        assert_eq!(b["tier"], "base", "{b}");
+    }
+    assert_eq!(bench.named("retake_intent").len(), 2);
+    assert_eq!(
+        property(&camera.demo.status().unwrap(), "ShutterSpeed"),
+        Some(base),
+        "the camera is back at the run's own shutter"
+    );
+}

@@ -1421,6 +1421,18 @@ pub struct Pass {
     pub tier: Tier,
 }
 
+/// A plane's base tier: a positions run's own shutter for it (plan X1),
+/// else the run's.
+fn own_tier(shutters: Option<&[u64]>, ordinal: usize) -> Tier {
+    match shutters.and_then(|v| v.get(ordinal)) {
+        Some(&shutter) => Tier {
+            name: "base",
+            shutter: Some(shutter),
+        },
+        None => Tier::BASE,
+    }
+}
+
 /// Sets the camera's shutter (ISO as it is), journalled; nothing when it is
 /// already there.
 fn set_shutter(
@@ -1527,7 +1539,8 @@ fn react_shutter(status: &Value, shutter: u64) -> Option<u64> {
 /// Survey N16: the PC's checks of the shortest highlight groups awaited;
 /// those still pinned ([`REACT_MIN_SITES`]) each get one shorter group,
 /// returned with its shutter (once a plane). A check that does not come
-/// within [`VERDICT_WAIT`] is let go (nothing else waits on it).
+/// within [`VERDICT_WAIT`], or fails, is let go (nothing else waits on it),
+/// with a `highlight_reaction` event that says so (survey 2026-12-05 F2).
 fn due_reactions(
     c: &mut dyn Camera,
     s: &Shared,
@@ -1564,14 +1577,25 @@ fn due_reactions(
                 continue;
             }
             Ok(None) if r.reacting[i].since.elapsed() < VERDICT_WAIT => {}
-            _ => {
-                r.reacting.remove(i);
+            other => {
+                let a = r.reacting.remove(i);
+                let reason = match other {
+                    Err(e) => format!("its check failed: {e:#}"),
+                    _ => format!("no check from the PC within {} s", VERDICT_WAIT.as_secs()),
+                };
+                log.record("highlight_reaction", unanswered_reaction(&a, &reason))?;
                 continue;
             }
         }
         i += 1;
     }
     Ok(due)
+}
+
+/// The journal's word for a reaction given up without a check.
+fn unanswered_reaction(a: &React, reason: &str) -> Value {
+    json!({"ordinal":a.ordinal,"target":a.target,"group":a.group,"shutter":a.shutter,
+        "shorter":null,"pinned":null,"reason":reason})
 }
 
 /// Takes the shorter highlight groups [`due_reactions`] asked for: the
@@ -1773,6 +1797,7 @@ fn capture(
             plan: &plan,
             shots,
             initial: &initial_exposure,
+            own_shutters: shutters.is_some(),
         };
         // Error correction (2026-11-20): the controller does not hold focus
         // for the PC's check. Groups still being checked are collected
@@ -1791,7 +1816,8 @@ fn capture(
             };
             for (o, reason) in due {
                 let next = Some((target, plan.settle_ms));
-                if !retake(c, &ctx, &mut log, &mut r, o, &reason, next, Tier::BASE)? {
+                let tier = own_tier(shutters.as_deref(), o.ordinal);
+                if !retake(c, &ctx, &mut log, &mut r, o, &reason, next, tier)? {
                     return Ok(false);
                 }
             }
@@ -1835,16 +1861,10 @@ fn capture(
             let after = targets.get(ordinal + 1).map(|&n| (n, plan.settle_ms));
             let next = after.filter(|_| here.is_none());
             // A positions run's own shutter for this position (plan X1).
-            let tier = match shutters.as_ref().and_then(|v| v.get(ordinal)) {
-                Some(&shutter) => {
-                    set_shutter(c, s, &mut log, ordinal, shutter)?;
-                    Tier {
-                        name: "base",
-                        shutter: Some(shutter),
-                    }
-                }
-                None => Tier::BASE,
-            };
+            let tier = own_tier(shutters.as_deref(), ordinal);
+            if let Some(shutter) = tier.shutter {
+                set_shutter(c, s, &mut log, ordinal, shutter)?;
+            }
             let Some(response) = take_group(c, &ctx, &mut log, ordinal, target, next, tier)? else {
                 return Ok(false);
             };
@@ -1906,7 +1926,8 @@ fn capture(
                 return Ok(false);
             };
             for (o, reason) in due {
-                if !retake(c, &ctx, &mut log, &mut r, o, &reason, None, Tier::BASE)? {
+                let tier = own_tier(shutters.as_deref(), o.ordinal);
+                if !retake(c, &ctx, &mut log, &mut r, o, &reason, None, tier)? {
                     return Ok(false);
                 }
             }
@@ -2294,6 +2315,9 @@ struct Run<'a> {
     plan: &'a Plan,
     shots: u64,
     initial: &'a Value,
+    /// A positions run with a shutter of its own per position (plan X1):
+    /// its groups at those shutters are its base groups, checked and retaken.
+    own_shutters: bool,
 }
 
 /// A group the PC is still checking (error correction), or a plane due to
@@ -2543,11 +2567,24 @@ fn collect_verdicts(
             };
             if let Some(why) = unanswered {
                 r.verify = false;
+                // The highlight reactions read the same checks (survey N16):
+                // they stop with error correction, and the journal says so
+                // for each one given up (survey 2026-12-05 F2).
                 log.record(
                     "error_correction_off",
-                    json!({"ordinal":r.owed[i].ordinal,"group":r.owed[i].group,"reason":why}),
+                    json!({"ordinal":r.owed[i].ordinal,"group":r.owed[i].group,"reason":why,
+                        "highlight_reactions":"off"}),
                 )?;
                 r.owed.clear();
+                for a in std::mem::take(&mut r.reacting) {
+                    log.record(
+                        "highlight_reaction",
+                        unanswered_reaction(
+                            &a,
+                            "error correction went off: the PC is not checking",
+                        ),
+                    )?;
+                }
                 return Ok(Some(due));
             }
             i += 1;
@@ -2671,8 +2708,12 @@ fn retake(
         intent["manual"] = json!(true);
         intent["plane"] = json!(o.plane.unwrap_or(o.ordinal as u64 + 1));
     }
-    if tier != Tier::BASE {
+    let checked = tier == Tier::BASE || (ctx.own_shutters && tier.name == Tier::BASE.name);
+    if !checked {
         intent["tier"] = json!(tier.name);
+    }
+    if let Some(shutter) = tier.shutter {
+        intent["shutter"] = json!(shutter);
     }
     log.record("retake_intent", intent)?;
     update(ctx.s, |v| {
@@ -2731,12 +2772,17 @@ fn retake(
     if !checkpoint(c, ctx.s, ctx.control, Phase::Capturing)? {
         return Ok(false);
     }
+    // A positions run's own shutter for the plane (survey 2026-12-05 F1: the
+    // camera holds the last position's, and the retake stopped the run).
+    if let Some(shutter) = tier.shutter {
+        set_shutter(c, ctx.s, log, o.ordinal, shutter)?;
+    }
     c.retake_plane(o.plane);
     let Some(response) = take_group(c, ctx, log, o.ordinal, o.target, next, tier)? else {
         return Ok(false);
     };
     // A pass of another tier is not checked as a retake (plan X3).
-    if tier == Tier::BASE {
+    if checked {
         r.planes.entry(o.ordinal).or_default().plane = o.plane;
         r.taken(o.ordinal, o.target, &response, n, o.manual)?;
     }
@@ -2984,6 +3030,7 @@ fn followup(
             plan: &record.plan,
             shots,
             initial: &record.initial,
+            own_shutters: false,
         };
         let mut r = Retakes::default();
         let mut next = 0;
@@ -3621,6 +3668,64 @@ mod tests {
         let s = shared.lock().unwrap().clone();
         (s, journal)
     }
+    /// Survey 2026-12-05 F2: when the PC never checks, the highlight
+    /// reactions waiting on its checks are given up with a journal event
+    /// each, and error correction's going off says they stop too.
+    #[test]
+    fn a_highlight_reaction_given_up_is_said() {
+        let mut camera = Checked::new(vec![], false);
+        let temp = tempfile::tempdir().unwrap();
+        let shared = Arc::new(Mutex::new(Snapshot {
+            error_correction: true,
+            ..Snapshot::default()
+        }));
+        let plan = Plan {
+            start: 60000,
+            end: 60002,
+            step: 1,
+            highlight: Some(crate::model::Highlight {
+                react: true,
+                ..crate::model::Highlight::single(393226, 1, 1, 3, 4)
+            }),
+            ..Plan::default()
+        };
+        capture(
+            &mut camera,
+            &shared,
+            &AtomicU8::new(RUN),
+            plan,
+            temp.path().into(),
+            None,
+            None,
+        )
+        .unwrap();
+        let dir = std::fs::read_dir(temp.path())
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let journal = std::fs::read_to_string(dir.join("events.jsonl")).unwrap();
+        let off = journal
+            .lines()
+            .find(|l| l.contains("\"error_correction_off\""))
+            .expect("error correction went off");
+        assert!(off.contains("\"highlight_reactions\":\"off\""), "{off}");
+        let given_up: Vec<&str> = journal
+            .lines()
+            .filter(|l| l.contains("\"highlight_reaction\""))
+            .collect();
+        assert_eq!(given_up.len(), 1, "{journal}");
+        assert!(given_up[0].contains("\"shorter\":null"), "{}", given_up[0]);
+        assert!(
+            given_up[0].contains("the PC is not checking"),
+            "{}",
+            given_up[0]
+        );
+        // Three planes, each a base and a highlight group; no shorter one.
+        assert_eq!(camera.captures, 6, "{:?}", camera.ops);
+    }
+
     /// Survey N16: a plane whose shortest highlight group the PC finds still
     /// pinned gets one more highlight group two stops shorter (the nearest
     /// the camera offers), visited through the approach between planes,
