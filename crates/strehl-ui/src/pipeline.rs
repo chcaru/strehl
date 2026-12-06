@@ -55,6 +55,9 @@ pub(crate) struct SourceRepairProgress {
 }
 
 #[cfg(test)]
+#[path = "pipeline-engine-contract-tests.rs"]
+mod engine_contract_tests;
+#[cfg(test)]
 #[path = "pipeline-history-tests.rs"]
 mod history_tests;
 

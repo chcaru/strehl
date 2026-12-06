@@ -403,6 +403,25 @@ haze 20-40 px wide and the bristles (2134,2588) soft glows, below what the groun
 and part of it may be real defocused structure (OBSERVED). With no visible defect to remove on this
 subject, E16 is not built; a subject with a visible rim at 1:1 is the precondition.
 
+## E13, first half: the desktop's reading of the engine log pinned to the engine's source
+
+The desktop reads the render log by line key (26 keys plus the summary's 12), by phrase (20) and
+by event name (22). A wording change in the engine silently stopped a desktop check.
+`crates/strehl-ui/src/pipeline-engine-contract-tests.rs` reads the engine's non-test sources
+(comment lines dropped) and requires each: a key as the start of a string literal followed by `:`,
+or alone padded to the column (`"averaged       "` printed by `"{} : {}"`, which the first version
+of the checker missed); each phrase verbatim; each event as `event=<name>` or its quoted name.
+VERIFIED: passes on main; the mutation "four-shot groups assembled" -> "built" in
+`pixel-shift-cmd.rs` fails it naming `" four-shot groups assembled"` (exit 101); restored, it
+passes. A doc comment held the same phrase and would have masked that drift, hence the comment
+filter. The second half (the merge's facts as events stored with the render: sub-gate share and
+blend per band, thresholds, band noise, half-stack noise, fold identity) is not done.
+
+Full desktop suite: 1657 of 1658 passed once, the failure being
+`frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once` ("the scrub is not
+due yet"), a timing test that passed alone three times and in the previous full run (load-sensitive,
+not this change).
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane
