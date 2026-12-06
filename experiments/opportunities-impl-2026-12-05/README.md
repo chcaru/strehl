@@ -518,8 +518,13 @@ python ladder-referee.py  out/ladder-nr-base/master.tiff out/ladder-nr-on/master
   restoration and amplified by it (0.201, 0.232, 0.152): a visible green-yellow zipper at 1:1.
   Not seen with the 1/125 s group alone. Its extent over the frame is not measured (a coherent
   even/odd index per 32 px block did not separate the arms: texture and white-balanced pins
-  dominate it). First suspect, ARGUED: the rung blend's Catmull-Rom interpolation of a shorter
-  rung's assembled colour across a step edge, inside `GUARD` of the longer rung's ramp.
+  dominate it). Suspects, ARGUED: (1) the 1/15 s groups' own four-shot assembly. The stripe
+  there is at about 18 % of the 1/15 s pin, outside the rung blend's ramp, and the ladder render
+  rebuilt 8 refused highlight groups from measured positions (N11) against 2 for the 1/125 s
+  group alone. A sub-photosite placement error leaves exactly a two-column colour alternation at
+  an edge. (2) The rung blend's Catmull-Rom interpolation across a step edge, inside `GUARD` of
+  a ramp elsewhere on the stripe. The next step is the fold's per-site source plane at
+  (4947-4952, 4620-4650), and that plane's group log.
 - Time: the second render pass 37.2 s with the ladder against 22.4 s with the 1/125 s group
   alone (wall 46.6 against 28.4 s), one run each, 03:40 with the household asleep, nothing else
   running. MEASURED, single runs.
