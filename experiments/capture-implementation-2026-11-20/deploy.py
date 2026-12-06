@@ -84,7 +84,7 @@ except BaseException:
   svc('start')
  raise
 if MODE=='install':shutil.rmtree(STAGE)
-size=[l.split()[1] for l in open('/proc/mounts') if ' /run/strehl-raw ' in l]
+size=[l.split()[3] for l in open('/proc/mounts') if ' /run/strehl-raw ' in l]
 print(json.dumps(dict(sha256={n:hashlib.sha256((directory/n).read_bytes()).hexdigest() for n in NAMES},backup=str(backup),mount=size)))
 '''
 

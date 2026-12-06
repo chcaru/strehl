@@ -1,0 +1,146 @@
+# Improvement survey 2, implementation round (2026-12-05)
+
+The implementation of [the second improvement survey](../../docs/proposals/2026-12-improvement-opportunities-2.md),
+in the order of its section 15.1, most promising first. This file is the round's record: what
+was built, what was measured, with the commands, and what was decided. Commits are on
+`origin/main`.
+
+## Inputs
+
+| Name | Capture | What |
+| --- | --- | --- |
+| green-and-gold f/5.6 | `D:/StrehlCaptures/stack-1796516720085-650` | The owner's stack of 2026-12-05: 135 four-shot planes, step 6, lens 22621-23422, 0.4 s, ISO 100, highlight groups at 1/15 s every second plane, 994 s |
+| green-and-gold f/7.1 | `D:/StrehlCaptures/stack-1796525577952-1937` | The same plan through the product path ([rig/stack.py](rig/stack.py)) at f/7.1, 0.6 s, highlights 1/10 s, marks 7 units lower (22614-23415), 1110 s |
+| green-and-gold f/8 | `D:/StrehlCaptures/stack-1796523890415-1937` | The same at f/8, 0.8 s, highlights 1/8 s, marks 10 units lower (22611-23412), 1187 s |
+| green scarab | `D:/StrehlCaptures/stack-1796268703331-23913` | The 2026-12-04 subject of the specular plan, 182 planes |
+
+The two stopped-down captures were taken by this round with the lamp on, at the exposure that
+matches f/5.6 (one stop less light, twice the shutter for f/8; two thirds of a stop and 0.6 s for
+f/7.1), and the mark offsets the survey measured for best focus (section 3.4: 10 to 14 units at
+f/8). The rig was put back after each (`stack.py restore`: marks, f/5.6, 0.4 s, highlight 1/15 s,
+lamp off). [rig/series.jsonl](rig/series.jsonl) holds each run's start and end state.
+
+## Instruments
+
+- `STREHL_HALVES_DUMP=<dir>` (engine, committed 9cd81f5f7): the two finished half-stacks the
+  engine already builds for restoration, written as float planes before restoration and colour.
+- [analysis/halves.py](analysis/halves.py): per 128 px tile and per ring of spatial frequency,
+  noise = power of (even - odd)/2 and signal = Re(E conj O) (cross power, which independent noise
+  does not enter), as ratios to a reference arm with a bootstrap error over tiles. Tiles are
+  classed once on the reference: subject (mean over 3 % of the 99.5th percentile), dim (0.3-3 %:
+  shadowed legs, setae against the ground), ground (under 0.3 %). Control: an arm against itself
+  reads 1.000 everywhere (each run prints it). What fools it: the halves fold N/2 frames, and a
+  change that moves detail between the halves reads as lower cross power.
+- [analysis/render.py](analysis/render.py): one CLI render under named switches with every
+  caller `STREHL_*` cleared, `STREHL_PIXEL_SHIFT=remosaic`, a private cache per capture,
+  `RAYON_NUM_THREADS=32`, `STREHL_PYRAMID_WORKERS=32`;
+  `strehl stack <capture> --merge pyramid --srgb --out result.tiff --linear-master master.tiff`.
+  Its wall times were not taken as performance figures.
+- [analysis/fmt-mine.py](analysis/fmt-mine.py): rustfmt's verdict on the changed lines only,
+  for files that were not rustfmt-clean before this round.
+
+Result files are in [results/](results/) (rings in cycles per plane pixel: 0-.02, .02-.05, .05-.1,
+.1-.2, .2-.3, .3-.4, .4-.5).
+
+## E2: the ensemble gate's coherence thresholds scale with depth (default on, 9cd81f5f7)
+
+A component common to all N frames reads about 1 + N s^2/sigma^2 in either coherence test, so at
+fixed thresholds a deep stack kept selecting on structure far weaker than its noise.
+MEASURED on the green-and-gold f/5.6: the 135-frame pass averaged 19.6 / 0 / 0 / 0 % of bands 0-3
+where its 17-frame preview averaged 69 / 59 / 29 %. With each coherence threshold t taken to
+1 + (t - 1) max(1, N / 17), the pass averages 64.6 / 54.8 / 12.5 / 0.3 %.
+
+MEASURED, half-stacks, `STREHL_ENSEMBLE_N_REF=17` against unset (the old build):
+
+| Subject | Class | Noise ratio by ring | Signal ratio |
+| --- | --- | --- | --- |
+| green-and-gold | ground (495 tiles) | 0.637, 0.546, 0.551, 0.692, 0.907, 0.981, 0.984 | 1.000 |
+| green-and-gold | subject, dim | 1.000 | 1.000 |
+| green scarab | ground | 0.601, 0.353, 0.372, 0.542, 0.872, 0.991, 0.998 | ~1.000 |
+| green scarab | dim | 0.963-0.999 | ~1.000 |
+| green scarab | subject | 1.000 | 1.000 |
+
+In the full linear master one pixel of 60.2 M moved by more than 1 % of the 99.9th percentile (a
+glint at 3.5x it); restoration chose the same target (0.58 px). The SDR result keys the ground to
+black, so the gain shows in the linear master, Develop and HDR output. Cost: two multiply-adds per
+level and test (ARGUED; no timing taken). `STREHL_ENSEMBLE_N_REF=off` VERIFIED pixel-identical to
+the previous build on result.tiff and on the half-stacks; the default build VERIFIED identical
+to the env-set arm.
+
+## E1: the noise unit's 1 DN^2 floor (an option, not the default, f23d1078b)
+
+`STREHL_NOISE_UNIT_MIN` now sets the floor on every consumer: the CPU fold's evidence pool and
+ensemble z, the device fold (`fold.wgsl` reads it as `g.y`), session fusion and the tile dump.
+`on` is 1e-6. VERIFIED: GPU and CPU fold masters with `on` bit-identical; the default build's
+half-stacks identical to the previous build; device parity tests pass; session fusion matches
+the ordinary merge with `on` as well.
+
+MEASURED, green-and-gold f/5.6, `on` against the default, E2 on in both, GPU fold:
+
+| Class | Noise ratio by ring | Signal ratio by ring |
+| --- | --- | --- |
+| ground | 0.565, 0.506, 0.670, 0.872, 0.975, 0.993, 0.989 | 0.999-1.011 |
+| dim | 0.989-1.003 | 1.000-1.002 |
+| subject | 0.943, 0.991, 0.987, 0.996, 1.0, 0.999, 0.999 | **0.993 +- 0.004**, then 1.001-1.003 |
+
+The pixels that moved more than 1 % of the 99.9th percentile (91,526 of 60.2 M) are almost all in
+the bright specular stripe: their median change is 0, 1st and 99th percentiles -7 % and +3.8 %,
+and the stripe's high-frequency power is +2 %.
+
+Why not the default: the synthetic test that pins pooled evidence
+(`pooled_evidence_and_a_weighted_base_remove_the_glow_around_bright_detail`) measures, off -> on,
+glow beside bright bars 0.94 -> 0.52 DN but the bars' level error 8.6 -> 16.3 DN of 1000: narrow
+bright detail on dark ground comes out dimmer, which is the subject's lowest-ring 0.993 above.
+ARGUED cause: with the true unit, a coarse band's own energy (focus-blind; a defocused frame's
+blur can raise it) weighs more against the finer bands' focus evidence in the pool. A version that
+keeps the pool's balance and corrects only the floor comparison is the next thing to try; the
+pool's ratio would need retuning against the same test.
+
+## Aperture: f/7.1 and f/8 against f/5.6 on one subject
+
+MEASURED, half-stacks rendered with the old gate (E1 and E2 off) so the arms differ only in the
+capture; tiles classed on f/5.6, the stacks registered to within a pixel of each other:
+
+| Arm | Subject signal ratio by ring | Subject noise ratio by ring | Capture time |
+| --- | --- | --- | --- |
+| f/7.1 | 1.025, 1.019, 1.069, 1.157, 1.277, 1.318, 1.351 (+- 0.02 to 0.10) | 1.20, 0.63, 0.81, 1.03, 1.09, 1.15, 1.16 (+- 0.1 to 0.3) | 1110 s (+12 %) |
+| f/8 | 1.076, 1.056, 1.115, 1.204, 1.344, 1.423, 1.404 (+- 0.03 to 0.10) | 2.63, 0.72, 0.74, 0.77, 0.72, 0.74, 0.77 | 1187 s (+19 %) |
+
+Dim tiles (legs, setae): signal 1.04-1.48 at f/7.1 and 1.13-2.08 at f/8. Restoration picked
+0.59 px at f/8 against 0.58 px at f/5.6. Native crops at matched coordinates (pronotum, stripe,
+scutellum, leg, tarsus, antenna) look alike at 1:1; at 2x the setae and leg edges are a little
+crisper at f/8. This supports the survey's section 3.4 finding (f/7.1 to f/8 give more detail
+than wide open on this lens with the converter) with a full stack instead of through-focus
+probes. What can fool it: cross power counts any structure common to the halves, and the marks
+were moved by the survey's offsets, so the slab covered is close to but not exactly f/5.6's.
+The aperture default is the owner's decision (survey 15.2); nothing in the product was changed.
+
+## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
+
+- **F1.** A positions run with a shutter per position and error correction on retook a plane
+  expecting the run's first shutter while the camera held the last position's; the group check
+  stopped the run ("ShutterSpeed changed during the run"). The retake now sets the plane's own
+  shutter and is checked as a base group. VERIFIED: the new test
+  `a_positions_run_retakes_a_plane_at_its_own_shutter` fails with exactly that error when the
+  shutter is not set, and passes with it.
+- **F2.** A highlight reaction whose check failed or did not come within 15 s was dropped with no
+  journal event, and when error correction went off the reactions stopped, silently. Each one
+  given up is now a `highlight_reaction` event with `shorter: null` and the reason;
+  `error_correction_off` carries `highlight_reactions: "off"`. Test
+  `a_highlight_reaction_given_up_is_said`.
+
+`cargo test -p strehl-capture`: 107 passed; clippy `-D warnings` clean. Deployed with
+`experiments/capture-implementation-2026-11-20/deploy.py install`; records in [rig/pi](rig/pi).
+
+## C12: the RAM spool
+
+VERIFIED 2 GiB: the install of 2026-12-05 19:12 reads the live mount as
+`size=2097152k` (`deploy.py` printed the mount point in place of its options until this round).
+
+## Rig traps met
+
+- A controller restart forgets the plan; `stack.py save` before and `stack.py reload` after.
+- After the reload the camera reported 0.8 s, the last stopped-down capture's base shutter, not the
+  0.4 s set before the deploy: run `stack.py restore` after a reload.
+- The host refused the f/8 plan until the capacity fix of 0fcc0cc68 (it counted every RAW at the
+  uncompressed bound and left out the highlight groups).
