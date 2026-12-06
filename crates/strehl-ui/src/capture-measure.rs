@@ -101,6 +101,9 @@ pub(crate) struct Facts {
     pub shutters: Option<(u64, u64)>,
     /// Seconds the light had been on when the first RAW was taken.
     pub light_on_seconds: Option<f64>,
+    /// The aperture (FNumber value) the pass measured at: best focus moves
+    /// with it, so another aperture makes the pass stale.
+    pub f_number: Option<u64>,
     /// The survey's `strehl survey` JSON.
     pub survey: Option<Value>,
     /// The sweep's preview size (its tiles cover part of it).

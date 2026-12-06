@@ -22,6 +22,8 @@ use strehl_capture::{
     model::Plan,
     session::{Command, CommandRequest, PositionsKind},
 };
+#[path = "capture-aperture.rs"]
+pub(crate) mod aperture;
 #[path = "capture-auto-subject.rs"]
 pub(crate) mod auto_subject;
 #[path = "capture-core.rs"]
@@ -141,6 +143,9 @@ pub(crate) struct CaptureWorkspace {
     /// The ISO and shutter codes the test shot was taken at, for the
     /// exposure guidance.
     test_shot_exposure: Option<(u64, u64)>,
+    /// The aperture (FNumber value) the test shot was taken at: its levels
+    /// are read at the aperture set now.
+    test_shot_f_number: Option<u64>,
     /// Waiting for the camera to connect, and what became of the last wait.
     connect_wait: Option<tools::ConnectWait>,
     connect_note: Option<String>,
@@ -271,6 +276,7 @@ impl CaptureWorkspace {
             guide_frames_on: false,
             guide_frames: guide_frames::GuideFrames::Idle,
             test_shot_exposure: None,
+            test_shot_f_number: None,
             connect_wait: None,
             connect_note: None,
             confirm: None,
@@ -588,14 +594,16 @@ impl CaptureWorkspace {
                     .and_then(|p| p.subject.as_ref())
                     .map(|x| &x.rings)
             );
+            let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
             v.stale = match &self.pass.outline_key {
                 Some(k) if *k != outline => Some("The outline changed after the survey".into()),
-                _ => self
-                    .pass
-                    .facts
-                    .light_on_seconds
-                    .filter(|s| *s < measure::LIGHT_SETTLED.as_secs_f64())
-                    .map(|_| "Measured while the light was settling".into()),
+                _ => aperture::stale(self.pass.facts.f_number, f_now).or_else(|| {
+                    self.pass
+                        .facts
+                        .light_on_seconds
+                        .filter(|s| *s < measure::LIGHT_SETTLED.as_secs_f64())
+                        .map(|_| "Measured while the light was settling".into())
+                }),
             };
         }
         v.resumable = matches!(self.pass.stage, measure::Stage::Failed(_))
@@ -1889,6 +1897,7 @@ impl CaptureWorkspace {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };
         self.pass.facts.light_on_seconds = self.light_on_for(now).map(|d| d.as_secs_f64());
+        self.pass.facts.f_number = e.f_number;
         if s.host.shots_per_plane == Some(4) {
             self.command(s, Command::PixelShift { shots: 1 });
         }
@@ -3068,6 +3077,7 @@ impl CaptureWorkspace {
         let sequence = s.host.sequence_id.unwrap_or(0) + 1;
         self.submit(request)?;
         self.test_shot_exposure = s.host.exposure.as_ref().and_then(|e| e.iso.zip(e.shutter));
+        self.test_shot_f_number = s.host.exposure.as_ref().and_then(|e| e.f_number);
         self.test_shot = test_shot::TestShot::Capturing {
             sequence,
             deadline: Instant::now() + test_shot::TEST_SHOT_TIMEOUT + Self::warmup(&s),

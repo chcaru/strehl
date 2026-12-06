@@ -275,6 +275,20 @@ probes. What can fool it: cross power counts any structure common to the halves,
 were moved by the survey's offsets, so the slab covered is close to but not exactly f/5.6's.
 The aperture default is the owner's decision (survey 15.2); nothing in the product was changed.
 
+**Owner's decision (2026-12-05): make the aperture configurable.** Built in the desktop
+(`capture-aperture.rs`): an aperture picker beside ISO and shutter in Capture's Exposure step,
+from the camera's own list, where the host can set it (H24, on the Pi since round 1). A new
+aperture keeps the exposure: the base shutter and each highlight shutter move by (f_new /
+f_old)^2 to the camera's nearest, the base before the highlight groups when stopping down and
+after them when opening up, so the groups stay shorter than the base at every step; a shutter
+more than a sixth of a stop off is said. The test shot's levels are read at the aperture set now,
+and a calibration taken at another aperture is stale (best focus moves about two planes from
+f/5.6 to f/8). The engine already keys its stored blur fits on the f-number. VERIFIED by unit
+and workspace tests (the three commands reach a fake host in order; f/5.6 0.4 s with 1/15 s
+groups becomes f/8 0.8 s with 1/8 s groups) and an offscreen screenshot of the fixture.
+UNVERIFIED: on the rig through the desktop (the desktop build is not installed; the host's
+aperture command itself is the one the guide frames and proof picture have used since H24).
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

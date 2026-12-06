@@ -86,11 +86,19 @@ impl Metered {
 }
 
 /// The test shot's metering: its RAW levels and the exposure it was taken
-/// at (the RAW's own ISO when it reports one).
+/// at (the RAW's own ISO when it reports one). Taken at another aperture
+/// than the one set now, its shutter is read as the time that gives the
+/// same light at the aperture set now (V1).
 pub(crate) fn metered(view: &TestShotView) -> Option<Metered> {
     let levels = view.levels.as_ref()?;
     let (iso_code, shutter) = view.exposure?;
-    let seconds = timing::shutter_seconds(shutter)?;
+    let light = view
+        .apertures
+        .filter(|(then, now)| *then > 0 && *now > 0)
+        .map_or(1.0, |(then, now)| {
+            super::aperture::exposure_factor(then, now)
+        });
+    let seconds = timing::shutter_seconds(shutter)? * light;
     let iso = levels
         .iso
         .map(f64::from)

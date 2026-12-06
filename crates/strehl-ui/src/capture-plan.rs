@@ -81,6 +81,9 @@ pub(crate) struct TestShotView {
     /// The ISO and shutter codes it was taken at (the guidance scales its
     /// levels to other settings).
     pub exposure: Option<(u64, u64)>,
+    /// The aperture it was taken at and the aperture set now (FNumber
+    /// values): its levels are read at the one set now.
+    pub apertures: Option<(u64, u64)>,
     pub taken: Option<SystemTime>,
     pub error: Option<String>,
 }
@@ -139,6 +142,9 @@ pub(crate) enum PlanIntent {
         iso: u64,
         shutter: u64,
     },
+    /// The owner's aperture (V1), the camera's FNumber value: set with the
+    /// shutters moved to keep the exposure (`capture-aperture.rs`).
+    SetAperture(u64),
     TestShot,
     StopTestShot,
     /// N1: one stopped-down frame to see the whole subject before Start.
@@ -1645,7 +1651,11 @@ fn exposure_step(
             }
         });
         ui.add_space(5.0);
-        let w = (ui.available_width() - 8.0) / 2.0;
+        // V1: the aperture beside ISO and shutter where the host can set it.
+        let apertures = s.host.capabilities.aperture
+            && exposure.is_some_and(|e| !e.f_number_options.is_empty());
+        let columns = if apertures { 3.0 } else { 2.0 };
+        let w = (ui.available_width() - 8.0 * (columns - 1.0)) / columns;
         match exposure {
             Some(e) => {
                 let (iso, shutter) = (e.iso.unwrap_or(0), e.shutter.unwrap_or(0));
@@ -1675,6 +1685,24 @@ fn exposure_step(
                         palette,
                     ) {
                         out.push(PlanIntent::Exposure { iso, shutter: code });
+                    }
+                    if apertures
+                        && let Some(f) = picker_with_hover(
+                            ui,
+                            "capture-aperture",
+                            w,
+                            &e.f_number
+                                .filter(|f| *f > 0)
+                                .map_or_else(|| "f/\u{2013}".to_owned(), super::aperture::f_label),
+                            &e.f_number_options,
+                            super::aperture::f_label,
+                            can,
+                            palette,
+                            Some(APERTURE_HOVER),
+                        )
+                        && Some(f) != e.f_number
+                    {
+                        out.push(PlanIntent::SetAperture(f));
                     }
                 });
                 if let Some(problem) = &e.problem {
@@ -2513,6 +2541,10 @@ pub(crate) fn marked_planes(s: &Snapshot, step: u16) -> Option<usize> {
     })
 }
 
+/// The aperture picker's hover: what the measurement says and what a change
+/// does (V1).
+pub(crate) const APERTURE_HOVER: &str = "The aperture. On the green scarab, f/7.1 gave 2 to 35 % and f/8 6 to 42 % more fine detail on the subject than f/5.6, for two thirds of a stop and a stop of light. A new aperture moves the shutter and the highlight groups' shutters to keep the exposure; best focus moves too (about two planes from f/5.6 to f/8), so calibrate again after a change.";
+
 /// A picker field: the value with a chevron; a click lists `options`.
 #[allow(clippy::too_many_arguments)]
 fn picker(
@@ -2525,12 +2557,31 @@ fn picker(
     enabled: bool,
     palette: &CapturePalette,
 ) -> Option<u64> {
+    picker_with_hover(ui, id, width, value, options, label, enabled, palette, None)
+}
+
+/// [`picker`] with a hover text.
+#[allow(clippy::too_many_arguments)]
+fn picker_with_hover(
+    ui: &mut Ui,
+    id: &str,
+    width: f32,
+    value: &str,
+    options: &[u64],
+    label: fn(u64) -> String,
+    enabled: bool,
+    palette: &CapturePalette,
+    hover: Option<&str>,
+) -> Option<u64> {
     let sense = if enabled && !options.is_empty() {
         Sense::click()
     } else {
         Sense::hover()
     };
-    let r = style::field(ui, width, None, value, true, sense, palette);
+    let mut r = style::field(ui, width, None, value, true, sense, palette);
+    if let Some(text) = hover {
+        r = r.on_hover_text(text);
+    }
     let mut chosen = None;
     egui::Popup::menu(&r)
         .id(egui::Id::new(id))

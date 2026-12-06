@@ -371,6 +371,7 @@ impl CaptureWorkspace {
         if !self.test_shot.running() {
             self.test_shot = super::test_shot::TestShot::Idle;
             self.test_shot_exposure = None;
+            self.test_shot_f_number = None;
         }
         if !keep_calibration && !self.calibrating() {
             self.calibration = super::tools::Calibration::Idle;
@@ -1410,6 +1411,9 @@ impl CaptureWorkspace {
                         stage,
                         levels,
                         exposure: self.test_shot_exposure,
+                        apertures: self
+                            .test_shot_f_number
+                            .zip(s.host.exposure.as_ref().and_then(|e| e.f_number)),
                         taken,
                         error,
                     },
@@ -1790,6 +1794,19 @@ impl CaptureWorkspace {
                 self.held.exposure = true;
                 self.command(s, Command::Exposure { iso, shutter })
             }
+            PlanIntent::SetAperture(f_number) => match super::aperture::change(&s.host, f_number) {
+                // Each sent once the camera is ready for it, ahead of any
+                // value still waiting.
+                Ok(change) => {
+                    for intent in change.intents.into_iter().rev() {
+                        self.fill_queue.push_front(intent);
+                    }
+                    if let Some(note) = change.note {
+                        self.error = Some(note);
+                    }
+                }
+                Err(why) => self.error = Some(why),
+            },
             PlanIntent::TestShot => {
                 if !self.test_shot.running() && !self.calibrating() {
                     let result = self.test_shot();

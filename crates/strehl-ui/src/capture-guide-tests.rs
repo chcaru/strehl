@@ -43,6 +43,27 @@ fn view(highlight: f64, clipped: f64, iso: u64, shutter: u64) -> TestShotView {
     }
 }
 
+/// V1: a test shot at f/5.6 read at f/8 holds a stop less light, so the
+/// shutter that keeps its highlights is twice as long.
+#[test]
+fn a_test_shot_is_read_at_the_aperture_set_now() {
+    let same = metered(&view(0.4, 0.0, 100, S_0_4)).unwrap();
+    let mut v = view(0.4, 0.0, 100, S_0_4);
+    v.apertures = Some((560, 800));
+    let stopped = metered(&v).unwrap();
+    let k = (800.0f64 / 560.0).powi(2);
+    assert!((stopped.seconds - same.seconds * k).abs() < 1e-12);
+    // At f/8, 0.8 s gives about the test shot's highlights; 0.4 s half.
+    let at = |m: &Metered, s: f64| m.highlight_at(100.0, s).unwrap();
+    assert!((at(&stopped, 0.4 * k) - 0.4).abs() < 1e-9);
+    assert!((at(&stopped, 0.4) - 0.4 / k).abs() < 1e-9);
+    // The same aperture, or one not known, changes nothing.
+    v.apertures = Some((800, 800));
+    assert_eq!(metered(&v), Some(same));
+    v.apertures = Some((0, 800));
+    assert_eq!(metered(&v), Some(same));
+}
+
 /// The fixture's plan: ISO 100, 1/8 s, four-shot, marks 37,100-37,764,
 /// shutter options from 1/25 s to 1 s in thirds.
 fn plan() -> Snapshot {

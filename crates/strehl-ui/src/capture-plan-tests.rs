@@ -304,6 +304,7 @@ fn lines_say_what_the_rig_test_shot_and_calibration_found() {
         stage: "done",
         levels: Some(levels),
         exposure: None,
+        apertures: None,
         taken: None,
         error: None,
     })
@@ -588,6 +589,7 @@ fn tested(highlight: f64) -> TestShotView {
             in_subject: false,
         }),
         exposure: Some((100, 65544)),
+        apertures: None,
         taken: None,
         error: None,
     }
