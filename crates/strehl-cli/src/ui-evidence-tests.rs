@@ -579,7 +579,7 @@ fn unplaced_frames_are_named_with_a_single_token_reason() {
         *lines.lock().unwrap(),
         [
             "STREHL_UI_PROGRESS event=frame-unplaced frame=1 \
-             reason=outside-reference_s-measured-edge-component-(gap---3) total=3",
+             reason=outside-reference%27s-measured-edge-component-(gap-%3D-3) total=3",
             "STREHL_UI_PROGRESS event=frame-unplaced frame=2 reason=unstated total=3",
         ]
     );

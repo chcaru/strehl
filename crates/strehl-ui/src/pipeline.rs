@@ -229,12 +229,7 @@ impl OpticalRestore {
                 focus: number("focus")?,
             }),
             "off" => Some(Self::Off {
-                reason: field("reason")
-                    .unwrap_or("unstated")
-                    .replace('-', " ")
-                    .chars()
-                    .take(160)
-                    .collect(),
+                reason: reason_words(field("reason").unwrap_or("unstated")),
             }),
             _ => None,
         }
@@ -424,7 +419,7 @@ impl HighlightUse {
         (used <= planes).then(|| Self {
             planes,
             used,
-            reason: field("reason").map(|r| r.replace('-', " ").chars().take(160).collect()),
+            reason: field("reason").map(reason_words),
             ceiling_raised: match field("ceiling") {
                 Some("raised") => Some(true),
                 Some("held") => Some(false),
@@ -598,6 +593,13 @@ pub struct PipelineProgress {
     /// The render's summary lines, in [`SUMMARY_LINES`] order, the last
     /// pass's value of each (U29: a saved render's Activity showed nothing).
     pub(crate) summary: Vec<(&'static str, String)>,
+    /// A saved render reopened without its activity (X56): the log's size in
+    /// bytes, above the replay limit. Only the engine's plain lines at its
+    /// head and tail were read; no per-plane event or map was.
+    pub(crate) replay_withheld: Option<u64>,
+    /// Why a failed render stopped (X2), read once from its log's end.
+    /// Dismissing the sheet clears it; the run stays failed.
+    pub(crate) failure: Option<Box<crate::render_failure::FailureReport>>,
     pub events: VecDeque<PipelineEvent>,
     pending: String,
     discarding_line: bool,
@@ -696,6 +698,44 @@ impl PipelineProgress {
                 self.summary.sort_by_key(|(l, _)| order(l));
             }
         }
+    }
+
+    /// A slice of a log too large to replay (X56): only its summary lines
+    /// and the write receipt, never a progress event or a per-plane line,
+    /// so no check counts what it saw of a part of the stack. `partial`
+    /// drops the first and last lines, which a slice may have cut.
+    pub(crate) fn ingest_summary(&mut self, text: &str, partial: (bool, bool)) {
+        let mut lines: Vec<&str> = text.split(['\n', '\r']).collect();
+        if partial.1 {
+            lines.pop();
+        }
+        for (index, line) in lines.into_iter().enumerate() {
+            if (index == 0 && partial.0) || line.len() > MAX_LINE_BYTES {
+                continue;
+            }
+            let trimmed = line.trim();
+            if trimmed.starts_with("STREHL_UI") {
+                continue;
+            }
+            let Some((key, _)) = trimmed.split_once(':') else {
+                continue;
+            };
+            let key = key.trim();
+            if key == "wrote" || SUMMARY_LINES.iter().any(|(k, _)| *k == key) {
+                self.line(trimmed);
+            }
+        }
+    }
+
+    /// X56's sentence for a render reopened without its activity.
+    pub(crate) fn withheld_note(&self) -> Option<String> {
+        self.replay_withheld.map(|bytes| {
+            format!(
+                "This render's activity is too large to replay ({:.2} GB). The photograph, its \
+                 versions and exports are open; its per-plane evidence is not.",
+                bytes as f64 / 1e9
+            )
+        })
     }
 
     /// The summary as text, for Copy.
@@ -1169,7 +1209,7 @@ impl PipelineProgress {
                     || self.unplaced_frames.contains_key(&frame))
             {
                 self.unplaced_frames
-                    .insert(frame, field("reason").unwrap_or("unstated").to_owned());
+                    .insert(frame, reason_words(field("reason").unwrap_or("unstated")));
             }
             return;
         }
@@ -1626,6 +1666,80 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
 
 /// The lateral-colour refinement's state from a `CA refinement :` line, when
 /// the line decides it (a measured fit waits for its APPLIED line).
+/// The engine's reason token (`reason=`, `strehl-cli/src/ui-progress.rs`)
+/// as words, at most 160 characters (X58). A token with `%` escapes is
+/// exact: `-` was a space, `%2D` a minus. An older engine's token wrote `-`
+/// for both, and `_` for brackets and the like. There a `-` before a digit
+/// that follows `-`, `_`, `(` or the start reads as a minus sign, and an `_`
+/// opening a number after a space, paired with one closing a number before
+/// a space, `,` or `)`, reads as the `[` and `]` of a printed list; any
+/// other `_` stays.
+pub(crate) fn reason_words(token: &str) -> String {
+    let words = if token.contains('%') {
+        let mut bytes = Vec::with_capacity(token.len());
+        let raw = token.as_bytes();
+        let mut i = 0;
+        while i < raw.len() {
+            let hex = (raw[i] == b'%')
+                .then(|| token.get(i + 1..i + 3))
+                .flatten()
+                .and_then(|h| u8::from_str_radix(h, 16).ok());
+            match (raw[i], hex) {
+                (b'%', Some(byte)) => {
+                    bytes.push(byte);
+                    i += 3;
+                    continue;
+                }
+                (b'-', _) => bytes.push(b' '),
+                (b, _) => bytes.push(b),
+            }
+            i += 1;
+        }
+        String::from_utf8_lossy(&bytes).into_owned()
+    } else {
+        let chars: Vec<char> = token.chars().collect();
+        let minus: Vec<bool> = (0..chars.len())
+            .map(|i| {
+                chars[i] == '-'
+                    && chars.get(i + 1).is_some_and(char::is_ascii_digit)
+                    && (i == 0 || matches!(chars[i - 1], '-' | '_' | '('))
+            })
+            .collect();
+        let space = |j: usize| chars[j] == '-' && !minus[j];
+        let opens = |i: usize| {
+            (i == 0 || space(i - 1) || chars[i - 1] == '(')
+                && (chars
+                    .get(i + 1)
+                    .is_some_and(|c| c.is_ascii_digit() || *c == '(')
+                    || minus.get(i + 1).copied().unwrap_or(false))
+        };
+        let closes = |i: usize| {
+            i > 0
+                && (chars[i - 1].is_ascii_digit() || chars[i - 1] == ')')
+                && (i + 1 == chars.len() || space(i + 1) || matches!(chars[i + 1], ',' | ')'))
+        };
+        // Brackets only as a pair: a lone `_` after a number may have been
+        // a `%` or a unit.
+        let mut bracket = vec![None; chars.len()];
+        let mut open = None;
+        for i in (0..chars.len()).filter(|&i| chars[i] == '_') {
+            if open.is_some() && closes(i) {
+                bracket[open.take().unwrap()] = Some('[');
+                bracket[i] = Some(']');
+            } else {
+                open = opens(i).then_some(i);
+            }
+        }
+        (0..chars.len())
+            .map(|i| match chars[i] {
+                '-' if !minus[i] => ' ',
+                c => bracket[i].unwrap_or(c),
+            })
+            .collect()
+    };
+    words.chars().take(160).collect()
+}
+
 fn fringe_state(value: &str) -> Option<(bool, String)> {
     if value.starts_with("NOT APPLIED") {
         return Some((
@@ -1713,6 +1827,49 @@ impl Utf8LogDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// X58: the scarab's highlight reason, from the engine's new token and
+    /// from the token its 2026-12-04 log carries.
+    #[test]
+    fn reason_tokens_keep_their_minus_signs() {
+        let new = "its-shift-against-the-base-group-is-unmeasurable-(structure-0.00,-offset-\
+                   (0,-0),-remainder-%5B%2D1.81,-%2D4.47%5D-px,-flux-ratio-1.031)";
+        assert_eq!(
+            reason_words(new),
+            "its shift against the base group is unmeasurable (structure 0.00, offset (0, 0), \
+             remainder [-1.81, -4.47] px, flux ratio 1.031)"
+        );
+        assert_eq!(reason_words("a%3Db-50%25-%C2%B5m"), "a=b 50% µm");
+        // A stray `%` is kept.
+        assert_eq!(reason_words("50%-of%ZZ"), "50% of%ZZ");
+        let old = "its-shift-against-the-base-group-is-unmeasurable-(structure-0.00,-offset-\
+                   (0,-0),-remainder-_-1.81,--4.47_-px,-flux-ratio-1.031)";
+        assert_eq!(
+            reason_words(old),
+            "its shift against the base group is unmeasurable (structure 0.00, offset (0, 0), \
+             remainder [-1.81, -4.47] px, flux ratio 1.031)"
+        );
+        // Other underscores in an old token stay.
+        assert_eq!(
+            reason_words("ratio-50_-of-max_size"),
+            "ratio 50_ of max_size"
+        );
+        assert_eq!(reason_words("at-_3,-4_-and-_5_"), "at [3, 4] and [5]");
+        assert_eq!(reason_words("a-_b_-c"), "a _b_ c");
+        assert_eq!(reason_words("-2.5-stops-under"), "-2.5 stops under");
+        assert_eq!(reason_words("by-1.5-px"), "by 1.5 px");
+        let mut progress = PipelineProgress::default();
+        progress.ingest(&format!(
+            "STREHL_UI_PROGRESS event=highlights planes=182 used=94 ceiling=raised reason={new}\n"
+        ));
+        assert!(
+            progress
+                .highlights
+                .unwrap()
+                .fact()
+                .contains("remainder [-1.81, -4.47] px")
+        );
+    }
 
     #[test]
     fn regional_repair_progress_is_actual_work_and_never_rewinds_global_counts() {

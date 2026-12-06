@@ -376,6 +376,7 @@ impl StrehlApp {
             imported: None,
         };
         let request = RenderRequest {
+            cpu_fold: false,
             executable: engine,
             source: draft.source.clone(),
             output_parent: self.output.clone(),

@@ -825,3 +825,44 @@ fn a_subjects_last_outline_is_read_from_its_capture() {
     std::fs::write(dir.path().join("manifest.json"), br#"{"plan":{}}"#).unwrap();
     assert_eq!(last_outline(dir.path()), None);
 }
+
+/// X62: a capture on the rig whose subject is not in the catalog yet takes
+/// the plan's names, not the folder's machine name.
+#[test]
+fn the_rig_strip_takes_the_plans_names() {
+    let mut app = app_with(library_catalog(2, None));
+    let folder = PathBuf::from("/captures/stack-1796268703331-23913");
+    app.shell.rig = crate::rig_status::RigSummary {
+        initialized: true,
+        online: true,
+        phase: Some("capturing".into()),
+        completed: Some(3),
+        planned: Some(96),
+        in_progress: Some(folder.clone()),
+        ..Default::default()
+    };
+    app.library_rig();
+    assert_eq!(
+        app.library.rig.as_ref().unwrap().title,
+        "stack-1796268703331-23913",
+        "no names anywhere: the folder's"
+    );
+    app.capture.set_plan_names("Green scarab", "Dorsal");
+    app.shell.rig.completed = Some(4);
+    app.library_rig();
+    assert_eq!(
+        app.library.rig.as_ref().unwrap().title,
+        "Green scarab · Dorsal"
+    );
+    // The names recorded when this desktop started the capture win over a
+    // plan edited since.
+    app.capture
+        .remember_names(folder, "Glitter weevil".into(), "Pronotum".into());
+    app.capture.set_plan_names("Next", "Dorsal");
+    app.shell.rig.completed = Some(5);
+    app.library_rig();
+    assert_eq!(
+        app.library.rig.as_ref().unwrap().title,
+        "Glitter weevil · Pronotum"
+    );
+}

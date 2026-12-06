@@ -504,6 +504,11 @@ impl Connection {
         }
         s
     }
+    /// A request is waiting for its answer now (not as of a snapshot taken
+    /// earlier in the same poll).
+    pub fn pending(&self) -> bool {
+        self.shared.lock().unwrap().pending
+    }
     fn send(&self, work: Work) -> Result<()> {
         let mut s = self.shared.lock().unwrap();
         ensure!(!s.pending, "Wait for the previous control request");

@@ -222,11 +222,16 @@ fn the_four_shot_check_counts_planes_from_one_shot() {
     ] {
         demoted.insert(frame, why.to_owned());
     }
+    // X60: each plane named (one-based, as the rail numbers them) with the
+    // engine's reason.
     let c = four_shot_check(216, &demoted, &none);
     assert_eq!(c.mark, Some(w::Mark::Look));
     assert_eq!(
         c.fact,
-        "213 of 216 planes from four shots \u{b7} 3 from one shot (2 the members disagreed locally, 1 a shot slipped a whole photosite)"
+        "213 of 216 planes from four shots \u{b7} plane 8 from one shot: witness tiles disagree \
+         locally by 0.56 px at p99 (limit 0.51); plane 24 from one shot: witness tiles disagree \
+         locally by 0.52 px at p99 (limit 0.51); plane 77 from one shot: offsets [(0, -1)] do \
+         not cover the four CFA parities: a shot slipped by a whole photosite"
     );
     // N11 rebuilt two of them from where their shots landed: four-shot light.
     let rebuilt: std::collections::BTreeSet<usize> = [7, 76].into();
@@ -234,13 +239,28 @@ fn the_four_shot_check_counts_planes_from_one_shot() {
     assert_eq!(c.mark, Some(w::Mark::Look));
     assert_eq!(
         c.fact,
-        "215 of 216 planes from four shots \u{b7} 2 of them rebuilt from where their shots landed \u{b7} 1 from one shot (1 the members disagreed locally)"
+        "215 of 216 planes from four shots \u{b7} 2 of them rebuilt from where their shots landed \
+         \u{b7} plane 24 from one shot: witness tiles disagree locally by 0.52 px at p99 (limit 0.51)"
     );
     let all: std::collections::BTreeSet<usize> = [7, 23, 76].into();
     assert_eq!(
         four_shot_check(216, &demoted, &all).mark,
         Some(w::Mark::Fine)
     );
+    // More than three: the rest counted by kind, in words that agree with
+    // their number (the weevil read "(1 other reasons)").
+    demoted.insert(100, "an exposure was missing".to_owned());
+    demoted.insert(150, "witness tiles disagree locally by 0.6 px".to_owned());
+    let c = four_shot_check(216, &demoted, &none);
+    assert!(
+        c.fact.ends_with(
+            "; 2 more from one shot (1 where the members disagreed locally, 1 for another reason)"
+        ),
+        "{}",
+        c.fact
+    );
+    assert!(c.fact.contains("plane 77 from one shot"), "{}", c.fact);
+    assert!(!c.fact.contains("plane 101"), "{}", c.fact);
 }
 
 /// Q40: the engine's coverage outcomes, the uncovered one marked; and the

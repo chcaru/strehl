@@ -773,6 +773,8 @@ impl StrehlApp {
             || self.bracket_browser.active()
     }
     fn start_render(&mut self) {
+        // One render only: "Render again on the CPU" (X2).
+        let cpu_fold = std::mem::take(&mut self.stack_station.cpu_fold_next);
         if self.queue_while_running() {
             return;
         }
@@ -812,6 +814,7 @@ impl StrehlApp {
             imported: None,
         });
         let request = RenderRequest {
+            cpu_fold,
             executable: engine.clone(),
             source: stack.directory.clone(),
             output_parent: self.output.clone(),
@@ -921,7 +924,15 @@ impl StrehlApp {
                     self.logs.clear();
                     self.activity = true;
                     self.recorded = true;
-                    self.status = format!("Reopened {}", run.label);
+                    // X56: said once here and on the Checks tab.
+                    self.status = match self.progress.replay_withheld {
+                        Some(bytes) => format!(
+                            "Reopened {}; its activity ({:.2} GB) is too large to replay",
+                            run.label,
+                            bytes as f64 / 1e9
+                        ),
+                        None => format!("Reopened {}", run.label),
+                    };
                     if run.status == "Saved" && run.output.is_file() {
                         self.result = Some(run.output.clone());
                         self.open_result(run.output);
@@ -1108,6 +1119,14 @@ impl StrehlApp {
                                 self.catalog.finish(path, "Failed");
                                 self.persist_catalog();
                             }
+                            // X2: why, from the log's end, read once now.
+                            self.progress.failure = Some(Box::new(match &directory {
+                                Some(path) => crate::render_failure::read(
+                                    &path.join("render.log"),
+                                    Some(&message),
+                                ),
+                                None => crate::render_failure::from_text("", Some(&message)),
+                            }));
                             if let Some(path) = directory {
                                 self.log(&format!(
                                     "Job: {}",

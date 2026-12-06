@@ -33,7 +33,9 @@ const STORAGE_INTERVAL: Duration = Duration::from_secs(60);
 pub(super) struct CaptureTarget {
     pub subject: Option<NodeId>,
     pub collection: Option<NodeId>,
-    /// "Shoot again": the stack whose bounds, step, exposure and light to reuse.
+    /// "Shoot again": the stack whose plan was reused (X57: its bounds,
+    /// step, settle, approach, exposure, aperture, four-shot, highlight
+    /// groups and outline, from its manifest; `capture-reuse.rs`).
     pub from_stack: Option<NodeId>,
     /// The subject's name, for the Capture plan's subject field.
     pub subject_name: String,
@@ -447,20 +449,44 @@ impl StrehlApp {
             .map(|node| node.name.clone())
             .unwrap_or_default();
         self.capture_parent = subject.or(collection);
-        // A new stack starts from a clean plan, not the last capture's
-        // review and stages (owner feedback, 2026-11-23). "Shoot again"
-        // keeps the step calibration: the same subject, framed the same.
-        self.capture.new_capture(from_stack.is_some());
-        // Plan S1: the subject's last outline, from its newest capture.
-        let outline = subject.and_then(|id| {
-            self.catalog
-                .stacks_of(id)
-                .iter()
-                .rev()
-                .filter_map(|stack| self.catalog.node(*stack)?.stack.as_ref())
-                .find_map(|draft| last_outline(&draft.source))
+        // X57: "Shoot again" takes the clicked stack's own plan (its
+        // manifest, read once here), applied through the host's commands.
+        let reused = from_stack.and_then(|id| {
+            let node = self.catalog.node(id)?;
+            let source = node.stack.as_ref()?.source.clone();
+            Some((
+                node.name.clone(),
+                crate::capture_workspace::reuse::read(&source),
+            ))
         });
-        self.capture.set_pending_subject(outline);
+        match reused {
+            Some((name, Ok(plan))) => {
+                let said = self.capture.shoot_again(&name, &plan);
+                self.library_notice(Severity::Info, said);
+            }
+            other => {
+                if let Some((name, Err(why))) = other {
+                    self.library_notice(
+                        Severity::Warning,
+                        format!("{why:#}: a new capture of {name}'s subject starts from the rig's current settings."),
+                    );
+                }
+                // A new stack starts from a clean plan, not the last
+                // capture's review and stages (owner feedback, 2026-11-23).
+                // "Shoot again" keeps the step calibration.
+                self.capture.new_capture(from_stack.is_some());
+                // Plan S1: the subject's last outline, from its newest capture.
+                let outline = subject.and_then(|id| {
+                    self.catalog
+                        .stacks_of(id)
+                        .iter()
+                        .rev()
+                        .filter_map(|stack| self.catalog.node(*stack)?.stack.as_ref())
+                        .find_map(|draft| last_outline(&draft.source))
+                });
+                self.capture.set_pending_subject(outline);
+            }
+        }
         match subject {
             Some(id) => self.capture.set_plan_subject(id, &subject_name),
             // A new subject: the plan asks for its name.
@@ -800,14 +826,37 @@ impl StrehlApp {
                         .is_some_and(|draft| draft.source == *folder)
             })
         });
-        let subject = target.or_else(|| stack.and_then(|s| self.catalog.subject_of(s.id)));
+        // X62: the names the plan gave this capture, for a subject typed in
+        // the plan that is not in the catalog until the capture is imported
+        // (looked up only when the rig's count or phase changes).
+        let names = rig
+            .in_progress
+            .as_ref()
+            .and_then(|folder| self.capture.run_names(folder));
+        let subject = target
+            .or_else(|| stack.and_then(|s| self.catalog.subject_of(s.id)))
+            .or_else(|| names.as_ref().and_then(|n| n.chosen));
+        // A capture this desktop did not see start keeps the plan's names
+        // until it ends (the top bar's).
+        let (plan_subject, plan_stack) = match &names {
+            Some(n) => (n.subject.trim(), n.stack.trim()),
+            None => self.capture.plan_names(),
+        };
+        let planned = match (plan_subject.is_empty(), plan_stack.is_empty()) {
+            (false, false) => Some(format!("{plan_subject} · {plan_stack}")),
+            (false, true) => Some(plan_subject.to_owned()),
+            (true, false) => Some(plan_stack.to_owned()),
+            (true, true) => None,
+        };
         // "Blue weevil · Dorsal · 2.8×" once the folder is a stack.
         let title = subject
             .and_then(|id| self.catalog.node(id))
             .map(|node| match stack {
                 Some(stack) => format!("{} · {}", node.name, stack.name),
+                None if !plan_stack.is_empty() => format!("{} · {plan_stack}", node.name),
                 None => node.name.clone(),
             })
+            .or(planned)
             .or_else(|| {
                 rig.in_progress
                     .as_ref()

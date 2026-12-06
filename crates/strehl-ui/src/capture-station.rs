@@ -290,6 +290,12 @@ impl CaptureWorkspace {
             },
         );
     }
+    /// Sets the plan's names, as typing them in the plan does.
+    #[cfg(test)]
+    pub(crate) fn set_plan_names(&mut self, subject: &str, stack: &str) {
+        self.station.plan.subject = subject.into();
+        self.station.plan.stack_name = stack.into();
+    }
     pub(crate) fn remember_run(&mut self, run: PathBuf, names: RunNames) {
         self.station.named_runs.push_back((run, names));
         if self.station.named_runs.len() > 16 {
@@ -373,6 +379,8 @@ impl CaptureWorkspace {
         self.error = None;
         self.pending_subject = None;
         self.pending_highlight = None;
+        // A calibration's values still waiting belong to the last plan.
+        self.fill_queue.clear();
         if s.host.capabilities.new_plan && s.fresh() && !s.host.phase.active() {
             self.command(&s, Command::NewPlan {});
         }
@@ -1919,6 +1927,41 @@ impl CaptureWorkspace {
             PlanIntent::Schedule => self.schedule_ui.open(s),
             PlanIntent::OpenSettings => self.station.settings_open = true,
             PlanIntent::Fix(fix) => self.apply_fix(s, fix),
+            // X57: the values are the owner's choice (held), as if set by hand.
+            PlanIntent::UseBounds { start, end } => {
+                self.held.bounds = true;
+                self.marked_at = Some(std::time::SystemTime::now());
+                self.station.mark_queue = vec![(false, end)];
+                self.station.mark_at = Some(MarkAt {
+                    start: true,
+                    to: start,
+                    since: Instant::now(),
+                });
+                if s.host.position != Some(start) {
+                    self.focus_pending = Some(start);
+                }
+            }
+            PlanIntent::UsePlanSettings {
+                step,
+                settle_ms,
+                approach,
+                capture_timeout_s,
+            } => {
+                self.held.step = true;
+                self.send_plan(s, step, settle_ms, Some(approach), Some(capture_timeout_s));
+            }
+            PlanIntent::UseHighlight(highlight) => {
+                match super::reuse::highlight_for(highlight, &s.host.capabilities) {
+                    Ok(highlight) => self.command(s, Command::Highlight { highlight }),
+                    Err(why) => self.error = Some(why),
+                }
+            }
+            PlanIntent::UseAperture(f_number) => {
+                match super::reuse::aperture_for(f_number, &s.host) {
+                    Ok(f_number) => self.command(s, Command::Aperture { f_number }),
+                    Err(why) => self.error = Some(why),
+                }
+            }
         }
     }
 

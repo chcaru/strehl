@@ -213,6 +213,25 @@ pub(crate) enum PlanIntent {
     /// The connection, storage and past captures window.
     OpenSettings,
     Fix(Fix),
+    /// X57, "Shoot again with these settings": an earlier stack's plan,
+    /// one value at a time once the camera is ready (`capture-reuse.rs`).
+    /// Its Start and End, each moved to and marked.
+    UseBounds {
+        start: u16,
+        end: u16,
+    },
+    /// Its step, settle, approach and exposure timeout, in one command.
+    UsePlanSettings {
+        step: u16,
+        settle_ms: u32,
+        approach: u16,
+        capture_timeout_s: u32,
+    },
+    /// Its highlight groups exactly (none clears them); a host without
+    /// highlight groups or a ladder is told what it cannot take.
+    UseHighlight(Option<strehl_capture::model::Highlight>),
+    /// Its aperture, the camera's FNumber value, where the host can set it.
+    UseAperture(u64),
 }
 
 /// One row of the step table.

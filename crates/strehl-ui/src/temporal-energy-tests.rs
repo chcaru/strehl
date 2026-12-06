@@ -5,6 +5,7 @@ use strehl_edit::{Adjustments, DevelopmentRecipe, RegionAdjustment, RegionShape,
 
 fn request() -> RenderRequest {
     RenderRequest {
+        cpu_fold: false,
         executable: PathBuf::from("strehl"),
         source: PathBuf::from("capture with spaces"),
         output_parent: PathBuf::from("output with spaces"),

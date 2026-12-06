@@ -798,6 +798,7 @@ impl StrehlApp {
             imported: None,
         };
         let full = RenderRequest {
+            cpu_fold: false,
             executable: engine.clone(),
             source: stack.directory.clone(),
             output_parent: self.output.clone(),
@@ -897,6 +898,7 @@ impl StrehlApp {
                 warp_map,
             },
             RenderRequest {
+                cpu_fold: false,
                 executable: engine.to_path_buf(),
                 source: stack.directory.clone(),
                 output_parent: self.output.clone(),

@@ -516,6 +516,10 @@ pub struct RenderRequest {
     pub retain_master: bool,
     /// Immutable snapshot of this run's regional repairs and development.
     pub recipe: Option<strehl_edit::DevelopmentRecipe>,
+    /// Fold on the CPU (`STREHL_GPU_FOLD=off`) instead of where the engine
+    /// chooses: "Render again on the CPU" after a device failure (X2). The
+    /// pixels are identical either way.
+    pub cpu_fold: bool,
 }
 
 /// The original render a region-only depth repair rebuilds against
@@ -1083,8 +1087,12 @@ fn configure_render_environment(
     remove_experimental_overrides(command, environment);
     command.env("STREHL_UI_PROGRESS", "1");
     // Fold on the GPU when this machine has an eligible one; the engine says
-    // which it used, and the pixels are identical either way.
-    command.env("STREHL_GPU_FOLD", "auto");
+    // which it used, and the pixels are identical either way. A render asked
+    // for on the CPU after a device failure folds there (X2).
+    command.env(
+        "STREHL_GPU_FOLD",
+        if request.cpu_fold { "off" } else { "auto" },
+    );
     command.env(
         "STREHL_TEMPORAL_ENERGY",
         if request.settings.temporal_energy {
@@ -1825,6 +1833,7 @@ pub(crate) mod tests {
 
     fn request(source: PathBuf, output_parent: PathBuf) -> RenderRequest {
         RenderRequest {
+            cpu_fold: false,
             executable: PathBuf::from("strehl"),
             source,
             output_parent,
@@ -2122,6 +2131,26 @@ pub(crate) mod tests {
         )
         .unwrap();
         assert!(records_highlight_groups(four.path()));
+    }
+
+    /// X2: "Render again on the CPU" folds on the CPU; every other render
+    /// lets the engine choose.
+    #[test]
+    fn a_cpu_render_turns_the_gpu_fold_off() {
+        let partial = Path::new("out/result.partial.tiff");
+        let single = capture_folder("cpu-fold", &[(0, "a", 1), (1, "b", 1)], &[]);
+        let fold = |command: &Command| {
+            command
+                .get_envs()
+                .find(|(n, _)| *n == "STREHL_GPU_FOLD")
+                .and_then(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+        };
+        let mut request = request(single.path().to_path_buf(), PathBuf::from("out"));
+        let auto = render_command(&request, single.path(), partial).unwrap();
+        assert_eq!(fold(&auto).as_deref(), Some("auto"));
+        request.cpu_fold = true;
+        let cpu = render_command(&request, single.path(), partial).unwrap();
+        assert_eq!(fold(&cpu).as_deref(), Some("off"));
     }
 
     #[test]

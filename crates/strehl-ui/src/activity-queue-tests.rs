@@ -4,6 +4,7 @@ use crate::workspace_history::StackDraft;
 
 fn request(source: &str) -> RenderRequest {
     RenderRequest {
+        cpu_fold: false,
         executable: PathBuf::from("strehl-cli.exe"),
         source: PathBuf::from(source),
         output_parent: PathBuf::from("out"),
