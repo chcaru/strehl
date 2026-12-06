@@ -908,7 +908,7 @@ impl StrehlApp {
                     .wrap(),
                 );
                 ui.add_space(14.0);
-                rule(ui, &t);
+                hrule(ui, &t);
                 ui.add_space(10.0);
                 w::caps(ui, "What stopped");
                 ui.add_space(6.0);
@@ -938,7 +938,7 @@ impl StrehlApp {
                     );
                 }
                 ui.add_space(12.0);
-                rule(ui, &t);
+                hrule(ui, &t);
                 ui.add_space(10.0);
                 w::caps(ui, "What is safe");
                 ui.add_space(6.0);
@@ -960,7 +960,7 @@ impl StrehlApp {
                     .wrap(),
                 );
                 ui.add_space(14.0);
-                rule(ui, &t);
+                hrule(ui, &t);
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     if report.device
@@ -1703,6 +1703,18 @@ fn clamp_aperture(rect: Rect) -> Rect {
         rect.min.y.clamp(0.0, 1.0 - size.y),
     );
     Rect::from_min_size(min, size)
+}
+
+/// A horizontal hairline across the column, for a top-down sheet.
+fn hrule(ui: &mut egui::Ui, t: &Tokens) {
+    let (rect, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
+    theme::rule(
+        ui.painter(),
+        rect.left_center(),
+        rect.right_center(),
+        t.line,
+    );
 }
 
 fn rule(ui: &mut egui::Ui, t: &Tokens) {
