@@ -120,6 +120,25 @@ bands 4 and 5 average under 2 % of their coefficients, and some of those may hol
 Scaling the floor by this figure (E3's apply half, effort M) is not done; with E4's green twin it
 is the route to a gate at the measured noise.
 
+## E10: the selection weight's lower bound exp(-60) (default, 241d486ff)
+
+`exp(-80)` times a coefficient over the 65,536 numerator scale was subnormal for every
+coefficient under 43 DN, so a device that flushes subnormals changed 3.5 % of samples by up to
+6,213 DN. The lower bound is now -60 (`WEIGHT_LN_MIN`; the shader's `clamp80` matches); the
+upper stays at 80, because lowering it would weigh the two sharpest frames of a strong edge
+alike (the review's "+-60 loses no selectivity" holds for the floor, not the cap). At the
+default exponents the new bound binds only where a frame's excess is under 3.5 % (p 8) or
+0.14 % (p 5.6) of its floor.
+
+MEASURED, green-and-gold f/5.6, CPU fold before and after ([results/e10.json](results/e10.json)):
+half-stack noise and cross power 1.000 in every class and ring; 99.4 % of master samples differ
+at the 1e-6 level, 48 ppm by more than 1 DN of 16,383, 4 ppm by more than 4 DN, 6 samples by more
+than 16 DN (the largest a near-black pixel, 0.0069 -> 0.0059 of white). The review's prediction
+"all under 1 DN" is refuted for those 48 ppm. GPU and CPU masters after are bit-identical.
+The test `an_insignificant_coefficient_collapses_to_a_plain_mean` moved to exponent 7 and
+z = 0.015 / 0.03: at exponent 8 and z = 0.01 / 0.02 the shipping weights now sit at the bound,
+equal, so its potency check could not hold.
+
 ## Desktop defects X56, X57, X58, X59, X60, X62, X2/X61 (merged 7e6a01519)
 
 Built by a delegated agent in a worktree (branch `ui-defects-2026-12-05`, eight commits) and
