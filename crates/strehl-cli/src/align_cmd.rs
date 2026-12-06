@@ -2897,7 +2897,7 @@ fn infocus_map(
             None
         }
     };
-    let outcome = infocus::solve(
+    let mut outcome = infocus::solve(
         dir,
         paths,
         positions.as_deref(),
@@ -2906,6 +2906,52 @@ fn infocus_map(
         spans,
         &tuning,
     )?;
+    // A5: the masks and tile starts came from the ordinary map. Where the
+    // in-focus map moved a frame by more than a survey cell, solve once more
+    // from it; the second solve's census keeps whichever is better.
+    let cell = infocus::CELL as f64;
+    if tuning.passes == 2 && outcome.chose_infocus && outcome.largest_move_px > cell {
+        eprintln!(
+            "alignment      : in-focus second pass ({}=2): the first moved a frame {:.1} px from the ordinary map, more than a {cell:.0} px survey cell; masks and tile starts from the first pass's map",
+            infocus::PASSES_ENV,
+            outcome.largest_move_px
+        );
+        let first = WarpMap::new(
+            ordinary.provenance().clone(),
+            ordinary.geometry(),
+            ordinary.resampler(),
+            ordinary_component_warps(&outcome.placements, reference)?,
+        );
+        let mut second_tuning = tuning.clone();
+        second_tuning.report = tuning.report.as_ref().map(|d| d.join("pass2"));
+        let second = infocus::solve(
+            dir,
+            paths,
+            positions.as_deref(),
+            &first,
+            reference,
+            spans,
+            &second_tuning,
+        )?;
+        eprintln!(
+            "alignment      : in-focus second pass {}: moved a frame at most {:.2} px from the first",
+            if second.chose_infocus {
+                "kept"
+            } else {
+                "not kept (the first pass's census is lower)"
+            },
+            second.largest_move_px
+        );
+        if second.chose_infocus {
+            outcome = second;
+        }
+    } else if tuning.passes == 2 {
+        eprintln!(
+            "alignment      : in-focus second pass ({}=2) not needed: the first moved no frame more than a {cell:.0} px survey cell ({:.1} px)",
+            infocus::PASSES_ENV,
+            outcome.largest_move_px
+        );
+    }
     if !outcome.chose_infocus {
         let mut provenance = ordinary.provenance().clone();
         provenance.note += &format!("; {}", outcome.line);

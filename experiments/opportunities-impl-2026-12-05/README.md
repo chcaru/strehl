@@ -319,6 +319,25 @@ worse than noise. The solve's cache generation is bumped (4 -> 5), so cached in-
 solved again once (about 10 s a stack; the follower's survey journal is still used). The
 byte-freeze rows run with alignment off or a fixed map and do not move.
 
+## A5: masks rebuilt from the in-focus map, a second pass (refused)
+
+The masks and each tile's starting shift come from the ordinary map, which the in-focus solve
+replaces. A5 matters only where the two maps differ by about a survey cell (8 px) or more.
+[analysis/a5-ladder-gap.py](analysis/a5-ladder-gap.py) on the A6 reports (common motion removed):
+green-and-gold, median 1.4 px, max 4.1 px, no frame over a cell; green scarab, median 11 px, max
+29 px, 136 of 182 frames over a cell. So the test was run where it could matter.
+
+`STREHL_ALIGN_INFOCUS_PASSES=2` (align_cmd's `infocus_map`): when the first pass chose its map
+and moved some frame more than a cell from the ordinary map, the same solve runs again with the
+first pass's map as its starting map (masks, tile starts, the census's other arm), and the second
+is kept only if its census is lower on its own tiles. MEASURED on the green scarab against the
+default (A6 on): the first pass moved a frame 38.0 px from the ordinary map, so the second ran;
+62052 tiles measured (60593 before), 30394 kept (30295, +0.3 %); census on its own tiles 0.539
+against the first pass's 0.539 px; not kept; the second pass's map moved no frame more than
+2.2 px from the first. Wall time 62.6 s against 51.0 s. The review's criterion (fewer than 1 % of
+kept tiles change and the census is equal: drop) is met. Kept as a default-off switch with this
+in its documentation; it costs nothing when off and declines itself where no frame moved a cell.
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

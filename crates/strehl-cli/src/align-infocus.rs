@@ -64,6 +64,8 @@
 //! - [`REPORT_ENV`] a directory: tile rows, census and tracks for research.
 //! - [`MASK_ENV`] `shifted` (default) | `same`: where frame j's mask and
 //!   glint weight are read in a tile fit (survey 2, A6).
+//! - [`PASSES_ENV`] `1` (default) | `2`: a second solve from the first's map
+//!   when it moved a frame more than a survey cell (survey 2, A5; refused).
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -98,6 +100,16 @@ pub(crate) const FLOOR_ENV: &str = "STREHL_ALIGN_INFOCUS_FLOOR";
 /// 0.523 px on the green scarab, fine dim detail +1 to +3 %; 0.401 -> 0.403 px
 /// and the subject within 0.2 % on the green-and-gold scarab.
 pub(crate) const MASK_ENV: &str = "STREHL_ALIGN_INFOCUS_MASK";
+/// Survey 2, A5: `1` (unset): one pass, its masks built from the ordinary
+/// map; `2`: when the first pass's map moved some frame by more than a
+/// survey cell from the ordinary map, solve once more from the first pass's
+/// map (masks, tile starts and the census's other arm), kept by the census.
+/// MEASURED, not the default (`experiments/opportunities-impl-2026-12-05`,
+/// A5): on the green scarab, whose first pass moved a frame 38 px from the
+/// ordinary map, the second pass kept 0.3 % more tiles, tied the census
+/// (0.539 against 0.539 px on its own tiles), moved no frame more than
+/// 2.2 px from the first pass and was not kept, for 11.6 s more.
+pub(crate) const PASSES_ENV: &str = "STREHL_ALIGN_INFOCUS_PASSES";
 
 /// Strategy name written into the sidecar when this solve's map is chosen.
 pub(crate) const STRATEGY: &str = "S4-infocus-information-v1";
@@ -189,6 +201,8 @@ pub(crate) struct Tuning {
     pub report: Option<PathBuf>,
     /// [`MASK_ENV`]: frame j's mask read where its band is.
     pub mask_shifted: bool,
+    /// [`PASSES_ENV`]: 1 or 2.
+    pub passes: u8,
 }
 
 impl Default for Tuning {
@@ -204,6 +218,7 @@ impl Default for Tuning {
             plant: None,
             report: None,
             mask_shifted: true,
+            passes: 1,
         }
     }
 }
@@ -304,6 +319,11 @@ pub(crate) fn tuning_from_env() -> Result<Tuning> {
         Some("same") => false,
         Some(v) => bail!("{MASK_ENV}={v:?}: expected same or shifted"),
     };
+    t.passes = match var(PASSES_ENV)?.as_deref() {
+        None | Some("1") => 1,
+        Some("2") => 2,
+        Some(v) => bail!("{PASSES_ENV}={v:?}: expected 1 or 2"),
+    };
     Ok(t)
 }
 
@@ -329,6 +349,10 @@ pub(crate) fn hash_into(h: &mut impl Hasher) -> Result<()> {
     // The control only; the default is in GENERATION.
     if !t.mask_shifted {
         MASK_ENV.hash(h);
+    }
+    // Only when set, so the default key is what it was.
+    if t.passes != 1 {
+        (PASSES_ENV, t.passes).hash(h);
     }
     Ok(())
 }
@@ -1993,6 +2017,29 @@ pub(crate) struct Outcome {
     pub seconds_solve: f64,
     pub track: Track,
     pub line: String,
+    /// How far the in-focus map moved any frame from the starting map: the
+    /// largest displacement over a 9 x 9 grid of the plane, plane px (A5).
+    pub largest_move_px: f64,
+}
+
+/// The largest displacement between two placement sets over a 9 x 9 grid
+/// of the plane (centred plane px), over every frame placed in both.
+pub(crate) fn largest_move(
+    a: &[Option<Similarity>],
+    b: &[Option<Similarity>],
+    geom: PlaneGeometry,
+) -> f64 {
+    let (w, h) = (geom.width as f64, geom.height as f64);
+    let grid: Vec<Cx> = (0..9)
+        .flat_map(|i| {
+            (0..9).map(move |j| Cx::new(w * (i as f64 / 8.0 - 0.5), h * (j as f64 / 8.0 - 0.5)))
+        })
+        .collect();
+    a.iter()
+        .zip(b)
+        .filter_map(|(p, q)| Some(((*p)?, (*q)?)))
+        .flat_map(|(p, q)| grid.iter().map(move |&g| (p.apply(g) - q.apply(g)).abs()))
+        .fold(0.0, f64::max)
 }
 
 /// Thread-seconds spent in each part of the in-focus solve, for its log line.
@@ -2446,7 +2493,9 @@ pub(crate) fn solve(
     } else {
         ladder_p.clone()
     };
+    let largest_move_px = largest_move(&final_track.placements(), &ladder_p, geom);
     let outcome = Outcome {
+        largest_move_px,
         placements,
         chose_infocus: chose,
         census_infocus: census_new,
