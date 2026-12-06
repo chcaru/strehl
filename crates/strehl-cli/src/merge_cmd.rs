@@ -11511,11 +11511,13 @@ fn run_pyramid_prepared_with_sensor(
         for l in levels {
             let t = l.thresholds;
             eprintln!(
-                "ensemble band {} : {:.1}% of coefficients averaged, mean selection {:.3}; null {} \
+                "ensemble band {} : {:.1}% of coefficients averaged, mean selection {:.3}, \
+                 measured noise {} of the model; null {} \
                  -- dominance {:.2}..{:.2}, coherence {:.2}..{:.2}, wide {:.3}..{:.3}",
                 l.level,
                 100.0 * l.averaged,
                 l.mean_blend,
+                l.noise_unit.map_or("-".into(), |u| format!("{u:.3}")),
                 if t.measured { "measured" } else { "parametric" },
                 t.dominance.0,
                 t.dominance.1,

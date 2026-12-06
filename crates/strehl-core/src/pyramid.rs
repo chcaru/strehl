@@ -4401,6 +4401,33 @@ impl BandMerge {
         (planes, report)
     }
 
+    /// Survey 2026-12-05 E3: the median over level `k`'s coefficients that
+    /// all three ensemble tests leave at their null (blend 0) of `zsum / N`,
+    /// each coefficient's mean band energy across the frames in the model's
+    /// noise units. 1.0 when the injected model is right; the tests that pick
+    /// the coefficients are scale-free ratios, so the pick does not set the
+    /// scale. Where `beta_k * v` is under [`noise_unit_min`] the unit is
+    /// clamped up and the figure reads low. `None` with nothing at its null.
+    /// A regular subsample of at most about [`NOISE_UNIT_SAMPLES`]
+    /// coefficients keeps the report's cost negligible on 60 M-pixel levels.
+    fn measured_noise_unit(&self, k: usize, blend: &[f32]) -> Option<f64> {
+        let n = self.frames as f32;
+        let stride = blend.len().div_ceil(NOISE_UNIT_SAMPLES).max(1);
+        let mut z: Vec<f32> = self.zsum[k][..blend.len()]
+            .iter()
+            .zip(blend)
+            .step_by(stride)
+            .filter(|(_, b)| **b <= 0.0)
+            .map(|(s, _)| s / n)
+            .collect();
+        if z.is_empty() {
+            return None;
+        }
+        let mid = z.len() / 2;
+        let (_, m, _) = z.select_nth_unstable_by(mid, f32::total_cmp);
+        Some(f64::from(*m))
+    }
+
     /// What [`Self::finish_with_report`] computes before it resolves any
     /// coefficient: the per-level ensemble blend maps (the base's reduced from
     /// the coarsest band's when the base is weighted), the gate's report, and
@@ -4440,6 +4467,7 @@ impl BandMerge {
                         thresholds: self.ensemble_thresholds(k),
                         averaged: b.iter().filter(|v| **v <= 0.0).count() as f64 / b.len() as f64,
                         mean_blend: b.iter().map(|v| f64::from(*v)).sum::<f64>() / b.len() as f64,
+                        noise_unit: self.measured_noise_unit(k, b),
                     })
                 })
                 .collect()
@@ -4774,6 +4802,10 @@ pub struct FinishPlan {
     pub clamp: bool,
 }
 
+/// Coefficients [`BandMerge::finish_plan`] samples per level for the
+/// measured noise unit (survey 2026-12-05 E3).
+const NOISE_UNIT_SAMPLES: usize = 1 << 20;
+
 /// What the ensemble gate did at one level, for the run log.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EnsembleLevel {
@@ -4783,6 +4815,10 @@ pub struct EnsembleLevel {
     pub averaged: f64,
     /// Mean selection blend (1 = ordinary selection everywhere).
     pub mean_blend: f64,
+    /// The band's measured noise in the model's units, over the coefficients
+    /// sent entirely to the mean (survey 2026-12-05 E3; 1.0 when the model
+    /// is right).
+    pub noise_unit: Option<f64>,
 }
 
 /// Whether the merge judges each coefficient's frames as an ensemble before
@@ -8118,6 +8154,60 @@ mod tests {
         assert!(
             worst < 1e-2,
             "absorbed ensemble merge differs by {worst} DN"
+        );
+    }
+
+    /// Survey 2026-12-05 E3: pure noise in every frame, so every
+    /// coefficient sits at its null. Told the right variance the band-0
+    /// figure reads about 1; told twice it, half (the review's plant).
+    #[test]
+    fn the_measured_noise_unit_reads_the_model_error() {
+        let (w, h, n, sigma) = (96usize, 96usize, 24usize, 10.0f32);
+        let mut st = 11u64;
+        let frames: Vec<Vec<f32>> = (0..n)
+            .map(|_| {
+                ens_noise(w, h, sigma, &mut st)
+                    .iter()
+                    .map(|v| 500.0 + v)
+                    .collect()
+            })
+            .collect();
+        let unit = |scale: f32| {
+            let cfg = MergeConfig {
+                bands: 3,
+                ensemble: true,
+                significance_scale: 0.0,
+                ..Default::default()
+            };
+            let sizes = level_sizes(w, h, cfg.bands);
+            let var = vec![scale * sigma * sigma; w * h];
+            let mut merge = BandMerge::new(w, h, 1, cfg);
+            let mut fws = FrameWorkspace::new(&sizes, 1);
+            let mut ws = Workspace::new(&sizes);
+            let mut st = 0xABCDu64;
+            for f in &frames {
+                let noise = ens_noise(w, h, sigma, &mut st);
+                let mut pyr = Pyramid::zeros(&sizes);
+                pyr.build(&noise, &mut ws);
+                let beta: Vec<f32> = (0..sizes.len() - 1)
+                    .map(|k| {
+                        let lv = pyr.level(k);
+                        lv.iter().map(|v| v * v).sum::<f32>() / lv.len() as f32 / (sigma * sigma)
+                    })
+                    .collect();
+                let levels: Vec<&[f32]> = (0..sizes.len() - 1).map(|k| pyr.level(k)).collect();
+                merge.add_null_frame(&levels, &beta, sigma * sigma);
+                fws.next_frame();
+                merge.add_frame_with_gain(&[f.as_slice()], f, &var, Some(&beta), &mut fws);
+            }
+            let report = merge.finish_plan().report.expect("the gate ran");
+            report[0].noise_unit.expect("coefficients at their null")
+        };
+        let (one, two) = (unit(1.0), unit(2.0));
+        assert!((0.8..1.25).contains(&one), "right variance: {one}");
+        assert!(
+            (two / one - 0.5).abs() < 0.02,
+            "doubled variance: {two} against {one}"
         );
     }
 
