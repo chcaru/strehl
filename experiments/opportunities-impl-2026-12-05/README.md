@@ -516,15 +516,8 @@ python ladder-referee.py  out/ladder-nr-base/master.tiff out/ladder-nr-on/master
 - Defect, open: the ladder leaves a two-column alternation of about +-0.02 (8 %) on the dark side
   of that edge (green 0.224, 0.241 where the base falls 0.239, 0.221), present before the
   restoration and amplified by it (0.201, 0.232, 0.152): a visible green-yellow zipper at 1:1.
-  Not seen with the 1/125 s group alone. Its extent over the frame is not measured (a coherent
-  even/odd index per 32 px block did not separate the arms: texture and white-balanced pins
-  dominate it). Suspects, ARGUED: (1) the 1/15 s groups' own four-shot assembly. The stripe
-  there is at about 18 % of the 1/15 s pin, outside the rung blend's ramp, and the ladder render
-  rebuilt 8 refused highlight groups from measured positions (N11) against 2 for the 1/125 s
-  group alone. A sub-photosite placement error leaves exactly a two-column colour alternation at
-  an edge. (2) The rung blend's Catmull-Rom interpolation across a step edge, inside `GUARD` of
-  a ramp elsewhere on the stripe. The next step is the fold's per-site source plane at
-  (4947-4952, 4620-4650), and that plane's group log.
+  Followed up below ("The ladder zipper"): it is not made by the ladder.
+
 - Time: the second render pass 37.2 s with the ladder against 22.4 s with the 1/125 s group
   alone (wall 46.6 against 28.4 s), one run each, 03:40 with the household asleep, nothing else
   running. MEASURED, single runs.
@@ -534,6 +527,59 @@ python ladder-referee.py  out/ladder-nr-base/master.tiff out/ladder-nr-on/master
 
 DERIVED: on this subject the ladder is the better render and the 1/125 s rung is what removed the
 clipping; the zipper at bright edges is the open defect.
+
+### The ladder zipper: what it is and what it is not
+
+Restoration off throughout; GPU fold unless stated; reference arm `STREHL_HIGHLIGHT_LADDER=off`.
+`analysis/zipper-self.py <reference master> <arm master> ...` scores, per 8 px block and colour,
+the signed coherent period-2 amplitudes (`mean((-1)^x v)`, `mean((-1)^y v)`) differenced against
+the reference, over the reference block's level (control: a planted 5 % reads 0.0500 inside and
+0.0000 outside). It counts blocks over 3/6/12 %. Its worst blocks sit on thin bright lines, where
+the line's own texture dominates the index, so crops decided every arm and the counts only ranked
+them.
+
+- Ladder on against off: 4529 / 2819 / 1660 blocks. MEASURED.
+- Ruled out, each by a render that left the zipper in place (MEASURED): the N11 rebuild of refused
+  groups (`STREHL_PIXEL_SHIFT_ASSEMBLY=gated`, identical); the members' residual compensation
+  (`STREHL_PIXEL_SHIFT_RESIDUAL=off`, no change at the site); GPU against CPU fold (identical);
+  the ladder's rewrite of dark sites (at most 1 DN of rounding); the rung groups' own assembly;
+  `k_var = k`.
+- Variance arms (prototypes, not kept), MEASURED: the fused samples' variance times 8 (the
+  1/125 s rung's own shot noise, 64 times in read noise) gives 937 / 448 / 185 and clean crops.
+  But the ladder's highlight ridges go soft, like the arm without the ladder: it gives back the
+  detail the ladder was for. A relative term `(eps s)^2` gives 4459 / 3195 blocks
+  (eps 0.01 / 0.04). The 8x applied only where the luma's 7 px window reaches the longer rung's
+  pin (the ladder's own hand-over rule) gives 5229 blocks, worse. It penalises the sharp frame's
+  dark flank (read noise) more than the defocused frame's bright one (shot noise).
+- Fold-domain arms (prototypes, not kept), MEASURED, each worse: folding fused samples
+  log-compressed above full scale and expanding at the writer (7691 blocks, plus a magenta veil
+  beside edges); the election alone on a log-compressed luma (6097, a wider glow);
+  `STREHL_HULL=per-level` (7558); each band's weights evaluated at each photosite's own position,
+  +-0.25 quad / 2^k with a normaliser per position (a checker pattern beside edges, either sign).
+- A narrow notch at the photosite Nyquist frequency, applied to the master offline (demodulate,
+  Gaussian along the axis, remodulate, subtract), MEASURED: sigma 3 px leaves power in 0.25-0.35
+  cycles/photosite within 2 % but leaves stripes that hug an edge; sigma 1.5 px removes them and
+  takes 28 % of that band's power. No setting does both.
+- Where the alternation comes from, MEASURED with `STREHL_ONLY_FRAME=<plane>` (single-frame
+  renders with no election), at the site-3 edge (master x 4955-4995, y 4590-4670, green):
+  **every single frame already carries a coherent column alternation**: 3 % of level where the
+  dark side is flat and dark (planes 98-110), rising to 8-10 % where a defocused highlight's glow
+  ramps across it (planes 82-90 and 126-134), on planes with and without highlight groups. The
+  merges read 6.8 % (ladder on), 4.5 % (off). At the line site (4836-4852, 2174-2186), single
+  frames with the ladder on and off agree to within 1 %. The merges still differ (flank 1.03
+  against 0.25). What differs is the variance the fold assigns: with the ladder the fused samples
+  carry the 1/15 s rung's ratio (`k_var` 6.3), without it the 1/125 s group's (about 50), so the
+  ladder render trusts the defocused frames' bright glow, and the alternation it carries, more.
+  This is also why the 8x arm looks like the arm without the ladder.
+- DERIVED: the zipper is a four-shot alternation in each frame's own data, proportional to the
+  local gradient plus a floor of about 3 %. The ladder does not create it. It makes it visible
+  because the fold trusts the fused glow beside bright edges more. ARGUED: the
+  gradient-proportional part is a sub-photosite placement difference between the members that
+  survives the first-order residual compensation (glints move with the smallest vibration; the
+  witness pairs on this stack report misregistration up to 0.39 photosite after compensation).
+- Next step: measure each member's placement locally beside bright edges (the residual is fitted
+  once per group), and test a local correction in the assembly against single-frame renders before
+  any fold change.
 
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 
