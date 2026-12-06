@@ -1312,10 +1312,16 @@ fn tile_records(
             let channels: Vec<serde_json::Value> = (0..3)
                 .map(|c| {
                     let own = binner.radial_terms(&binner.pair_terms(&a[c], &b[c]));
-                    let reference = binner.radial_terms(&binner.pair_terms(&ra[c], &rb[c]));
+                    let ref_terms = binner.pair_terms(&ra[c], &rb[c]);
+                    let reference = binner.radial_terms(&ref_terms);
+                    // Survey 2, A15: the reference signal by direction sector
+                    // (0, 45, 90, 135 degrees; `SpectrumSum::sector_terms`).
+                    let by_sector = binner.sector_terms(&ref_terms);
                     serde_json::json!({
                         "out_signal": own.signal, "out_noise": own.noise,
                         "ref_signal": reference.signal, "ref_noise": reference.noise,
+                        "ref_signal_sectors": by_sector.iter().map(|s| &s.signal).collect::<Vec<_>>(),
+                        "ref_noise_sectors": by_sector.iter().map(|s| &s.noise).collect::<Vec<_>>(),
                     })
                 })
                 .collect();

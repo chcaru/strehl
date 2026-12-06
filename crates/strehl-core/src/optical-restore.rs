@@ -298,6 +298,44 @@ impl SpectrumSum {
         }
     }
 
+    /// [`Self::radial_terms`] split into four direction sectors of the
+    /// frequency plane, 45 degrees wide, centred on the angle of `(fx, fy)`
+    /// (`fy` along rows, downward): 0 = 0 degrees (detail varying along x:
+    /// vertical edges), 1 = 45, 2 = 90 (horizontal edges), 3 = 135. Survey 2,
+    /// A15: whether one radial cutoff holds in every direction. An experiment
+    /// record only.
+    pub fn sector_terms(&self, terms: &PairTerms) -> [Spectrum; 4] {
+        let t = TILE;
+        let mut out: [Spectrum; 4] = std::array::from_fn(|_| Spectrum {
+            signal: vec![0.0; BINS],
+            noise: vec![0.0; BINS],
+            count: vec![0.0; BINS],
+            tiles: 1,
+        });
+        for i in 0..t * t {
+            let b = self.bin[i];
+            let (fy, fx) = (freq(i / t, t), freq(i % t, t));
+            if b >= BINS || (fx == 0.0 && fy == 0.0) {
+                continue;
+            }
+            let angle = fy.atan2(fx).rem_euclid(std::f64::consts::PI);
+            let sector = (angle / std::f64::consts::FRAC_PI_4).round() as usize % 4;
+            let s = &mut out[sector];
+            s.signal[b] += terms.signal[i];
+            s.noise[b] += terms.noise[i];
+            s.count[b] += 1.0;
+        }
+        for s in &mut out {
+            for b in 0..BINS {
+                if s.count[b] > 0.0 {
+                    s.signal[b] /= s.count[b];
+                    s.noise[b] /= s.count[b];
+                }
+            }
+        }
+        out
+    }
+
     pub fn radial(&self) -> Spectrum {
         let mut s = vec![0.0; BINS];
         let mut n = vec![0.0; BINS];
@@ -1107,6 +1145,47 @@ const CONV_BLOCK: usize = 32;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A15's sectors: stripes varying along x put their power in sector 0,
+    /// along y in sector 2, along the diagonal y = x in sector 1; and the
+    /// sectors weighted by their counts sum to the radial spectrum.
+    #[test]
+    fn sectors_split_the_radial_spectrum_by_direction() {
+        let t = TILE;
+        let f = 32.0 / t as f64; // 0.125 cycles/px, on the grid
+        let stripes = |along: fn(usize, usize) -> f64| -> Vec<f32> {
+            (0..t * t)
+                .map(|i| (std::f64::consts::TAU * f * along(i % t, i / t)).sin() as f32)
+                .collect()
+        };
+        let sum = SpectrumSum::new();
+        // (pattern, its sector, its radial frequency): the diagonal stripes
+        // vary at f along both axes, so at f * sqrt(2).
+        for (pattern, sector, radius) in [
+            (stripes(|x, _| x as f64), 0, f),
+            (stripes(|_, y| y as f64), 2, f),
+            (stripes(|x, y| (x + y) as f64), 1, f * 2f64.sqrt()),
+        ] {
+            let bin = (radius / BIN_WIDTH) as usize;
+            let terms = sum.pair_terms(&pattern, &pattern);
+            let sectors = sum.sector_terms(&terms);
+            let power: Vec<f64> = sectors
+                .iter()
+                .map(|s| s.signal[bin - 1..=bin + 1].iter().sum::<f64>())
+                .collect();
+            let total: f64 = power.iter().sum();
+            assert!(power[sector] > 0.99 * total, "{sector}: {power:?}");
+            let radial = sum.radial_terms(&terms);
+            for b in 1..BINS {
+                let joined: f64 = sectors.iter().map(|s| s.signal[b] * s.count[b]).sum();
+                let whole = radial.signal[b] * radial.count[b];
+                assert!(
+                    (joined - whole).abs() <= 1e-9 * whole.abs().max(1.0),
+                    "bin {b}"
+                );
+            }
+        }
+    }
 
     /// `convolve` as it was before tiling: each output row swept once per
     /// tap. The reference the tiled form must equal bit for bit.

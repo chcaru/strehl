@@ -422,6 +422,53 @@ Full desktop suite: 1657 of 1658 passed once, the failure being
 due yet"), a timing test that passed alone three times and in the previous full run (load-sensitive,
 not this change).
 
+## A15: the restoration's one cutoff, split by direction and field
+
+The restoration fits one diffraction cutoff (`fit_cutoff_joint`: one green cutoff, channels tied by
+wavelength, free slope and amplitude, cube-root domain, 0.20-0.49 cycles/photosite) to the radial
+signal spectrum of in-focus reference tiles. The dump (`STREHL_OPTICAL_RESTORE_DUMP`, an experiment
+record; nothing reaches the image) now also carries each tile's reference signal in four direction
+sectors (`SpectrumSum::sector_terms`, 0/45/90/135 degrees; unit test: stripes land in their sector
+and the sectors weighted by count sum to the radial spectrum).
+
+```
+python render.py a15-<stack> D:/StrehlCaptures/<stack> STREHL_OPTICAL_RESTORE_DUMP=<scratch>/<stack>.json
+python a15-cutoff-split.py <scratch>/<stack>.json ... --null 200
+```
+
+The Python port of the estimator reproduces the render's own fit on its summed spectrum on all three
+stacks (0.776 / 0.0010, 0.892 / 0.0004, 0.900 / 0.0060). Direction pairs share the photosite and
+resampling responses (0 against 90 degrees, 45 against 135), so the model's approximations cancel
+inside a pair. Nulls: a sector fitted on random halves of the tiles; radial and tangential swapped per
+tile at random; field thirds as random splits of the same tiles (200 each).
+
+| Stack (build of 2026-12-06) | Whole | 0 / 90 deg | 45 / 135 deg | Radial / tangential | Field thirds, inner to outer |
+| --- | --- | --- | --- | --- | --- |
+| `stack-1795371396674-6430` (189 tiles) | 0.776 | 0.900* / 0.804 (null +-0.03) | 0.708 / 0.772 (null +-0.03) | 0.724 / 0.740 (null +-0.065) | 0.800, 0.772, 0.732 (null -0.056 to +0.048) |
+| `stack-1795433406862-8651` (175) | 0.892* | 0.900* / 0.676 | 0.900* / 0.772 (null +-0.05) | 0.736 / 0.900* (null +-0.13) | 0.900*, 0.896, 0.804 (null +-0.055) |
+| `stack-1796516720085-650`, green-and-gold scarab (133) | 0.900* | 0.900* / 0.900* | 0.900* / 0.900* | ceiling | ceiling |
+
+\* the estimator's ceiling (0.90): no roll-off found.
+
+MEASURED:
+- **One number does not hold by direction.** On the one stack that fits below the ceiling in most
+  splits, horizontal and vertical frequencies differ by 0.096 and the diagonals by 0.064, both
+  outside their nulls; the 8651 stack's split is larger. No astigmatism (radial against tangential
+  inside the null), as the glints said (survey 2, 3.3).
+- **The field softens outward** by 0.068 (6430) and 0.096 (8651), at or just outside the nulls.
+- **The estimator is not stable.** The 8651 stack measured 0.776 in the owner's earlier render and
+  hits the ceiling now; the 6430 stack read 0.768 then and 0.776 now; the prototype read 0.616 on
+  the first scarab and the coin stack 0.537. Both scarab stacks cannot measure at all and are
+  restored with the 6430 stack's stored 0.768 (another focus, an older build).
+- **Why it cannot see the lens on the scarab:** the green signal stays well above the noise to the
+  frequency corners (signal/noise 6.6 at 0.56, 2.7 at 0.66, 1.7 at 0.70 cycles/photosite), where the
+  8651 stack is at noise by 0.46. The spectrum's shape in the fit band is the subject's as much as
+  the lens's; with a free slope per channel, the cutoff is poorly identified.
+
+DERIVED: the blur has to be measured on a known object, which is A28. Also: a stack at an f-number
+with no stored fit (f/8, now offered in the desktop) that also cannot measure is written unrestored
+(`Gear::matches` requires the same f-number).
+
 ## E14: glints as their own layer -- premise refuted on the green-and-gold scarab (not built)
 
 E14 rests on a glint being the lamp's mirror image half a radius of curvature behind the cuticle,
