@@ -826,14 +826,37 @@ impl StrehlApp {
                         .is_some_and(|draft| draft.source == *folder)
             })
         });
-        let subject = target.or_else(|| stack.and_then(|s| self.catalog.subject_of(s.id)));
+        // X62: the names the plan gave this capture, for a subject typed in
+        // the plan that is not in the catalog until the capture is imported
+        // (looked up only when the rig's count or phase changes).
+        let names = rig
+            .in_progress
+            .as_ref()
+            .and_then(|folder| self.capture.run_names(folder));
+        let subject = target
+            .or_else(|| stack.and_then(|s| self.catalog.subject_of(s.id)))
+            .or_else(|| names.as_ref().and_then(|n| n.chosen));
+        // A capture this desktop did not see start keeps the plan's names
+        // until it ends (the top bar's).
+        let (plan_subject, plan_stack) = match &names {
+            Some(n) => (n.subject.trim(), n.stack.trim()),
+            None => self.capture.plan_names(),
+        };
+        let planned = match (plan_subject.is_empty(), plan_stack.is_empty()) {
+            (false, false) => Some(format!("{plan_subject} · {plan_stack}")),
+            (false, true) => Some(plan_subject.to_owned()),
+            (true, false) => Some(plan_stack.to_owned()),
+            (true, true) => None,
+        };
         // "Blue weevil · Dorsal · 2.8×" once the folder is a stack.
         let title = subject
             .and_then(|id| self.catalog.node(id))
             .map(|node| match stack {
                 Some(stack) => format!("{} · {}", node.name, stack.name),
+                None if !plan_stack.is_empty() => format!("{} · {plan_stack}", node.name),
                 None => node.name.clone(),
             })
+            .or(planned)
             .or_else(|| {
                 rig.in_progress
                     .as_ref()

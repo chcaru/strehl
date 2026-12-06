@@ -290,6 +290,12 @@ impl CaptureWorkspace {
             },
         );
     }
+    /// Sets the plan's names, as typing them in the plan does.
+    #[cfg(test)]
+    pub(crate) fn set_plan_names(&mut self, subject: &str, stack: &str) {
+        self.station.plan.subject = subject.into();
+        self.station.plan.stack_name = stack.into();
+    }
     pub(crate) fn remember_run(&mut self, run: PathBuf, names: RunNames) {
         self.station.named_runs.push_back((run, names));
         if self.station.named_runs.len() > 16 {
