@@ -469,6 +469,41 @@ DERIVED: the blur has to be measured on a known object, which is A28. Also: a st
 with no stored fit (f/8, now offered in the desktop) that also cannot measure is written unrestored
 (`Gear::matches` requires the same f-number).
 
+## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
+
+A15 says the cutoff has to come from a known object. The cheapest known objects on disk are the
+glints of the four-shot highlight groups: near-points at the stack's own focus distance and
+aperture. `a28-glint-mtf.py` assembles each group four-shot around a glint (members' whole-photosite
+offsets found by correlation: (0,0), (-1,0), (-1,1), (0,1) on every group), takes a 32 px window at
+the track's best focus, and measures each channel's transfer, with a diffraction cutoff fitted
+directly (no free object slope).
+
+```
+python ../../improvement-opportunities-2026-12-05/analysis/glint-cache.py <stack> S/index.json S/hl 1 highlight
+python ../../improvement-opportunities-2026-12-05/analysis/glint-track.py S/hl S/glints.npz
+python a28-glint-mtf.py <stack> S/index.json S/hl S/glints.npz S/mtf.json --s0max 3
+```
+
+- Control (Airy points of known cutoff, photosite-integrated, random phases, photon noise, through
+  the same spectral code with the 5 px taper): 0.50 / 0.65 / 0.80 read 0.544 / 0.714 / 0.884
+  (without the taper 0.512 / 0.670 / 0.818). MEASURED; a proportional bias, correctable.
+- **Without an isolation test the measurement reads the neighbours.** On the green-and-gold scarab
+  the first pass (71 compact glints) read a transfer of 0.41 at 0.1 cycles/photosite, flat after
+  it, which no diffraction cutoff fits and the tracker's own sizes (under 3 px^2) contradict. The
+  windows (log-stretched, the 16 smallest glints) hold edges, ridges, sheen and other sparkle.
+- **With one** (80 % of the light within 12 px lies within 4 px; signed sums): the green-and-gold
+  scarab has 0 isolated glints of 159 compact (122 with neighbours, 37 clipped); the earlier green
+  scarab (`stack-1796268703331-23913`, this tracker run: 25 compact under 3 px^2, 51 under 8) has 2.
+  Those two read a green cutoff of 0.32-0.39 before the taper correction, far below the 0.768 the
+  restoration borrows; two glints, chosen up to half a highlight step (7 lens units, about a 1 px
+  disc) from their focus and with sizes of their own, establish nothing.
+
+DERIVED: the blur cannot be measured from these subjects. A28 needs a known target at the scarab's
+setup: a razor blade's edge, tilted about 5 degrees, at the subject's position (slanted-edge MTF in
+both directions by rotating it, across the field by moving it), one in-focus four-shot group at
+f/5.6 and at f/8. Until then the restoration's number on specular subjects is borrowed, and at
+f/8, with no stored fit, such a stack is written unrestored.
+
 ## E14: glints as their own layer -- premise refuted on the green-and-gold scarab (not built)
 
 E14 rests on a glint being the lamp's mirror image half a radius of curvature behind the cuticle,
