@@ -2461,7 +2461,11 @@ impl BandMerge {
         let sz = self.sizes[k];
         let px = sz.pixels();
         let t = self.ensemble_thresholds(k);
-        let ((dlo, dhi), (clo, chi), (wlo, whi)) = (t.dominance, t.coherence, t.wide);
+        let ((dlo, dhi), (clo, chi), (wlo, whi)) = (
+            t.dominance,
+            depth_scaled(t.coherence, self.frames, ensemble_n_ref()),
+            depth_scaled(t.wide, self.frames, ensemble_n_ref()),
+        );
         let mut local: Vec<f32> = self.lsum[k][..px].iter().map(|v| v * v).collect();
         let mut scratch = vec![0.0f32; px + sz.width];
         smooth5(&mut local, sz, &mut scratch);
@@ -4887,6 +4891,65 @@ impl Parametric {
 
 /// `(ln x - ln lo) / (ln hi - ln lo)`, clamped to `[0, 1]`; 0 for `x <= lo`.
 #[inline]
+/// `STREHL_NOISE_UNIT_MIN` (experiment, survey 2026-12-05 E1): the smallest
+/// noise unit, in DN^2, a band's energy is measured in for the evidence pool
+/// and the ensemble gate's `z`. Unset: 1.0, as every render before. The floor
+/// it is compared with is never clamped, so where `beta_k * v` is below this
+/// the two stop cancelling and pure noise can reach the floor. CPU fold only;
+/// the device's fold keeps 1.0 (`fold.wgsl`), so set `STREHL_GPU_FOLD=off`.
+pub fn noise_unit_min() -> f32 {
+    static MIN: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+    *MIN.get_or_init(|| {
+        std::env::var("STREHL_NOISE_UNIT_MIN")
+            .ok()
+            .and_then(|v| v.trim().parse::<f32>().ok())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(1.0)
+    })
+}
+
+/// `STREHL_ENSEMBLE_N_REF` (survey 2026-12-05 E2; on by default since
+/// 2026-12-05): the stack depth at which the coherence tests keep their
+/// measured thresholds. A component common to all `N` frames reads about
+/// `1 + N s^2 / sigma^2` in either test, so at fixed thresholds a deep stack
+/// kept selecting on structure far weaker than its noise: the green-and-gold
+/// scarab's 135-frame pass averaged 20 %, 0 %, 0 % of bands 0 to 2 where its
+/// 17-frame preview averaged 69 %, 59 %, 29 %. Each coherence threshold `t`
+/// becomes `1 + (t - 1) * max(1, N / N_ref)`: the same per-frame
+/// signal-to-noise as at `N_ref` frames. Default 17 (the preview's depth, at
+/// which the thresholds were commissioned); `off` restores fixed thresholds.
+/// MEASURED on two scarabs' half-stacks: ground noise power 35 to 65 % lower
+/// in the coarse bands, subject and dim-edge tiles unchanged in noise and
+/// cross power (experiments/opportunities-impl-2026-12-05).
+pub fn ensemble_n_ref() -> Option<f32> {
+    static REF: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
+    *REF.get_or_init(|| ensemble_n_ref_from(std::env::var("STREHL_ENSEMBLE_N_REF").ok()))
+}
+
+fn ensemble_n_ref_from(v: Option<String>) -> Option<f32> {
+    match v.as_deref().map(str::trim) {
+        None | Some("" | "on") => Some(ENSEMBLE_N_REF_DEFAULT),
+        Some("off" | "0") => None,
+        Some(n) => match n.parse::<f32>() {
+            Ok(n) if n.is_finite() && n >= 2.0 => Some(n),
+            _ => panic!("STREHL_ENSEMBLE_N_REF={n:?}: give a stack depth of 2 or more, or off"),
+        },
+    }
+}
+
+/// The depth the ensemble gate's coherence thresholds were commissioned at.
+pub const ENSEMBLE_N_REF_DEFAULT: f32 = 17.0;
+
+fn depth_scaled(t: (f32, f32), frames: u32, n_ref: Option<f32>) -> (f32, f32) {
+    match n_ref {
+        Some(n_ref) => {
+            let k = (frames as f32 / n_ref).max(1.0);
+            (1.0 + (t.0 - 1.0) * k, 1.0 + (t.1 - 1.0) * k)
+        }
+        None => t,
+    }
+}
+
 fn log_ramp(x: f32, lo: f32, hi: f32) -> f32 {
     if x.is_nan() || x <= lo {
         0.0
@@ -5104,7 +5167,8 @@ fn fused_pooled_level(
     let px = ev.len();
     assert!(sq.len() >= px && vv.len() >= px && lv.len() >= px && w.len() == px);
     assert!(s.first || ev_next.len() >= px);
-    let unit = |v: f32| (s.beta * v.max(0.0)).max(1.0);
+    let unit_min = noise_unit_min();
+    let unit = |v: f32| (s.beta * v.max(0.0)).max(unit_min);
     let one = |i: usize, ev: &mut f32, w: &mut f32| {
         let (v, e) = (vv[i], sq[i]);
         *ev = if s.first {
@@ -5153,7 +5217,7 @@ fn fused_pooled_level(
                     let i = c * CHUNK + j;
                     one(i, &mut evc[j], &mut wc[j]);
                     let e = sq[i];
-                    let z = e / (s.beta * vv[i].max(0.0)).max(1.0);
+                    let z = e / (s.beta * vv[i].max(0.0)).max(unit_min);
                     zmc[j] = zmc[j].max(z);
                     zsc[j] += z;
                     lsc[j] += lv[i];
@@ -8021,6 +8085,21 @@ mod tests {
             worst < 1e-2,
             "absorbed ensemble merge differs by {worst} DN"
         );
+    }
+
+    #[test]
+    fn the_coherence_thresholds_scale_with_depth_beyond_the_reference() {
+        assert_eq!(ensemble_n_ref_from(None), Some(ENSEMBLE_N_REF_DEFAULT));
+        assert_eq!(ensemble_n_ref_from(Some("on".into())), Some(17.0));
+        assert_eq!(ensemble_n_ref_from(Some(" off ".into())), None);
+        assert_eq!(ensemble_n_ref_from(Some("23".into())), Some(23.0));
+        assert!(std::panic::catch_unwind(|| ensemble_n_ref_from(Some("1".into()))).is_err());
+        assert!(std::panic::catch_unwind(|| ensemble_n_ref_from(Some("deep".into()))).is_err());
+        let t = (2.5, 3.0);
+        assert_eq!(depth_scaled(t, 135, None), t);
+        assert_eq!(depth_scaled(t, 10, Some(17.0)), t);
+        assert_eq!(depth_scaled(t, 17, Some(17.0)), t);
+        assert_eq!(depth_scaled(t, 68, Some(17.0)), (7.0, 9.0));
     }
 
     #[test]

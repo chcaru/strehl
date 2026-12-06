@@ -54,8 +54,8 @@ use strehl_core::photometric::{self, Flux, PhotometricMap, PhotometricMode};
 use strehl_core::plane::{PlaneGeometry, QuadSource, green_luma_with_clip};
 use strehl_core::profile;
 use strehl_core::pyramid::{
-    AdmissionMode, BandMerge, BaseBand, FrameWorkspace, MergeConfig, SelectMode, Workspace,
-    level_sizes, luma_variance,
+    AdmissionMode, BandMerge, BaseBand, FrameWorkspace, LevelSize, MergeConfig, SelectMode,
+    Workspace, level_sizes, luma_variance,
 };
 use strehl_core::stack::{DEFAULT_SPECKLE_TOLERANCE as SPECKLE_TOLERANCE, speckle_fraction};
 use strehl_core::through_focus::{
@@ -10295,6 +10295,46 @@ mod ca_refine {
     }
 }
 
+/// `STREHL_HALVES_DUMP=<dir>` (diagnostic, off by default): write the two
+/// finished half-stacks (every second folded frame, and the others) as they
+/// leave the merge, before restoration and colour: `even-<p>.f32` and
+/// `odd-<p>.f32` per plane, little-endian `f32`, row-major, with `halves.json`
+/// giving the width, height and plane count. Their difference is the merge's
+/// own noise at half the frames, their mean its signal; an instrument for the
+/// gate (survey 2026-12-05 E1 to E3), not a product output. Costs nothing
+/// unset.
+fn dump_halves(size: LevelSize, even: &[Vec<f32>], odd: &[Vec<f32>]) -> Result<()> {
+    let Ok(dir) = std::env::var("STREHL_HALVES_DUMP") else {
+        return Ok(());
+    };
+    let dir = std::path::PathBuf::from(dir);
+    std::fs::create_dir_all(&dir)?;
+    for (name, planes) in [("even", even), ("odd", odd)] {
+        for (p, plane) in planes.iter().enumerate() {
+            let bytes: Vec<u8> = plane.iter().flat_map(|v| v.to_le_bytes()).collect();
+            std::fs::write(dir.join(format!("{name}-{p}.f32")), bytes)?;
+        }
+    }
+    std::fs::write(
+        dir.join("halves.json"),
+        format!(
+            "{{\"width\":{},\"height\":{},\"planes\":{}}}
+",
+            size.width,
+            size.height,
+            even.len()
+        ),
+    )?;
+    eprintln!(
+        "halves dump     : {} planes of {}x{} each to {}",
+        even.len(),
+        size.width,
+        size.height,
+        dir.display()
+    );
+    Ok(())
+}
+
 /// The merge configuration a temporal render uses: the temporal guide is
 /// defined for the mean base band only (`temporal_cpu::preflight`).
 #[cfg(feature = "temporal-energy")]
@@ -11311,6 +11351,7 @@ fn run_pyramid_prepared_with_sensor(
                 }
             };
             drop_later(odd);
+            dump_halves(sizes[0], &even_planes, &odd_planes)?;
             fusion_calibrated::route_halves(even_planes, odd_planes);
             eprintln!(
                 "half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement ({:.1} s)",
@@ -11455,6 +11496,17 @@ fn run_pyramid_prepared_with_sensor(
         None => merge.finish_with_report(&mut ws),
     };
     if let Some(levels) = ensemble_report {
+        if let Some(n_ref) = strehl_core::pyramid::ensemble_n_ref() {
+            eprintln!(
+                "ensemble depth  : STREHL_ENSEMBLE_N_REF={n_ref}: coherence thresholds below scaled by max(1, N / {n_ref}) at use"
+            );
+        }
+        if strehl_core::pyramid::noise_unit_min() != 1.0 {
+            eprintln!(
+                "noise unit      : STREHL_NOISE_UNIT_MIN={} DN^2 (CPU fold; 1 before)",
+                strehl_core::pyramid::noise_unit_min()
+            );
+        }
         for l in levels {
             let t = l.thresholds;
             eprintln!(
