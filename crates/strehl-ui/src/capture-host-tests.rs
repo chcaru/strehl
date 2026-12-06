@@ -239,3 +239,37 @@ fn the_last_receipt_names_its_run_folder() {
     );
     assert_eq!(HostState::default().last_receipt_run(), None);
 }
+
+/// Survey 2026-12-05 B1: the camera's power age in words, warm from 15
+/// minutes, "at least" when the host has not seen the plug off, and nothing
+/// when the camera is off or the host does not know.
+#[test]
+fn the_camera_age_reads_in_minutes_and_says_when_it_is_a_bound() {
+    let plug = |on: bool, s: Option<u64>, known: bool| Outlet {
+        on: Some(on),
+        on_for_s: s,
+        on_for_known: Some(known),
+        ..Outlet::default()
+    };
+    assert_eq!(
+        camera_age(&plug(true, Some(4 * 60 + 59), true)),
+        Some(("on 4 min".into(), false))
+    );
+    assert_eq!(
+        camera_age(&plug(true, Some(15 * 60), false)),
+        Some(("on at least 15 min".into(), true))
+    );
+    assert_eq!(
+        camera_age(&plug(true, Some(125 * 60), true)),
+        Some(("on 2 h 5 min".into(), true))
+    );
+    assert_eq!(camera_age(&plug(false, Some(600), true)), None);
+    assert_eq!(camera_age(&plug(true, None, true)), None);
+    let parsed: Power = serde_json::from_value(json!({"camera":{"on":true,"watts":3.9,
+        "on_for_s":300,"on_for_known":false}}))
+    .unwrap();
+    assert_eq!(
+        camera_age(&parsed.camera),
+        Some(("on at least 5 min".into(), false))
+    );
+}

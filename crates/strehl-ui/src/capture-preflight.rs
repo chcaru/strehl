@@ -450,6 +450,27 @@ pub(crate) fn strip_chips(s: &Snapshot, blockers: &[Blocker]) -> Vec<StripChip> 
                 }),
                 fix: None,
             });
+            // Survey 2026-12-05 B1: the picture walks while the camera warms.
+            if let Some((age, warm)) = crate::capture_client::host::camera_age(&power.camera) {
+                chips.push(StripChip {
+                    label: if warm {
+                        "Camera warm"
+                    } else {
+                        "Camera warming"
+                    },
+                    mark: if warm { Mark::Ok } else { Mark::Warn },
+                    sentence: Some(if warm {
+                        format!("Camera {age}")
+                    } else {
+                        format!(
+                            "Camera {age}: on this rig the picture walks about 1 px a minute \
+                             at switch-on and settles by about {} min",
+                            crate::capture_client::host::CAMERA_WARM_MINUTES
+                        )
+                    }),
+                    fix: None,
+                });
+            }
         }
     }
     chips

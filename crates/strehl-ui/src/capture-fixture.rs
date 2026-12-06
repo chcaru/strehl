@@ -197,7 +197,7 @@ fn plan_state() -> Value {
         "start_set":true,"end_set":true,"planned":96,"initial_seconds":540.0,"shots_per_plane":4,
         "pixel_shift_options":[1,4],"raw_max_bytes":130_000_000u64,"storage_required_bytes":64_700_000_000u64,
         "storage":{"mode":"host-pc","free_bytes":371_000_000_000u64},
-        "power":{"light":{"on":true,"watts":41.0},"camera":{"on":true,"watts":2.1},"available":true,
+        "power":{"light":{"on":true,"watts":41.0},"camera":{"on":true,"watts":2.1,"on_for_s":240,"on_for_known":true},"available":true,
             "can_start_camera":false,"can_stop_camera":true,"can_manage":true,"manage_stack":true,"warmup_seconds":5},
         "exposure":{"iso":100,"shutter":65544,"f_number":560,"iso_options":[100,200,400,800,1600,3200],
             "shutter_options":[65561,65556,65551,65549,65546,65544,65542,65541,65540,65539,262154,65538,393226,524298,65537],"writable":true,"mode":"M","problem":null},

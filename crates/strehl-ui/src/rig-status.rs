@@ -34,6 +34,9 @@ pub(crate) struct OutletState {
     pub on: Option<bool>,
     pub watts: Option<f64>,
     pub error: Option<String>,
+    /// Seconds since the host first read the plug on, and whether known.
+    pub on_for_s: Option<u64>,
+    pub on_for_known: Option<bool>,
 }
 
 /// The parts of the capture client's public state the popover shows.
@@ -77,6 +80,8 @@ fn outlet(value: &Value) -> OutletState {
         on: value["on"].as_bool(),
         watts: value["watts"].as_f64(),
         error: text(&value["error"]),
+        on_for_s: value["on_for_s"].as_u64(),
+        on_for_known: value["on_for_known"].as_bool(),
     }
 }
 
@@ -374,6 +379,18 @@ pub(crate) fn popover(ui: &mut Ui, rig: &RigSummary) -> Option<RigAction> {
                 Some(false) => "Off".into(),
                 None => "Not connected".into(),
             }
+        };
+        // Survey 2026-12-05 B1: how long the camera has been powered.
+        let plug = crate::capture_client::host::Outlet {
+            on: rig.camera_power.on,
+            on_for_s: rig.camera_power.on_for_s,
+            on_for_known: rig.camera_power.on_for_known,
+            ..Default::default()
+        };
+        let camera_line = match crate::capture_client::host::camera_age(&plug) {
+            Some((age, true)) => format!("{camera_line} · {age}"),
+            Some((age, false)) => format!("{camera_line} · {age}, warming"),
+            None => camera_line,
         };
         let camera_line = match rig.usb_warning() {
             Some(warning) => format!("{camera_line}. {warning}."),

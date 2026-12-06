@@ -80,6 +80,37 @@ pub(crate) struct Outlet {
     pub on: Option<bool>,
     pub watts: Option<f64>,
     pub error: Option<String>,
+    /// The camera's plug: seconds since the host first read it on (survey
+    /// 2026-12-05 B1), and whether that is known or a lower bound from the
+    /// host's own start.
+    pub on_for_s: Option<u64>,
+    pub on_for_known: Option<bool>,
+}
+
+/// Minutes after the camera is powered by which the picture has settled.
+/// DERIVED from the survey of 2026-12-05 (section 3.1): two warm-ups of
+/// this rig's camera fitted an exponential walk of about 7 px with a time
+/// constant of about 6 minutes, so about 1 px a minute at switch-on and
+/// under 0.1 px a minute from 15 minutes.
+pub(crate) const CAMERA_WARM_MINUTES: u64 = 15;
+
+/// The camera's power age in words ("on 4 min", "on at least 2 h 5 min")
+/// and whether it is past [`CAMERA_WARM_MINUTES`]; `None` when the host
+/// does not know it (no plugs, or the camera is off).
+pub(crate) fn camera_age(camera: &Outlet) -> Option<(String, bool)> {
+    let seconds = camera.on_for_s.filter(|_| camera.on == Some(true))?;
+    let minutes = seconds / 60;
+    let age = if minutes < 60 {
+        format!("{minutes} min")
+    } else {
+        format!("{} h {} min", minutes / 60, minutes % 60)
+    };
+    let bound = if camera.on_for_known == Some(true) {
+        ""
+    } else {
+        "at least "
+    };
+    Some((format!("on {bound}{age}"), minutes >= CAMERA_WARM_MINUTES))
 }
 
 /// `power`: present only when the Pi has studio outlets configured.
