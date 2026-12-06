@@ -3295,6 +3295,9 @@ impl BandMerge {
             let lv = ws.luma.level(k);
             let sq = &mut ws.sq[..px];
             band_energy(lv, sz, sq, &mut ws.smooth_scratch);
+            if energy_leave_one_out() {
+                leave_own_tap_out(lv, sq);
+            }
             #[cfg(feature = "temporal-energy")]
             if let Some(band) = temporal.and_then(|ready| ready.band(k)) {
                 sq.copy_from_slice(&band.energy);
@@ -4973,6 +4976,45 @@ pub fn noise_unit_min() -> f32 {
     *MIN.get_or_init(|| noise_unit_min_from(std::env::var("STREHL_NOISE_UNIT_MIN").ok()))
 }
 
+/// `STREHL_ENERGY_LOO` (survey 2026-12-05 E5, default off): elect a
+/// coefficient's weight on its neighbours' energy only. The 5 x 5 energy has
+/// a 14 % centre tap, so a frame's own noise at a coefficient raises the
+/// weight that coefficient is then multiplied by. `on` removes the centre
+/// tap and rescales by `1 / (1 - c)` so white noise keeps its expectation
+/// (and the floor its meaning); the energy's degrees of freedom move from
+/// 13.37 to 13.43. CPU fold only. MEASURED on the green-and-gold scarab's
+/// half-stacks (experiments/opportunities-impl-2026-12-05): noise power
+/// falls (subject 0.57-0.90 of before by ring) but the subject's cross power
+/// falls with it, to 0.95 in the coarsest ring and 0.67 in the finest, and
+/// the finest ground noise rises 1.44x: the centre tap carries the
+/// election's localisation, not only its own noise. Not the default.
+pub fn energy_leave_one_out() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        match std::env::var("STREHL_ENERGY_LOO")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+        {
+            None | Some("" | "off" | "0") => false,
+            Some("on" | "1") => true,
+            Some(v) => panic!("STREHL_ENERGY_LOO={v:?}: give on or off"),
+        }
+    })
+}
+
+/// The 5 x 5 binomial's centre tap, `(6/16)^2`.
+const ENERGY_CENTRE_TAP: f32 = (6.0 / 16.0) * (6.0 / 16.0);
+
+/// Remove each coefficient's own square from its smoothed energy
+/// ([`energy_leave_one_out`]). At the border the replicated taps stay in.
+fn leave_own_tap_out(lv: &[f32], energy: &mut [f32]) {
+    let scale = 1.0 / (1.0 - ENERGY_CENTRE_TAP);
+    energy.par_iter_mut().zip(lv).for_each(|(e, l)| {
+        *e = ((*e - ENERGY_CENTRE_TAP * l * l) * scale).max(0.0);
+    });
+}
+
 /// The noise unit's floor by default (every render before E1).
 pub const NOISE_UNIT_MIN_DEFAULT: f32 = 1.0;
 /// The floor `STREHL_NOISE_UNIT_MIN=on` gives: a guard against a zero
@@ -6292,6 +6334,48 @@ mod tests {
                 e *= 1.2;
             }
         }
+    }
+
+    #[test]
+    fn leaving_the_own_tap_out_removes_a_coefficients_own_square() {
+        // An isolated spike: the full energy keeps 14 % of its square at its
+        // own site; leaving it out keeps none there, and the neighbours keep
+        // theirs, rescaled.
+        let size = LevelSize {
+            width: 9,
+            height: 9,
+        };
+        let mut lv = vec![0.0f32; 81];
+        lv[40] = 10.0;
+        let mut e = vec![0.0f32; 81];
+        let mut scratch = vec![0.0f32; 81 + 9];
+        band_energy(&lv, size, &mut e, &mut scratch);
+        assert!((e[40] - 100.0 * ENERGY_CENTRE_TAP).abs() < 1e-4);
+        let next = e[41];
+        leave_own_tap_out(&lv, &mut e);
+        assert_eq!(e[40], 0.0);
+        assert!((e[41] - next / (1.0 - ENERGY_CENTRE_TAP)).abs() < 1e-4);
+        // White noise keeps its expected energy.
+        let mut rng = 12345u64;
+        let size = LevelSize {
+            width: 256,
+            height: 256,
+        };
+        let lv: Vec<f32> = (0..256 * 256)
+            .map(|_| {
+                rng = rng
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                ((rng >> 40) as f32 / (1u64 << 24) as f32) * 2.0 - 1.0
+            })
+            .collect();
+        let mut e = vec![0.0f32; lv.len()];
+        let mut scratch = vec![0.0f32; lv.len() + 256];
+        band_energy(&lv, size, &mut e, &mut scratch);
+        let full: f64 = e.iter().map(|&v| f64::from(v)).sum::<f64>() / e.len() as f64;
+        leave_own_tap_out(&lv, &mut e);
+        let loo: f64 = e.iter().map(|&v| f64::from(v)).sum::<f64>() / e.len() as f64;
+        assert!((loo / full - 1.0).abs() < 0.01, "{loo} against {full}");
     }
 
     #[test]

@@ -139,6 +139,33 @@ The test `an_insignificant_coefficient_collapses_to_a_plain_mean` moved to expon
 z = 0.015 / 0.03: at exponent 8 and z = 0.01 / 0.02 the shipping weights now sit at the bound,
 equal, so its potency check could not hold.
 
+## E5: electing on the neighbours only (option, not the default)
+
+`STREHL_ENERGY_LOO=on` removes each coefficient's own square (the 5 x 5 binomial's 14 % centre
+tap) from the energy its weight is elected on, rescaled by `1/(1-c)` so white noise keeps its
+expectation (unit test; the degrees of freedom move from 13.37 to 13.43). CPU fold only.
+
+MEASURED, green-and-gold f/5.6, CPU fold, half-stacks against the default
+([results/e5.json](results/e5.json)), rings coarse to fine:
+
+| class | noise power | cross power |
+| --- | --- | --- |
+| subject | 0.90, 0.85, 0.72, 0.66, 0.57, 0.57, 0.62 | 0.95, 0.92, 0.88, 0.85, 0.78, 0.71, 0.67 |
+| dim | 0.99, 0.63, 0.52, 0.37, 0.34, 0.34, 0.43 | 0.95, 0.92, 0.89, 0.82, 0.73, 0.63, 0.53 |
+| ground | 0.80, 0.78, 0.71, 0.74, 0.92, 1.15, 1.44 | 0.97, 0.94, 0.90, 0.87, 0.81, 0.73, 0.67 |
+
+A frame's noise in one half cannot raise the other half's content, so the lost cross power is
+lost shared detail, not removed self-bias (ARGUED from the instrument's construction). The
+centre tap carries the election's localisation: without it the weights follow the neighbourhood
+and fine detail is averaged with defocused frames. Refused as a default. The survey's stronger arm
+(elect on one green of each four-shot pair, apply to the other) keeps the centre's signal with
+independent noise; it needs a second luma through the fold and is not built.
+
+C13 was found mostly present: every group reply already carries the camera's member timeline
+(`progress`: member counter and buffer state against seconds from the group's start, at the
+bridge's polling interval) and the journal keeps it under `capture_buffered`; only an absolute
+start time is missing (`unix_ms` there is the journal time, after transfer). Not changed.
+
 ## Desktop defects X56, X57, X58, X59, X60, X62, X2/X61 (merged 7e6a01519)
 
 Built by a delegated agent in a worktree (branch `ui-defects-2026-12-05`, eight commits) and
