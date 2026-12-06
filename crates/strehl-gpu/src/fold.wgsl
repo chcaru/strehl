@@ -1479,6 +1479,65 @@ fn clamp_hull(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgro
     work[p.a.x + i] = v;
 }
 
+// The site lift's change of basis for one colour, per quad, in place
+// (pyramid.rs `site_haar` / `site_unhaar`, operand for operand): a = the
+// colour's four plane offsets in site order (0,0) (1,0) (0,1) (1,1),
+// b = (n, inverse, 0, 0). Forward: sites into LL, LH, HL, HH; inverse: back.
+@compute @workgroup_size(256)
+fn site_haar(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.b.x) { return; }
+    let a = work[p.a.x + i];
+    let b = work[p.a.y + i];
+    let c = work[p.a.z + i];
+    let d = work[p.a.w + i];
+    if (p.b.y == 0u) {
+        work[p.a.x + i] = 0.25 * (((a + b) + c) + d);
+        work[p.a.y + i] = 0.25 * (((b + d) - a) - c);
+        work[p.a.z + i] = 0.25 * (((c + d) - a) - b);
+        work[p.a.w + i] = 0.25 * (((a + d) - b) - c);
+    } else {
+        // a, b, c, d hold LL, LH, HL, HH.
+        work[p.a.x + i] = ((a - b) - c) + d;
+        work[p.a.y + i] = ((a + b) - c) - d;
+        work[p.a.z + i] = ((a - b) + c) - d;
+        work[p.a.w + i] = ((a + b) + c) + d;
+    }
+}
+
+fn site_ll(x: i32, y: i32) -> f32 {
+    return work[p.a.x + clampi(y, p.b.y) * p.b.x + clampi(x, p.b.x)];
+}
+
+// The site lift's prediction (pyramid.rs `site_predict`): the part of LH,
+// HL and HH a smooth LL implies, taken out (b.z = 0) or put back (b.z = 1),
+// in place: a = (LL, LH, HL, HH) offsets, b = (w, h, restore, 0). LL is only
+// read. `x * 0.015625` is `x / 64` exactly (f32 division is not exact here).
+@compute @workgroup_size(256)
+fn site_predict(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let w = p.b.x;
+    if (i >= w * p.b.y) { return; }
+    let x = i32(i % w);
+    let y = i32(i / w);
+    let gx = 0.5 * (site_ll(x + 1, y) - site_ll(x - 1, y));
+    let gy = 0.5 * (site_ll(x, y + 1) - site_ll(x, y - 1));
+    let gxy = ((site_ll(x + 1, y + 1) - site_ll(x - 1, y + 1)) - site_ll(x + 1, y - 1))
+        + site_ll(x - 1, y - 1);
+    let px = 0.25 * gx;
+    let py = 0.25 * gy;
+    let pxy = gxy * 0.015625;
+    if (p.b.z != 0u) {
+        work[p.a.y + i] = work[p.a.y + i] + px;
+        work[p.a.z + i] = work[p.a.z + i] + py;
+        work[p.a.w + i] = work[p.a.w + i] + pxy;
+    } else {
+        work[p.a.y + i] = work[p.a.y + i] - px;
+        work[p.a.z + i] = work[p.a.z + i] - py;
+        work[p.a.w + i] = work[p.a.w + i] - pxy;
+    }
+}
+
 // absorb's `a = op(a, b)` into this accumulator from a copy of the other's
 // in `work`: a = (dst accumulator offset, src work offset, n, op), op 0 add,
 // 1 min, 2 max (the fold's hull uses the same min and max).

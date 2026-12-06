@@ -659,6 +659,11 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_NOISE_UNIT_MIN",
     "STREHL_ENERGY_LOO",
     "STREHL_BAND_NOISE_SCALE",
+    // The site lift (docs/proposals/2026-12-site-lift-fold-spec.md): read once
+    // by every twelve-plane `BandMerge`; `on` rewrites a four-shot fold's
+    // site planes. No row here folds twelve planes today, so it cannot yet
+    // move a hash, which is the condition the comments above warn about.
+    "STREHL_SITE_LIFT",
 ];
 
 impl Freeze {

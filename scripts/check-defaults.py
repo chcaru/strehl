@@ -3518,6 +3518,28 @@ REGISTRY: dict[str, Declared] = {
             "measured interventionally on a real subject; `per-level` is the earlier arm."
         ),
     ),
+    "STREHL_SITE_LIFT": Declared(
+        kind="control",
+        default="off (a twelve-plane merge folds its site planes as supplied)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-core pyramid.rs site_lift_default() / site_lift_from() (SITE_LIFT_ENV), "
+            "cached in a OnceLock and read by BandMerge::site_lift_for() at construction: "
+            "unset or `off` -> off; `on` -> on for a twelve-plane (four-shot colour carry) "
+            "merge whose configuration config_refusal() accepts (never four planes, never the "
+            "per-level hull); anything else is refused (check_environment()). Both folds "
+            "read it from the merge: PlaneCache::ensure / finish_with_report on the CPU, "
+            "GpuFold::record_fold / finish_planes (site_haar, site_predict) on the device."
+        ),
+        note=(
+            "The four-shot zipper fix (docs/proposals/2026-12-site-lift-fold-spec.md): each "
+            "colour's four site planes folded as their mean and three gradient-predicted "
+            "details, the prediction restored from the merged mean. Default-off while it is "
+            "proven on real stacks and timed (spec W5, W6); W7 turns it on and makes this "
+            "a quality switch."
+        ),
+    ),
     "STREHL_LENS_TEST_CHILD": Declared(
         kind="control",
         default="unset (the child test returns immediately)",

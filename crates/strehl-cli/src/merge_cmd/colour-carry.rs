@@ -328,6 +328,21 @@ mod tests {
         assert_eq!(all, (0..PLANES).collect::<Vec<_>>());
     }
 
+    /// T9 of the site-lift spec: the core's slot table, which names each
+    /// colour's four site planes in quad order (0,0), (1,0), (0,1), (1,1),
+    /// is the one this crate's plane order gives.
+    #[test]
+    fn site_lift_slots_follow_the_plane_order() {
+        assert_eq!(PLANES, strehl_core::pyramid::SITE_LIFT_PLANES);
+        let derived: [[usize; 4]; 3] = std::array::from_fn(|c| {
+            std::array::from_fn(|s| {
+                let (dx, dy) = [(0, 0), (1, 0), (0, 1), (1, 1)][s];
+                plane_of(dx, dy, c)
+            })
+        });
+        assert_eq!(derived, strehl_core::pyramid::SITE_LIFT_SLOTS);
+    }
+
     #[test]
     fn interleave_puts_each_plane_at_its_site() {
         let (gw, gh) = (3, 2);

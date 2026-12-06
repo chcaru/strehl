@@ -31,7 +31,7 @@ use strehl_core::portable_math::{
     COS_SERIES, EXP_SERIES, LN_SERIES, LN_UNIFORM_FLOOR, LN64_SERIES, PIO2_HI, PIO2_LO, SIN_SERIES,
 };
 use strehl_core::pyramid::{
-    BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, LevelScalars, LevelSize,
+    BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, LevelScalars, LevelSize, SITE_LIFT_SLOTS,
 };
 use wgpu::util::DeviceExt;
 
@@ -98,6 +98,8 @@ enum Kernel {
     HlDilateV,
     HlBlend,
     HlVariance,
+    SiteHaar,
+    SitePredict,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -479,6 +481,48 @@ impl Recorder {
         }
     }
 
+    /// `f32::clamp` of plane `c`'s level 0 to its input-range hull.
+    fn clamp_hull(&mut self, l: &Layout, c: usize) {
+        let n = l.sizes[0].pixels();
+        self.push(
+            Kernel::ClampHull,
+            Params {
+                a: [l.plane_lv[c][0], l.lo[c], l.hi[c], n as u32],
+                ..Default::default()
+            },
+            n,
+        );
+    }
+
+    /// The site lift on the colour planes' level 0, every colour
+    /// ([`SITE_LIFT_SLOTS`]): forward (`site_lift_forward`, change of basis
+    /// then prediction out) or inverse (`site_lift_inverse`, prediction back
+    /// from the merged `LL`, then the basis undone).
+    fn site_lift(&mut self, l: &Layout, inverse: bool) {
+        let s = l.sizes[0];
+        let n = s.pixels();
+        for slots in SITE_LIFT_SLOTS {
+            let at = slots.map(|c| l.plane_lv[c][0]);
+            let haar = Params {
+                a: at,
+                b: [n as u32, u32::from(inverse), 0, 0],
+                ..Default::default()
+            };
+            let predict = Params {
+                a: at,
+                b: [s.width as u32, s.height as u32, u32::from(inverse), 0],
+                ..Default::default()
+            };
+            if inverse {
+                self.push(Kernel::SitePredict, predict, n);
+                self.push(Kernel::SiteHaar, haar, n);
+            } else {
+                self.push(Kernel::SiteHaar, haar, n);
+                self.push(Kernel::SitePredict, predict, n);
+            }
+        }
+    }
+
     /// `Pyramid::build_gaussian` over `lv`, whose level 0 holds the source.
     fn gaussian(&mut self, scratch: u32, sizes: &[LevelSize], lv: &[u32]) {
         for k in 1..sizes.len() {
@@ -587,6 +631,8 @@ pub struct GpuFold {
     base_weighted: bool,
     ensemble: bool,
     hull: bool,
+    /// The merge folds its site planes lifted ([`BandMerge::site_lift`]).
+    site_lift: bool,
     frame: usize,
     /// Per accumulator: reset before its next fold (lazy, so a finished
     /// chunk can be read before it is cleared).
@@ -1577,6 +1623,7 @@ impl GpuFold {
             base_weighted: cfg.base == BaseBand::WeightedFromCoarsest,
             ensemble,
             hull,
+            site_lift: merge.site_lift(),
             frame: 0,
             pending_reset: vec![true],
             depth: None,
@@ -2008,6 +2055,11 @@ impl GpuFold {
         assert_eq!(planes.len(), l.planes, "wrong number of planes");
         assert!(l.planes >= 3, "green luma needs planes 1 and 2");
         assert!(planes.iter().all(|p| p.len() == n0) && variance.len() == n0);
+        assert_eq!(
+            merge.site_lift(),
+            self.site_lift,
+            "the merge's site lift changed"
+        );
         let scalars: Vec<LevelScalars> = merge.level_scalars(frame_beta);
         for (c, plane) in planes.iter().enumerate() {
             self.upload(l.plane_lv[c][0], plane);
@@ -2083,6 +2135,11 @@ impl GpuFold {
                     n0,
                 );
             }
+        }
+        // The site lift: after the luma, the variance and the hull have read
+        // the planes as supplied, before they are decomposed.
+        if self.site_lift {
+            rec.site_lift(l, false);
         }
         rec.laplacian(l.scratch, sizes, &l.luma_lv);
         rec.gaussian(l.scratch, sizes, &l.var_lv);
@@ -3506,6 +3563,11 @@ impl GpuFold {
             self.submit(rec);
             None
         };
+        assert_eq!(
+            merge.site_lift(),
+            self.site_lift,
+            "the merge's site lift changed"
+        );
         merge.note_external_frame();
         Ok(pending)
     }
@@ -3680,6 +3742,9 @@ impl GpuFold {
         if plan.clamp != self.hull {
             return Err("GPU finish: the hull differs from the fold's".into());
         }
+        if plan.site_lift != self.site_lift {
+            return Err("GPU finish: the site lift differs from the fold's".into());
+        }
         for (k, blend) in plan.blends.iter().enumerate() {
             if let Some(b) = blend {
                 if b.len() != l.sizes[k].pixels() {
@@ -3730,15 +3795,19 @@ impl GpuFold {
                     d.pixels(),
                 );
             }
+            if plan.clamp && !self.site_lift {
+                rec.clamp_hull(l, c);
+            }
+        }
+        // A lifted fold: every plane collapsed, the lift undone per colour,
+        // then each site plane clamped to its own input range (as the CPU
+        // finish does).
+        if self.site_lift {
+            rec.site_lift(l, true);
             if plan.clamp {
-                rec.push(
-                    Kernel::ClampHull,
-                    Params {
-                        a: [lv[0], l.lo[c], l.hi[c], l.sizes[0].pixels() as u32],
-                        ..Default::default()
-                    },
-                    l.sizes[0].pixels(),
-                );
+                for c in 0..l.planes {
+                    rec.clamp_hull(l, c);
+                }
             }
         }
         let regions: Vec<(u32, usize)> = (0..l.planes)
@@ -3929,6 +3998,11 @@ impl GpuFold {
     /// `read_chunk`; with `partial`, totals the merge does not hold (empty,
     /// [`BandMerge::new_device_finish`]) are left on the device.
     fn read_chunk_into(&mut self, merge: &mut BandMerge, ops: Option<FoldCombine>, partial: bool) {
+        assert_eq!(
+            merge.site_lift(),
+            self.site_lift,
+            "reading a chunk into a merge with another site lift"
+        );
         let l = &self.layout;
         // (bank, offset within the bank, destination, combination)
         type Region<'a> = (usize, usize, &'a mut [f32], Option<Combine>);

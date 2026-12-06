@@ -2527,7 +2527,27 @@ impl BandMerge {
             !on || Self::config_refusal(self.cfg).is_none(),
             "the site lift needs the default route"
         );
+        // A device-finish merge holds the green view's totals: move them to
+        // the planes the new lift state views.
+        let before = self.green_view_planes();
         self.site_lift = if on { Lift::On } else { Lift::Off };
+        let after = self.green_view_planes();
+        if self.device_finish && before != after {
+            let held = before.clone().any(|c| !self.num[c].is_empty());
+            for k in 0..self.sizes.len() {
+                let n = self.sizes[k].pixels();
+                for c in before.clone() {
+                    self.num[k * self.planes + c] = Vec::new();
+                    self.usum[k * self.planes + c] = Vec::new();
+                }
+                if held {
+                    for c in after.clone() {
+                        self.num[k * self.planes + c] = filled(n, 0.0);
+                        self.usum[k * self.planes + c] = filled(n, 0.0);
+                    }
+                }
+            }
+        }
         self
     }
 
@@ -4855,6 +4875,7 @@ impl BandMerge {
             report,
             inv_n: 1.0 / self.frames as f32,
             clamp: self.cfg.hull.bounds(),
+            site_lift: self.site_lift(),
         }
     }
 
@@ -5211,6 +5232,10 @@ pub struct FinishPlan {
     pub inv_n: f32,
     /// Whether the reconstruction is clamped to the input-range hull.
     pub clamp: bool,
+    /// Whether the planes were folded lifted ([`BandMerge::site_lift`]): the
+    /// collapsed planes are then `LL, LH, HL, HH` per colour until the
+    /// finish undoes the lift, before the clamp.
+    pub site_lift: bool,
 }
 
 /// Coefficients [`BandMerge::finish_plan`] samples per level for the

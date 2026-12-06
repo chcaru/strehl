@@ -208,4 +208,6 @@ pub const ENTRY_POINTS: &[&str] = &[
     "hl_dilate_v",
     "hl_blend",
     "hl_variance",
+    "site_haar",
+    "site_predict",
 ];

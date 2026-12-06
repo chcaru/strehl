@@ -229,17 +229,19 @@ fn assert_same(a: &mut BandMerge, b: &mut BandMerge, what: &str) {
 
 /// Colour carry folds twelve planes: `accum` then runs three dispatches per
 /// level, the first adding the shared weight to `den`. Every total and the
-/// collapsed planes must equal the CPU's.
+/// collapsed planes must equal the CPU's, with the site lift off and on.
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn twelve_planes_fold_bit_identically() {
-    twelve_planes(None);
-    // About half the totals per bank: both of `fold.wgsl`'s accumulator
-    // bindings in use, as at 61 MP.
-    twelve_planes(Some(2_500_000));
+    for lift in [false, true] {
+        twelve_planes(None, lift);
+        // About half the totals per bank: both of `fold.wgsl`'s accumulator
+        // bindings in use, as at 61 MP.
+        twelve_planes(Some(2_500_000), lift);
+    }
 }
 
-fn twelve_planes(bank_limit: Option<u64>) {
+fn twelve_planes(bank_limit: Option<u64>, lift: bool) {
     let (w, h, frames, planes) = (321usize, 214usize, 5usize, 12usize);
     let cfg = MergeConfig {
         bands: 6,
@@ -248,8 +250,8 @@ fn twelve_planes(bank_limit: Option<u64>) {
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_0012_F00D_CAFE);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let mut cpu = BandMerge::new(w, h, planes, cfg);
-    let mut gpu_merge = BandMerge::new(w, h, planes, cfg);
+    let mut cpu = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut gpu_merge = BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
     let mut gpu = match bank_limit {
         None => GpuFold::new(&gpu_merge),
         Some(n) => GpuFold::with_bank_limit(&gpu_merge, n),
@@ -274,12 +276,16 @@ fn twelve_planes(bank_limit: Option<u64>) {
         gpu.add_frame(&mut gpu_merge, &refs, &var, Some(&beta));
     }
     gpu.finish_chunk(&mut gpu_merge);
-    assert_same(&mut cpu, &mut gpu_merge, "twelve planes");
+    assert_same(
+        &mut cpu,
+        &mut gpu_merge,
+        &format!("twelve planes, lift {lift}"),
+    );
     let mut ws = Workspace::new(&sizes);
     assert_eq!(
         bits(&cpu.finish(&mut ws)),
         bits(&gpu_merge.finish(&mut ws)),
-        "collapsed output differs"
+        "lift {lift}: collapsed output differs"
     );
 }
 
@@ -291,6 +297,12 @@ fn twelve_planes(bank_limit: Option<u64>) {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn two_accumulators_fold_two_half_stacks() {
+    for lift in [false, true] {
+        two_half_stacks(lift);
+    }
+}
+
+fn two_half_stacks(lift: bool) {
     let (w, h, frames, planes) = (257usize, 190usize, 7usize, 12usize);
     let cfg = MergeConfig {
         bands: 6,
@@ -299,14 +311,9 @@ fn two_accumulators_fold_two_half_stacks() {
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x0BAD_C0DE_1234_5678);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let mut cpu = [
-        BandMerge::new(w, h, planes, cfg),
-        BandMerge::new(w, h, planes, cfg),
-    ];
-    let mut counter = [
-        BandMerge::new(w, h, planes, cfg),
-        BandMerge::new(w, h, planes, cfg),
-    ];
+    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut cpu = [new(), new()];
+    let mut counter = [new(), new()];
     let mut gpu = GpuFold::with_bank_limit(&counter[0], 2_000_000).expect("GPU fold");
     gpu.add_second_accumulator().expect("second accumulator");
     assert_eq!(gpu.accumulator_bank_count(), 2);
@@ -337,20 +344,20 @@ fn two_accumulators_fold_two_half_stacks() {
             gpu.add_frame(&mut counter[half], &refs, &var, Some(&beta));
         }
         for half in 0..2 {
-            let mut total = BandMerge::new(w, h, planes, cfg);
+            let mut total = new();
             gpu.select_accumulator(half);
             gpu.finish_chunk(&mut total);
             total.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
             assert_same(
                 &mut cpu[half],
                 &mut total,
-                &format!("chunk {chunk} half {half}"),
+                &format!("lift {lift}, chunk {chunk} half {half}"),
             );
             let mut ws = Workspace::new(&sizes);
             assert_eq!(
                 bits(&cpu[half].clone().finish(&mut ws)),
                 bits(&total.finish(&mut ws)),
-                "chunk {chunk} half {half}: collapsed output differs"
+                "lift {lift}, chunk {chunk} half {half}: collapsed output differs"
             );
         }
     }
@@ -363,26 +370,37 @@ fn two_accumulators_fold_two_half_stacks() {
 /// ensemble report and averaged fractions; then the halves absorbed on the
 /// device (`absorb_second_accumulator`) and on the host
 /// (`absorb_device_finish`) finish to the CPU's `absorb` then `finish`, and
-/// the green view's totals equal the CPU's.
+/// the green view's totals equal the CPU's. With the site lift off and on,
+/// the hull on and off.
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn the_device_finish_is_finish_with_report() {
+    for lift in [false, true] {
+        for hull in [true, false] {
+            device_finish(lift, hull);
+        }
+    }
+}
+
+fn device_finish(lift: bool, hull: bool) {
     let (w, h, frames, planes) = (257usize, 190usize, 7usize, 12usize);
+    let defaults = MergeConfig::default();
     let cfg = MergeConfig {
         bands: 6,
-        ..Default::default()
+        hull: if hull {
+            defaults.hull
+        } else {
+            strehl_core::pyramid::Hull::Unclamped
+        },
+        ..defaults
     };
+    let what = format!("lift {lift}, hull {hull}");
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_F1A1_2026_1119);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
-    let mut cpu = [
-        BandMerge::new(w, h, planes, cfg),
-        BandMerge::new(w, h, planes, cfg),
-    ];
-    let mut counter = [
-        BandMerge::new(w, h, planes, cfg),
-        BandMerge::new(w, h, planes, cfg),
-    ];
+    let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
+    let mut cpu = [new(), new()];
+    let mut counter = [new(), new()];
     let mut gpu = GpuFold::with_bank_limit(&counter[0], 2_000_000).expect("GPU fold");
     gpu.add_second_accumulator().expect("second accumulator");
     for c in &mut counter {
@@ -407,23 +425,42 @@ fn the_device_finish_is_finish_with_report() {
     let mut partial: Vec<BandMerge> = Vec::new();
     let mut ws = Workspace::new(&sizes);
     for half in 0..2 {
-        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true);
+        let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
         gpu.select_accumulator(half);
         gpu.finish_chunk_partial(&mut m);
         m.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
+        // The green view's totals read back are the CPU merge's.
+        let view = m.green_view_planes();
+        assert_eq!(view, if lift { 4..5 } else { 1..3 });
+        {
+            let (cpu_t, dev_t) = (cpu[half].totals_mut(), m.totals_mut());
+            for k in 0..sizes.len() {
+                for c in view.clone() {
+                    let i = k * planes + c;
+                    assert!(
+                        bits(&cpu_t.num[i..i + 1]) == bits(&dev_t.num[i..i + 1])
+                            && bits(&cpu_t.usum[i..i + 1]) == bits(&dev_t.usum[i..i + 1]),
+                        "{what}, half {half}: green view total {i} differs"
+                    );
+                }
+            }
+        }
         let plan = m.finish_plan();
         let device = gpu.finish_planes(&plan).expect("device finish");
         let (host, report) = cpu[half].clone().finish_with_report(&mut ws);
         assert_eq!(
             bits(&host),
             bits(&device),
-            "half {half}: finished planes differ"
+            "{what}, half {half}: finished planes differ"
         );
-        assert_eq!(report, plan.report, "half {half}: ensemble report differs");
+        assert_eq!(
+            report, plan.report,
+            "{what}, half {half}: ensemble report differs"
+        );
         assert_eq!(
             cpu[half].averaged_fraction(),
             m.averaged_fraction(),
-            "half {half}: averaged fraction differs"
+            "{what}, half {half}: averaged fraction differs"
         );
         partial.push(m);
     }

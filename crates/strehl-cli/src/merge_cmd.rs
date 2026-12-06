@@ -10813,6 +10813,14 @@ fn run_pyramid_prepared_with_sensor(
         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
+    if worker.merge.planes() == strehl_core::pyramid::SITE_LIFT_PLANES {
+        let on = worker.merge.site_lift();
+        eprintln!(
+            "site lift       : {} ({})",
+            ["off", "on"][usize::from(on)],
+            strehl_core::pyramid::SITE_LIFT_ENV
+        );
+    }
     // The desktop's per-plane maps (implementation plan 6.8): the evidence
     // file beside the output and, under a GPU fold, the device's maps of
     // each frame's weights. Observers only: nothing here reaches the fold.
