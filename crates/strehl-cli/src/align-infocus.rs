@@ -62,6 +62,8 @@
 //!   the census only (the instrument's planted control); the render is not
 //!   changed by it.
 //! - [`REPORT_ENV`] a directory: tile rows, census and tracks for research.
+//! - [`MASK_ENV`] `shifted` (default) | `same`: where frame j's mask and
+//!   glint weight are read in a tile fit (survey 2, A6).
 
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -88,12 +90,21 @@ pub(crate) const REPORT_ENV: &str = "STREHL_ALIGN_INFOCUS_REPORT";
 pub(crate) const STOP_ENV: &str = "STREHL_ALIGN_INFOCUS_STOP";
 /// The content floor, a multiple of the band's noise energy.
 pub(crate) const FLOOR_ENV: &str = "STREHL_ALIGN_INFOCUS_FLOOR";
+/// Survey 2, A6: where frame j's in-focus mask and glint weight are read in a
+/// tile fit. `shifted` (unset, the default since 2026-12-06): at the sample
+/// the ordinary map predicts in frame j, where j's band is read; `same`: at
+/// frame i's sample, the first build's reading (a control). MEASURED
+/// (`experiments/opportunities-impl-2026-12-05`, A6): held-out census 0.532 ->
+/// 0.523 px on the green scarab, fine dim detail +1 to +3 %; 0.401 -> 0.403 px
+/// and the subject within 0.2 % on the green-and-gold scarab.
+pub(crate) const MASK_ENV: &str = "STREHL_ALIGN_INFOCUS_MASK";
 
 /// Strategy name written into the sidecar when this solve's map is chosen.
 pub(crate) const STRATEGY: &str = "S4-infocus-information-v1";
 /// Cache-key generation of this solve. **Bump whenever its method or a
 /// default changes**, so a cached map from an earlier method is not served.
-const GENERATION: u32 = 4;
+/// 5: frame j's mask read where its band is (A6, [`MASK_ENV`]).
+const GENERATION: u32 = 5;
 
 /// Tile side on the half-resolution plane (the guide registration's grid
 /// pitch on an A7CR plane: 24 x 16 tiles).
@@ -176,6 +187,8 @@ pub(crate) struct Tuning {
     pub choice: Choice,
     pub plant: Option<(usize, f64, f64)>,
     pub report: Option<PathBuf>,
+    /// [`MASK_ENV`]: frame j's mask read where its band is.
+    pub mask_shifted: bool,
 }
 
 impl Default for Tuning {
@@ -190,6 +203,7 @@ impl Default for Tuning {
             choice: Choice::Census,
             plant: None,
             report: None,
+            mask_shifted: true,
         }
     }
 }
@@ -285,6 +299,11 @@ pub(crate) fn tuning_from_env() -> Result<Tuning> {
         })?);
     }
     t.report = var(REPORT_ENV)?.map(PathBuf::from);
+    t.mask_shifted = match var(MASK_ENV)?.as_deref() {
+        None | Some("shifted") => true,
+        Some("same") => false,
+        Some(v) => bail!("{MASK_ENV}={v:?}: expected same or shifted"),
+    };
     Ok(t)
 }
 
@@ -307,6 +326,10 @@ pub(crate) fn hash_into(h: &mut impl Hasher) -> Result<()> {
     t.plant
         .map(|(k, x, y)| (k, x.to_bits(), y.to_bits()))
         .hash(h);
+    // The control only; the default is in GENERATION.
+    if !t.mask_shifted {
+        MASK_ENV.hash(h);
+    }
     Ok(())
 }
 
@@ -1185,6 +1208,7 @@ pub(crate) fn measure_tile(
         tile,
         pair,
         start,
+        false,
     )
 }
 
@@ -1192,6 +1216,11 @@ pub(crate) fn measure_tile(
 /// weighted samples is sampled, differentiated and summed (grown by one sample
 /// for the differences); the sums visit the weighted samples in the same
 /// order as a whole-tile pass, so the result is the same to the bit.
+///
+/// `shifted` ([`MASK_ENV`], A6): frame j's mask and glint weight are read at
+/// the sample `start` predicts in frame j, where its band is read; otherwise
+/// at frame i's sample (each mask lives in its own plane's coordinates, so
+/// that is off by the shift: at span 32 about 7.7 px at a corner).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn measure_tile_with(
     sc: &mut TileScratch,
@@ -1204,9 +1233,16 @@ pub(crate) fn measure_tile_with(
     (tx, ty): (usize, usize),
     (i, j): (usize, usize),
     start: Cx,
+    shifted: bool,
 ) -> Option<TileShift> {
     let (w, h) = (geom.width, geom.height);
     let (sw, _) = survey_size(geom);
+    let (ox, oy) = if shifted {
+        (start.re.round() as isize, start.im.round() as isize)
+    } else {
+        (0, 0)
+    };
+    let in_b = |v: usize, o: isize, n: usize| (v as isize + o).clamp(0, n as isize - 1) as usize;
     let x0 = grid.ox + tx * TILE;
     let y0 = grid.oy + ty * TILE;
     let TileScratch {
@@ -1231,15 +1267,19 @@ pub(crate) fn measure_tile_with(
     for r in 0..TILE {
         let y = y0 + r;
         let cr = (y / CELL).min(mask_a.len() / sw - 1);
+        let yb = in_b(y, oy, h);
+        let crb = (yb / CELL).min(mask_b.len() / sw - 1);
         for c in 0..TILE {
             let x = x0 + c;
             let cc = (x / CELL).min(sw - 1);
-            let both = mask_a[cr * sw + cc] && mask_b[cr * sw + cc];
+            let xb = in_b(x, ox, w);
+            let ccb = (xb / CELL).min(sw - 1);
+            let both = mask_a[cr * sw + cc] && mask_b[crb * sw + ccb];
             let k = r * TILE + c;
             bi[k] = a.band[y * w + x];
             if both {
                 covered += 1;
-                let v = a.weight_at(x, y, w).min(b.weight_at(x, y, w));
+                let v = a.weight_at(x, y, w).min(b.weight_at(xb, yb, w));
                 wt[k] = v;
                 if v > 0.0 || v.is_nan() {
                     reg.r0 = reg.r0.min(r);
@@ -2137,6 +2177,11 @@ pub(crate) fn solve(
         tuning.floor,
         100.0 * content
     );
+    if !tuning.mask_shifted {
+        eprintln!(
+            "alignment      : frame j's in-focus mask and glint weight read at frame i's sample ({MASK_ENV}=same, the first build's reading)"
+        );
+    }
     drop(surveys);
     let spans: Vec<usize> = spans.iter().copied().filter(|&s| s <= MAX_SPAN).collect();
     let (plans, absent) = plan_pairs(&masks, geom, &ladder_p, &spans);
@@ -2220,6 +2265,7 @@ pub(crate) fn solve(
                                     (tx, ty),
                                     (p.i, p.j),
                                     s,
+                                    tuning.mask_shifted,
                                 );
                                 Spent::add(&spent.tiles, t);
                                 m

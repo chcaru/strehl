@@ -289,6 +289,36 @@ groups becomes f/8 0.8 s with 1/8 s groups) and an offscreen screenshot of the f
 UNVERIFIED: on the rig through the desktop (the desktop build is not installed; the host's
 aperture command itself is the one the guide frames and proof picture have used since H24).
 
+## A6: frame j's in-focus mask read where its band is (default)
+
+The defect, VERIFIED by reading and by a unit test: in the in-focus tile fit, frame j's band is
+sampled at the predicted shift, but its in-focus mask and glint weight were read at frame i's
+sample, and each lives in its own plane's coordinates (off by the shift: up to 7.7 px at a corner
+at span 32). `STREHL_ALIGN_INFOCUS_MASK=shifted` reads them at the sample the ordinary map predicts
+in frame j; `same` is the first build's reading. Test `frame_js_mask_is_read_where_its_band_is`:
+for a whole-cell shift the new reading equals, to the bit, the old reading of a frame j whose mask,
+energy and glint holes were first moved into frame i's coordinates; the old path stays bit-exact
+against its reference.
+
+MEASURED, both arms solved fresh in a private cache, half-stacks and in-focus reports kept
+([analysis/a6-compare.py](analysis/a6-compare.py), [results/a6.json](results/a6.json),
+[results/a6-green.json](results/a6-green.json), halves in `results/a6*-halves.json`):
+
+| Stack | Held-out census score (same -> shifted) | Placement change, corner median / max | Tiles moved > 0.05 px | Half-stack signal, shifted / same |
+| --- | --- | --- | --- | --- |
+| green-and-gold f/5.6 (135) | 0.401 -> 0.403 px | 0.016 / 0.29 px (frames 0-4) | 6308 of 41412, at radius 0.38 vs 0.33, span 16 vs 4 | subject 0.998-1.000, dim 0.996-1.000 (+- 0.001-0.01) |
+| green scarab (182) | **0.532 -> 0.523 px** | 0.063 / 0.12 px | 18701 of 60412, span 16 vs 4 | subject 0.997-1.009, dim **1.001-1.034** (fine rings 1.012 +- 0.005, 1.034 +- 0.016) |
+
+The moved tiles are at long spans and large radius, as the review predicted. The tracks score the
+same on each other's tiles (a diagnostic, not held out). On the glint-rich green scarab the
+census and the fine dim detail improve a little; on the green-and-gold scarab nothing moves beyond
+noise. Cost: the tile pass took 5.8 s against 6.0 s (tile-fit thread-seconds 48.8 against 50.1)
+on the green-and-gold scarab and 8.0 s against 8.2 s (74.9 against 75.3) on the green scarab;
+single runs, so within noise; one index computation per sample. Made the default: the defect is real, the fix is free and nowhere
+worse than noise. The solve's cache generation is bumped (4 -> 5), so cached in-focus maps are
+solved again once (about 10 s a stack; the follower's survey journal is still used). The
+byte-freeze rows run with alignment off or a fixed map and do not move.
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

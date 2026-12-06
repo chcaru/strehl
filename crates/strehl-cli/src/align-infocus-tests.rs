@@ -657,6 +657,7 @@ fn the_tile_fit_matches_its_reference_to_the_bit() {
                     (tx, ty),
                     (0, 1),
                     start,
+                    false,
                 );
                 let slow =
                     reference_measure_tile(&a, &b, mask, mask, g, &grid, (tx, ty), (0, 1), start);
@@ -684,6 +685,124 @@ fn the_tile_fit_matches_its_reference_to_the_bit() {
         }
     }
     assert!(compared >= 20, "{compared}");
+}
+
+/// A6: with `shifted`, frame j's mask and glint weight are read where its
+/// band is (the predicted sample in j). For a shift of whole cells that is
+/// the same, to the bit, as the old reading of a frame j whose mask, energy
+/// and glint holes were first moved into frame i's coordinates; and it is
+/// not the old reading of frame j itself.
+#[test]
+fn frame_js_mask_is_read_where_its_band_is() {
+    let g = geom(600, 420);
+    let grid = Grid::of(g);
+    let (w, h) = (600usize, 420usize);
+    let (dx, dy) = (16isize, -8isize); // two cells right, one up
+    let a = prepared_from(texture, g);
+    let mut b = prepared_from(
+        |x, y| texture(x - dx as f64, y - dy as f64) * (1.0 + 0.3 * (x * 0.01).sin() as f32),
+        g,
+    );
+    b.near = vec![false; w * h];
+    for y in 60..120 {
+        for x in 300..360 {
+            b.near[y * w + x] = true;
+        }
+    }
+    let (sw, sh) = survey_size(g);
+    let mask_b: Vec<bool> = (0..sw * sh).map(|k| (k % sw + k / sw) % 5 != 0).collect();
+    // Frame j in frame i's coordinates: value at (x, y) is j's at (x+dx, y+dy).
+    let moved = |v: &[bool], n: usize, m: usize, sx: isize, sy: isize| -> Vec<bool> {
+        (0..n * m)
+            .map(|k| {
+                let (x, y) = ((k % n) as isize + sx, (k / n) as isize + sy);
+                (0..n as isize).contains(&x)
+                    && (0..m as isize).contains(&y)
+                    && v[y as usize * n + x as usize]
+            })
+            .collect()
+    };
+    let q = QUARTER as isize;
+    let b_in_i = Prepared {
+        band: b.band.clone(),
+        energy: (0..b.ew * b.eh)
+            .map(|k| {
+                let (x, y) = ((k % b.ew) as isize + dx / q, (k / b.ew) as isize + dy / q);
+                if (0..b.ew as isize).contains(&x) && (0..b.eh as isize).contains(&y) {
+                    b.energy[y as usize * b.ew + x as usize]
+                } else {
+                    0.0
+                }
+            })
+            .collect(),
+        ew: b.ew,
+        eh: b.eh,
+        near: moved(&b.near, w, h, dx, dy),
+    };
+    let mask_b_in_i = moved(&mask_b, sw, sh, dx / CELL as isize, dy / CELL as isize);
+    let all = vec![true; sw * sh];
+    let start = Cx::new(dx as f64, dy as f64);
+    let mut sc = TileScratch::new();
+    // Interior tiles only: at a frame edge the clamped read and the moved
+    // copy differ by construction.
+    for (tx, ty) in [(1, 0), (1, 1)] {
+        let shifted = measure_tile_with(
+            &mut sc,
+            &a,
+            &b,
+            &all,
+            &mask_b,
+            g,
+            &grid,
+            (tx, ty),
+            (0, 1),
+            start,
+            true,
+        )
+        .unwrap();
+        let reference = measure_tile_with(
+            &mut sc,
+            &a,
+            &b_in_i,
+            &all,
+            &mask_b_in_i,
+            g,
+            &grid,
+            (tx, ty),
+            (0, 1),
+            start,
+            false,
+        )
+        .unwrap();
+        for (x, y) in [
+            (shifted.dx, reference.dx),
+            (shifted.dy, reference.dy),
+            (shifted.wsum, reference.wsum),
+            (shifted.resid, reference.resid),
+            (shifted.cover, reference.cover),
+        ] {
+            assert_eq!(x.to_bits(), y.to_bits(), "tile {tx},{ty}");
+        }
+        let same = measure_tile_with(
+            &mut sc,
+            &a,
+            &b,
+            &all,
+            &mask_b,
+            g,
+            &grid,
+            (tx, ty),
+            (0, 1),
+            start,
+            false,
+        )
+        .unwrap();
+        assert_ne!(
+            same.wsum.to_bits(),
+            shifted.wsum.to_bits(),
+            "tile {tx},{ty}"
+        );
+    }
 }
 
 /// Unit white noise, deterministic.
