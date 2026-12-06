@@ -54,6 +54,8 @@ pub(crate) mod preflight;
 pub(crate) mod proof_picture;
 #[path = "capture-rail.rs"]
 pub(crate) mod rail;
+#[path = "capture-reuse.rs"]
+pub(crate) mod reuse;
 #[path = "capture-rig-settings.rs"]
 pub(crate) mod rig_settings;
 #[path = "capture-schedule.rs"]
@@ -844,10 +846,14 @@ impl CaptureWorkspace {
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
         self.poll_core();
-        // One filled value a frame, each once the camera is ready for it.
+        // One filled value a frame, each once the camera is ready for it,
+        // and not in a poll that already sent something (the outline or a
+        // highlight plan above): the second request would be refused and
+        // its value lost (X57).
         if !self.fill_queue.is_empty()
             && s.fresh()
             && !s.pending
+            && !self.connection.as_ref().is_some_and(Connection::pending)
             && s.host.editable
             && !s.host.busy
             && self.station.mark_at.is_none()
@@ -2154,6 +2160,28 @@ impl CaptureWorkspace {
     /// subject starts from its last outline).
     pub fn set_pending_subject(&mut self, subject: Option<strehl_capture::model::Subject>) {
         self.pending_subject = subject;
+    }
+    /// X57, "Shoot again with these settings": a new capture (the step
+    /// calibration kept) whose plan is `plan`, given to the host one value
+    /// at a time once it is ready, the outline first. Returns what it says
+    /// it took and what the host cannot take.
+    pub(crate) fn shoot_again(&mut self, stack: &str, plan: &reuse::StackPlan) -> String {
+        let s = self.station_snapshot_for_reuse();
+        if s.host.phase.capturing() {
+            return format!(
+                "A capture is running: {stack}'s settings were not applied; shoot again once it ends."
+            );
+        }
+        self.new_capture(true);
+        self.pending_subject = reuse::outline(plan);
+        self.fill_queue.extend(reuse::intents(plan));
+        reuse::summary(stack, plan, s.fresh().then_some(&s.host))
+    }
+    fn station_snapshot_for_reuse(&self) -> crate::capture_client::Snapshot {
+        self.connection
+            .as_ref()
+            .map(crate::capture_client::Connection::snapshot)
+            .unwrap_or_default()
     }
     pub fn take_finished_capture(&mut self) -> Option<PathBuf> {
         self.finished_capture.take()

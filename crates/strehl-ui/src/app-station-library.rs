@@ -33,7 +33,9 @@ const STORAGE_INTERVAL: Duration = Duration::from_secs(60);
 pub(super) struct CaptureTarget {
     pub subject: Option<NodeId>,
     pub collection: Option<NodeId>,
-    /// "Shoot again": the stack whose bounds, step, exposure and light to reuse.
+    /// "Shoot again": the stack whose plan was reused (X57: its bounds,
+    /// step, settle, approach, exposure, aperture, four-shot, highlight
+    /// groups and outline, from its manifest; `capture-reuse.rs`).
     pub from_stack: Option<NodeId>,
     /// The subject's name, for the Capture plan's subject field.
     pub subject_name: String,
@@ -447,20 +449,44 @@ impl StrehlApp {
             .map(|node| node.name.clone())
             .unwrap_or_default();
         self.capture_parent = subject.or(collection);
-        // A new stack starts from a clean plan, not the last capture's
-        // review and stages (owner feedback, 2026-11-23). "Shoot again"
-        // keeps the step calibration: the same subject, framed the same.
-        self.capture.new_capture(from_stack.is_some());
-        // Plan S1: the subject's last outline, from its newest capture.
-        let outline = subject.and_then(|id| {
-            self.catalog
-                .stacks_of(id)
-                .iter()
-                .rev()
-                .filter_map(|stack| self.catalog.node(*stack)?.stack.as_ref())
-                .find_map(|draft| last_outline(&draft.source))
+        // X57: "Shoot again" takes the clicked stack's own plan (its
+        // manifest, read once here), applied through the host's commands.
+        let reused = from_stack.and_then(|id| {
+            let node = self.catalog.node(id)?;
+            let source = node.stack.as_ref()?.source.clone();
+            Some((
+                node.name.clone(),
+                crate::capture_workspace::reuse::read(&source),
+            ))
         });
-        self.capture.set_pending_subject(outline);
+        match reused {
+            Some((name, Ok(plan))) => {
+                let said = self.capture.shoot_again(&name, &plan);
+                self.library_notice(Severity::Info, said);
+            }
+            other => {
+                if let Some((name, Err(why))) = other {
+                    self.library_notice(
+                        Severity::Warning,
+                        format!("{why:#}: a new capture of {name}'s subject starts from the rig's current settings."),
+                    );
+                }
+                // A new stack starts from a clean plan, not the last
+                // capture's review and stages (owner feedback, 2026-11-23).
+                // "Shoot again" keeps the step calibration.
+                self.capture.new_capture(from_stack.is_some());
+                // Plan S1: the subject's last outline, from its newest capture.
+                let outline = subject.and_then(|id| {
+                    self.catalog
+                        .stacks_of(id)
+                        .iter()
+                        .rev()
+                        .filter_map(|stack| self.catalog.node(*stack)?.stack.as_ref())
+                        .find_map(|draft| last_outline(&draft.source))
+                });
+                self.capture.set_pending_subject(outline);
+            }
+        }
         match subject {
             Some(id) => self.capture.set_plan_subject(id, &subject_name),
             // A new subject: the plan asks for its name.
