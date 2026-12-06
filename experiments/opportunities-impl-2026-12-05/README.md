@@ -385,6 +385,24 @@ byte-freeze test passes (`the_frozen_renders_still_produce_their_recorded_bytes`
 desktop tests pass. The 16 photographs already in the library are uncompressed; recompressing them
 is the owner's call (about 2 to 4 GB).
 
+## E16: halos at bright edges on the black ground (looked at; nothing to fix on this subject)
+
+The decision record holds a long halo history (SYNTHESIS facts 1145-1406, 1703-1705, 1778,
+1841-1901, 1984-1985; disciplines 572, 625, 626, 638): a halo remedy is judged on a picture and on
+a control with no defect, never on the metric that names it, and the one shipped correction
+(`STREHL_FIX_HALO`) stays off because it erases real detail. The glow beside bright edges was
+reduced in November by pooled evidence with ratio 2 (bug-4, 8 px out: 195 -> 100 against 52 in the
+frame focused there), so a residual of about twice the in-focus frame remains, which is where E16's
+"weakly supported nearer pick" would act.
+
+Looked first ([analysis/edge-crops.py](analysis/edge-crops.py)): the four brightest edges against
+dark ground in the owner's latest library render (`strehl-1796517716087-30520-0`, 320 px native
+crops at x,y 2134,2588; 3723,990; 4424,2052; 5502,1298), at the file's own values and with linear
+values times 6. At 1:1 none shows a halo. Times 6, the elytron rim (3723,990) carries a faint brown
+haze 20-40 px wide and the bristles (2134,2588) soft glows, below what the ground key leaves visible,
+and part of it may be real defocused structure (OBSERVED). With no visible defect to remove on this
+subject, E16 is not built; a subject with a visible rim at 1:1 is the precondition.
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane
