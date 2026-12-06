@@ -338,6 +338,25 @@ against the first pass's 0.539 px; not kept; the second pass's map moved no fram
 kept tiles change and the census is equal: drop) is met. Kept as a default-off switch with this
 in its documentation; it costs nothing when off and declines itself where no frame moved a cell.
 
+## E11: the device self-test covers the device finish; the restoration's fallback is said
+
+The cached self-test (`strehl-gpu/src/selftest.rs`) compared the fold's accumulators and a CPU
+collapse of them, so the device finish the default four-shot render runs (`resolve`, the expand
+and clamp kernels, the null-window remainder) was covered only by `#[ignore]` tests. It now also
+runs `compare_finish` (12 planes, 257 x 190, 6 bands, 7 frames): the device's `finish_planes`
+against `finish_with_report`, bit for bit, with the ensemble report and the averaged fraction. The
+verdict file is renamed `selftest2-<key>.ok`, so a device that passed the old scope is tested again
+once. VERIFIED: all 15 ignored device tests of `strehl-gpu` pass on this host (release); the
+self-test passes; mutation `o = sel + 0.5` in `resolve` (fold.wgsl) makes it fail with "12 planes
+257x190: the device finish's planes differ from the CPU's" (exit 101), and restoring the line
+passes again (the old self-test could not see this kernel). Cost: once per adapter, driver and
+shader; the self-test binary's run went 2.66 -> 2.67 s including device start.
+
+The restoration's device convolution fell back to the CPU without a line
+(`optical-restore.rs` `convolve`); it now says once per process why the CPU convolves (the same
+bits, slower). Not done from the review's list: an out-of-memory scope on the first allocations
+and the raw/colour buffers in `device_bytes`.
+
 ## F1, F2: two host defects (c90626ba0, on the Pi since 2026-12-05 19:12)
 
 - **F1.** A positions run with a shutter per position and error correction on retook a plane

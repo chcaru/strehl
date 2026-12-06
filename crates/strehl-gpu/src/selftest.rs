@@ -3,7 +3,9 @@
 //! `BandMerge`, every accumulator and the collapsed output compared bit for
 //! bit, four and twelve planes, two chunks each. What it guards against is a
 //! driver or device whose arithmetic differs from the CPU's (flushed
-//! subnormals, a fused multiply-add, an inexact division); the fold's other
+//! subnormals, a fused multiply-add, an inexact division). Since survey 2's
+//! E11 it also runs the device finish (the collapse the default four-shot
+//! render does on the device) against `finish_with_report`. The fold's other
 //! kernels are covered by the device tests of this crate.
 //!
 //! The verdict is kept beside the pipeline cache, keyed by adapter, driver
@@ -135,10 +137,76 @@ fn compare(planes: usize, w: usize, h: usize, bands: usize, frames: usize) -> Re
     Ok(())
 }
 
-/// The verdict file for this adapter, driver and shader under `dir`.
+/// The device finish (survey 2, E11): a fold of `frames` frames, then the
+/// device's collapse of it (`finish_chunk_partial`, the null-window
+/// remainder, `finish_planes`) against the CPU's `finish_with_report`: the
+/// finished planes bit for bit, the ensemble report and the averaged
+/// fraction. The default four-shot render finishes on the device.
+fn compare_finish(
+    planes: usize,
+    w: usize,
+    h: usize,
+    bands: usize,
+    frames: usize,
+) -> Result<(), String> {
+    let cfg = MergeConfig {
+        bands,
+        ..Default::default()
+    };
+    let sizes = level_sizes(w, h, cfg.bands);
+    let mut rng = Rng(0x5EED_F1A1_2026_1206 ^ (w * 31 + planes) as u64);
+    let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
+    let mut cpu = BandMerge::new(w, h, planes, cfg);
+    let mut counter = BandMerge::new(w, h, planes, cfg);
+    let mut gpu = GpuFold::new(&counter)?;
+    counter.release_external_totals();
+    let mut fws = FrameWorkspace::new(&sizes, planes);
+    for f in 0..frames {
+        let data = frame_of(planes, w, h, f, &mut rng);
+        let luma: Vec<f32> = data[1]
+            .iter()
+            .zip(&data[2])
+            .map(|(a, b)| 0.5 * (a + b))
+            .collect();
+        let var: Vec<f32> = luma.iter().map(|l| 0.3 * l.max(0.0) + 7.0).collect();
+        let refs: Vec<&[f32]> = data.iter().map(Vec::as_slice).collect();
+        fws.next_frame();
+        cpu.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
+        gpu.add_frame(&mut counter, &refs, &var, Some(&beta));
+    }
+    let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true);
+    gpu.finish_chunk_partial(&mut m);
+    m.absorb_external_remainder(&counter, &gpu.null_levels(), true);
+    let plan = m.finish_plan();
+    let device = gpu
+        .finish_planes(&plan)
+        .map_err(|e| format!("the device finish failed: {e}"))?;
+    let mut ws = Workspace::new(&sizes);
+    let (host, report) = cpu.clone().finish_with_report(&mut ws);
+    if bits(&host) != bits(&device) {
+        return Err(format!(
+            "{planes} planes {w}x{h}: the device finish's planes differ from the CPU's"
+        ));
+    }
+    if report != plan.report {
+        return Err(format!(
+            "{planes} planes {w}x{h}: the device finish's ensemble report differs"
+        ));
+    }
+    if cpu.averaged_fraction() != m.averaged_fraction() {
+        return Err(format!(
+            "{planes} planes {w}x{h}: the device finish's averaged fraction differs"
+        ));
+    }
+    Ok(())
+}
+
+/// The verdict file for this adapter, driver and shader under `dir`. The
+/// `2` is the test's scope: a device that passed the fold alone is tested
+/// again for the device finish.
 fn verdict_file(dir: &Path) -> Option<PathBuf> {
     let key = crate::context::self_test_key()?;
-    Some(dir.join(format!("selftest-{key}.ok")))
+    Some(dir.join(format!("selftest2-{key}.ok")))
 }
 
 /// Whether the device folds exactly as the CPU does, tested now or recorded
@@ -152,6 +220,7 @@ pub fn self_test(dir: Option<&Path>) -> Result<(), String> {
     }
     compare(4, 193, 131, 5, 4)?;
     compare(12, 97, 71, 4, 3)?;
+    compare_finish(12, 257, 190, 6, 7)?;
     if let Some(f) = file {
         if let Some(parent) = f.parent() {
             let _ = std::fs::create_dir_all(parent);

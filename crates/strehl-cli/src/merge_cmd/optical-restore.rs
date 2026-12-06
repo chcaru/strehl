@@ -1107,7 +1107,7 @@ fn convolve(src: &[f32], w: usize, h: usize, k: &core::Kernel) -> Result<Vec<f32
     #[cfg(feature = "gpu")]
     if !restore_device_off_from(super::env_switch(RESTORE_DEVICE_ENV)?.as_deref())?
         && std::env::var(super::GPU_FOLD_ENV).map_or(true, |v| v.trim() != "off")
-        && let Ok(out) = strehl_gpu::convolve(src, w, h, k.radius, &k.taps)
+        && let Some(out) = device_or_say(strehl_gpu::convolve(src, w, h, k.radius, &k.taps))
     {
         if std::env::var(RESTORE_CHECK_ENV).is_ok_and(|v| v.trim() == "1") {
             let cpu = core::convolve(src, w, h, k);
@@ -1124,6 +1124,25 @@ fn convolve(src: &[f32], w: usize, h: usize, k: &core::Kernel) -> Result<Vec<f32
         return Ok(out);
     }
     Ok(core::convolve(src, w, h, k))
+}
+
+/// The device's result, or `None` after saying why the CPU runs instead
+/// (once a process; survey 2, E11: the fallback was silent). The CPU gives
+/// the same bits, so only the time differs.
+#[cfg(feature = "gpu")]
+fn device_or_say<T, E: std::fmt::Display>(result: std::result::Result<T, E>) -> Option<T> {
+    static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    match result {
+        Ok(v) => Some(v),
+        Err(e) => {
+            if !SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                eprintln!(
+                    "optical restore : the device convolution failed ({e}); the CPU convolves instead (the same bits, slower)"
+                );
+            }
+            None
+        }
+    }
 }
 
 /// [`RESTORE_DEVICE_ENV`] keeps the convolutions on the CPU: `off` does;
@@ -2111,6 +2130,19 @@ mod tests {
             capped_mask(&[&many], 500.0).is_none(),
             "a tile full of glints is refused"
         );
+    }
+
+    /// E11: a failed device convolution hands over to the CPU (said once a
+    /// process in the log); a result is passed through.
+    #[cfg(feature = "gpu")]
+    #[test]
+    fn a_failed_device_convolution_hands_over_to_the_cpu() {
+        assert_eq!(
+            device_or_say::<_, String>(Ok(vec![1.0f32])),
+            Some(vec![1.0])
+        );
+        assert_eq!(device_or_say::<Vec<f32>, _>(Err("no adapter")), None);
+        assert_eq!(device_or_say::<Vec<f32>, _>(Err("again")), None);
     }
 
     #[test]

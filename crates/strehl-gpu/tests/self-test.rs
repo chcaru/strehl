@@ -11,7 +11,7 @@ fn the_self_test_passes_and_is_recorded() {
     let recorded: Vec<_> = std::fs::read_dir(&dir)
         .expect("verdict directory")
         .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with("selftest-"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with("selftest2-"))
         .collect();
     assert_eq!(recorded.len(), 1, "one verdict for this adapter and shader");
     strehl_gpu::self_test(Some(&dir)).expect("the recorded verdict");
