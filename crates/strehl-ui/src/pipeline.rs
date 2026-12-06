@@ -1669,9 +1669,11 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
 /// The engine's reason token (`reason=`, `strehl-cli/src/ui-progress.rs`)
 /// as words, at most 160 characters (X58). A token with `%` escapes is
 /// exact: `-` was a space, `%2D` a minus. An older engine's token wrote `-`
-/// for both, and `_` for brackets and the like: there a `-` before a digit
-/// that follows `-`, `_`, `(` or the start reads as a minus sign; the `_`
-/// cannot be recovered.
+/// for both, and `_` for brackets and the like. There a `-` before a digit
+/// that follows `-`, `_`, `(` or the start reads as a minus sign, and an `_`
+/// opening a number after a space, paired with one closing a number before
+/// a space, `,` or `)`, reads as the `[` and `]` of a printed list; any
+/// other `_` stays.
 pub(crate) fn reason_words(token: &str) -> String {
     let words = if token.contains('%') {
         let mut bytes = Vec::with_capacity(token.len());
@@ -1696,14 +1698,42 @@ pub(crate) fn reason_words(token: &str) -> String {
         String::from_utf8_lossy(&bytes).into_owned()
     } else {
         let chars: Vec<char> = token.chars().collect();
-        chars
-            .iter()
-            .enumerate()
-            .map(|(i, &c)| {
-                let minus = c == '-'
+        let minus: Vec<bool> = (0..chars.len())
+            .map(|i| {
+                chars[i] == '-'
                     && chars.get(i + 1).is_some_and(char::is_ascii_digit)
-                    && (i == 0 || matches!(chars[i - 1], '-' | '_' | '('));
-                if c == '-' && !minus { ' ' } else { c }
+                    && (i == 0 || matches!(chars[i - 1], '-' | '_' | '('))
+            })
+            .collect();
+        let space = |j: usize| chars[j] == '-' && !minus[j];
+        let opens = |i: usize| {
+            (i == 0 || space(i - 1) || chars[i - 1] == '(')
+                && (chars
+                    .get(i + 1)
+                    .is_some_and(|c| c.is_ascii_digit() || *c == '(')
+                    || minus.get(i + 1).copied().unwrap_or(false))
+        };
+        let closes = |i: usize| {
+            i > 0
+                && (chars[i - 1].is_ascii_digit() || chars[i - 1] == ')')
+                && (i + 1 == chars.len() || space(i + 1) || matches!(chars[i + 1], ',' | ')'))
+        };
+        // Brackets only as a pair: a lone `_` after a number may have been
+        // a `%` or a unit.
+        let mut bracket = vec![None; chars.len()];
+        let mut open = None;
+        for i in (0..chars.len()).filter(|&i| chars[i] == '_') {
+            if open.is_some() && closes(i) {
+                bracket[open.take().unwrap()] = Some('[');
+                bracket[i] = Some(']');
+            } else {
+                open = opens(i).then_some(i);
+            }
+        }
+        (0..chars.len())
+            .map(|i| match chars[i] {
+                '-' if !minus[i] => ' ',
+                c => bracket[i].unwrap_or(c),
             })
             .collect()
     };
@@ -1817,8 +1847,15 @@ mod tests {
         assert_eq!(
             reason_words(old),
             "its shift against the base group is unmeasurable (structure 0.00, offset (0, 0), \
-             remainder _-1.81, -4.47_ px, flux ratio 1.031)"
+             remainder [-1.81, -4.47] px, flux ratio 1.031)"
         );
+        // Other underscores in an old token stay.
+        assert_eq!(
+            reason_words("ratio-50_-of-max_size"),
+            "ratio 50_ of max_size"
+        );
+        assert_eq!(reason_words("at-_3,-4_-and-_5_"), "at [3, 4] and [5]");
+        assert_eq!(reason_words("a-_b_-c"), "a _b_ c");
         assert_eq!(reason_words("-2.5-stops-under"), "-2.5 stops under");
         assert_eq!(reason_words("by-1.5-px"), "by 1.5 px");
         let mut progress = PipelineProgress::default();
