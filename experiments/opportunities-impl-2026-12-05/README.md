@@ -210,6 +210,32 @@ attribution in their `why`. The four new fold switches joined `RENDER_ENV`. Eigh
 library tests fail on this host because they need a harness environment (`STREHL_GREEN_PROBE_OUTPUT`,
 `STREHL_DEFECT=off`). They are independent of this round.
 
+## C16: `strehl run-report <capture> [--groups <journal>] [--json <file>]`
+
+One row per buffered group joined from `events.jsonl`: plane, tier, shutter, target, seconds from
+the run's start, the focus move's time, the camera's group time, members, the retake number and
+reason the journal announced before it, and its fate. **Kept** means the last complete group of its
+plane and tier, which is what the render folds; earlier ones are **superseded**. With `--groups`,
+each row also gets its members' largest distance from the tier's mean placement, read from the
+group journal. A summary follows: groups per tier, kept, retakes by kind (the reason's words, its
+numbers dropped), median camera time, error correction and the camera's power age (B1). It only
+reads. VERIFIED on three captures: green-and-gold (203 groups, all kept; placements 0.05-0.12 px);
+stack-1795947971615-23060 (324 groups, 55.6 min); stack-1795300522964-6430 (260 groups, 49 retakes:
+2 for witness-pair misregistration, 47 for local tile disagreement; 211 kept, as its 211 planes).
+Older journals do not record the exposure in `capture_buffered`; their shutter column reads `-`.
+
+## C17: a temperature in the A7CR's maker note (not found)
+
+ExifTool (run as a program; no source read) names no temperature for the ILCE-7CR. I restored
+member 1 of 12 groups across a 55-minute capture from their archives and dumped every undecoded
+Sony 0x94xx byte. Many bytes trend with time, and most are counters. The test that separates a
+temperature from a counter is that a temperature falls while the camera is off. So the same bytes
+were read at the first and last frame of eight captures over eleven days. `Tag940e` 0x0b6b is the
+best candidate: 56 on a cold morning, 88 -> 93 through a long capture. But it sits in a table
+repeated every 0x34 bytes, and the same slot read 71 at six frames over 3.3 hours. A fixed offset
+is therefore not the current reading (UNVERIFIED which record is the latest). I13's hot-site
+thermometer remains the way to read sensor warmth from the frames.
+
 C13 was found mostly present: every group reply already carries the camera's member timeline
 (`progress`: member counter and buffer state against seconds from the group's start, at the
 bridge's polling interval) and the journal keeps it under `capture_buffered`; only an absolute

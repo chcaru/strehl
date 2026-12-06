@@ -222,6 +222,10 @@ enum Command {
     /// highlight census and the exposure advice's numbers (plan X1/X2).
     Survey(survey_cmd::SurveyArgs),
 
+    /// One row per group of a capture: focus, exposure, timing, retakes and
+    /// which group the render keeps, joined from the journal (survey C16).
+    RunReport(run_report_cmd::RunReportArgs),
+
     /// Store a finished capture in the calibrated format: every sample kept
     /// to within half a step of the noise, the camera's full-size JPEG
     /// dropped. Not lossless; nothing is written without --apply.
@@ -1121,6 +1125,9 @@ pub mod subject_use;
 // Plan X1 (2026-11-24): one Calibrate survey feeds every calibration.
 #[path = "survey-cmd.rs"]
 pub mod survey_cmd;
+// Survey 2026-12-05 C16: a capture's groups in one table.
+#[path = "run-report-cmd.rs"]
+pub mod run_report_cmd;
 
 pub fn default_cache_root() -> PathBuf {
     align_cmd::default_cache_root()
@@ -1203,6 +1210,7 @@ where
         Command::FocusStep(args) => focus_step_cmd::run(&args),
         Command::Subject(args) => subject_cmd::run(&args),
         Command::Survey(args) => survey_cmd::run(&args),
+        Command::RunReport(args) => run_report_cmd::run(&args),
         Command::Compact(args) => compact_cmd::run(&args),
         Command::Follow(args) => follow_cmd::run(&args),
         Command::Focus { action } => match action {

@@ -1217,6 +1217,29 @@ fn member_placements(c: &GroupCheck) -> Option<[[f64; 2]; 4]> {
     })
 }
 
+/// Every current-version record of a group journal, as member 1's SHA-256
+/// to the group's usable member placements ([`member_placements`]): what
+/// `strehl run-report --groups` reads.
+pub(crate) fn journal_placements(path: &Path) -> Result<HashMap<String, [[f64; 2]; 4]>> {
+    let text = std::fs::read_to_string(path).with_context(|| format!("{}", path.display()))?;
+    let mut out = HashMap::new();
+    for line in text.lines() {
+        let Ok(v) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        if v["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION)) {
+            continue;
+        }
+        let (Some(sha), Some(m)) = (v["sha256"][0].as_str(), measurement_from_json(&v["m"])) else {
+            continue;
+        };
+        if let Some(p) = member_placements(&m.check) {
+            out.insert(sha.to_string(), p);
+        }
+    }
+    Ok(out)
+}
+
 /// RMS across and down of members 2-4's placements about each member's mean
 /// over the groups: the motion between a group's exposures, the actuator's
 /// constant offsets removed. `None` under [`STILLNESS_MIN_GROUPS`] groups.
