@@ -138,10 +138,13 @@ impl AccumulatorObservation<'_> {
                 }
             }
         };
-        if self.merge.planes >= 3 {
-            0.5 * (resolve(1) + resolve(2))
+        // Green: a lifted merge's `LL` (the mean of green's four sites), else
+        // the mean of the two CFA greens (`BandMerge::green_view_planes`).
+        let view = self.merge.green_view_planes();
+        if view.len() == 2 {
+            0.5 * (resolve(view.start) + resolve(view.start + 1))
         } else {
-            resolve(0)
+            resolve(view.start)
         }
     }
 }
@@ -183,6 +186,10 @@ impl BandMerge {
         assert_eq!(
             self.cfg.select, other.cfg.select,
             "cannot observe different selection modes"
+        );
+        assert_eq!(
+            self.site_lift, other.site_lift,
+            "cannot observe different site lifts"
         );
         assert_eq!(
             self.cfg.admission, other.cfg.admission,

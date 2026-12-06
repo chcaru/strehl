@@ -695,6 +695,225 @@ impl Pyramid {
             reduce(&lo[k - 1], self.sizes[k - 1], &mut hi[0], &mut ws.scratch);
         }
     }
+
+    /// [`Self::build`] for a source a caller already wrote into level 0
+    /// ([`Self::level_mut`]`(0)`): the same operators in the same order, so
+    /// the same bits, without a separate source plane. Level 0 becomes
+    /// `source - expand(level 1)` in place, which is the expression `build`
+    /// stores (see `expand_subtract`).
+    pub fn build_in_place(&mut self, ws: &mut Workspace) {
+        let n = self.levels();
+        for k in 1..n {
+            let (lo, hi) = self.data.split_at_mut(k);
+            reduce(&lo[k - 1], self.sizes[k - 1], &mut hi[0], &mut ws.scratch);
+        }
+        for k in 0..n.saturating_sub(1) {
+            let (lo, hi) = self.data.split_at_mut(k + 1);
+            expand_subtract(
+                &hi[0],
+                self.sizes[k + 1],
+                None,
+                &mut lo[k],
+                self.sizes[k],
+                &mut ws.scratch,
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// site lift
+// ---------------------------------------------------------------------------
+
+/// The twelve-plane (colour-carry) merge's slots of one colour's four
+/// photosites, in site order `(0,0), (1,0), (0,1), (1,1)`: red, green, blue.
+///
+/// The plane order is the CLI's `BAND_PLANE_OFFSETS` followed by its
+/// `CARRIED_SITES`; a test there derives this table from those constants.
+/// While a merge lifts, a colour's slots hold `LL, LH, HL, HH` in this order
+/// (green's `LL` is slot 4). See `docs/proposals/2026-12-site-lift-fold-spec.md`.
+pub const SITE_LIFT_SLOTS: [[usize; 4]; 3] = [[0, 6, 8, 10], [4, 1, 2, 11], [5, 7, 9, 3]];
+
+/// The plane count of a merge the site lift applies to.
+pub const SITE_LIFT_PLANES: usize = 12;
+
+/// Environment switch for the site lift: `on` or `off`.
+///
+/// A twelve-plane merge folds each colour's four site planes, which are one
+/// image sampled half a photosite either side of the quad centre, under one
+/// weight map. Folded as they are, the merged site-to-site differences miss
+/// the change of the weights over that half photosite, which leaves a
+/// period-2 pattern where the fold hands over between frames across a steep
+/// ramp (the four-shot zipper). With the lift, each colour is folded as its
+/// quad mean and three details from which the mean's own gradient has been
+/// taken out, and the prediction is put back from the merged mean after the
+/// collapse. Weights, election and hull bounds do not change.
+///
+/// Unset is off. Any other value is refused, for [`HULL_ENV`]'s reason.
+pub const SITE_LIFT_ENV: &str = "STREHL_SITE_LIFT";
+
+/// Whether twelve-plane merges lift their site planes, honouring
+/// [`SITE_LIFT_ENV`].
+#[must_use]
+pub fn site_lift_default() -> bool {
+    static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CACHED.get_or_init(|| {
+        site_lift_from(std::env::var(SITE_LIFT_ENV)).unwrap_or_else(|e| panic!("{e}"))
+    })
+}
+
+fn site_lift_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match var {
+        Err(_) => Ok(false),
+        Ok(raw) => match raw.trim() {
+            "on" => Ok(true),
+            "off" => Ok(false),
+            other => Err(format!("{SITE_LIFT_ENV}={other:?} is not one of on, off")),
+        },
+    }
+}
+
+/// How a merge treats its site planes. `BasisOnly` (tests) changes the basis
+/// without the prediction: the causal placebo, which must equal `Off`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Lift {
+    Off,
+    On,
+    #[cfg(test)]
+    BasisOnly,
+}
+
+/// One quad's four site values as their mean and three details. Every
+/// constant is a power of two, so the result depends only on the order of
+/// the additions; the GPU kernel `site_haar` keeps the same order.
+#[inline]
+fn site_haar(a: f32, b: f32, c: f32, d: f32) -> [f32; 4] {
+    [
+        0.25 * (((a + b) + c) + d),
+        0.25 * (((b + d) - a) - c),
+        0.25 * (((c + d) - a) - b),
+        0.25 * (((a + d) - b) - c),
+    ]
+}
+
+/// The inverse of [`site_haar`].
+#[inline]
+fn site_unhaar(ll: f32, lh: f32, hl: f32, hh: f32) -> [f32; 4] {
+    [
+        ((ll - lh) - hl) + hh,
+        ((ll + lh) - hl) - hh,
+        ((ll - lh) + hl) - hh,
+        ((ll + lh) + hl) + hh,
+    ]
+}
+
+/// Take out of (`restore` false) or put back into (`restore` true) the
+/// details the part a smooth `ll` predicts: a quarter of its central gradient
+/// for `lh` and `hl`, a sixty-fourth of its mixed second difference for `hh`.
+/// Quad indices, edges replicated. `x * 0.015625` is `x / 64` exactly.
+fn site_predict(
+    ll: &[f32],
+    lh: &mut [f32],
+    hl: &mut [f32],
+    hh: &mut [f32],
+    w: usize,
+    h: usize,
+    restore: bool,
+) {
+    lh.par_chunks_mut(w)
+        .zip(hl.par_chunks_mut(w))
+        .zip(hh.par_chunks_mut(w))
+        .enumerate()
+        .for_each(|(y, ((lh, hl), hh))| {
+            let row = |r: usize| &ll[r * w..][..w];
+            let (up, mid, down) = (row(y.saturating_sub(1)), row(y), row((y + 1).min(h - 1)));
+            for x in 0..w {
+                let (xm, xp) = (x.saturating_sub(1), (x + 1).min(w - 1));
+                let gx = 0.5 * (mid[xp] - mid[xm]);
+                let gy = 0.5 * (down[x] - up[x]);
+                let gxy = ((down[xp] - down[xm]) - up[xp]) + up[xm];
+                let (px, py, pxy) = (0.25 * gx, 0.25 * gy, gxy * 0.015625);
+                if restore {
+                    lh[x] += px;
+                    hl[x] += py;
+                    hh[x] += pxy;
+                } else {
+                    lh[x] -= px;
+                    hl[x] -= py;
+                    hh[x] -= pxy;
+                }
+            }
+        });
+}
+
+/// The site lift's forward step for one colour: `src` holds the colour's
+/// planes at sites `(0,0), (1,0), (0,1), (1,1)` (level-0, `w x h` quads),
+/// `dst` receives `LL, LH, HL, HH` with the prediction taken out.
+pub fn site_lift_forward(src: [&[f32]; 4], dst: [&mut [f32]; 4], w: usize, h: usize) {
+    site_lift_forward_with(src, dst, w, h, true);
+}
+
+fn site_lift_forward_with(
+    src: [&[f32]; 4],
+    dst: [&mut [f32]; 4],
+    w: usize,
+    h: usize,
+    predict: bool,
+) {
+    let n = w * h;
+    assert!(
+        src.iter().all(|p| p.len() == n),
+        "site lift: a source is not {w} x {h}"
+    );
+    assert!(
+        dst.iter().all(|p| p.len() == n),
+        "site lift: a destination is not {w} x {h}"
+    );
+    let [a, b, c, d] = src;
+    let [ll, lh, hl, hh] = dst;
+    ll.par_chunks_mut(w)
+        .zip(lh.par_chunks_mut(w))
+        .zip(hl.par_chunks_mut(w))
+        .zip(hh.par_chunks_mut(w))
+        .enumerate()
+        .for_each(|(y, (((ll, lh), hl), hh))| {
+            let i0 = y * w;
+            for x in 0..w {
+                let i = i0 + x;
+                [ll[x], lh[x], hl[x], hh[x]] = site_haar(a[i], b[i], c[i], d[i]);
+            }
+        });
+    if predict {
+        site_predict(ll, lh, hl, hh, w, h, false);
+    }
+}
+
+/// The site lift's inverse for one colour, in place: `planes` hold the merged
+/// `LL, LH, HL, HH` and receive the sites `(0,0), (1,0), (0,1), (1,1)`, with
+/// the prediction put back from the merged `LL`.
+pub fn site_lift_inverse(planes: [&mut [f32]; 4], w: usize, h: usize) {
+    site_lift_inverse_with(planes, w, h, true);
+}
+
+fn site_lift_inverse_with(planes: [&mut [f32]; 4], w: usize, h: usize, predict: bool) {
+    let n = w * h;
+    assert!(
+        planes.iter().all(|p| p.len() == n),
+        "site lift: a plane is not {w} x {h}"
+    );
+    let [ll, lh, hl, hh] = planes;
+    if predict {
+        site_predict(ll, lh, hl, hh, w, h, true);
+    }
+    ll.par_chunks_mut(w)
+        .zip(lh.par_chunks_mut(w))
+        .zip(hl.par_chunks_mut(w))
+        .zip(hh.par_chunks_mut(w))
+        .for_each(|(((a, b), c), d)| {
+            for x in 0..a.len() {
+                [a[x], b[x], c[x], d[x]] = site_unhaar(a[x], b[x], c[x], d[x]);
+            }
+        });
 }
 
 #[cfg(test)]
@@ -1147,6 +1366,7 @@ pub fn check_environment() -> Result<(), String> {
     weight_dump_from(var(WEIGHT_DUMP_ENV))?;
     mean_coarse_from(var(MEAN_COARSE_ENV))?;
     hull_from(var(HULL_ENV))?;
+    site_lift_from(var(SITE_LIFT_ENV))?;
     significance_scale_from(var(SIGNIFICANCE_ENV))?;
     null_quantiles_from(var(ENSEMBLE_Q_ENV))?;
     pooled_evidence_ratio_from(var(POOLED_EVIDENCE_RATIO_ENV))?;
@@ -1933,6 +2153,9 @@ pub struct BandMerge {
     /// [`Self::set_guide`]; under it `den` sums `t^2`, so the output is the
     /// matched filter `sum(t L) / sum(t^2)`.
     guide: Option<(std::sync::Arc<DepthGuide>, f32)>,
+    /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
+    /// at construction ([`Self::site_lift`]), read by every executor.
+    site_lift: Lift,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2245,8 +2468,75 @@ impl BandMerge {
             released,
             device_finish: false,
             guide: None,
+            site_lift: Self::site_lift_for(planes, cfg),
             sizes,
         }
+    }
+
+    /// The site lift a new merge of this shape runs: on for twelve planes
+    /// when [`SITE_LIFT_ENV`] asks for it and the configuration is the
+    /// default route ([`Self::config_refusal`]: the per-level hull's bounds
+    /// are per slot and level, which a lifted fold cannot honour, and the
+    /// research features read the planes' pyramids).
+    fn site_lift_for(planes: usize, cfg: MergeConfig) -> Lift {
+        Self::site_lift_decision(
+            planes,
+            cfg,
+            planes == SITE_LIFT_PLANES && site_lift_default(),
+        )
+    }
+
+    /// [`Self::site_lift_for`] with the switch given.
+    fn site_lift_decision(planes: usize, cfg: MergeConfig, switch: bool) -> Lift {
+        if planes != SITE_LIFT_PLANES || !switch {
+            return Lift::Off;
+        }
+        match Self::config_refusal(cfg) {
+            None => Lift::On,
+            Some(why) => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| {
+                    eprintln!("{SITE_LIFT_ENV}=on: the site lift is off for this merge ({why})");
+                });
+                Lift::Off
+            }
+        }
+    }
+
+    /// Whether this merge folds its site planes lifted (see [`SITE_LIFT_ENV`]
+    /// and [`SITE_LIFT_SLOTS`]). An external executor must do the same.
+    pub fn site_lift(&self) -> bool {
+        self.site_lift != Lift::Off
+    }
+
+    /// This merge with the site lift set explicitly, whatever
+    /// [`SITE_LIFT_ENV`] says: for tests and controls. Panics unless the
+    /// merge has twelve planes and has folded nothing, or when asked to lift
+    /// a configuration [`Self::config_refusal`] refuses.
+    #[must_use]
+    pub fn with_site_lift(mut self, on: bool) -> Self {
+        assert_eq!(
+            self.planes, SITE_LIFT_PLANES,
+            "the site lift needs twelve planes"
+        );
+        assert_eq!(
+            self.frames, 0,
+            "the site lift is set before the first frame"
+        );
+        assert!(
+            !on || Self::config_refusal(self.cfg).is_none(),
+            "the site lift needs the default route"
+        );
+        self.site_lift = if on { Lift::On } else { Lift::Off };
+        self
+    }
+
+    /// The placebo: the change of basis without the prediction.
+    #[cfg(test)]
+    fn with_site_basis_only(mut self) -> Self {
+        self = self.with_site_lift(true);
+        self.site_lift = Lift::BasisOnly;
+        self
     }
 
     pub fn sizes(&self) -> &[LevelSize] {
@@ -2714,6 +3004,10 @@ impl BandMerge {
             "cannot absorb into released totals"
         );
         assert_eq!(
+            self.site_lift, other.site_lift,
+            "cannot absorb a merge with a different site lift"
+        );
+        assert_eq!(
             (
                 &self.sizes,
                 self.planes,
@@ -2813,8 +3107,9 @@ impl BandMerge {
             }
         }
         if green_view {
+            let view = merge.green_view_planes();
             for (k, size) in sizes.iter().enumerate() {
-                for c in Self::green_view_planes(planes) {
+                for c in view.clone() {
                     merge.num[k * planes + c] = filled(size.pixels(), 0.0);
                     merge.usum[k * planes + c] = filled(size.pixels(), 0.0);
                 }
@@ -2823,9 +3118,17 @@ impl BandMerge {
         merge
     }
 
-    /// The planes the accumulator view resolves (`pyramid-observer.rs`).
-    fn green_view_planes(planes: usize) -> std::ops::Range<usize> {
-        if planes >= 3 { 1..3 } else { 0..1 }
+    /// The planes the accumulator view resolves (`pyramid-observer.rs`):
+    /// green's two CFA sites, averaged; for a lifted merge green's `LL`
+    /// alone (slot 4, the mean of its four sites), because slots 1 and 2
+    /// then hold its details.
+    pub fn green_view_planes(&self) -> std::ops::Range<usize> {
+        let green_ll = SITE_LIFT_SLOTS[1][0];
+        match (self.planes, self.site_lift()) {
+            (_, true) => green_ll..green_ll + 1,
+            (3.., false) => 1..3,
+            _ => 0..1,
+        }
     }
 
     /// [`Self::absorb`] for two [`Self::new_device_finish`] merges: the
@@ -2857,6 +3160,10 @@ impl BandMerge {
             self.cfg.select,
             SelectMode::SoftPower,
             "a device finish is soft-power"
+        );
+        assert_eq!(
+            self.site_lift, other.site_lift,
+            "cannot absorb a merge with a different site lift"
         );
         // `absorb`'s soft-power additions, for the totals held here.
         let add = |dst: &mut [f32], src: &[f32]| {
@@ -3727,7 +4034,7 @@ impl BandMerge {
     /// not: `ws.plane` holds them for the whole frame and is built once, on the
     /// first level touched.
     fn accumulate_level(&mut self, k: usize, planes: &[&[f32]], cache: &mut PlaneCache, w: &[f32]) {
-        cache.ensure(planes, &self.sizes);
+        cache.ensure(planes, self.site_lift);
         #[cfg(feature = "native-sensor-transfer")]
         native_sensor_transfer::coefficients(k, &cache.pyramids);
         let px = self.sizes[k].pixels();
@@ -3909,6 +4216,10 @@ impl BandMerge {
         assert_eq!(
             self.planes, other.planes,
             "cannot absorb a different plane count"
+        );
+        assert_eq!(
+            self.site_lift, other.site_lift,
+            "cannot absorb a merge with a different site lift"
         );
         assert_eq!(
             self.cfg.admission, other.cfg.admission,
@@ -4303,7 +4614,8 @@ impl BandMerge {
         } = self.finish_plan();
         #[cfg(feature = "native-correction-variance")]
         let mut census = garnet_spatial_trace::start(self);
-        let planes = (0..self.planes)
+        let lift = self.site_lift != Lift::Off;
+        let planes: Vec<Vec<f32>> = (0..self.planes)
             .map(|c| {
                 let mut pyr = Pyramid::zeros(&self.sizes);
                 for k in 0..self.sizes.len() {
@@ -4406,11 +4718,11 @@ impl BandMerge {
                 m194h::pre_hull(self, c, &img);
                 #[cfg(feature = "native-correction-variance")]
                 garnet_spatial_trace::pre_hull(census.as_mut(), self, c, &img);
-                if self.cfg.hull.bounds() {
-                    img.par_iter_mut()
-                        .zip(&self.lo[c])
-                        .zip(&self.hi[c])
-                        .for_each(|((p, l), h)| *p = p.clamp(*l, *h));
+                // A lifted merge clamps below, once its site planes exist
+                // again (the research hooks around here never run lifted:
+                // `config_refusal` turns the lift off when they are built).
+                if self.cfg.hull.bounds() && !lift {
+                    self.clamp_hull(c, &mut img);
                 }
                 #[cfg(feature = "m194h-pedestal-causality")]
                 m194h::post_hull(c, &img);
@@ -4419,7 +4731,47 @@ impl BandMerge {
                 img
             })
             .collect();
+        let mut planes = planes;
+        if lift {
+            self.site_lift_undo(&mut planes);
+            // The hull is a statement about the site planes: their own
+            // bounds, applied to them. Clamping the lifted planes instead
+            // leaves a two-photosite staircase where the clamp is active.
+            if self.cfg.hull.bounds() {
+                for (c, img) in planes.iter_mut().enumerate() {
+                    self.clamp_hull(c, img);
+                }
+            }
+        }
         (planes, report)
+    }
+
+    /// Confine plane `c`'s reconstruction to its input range.
+    fn clamp_hull(&self, c: usize, img: &mut [f32]) {
+        img.par_iter_mut()
+            .zip(&self.lo[c])
+            .zip(&self.hi[c])
+            .for_each(|((p, l), h)| *p = p.clamp(*l, *h));
+    }
+
+    /// Turn a lifted merge's collapsed planes back into site planes (the
+    /// inverse of the fold's forward step; [`SITE_LIFT_SLOTS`]).
+    fn site_lift_undo(&self, planes: &mut [Vec<f32>]) {
+        let LevelSize {
+            width: w,
+            height: h,
+        } = self.sizes[0];
+        for slots in SITE_LIFT_SLOTS {
+            let [a, b, c, d] = planes
+                .get_disjoint_mut(slots)
+                .expect("the site lift's slots are distinct");
+            site_lift_inverse_with(
+                [a, b, c, d].map(Vec::as_mut_slice),
+                w,
+                h,
+                self.site_lift == Lift::On,
+            );
+        }
     }
 
     /// Survey 2026-12-05 E3: the median over level `k`'s coefficients that
@@ -4724,15 +5076,48 @@ impl PlaneCache {
         }
     }
 
-    fn ensure(&mut self, planes: &[&[f32]], _sizes: &[LevelSize]) {
+    fn ensure(&mut self, planes: &[&[f32]], lift: Lift) {
         if self.valid {
             return;
         }
-        self.pyramids
-            .par_iter_mut()
-            .zip(self.ws.par_iter_mut())
-            .zip(planes.par_iter())
-            .for_each(|((p, ws), src)| p.build(src, ws));
+        if lift == Lift::Off {
+            self.pyramids
+                .par_iter_mut()
+                .zip(self.ws.par_iter_mut())
+                .zip(planes.par_iter())
+                .for_each(|((p, ws), src)| p.build(src, ws));
+        } else {
+            // Each colour's lifted planes straight into level 0 of its
+            // slots' pyramids, then those decomposed where they sit: no
+            // per-frame allocation and no copy of the caller's planes, which
+            // the hull still reads as supplied.
+            let LevelSize {
+                width: w,
+                height: h,
+            } = self.pyramids[0].sizes()[0];
+            for slots in SITE_LIFT_SLOTS {
+                let [p0, p1, p2, p3] = self
+                    .pyramids
+                    .get_disjoint_mut(slots)
+                    .expect("the site lift's slots are distinct");
+                site_lift_forward_with(
+                    slots.map(|s| planes[s]),
+                    [
+                        p0.level_mut(0),
+                        p1.level_mut(0),
+                        p2.level_mut(0),
+                        p3.level_mut(0),
+                    ],
+                    w,
+                    h,
+                    lift == Lift::On,
+                );
+            }
+            self.pyramids
+                .par_iter_mut()
+                .zip(self.ws.par_iter_mut())
+                .for_each(|(p, ws)| p.build_in_place(ws));
+        }
         self.valid = true;
     }
 }
@@ -5739,6 +6124,10 @@ mod accumulator_range_bounds {
 }
 
 #[cfg(test)]
+#[path = "pyramid-site-lift-tests.rs"]
+mod site_lift_tests;
+
+#[cfg(test)]
 mod environment_tests {
     use super::*;
     use std::env::VarError;
@@ -5760,6 +6149,9 @@ mod environment_tests {
         assert_eq!(pooled_evidence_from(unset()), Ok(true));
         assert_eq!(ensemble_gate_from(unset()), Ok(true));
         assert_eq!(platform_weight_math_from(unset()), Ok(false));
+        assert_eq!(site_lift_from(unset()), Ok(false));
+        assert_eq!(site_lift_from(set("on")), Ok(true));
+        assert_eq!(site_lift_from(set(" off ")), Ok(false));
         // Every value accepted before resolves as before.
         assert_eq!(weight_dump_from(set(" d/p ")), Ok(Some("d/p".into())));
         assert_eq!(mean_coarse_from(set("16")), Ok(16));
@@ -5790,6 +6182,7 @@ mod environment_tests {
             ),
             (pooled_evidence_from(set("of")).err(), POOLED_EVIDENCE_ENV),
             (ensemble_gate_from(set("yes")).err(), ENSEMBLE_ENV),
+            (site_lift_from(set("1")).err(), SITE_LIFT_ENV),
             (
                 platform_weight_math_from(set("native")).err(),
                 WEIGHT_MATH_ENV,
