@@ -86,6 +86,8 @@ pub(crate) struct StackStation {
     develop_columns: Option<DevelopColumns>,
     develop_anchor: Option<usize>,
     applied_inspection: Option<(Option<usize>, Option<usize>)>,
+    /// The next render folds on the CPU (X2: "Render again on the CPU").
+    pub(crate) cpu_fold_next: bool,
 }
 impl Default for StackStation {
     fn default() -> Self {
@@ -108,6 +110,7 @@ impl Default for StackStation {
             develop_columns: None,
             develop_anchor: None,
             applied_inspection: None,
+            cpu_fold_next: false,
         }
     }
 }
@@ -182,7 +185,16 @@ impl StrehlApp {
     }
 
     pub(super) fn stack_paints_legacy(&self) -> bool {
-        !self.stack_station_view()
+        !self.stack_station_view() && !self.stack_failure_shown()
+    }
+
+    /// X2: a failed render shows why, in the photograph room, until it is
+    /// dismissed; the engine room keeps the process view.
+    pub(crate) fn stack_failure_shown(&self) -> bool {
+        self.job.is_none()
+            && self.progress.stage == Stage::Failed
+            && self.progress.failure.is_some()
+            && self.stack_room() != Room::Engine
     }
 
     pub(super) fn stack_canvas(&mut self, ui: &mut egui::Ui) {
@@ -192,6 +204,9 @@ impl StrehlApp {
             && self.result.is_none()
         {
             self.welcome_workspace(ui);
+        } else if self.stack_failure_shown() {
+            self.process_space.set_instant_inspection(false);
+            self.stack_failure_sheet(ui);
         } else if self.stack_station_view() {
             self.process_space.set_instant_inspection(true);
             self.stack_photograph(ui);
@@ -794,6 +809,15 @@ impl StrehlApp {
             );
             return;
         }
+        if self.replay.is_some() {
+            // X56: a saved render is opening; a re-stack is not what it wants.
+            ui.label(
+                egui::RichText::new("Opening the saved render\u{2026}")
+                    .size(scale::SECONDARY)
+                    .color(t.ink3),
+            );
+            return;
+        }
         let blocker = self.stack_start_blocker();
         let total = self.stack.as_ref().map_or(0, |stack| stack.frames.len());
         let included = self
@@ -810,14 +834,17 @@ impl StrehlApp {
         {
             self.go_station(Station::Develop);
         }
-        let label = if finished {
+        // A saved render that is open (finished, failed or stopped) is never
+        // offered a re-stack as the primary action (X56, X2).
+        let saved = finished || self.expected_run.is_some() || self.progress.stage == Stage::Failed;
+        let label = if saved {
             "Render again".to_owned()
         } else if total > 0 {
             format!("Stack {included} photos")
         } else {
             "Stack".into()
         };
-        let button = if finished {
+        let button = if saved {
             w::Button::new(&label)
         } else {
             w::Button::primary(&label)
@@ -832,6 +859,151 @@ impl StrehlApp {
         {
             self.start_render();
             ui.ctx().request_repaint();
+        }
+    }
+
+    /// X2: what stopped, what is safe, and what can be done. Reads only the
+    /// report taken once from the log; nothing here touches a file.
+    fn stack_failure_sheet(&mut self, ui: &mut egui::Ui) {
+        enum Act {
+            Cpu,
+            Copy,
+            Dismiss,
+        }
+        let t = studio_theme::tokens(ui.ctx());
+        let Some(report) = self.progress.failure.as_deref() else {
+            return;
+        };
+        let canvas = ui.max_rect();
+        let width = (canvas.width() - 96.0).clamp(320.0, 760.0);
+        let area = Rect::from_min_size(
+            egui::pos2(canvas.center().x - width * 0.5, canvas.top() + 48.0),
+            egui::vec2(width, (canvas.height() - 72.0).max(120.0)),
+        );
+        let blocker = self.stack_start_blocker();
+        let can_render = self.stack.is_some() && blocker.is_none();
+        let title = match self.render_label_text() {
+            Some(label) => format!("{label} stopped"),
+            None => "The render stopped".to_owned(),
+        };
+        let mut act = None;
+        let mut child = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(area)
+                .layout(egui::Layout::top_down(egui::Align::Min)),
+        );
+        let ui = &mut child;
+        egui::ScrollArea::vertical()
+            .id_salt("stack-failure")
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                w::caps_colored(ui, &title, scale::CAPS, t.bad);
+                ui.add_space(8.0);
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(&report.words)
+                            .size(scale::STATEMENT)
+                            .color(t.ink),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(14.0);
+                rule(ui, &t);
+                ui.add_space(10.0);
+                w::caps(ui, "What stopped");
+                ui.add_space(6.0);
+                for line in &report.lines {
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(line)
+                                .monospace()
+                                .size(scale::HINT)
+                                .color(t.ink2),
+                        )
+                        .truncate(),
+                    );
+                }
+                if let Some(log) = &report.log {
+                    ui.add_space(4.0);
+                    ui.add(
+                        egui::Label::new(
+                            egui::RichText::new(format!(
+                                "From the end of {}",
+                                crate::display_path::display_path(log)
+                            ))
+                            .size(scale::SECONDARY)
+                            .color(t.ink3),
+                        )
+                        .truncate(),
+                    );
+                }
+                ui.add_space(12.0);
+                rule(ui, &t);
+                ui.add_space(10.0);
+                w::caps(ui, "What is safe");
+                ui.add_space(6.0);
+                let mut safe = "The source photographs are untouched: a render only reads them. \
+                                Earlier renders of this stack are kept; this one saved no photograph."
+                    .to_owned();
+                if report.device {
+                    safe.push_str(
+                        " The graphics card failed, not the stack: the CPU folds the same \
+                         pixels, more slowly.",
+                    );
+                }
+                ui.add(
+                    egui::Label::new(
+                        egui::RichText::new(safe)
+                            .size(scale::BODY)
+                            .color(t.ink2),
+                    )
+                    .wrap(),
+                );
+                ui.add_space(14.0);
+                rule(ui, &t);
+                ui.add_space(12.0);
+                ui.horizontal(|ui| {
+                    if report.device
+                        && ui
+                            .add(w::Button::primary("Render again on the CPU").enabled(can_render))
+                            .on_hover_text(blocker.unwrap_or(
+                                "Stack this again with the same recipe, folded on the CPU \
+                                 (STREHL_GPU_FOLD=off); identical pixels",
+                            ))
+                            .clicked()
+                    {
+                        act = Some(Act::Cpu);
+                    }
+                    if ui
+                        .add(w::Button::new("Copy the report"))
+                        .on_hover_text("The statement, the lines above, the exit and the log's path")
+                        .clicked()
+                    {
+                        act = Some(Act::Copy);
+                    }
+                    if ui
+                        .add(w::Button::quiet("Dismiss"))
+                        .on_hover_text("Close this sheet; the render stays failed in the Library")
+                        .clicked()
+                    {
+                        act = Some(Act::Dismiss);
+                    }
+                });
+            });
+        match act {
+            Some(Act::Cpu) => {
+                self.stack_station.cpu_fold_next = true;
+                self.start_render();
+                ui.ctx().request_repaint();
+            }
+            Some(Act::Copy) => {
+                if let Some(report) = &self.progress.failure {
+                    ui.ctx().copy_text(report.text());
+                    self.status = "Copied the failure report".into();
+                }
+            }
+            Some(Act::Dismiss) => self.progress.failure = None,
+            None => {}
         }
     }
 
@@ -1073,6 +1245,15 @@ impl StrehlApp {
         let p = &self.progress;
         let planes = self.stack_planes();
         let mut checks = Vec::new();
+        if let Some(note) = p.withheld_note() {
+            // X56: a fact, so the rows below that read "not reported" have
+            // their reason.
+            checks.push(StackCheck {
+                title: "Activity",
+                fact: note,
+                mark: None,
+            });
+        }
         let placed = p.placed.or(p.frames_accepted);
         let refused = p.refused.unwrap_or(0);
         checks.push(StackCheck {

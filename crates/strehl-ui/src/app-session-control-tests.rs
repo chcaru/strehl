@@ -244,6 +244,7 @@ fn session_control_restores_ordinary_defaults_and_user_choices_with_identical_co
         app.controls.workers = 3;
         let recipe = history::Recipe::capture(&app.controls);
         let request = |controls: &Controls| jobs::RenderRequest {
+            cpu_fold: false,
             executable: "strehl-test-engine".into(),
             source: root.path().join("source-0"),
             output_parent: root.path().join("outputs"),

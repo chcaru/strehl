@@ -295,3 +295,108 @@ fn a_run_reopens_with_its_stack_maps_from_the_evidence_and_live_files() {
         "samples never enter the display ring"
     );
 }
+
+fn reopen_limited(run: Run, limit: u64) -> PipelineProgress {
+    reopen_with_limit(run, Some(limit))
+        .receiver
+        .recv_timeout(Duration::from_secs(60))
+        .unwrap()
+        .unwrap()
+        .1
+}
+
+/// X56: a saved render whose log is over the replay limit opens all the
+/// same: complete, with its summary and write receipt, and says why its
+/// activity is absent. No event is replayed, not even one in the part read.
+#[test]
+fn a_log_over_the_replay_limit_opens_its_photograph_without_replay() {
+    let folder = Folder::new();
+    let log = format!(
+        "build           : strehl test\n\
+         STREHL_UI_PROGRESS event=frame-unplaced frame=2 reason=outside-the-reference-component total=3\n\
+         pixel shift     : frame 1 demoted to member 1: a shot slipped\n\
+         {WROTE}total           : 12.0 s\n"
+    );
+    let bytes = log.len() as u64;
+    let run = folder.run("big", &log);
+    let progress = reopen_limited(run.clone(), bytes - 1);
+    assert_eq!(progress.stage, Stage::Complete);
+    assert_eq!(progress.replay_withheld, Some(bytes));
+    assert!(
+        progress.output_geometry.is_some(),
+        "the write receipt is read"
+    );
+    assert!(progress.unplaced_frames.is_empty(), "no event replayed");
+    assert!(progress.demoted.is_empty(), "no per-plane line read");
+    assert!(
+        progress.summary_text().contains("Total: 12.0 s"),
+        "{}",
+        progress.summary_text()
+    );
+    let note = progress.withheld_note().unwrap();
+    assert!(
+        note.starts_with("This render's activity is too large to replay (0.00 GB)"),
+        "{note}"
+    );
+    // At the limit it is replayed as before.
+    let replayed = reopen_limited(run, bytes);
+    assert_eq!(replayed.replay_withheld, None);
+    assert_eq!(replayed.unplaced_frames.len(), 1);
+}
+
+/// X56: only the head and tail of a large log are read, and a line cut by
+/// either slice is dropped, never read as a shorter value.
+#[test]
+fn a_large_logs_summary_comes_from_its_head_and_tail_only() {
+    let folder = Folder::new();
+    let mut log = String::from("build           : strehl head\n");
+    // Six megabytes of events, one summary line deep in the middle that
+    // must not be read, and the tail's receipt and total.
+    let filler = "STREHL_UI_PROGRESS event=align-plane-start index=1 total=3 frames=3\n";
+    while log.len() < 3 << 20 {
+        log.push_str(filler);
+    }
+    log.push_str("total           : 999.0 s\n");
+    while log.len() < 6 << 20 {
+        log.push_str(filler);
+    }
+    log.push_str(&format!("{WROTE}total           : 7.5 s\n"));
+    let bytes = log.len() as u64;
+    let run = folder.run("huge", &log);
+    let progress = reopen_limited(run, 1 << 20);
+    assert_eq!(progress.stage, Stage::Complete);
+    assert_eq!(progress.replay_withheld, Some(bytes));
+    let summary = progress.summary_text();
+    assert!(summary.contains("Build: strehl head"), "{summary}");
+    assert!(summary.contains("Total: 7.5 s"), "{summary}");
+    assert!(!summary.contains("999"), "{summary}");
+    assert!(progress.output_geometry.is_some());
+}
+
+/// X2: a failed run reopens with the reason from its log's end.
+#[test]
+fn a_failed_run_reopens_with_why_it_stopped() {
+    let folder = Folder::new();
+    let mut run = folder.run(
+        "failed",
+        "frames          : 5\n\
+         thread 'main' (30660) panicked at crates/strehl-gpu/src/lib.rs:2220:19:\n\
+         re-map upload buffer: BufferAsyncError\n\
+         stack backtrace:\n   0:     0x7ff62bd23ca3 - <unknown>\n",
+    );
+    run.status = "Failed".into();
+    let progress = replay(run.clone());
+    assert_eq!(progress.stage, Stage::Failed);
+    let failure = progress.failure.expect("a report");
+    assert!(failure.device);
+    assert_eq!(
+        failure.words,
+        "The graphics card (GPU) stopped the render. re-map upload buffer: BufferAsyncError"
+    );
+    assert_eq!(failure.log.as_deref(), Some(run.log.as_path()));
+    // A saved run has none.
+    run.status = "Saved".into();
+    fs::write(&run.log, WROTE).unwrap();
+    let saved = replay(run);
+    assert!(saved.failure.is_none());
+}

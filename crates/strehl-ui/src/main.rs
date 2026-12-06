@@ -127,6 +127,8 @@ mod processing_view;
 mod project_explorer;
 #[path = "render-eta.rs"]
 mod render_eta;
+#[path = "render-failure.rs"]
+mod render_failure;
 #[path = "reveal-path.rs"]
 mod reveal_path;
 #[path = "rig-status.rs"]

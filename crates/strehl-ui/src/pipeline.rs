@@ -598,6 +598,13 @@ pub struct PipelineProgress {
     /// The render's summary lines, in [`SUMMARY_LINES`] order, the last
     /// pass's value of each (U29: a saved render's Activity showed nothing).
     pub(crate) summary: Vec<(&'static str, String)>,
+    /// A saved render reopened without its activity (X56): the log's size in
+    /// bytes, above the replay limit. Only the engine's plain lines at its
+    /// head and tail were read; no per-plane event or map was.
+    pub(crate) replay_withheld: Option<u64>,
+    /// Why a failed render stopped (X2), read once from its log's end.
+    /// Dismissing the sheet clears it; the run stays failed.
+    pub(crate) failure: Option<Box<crate::render_failure::FailureReport>>,
     pub events: VecDeque<PipelineEvent>,
     pending: String,
     discarding_line: bool,
@@ -696,6 +703,44 @@ impl PipelineProgress {
                 self.summary.sort_by_key(|(l, _)| order(l));
             }
         }
+    }
+
+    /// A slice of a log too large to replay (X56): only its summary lines
+    /// and the write receipt, never a progress event or a per-plane line,
+    /// so no check counts what it saw of a part of the stack. `partial`
+    /// drops the first and last lines, which a slice may have cut.
+    pub(crate) fn ingest_summary(&mut self, text: &str, partial: (bool, bool)) {
+        let mut lines: Vec<&str> = text.split(['\n', '\r']).collect();
+        if partial.1 {
+            lines.pop();
+        }
+        for (index, line) in lines.into_iter().enumerate() {
+            if (index == 0 && partial.0) || line.len() > MAX_LINE_BYTES {
+                continue;
+            }
+            let trimmed = line.trim();
+            if trimmed.starts_with("STREHL_UI") {
+                continue;
+            }
+            let Some((key, _)) = trimmed.split_once(':') else {
+                continue;
+            };
+            let key = key.trim();
+            if key == "wrote" || SUMMARY_LINES.iter().any(|(k, _)| *k == key) {
+                self.line(trimmed);
+            }
+        }
+    }
+
+    /// X56's sentence for a render reopened without its activity.
+    pub(crate) fn withheld_note(&self) -> Option<String> {
+        self.replay_withheld.map(|bytes| {
+            format!(
+                "This render's activity is too large to replay ({:.2} GB). The photograph, its \
+                 versions and exports are open; its per-plane evidence is not.",
+                bytes as f64 / 1e9
+            )
+        })
     }
 
     /// The summary as text, for Copy.

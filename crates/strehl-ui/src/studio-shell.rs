@@ -837,6 +837,19 @@ impl StrehlApp {
         };
         let state = if self.job.is_some() {
             self.progress.stage.title().to_owned()
+        } else if self.replay.is_some() {
+            // X56: a saved render opening is not "Not stacked yet".
+            "Opening the saved render\u{2026}".into()
+        } else if matches!(self.progress.stage, Stage::Failed | Stage::Cancelled) {
+            let how = if self.progress.stage == Stage::Failed {
+                "failed"
+            } else {
+                "stopped"
+            };
+            match self.render_label() {
+                Some(label) => format!("{label} \u{b7} {how}"),
+                None => format!("Render {how}"),
+            }
         } else if self.progress.stage == Stage::Complete {
             match (self.render_label(), &self.expected_run) {
                 (Some(label), Some(run)) => format!("{label} · {}", run.status.to_lowercase()),

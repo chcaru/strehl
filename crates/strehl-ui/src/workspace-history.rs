@@ -1048,6 +1048,11 @@ fn replay_limit(run: &Run) -> u64 {
 }
 
 pub(crate) fn reopen(run: Run) -> Task<(Run, PipelineProgress)> {
+    reopen_with_limit(run, None)
+}
+
+/// [`reopen`] with the replay limit given (tests), else [`replay_limit`].
+pub(crate) fn reopen_with_limit(run: Run, limit: Option<u64>) -> Task<(Run, PipelineProgress)> {
     jobs::spawn_task("strehl-reopen", move |cancelled| {
         if let Some(provenance) = &run.imported {
             crate::session_import::verify(&run.directory, provenance, &cancelled)?;
@@ -1056,10 +1061,14 @@ pub(crate) fn reopen(run: Run) -> Task<(Run, PipelineProgress)> {
             return Ok((run, progress));
         }
         let mut file = std::fs::File::open(&run.log)?;
-        anyhow::ensure!(
-            file.metadata()?.len() <= replay_limit(&run),
-            "Saved activity exceeds the replay limit"
-        );
+        let bytes = file.metadata()?.len();
+        if bytes > limit.unwrap_or_else(|| replay_limit(&run)) {
+            // X56: too large to replay. The photograph, its versions and
+            // exports open all the same; the activity says why it is absent.
+            let mut progress = summary_without_replay(&mut file, bytes)?;
+            progress.replay_withheld = Some(bytes);
+            return conclude_reopen(run, progress, false);
+        }
         let mut progress = PipelineProgress::default();
         let mut decoder = crate::pipeline::Utf8LogDecoder::default();
         let mut buffer = [0u8; 32768];
@@ -1099,24 +1108,69 @@ pub(crate) fn reopen(run: Run) -> Task<(Run, PipelineProgress)> {
         {
             progress.ingest_live(live);
         }
-        if run.status == "Saved" {
-            anyhow::ensure!(
-                run.output.is_file(),
-                "The saved TIFF is missing: {}",
-                crate::display_path::display_path(&run.output)
-            );
-            anyhow::ensure!(
-                progress.output_geometry.is_some(),
-                "The saved activity has no completed TIFF receipt"
-            );
-        }
-        match run.status.as_str() {
-            "Saved" => progress.mark_complete(),
-            "Cancelled" => progress.mark_cancelled(),
-            _ => progress.mark_failed(),
-        }
-        Ok((run, progress))
+        conclude_reopen(run, progress, true)
     })
+}
+
+/// The head and tail a log too large to replay is read for its summary
+/// lines and write receipt (X56): bounded, whatever the log's size.
+const SUMMARY_HEAD_BYTES: u64 = 1 << 20;
+const SUMMARY_TAIL_BYTES: u64 = 4 << 20;
+
+fn read_slice(file: &mut std::fs::File, start: u64, len: u64) -> std::io::Result<String> {
+    use std::io::Seek;
+    file.seek(std::io::SeekFrom::Start(start))?;
+    let mut bytes = Vec::with_capacity(usize::try_from(len).unwrap_or(0));
+    Read::by_ref(file).take(len).read_to_end(&mut bytes)?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// A log's summary without replaying it: its first and last few megabytes'
+/// summary lines and receipt, never its events.
+fn summary_without_replay(
+    file: &mut std::fs::File,
+    bytes: u64,
+) -> anyhow::Result<PipelineProgress> {
+    let mut progress = PipelineProgress::default();
+    let head = bytes.min(SUMMARY_HEAD_BYTES);
+    progress.ingest_summary(&read_slice(file, 0, head)?, (false, head < bytes));
+    let start = bytes.saturating_sub(SUMMARY_TAIL_BYTES).max(head);
+    if start < bytes {
+        progress.ingest_summary(&read_slice(file, start, bytes - start)?, (true, false));
+    }
+    Ok(progress)
+}
+
+/// A reopened run's terminal state. A saved render needs its TIFF, and,
+/// when its activity was replayed, the activity's receipt for it.
+fn conclude_reopen(
+    run: Run,
+    mut progress: PipelineProgress,
+    replayed: bool,
+) -> anyhow::Result<(Run, PipelineProgress)> {
+    if run.status == "Saved" {
+        anyhow::ensure!(
+            run.output.is_file(),
+            "The saved TIFF is missing: {}",
+            crate::display_path::display_path(&run.output)
+        );
+        anyhow::ensure!(
+            !replayed || progress.output_geometry.is_some(),
+            "The saved activity has no completed TIFF receipt"
+        );
+    }
+    match run.status.as_str() {
+        "Saved" => progress.mark_complete(),
+        "Cancelled" => progress.mark_cancelled(),
+        _ => {
+            progress.mark_failed();
+            // X2: why it stopped, read here on the worker, once.
+            let interrupted = (run.status == subjects::INTERRUPTED)
+                .then_some("The desktop closed while this render ran, so it never finished.");
+            progress.failure = Some(Box::new(crate::render_failure::read(&run.log, interrupted)));
+        }
+    }
+    Ok((run, progress))
 }
 #[cfg(test)]
 #[path = "workspace-history-tests.rs"]

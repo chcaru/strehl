@@ -2781,6 +2781,7 @@ fn completion_loads_and_paints_owned_tiff_on_scheduled_frames_without_pointer_in
     // RenderJob still owns and reaps its worker; an invalid exposure makes that
     // unused worker fail before accessing any paths or launching an engine.
     let mut job = jobs::start_render(RenderRequest {
+        cpu_fold: false,
         executable: directory.path().join("must-never-launch.exe"),
         source: sources,
         output_parent: directory.path().join("unused-output"),
