@@ -1197,6 +1197,44 @@ pub(crate) fn measure_cached(
     m
 }
 
+/// The fewest usable groups a tier needs for [`StackGroups::stillness_line`].
+pub const STILLNESS_MIN_GROUPS: usize = 8;
+
+/// Members 1-4's placements (offset plus residual, photosites) of a group
+/// whose four fits are usable: the parities covered, every member's
+/// structure above 0.9 (as N11 asks of a field) and finite residuals.
+fn member_placements(c: &GroupCheck) -> Option<[[f64; 2]; 4]> {
+    let usable = c.parities
+        && c.precision[1..].iter().all(|p| *p > 0.9)
+        && c.residual.iter().flatten().all(|v| v.is_finite());
+    usable.then(|| {
+        std::array::from_fn(|k| {
+            [
+                c.offsets[k].0 as f64 + c.residual[k][0],
+                c.offsets[k].1 as f64 + c.residual[k][1],
+            ]
+        })
+    })
+}
+
+/// RMS across and down of members 2-4's placements about each member's mean
+/// over the groups: the motion between a group's exposures, the actuator's
+/// constant offsets removed. `None` under [`STILLNESS_MIN_GROUPS`] groups.
+fn member_scatter(groups: &[[[f64; 2]; 4]]) -> Option<[f64; 2]> {
+    if groups.len() < STILLNESS_MIN_GROUPS {
+        return None;
+    }
+    let n = groups.len() as f64;
+    let mut sum = [0.0f64; 2];
+    for k in 1..4 {
+        for a in 0..2 {
+            let mean = groups.iter().map(|g| g[k][a]).sum::<f64>() / n;
+            sum[a] += groups.iter().map(|g| (g[k][a] - mean).powi(2)).sum::<f64>();
+        }
+    }
+    Some(sum.map(|s| (s / (3.0 * n)).sqrt()))
+}
+
 /// A group's identity for [`measured_groups`]: its four files and the noise
 /// model the witness was measured under.
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -1881,6 +1919,51 @@ impl StackGroups {
             assembly,
             extra,
             measured_members: Default::default(),
+        })
+    }
+
+    /// Survey 2026-12-05 I6: the stand's stillness, read from the group
+    /// measurements this process already made. A group's members 2-4 are
+    /// placed against member 1 (integer offset plus sub-photosite residual);
+    /// the actuator's own error is the same at every plane, the stand's
+    /// motion between the exposures is not, so each member's mean placement
+    /// over the stack is removed and the scatter left is the motion (with
+    /// the estimator's own floor, about 0.02 px). The base groups' members
+    /// average their exposure; a highlight group's short members are frozen
+    /// samples. `None` with fewer than [`STILLNESS_MIN_GROUPS`] usable
+    /// groups in both tiers.
+    pub fn stillness_line(&self) -> Option<String> {
+        let planes: std::collections::HashSet<&PathBuf> = self.planes.iter().collect();
+        let (mut base, mut short) = (BTreeMap::new(), BTreeMap::new());
+        for (key, m) in measured_groups().lock().unwrap().iter() {
+            let Some(pos) = member_placements(&m.check) else {
+                continue;
+            };
+            let tier = if planes.contains(&key.members[0]) {
+                &mut base
+            } else {
+                &mut short
+            };
+            tier.insert(key.members[0].clone(), pos);
+        }
+        let say = |name: &str, tier: &BTreeMap<PathBuf, [[f64; 2]; 4]>| {
+            let v: Vec<_> = tier.values().copied().collect();
+            member_scatter(&v).map(|[x, y]| {
+                format!(
+                    "{name} {x:.3} / {y:.3} px rms across / down over {} groups",
+                    v.len()
+                )
+            })
+        };
+        let parts: Vec<String> = [say("base members", &base), say("highlight members", &short)]
+            .into_iter()
+            .flatten()
+            .collect();
+        (!parts.is_empty()).then(|| {
+            format!(
+                "stillness       : {} (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)",
+                parts.join("; ")
+            )
         })
     }
 
@@ -2649,6 +2732,46 @@ impl StackGroups {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    #[test]
+    fn the_stillness_scatter_removes_the_actuators_offsets_and_reads_the_motion() {
+        // The actuator's offsets alone (the same at every plane): no motion.
+        let actuator = [[0.0, 0.0], [0.02, -0.98], [0.99, -0.99], [0.98, 0.01]];
+        let still = vec![actuator; 40];
+        let [x, y] = member_scatter(&still).unwrap();
+        assert!(x < 1e-12 && y < 1e-12, "{x} {y}");
+        // Planted motion: members 2-4 moved by +-0.1 px across and +-0.05 px
+        // down, alternating, so the rms is exactly those amplitudes.
+        let moved: Vec<_> = (0..40)
+            .map(|i| {
+                let s = if i % 2 == 0 { 1.0 } else { -1.0 };
+                let mut g = actuator;
+                for m in &mut g[1..] {
+                    m[0] += 0.1 * s;
+                    m[1] += 0.05 * s;
+                }
+                g
+            })
+            .collect();
+        let [x, y] = member_scatter(&moved).unwrap();
+        assert!(
+            (x - 0.1).abs() < 1e-12 && (y - 0.05).abs() < 1e-12,
+            "{x} {y}"
+        );
+        // Too few groups to say.
+        assert_eq!(member_scatter(&moved[..STILLNESS_MIN_GROUPS - 1]), None);
+        // A group with a member the fit could not read is left out.
+        let mut c = GroupCheck {
+            offsets: [(0, 0), (0, -1), (1, -1), (1, 0)],
+            precision: [1.0; 4],
+            residual: [[0.0; 2]; 4],
+            gains: [1.0; 4],
+            parities: true,
+        };
+        assert!(member_placements(&c).is_some());
+        c.precision[2] = 0.5;
+        assert!(member_placements(&c).is_none());
+    }
 
     /// Q42: a four-shot capture's manifest is named, a one-shot one is not.
     #[test]

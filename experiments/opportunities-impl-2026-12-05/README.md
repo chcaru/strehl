@@ -182,6 +182,34 @@ coefficients sit mostly under the 1 DN^2 unit clamp on this dark ground, and 0.2
 clamp, not a model four times too high (MEASURED; the report's doc now says so). The survey's
 "the gate runs near four times the true noise power" is not supported by this reading.
 
+## I6: the stand's stillness in every render (default, report only)
+
+Each render now prints a `stillness` line. Every group measurement the render already made
+places members 2-4 against member 1 (integer offset plus sub-photosite residual). The actuator's
+own error is the same at every plane and the stand's motion is not. So each member's mean placement
+over the stack is removed, and what is left is reported as rms across and down. Base groups' members
+average their exposure; a highlight group's members are frozen samples. A group counts only with
+the parities covered and every fit's structure above 0.9. A tier needs 8 groups. The cost is a
+pass over the cached measurements, nothing per pixel.
+
+MEASURED, green-and-gold f/5.6 (prototype on the group journal, then the render's own line,
+identical): base members 0.057 / 0.051 px rms across / down (135 groups); highlight members
+(1/15 s) 0.086 / 0.075 (68 groups). Control: the per-member mean placements of the odd and even
+planes agree to 0.027 / 0.021 px (base) and 0.017 / 0.014 (highlight), so the actuator's term is
+stable and is what gets removed. Unit test: planted offsets alone read zero, planted +-0.1 /
++-0.05 px read back exactly. The survey's figure for the fast motion was 0.08-0.10 px rms.
+
+## The byte-freeze moved with E2 and E10 (re-baselined, 63cd12cb7)
+
+`tests/byte-freeze.rs` failed on `coffee-bean-20-gate2-pyramid` and its sidecar row. With
+`STREHL_ENSEMBLE_N_REF=off` alone the hash moved again (to 2C521ED3...). With that **and**
+`WEIGHT_LN_MIN` back at -80, all five rows held at their 2026-11-08 baselines. So the freeze was
+intact before this round, and these two default changes are the whole move. E2 alone changes
+0.087 % of that 20-frame render's samples (max 242 of 65,535). Both rows were re-baselined with the
+attribution in their `why`. The four new fold switches joined `RENDER_ENV`. Eight `strehl-cli`
+library tests fail on this host because they need a harness environment (`STREHL_GREEN_PROBE_OUTPUT`,
+`STREHL_DEFECT=off`). They are independent of this round.
+
 C13 was found mostly present: every group reply already carries the camera's member timeline
 (`progress`: member counter and buffer state against seconds from the group's start, at the
 bridge's polling interval) and the journal keeps it under `capture_buffered`; only an absolute

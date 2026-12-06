@@ -9886,6 +9886,9 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.journal_line()) {
         eprintln!("{line}");
     }
+    if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {
+        eprintln!("{line}");
+    }
     if let Some(line) = crate::highlight_fusion::summary() {
         eprintln!("{line}");
     }
