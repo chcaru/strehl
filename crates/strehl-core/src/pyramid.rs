@@ -3030,9 +3030,13 @@ impl BandMerge {
     /// extending a short slice with its last element would instead push a
     /// band-0-sized correction into bands that measurably do not have one.
     fn beta_for(gain: &BandGain, frame_beta: Option<&[f32]>, k: usize) -> f32 {
-        match frame_beta {
+        let beta = match frame_beta {
             Some(fb) if k < fb.len() => fb[k],
             _ => gain.beta(k),
+        };
+        match band_noise_scale().get(k) {
+            Some(&scale) => beta * scale,
+            None => beta,
         }
     }
 
@@ -4425,6 +4429,11 @@ impl BandMerge {
     /// the coefficients are scale-free ratios, so the pick does not set the
     /// scale. Where `beta_k * v` is under [`noise_unit_min`] the unit is
     /// clamped up and the figure reads low. `None` with nothing at its null.
+    /// MEASURED: on the green-and-gold scarab even band 0 is dominated by
+    /// that clamp (its dark ground): scaling the model by 0.265 or by 0.5
+    /// ([`band_noise_scale`]) left the figure at 0.319 both times, where an
+    /// unclamped reading would have risen to about 1.0 and 0.53. So 0.265
+    /// there is not "the model is four times too high".
     /// A regular subsample of at most about [`NOISE_UNIT_SAMPLES`]
     /// coefficients keeps the report's cost negligible on 60 M-pixel levels.
     fn measured_noise_unit(&self, k: usize, blend: &[f32]) -> Option<f64> {
@@ -5013,6 +5022,33 @@ fn leave_own_tap_out(lv: &[f32], energy: &mut [f32]) {
     energy.par_iter_mut().zip(lv).for_each(|(e, l)| {
         *e = ((*e - ENERGY_CENTRE_TAP * l * l) * scale).max(0.0);
     });
+}
+
+/// `STREHL_BAND_NOISE_SCALE` (survey 2026-12-05 E3, the apply half; an
+/// experiment, default off): multiply band `k`'s noise model by the `k`-th
+/// of a comma-separated list (bands past its end keep the model). E3's
+/// report reads the stack's measured unit per band; this is the arm that
+/// asks whether believing it helps. CPU fold only. MEASURED on the
+/// green-and-gold scarab's half-stacks (experiments/opportunities-impl-
+/// 2026-12-05): band 0 at 0.265 raises the ground's noise power 1.37-2.46x
+/// by ring for subject cross power +0.3 to +2.9 %; at 0.5, 1.29-2.17x for
+/// +0.1 to +1.3 %. Refused: the ground must stay black.
+pub fn band_noise_scale() -> &'static [f32] {
+    static SCALE: std::sync::OnceLock<Vec<f32>> = std::sync::OnceLock::new();
+    SCALE.get_or_init(|| band_noise_scale_from(std::env::var("STREHL_BAND_NOISE_SCALE").ok()))
+}
+
+fn band_noise_scale_from(v: Option<String>) -> Vec<f32> {
+    match v.as_deref().map(str::trim) {
+        None | Some("" | "off") => Vec::new(),
+        Some(list) => list
+            .split(',')
+            .map(|n| match n.trim().parse::<f32>() {
+                Ok(n) if n.is_finite() && n > 0.0 => n,
+                _ => panic!("STREHL_BAND_NOISE_SCALE={list:?}: give positive factors"),
+            })
+            .collect(),
+    }
 }
 
 /// The noise unit's floor by default (every render before E1).

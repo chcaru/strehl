@@ -161,6 +161,27 @@ and fine detail is averaged with defocused frames. Refused as a default. The sur
 (elect on one green of each four-shot pair, apply to the other) keeps the centre's signal with
 independent noise; it needs a second luma through the fold and is not built.
 
+## E3, the apply half: scaling band 0's model by the measured unit (refused)
+
+`STREHL_BAND_NOISE_SCALE=a,b,...` multiplies band k's noise model (every use of `beta_k`: the
+floor, the pooled evidence and the ensemble z) by the k-th factor. CPU fold only. MEASURED,
+green-and-gold f/5.6, half-stacks against the CPU default ([results/e3a.json](results/e3a.json)),
+rings coarse to fine:
+
+| arm | subject noise | subject cross power | ground noise |
+| --- | --- | --- | --- |
+| band 0 x 0.265 | 1.00-1.13 | 1.003-1.029 | 1.37, 1.62, 1.80, 2.16, 2.49, 2.44, 2.46 |
+| band 0 x 0.5 | 0.98-1.04 | 1.001-1.013 | 1.29, 1.51, 1.65, 1.92, 2.17, 2.13, 2.13 |
+
+The coarse rings move too because the coarse bands pool band 0's evidence. Up to 3 % of subject
+detail for two to two and a half times the ground's noise: refused, the ground must stay black.
+
+The arm also shows the E3 report misread band 0 here. Its "measured noise" stayed at 0.319 in
+both arms. An unclamped reading would have gone to about 1.0 and 0.53. So even band 0's null
+coefficients sit mostly under the 1 DN^2 unit clamp on this dark ground, and 0.265 measures the
+clamp, not a model four times too high (MEASURED; the report's doc now says so). The survey's
+"the gate runs near four times the true noise power" is not supported by this reading.
+
 C13 was found mostly present: every group reply already carries the camera's member timeline
 (`progress`: member counter and buffer state against seconds from the group's start, at the
 bridge's polling interval) and the journal keeps it under `capture_buffered`; only an absolute
