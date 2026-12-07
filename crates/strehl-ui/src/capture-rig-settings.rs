@@ -9,7 +9,7 @@
 //! (`Plan::validate`, `Schedule::set_warmup`'s 0-300 s), and sent through
 //! the plan's intents as the host's `settings`, `set_warmup`, `power_plan`
 //! and `error_correction` commands.
-use eframe::egui::{self, Align2, Sense, Stroke, Ui};
+use eframe::egui::{self, Align2, Rect, Sense, Stroke, Ui};
 use strehl_capture::model::Plan;
 use strehl_capture::program::{ProgramSettings, WarmUpMode, WarmUpRule};
 
@@ -191,6 +191,9 @@ pub(crate) struct RigValues {
     /// V5, this desktop's setting: positions follow the aperture, and its
     /// line; `None` where the host cannot set the aperture.
     pub focus_offsets: Option<(bool, String)>,
+    /// The marked plan's planes and highlight groups, seconds (without the
+    /// light's warm-up): the warm-up's walk during the stack is read over it.
+    pub plan_seconds: Option<f64>,
 }
 
 impl RigValues {
@@ -226,6 +229,11 @@ impl RigValues {
                 .and_then(|p| Some((p.sentinel_groups?, p.sentinel_seconds))),
             card_storage: host.storage.mode.as_deref() == Some("camera-sd"),
             focus_offsets: None,
+            plan_seconds: host
+                .planned
+                .filter(|_| host.bounds_set())
+                .and_then(|n| super::plan::stack_seconds(s, n as usize, settle_ms))
+                .map(|t| t - super::plan::managed_warmup(s) as f64),
         }
     }
     pub fn value(&self, key: Key) -> Option<u32> {
@@ -251,33 +259,117 @@ fn program_settings(s: &Snapshot) -> Option<&ProgramSettings> {
     s.host.program.as_ref()?.settings.as_ref()
 }
 
-/// The warm-up drifts a stepper walks, px a minute.
-pub(crate) const DRIFT_LADDER: [f64; 7] = [0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0];
-/// The by-hand warm-ups a stepper walks, minutes.
-pub(crate) const MINUTES_LADDER: [f64; 9] = [2.0, 5.0, 8.0, 10.0, 12.0, 15.0, 20.0, 30.0, 45.0];
+/// The warm-up slider's drifts, px a minute: its right end (the longest
+/// wait) and its left (the shortest). The host takes 0.01 to 5.
+pub(crate) const DRIFT_RANGE: (f64, f64) = (0.05, 1.0);
+/// The by-hand slider's minutes on, left to right. The host takes 0 to 60.
+pub(crate) const MINUTES_RANGE: (f64, f64) = (1.0, 45.0);
 
-/// The rule with its value (the drift, or the minutes by hand) one step
-/// up or down its ladder, kept in the host's range.
-pub(crate) fn step_rule(rule: &WarmUpRule, up: bool) -> WarmUpRule {
-    let next = |ladder: &[f64], value: f64| {
-        let found = if up {
-            ladder.iter().copied().find(|&v| v > value + 1e-9)
-        } else {
-            ladder.iter().rev().copied().find(|&v| v < value - 1e-9)
-        };
-        found.unwrap_or(value)
+/// Where `rule`'s value sits on its slider, 0 (the shortest wait) to 1.
+/// The drift is on a log scale: under the law that is linear in the wait
+/// (`t = tau ln(rate0 / rate)`), so the slider reads as time either way.
+pub(crate) fn slider_fraction(rule: &WarmUpRule) -> f32 {
+    let f = match rule.mode {
+        WarmUpMode::Rate => {
+            let (lo, hi) = (DRIFT_RANGE.0.ln(), DRIFT_RANGE.1.ln());
+            (hi - rule.max_rate_px_min.max(1e-6).ln()) / (hi - lo)
+        }
+        WarmUpMode::Minutes => {
+            (rule.minutes - MINUTES_RANGE.0) / (MINUTES_RANGE.1 - MINUTES_RANGE.0)
+        }
+        WarmUpMode::Off => 0.0,
     };
+    f.clamp(0.0, 1.0) as f32
+}
+
+/// `rule` with its value at slider fraction `f`: the drift to two
+/// significant figures (0.2, 0.13, 0.051), the minutes to the half minute,
+/// so the host's words ("drift under 0.13 px/min") stay short.
+pub(crate) fn rule_at(rule: &WarmUpRule, f: f32) -> WarmUpRule {
+    let f = f64::from(f.clamp(0.0, 1.0));
     let mut rule = rule.clone();
     match rule.mode {
-        WarmUpMode::Rate => rule.max_rate_px_min = next(&DRIFT_LADDER, rule.max_rate_px_min),
-        WarmUpMode::Minutes => rule.minutes = next(&MINUTES_LADDER, rule.minutes),
+        WarmUpMode::Rate => {
+            let (lo, hi) = (DRIFT_RANGE.0.ln(), DRIFT_RANGE.1.ln());
+            rule.max_rate_px_min =
+                round_figures((hi - f * (hi - lo)).exp()).clamp(DRIFT_RANGE.0, DRIFT_RANGE.1);
+        }
+        WarmUpMode::Minutes => {
+            let m = MINUTES_RANGE.0 + f * (MINUTES_RANGE.1 - MINUTES_RANGE.0);
+            rule.minutes = ((m * 2.0).round() / 2.0).clamp(MINUTES_RANGE.0, MINUTES_RANGE.1);
+        }
         WarmUpMode::Off => {}
     }
     rule
 }
 
-/// The warm-up rule's line: what it waits for, how long that is from
-/// switch-on by the host's law, and its longest wait.
+/// `x` to two significant figures.
+fn round_figures(x: f64) -> f64 {
+    if !(x.is_finite() && x > 0.0) {
+        return x;
+    }
+    let scale = 10f64.powi(1 - x.log10().floor() as i32);
+    (x * scale).round() / scale
+}
+
+/// What a warm-up rule costs and buys from a camera switched on cold, by
+/// the rule's law (owner, 2026-12-07: "configurable with the tradeoff
+/// (information) shown about the effect").
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct WarmUpEffect {
+    /// Minutes from switch-on to the first plane (the rule's wait, capped).
+    pub wait_min: f64,
+    /// The rule's longest wait cut it short.
+    pub capped: bool,
+    /// The law's drift when the first plane is taken, px a minute.
+    pub rate_px_min: f64,
+    /// The walk still to come after the first plane, px.
+    pub to_come_px: f64,
+    /// Of that, the walk during a stack of the plan's length, px, and the
+    /// length in seconds.
+    pub during: Option<(f64, f64)>,
+}
+
+/// The effect of `rule`; `None` when it is off. `plan_seconds` is the
+/// marked plan's time, when known.
+pub(crate) fn warm_up_effect(rule: &WarmUpRule, plan_seconds: Option<f64>) -> Option<WarmUpEffect> {
+    let required = rule.required_age()?.as_secs_f64() / 60.0;
+    let wait_min = required.min(rule.max_wait_min);
+    let law = &rule.law;
+    let to_come_px = law.amplitude_px.abs() * (-wait_min / law.tau_min).exp();
+    Some(WarmUpEffect {
+        wait_min,
+        capped: required > rule.max_wait_min + 1e-9,
+        rate_px_min: law.rate(std::time::Duration::from_secs_f64(wait_min * 60.0)),
+        to_come_px,
+        during: plan_seconds
+            .filter(|s| *s > 0.0)
+            .map(|s| (to_come_px * (1.0 - (-(s / 60.0) / law.tau_min).exp()), s)),
+    })
+}
+
+/// The effect's note under the slider's readout: the clock it reads, the
+/// plan's share of the walk to come, and the cap when it binds.
+pub(crate) fn warm_up_effect_note(e: &WarmUpEffect, rule: &WarmUpRule) -> String {
+    let mut text = "From switch-on".to_owned();
+    if let Some((px, seconds)) = e.during {
+        text += &format!(
+            "; {px:.1} px of the walk during this plan ({})",
+            style::minutes(seconds)
+        );
+    }
+    text += ".";
+    if e.capped {
+        text += &format!(
+            " The longest wait, {}, stops it short of the setting.",
+            minutes_words(rule.max_wait_min * 60.0)
+        );
+    }
+    text
+}
+
+/// The warm-up rule's line: what it waits for and its longest wait, with
+/// the law it reads.
 pub(crate) fn warm_up_help(rule: &WarmUpRule) -> String {
     let law = &rule.law;
     let law_words = format!(
@@ -297,14 +389,11 @@ pub(crate) fn warm_up_help(rule: &WarmUpRule) -> String {
             "{law_words}. Off: the first plane is taken whatever the camera's time on; the strip shows its predicted drift."
         ),
         WarmUpMode::Rate => format!(
-            "{law_words}. Before the first plane the stack waits until the predicted drift is under {} px/min: about {} after the camera comes on, at most {}. Start now skips it.",
-            rule.max_rate_px_min,
-            minutes_words(law.age_for_rate(rule.max_rate_px_min).as_secs_f64()),
+            "{law_words}. Before the first plane the stack waits until the predicted drift is under the setting, at most {}; a camera already on that long waits nothing. Further right: a longer wait, less walk left for the alignment. Start now skips it.",
             minutes_words(rule.max_wait_min * 60.0),
         ),
         WarmUpMode::Minutes => format!(
-            "{law_words}. By hand: the stack waits until the camera has been on {} min, at most {}. Start now skips it.",
-            rule.minutes,
+            "{law_words}. By hand: the stack waits until the camera has been on the minutes set, at most {}, whatever the law predicts. Start now skips it.",
             minutes_words(rule.max_wait_min * 60.0),
         ),
     }
@@ -378,7 +467,15 @@ pub(crate) fn intent(key: Key, value: u32) -> PlanIntent {
 pub(crate) struct RigEditor {
     typing: Option<(Key, String)>,
     error: Option<(Key, String)>,
+    /// The warm-up slider's rule while it is dragged (sent on release).
+    warm_drag: Option<WarmUpRule>,
+    /// The warm-up rule last sent and when (`ui` time): the slider shows it
+    /// until the host reports it, for at most [`SENT_HOLD_S`].
+    warm_sent: Option<(WarmUpRule, f64)>,
 }
+
+/// How long the slider keeps a sent value the host has not reported yet.
+const SENT_HOLD_S: f64 = 5.0;
 
 impl RigEditor {
     /// Draws the settings (in the Rig step's column) and pushes what was
@@ -466,7 +563,7 @@ impl RigEditor {
                 ui.add_space(6.0);
             }
         }
-        program_rows(ui, v, palette, out);
+        self.program_rows(ui, v, palette, out);
         let top = ui.cursor().top();
         style::hairline(
             ui.painter(),
@@ -671,23 +768,97 @@ impl RigEditor {
     }
 }
 
-/// C1: the camera's warm-up (Off, a drift, or minutes by hand) and the
-/// sentinel planes, where the host takes them; changed between sequences.
-fn program_rows(ui: &mut Ui, v: &RigValues, palette: &CapturePalette, out: &mut Vec<PlanIntent>) {
-    let left = ui.max_rect().left();
-    let right = ui.max_rect().right();
-    let rule_line = |ui: &mut Ui| {
-        let top = ui.cursor().top();
-        style::hairline(
-            ui.painter(),
-            egui::pos2(left, top + 0.5),
-            egui::pos2(right, top + 0.5),
-            palette.line,
-        );
-        ui.add_space(6.0);
-    };
-    if let Some(rule) = &v.warm_up {
-        rule_line(ui);
+impl RigEditor {
+    /// C1: the camera's warm-up (Off, a drift, or minutes by hand) on a
+    /// slider with what it costs and buys, and the sentinel planes, where
+    /// the host takes them; changed between sequences.
+    fn program_rows(
+        &mut self,
+        ui: &mut Ui,
+        v: &RigValues,
+        palette: &CapturePalette,
+        out: &mut Vec<PlanIntent>,
+    ) {
+        let left = ui.max_rect().left();
+        let right = ui.max_rect().right();
+        let rule_line = |ui: &mut Ui| {
+            let top = ui.cursor().top();
+            style::hairline(
+                ui.painter(),
+                egui::pos2(left, top + 0.5),
+                egui::pos2(right, top + 0.5),
+                palette.line,
+            );
+            ui.add_space(6.0);
+        };
+        if let Some(host_rule) = &v.warm_up {
+            rule_line(ui);
+            self.warm_up_rows(ui, v, host_rule, palette, out);
+            ui.add_space(6.0);
+        } else {
+            self.warm_drag = None;
+            self.warm_sent = None;
+        }
+        if let Some(on) = v.sentinels {
+            rule_line(ui);
+            ui.horizontal(|ui| {
+                ui.set_min_height(22.0);
+                style::text(ui, "Sentinel planes", 12.5, palette.ink);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if style::toggle(ui, on, v.between, palette).clicked() {
+                        out.push(PlanIntent::SetSentinels(!on));
+                    }
+                });
+            });
+            help_line(ui, &sentinel_help(v), palette);
+            ui.add_space(6.0);
+        }
+        if let Some((on, help)) = &v.focus_offsets {
+            rule_line(ui);
+            ui.horizontal(|ui| {
+                ui.set_min_height(22.0);
+                style::text(ui, "Focus follows the aperture", 12.5, palette.ink);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // This desktop's setting: it may change at any time.
+                    if style::toggle(ui, *on, true, palette).clicked() {
+                        out.push(PlanIntent::SetFocusOffsets(!on));
+                    }
+                });
+            });
+            help_line(ui, help, palette);
+            ui.add_space(6.0);
+        }
+    }
+
+    /// The camera warm-up's rows: the mode, the slider (owner, 2026-12-07:
+    /// "continuous slider preferred"), and what the setting costs and buys,
+    /// read live from the host's law as the slider moves.
+    fn warm_up_rows(
+        &mut self,
+        ui: &mut Ui,
+        v: &RigValues,
+        host_rule: &WarmUpRule,
+        palette: &CapturePalette,
+        out: &mut Vec<PlanIntent>,
+    ) {
+        let now = ui.input(|i| i.time);
+        // A sent rule shows until the host reports it (or for a moment).
+        if self
+            .warm_sent
+            .as_ref()
+            .is_some_and(|(r, at)| r == host_rule || now - at > SENT_HOLD_S)
+        {
+            self.warm_sent = None;
+        }
+        if !v.between {
+            self.warm_drag = None;
+        }
+        let rule = self
+            .warm_drag
+            .clone()
+            .or_else(|| self.warm_sent.as_ref().map(|(r, _)| r.clone()))
+            .unwrap_or_else(|| host_rule.clone());
+        let mut send = None;
         ui.horizontal(|ui| {
             ui.set_min_height(22.0);
             style::text(ui, "Camera warm-up", 12.5, palette.ink);
@@ -714,17 +885,18 @@ fn program_rows(ui: &mut Ui, v: &RigValues, palette: &CapturePalette, out: &mut 
                     )
                     .clicked()
                     {
-                        out.push(PlanIntent::SetCameraWarmUp(WarmUpRule {
+                        send = Some(WarmUpRule {
                             mode,
                             ..rule.clone()
-                        }));
+                        });
                     }
                 }
             });
         });
         if rule.mode != WarmUpMode::Off {
+            ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.set_min_height(24.0);
+                ui.set_min_height(20.0);
                 style::text(
                     ui,
                     if rule.mode == WarmUpMode::Rate {
@@ -736,74 +908,281 @@ fn program_rows(ui: &mut Ui, v: &RigValues, palette: &CapturePalette, out: &mut 
                     palette.ink2,
                 );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.spacing_mut().item_spacing.x = 2.0;
-                    let up = step_rule(rule, true);
-                    let down = step_rule(rule, false);
-                    if stepper(ui, true, v.between && up != *rule, palette).clicked() {
-                        out.push(PlanIntent::SetCameraWarmUp(up));
-                    }
-                    let shown = if rule.mode == WarmUpMode::Rate {
-                        format!("{} px/min", rule.max_rate_px_min)
-                    } else {
-                        format!("{} min", rule.minutes)
-                    };
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(82.0, 22.0), Sense::hover());
-                    let p = ui.painter();
-                    p.rect_filled(rect, 0.0, palette.bg);
-                    p.rect_stroke(
-                        rect,
-                        0.0,
-                        Stroke::new(1.0_f32, palette.line2),
-                        egui::StrokeKind::Inside,
+                    style::text(
+                        ui,
+                        &setting_words(&rule),
+                        12.5,
+                        if !v.between {
+                            palette.ink3
+                        } else if self.warm_drag.is_some() {
+                            palette.accent
+                        } else {
+                            palette.ink
+                        },
                     );
-                    style::paint_job(
-                        p,
-                        rect.right_center() - egui::vec2(6.0, 0.0),
-                        Align2::RIGHT_CENTER,
-                        style::job(
-                            &shown,
-                            12.5,
-                            if v.between { palette.ink } else { palette.ink3 },
-                            0.1,
-                        ),
-                    );
-                    if stepper(ui, false, v.between && down != *rule, palette).clicked() {
-                        out.push(PlanIntent::SetCameraWarmUp(down));
-                    }
                 });
             });
+            let slid = warm_slider(ui, &rule, v.between, palette);
+            if let Some(f) = slid.fraction {
+                let next = rule_at(&rule, f);
+                if slid.dragging {
+                    self.warm_drag = Some(next);
+                } else if next != rule {
+                    send = Some(next);
+                }
+            }
+            if slid.released
+                && let Some(next) = self.warm_drag.take()
+                && next != *host_rule
+            {
+                send = Some(next);
+            }
+            if let Some(effect) = warm_up_effect(&rule, v.plan_seconds) {
+                ui.add_space(6.0);
+                effect_readout(ui, &effect, v.between, palette);
+                let note = warm_up_effect_note(&effect, &rule);
+                if !note.is_empty() {
+                    ui.add_space(3.0);
+                    let mut job = style::job(
+                        &super::guide::unbreak(&note),
+                        11.5,
+                        if effect.capped {
+                            palette.warn
+                        } else {
+                            palette.ink2
+                        },
+                        0.0,
+                    );
+                    job.wrap.max_width = ui.available_width();
+                    ui.label(job);
+                }
+            }
+            ui.add_space(4.0);
         }
-        help_line(ui, &warm_up_help(rule), palette);
-        ui.add_space(6.0);
+        help_line(ui, &warm_up_help(&rule), palette);
+        if let Some(next) = send {
+            self.warm_sent = Some((next.clone(), now));
+            out.push(PlanIntent::SetCameraWarmUp(next));
+        }
     }
-    if let Some(on) = v.sentinels {
-        rule_line(ui);
-        ui.horizontal(|ui| {
-            ui.set_min_height(22.0);
-            style::text(ui, "Sentinel planes", 12.5, palette.ink);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if style::toggle(ui, on, v.between, palette).clicked() {
-                    out.push(PlanIntent::SetSentinels(!on));
-                }
-            });
-        });
-        help_line(ui, &sentinel_help(v), palette);
-        ui.add_space(6.0);
+}
+
+/// The warm-up's setting as the slider's header says it: "0.2 px/min",
+/// "15 min".
+pub(crate) fn setting_words(rule: &WarmUpRule) -> String {
+    match rule.mode {
+        WarmUpMode::Rate => format!("{} px/min", rule.max_rate_px_min),
+        WarmUpMode::Minutes => format!("{} min", rule.minutes),
+        WarmUpMode::Off => "off".into(),
     }
-    if let Some((on, help)) = &v.focus_offsets {
-        rule_line(ui);
-        ui.horizontal(|ui| {
-            ui.set_min_height(22.0);
-            style::text(ui, "Focus follows the aperture", 12.5, palette.ink);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                // This desktop's setting: it may change at any time.
-                if style::toggle(ui, *on, true, palette).clicked() {
-                    out.push(PlanIntent::SetFocusOffsets(!on));
-                }
-            });
-        });
-        help_line(ui, help, palette);
-        ui.add_space(6.0);
+}
+
+/// What the warm-up slider did this frame.
+#[derive(Default)]
+struct Slid {
+    /// The fraction pointed at (a click, or a drag under way).
+    fraction: Option<f32>,
+    dragging: bool,
+    released: bool,
+}
+
+/// The warm-up's slider: a hairline track in minutes from switch-on, the
+/// wait as an accent run from the left, a tick at the default, the part
+/// past the longest wait dimmed, minute marks under it, a thin square
+/// handle. Click or drag sets; a double click puts the default back.
+fn warm_slider(ui: &mut Ui, rule: &WarmUpRule, enabled: bool, palette: &CapturePalette) -> Slid {
+    let width = ui.available_width();
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(width, 30.0),
+        if enabled {
+            Sense::click_and_drag()
+        } else {
+            Sense::hover()
+        },
+    );
+    // Inset so the handle and the end labels stay inside the column.
+    let track = Rect::from_min_max(
+        egui::pos2(rect.left() + 6.0, rect.top()),
+        egui::pos2(rect.right() - 6.0, rect.top() + 14.0),
+    );
+    let x_of = |f: f32| track.left() + f.clamp(0.0, 1.0) * track.width();
+    let mid = track.center().y;
+    let p = ui.painter();
+    let law = &rule.law;
+    // The longest wait on the slider's scale.
+    let cap = slider_fraction(&match rule.mode {
+        WarmUpMode::Rate => WarmUpRule {
+            max_rate_px_min: law.rate(std::time::Duration::from_secs_f64(rule.max_wait_min * 60.0)),
+            ..rule.clone()
+        },
+        _ => WarmUpRule {
+            minutes: rule.max_wait_min,
+            ..rule.clone()
+        },
+    });
+    let value = slider_fraction(rule);
+    let cx = x_of(cap);
+    style::hairline(
+        p,
+        egui::pos2(track.left(), mid),
+        egui::pos2(cx, mid),
+        palette.line2,
+    );
+    if cx < track.right() {
+        // Past the longest wait: dashed, it is not waited for from cold.
+        let mut x = cx;
+        while x < track.right() {
+            let end = (x + 3.0).min(track.right());
+            style::hairline(p, egui::pos2(x, mid), egui::pos2(end, mid), palette.line2);
+            x += 6.0;
+        }
+    }
+    let default = slider_fraction(&WarmUpRule {
+        mode: rule.mode,
+        ..WarmUpRule::default()
+    });
+    let dx = x_of(default);
+    style::hairline(
+        p,
+        egui::pos2(dx, track.top() + 2.0),
+        egui::pos2(dx, track.top() + 5.0),
+        palette.ink3,
+    );
+    let vx = x_of(value);
+    let ink = if enabled {
+        palette.accent
+    } else {
+        palette.ink3
+    };
+    p.rect_filled(
+        Rect::from_min_max(
+            egui::pos2(track.left(), mid - 1.0),
+            egui::pos2(vx, mid + 1.0),
+        ),
+        0.0,
+        ink.gamma_multiply(0.7),
+    );
+    // Minute marks under the track, the last with its unit.
+    let marks: Vec<(f32, u32)> = match rule.mode {
+        WarmUpMode::Rate => [5u32, 10, 15, 20, 25]
+            .into_iter()
+            .map(|m| {
+                let rate = law.rate(std::time::Duration::from_secs(u64::from(m) * 60));
+                (
+                    slider_fraction(&WarmUpRule {
+                        max_rate_px_min: rate,
+                        ..rule.clone()
+                    }),
+                    m,
+                )
+            })
+            .collect(),
+        _ => [10u32, 20, 30, 40]
+            .into_iter()
+            .map(|m| {
+                (
+                    slider_fraction(&WarmUpRule {
+                        minutes: f64::from(m),
+                        ..rule.clone()
+                    }),
+                    m,
+                )
+            })
+            .collect(),
+    };
+    let inside: Vec<(f32, u32)> = marks
+        .into_iter()
+        .filter(|(f, _)| *f > 0.03 && *f < 0.97)
+        .collect();
+    for (i, &(f, m)) in inside.iter().enumerate() {
+        let x = x_of(f);
+        style::hairline(
+            p,
+            egui::pos2(x, mid + 3.0),
+            egui::pos2(x, mid + 6.0),
+            palette.line2,
+        );
+        let label = if i + 1 == inside.len() {
+            format!("{m} min")
+        } else {
+            m.to_string()
+        };
+        let anchor = if i + 1 == inside.len() && x + 24.0 > rect.right() {
+            Align2::RIGHT_TOP
+        } else {
+            Align2::CENTER_TOP
+        };
+        style::paint_job(
+            p,
+            egui::pos2(x, track.bottom() + 2.0),
+            anchor,
+            style::job(&label, 10.0, palette.ink3, 0.0),
+        );
+    }
+    // The handle.
+    p.rect_filled(
+        Rect::from_min_max(
+            egui::pos2(vx - 1.0, track.top()),
+            egui::pos2(vx + 1.0, track.bottom()),
+        ),
+        0.0,
+        if enabled { palette.ink } else { palette.ink3 },
+    );
+    let response = if enabled {
+        response
+            .on_hover_cursor(egui::CursorIcon::ResizeHorizontal)
+            .on_hover_text("Drag to set; double-click for the default")
+    } else {
+        response
+    };
+    let mut slid = Slid {
+        dragging: response.dragged(),
+        released: response.drag_stopped(),
+        ..Default::default()
+    };
+    if response.double_clicked() {
+        slid.fraction = Some(default);
+        slid.dragging = false;
+    } else if (response.dragged() || response.clicked())
+        && let Some(pointer) = response.interact_pointer_pos()
+    {
+        slid.fraction = Some(((pointer.x - track.left()) / track.width().max(1.0)).clamp(0.0, 1.0));
+    }
+    slid
+}
+
+/// The trade-off under the slider in three cells: the wait from switch-on,
+/// the drift when the first plane is taken, and the walk still to come.
+fn effect_readout(ui: &mut Ui, e: &WarmUpEffect, enabled: bool, palette: &CapturePalette) {
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(width, 32.0), Sense::hover());
+    let p = ui.painter();
+    let ink = if enabled { palette.ink } else { palette.ink3 };
+    let cells = [
+        ("Wait", format!("{:.1} min", e.wait_min)),
+        ("Drift then", format!("{:.2} px/min", e.rate_px_min)),
+        ("Walk to come", format!("{:.1} px", e.to_come_px)),
+    ];
+    // Shares of the column: the drift's figures are the widest.
+    let shares = [0.3, 0.37, 0.33];
+    let mut x = rect.left();
+    for ((head, value), share) in cells.iter().zip(shares) {
+        style::paint_job(
+            p,
+            egui::pos2(x, rect.top()),
+            Align2::LEFT_TOP,
+            style::caps_job(head, 9.5, palette.ink3),
+        );
+        style::paint_figures(
+            p,
+            egui::pos2(x, rect.top() + 27.0),
+            false,
+            value,
+            13.0,
+            ink,
+            0.1,
+        );
+        x += width * share;
     }
 }
 

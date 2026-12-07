@@ -450,22 +450,13 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
     assert!(sentinel_help(&v).ends_with("This plan: 5 groups, about 51 s."));
     let help = warm_up_help(&settings.warm_up);
     assert!(
-        help.contains("under 0.2 px/min: about 14 min after the camera comes on, at most 20 min"),
+        help.contains("waits until the predicted drift is under the setting, at most 20 min"),
         "{help}"
     );
-    // The steppers walk the drift ladder, the minutes by hand theirs.
-    assert_eq!(step_rule(&settings.warm_up, true).max_rate_px_min, 0.3);
-    assert_eq!(step_rule(&settings.warm_up, false).max_rate_px_min, 0.15);
     let by_hand = WarmUpRule {
         mode: WarmUpMode::Minutes,
         ..WarmUpRule::default()
     };
-    assert_eq!(step_rule(&by_hand, true).minutes, 20.0);
-    let top = WarmUpRule {
-        max_rate_px_min: 1.0,
-        ..settings.warm_up.clone()
-    };
-    assert_eq!(step_rule(&top, true), top, "the ladder's end");
     // Drawn and clicked.
     let ctx = egui::Context::default();
     crate::theme::install(&ctx);
@@ -477,6 +468,10 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
         "Camera warm-up",
         "Until drift under",
         "0.2 px/min",
+        "WAIT",
+        "13.7 min",
+        "0.20 px/min",
+        "1.3 px",
         "Sentinel planes",
         "Focus follows the aperture",
     ] {
@@ -493,6 +488,10 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
             ..settings.warm_up.clone()
         })]
     );
+    // The sent rule shows until the host reports it: a fresh editor shows
+    // the host's again.
+    let mut editor = RigEditor::default();
+    frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
     let row = |label: &str| {
         let r = all.iter().find(|(t, _)| t == label).unwrap().1;
         Pos2::new(282.0 - 13.0, r.center().y)
@@ -511,13 +510,22 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
         ),
         [PlanIntent::SetFocusOffsets(false)]
     );
-    let plus = Pos2::new(282.0 - 11.0, at("Until drift under").y);
+    // A click on the slider's right end: the longest wait it offers.
+    let mut editor = RigEditor::default();
+    frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
+    let track_y = all.iter().find(|(t, _)| t == "20 min").unwrap().1.top() - 9.0;
     assert_eq!(
-        click(&ctx, &mut editor, &v, plan.as_ref(), plus),
-        [PlanIntent::SetCameraWarmUp(step_rule(
-            &settings.warm_up,
-            true
-        ))]
+        click(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            Pos2::new(282.0 - 6.0, track_y)
+        ),
+        [PlanIntent::SetCameraWarmUp(WarmUpRule {
+            max_rate_px_min: DRIFT_RANGE.0,
+            ..settings.warm_up.clone()
+        })]
     );
     // Through the workspace: the host's commands; the offsets saved here.
     let (dir, mut ws, inbox, s) = workspace(s.state.clone());
@@ -537,4 +545,171 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
     assert_eq!(sent(PlanIntent::SetFocusOffsets(false)), None);
     let saved = std::fs::read_to_string(dir.path().join("capture-focus-offsets.json")).unwrap();
     assert!(saved.contains("\"on\": false"), "{saved}");
+}
+
+/// Owner, 2026-12-07: "warm-up should be configurable with the tradeoff
+/// (information) shown about the effect. continuous slider preferred." The
+/// slider's values, and what each costs and buys by the 2026-12-07 law
+/// (|walk| = 10.4 exp(-t / 6.7 min) px).
+#[test]
+fn the_warm_up_slider_shows_what_each_setting_costs_and_buys() {
+    use strehl_capture::program::{WarmUpMode, WarmUpRule};
+    let rate = |r: f64| WarmUpRule {
+        max_rate_px_min: r,
+        ..WarmUpRule::default()
+    };
+    // The shipped default: 13.7 min from switch-on, 1.3 px still to come.
+    let e = warm_up_effect(&WarmUpRule::default(), None).unwrap();
+    assert_eq!(
+        (
+            format!("{:.1}", e.wait_min),
+            format!("{:.2}", e.rate_px_min),
+            format!("{:.1}", e.to_come_px),
+            e.capped
+        ),
+        ("13.7".into(), "0.20".into(), "1.3".into(), false)
+    );
+    // Half the drift: about 4.6 min more, half the walk left.
+    let e = warm_up_effect(&rate(0.1), None).unwrap();
+    assert_eq!(
+        (format!("{:.1}", e.wait_min), format!("{:.1}", e.to_come_px)),
+        ("18.4".into(), "0.7".into())
+    );
+    // 0.05 px/min would take 23 min: the 20 min cap stops it at 0.08.
+    let e = warm_up_effect(&rate(0.05), Some(540.0)).unwrap();
+    assert!(e.capped);
+    assert_eq!(
+        (
+            format!("{:.1}", e.wait_min),
+            format!("{:.2}", e.rate_px_min)
+        ),
+        ("20.0".into(), "0.08".into())
+    );
+    let note = warm_up_effect_note(&e, &rate(0.05));
+    assert_eq!(
+        note,
+        "From switch-on; 0.4 px of the walk during this plan (9.0 min). The longest wait, 20 min, stops it short of the setting."
+    );
+    // By hand: the minutes, with the law's drift then.
+    let by_hand = WarmUpRule {
+        mode: WarmUpMode::Minutes,
+        minutes: 10.0,
+        ..WarmUpRule::default()
+    };
+    let e = warm_up_effect(&by_hand, None).unwrap();
+    assert_eq!(
+        (
+            format!("{:.1}", e.wait_min),
+            format!("{:.2}", e.rate_px_min)
+        ),
+        ("10.0".into(), "0.35".into())
+    );
+    assert_eq!(warm_up_effect(&WarmUpRule::off(), None), None);
+    // The slider: log in drift (linear in the wait), whole values back,
+    // two figures, half minutes, in the host's range.
+    for r in [0.05, 0.1, 0.13, 0.2, 0.5, 1.0] {
+        let rule = rate(r);
+        assert_eq!(rule_at(&rule, slider_fraction(&rule)), rule, "{r}");
+        rule.validate().unwrap();
+    }
+    assert_eq!(slider_fraction(&rate(1.0)), 0.0);
+    assert_eq!(slider_fraction(&rate(0.05)), 1.0);
+    let mid = rule_at(&rate(0.2), 0.37);
+    assert_eq!(mid.max_rate_px_min, 0.33, "two figures");
+    assert_eq!(setting_words(&mid), "0.33 px/min");
+    assert_eq!(rule_at(&by_hand, 0.5).minutes, 23.0);
+    assert_eq!(rule_at(&by_hand, 0.31).minutes, 14.5);
+    assert_eq!(rule_at(&by_hand, 2.0).minutes, MINUTES_RANGE.1);
+    // The host's words for the in-flight line and the summary stay short.
+    assert_eq!(mid.target(), "drift under 0.33 px/min");
+    assert_eq!(rule_at(&by_hand, 0.31).target(), "14.5 min on");
+}
+
+/// Dragging the slider moves the readout as it goes and sends one rule, on
+/// release; the slider keeps the sent value until the host reports it.
+#[test]
+fn dragging_the_warm_up_slider_sends_once_on_release() {
+    use strehl_capture::program::{ProgramSettings, WarmUpMode};
+    let mut state = ready();
+    state["capabilities"]["program"] = json!(true);
+    state["capabilities"]["camera_warm_up"] = json!(true);
+    let mut settings = ProgramSettings::off();
+    settings.warm_up.mode = WarmUpMode::Rate;
+    state["program"] = json!({"settings":settings,"warm_up_wait_s":0.0});
+    let s = snapshot(state);
+    let v = RigValues::read(&s, 500, true);
+    assert!(v.between && v.warm_up.is_some());
+    let plan = s.host.plan.clone();
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let mut editor = RigEditor::default();
+    let (out, _) = frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
+    let all = texts(&out);
+    let y = all.iter().find(|(t, _)| t == "20 min").unwrap().1.top() - 9.0;
+    // The handle at 0.2 px/min: 13.7 min on a 2.9 to 23 min track.
+    let x = |f: f32| 6.0 + f * (282.0 - 12.0);
+    let from = Pos2::new(x(slider_fraction(&settings.warm_up)), y);
+    let to = Pos2::new(x(1.0), y);
+    let button = |pos, pressed| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    let mut sent = Vec::new();
+    sent.extend(
+        frame(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            vec![Event::PointerMoved(from), button(from, true)],
+        )
+        .1,
+    );
+    let mut readout = Vec::new();
+    for i in 1..=6 {
+        let at = Pos2::new(from.x + (to.x - from.x) * i as f32 / 6.0, y);
+        let (out, s) = frame(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            vec![Event::PointerMoved(at)],
+        );
+        sent.extend(s);
+        readout.push(
+            texts(&out)
+                .into_iter()
+                .filter(|(t, _)| t.ends_with(" min") && t.contains('.'))
+                .map(|(t, _)| t)
+                .collect::<Vec<_>>(),
+        );
+    }
+    assert!(sent.is_empty(), "nothing sent while dragging: {sent:?}");
+    assert!(
+        readout.last().unwrap().contains(&"20.0 min".to_owned()),
+        "the wait follows the drag: {readout:?}"
+    );
+    let (_, s) = frame(
+        &ctx,
+        &mut editor,
+        &v,
+        plan.as_ref(),
+        vec![button(to, false)],
+    );
+    sent.extend(s);
+    let (out, s) = frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
+    sent.extend(s);
+    assert_eq!(
+        sent,
+        [PlanIntent::SetCameraWarmUp(
+            strehl_capture::program::WarmUpRule {
+                max_rate_px_min: DRIFT_RANGE.0,
+                ..settings.warm_up.clone()
+            }
+        )]
+    );
+    // Not yet reported by the host: the slider keeps the sent value.
+    assert!(texts(&out).iter().any(|(t, _)| t == "0.05 px/min"));
 }
