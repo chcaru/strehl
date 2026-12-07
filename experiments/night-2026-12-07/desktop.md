@@ -165,7 +165,7 @@ reported). The X15 render timings above (03:53-04:12) predate that window.
 ## Tests
 
 - `cargo test --release --locked -p strehl-ui`: **1680 passed, 0 failed, 57 ignored** (exit 0,
-  final code). New test files: `run-record-tests.rs` (stillness parsing with controls, tally
+  final code); after rebasing onto `26a4956a2`, **1687 passed, 0 failed, 57 ignored** (exit 0). New test files: `run-record-tests.rs` (stillness parsing with controls, tally
   words, record round trip, figures), `run-events-tests.rs` (quiet capture, exhausted retake and
   stop, pause, half-written line, shutter codes), `region-provenance-tests.rs` (every row's scope,
   depth cells under the region, highlight words per plane, a whole report over a partial one,
