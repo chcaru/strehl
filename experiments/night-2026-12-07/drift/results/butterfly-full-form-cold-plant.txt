@@ -1,0 +1,31 @@
+   PLANT: cold-camera walk; jump at each retake vs its neighbours (px): [(1, np.float64(0.202)), (58, np.float64(0.071)), (60, np.float64(0.072)), (63, np.float64(0.081))]
+== butterfly: 99 planes, reference 49, kappa 240.91, model poly, camera power [{'known': True, 'on_for_s': 0, 'planted': 'cold walk'}], law prior sigA 3.650 px, sigv 0.1 px/min, tau 5.75 min
+   retaken planes: [np.int64(0), np.int64(1), np.int64(58), np.int64(60), np.int64(63)]; lag s: [np.float64(-27.6), np.float64(22.2), np.float64(40.0), np.float64(44.1), np.float64(57.5)]
+   rows (kept tiles): 34868; tiles per frame min/median: 59 / 691
+1. re-implementation vs Rust final track: max |db| 2.38e+00 px, max |dg| 5.08e-07
+2. regular frames (80): departure x rms 0.048, y rms 0.063 px; median |d| 0.061 px
+2. retaken frames (3): departure x rms 0.122, y rms 0.077 px; median |d| 0.160 px
+   frame 58: t 10.64 min, lag +40.0 s, departure (-0.120, -0.106) px, rate implied (-0.179, -0.160) px/min
+   frame 60: t 11.24 min, lag +44.1 s, departure (-0.162, -0.075) px, rate implied (-0.220, -0.101) px/min
+   frame 63: t 12.14 min, lag +57.5 s, departure (-0.065, +0.027) px, rate implied (-0.068, +0.028) px/min
+   walk rate read from the retakes: x -0.137 +- 0.034, y -0.053 +- 0.046 plane px/min (+- from the regular frames' departure scatter)
+3. time law, full evidence: A (-0.033, +2.818) px, v (-0.1281, +0.0292) px/min; moves frames by median 0.0014, max 0.0619 px (frame 0); retaken frames moved [np.float64(0.062), np.float64(0.053), np.float64(0.006), np.float64(0.005), np.float64(0.007)]
+5. held-out census score: today 0.3208 px, time law 0.3211 px; even-fit law A (+0.141, +2.833), v (-0.1242, +0.0294)
+   frames whose held-out median got worse by more than its standard error: []
+   out-of-order frames, held-out median today / law (tiles, se): [(0, 25, 0.0612, 0.0472, 0.0237), (1, 50, 0.0788, 0.0987, 0.0635), (2, 73, 0.0752, 0.0905, 0.0452), (3, 92, 0.0765, 0.0674, 0.0377), (34, 585, 0.0956, 0.0966, 0.0128), (35, 572, 0.0953, 0.095, 0.0123), (57, 373, 0.1301, 0.1312, 0.0141), (58, 363, 0.1479, 0.1374, 0.0162), (59, 360, 0.1394, 0.1347, 0.015), (60, 349, 0.1385, 0.1365, 0.0142), (61, 334, 0.1343, 0.133, 0.0128), (62, 326, 0.1396, 0.1389, 0.0162), (63, 316, 0.1448, 0.1433, 0.0125), (64, 318, 0.1406, 0.1476, 0.0176), (65, 309, 0.14, 0.1413, 0.0144), (66, 304, 0.1455, 0.1477, 0.0221), (67, 293, 0.1442, 0.1436, 0.0167), (98, 45, 0.0588, 0.0594, 0.0216)]
+   PLANT truth error, full evidence (|b - (b_unplanted + w)|, plane px), today / law: [(0, np.float64(0.088), np.float64(0.03)), (1, np.float64(0.073), np.float64(0.026)), (58, np.float64(0.005), np.float64(0.006)), (60, np.float64(0.004), np.float64(0.004)), (63, np.float64(0.005), np.float64(0.007))]
+   PLANT truth error, regular frames, median today / law: 0.0016 / 0.0013
+4. featureless frame (its tiles removed): |placement - full evidence| at the plane corner, plane px
+   frame   0 retake lag  -27.6 s: today centre 0.175 corner 0.170; time law centre 0.094 corner 0.102; law A (+0.27,+2.82) v (-0.120,+0.029)
+   frame   1 retake lag  +22.2 s: today centre 0.069 corner 0.083; time law centre 0.178 corner 0.164; law A (+1.08,+3.90) v (-0.099,+0.058)
+   frame  58 retake lag  +40.0 s: today centre 0.169 corner 0.160; time law centre 0.105 corner 0.097; law A (+0.05,+2.97) v (-0.112,+0.067)
+   frame  60 retake lag  +44.1 s: today centre 0.192 corner 0.185; time law centre 0.116 corner 0.108; law A (+0.22,+2.98) v (-0.087,+0.055)
+   frame  63 retake lag  +57.5 s: today centre 0.079 corner 0.073; time law centre 0.147 corner 0.158; law A (-0.52,+2.18) v (-0.182,-0.037)
+   frame  22 regular lag   -4.2 s: today centre 0.096 corner 0.093; time law centre 0.075 corner 0.073; law A (-0.20,+2.66) v (-0.131,+0.026)
+   frame  53 regular lag   +4.0 s: today centre 0.197 corner 0.199; time law centre 0.209 corner 0.211; law A (-0.01,+2.85) v (-0.133,+0.025)
+   frame  56 regular lag   -4.0 s: today centre 0.062 corner 0.065; time law centre 0.064 corner 0.066; law A (-0.04,+2.83) v (-0.128,+0.030)
+   frame  64 regular lag  -32.9 s: today centre 0.103 corner 0.104; time law centre 0.129 corner 0.127; law A (-0.08,+2.29) v (-0.134,-0.024)
+   frame  75 regular lag   +4.2 s: today centre 0.112 corner 0.108; time law centre 0.119 corner 0.114; law A (-0.09,+2.73) v (-0.132,+0.023)
+   frame  81 regular lag   +4.1 s: today centre 0.031 corner 0.052; time law centre 0.023 corner 0.045; law A (-0.02,+2.84) v (-0.127,+0.030)
+   frame  84 regular lag   -4.0 s: today centre 0.108 corner 0.077; time law centre 0.099 corner 0.068; law A (+0.03,+2.89) v (-0.124,+0.034)
+   frame  85 regular lag   +4.0 s: today centre 0.088 corner 0.113; time law centre 0.081 corner 0.107; law A (+0.03,+2.88) v (-0.124,+0.033)

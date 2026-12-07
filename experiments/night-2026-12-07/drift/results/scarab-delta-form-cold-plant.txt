@@ -1,0 +1,56 @@
+   PLANT: cold-camera walk; jump at each retake vs its neighbours (px): [(15, np.float64(0.172)), (19, np.float64(0.138)), (39, np.float64(0.054)), (72, np.float64(0.004)), (89, np.float64(0.005)), (116, np.float64(0.0)), (134, np.float64(0.0)), (139, np.float64(0.0))]
+   delta form: |t - t_hat| > 5 s at frames [(15, np.float64(34.1)), (16, np.float64(-15.8)), (18, np.float64(-9.1)), (19, np.float64(27.2)), (20, np.float64(-17.3)), (39, np.float64(34.5)), (40, np.float64(-16.6)), (71, np.float64(-7.3)), (72, np.float64(11.4)), (89, np.float64(34.3)), (90, np.float64(-16.4)), (115, np.float64(-7.0)), (116, np.float64(11.7)), (133, np.float64(-6.9)), (134, np.float64(11.4)), (139, np.float64(36.1)), (140, np.float64(-16.3))]
+== scarab: 182 planes, reference 91, kappa 166.64, model poly, camera power [{'known': True, 'on_for_s': 0, 'planted': 'cold walk'}], law prior sigA 3.650 px, sigv 0.1 px/min, tau 5.75 min
+   retaken planes: [np.int64(15), np.int64(19), np.int64(39), np.int64(72), np.int64(89), np.int64(116), np.int64(134), np.int64(139)]; lag s: [np.float64(36.0), np.float64(36.3), np.float64(36.5), np.float64(10.4), np.float64(36.2), np.float64(10.6), np.float64(10.3), np.float64(36.1)]
+   rows (kept tiles): 30295; tiles per frame min/median: 27 / 266
+1. re-implementation vs Rust final track: max |db| 3.36e+00 px, max |dg| 2.41e-05
+2. regular frames (152): departure x rms 0.028, y rms 0.049 px; median |d| 0.033 px
+2. retaken frames (8): departure x rms 0.026, y rms 0.031 px; median |d| 0.020 px
+   frame 15: t 4.93 min, lag +36.0 s, departure (+0.003, +0.012) px, rate implied (+0.006, +0.021) px/min
+   frame 19: t 6.24 min, lag +36.3 s, departure (-0.004, -0.003) px, rate implied (-0.007, -0.006) px/min
+   frame 39: t 11.69 min, lag +36.5 s, departure (-0.052, -0.049) px, rate implied (-0.086, -0.080) px/min
+   frame 72: t 20.22 min, lag +10.4 s, departure (-0.016, -0.002) px, rate implied (-0.094, -0.010) px/min
+   frame 89: t 25.14 min, lag +36.2 s, departure (+0.006, +0.023) px, rate implied (+0.010, +0.038) px/min
+   frame 116: t 32.15 min, lag +10.6 s, departure (-0.001, +0.003) px, rate implied (-0.005, +0.017) px/min
+   frame 134: t 37.09 min, lag +10.3 s, departure (+0.025, +0.065) px, rate implied (+0.146, +0.380) px/min
+   frame 139: t 38.91 min, lag +36.1 s, departure (-0.041, -0.023) px, rate implied (-0.068, -0.038) px/min
+   walk rate read from the retakes: x -0.027 +- 0.020, y -0.007 +- 0.036 plane px/min (+- from the regular frames' departure scatter)
+3. time law, full evidence: A (-0.033, +0.083) px, v (-0.0221, -0.0111) px/min; moves frames by median 0.0010, max 0.0129 px (frame 15); retaken frames moved [np.float64(0.013), np.float64(0.012), np.float64(0.006), np.float64(0.0), np.float64(0.002), np.float64(0.0), np.float64(0.001), np.float64(0.0)]
+5. held-out census score: today 0.5227 px, time law 0.5228 px; even-fit law A (-0.031, +0.048), v (-0.0198, -0.0076)
+   frames whose held-out median got worse by more than its standard error: []
+   out-of-order frames, held-out median today / law (tiles, se): [(0, 13, 0.0599, 0.061, 0.0341), (14, 33, 0.073, 0.0737, 0.0463), (15, 31, 0.0978, 0.0977, 0.0441), (16, 30, 0.1224, 0.1196, 0.0382), (17, 27, 0.135, 0.1383, 0.0415), (18, 26, 0.1382, 0.1396, 0.0483), (19, 24, 0.1685, 0.1661, 0.0495), (20, 24, 0.1484, 0.1474, 0.0594), (21, 24, 0.1738, 0.1751, 0.0592), (38, 61, 0.1704, 0.1685, 0.0597), (39, 60, 0.1713, 0.1703, 0.0578), (40, 58, 0.177, 0.1763, 0.0568), (41, 60, 0.1766, 0.1783, 0.0764), (71, 121, 0.1342, 0.1328, 0.0568), (72, 124, 0.1457, 0.1446, 0.0636), (88, 194, 0.1693, 0.1683, 0.0364), (89, 203, 0.171, 0.1707, 0.0277), (90, 208, 0.1638, 0.1631, 0.031), (91, 222, 0.1542, 0.1546, 0.033), (115, 285, 0.1751, 0.1749, 0.0332), (116, 293, 0.1905, 0.191, 0.0331), (133, 332, 0.1696, 0.1698, 0.027), (134, 330, 0.1745, 0.1748, 0.0253), (138, 333, 0.1714, 0.1711, 0.0229), (139, 325, 0.1729, 0.1711, 0.0217), (140, 320, 0.1741, 0.1722, 0.0199), (141, 315, 0.1592, 0.16, 0.0189), (181, 25, 0.1234, 0.1236, 0.0418)]
+   PLANT truth error, full evidence (|b - (b_unplanted + w)|, plane px), today / law: [(15, np.float64(0.082), np.float64(0.086)), (19, np.float64(0.072), np.float64(0.075)), (39, np.float64(0.023), np.float64(0.021)), (72, np.float64(0.001), np.float64(0.0)), (89, np.float64(0.001), np.float64(0.002)), (116, np.float64(0.0), np.float64(0.001)), (134, np.float64(0.001), np.float64(0.001)), (139, np.float64(0.001), np.float64(0.001))]
+   PLANT truth error, regular frames, median today / law: 0.0008 / 0.0017
+4. featureless frame (its tiles removed): |placement - full evidence| at the plane corner, plane px
+   frame  15 against the exact plant (unplanted full evidence + plant): today 0.073, law 0.124 px (centre)
+   frame  15 retake lag  +36.0 s: today centre 0.063 corner 0.044; time law centre 0.138 corner 0.067; law A (-0.19,+0.01) v (-0.018,-0.009)
+   frame  19 against the exact plant (unplanted full evidence + plant): today 0.070, law 0.091 px (centre)
+   frame  19 retake lag  +36.3 s: today centre 0.024 corner 0.029; time law centre 0.051 corner 0.043; law A (-0.04,+0.11) v (-0.022,-0.011)
+   frame  39 against the exact plant (unplanted full evidence + plant): today 0.111, law 0.121 px (centre)
+   frame  39 retake lag  +36.5 s: today centre 0.090 corner 0.101; time law centre 0.099 corner 0.107; law A (-0.01,+0.11) v (-0.007,+0.006)
+   frame  72 against the exact plant (unplanted full evidence + plant): today 0.035, law 0.031 px (centre)
+   frame  72 retake lag  +10.4 s: today centre 0.034 corner 0.011; time law centre 0.030 corner 0.009; law A (-0.04,+0.08) v (-0.020,-0.011)
+   frame  89 against the exact plant (unplanted full evidence + plant): today 0.009, law 0.028 px (centre)
+   frame  89 retake lag  +36.2 s: today centre 0.008 corner 0.008; time law centre 0.029 corner 0.029; law A (-0.00,+0.13) v (-0.034,-0.027)
+   frame 116 against the exact plant (unplanted full evidence + plant): today 0.011, law 0.014 px (centre)
+   frame 116 retake lag  +10.6 s: today centre 0.011 corner 0.015; time law centre 0.014 corner 0.020; law A (-0.03,+0.09) v (-0.023,-0.012)
+   frame 134 against the exact plant (unplanted full evidence + plant): today 0.064, law 0.070 px (centre)
+   frame 134 retake lag  +10.3 s: today centre 0.064 corner 0.092; time law centre 0.070 corner 0.099; law A (-0.02,+0.11) v (-0.027,-0.022)
+   frame 139 against the exact plant (unplanted full evidence + plant): today 0.060, law 0.060 px (centre)
+   frame 139 retake lag  +36.1 s: today centre 0.060 corner 0.040; time law centre 0.060 corner 0.041; law A (-0.10,+0.05) v (-0.000,+0.001)
+   frame  43 against the exact plant (unplanted full evidence + plant): today 0.011, law 0.011 px (centre)
+   frame  43 regular lag   +2.3 s: today centre 0.014 corner 0.014; time law centre 0.014 corner 0.015; law A (-0.03,+0.08) v (-0.022,-0.011)
+   frame 103 against the exact plant (unplanted full evidence + plant): today 0.074, law 0.073 px (centre)
+   frame 103 regular lag   +2.1 s: today centre 0.074 corner 0.077; time law centre 0.073 corner 0.077; law A (-0.03,+0.07) v (-0.021,-0.008)
+   frame 109 against the exact plant (unplanted full evidence + plant): today 0.061, law 0.062 px (centre)
+   frame 109 regular lag   +2.2 s: today centre 0.062 corner 0.061; time law centre 0.063 corner 0.062; law A (-0.02,+0.09) v (-0.025,-0.012)
+   frame 121 against the exact plant (unplanted full evidence + plant): today 0.315, law 0.317 px (centre)
+   frame 121 regular lag   +2.1 s: today centre 0.315 corner 0.325; time law centre 0.317 corner 0.327; law A (-0.01,+0.13) v (-0.028,-0.027)
+   frame 140 against the exact plant (unplanted full evidence + plant): today 0.044, law 0.042 px (centre)
+   frame 140 regular lag  -27.3 s: today centre 0.044 corner 0.065; time law centre 0.042 corner 0.063; law A (-0.08,+0.04) v (-0.006,+0.003)
+   frame 151 against the exact plant (unplanted full evidence + plant): today 0.082, law 0.081 px (centre)
+   frame 151 regular lag   +2.1 s: today centre 0.081 corner 0.098; time law centre 0.081 corner 0.097; law A (-0.04,+0.08) v (-0.020,-0.009)
+   frame 159 against the exact plant (unplanted full evidence + plant): today 0.035, law 0.034 px (centre)
+   frame 159 regular lag   +2.0 s: today centre 0.035 corner 0.132; time law centre 0.034 corner 0.131; law A (-0.03,+0.08) v (-0.023,-0.012)
+   frame 164 against the exact plant (unplanted full evidence + plant): today 0.038, law 0.041 px (centre)
+   frame 164 regular lag   -2.2 s: today centre 0.037 corner 0.129; time law centre 0.039 corner 0.132; law A (-0.03,+0.08) v (-0.023,-0.012)

@@ -1,0 +1,20 @@
+   delta form: |t - t_hat| > 5 s at frames [(0, np.float64(7.9)), (2, np.float64(7.8)), (132, np.float64(8.2)), (134, np.float64(8.1))]
+== ladder: 135 planes, reference 67, kappa 70.25, model poly, camera power [{'known': False, 'on_for_s': 28399}], law prior sigA 0.020 px, sigv 0.1 px/min, tau 5.75 min
+   retaken planes: []; lag s: []
+   rows (kept tiles): 28769; tiles per frame min/median: 52 / 477
+1. re-implementation vs Rust final track: max |db| 6.79e-06 px, max |dg| 2.04e-10
+2. regular frames (131): departure x rms 0.020, y rms 0.019 px; median |d| 0.024 px
+2. retaken frames (0): departure x rms nan, y rms nan px; median |d| nan px
+3. time law, full evidence: A (-0.000, -0.000) px, v (+0.0087, +0.0294) px/min; moves frames by median 0.0005, max 0.0021 px (frame 6); retaken frames moved []
+5. held-out census score: today 0.4139 px, time law 0.4138 px; even-fit law A (-0.000, +0.000), v (+0.0059, +0.0340)
+   frames whose held-out median got worse by more than its standard error: []
+   out-of-order frames, held-out median today / law (tiles, se): [(0, 28, 0.2409, 0.2398, 0.1583)]
+4. featureless frame (its tiles removed): |placement - full evidence| at the plane corner, plane px
+   frame  31 regular lag   +4.1 s: today centre 0.031 corner 0.013; time law centre 0.030 corner 0.015; law A (-0.00,-0.00) v (+0.005,+0.028)
+   frame  76 regular lag   -4.1 s: today centre 0.002 corner 0.012; time law centre 0.008 corner 0.016; law A (-0.00,-0.00) v (+0.009,+0.031)
+   frame  80 regular lag   -4.2 s: today centre 0.004 corner 0.008; time law centre 0.003 corner 0.011; law A (-0.00,-0.00) v (+0.009,+0.029)
+   frame  88 regular lag   -4.3 s: today centre 0.029 corner 0.043; time law centre 0.028 corner 0.041; law A (-0.00,-0.00) v (+0.004,+0.029)
+   frame 102 regular lag   -4.2 s: today centre 0.042 corner 0.042; time law centre 0.040 corner 0.040; law A (-0.00,-0.00) v (+0.012,+0.026)
+   frame 110 regular lag   -4.3 s: today centre 0.047 corner 0.050; time law centre 0.043 corner 0.046; law A (-0.00,-0.00) v (+0.010,+0.025)
+   frame 116 regular lag   -4.2 s: today centre 0.023 corner 0.028; time law centre 0.020 corner 0.025; law A (-0.00,-0.00) v (+0.006,+0.028)
+   frame 119 regular lag   +4.3 s: today centre 0.020 corner 0.018; time law centre 0.018 corner 0.016; law A (-0.00,-0.00) v (+0.006,+0.030)

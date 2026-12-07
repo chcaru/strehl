@@ -1,0 +1,40 @@
+D:/StrehlCaptures/stack-1796268703331-23913 camera_power [] planes 182
+median plane interval s 17.38 duration min 49.02
+   0 target  19475 used   0.442 min, base groups 1, lag vs neighbours  -17.8 s, hl [4.38]
+   1 target  19482 used   0.739 min, base groups 1, lag vs neighbours   +2.3 s, hl []
+   2 target  19489 used   0.960 min, base groups 1, lag vs neighbours   -2.3 s, hl [4.5]
+  15 target  19580 used   4.932 min, base groups 2, lag vs neighbours  +36.0 s, hl [] <-- retake/out of order
+  19 target  19608 used   6.240 min, base groups 2, lag vs neighbours  +36.3 s, hl [] <-- retake/out of order
+  39 target  19748 used  11.686 min, base groups 2, lag vs neighbours  +36.5 s, hl [] <-- retake/out of order
+  72 target  19979 used  20.218 min, base groups 2, lag vs neighbours  +10.4 s, hl [-16.380000000000003] <-- retake/out of order
+  89 target  20098 used  25.144 min, base groups 2, lag vs neighbours  +36.2 s, hl [] <-- retake/out of order
+ 116 target  20287 used  32.151 min, base groups 2, lag vs neighbours  +10.6 s, hl [-16.560000000000002] <-- retake/out of order
+ 134 target  20413 used  37.092 min, base groups 2, lag vs neighbours  +10.3 s, hl [-16.44] <-- retake/out of order
+ 139 target  20448 used  38.908 min, base groups 2, lag vs neighbours  +36.1 s, hl [] <-- retake/out of order
+ 181 target  20742 used  49.466 min, base groups 1, lag vs neighbours  +17.7 s, hl []
+
+D:/StrehlCaptures/stack-1796516720085-650 camera_power [] planes 135
+median plane interval s 9.26 duration min 16.36
+   0 target  22621 used   0.133 min, base groups 1, lag vs neighbours   -9.7 s, hl [4.62]
+   1 target  22627 used   0.295 min, base groups 1, lag vs neighbours   +2.4 s, hl []
+   2 target  22633 used   0.378 min, base groups 1, lag vs neighbours   -2.3 s, hl [4.5]
+ 134 target  23422 used  16.492 min, base groups 1, lag vs neighbours   +4.9 s, hl [4.38]
+
+D:/StrehlCaptures/stack-1796555766941-2293 camera_power [{'known': False, 'on_for_s': 28399}] planes 135
+median plane interval s 13.04 duration min 20.45
+   0 target  22621 used   0.136 min, base groups 1, lag vs neighbours  -13.2 s, hl [4.319999999999999, 8.16]
+   1 target  22627 used   0.356 min, base groups 1, lag vs neighbours   +4.2 s, hl []
+   2 target  22633 used   0.438 min, base groups 1, lag vs neighbours   -4.1 s, hl [3.96, 7.98]
+ 134 target  23422 used  20.585 min, base groups 1, lag vs neighbours   +5.0 s, hl [4.26, 8.459999999999999]
+
+D:/StrehlCaptures/stack-1796590004308-2293 camera_power [{'known': True, 'on_for_s': 1088}] planes 99
+median plane interval s 13.38 duration min 16.5
+   0 target  22275 used   0.589 min, base groups 2, lag vs neighbours  -27.6 s, hl [-12.66, -8.58] <-- retake/out of order
+   1 target  22283 used   1.049 min, base groups 2, lag vs neighbours  +22.2 s, hl [] <-- retake/out of order
+   2 target  22291 used   0.769 min, base groups 1, lag vs neighbours  -19.4 s, hl [4.140000000000001, 8.100000000000001]
+  58 target  22739 used  10.642 min, base groups 3, lag vs neighbours  +40.0 s, hl [-40.02, -36.0] <-- retake/out of order
+  59 target  22747 used  10.134 min, base groups 1, lag vs neighbours  -48.3 s, hl [] <-- gap
+  60 target  22755 used  11.236 min, base groups 3, lag vs neighbours  +44.1 s, hl [-48.300000000000004, -44.28] <-- retake/out of order
+  63 target  22779 used  12.143 min, base groups 3, lag vs neighbours  +57.5 s, hl [] <-- retake/out of order
+  98 target  23055 used  17.085 min, base groups 1, lag vs neighbours   +5.5 s, hl [3.9000000000000004, 8.040000000000001]
+

@@ -1,0 +1,37 @@
+   delta form: |t - t_hat| > 5 s at frames [(15, np.float64(34.1)), (16, np.float64(-15.8)), (18, np.float64(-9.1)), (19, np.float64(27.2)), (20, np.float64(-17.3)), (39, np.float64(34.5)), (40, np.float64(-16.6)), (71, np.float64(-7.3)), (72, np.float64(11.4)), (89, np.float64(34.3)), (90, np.float64(-16.4)), (115, np.float64(-7.0)), (116, np.float64(11.7)), (133, np.float64(-6.9)), (134, np.float64(11.4)), (139, np.float64(36.1)), (140, np.float64(-16.3))]
+== scarab: 182 planes, reference 91, kappa 166.64, model poly, camera power [], law prior sigA 3.650 px, sigv 0.1 px/min, tau 5.75 min
+   retaken planes: [np.int64(15), np.int64(19), np.int64(39), np.int64(72), np.int64(89), np.int64(116), np.int64(134), np.int64(139)]; lag s: [np.float64(36.0), np.float64(36.3), np.float64(36.5), np.float64(10.4), np.float64(36.2), np.float64(10.6), np.float64(10.3), np.float64(36.1)]
+   rows (kept tiles): 30295; tiles per frame min/median: 27 / 266
+1. re-implementation vs Rust final track: max |db| 7.10e-06 px, max |dg| 6.77e-10
+2. regular frames (152): departure x rms 0.028, y rms 0.049 px; median |d| 0.033 px
+2. retaken frames (8): departure x rms 0.027, y rms 0.038 px; median |d| 0.040 px
+   frame 15: t 4.93 min, lag +36.0 s, departure (+0.002, +0.069) px, rate implied (+0.003, +0.114) px/min
+   frame 19: t 6.24 min, lag +36.3 s, departure (-0.004, +0.033) px, rate implied (-0.006, +0.055) px/min
+   frame 39: t 11.69 min, lag +36.5 s, departure (-0.055, -0.022) px, rate implied (-0.090, -0.037) px/min
+   frame 72: t 20.22 min, lag +10.4 s, departure (-0.016, +0.000) px, rate implied (-0.094, +0.002) px/min
+   frame 89: t 25.14 min, lag +36.2 s, departure (+0.006, +0.027) px, rate implied (+0.010, +0.045) px/min
+   frame 116: t 32.15 min, lag +10.6 s, departure (-0.001, +0.003) px, rate implied (-0.005, +0.019) px/min
+   frame 134: t 37.09 min, lag +10.3 s, departure (+0.025, +0.066) px, rate implied (+0.146, +0.380) px/min
+   frame 139: t 38.91 min, lag +36.1 s, departure (-0.041, -0.022) px, rate implied (-0.068, -0.037) px/min
+   walk rate read from the retakes: x -0.028 +- 0.020, y +0.033 +- 0.036 plane px/min (+- from the regular frames' departure scatter)
+3. time law, full evidence: A (-0.032, +0.622) px, v (-0.0221, -0.0106) px/min; moves frames by median 0.0018, max 0.0803 px (frame 15); retaken frames moved [np.float64(0.08), np.float64(0.068), np.float64(0.021), np.float64(0.001), np.float64(0.002), np.float64(0.001), np.float64(0.001), np.float64(0.001)]
+5. held-out census score: today 0.5229 px, time law 0.5228 px; even-fit law A (-0.031, +0.584), v (-0.0198, -0.0071)
+   frames whose held-out median got worse by more than its standard error: []
+   out-of-order frames, held-out median today / law (tiles, se): [(0, 13, 0.0687, 0.0676, 0.0325), (14, 33, 0.0968, 0.0804, 0.0444), (15, 31, 0.1144, 0.0973, 0.046), (16, 30, 0.1453, 0.1141, 0.0358), (17, 27, 0.1421, 0.1317, 0.0406), (18, 26, 0.1535, 0.141, 0.0474), (19, 24, 0.142, 0.1657, 0.0525), (20, 24, 0.1787, 0.147, 0.0592), (21, 24, 0.1858, 0.166, 0.0605), (38, 61, 0.1614, 0.1691, 0.0596), (39, 60, 0.1788, 0.1715, 0.0573), (40, 58, 0.181, 0.1764, 0.0567), (41, 60, 0.1879, 0.178, 0.0764), (71, 121, 0.1339, 0.133, 0.0568), (72, 124, 0.1455, 0.1448, 0.0636), (88, 194, 0.1687, 0.1683, 0.0364), (89, 203, 0.1717, 0.1706, 0.0277), (90, 208, 0.1624, 0.1633, 0.031), (91, 222, 0.1546, 0.1546, 0.033), (115, 285, 0.1751, 0.1749, 0.0332), (116, 293, 0.1905, 0.191, 0.0331), (133, 332, 0.1696, 0.1698, 0.027), (134, 330, 0.1746, 0.1748, 0.0253), (138, 333, 0.1713, 0.1711, 0.0229), (139, 325, 0.1728, 0.1711, 0.0217), (140, 320, 0.1739, 0.1722, 0.0199), (141, 315, 0.1592, 0.1599, 0.0189), (181, 25, 0.1233, 0.1236, 0.0418)]
+4. featureless frame (its tiles removed): |placement - full evidence| at the plane corner, plane px
+   frame  15 retake lag  +36.0 s: today centre 0.109 corner 0.070; time law centre 0.116 corner 0.096; law A (-0.19,+0.52) v (-0.018,-0.008)
+   frame  19 retake lag  +36.3 s: today centre 0.070 corner 0.047; time law centre 0.077 corner 0.078; law A (-0.04,+0.64) v (-0.022,-0.011)
+   frame  39 retake lag  +36.5 s: today centre 0.071 corner 0.083; time law centre 0.121 corner 0.114; law A (-0.01,+0.65) v (-0.007,+0.007)
+   frame  72 retake lag  +10.4 s: today centre 0.034 corner 0.012; time law centre 0.031 corner 0.008; law A (-0.04,+0.62) v (-0.020,-0.011)
+   frame  89 retake lag  +36.2 s: today centre 0.004 corner 0.004; time law centre 0.028 corner 0.029; law A (-0.00,+0.66) v (-0.034,-0.027)
+   frame 116 retake lag  +10.6 s: today centre 0.011 corner 0.016; time law centre 0.014 corner 0.022; law A (-0.03,+0.63) v (-0.023,-0.012)
+   frame 134 retake lag  +10.3 s: today centre 0.064 corner 0.092; time law centre 0.070 corner 0.102; law A (-0.02,+0.65) v (-0.027,-0.022)
+   frame 139 retake lag  +36.1 s: today centre 0.059 corner 0.040; time law centre 0.061 corner 0.038; law A (-0.10,+0.58) v (-0.000,+0.002)
+   frame  43 regular lag   +2.3 s: today centre 0.014 corner 0.013; time law centre 0.012 corner 0.018; law A (-0.03,+0.62) v (-0.022,-0.010)
+   frame 103 regular lag   +2.1 s: today centre 0.074 corner 0.077; time law centre 0.073 corner 0.076; law A (-0.03,+0.61) v (-0.021,-0.007)
+   frame 109 regular lag   +2.2 s: today centre 0.062 corner 0.061; time law centre 0.062 corner 0.063; law A (-0.02,+0.62) v (-0.025,-0.012)
+   frame 121 regular lag   +2.1 s: today centre 0.315 corner 0.325; time law centre 0.317 corner 0.329; law A (-0.01,+0.67) v (-0.028,-0.027)
+   frame 140 regular lag  -27.3 s: today centre 0.044 corner 0.065; time law centre 0.042 corner 0.066; law A (-0.08,+0.58) v (-0.006,+0.004)
+   frame 151 regular lag   +2.1 s: today centre 0.081 corner 0.098; time law centre 0.081 corner 0.095; law A (-0.04,+0.61) v (-0.020,-0.008)
+   frame 159 regular lag   +2.0 s: today centre 0.035 corner 0.132; time law centre 0.034 corner 0.131; law A (-0.03,+0.62) v (-0.023,-0.011)
+   frame 164 regular lag   -2.2 s: today centre 0.037 corner 0.129; time law centre 0.041 corner 0.134; law A (-0.03,+0.62) v (-0.023,-0.011)

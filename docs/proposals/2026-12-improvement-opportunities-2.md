@@ -1066,12 +1066,19 @@ as a check.
   both warm-ups today with 0.09 to 0.12 px residual (section 3.1), plus a slow creep. Fit
   the amplitude per stack; hold the form. It turns A1's "smooth in time" into two numbers
   and gives A3 its drift term. Needs C15's minutes-since-power-on. Effort M.
+  *Measured 2026-12-07 as a placement prior, not built:* on the four stacks on disk the law
+  moves no frame's held-out census beyond its noise; it acts only on retakes, helped one stack's
+  featureless retakes and hurt the other's, and a smooth law in time is the same column as the
+  lens's motion in a monotone sweep ([night record](../../experiments/night-2026-12-07/drift.md)).
+  The warm-up rule in Capture is the remedy; a law fitted to sentinels or a closing group is open.
 - **A26. Read scale drift in time as focus creep.** At the in-focus positions scale rose 4.6
   to 6 ppm a minute while the glints' best focus moved 0.25 ± 0.04 units a minute, which at
   the lens's 16 to 18 ppm a unit is 4 to 4.5 ppm a minute: most of the "scale drift" is the
   focus moving with the commanded number unchanged (ARGUED from two MEASURED rates). One
   number per session, units per minute, corrects plane positions (E8) and tells a continued
   or multi-pass capture where focus now is. Effort S after C2.
+  *For placement, nothing to gain (DERIVED 2026-12-07):* a 36 s retake is about 3 ppm off,
+  0.009 px at the plane corner ([night record](../../experiments/night-2026-12-07/drift.md)).
 - **A27. Glints out of every similarity fit, with the size of the error they cause.** In the
   short-exposure sweeps, where glints are all there is to register, the frame-to-frame field
   is not a similarity: it shears by 0.4 to 1.1 px per frame height per 6 lens units at
