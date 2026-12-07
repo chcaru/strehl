@@ -4219,7 +4219,7 @@ mod tests {
         );
         let config = cfg();
         let sizes = level_sizes(w, h, config.bands);
-        let mut ordinary = super::super::BandMerge::new(w, h, 4, config);
+        let mut ordinary = super::super::BandMerge::new(w, h, 4, config).with_site_lift(false);
         let mut fws = super::super::FrameWorkspace::new(&sizes, 4);
         let mut luma = vec![0.0; w * h];
         let mut variance = luma.clone();
@@ -4308,7 +4308,7 @@ mod tests {
         }
         let actual = merge.finish().unwrap();
         let sizes = level_sizes(w, h, config.bands);
-        let mut ordinary = super::super::BandMerge::new(w, h, 4, config);
+        let mut ordinary = super::super::BandMerge::new(w, h, 4, config).with_site_lift(false);
         let mut fws = super::super::FrameWorkspace::new(&sizes, 4);
         let mut luma = vec![0.0; w * h];
         let mut variance = luma.clone();
@@ -4392,7 +4392,7 @@ mod tests {
         }
         let actual = merge.finish().unwrap();
         let sizes = level_sizes(w, h, config.bands);
-        let mut ordinary = super::super::BandMerge::new(w, h, 4, config);
+        let mut ordinary = super::super::BandMerge::new(w, h, 4, config).with_site_lift(false);
         let mut fws = super::super::FrameWorkspace::new(&sizes, 4);
         let mut luma = vec![0.0; w * h];
         let mut variance = luma.clone();

@@ -807,8 +807,9 @@ pub const GREEN_PAIR_PLANES: usize = 4;
 /// after the collapse. Red, blue, weights, election and hull bounds do not
 /// change.
 ///
-/// Unset is off; `on` lifts. Any other value is refused, for
-/// [`HULL_ENV`]'s reason.
+/// Unset is on (the default since the real-stack proof and the rule-51
+/// timings); `off` folds the pair as supplied, as before. Any other value is
+/// refused, for [`HULL_ENV`]'s reason.
 pub const GREEN_PAIR_ENV: &str = "STREHL_GREEN_PAIR_LIFT";
 
 /// Whether four-plane merges lift their green pair, honouring
@@ -822,7 +823,7 @@ pub fn green_pair_default() -> bool {
 }
 
 fn green_pair_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
-    lift_switch_from(GREEN_PAIR_ENV, var, false)
+    lift_switch_from(GREEN_PAIR_ENV, var, true)
 }
 
 /// The switch that decides the lift of a merge of `planes` planes, if any.
@@ -6400,7 +6401,7 @@ mod environment_tests {
         assert_eq!(site_lift_from(unset()), Ok(true));
         assert_eq!(site_lift_from(set("on")), Ok(true));
         assert_eq!(site_lift_from(set(" off ")), Ok(false));
-        assert_eq!(green_pair_from(unset()), Ok(false));
+        assert_eq!(green_pair_from(unset()), Ok(true));
         assert_eq!(green_pair_from(set("on")), Ok(true));
         assert_eq!(green_pair_from(set("off")), Ok(false));
         // Every value accepted before resolves as before.

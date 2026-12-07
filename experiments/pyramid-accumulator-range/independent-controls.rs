@@ -39,7 +39,7 @@ fn observe(label: &str, frames: &[Vec<Vec<f32>>], physical_variance: bool) -> Ob
     let sizes = level_sizes(W,H,cfg.bands);
     assert_eq!(sizes.len()-1,5);
     assert!(cfg.exponent_at(0,sizes.len()-1) > 7.6);
-    let mut merge = BandMerge::new(W,H,CHANNELS,cfg);
+    let mut merge = BandMerge::new(W,H,CHANNELS,cfg).with_site_lift(false);
     let mut actual_ws = FrameWorkspace::new(&sizes,CHANNELS);
     let mut num64: Vec<Vec<f64>> = (0..sizes.len()*CHANNELS).map(|k|vec![0.;sizes[k/CHANNELS].pixels()]).collect();
     let mut mean64 = num64.clone();
@@ -61,7 +61,7 @@ fn observe(label: &str, frames: &[Vec<Vec<f32>>], physical_variance: bool) -> Ob
 
         // A one-frame consumer exposes exactly its actual denominator (=w).
         // Its possibly overflowed numerator is never used by the reference.
-        let mut one = BandMerge::new(W,H,CHANNELS,cfg);
+        let mut one = BandMerge::new(W,H,CHANNELS,cfg).with_site_lift(false);
         let mut one_ws = FrameWorkspace::new(&sizes,CHANNELS);
         one_ws.next_frame(); one.add_frame(&refs,&luma,&variance,&mut one_ws);
         let mut decomposed: Vec<Pyramid> = (0..CHANNELS).map(|_|Pyramid::zeros(&sizes)).collect();

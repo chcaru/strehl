@@ -29,10 +29,10 @@ fn range_01_peak_1024_serial_and_absorb_are_finite() {
     let weight=80_f32.exp();
     let values=[65535.,-65535.,32767.5,-32767.5];
     assert!(!(weight*values[0]).is_finite(),"legacy destroyer unexercised");
-    let mut serial=BandMerge::new(N,N,4,cfg(SelectMode::SoftPower,BaseBand::Mean));
-    let mut chunks=BandMerge::new(N,N,4,serial.cfg);
+    let mut serial=BandMerge::new(N,N,4,cfg(SelectMode::SoftPower,BaseBand::Mean)).with_site_lift(false);
+    let mut chunks=BandMerge::new(N,N,4,serial.cfg).with_site_lift(false);
     for _ in 0..32 {
-        let mut part=BandMerge::new(N,N,4,serial.cfg);
+        let mut part=BandMerge::new(N,N,4,serial.cfg).with_site_lift(false);
         for _ in 0..32 {prescribed(&mut serial,values,weight);prescribed(&mut part,values,weight);}
         chunks.absorb(&part);
     }
@@ -51,7 +51,7 @@ fn range_01_peak_1024_serial_and_absorb_are_finite() {
 fn range_02_clamped_floor_tiny_signed_products_have_small_absolute_error() {
     let weight=(-80_f32).exp();
     let values=[1e-6_f32,-1e-6,1e-4,-1e-4];
-    let mut merge=BandMerge::new(N,N,4,cfg(SelectMode::SoftPower,BaseBand::Mean));
+    let mut merge=BandMerge::new(N,N,4,cfg(SelectMode::SoftPower,BaseBand::Mean)).with_site_lift(false);
     for _ in 0..8 {prescribed(&mut merge,values,weight);}
     assert!(merge.num.iter().flatten().any(|v|v.is_subnormal()),"tiny-product branch unexercised");
     let out=merge.finish(&mut Workspace::new(&merge.sizes));
@@ -71,7 +71,7 @@ fn source(low:f32,high:f32)->Vec<Vec<f32>> {
 fn legacy_control(select:SelectMode,base:BaseBand) {
     let config=cfg(select,base);let sizes=level_sizes(N,N,config.bands);
     let frames=[source(100.,2100.),source(400.,3200.),source(200.,1800.)];
-    let mut merge=BandMerge::new(N,N,4,config);
+    let mut merge=BandMerge::new(N,N,4,config).with_site_lift(false);
     let mut ws=FrameWorkspace::new(&sizes,4);
     let mut numerator:Vec<Vec<f32>>=(0..sizes.len()*4).map(|i|vec![0.;sizes[i/4].pixels()]).collect();
     let mut means=numerator.clone();
@@ -83,7 +83,7 @@ fn legacy_control(select:SelectMode,base:BaseBand) {
         let luma:Vec<f32>=frame[1].iter().zip(&frame[2]).map(|(a,b)|(a+b)*0.5).collect();
         let variance=vec![4.;N*N];
         ws.next_frame();merge.add_frame(&refs,&luma,&variance,&mut ws);
-        let mut one=BandMerge::new(N,N,4,config);
+        let mut one=BandMerge::new(N,N,4,config).with_site_lift(false);
         let mut one_ws=FrameWorkspace::new(&sizes,4);
         one_ws.next_frame();one.add_frame(&refs,&luma,&variance,&mut one_ws);
         if let Some(old)=&previous {saw_distinct|=!bits(old,&one.den);}

@@ -793,7 +793,8 @@ green and in the red and blue built from it. Four-plane merges are every single-
 every four-shot render without colour carry: each depth repair (above), axial colour,
 `STREHL_RESTORE`, temporal energy, `STREHL_CARRY_RGB=off`.
 
-Built as the **green-pair lift**, `STREHL_GREEN_PAIR_LIFT` (`d84c099e7`, switch off): green is
+Built as the **green-pair lift**, `STREHL_GREEN_PAIR_LIFT` (`d84c099e7`; on by default since
+2026-12-07, below): green is
 folded as the pair's mean (slot 1) and half their difference (slot 2), less the part the mean
 predicts, an eighth of the difference of its central differences along x and y (exact for a
 quadratic field: the pair is symmetric about its mean's position), put back from the merged mean
@@ -862,8 +863,41 @@ How each number can be fooled: the census counts real edges in every arm (hence 
 reference); a blurring change would lower it too (hence the line site, -3.26 % against -3.09 %,
 the fine-detail test and the crops).
 
-**Not yet done**: the rule-51 timings and the default. The owner was playing when the proof
-finished (rule 51: no timings then), so the switch stays off until they are measured.
+**Rule 51**, MEASURED 2026-12-06 23:10 onward, after the owner's game closed (watched for the
+whole run; host idle, GPU 1 %, CPU 0-4 % before it). Release build `d84c099e7`,
+`analysis/timing-pair.py`: `STREHL_FOLD_TRACE=1`, restoration at its default, arms off, on, on,
+off, each pass 1 from an empty `STREHL_CACHE_DIR` and pass 2 reusing it; wall seconds:
+
+| Fold | Stack | Pass 1 off / on | Pass 2 off / on |
+| --- | --- | --- | --- |
+| GPU | A four-plane (135 four-shot planes) | 79.2, 76.6 / 76.3, 75.5 | 39.0, 38.0 / 38.3, 38.5 |
+| GPU | coffee-bean (105 native frames) | 15.1, 14.6 / 14.8, 14.5 | 4.8, 4.7 / 4.8, 4.8 |
+| CPU | A four-plane | 168.8, 167.7 / 167.6, 167.9 | 131.4, 131.3 / 132.0, 133.0 (+0.9 %) |
+| CPU | coffee-bean | 37.3, 37.3 / 37.4, 37.6 | 30.0, 29.8 / 29.7, 29.9 |
+
+- GPU fold: no difference above the run-to-run spread; the fold waits on decodes (A pass 2:
+  19.1 of 27.4 s off, 18.0 of 26.9 s on). The pair adds two kernels over two planes a frame,
+  half the site lift's work.
+- CPU fold: A's pass 2 +1.1 s over 135 frames, about 8 ms a frame, the one pass over two
+  level-0 planes; nothing measurable on coffee-bean. Under the 5 % stop line on both folds.
+
+**Default on** (W7's pattern): unset is on, `off` the comparison arm. The byte-freeze's two
+pyramid rows moved and were re-baselined with attribution: each row's own command with
+`STREHL_GREEN_PAIR_LIFT=off` reproduces its previous hash exactly (`27077917...`,
+`8CC35892...`), with it unset the new one (`F0AA963E...`, `E8BEBDE4...`); the lift changes
+3.43 % and 2.27 % of their samples (max 1233 and 417 of 65,535). The three estimator rows
+held; all five hold in release and dev. Nine strehl-core tests compare a four-plane `BandMerge`
+against folds that never lift (the accumulator-range controls' legacy and f64 references,
+session fusion's equivalence to the ordinary merge, which feeds planes in `CfaPlane::ALL`
+order); they now build that merge with `.with_site_lift(false)`, since the lift is not what
+they test. Every product caller of a four-plane `BandMerge` (the band fold, region repair,
+temporal CPU fold, the `blend-render` example) carries the planes as R, G1 `(1,0)`, G2 `(0,1)`,
+B, so slots 1 and 2 are the pair everywhere it runs.
+
+**Open.** Session merges (`SessionMerge`, opt-in multi-bracket fusion) have their own fold and
+do not lift. Glint feet read worse, as for the site lift. A region-only repair of a four-plane
+master rendered before this default folds its region lifted and keeps the rest's old pixels.
+The desktop is not installed with either lift.
 
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 
