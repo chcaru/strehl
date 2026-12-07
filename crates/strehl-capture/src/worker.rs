@@ -4,6 +4,7 @@ use crate::{
     journal::{self, Journal},
     model::{LensTravel, Phase, Plan, Roi},
     power::{Outlet, RigPower},
+    program::{AgeSource, Entry, Program, ProgramSettings, Visit, WarmUpRule, Warmth},
     schedule::{Recipe, StackPower},
     session::PositionsKind,
     timing::{self, RunTiming},
@@ -47,6 +48,14 @@ pub struct Snapshot {
     /// The camera plug's age at the run's start, and whether it is known
     /// (survey 2026-12-05 B1); journalled as `camera_power`.
     pub camera_on: Option<(Duration, bool)>,
+    /// When this controller last connected the camera: the lower bound of
+    /// its time on where no plug says more (survey 2, V2).
+    pub connected_at: Option<Instant>,
+    /// C1: the warm-up rule and the sentinel planes every stack's program
+    /// takes (the host's settings, kept with the schedule).
+    pub program: ProgramSettings,
+    /// The owner asked to start without waiting out the warm-up.
+    pub skip_warm_up: bool,
     pub command_pending: bool,
     /// The revision [`Worker::send`] gave the queued command. The worker
     /// carries out the command whose envelope still matches it, not the one
@@ -96,18 +105,26 @@ pub struct Snapshot {
     /// (MEASURED 2026-11-28 from 58,000 and from 40,000).
     pub lens_restored: Option<(u16, u16)>,
 }
-/// A capture's start: the light warming, then the approach move.
+/// A capture's start: the camera and the light warming, then the approach
+/// move.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Starting {
-    /// `"light"` or `"approach"`.
+    /// `"camera"`, `"light"` or `"approach"`.
     pub stage: &'static str,
     pub since: Instant,
     /// How long the stage takes, when known (the warm-up left).
     pub seconds: Option<f64>,
+    /// The camera's warm-up: what it waits for and how warm it is
+    /// (`target`, `age_s`, `known`, `source`, `rate_px_min`, `wait_s`).
+    pub detail: Option<Value>,
 }
 impl Starting {
     pub fn json(&self) -> Value {
-        json!({"stage":self.stage,"elapsed":self.since.elapsed().as_secs_f64(),"seconds":self.seconds})
+        let mut v = json!({"stage":self.stage,"elapsed":self.since.elapsed().as_secs_f64(),"seconds":self.seconds});
+        if let Some(detail) = &self.detail {
+            v["camera"] = detail.clone();
+        }
+        v
     }
 }
 /// Manual retakes of an ended capture, taken into the same run (h-retake).
@@ -141,6 +158,9 @@ impl Default for Snapshot {
             connected: false,
             timing: None,
             camera_on: None,
+            connected_at: None,
+            program: ProgramSettings::default(),
+            skip_warm_up: false,
             command_pending: false,
             pending_revision: None,
             sequence_id: 0,
@@ -418,6 +438,36 @@ impl Worker {
         v.lens_file = Some(path);
         v.travel_lens = lens;
     }
+    /// C1: the warm-up rule and sentinel planes the next stacks take.
+    pub fn set_program(&self, program: ProgramSettings) {
+        let mut v = self.state.lock().unwrap();
+        v.program = program;
+        v.revision += 1;
+    }
+    /// Start the capture `sequence` without waiting out the camera's
+    /// warm-up (the owner's by-hand override).
+    pub fn skip_warm_up(&self, sequence: u64) -> Result<()> {
+        let mut v = self.state.lock().unwrap();
+        ensure!(
+            v.sequence_id == sequence && v.phase.active(),
+            "That capture is no longer starting"
+        );
+        ensure!(
+            v.starting.as_ref().is_some_and(|st| st.stage == "camera"),
+            "The capture is not waiting for the camera to warm"
+        );
+        v.skip_warm_up = true;
+        v.revision += 1;
+        Ok(())
+    }
+    /// The camera's warmth by `rule` now: its time on from its plug (this
+    /// controller's readings), else since it was connected; `None` while it
+    /// is not connected and no plug reads it on.
+    pub fn warmth(&self, rule: &WarmUpRule) -> Option<Warmth> {
+        let v = self.state.lock().unwrap();
+        camera_age(self.power.as_deref(), &v)
+            .map(|(age, known, source)| Warmth::new(rule, age, known, source))
+    }
     /// Forgets the focus survey and its suggested bounds (`new_plan`).
     pub fn clear_survey(&self) {
         let mut state = self.state.lock().unwrap();
@@ -559,6 +609,7 @@ fn connect_camera(
     }
     update(s, |v| {
         v.connected = true;
+        v.connected_at = Some(Instant::now());
         v.capture_run = false;
         v.connection_generation += 1;
         v.standby_at = None;
@@ -1352,7 +1403,12 @@ fn run_stack(
     });
     match run.followup {
         Some((planes, pass)) => followup(c, s, control, planes, pass, lamp)?,
-        None => capture(c, s, control, run.plan, run.root, explicit, lamp)?,
+        None => {
+            let settings = s.lock().unwrap().program.clone();
+            capture_program(
+                c, s, control, run.plan, run.root, explicit, lamp, rig, &settings,
+            )?
+        }
     }
     remember_lens(s);
     // Both writes follow the final durable journal receipt. Attempt the other
@@ -1651,6 +1707,8 @@ fn react(
     }
     Ok(true)
 }
+/// A capture with neither warm-up nor sentinels: its program is its plan.
+#[cfg(test)]
 fn capture(
     c: &mut dyn Camera,
     s: &Shared,
@@ -1659,6 +1717,35 @@ fn capture(
     root: PathBuf,
     explicit: Option<Explicit>,
     managed: Option<(&RigPower, u32)>,
+) -> Result<()> {
+    capture_program(
+        c,
+        s,
+        control,
+        plan,
+        root,
+        explicit,
+        managed,
+        None,
+        &ProgramSettings::off(),
+    )
+}
+
+/// C1: a capture as the program the host runs. The plan's positions (or
+/// the explicit ones) become the program's planes; a stack's program also
+/// takes `settings`' warm-up and sentinel planes (explicit positions never
+/// do). `rig`: the studio outlets, for the camera's time on.
+#[allow(clippy::too_many_arguments)]
+fn capture_program(
+    c: &mut dyn Camera,
+    s: &Shared,
+    control: &AtomicU8,
+    plan: Plan,
+    root: PathBuf,
+    explicit: Option<Explicit>,
+    managed: Option<(&RigPower, u32)>,
+    rig: Option<&RigPower>,
+    settings: &ProgramSettings,
 ) -> Result<()> {
     plan.validate()?;
     let run_kind = explicit.as_ref().map(|e| e.kind);
@@ -1702,7 +1789,18 @@ fn capture(
             h.shots
         );
     }
-    let frames = crate::capacity::plan_frames(positions.len(), shots, highlight.as_ref());
+    let program = if positions_run {
+        Program::positions(&positions)
+    } else {
+        settings.validate()?;
+        // Sentinels are numbered as their planes, which only the PC's
+        // records carry: a stack kept on the card takes none.
+        let mut settings = settings.clone();
+        settings.sentinels.enabled &= host;
+        Program::stack(&positions, highlight.as_ref(), &settings)
+    };
+    let frames = crate::capacity::plan_frames(positions.len(), shots, highlight.as_ref())
+        + program.sentinel_groups() * shots as usize;
     ensure!(
         host || property(&status, "MediaSLOT1_RemainingNumber").is_some_and(|n| n >= frames as u64),
         "The card does not report enough remaining captures for this plan"
@@ -1729,13 +1827,24 @@ fn capture(
         v.total = positions.len();
         v.journal = Some(log.directory.clone());
         v.message = "Approaching the start from the capture direction…".into();
-        v.timing = Some(RunTiming::new(
-            positions.len(),
-            cycle,
-            timing::initial_setup(plan.settle_ms)
-                + Duration::from_secs(managed.map_or(0, |(_, secs)| u64::from(secs))),
-            Instant::now(),
-        ));
+        v.skip_warm_up = false;
+        // The light's warm-up runs inside the camera's (the longer counts).
+        let light = Duration::from_secs(managed.map_or(0, |(_, secs)| u64::from(secs)));
+        let camera = program
+            .warm_up()
+            .and_then(|rule| camera_age(rig, v).map(|(age, ..)| rule.wait(age)))
+            .unwrap_or_default();
+        v.timing = Some(
+            RunTiming::new(
+                positions.len(),
+                cycle,
+                timing::initial_setup(plan.settle_ms) + light.max(camera),
+                Instant::now(),
+            )
+            .with_tail(
+                crate::program::sentinel_visit(cycle).mul_f64(program.sentinel_groups() as f64),
+            ),
+        );
     });
     let mut completed = 0;
     let mut light_requested = false;
@@ -1773,11 +1882,38 @@ fn capture(
             json!({"on_for_s":age.as_secs(),"known":known}),
         )?;
     }
+    if program.extended() {
+        log.record("program", program.summary())?;
+    }
     let result = (|| -> Result<bool> {
+        // C1: the program's warm-up entry, then the light's. The camera waits
+        // until its own wait is no longer than the light's, so both end
+        // together; anything left after the light is waited out next.
+        if let Some(rule) = program.warm_up() {
+            let lead = managed.map_or(Duration::ZERO, |(rig, secs)| {
+                Duration::from_secs(u64::from(secs))
+                    .saturating_sub(rig.light_on_for().unwrap_or_default())
+            });
+            if !warm_camera(c, s, control, rig, rule, lead, &mut log)? {
+                return Ok(false);
+            }
+        }
         if let Some((rig, warmup)) = managed {
             light_requested = true;
             if !warm_light(c, s, control, rig, warmup)? {
                 return Ok(false);
+            }
+            if let Some(rule) = program.warm_up() {
+                let still = {
+                    let v = s.lock().unwrap();
+                    !v.skip_warm_up
+                        && camera_age(Some(rig), &v)
+                            .is_some_and(|(age, ..)| !rule.wait(age).is_zero())
+                };
+                if still && !warm_camera(c, s, control, Some(rig), rule, Duration::ZERO, &mut log)?
+                {
+                    return Ok(false);
+                }
             }
         }
         if !checkpoint(c, s, control, Phase::Capturing)? {
@@ -1792,6 +1928,7 @@ fn capture(
                 stage: "approach",
                 since: Instant::now(),
                 seconds: None,
+                detail: None,
             })
         });
         let response = c.focus(prestart, plan.settle_ms);
@@ -1807,7 +1944,6 @@ fn capture(
         if let Some(timing) = &mut s.lock().unwrap().timing {
             timing.approached(Instant::now());
         }
-        let targets = positions.clone();
         let ctx = Run {
             s,
             control,
@@ -1824,7 +1960,51 @@ fn capture(
         // far inside the depth a point stays sharp over, and a hold cost
         // 1.5-2 s a plane. Manual retakes (h-retake) are taken at the same
         // points, the same way.
-        for (ordinal, target) in positions.into_iter().enumerate() {
+        //
+        // C1: the program's entries in order: its planes, and the sentinel
+        // visits between them (V3). A plane after a visit is reached through
+        // the approach move again, from the capture side.
+        let sentinels_total = program.sentinel_groups();
+        let mut sentinels_done = 0;
+        let mut reapproach = false;
+        for (index, entry) in program.entries.iter().enumerate() {
+            let (ordinal, target, highlighted) = match *entry {
+                Entry::WarmUp(_) => continue,
+                Entry::Sentinel {
+                    ordinal,
+                    target,
+                    visit,
+                } => {
+                    if !checkpoint(c, s, control, Phase::Capturing)? {
+                        return Ok(false);
+                    }
+                    sentinels_done += 1;
+                    if !sentinel(
+                        c,
+                        &ctx,
+                        &mut log,
+                        &r,
+                        ordinal,
+                        target,
+                        visit,
+                        (sentinels_done, sentinels_total),
+                    )? {
+                        return Ok(false);
+                    }
+                    reapproach = true;
+                    update(s, |v| {
+                        if let Some(timing) = &mut v.timing {
+                            timing.interlude(Instant::now(), crate::program::sentinel_visit(cycle));
+                        }
+                    });
+                    continue;
+                }
+                Entry::Plane {
+                    ordinal,
+                    target,
+                    highlight,
+                } => (ordinal, target, highlight),
+            };
             if !checkpoint(c, s, control, Phase::Capturing)? {
                 return Ok(false);
             }
@@ -1852,9 +2032,23 @@ fn capture(
             {
                 return Ok(false);
             }
+            // After a sentinel visit the lens stands elsewhere: below this
+            // plane by the approach move first.
+            let reapproached = std::mem::take(&mut reapproach);
+            if reapproached {
+                let below =
+                    u16::try_from(i32::from(target) - plan.direction() * i32::from(plan.approach))
+                        .context("Approach beyond the lens limit")?;
+                let response = c.focus(below, plan.settle_ms)?;
+                log.record(
+                    "reapproach_complete",
+                    json!({"ordinal":ordinal,"target":below,"response":response}),
+                )?;
+            }
             log.record("focus_intent", json!({"ordinal":ordinal,"target":target}))?;
-            // The first plane follows the approach move, the run's largest.
-            let settle = if ordinal == 0 {
+            // The first plane follows the approach move, the run's largest,
+            // as does a plane after a sentinel visit.
+            let settle = if ordinal == 0 || reapproached {
                 after_approach(plan.settle_ms)
             } else {
                 plan.settle_ms
@@ -1874,8 +2068,8 @@ fn capture(
             // The lens goes on to the next plane as soon as this group's last
             // exposure is in the camera (MEASURED 2026-11-20: 7.3 s a
             // four-shot plane to 5.65), unless a highlight group follows here.
-            let here = highlight.filter(|h| h.applies(ordinal as u64 + 1));
-            let after = targets.get(ordinal + 1).map(|&n| (n, plan.settle_ms));
+            let here = highlight.filter(|_| highlighted);
+            let after = program.next_plane(index).map(|n| (n, plan.settle_ms));
             let next = after.filter(|_| here.is_none());
             // A positions run's own shutter for this position (plan X1).
             let tier = own_tier(shutters.as_deref(), ordinal);
@@ -2830,6 +3024,7 @@ fn warm_light(
             stage: "light",
             since: Instant::now(),
             seconds: Some(left.as_secs_f64()),
+            detail: None,
         });
     });
     rig.set(Outlet::Light, true)?;
@@ -2856,6 +3051,192 @@ fn warm_light(
         }
         thread::sleep(Duration::from_millis(200));
     }
+}
+
+/// The camera's time on, whether it is exact, and where it comes from: its
+/// plug as this controller read it, else (no plug, or the plug not read on)
+/// the time since this controller connected it, a lower bound.
+fn camera_age(rig: Option<&RigPower>, v: &Snapshot) -> Option<(Duration, bool, AgeSource)> {
+    if let Some((age, known)) = rig.and_then(RigPower::camera_on_for) {
+        return Some((age, known, AgeSource::Plug));
+    }
+    v.connected_at
+        .filter(|_| v.connected)
+        .map(|t| (t.elapsed(), false, AgeSource::Connected))
+}
+
+/// The program's warm-up entry (survey 2 V2, V15; the owner's 5.3): before
+/// the first plane, wait until the camera is warm by `rule`, said in the
+/// state's `starting` (stage `camera`, with what it waits for) and in the
+/// journal (`camera_warm_up`). `lead`: stop that much early (the light's own
+/// warm-up runs in it). The owner can start at once (`skip_warm_up`). Each
+/// wait is a checkpoint, so Pause and Stop act within 100 ms. `false` when
+/// the run was stopped.
+fn warm_camera(
+    c: &mut dyn Camera,
+    s: &Shared,
+    control: &AtomicU8,
+    rig: Option<&RigPower>,
+    rule: &WarmUpRule,
+    lead: Duration,
+    log: &mut Journal,
+) -> Result<bool> {
+    let started = Instant::now();
+    let read = || camera_age(rig, &s.lock().unwrap());
+    let first = read();
+    let warmth = |age: Option<(Duration, bool, AgeSource)>| {
+        age.map(|(a, known, source)| Warmth::new(rule, a, known, source))
+    };
+    let initial = warmth(first);
+    // No clock at all (not connected, no plug): nothing to wait for.
+    let Some(start) = initial.clone() else {
+        log.record(
+            "camera_warm_up",
+            json!({"rule":rule,"target":rule.target(),"outcome":"no_clock","waited_s":0.0}),
+        )?;
+        return Ok(true);
+    };
+    let mut outcome = "warm";
+    loop {
+        let now = warmth(read()).unwrap_or_else(|| start.clone());
+        let left = Duration::from_secs_f64(now.wait_s);
+        if left <= lead {
+            break;
+        }
+        if s.lock().unwrap().skip_warm_up {
+            outcome = "skipped";
+            break;
+        }
+        outcome = "waited";
+        let mut detail = now.json();
+        detail["target"] = json!(rule.target());
+        detail["max_rate_px_min"] = json!(rule.max_rate_px_min);
+        detail["mode"] = json!(rule.mode);
+        update(s, |v| {
+            v.message = format!(
+                "Warming the camera · {} · drift {:.2} px/min now · about {} min",
+                rule.target(),
+                now.rate_px_min,
+                (left.saturating_sub(lead).as_secs_f64() / 60.0)
+                    .ceil()
+                    .max(1.0)
+            );
+            v.starting = Some(Starting {
+                stage: "camera",
+                since: v
+                    .starting
+                    .as_ref()
+                    .filter(|st| st.stage == "camera")
+                    .map_or(started, |st| st.since),
+                seconds: Some(left.saturating_sub(lead).as_secs_f64()),
+                detail: Some(detail),
+            });
+        });
+        if !checkpoint(c, s, control, Phase::Capturing)? {
+            log.record(
+                "camera_warm_up",
+                json!({"rule":rule,"target":rule.target(),"start":start.json(),
+                    "outcome":"stopped","waited_s":started.elapsed().as_secs_f64()}),
+            )?;
+            return Ok(false);
+        }
+        // Live view keeps running while the camera warms.
+        if let Err(e) = preview(c, s) {
+            s.lock().unwrap().preview_error = Some(e.to_string());
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    let end = warmth(read());
+    update(s, |v| {
+        if v.starting.as_ref().is_some_and(|st| st.stage == "camera") {
+            v.starting = None;
+        }
+    });
+    log.record(
+        "camera_warm_up",
+        json!({"rule":rule,"target":rule.target(),"start":start.json(),
+            "end":end.map(|w| w.json()),"lead_s":lead.as_secs_f64(),
+            "outcome":outcome,"waited_s":started.elapsed().as_secs_f64()}),
+    )?;
+    Ok(true)
+}
+
+/// V3: plane `ordinal` (at `target`) taken again as a sentinel: below it by
+/// the approach move and up to it, as a retake is, then a group at the base
+/// exposure recorded under the plane's own number with tier `sentinel`, so
+/// the stack never uses it as the plane. A focus failure leaves it out and
+/// the run goes on. Journalled `sentinel_intent`, `sentinel_focus`,
+/// `sentinel_complete` (or `sentinel_abandoned`). `false` when stopped.
+#[allow(clippy::too_many_arguments)]
+fn sentinel(
+    c: &mut dyn Camera,
+    ctx: &Run,
+    log: &mut Journal,
+    r: &Retakes,
+    ordinal: usize,
+    target: u16,
+    visit: Visit,
+    count: (usize, usize),
+) -> Result<bool> {
+    let plane = r.planes.get(&ordinal).and_then(|p| p.plane);
+    let number = plane.unwrap_or(ordinal as u64 + 1);
+    log.record(
+        "sentinel_intent",
+        json!({"ordinal":ordinal,"target":target,"plane":number,"visit":visit.name()}),
+    )?;
+    update(ctx.s, |v| {
+        v.message = format!(
+            "Sentinel {} of {} ({} of the stack) · plane {number} again · focus {target}",
+            count.0,
+            count.1,
+            visit.name()
+        )
+    });
+    let below =
+        u16::try_from(i32::from(target) - ctx.plan.direction() * i32::from(ctx.plan.approach))
+            .context("Sentinel approach beyond the lens limit")?;
+    let reached = c.focus(below, ctx.plan.settle_ms).and_then(|first| {
+        let at = focus_plane(
+            c,
+            ctx.plan,
+            log,
+            ordinal,
+            target,
+            after_approach(ctx.plan.settle_ms),
+        )?;
+        Ok((first, at))
+    });
+    let (first, at) = match reached {
+        Ok(moves) => moves,
+        Err(e) => {
+            log.record(
+                "sentinel_abandoned",
+                json!({"ordinal":ordinal,"target":target,"visit":visit.name(),"reason":format!("{e:#}")}),
+            )?;
+            return Ok(true);
+        }
+    };
+    log.record(
+        "sentinel_focus",
+        json!({"ordinal":ordinal,"target":target,"approach":first,"response":at}),
+    )?;
+    if !checkpoint(c, ctx.s, ctx.control, Phase::Capturing)? {
+        return Ok(false);
+    }
+    c.retake_plane(plane);
+    let tier = Tier {
+        name: "sentinel",
+        shutter: None,
+    };
+    let Some(response) = take_group(c, ctx, log, ordinal, target, None, tier)? else {
+        return Ok(false);
+    };
+    log.record(
+        "sentinel_complete",
+        json!({"ordinal":ordinal,"target":target,"plane":plane_of(&response).unwrap_or(number),
+            "visit":visit.name(),"group":group_key(&response)}),
+    )?;
+    Ok(true)
 }
 
 /// An ended capture as its journal records it: what a retake afterwards
@@ -2924,6 +3305,10 @@ impl RunRecord {
                 .or_else(|| v["data"]["ordinal"].as_u64().map(|o| o + 1))
                 .context("A captured group has no plane")?;
             record.planes = record.planes.max(plane as usize);
+            // A sentinel group (V3) is not one of the plane's tries.
+            if v["data"]["tier"] == "sentinel" {
+                continue;
+            }
             let entry = record.tries.entry(plane).or_default();
             entry.0 += 1;
             if let Some(group) = group_key(response) {
@@ -3478,6 +3863,9 @@ fn scan(
 #[cfg(test)]
 #[path = "worker-focus-tests.rs"]
 mod focus_tests;
+#[cfg(test)]
+#[path = "worker-program-tests.rs"]
+mod program_tests;
 #[cfg(test)]
 #[path = "worker-retake-tests.rs"]
 mod retake_tests;

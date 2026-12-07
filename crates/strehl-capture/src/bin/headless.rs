@@ -84,6 +84,8 @@ fn main() -> Result<()> {
     if let Some(rig) = &worker.power {
         rig.set_warmup(store.lock().unwrap().warmup());
     }
+    // C1: the warm-up rule and sentinel planes kept across restarts.
+    worker.set_program(store.lock().unwrap().program());
     session.schedule = Some(store);
     let session = Arc::new(session);
     let server = WebServer::start_configured(

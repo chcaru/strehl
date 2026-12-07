@@ -103,6 +103,10 @@ pub struct Job {
 struct Settings {
     warmup_seconds: u32,
     job: Option<Job>,
+    /// C1: the camera's warm-up and the sentinel planes (absent in files
+    /// written before them: both off).
+    #[serde(default)]
+    program: crate::program::ProgramSettings,
 }
 pub struct Store {
     path: PathBuf,
@@ -120,6 +124,7 @@ impl Store {
             Err(e) if e.kind() == ErrorKind::NotFound => Settings {
                 warmup_seconds: default_warmup,
                 job: None,
+                program: Default::default(),
             },
             Err(e) => return Err(e.into()),
         };
@@ -144,6 +149,17 @@ impl Store {
     }
     pub fn job(&self) -> Option<&Job> {
         self.settings.job.as_ref()
+    }
+    /// C1: the program settings kept on the Pi.
+    pub fn program(&self) -> crate::program::ProgramSettings {
+        self.settings.program.clone()
+    }
+    pub fn set_program(&mut self, program: crate::program::ProgramSettings) -> Result<()> {
+        program.validate()?;
+        self.save(Settings {
+            program,
+            ..self.settings.clone()
+        })
     }
     pub fn public(&self) -> Value {
         json!({"job":self.job(),"error":self.error})

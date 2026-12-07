@@ -3,6 +3,7 @@ use crate::{
     backend::property,
     model::{LensTravel, Phase, Plan, Roi},
     power::Outlet,
+    program::Program,
     schedule::{self, Recipe, StackPower, Stage, Store},
     timing,
     worker::{Action, MAX_RETAKES, MAX_RETAKES_LIMIT, PAUSE, STOP, Snapshot, Worker},
@@ -87,22 +88,37 @@ impl Session {
             .as_ref()
             .and_then(|p| p.as_ref().ok())
             .map(Vec::len);
+        // C1: the program the planned stack would run (its planes, the
+        // sentinel visits and the camera's warm-up).
+        let program = positions
+            .as_ref()
+            .and_then(|p| p.as_ref().ok())
+            .map(|p| Program::stack(p, c.plan.highlight.as_ref(), &s.program));
         let plan_error = positions.and_then(Result::err).map(|e| e.to_string());
         let shots = s.status["pixel_shift_shots"].as_u64().unwrap_or(1);
+        let sentinel_groups = program.as_ref().map_or(0, Program::sentinel_groups);
+        let warmth = self.worker.warmth(&s.program.warm_up);
+        let camera_wait = Duration::from_secs_f64(
+            warmth
+                .as_ref()
+                .filter(|_| s.program.warm_up.on())
+                .map_or(0.0, |w| w.wait_s),
+        );
+        let cycle_estimate = property(&s.status, "ShutterSpeed")
+            .and_then(|speed| timing::initial_plane(speed, c.plan.settle_ms, shots));
         let initial = planned.and_then(|n| {
-            property(&s.status, "ShutterSpeed")
-                .and_then(|speed| timing::initial_plane(speed, c.plan.settle_ms, shots))
-                .map(|cycle| {
-                    let warmup = self
-                        .worker
-                        .power
-                        .as_ref()
-                        .filter(|_| s.manage_power)
-                        .map_or(0, |rig| rig.warmup_seconds());
-                    cycle.mul_f64(n as f64)
-                        + timing::initial_setup(c.plan.settle_ms)
-                        + Duration::from_secs(warmup.into())
-                })
+            cycle_estimate.map(|cycle| {
+                let warmup = self
+                    .worker
+                    .power
+                    .as_ref()
+                    .filter(|_| s.manage_power)
+                    .map_or(0, |rig| rig.warmup_seconds());
+                cycle.mul_f64(n as f64)
+                    + timing::initial_setup(c.plan.settle_ms)
+                    + Duration::from_secs(warmup.into()).max(camera_wait)
+                    + crate::program::sentinel_visit(cycle).mul_f64(sentinel_groups as f64)
+            })
         });
         let now = Instant::now();
         let timer=s.timing.as_ref().map(|t|json!({"label":t.label(now,s.phase==Phase::Paused),"elapsed":t.elapsed(now).as_secs_f64(),"remaining":t.remaining(now).as_secs_f64(),"finished":t.finished,"paused":s.phase==Phase::Paused}));
@@ -111,7 +127,10 @@ impl Session {
             .as_ref()
             .map(|report| report.lock().unwrap().clone())
             .unwrap_or_else(|| json!({"mode":"camera-sd"}));
-        let frames = |n: usize| crate::capacity::plan_frames(n, shots, c.plan.highlight.as_ref());
+        let frames = |n: usize| {
+            crate::capacity::plan_frames(n, shots, c.plan.highlight.as_ref())
+                + sentinel_groups * shots as usize
+        };
         let frame_bound =
             crate::capacity::frame_bound(crate::capacity::raw_limit(&s.status), &storage);
         let storage_required =
@@ -191,6 +210,17 @@ impl Session {
         };
         state["schedule"] = json!(schedule);
         state["error_correction"] = json!(s.error_correction);
+        // C1: the program's settings, and what they add to the planned stack.
+        state["program"] = json!({
+            "settings": s.program,
+            "sentinel_groups": sentinel_groups,
+            "sentinel_seconds": cycle_estimate.map(|cycle|
+                crate::program::sentinel_visit(cycle).as_secs_f64() * sentinel_groups as f64),
+            "warm_up_wait_s": s.program.warm_up.on().then_some(camera_wait.as_secs_f64()),
+        });
+        // Survey 2 V2/B1: how long the camera has been on and the walk the
+        // warm-up law predicts now (`null` while nothing says it is on).
+        state["camera_warmth"] = json!(warmth);
         // The lens's ends as found (`near`, `far`; null until met).
         state["lens_travel"] = json!(s.lens_travel);
         // H29: the lens they were found with, as the camera names it.
@@ -249,6 +279,12 @@ impl Session {
             // is still woken but left on after the stack, for the desktop's
             // guide frames after it (N3/N4); the desktop powers it down.
             "start_keep_power": true,
+            // C1: a stack runs as a program; `program`, `camera_warmth` in
+            // the state; `camera_warm_up`, `sentinels` and `skip_warm_up`
+            // commands; `starting.stage` "camera" while it warms.
+            "program": true,
+            "camera_warm_up": true,
+            "sentinels": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -261,6 +297,14 @@ impl Session {
             "followup": s.followup.as_ref().map(|f| json!({"planes":f.planes,"taken":f.taken,"skipped":f.skipped})),
         });
         state
+    }
+    /// Keeps the program's settings with the schedule, so a restarted
+    /// controller takes them again; nothing to keep without one.
+    fn keep_program(&self, program: &crate::program::ProgramSettings) -> Result<()> {
+        if let Some(store) = &self.schedule {
+            store.lock().unwrap().set_program(program.clone())?;
+        }
+        Ok(())
     }
     pub fn dispatch(&self, request: CommandRequest) -> Result<()> {
         ensure!(
@@ -308,6 +352,10 @@ impl Session {
                 _ => unreachable!(),
             }
             return Ok(());
+        }
+        if let Command::SkipWarmUp {} = request.command {
+            // Like Pause, bound to the capture it names.
+            return self.worker.skip_warm_up(request.sequence_id);
         }
         if let Command::CancelSchedule { ref id } = request.command {
             let mut store = self
@@ -443,6 +491,23 @@ impl Session {
                     .set_warmup(seconds)?;
                 rig.set_warmup(seconds);
             }
+            Command::CameraWarmUp { rule } => {
+                rule.validate()?;
+                let program = crate::program::ProgramSettings {
+                    warm_up: rule,
+                    ..s.program.clone()
+                };
+                self.keep_program(&program)?;
+                self.worker.set_program(program);
+            }
+            Command::Sentinels { enabled } => {
+                let program = crate::program::ProgramSettings {
+                    sentinels: crate::program::Sentinels { enabled },
+                    ..s.program.clone()
+                };
+                self.keep_program(&program)?;
+                self.worker.set_program(program);
+            }
             Command::ScheduleStack {
                 start_at,
                 power,
@@ -470,11 +535,14 @@ impl Session {
                     warmup_seconds.unwrap_or_else(|| rig.map_or(0, |r| r.warmup_seconds()));
                 ensure!(warmup <= 300, "Choose a light warmup from 0 to 300 seconds");
                 let recipe = Recipe::from_live(&c.plan, &s.status, power, warmup)?;
+                let planned = c.plan.positions()?;
                 let raw_count = crate::capacity::plan_frames(
-                    c.plan.positions()?.len(),
+                    planned.len(),
                     recipe.shots as u64,
                     c.plan.highlight.as_ref(),
-                );
+                ) + Program::stack(&planned, c.plan.highlight.as_ref(), &s.program)
+                    .sentinel_groups()
+                    * recipe.shots;
                 if let Some(report) = &self.transfer {
                     let report = report.lock().unwrap();
                     crate::capacity::check(
@@ -909,6 +977,20 @@ pub enum Command {
     SetWarmup {
         seconds: u32,
     },
+    /// C1: the camera's warm-up rule before every stack's first plane. Send
+    /// only to a controller whose state has `capabilities.camera_warm_up`.
+    CameraWarmUp {
+        rule: crate::program::WarmUpRule,
+    },
+    /// C1, V3: sentinel planes in every stack. Send only to a controller
+    /// whose state has `capabilities.sentinels`.
+    Sentinels {
+        enabled: bool,
+    },
+    /// Start the capture `sequence_id` names now, without waiting out the
+    /// camera's warm-up. Send only to a controller whose state has
+    /// `capabilities.camera_warm_up`.
+    SkipWarmUp {},
     ScheduleStack {
         start_at: u64,
         power: StackPower,
@@ -2106,6 +2188,123 @@ mod tests {
             assert!(Instant::now() < end, "{:?}: {}", s.phase, s.message);
             std::thread::sleep(Duration::from_millis(10));
         }
+    }
+    /// C1: the warm-up rule and the sentinels are host settings, kept with
+    /// the schedule across a restart, said in the state with what they add
+    /// to the planned stack; "start now" is refused unless a capture is
+    /// warming.
+    #[test]
+    fn the_program_settings_are_kept_and_shown() {
+        let temp = tempfile::tempdir().unwrap();
+        let store_path = temp.path().join("studio-schedule.json");
+        let open = || {
+            let worker = Worker::with_factory(Box::new(|| {
+                Ok(Box::new(crate::backend::Demo {
+                    delay_ms: 0,
+                    ..crate::backend::Demo::default()
+                }))
+            }));
+            let mut session = Session::new(
+                Arc::new(worker),
+                Arc::new(Mutex::new(Controls::new(temp.path().join("runs")))),
+                true,
+            );
+            let store = schedule::store(store_path.clone(), 5).unwrap();
+            session.worker.set_program(store.lock().unwrap().program());
+            session.schedule = Some(store);
+            session
+        };
+        let session = open();
+        let state = session.state();
+        assert_eq!(state["capabilities"]["program"], true);
+        assert_eq!(state["program"]["settings"]["sentinels"]["enabled"], false);
+        assert_eq!(state["program"]["settings"]["warm_up"]["mode"], "off");
+        assert_eq!(state["camera_warmth"], Value::Null, "nothing on yet");
+        session
+            .dispatch(request(&session, "connect-01", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        let rule = crate::program::WarmUpRule {
+            mode: crate::program::WarmUpMode::Rate,
+            ..Default::default()
+        };
+        session
+            .dispatch(request(
+                &session,
+                "warm-up-01",
+                Command::CameraWarmUp { rule: rule.clone() },
+            ))
+            .unwrap();
+        session
+            .dispatch(request(
+                &session,
+                "sentinels-01",
+                Command::Sentinels { enabled: true },
+            ))
+            .unwrap();
+        let bad = crate::program::WarmUpRule {
+            max_rate_px_min: -1.0,
+            ..rule.clone()
+        };
+        assert!(
+            session
+                .dispatch(request(
+                    &session,
+                    "warm-up-bad",
+                    Command::CameraWarmUp { rule: bad }
+                ))
+                .is_err()
+        );
+        // Marks 30000..30070 at step 7: eleven planes, five sentinels.
+        session
+            .dispatch(request(
+                &session,
+                "settings-1",
+                Command::Settings {
+                    step: 7,
+                    settle_ms: 500,
+                    approach: 128,
+                    capture_timeout_s: 120,
+                },
+            ))
+            .unwrap();
+        for (id, at, start) in [("focus-go-a", 30000, true), ("focus-go-b", 30070, false)] {
+            session
+                .dispatch(request(&session, id, Command::Focus { target: at }))
+                .unwrap();
+            until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+            session
+                .dispatch(request(
+                    &session,
+                    &format!("{id}-mark"),
+                    Command::Mark { start },
+                ))
+                .unwrap();
+        }
+        let state = session.state();
+        assert_eq!(state["planned"], 11);
+        assert_eq!(state["program"]["sentinel_groups"], 5);
+        assert!(state["program"]["sentinel_seconds"].as_f64().unwrap() > 5.0 * 4.5);
+        // Just connected: the law's drift at switch-on, about ten minutes to wait.
+        let warmth = &state["camera_warmth"];
+        assert_eq!(warmth["source"], "connected");
+        assert!(warmth["rate_px_min"].as_f64().unwrap() > 1.3);
+        let wait = state["program"]["warm_up_wait_s"].as_f64().unwrap();
+        assert!((600.0..630.0).contains(&wait), "{wait}");
+        assert!(state["initial_seconds"].as_f64().unwrap() > wait);
+        // Not warming: "start now" is refused.
+        assert!(
+            session
+                .dispatch(request(&session, "skip-warm-1", Command::SkipWarmUp {}))
+                .is_err()
+        );
+        drop(session);
+        // A restarted controller takes them again.
+        let session = open();
+        let settings = &session.state()["program"]["settings"];
+        assert_eq!(settings["sentinels"]["enabled"], true);
+        assert_eq!(settings["warm_up"]["mode"], "rate");
+        assert_eq!(settings["warm_up"]["max_rate_px_min"], 0.2);
     }
     /// Owner, 2026-11-24: the rail offered focus past the lens's end, and a
     /// move there faulted the controller. The end is found and kept; a

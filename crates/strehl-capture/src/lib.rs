@@ -2,10 +2,12 @@
 pub mod backend;
 pub mod bounds;
 pub mod capacity;
+pub mod focus_offset;
 pub mod journal;
 pub mod lan;
 pub mod model;
 pub mod power;
+pub mod program;
 pub mod ptp;
 pub mod receiver;
 #[path = "receiver-service.rs"]

@@ -80,6 +80,9 @@ pub struct RunTiming {
     pub total: usize,
     pub finished: bool,
     approach_complete: bool,
+    /// What the program adds between and after the planes (C1: sentinel
+    /// visits) and has not yet taken.
+    tail: Duration,
 }
 
 impl RunTiming {
@@ -95,7 +98,20 @@ impl RunTiming {
             total,
             finished: false,
             approach_complete: false,
+            tail: Duration::ZERO,
         }
+    }
+    /// The time the program's entries beyond its planes are expected to
+    /// take (C1: sentinel visits).
+    pub fn with_tail(mut self, tail: Duration) -> Self {
+        self.tail = tail;
+        self
+    }
+    /// An entry between planes ended (a sentinel visit, expected to take
+    /// `allowance`): its time is not a plane's cycle.
+    pub fn interlude(&mut self, now: Instant, allowance: Duration) {
+        self.last_cycle = self.elapsed(now);
+        self.tail = self.tail.saturating_sub(allowance);
     }
     pub fn elapsed(&self, now: Instant) -> Duration {
         self.accrued
@@ -133,6 +149,7 @@ impl RunTiming {
             return Duration::ZERO;
         }
         let pending = self.cycle.mul_f64((self.total - self.completed) as f64)
+            + self.tail
             + if self.approach_complete {
                 Duration::ZERO
             } else {
