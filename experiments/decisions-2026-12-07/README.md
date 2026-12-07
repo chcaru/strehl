@@ -76,3 +76,19 @@ Protocols are the night's ([README](../night-2026-12-07/README.md#protocols-ever
 with paths moved: worktrees `C:\strehl-wt\<lane>` on branch `day/<lane>`, scratch
 `C:\strehl-scratch\day\<lane>`, locks `C:\strehl-scratch\day\locks\` (`host-quiet.lock`: at most
 30 minutes, then at least 25 minutes free; `rig.lock`: granted by the root, not before 03:00).
+The owner lifted the 03:00 rule for the aperture lane's test calibration ("you can probably do
+a test calibration run right now"); it ran 14:06-14:21 without the thermostat.
+
+## Outcome
+
+| Lane | Result | Default |
+| --- | --- | --- |
+| ui | warm-up slider per mode (Drift 1 to 0.05 px/min, By hand 1 to 45 min) showing wait, drift then and walk to come; picker lists as wide as their field (they had been laid out about 38 px wide, one character a line) | shipped default kept (drift under 0.2 px/min) |
+| aperture | `strehl aperture-check`; calibration works at f/8 and compares f/5.6 and f/11 on the subject; on the rig the pass chose f/8 as the direct sweeps did (f/8 1.37x f/5.6's fine detail, f/11 a tie); +52.5 s a calibration; ShutterCount stays 2 (the camera shoots electronically) | f/8; the compare on |
+| 3.3 | the offset is measured by each compare and used inside the pass; storing it gains about 0.2 % (DERIVED), so it is not stored | n/a |
+| gs4 | gate failed: the veil between beads is 0-4.6 % of the body (under 10 %); the visible faint discs are in the single frame at the glint's own focus (lens halo and the lit bead, ARGUED) | nothing built |
+| ratio | the logged 24 was the ladder's stored multiplier; the log now gives 10 and 100; masters unchanged | n/a |
+| root | 3.1 not worth it (above); 3.2 recorded | nothing built |
+
+Installed: `desktop-e131c4b9426028a2` (source 4871e95f3); the receiver restarted from it and
+listens on 8789. The Pi host is unchanged (no deploy needed).
