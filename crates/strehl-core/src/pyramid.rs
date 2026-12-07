@@ -765,14 +765,170 @@ pub fn site_lift_default() -> bool {
 }
 
 fn site_lift_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    lift_switch_from(SITE_LIFT_ENV, var, true)
+}
+
+/// An `on` / `off` lift switch; `unset` when the variable is absent.
+fn lift_switch_from(
+    name: &str,
+    var: Result<String, std::env::VarError>,
+    unset: bool,
+) -> Result<bool, String> {
     match var {
-        Err(_) => Ok(true),
+        Err(_) => Ok(unset),
         Ok(raw) => match raw.trim() {
             "on" => Ok(true),
             "off" => Ok(false),
-            other => Err(format!("{SITE_LIFT_ENV}={other:?} is not one of on, off")),
+            other => Err(format!("{name}={other:?} is not one of on, off")),
         },
     }
+}
+
+/// The four-plane (Bayer) merge's two green slots, sites `(1,0)` and
+/// `(0,1)` (the CLI's `BAND_PLANE_OFFSETS`; the decoder accepts RGGB only).
+/// While such a merge lifts, slot 1 holds the pair's mean and slot 2 half
+/// their difference.
+pub const GREEN_PAIR_SLOTS: [usize; 2] = [1, 2];
+
+/// The plane count of a merge the green-pair lift applies to.
+pub const GREEN_PAIR_PLANES: usize = 4;
+
+/// Environment switch for the green-pair lift: `on` or `off`.
+///
+/// A four-plane merge folds its two green sites, one image sampled half a
+/// photosite apart along each axis, under one weight map, as the twelve-plane
+/// merge folds a colour's four sites ([`SITE_LIFT_ENV`]), and the merged
+/// green pair misses the weights' change across that offset: a checker in
+/// green where the fold hands over between frames across a steep ramp
+/// (MEASURED on the ladder scarab folded four-plane: up to 85 % of a dark
+/// level against 0.2 % in one frame). With the lift, green is folded as the
+/// pair's mean and half their difference, from which the part the mean's
+/// gradient predicts has been taken out and is put back from the merged mean
+/// after the collapse. Red, blue, weights, election and hull bounds do not
+/// change.
+///
+/// Unset is off; `on` lifts. Any other value is refused, for
+/// [`HULL_ENV`]'s reason.
+pub const GREEN_PAIR_ENV: &str = "STREHL_GREEN_PAIR_LIFT";
+
+/// Whether four-plane merges lift their green pair, honouring
+/// [`GREEN_PAIR_ENV`].
+#[must_use]
+pub fn green_pair_default() -> bool {
+    static CACHED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CACHED.get_or_init(|| {
+        green_pair_from(std::env::var(GREEN_PAIR_ENV)).unwrap_or_else(|e| panic!("{e}"))
+    })
+}
+
+fn green_pair_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
+    lift_switch_from(GREEN_PAIR_ENV, var, false)
+}
+
+/// The switch that decides the lift of a merge of `planes` planes, if any.
+fn lift_env(planes: usize) -> Option<&'static str> {
+    match planes {
+        SITE_LIFT_PLANES => Some(SITE_LIFT_ENV),
+        GREEN_PAIR_PLANES => Some(GREEN_PAIR_ENV),
+        _ => None,
+    }
+}
+
+/// One green pair as its mean and half its difference; powers of two, so
+/// the GPU kernel `site_haar` (pair mode) gives the same bits.
+#[inline]
+fn pair_haar(a: f32, b: f32) -> [f32; 2] {
+    [0.5 * (a + b), 0.5 * (a - b)]
+}
+
+/// The inverse of [`pair_haar`].
+#[inline]
+fn pair_unhaar(m: f32, d: f32) -> [f32; 2] {
+    [m + d, m - d]
+}
+
+/// [`site_predict_row`] for a green pair: the sites sit at `(+1/2, 0)` and
+/// `(0, +1/2)` quads, so a smooth mean `m` makes half their difference a
+/// quarter of `gx - gy`, which is an eighth of the difference of `m`'s
+/// central differences. Exact for a quadratic field (the pair is symmetric
+/// about its mean's position).
+#[inline]
+fn pair_predict_row([up, mid, down]: [&[f32]; 3], d: &mut [f32], restore: bool) {
+    let w = mid.len();
+    for x in 0..w {
+        let (xm, xp) = (x.saturating_sub(1), (x + 1).min(w - 1));
+        let p = 0.125 * ((mid[xp] - mid[xm]) - (down[x] - up[x]));
+        if restore {
+            d[x] += p;
+        } else {
+            d[x] -= p;
+        }
+    }
+}
+
+/// The green-pair lift's forward step: `src` holds the sites `(1,0)` and
+/// `(0,1)` (level-0, `w x h` quads), `dst` receives the mean and half the
+/// difference with the prediction taken out, in one pass as
+/// [`site_lift_forward_with`].
+fn pair_lift_forward_with(
+    [a, b]: [&[f32]; 2],
+    [m, d]: [&mut [f32]; 2],
+    w: usize,
+    h: usize,
+    predict: bool,
+) {
+    let n = w * h;
+    assert!(
+        a.len() == n && b.len() == n && m.len() == n && d.len() == n,
+        "green-pair lift: a plane is not {w} x {h}"
+    );
+    m.par_chunks_mut(w)
+        .zip(d.par_chunks_mut(w))
+        .enumerate()
+        .for_each_init(
+            || vec![0f32; if predict { 2 * w } else { 0 }],
+            |near, (y, (m, d))| {
+                let i0 = y * w;
+                for x in 0..w {
+                    [m[x], d[x]] = pair_haar(a[i0 + x], b[i0 + x]);
+                }
+                if predict {
+                    let (up, down) = near.split_at_mut(w);
+                    let (u0, d0) = (y.saturating_sub(1) * w, (y + 1).min(h - 1) * w);
+                    for x in 0..w {
+                        up[x] = pair_haar(a[u0 + x], b[u0 + x])[0];
+                        down[x] = pair_haar(a[d0 + x], b[d0 + x])[0];
+                    }
+                    pair_predict_row([&*up, &*m, &*down], d, false);
+                }
+            },
+        );
+}
+
+/// The green-pair lift's inverse, in place: the merged mean and half
+/// difference become the sites `(1,0)` and `(0,1)`, the prediction put back
+/// from the merged mean first.
+fn pair_lift_inverse_with([m, d]: [&mut [f32]; 2], w: usize, h: usize, predict: bool) {
+    let n = w * h;
+    assert!(
+        m.len() == n && d.len() == n,
+        "green-pair lift: a plane is not {w} x {h}"
+    );
+    if predict {
+        let m = &*m;
+        d.par_chunks_mut(w).enumerate().for_each(|(y, d)| {
+            let row = |r: usize| &m[r * w..][..w];
+            let rows = [row(y.saturating_sub(1)), row(y), row((y + 1).min(h - 1))];
+            pair_predict_row(rows, d, true);
+        });
+    }
+    m.par_chunks_mut(w)
+        .zip(d.par_chunks_mut(w))
+        .for_each(|(m, d)| {
+            for x in 0..m.len() {
+                [m[x], d[x]] = pair_unhaar(m[x], d[x]);
+            }
+        });
 }
 
 /// How a merge treats its site planes. `BasisOnly` (tests) changes the basis
@@ -1391,6 +1547,7 @@ pub fn check_environment() -> Result<(), String> {
     mean_coarse_from(var(MEAN_COARSE_ENV))?;
     hull_from(var(HULL_ENV))?;
     site_lift_from(var(SITE_LIFT_ENV))?;
+    green_pair_from(var(GREEN_PAIR_ENV))?;
     significance_scale_from(var(SIGNIFICANCE_ENV))?;
     null_quantiles_from(var(ENSEMBLE_Q_ENV))?;
     pooled_evidence_ratio_from(var(POOLED_EVIDENCE_RATIO_ENV))?;
@@ -2497,22 +2654,27 @@ impl BandMerge {
         }
     }
 
-    /// The site lift a new merge of this shape runs: on for twelve planes
-    /// unless [`SITE_LIFT_ENV`] turns it off, when the configuration is the
+    /// The site lift a new merge of this shape runs: for twelve planes on
+    /// unless [`SITE_LIFT_ENV`] turns it off, for four planes (the green
+    /// pair) as [`GREEN_PAIR_ENV`] says, when the configuration is the
     /// default route ([`Self::config_refusal`]: the per-level hull's bounds
     /// are per slot and level, which a lifted fold cannot honour, and the
     /// research features read the planes' pyramids).
     fn site_lift_for(planes: usize, cfg: MergeConfig) -> Lift {
-        Self::site_lift_decision(
-            planes,
-            cfg,
-            planes == SITE_LIFT_PLANES && site_lift_default(),
-        )
+        let switch = match planes {
+            SITE_LIFT_PLANES => site_lift_default(),
+            GREEN_PAIR_PLANES => green_pair_default(),
+            _ => false,
+        };
+        Self::site_lift_decision(planes, cfg, switch)
     }
 
     /// [`Self::site_lift_for`] with the switch given.
     fn site_lift_decision(planes: usize, cfg: MergeConfig, switch: bool) -> Lift {
-        if planes != SITE_LIFT_PLANES || !switch {
+        let Some(env) = lift_env(planes) else {
+            return Lift::Off;
+        };
+        if !switch {
             return Lift::Off;
         }
         match Self::config_refusal(cfg) {
@@ -2520,7 +2682,7 @@ impl BandMerge {
             Some(why) => {
                 static SAID: std::sync::Once = std::sync::Once::new();
                 SAID.call_once(|| {
-                    eprintln!("site lift       : off for this merge ({why}; {SITE_LIFT_ENV})");
+                    eprintln!("site lift       : off for this merge ({why}; {env})");
                 });
                 Lift::Off
             }
@@ -2528,20 +2690,22 @@ impl BandMerge {
     }
 
     /// Whether this merge folds its site planes lifted (see [`SITE_LIFT_ENV`]
-    /// and [`SITE_LIFT_SLOTS`]). An external executor must do the same.
+    /// and [`SITE_LIFT_SLOTS`] for twelve planes, [`GREEN_PAIR_ENV`] and
+    /// [`GREEN_PAIR_SLOTS`] for four). An external executor must do the same.
     pub fn site_lift(&self) -> bool {
         self.site_lift != Lift::Off
     }
 
     /// This merge with the site lift set explicitly, whatever
-    /// [`SITE_LIFT_ENV`] says: for tests and controls. Panics unless the
-    /// merge has twelve planes and has folded nothing, or when asked to lift
-    /// a configuration [`Self::config_refusal`] refuses.
+    /// [`SITE_LIFT_ENV`] or [`GREEN_PAIR_ENV`] says: for tests and controls.
+    /// Panics unless the merge has twelve or four planes and has folded
+    /// nothing, or when asked to lift a configuration
+    /// [`Self::config_refusal`] refuses.
     #[must_use]
     pub fn with_site_lift(mut self, on: bool) -> Self {
-        assert_eq!(
-            self.planes, SITE_LIFT_PLANES,
-            "the site lift needs twelve planes"
+        assert!(
+            lift_env(self.planes).is_some(),
+            "the site lift needs twelve or four planes"
         );
         assert_eq!(
             self.frames, 0,
@@ -3163,12 +3327,14 @@ impl BandMerge {
     }
 
     /// The planes the accumulator view resolves (`pyramid-observer.rs`):
-    /// green's two CFA sites, averaged; for a lifted merge green's `LL`
-    /// alone (slot 4, the mean of its four sites), because slots 1 and 2
-    /// then hold its details.
+    /// green's two CFA sites, averaged; for a lifted merge green's mean
+    /// alone (twelve planes: `LL`, slot 4, the mean of its four sites; four
+    /// planes: slot 1, the pair's mean), because slot 2 then holds a detail.
     pub fn green_view_planes(&self) -> std::ops::Range<usize> {
         let green_ll = SITE_LIFT_SLOTS[1][0];
+        let pair_mean = GREEN_PAIR_SLOTS[0];
         match (self.planes, self.site_lift()) {
+            (GREEN_PAIR_PLANES, true) => pair_mean..pair_mean + 1,
             (_, true) => green_ll..green_ll + 1,
             (3.., false) => 1..3,
             _ => 0..1,
@@ -4805,16 +4971,19 @@ impl BandMerge {
             width: w,
             height: h,
         } = self.sizes[0];
+        let predict = self.site_lift == Lift::On;
+        if self.planes == GREEN_PAIR_PLANES {
+            let [m, d] = planes
+                .get_disjoint_mut(GREEN_PAIR_SLOTS)
+                .expect("the green pair's slots are distinct");
+            pair_lift_inverse_with([m, d].map(Vec::as_mut_slice), w, h, predict);
+            return;
+        }
         for slots in SITE_LIFT_SLOTS {
             let [a, b, c, d] = planes
                 .get_disjoint_mut(slots)
                 .expect("the site lift's slots are distinct");
-            site_lift_inverse_with(
-                [a, b, c, d].map(Vec::as_mut_slice),
-                w,
-                h,
-                self.site_lift == Lift::On,
-            );
+            site_lift_inverse_with([a, b, c, d].map(Vec::as_mut_slice), w, h, predict);
         }
     }
 
@@ -5140,6 +5309,36 @@ impl PlaneCache {
                 width: w,
                 height: h,
             } = self.pyramids[0].sizes()[0];
+            let predict = lift == Lift::On;
+            if planes.len() == GREEN_PAIR_PLANES {
+                // The green pair lifted into its slots' level 0; red and
+                // blue built from the planes as supplied.
+                let [m, d] = self
+                    .pyramids
+                    .get_disjoint_mut(GREEN_PAIR_SLOTS)
+                    .expect("the green pair's slots are distinct");
+                pair_lift_forward_with(
+                    GREEN_PAIR_SLOTS.map(|s| planes[s]),
+                    [m.level_mut(0), d.level_mut(0)],
+                    w,
+                    h,
+                    predict,
+                );
+                self.pyramids
+                    .par_iter_mut()
+                    .zip(self.ws.par_iter_mut())
+                    .zip(planes.par_iter())
+                    .enumerate()
+                    .for_each(|(c, ((p, ws), src))| {
+                        if GREEN_PAIR_SLOTS.contains(&c) {
+                            p.build_in_place(ws);
+                        } else {
+                            p.build(src, ws);
+                        }
+                    });
+                self.valid = true;
+                return;
+            }
             for slots in SITE_LIFT_SLOTS {
                 let [p0, p1, p2, p3] = self
                     .pyramids
@@ -5155,7 +5354,7 @@ impl PlaneCache {
                     ],
                     w,
                     h,
-                    lift == Lift::On,
+                    predict,
                 );
             }
             self.pyramids
@@ -6201,6 +6400,9 @@ mod environment_tests {
         assert_eq!(site_lift_from(unset()), Ok(true));
         assert_eq!(site_lift_from(set("on")), Ok(true));
         assert_eq!(site_lift_from(set(" off ")), Ok(false));
+        assert_eq!(green_pair_from(unset()), Ok(false));
+        assert_eq!(green_pair_from(set("on")), Ok(true));
+        assert_eq!(green_pair_from(set("off")), Ok(false));
         // Every value accepted before resolves as before.
         assert_eq!(weight_dump_from(set(" d/p ")), Ok(Some("d/p".into())));
         assert_eq!(mean_coarse_from(set("16")), Ok(16));
@@ -6232,6 +6434,7 @@ mod environment_tests {
             (pooled_evidence_from(set("of")).err(), POOLED_EVIDENCE_ENV),
             (ensemble_gate_from(set("yes")).err(), ENSEMBLE_ENV),
             (site_lift_from(set("1")).err(), SITE_LIFT_ENV),
+            (green_pair_from(set("yes")).err(), GREEN_PAIR_ENV),
             (
                 platform_weight_math_from(set("native")).err(),
                 WEIGHT_MATH_ENV,

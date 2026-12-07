@@ -31,7 +31,8 @@ use strehl_core::portable_math::{
     COS_SERIES, EXP_SERIES, LN_SERIES, LN_UNIFORM_FLOOR, LN64_SERIES, PIO2_HI, PIO2_LO, SIN_SERIES,
 };
 use strehl_core::pyramid::{
-    BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, LevelScalars, LevelSize, SITE_LIFT_SLOTS,
+    BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, GREEN_PAIR_PLANES, GREEN_PAIR_SLOTS,
+    LevelScalars, LevelSize, SITE_LIFT_SLOTS,
 };
 use wgpu::util::DeviceExt;
 
@@ -497,20 +498,35 @@ impl Recorder {
     /// The site lift on the colour planes' level 0, every colour
     /// ([`SITE_LIFT_SLOTS`]): forward (`site_lift_forward`, change of basis
     /// then prediction out) or inverse (`site_lift_inverse`, prediction back
-    /// from the merged `LL`, then the basis undone).
+    /// from the merged `LL`, then the basis undone). A four-plane merge lifts
+    /// its green pair alone ([`GREEN_PAIR_SLOTS`]), the kernels' pair mode.
     fn site_lift(&mut self, l: &Layout, inverse: bool) {
         let s = l.sizes[0];
         let n = s.pixels();
-        for slots in SITE_LIFT_SLOTS {
-            let at = slots.map(|c| l.plane_lv[c][0]);
+        let pair = l.planes == GREEN_PAIR_PLANES;
+        let groups: Vec<[u32; 4]> = if pair {
+            let [m, d] = GREEN_PAIR_SLOTS.map(|c| l.plane_lv[c][0]);
+            vec![[m, d, 0, 0]]
+        } else {
+            SITE_LIFT_SLOTS
+                .iter()
+                .map(|slots| slots.map(|c| l.plane_lv[c][0]))
+                .collect()
+        };
+        for at in groups {
             let haar = Params {
                 a: at,
-                b: [n as u32, u32::from(inverse), 0, 0],
+                b: [n as u32, u32::from(inverse), u32::from(pair), 0],
                 ..Default::default()
             };
             let predict = Params {
                 a: at,
-                b: [s.width as u32, s.height as u32, u32::from(inverse), 0],
+                b: [
+                    s.width as u32,
+                    s.height as u32,
+                    u32::from(inverse),
+                    u32::from(pair),
+                ],
                 ..Default::default()
             };
             if inverse {

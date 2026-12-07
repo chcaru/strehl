@@ -229,20 +229,23 @@ fn assert_same(a: &mut BandMerge, b: &mut BandMerge, what: &str) {
 
 /// Colour carry folds twelve planes: `accum` then runs three dispatches per
 /// level, the first adding the shared weight to `den`. Every total and the
-/// collapsed planes must equal the CPU's, with the site lift off and on.
+/// collapsed planes must equal the CPU's, with the site lift off and on; and
+/// four planes with the green-pair lift on (the kernels' pair mode).
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn twelve_planes_fold_bit_identically() {
-    for lift in [false, true] {
-        twelve_planes(None, lift);
+    for (planes, lift) in [(12, false), (12, true), (4, true)] {
+        twelve_planes(planes, None, lift);
         // About half the totals per bank: both of `fold.wgsl`'s accumulator
-        // bindings in use, as at 61 MP.
-        twelve_planes(Some(2_500_000), lift);
+        // bindings in use, as at 61 MP (four planes' totals, 1.74 M values
+        // here, split at 1.2 M).
+        let limit = if planes == 12 { 2_500_000 } else { 1_200_000 };
+        twelve_planes(planes, Some(limit), lift);
     }
 }
 
-fn twelve_planes(bank_limit: Option<u64>, lift: bool) {
-    let (w, h, frames, planes) = (321usize, 214usize, 5usize, 12usize);
+fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
+    let (w, h, frames) = (321usize, 214usize, 5usize);
     let cfg = MergeConfig {
         bands: 6,
         ..Default::default()
@@ -279,13 +282,13 @@ fn twelve_planes(bank_limit: Option<u64>, lift: bool) {
     assert_same(
         &mut cpu,
         &mut gpu_merge,
-        &format!("twelve planes, lift {lift}"),
+        &format!("{planes} planes, lift {lift}"),
     );
     let mut ws = Workspace::new(&sizes);
     assert_eq!(
         bits(&cpu.finish(&mut ws)),
         bits(&gpu_merge.finish(&mut ws)),
-        "lift {lift}: collapsed output differs"
+        "{planes} planes, lift {lift}: collapsed output differs"
     );
 }
 
@@ -297,13 +300,13 @@ fn twelve_planes(bank_limit: Option<u64>, lift: bool) {
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn two_accumulators_fold_two_half_stacks() {
-    for lift in [false, true] {
-        two_half_stacks(lift);
+    for (planes, lift) in [(12, false), (12, true), (4, true)] {
+        two_half_stacks(planes, lift);
     }
 }
 
-fn two_half_stacks(lift: bool) {
-    let (w, h, frames, planes) = (257usize, 190usize, 7usize, 12usize);
+fn two_half_stacks(planes: usize, lift: bool) {
+    let (w, h, frames) = (257usize, 190usize, 7usize);
     let cfg = MergeConfig {
         bands: 6,
         ..Default::default()
@@ -314,7 +317,8 @@ fn two_half_stacks(lift: bool) {
     let new = || BandMerge::new(w, h, planes, cfg).with_site_lift(lift);
     let mut cpu = [new(), new()];
     let mut counter = [new(), new()];
-    let mut gpu = GpuFold::with_bank_limit(&counter[0], 2_000_000).expect("GPU fold");
+    let limit = 2_000_000 * planes as u64 / 12;
+    let mut gpu = GpuFold::with_bank_limit(&counter[0], limit).expect("GPU fold");
     gpu.add_second_accumulator().expect("second accumulator");
     assert_eq!(gpu.accumulator_bank_count(), 2);
     assert_eq!(gpu.accumulators(), 2);
@@ -351,13 +355,13 @@ fn two_half_stacks(lift: bool) {
             assert_same(
                 &mut cpu[half],
                 &mut total,
-                &format!("lift {lift}, chunk {chunk} half {half}"),
+                &format!("{planes} planes, lift {lift}, chunk {chunk} half {half}"),
             );
             let mut ws = Workspace::new(&sizes);
             assert_eq!(
                 bits(&cpu[half].clone().finish(&mut ws)),
                 bits(&total.finish(&mut ws)),
-                "lift {lift}, chunk {chunk} half {half}: collapsed output differs"
+                "{planes} planes, lift {lift}, chunk {chunk} half {half}: collapsed output differs"
             );
         }
     }
@@ -371,19 +375,19 @@ fn two_half_stacks(lift: bool) {
 /// device (`absorb_second_accumulator`) and on the host
 /// (`absorb_device_finish`) finish to the CPU's `absorb` then `finish`, and
 /// the green view's totals equal the CPU's. With the site lift off and on,
-/// the hull on and off.
+/// the hull on and off; and four planes with the green-pair lift on.
 #[test]
 #[ignore = "needs a Vulkan GPU with f64"]
 fn the_device_finish_is_finish_with_report() {
-    for lift in [false, true] {
+    for (planes, lift) in [(12, false), (12, true), (4, true)] {
         for hull in [true, false] {
-            device_finish(lift, hull);
+            device_finish(planes, lift, hull);
         }
     }
 }
 
-fn device_finish(lift: bool, hull: bool) {
-    let (w, h, frames, planes) = (257usize, 190usize, 7usize, 12usize);
+fn device_finish(planes: usize, lift: bool, hull: bool) {
+    let (w, h, frames) = (257usize, 190usize, 7usize);
     let defaults = MergeConfig::default();
     let cfg = MergeConfig {
         bands: 6,
@@ -394,7 +398,7 @@ fn device_finish(lift: bool, hull: bool) {
         },
         ..defaults
     };
-    let what = format!("lift {lift}, hull {hull}");
+    let what = format!("{planes} planes, lift {lift}, hull {hull}");
     let sizes = level_sizes(w, h, cfg.bands);
     let mut rng = Rng(0x5EED_F1A1_2026_1119);
     let beta: Vec<f32> = vec![0.41, 0.093, 0.021, 0.006];
@@ -431,7 +435,12 @@ fn device_finish(lift: bool, hull: bool) {
         m.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
         // The green view's totals read back are the CPU merge's.
         let view = m.green_view_planes();
-        assert_eq!(view, if lift { 4..5 } else { 1..3 });
+        let want = match (planes, lift) {
+            (_, false) => 1..3,
+            (4, true) => 1..2,
+            _ => 4..5,
+        };
+        assert_eq!(view, want);
         {
             let (cpu_t, dev_t) = (cpu[half].totals_mut(), m.totals_mut());
             for k in 0..sizes.len() {

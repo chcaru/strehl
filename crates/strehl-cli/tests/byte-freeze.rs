@@ -664,6 +664,10 @@ const RENDER_ENV: &[&str] = &[
     // site planes. No row here folds twelve planes today, so it cannot yet
     // move a hash, which is the condition the comments above warn about.
     "STREHL_SITE_LIFT",
+    // The green-pair lift (the same fold for a four-plane merge's two green
+    // sites): read once by every four-plane `BandMerge`; `on` rewrites the
+    // pyramid rows' green.
+    "STREHL_GREEN_PAIR_LIFT",
 ];
 
 impl Freeze {

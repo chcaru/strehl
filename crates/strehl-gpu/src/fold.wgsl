@@ -1482,11 +1482,27 @@ fn clamp_hull(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgro
 // The site lift's change of basis for one colour, per quad, in place
 // (pyramid.rs `site_haar` / `site_unhaar`, operand for operand): a = the
 // colour's four plane offsets in site order (0,0) (1,0) (0,1) (1,1),
-// b = (n, inverse, 0, 0). Forward: sites into LL, LH, HL, HH; inverse: back.
+// b = (n, inverse, pair, 0). Forward: sites into LL, LH, HL, HH; inverse:
+// back. Pair mode (b.z = 1, a four-plane merge's green pair; pyramid.rs
+// `pair_haar` / `pair_unhaar`): a.x, a.y hold the sites (1,0) and (0,1),
+// forward into the mean and half the difference, inverse back.
 @compute @workgroup_size(256)
 fn site_haar(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
     if (i >= p.b.x) { return; }
+    if (p.b.z != 0u) {
+        let g1 = work[p.a.x + i];
+        let g2 = work[p.a.y + i];
+        if (p.b.y == 0u) {
+            work[p.a.x + i] = 0.5 * (g1 + g2);
+            work[p.a.y + i] = 0.5 * (g1 - g2);
+        } else {
+            // g1, g2 hold the mean and half the difference.
+            work[p.a.x + i] = g1 + g2;
+            work[p.a.y + i] = g1 - g2;
+        }
+        return;
+    }
     let a = work[p.a.x + i];
     let b = work[p.a.y + i];
     let c = work[p.a.z + i];
@@ -1511,8 +1527,11 @@ fn site_ll(x: i32, y: i32) -> f32 {
 
 // The site lift's prediction (pyramid.rs `site_predict`): the part of LH,
 // HL and HH a smooth LL implies, taken out (b.z = 0) or put back (b.z = 1),
-// in place: a = (LL, LH, HL, HH) offsets, b = (w, h, restore, 0). LL is only
-// read. `x * 0.015625` is `x / 64` exactly (f32 division is not exact here).
+// in place: a = (LL, LH, HL, HH) offsets, b = (w, h, restore, pair). LL is
+// only read. `x * 0.015625` is `x / 64` exactly (f32 division is not exact
+// here). Pair mode (b.w = 1; pyramid.rs `pair_predict_row`): a.x holds the
+// green pair's mean, a.y half its difference, which loses or regains an
+// eighth of the difference of the mean's central differences along x and y.
 @compute @workgroup_size(256)
 fn site_predict(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
@@ -1520,6 +1539,15 @@ fn site_predict(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workg
     if (i >= w * p.b.y) { return; }
     let x = i32(i % w);
     let y = i32(i / w);
+    if (p.b.w != 0u) {
+        let q = 0.125 * ((site_ll(x + 1, y) - site_ll(x - 1, y)) - (site_ll(x, y + 1) - site_ll(x, y - 1)));
+        if (p.b.z != 0u) {
+            work[p.a.y + i] = work[p.a.y + i] + q;
+        } else {
+            work[p.a.y + i] = work[p.a.y + i] - q;
+        }
+        return;
+    }
     let gx = 0.5 * (site_ll(x + 1, y) - site_ll(x - 1, y));
     let gy = 0.5 * (site_ll(x, y + 1) - site_ll(x, y - 1));
     let gxy = ((site_ll(x + 1, y + 1) - site_ll(x - 1, y + 1)) - site_ll(x + 1, y - 1))

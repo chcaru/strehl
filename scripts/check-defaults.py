@@ -3552,6 +3552,30 @@ REGISTRY: dict[str, Declared] = {
             "`off` is the controlled-comparison arm."
         ),
     ),
+    "STREHL_GREEN_PAIR_LIFT": Declared(
+        kind="quality",
+        default="off (four-plane merges fold their two green sites as supplied)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "Code: strehl-core pyramid.rs green_pair_default() / green_pair_from() "
+            "(GREEN_PAIR_ENV), cached in a OnceLock and read by BandMerge::site_lift_for() at "
+            "construction: `on` -> a four-plane (Bayer) merge whose configuration "
+            "config_refusal() accepts folds green as the pair's mean (slot 1) and half their "
+            "difference less the part the mean's gradient predicts (slot 2), restored after the "
+            "collapse; unset or `off` -> off; anything else is refused (check_environment()). "
+            "Both folds: PlaneCache::ensure / finish_with_report on the CPU, "
+            "GpuFold::record_fold / finish_planes (site_haar, site_predict in pair mode) on the "
+            "device; the render banner prints `green pair lift : on|off`."
+        ),
+        note=(
+            "The four-plane analogue of STREHL_SITE_LIFT: the two green sites share one weight "
+            "map, so the fold leaves a green checker where it hands over across a steep ramp. "
+            "Ladder scarab folded four-plane (STREHL_CARRY_RGB=off), dark D: pair offset -85.5 % "
+            "of level -> +0.2 % (one frame 0.2 %); record: experiments/"
+            "opportunities-impl-2026-12-05/README.md, 'The green pair'."
+        ),
+    ),
     "STREHL_LENS_TEST_CHILD": Declared(
         kind="control",
         default="unset (the child test returns immediately)",

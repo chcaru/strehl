@@ -10813,13 +10813,17 @@ fn run_pyramid_prepared_with_sensor(
         gpu_prep_refusal(warps, defect_plan.is_some(), levels)?,
     )?;
     eprintln!("gpu fold        : {gpu_line}");
-    if worker.merge.planes() == strehl_core::pyramid::SITE_LIFT_PLANES {
-        let on = worker.merge.site_lift();
-        eprintln!(
-            "site lift       : {} ({})",
-            ["off", "on"][usize::from(on)],
-            strehl_core::pyramid::SITE_LIFT_ENV
-        );
+    {
+        use strehl_core::pyramid as p;
+        let lift = match worker.merge.planes() {
+            p::SITE_LIFT_PLANES => Some(("site lift      ", p::SITE_LIFT_ENV)),
+            p::GREEN_PAIR_PLANES => Some(("green pair lift", p::GREEN_PAIR_ENV)),
+            _ => None,
+        };
+        if let Some((what, env)) = lift {
+            let on = worker.merge.site_lift();
+            eprintln!("{what} : {} ({env})", ["off", "on"][usize::from(on)]);
+        }
     }
     // The desktop's per-plane maps (implementation plan 6.8): the evidence
     // file beside the output and, under a GPU fold, the device's maps of
