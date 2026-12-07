@@ -2234,6 +2234,9 @@ impl<E: std::fmt::Display> From<E> for Refusal {
 /// What one fused frame reports.
 #[derive(Clone, Debug, Default)]
 struct Record {
+    /// Base units per stored companion unit: the fold's multiplier. A
+    /// ladder stores its companion divided by the ladder's `scale` (above
+    /// black), so this is [`Record::ratio`] times that scale.
     k: f64,
     /// The fused data's ceiling over the base's full scale: `k`, or with a
     /// ladder the shortest rung's pin.
@@ -2262,6 +2265,15 @@ struct Record {
 }
 
 impl Record {
+    /// The exposure ratio a reader means: base over the companion's own
+    /// exposure (its longest rung), as the shutter codes and raw medians
+    /// read. `k` without a ladder; with one, `k` over the ladder's storage
+    /// scale (the butterfly of 2026-12-07 logged its stored 24.2-25.0 for a
+    /// shutter ratio of 10).
+    fn ratio(&self) -> f64 {
+        self.k / self.ladder.as_ref().map_or(1.0, |o| o.scale)
+    }
+
     fn count(&mut self, c: Counts) {
         self.sites = c[0] as usize;
         self.replaced = c[1] as usize;
@@ -3599,12 +3611,16 @@ fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
         && !path.trim().is_empty()
     {
         let f = record.fit.as_ref();
+        // `ratio` and `ratio_start` in the companion's own exposure;
+        // `ratio_stored` is the fold's multiplier (a ladder's scale in it).
+        let scale = record.ladder.as_ref().map_or(1.0, |o| o.scale);
         let line = serde_json::json!({
             "plane": r.plane,
             "companion_plane": r.companion_plane,
-            "ratio_start": f.map(|f| f.start),
+            "ratio_start": f.map(|f| f.start / scale),
             "commanded": f.map(|f| f.commanded),
-            "ratio": record.k,
+            "ratio": record.ratio(),
+            "ratio_stored": record.k,
             "correction_ev": f.map(|f| f.correction_ev),
             "ratio_cells": f.map(|f| f.cells),
             "ratio_halves_split": f.and_then(|f| f.split),
@@ -3690,11 +3706,16 @@ pub(crate) fn report_use() {
 
 /// The render's summary line, when it had highlight companions.
 pub(crate) fn summary() -> Option<String> {
-    let s = stats().lock().unwrap_or_else(|e| e.into_inner());
+    summary_of(&stats().lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn summary_of(s: &Stats) -> Option<String> {
     if s.fused.is_empty() && s.refused.is_empty() {
         return None;
     }
-    let ks: Vec<f64> = s.fused.values().map(|r| r.k).collect();
+    // The exposure ratio (base over the companion's own exposure), not the
+    // fold's multiplier: a ladder's storage scale is in that.
+    let ks: Vec<f64> = s.fused.values().map(Record::ratio).collect();
     let sites: usize = s.fused.values().map(|r| r.sites).sum();
     let pinned: usize = s.fused.values().map(|r| r.pinned).sum();
     let unreplaced: usize = s.fused.values().map(|r| r.pinned_unreplaced).sum();
@@ -3721,6 +3742,17 @@ pub(crate) fn summary() -> Option<String> {
             .flat_map(|o| o.ratios.iter().copied())
             .collect();
         ratios.sort_by(f64::total_cmp);
+        // The base over each plane's shortest fused rung: the ratio a raw
+        // median of that rung against the base reads.
+        let mut shortest: Vec<f64> = s
+            .fused
+            .values()
+            .filter_map(|r| {
+                let o = r.ladder.as_ref()?;
+                (!o.ratios.is_empty()).then(|| r.ratio() * o.ratios.iter().product::<f64>())
+            })
+            .collect();
+        shortest.sort_by(f64::total_cmp);
         let refused = laddered.iter().find_map(|o| o.refused.clone());
         format!(
             "; exposure ladder on {} planes ({full} whole, up to {most} rungs; rung ratios {}){}",
@@ -3728,7 +3760,13 @@ pub(crate) fn summary() -> Option<String> {
             if ratios.is_empty() {
                 "none".to_string()
             } else {
-                format!("{:.3}-{:.3}", ratios[0], ratios[ratios.len() - 1])
+                format!(
+                    "{:.3}-{:.3}; base to the shortest rung {:.3}-{:.3}",
+                    ratios[0],
+                    ratios[ratios.len() - 1],
+                    shortest[0],
+                    shortest[shortest.len() - 1]
+                )
             },
             refused
                 .map(|r| format!("; a rung not fused, e.g. {r}"))
@@ -4165,6 +4203,104 @@ mod tests {
         assert_eq!(out.rungs, 1);
         assert!(out.refused.is_some());
         assert_eq!(m1.data, long.data, "nothing changed");
+    }
+
+    /// A ladder stores its companion divided by its scale, so the fold's
+    /// ratio (base per stored unit) is the exposure ratio times that scale:
+    /// the fused highlights are right at it, and the log and the report
+    /// give the exposure ratio itself (the butterfly of 2026-12-07 logged
+    /// 24.2-25.0, its scale times a shutter ratio of 10).
+    #[test]
+    fn a_ladders_logged_ratio_is_the_companions_own_exposure() {
+        let n = noise();
+        let (black, full) = (512.0f32, f32::from(CONTAINER_MAX_DN) - 512.0);
+        // Base twice the companion's exposure; a rung sixteen times shorter.
+        let base = rung_frame(2.0, [0.0, 0.0], 11);
+        let mut comp = rung_frame(1.0, [0.0, 0.0], 1);
+        let out = fuse_ladder(
+            &mut comp,
+            &mut None,
+            &n,
+            vec![RungInput {
+                key: "shortest".into(),
+                nominal: Some(16.0),
+                frames: Ok((rung_frame(1.0 / 16.0, [0.0, 0.0], 3), None)),
+            }],
+        );
+        assert_eq!(out.refused, None, "{out:?}");
+        assert!(out.scale > 3.5, "the ladder scaled its companion: {out:?}");
+        let identity = Similarity {
+            a: Cx::new(1.0, 0.0),
+            b: Cx::new(0.0, 0.0),
+        };
+        let centre = (
+            base.active.width as f64 * 0.25,
+            base.active.height as f64 * 0.25,
+        );
+        let maps =
+            [0, 1, 2].map(|_| PointMap::new(identity, identity, centre).expect("invertible"));
+        let fit = fit_pair(
+            &Assembled::new(&base, None),
+            &Assembled::new(&comp, None),
+            &Bright::new_rows(&base, None, None),
+            &maps,
+            &n,
+            2.0 * out.scale,
+            true,
+            false,
+            black,
+            full,
+        )
+        .expect("the ratio is measured");
+        assert!(
+            (fit.k / (2.0 * out.scale) - 1.0).abs() < 0.02,
+            "the fold's ratio is in stored units: {} against {}",
+            fit.k,
+            2.0 * out.scale
+        );
+        let record = Record {
+            k: fit.k,
+            ceiling: fit.k * out.top,
+            ladder: Some(out.clone()),
+            fit: Some(fit.clone()),
+            sites: 1,
+            ..Default::default()
+        };
+        assert!((record.ratio() - 2.0).abs() < 0.04, "{}", record.ratio());
+        // The fused value at the base's pinned sites, at a multiplier:
+        // the fold's is right; the exposure ratio applied to the stored
+        // samples (a planted mis-scaling) is caught.
+        let pin = CONTAINER_MAX_DN - 2;
+        let (ox, oy, stride) = (base.active.x, base.active.y, base.stride);
+        let error = |k: f64| {
+            let mut errs = Vec::new();
+            for y in 0..base.active.height {
+                for x in 0..base.active.width {
+                    let i = (oy + y) * stride + ox + x;
+                    let c = strehl_core::pixel_shift::cfa_colour(x as isize, y as isize);
+                    let t = 2.0 * [0.8, 1.0, 0.6][c] * truth(x as f32, y as f32);
+                    if base.data[i] >= pin && t < 0.9 * 16.0 * 2.0 * full {
+                        let fused = k as f32 * (f32::from(comp.data[i]) - black);
+                        errs.push(((fused - t) / t).abs());
+                    }
+                }
+            }
+            assert!(errs.len() > 100, "the glints pin the base");
+            errs.sort_by(f32::total_cmp);
+            errs[errs.len() / 2]
+        };
+        let (right, planted) = (error(record.k), error(record.ratio()));
+        assert!(right < 0.03 && planted > 0.5, "{right} {planted}");
+        // The log line and its shortest rung.
+        let mut stats = Stats::default();
+        stats.fused.insert(1, record.clone());
+        let line = summary_of(&stats).expect("a fused plane");
+        let want = format!("ratio {:.3}-{:.3};", record.ratio(), record.ratio());
+        assert!(line.contains(&want), "{want} in {line}");
+        let shortest = record.ratio() * out.ratios[0];
+        assert!((shortest - 32.0).abs() < 0.7, "{shortest}");
+        let want = format!("base to the shortest rung {shortest:.3}-{shortest:.3}");
+        assert!(line.contains(&want), "{want} in {line}");
     }
 
     /// The padded window maxima equal `Bright::max` over each window,
