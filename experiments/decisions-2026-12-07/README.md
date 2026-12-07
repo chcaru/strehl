@@ -27,6 +27,7 @@ rig use only late at night when the household is asleep; no timings while the ow
 | ui | 1 the warm-up as a continuous slider with its trade-off shown; 2 the aperture picker's width | [ui.md](ui.md) |
 | aperture | 2 f/8 as the default and calibration choosing the aperture; 3.3 the offset measured at calibration, as a by-product if the choice's measurement yields it | [aperture.md](aperture.md) |
 | gs4 | 3.4 the specular plan's GS4 veil subtraction: its gate first (the veil between beads against the through-focus minimum; under 10 % of the body level ends it) | [gs4.md](gs4.md) |
+| ratio | found by the gs4 lane: the butterfly's render log reads a highlight ratio of about 24 where the frames read 10 and 100; a log artefact or a mis-scaling | [ratio.md](ratio.md) |
 | root | 3.1 focus-creep compensation: is it worth it; 3.2 recorded; integration, installs | this file |
 
 ## Root: 3.1, focus-creep compensation is not worth it (not built)
