@@ -7,7 +7,7 @@ use std::time::Instant;
 pub const ENV: &str = "STREHL_FOLD_TRACE";
 
 #[derive(Clone, Copy)]
-pub(super) enum Step {
+pub(crate) enum Step {
     /// The fold thread waiting for a decoded plane.
     WaitDecode,
     /// Uploading a plane (`GpuFold::stage`).
@@ -40,9 +40,12 @@ pub(super) enum Step {
     Evidence,
     /// The fold thread planning a plane's highlight fusion.
     FoldHighlight,
+    /// Within members 2-4: measuring a group no journal holds (the group
+    /// check, `pixel_shift_cmd::measure`), on whichever thread runs it.
+    GroupCheck,
 }
 
-const STEPS: usize = 16;
+const STEPS: usize = 17;
 const NAMES: [&str; STEPS] = [
     "fold thread waiting for decodes",
     "upload (stage)",
@@ -60,6 +63,7 @@ const NAMES: [&str; STEPS] = [
     "totals read back",
     "admission maps (collect, write)",
     "highlight planning (fold thread)",
+    "    of which group checks",
 ];
 
 static ON: AtomicBool = AtomicBool::new(false);
@@ -117,7 +121,7 @@ pub(super) fn on() -> bool {
 }
 
 /// Run `f`, adding its time to `step` when tracing.
-pub(super) fn time<T>(step: Step, f: impl FnOnce() -> T) -> T {
+pub(crate) fn time<T>(step: Step, f: impl FnOnce() -> T) -> T {
     if !ON.load(Ordering::Relaxed) {
         return f();
     }

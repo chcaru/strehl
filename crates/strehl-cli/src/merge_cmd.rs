@@ -84,7 +84,7 @@ pub(crate) mod dump;
 #[path = "merge_cmd/focus-evidence.rs"]
 pub(crate) mod focus_evidence;
 #[path = "merge_cmd/fold-trace.rs"]
-mod fold_trace;
+pub(crate) mod fold_trace;
 #[path = "merge_cmd/frame-refine.rs"]
 mod frame_refine;
 #[path = "merge_cmd/fusion-calibrated.rs"]

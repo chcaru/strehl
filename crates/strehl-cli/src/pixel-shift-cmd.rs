@@ -378,7 +378,30 @@ pub fn views(frames: &[strehl_raw::Frame]) -> [MemberView<'_>; 4] {
     })
 }
 
+/// The group check's registration search radius and position step, and its
+/// witness tile: one set for the CPU and the device.
+const CHECK_SEARCH: isize = 2;
+const CHECK_STEP: usize = 2;
+const CHECK_TILE: usize = 64;
+
 pub fn check_group(m: &[MemberView<'_>; 4]) -> GroupCheck {
+    check_from_fits(group_fits(m))
+}
+
+/// Members 2-4 registered against member 1 on the CPU.
+fn group_fits(m: &[MemberView<'_>; 4]) -> [pixel_shift::Fit; 3] {
+    // One reference integral for the three fits, which run side by side
+    // (each fit is a pure function of its two members).
+    let reference = pixel_shift::Reference::new(&m[0], CHECK_SEARCH);
+    let fits: Vec<pixel_shift::Fit> = m[1..]
+        .par_iter()
+        .map(|member| reference.register(member, CHECK_STEP))
+        .collect();
+    fits.try_into().expect("three members")
+}
+
+/// [`GroupCheck`] of members 2-4's fits.
+fn check_from_fits(fits: [pixel_shift::Fit; 3]) -> GroupCheck {
     let mut c = GroupCheck {
         offsets: [(0, 0); 4],
         precision: [1.0; 4],
@@ -386,13 +409,6 @@ pub fn check_group(m: &[MemberView<'_>; 4]) -> GroupCheck {
         gains: [1.0; 4],
         parities: false,
     };
-    // One reference integral for the three fits, which run side by side
-    // (each fit is a pure function of its two members).
-    let reference = pixel_shift::Reference::new(&m[0], 2);
-    let fits: Vec<pixel_shift::Fit> = m[1..]
-        .par_iter()
-        .map(|member| reference.register(member, 2))
-        .collect();
     for (k, fit) in (1..4).zip(fits) {
         c.offsets[k] = fit.offset;
         c.precision[k] = fit.structure;
@@ -1182,7 +1198,10 @@ pub(crate) fn measure_cached(
     let m = match known {
         Some(m) => m,
         None => {
-            let m = measure(frames, noise);
+            let m = crate::merge_cmd::fold_trace::time(
+                crate::merge_cmd::fold_trace::Step::GroupCheck,
+                || measure(frames, noise),
+            );
             if let (Some(j), Some(k)) = (journal, journal_key) {
                 j.append(k, plane, &m);
             }
@@ -1521,8 +1540,124 @@ pub fn measure(
     noise: &strehl_core::noise::NoiseModel,
 ) -> GroupMeasurement {
     // The witness's photon-transfer bins are for reports only.
+    let m = views_of(frames);
+    if let Some((c, witness)) = device_check(&m, noise) {
+        return finish_measurement(frames, c, witness).0;
+    }
     measure_impl(frames, noise, false).0
 }
+
+/// `STREHL_GROUP_CHECK_DEVICE`: `auto` (the default) measures a group no journal holds on
+/// the device ([`strehl_gpu::group_check`], the same operations in the same
+/// order, bit for bit) when one is eligible and passes its group-check
+/// self-test, otherwise on the CPU; `off` always on the CPU. Under
+/// `STREHL_GPU_FOLD=off` nothing runs on the device. Round-2 plan stage Q13.
+pub const GROUP_CHECK_DEVICE_ENV: &str = "STREHL_GROUP_CHECK_DEVICE";
+
+/// `STREHL_GROUP_CHECK_VERIFY=1`: every device measurement is also made on
+/// the CPU and the two compared bit for bit; a difference is fatal.
+pub const GROUP_CHECK_VERIFY_ENV: &str = "STREHL_GROUP_CHECK_VERIFY";
+
+/// [`GROUP_CHECK_DEVICE_ENV`]'s default when unset: `auto` (on since
+/// 2026-12-07; first renders 16-30 % faster on the GPU fold, masters
+/// identical; experiments/night-2026-12-07/q13.md).
+const GROUP_CHECK_DEVICE_DEFAULT: bool = true;
+
+/// Whether `v` (the switch's value) asks for the device.
+fn group_check_device_from(v: Option<&str>) -> Result<bool> {
+    match v.map(str::trim) {
+        None | Some("") => Ok(GROUP_CHECK_DEVICE_DEFAULT),
+        Some("auto") => Ok(true),
+        Some("off") => Ok(false),
+        Some(other) => {
+            anyhow::bail!("{GROUP_CHECK_DEVICE_ENV}={other:?} is not auto or off")
+        }
+    }
+}
+
+/// The group check of `m` on the device, when the switches and the device
+/// allow it: `None` sends the caller to the CPU. A device failure is said
+/// once and the process stays on the CPU.
+#[cfg(feature = "gpu")]
+fn device_check(
+    m: &[MemberView<'_>; 4],
+    noise: &strehl_core::noise::NoiseModel,
+) -> Option<(GroupCheck, Option<pixel_shift::Witness>)> {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static FAILED: AtomicBool = AtomicBool::new(false);
+    static SETTINGS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
+    let &(use_device, verify) = SETTINGS.get_or_init(|| {
+        let fold_off =
+            std::env::var(crate::merge_cmd::GPU_FOLD_ENV).is_ok_and(|v| v.trim() == "off");
+        let device =
+            match group_check_device_from(std::env::var(GROUP_CHECK_DEVICE_ENV).ok().as_deref()) {
+                Ok(d) => d && !fold_off,
+                Err(e) => {
+                    eprintln!("group check    : {e}; measuring on the CPU");
+                    false
+                }
+            };
+        let verify = std::env::var(GROUP_CHECK_VERIFY_ENV).is_ok_and(|v| v.trim() == "1");
+        (device, verify)
+    });
+    if !use_device || FAILED.load(Ordering::Relaxed) {
+        return None;
+    }
+    let plane = noise.plane(strehl_core::CfaPlane::G1);
+    match strehl_gpu::group_check::group_check(m, CHECK_SEARCH, CHECK_STEP, CHECK_TILE, plane) {
+        Ok(d) => {
+            if verify {
+                let fits = group_fits(m);
+                let c = check_from_fits(fits);
+                let witness = c.parities.then(|| {
+                    pixel_shift::witness_without_ptc(
+                        m,
+                        &c.offsets,
+                        &c.gains,
+                        |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                        CHECK_TILE,
+                    )
+                });
+                let cpu = strehl_gpu::group_check::DeviceGroupCheck { fits, witness };
+                let (a, b) = (
+                    strehl_gpu::group_check::check_bits(&cpu),
+                    strehl_gpu::group_check::check_bits(&d),
+                );
+                assert!(
+                    a == b,
+                    "{GROUP_CHECK_VERIFY_ENV}: the device's group check differs from the CPU's \
+                     ({} of {} numbers)",
+                    a.iter().zip(&b).filter(|(x, y)| x != y).count() + a.len().abs_diff(b.len()),
+                    a.len()
+                );
+                GROUP_CHECK_VERIFIED.fetch_add(1, Ordering::Relaxed);
+            }
+            GROUP_CHECKS_ON_DEVICE.fetch_add(1, Ordering::Relaxed);
+            Some((check_from_fits(d.fits), d.witness))
+        }
+        Err(e) => {
+            if !FAILED.swap(true, Ordering::Relaxed) {
+                eprintln!("group check    : on the CPU ({e})");
+            }
+            None
+        }
+    }
+}
+
+#[cfg(not(feature = "gpu"))]
+fn device_check(
+    _m: &[MemberView<'_>; 4],
+    _noise: &strehl_core::noise::NoiseModel,
+) -> Option<(GroupCheck, Option<pixel_shift::Witness>)> {
+    None
+}
+
+/// Groups this process measured on the device, and of them those
+/// [`GROUP_CHECK_VERIFY_ENV`] compared with the CPU.
+pub static GROUP_CHECKS_ON_DEVICE: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+pub static GROUP_CHECK_VERIFIED: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
 
 /// [`measure`], also returning the whole witness for reports.
 pub fn measure_with_witness(
@@ -1547,17 +1682,26 @@ fn measure_impl(
     noise: &strehl_core::noise::NoiseModel,
     ptc: bool,
 ) -> (GroupMeasurement, Option<pixel_shift::Witness>) {
-    let first = frames[0];
     let m = views_of(frames);
     let c = check_group(&m);
     let witness = c.parities.then(|| {
         let variance = |s| noise.variance(strehl_core::CfaPlane::G1, s);
         if ptc {
-            pixel_shift::witness(&m, &c.offsets, &c.gains, variance, 64)
+            pixel_shift::witness(&m, &c.offsets, &c.gains, variance, CHECK_TILE)
         } else {
-            pixel_shift::witness_without_ptc(&m, &c.offsets, &c.gains, variance, 64)
+            pixel_shift::witness_without_ptc(&m, &c.offsets, &c.gains, variance, CHECK_TILE)
         }
     });
+    finish_measurement(frames, c, witness)
+}
+
+/// [`GroupMeasurement`] of a group's check and witness, however measured.
+fn finish_measurement(
+    frames: [&strehl_raw::Frame; 4],
+    c: GroupCheck,
+    witness: Option<pixel_shift::Witness>,
+) -> (GroupMeasurement, Option<pixel_shift::Witness>) {
+    let first = frames[0];
     // Scale-free tile outlier ratio: an uncalibrated model scales every tile
     // alike and cancels; motion, a focus slip or a wrong member does not.
     let summary = witness.as_ref().map(|w| {
@@ -1994,8 +2138,20 @@ impl StackGroups {
     pub fn journal_line(&self) -> Option<String> {
         let j = self.journal.as_ref()?;
         let (used, written) = j.counts();
+        use std::sync::atomic::Ordering;
+        let device = GROUP_CHECKS_ON_DEVICE.load(Ordering::Relaxed);
+        let verified = GROUP_CHECK_VERIFIED.load(Ordering::Relaxed);
+        let device = match (device, verified) {
+            (0, _) => String::new(),
+            (d, 0) => {
+                format!("; {d} measured on the device in this process ({GROUP_CHECK_DEVICE_ENV})")
+            }
+            (d, v) => format!(
+                "; {d} measured on the device in this process, {v} of them equal to the CPU's bit for bit ({GROUP_CHECK_VERIFY_ENV})"
+            ),
+        };
         Some(format!(
-            "group journal   : {used} measurements reused, {written} measured and kept ({GROUP_JOURNAL_ENV}; {})",
+            "group journal   : {used} measurements reused, {written} measured and kept ({GROUP_JOURNAL_ENV}; {}){device}",
             j.path.display()
         ))
     }
@@ -2499,11 +2655,16 @@ impl StackGroups {
                 // thread, about 4.4 CPU-seconds through the shared pool). The
                 // sums are added in row order whatever the pool
                 // (`a_group_measures_the_same_bits_on_any_pool`).
-                let m = std::sync::Arc::new(if serial {
-                    on_one_thread(|| measure(frames, noise))
-                } else {
-                    measure(frames, noise)
-                });
+                let m = std::sync::Arc::new(crate::merge_cmd::fold_trace::time(
+                    crate::merge_cmd::fold_trace::Step::GroupCheck,
+                    || {
+                        if serial {
+                            on_one_thread(|| measure(frames, noise))
+                        } else {
+                            measure(frames, noise)
+                        }
+                    },
+                ));
                 if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key) {
                     j.append(k, index, &m);
                 }
@@ -2951,22 +3112,86 @@ pub(crate) mod tests {
     /// digest here.
     #[test]
     fn measurement_bits_are_pinned_to_the_check_version() {
-        use sha2::Digest;
         let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
         let m = measure(
             [&frames[0], &frames[1], &frames[2], &frames[3]],
             &synthetic_noise(),
         );
-        let bytes: Vec<u8> = bits(&m).iter().flat_map(|v| v.to_le_bytes()).collect();
-        let digest = hex(&sha2::Sha256::digest(&bytes));
         assert_eq!(
-            (GROUP_CHECK_VERSION, digest.as_str()),
-            (
-                4,
-                "cfb79cf134f6606bd16bda3cbb4b84cf8d21d4d24bbfa63e4725e736b5983d9c"
-            ),
+            (GROUP_CHECK_VERSION, digest_of(&m).as_str()),
+            (4, PINNED_DIGEST),
             "measure's output changed: bump GROUP_CHECK_VERSION and update this digest"
         );
+    }
+
+    /// [`measurement_bits_are_pinned_to_the_check_version`]'s digest.
+    const PINNED_DIGEST: &str = "cfb79cf134f6606bd16bda3cbb4b84cf8d21d4d24bbfa63e4725e736b5983d9c";
+
+    fn digest_of(m: &GroupMeasurement) -> String {
+        use sha2::Digest;
+        let bytes: Vec<u8> = bits(m).iter().flat_map(|v| v.to_le_bytes()).collect();
+        hex(&sha2::Sha256::digest(&bytes))
+    }
+
+    /// Q13: the device's group check of the pinned group has the CPU's
+    /// pinned digest, and a device check whose normal equations are summed
+    /// in another order (the shader's control 1) does not: the digest
+    /// catches an order change. `cargo test -p strehl-cli --lib -- --ignored device_measurement`.
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64"]
+    fn device_measurement_bits_are_pinned_to_the_check_version() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let noise = synthetic_noise();
+        let m = views_of(f);
+        let plane = noise.plane(strehl_core::CfaPlane::G1);
+        let on_device = |control: u32| {
+            let d = strehl_gpu::group_check::group_check_with_control(
+                &m,
+                CHECK_SEARCH,
+                CHECK_STEP,
+                CHECK_TILE,
+                plane,
+                control,
+            )
+            .expect("a device group check");
+            finish_measurement(f, check_from_fits(d.fits), d.witness).0
+        };
+        let mirror = on_device(0);
+        assert!(
+            mirror.witness.is_some(),
+            "the pinned group covers the lattice"
+        );
+        assert_eq!(
+            (GROUP_CHECK_VERSION, digest_of(&mirror).as_str()),
+            (4, PINNED_DIGEST),
+            "the device's group check is not the CPU's"
+        );
+        assert_ne!(
+            digest_of(&on_device(1)),
+            PINNED_DIGEST,
+            "control: an order change in the normal equations went unnoticed"
+        );
+        // Through the public path too, self-test included.
+        assert!(strehl_gpu::group_check::self_test().is_ok());
+        let d =
+            strehl_gpu::group_check::group_check(&m, CHECK_SEARCH, CHECK_STEP, CHECK_TILE, plane)
+                .expect("group check");
+        let through = finish_measurement(f, check_from_fits(d.fits), d.witness).0;
+        assert_eq!(digest_of(&through), PINNED_DIGEST);
+    }
+
+    #[test]
+    fn group_check_device_switch_refuses_a_typo() {
+        assert!(group_check_device_from(None).unwrap(), "default auto");
+        assert!(group_check_device_from(Some("")).unwrap(), "default auto");
+        assert!(group_check_device_from(Some("auto")).unwrap());
+        assert!(group_check_device_from(Some(" auto\n")).unwrap());
+        assert!(!group_check_device_from(Some("off")).unwrap());
+        for typo in ["on", "1", "gpu"] {
+            assert!(group_check_device_from(Some(typo)).is_err(), "{typo:?}");
+        }
     }
 
     /// The measurement is a pure function of the samples: the same bits on a

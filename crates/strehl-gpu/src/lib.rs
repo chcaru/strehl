@@ -38,6 +38,8 @@ use wgpu::util::DeviceExt;
 
 mod context;
 mod convolve;
+#[path = "group-check.rs"]
+pub mod group_check;
 mod selftest;
 pub mod strict;
 pub use context::set_pipeline_cache_dir;

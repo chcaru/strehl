@@ -283,13 +283,22 @@ fn normal(r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: 
             acc
         })
         .collect();
+    Normal {
+        a: normal_from_rows(rows),
+    }
+}
+
+/// The normal equations from their per-row sums, added in row order: how
+/// [`normal`] and the cached terms finish, and how a device's per-row sums
+/// (`strehl_gpu`'s group check) are finished to the same bits.
+pub fn normal_from_rows(rows: impl IntoIterator<Item = [f64; 9]>) -> [f64; 9] {
     let mut a = [0f64; 9];
     for row in rows {
         for (t, v) in a.iter_mut().zip(row) {
             *t += v;
         }
     }
-    Normal { a }
+    a
 }
 
 /// The reference's side of [`normal`] over `roi` every `step`-th position:
@@ -377,13 +386,9 @@ impl Terms {
                 [s[0], s[1], s[2], a3, a4, a5, s[3], a7, s[4]]
             })
             .collect();
-        let mut a = [0f64; 9];
-        for row in rows {
-            for (t, v) in a.iter_mut().zip(row) {
-                *t += v;
-            }
+        Normal {
+            a: normal_from_rows(rows),
         }
-        Normal { a }
     }
 }
 
@@ -398,6 +403,50 @@ pub fn register(
     step: usize,
 ) -> Fit {
     Reference::new(reference, search).register(member, step)
+}
+
+/// Side of the blocks the registration luma sums ([`Integral::luma`]), for a
+/// device that mirrors it.
+pub const REGISTRATION_BLOCK: isize = BLOCK;
+
+/// Where [`Reference`] registers and what its integrals cover: the white
+/// balance, the region of interest, and the integral window `[x0, x0 + iw)
+/// x [y0, y0 + ih)` (active coordinates) every member's integral shares.
+#[derive(Clone, Copy, Debug)]
+pub struct ReferencePlan {
+    pub bal: [f32; 3],
+    pub roi: [isize; 4],
+    pub x0: isize,
+    pub y0: isize,
+    pub iw: usize,
+    pub ih: usize,
+}
+
+impl ReferencePlan {
+    /// [`Reference::new`]'s plan: the central half of the frame.
+    pub fn new(reference: &MemberView<'_>, search: isize) -> Self {
+        let (w, h) = (reference.active[2] as isize, reference.active[3] as isize);
+        Self::new_in(reference, search, [w / 4, h / 4, w / 2, h / 2])
+    }
+
+    /// [`Reference::new_in`]'s plan.
+    pub fn new_in(reference: &MemberView<'_>, search: isize, roi: [isize; 4]) -> Self {
+        let bal = balance(reference);
+        let pad = search + 2;
+        let (x0, y0) = (roi[0] - pad, roi[1] - pad);
+        let (iw, ih) = (
+            (roi[2] + 2 * pad + BLOCK) as usize,
+            (roi[3] + 2 * pad + BLOCK) as usize,
+        );
+        Self {
+            bal,
+            roi,
+            x0,
+            y0,
+            iw,
+            ih,
+        }
+    }
 }
 
 /// The reference side of [`register`], built once for any number of
@@ -427,13 +476,14 @@ impl Reference {
     /// integrals extend by the search and block; reads outside the buffer
     /// count as zero, so keep `roi` that far inside the active area.
     pub fn new_in(reference: &MemberView<'_>, search: isize, roi: [isize; 4]) -> Self {
-        let bal = balance(reference);
-        let pad = search + 2;
-        let (x0, y0) = (roi[0] - pad, roi[1] - pad);
-        let (iw, ih) = (
-            (roi[2] + 2 * pad + BLOCK) as usize,
-            (roi[3] + 2 * pad + BLOCK) as usize,
-        );
+        let ReferencePlan {
+            bal,
+            roi,
+            x0,
+            y0,
+            iw,
+            ih,
+        } = ReferencePlan::new_in(reference, search, roi);
         let integral = Integral::new(reference, &bal, x0, y0, iw, ih);
         Self {
             bal,
@@ -471,11 +521,21 @@ fn fit_member(
     step: usize,
     terms: Option<&Terms>,
 ) -> Fit {
-    let normal =
-        |r: &Integral, k: &Integral, o: (isize, isize), roi: [isize; 4], step: usize| match terms {
-            Some(t) => t.normal(k, o),
-            None => normal(r, k, o, roi, step),
-        };
+    fit_with(search, step, |o| match terms {
+        Some(t) => t.normal(k, o).a,
+        None => normal(r, k, o, roi, step).a,
+    })
+}
+
+/// [`Reference::register`]'s fit, its normal equations at read position `o`
+/// from `normal` (on the CPU from the integrals; on a device, its per-row
+/// sums through [`normal_from_rows`]): Gauss-Newton from `(0, 0)` and the
+/// attenuation-corrected remainder.
+pub fn fit_with(
+    search: isize,
+    step: usize,
+    mut normal: impl FnMut((isize, isize)) -> [f64; 9],
+) -> Fit {
     let mut o = (0isize, 0isize);
     let unmeasured = Fit {
         offset: o,
@@ -487,7 +547,7 @@ fn fit_member(
     // Raw Gauss-Newton steps move the integer read position; the remainder is
     // judged only once the position has converged, because before that the
     // residual still holds the unexplained shift.
-    let mut a = normal(r, k, o, roi, step).a;
+    let mut a = normal(o);
     for _ in 0..6 {
         let det = a[0] * a[2] - a[1] * a[1];
         if !(det > 0.0) || a[8] < 16.0 {
@@ -509,7 +569,7 @@ fn fit_member(
             break;
         }
         o = next;
-        a = normal(r, k, o, roi, step).a;
+        a = normal(o);
     }
     let det = a[0] * a[2] - a[1] * a[1];
     if !(det > 0.0) || a[8] < 16.0 {
@@ -638,6 +698,59 @@ pub fn witness_without_ptc(
     witness_impl::<false>(members, offsets, gains, variance, tile)
 }
 
+/// The witness's per-member inputs: each member's inverse exposure gain as
+/// the witness multiplies by it, and per site parity `(x & 1) | (y & 1) << 1`
+/// the members delivering each colour ([`site_members`] depends on the
+/// parity only).
+pub fn witness_inputs(
+    offsets: &[(isize, isize); 4],
+    gains: &[f64; 4],
+) -> ([f32; 4], [[usize; 4]; 4]) {
+    let inv: [f32; 4] = gains.map(|g| (1.0 / g) as f32);
+    let table: [[usize; 4]; 4] =
+        std::array::from_fn(|p| site_members(offsets, (p & 1) as isize, (p >> 1) as isize));
+    (inv, table)
+}
+
+/// One tile row of the witness's sums, as [`witness_without_ptc`] adds them
+/// up before its finish: per tile the `z^2` sum and its count and the
+/// tile's `LocalSums` per class of sites, and the row's pair-regression
+/// sums per quadrant and class. Each accumulator starts at zero and takes
+/// its sites in row-major order.
+#[derive(Clone, Debug)]
+pub struct WitnessTileRow {
+    pub z2: Vec<f64>,
+    pub n: Vec<u64>,
+    pub pair: [[[f64; 5]; 2]; 4],
+    pub local: Vec<[[f64; 8]; 2]>,
+}
+
+/// [`witness_without_ptc`] finished from its tile rows' sums computed
+/// elsewhere (a device mirroring `witness_row_terms`): the same reduction
+/// in the same order, so the same bits when the sums are.
+pub fn witness_from_tile_rows(
+    rows: Vec<WitnessTileRow>,
+    offsets: &[(isize, isize); 4],
+    w: usize,
+    h: usize,
+    tile: usize,
+) -> Witness {
+    if !covers_all_parities(offsets) {
+        return Witness {
+            tile,
+            mean_z2: f64::NAN,
+            ..Default::default()
+        };
+    }
+    const BINS: usize = 48;
+    let tiles = [w.div_ceil(tile), h.div_ceil(tile)];
+    let rows = rows
+        .into_iter()
+        .map(|r| (r.z2, r.n, vec![[0f64; 3]; BINS + 1], r.pair, r.local))
+        .collect();
+    witness_finish(rows, offsets, tile, tiles)
+}
+
 fn witness_impl<const PTC: bool>(
     members: &[MemberView<'_>; 4],
     offsets: &[(isize, isize); 4],
@@ -656,10 +769,7 @@ fn witness_impl<const PTC: bool>(
     let tiles = [w.div_ceil(tile), h.div_ceil(tile)];
     const BINS: usize = 48;
     let edges = |s: f64| ((s.max(1.0).ln() / (16384f64).ln()) * BINS as f64) as usize;
-    let inv: [f32; 4] = gains.map(|g| (1.0 / g) as f32);
-    // `site_members` depends on the site's parity only.
-    let table: [[usize; 4]; 4] =
-        std::array::from_fn(|p| site_members(offsets, (p & 1) as isize, (p >> 1) as isize));
+    let (inv, table) = witness_inputs(offsets, gains);
     // Per tile row: z^2 sums per tile, PTC sums. Without the bins, each row's
     // site terms in one pass and the sums after it (`witness_row_terms`).
     if !PTC {
