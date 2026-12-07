@@ -126,9 +126,70 @@ impl FocusOffsets {
     }
 }
 
+/// The owner's lens as the camera names it (`LensName`, census 2026-11-28).
+pub const OWNERS_LENS: &str = "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter";
+
+/// The aperture a calibration starts from for a lens, and the apertures it
+/// compares with it (the owner's decision 2 of 2026-12-07: "f/8 looks good as
+/// the default ... would be good for calibration to auto select").
+///
+/// On the owner's lens f/8 gave more fine detail than f/5.6 on every subject
+/// measured: the scarab 6 to 42 % (survey 2), the butterfly 28 % at 0.10 to
+/// 0.25 cycles/px (`experiments/decisions-2026-12-07/aperture.md`). Wide open
+/// the converter's aberrations limit it; by f/11 diffraction (cutoff 0.27
+/// cycles/px) takes what f/8 kept. Both were measured near life size only, so
+/// a calibration checks the neighbours at the subject's own magnification.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct AperturePreference {
+    /// The lens, as the camera names it; `None` for any lens.
+    #[serde(default)]
+    pub lens: Option<String>,
+    /// FNumber values (f/8 is 800).
+    pub preferred: u64,
+    pub compare: Vec<u64>,
+    #[serde(default)]
+    pub source: String,
+}
+
+impl AperturePreference {
+    pub fn owners_macro() -> Self {
+        Self {
+            lens: Some(OWNERS_LENS.into()),
+            preferred: 800,
+            compare: vec![560, 1100],
+            source: "measured on the scarab and the butterfly, 2026-12-05 and 2026-12-07".into(),
+        }
+    }
+
+    /// Whether it belongs to `lens`. A host that does not name the lens is
+    /// taken as the owner's (hosts name it since H29; a calibration's check
+    /// corrects a wrong preference).
+    pub fn fits(&self, lens: Option<&str>) -> bool {
+        match (&self.lens, lens) {
+            (None, _) | (Some(_), None) => true,
+            (Some(mine), Some(theirs)) => mine == theirs,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_owners_lens_prefers_f8_and_checks_its_neighbours() {
+        let p = AperturePreference::owners_macro();
+        assert_eq!((p.preferred, p.compare.as_slice()), (800, &[560, 1100][..]));
+        assert!(p.fits(Some(OWNERS_LENS)));
+        assert!(p.fits(None));
+        assert!(!p.fits(Some("FE 90mm F2.8 Macro G OSS")));
+        let json = serde_json::to_string(&p).unwrap();
+        assert_eq!(
+            serde_json::from_str::<AperturePreference>(&json).unwrap(),
+            p
+        );
+    }
 
     #[test]
     fn the_measured_offsets_and_between_apertures() {

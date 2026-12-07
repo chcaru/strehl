@@ -491,6 +491,7 @@ fn the_two_shutter_surveys_spacing_is_its_clusters() {
         positions,
         shutters: Some(shutters),
         round: 0,
+        arm: false,
         deadline: Instant::now() + Duration::from_secs(45),
     };
     ws.poll_tools();
@@ -524,6 +525,7 @@ fn a_calibrations_survey_does_not_take_the_names() {
         restore_four: true,
         sequence: 3,
         round: 0,
+        arm: false,
         spacing: 12,
         survey: true,
         deadline: Instant::now() + Duration::from_secs(600),

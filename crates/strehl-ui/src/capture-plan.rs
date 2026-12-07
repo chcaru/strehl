@@ -2574,7 +2574,7 @@ pub(crate) fn marked_planes(s: &Snapshot, step: u16) -> Option<usize> {
 
 /// The aperture picker's hover: what the measurement says and what a change
 /// does (V1).
-pub(crate) const APERTURE_HOVER: &str = "The aperture. On the green scarab, f/7.1 gave 2 to 35 % and f/8 6 to 42 % more fine detail on the subject than f/5.6, for two thirds of a stop and a stop of light. A new aperture moves the shutter and the highlight groups' shutters to keep the exposure; best focus moves too (about two planes from f/5.6 to f/8), so calibrate again after a change.";
+pub(crate) const APERTURE_HOVER: &str = "The aperture. With this lens f/8 gives the finest detail: 6 to 42 % more than f/5.6 on the green scarab and 28 % more on the butterfly; f/11 is no sharper and needs twice the light. Calibrate sets f/8 and compares f/5.6 and f/11 on the subject (nine single RAWs each, deleted after), then uses the sharpest. An aperture chosen here is kept: calibration measures at it. A new aperture moves the shutter and the highlight groups' shutters to keep the exposure; best focus moves too (about two planes from f/5.6 to f/8), so calibrate again after a change.";
 
 /// A picker field: the value with a chevron; a click lists `options`, with
 /// `current` marked.

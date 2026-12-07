@@ -244,6 +244,7 @@ fn calibration_stages_wait_with_their_deadlines_and_end_as_done_or_needs_you() {
         restore_four: true,
         positions: vec![1, 2],
         round: 0,
+        arm: false,
         deadline: now + Duration::from_secs(45),
         shutters: None,
     };

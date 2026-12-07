@@ -331,6 +331,10 @@ pub(crate) enum Calibration {
         /// Plan X1: a shutter per position (the two-shutter survey).
         shutters: Option<Vec<u64>>,
         round: u8,
+        /// An aperture arm (the owner's decision 2 of 2026-12-07): its run
+        /// is handed back unread (`{"run": folder}`) for the pass to read
+        /// with the others.
+        arm: bool,
         deadline: Instant,
     },
     /// The survey is being captured.
@@ -341,6 +345,7 @@ pub(crate) enum Calibration {
         spacing: u16,
         /// Measured with `strehl survey` (plan X1), not `focus-step`.
         survey: bool,
+        arm: bool,
         deadline: Instant,
     },
     /// The survey is being measured.
@@ -664,6 +669,7 @@ mod tests {
             restore_four: true,
             positions: vec![1000],
             round: 0,
+            arm: false,
             deadline: now + SWITCH_TIMEOUT,
             shutters: None,
         };
@@ -677,6 +683,7 @@ mod tests {
             restore_four: false,
             sequence: 7,
             round: 0,
+            arm: false,
             spacing: 8,
             deadline: now + SURVEY_TIMEOUT,
             survey: false,

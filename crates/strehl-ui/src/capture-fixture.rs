@@ -124,6 +124,8 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
         shutters: Some((65_537, 65_568)),
         light_on_seconds: Some(240.0),
         f_number: Some(560),
+        aperture_check: None,
+        aperture_note: None,
         survey,
         preview_size: Some([w, h]),
         revision: 1 + u64::from(surveyed),

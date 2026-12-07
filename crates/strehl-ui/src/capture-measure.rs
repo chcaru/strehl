@@ -42,6 +42,15 @@ pub(crate) const CLUSTER_SPACING_DEPTHS: f64 = 0.2;
 #[derive(Debug)]
 pub(crate) enum Stage {
     Idle,
+    /// The lens's preferred aperture before the first frame (the owner's
+    /// decision 2 of 2026-12-07), then `next`: the pass sweeps, surveys and
+    /// compares at it.
+    Aperture {
+        f_number: u64,
+        sent: Option<Instant>,
+        since: Instant,
+        next: Box<Stage>,
+    },
     /// The whole lens travel, [`sweep::SEARCH_SPACING`] apart (W1, W13):
     /// asked for, or when the sweep around the seed found nothing.
     Search {
@@ -66,6 +75,9 @@ pub(crate) enum Stage {
         shutters: (u64, u64),
         positions: usize,
     },
+    /// Short sweeps at the neighbouring apertures, read against the survey's
+    /// cluster by `strehl aperture-check`.
+    Compare(Box<Compare>),
     /// The camera's exposure as it was, then the lens to `target`: one
     /// command at a time (a host given both in one frame applied the first
     /// and dropped the second, MEASURED on the rig 2026-11-27); a move not
@@ -77,6 +89,243 @@ pub(crate) enum Stage {
     },
     Done,
     Failed(String),
+}
+
+/// An aperture arm's single RAWs (the owner's decision 2 of 2026-12-07).
+pub(crate) const ARM_POSITIONS: usize = 9;
+/// Its spacing in the cluster's: 0.6 sharp depths, so nine span the
+/// cluster's 4.8. On the butterfly nine 0.6 depths apart judged 16 to 88
+/// tiles where nine 0.4 apart judged 10 to 45 (MEASURED,
+/// `aperture/short-arms.py`).
+pub(crate) const ARM_SPACING_CLUSTERS: f64 = 3.0;
+/// An arm's shutter at most, seconds (f/11 after a 1.3 s survey is 2.5 s).
+pub(crate) const ARM_LONG_MAX_S: f64 = 4.0;
+/// The camera takes a new aperture within this, or the pass goes on
+/// without it.
+pub(crate) const APERTURE_WAIT: Duration = Duration::from_secs(30);
+
+/// One aperture arm: its RAWs' positions and shutters.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Arm {
+    pub f_number: u64,
+    pub positions: Vec<u16>,
+    pub shutters: Vec<u64>,
+}
+
+#[derive(Debug)]
+pub(crate) enum CompareStep {
+    /// The camera to the arm's aperture.
+    Aperture {
+        sent: Option<Instant>,
+        since: Instant,
+    },
+    /// The arm's RAWs, on the workspace's survey machinery.
+    Capturing,
+    /// `strehl aperture-check` over the survey's cluster and the arms.
+    Checking {
+        job: Box<super::tools::EngineJob>,
+        deadline: Instant,
+    },
+    /// The camera to the aperture the pass leaves it at.
+    Leaving {
+        f_number: u64,
+        sent: Option<Instant>,
+        since: Instant,
+    },
+}
+
+/// The compare stage: the arms planned, the one being taken, the runs taken.
+#[derive(Debug)]
+pub(crate) struct Compare {
+    /// The survey's aperture.
+    pub reference: u64,
+    pub arms: Vec<Arm>,
+    pub next: usize,
+    pub runs: Vec<(u64, std::path::PathBuf)>,
+    pub step: CompareStep,
+    pub started: Instant,
+    /// The survey's calibration result, put back on the workspace's
+    /// calibration once the arms are done (the plan reads it there).
+    pub result: Value,
+}
+
+/// Deletes a calibration's run (only a folder with a capture's journal and
+/// manifest: never anything else).
+pub(crate) fn remove_run(run: &std::path::Path) {
+    if run.join("manifest.json").is_file() && run.join("events.jsonl").is_file() {
+        let _ = std::fs::remove_dir_all(run);
+    }
+}
+
+/// The cluster's spacing at sharp depth `w0` (see [`survey_grid`]).
+pub(crate) fn cluster_spacing(w0: f64) -> f64 {
+    (CLUSTER_SPACING_DEPTHS * w0).max(4.0)
+}
+
+/// The survey's cluster, as a focus window (both ends inside).
+pub(crate) fn cluster_window(busiest: f64, w0: f64) -> (f64, f64) {
+    let half = cluster_spacing(w0) * (CLUSTER as f64 - 1.0) / 2.0;
+    (busiest - half - 1.0, busiest + half + 1.0)
+}
+
+/// The arms against the survey at `reference`: for each aperture the
+/// camera offers, nine positions around the busiest moved by the lens's
+/// focus offset (`offset(f)`, lens units from the reference to `f`), at the
+/// survey's long shutter scaled by the light (at most
+/// [`ARM_LONG_MAX_S`]). `at` is the busiest position and the sharp depth
+/// the survey's cluster was spaced for.
+pub(crate) fn arms(
+    reference: u64,
+    compare: &[u64],
+    (busiest, w0): (f64, f64),
+    long: u64,
+    options: &[u64],
+    reach: (u16, u16),
+    offset: impl Fn(u64) -> f64,
+) -> Vec<Arm> {
+    let (near, far) = (f64::from(reach.0), f64::from(reach.1.max(reach.0)));
+    let spacing = ARM_SPACING_CLUSTERS * cluster_spacing(w0);
+    let Some(t) = seconds(long) else {
+        return Vec::new();
+    };
+    compare
+        .iter()
+        .filter(|f| **f != reference && **f > 0)
+        .filter_map(|&f| {
+            let k = (f as f64 / reference as f64).powi(2);
+            let shutter = nearest(options, t * k, ARM_LONG_MAX_S)?;
+            let centre = busiest + offset(f);
+            let positions: Vec<u16> = (0..ARM_POSITIONS)
+                .map(|i| {
+                    let p = centre + spacing * (i as f64 - (ARM_POSITIONS - 1) as f64 / 2.0);
+                    p.round().clamp(near, far).clamp(0.0, 65535.0) as u16
+                })
+                .collect();
+            Some(Arm {
+                f_number: f,
+                shutters: vec![shutter; positions.len()],
+                positions,
+            })
+        })
+        .collect()
+}
+
+/// `strehl aperture-check`'s arguments: the survey's cluster at the
+/// reference, each arm's run.
+pub(crate) fn check_args(
+    reference: u64,
+    survey_run: &std::path::Path,
+    window: (f64, f64),
+    runs: &[(u64, std::path::PathBuf)],
+) -> Vec<std::ffi::OsString> {
+    let mut args: Vec<std::ffi::OsString> = vec![
+        "aperture-check".into(),
+        "--reference".into(),
+        reference.to_string().into(),
+        "--arm".into(),
+    ];
+    let mut arm = std::ffi::OsString::from(format!("{reference}="));
+    arm.push(survey_run.as_os_str());
+    args.push(arm);
+    args.push("--window".into());
+    args.push(format!("{reference}={:.0}..{:.0}", window.0, window.1).into());
+    for (f, run) in runs {
+        args.push("--arm".into());
+        let mut arm = std::ffi::OsString::from(format!("{f}="));
+        arm.push(run.as_os_str());
+        args.push(arm);
+    }
+    args
+}
+
+/// The survey restated at aperture `to` from `from`: the in-focus range and
+/// suggested bounds moved `units` (where those planes are in focus there),
+/// every advised shutter scaled by the light to the nearest offered, the
+/// long shutter's seconds with them, and the sharp depth by `width_ratio`
+/// (a narrower aperture's is deeper). The measured survey is kept beside it.
+pub(crate) fn at_aperture(
+    survey: &Value,
+    from: u64,
+    to: u64,
+    units: f64,
+    width_ratio: f64,
+    options: &[u64],
+) -> Value {
+    let mut v = survey.clone();
+    let k = (to as f64 / from as f64).powi(2);
+    let scale = |c: &Value| -> Value {
+        c.as_u64()
+            .and_then(seconds)
+            .and_then(|t| super::aperture::nearest_code(options, t * k))
+            .map_or(c.clone(), |c| json!(c))
+    };
+    for key in [
+        "suggested_start",
+        "suggested_end",
+        "in_focus_first",
+        "in_focus_last",
+    ] {
+        if let Some(p) = v["depth"][key].as_f64() {
+            v["depth"][key] = json!(p + units);
+        }
+    }
+    let advice = &mut v["advice"];
+    for path in [
+        ["highlight_pass", "base_code"],
+        ["highlight_pass", "short_code"],
+        ["protect", "code"],
+        ["accept", "code"],
+    ] {
+        if !advice[path[0]][path[1]].is_null() {
+            advice[path[0]][path[1]] = scale(&advice[path[0]][path[1]]);
+        }
+    }
+    if let Some(codes) = advice["ladder"]["codes"].as_array().cloned() {
+        advice["ladder"]["codes"] = Value::Array(codes.iter().map(scale).collect());
+    }
+    if let Some(t) = v["shutters"]["long_effective_s"].as_f64() {
+        v["shutters"]["long_effective_s"] = json!(t * k);
+    }
+    if width_ratio.is_finite() && width_ratio > 0.0 {
+        for key in ["width", "width_p10", "width_p90"] {
+            if let Some(w) = v["step"][key].as_f64() {
+                v["step"][key] = json!(w * width_ratio);
+            }
+        }
+        if let Some(w) = v["step"]["width"].as_f64() {
+            v["step"]["suggested_step"] = json!(step_for(w));
+        }
+    }
+    v["aperture"] = json!({"from": from, "to": to, "focus_units": units,
+        "width_ratio": width_ratio, "measured": survey.clone()});
+    v
+}
+
+/// The verdict of `strehl aperture-check` as the pass uses it: the choice,
+/// and for it the focus shift and width ratio against the reference (the
+/// measured shift when its error is under 3 units, else `table`).
+pub(crate) fn verdict(check: &Value, table: impl Fn(u64) -> f64) -> Option<(u64, f64, f64)> {
+    let choice = check["choice"].as_u64()?;
+    let reference = check["reference"].as_u64()?;
+    if choice == reference {
+        return Some((choice, 0.0, 1.0));
+    }
+    let arm = check["compared"]
+        .as_array()?
+        .iter()
+        .find(|c| c["f_number"].as_u64() == Some(choice))?;
+    let shift = match (
+        arm["focus_shift"].as_f64(),
+        arm["focus_shift_error"].as_f64(),
+    ) {
+        (Some(s), Some(e)) if e < 3.0 => s,
+        _ => table(choice),
+    };
+    let width = arm["width_ratio"]
+        .as_f64()
+        .filter(|w| w.is_finite() && *w > 0.0)
+        .unwrap_or(1.0);
+    Some((choice, shift, width))
 }
 
 impl std::fmt::Debug for Sweep {
@@ -104,8 +353,13 @@ pub(crate) struct Facts {
     /// The aperture (FNumber value) the pass measured at: best focus moves
     /// with it, so another aperture makes the pass stale.
     pub f_number: Option<u64>,
-    /// The survey's `strehl survey` JSON.
+    /// The survey's `strehl survey` JSON (restated at the chosen aperture
+    /// when the compare chose another; see [`at_aperture`]).
     pub survey: Option<Value>,
+    /// `strehl aperture-check`'s JSON, and why apertures were not compared
+    /// (held, another lens, the camera did not take one).
+    pub aperture_check: Option<Value>,
+    pub aperture_note: Option<String>,
     /// The sweep's preview size (its tiles cover part of it).
     pub preview_size: Option<[usize; 2]>,
     /// Counts every change of the facts the lenses draw.
@@ -388,6 +642,9 @@ pub(crate) struct Held {
     pub bounds: bool,
     pub step: bool,
     pub exposure: bool,
+    /// The owner chose the aperture: the pass measures at it and compares
+    /// none (the owner's decision 2 of 2026-12-07).
+    pub aperture: bool,
 }
 
 /// The retained-detail target of the suggested step (owner, 2026-11-26 and
@@ -541,6 +798,13 @@ pub(crate) struct Pass {
     pub exposure_before: Option<(u64, u64)>,
     /// The camera took four RAWs a plane before the pass.
     pub four_before: bool,
+    /// The camera's aperture before the pass, and the one the pass left
+    /// (the owner's decision 2 of 2026-12-07).
+    pub aperture_before: Option<u64>,
+    pub aperture_left: Option<u64>,
+    /// The apertures the pass compares after the survey (none: not
+    /// compared; the reason is `facts.aperture_note`).
+    pub compare: Vec<u64>,
     /// The stage that did not finish, for "Run the rest".
     pub stopped_in: Option<&'static str>,
     /// The sharp depth and the coarse-to-fine offset this pass seeds with
@@ -573,6 +837,9 @@ impl Default for Pass {
             finished: None,
             exposure_before: None,
             four_before: false,
+            aperture_before: None,
+            aperture_left: None,
+            compare: Vec::new(),
             stopped_in: None,
             outline_key: None,
             w0: DEFAULT_DEPTH,
@@ -595,11 +862,13 @@ impl Pass {
     pub fn stage_name(&self) -> &'static str {
         match self.stage {
             Stage::Idle => "idle",
+            Stage::Aperture { .. } => "aperture",
             Stage::Search { .. } => "search",
             Stage::Sweep { .. } => "sweep",
             Stage::Light { .. } => "light",
             Stage::Test { .. } => "test",
             Stage::Survey { .. } => "survey",
+            Stage::Compare(_) => "compare",
             Stage::Return { .. } => "return",
             Stage::Done => "done",
             Stage::Failed(_) => "failed",
@@ -614,6 +883,12 @@ impl Pass {
 
     /// Stops at once; what was measured stays.
     pub fn stop(&mut self, why: &str) {
+        // An aperture comparison's sweeps are never kept.
+        if let Stage::Compare(c) = &self.stage {
+            for (_, run) in &c.runs {
+                remove_run(run);
+            }
+        }
         if self.running() {
             self.stopped_in = Some(self.stage_name());
             self.stage = Stage::Failed(why.into());
@@ -623,6 +898,31 @@ impl Pass {
     /// One line of what the pass is doing (the column's running state).
     pub fn doing(&self, now: Instant, light_on: Option<Duration>) -> String {
         match &self.stage {
+            Stage::Aperture { f_number, .. } => format!(
+                "Setting {}, this lens's aperture until the calibration measures another",
+                super::aperture::f_label(*f_number)
+            ),
+            Stage::Compare(c) => match &c.step {
+                CompareStep::Aperture { .. } | CompareStep::Capturing => c
+                    .arms
+                    .get(c.next)
+                    .map(|a| {
+                        format!(
+                            "Comparing apertures: {} single RAWs at {}",
+                            a.positions.len(),
+                            super::aperture::f_label(a.f_number)
+                        )
+                    })
+                    .unwrap_or_default(),
+                CompareStep::Checking { job, .. } => format!(
+                    "Comparing apertures: reading the sweeps on this PC, {:.0} s",
+                    job.elapsed().as_secs_f64()
+                ),
+                CompareStep::Leaving { f_number, .. } => format!(
+                    "Setting {} for the capture",
+                    super::aperture::f_label(*f_number)
+                ),
+            },
             Stage::Search { sweep } => {
                 let (done, all) = sweep.progress();
                 format!(
@@ -679,6 +979,13 @@ impl Pass {
             "shutters": self.facts.shutters,
             "light_on_seconds": self.facts.light_on_seconds,
             "survey_depth": self.facts.survey.as_ref().map(|v| v["depth"].clone()),
+            "f_number": self.facts.f_number,
+            "aperture": {
+                "before": self.aperture_before,
+                "left": self.aperture_left,
+                "note": self.facts.aperture_note,
+                "check": self.facts.aperture_check,
+            },
         })
     }
 }
@@ -687,10 +994,10 @@ impl Pass {
     /// Stages passed of five, for the column's progress line.
     pub fn passed(&self) -> usize {
         match self.stage {
-            Stage::Idle | Stage::Search { .. } | Stage::Sweep { .. } => 0,
+            Stage::Idle | Stage::Aperture { .. } | Stage::Search { .. } | Stage::Sweep { .. } => 0,
             Stage::Light { .. } => 1,
             Stage::Test { .. } => 2,
-            Stage::Survey { .. } => 3,
+            Stage::Survey { .. } | Stage::Compare(_) => 3,
             Stage::Return { .. } => 4,
             Stage::Done => 5,
             Stage::Failed(_) => 0,
@@ -762,6 +1069,9 @@ impl Pass {
                     format!("{} kept as you set them", join(kept))
                 },
             ]);
+        }
+        if let Some(row) = self.aperture_row() {
+            rows.push(row);
         }
         if let Some(line) = proof_line(&self.facts.proofs) {
             rows.push([
@@ -846,6 +1156,56 @@ impl Pass {
             ]);
         }
         rows
+    }
+
+    /// The readout's aperture row: the check's verdict and what it read, or
+    /// why apertures were not compared.
+    pub fn aperture_row(&self) -> Option<[String; 3]> {
+        let f = |v: u64| super::aperture::f_label(v);
+        if let Some(c) = &self.facts.aperture_check {
+            let reference = c["reference"].as_u64().unwrap_or(0);
+            let arms: Vec<&Value> = c["arms"]
+                .as_array()
+                .map(|a| {
+                    a.iter()
+                        .filter(|a| a["f_number"].as_u64() != Some(reference))
+                        .collect()
+                })
+                .unwrap_or_default();
+            let names: Vec<String> = arms
+                .iter()
+                .filter_map(|a| a["f_number"].as_u64().map(f))
+                .collect();
+            let each = arms.first().and_then(|a| a["frames"].as_u64()).unwrap_or(0);
+            let ours = c["arms"]
+                .as_array()
+                .and_then(|a| a.iter().find(|a| a["f_number"].as_u64() == Some(reference)))
+                .and_then(|a| a["frames"].as_u64())
+                .unwrap_or(0);
+            let tiles = c["compared"]
+                .as_array()
+                .and_then(|a| a.iter().filter_map(|c| c["tiles"].as_u64()).max())
+                .unwrap_or(0);
+            return Some([
+                "Aperture".into(),
+                c["reason"].as_str().unwrap_or("not read").to_owned(),
+                format!(
+                    "{each} RAWs each at {} against the survey's {ours} at {}; {tiles} tiles, {:.0} s",
+                    names.join(" and "),
+                    f(reference),
+                    c["compare_seconds"]
+                        .as_f64()
+                        .or_else(|| c["seconds"].as_f64())
+                        .unwrap_or(0.0)
+                ),
+            ]);
+        }
+        let note = self.facts.aperture_note.as_ref()?;
+        Some([
+            "Aperture".into(),
+            self.facts.f_number.map_or_else(|| "not known".into(), f),
+            note.clone(),
+        ])
     }
 
     /// The column's view.
@@ -1100,6 +1460,7 @@ mod tests {
             bounds: false,
             step: true,
             exposure: true,
+            aperture: false,
         };
         let (intents, _, kept) = fill(&survey, held, None);
         assert_eq!(intents, [PlanIntent::UseSubjectBounds(32349, 33199)]);
@@ -1263,6 +1624,140 @@ mod tests {
         assert_eq!(c.bounds, Some((32349, 33199)));
         assert_eq!(c.step, Some(step_for(48.0)));
         assert_eq!(c.shutter, Some(65546));
+    }
+
+    /// The engine's verdict as `strehl aperture-check` writes it.
+    fn check(choice: u64, shift: f64, shift_error: f64, width: f64) -> Value {
+        json!({"reference": 800, "choice": choice, "verdict": "measured",
+            "reason": "f/8: finest detail \u{d7}1.29 over f/5.6; f/11 no better and twice the exposure",
+            "seconds": 4.2,
+            "arms": [{"f_number": 800, "frames": 31}, {"f_number": 560, "frames": 9},
+                {"f_number": 1100, "frames": 9}],
+            "compared": [
+                {"f_number": 560, "tiles": 48, "focus_shift": shift, "focus_shift_error": shift_error,
+                    "width_ratio": width},
+                {"f_number": 1100, "tiles": 30, "focus_shift": -2.0, "focus_shift_error": 0.5,
+                    "width_ratio": 1.4}]})
+    }
+
+    #[test]
+    fn the_verdict_gives_the_choice_and_its_measured_shift() {
+        let table = |f: u64| if f == 560 { 11.5 } else { -2.1 };
+        assert_eq!(
+            verdict(&check(800, 11.0, 0.5, 0.9), table),
+            Some((800, 0.0, 1.0))
+        );
+        assert_eq!(
+            verdict(&check(560, 11.0, 0.5, 0.9), table),
+            Some((560, 11.0, 0.9))
+        );
+        // A shift measured too loosely: the table's.
+        assert_eq!(
+            verdict(&check(560, 30.0, 6.0, 0.9), table),
+            Some((560, 11.5, 0.9))
+        );
+        assert_eq!(verdict(&json!({}), table), None);
+    }
+
+    #[test]
+    fn a_survey_restated_at_another_aperture() {
+        let survey = json!({"depth":{"suggested_start":32349.0,"suggested_end":33199.0,
+                "in_focus_first":32394.0,"in_focus_last":33150.0},
+            "step":{"width":48.0,"width_p10":40.0,"width_p90":60.0,"suggested_step":7},
+            "shutters":{"long_effective_s":0.5},
+            "advice":{"suggested":"highlight_pass",
+                "highlight_pass":{"base_code":code(1, 2),"short_code":code(1, 30)},
+                "ladder":{"codes":[code(1, 15), code(1, 125)]}}});
+        // f/8 to f/5.6: half the light needed, best focus 11 higher, the
+        // sharp depth 0.9 of f/8's.
+        let v = at_aperture(&survey, 800, 560, 11.0, 0.9, &options());
+        assert_eq!(v["depth"]["suggested_start"], json!(32360.0));
+        assert_eq!(v["depth"]["in_focus_last"], json!(33161.0));
+        assert_eq!(
+            v["advice"]["highlight_pass"]["base_code"],
+            json!(code(1, 4))
+        );
+        assert_eq!(
+            v["advice"]["highlight_pass"]["short_code"],
+            json!(code(1, 60))
+        );
+        assert_eq!(
+            v["advice"]["ladder"]["codes"],
+            json!([code(1, 30), code(1, 125)])
+        );
+        assert!((v["shutters"]["long_effective_s"].as_f64().unwrap() - 0.245).abs() < 1e-9);
+        assert!((v["step"]["width"].as_f64().unwrap() - 43.2).abs() < 1e-9);
+        assert_eq!(v["step"]["suggested_step"], json!(step_for(43.2)));
+        assert_eq!(v["aperture"]["measured"], survey);
+        // What the pass fills from it is the restated values.
+        let c = calibrated(&v, None);
+        assert_eq!(c.bounds, Some((32360, 33210)));
+        assert_eq!(c.shutter, Some(code(1, 4)));
+        // At the same aperture nothing moves.
+        let same = at_aperture(&survey, 800, 800, 0.0, 1.0, &options());
+        assert_eq!(same["depth"], survey["depth"]);
+        assert_eq!(same["advice"], survey["advice"]);
+    }
+
+    #[test]
+    fn the_check_reads_the_surveys_cluster_and_each_arm() {
+        let (lo, hi) = cluster_window(32_742.0, 45.0);
+        // The cluster: 25 positions 9 apart around the busiest.
+        assert_eq!((lo, hi), (32_742.0 - 108.0 - 1.0, 32_742.0 + 108.0 + 1.0));
+        let args = check_args(
+            800,
+            std::path::Path::new("D:/runs/survey"),
+            (lo, hi),
+            &[(560, "D:/runs/a".into()), (1100, "D:/runs/b".into())],
+        );
+        let args: Vec<String> = args
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args,
+            [
+                "aperture-check",
+                "--reference",
+                "800",
+                "--arm",
+                "800=D:/runs/survey",
+                "--window",
+                "800=32633..32851",
+                "--arm",
+                "560=D:/runs/a",
+                "--arm",
+                "1100=D:/runs/b",
+            ]
+        );
+    }
+
+    #[test]
+    fn the_readout_says_the_verdict_and_what_it_read() {
+        let mut pass = Pass::default();
+        assert_eq!(pass.aperture_row(), None);
+        pass.facts.f_number = Some(560);
+        pass.facts.aperture_note = Some("as you set it; other apertures not compared".into());
+        assert_eq!(
+            pass.aperture_row().unwrap(),
+            [
+                "Aperture".to_string(),
+                "f/5.6".into(),
+                "as you set it; other apertures not compared".into()
+            ]
+        );
+        let mut v = check(800, 11.0, 0.5, 0.9);
+        v["compare_seconds"] = json!(71.6);
+        pass.facts.aperture_check = Some(v);
+        let row = pass.aperture_row().unwrap();
+        assert_eq!(
+            row[1],
+            "f/8: finest detail \u{d7}1.29 over f/5.6; f/11 no better and twice the exposure"
+        );
+        assert_eq!(
+            row[2],
+            "9 RAWs each at f/5.6 and f/11 against the survey's 31 at f/8; 48 tiles, 72 s"
+        );
     }
 
     #[test]

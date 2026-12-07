@@ -199,6 +199,7 @@ fn the_desktops_own_work_blocks_start() {
         restore_four: false,
         positions: vec![30000],
         round: 0,
+        arm: false,
         deadline: Instant::now() + Duration::from_secs(45),
         shutters: None,
     };

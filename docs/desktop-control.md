@@ -268,13 +268,21 @@ until the lens has moved since it connected), read from the preview after each m
 a wait until the light has been on 150 s; a test pair at the sweep's busiest position
 (the camera's shutter, at most 1.3 s, and five stops under) read by `strehl survey`,
 whose body top sets the survey's long shutter; and the survey around the sweep's
-range, read by `strehl survey`. It then puts the lens back at the busiest position and
-the camera's ISO and shutter as they were. It moves the lens and takes RAWs; the
-survey's are deleted once read. `stop_calibration` stops it (or a `calibrate_step`) at
-once; what was measured stays. `capture.tools.calibration.pass` reports its `stage`
-(`sweep`, `light`, `test`, `survey`, `return`, `done`, `failed`), `error`,
-`stopped_in`, the sweep's `range`, `busiest` and kept tiles, the test pair's
-`test_top`, the survey's `shutters` and `survey_depth`; `light_on_seconds` beside it is
+range, read by `strehl survey`. Unless the aperture was set by hand since New capture,
+the pass works at the lens's preferred aperture (f/8 on the owner's macro lens and
+converter, set before the sweep) and after the survey compares its neighbours (f/5.6
+and f/11): nine single RAWs each around the busiest position, read against the
+survey's cluster by `strehl aperture-check` and deleted. The camera is left at the
+aperture with the finest detail (the widest within 5 % or two errors of the best), and
+the survey's values are restated for it. It then puts the lens back at the busiest
+position and the camera's ISO and shutter as they were (moved with the aperture). It
+moves the lens and takes RAWs; the survey's are deleted once read. `stop_calibration`
+stops it (or a `calibrate_step`) at once; what was measured stays.
+`capture.tools.calibration.pass` reports its `stage` (`aperture`, `sweep`, `light`,
+`test`, `survey`, `compare`, `return`, `done`, `failed`), `error`, `stopped_in`, the
+sweep's `range`, `busiest` and kept tiles, the test pair's `test_top`, the survey's
+`shutters` and `survey_depth`, its `f_number` and `aperture` (`before`, `left`,
+`note` saying why none was compared, and the engine's `check`); `light_on_seconds` beside it is
 how long this desktop has seen the light on. `prove` with `count` (1 to 10) takes that
 many proof planes at the busiest position exactly as the plan stands, each a test run
 of the base group (and of the highlight group when the plan has them) checked by

@@ -43,6 +43,11 @@ fn nearest(options: &[u64], wanted: f64) -> Option<(u64, f64)> {
         .min_by(|a, b| a.1.abs().total_cmp(&b.1.abs()))
 }
 
+/// The camera's shutter nearest `wanted` seconds, in stops.
+pub(crate) fn nearest_code(options: &[u64], wanted: f64) -> Option<u64> {
+    nearest(options, wanted).map(|(c, _)| c)
+}
+
 /// The label of an FNumber value (f/8 is 800).
 pub(crate) fn f_label(f_number: u64) -> String {
     let f = f_number as f64 / 100.0;
@@ -66,8 +71,22 @@ pub(crate) fn change(
     f_number: u64,
     offsets: &FocusOffsetSetting,
 ) -> Result<ApertureChange, String> {
-    let mut change = change_exposure(host, f_number)?;
-    let from = host.exposure.as_ref().and_then(|e| e.f_number);
+    let e = host.exposure.as_ref();
+    let base = e.and_then(|e| e.iso.zip(e.shutter));
+    change_from(host, e.and_then(|e| e.f_number), base, f_number, offsets)
+}
+
+/// [`change`] from aperture `from` and the base exposure `base` (ISO,
+/// shutter) in place of the camera's: a calibration pass sets apertures and
+/// shutters of its own on the way (the owner's decision 2 of 2026-12-07).
+pub(crate) fn change_from(
+    host: &HostState,
+    from: Option<u64>,
+    base: Option<(u64, u64)>,
+    f_number: u64,
+    offsets: &FocusOffsetSetting,
+) -> Result<ApertureChange, String> {
+    let mut change = change_exposure(host, from, base, f_number)?;
     let to = aperture_for(f_number, host)?;
     let units = offsets.between(host.lens_travel.lens.as_deref(), from, Some(to));
     if host.bounds_set() && units.abs() >= 0.5 {
@@ -93,17 +112,20 @@ pub(crate) fn change(
 }
 
 /// The intents that set `f_number` and keep the exposure.
-fn change_exposure(host: &HostState, f_number: u64) -> Result<ApertureChange, String> {
+fn change_exposure(
+    host: &HostState,
+    from: Option<u64>,
+    base: Option<(u64, u64)>,
+    f_number: u64,
+) -> Result<ApertureChange, String> {
     let f_number = aperture_for(f_number, host)?;
     let mut intents = vec![PlanIntent::UseAperture(f_number)];
-    let e = host.exposure.as_ref();
-    let Some(from) = e.and_then(|e| e.f_number).filter(|f| *f > 0) else {
+    let (Some(from), Some(e)) = (from.filter(|f| *f > 0), host.exposure.as_ref()) else {
         return Ok(ApertureChange {
             intents,
             note: None,
         });
     };
-    let e = e.expect("an f-number came from the exposure");
     if from == f_number {
         return Ok(ApertureChange {
             intents,
@@ -113,7 +135,8 @@ fn change_exposure(host: &HostState, f_number: u64) -> Result<ApertureChange, St
     let k = exposure_factor(from, f_number);
     let mut off = Vec::new();
     // The base shutter.
-    let base = match (e.iso, e.shutter.and_then(|c| seconds(c).map(|t| (c, t)))) {
+    let (iso, shutter) = (base.map(|b| b.0), base.map(|b| b.1));
+    let base = match (iso, shutter.and_then(|c| seconds(c).map(|t| (c, t)))) {
         (Some(iso), Some((_, t))) => match nearest(&e.shutter_options, t * k) {
             Some((code, stops)) => {
                 if stops.abs() > SAID_STOPS {

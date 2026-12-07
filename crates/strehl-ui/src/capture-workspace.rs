@@ -943,6 +943,7 @@ impl CaptureWorkspace {
                 positions,
                 shutters,
                 round,
+                arm,
                 ..
             } if idle && shots == Some(1) => {
                 let survey = shutters.is_some();
@@ -982,6 +983,7 @@ impl CaptureWorkspace {
                         round,
                         spacing,
                         survey,
+                        arm,
                         // Twice the RAWs of a step survey and its long ones.
                         deadline: Self::survey_deadline(&s, now)
                             + if survey {
@@ -999,8 +1001,34 @@ impl CaptureWorkspace {
                 round,
                 spacing,
                 survey,
+                arm,
                 deadline,
             } if host.sequence_id == Some(sequence) && !host.busy => match host.phase {
+                // An aperture arm: its run goes back to the pass unread.
+                HostPhase::Complete if arm => match host.last_receipt_run() {
+                    None => C::Failed("The sweep's folder was not reported".into()),
+                    Some(run) => {
+                        if let Some(c) = &self.connection {
+                            c.mark_test_run(run.clone());
+                        }
+                        let result = json!({"run": run});
+                        if restore_four {
+                            match s
+                                .request(Command::PixelShift { shots: 4 })
+                                .and_then(|r| self.submit(r))
+                            {
+                                Ok(()) => C::Restoring {
+                                    result,
+                                    sent: true,
+                                    deadline: now + tools::SWITCH_TIMEOUT,
+                                },
+                                Err(e) => C::Failed(format!("{e:#}")),
+                            }
+                        } else {
+                            C::Done(result)
+                        }
+                    }
+                },
                 HostPhase::Complete => {
                     let run = host.last_receipt_run();
                     match (run, &self.engine) {
@@ -1032,6 +1060,7 @@ impl CaptureWorkspace {
                     round,
                     spacing,
                     survey,
+                    arm,
                     deadline,
                 },
             },
@@ -1109,6 +1138,7 @@ impl CaptureWorkspace {
                                     ),
                                     shutters: None,
                                     round: 1,
+                                    arm: false,
                                     deadline: now + tools::SWITCH_TIMEOUT,
                                 },
                                 None if restore_four => {
@@ -1250,6 +1280,7 @@ impl CaptureWorkspace {
             positions,
             shutters,
             round: 0,
+            arm: false,
             deadline: Instant::now() + tools::SWITCH_TIMEOUT,
         };
     }
@@ -1266,6 +1297,12 @@ impl CaptureWorkspace {
             self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT));
         }
         self.calibration.stop("Calibration stopped");
+        // Stopped while comparing apertures: the camera back at the one the
+        // survey measured at.
+        if let measure::Stage::Compare(c) = &self.pass.stage {
+            self.fill_queue
+                .push_back(plan::PlanIntent::UseAperture(c.reference));
+        }
         self.pass.stop("Calibration stopped");
     }
     /// The calibration pass (spec 4), from the column's Calibrate button or
@@ -1387,7 +1424,82 @@ impl CaptureWorkspace {
             four_before: s.host.shots_per_plane == Some(4) || self.four_owed,
             ..Default::default()
         };
+        // The owner's decision 2 of 2026-12-07: the lens's preferred aperture
+        // from the first frame, the neighbours compared after the survey.
+        let current = s.host.exposure.as_ref().and_then(|e| e.f_number);
+        self.pass.aperture_before = current;
+        let first = std::mem::replace(&mut self.pass.stage, measure::Stage::Idle);
+        self.pass.stage = match self.pass_apertures(&s) {
+            Ok((preferred, compare)) => {
+                self.pass.compare = compare;
+                if current == Some(preferred) {
+                    first
+                } else {
+                    measure::Stage::Aperture {
+                        f_number: preferred,
+                        sent: None,
+                        since: now,
+                        next: Box::new(first),
+                    }
+                }
+            }
+            Err(note) => {
+                self.pass.facts.aperture_note = Some(note);
+                first
+            }
+        };
         Ok(())
+    }
+    /// The aperture a pass works at and the ones it compares, or why it
+    /// compares none (the owner's decision 2 of 2026-12-07).
+    fn pass_apertures(&self, s: &Snapshot) -> Result<(u64, Vec<u64>), String> {
+        if self.held.aperture {
+            return Err("as you set it; other apertures not compared".into());
+        }
+        let preference = strehl_capture::focus_offset::AperturePreference::owners_macro();
+        if !preference.fits(s.host.lens_travel.lens.as_deref()) {
+            return Err("the camera's; no preferred aperture for this lens, none compared".into());
+        }
+        let preferred = reuse::aperture_for(preference.preferred, &s.host)
+            .map_err(|why| format!("the camera's; {why}"))?;
+        let compare = preference
+            .compare
+            .iter()
+            .filter_map(|f| reuse::aperture_for(*f, &s.host).ok())
+            .filter(|f| *f != preferred)
+            .collect();
+        Ok((preferred, compare))
+    }
+    /// The pass's own aperture `to` from `from`: the camera's exposure the
+    /// pass puts back and the highlight groups follow the light, and marks
+    /// the owner holds move by the focus offset. Nothing the calibration
+    /// fills is marked held.
+    fn pass_aperture(&mut self, s: &Snapshot, from: Option<u64>, to: u64) {
+        match aperture::change_from(
+            &s.host,
+            from,
+            self.pass.exposure_before,
+            to,
+            &self.focus_offsets,
+        ) {
+            Ok(change) => {
+                for intent in change.intents.into_iter().rev() {
+                    let keep = match &intent {
+                        // Put back by the pass's Return.
+                        plan::PlanIntent::Exposure { iso, shutter } => {
+                            self.pass.exposure_before = Some((*iso, *shutter));
+                            false
+                        }
+                        plan::PlanIntent::UseBounds { .. } => self.held.bounds,
+                        _ => true,
+                    };
+                    if keep {
+                        self.fill_queue.push_front(intent);
+                    }
+                }
+            }
+            Err(why) => self.pass.facts.aperture_note = Some(why),
+        }
     }
     /// Advances the calibration pass (spec 4) once a frame. The test pair
     /// and the survey run on [`tools::Calibration`]; this watches it.
@@ -1408,7 +1520,43 @@ impl CaptureWorkspace {
         let reach = s.host.lens_travel.range();
         let idle = !s.host.busy && s.host.editable && !s.pending;
         let stage = std::mem::replace(&mut self.pass.stage, P::Idle);
+        let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
         self.pass.stage = match stage {
+            P::Aperture {
+                f_number,
+                sent,
+                since,
+                next,
+            } => {
+                if f_now == Some(f_number) && idle && self.fill_queue.is_empty() {
+                    *next
+                } else if now.duration_since(since) > measure::APERTURE_WAIT {
+                    // Measured where the camera stands, compared with nothing.
+                    self.pass.compare.clear();
+                    self.pass.facts.aperture_note = Some(format!(
+                        "the camera's; it did not take {} within {} s, none compared",
+                        aperture::f_label(f_number),
+                        measure::APERTURE_WAIT.as_secs()
+                    ));
+                    *next
+                } else if sent.is_none() && idle && !self.calibration.running() {
+                    self.pass_aperture(s, f_now, f_number);
+                    P::Aperture {
+                        f_number,
+                        sent: Some(now),
+                        since,
+                        next,
+                    }
+                } else {
+                    P::Aperture {
+                        f_number,
+                        sent,
+                        since,
+                        next,
+                    }
+                }
+            }
+            P::Compare(c) => self.poll_compare(s, now, c),
             P::Search { mut sweep } => match sweep.poll(s, now) {
                 sweep::Step::Move(target) => {
                     self.command(s, Command::Focus { target });
@@ -1647,11 +1795,11 @@ impl CaptureWorkspace {
                         let _ = memory.save(&path);
                     }
                     match self.pass.facts.busiest {
-                        Some(b) => P::Return {
+                        Some(b) => self.start_compare(s, b, now).unwrap_or(P::Return {
                             target: b,
                             exposure_sent: false,
                             moved: None,
-                        },
+                        }),
                         None => P::Done,
                     }
                 }
@@ -1693,10 +1841,19 @@ impl CaptureWorkspace {
                     self.pass.finished = Some(std::time::SystemTime::now());
                     // Rule 2: the calibration's values fill what the owner
                     // has not set.
+                    self.pass.aperture_left = f_now;
                     if let Some(survey) = &self.pass.facts.survey {
                         let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-                        let (intents, set, kept) = measure::fill(survey, self.held, marks);
+                        let (intents, mut set, mut kept) = measure::fill(survey, self.held, marks);
                         self.fill_queue.extend(intents);
+                        // The aperture the pass left, said with the rest.
+                        if self.held.aperture {
+                            kept.push("the aperture".to_string());
+                        } else if let Some(f) =
+                            f_now.filter(|f| Some(*f) != self.pass.aperture_before)
+                        {
+                            set.insert(0, aperture::f_label(f));
+                        }
                         self.pass.applied = Some((set, kept));
                         self.pass.facts.revision += 1;
                         // Spec 4 stage 6: one plane as the plan now stands.
@@ -1716,6 +1873,321 @@ impl CaptureWorkspace {
         if matches!(self.pass.stage, P::Failed(_)) && self.pass.stopped_in.is_none() {
             self.pass.stopped_in = Some("unknown");
         }
+    }
+    /// The compare stage after the survey (the owner's decision 2 of
+    /// 2026-12-07), or `None` when there is nothing to compare: the arms at
+    /// the neighbouring apertures around the busiest position.
+    fn start_compare(
+        &mut self,
+        s: &Snapshot,
+        busiest: u16,
+        now: Instant,
+    ) -> Option<measure::Stage> {
+        if self.pass.compare.is_empty() {
+            return None;
+        }
+        let reference = self.pass.facts.f_number?;
+        let fail = |pass: &mut measure::Pass, why: &str| {
+            pass.facts.aperture_note = Some(format!(
+                "{}; none compared: {why}",
+                aperture::f_label(reference)
+            ));
+            None
+        };
+        if self.pass.facts.survey_run.is_none() {
+            return fail(&mut self.pass, "the survey's RAWs were not kept");
+        }
+        let Some((long, _)) = self.pass.facts.shutters else {
+            return fail(&mut self.pass, "the survey's shutter is not known");
+        };
+        let options = s
+            .host
+            .exposure
+            .as_ref()
+            .map(|e| e.shutter_options.clone())
+            .unwrap_or_default();
+        let lens = s.host.lens_travel.lens.clone();
+        let offsets = self.focus_offsets.clone();
+        let arms = measure::arms(
+            reference,
+            &self.pass.compare,
+            (f64::from(busiest), self.pass.w0),
+            long,
+            &options,
+            s.host.lens_travel.range(),
+            |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
+        );
+        if arms.is_empty() {
+            return fail(&mut self.pass, "no shutter for the other apertures");
+        }
+        Some(measure::Stage::Compare(Box::new(measure::Compare {
+            reference,
+            arms,
+            next: 0,
+            runs: Vec::new(),
+            step: measure::CompareStep::Aperture {
+                sent: None,
+                since: now,
+            },
+            started: now,
+            result: match &self.calibration {
+                tools::Calibration::Done(v) => v.clone(),
+                _ => Value::Null,
+            },
+        })))
+    }
+    /// Advances the compare stage once a frame: each arm's aperture, its
+    /// RAWs, then `strehl aperture-check`, then the camera at the aperture
+    /// chosen. A failure compares nothing and leaves the survey's aperture.
+    fn poll_compare(
+        &mut self,
+        s: &Snapshot,
+        now: Instant,
+        mut c: Box<measure::Compare>,
+    ) -> measure::Stage {
+        use measure::CompareStep as K;
+        use tools::Calibration as C;
+        let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
+        // A command only when nothing else may send one this frame.
+        let quiet = !s.host.busy
+            && s.host.editable
+            && !s.pending
+            && !self.calibration.running()
+            && self.fill_queue.is_empty();
+        let leave = |c: &mut measure::Compare, f_number: u64| {
+            c.step = K::Leaving {
+                f_number,
+                sent: None,
+                since: now,
+            };
+        };
+        let fail = |pass: &mut measure::Pass, c: &mut measure::Compare, why: String| {
+            for (_, run) in c.runs.drain(..) {
+                measure::remove_run(&run);
+            }
+            pass.facts.aperture_note = Some(format!(
+                "{}; none compared: {why}",
+                aperture::f_label(c.reference)
+            ));
+            leave(c, c.reference);
+        };
+        match std::mem::replace(&mut c.step, K::Capturing) {
+            K::Aperture { sent, since } => {
+                let arm = c.arms[c.next].clone();
+                if f_now == Some(arm.f_number) && quiet {
+                    if s.host.shots_per_plane == Some(4) {
+                        self.command(s, Command::PixelShift { shots: 1 });
+                    }
+                    if self.pass.four_before {
+                        self.four_owed = true;
+                    }
+                    self.restore_four_after_calibration = self.pass.four_before;
+                    let last = c.next + 1 == c.arms.len();
+                    self.calibration = C::Switching {
+                        restore_four: last && self.pass.four_before,
+                        positions: arm.positions,
+                        shutters: Some(arm.shutters),
+                        round: 1,
+                        arm: true,
+                        deadline: now + tools::SWITCH_TIMEOUT,
+                    };
+                } else if now.duration_since(since) > measure::APERTURE_WAIT {
+                    fail(
+                        &mut self.pass,
+                        &mut c,
+                        format!(
+                            "the camera did not take {} within {} s",
+                            aperture::f_label(arm.f_number),
+                            measure::APERTURE_WAIT.as_secs()
+                        ),
+                    );
+                } else if sent.is_none() && quiet {
+                    self.command(
+                        s,
+                        Command::Aperture {
+                            f_number: arm.f_number,
+                        },
+                    );
+                    c.step = K::Aperture {
+                        sent: Some(now),
+                        since,
+                    };
+                } else {
+                    c.step = K::Aperture { sent, since };
+                }
+            }
+            K::Capturing => match &self.calibration {
+                C::Done(v) => {
+                    let f = c.arms[c.next].f_number;
+                    match v["run"].as_str() {
+                        Some(run) => c.runs.push((f, PathBuf::from(run))),
+                        None => {
+                            fail(
+                                &mut self.pass,
+                                &mut c,
+                                format!(
+                                    "the {} sweep's folder was not reported",
+                                    aperture::f_label(f)
+                                ),
+                            );
+                            return measure::Stage::Compare(c);
+                        }
+                    }
+                    // The survey's result again between arms (the plan reads it).
+                    self.calibration = C::Done(c.result.clone());
+                    c.next += 1;
+                    if c.next < c.arms.len() {
+                        c.step = K::Aperture {
+                            sent: None,
+                            since: now,
+                        };
+                    } else {
+                        let Some(engine) = self.engine.clone() else {
+                            fail(
+                                &mut self.pass,
+                                &mut c,
+                                "the Strehl engine was not found".into(),
+                            );
+                            return measure::Stage::Compare(c);
+                        };
+                        let (Some(run), Some(b)) =
+                            (self.pass.facts.survey_run.clone(), self.pass.facts.busiest)
+                        else {
+                            fail(
+                                &mut self.pass,
+                                &mut c,
+                                "the survey's RAWs were not kept".into(),
+                            );
+                            return measure::Stage::Compare(c);
+                        };
+                        let window = measure::cluster_window(f64::from(b), self.pass.w0);
+                        let args = measure::check_args(c.reference, &run, window, &c.runs);
+                        match tools::EngineJob::start(&engine, args) {
+                            Ok(job) => {
+                                c.step = K::Checking {
+                                    job: Box::new(job),
+                                    deadline: now + tools::MEASURE_TIMEOUT,
+                                }
+                            }
+                            Err(e) => fail(&mut self.pass, &mut c, format!("{e:#}")),
+                        }
+                    }
+                }
+                C::Failed(why) => {
+                    let why = format!(
+                        "the {} sweep: {why}",
+                        aperture::f_label(c.arms[c.next].f_number)
+                    );
+                    fail(&mut self.pass, &mut c, why);
+                }
+                _ => c.step = K::Capturing,
+            },
+            K::Checking { mut job, deadline } => match job.poll() {
+                None if now > deadline => {
+                    // Dropping the job ends its engine.
+                    drop(job);
+                    fail(
+                        &mut self.pass,
+                        &mut c,
+                        format!(
+                            "reading the sweeps took longer than {} s",
+                            tools::MEASURE_TIMEOUT.as_secs()
+                        ),
+                    );
+                }
+                None => c.step = K::Checking { job, deadline },
+                Some(result) => {
+                    for (_, run) in c.runs.drain(..) {
+                        measure::remove_run(&run);
+                    }
+                    match result {
+                        Err(e) => fail(&mut self.pass, &mut c, format!("{e:#}")),
+                        Ok(v) => {
+                            let lens = s.host.lens_travel.lens.clone();
+                            let reference = c.reference;
+                            let offsets = &self.focus_offsets;
+                            let table =
+                                |f: u64| offsets.between(lens.as_deref(), Some(reference), Some(f));
+                            let (choice, units, width) =
+                                measure::verdict(&v, table).unwrap_or((reference, 0.0, 1.0));
+                            if choice != reference
+                                && let Some(survey) = &self.pass.facts.survey
+                            {
+                                let options = s
+                                    .host
+                                    .exposure
+                                    .as_ref()
+                                    .map(|e| e.shutter_options.clone())
+                                    .unwrap_or_default();
+                                let restated = measure::at_aperture(
+                                    survey, reference, choice, units, width, &options,
+                                );
+                                if c.result.is_object() {
+                                    c.result["width"] = restated["step"]["width"].clone();
+                                    c.result["suggested_step"] =
+                                        restated["step"]["suggested_step"].clone();
+                                    c.result["survey"] = restated.clone();
+                                }
+                                self.pass.facts.survey = Some(restated);
+                                self.pass.facts.f_number = Some(choice);
+                            }
+                            self.pass.facts.aperture_check = Some(v);
+                            self.pass.facts.revision += 1;
+                            leave(&mut c, choice);
+                        }
+                    }
+                }
+            },
+            K::Leaving {
+                f_number,
+                sent,
+                since,
+            } => {
+                let done = f_now == Some(f_number) && quiet;
+                let late = now.duration_since(since) > measure::APERTURE_WAIT;
+                if done || late {
+                    if !done {
+                        self.pass.facts.aperture_note = Some(format!(
+                            "the camera did not take {} within {} s: set it before the capture",
+                            aperture::f_label(f_number),
+                            measure::APERTURE_WAIT.as_secs()
+                        ));
+                    }
+                    if !self.calibration.running() && !c.result.is_null() {
+                        self.calibration = C::Done(std::mem::take(&mut c.result));
+                    }
+                    // The whole stage's time, its RAWs and reading them.
+                    if let Some(v) = &mut self.pass.facts.aperture_check {
+                        v["compare_seconds"] = json!(now.duration_since(c.started).as_secs_f64());
+                    }
+                    return match self.pass.facts.busiest {
+                        Some(target) => measure::Stage::Return {
+                            target,
+                            exposure_sent: false,
+                            moved: None,
+                        },
+                        None => measure::Stage::Done,
+                    };
+                }
+                if sent.is_none() && quiet {
+                    // The exposure the pass puts back follows the light from
+                    // the survey's aperture, and held marks the focus offset.
+                    self.pass_aperture(s, Some(c.reference), f_number);
+                    c.step = K::Leaving {
+                        f_number,
+                        sent: Some(now),
+                        since,
+                    };
+                } else {
+                    c.step = K::Leaving {
+                        f_number,
+                        sent,
+                        since,
+                    };
+                }
+            }
+        }
+        measure::Stage::Compare(c)
     }
     /// Asks for `n` proof planes (spec 5.8): taken one after another at the
     /// busiest position once the camera is ready.
@@ -1950,6 +2422,7 @@ impl CaptureWorkspace {
             positions: vec![at, at],
             shutters: Some(vec![pair.0, pair.1]),
             round: 1,
+            arm: false,
             deadline: now + tools::SWITCH_TIMEOUT,
         };
         measure::Stage::Test {
@@ -1987,6 +2460,7 @@ impl CaptureWorkspace {
             positions,
             shutters: Some(codes),
             round: 1,
+            arm: false,
             deadline: now + tools::SWITCH_TIMEOUT,
         };
         measure::Stage::Survey {

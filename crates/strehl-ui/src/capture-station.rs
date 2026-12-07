@@ -1494,6 +1494,9 @@ impl CaptureWorkspace {
                         PlanIntent::UseAdvice { .. } | PlanIntent::SetHighlight(_) => {
                             self.held.exposure = true
                         }
+                        PlanIntent::SetAperture(_) | PlanIntent::UseAperture(_) => {
+                            self.held.aperture = true
+                        }
                         _ => {}
                     }
                     self.apply_plan(&s, intent);
@@ -1863,6 +1866,7 @@ impl CaptureWorkspace {
                         bounds: field != "bounds",
                         step: field != "step",
                         exposure: field != "exposure",
+                        aperture: true,
                     };
                     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                     let (intents, _, _) = super::measure::fill(&survey, only, marks);
@@ -2230,6 +2234,10 @@ pub(super) fn note_calibration(station: &mut Station, before: &str, after: &Cali
 #[cfg(test)]
 #[path = "capture-station-tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "capture-aperture-pass-tests.rs"]
+mod aperture_pass_tests;
 
 #[cfg(test)]
 #[path = "capture-retake-station-tests.rs"]
