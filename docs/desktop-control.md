@@ -396,6 +396,7 @@ More of the shell and the stations can be drawn without input:
 | `--plane-hold N` | the Stack station holding plane N (from 1) beside the photograph |
 | `--capture-fixture plan` / `flight` / `glance` | Capture from a fabricated state (a synthetic subject); no camera host is reached |
 | `--capture-fixture plan+survey` | The plan with a two-shutter survey's choices, highlight groups' row, an outline and the automatic selection's panel (pass it to the executable; the helper lists the three base fixtures) |
+| `--capture-fixture plan+picker-iso` / `-shutter` / `-aperture` | The plan with that exposure picker's list open (use a tall `--size`, such as 1440x1700, to reach the Exposure step) |
 
 The helper's `screenshot` forwards all of them; `--route` alone is enough to
 name what to render (no `--source` or `--open-run` needed for `library`,

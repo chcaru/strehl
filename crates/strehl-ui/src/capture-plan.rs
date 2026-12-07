@@ -287,6 +287,9 @@ pub(crate) struct PlanView {
     pub custom_step: String,
     /// The calibration's readout rows are open under its review card.
     pub calibration_details: bool,
+    /// Offscreen fixtures (`plan+picker-iso|shutter|aperture`): the
+    /// exposure picker whose list is opened once, to draw it.
+    pub fixture_picker: Option<&'static str>,
 }
 
 /// How many planes `Plan::positions()` gives for these bounds and step,
@@ -658,6 +661,9 @@ impl PlanView {
                             &mut out,
                         );
                         depth_step(ui, inputs, &rows, &mut self.custom_step, palette, &mut out);
+                        if let Some(id) = self.fixture_picker.take() {
+                            egui::Popup::open_id(ui.ctx(), egui::Id::new(id));
+                        }
                         exposure_step(ui, inputs, palette, &mut out);
                         after_step(ui, inputs, palette, &mut out);
                         ui.add_space(4.0);
@@ -1688,6 +1694,7 @@ fn exposure_step(
                         w,
                         &style::iso_label(iso),
                         &e.iso_options,
+                        e.iso,
                         style::iso_label,
                         can,
                         palette,
@@ -1700,6 +1707,7 @@ fn exposure_step(
                         w,
                         &style::shutter_label(shutter),
                         &e.shutter_options,
+                        e.shutter,
                         style::shutter_label,
                         can,
                         palette,
@@ -1715,6 +1723,7 @@ fn exposure_step(
                                 .filter(|f| *f > 0)
                                 .map_or_else(|| "f/\u{2013}".to_owned(), super::aperture::f_label),
                             &e.f_number_options,
+                            e.f_number,
                             super::aperture::f_label,
                             can,
                             palette,
@@ -2323,6 +2332,7 @@ fn highlight_row(
                     86.0,
                     &style::shutter_label(h.shutter),
                     &e.shutter_options,
+                    Some(h.shutter),
                     style::shutter_label,
                     editable,
                     palette,
@@ -2535,6 +2545,7 @@ fn ladder_row(
                     86.0,
                     &style::shutter_label(code),
                     &options,
+                    Some(code),
                     style::shutter_label,
                     editable,
                     palette,
@@ -2565,7 +2576,8 @@ pub(crate) fn marked_planes(s: &Snapshot, step: u16) -> Option<usize> {
 /// does (V1).
 pub(crate) const APERTURE_HOVER: &str = "The aperture. On the green scarab, f/7.1 gave 2 to 35 % and f/8 6 to 42 % more fine detail on the subject than f/5.6, for two thirds of a stop and a stop of light. A new aperture moves the shutter and the highlight groups' shutters to keep the exposure; best focus moves too (about two planes from f/5.6 to f/8), so calibrate again after a change.";
 
-/// A picker field: the value with a chevron; a click lists `options`.
+/// A picker field: the value with a chevron; a click lists `options`, with
+/// `current` marked.
 #[allow(clippy::too_many_arguments)]
 fn picker(
     ui: &mut Ui,
@@ -2573,14 +2585,26 @@ fn picker(
     width: f32,
     value: &str,
     options: &[u64],
+    current: Option<u64>,
     label: fn(u64) -> String,
     enabled: bool,
     palette: &CapturePalette,
 ) -> Option<u64> {
-    picker_with_hover(ui, id, width, value, options, label, enabled, palette, None)
+    picker_with_hover(
+        ui, id, width, value, options, current, label, enabled, palette, None,
+    )
 }
 
+/// The picker list's row height and its longest list before it scrolls.
+const PICKER_ROW: f32 = 24.0;
+const PICKER_MAX_HEIGHT: f32 = 264.0;
+
 /// [`picker`] with a hover text.
+///
+/// The list is at least the field's width and never wraps a value: a list
+/// long enough to scroll was laid out in egui's sizing pass at no width, so
+/// every value broke after each character ("f/ 5. 6"; owner, 2026-12-07:
+/// "the dropdown looked broken though (smooshed width-wise)").
 #[allow(clippy::too_many_arguments)]
 fn picker_with_hover(
     ui: &mut Ui,
@@ -2588,6 +2612,7 @@ fn picker_with_hover(
     width: f32,
     value: &str,
     options: &[u64],
+    current: Option<u64>,
     label: fn(u64) -> String,
     enabled: bool,
     palette: &CapturePalette,
@@ -2602,22 +2627,69 @@ fn picker_with_hover(
     if let Some(text) = hover {
         r = r.on_hover_text(text);
     }
+    let popup_id = egui::Id::new(id);
+    // The list scrolls to the current value once each time it opens.
+    let placed_id = popup_id.with("placed");
     let mut chosen = None;
-    egui::Popup::menu(&r)
-        .id(egui::Id::new(id))
-        .width(width)
-        .show(|ui| {
-            egui::ScrollArea::vertical()
-                .max_height(260.0)
-                .show(ui, |ui| {
-                    for &code in options {
-                        if ui.selectable_label(false, label(code)).clicked() {
-                            chosen = Some(code);
-                        }
+    let shown = egui::Popup::menu(&r).id(popup_id).width(width).show(|ui| {
+        let inner = (width - ui.style().spacing.menu_margin.sum().x).max(0.0);
+        ui.set_min_width(inner);
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+        let placed = ui.data(|d| d.get_temp::<bool>(placed_id).unwrap_or(false));
+        egui::ScrollArea::vertical()
+            .max_height(PICKER_MAX_HEIGHT)
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                for &code in options {
+                    let on = current == Some(code);
+                    let row = picker_row(ui, &label(code), on, palette);
+                    if on && !placed {
+                        row.scroll_to_me(Some(egui::Align::Center));
                     }
-                });
-        });
+                    if row.clicked() {
+                        chosen = Some(code);
+                    }
+                }
+            });
+        if !placed {
+            ui.data_mut(|d| d.insert_temp(placed_id, true));
+        }
+    });
+    if shown.is_none() {
+        ui.data_mut(|d| d.remove::<bool>(placed_id));
+    }
     chosen
+}
+
+/// One value of a picker's list: square, the field's type, the current
+/// value in the accent with a rule at its left.
+fn picker_row(ui: &mut Ui, text: &str, on: bool, palette: &CapturePalette) -> egui::Response {
+    let (rect, response) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), PICKER_ROW), Sense::click());
+    let p = ui.painter();
+    if response.hovered() {
+        p.rect_filled(rect, 0.0, palette.control);
+    }
+    if on {
+        p.rect_filled(
+            Rect::from_min_size(rect.min, egui::vec2(2.0, rect.height())),
+            0.0,
+            palette.accent,
+        );
+    }
+    style::paint_job(
+        p,
+        rect.left_center() + egui::vec2(9.0, 0.0),
+        Align2::LEFT_CENTER,
+        style::job(
+            text,
+            13.0,
+            if on { palette.accent } else { palette.ink },
+            0.2,
+        ),
+    );
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 fn depth_step(

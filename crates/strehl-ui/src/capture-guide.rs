@@ -1548,7 +1548,8 @@ fn light_tab(
 impl super::CaptureWorkspace {
     /// A fixture's open panel (`--capture-fixture plan+NAME`): `rig`,
     /// `guide`, `guide-step`, `guide-settle`, `guide-light`, `schedule`,
-    /// `schedule-in`, for offscreen renders.
+    /// `schedule-in`, `picker-iso`, `picker-shutter`, `picker-aperture` (the
+    /// exposure picker's list open), for offscreen renders.
     pub(super) fn open_fixture_panel(&mut self, open: &str) {
         let s = self
             .connection
@@ -1562,6 +1563,9 @@ impl super::CaptureWorkspace {
             "guide-step" => plan.guide = Some(GuideTab::Step),
             "guide-settle" => plan.guide = Some(GuideTab::Settle),
             "guide-light" => plan.guide = Some(GuideTab::Light),
+            "picker-iso" => plan.fixture_picker = Some("capture-iso"),
+            "picker-shutter" => plan.fixture_picker = Some("capture-shutter"),
+            "picker-aperture" => plan.fixture_picker = Some("capture-aperture"),
             "schedule" | "schedule-in" => {
                 self.schedule_ui.open(&s);
                 if open == "schedule-in" {

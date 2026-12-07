@@ -1090,3 +1090,83 @@ fn a_subject_past_the_survey_offers_to_search_further() {
         Some(PlanIntent::SearchFurther(40_400))
     );
 }
+
+/// Owner, 2026-12-07: "the dropdown looked broken though (smooshed
+/// width-wise)". The aperture and shutter lists, long enough to scroll,
+/// came out about 38 px wide with every value broken after each character
+/// (offscreen `plan+picker-aperture` at 1440 px). Every list is now at least
+/// its field's width; the ISO list, too short to scroll, kept its values whole
+/// but was narrower than its field (60 px under 87).
+#[test]
+fn a_picker_list_is_as_wide_as_its_field() {
+    let palette = CapturePalette::default();
+    let apertures: Vec<u64> = vec![
+        560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200,
+    ];
+    let isos: Vec<u64> = vec![100, 200, 400];
+    for (id, options, label) in [
+        (
+            "test-aperture",
+            &apertures,
+            super::super::aperture::f_label as fn(u64) -> String,
+        ),
+        ("test-iso", &isos, style::iso_label as fn(u64) -> String),
+    ] {
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx);
+        egui::Popup::open_id(&ctx, egui::Id::new(id));
+        let width = 96.0;
+        let mut last = None;
+        for frame in 0..4 {
+            last = Some(ctx.run(
+                RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(348.0, 900.0))),
+                    time: Some(f64::from(frame) / 60.0),
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default()
+                        .frame(egui::Frame::NONE)
+                        .show(ctx, |ui| {
+                            let _ = picker(
+                                ui,
+                                id,
+                                width,
+                                "value",
+                                options,
+                                Some(options[3.min(options.len() - 1)]),
+                                label,
+                                true,
+                                &palette,
+                            );
+                        });
+                },
+            ));
+        }
+        let list = ctx
+            .memory(|m| m.area_rect(egui::Id::new(id)))
+            .expect("the list is open");
+        assert!(
+            list.width() >= width - 0.5,
+            "{id}: list {:.1} px wide under a {width} px field",
+            list.width()
+        );
+        // Every value the list draws is on one line.
+        let labels: Vec<String> = options.iter().map(|&o| label(o)).collect();
+        let drawn: Vec<(String, usize)> = last
+            .unwrap()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => Some((t.galley.text().to_owned(), t.galley.rows.len())),
+                _ => None,
+            })
+            .filter(|(t, _)| labels.contains(t))
+            .collect();
+        assert!(drawn.len() >= 3, "{id}: {drawn:?}");
+        assert!(
+            drawn.iter().all(|(_, rows)| *rows == 1),
+            "{id}: values broken over lines: {drawn:?}"
+        );
+    }
+}
