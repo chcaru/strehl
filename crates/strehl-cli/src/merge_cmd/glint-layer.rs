@@ -1,5 +1,6 @@
 //! GS3 of the specular-subject plan, as the night of 2026-12-07 measured it
-//! (`STREHL_GLINT_LAYER`, default off): the glints drawn from the frames at
+//! (`STREHL_GLINT_LAYER`, on by default since 2026-12-07; `off` is the
+//! comparison arm): the glints drawn from the frames at
 //! their own measured focus, as a layer beside the election, and the
 //! election's picture everywhere else.
 //!
@@ -68,6 +69,8 @@ pub(super) const SCALE: f32 = 1.0 / 1024.0;
 /// The largest weight (keeps the totals finite at any power).
 pub(super) const W_MAX: f32 = 1.0e30;
 pub(super) const POWER: u32 = 4;
+/// Whether the layer runs when [`ENV`] is unset.
+const DEFAULT_ON: bool = true;
 const CORE: f32 = 8.0;
 const RADIUS: usize = 4;
 /// Side of the body level's blocks, plane px.
@@ -80,6 +83,9 @@ pub(super) struct Settings {
     pub radius: usize,
     /// The ring takes the darker of the layer and the election.
     pub ring_min: bool,
+    /// [`ENV`] was set (not the default): a render that cannot carry the
+    /// layer says so.
+    pub asked: bool,
 }
 
 fn parse_env<T: std::str::FromStr>(name: &str) -> Result<Option<T>> {
@@ -95,14 +101,16 @@ fn parse_env<T: std::str::FromStr>(name: &str) -> Result<Option<T>> {
     }
 }
 
-/// The layer's settings when [`ENV`] asks for it; `None` when off.
+/// The layer's settings when [`ENV`] (or the default) asks for it; `None`
+/// when off.
 pub(super) fn settings() -> Result<Option<Settings>> {
-    let on = match std::env::var(ENV) {
-        Err(std::env::VarError::NotPresent) => false,
+    let (on, asked) = match std::env::var(ENV) {
+        Err(std::env::VarError::NotPresent) => (DEFAULT_ON, false),
         Err(e) => return Err(e).context(ENV),
         Ok(v) => match v.trim() {
-            "" | "0" | "off" => false,
-            "1" | "on" | "depth" => true,
+            "" => (DEFAULT_ON, false),
+            "0" | "off" => (false, true),
+            "1" | "on" | "depth" => (true, true),
             other => anyhow::bail!("{ENV}={other:?} is not off or depth"),
         },
     };
@@ -128,6 +136,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         core,
         radius,
         ring_min,
+        asked,
     }))
 }
 
@@ -183,12 +192,22 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         None
     };
     if let Some(why) = why {
-        eprintln!("glint layer     : off -- {why} ({ENV})");
+        // On by default, a render without the fold's depth energies (every
+        // stack the optical restoration does not run on) carries no glint
+        // layer and says nothing; asked for, it says why not.
+        if settings.asked || depth_guide::tap_active() {
+            eprintln!("glint layer     : off -- {why} ({ENV})");
+        }
         return Ok(None);
     }
     eprintln!(
-        "glint layer     : on ({ENV}=depth): weight = (3 x 3 cells' finest-band energy / 1024)^{}, \
+        "glint layer     : on ({ENV}{}): weight = (3 x 3 cells' finest-band energy / 1024)^{}, \
          core {} x the body level, grown {} plane px, the ring {}",
+        if settings.asked {
+            "=depth"
+        } else {
+            ", default; =off disables it"
+        },
         settings.power,
         settings.core,
         settings.radius,

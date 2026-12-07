@@ -5,7 +5,8 @@ glints lane ([glints.md](glints.md)) refuted E14's premise and found the defect:
 the default render draws compact glints at about twice the area of the single short frame at their
 own focus (2.12 in the 0-1 plane bin), as defocused discs with rims, at every depth offset alike.
 This lane confirms the cause on the merge's own choices, builds GS3 (the specular plan's glint layer,
-in the form the cause points to) behind a default-off switch, and gates it.
+in the form the cause points to) behind a switch, gates it on both subjects, times it, and turns
+it on by default (section 5; `STREHL_GLINT_LAYER=off` restores the previous render bit for bit).
 
 Captures (read only): green scarab `D:\StrehlCaptures\stack-1796268703331-23913` (S1, 182 planes,
 1/30 s highlight group against 2.5 s); butterfly `D:\StrehlCaptures\stack-1796590004308-2293` (S2,
@@ -127,6 +128,10 @@ short frames have none. Inside the mask, on body samples (neither picture above 
 median, eroded 2 px), the layer's level is x0.92-0.98 of the base's
 ([gs3/body-in-mask.py](gs3/body-in-mask.py)). With the ring taking the layer itself it was
 x1.4-1.7, a lifted veil. That veil is why the ring takes the darker of the two.
+[gs3/body-witness.py](gs3/body-witness.py) tried the same reading against the single long frame
+at each crop's texture focus. It was INCONCLUSIVE: too few body samples survive inside the mask
+at the crop sizes used, and the frame's scale from outside the mask moved with the crop. It is
+kept for the record, not as evidence.
 
 Witness strips (native 1:1, one display transform: luminance, white at the base master's 99.5th
 percentile, sRGB curve; RAW panels 2x2-binned and replicated; the long frame matched to the
@@ -145,20 +150,111 @@ above, offset checks within 1.3 px; [gs3/witness-pair.py](gs3/witness-pair.py)):
 
 ### Butterfly (S2)
 
-PENDING (instrument rebuilding).
+Instrument rebuilt as the glints lane did it ([gs3/instrument-s2.sh](gs3/instrument-s2.sh), the
+1/200 s rung; 4,034 glints with a confident surface focus, +0.39 planes, the lane's numbers);
+placement fitted on the base render, six crops, residuals within 0.75 px, -0.77 % scale,
+(20.5, 32.5) px ([gs3/measure-s2.sh](gs3/measure-s2.sh)).
+
+| Arm | Render over own-focus frame, all | 0-1 / 1-2 / 2-4 / over 4 planes | Isolated | Planted 1 px^2 blur reads |
+| --- | --- | --- | --- | --- |
+| Default render (base) | **1.231** | 1.254 / 1.221 / 1.199 / 0.956 | 1.260 | +1.92 |
+| Layer (defaults) | **1.043** | 1.044 / 1.041 / 1.032 / 1.038 | 1.083 | +1.85 |
+
+MEASURED: no worse than 1.24; **1.23 to 1.04**. Under the mask: 23.2 % of the picture, 0 samples
+differing outside it, darkest ground decile unchanged (0 blocks moved). Body inside the mask
+(wing, abdomen, upper wing crops): level x0.97-0.99, fine-band energy x0.95-1.10 of the base.
+
+Crop-wide "detail" (the GS5 non-specular metric, 900 x 600 crops): wing x0.898, upper wing x0.941,
+abdomen x0.994. The butterfly is not a non-specular stack: the fall sits in the glint samples, whose
+speckle the base drew, since the body samples inside the mask keep or gain fine-band energy. No
+non-specular stack was rendered: the layer's mask is empty without glints, and the identity gate
+shows every sample outside it unchanged. RECORDED as a reading, not a pass.
+
+Witness strips (as for S1, ratio 245, offset checks within 1.4 px):
+`C:\strehl-scratch\night\shared\gs3\butterfly-wing-x5700-y2500-200px.png` (origin 5700, 2500,
+200 px): the base's speckled scale glints at the left come out as the short frames at plane 47 show
+them; elsewhere the two renders agree. The abdomen crop (4500, 4800, 400 px, in scratch) is
+indistinguishable between the renders.
 
 ### Fold identity
 
 CPU fold (`STREHL_GPU_FOLD=off`) and GPU fold with the layer on: masters, results and masks
-identical (`cmp`), S1 (VERIFIED, 243.8 s against 39.7 s, not timings).
+identical (`cmp`), S1 (VERIFIED). Every timed run below also hashed its master, and the CPU and
+GPU folds agree for each capture and arm (scarab on `9e6f95f5cbe4...`, off `f60451b2f063...`;
+butterfly on `048ade8eaf5e...`, off `190b632f2753...`).
 
 ## 4. Rule 51 timings
 
-PENDING.
+MEASURED under this lane's host-quiet lock (06:17-06:39, 21.8 min), release build `26a4956a2` with
+the default plumbing (`strehl-gs3.exe`, copied out of the target), harness
+[gs3/time-gs3.py](gs3/time-gs3.py), which follows q13's:
 
-## 5. Default
+- every `STREHL_*` cleared, then `STREHL_PIXEL_SHIFT=remosaic`, `STREHL_FOLD_TRACE=1` and 32 workers;
+- a private cache warmed by one untimed render, so these are later renders;
+- arms alternating off/on, then on/off;
+- before every run: no cargo, rustc, other strehl process, working python or Wow.exe;
+- CPU load over the 3 s before each run 1.0-3.4 %, 49 GB free.
 
-PENDING.
+| Capture, fold | Off (s) | On (s) | Fold trace, off -> on | Cost |
+| --- | --- | --- | --- | --- |
+| Scarab, GPU | 36.81, 35.67 | 36.37, 36.49 | 21.07 / 20.73 -> 20.71 / 20.65 s | **+0.5 %** |
+| Scarab, CPU | 211.21 | 217.65 | 180.53 -> 187.00 s | **+3.0 %** |
+| Butterfly, GPU | 52.49, 52.26 | 53.15, 52.80 | 29.62 / 29.75 -> 29.54 / 29.65 s | **+1.1 %** |
+| Butterfly, CPU | 169.35 | 170.33 | 133.95 -> 136.57 s | **+0.6 %** |
+
+Where the time goes:
+
+- **GPU fold.** The two kernels add about 2 GB of device traffic per frame, and the fold still
+  waits on decodes: the fold trace is unchanged within run-to-run spread. The totals come back once
+  (780 MB); the mask and blend take 0.1-0.3 s after the fold. The rest of the GPU difference is
+  within the off arms' own spread (1.1 s on the scarab).
+- **CPU fold.** The per-frame accumulation (a weight image and 13 multiply-adds per pixel, in
+  parallel) costs about 36 ms per frame on the scarab.
+- **Switched off**, the layer is one environment read. The off masters equal the pre-GS3 build's
+  (`bf85795d7`, built and rendered for this check: scarab `f60451b2f063...`, butterfly
+  `190b632f2753...`).
+- **Memory.** The layer holds one f32 per plane and pixel plus a denominator: 780 MB on a 15 MP
+  four-shot, on the host, or on the device for the GPU fold. If the device cannot allocate it, the
+  render goes on without the layer and says so.
+
+## 5. Default: on
+
+Every gate passed on both subjects and the cost is within 5 % on both folds, so `STREHL_GLINT_LAYER`
+is **on by default** (`DEFAULT_ON`); `off` is the comparison arm. A defaulted render without the
+fold's depth energies (every stack the optical restoration does not run on) carries no layer and
+prints nothing about it.
+
+- VERIFIED after the flip: the default build's masters equal the timed `on` masters (scarab
+  `9e6f95f5cbe4...`, butterfly `048ade8eaf5e...`), and `STREHL_GLINT_LAYER=off` equals the timed
+  off masters and the pre-GS3 masters.
+- **Byte-freeze: nothing moved, nothing re-baselined.** `cargo test --release --locked -p
+  strehl-cli --test byte-freeze`: all five rows hold. The coffee-bean rows are not four-shot, so
+  the layer never runs on them. The dev profile was not run (ARGUED identical: the layer is not
+  reached on these rows).
+- `scripts/check-defaults.py` declares `STREHL_GLINT_LAYER` as quality, default on, measured;
+  `_POWER`, `_CORE`, `_RADIUS` and `_RING` as control; `_DUMP` as diagnostic. The script still
+  exits 1, on 13 undeclared switches and one dark quality switch that all predate this lane
+  (STREHL_RESTORE, STREHL_GROUP_CHECK_*, STREHL_ALIGN_INFOCUS_*, ...).
+- Tests: `cargo test --locked -p strehl-cli --lib` gives 463 passed, 13 failed. The same 13 fail on
+  the pre-GS3 commit (458 passed): private-corpus and bridge tests (m194f/m194g, native green
+  probe). The 5 extra passes are this lane's unit tests (`glint_layer::tests`: the cell weights,
+  the bilinear weights, the filters, identity outside the mask, the ring only darkening).
+- Clippy on `strehl-cli` and `strehl-gpu`: no lint in this lane's hunks (the crates' pre-existing
+  lints remain). rustfmt is clean on the new file and on this lane's hunks.
+
+Not done: the desktop install (the root owns installs). The desktop renders through the same engine,
+so it will carry the layer once installed.
+
+## Open
+
+- The specular plan's non-specular detail gate has no non-specular stack in this lane. The layer
+  cannot act without glints (its mask is empty); the readings on the two specular subjects are in
+  section 3.
+- Faint grey discs remain around some pronotum points at 1:1, as they do in the single frames
+  (other glints' defocused light). Removing them is the plan's GS4 veil subtraction, not this layer.
+- The off-surface share and the collapse overshoot (GS5) were not re-measured. The layer does not
+  change the election's choices, and the tarsus crop where the overshoot is measured lies outside
+  the mask (identical bits).
 
 ## Parameter search (S1, all MEASURED on the GPU fold)
 

@@ -3585,6 +3585,91 @@ REGISTRY: dict[str, Declared] = {
             "controlled-comparison arm."
         ),
     ),
+    "STREHL_GLINT_LAYER": Declared(
+        kind="quality",
+        default="on (four-shot renders that measure the fold's depth energies draw their glints from their own focus)",
+        verified="measured",
+        backend="pyramid",
+        evidence=(
+            "MEASURED 2026-12-07 (experiments/night-2026-12-07/gs3.md, section 5): the default "
+            "build's banner prints `glint layer     : on (STREHL_GLINT_LAYER, default; =off "
+            "disables it)` on the green scarab and the butterfly, and their linear masters equal "
+            "the STREHL_GLINT_LAYER=depth masters of the timed build bit for bit; "
+            "STREHL_GLINT_LAYER=off equals the previous default's masters (the switch-off "
+            "build's hashes). Code: merge_cmd/glint-layer.rs settings(): unset or empty -> "
+            "DEFAULT_ON (true), `depth`/`on`/`1` -> on, `off`/`0` -> off, anything else is "
+            "refused. begin() runs it only where depth_guide::tap_active() (the optical "
+            "restoration's depth tap: four-shot colour carry) and not in the CA preview or the "
+            "temporal consumer; a defaulted render without the tap prints nothing. Both folds: "
+            "glint_layer::add on the host, gl_cells / gl_accum (fold.wgsl) on the device, "
+            "masters bit-identical between them."
+        ),
+        note=(
+            "GS3 of docs/proposals/2026-12-specular-subject-quality-plan.md as the night of "
+            "2026-12-07 built it: render over own-focus glint size, scarab 0-1 plane bin "
+            "2.12 -> 1.04, butterfly 1.23 -> 1.04; 0 samples differ outside the layer's mask; "
+            "rule 51 GPU fold +0.5 % / +1.1 %, CPU fold +3.0 % / +0.6 %. `off` is the "
+            "comparison arm."
+        ),
+    ),
+    "STREHL_GLINT_LAYER_POWER": Declared(
+        kind="control",
+        default="4",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<u32>(POWER_ENV) unwrap_or(POWER = "
+            "4); 1 to 4 accepted, anything else refused. The power of the layer's weight."
+        ),
+        note="Experiment arm of the glint layer (gs3.md parameter search); 4 measured best.",
+    ),
+    "STREHL_GLINT_LAYER_CORE": Declared(
+        kind="control",
+        default="8 (times the local body level)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<f32>(CORE_ENV) unwrap_or(CORE = "
+            "8.0); 2 to 64 accepted, anything else refused. The mask's core threshold."
+        ),
+        note="Experiment arm of the glint layer (gs3.md parameter search).",
+    ),
+    "STREHL_GLINT_LAYER_RADIUS": Declared(
+        kind="control",
+        default="4 (plane px)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<usize>(RADIUS_ENV) unwrap_or("
+            "RADIUS = 4); at most 16. The mask's growth around each core."
+        ),
+        note="Experiment arm of the glint layer; radii 0-2 leave the election's disc rims.",
+    ),
+    "STREHL_GLINT_LAYER_RING": Declared(
+        kind="control",
+        default="min (the ring takes the darker of the layer and the picture)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `min` -> ring_min true; "
+            "`layer` -> false; anything else refused. Read by apply_rgb()."
+        ),
+        note=(
+            "`layer` lifts a veil in the ring (body level x1.4-1.7 inside the mask on the "
+            "scarab); kept as the comparison arm."
+        ),
+    ),
+    "STREHL_GLINT_LAYER_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs prepare(): a non-empty prefix writes <prefix>-mask.f32, "
+            "<prefix>-g.f32 (the layer's green) and <prefix>.json; output unchanged."
+        ),
+        note="Measurement hook of experiments/night-2026-12-07/gs3/gates.py.",
+    ),
     "STREHL_LENS_TEST_CHILD": Declared(
         kind="control",
         default="unset (the child test returns immediately)",
