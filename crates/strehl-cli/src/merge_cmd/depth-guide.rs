@@ -1258,6 +1258,18 @@ fn store(index: usize, band0: &[f32], band1: &[f32]) {
     t.placed[index] = true;
 }
 
+/// Frame `index`'s band-0 cell energies, once the measurement taken during
+/// the fold has recorded them (the glint layer's weights, `glint_layer`).
+pub(super) fn tap_band0(index: usize) -> Option<Vec<f32>> {
+    let guard = tap();
+    let t = guard.as_ref()?;
+    if !t.placed.get(index).copied().unwrap_or(false) {
+        return None;
+    }
+    let cells = t.cw * t.ch;
+    Some(t.energy[0][index * cells..(index + 1) * cells].to_vec())
+}
+
 /// The luma plane's size while a measurement runs ([`begin_tap`]).
 pub(super) fn tap_size() -> Option<(usize, usize)> {
     tap().as_ref().map(|t| (t.w, t.h))

@@ -1794,3 +1794,70 @@ fn hl_variance(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgr
     let v2 = keep2 * keep2 * base2 + w2 * w2 * (kk * comp2);
     work[p.a.w + i] = 0.25 * (v1 + v2);
 }
+
+// ---- The glint layer (the engine's `glint_layer`, specular-subject GS3) ----
+// Each plane's sum of w x at level 0, then the sum of w (`GpuFold::enable_glint`).
+@group(0) @binding(11) var<storage, read_write> glint: array<f32>;
+
+// One cell per invocation: band 0's energies summed over the cell's 3 x 3
+// neighbourhood (edge clamped, row-major from the top left), times the scale,
+// to the power, at most the cap (`glint_layer::cell_weights`).
+// a = (energies in rgbw, cw, ch, dst in rgbw), b.x = power, f = (scale, cap).
+@compute @workgroup_size(256)
+fn gl_cells(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let c = gid(id, nwg);
+    let cw = p.a.y; let ch = p.a.z;
+    if (c >= cw * ch) { return; }
+    let cx = i32(c % cw); let cy = i32(c / cw);
+    var s: f32 = 0.0;
+    for (var dy = -1; dy <= 1; dy = dy + 1) {
+        let y = clampi(cy + dy, ch);
+        for (var dx = -1; dx <= 1; dx = dx + 1) {
+            let x = clampi(cx + dx, cw);
+            s = s + rgbw[p.a.x + y * cw + x];
+        }
+    }
+    let z = s * p.f.x;
+    var v = z;
+    for (var k = 1u; k < p.b.x; k = k + 1u) {
+        v = v * z;
+    }
+    rgbw[p.a.w + c] = min(v, p.f.y);
+}
+
+// One level-0 pixel per invocation: the weight read bilinearly between cell
+// centres (`glint_layer::weight_at`), added to the denominator, and times each
+// plane as supplied to that plane's numerator.
+// a = (cell weights in rgbw, cw, ch, planes), b = (w, h, plane 0 at level 0 in
+// work, plane stride).
+@compute @workgroup_size(256)
+fn gl_accum(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    let w = p.b.x; let h = p.b.y;
+    let n = w * h;
+    if (i >= n) { return; }
+    let x = i % w; let y = i / w;
+    let cw = p.a.y; let ch = p.a.z;
+    let fx = clamp((f32(x) - 3.5) * 0.125, 0.0, f32(cw - 1u));
+    let x0 = u32(fx);
+    let x1 = min(x0 + 1u, cw - 1u);
+    let tx = fx - f32(x0);
+    let fy = clamp((f32(y) - 3.5) * 0.125, 0.0, f32(ch - 1u));
+    let y0 = u32(fy);
+    let y1 = min(y0 + 1u, ch - 1u);
+    let ty = fy - f32(y0);
+    let a = rgbw[p.a.x + y0 * cw + x0];
+    let b = rgbw[p.a.x + y0 * cw + x1];
+    let c = rgbw[p.a.x + y1 * cw + x0];
+    let d = rgbw[p.a.x + y1 * cw + x1];
+    let top = a + (b - a) * tx;
+    let bottom = c + (d - c) * tx;
+    let wt = top + (bottom - top) * ty;
+    let planes = p.a.w;
+    let dn = planes * n + i;
+    glint[dn] = glint[dn] + wt;
+    for (var k = 0u; k < planes; k = k + 1u) {
+        let o = k * n + i;
+        glint[o] = glint[o] + wt * work[p.b.z + k * p.b.w + i];
+    }
+}

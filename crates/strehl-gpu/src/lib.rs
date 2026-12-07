@@ -103,6 +103,8 @@ enum Kernel {
     HlVariance,
     SiteHaar,
     SitePredict,
+    GlCells,
+    GlAccum,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -661,6 +663,10 @@ pub struct GpuFold {
     crop_half: usize,
     /// [`GpuFold::enable_support`]: per-plane admission maps.
     support: Option<Support>,
+    /// The glint layer's totals ([`GpuFold::enable_glint`]; a stand-in when
+    /// off): each plane's `sum w x` at level 0, then `sum w`.
+    glint: wgpu::Buffer,
+    glint_plan: Option<GlintPlan>,
     pub adapter: String,
     pub decorated_results: usize,
 }
@@ -857,6 +863,19 @@ struct DepthPlan {
     with_luma: bool,
 }
 
+/// The glint layer's totals: per plane `sum w x`, `sum w`, frames added.
+pub type GlintTotals = (Vec<Vec<f32>>, Vec<f32>, usize);
+
+/// The glint layer on the device ([`GpuFold::enable_glint`]).
+#[derive(Clone, Copy, Debug)]
+struct GlintPlan {
+    power: u32,
+    scale: f32,
+    cap: f32,
+    /// Frames added so far.
+    frames: usize,
+}
+
 /// Largest coordinate or extent of a square-sum window (packed in 16 bits).
 const SQ_WINDOW_MAX: usize = 0xffff;
 
@@ -917,12 +936,26 @@ fn make_binds(
     device: &wgpu::Device,
     bgl: &wgpu::BindGroupLayout,
     params: &[wgpu::Buffer],
-    [work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats]: [&wgpu::Buffer; 10],
+    [
+        work,
+        acc,
+        consts,
+        raw,
+        xf,
+        red,
+        acc_hi,
+        rgb,
+        comp,
+        stats,
+        glint,
+    ]: [&wgpu::Buffer; 11],
 ) -> Vec<wgpu::BindGroup> {
     params
         .iter()
         .map(|pb| {
-            let storage = [work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats];
+            let storage = [
+                work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats, glint,
+            ];
             let mut entries = vec![wgpu::BindGroupEntry {
                 binding: 0,
                 resource: wgpu::BindingResource::Buffer(wgpu::BufferBinding {
@@ -1595,12 +1628,19 @@ impl GpuFold {
                 | wgpu::BufferUsages::COPY_DST
                 | wgpu::BufferUsages::COPY_SRC,
         );
+        // The glint layer's totals (`fold.wgsl`'s `glint`): a stand-in until
+        // [`GpuFold::enable_glint`].
+        let glint = small(
+            "fold-glint",
+            16,
+            wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+        );
         let bind = vec![make_binds(
             &device,
             &bgl,
             &params,
             [
-                &work, &acc[0], &consts, &raw, &xf, &red, &acc[1], &rgbw, &comp, &stats,
+                &work, &acc[0], &consts, &raw, &xf, &red, &acc[1], &rgbw, &comp, &stats, &glint,
             ],
         )];
         let profile = profiling.then(|| Profile::new(&device, &queue));
@@ -1647,6 +1687,8 @@ impl GpuFold {
             depth: None,
             crop_half: 0,
             support: None,
+            glint,
+            glint_plan: None,
             adapter: adapter_name,
             decorated_results,
         };
@@ -1753,6 +1795,7 @@ impl GpuFold {
                         &self.rgbw,
                         &self.comp,
                         &self.stats,
+                        &self.glint,
                     ],
                 )
             })
@@ -2084,7 +2127,7 @@ impl GpuFold {
         }
         self.upload(l.var_lv[0], variance);
         let mut rec = Recorder { calls: Vec::new() };
-        self.record_fold(&mut rec, &scalars, None, false);
+        self.record_fold(&mut rec, &scalars, None, false, None);
         self.submit(rec);
         merge.note_external_frame();
     }
@@ -2099,6 +2142,7 @@ impl GpuFold {
         scalars: &[LevelScalars],
         noise: Option<(GreenNoise, Option<Params>)>,
         keep_luma: bool,
+        glint: Option<(DepthPlan, GlintPlan)>,
     ) {
         let l = &self.layout;
         let n0 = l.sizes[0].pixels();
@@ -2153,6 +2197,38 @@ impl GpuFold {
                     n0,
                 );
             }
+        }
+        // The glint layer ([`Self::enable_glint`]): the depth energies from
+        // the kept luma, the cell weights over the blurs' dead scratch at
+        // the start of `rgbw`, then the planes as supplied into the totals.
+        if let Some((plan, g)) = glint {
+            let (at, _) = self.record_depth(rec, plan, l.luma_keep);
+            let (cw, ch) = plan.cells;
+            let s0 = sizes[0];
+            rec.push(
+                Kernel::GlCells,
+                Params {
+                    a: [at, cw, ch, 0],
+                    b: [g.power, 0, 0, 0],
+                    f: [g.scale, g.cap, 0.0, 0.0],
+                    ..Default::default()
+                },
+                (cw * ch) as usize,
+            );
+            let stride = if l.planes > 1 {
+                l.plane_lv[1][0] - l.plane_lv[0][0]
+            } else {
+                0
+            };
+            rec.push(
+                Kernel::GlAccum,
+                Params {
+                    a: [0, cw, ch, l.planes as u32],
+                    b: [s0.width as u32, s0.height as u32, l.plane_lv[0][0], stride],
+                    ..Default::default()
+                },
+                n0,
+            );
         }
         // The site lift: after the luma, the variance and the hull have read
         // the planes as supplied, before they are decomposed.
@@ -3486,7 +3562,23 @@ impl GpuFold {
                 );
             }
         }
-        self.record_fold(&mut rec, &scalars, Some((noise, var_patch)), keep_luma);
+        // The glint layer measures the depth energies inside the fold.
+        let glint = match (self.glint_plan, self.depth) {
+            (Some(g), Some(plan)) if keep_luma => Some((plan, g)),
+            _ => None,
+        };
+        if let Some(g) = self.glint_plan.as_mut()
+            && glint.is_some()
+        {
+            g.frames += 1;
+        }
+        self.record_fold(
+            &mut rec,
+            &scalars,
+            Some((noise, var_patch)),
+            keep_luma,
+            glint,
+        );
         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
             let (Some(region), Some(unit)) = (region, unit) else {
                 continue;
@@ -3515,7 +3607,16 @@ impl GpuFold {
             let luma_n = self.layout.sizes[0].pixels();
             let (energies, mut n) = match self.depth {
                 Some(plan) => {
-                    let (at, cells) = self.record_depth(&mut rec, plan, luma_keep);
+                    // Measured already when the glint layer read them.
+                    let (at, cells) = if glint.is_some() {
+                        let s0 = self.layout.sizes[0];
+                        (
+                            3 * s0.pixels() as u32,
+                            2 * (plan.cells.0 * plan.cells.1) as usize,
+                        )
+                    } else {
+                        self.record_depth(&mut rec, plan, luma_keep)
+                    };
                     let n = cells + if plan.with_luma { luma_n } else { 0 };
                     (
                         Some((u64::from(at) * 4, cells as u64 * 4, plan.with_luma)),
@@ -3641,6 +3742,116 @@ impl GpuFold {
             with_luma,
         });
         Ok(())
+    }
+
+    /// The glint layer (the engine's `glint_layer`, specular-subject plan
+    /// GS3): with the device's depth energies ([`Self::enable_depth`]), every
+    /// frame added keeping its luma also accumulates, after the luma, the
+    /// variance and the hull have read its planes and before they are lifted
+    /// or decomposed, `sum w x` per plane and `sum w` at level 0. `w` is the
+    /// frame's band-0 cell energies summed over each cell's 3 x 3
+    /// neighbourhood (edge clamped, row-major), times `scale`, to `power`, at
+    /// most `cap`, read bilinearly between cell centres: the engine's
+    /// `glint_layer::cell_weights` and `weight_at`, operation for operation.
+    /// The energies are then measured before the fold instead of after it
+    /// (the same kernels on the same luma). [`Self::glint_totals`] reads the
+    /// totals back.
+    pub fn enable_glint(&mut self, power: u32, scale: f32, cap: f32) -> Result<(), String> {
+        if self.depth.is_none() {
+            return Err("the glint layer needs the device's depth energies".into());
+        }
+        if !(1..=4).contains(&power) {
+            return Err("the glint layer's power is 1 to 4".into());
+        }
+        let l = &self.layout;
+        let stride = if l.planes > 1 {
+            l.plane_lv[1][0] - l.plane_lv[0][0]
+        } else {
+            0
+        };
+        if (0..l.planes).any(|c| l.plane_lv[c][0] != l.plane_lv[0][0] + c as u32 * stride) {
+            return Err("the glint layer: planes not evenly spaced in the work arena".into());
+        }
+        let n = l.sizes[0].pixels() as u64;
+        let bytes = (l.planes as u64 + 1) * n * 4;
+        if bytes > self.binding {
+            return Err(format!(
+                "the glint layer's {bytes} bytes exceed this device's {} byte binding limit",
+                self.binding
+            ));
+        }
+        let scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        // Zero-initialised, as every wgpu buffer.
+        let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("fold-glint"),
+            size: bytes,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        if let Some(e) = pollster::block_on(scope.pop()) {
+            return Err(format!(
+                "the glint layer's {bytes} bytes do not fit this device: {e}"
+            ));
+        }
+        self.glint = buffer;
+        self.glint_plan = Some(GlintPlan {
+            power,
+            scale,
+            cap,
+            frames: 0,
+        });
+        self.rebind();
+        Ok(())
+    }
+
+    /// The glint layer's totals ([`Self::enable_glint`]): each plane's
+    /// `sum w x`, then `sum w`, at level 0, and the frames added. Waits for
+    /// the device.
+    pub fn glint_totals(&mut self) -> Result<GlintTotals, String> {
+        let plan = self.glint_plan.ok_or("the glint layer is off")?;
+        let n = self.layout.sizes[0].pixels();
+        let planes = self.layout.planes;
+        let total = (planes + 1) * n;
+        let mut all = vec![0f32; total];
+        const PIECE: usize = 16 << 20;
+        let staging = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("fold-glint-readback"),
+            size: (PIECE.min(total) * 4) as u64,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let mut at = 0;
+        while at < total {
+            let len = PIECE.min(total - at);
+            let mut encoder = self
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+            encoder.copy_buffer_to_buffer(
+                &self.glint,
+                (at * 4) as u64,
+                &staging,
+                0,
+                (len * 4) as u64,
+            );
+            self.queue.submit([encoder.finish()]);
+            let slice = staging.slice(..(len * 4) as u64);
+            slice.map_async(wgpu::MapMode::Read, |r| r.expect("map the glint read-back"));
+            self.device
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: None,
+                })
+                .map_err(|e| e.to_string())?;
+            {
+                let view = slice.get_mapped_range().map_err(|e| e.to_string())?;
+                all[at..at + len].copy_from_slice(bytemuck::cast_slice(&view));
+            }
+            staging.unmap();
+            at += len;
+        }
+        let den = all.split_off(planes * n);
+        let num = all.chunks(n).map(<[f32]>::to_vec).collect();
+        Ok((num, den, plan.frames))
     }
 
     /// Record the depth energies of the luma kept at `luma` (work arena) into

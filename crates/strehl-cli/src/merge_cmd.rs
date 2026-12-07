@@ -90,6 +90,8 @@ mod frame_refine;
 #[path = "merge_cmd/fusion-calibrated.rs"]
 mod fusion_calibrated;
 pub(crate) mod gatefloor;
+#[path = "merge_cmd/glint-layer.rs"]
+mod glint_layer;
 pub(crate) mod halo;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
@@ -7625,6 +7627,9 @@ impl BandWorker {
         let added = self.fold_prepared_self(source, index, progress);
         self.swap_half();
         self.next_half();
+        if matches!(added, Ok(true)) {
+            glint_layer_add(index, &self.planes);
+        }
         added
     }
 
@@ -7756,6 +7761,7 @@ impl BandWorker {
         self.add_prepared_main(prep, index, progress);
         self.swap_half();
         self.next_half();
+        glint_layer_add(index, &prep.planes);
     }
 
     fn add_prepared_main(
@@ -7842,6 +7848,19 @@ struct PrepBuffers<'a> {
     beta: &'a mut Vec<f32>,
     #[cfg(feature = "native-green-cue")]
     green_cue: &'a mut Option<strehl_core::pyramid::native_green_cue::Cue>,
+}
+
+/// The glint layer's add of a frame prepared on the host (`glint_layer`),
+/// with the band-0 energies the depth measurement recorded for it. A no-op
+/// when the layer is off.
+fn glint_layer_add(index: usize, planes: &[Vec<f32>]) {
+    if !glint_layer::active() {
+        return;
+    }
+    if let Some(e0) = depth_guide::tap_band0(index) {
+        let refs: Vec<&[f32]> = planes.iter().map(|v| v.as_slice()).collect();
+        glint_layer::add(&refs, &e0);
+    }
 }
 
 /// `STREHL_FRAME_PARITY` (experiment-only): whether frame `index` is folded.
@@ -10879,6 +10898,46 @@ fn run_pyramid_prepared_with_sensor(
             Err(why) => eprintln!("depth energies  : on the CPU ({why})"),
         }
     }
+    // GS3: the glint layer, accumulated beside the fold (`glint_layer`): on
+    // the host when the host prepares frames, else on the device from its
+    // depth energies.
+    let _glint_layer = {
+        let g = domain.analysis();
+        let guard = glint_layer::begin(
+            g.width,
+            g.height,
+            colour_carry::band_planes(),
+            temporal_active,
+        )?;
+        match (guard, worker.gpu_prep) {
+            (Some(guard), true) => {
+                #[cfg(feature = "gpu")]
+                let device = match (worker.luma_tap.device, worker.gpu.as_mut()) {
+                    (true, Some(gpu)) => gpu.enable_glint(
+                        glint_layer::power().unwrap_or(2),
+                        glint_layer::SCALE,
+                        glint_layer::W_MAX,
+                    ),
+                    (false, _) => Err("the depth energies are measured on the CPU".to_string()),
+                    (true, None) => Err("no device".to_string()),
+                };
+                #[cfg(not(feature = "gpu"))]
+                let device: std::result::Result<(), String> = Err("built without the GPU".into());
+                match device {
+                    Ok(()) => {
+                        glint_layer::on_device();
+                        eprintln!("glint layer     : accumulated on the device");
+                        Some(guard)
+                    }
+                    Err(why) => {
+                        eprintln!("glint layer     : off -- {why}");
+                        None
+                    }
+                }
+            }
+            (guard, _) => guard,
+        }
+    };
     // Preparing on the device folds frame by frame; decoding still runs ahead.
     let lookahead = if worker.gpu_prep { 1 } else { lookahead };
     // Under GPU preparation the fold's own CPU work is staging and the depth
@@ -11194,6 +11253,17 @@ fn run_pyramid_prepared_with_sensor(
         fold_result
     })?;
     fold_trace::report(t_trace.elapsed().as_secs_f64());
+    // GS3: the device's glint layer totals, read back once.
+    #[cfg(feature = "gpu")]
+    if glint_layer::active()
+        && worker.gpu_prep
+        && let Some(gpu) = worker.gpu.as_mut()
+    {
+        let (num, den, frames) = gpu
+            .glint_totals()
+            .map_err(|e| anyhow::anyhow!("glint layer: {e}"))?;
+        glint_layer::set_totals(num, den, frames);
+    }
     // The lateral-colour preview's fold is done; the main pass reads every
     // frame next. Its first files are read now, while the preview collapses
     // and measures (the drive is otherwise idle then), into the readers'
@@ -11551,6 +11621,8 @@ fn run_pyramid_prepared_with_sensor(
         planes.len(),
         colour_carry::band_planes()
     );
+    // GS3: the glint layer where its mask is positive (`glint_layer`).
+    glint_layer::prepare(&planes, g.width, g.height)?;
 
     #[cfg(feature = "native-boundary-radiance")]
     observed_source.finish(&mut planes)?;
@@ -13534,6 +13606,14 @@ fn write_merged_observed_with_reconstruction(
                     );
                 }
                 colour_carry::smooth_chroma(&mut rgb, mw, mh);
+            }
+            // `STREHL_GLINT_LAYER`: the glints from their own focus, blended
+            // where the layer's mask is positive, after every filter, so the
+            // samples outside it keep their bits.
+            if carried.is_some() {
+                glint_layer::apply_rgb(&mut rgb, geom.width, geom.height, |p, v| {
+                    norm(v.max(0.0), gains[colour_carry::plane_channel(p)])
+                })?;
             }
             if let Some(progress) = progress {
                 progress.render_step("develop", "finished");
