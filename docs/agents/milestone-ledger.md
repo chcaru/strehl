@@ -839,3 +839,16 @@ Owner request (2026-12-05): "find opportunities for improvement with Strehl ... 
 | Identifier | Question and scope | Owned paths | Owner and state |
 | --- | --- | --- | --- |
 | opportunities-2026-12-05 | What could make Strehl a better macro studio end to end beyond the 2026-11-28 survey: new capture capabilities the tethered camera allows, engine and merge ideas, the rig, workflow, desktop, outputs, performance. Read-only code and document reviews, outside research (no restricted sources opened), analysis of stacks already on disk with scripts kept in the experiment folder, and a rig session on the green scarab as staged, through the product path (survey and test captures only, removed afterwards). Prior art: the 2026-11-28 survey and its five reviews, the specular-subject plan, the exposure-ladder record. | docs/proposals/2026-12-improvement-opportunities-2.md; experiments/improvement-opportunities-2026-12-05/ | Claude (research lane); written and committed 2026-12-05, nothing implemented |
+
+## Night of 2026-12-07
+
+Owner request (2026-12-07, before bed): build the greenlit list overnight in lanes, rig after 03:00, defaults on within 5-15 % cost. Lane table and protocols: [experiments/night-2026-12-07](../../experiments/night-2026-12-07/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| night-rig-2026-12-07 | 5.1 the rig evening on the butterfly (f/7.1-f/8 stack beside the f/5.6 stack-1796590004308-2293, GA5 breathing sweep) and 5.3 measurements: does an idle, powered camera warm and walk like a capturing one; the walk law; whether sentinel planes are worth their minute. | experiments/night-2026-12-07/rig.md, experiments/night-2026-12-07/rig/ | rig agent; after 03:00 only; allocated 2026-12-07 01:45 |
+| night-capture-2026-12-07 | 5.2 V5 + A29 stopped-down focus offsets for guide frames, calibration and the alignment sweep; 5.3 product half: warm-up clock and rule in Capture, sentinel planes (V3) as an option, default by evidence; 5.4 C1 one capture program the host runs. | crates/strehl-capture/, capture parts of crates/strehl-ui/, experiments/night-2026-12-07/capture.md | capture agent; allocated 2026-12-07 01:45 |
+| night-drift-2026-12-07 | 5.3 engine half: A25 and A26, the measured time/drift law as a prior for per-frame placement. | alignment modules of crates/strehl-core and crates/strehl-cli, experiments/night-2026-12-07/drift.md | drift agent; allocated 2026-12-07 01:45 |
+| night-glints-2026-12-07 | 5.5 E14 glints as their own layer: the premise on compact-glint subjects (stack-1796268703331-23913, the butterfly) before any engine code; build behind a switch only if it holds. | experiments/night-2026-12-07/glints.md; merge modules only if built | glints agent; allocated 2026-12-07 01:45 |
+| night-desktop-2026-12-07 | 5.6 X1, X8, X15, X17 in the desktop. | crates/strehl-ui/ (not Capture), crates/strehl-edit/, experiments/night-2026-12-07/desktop.md | desktop agent; allocated 2026-12-07 01:45 |
+| night-q13-2026-12-07 | 4: Q13 group checks on the device; time the present first render without follow first, then build an exact mirror. | crates/strehl-gpu/, group-check modules of crates/strehl-cli, experiments/night-2026-12-07/q13.md | q13 agent; allocated 2026-12-07 01:45 |
