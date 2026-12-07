@@ -1197,6 +1197,12 @@ the outside reviews and from section 3.
   peak at the same plane. Its highlight damage is clipping in the 1/15 s group (1.45 % of the
   subject), which the exposure ladder addresses. Record:
   [E14 section](../../experiments/opportunities-impl-2026-12-05/README.md#e14-glints-as-their-own-layer----premise-refuted-on-the-green-and-gold-scarab-not-built).
+  **Status 2026-12-07: refuted on the green scarab and the butterfly too, not built.** Same
+  criterion: +1.16 planes (se 0.05, n 1,949) and +0.39 (se 0.02, n 4,034), spreads at the null's,
+  no growth with glint size. The green scarab's render draws glints as defocused discs about twice
+  their own-focus area at every offset alike: a selection defect, for which the record recommends
+  the specular plan's GS3 with the surface's depth. Record:
+  [glints lane](../../experiments/night-2026-12-07/glints.md).
 - **E15. A tile-wise layered fit at bristle crossings.** Where a bristle crosses textured
   cuticle no single plane is right and selection leaves a halo. Fit two or three layers
   with opacity to a 512 px, 40-plane tile under a measured blur (A28), with the stopped-down
