@@ -1,0 +1,122 @@
+{
+ "pron-a": {
+  "isolated_in_focus_glints": 100,
+  "disc_over_body": {
+   "n": 100,
+   "median": 0.8524,
+   "p75": 1.2733,
+   "p90": 2.0817,
+   "over_10pc": 0.99
+  },
+  "disc_over_energy_x1000": {
+   "n": 100,
+   "median": 4.5858,
+   "p75": 8.3615,
+   "p90": 15.3646,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 199.7,
+  "slope_log_disc_on_log_energy": 0.506,
+  "positive_share": 1.0
+ },
+ "pron-b": {
+  "isolated_in_focus_glints": 21,
+  "disc_over_body": {
+   "n": 21,
+   "median": 0.3862,
+   "p75": 0.6535,
+   "p90": 1.5014,
+   "over_10pc": 0.7619
+  },
+  "disc_over_energy_x1000": {
+   "n": 21,
+   "median": 8.2143,
+   "p75": 13.6176,
+   "p90": 25.7405,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 50.8,
+  "slope_log_disc_on_log_energy": 1.144,
+  "positive_share": 1.0
+ },
+ "elytra-a": {
+  "isolated_in_focus_glints": 24,
+  "disc_over_body": {
+   "n": 24,
+   "median": 0.7019,
+   "p75": 1.1843,
+   "p90": 1.5158,
+   "over_10pc": 1.0
+  },
+  "disc_over_energy_x1000": {
+   "n": 24,
+   "median": 13.9224,
+   "p75": 29.0797,
+   "p90": 31.5838,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 48.4,
+  "slope_log_disc_on_log_energy": 0.325,
+  "positive_share": 1.0
+ },
+ "apex": {
+  "isolated_in_focus_glints": 6,
+  "disc_over_body": {
+   "n": 6,
+   "median": 1.0306,
+   "p75": 1.5011,
+   "p90": 2.2438,
+   "over_10pc": 1.0
+  },
+  "disc_over_energy_x1000": {
+   "n": 6,
+   "median": 20.3893,
+   "p75": 55.4505,
+   "p90": 68.1492,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 28.8,
+  "slope_log_disc_on_log_energy": 1.612,
+  "positive_share": 1.0
+ },
+ "leg": {
+  "isolated_in_focus_glints": 11,
+  "disc_over_body": {
+   "n": 11,
+   "median": 0.084,
+   "p75": 0.1977,
+   "p90": 0.319,
+   "over_10pc": 0.4545
+  },
+  "disc_over_energy_x1000": {
+   "n": 11,
+   "median": 7.1846,
+   "p75": 11.2335,
+   "p90": 16.2606,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 28.1,
+  "slope_log_disc_on_log_energy": 0.814,
+  "positive_share": 1.0
+ },
+ "tarsus": {
+  "isolated_in_focus_glints": 9,
+  "disc_over_body": {
+   "n": 9,
+   "median": 0.0481,
+   "p75": 0.0649,
+   "p90": 0.8207,
+   "over_10pc": 0.2222
+  },
+  "disc_over_energy_x1000": {
+   "n": 9,
+   "median": 1.434,
+   "p75": 1.9435,
+   "p90": 10.9018,
+   "over_10pc": 1.0
+  },
+  "energy_over_body_median": 33.4,
+  "slope_log_disc_on_log_energy": 1.278,
+  "positive_share": 1.0
+ }
+}

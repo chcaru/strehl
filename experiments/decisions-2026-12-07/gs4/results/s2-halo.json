@@ -1,0 +1,464 @@
+{
+ "wing-a": {
+  "offset_quads": [
+   11.99,
+   11.85
+  ],
+  "offset_check_quads": [
+   -0.02,
+   0.06
+  ],
+  "exposure_ratio": 100.25,
+  "isolated_in_focus_glints": 26,
+  "median_surface_plane": 49,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 26,
+    "median": 0.6345,
+    "p75": 0.9986,
+    "p90": 1.1783,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 26,
+    "median": 0.6659,
+    "p75": 1.0009,
+    "p90": 1.2682,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 26,
+    "median": 0.5804,
+    "p75": 0.882,
+    "p90": 1.0761,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 26,
+    "median": 16.0911,
+    "p75": 26.4935,
+    "p90": 41.0285,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 26,
+    "median": 28.2004,
+    "p75": 42.0985,
+    "p90": 52.6247,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 26,
+    "median": 16.4807,
+    "p75": 20.3535,
+    "p90": 33.5862,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": 0.976,
+   "GS3 off": 1.711
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": 1.129,
+   "GS3 off": 1.185
+  },
+  "witness": {
+   "png": "butterfly-wing-a-x5782-y2582-200px.png",
+   "master_origin": [
+    5782,
+    2582
+   ],
+   "size": 200,
+   "white_linear": 2.103757,
+   "long_to_master": 9.102993327373955e-05
+  }
+ },
+ "wing-b": {
+  "offset_quads": [
+   15.34,
+   4.06
+  ],
+  "offset_check_quads": [
+   -0.11,
+   -0.07
+  ],
+  "exposure_ratio": 100.97,
+  "isolated_in_focus_glints": 16,
+  "median_surface_plane": 48,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 16,
+    "median": 1.377,
+    "p75": 1.7166,
+    "p90": 2.2143,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 16,
+    "median": 1.4172,
+    "p75": 1.7113,
+    "p90": 2.1728,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 16,
+    "median": 1.1136,
+    "p75": 1.4056,
+    "p90": 1.8077,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 16,
+    "median": 28.284,
+    "p75": 50.9154,
+    "p90": 66.6234,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 16,
+    "median": 28.8416,
+    "p75": 59.3809,
+    "p90": 84.8275,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 16,
+    "median": 25.9728,
+    "p75": 36.5265,
+    "p90": 45.5338,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": 1.089,
+   "GS3 off": 1.11
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": 1.142,
+   "GS3 off": 1.141
+  },
+  "witness": {
+   "png": "butterfly-wing-b-x7748-y1725-200px.png",
+   "master_origin": [
+    7748,
+    1725
+   ],
+   "size": 200,
+   "white_linear": 4.06229,
+   "long_to_master": 8.493343353936761e-05
+  }
+ },
+ "wing-c": {
+  "offset_quads": [
+   10.76,
+   9.47
+  ],
+  "offset_check_quads": [
+   0.08,
+   -0.18
+  ],
+  "exposure_ratio": 101.07,
+  "isolated_in_focus_glints": 13,
+  "median_surface_plane": 57,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 13,
+    "median": 1.2997,
+    "p75": 1.5085,
+    "p90": 1.9997,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 13,
+    "median": 1.3092,
+    "p75": 1.4994,
+    "p90": 2.0478,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 13,
+    "median": 1.0912,
+    "p75": 1.2398,
+    "p90": 1.5609,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 13,
+    "median": 33.0892,
+    "p75": 41.039,
+    "p90": 81.6943,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 13,
+    "median": 34.0804,
+    "p75": 70.2405,
+    "p90": 97.1822,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 13,
+    "median": 19.148,
+    "p75": 21.1614,
+    "p90": 27.1944,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": 1.728,
+   "GS3 off": 1.78
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": 1.246,
+   "GS3 off": 1.242
+  },
+  "witness": {
+   "png": "butterfly-wing-c-x6337-y2934-200px.png",
+   "master_origin": [
+    6337,
+    2934
+   ],
+   "size": 200,
+   "white_linear": 2.295801,
+   "long_to_master": 7.540914460394549e-05
+  }
+ },
+ "dark-spot": {
+  "offset_quads": [
+   15.66,
+   14.14
+  ],
+  "offset_check_quads": [
+   -0.02,
+   -0.14
+  ],
+  "exposure_ratio": 100.17,
+  "isolated_in_focus_glints": 21,
+  "median_surface_plane": 39,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 21,
+    "median": 0.9916,
+    "p75": 1.4955,
+    "p90": 1.6938,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 21,
+    "median": 1.0765,
+    "p75": 1.4697,
+    "p90": 1.7529,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 21,
+    "median": 1.0606,
+    "p75": 1.4944,
+    "p90": 1.7011,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 21,
+    "median": 21.7263,
+    "p75": 43.7523,
+    "p90": 69.709,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 21,
+    "median": 31.8886,
+    "p75": 55.4078,
+    "p90": 93.2504,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 21,
+    "median": 16.4262,
+    "p75": 29.8409,
+    "p90": 37.022,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": 1.323,
+   "GS3 off": 1.941
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": 1.04,
+   "GS3 off": 1.02
+  },
+  "witness": {
+   "png": "butterfly-dark-spot-x5028-y1625-200px.png",
+   "master_origin": [
+    5028,
+    1625
+   ],
+   "size": 200,
+   "white_linear": 0.2527,
+   "long_to_master": 8.076034407977328e-05
+  }
+ },
+ "abdomen": {
+  "offset_quads": [
+   2.91,
+   16.27
+  ],
+  "offset_check_quads": [
+   0.05,
+   -0.12
+  ],
+  "exposure_ratio": 100.09,
+  "isolated_in_focus_glints": 2,
+  "median_surface_plane": 68,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 2,
+    "median": 1.4763,
+    "p75": 1.6606,
+    "p90": 1.7713,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 2,
+    "median": 1.478,
+    "p75": 1.6597,
+    "p90": 1.7686,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 2,
+    "median": 1.3311,
+    "p75": 1.4605,
+    "p90": 1.5382,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 2,
+    "median": 53.2147,
+    "p75": 62.9634,
+    "p90": 68.8126,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 2,
+    "median": 62.1736,
+    "p75": 76.3639,
+    "p90": 84.8781,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 2,
+    "median": 40.9583,
+    "p75": 41.1646,
+    "p90": 41.2884,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": null,
+   "GS3 off": null
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": null,
+   "GS3 off": null
+  },
+  "witness": {
+   "png": "butterfly-abdomen-x4623-y4950-200px.png",
+   "master_origin": [
+    4623,
+    4950
+   ],
+   "size": 200,
+   "white_linear": 0.732972,
+   "long_to_master": 8.327107759971003e-05
+  }
+ },
+ "upper-wing": {
+  "offset_quads": [
+   11.14,
+   23.62
+  ],
+  "offset_check_quads": [
+   -0.14,
+   0.04
+  ],
+  "exposure_ratio": 100.45,
+  "isolated_in_focus_glints": 5,
+  "median_surface_plane": 28,
+  "disc_6_12px_over_body": {
+   "GS3 on (default)": {
+    "n": 5,
+    "median": 0.7632,
+    "p75": 0.8447,
+    "p90": 1.3299,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 5,
+    "median": 0.7783,
+    "p75": 0.8642,
+    "p90": 1.3356,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 5,
+    "median": 0.8498,
+    "p75": 0.8781,
+    "p90": 0.8814,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 on (default)": {
+    "n": 5,
+    "median": 36.248,
+    "p75": 39.0751,
+    "p90": 105.8902,
+    "over_10pc": 1.0
+   },
+   "GS3 off": {
+    "n": 5,
+    "median": 37.5078,
+    "p75": 39.1021,
+    "p90": 111.5891,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 5,
+    "median": 26.6793,
+    "p75": 27.4621,
+    "p90": 29.4313,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 on (default)": 1.359,
+   "GS3 off": 1.406
+  },
+  "render_over_frame_median": {
+   "GS3 on (default)": 0.962,
+   "GS3 off": 0.984
+  },
+  "witness": {
+   "png": "butterfly-upper-wing-x2709-y2734-200px.png",
+   "master_origin": [
+    2709,
+    2734
+   ],
+   "size": 200,
+   "white_linear": 0.424402,
+   "long_to_master": 0.00010258412876863534
+  }
+ }
+}

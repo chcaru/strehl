@@ -1,0 +1,281 @@
+{
+ "pron-a": {
+  "offset_quads": [
+   10.29,
+   2.88
+  ],
+  "offset_check_quads": [
+   -0.17,
+   0.04
+  ],
+  "exposure_ratio": 79.34,
+  "isolated_in_focus_glints": 100,
+  "median_surface_plane": 105,
+  "disc_6_12px_over_body": {
+   "GS3 r4 (default)": {
+    "n": 100,
+    "median": 1.1955,
+    "p75": 1.8335,
+    "p90": 2.7813,
+    "over_10pc": 1.0
+   },
+   "GS3 r6": {
+    "n": 100,
+    "median": 1.2219,
+    "p75": 1.907,
+    "p90": 2.8364,
+    "over_10pc": 1.0
+   },
+   "GS3 r8": {
+    "n": 100,
+    "median": 1.2272,
+    "p75": 1.9148,
+    "p90": 2.8378,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 100,
+    "median": 0.8524,
+    "p75": 1.2733,
+    "p90": 2.0817,
+    "over_10pc": 0.99
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 r4 (default)": {
+    "n": 100,
+    "median": 6.2672,
+    "p75": 11.8713,
+    "p90": 18.6914,
+    "over_10pc": 1.0
+   },
+   "GS3 r6": {
+    "n": 100,
+    "median": 6.1466,
+    "p75": 11.5804,
+    "p90": 18.1316,
+    "over_10pc": 1.0
+   },
+   "GS3 r8": {
+    "n": 100,
+    "median": 6.2394,
+    "p75": 11.5017,
+    "p90": 18.1316,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 100,
+    "median": 4.5858,
+    "p75": 8.3615,
+    "p90": 15.3646,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 r4 (default)": 1.367,
+   "GS3 r6": 1.34,
+   "GS3 r8": 1.361
+  },
+  "render_over_frame_median": {
+   "GS3 r4 (default)": 1.39,
+   "GS3 r6": 1.411,
+   "GS3 r8": 1.403
+  },
+  "witness": {
+   "png": "scarab-pron-a-x7400-y2985-200px.png",
+   "master_origin": [
+    7400,
+    2985
+   ],
+   "size": 200,
+   "white_linear": 1.477631,
+   "long_to_master": 7.838307652681056e-05
+  }
+ },
+ "pron-b": {
+  "offset_quads": [
+   6.43,
+   2.03
+  ],
+  "offset_check_quads": [
+   -0.07,
+   -0.0
+  ],
+  "exposure_ratio": 78.9,
+  "isolated_in_focus_glints": 21,
+  "median_surface_plane": 78,
+  "disc_6_12px_over_body": {
+   "GS3 r4 (default)": {
+    "n": 21,
+    "median": 0.7247,
+    "p75": 1.1626,
+    "p90": 2.3074,
+    "over_10pc": 0.8571
+   },
+   "GS3 r6": {
+    "n": 21,
+    "median": 0.7093,
+    "p75": 1.1263,
+    "p90": 2.2936,
+    "over_10pc": 0.8571
+   },
+   "GS3 r8": {
+    "n": 21,
+    "median": 0.7062,
+    "p75": 1.1165,
+    "p90": 2.3097,
+    "over_10pc": 0.8571
+   },
+   "long frame at own focus": {
+    "n": 21,
+    "median": 0.3862,
+    "p75": 0.6535,
+    "p90": 1.5014,
+    "over_10pc": 0.7619
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 r4 (default)": {
+    "n": 18,
+    "median": 13.7507,
+    "p75": 18.0002,
+    "p90": 111.2125,
+    "over_10pc": 1.0
+   },
+   "GS3 r6": {
+    "n": 18,
+    "median": 13.2262,
+    "p75": 17.1191,
+    "p90": 111.8732,
+    "over_10pc": 1.0
+   },
+   "GS3 r8": {
+    "n": 18,
+    "median": 13.4965,
+    "p75": 16.8309,
+    "p90": 113.3383,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 21,
+    "median": 8.2143,
+    "p75": 13.6176,
+    "p90": 25.7405,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 r4 (default)": 1.63,
+   "GS3 r6": 1.568,
+   "GS3 r8": 1.6
+  },
+  "render_over_frame_median": {
+   "GS3 r4 (default)": 1.685,
+   "GS3 r6": 1.612,
+   "GS3 r8": 1.617
+  },
+  "witness": {
+   "png": "scarab-pron-b-x7652-y3793-200px.png",
+   "master_origin": [
+    7652,
+    3793
+   ],
+   "size": 200,
+   "white_linear": 0.097716,
+   "long_to_master": 5.1970630472399194e-05
+  }
+ },
+ "elytra-a": {
+  "offset_quads": [
+   11.32,
+   15.82
+  ],
+  "offset_check_quads": [
+   -0.09,
+   0.0
+  ],
+  "exposure_ratio": 80.28,
+  "isolated_in_focus_glints": 24,
+  "median_surface_plane": 146,
+  "disc_6_12px_over_body": {
+   "GS3 r4 (default)": {
+    "n": 24,
+    "median": 0.9392,
+    "p75": 1.1943,
+    "p90": 1.6901,
+    "over_10pc": 1.0
+   },
+   "GS3 r6": {
+    "n": 24,
+    "median": 0.9216,
+    "p75": 1.1933,
+    "p90": 1.698,
+    "over_10pc": 1.0
+   },
+   "GS3 r8": {
+    "n": 24,
+    "median": 0.8806,
+    "p75": 1.1908,
+    "p90": 1.7249,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 24,
+    "median": 0.7019,
+    "p75": 1.1843,
+    "p90": 1.5158,
+    "over_10pc": 1.0
+   }
+  },
+  "disc_over_core_energy_x1000": {
+   "GS3 r4 (default)": {
+    "n": 24,
+    "median": 19.6877,
+    "p75": 26.1267,
+    "p90": 32.8188,
+    "over_10pc": 1.0
+   },
+   "GS3 r6": {
+    "n": 24,
+    "median": 19.426,
+    "p75": 25.9965,
+    "p90": 32.1537,
+    "over_10pc": 1.0
+   },
+   "GS3 r8": {
+    "n": 24,
+    "median": 19.2653,
+    "p75": 26.7244,
+    "p90": 32.2832,
+    "over_10pc": 1.0
+   },
+   "long frame at own focus": {
+    "n": 24,
+    "median": 13.9224,
+    "p75": 29.0797,
+    "p90": 31.5838,
+    "over_10pc": 1.0
+   }
+  },
+  "render_over_frame_by_core_energy": {
+   "GS3 r4 (default)": 1.414,
+   "GS3 r6": 1.395,
+   "GS3 r8": 1.384
+  },
+  "render_over_frame_median": {
+   "GS3 r4 (default)": 1.062,
+   "GS3 r6": 1.074,
+   "GS3 r8": 1.062
+  },
+  "witness": {
+   "png": "scarab-elytra-a-x4674-y2783-200px.png",
+   "master_origin": [
+    4674,
+    2783
+   ],
+   "size": 200,
+   "white_linear": 5.18453,
+   "long_to_master": 9.125520952084029e-05
+  }
+ }
+}

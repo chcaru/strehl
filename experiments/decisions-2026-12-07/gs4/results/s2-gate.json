@@ -1,0 +1,884 @@
+{
+ "wing-a": {
+  "tiles_surface_plane_range": [
+   40,
+   61
+  ],
+  "body_median_dn": 735.2,
+  "between_bead_share": 0.4736,
+  "noise_rm_over_body": {
+   "n": 31040,
+   "median": 0.0079,
+   "p75": 0.0111,
+   "p90": 0.0157,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 31040,
+   "median": 0.0348,
+   "p75": 0.1371,
+   "p90": 0.2922,
+   "over_10pc": 0.3122
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 7738,
+    "median": 0.0071,
+    "p75": 0.0197,
+    "p90": 0.0445,
+    "over_10pc": 0.0218
+   },
+   "0.5-0.7": {
+    "n": 6518,
+    "median": 0.018,
+    "p75": 0.0522,
+    "p90": 0.1069,
+    "over_10pc": 0.1135
+   },
+   "0.7-1.0": {
+    "n": 9011,
+    "median": 0.0521,
+    "p75": 0.1275,
+    "p90": 0.2166,
+    "over_10pc": 0.3205
+   },
+   "1.0-1.5": {
+    "n": 7773,
+    "median": 0.2199,
+    "p75": 0.3553,
+    "p90": 0.474,
+    "over_10pc": 0.7581
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 31040,
+   "median": 0.0047,
+   "p75": 0.0143,
+   "p90": 0.0436,
+   "over_10pc": 0.0383
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 278,
+     "median": 0.2229,
+     "p75": 0.4001,
+     "p90": 0.5914,
+     "over_10pc": 0.8201
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 278,
+     "median": 0.0289,
+     "p75": 0.1564,
+     "p90": 0.3704,
+     "over_10pc": 0.3094
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 1899,
+     "median": 0.1841,
+     "p75": 0.3453,
+     "p90": 0.5184,
+     "over_10pc": 0.6603
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 1899,
+     "median": 0.0338,
+     "p75": 0.1308,
+     "p90": 0.2839,
+     "over_10pc": 0.3017
+    },
+    "floor_veil_on_planted": {
+     "n": 276,
+     "median": 0.0679,
+     "p75": 0.1458,
+     "p90": 0.2288,
+     "over_10pc": 0.3225
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 276,
+     "median": 0.0059,
+     "p75": 0.012,
+     "p90": 0.0315,
+     "over_10pc": 0.0435
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 4204,
+     "median": 0.2204,
+     "p75": 0.4363,
+     "p90": 0.634,
+     "over_10pc": 0.6603
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 4204,
+     "median": 0.0447,
+     "p75": 0.1645,
+     "p90": 0.3221,
+     "over_10pc": 0.3606
+    },
+    "floor_veil_on_planted": {
+     "n": 1840,
+     "median": 0.0419,
+     "p75": 0.1606,
+     "p90": 0.3642,
+     "over_10pc": 0.3163
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 1840,
+     "median": 0.0051,
+     "p75": 0.0157,
+     "p90": 0.1151,
+     "over_10pc": 0.1087
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 100.25,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 34.7
+ },
+ "wing-b": {
+  "tiles_surface_plane_range": [
+   37,
+   52
+  ],
+  "body_median_dn": 484.6,
+  "between_bead_share": 0.3853,
+  "noise_rm_over_body": {
+   "n": 25253,
+   "median": 0.0101,
+   "p75": 0.0148,
+   "p90": 0.0212,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 25253,
+   "median": 0.0187,
+   "p75": 0.0851,
+   "p90": 0.2274,
+   "over_10pc": 0.2237
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 9132,
+    "median": 0.005,
+    "p75": 0.0153,
+    "p90": 0.0359,
+    "over_10pc": 0.0163
+   },
+   "0.5-0.7": {
+    "n": 5234,
+    "median": 0.0132,
+    "p75": 0.0378,
+    "p90": 0.0858,
+    "over_10pc": 0.0789
+   },
+   "0.7-1.0": {
+    "n": 6546,
+    "median": 0.0444,
+    "p75": 0.116,
+    "p90": 0.2006,
+    "over_10pc": 0.286
+   },
+   "1.0-1.5": {
+    "n": 4341,
+    "median": 0.209,
+    "p75": 0.3452,
+    "p90": 0.4851,
+    "over_10pc": 0.7408
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 25253,
+   "median": 0.0016,
+   "p75": 0.0062,
+   "p90": 0.0156,
+   "over_10pc": 0.0235
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 188,
+     "median": 0.2286,
+     "p75": 0.4125,
+     "p90": 0.5744,
+     "over_10pc": 0.7074
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 188,
+     "median": 0.0437,
+     "p75": 0.1724,
+     "p90": 0.3509,
+     "over_10pc": 0.383
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 1322,
+     "median": 0.1119,
+     "p75": 0.2489,
+     "p90": 0.3948,
+     "over_10pc": 0.531
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 1322,
+     "median": 0.0134,
+     "p75": 0.0555,
+     "p90": 0.1574,
+     "over_10pc": 0.1551
+    },
+    "floor_veil_on_planted": {
+     "n": 192,
+     "median": 0.0345,
+     "p75": 0.074,
+     "p90": 0.1397,
+     "over_10pc": 0.1823
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 192,
+     "median": 0.0015,
+     "p75": 0.0057,
+     "p90": 0.0087,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 2511,
+     "median": 0.1159,
+     "p75": 0.2705,
+     "p90": 0.4565,
+     "over_10pc": 0.5265
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 2511,
+     "median": 0.0155,
+     "p75": 0.0763,
+     "p90": 0.2044,
+     "over_10pc": 0.2015
+    },
+    "floor_veil_on_planted": {
+     "n": 973,
+     "median": 0.0234,
+     "p75": 0.0594,
+     "p90": 0.134,
+     "over_10pc": 0.1439
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 973,
+     "median": 0.0024,
+     "p75": 0.0056,
+     "p90": 0.0112,
+     "over_10pc": 0.0401
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 100.97,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 62.1
+ },
+ "wing-c": {
+  "tiles_surface_plane_range": [
+   50,
+   72
+  ],
+  "body_median_dn": 442.7,
+  "between_bead_share": 0.5475,
+  "noise_rm_over_body": {
+   "n": 35880,
+   "median": 0.0104,
+   "p75": 0.0142,
+   "p90": 0.0192,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 35880,
+   "median": 0.0333,
+   "p75": 0.1466,
+   "p90": 0.3104,
+   "over_10pc": 0.3173
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 7100,
+    "median": 0.0062,
+    "p75": 0.0172,
+    "p90": 0.0363,
+    "over_10pc": 0.0092
+   },
+   "0.5-0.7": {
+    "n": 7799,
+    "median": 0.0135,
+    "p75": 0.0387,
+    "p90": 0.0856,
+    "over_10pc": 0.0763
+   },
+   "0.7-1.0": {
+    "n": 11187,
+    "median": 0.042,
+    "p75": 0.1143,
+    "p90": 0.2009,
+    "over_10pc": 0.2846
+   },
+   "1.0-1.5": {
+    "n": 9794,
+    "median": 0.2306,
+    "p75": 0.3612,
+    "p90": 0.4828,
+    "over_10pc": 0.7698
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 35880,
+   "median": 0.0041,
+   "p75": 0.0122,
+   "p90": 0.039,
+   "over_10pc": 0.0426
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 355,
+     "median": 0.2977,
+     "p75": 0.4585,
+     "p90": 0.6418,
+     "over_10pc": 0.8901
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 355,
+     "median": 0.0616,
+     "p75": 0.2103,
+     "p90": 0.3805,
+     "over_10pc": 0.4085
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 2354,
+     "median": 0.2109,
+     "p75": 0.3876,
+     "p90": 0.5725,
+     "over_10pc": 0.6997
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 2354,
+     "median": 0.0363,
+     "p75": 0.1633,
+     "p90": 0.3284,
+     "over_10pc": 0.3381
+    },
+    "floor_veil_on_planted": {
+     "n": 432,
+     "median": 0.0567,
+     "p75": 0.1076,
+     "p90": 0.2123,
+     "over_10pc": 0.2801
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 432,
+     "median": 0.0018,
+     "p75": 0.0113,
+     "p90": 0.0366,
+     "over_10pc": 0.0833
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 4355,
+     "median": 0.1691,
+     "p75": 0.3728,
+     "p90": 0.6106,
+     "over_10pc": 0.6126
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 4355,
+     "median": 0.0353,
+     "p75": 0.1476,
+     "p90": 0.3138,
+     "over_10pc": 0.321
+    },
+    "floor_veil_on_planted": {
+     "n": 1835,
+     "median": 0.0229,
+     "p75": 0.0739,
+     "p90": 0.2514,
+     "over_10pc": 0.2093
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 1835,
+     "median": 0.0046,
+     "p75": 0.014,
+     "p90": 0.0706,
+     "over_10pc": 0.0872
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 101.07,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 22.2
+ },
+ "dark-spot": {
+  "tiles_surface_plane_range": [
+   36,
+   43
+  ],
+  "body_median_dn": 226.0,
+  "between_bead_share": 0.4208,
+  "noise_rm_over_body": {
+   "n": 27575,
+   "median": 0.0111,
+   "p75": 0.0154,
+   "p90": 0.0203,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 27575,
+   "median": 0.0197,
+   "p75": 0.0737,
+   "p90": 0.216,
+   "over_10pc": 0.2045
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 4904,
+    "median": 0.0052,
+    "p75": 0.0124,
+    "p90": 0.0244,
+    "over_10pc": 0.002
+   },
+   "0.5-0.7": {
+    "n": 6498,
+    "median": 0.0104,
+    "p75": 0.0249,
+    "p90": 0.0503,
+    "over_10pc": 0.0248
+   },
+   "0.7-1.0": {
+    "n": 10015,
+    "median": 0.0241,
+    "p75": 0.0598,
+    "p90": 0.1216,
+    "over_10pc": 0.1375
+   },
+   "1.0-1.5": {
+    "n": 6158,
+    "median": 0.171,
+    "p75": 0.3037,
+    "p90": 0.4271,
+    "over_10pc": 0.6645
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 27575,
+   "median": 0.003,
+   "p75": 0.0076,
+   "p90": 0.0152,
+   "over_10pc": 0.0013
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 310,
+     "median": 0.2561,
+     "p75": 0.3266,
+     "p90": 0.4536,
+     "over_10pc": 0.9194
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 310,
+     "median": 0.0259,
+     "p75": 0.0809,
+     "p90": 0.1998,
+     "over_10pc": 0.2065
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 2068,
+     "median": 0.1707,
+     "p75": 0.3102,
+     "p90": 0.4682,
+     "over_10pc": 0.6804
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 2068,
+     "median": 0.0243,
+     "p75": 0.0843,
+     "p90": 0.2372,
+     "over_10pc": 0.2224
+    },
+    "floor_veil_on_planted": {
+     "n": 407,
+     "median": 0.057,
+     "p75": 0.1021,
+     "p90": 0.1402,
+     "over_10pc": 0.2555
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 407,
+     "median": 0.0039,
+     "p75": 0.0085,
+     "p90": 0.0136,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 3084,
+     "median": 0.1178,
+     "p75": 0.2576,
+     "p90": 0.4203,
+     "over_10pc": 0.5399
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 3084,
+     "median": 0.0168,
+     "p75": 0.0684,
+     "p90": 0.2243,
+     "over_10pc": 0.1981
+    },
+    "floor_veil_on_planted": {
+     "n": 1186,
+     "median": 0.0317,
+     "p75": 0.058,
+     "p90": 0.1019,
+     "over_10pc": 0.1037
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 1186,
+     "median": 0.0025,
+     "p75": 0.0068,
+     "p90": 0.0107,
+     "over_10pc": 0.0
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 100.17,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 64.5
+ },
+ "abdomen": {
+  "tiles_surface_plane_range": [
+   58,
+   80
+  ],
+  "body_median_dn": 744.7,
+  "between_bead_share": 0.4825,
+  "noise_rm_over_body": {
+   "n": 31621,
+   "median": 0.0053,
+   "p75": 0.0085,
+   "p90": 0.0128,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 31621,
+   "median": 0.0193,
+   "p75": 0.1368,
+   "p90": 0.3759,
+   "over_10pc": 0.2863
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 12241,
+    "median": 0.005,
+    "p75": 0.0141,
+    "p90": 0.0304,
+    "over_10pc": 0.0131
+   },
+   "0.5-0.7": {
+    "n": 5893,
+    "median": 0.013,
+    "p75": 0.039,
+    "p90": 0.0933,
+    "over_10pc": 0.0913
+   },
+   "0.7-1.0": {
+    "n": 6589,
+    "median": 0.06,
+    "p75": 0.1531,
+    "p90": 0.2676,
+    "over_10pc": 0.3615
+   },
+   "1.0-1.5": {
+    "n": 6898,
+    "median": 0.3356,
+    "p75": 0.4794,
+    "p90": 0.6054,
+    "over_10pc": 0.8658
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 31621,
+   "median": 0.0028,
+   "p75": 0.0084,
+   "p90": 0.0192,
+   "over_10pc": 0.013
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 270,
+     "median": 0.2344,
+     "p75": 0.4137,
+     "p90": 0.6235,
+     "over_10pc": 0.8074
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 270,
+     "median": 0.0174,
+     "p75": 0.1646,
+     "p90": 0.3584,
+     "over_10pc": 0.2778
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 1591,
+     "median": 0.1549,
+     "p75": 0.3106,
+     "p90": 0.5721,
+     "over_10pc": 0.6172
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 1591,
+     "median": 0.0208,
+     "p75": 0.101,
+     "p90": 0.3331,
+     "over_10pc": 0.2514
+    },
+    "floor_veil_on_planted": {
+     "n": 246,
+     "median": 0.0328,
+     "p75": 0.0674,
+     "p90": 0.1035,
+     "over_10pc": 0.2073
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 246,
+     "median": 0.0015,
+     "p75": 0.0073,
+     "p90": 0.0382,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 3554,
+     "median": 0.1148,
+     "p75": 0.3208,
+     "p90": 0.6035,
+     "over_10pc": 0.5256
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 3554,
+     "median": 0.0185,
+     "p75": 0.0966,
+     "p90": 0.3075,
+     "over_10pc": 0.2445
+    },
+    "floor_veil_on_planted": {
+     "n": 1689,
+     "median": 0.016,
+     "p75": 0.0612,
+     "p90": 0.1896,
+     "over_10pc": 0.164
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 1689,
+     "median": 0.0031,
+     "p75": 0.0069,
+     "p90": 0.0155,
+     "over_10pc": 0.0018
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 100.09,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 88.6
+ },
+ "upper-wing": {
+  "tiles_surface_plane_range": [
+   25,
+   31
+  ],
+  "body_median_dn": 816.7,
+  "between_bead_share": 0.4219,
+  "noise_rm_over_body": {
+   "n": 27648,
+   "median": 0.0051,
+   "p75": 0.0062,
+   "p90": 0.0073,
+   "over_10pc": 0.0
+  },
+  "veil_over_body": {
+   "n": 27648,
+   "median": 0.0169,
+   "p75": 0.0642,
+   "p90": 0.2104,
+   "over_10pc": 0.1935
+  },
+  "veil_over_body_by_darkness": {
+   "0-0.5": {
+    "n": 2679,
+    "median": 0.0056,
+    "p75": 0.0121,
+    "p90": 0.0206,
+    "over_10pc": 0.0007
+   },
+   "0.5-0.7": {
+    "n": 6752,
+    "median": 0.0081,
+    "p75": 0.0182,
+    "p90": 0.0311,
+    "over_10pc": 0.0067
+   },
+   "0.7-1.0": {
+    "n": 11084,
+    "median": 0.0151,
+    "p75": 0.0376,
+    "p90": 0.0783,
+    "over_10pc": 0.0651
+   },
+   "1.0-1.5": {
+    "n": 7133,
+    "median": 0.155,
+    "p75": 0.2745,
+    "p90": 0.3844,
+    "over_10pc": 0.6421
+   }
+  },
+  "floor_veil_over_body": {
+   "n": 27648,
+   "median": 0.0051,
+   "p75": 0.0112,
+   "p90": 0.0208,
+   "over_10pc": 0.0002
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 347,
+     "median": 0.2162,
+     "p75": 0.2963,
+     "p90": 0.4614,
+     "over_10pc": 0.9078
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 347,
+     "median": 0.0159,
+     "p75": 0.0619,
+     "p90": 0.2157,
+     "over_10pc": 0.196
+    },
+    "floor_veil_on_planted": null,
+    "floor_veil_same_quads_unplanted": null
+   },
+   "delta_30": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 1497,
+     "median": 0.1623,
+     "p75": 0.312,
+     "p90": 0.485,
+     "over_10pc": 0.6627
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 1497,
+     "median": 0.0215,
+     "p75": 0.0778,
+     "p90": 0.2246,
+     "over_10pc": 0.2151
+    },
+    "floor_veil_on_planted": {
+     "n": 232,
+     "median": 0.0684,
+     "p75": 0.0857,
+     "p90": 0.121,
+     "over_10pc": 0.1897
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 232,
+     "median": 0.0071,
+     "p75": 0.012,
+     "p90": 0.033,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted_level_over_body": 0.3,
+    "quad_veil_on_planted": {
+     "n": 3376,
+     "median": 0.1059,
+     "p75": 0.2995,
+     "p90": 0.5328,
+     "over_10pc": 0.511
+    },
+    "quad_veil_same_quads_unplanted": {
+     "n": 3376,
+     "median": 0.0169,
+     "p75": 0.0643,
+     "p90": 0.2241,
+     "over_10pc": 0.1958
+    },
+    "floor_veil_on_planted": {
+     "n": 1494,
+     "median": 0.0449,
+     "p75": 0.0576,
+     "p90": 0.0828,
+     "over_10pc": 0.0582
+    },
+    "floor_veil_same_quads_unplanted": {
+     "n": 1494,
+     "median": 0.006,
+     "p75": 0.0147,
+     "p90": 0.0229,
+     "over_10pc": 0.0
+    }
+   }
+  },
+  "long_frames": 99,
+  "short_frames": 50,
+  "exposure_ratio": 100.45,
+  "ratio_planes": 50,
+  "tile_texture_peak_over_median": 320.8
+ }
+}

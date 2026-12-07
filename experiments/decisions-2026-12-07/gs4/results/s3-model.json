@@ -1,0 +1,458 @@
+{
+ "wing-a": {
+  "exposure_ratio": 100.74,
+  "glints": 162,
+  "glints_focus_minus_surface_planes": {
+   "n": 162,
+   "median": 2.0,
+   "p75": 2.0,
+   "p90": 5.0,
+   "over_10pc": 0.9136
+  },
+  "short_noise_over_body_median": 0.122,
+  "quads": 23568,
+  "predicted_veil_over_body": {
+   "n": 23568,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 12,
+    "predicted_on_planted_discs": {
+     "n": 102,
+     "median": 0.2185,
+     "p75": 0.2684,
+     "p90": 0.3856,
+     "over_10pc": 0.902
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 102,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 729,
+     "median": 0.3427,
+     "p75": 0.6194,
+     "p90": 0.7273,
+     "over_10pc": 0.9945
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 729,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 1791,
+     "median": 0.3015,
+     "p75": 0.347,
+     "p90": 0.6039,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 1791,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ },
+ "wing-b": {
+  "exposure_ratio": 101.1,
+  "glints": 145,
+  "glints_focus_minus_surface_planes": {
+   "n": 145,
+   "median": 1.0,
+   "p75": 2.0,
+   "p90": 3.0,
+   "over_10pc": 0.7655
+  },
+  "short_noise_over_body_median": 0.152,
+  "quads": 18150,
+  "predicted_veil_over_body": {
+   "n": 18150,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 10,
+    "predicted_on_planted_discs": {
+     "n": 75,
+     "median": 0.2955,
+     "p75": 0.4888,
+     "p90": 0.6524,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 75,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 538,
+     "median": 0.3031,
+     "p75": 0.3844,
+     "p90": 0.5857,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 538,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 13,
+    "predicted_on_planted_discs": {
+     "n": 1034,
+     "median": 0.3294,
+     "p75": 0.3591,
+     "p90": 0.4381,
+     "over_10pc": 0.9691
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 1034,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ },
+ "wing-c": {
+  "exposure_ratio": 100.78,
+  "glints": 59,
+  "glints_focus_minus_surface_planes": {
+   "n": 59,
+   "median": 1.0,
+   "p75": 3.0,
+   "p90": 5.0,
+   "over_10pc": 0.8814
+  },
+  "short_noise_over_body_median": 0.171,
+  "quads": 26303,
+  "predicted_veil_over_body": {
+   "n": 26303,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 13,
+    "predicted_on_planted_discs": {
+     "n": 100,
+     "median": 0.3265,
+     "p75": 0.4367,
+     "p90": 0.8392,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 100,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 792,
+     "median": 0.3507,
+     "p75": 0.6163,
+     "p90": 0.6313,
+     "over_10pc": 0.971
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 792,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 12,
+    "predicted_on_planted_discs": {
+     "n": 1973,
+     "median": 0.2835,
+     "p75": 0.3272,
+     "p90": 0.3317,
+     "over_10pc": 0.997
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 1973,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ },
+ "dark-spot": {
+  "exposure_ratio": 100.72,
+  "glints": 127,
+  "glints_focus_minus_surface_planes": {
+   "n": 127,
+   "median": 2.0,
+   "p75": 2.0,
+   "p90": 3.0,
+   "over_10pc": 0.8583
+  },
+  "short_noise_over_body_median": 0.237,
+  "quads": 21142,
+  "predicted_veil_over_body": {
+   "n": 21142,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 15,
+    "predicted_on_planted_discs": {
+     "n": 109,
+     "median": 0.3524,
+     "p75": 0.4883,
+     "p90": 0.6807,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 109,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 8,
+    "predicted_on_planted_discs": {
+     "n": 542,
+     "median": 0.2939,
+     "p75": 0.638,
+     "p90": 0.6713,
+     "over_10pc": 0.9982
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 542,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 2073,
+     "median": 0.2871,
+     "p75": 0.32,
+     "p90": 0.3435,
+     "over_10pc": 0.9986
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 2073,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ },
+ "abdomen": {
+  "exposure_ratio": 100.55,
+  "glints": 23,
+  "glints_focus_minus_surface_planes": {
+   "n": 23,
+   "median": 1.0,
+   "p75": 2.0,
+   "p90": 2.8,
+   "over_10pc": 0.7826
+  },
+  "short_noise_over_body_median": 0.106,
+  "quads": 21476,
+  "predicted_veil_over_body": {
+   "n": 21476,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 60,
+     "median": 0.3391,
+     "p75": 0.5225,
+     "p90": 0.663,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 60,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 12,
+    "predicted_on_planted_discs": {
+     "n": 747,
+     "median": 0.2907,
+     "p75": 0.5723,
+     "p90": 0.8986,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 747,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 14,
+    "predicted_on_planted_discs": {
+     "n": 1261,
+     "median": 0.3012,
+     "p75": 0.3471,
+     "p90": 0.6134,
+     "over_10pc": 0.9849
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 1261,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ },
+ "upper-wing": {
+  "exposure_ratio": 100.05,
+  "glints": 64,
+  "glints_focus_minus_surface_planes": {
+   "n": 64,
+   "median": 1.0,
+   "p75": 1.0,
+   "p90": 2.7,
+   "over_10pc": 0.9531
+  },
+  "short_noise_over_body_median": 0.094,
+  "quads": 21028,
+  "predicted_veil_over_body": {
+   "n": 21028,
+   "median": 0.0,
+   "p75": 0.0,
+   "p90": 0.0,
+   "over_10pc": 0.0
+  },
+  "control_plant": {
+   "delta_15": {
+    "planted": 16,
+    "found": 12,
+    "predicted_on_planted_discs": {
+     "n": 116,
+     "median": 0.2527,
+     "p75": 0.3002,
+     "p90": 0.5556,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 116,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_30": {
+    "planted": 16,
+    "found": 16,
+    "predicted_on_planted_discs": {
+     "n": 570,
+     "median": 0.3433,
+     "p75": 0.449,
+     "p90": 0.6158,
+     "over_10pc": 0.9982
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 570,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   },
+   "delta_45": {
+    "planted": 16,
+    "found": 11,
+    "predicted_on_planted_discs": {
+     "n": 1609,
+     "median": 0.5336,
+     "p75": 0.6177,
+     "p90": 0.6393,
+     "over_10pc": 1.0
+    },
+    "predicted_same_quads_unplanted": {
+     "n": 1609,
+     "median": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "over_10pc": 0.0
+    }
+   }
+  }
+ }
+}
