@@ -10,6 +10,7 @@ C:/strehl-scratch/day/locks/rig.lock.
                                        third frame, nine 24 apart); the repeat as a same-aperture control
   python rig.py shutter ARCHIVE_TOOL EXIFTOOL   each run's first RAW: ShutterCount and shutter type
   python rig.py delete                 delete this session's sweeps (survey runs made after `found`)
+  python rig.py delete-pass RECORD     delete the runs calib-pass.py's record lists (survey/test kinds only)
   python rig.py restore                everything found.json has, the plan's step and settle too
 
 Scratch: C:/strehl-scratch/day/aperture/rig (records, found state, check JSON); captures land in
@@ -144,6 +145,17 @@ def delete():
             print('deleted', r['folder'], rigx.delete_capture(r['folder'], started - 60), 'bytes')
 
 
+def delete_pass(record):
+    """The runs the headless Calibrate pass left (its kept survey; proofs delete themselves)."""
+    rec = json.loads(pathlib.Path(record).read_text())
+    if rec.get('skipped'):
+        return
+    base = rigx.CAPTURES
+    for name in rec.get('runs_made', []):
+        if (base / name).exists():
+            print('deleted', name, rigx.delete_capture(str(base / name), rec['started_unix'] - 60), 'bytes')
+
+
 def restore():
     f = json.loads(stack8.FOUND.read_text())
     p = f['plan']
@@ -167,6 +179,8 @@ if __name__ == '__main__':
         shutter(sys.argv[2], sys.argv[3])
     elif mode == 'delete':
         delete()
+    elif mode == 'delete-pass':
+        delete_pass(sys.argv[2])
     elif mode == 'restore':
         restore()
     else:
