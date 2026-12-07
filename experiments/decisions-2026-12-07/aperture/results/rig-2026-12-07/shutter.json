@@ -1,0 +1,38 @@
+[
+ {
+  "label": "f8a",
+  "SourceFile": "C:/strehl-scratch/day/aperture/rig/exif/f8a/frame-000001.ARW",
+  "ShutterCount": 2,
+  "ElectronicFrontCurtainShutter": "Off",
+  "SonyRawFileType": "Sony Uncompressed 14-bit RAW",
+  "FNumber": 8.0,
+  "ExposureTime": 1
+ },
+ {
+  "label": "f56",
+  "SourceFile": "C:/strehl-scratch/day/aperture/rig/exif/f56/frame-000001.ARW",
+  "ShutterCount": 2,
+  "ElectronicFrontCurtainShutter": "Off",
+  "SonyRawFileType": "Sony Uncompressed 14-bit RAW",
+  "FNumber": 5.6,
+  "ExposureTime": 0.5
+ },
+ {
+  "label": "f11",
+  "SourceFile": "C:/strehl-scratch/day/aperture/rig/exif/f11/frame-000001.ARW",
+  "ShutterCount": 2,
+  "ElectronicFrontCurtainShutter": "Off",
+  "SonyRawFileType": "Sony Uncompressed 14-bit RAW",
+  "FNumber": 11.0,
+  "ExposureTime": 2
+ },
+ {
+  "label": "f8b",
+  "SourceFile": "C:/strehl-scratch/day/aperture/rig/exif/f8b/frame-000001.ARW",
+  "ShutterCount": 2,
+  "ElectronicFrontCurtainShutter": "Off",
+  "SonyRawFileType": "Sony Uncompressed 14-bit RAW",
+  "FNumber": 8.0,
+  "ExposureTime": 1
+ }
+]

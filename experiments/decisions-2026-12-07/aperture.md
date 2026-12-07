@@ -21,9 +21,9 @@ scratch, read and deleted).
 | --- | --- |
 | `strehl aperture-check` (engine) | Built, pushed 11d3a846c. Tests (9), clippy clean on its files. |
 | f/8 as the default, by calibration | Built, pushed 26a092250 (desktop + data in strehl-capture). The host is unchanged: no Pi deploy. |
-| Calibration compares f/5.6 and f/11 and keeps the sharpest | Built in the same commit. Flow tests: one command per frame, arms deleted. Not yet run on the rig. |
+| Calibration compares f/5.6 and f/11 and keeps the sharpest | Built in the same commit. Flow tests: one command per frame, arms deleted. **Run on the rig (section 6): chose f/8, as the direct sweeps did; the compare added 52.5 s.** |
 | 3.3, the offset measured at calibration | Measured by every compare and used inside the pass. **Not stored as a lens table:** no image-quality gain to claim (below). |
-| Rig validation | Planned for after 03:00 under `rig.lock` (below). |
+| Rig validation | Done 2026-12-07 14:06-14:21 (the owner allowed a daytime test). ShutterCount still 2; captures deleted; host restored and read back (section 6). |
 
 ## 1. Shutter wear: none
 
@@ -181,8 +181,7 @@ change a held exposure behind the owner's back.
   this lane did not touch; none are in `aperture-check-cmd*.rs`.
 
 **Cost per calibration:** 18 single RAWs, 0 mechanical actuations, two aperture changes and one
-extra one-RAW/four-shot switch. The time is UNVERIFIED until the rig; about a minute is expected
-(the survey's machinery moves at about 2.2 s a frame). The engine read the butterfly's 34-frame
+extra one-RAW/four-shot switch. On the rig the compare took 52.5 s (section 6, MEASURED, one pass). The engine read the butterfly's 34-frame
 geometry in about 2 s and the two whole stacks in 12 s, but host-quiet.lock was not held, so these
 are indications, not timings.
 
@@ -209,7 +208,7 @@ Image quality:
 So the measured shift is used inside the pass and kept in the readout's check JSON (`compared[].
 focus_shift`), but not written into `capture-focus-offsets.json`.
 
-## 5. The rig session (after 03:00, holding `rig.lock`)
+## 5. The rig session's plan (written before the rig was touched)
 
 The butterfly is left on the rig. Nothing below needs the Pi redeployed (the host's code is
 unchanged). Commands are in `aperture/rig.py` (scratch `C:\strehl-scratch\day\aperture\rig`).
@@ -250,3 +249,97 @@ unchanged). Commands are in `aperture/rig.py` (scratch `C:\strehl-scratch\day\ap
 In all: about 165 single RAWs and 4 to 8 four-shot frames (the proof), **0 mechanical actuations**,
 about 30 to 40 minutes. The thermostat is not needed (short sweeps; each tile is fitted at its own
 best focus) and will not be touched.
+
+## 6. The rig session (2026-12-07, 14:06 to 14:21)
+
+The owner said "you can probably do a test calibration run right now", so the root granted
+`rig.lock` at 14:06 and lifted the 03:00 wait. It was daytime; the thermostat was not touched and
+nothing read the indoor temperature. The subject was the butterfly, unmoved. The owner's desktop
+window was not open: only the installed capture receiver ran, which `calib-pass.py` checked before
+it launched. Results are in [aperture/results/rig-2026-12-07/](aperture/results/rig-2026-12-07/).
+
+**Found** (14:06): camera plug off, disconnected, lamp off, managed power on, error correction on,
+marks 22275 and 23055, step 8, highlight groups every second plane. At its first connection, before
+anything changed it, the camera read f/5.6, 0.5 s, ISO 100, four-shot, lens at 23055
+(`found-connected.json`). Managed power was switched off for the sweeps (each run would otherwise
+wait for the lamp) and put back by the restore.
+
+**Direct sweeps** (`rig.py direct 22632`, 14:09 to 14:14 after the lamp's 150 s): 25 single RAWs
+each, 8 units apart, with f/8 centred at 22632.
+
+| Sweep | Exposure | Positions | Wall |
+| --- | --- | --- | --- |
+| f8a | f/8, 1 s | 22536..22728 | 73 s |
+| f56 | f/5.6, 0.5 s | 22548..22740 | 58 s |
+| f11 | f/11, 2 s | 22534..22726 | 97 s |
+| f8b | f/8, 1 s | 22536..22728 | 72 s |
+
+**Read** (`rig.py check`, the worktree's release `strehl.exe`, MEASURED). The table gives each arm
+against f/8 as arm / f/8, so below 1 means f/8 is sharper.
+
+| Reading | Control (f8a even/odd) | f/5.6 / f/8 fine | f/11 / f/8 fine | Verdict |
+| --- | --- | --- | --- | --- |
+| dense, all 25 frames | 1.001 | 0.728 +- 0.011 (33 tiles; f/8 x1.37) | 1.008 +- 0.012 (33; a tie) | f/8 |
+| pass geometry (f/5.6 and f/11 every third frame) | 1.001 | 0.747 +- 0.016 (31; x1.34) | 1.012 +- 0.010 (32; a tie) | f/8 |
+| repeat, f8b against f8a | 1.001 | | f8b 1.009 +- 0.008 (36) | (reads 1.00, as it must) |
+
+The f/5.6 focus shift read +18.0 +- 0.6 units (the table's +12 is what the sweep was centred on;
+the peak stayed inside it). f/11 read +1.0 +- 1.0. f/11 ties with f/8 on these 33 tiles, and the
+tie rule keeps f/8, the wider aperture with the same detail, at half the exposure. Only 33 of
+about 1,040 clean tiles were judged, because a tile's peak must fall a spacing inside a 25-position
+sweep in both arms. The tiles are those near the sweep's middle, not the whole subject.
+
+**The product path** (`calib-pass.py`: the worktree's release `strehl-ui.exe`, headless, on a
+scratch copy of the Capture settings, deleted afterwards; the owner's settings folder was not
+written, checked by modification time). `calibrate` ran the whole pass:
+
+| Stage | Began (s) | Took (s) |
+| --- | --- | --- |
+| sweep (live view) | 0.6 | 38 |
+| light (wait to 150 s on) | 38.6 | 112 |
+| test pair | 150.4 | 9.5 |
+| survey | 159.9 | 124 |
+| **compare** (18 RAWs, aperture changes, `aperture-check`, arms deleted) | **284.1** | **52.5** |
+| return | 336.6 | 1.2 |
+| done | 337.8 | |
+
+The camera was already at f/8 (the last sweep), so the `aperture` stage passed in under a second.
+The compare's verdict, MEASURED on the survey's cluster (29 RAWs at f/8) against the 9-RAW arms
+(control 0.999, 1,060 clean tiles, the engine 2.7 s; the desktop's own `compare_seconds` 53.0), was "f/8: finest detail x1.21 over f/5.6; finest detail x1.06 over
+f/11":
+
+- f/5.6 / f/8: 0.826 +- 0.011 on 321 tiles, shift +15 units;
+- f/11 / f/8: 0.940 +- 0.004 on 317 tiles, shift -5 units.
+
+The camera was left at f/8 (`aperture.before` 800, `left` 800). **The pass chose what the direct
+sweeps chose.** Its ratios differ (x1.21 against x1.37; f/11 x1.06 against a tie). They are judged on ten
+times as many tiles (321 against 33), around the busiest depth 22523 rather than 22632, so on a
+largely different part of the subject (ARGUED: subject dependence, not estimator error; both
+controls read 1.00). The choice is the same either way. The compare arms were deleted by the desktop; the pass's kept
+survey (2.7 GB) was deleted by `rig.py delete-pass`.
+
+**Its time: 52.5 s** (MEASURED, one pass, wall clock from the snapshot's stage changes at 1 s
+polling). That is 16 % of the 338 s pass, or 23 % excluding the lamp's wait. No proof plane ran
+before the driver shut the session (proof `results` empty, not running), so the proof was not
+observed in this session (UNVERIFIED here; it is not this lane's change).
+
+**Shutter** (`rig.py shutter`, exiftool on each sweep's first RAW): ShutterCount 2 on all four,
+ElectronicFrontCurtainShutter Off, Sony Uncompressed 14-bit RAW (VERIFIED). The count was 2 before
+and is 2 after 100 sweep RAWs, the pass's survey and test pair, and its 18 compare RAWs.
+
+**Deleted:** the four sweeps (1.59, 1.51, 1.66, 1.59 GB) and the pass's survey (2.69 GB). Nothing
+started after 14:06 remains on `D:\StrehlCaptures`.
+
+**Restored** (`rig.py restore`, 14:21). While the camera was still connected, each setting was read
+back before the next step (the helpers wait for the host to report the value and fail otherwise):
+
+- f/5.6, 0.5 s, ISO 100;
+- highlight groups;
+- marks 22275 and 23055;
+- four-shot, error correction on;
+- lens at 23055;
+- managed power on.
+
+Then the lamp off and the camera plug off. The host's state afterwards equals the state as found
+in every field: phase, connection, plan (every key, including step, settle and subject), program,
+highlight groups, error correction, managed power, lamp and camera plug. The lock was then removed.

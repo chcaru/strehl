@@ -34,6 +34,7 @@ import stack8  # noqa: E402
 
 stack8.FOUND = SCRATCH / 'found.json'
 RECORDS = SCRATCH / 'sweeps.json'
+CONNECTED = SCRATCH / 'found-connected.json'
 LIGHT_SETTLED_S = 150
 POSITIONS, SPACING = 25, 8
 # (label, FNumber value, focus offset from f/8 in lens units, shutter seconds); f/8 first and last
@@ -61,6 +62,14 @@ def direct(centre):
     if not (s['power']['camera'] or {}).get('on'):
         rigx.cmd('power', device='camera', on=True)
         rigx.wait(lambda a: a.get('connected') and not a['busy'], 240)
+    if not CONNECTED.exists():
+        # found with the camera off: its own settings are only readable now, before anything changes them
+        s = rigx.wait(lambda a: a.get('connected') and not a['busy'] and (a.get('exposure') or {}).get('f_number'), 120)
+        CONNECTED.write_text(json.dumps(s, indent=1))
+        rigx.note({'event': 'connected_as_found', **rigx.brief(s)})
+    if rigx.state()['power']['manage_stack']:
+        rigx.cmd('power_plan', enabled=False)
+        rigx.wait(lambda a: not a['busy'] and not a['power']['manage_stack'], 60)
     light_was_on = bool((rigx.state()['power']['light'] or {}).get('on'))
     rigx.set_light(True)
     if not light_was_on:
@@ -164,6 +173,13 @@ def restore():
         rigx.cmd('settings', step=p['step'], settle_ms=p['settle_ms'], approach=p['approach'],
                  capture_timeout_s=p['capture_timeout_s'])
         rigx.idle()
+    if CONNECTED.exists():
+        # the camera's own aperture, exposure, shot count and lens position, read at its first connection
+        c = json.loads(CONNECTED.read_text())
+        f = dict(f, exposure=c['exposure'], shots_per_plane=c['shots_per_plane'], position=c['position'])
+        merged = SCRATCH / 'found-restore.json'
+        merged.write_text(json.dumps(f, indent=1))
+        stack8.FOUND = merged
     stack8.restore()
 
 
