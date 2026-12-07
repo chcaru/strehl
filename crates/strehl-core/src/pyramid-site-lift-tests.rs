@@ -115,6 +115,34 @@ fn site_lift_round_trips() {
     }
 }
 
+/// The forward step takes the prediction out in the same pass as the change
+/// of basis, from neighbouring rows' `ll` recomputed from the sources. It must
+/// give the bits of the change of basis followed by [`site_predict`] over the
+/// finished `ll` (the form the GPU kernels keep), edges included.
+#[test]
+fn one_pass_forward_is_the_two_pass_forward() {
+    for (w, h) in [(40, 30), (17, 9), (1, 1), (2, 3), (5, 1), (1, 4)] {
+        let src: [Vec<f32>; 4] =
+            std::array::from_fn(|i| noise(91 + i as u64 * 7 + h as u64, w * h, 8000.0));
+        let refs = || [&src[0][..], &src[1][..], &src[2][..], &src[3][..]];
+        let mut one: [Vec<f32>; 4] = std::array::from_fn(|_| vec![0.0; w * h]);
+        let mut two = one.clone();
+        {
+            let [a, b, c, d] = &mut one;
+            site_lift_forward(refs(), [a, b, c, d], w, h);
+        }
+        {
+            let [a, b, c, d] = &mut two;
+            site_lift_forward_with(refs(), [&mut *a, b, c, d], w, h, false);
+            let [ll, lh, hl, hh] = &mut two;
+            site_predict(ll, lh, hl, hh, w, h, false);
+        }
+        for k in 0..4 {
+            assert_eq!(bits(&one[k]), bits(&two[k]), "{w} x {h}, plane {k}");
+        }
+    }
+}
+
 /// T3: a bilinear field `p + q x + r y + s x y` sampled at each colour's four
 /// sites has no detail the mean does not predict: after the forward step
 /// `LH`, `HL` and `HH` are zero to rounding, away from the edges (where the

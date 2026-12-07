@@ -826,24 +826,32 @@ fn site_predict(
         .enumerate()
         .for_each(|(y, ((lh, hl), hh))| {
             let row = |r: usize| &ll[r * w..][..w];
-            let (up, mid, down) = (row(y.saturating_sub(1)), row(y), row((y + 1).min(h - 1)));
-            for x in 0..w {
-                let (xm, xp) = (x.saturating_sub(1), (x + 1).min(w - 1));
-                let gx = 0.5 * (mid[xp] - mid[xm]);
-                let gy = 0.5 * (down[x] - up[x]);
-                let gxy = ((down[xp] - down[xm]) - up[xp]) + up[xm];
-                let (px, py, pxy) = (0.25 * gx, 0.25 * gy, gxy * 0.015625);
-                if restore {
-                    lh[x] += px;
-                    hl[x] += py;
-                    hh[x] += pxy;
-                } else {
-                    lh[x] -= px;
-                    hl[x] -= py;
-                    hh[x] -= pxy;
-                }
-            }
+            let rows = [row(y.saturating_sub(1)), row(y), row((y + 1).min(h - 1))];
+            site_predict_row(rows, [lh, hl, hh], restore);
         });
+}
+
+/// [`site_predict`] on one row of quads: `rows` are `ll`'s rows above, at
+/// and below it (edges replicated by the caller).
+#[inline]
+fn site_predict_row([up, mid, down]: [&[f32]; 3], [lh, hl, hh]: [&mut [f32]; 3], restore: bool) {
+    let w = mid.len();
+    for x in 0..w {
+        let (xm, xp) = (x.saturating_sub(1), (x + 1).min(w - 1));
+        let gx = 0.5 * (mid[xp] - mid[xm]);
+        let gy = 0.5 * (down[x] - up[x]);
+        let gxy = ((down[xp] - down[xm]) - up[xp]) + up[xm];
+        let (px, py, pxy) = (0.25 * gx, 0.25 * gy, gxy * 0.015625);
+        if restore {
+            lh[x] += px;
+            hl[x] += py;
+            hh[x] += pxy;
+        } else {
+            lh[x] -= px;
+            hl[x] -= py;
+            hh[x] -= pxy;
+        }
+    }
 }
 
 /// The site lift's forward step for one colour: `src` holds the colour's
@@ -871,21 +879,35 @@ fn site_lift_forward_with(
     );
     let [a, b, c, d] = src;
     let [ll, lh, hl, hh] = dst;
+    // One pass over the planes: each row's prediction is taken out as the row
+    // is written, from its neighbours' `ll` recomputed from the sources (the
+    // same expression, so the same bits as reading them back), not by a
+    // second pass over the twelve planes (rule 51; about 40 ms a frame on the
+    // A7CR's planes when it was a second pass).
     ll.par_chunks_mut(w)
         .zip(lh.par_chunks_mut(w))
         .zip(hl.par_chunks_mut(w))
         .zip(hh.par_chunks_mut(w))
         .enumerate()
-        .for_each(|(y, (((ll, lh), hl), hh))| {
-            let i0 = y * w;
-            for x in 0..w {
-                let i = i0 + x;
-                [ll[x], lh[x], hl[x], hh[x]] = site_haar(a[i], b[i], c[i], d[i]);
-            }
-        });
-    if predict {
-        site_predict(ll, lh, hl, hh, w, h, false);
-    }
+        .for_each_init(
+            || vec![0f32; if predict { 2 * w } else { 0 }],
+            |near, (y, (((ll, lh), hl), hh))| {
+                let i0 = y * w;
+                for x in 0..w {
+                    let i = i0 + x;
+                    [ll[x], lh[x], hl[x], hh[x]] = site_haar(a[i], b[i], c[i], d[i]);
+                }
+                if predict {
+                    let (up, down) = near.split_at_mut(w);
+                    let (u0, d0) = (y.saturating_sub(1) * w, (y + 1).min(h - 1) * w);
+                    for x in 0..w {
+                        up[x] = site_haar(a[u0 + x], b[u0 + x], c[u0 + x], d[u0 + x])[0];
+                        down[x] = site_haar(a[d0 + x], b[d0 + x], c[d0 + x], d[d0 + x])[0];
+                    }
+                    site_predict_row([&*up, &*ll, &*down], [lh, hl, hh], false);
+                }
+            },
+        );
 }
 
 /// The site lift's inverse for one colour, in place: `planes` hold the merged
