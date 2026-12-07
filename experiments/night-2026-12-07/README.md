@@ -77,3 +77,34 @@ attribution (the switch off reproduces the old hash), as in `1029e7647`.
 
 **Installs.** The root installs the desktop and deploys the Pi at the end, except the capture
 lane, which may deploy the Pi host while holding the rig lock.
+
+## Root: option (b), the macro library's uncompressed RAWs archived (2026-12-07 02:05)
+
+The owner chose (b): archive the uncompressed ARWs under `D:\personal\macro` losslessly, and
+leave the camera-compressed ones and coffee-bean (the byte-freeze's input) as they are. The
+photograph library (`C:\Users\chris\Pictures\Strehl`) was already compressed but for one
+`result.tiff`, recompressed with Deflate and the predictor (188 -> 142 MB, pixels identical,
+every tag kept).
+
+VERIFIED: 1,560 ARWs over 50 MB in `couch-fibers-cpl`, `dry-erase-marker-head-cpl`,
+`flat-fields\flat-fields`, `flat-fields\subject-focus-sweep-{no,with}-cpl`, `flat-on-ruler-cpl`,
+`highly-angled-ruler-mm-cpl` and `tweezers-cpl` became `<name>.ARW.straw` (format 2) beside them,
+each original deleted only after `strehl-raw-archive verify` reproduced its SHA-256 and size;
+244 s; 97.8 GB of originals. D: free 75 -> 132 GB. MEASURED on samples first: camera-compressed
+ARWs would save only 8-16 %, so they were left. `strehl_raw::is_raw_path` takes archives, so
+stacking these folders works as before; research examples that list `*.ARW` themselves
+(`m123-null-radius`, the `defect-*` examples on `flat-fields`, `build-demosaic-truth` and
+`defect-geometry-verdict` on `tweezers-cpl`) need `strehl-raw-archive restore --output-dir`
+first. Script and per-file log with every original's SHA-256: [root/](root/).
+
+## Outcome
+
+| Lane | Result | Default |
+| --- | --- | --- |
+| rig | idle-on warms like capturing; f/8 beats f/5.6 on the butterfly; GA5 fails its gate; sentinels not worth it by default | n/a |
+| capture | C1 program, warm-up rule, sentinels option, focus follows aperture; Pi deployed | warm-up on (0.2 px/min), sentinels off, aperture offsets on |
+| drift | a time law gains nothing in placement | nothing built |
+| glints | E14 premise refuted on two more subjects; found glints drawn at ~2x area | nothing built |
+| gs3 | depth-weighted glint layer, 2.12 -> 1.04 (scarab), 1.23 -> 1.04 (butterfly), +0.5..3.0 % | on |
+| desktop | X1, X8, X15, X17 | on (depth map and highlight report written by desktop renders) |
+| q13 | group checks on the device, exact; first renders 16-30 % faster | on (`auto`) |
