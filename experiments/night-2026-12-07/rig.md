@@ -141,4 +141,65 @@ continuously, as the camera does on its own screen. The camera plug drew **3.9 W
 
 So **yes: a camera that is only on warms, walks and creeps.** The walk is done in about 6 minutes;
 the focus creep and the sensor's warming are not done at 40 minutes. (The comparison with a
-capturing camera follows.)
+capturing camera follows; the hot-site column above is the idle-only site set, superseded by the
+joint set below.)
+
+## Arm CAPTURING, and the answer (MEASURED)
+
+03:42:11 camera and lamp off; 04:20:00 on again (38 minutes off), connected; the same probes and
+sweeps, and between them four-shot ladders at 0.5 s (P0-60 upward in 6-unit steps, 5.5 to 6.7 s a
+group, deleted as they landed): 21 runs, 332 groups (1328 RAWs, 81 GB written and deleted), so
+with the probes and sweeps the camera was capturing for 2177 of the arm's 2455 s (89 %):
+`python rig/warm.py arm capturing capturing 40 180`. Registration control on its probe 0: 148.8 ppm
+/ 80.2 µrad / (0.398, -0.248).
+
+| minutes on | walk down, px | walk across, px | scale, ppm | residual, px |
+| --- | --- | --- | --- | --- |
+| 1.0 | 0 | 0 | 0 | - |
+| 4.0 | -3.52 | -0.53 | 17.4 | 0.03 |
+| 7.0 | -5.43 | -1.50 | 31.6 | 0.04 |
+| 10.0 | -5.88 | -1.89 | 47.9 | 0.05 |
+| 13.0 | -7.19 | -2.23 | 50.7 | 0.06 |
+| 16.0 | -7.51 | -2.42 | 56.4 | 0.07 |
+| 19.0 | -7.78 | -2.55 | 67.9 | 0.07 |
+| 22.0 | -8.12 | -2.61 | 68.9 | 0.08 |
+| 25.0 | -8.65 | -2.95 | 64.7 | 0.09 |
+| 28.0 | -8.15 | -3.01 | 66.1 | 0.10 |
+| 31.0 | -8.57 | -3.29 | 65.7 | 0.11 |
+| 34.0 | -8.18 | -3.43 | 67.6 | 0.12 |
+| 37.0 | -8.13 | -3.44 | 72.1 | 0.12 |
+| 40.0 | -8.30 | -3.50 | 68.5 | 0.13 |
+
+Side by side (`hot.py` picked 1633 hot photosites on the mean of all 28 four-second frames of both
+arms, so both arms read the same sites; sites 6 px away read -0.30 to +0.18 DN in every frame):
+
+| | IDLE (on, live view) | CAPTURING (as in a stack) |
+| --- | --- | --- |
+| camera plug, median W | 3.9 | 4.2 (quartiles 4.0 / 4.2 / 4.35) |
+| walk down, law | -4.97 + 8.33 exp(-t / 1.96 min), resid 0.28 px | **-8.36 + 9.66 exp(-t / 6.3 min)**, resid 0.24 px |
+| walk down at 40 min | -4.3 (turned back after 16 min) | -8.3 |
+| walk across at 40 min | -2.3 | -3.5 |
+| best focus moved, 22 / 40 min (sweeps) | +9.1 +- 0.8 / **+14.4 +- 1.2** units | +8.5 +- 0.6 / **+13.1 +- 0.5** units |
+| scale at 40 min | +106 ppm (still rising) | +69 ppm (flat from 19 min) |
+| hot sites, DN, at 1 / 22 / 40 min | 2.71 / 5.85 / 7.94 (x 2.9) | 3.29 / 6.95 / 8.73 (x 2.65) |
+
+**Answer to the owner's 5.3 question ("does just being on actually warm it up -- does it need to
+be taking images?"):** being on is most of it. With the camera only switched on (and the host's
+live view running, as it always does when connected), the sensor warmed to within about 10 % of
+the capturing camera's dark current (7.9 against 8.7 DN at 40 min; about 1 K, ARGUED from the
+doubling per 6-7 K), and the lens's focus crept the same (+14.4 against +13.1 units in 40 minutes,
+0.26 to 0.29 units a minute still at the end). Taking pictures adds to the picture's **walk**:
+8.4 px against 5.0 px down, with a slower time constant (6.3 against 2.0 minutes), and more
+across. The extra 0.3 W of a working camera is small; the extra walk is probably the IBIS and
+shutter mechanism's own heat near the sensor's mount (ARGUED, not separated here). For a warm-up
+rule: **being on for 20 minutes settles the walk either way** (idle: done in 6 minutes; capturing:
+95 % in 19 minutes), but **the focus creep does not settle within 40 minutes** in either arm, so a
+warm-up cannot remove it; it has to be measured or modelled (sentinels, the drift lane's prior).
+
+Caveats: one subject, one night, one run of each arm (no repeat); the capturing arm began after
+38 minutes off and its sensor started warmer (3.29 against 2.71 DN), so the arms are not perfectly
+matched at t = 0; the idle arm's three through-focus sweeps (51 frames) are a little work. The
+single-frame focus estimate failed in the capturing arm from 28 minutes on (it stuck at 14.95, the
+edge of its search), so only the sweeps are quoted for focus. The scale difference (106 against 69
+ppm) is not explained: with the same focus creep the lens's breathing (12 ppm a unit) predicts
+about 160 ppm in both (UNVERIFIED which part of the scale track is the creep).
