@@ -1000,6 +1000,10 @@ fn warm_slider(ui: &mut Ui, rule: &WarmUpRule, enabled: bool, palette: &CaptureP
             Sense::hover()
         },
     );
+    if enabled {
+        // The smoothness harness's scrub drags along it (U63).
+        crate::frame_trace::mark_target(ui.ctx(), crate::frame_trace::Target::Scrub, rect);
+    }
     // Inset so the handle and the end labels stay inside the column.
     let track = Rect::from_min_max(
         egui::pos2(rect.left() + 6.0, rect.top()),

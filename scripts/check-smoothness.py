@@ -368,6 +368,13 @@ def run(args):
     return 0 if all(p["valid"] for p in summary["phases"]) else 1
 
 
+def capture_fixture(name):
+    """A Capture fixture: plan, flight or glance, with an optional +variant."""
+    if name.split("+", 1)[0] not in ("plan", "flight", "glance"):
+        raise argparse.ArgumentTypeError("use plan, flight or glance, optionally with +variant")
+    return name
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -376,7 +383,8 @@ def main(argv=None):
     go.add_argument("--out", required=True, type=Path, help="fresh directory for the copy, trace and result")
     go.add_argument("--run", type=Path, help="saved render directory (copied; RAWs are not)")
     go.add_argument("--catalog", type=Path, help="catalog holding --run (read only)")
-    go.add_argument("--capture-fixture", choices=["plan", "flight", "glance"])
+    go.add_argument("--capture-fixture", type=capture_fixture,
+                    help="plan, flight or glance, optionally with a +variant (plan+program)")
     go.add_argument("--route", help="station to open (default stack for --run, capture for a fixture)")
     go.add_argument("--size", default="1680x1050")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
