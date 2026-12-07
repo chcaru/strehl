@@ -92,7 +92,11 @@ log open in the inspector over the station you are on; **Close** returns it.
 2. **A subject.** Its page shows the picture, notes, **Optics and scale** (camera,
    lens, magnification and the scale bar's calibration; **Set optics and
    scale…**), what is on disk, every stack with its renders and versions, and a
-   journal of what was done with which settings. **Open** takes a stack to the
+   journal of what was done with which settings. **Rig log** (in the Library's
+   side list) charts the rig's measurements across stacks (members'
+   stillness, retakes, placement, planes a minute), compares only stacks of
+   the same setup, and scores the changes you note there ("rigid frame")
+   before and after. **Open** takes a stack to the
    Stack station; **Shoot again with these settings** and **New stack of this
    subject** open Capture with the subject named; **Add folders…** imports
    folders into it; a stack whose photographs moved offers **Locate the
@@ -107,8 +111,17 @@ log open in the inspector over the station you are on; **Close** returns it.
    a core sample of where its detail came from, or the depth rail for a plane;
    click to hold a plane beside the photograph. The lenses colour the
    photograph by plane, depth, soft spots or alignment, at a chosen detail
-   size. The inspector's **Checks** list what needs a look; **Recipe** holds the
-   next render's settings; **Renders** lists this stack's renders. **Render again** stacks
+   size. The inspector's **Checks** list what needs a look; **Capture** lists
+   what happened while the stack was captured (retakes and why, pauses, a
+   capture that stopped), read from its journal, and the held plane's events
+   show beside it; **Recipe** holds the
+   next render's settings; **Renders** lists this stack's renders. Pin a core
+   sample and **Why** says why that region looks as it does, row by row:
+   capture, depth, placement, merge, highlights, restoration, clipping and
+   develop, each from what the engine recorded and saying whether it covers
+   the region, its planes or the whole stack. A render's checks are kept: the
+   Library's cards, a subject page's renders and Export show what needed a
+   look. **Render again** stacks
    with the recipe; **Develop this render** moves on. The **engine room** (E,
    or **Engine room** in the palette) has the process instruments: the capture network,
    the band matrix, the accumulating image and the capture timeline.

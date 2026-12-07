@@ -294,14 +294,14 @@ def screenshot(args):
     return 0
 
 
-ROUTES = ("library", "subject", "capture", "stack", "engine", "develop", "export")
+ROUTES = ("library", "subject", "capture", "stack", "engine", "develop", "export", "rig-log")
 
 
 def route_name(value):
     name = value.split(":", 1)[0]
     if name not in ROUTES or (":" in value and name != "subject"):
         raise argparse.ArgumentTypeError(
-            "use library, subject[:NAME or ID], capture, stack, engine, develop or export")
+            "use library, subject[:NAME or ID], capture, stack, engine, develop, export or rig-log")
     return value
 
 

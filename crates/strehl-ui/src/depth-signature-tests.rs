@@ -165,9 +165,10 @@ fn rows_on_screen_are_computed_once_on_a_worker_cached_and_reloaded() {
     assert!(!signatures.stacks().contains_key(&side));
     // Asked again, a cached row costs nothing.
     signatures.want_stacks([dorsal, dorsal]);
-    signatures.want_subjects([subject]);
     assert!(!signatures.pending());
-    signatures.want_stacks([side]);
+    // X1: a subject's card asks for every stack's newest render (its tally).
+    signatures.want_subjects([subject]);
+    assert!(signatures.pending());
     settle(&mut signatures, true);
     signatures.refresh(&catalog, 1);
     assert_eq!(signatures.stacks().get(&side), Some(&vec![0.5, -1.0]));

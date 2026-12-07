@@ -52,6 +52,8 @@ mod photo_history;
 mod presets;
 #[path = "app-reshoot.rs"]
 mod reshoot;
+#[path = "app-rig-log.rs"]
+mod rig_log_page;
 #[path = "app-session.rs"]
 mod session;
 #[path = "app-session-import.rs"]
@@ -66,6 +68,10 @@ mod station_develop;
 mod station_library;
 #[path = "app-station-stack.rs"]
 mod station_stack;
+#[path = "app-station-stack-capture.rs"]
+mod station_stack_capture;
+#[path = "app-station-stack-region.rs"]
+mod station_stack_region;
 #[path = "studio-route.rs"]
 pub(crate) mod studio_route;
 #[path = "studio-shell.rs"]
@@ -211,6 +217,8 @@ pub struct StrehlApp {
     edits: history::WorkspaceEdits,
     replay: Option<Task<(crate::workspace_history::Run, PipelineProgress)>>,
     expected_run: Option<crate::workspace_history::Run>,
+    /// The rig log page in the Library (X17).
+    rig_log: rig_log_page::RigLogState,
     pending_run: Option<crate::workspace_history::Run>,
     process_surfaces: Vec<ProcessSurface>,
     process_domain_epoch: u64,
@@ -387,6 +395,7 @@ impl StrehlApp {
             edits: Default::default(),
             replay: None,
             expected_run: None,
+            rig_log: Default::default(),
             pending_run: None,
             process_surfaces: Vec::new(),
             process_domain_epoch: 0,

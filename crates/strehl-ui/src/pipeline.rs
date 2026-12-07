@@ -1662,6 +1662,8 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     ("archive checks", "Archive checks"),
     ("group journal", "Four-shot journal"),
     ("highlights", "Highlights"),
+    // I6: the members' stillness, kept for the rig log (X17).
+    ("stillness", "Stillness"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),

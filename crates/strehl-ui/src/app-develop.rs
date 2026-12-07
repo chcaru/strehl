@@ -1194,12 +1194,44 @@ impl StrehlApp {
         Ok(())
     }
 
+    /// X1: the checks kept with the render the open photograph came from,
+    /// named as the subject page names it; asked for when not yet kept.
+    fn export_checks(&mut self) -> Option<(String, crate::run_record::RunRecord)> {
+        let path = self.editor.path.clone()?;
+        let run = self
+            .catalog
+            .runs
+            .iter()
+            .find(|run| run.owns_output(&path))?;
+        let directory = run.directory.clone();
+        let label = self
+            .catalog
+            .nodes
+            .iter()
+            .find_map(|node| {
+                node.revisions
+                    .iter()
+                    .position(|d| *d == directory)
+                    .map(|i| format!("Render {} of {}", i + 1, node.name))
+            })
+            .unwrap_or_else(|| run.label.clone());
+        match self.run_record(&directory) {
+            Some(record) => Some((label, record.clone())),
+            None => {
+                self.want_run_record(&directory);
+                None
+            }
+        }
+    }
+
     /// Build the Export view for this frame and run `show` with it.
     fn with_export_view<R>(
         &mut self,
         show: impl FnOnce(&ExportView<'_>, &mut ExportPanel) -> R,
     ) -> Option<R> {
         let library = self.export_pane.station.library.clone()?;
+        // X1: the render's kept checks (may ask for its record).
+        let checks = self.export_checks();
         let loaded = self.editor.loaded.as_ref()?;
         let palette = self.edit_pane.develop.palette;
         let (subject_key, subject_name, um_per_px) = self.develop_subject();
@@ -1284,6 +1316,9 @@ impl StrehlApp {
                 copyright: &copyright,
                 description: &description,
             },
+            checks: checks
+                .as_ref()
+                .map(|(render, record)| (render.as_str(), record)),
         };
         let panel = &mut self.export_pane.station.panel;
         Some(show(&view, panel))
@@ -1693,6 +1728,7 @@ impl StrehlApp {
                     .succeed(format!("Copied {text}"), false);
             }
             ExportIntent::DismissFeedback => self.export_pane.station.dismiss(),
+            ExportIntent::ShowChecks => self.go_station(super::studio_route::Station::Stack),
             ExportIntent::SetWords(field, text) => self.set_export_words(field, &text)?,
             ExportIntent::ExportTicked => self.start_export_batch(None)?,
             ExportIntent::ExportAgain(id) => self.start_export_batch(Some(id))?,

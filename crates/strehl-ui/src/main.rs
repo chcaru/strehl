@@ -125,14 +125,22 @@ mod process_theater;
 mod processing_view;
 #[path = "project-explorer.rs"]
 mod project_explorer;
+#[path = "region-provenance.rs"]
+mod region_provenance;
 #[path = "render-eta.rs"]
 mod render_eta;
 #[path = "render-failure.rs"]
 mod render_failure;
 #[path = "reveal-path.rs"]
 mod reveal_path;
+#[path = "rig-log.rs"]
+mod rig_log;
 #[path = "rig-status.rs"]
 mod rig_status;
+#[path = "run-events.rs"]
+mod run_events;
+#[path = "run-record.rs"]
+mod run_record;
 #[path = "session-diagnostics.rs"]
 mod session_diagnostics;
 #[path = "session-import.rs"]

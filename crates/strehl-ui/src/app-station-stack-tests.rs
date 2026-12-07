@@ -361,7 +361,7 @@ fn rail_hover_peeks_click_holds_keys_step_and_escape_releases() {
         shown.iter().filter(|text| text.ends_with(" kept")).count(),
         8
     );
-    assert!(shown.iter().any(|text| text == "Holding a plane"));
+    assert!(shown.iter().any(|text| text == "Holding plane 100"));
     frame(&mut app, &ctx, 0.5, key(egui::Key::ArrowRight, false));
     assert_eq!(app.stack_station.lens.held(), Some(100));
     frame(&mut app, &ctx, 0.6, key(egui::Key::ArrowLeft, true));

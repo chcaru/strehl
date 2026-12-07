@@ -25,6 +25,13 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// The right column's inputs: depth signatures, the queue, run records.
+type RightColumnFacts<'a> = (
+    Option<&'a HashMap<NodeId, Vec<f32>>>,
+    QueueView<'a>,
+    Option<&'a crate::depth_signature::DepthSignatures>,
+);
+
 pub(crate) const LEFT_WIDTH: f32 = 500.0;
 const ROW: f32 = 116.0;
 const LINEAGE: f32 = 158.0;
@@ -48,6 +55,8 @@ pub(crate) struct SubjectInputs<'a> {
     pub signatures: Option<&'a HashMap<NodeId, Vec<f32>>>,
     /// The stack queue, for each row's Stack / Stack next.
     pub queue: QueueView<'a>,
+    /// Each render's kept checks (X1; `run-record.rs`).
+    pub records: Option<&'a crate::depth_signature::DepthSignatures>,
 }
 
 /// The stack queue as the stack rows show it.
@@ -475,6 +484,10 @@ impl SubjectPage {
     pub(crate) fn stats(&self) -> SubjectStats {
         self.stats
     }
+    /// The stack whose renders are shown (its row is open).
+    pub(crate) fn open_stack(&self) -> Option<NodeId> {
+        self.open
+    }
     pub(crate) fn model(&self) -> Option<&SubjectModel> {
         self.model.as_ref()
     }
@@ -532,6 +545,7 @@ impl SubjectPage {
             sources,
             signatures,
             queue,
+            records,
         } = inputs;
         let ctx = ui.ctx().clone();
         previews.poll(&ctx);
@@ -587,7 +601,7 @@ impl SubjectPage {
             palette,
             rig,
             sources,
-            (signatures, queue),
+            (signatures, queue, records),
         );
         intent = intent.or(found);
         intent = intent.or(self.row_actions(&ctx, catalog, &model, rig, queue));
@@ -1042,7 +1056,7 @@ impl SubjectPage {
         palette: &LibraryPalette,
         rig: Option<&RigCapture>,
         sources: &HashMap<NodeId, SourcesState>,
-        (signatures, queue): (Option<&HashMap<NodeId, Vec<f32>>>, QueueView<'_>),
+        (signatures, queue, records): RightColumnFacts<'_>,
     ) -> Option<LibraryIntent> {
         let painter = ui.painter().clone();
         let x0 = right.left() + 26.0;
@@ -1162,7 +1176,7 @@ impl SubjectPage {
                                     stack,
                                     previews,
                                     palette,
-                                    history_root.as_deref(),
+                                    (history_root.as_deref(), records),
                                     now,
                                 );
                                 intent = intent.take().or(found);
@@ -1516,7 +1530,10 @@ impl SubjectPage {
         stack: &StackRow,
         previews: &mut LibraryPreviews,
         palette: &LibraryPalette,
-        history_root: Option<&Path>,
+        (history_root, records): (
+            Option<&Path>,
+            Option<&crate::depth_signature::DepthSignatures>,
+        ),
         now: u64,
     ) -> Option<LibraryIntent> {
         let painter = ui.painter().clone();
@@ -1622,6 +1639,21 @@ impl SubjectPage {
                 &small,
                 on,
             );
+            // X1: the render's checks, kept with it: a mark on its picture
+            // and the rows on hover.
+            let record = records.and_then(|r| r.record(&render.directory));
+            let response = match record {
+                Some(record) => {
+                    record_mark(
+                        &painter,
+                        Rect::from_min_size(Pos2::new(x, top + 22.0), Vec2::new(104.0, 68.0)),
+                        record,
+                        palette,
+                    );
+                    response.on_hover_ui(|ui| record_rows(ui, record, palette))
+                }
+                None => response,
+            };
             if response.clicked() {
                 self.focus_render = Some(render.directory.clone());
                 self.focus_version = None;
@@ -1830,6 +1862,87 @@ impl SubjectPage {
             intent = Some(LibraryIntent::RevealPath(stack.source.clone()));
         }
         intent
+    }
+}
+
+/// X1: a render's kept checks on its picture's corner: a square plate with
+/// the warning mark and the count needing a look, or the fine mark.
+fn record_mark(
+    painter: &egui::Painter,
+    picture: Rect,
+    record: &crate::run_record::RunRecord,
+    palette: &LibraryPalette,
+) {
+    if record.marked() == 0 {
+        return;
+    }
+    let looks = record.looks().count();
+    let label = if looks > 0 {
+        looks.to_string()
+    } else {
+        String::new()
+    };
+    let width = if looks > 0 { 30.0 } else { 16.0 };
+    let plate = Rect::from_min_size(
+        Pos2::new(picture.right() - width, picture.top()),
+        Vec2::new(width, 16.0),
+    );
+    painter.rect_filled(plate, CornerRadius::ZERO, palette.plate);
+    let center = Pos2::new(plate.left() + 8.0, plate.center().y);
+    paint::mark(
+        painter,
+        center,
+        if looks > 0 { Mark::Warn } else { Mark::Ok },
+        palette,
+    );
+    if looks > 0 {
+        paint::text(
+            painter,
+            Pos2::new(plate.left() + 15.0, plate.center().y),
+            Align2::LEFT_CENTER,
+            &label,
+            10.5,
+            palette.plate_ink,
+            None,
+        );
+    }
+}
+
+/// X1: every kept row of a render, ruled, as the Stack station's Checks
+/// words them.
+fn record_rows(ui: &mut Ui, record: &crate::run_record::RunRecord, palette: &LibraryPalette) {
+    use crate::run_record::RowMark;
+    ui.set_max_width(420.0);
+    if let Some(tally) = record.tally() {
+        ui.label(
+            egui::RichText::new(tally)
+                .size(12.0)
+                .strong()
+                .color(palette.ink),
+        );
+    }
+    for row in &record.rows {
+        let (mark, color) = match row.mark {
+            RowMark::Look => ("\u{25b2} ", palette.warn),
+            RowMark::Failed => ("\u{25c6} ", palette.bad),
+            RowMark::Fine => ("\u{25cf} ", palette.ok),
+            RowMark::Fact => ("\u{2013} ", palette.ink_3),
+        };
+        ui.separator();
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            ui.label(egui::RichText::new(mark).size(11.0).color(color));
+            ui.label(
+                egui::RichText::new(&row.title)
+                    .size(11.5)
+                    .color(palette.ink),
+            );
+        });
+        ui.label(
+            egui::RichText::new(&row.fact)
+                .size(11.0)
+                .color(palette.ink_3),
+        );
     }
 }
 

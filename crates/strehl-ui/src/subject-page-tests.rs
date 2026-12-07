@@ -169,6 +169,7 @@ impl Harness {
                     intent = page.show(
                         ui,
                         SubjectInputs {
+                            records: None,
                             catalog: &f.catalog,
                             revision: f.catalog.generation(),
                             subject: f.subject,

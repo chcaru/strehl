@@ -210,9 +210,12 @@ pub(crate) enum LaunchRoute {
     Engine,
     Develop,
     Export,
+    /// The Library's rig log page (X17).
+    RigLog,
 }
 impl LaunchRoute {
-    pub(crate) const NAMES: &'static str = "library|subject|capture|stack|engine|develop|export";
+    pub(crate) const NAMES: &'static str =
+        "library|subject|capture|stack|engine|develop|export|rig-log";
     pub(crate) fn parse(value: &str) -> Option<Self> {
         Some(match value.trim().to_ascii_lowercase().as_str() {
             "library" => Self::Library,
@@ -222,6 +225,7 @@ impl LaunchRoute {
             "engine" => Self::Engine,
             "develop" => Self::Develop,
             "export" => Self::Export,
+            "rig-log" => Self::RigLog,
             _ => return None,
         })
     }
@@ -229,7 +233,7 @@ impl LaunchRoute {
     /// route opens the Library with the open stack selected.
     pub(crate) fn route(self, stack: Option<NodeId>, render: Option<PathBuf>) -> Route {
         match self {
-            Self::Library => Route::Library(LibraryView::All),
+            Self::Library | Self::RigLog => Route::Library(LibraryView::All),
             Self::Subject => stack.map_or(Route::Library(LibraryView::All), Route::Subject),
             Self::Capture => Route::Capture(CaptureMode::Plan),
             Self::Stack => Route::for_station(Station::Stack, stack, render),

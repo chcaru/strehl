@@ -110,6 +110,8 @@ pub(super) struct LibraryState {
     signatures: DepthSignatures,
     /// The queue's waiting stacks, refreshed each frame the Library paints.
     waiting: Vec<NodeId>,
+    /// The render whose record the Stack station last offered (X1).
+    offered: Option<PathBuf>,
     /// Delete, move, merge and Show in Explorer (`app-library-manage.rs`).
     pub(super) manage: super::library_manage::ManageState,
     /// The naming of a new subject, while open (`app-library-subject.rs`).
@@ -137,6 +139,55 @@ impl StrehlApp {
         self.library.target.as_ref()
     }
 
+    /// X1: a render's kept checks and figures, when computed.
+    pub(super) fn run_record(&self, directory: &Path) -> Option<&crate::run_record::RunRecord> {
+        self.library.signatures.record(directory)
+    }
+
+    /// Bumped when a record arrives (the rig log rejoins its points).
+    pub(super) fn run_records_revision(&self) -> u64 {
+        self.library.signatures.revision()
+    }
+
+    /// X1: ask for a render's record (one replay on a worker, when idle).
+    pub(super) fn want_run_record(&mut self, directory: &Path) {
+        if self.library.signatures.record(directory).is_some() {
+            return;
+        }
+        if let Some(run) = self
+            .catalog
+            .runs
+            .iter()
+            .find(|run| run.directory == directory && run.imported.is_none())
+        {
+            let log = run.log.clone();
+            self.library.signatures.want_run(directory, &log);
+        }
+    }
+
+    /// X1: the Stack station's finished render gives its record to the
+    /// Library's cache as soon as it is shown, without a replay. Once per
+    /// render; a frame that has nothing to offer costs a comparison.
+    fn offer_run_record(&mut self) {
+        if self.progress.stage != Stage::Complete || self.replay.is_some() || self.job.is_some() {
+            return;
+        }
+        let Some(directory) = self.expected_run.as_ref().map(|run| run.directory.clone()) else {
+            return;
+        };
+        if self.library.offered.as_ref() == Some(&directory) {
+            return;
+        }
+        self.library.offered = Some(directory.clone());
+        let saved = self.catalog.runs.iter().any(|run| {
+            run.directory == directory && run.status == "Saved" && run.imported.is_none()
+        });
+        if saved {
+            let record = self.stack_record();
+            self.library.signatures.offer(&directory, record);
+        }
+    }
+
     /// Images and sources the Library is still loading (offscreen readiness).
     pub(super) fn library_loading(&self) -> bool {
         self.project_explorer.preview_pending()
@@ -146,6 +197,7 @@ impl StrehlApp {
             || self.library.storage_task.is_some()
             || self.library.signatures.pending()
             || self.library_manage_pending()
+            || (self.rig_log.open && self.rig_log_pending())
     }
 
     /// The canvas of the Library station: the subject grid, or a subject page.
@@ -160,6 +212,10 @@ impl StrehlApp {
             }),
             _ => None,
         };
+        if subject.is_none() && self.rig_log.open {
+            self.rig_log_canvas(ui, revision);
+            return;
+        }
         self.library_dialog_keys(ui.ctx());
         self.library_new_subject_keys(ui.ctx());
         let running = self
@@ -207,6 +263,7 @@ impl StrehlApp {
                     rig: state.rig.as_ref(),
                     sources: state.station.sources(),
                     signatures: Some(state.signatures.stacks()),
+                    records: Some(&state.signatures),
                     queue: QueueView {
                         running,
                         waiting: &state.waiting,
@@ -224,6 +281,7 @@ impl StrehlApp {
                     rig: state.rig.as_ref(),
                     storage: state.storage.as_ref(),
                     signatures: Some(state.signatures.subjects()),
+                    looks: Some(state.signatures.looks()),
                     stacking: busy,
                     deleting,
                 },
@@ -236,6 +294,20 @@ impl StrehlApp {
                     state
                         .signatures
                         .want_stacks(model.stacks.iter().map(|stack| stack.id));
+                    // X1: the open stack's renders show their kept checks.
+                    let open = state.subject.open_stack();
+                    for stack in model.stacks.iter().filter(|s| Some(s.id) == open) {
+                        for render in &stack.renders {
+                            if render.state == crate::workspace_history::RunState::Saved
+                                && state.signatures.record(&render.directory).is_none()
+                                && let Some(run) = self.catalog.runs.iter().find(|run| {
+                                    run.directory == render.directory && run.imported.is_none()
+                                })
+                            {
+                                state.signatures.want_run(&run.directory, &run.log);
+                            }
+                        }
+                    }
                 }
             }
             None => state
@@ -318,6 +390,7 @@ impl StrehlApp {
                 self.go_station(Station::Develop);
             }
             LibraryIntent::OpenCapture => self.go_station(Station::Capture),
+            LibraryIntent::OpenRigLog => self.rig_log.open = true,
             LibraryIntent::NewStackFromCamera {
                 collection,
                 subject,
@@ -626,6 +699,7 @@ impl StrehlApp {
         self.library_poll_imports(ctx);
         self.library_poll_manage(ctx);
         self.library_poll_storage(ctx);
+        self.offer_run_record();
         self.library_poll_signatures(ctx);
         self.library_rig();
         if self.library.pick.is_some()

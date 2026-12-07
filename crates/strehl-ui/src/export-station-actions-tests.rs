@@ -35,6 +35,7 @@ fn view<'a>(
     destination: Option<&'a Path>,
 ) -> ExportView<'a> {
     ExportView {
+        checks: None,
         palette,
         library: lib,
         name: &lib.template,

@@ -17,9 +17,16 @@
 //! subject page painted, never while a stack renders. Results are cached by
 //! run folder in `depth-signatures.json` beside the catalog (bounded; never
 //! in a run or capture folder); a saved run's log does not change.
+//!
+//! The same replay keeps the render's checks and figures (X1,
+//! `run-record.rs`): an entry without a current record is replayed once
+//! more. A log too large to replay has neither. The Stack station offers
+//! both for the render it shows ([`DepthSignatures::offer`]), so a render
+//! just made needs no replay.
 use crate::depth_rail::{DepthRail, evidence_revision};
 use crate::jobs::{self, Task};
 use crate::pipeline::{PipelineProgress, Utf8LogDecoder};
+use crate::run_record::{RECORD_VERSION, RunRecord};
 use crate::workspace_history::{Catalog, NodeId, NodeKind};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
@@ -28,6 +35,9 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
+
+/// A render's signature and, when its log has one, its run record.
+type Computed = (Signature, Option<RunRecord>);
 
 pub(crate) const FILE_NAME: &str = "depth-signatures.json";
 /// The most values one signature keeps (a 230-px spark pools further).
@@ -52,7 +62,18 @@ pub(crate) struct Signature {
 
 /// The replay a reopen does, bounded the same way: a log without an
 /// evidence file is read up to 512 MiB, one with it up to 4 GiB.
+#[cfg(test)]
 pub(crate) fn compute(directory: &Path, log: &Path, cancelled: &AtomicBool) -> Result<Signature> {
+    compute_with_record(directory, log, cancelled).map(|(signature, _)| signature)
+}
+
+/// [`compute`] and the render's record (X1) from the same replay; no record
+/// for a log too large to replay.
+pub(crate) fn compute_with_record(
+    directory: &Path,
+    log: &Path,
+    cancelled: &AtomicBool,
+) -> Result<(Signature, Option<RunRecord>)> {
     let mut file = std::fs::File::open(log)?;
     let limit: u64 = if directory.join(crate::evidence_file::FILE_NAME).is_file() {
         4 << 30
@@ -60,7 +81,7 @@ pub(crate) fn compute(directory: &Path, log: &Path, cancelled: &AtomicBool) -> R
         512 << 20
     };
     if file.metadata()?.len() > limit {
-        return Ok(Signature::default());
+        return Ok((Signature::default(), None));
     }
     let mut progress = PipelineProgress::default();
     let mut decoder = Utf8LogDecoder::default();
@@ -85,22 +106,38 @@ pub(crate) fn compute(directory: &Path, log: &Path, cancelled: &AtomicBool) -> R
         });
         anyhow::ensure!(!cancelled.load(Ordering::Relaxed), "Cancelled");
     }
-    Ok(from_progress(&progress))
+    let (signature, record) = summarise(&progress);
+    Ok((signature, Some(record)))
 }
 
 /// The rail's series for `progress`, pooled.
+#[cfg(test)]
 pub(crate) fn from_progress(progress: &PipelineProgress) -> Signature {
-    let Some(planes) = progress.frames_total.filter(|&n| n > 0) else {
-        return Signature::default();
-    };
+    summarise(progress).0
+}
+
+/// The signature and the record (X1) of a finished render's `progress`, from
+/// one rail at the default detail size.
+pub(crate) fn summarise(progress: &PipelineProgress) -> (Signature, RunRecord) {
+    let planes = progress.frames_total.unwrap_or(0);
     let mut rail = DepthRail::default();
-    rail.update(
-        &progress.admission_archive,
-        &progress.sampled_mask_history,
-        planes,
-        LEVEL,
-        evidence_revision(progress),
-    );
+    if planes > 0 {
+        rail.update(
+            &progress.admission_archive,
+            &progress.sampled_mask_history,
+            planes,
+            LEVEL,
+            evidence_revision(progress),
+        );
+    }
+    let record = RunRecord::of(progress, planes, &rail);
+    (signature_of(&rail, planes), record)
+}
+
+fn signature_of(rail: &DepthRail, planes: usize) -> Signature {
+    if planes == 0 {
+        return Signature::default();
+    }
     let columns = planes.min(MAX_VALUES);
     let mut values = Vec::with_capacity(columns);
     let mut any = false;
@@ -130,6 +167,20 @@ struct Entry {
     signature: Signature,
     /// Unix seconds; the oldest entries leave first.
     computed: u64,
+    /// The render's checks and figures (X1); `None` when its log could not
+    /// be replayed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    record: Option<RunRecord>,
+    /// [`RECORD_VERSION`] when `record` was computed; 0 in an older cache,
+    /// whose entries are replayed once more.
+    #[serde(default)]
+    record_version: u32,
+}
+
+impl Entry {
+    fn current(&self) -> bool {
+        self.record_version >= RECORD_VERSION
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -186,7 +237,7 @@ pub(crate) struct DepthSignatures {
     saved: Option<Instant>,
     saving: Option<Task<()>>,
     wanted: VecDeque<(PathBuf, PathBuf)>,
-    task: Option<(PathBuf, Task<Signature>)>,
+    task: Option<(PathBuf, Task<Computed>)>,
     /// Per catalog revision: each stack's and each subject's newest saved
     /// render (folder, log), and the signatures shown for them.
     key: Option<(u64, u64)>,
@@ -194,6 +245,13 @@ pub(crate) struct DepthSignatures {
     subject_run: HashMap<NodeId, (PathBuf, PathBuf)>,
     stacks: HashMap<NodeId, Vec<f32>>,
     subjects: HashMap<NodeId, Vec<f32>>,
+    /// Each subject's stacks (for X1's tallies, by subject).
+    subject_stacks: HashMap<NodeId, Vec<NodeId>>,
+    /// Per subject: the rows that need a look in its stacks' newest saved
+    /// renders, with the stack's name (X1).
+    looks: HashMap<NodeId, Vec<String>>,
+    /// Records the Stack station offered, until their replay (X1).
+    offered: HashMap<PathBuf, RunRecord>,
     /// Replays started (tests and the notes).
     pub computed: u64,
 }
@@ -252,6 +310,23 @@ impl DepthSignatures {
             .iter()
             .filter_map(|(id, run)| Some((*id, value(run)?)))
             .collect();
+        let mut looks: HashMap<NodeId, Vec<String>> = HashMap::new();
+        for (subject, stacks) in &self.subject_stacks {
+            for stack in stacks {
+                if let Some(record) = self
+                    .stack_run
+                    .get(stack)
+                    .and_then(|run| self.record(&run.0))
+                {
+                    looks
+                        .entry(*subject)
+                        .or_default()
+                        .extend(record.looks().map(|row| row.title.clone()));
+                }
+            }
+        }
+        looks.retain(|_, titles| !titles.is_empty());
+        self.looks = looks;
     }
 
     fn index(&mut self, catalog: &Catalog) {
@@ -289,14 +364,16 @@ impl DepthSignatures {
         }
         self.stack_run.clear();
         self.subject_run.clear();
+        self.subject_stacks.clear();
         let mut subject_created: HashMap<NodeId, u64> = HashMap::new();
         for (stack, (created, directory, log)) in newest {
-            if let Some(subject) = subject_of(stack)
-                && subject_created.get(&subject).is_none_or(|&c| created >= c)
-            {
-                subject_created.insert(subject, created);
-                self.subject_run
-                    .insert(subject, (directory.clone(), log.clone()));
+            if let Some(subject) = subject_of(stack) {
+                self.subject_stacks.entry(subject).or_default().push(stack);
+                if subject_created.get(&subject).is_none_or(|&c| created >= c) {
+                    subject_created.insert(subject, created);
+                    self.subject_run
+                        .insert(subject, (directory.clone(), log.clone()));
+                }
             }
             self.stack_run.insert(stack, (directory, log));
         }
@@ -307,6 +384,35 @@ impl DepthSignatures {
     }
     pub(crate) fn subjects(&self) -> &HashMap<NodeId, Vec<f32>> {
         &self.subjects
+    }
+    /// A render's record (X1), when computed or offered.
+    pub(crate) fn record(&self, directory: &Path) -> Option<&RunRecord> {
+        match self.entries.get(directory).filter(|entry| entry.current()) {
+            Some(entry) => entry.record.as_ref(),
+            None => self.offered.get(directory),
+        }
+    }
+    /// Per subject, the titles of the rows that need a look in its stacks'
+    /// newest saved renders (X1). O(1).
+    pub(crate) fn looks(&self) -> &HashMap<NodeId, Vec<String>> {
+        &self.looks
+    }
+    /// Bumped whenever a signature or record is added (the rig log rejoins).
+    pub(crate) fn revision(&self) -> u64 {
+        self.revision
+    }
+    /// Ask for one render's record (a subject page's render row, Export).
+    pub(crate) fn want_run(&mut self, directory: &Path, log: &Path) {
+        self.want((directory.to_path_buf(), log.to_path_buf()));
+    }
+    /// The Stack station's record of the render it shows, kept in memory
+    /// until a replay computes the entry (which keeps both). No work here.
+    pub(crate) fn offer(&mut self, directory: &Path, record: RunRecord) {
+        if self.entries.get(directory).is_some_and(Entry::current) {
+            return;
+        }
+        self.offered.insert(directory.to_path_buf(), record);
+        self.revision += 1;
     }
 
     /// Ask for the signatures of rows on screen. O(rows).
@@ -322,10 +428,17 @@ impl DepthSignatures {
             if let Some(run) = self.subject_run.get(&id).cloned() {
                 self.want(run);
             }
+            // X1: the card's tally covers every stack's newest render.
+            let stacks = self.subject_stacks.get(&id).cloned().unwrap_or_default();
+            for stack in stacks {
+                if let Some(run) = self.stack_run.get(&stack).cloned() {
+                    self.want(run);
+                }
+            }
         }
     }
     fn want(&mut self, run: (PathBuf, PathBuf)) {
-        if self.entries.contains_key(&run.0)
+        if self.entries.get(&run.0).is_some_and(Entry::current)
             || self.task.as_ref().is_some_and(|(d, _)| *d == run.0)
             || self.wanted.iter().any(|(d, _)| *d == run.0)
         {
@@ -358,8 +471,8 @@ impl DepthSignatures {
                     let (directory, _) = self.task.take().unwrap();
                     // A failed read (a moved or deleted run) shows nothing
                     // and is not retried this session.
-                    let signature = result.unwrap_or_default();
-                    self.insert(directory, signature, unix);
+                    let (signature, record) = result.unwrap_or_default();
+                    self.insert(directory, signature, record, unix);
                     changed = true;
                 }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => self.task = None,
@@ -378,7 +491,7 @@ impl DepthSignatures {
             self.computed += 1;
             let folder = directory.clone();
             let task = jobs::spawn_task("strehl-depth-signature", move |cancelled| {
-                compute(&folder, &log, &cancelled)
+                compute_with_record(&folder, &log, &cancelled)
             });
             self.task = Some((directory, task));
         }
@@ -390,12 +503,20 @@ impl DepthSignatures {
         }
         changed
     }
-    fn insert(&mut self, directory: PathBuf, signature: Signature, unix: u64) {
+    fn insert(
+        &mut self,
+        directory: PathBuf,
+        signature: Signature,
+        record: Option<RunRecord>,
+        unix: u64,
+    ) {
         self.entries.insert(
             directory,
             Entry {
                 signature,
                 computed: unix,
+                record,
+                record_version: RECORD_VERSION,
             },
         );
         if self.entries.len() > MAX_ENTRIES

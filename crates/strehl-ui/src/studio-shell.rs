@@ -242,6 +242,7 @@ impl StrehlApp {
         if route == LaunchRoute::Subject {
             return self.library_launch_subject(subject);
         }
+        self.rig_log.open = route == LaunchRoute::RigLog;
         self.navigate(route.route(self.active_stack, self.result.clone()));
     }
     /// The top bar's rig reads the capture client four times a second; a

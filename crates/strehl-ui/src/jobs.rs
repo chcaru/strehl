@@ -984,6 +984,15 @@ pub(crate) fn render_command(
         command.arg(format!("--detail={}", request.settings.detail.cli_name()));
     }
     configure_render_environment(&mut command, request, std::env::vars_os());
+    // X15: the records "This region" reads, beside the photograph: the depth
+    // map the restoration measures anyway, and one line per highlight plane.
+    // Neither changes a pixel (survey 2, X15; timed in
+    // experiments/night-2026-12-07/desktop.md).
+    command.env(crate::region_provenance::DEPTH_MAP_ENV, "on");
+    command.env(
+        crate::region_provenance::HIGHLIGHT_REPORT_ENV,
+        crate::region_provenance::highlight_report_path(directory),
+    );
     // The specular-subject switches, named either way so the choice never
     // rests on the engine's default (an engine without them ignores them).
     let s = &request.settings;

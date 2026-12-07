@@ -283,6 +283,9 @@ pub(crate) struct ExportView<'a> {
     pub view_bundle: Option<bool>,
     /// What "Copyright and description" writes.
     pub words: Words<'a>,
+    /// The checks kept with the render this photograph came from (X1): its
+    /// name ("Render 3 of Weevil") and record.
+    pub checks: Option<(&'a str, &'a crate::run_record::RunRecord)>,
 }
 
 /// The text "Copyright and description" writes: the owner's artist and
@@ -347,6 +350,8 @@ pub(crate) enum ExportIntent {
     /// Artist or copyright (into Preferences) or this photograph's
     /// description (into the catalog), as typed.
     SetWords(WordsField, String),
+    /// The render's checks, in the Stack station (X1).
+    ShowChecks,
 }
 
 /// Sharpening choices "for the size". `Screen` is the conservative default
@@ -398,6 +403,9 @@ pub(crate) fn inspector_body(
             ui.spacing_mut().item_spacing.y = 8.0;
             if let Some(feedback) = view.feedback {
                 feedback_line(ui, view.palette, feedback, &mut intents);
+            }
+            if let Some((render, record)) = view.checks {
+                checks_line(ui, view.palette, render, record, &mut intents);
             }
             presets_list(ui, panel, view, &mut intents);
             if let Some(preset) = panel
@@ -525,6 +533,32 @@ fn feedback_line(
         Some(0) if feedback.folder => intents.push(ExportIntent::OpenFolder),
         Some(_) => intents.push(ExportIntent::DismissFeedback),
         None => {}
+    }
+}
+
+/// X1: what the render's checks said, before its photograph leaves: the
+/// rows that need a look, by name, or that every marked check was fine.
+fn checks_line(
+    ui: &mut Ui,
+    pal: &StudioPalette,
+    render: &str,
+    record: &crate::run_record::RunRecord,
+    intents: &mut Vec<ExportIntent>,
+) {
+    let Some(tally) = record.tally() else {
+        return;
+    };
+    let looks: Vec<&str> = record.looks().map(|row| row.title.as_str()).collect();
+    let (kind, text) = if looks.is_empty() {
+        (Mark::Ok, format!("{render}: {tally}"))
+    } else {
+        (
+            Mark::Warn,
+            format!("{render}: {tally} ({})", looks.join(", ").to_lowercase()),
+        )
+    };
+    if style::notice_line(ui, pal, kind, &text, &["Show the checks"]).is_some() {
+        intents.push(ExportIntent::ShowChecks);
     }
 }
 

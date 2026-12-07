@@ -233,6 +233,7 @@ fn the_inspector_shows_the_batch_button_and_ticks_presets() {
                     .frame(egui::Frame::NONE)
                     .show(ctx, |ui| {
                         let view = ExportView {
+                            checks: None,
                             palette: &palette,
                             library: &lib,
                             name: &lib.template,
@@ -326,6 +327,7 @@ fn the_strip_says_when_the_view_shows_a_smaller_files_pixels() {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     ui.horizontal(|ui| {
                         let view = ExportView {
+                            checks: None,
                             palette: &palette,
                             library: &lib,
                             name: &lib.template,

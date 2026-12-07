@@ -201,6 +201,7 @@ impl Harness {
                     intent = station.show(
                         ui,
                         LibraryInputs {
+                            looks: None,
                             catalog,
                             revision: catalog.generation(),
                             previews,
@@ -739,11 +740,12 @@ fn list_rows_draw_each_subjects_signature_and_right_click_stacks_what_is_left() 
             .count()
     };
     assert_eq!(bars(&output), 3);
-    // The grid's cards keep the mockup: no signatures there.
+    // The grid's cards keep the mockup: no signatures there. They still
+    // name the cards on screen, whose kept checks they show (X1).
     harness.station.view = LibraryView::Grid;
     let (output, _) = harness.frame(&catalog, vec![]);
     assert_eq!(bars(&output), 0);
-    assert!(harness.station.painted_rows().is_empty());
+    assert!(!harness.station.painted_rows().is_empty());
     // Subject 008 has a stack never stacked: right-click offers it.
     for stacking in [false, true] {
         harness.stacking = stacking;
@@ -827,6 +829,7 @@ fn offscreen_list_rows_with_signatures() {
         station.show(
             ui,
             LibraryInputs {
+                looks: None,
                 catalog: &catalog,
                 revision: catalog.generation(),
                 previews: &mut previews,

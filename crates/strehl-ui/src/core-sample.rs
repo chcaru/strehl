@@ -130,6 +130,9 @@ pub(crate) struct CoreResponse {
     pub action: Option<CoreAction>,
     /// The popover's screen rect; a click inside it is not a new pin.
     pub popover: Option<Rect>,
+    /// The detail size's words and the summary sentence (X15's merge row).
+    pub size: String,
+    pub sentence: String,
 }
 
 /// Where a profile stays at or above a fraction of its peak (zero-based,
@@ -260,6 +263,10 @@ impl CoreSample {
     pub(crate) fn pinned(&self) -> bool {
         self.pinned.is_some()
     }
+    /// The pinned centre in aperture UV.
+    pub(crate) fn pinned_at(&self) -> Option<Pos2> {
+        self.pinned
+    }
     /// Pin the sample at a clicked screen point on the photograph.
     pub(crate) fn pin(&mut self, at: Pos2, image: Rect, aperture: Rect) {
         if image.contains(at) && image.is_positive() {
@@ -349,6 +356,8 @@ impl CoreSample {
         let size = size_label(input.level, input.geometry);
         let fallback = self.probe.fallback_fraction(input.level);
         let words = sentence(&self.profile.values, self.profile.observed, &size, fallback);
+        response.size = size.clone();
+        response.sentence = words.clone();
         let words = ctx
             .fonts_mut(|fonts| fonts.layout(words, FontId::proportional(13.0), palette.ink, inner));
         let caution = ctx.fonts_mut(|fonts| {

@@ -56,8 +56,12 @@ impl Lens {
 pub(crate) enum StationTab {
     #[default]
     Checks,
+    /// The capture's events (X8).
+    Capture,
     Recipe,
     Renders,
+    /// Why the pinned region looks as it does (X15); shown while pinned.
+    Region,
 }
 
 /// The station's state, one field on `StrehlApp`.
@@ -68,7 +72,7 @@ pub(crate) struct StackStation {
     pub(crate) lens: PlaneLens,
     pub(crate) view: PlaneLensView,
     pub(crate) mode: Lens,
-    tab: StationTab,
+    pub(crate) tab: StationTab,
     seen_tab: Option<StackTab>,
     /// The photograph's UV window (Fit is the whole frame).
     pub(crate) aperture: Rect,
@@ -81,13 +85,17 @@ pub(crate) struct StackStation {
     pub(crate) develop_rail: DepthRail,
     /// The core sample's last answer: its peak heads the rail, and a click
     /// inside its pinned popover is not a new pin.
-    last_core: crate::core_sample::CoreResponse,
+    pub(crate) last_core: crate::core_sample::CoreResponse,
     /// Develop's compact rail: pooled columns per series and width.
     develop_columns: Option<DevelopColumns>,
     develop_anchor: Option<usize>,
     applied_inspection: Option<(Option<usize>, Option<usize>)>,
     /// The next render folds on the CPU (X2: "Render again on the CPU").
     pub(crate) cpu_fold_next: bool,
+    /// The capture's journal behind this stack (X8).
+    pub(crate) capture: super::station_stack_capture::CaptureEvents,
+    /// The pinned region's provenance (X15).
+    pub(crate) region: super::station_stack_region::RegionTab,
 }
 impl Default for StackStation {
     fn default() -> Self {
@@ -111,6 +119,8 @@ impl Default for StackStation {
             develop_anchor: None,
             applied_inspection: None,
             cpu_fold_next: false,
+            capture: Default::default(),
+            region: Default::default(),
         }
     }
 }
@@ -153,11 +163,18 @@ impl StrehlApp {
             .cloned()
     }
 
-    fn stack_planes(&self) -> usize {
+    pub(super) fn stack_planes(&self) -> usize {
         self.progress
             .frames_total
             .or_else(|| self.stack.as_ref().map(|stack| stack.frames.len()))
             .unwrap_or(0)
+    }
+
+    /// X1: this render's record for the Library. Built on the default detail
+    /// size's rail, as a replay builds it, whichever size the station shows;
+    /// once per render.
+    pub(super) fn stack_record(&self) -> crate::run_record::RunRecord {
+        crate::depth_signature::summarise(&self.progress).1
     }
 
     fn stack_room(&self) -> Room {
@@ -310,11 +327,43 @@ impl StrehlApp {
             if self.stack_station.lens.holding() {
                 rule(ui, &t);
                 w::key_cap(ui, "Esc");
-                ui.label(
-                    egui::RichText::new("Holding a plane")
-                        .size(scale::SECONDARY)
-                        .color(t.ink),
+                // X8: the held plane's capture events beside it.
+                let plane = self.stack_station.lens.shown().map(|p| p + 1);
+                let events = plane
+                    .map(|p| self.stack_plane_events(p))
+                    .unwrap_or_default();
+                let label = match (plane, events.len()) {
+                    (Some(p), 0) => format!("Holding plane {p}"),
+                    (Some(p), n) => format!(
+                        "Holding plane {p} \u{b7} {}",
+                        crate::run_events::plural(n, "capture event", "capture events")
+                    ),
+                    (None, _) => "Holding a plane".to_owned(),
+                };
+                let response = ui.label(
+                    egui::RichText::new(label).size(scale::SECONDARY).color(
+                        if events
+                            .iter()
+                            .any(|e| e.weight == crate::run_events::Weight::Look)
+                        {
+                            t.warn
+                        } else {
+                            t.ink
+                        },
+                    ),
                 );
+                if !events.is_empty() {
+                    response.on_hover_ui(|ui| {
+                        ui.set_max_width(380.0);
+                        for event in &events {
+                            ui.label(
+                                egui::RichText::new(&event.text)
+                                    .size(scale::SECONDARY)
+                                    .color(t.ink),
+                            );
+                        }
+                    });
+                }
             }
         });
         true
@@ -742,6 +791,9 @@ impl StrehlApp {
             CorePalette::from_tokens(&t),
         );
         station.last_core = core.clone();
+        // X15: the pinned region's own words, kept while the pointer shows
+        // another region live.
+        station.region.note_shown(&core, station.core.pinned_at());
         let key = station
             .core
             .rail_key(level)
@@ -1014,6 +1066,10 @@ impl StrehlApp {
             return false;
         }
         self.sync_stack_tab();
+        self.stack_capture_tick(ui.ctx());
+        self.stack_region_tick(ui.ctx());
+        let capture_looks = self.stack_capture_looks();
+        let badge_capture = (capture_looks > 0).then(|| capture_looks.to_string());
         let checks = self.stack_checks();
         let looks = checks
             .iter()
@@ -1024,7 +1080,9 @@ impl StrehlApp {
             .and_then(|id| self.catalog.node(id))
             .map_or(0, |node| node.revisions.len());
         let badge_checks = (looks > 0).then(|| looks.to_string());
-        let renders_label = if renders > 0 {
+        // While pinned the Why tab joins the row; the count makes room.
+        let pinned = self.stack_station.core.pinned();
+        let renders_label = if renders > 0 && !pinned {
             format!("Renders \u{b7} {renders}")
         } else {
             "Renders".into()
@@ -1035,9 +1093,18 @@ impl StrehlApp {
                 "Checks".to_owned(),
                 badge_checks.as_deref(),
             ),
+            (
+                StationTab::Capture,
+                "Capture".to_owned(),
+                badge_capture.as_deref(),
+            ),
             (StationTab::Recipe, "Recipe".to_owned(), None),
             (StationTab::Renders, renders_label, None),
+            (StationTab::Region, "Why".to_owned(), None),
         ] {
+            if tab == StationTab::Region && !pinned {
+                continue;
+            }
             let selected = self.stack_station.tab == tab;
             if w::tab(ui, &label, selected, badge).clicked() && !selected {
                 self.set_stack_tab(tab);
@@ -1059,11 +1126,13 @@ impl StrehlApp {
         self.stack_station.seen_tab = Some(tab);
     }
 
-    fn set_stack_tab(&mut self, tab: StationTab) {
+    pub(super) fn set_stack_tab(&mut self, tab: StationTab) {
         self.stack_station.tab = tab;
         let route = match tab {
             StationTab::Recipe => StackTab::Adjust,
-            StationTab::Checks | StationTab::Renders => StackTab::Review,
+            StationTab::Checks | StationTab::Capture | StationTab::Renders | StationTab::Region => {
+                StackTab::Review
+            }
         };
         self.shell.navigator.set_stack_tab(route);
         self.stack_station.seen_tab = Some(route);
@@ -1077,6 +1146,8 @@ impl StrehlApp {
         }
         match self.stack_station.tab {
             StationTab::Checks => self.stack_checks_body(ui),
+            StationTab::Capture => self.stack_capture_body(ui),
+            StationTab::Region => self.stack_region_body(ui),
             StationTab::Recipe => return false,
             StationTab::Renders => self.stack_renders_body(ui),
         }
@@ -1241,156 +1312,14 @@ impl StrehlApp {
 
     /// Checks from what the engine reported. Marks only where the threshold
     /// is a fact (refused frames); the others show their fact (spec D4).
+    /// The rows are `run_record::checks_of`, which the Library's stored
+    /// record of a render uses too (X1).
     pub(crate) fn stack_checks(&self) -> Vec<StackCheck> {
-        let p = &self.progress;
-        let planes = self.stack_planes();
-        let mut checks = Vec::new();
-        if let Some(note) = p.withheld_note() {
-            // X56: a fact, so the rows below that read "not reported" have
-            // their reason.
-            checks.push(StackCheck {
-                title: "Activity",
-                fact: note,
-                mark: None,
-            });
-        }
-        let placed = p.placed.or(p.frames_accepted);
-        let refused = p.refused.unwrap_or(0);
-        checks.push(StackCheck {
-            title: "Every plane read and placed",
-            fact: match placed {
-                Some(placed) => format!(
-                    "{placed} of {planes} \u{b7} {}",
-                    if refused == 0 {
-                        "none refused".into()
-                    } else {
-                        format!("{refused} refused")
-                    }
-                ),
-                None => "Not reported for this render".into(),
-            },
-            mark: placed.map(|_| {
-                if refused == 0 {
-                    w::Mark::Fine
-                } else {
-                    w::Mark::Look
-                }
-            }),
-        });
-        if let Some(groups) = p.four_shot_groups {
-            checks.push(four_shot_check(groups, &p.demoted, &p.rebuilt));
-        }
-        checks.push(alignment_check(
-            p.alignment.as_deref(),
-            p.alignment_error.as_deref(),
-        ));
-        if let Some(census) = &p.alignment_census {
-            // Which map the census chose is the engine's decision, not a
-            // threshold: shown without a mark.
-            checks.push(StackCheck {
-                title: "In-focus alignment",
-                fact: census.fact(),
-                mark: None,
-            });
-        }
-        if let Some(restore) = &p.optical_restore {
-            checks.push(StackCheck {
-                title: "Optical restoration",
-                fact: match &p.restore_tiles {
-                    Some(tiles) => format!("{} \u{b7} {}", restore.fact(), tiles.fact()),
-                    None => restore.fact(),
-                },
-                // Whether the stack measured its own cutoff is a fact: a
-                // stand-in fit or no restoration is marked for a look.
-                mark: Some(match restore {
-                    crate::pipeline::OpticalRestore::Measured { .. }
-                    | crate::pipeline::OpticalRestore::Given { .. } => w::Mark::Fine,
-                    _ => w::Mark::Look,
-                }),
-            });
-        }
-        if let Some(h) = &p.highlights {
-            // A capture must never spend its highlight frames silently.
-            checks.push(StackCheck {
-                title: "Highlight groups",
-                fact: h.fact(),
-                mark: Some(if h.complete() {
-                    w::Mark::Fine
-                } else {
-                    w::Mark::Look
-                }),
-            });
-        }
-        if let Some(knee) = &p.gamut_knee {
-            checks.push(StackCheck {
-                title: "Colour outside sRGB",
-                fact: knee.fact(),
-                mark: None,
-            });
-        }
-        if let Some((applied, fact)) = &p.fringe {
-            checks.push(StackCheck {
-                title: "Colour fringe refinement",
-                fact: fact.clone(),
-                mark: Some(if *applied {
-                    w::Mark::Fine
-                } else {
-                    w::Mark::Look
-                }),
-            });
-        }
-        if let Some(plan) = p.coverage_plan {
-            checks.push(coverage_check(plan));
-        }
-        let brackets = self.stack_station.rail.brackets();
-        let ends: Vec<String> = brackets
-            .iter()
-            .filter(|run| run.start == 0 || run.end == planes)
-            .map(|run| format!("{}\u{2013}{}", run.start + 1, run.end))
-            .collect();
-        checks.push(StackCheck {
-            title: "Empty planes at the ends",
-            fact: if ends.is_empty() {
-                "No run of near-empty planes at either end".into()
-            } else {
-                format!(
-                    "Planes {} keep almost no subject detail (display threshold, not validated)",
-                    ends.join(" and ")
-                )
-            },
-            mark: None,
-        });
-        let first = (0..planes).find(|&plane| {
-            self.stack_station.rail.share(plane).is_some_and(|share| {
-                share > self.stack_station.rail.peak() * crate::depth_rail::NO_DETAIL_FRACTION
-            })
-        });
-        let last = (0..planes).rev().find(|&plane| {
-            self.stack_station.rail.share(plane).is_some_and(|share| {
-                share > self.stack_station.rail.peak() * crate::depth_rail::NO_DETAIL_FRACTION
-            })
-        });
-        checks.push(StackCheck {
-            title: "Range covers the subject",
-            fact: match (first, last) {
-                (Some(a), Some(b)) => {
-                    format!("Detail begins at plane {} and ends at {}", a + 1, b + 1)
-                }
-                _ => "No recorded detail to place".into(),
-            },
-            mark: None,
-        });
-        checks.push(StackCheck {
-            title: "Soft spots",
-            fact: "Not measured for this render".into(),
-            mark: None,
-        });
-        checks.push(StackCheck {
-            title: "Light steady",
-            fact: "Not measured (four-shot gains only)".into(),
-            mark: None,
-        });
-        checks
+        crate::run_record::checks_of(
+            &self.progress,
+            self.stack_planes(),
+            &self.stack_station.rail,
+        )
     }
 
     fn stack_renders_body(&mut self, ui: &mut egui::Ui) {
@@ -1492,190 +1421,9 @@ impl StrehlApp {
     }
 }
 
-pub(crate) struct StackCheck {
-    title: &'static str,
-    fact: String,
-    mark: Option<w::Mark>,
-}
-
-impl StackCheck {
-    /// The row as the agent interface reports it (Q40): the same words and
-    /// mark the Checks tab draws, from the live or the replayed render log.
-    pub(crate) fn public(&self) -> serde_json::Value {
-        serde_json::json!({
-            "title": self.title,
-            "fact": self.fact,
-            "mark": match &self.mark {
-                Some(w::Mark::Fine) => "fine",
-                Some(w::Mark::Look) => "look",
-                Some(w::Mark::Failed) => "failed",
-                Some(_) => "not_yet",
-                None => "fact",
-            },
-        })
-    }
-}
-
-/// The engine's own line between a precise alignment solve and one to
-/// distrust: `align` says "above T_usable of 4.0 px … not a precise solve"
-/// (`strehl-cli/src/align_cmd.rs`), and the render log printed only the
-/// number (Q2, U23: 6.5 plane px on the 2026-11-26 dragonfly showed "all
-/// placed").
-pub(crate) const ALIGNMENT_USABLE_PX: f64 = 4.0;
-
-/// The alignment row: the solve's line, and its held-out corner error
-/// marked against [`ALIGNMENT_USABLE_PX`] when measured.
-pub(crate) fn alignment_check(alignment: Option<&str>, held_out: Option<&str>) -> StackCheck {
-    let error = held_out.and_then(|v| {
-        v.split_whitespace()
-            .next()
-            .and_then(|n| n.parse::<f64>().ok())
-    });
-    let not_measured = held_out.is_some_and(|v| v.trim_start().starts_with("NOT MEASURED"));
-    let mut fact = alignment
-        .map(str::to_owned)
-        .unwrap_or_else(|| "Not reported for this render".into());
-    match (error, not_measured) {
-        (Some(e), _) => fact.push_str(&format!(
-            " \u{b7} held-out error {e:.1} plane px{}",
-            if e > ALIGNMENT_USABLE_PX {
-                format!(", above the engine's {ALIGNMENT_USABLE_PX:.0} px line for a precise solve")
-            } else {
-                String::new()
-            }
-        )),
-        (None, true) => fact.push_str(" \u{b7} held-out error not measured"),
-        _ => {}
-    }
-    StackCheck {
-        title: "Alignment",
-        fact,
-        mark: error.map(|e| {
-            if e > ALIGNMENT_USABLE_PX {
-                w::Mark::Look
-            } else {
-                w::Mark::Fine
-            }
-        }),
-    }
-}
-
-/// The field-of-view row (Q40): whether every frame reaches every pixel,
-/// and the engine's warning when the render may be black where none does.
-pub(crate) fn coverage_check(plan: crate::pipeline::CoveragePlan) -> StackCheck {
-    use crate::pipeline::CoveragePlan as C;
-    let (fact, mark) = match plan {
-        C::Whole => ("Every frame covers the whole picture".into(), w::Mark::Fine),
-        C::Scaled(k) => (
-            format!(
-                "Field of view scaled to {k:.4} so every frame covers every pixel ({:.1} % of the width dropped)",
-                100.0 * (1.0 - k)
-            ),
-            w::Mark::Fine,
-        ),
-        C::Cropped {
-            width,
-            height,
-            grid_width,
-            grid_height,
-            ..
-        } => (
-            format!(
-                "Cropped to the {width} \u{d7} {height} every frame covers, of {grid_width} \u{d7} {grid_height}"
-            ),
-            w::Mark::Fine,
-        ),
-        C::Uncovered => (
-            "No fully covered field of view fitted: parts of the picture may be black where no frame reaches".into(),
-            w::Mark::Look,
-        ),
-    };
-    StackCheck {
-        title: "Field of view",
-        fact,
-        mark: Some(mark),
-    }
-}
-
-/// The four-shot row (Q29): planes assembled from four shots, and those
-/// stacked from their first member alone, each named with the engine's
-/// reason (X60): the first three, then a count by kind.
-pub(crate) fn four_shot_check(
-    groups: usize,
-    demoted: &std::collections::BTreeMap<usize, String>,
-    rebuilt: &std::collections::BTreeSet<usize>,
-) -> StackCheck {
-    /// Planes named with their reason before the rest are counted.
-    const NAMED: usize = 3;
-    // A refused plane rebuilt from where its shots landed (N11) keeps its
-    // four shots' light.
-    let single: Vec<(usize, &String)> = demoted
-        .iter()
-        .filter(|(f, _)| !rebuilt.contains(f))
-        .map(|(f, why)| (*f, why))
-        .collect();
-    let remade = demoted.keys().filter(|f| rebuilt.contains(f)).count();
-    let one = single.len().min(groups);
-    let mut fact = format!("{} of {groups} planes from four shots", groups - one);
-    if remade > 0 {
-        fact.push_str(&format!(
-            " \u{b7} {remade} of them rebuilt from where their shots landed"
-        ));
-    }
-    if one > 0 {
-        // The engine's frame index is zero-based; planes are numbered as
-        // the rail numbers them, from 1.
-        let named: Vec<String> = single
-            .iter()
-            .take(NAMED)
-            .map(|(frame, why)| format!("plane {} from one shot: {why}", frame + 1))
-            .collect();
-        fact.push_str(&format!(" \u{b7} {}", named.join("; ")));
-        let rest = &single[NAMED.min(single.len())..];
-        if !rest.is_empty() {
-            let (mut slipped, mut local, mut other) = (0, 0, 0);
-            for (_, why) in rest {
-                if why.contains("slipped by a whole photosite") {
-                    slipped += 1;
-                } else if why.contains("disagree locally") {
-                    local += 1;
-                } else {
-                    other += 1;
-                }
-            }
-            let kinds: Vec<String> = [
-                (local, "where the members disagreed locally"),
-                (slipped, "where a shot slipped a whole photosite"),
-                (
-                    other,
-                    if other == 1 {
-                        "for another reason"
-                    } else {
-                        "for other reasons"
-                    },
-                ),
-            ]
-            .into_iter()
-            .filter(|(n, _)| *n > 0)
-            .map(|(n, why)| format!("{n} {why}"))
-            .collect();
-            fact.push_str(&format!(
-                "; {} more from one shot ({})",
-                rest.len(),
-                kinds.join(", ")
-            ));
-        }
-    }
-    StackCheck {
-        title: "Four-shot planes",
-        fact,
-        mark: Some(if one == 0 {
-            w::Mark::Fine
-        } else {
-            w::Mark::Look
-        }),
-    }
-}
+pub(crate) use crate::run_record::StackCheck;
+#[cfg(test)]
+pub(crate) use crate::run_record::{alignment_check, coverage_check, four_shot_check};
 
 impl StackStation {
     pub(crate) fn with_hold(plane: Option<usize>) -> Self {

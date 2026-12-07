@@ -50,6 +50,8 @@ fn columns_for(width: f32) -> usize {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum LibraryIntent {
     OpenSubject(NodeId),
+    /// The rig log page (X17).
+    OpenRigLog,
     OpenStack(NodeId),
     /// A render of a stack, by its run directory.
     OpenRender {
@@ -164,6 +166,9 @@ pub(crate) struct LibraryInputs<'a> {
     pub storage: Option<&'a StorageCard>,
     /// Depth signatures by subject (its newest render), for list rows.
     pub signatures: Option<&'a HashMap<NodeId, Vec<f32>>>,
+    /// Per subject, the checks that need a look in its stacks' newest saved
+    /// renders (X1; `run-record.rs`).
+    pub looks: Option<&'a HashMap<NodeId, Vec<String>>>,
     /// A stack is rendering: stacking more waits in the queue.
     pub stacking: bool,
     /// Files being deleted: (folders done, folders).
@@ -538,6 +543,11 @@ pub(crate) struct LibraryStats {
 }
 
 type ListKey = (ModelKey, LibraryFilter, String, LibrarySort, Option<NodeId>);
+/// Per card: its depth signature and the check words shown on it.
+type CardFacts<'a> = (
+    Option<&'a HashMap<NodeId, Vec<f32>>>,
+    Option<&'a HashMap<NodeId, Vec<String>>>,
+);
 
 #[derive(Default)]
 pub(crate) struct LibraryStation {
@@ -704,6 +714,7 @@ impl LibraryStation {
             rig,
             storage,
             signatures,
+            looks,
             stacking,
             deleting,
         } = inputs;
@@ -761,7 +772,7 @@ impl LibraryStation {
             palette,
             rig,
             (now, stacking),
-            signatures,
+            (signatures, looks),
         );
         let flags = menu::SubjectFlags {
             stacking,
@@ -1009,6 +1020,21 @@ impl LibraryStation {
         .clicked()
         {
             chosen = Some(LibraryFilter::OnRig);
+        }
+        // X17: the rig's measurements across stacks.
+        if row(
+            ui,
+            &mut y,
+            "rig-log",
+            Lead::Glyph(Glyph::List),
+            "Rig log",
+            None,
+            false,
+            false,
+        )
+        .clicked()
+        {
+            intent = Some(LibraryIntent::OpenRigLog);
         }
         y += 14.0;
         caption(y, "Needs you");
@@ -1402,7 +1428,7 @@ impl LibraryStation {
         palette: &LibraryPalette,
         rig: Option<&RigCapture>,
         (now, stacking): (u64, bool),
-        signatures: Option<&HashMap<NodeId, Vec<f32>>>,
+        (signatures, looks): CardFacts<'_>,
     ) -> Option<CardAction> {
         self.painted.clear();
         self.first_card = None;
@@ -1483,9 +1509,15 @@ impl LibraryStation {
                                 marked: marked.contains(card.id),
                                 now,
                                 stacking,
+                                looks: looks.and_then(|l| l.get(&card.id)).map_or(0, Vec::len),
                             };
                             if first_card.is_none() {
                                 *first_card = Some((card.id, rect));
+                            }
+                            // X1: a card on screen asks for its stacks' kept
+                            // checks (one replay each, when idle, cached).
+                            if view == LibraryView::Grid {
+                                painted_rows.push(card.id);
                             }
                             let found = match view {
                                 LibraryView::Grid => paint_card(
@@ -1975,6 +2007,8 @@ struct CardState {
     now: u64,
     /// A stack is rendering (the menu says "Stack next").
     stacking: bool,
+    /// Checks that need a look in its stacks' newest renders (X1).
+    looks: usize,
 }
 
 /// A card's or row's pointer input: a click with its modifiers, the context
@@ -2076,6 +2110,16 @@ fn card_badge(card: &SubjectCard, state: CardState) -> Option<(Option<Mark>, Str
         Some((
             Some(Mark::Warn),
             format!("{} to check", card.summary.to_check),
+            false,
+        ))
+    } else if state.looks > 0 {
+        // X1: the newest renders' checks, kept with them.
+        Some((
+            Some(Mark::Warn),
+            format!(
+                "{} a look",
+                paint::plural(state.looks, "check needs", "checks need")
+            ),
             false,
         ))
     } else if card.summary.to_stack > 0 && card.summary.stacks > 0 {
