@@ -167,7 +167,35 @@ is two planes in four stacks.
   census able to score the frames it moves, is the form to try if a capture is ever run cold. The
   green scarab shows that eight retakes of 24 to 330 tiles are not enough to fit even a rate.
 
-## Rig results
+## Rig results: the IDLE arm (read 03:52 from `C:\strehl-scratch\night\shared\rig-results.json`)
 
-`C:\strehl-scratch\night\shared\rig-results.json` had not landed when this record was written. See
-the addendum below if it has.
+The rig lane's IDLE arm ran on the unmoved butterfly: camera plugged in from cold, connected, live
+view at about 6 fps, nothing captured but the probes, 40 minutes. Its fits (MEASURED by the rig
+lane; full-frame photosites, t in minutes since the plug went on):
+
+- **The fast walk.** ty = -4.97 + 8.33 exp(-t / 1.96), residual 0.28. Merely being on walks the
+  picture as far as capturing does (section 3.1: about 7 photosites), and faster (tau 2 min
+  against 5.5 to 6). By 7 minutes it is over: -5.09, -5.15, -5.15 at 7, 10 and 13 minutes, then a
+  creep back of about 1 photosite over the next 27 minutes.
+- **The slow drift across.** tx = -2.78 + 2.71 exp(-t / 26), residual 0.13.
+- **Scale and focus.** Scale is about 2.4 ppm/min. Focus creeps 0.35 units/min (from the probes),
+  and the sweeps read 9.1 +- 0.8 units at 22 minutes and 14.4 +- 1.2 at 40.
+
+**What this does to the result above (DERIVED from those fits).** After 10 minutes on, the two walk
+terms together move under 0.08 photosites/min (0.04 plane px/min), falling to about 0.03 plane
+px/min by 30 minutes. At those rates:
+
+- a 36 s retake is under 0.025 plane px off its neighbours;
+- a highlight companion 4 to 8 s from its base group is about 0.005 plane px off at most;
+- the 1.4 ppm of scale over a 36 s retake is 0.004 px at the plane corner.
+
+A warm-up of about ten minutes with the camera merely on is therefore enough to remove the walk the
+law would model. The verdict stands: the time law has nothing left to place in a warm capture, and
+the warm-up is the remedy for a cold one.
+
+The butterfly's own retakes read x -0.137 +- 0.034 plane px/min at 18 to 35 minutes (item 2),
+which is 5 to 10 times the idle law's 0.01 to 0.03 there. Either capturing heats the camera more
+than idling does, which the rig lane's CAPTURING arm measures, or the subject or stage settled
+(UNVERIFIED either way). Neither reading changes the placement verdict: at that rate the
+law helped the butterfly's featureless retakes by 0.02 px on average, and it cannot be checked
+on frames that have no tiles.
