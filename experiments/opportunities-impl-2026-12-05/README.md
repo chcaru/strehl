@@ -772,9 +772,98 @@ render, nothing else running; wall seconds:
 - Under the spec's stop line (5 % of a render pass) on both folds.
 
 **Open.** The glint-foot residual (spec section 8) stays; its limiter costs the main defect.
-Four-plane Bayer stacks share one weight map between their two green sites in the same way
-(UNVERIFIED that it shows; not built). A region-only repair (E4) of a master rendered before
-this default folds its region lifted and the rest not. The desktop is not installed with it.
+Four-plane Bayer stacks share one weight map between their two green sites in the same way:
+it shows, and is built as the green-pair lift (next section). The desktop is not installed with
+it.
+
+Corrected (2026-12-06, later): "a region-only repair (E4) of a master rendered before this
+default folds its region lifted and the rest not" was wrong. A region repair sets
+`region_recipe`, and with it colour carry stays off on a four-shot stack
+(`colour-carry.rs activate_if_requested`: "region repair is on"), so every depth repair, full or
+region-only, folds four planes and the site lift never reaches it. What a region-only repair of a
+four-shot render does mix is older: a four-plane region into a twelve-plane master.
+
+## The green pair: the same fold defect in four-plane merges (2026-12-06)
+
+A four-plane (Bayer) merge folds its two green sites, `(1,0)` and `(0,1)`, under one weight map,
+as the twelve-plane merge folds a colour's four sites, and misses the weights' change across
+their offset in the same way. It reads as a green checker (the two greens offset against each
+other) where the fold hands over across a steep ramp; after the Malvar demosaic it is a maze in
+green and in the red and blue built from it. Four-plane merges are every single-shot stack and
+every four-shot render without colour carry: each depth repair (above), axial colour,
+`STREHL_RESTORE`, temporal energy, `STREHL_CARRY_RGB=off`.
+
+Built as the **green-pair lift**, `STREHL_GREEN_PAIR_LIFT` (`d84c099e7`, switch off): green is
+folded as the pair's mean (slot 1) and half their difference (slot 2), less the part the mean
+predicts, an eighth of the difference of its central differences along x and y (exact for a
+quadratic field: the pair is symmetric about its mean's position), put back from the merged mean
+after the collapse; the input-range hull then clamps the site planes, as for the site lift. Red,
+blue, weights, election and hull bounds do not change. The GPU kernels `site_haar` and
+`site_predict` gained a pair mode. Renders say `green pair lift : on|off (STREHL_GREEN_PAIR_LIFT)`.
+
+**The metric**, `analysis/green-pair.py`: at each green site its value less the mean of its four
+diagonal green neighbours, signed `+` on G1 rows and `-` on G2 rows; an offset `a` reads `a`, any
+quadratic field 0 (control: flat, ramp, 16 %/px falloff, bowl 0.0000; a planted 5 % offset
++0.049). Blind spot as `period2.py`: sharp real edges read in every arm. Greens sit at x + y odd;
+the script's `auto` phase guess chose `even` on stack C and the native stacks (Malvar's green at
+a red or blue site carries that colour's Laplacian), which read nonsense, so `odd` is fixed.
+
+**Tests** (`pyramid-site-lift-tests.rs`, `strehl-gpu/tests/fold.rs`): round trip 1 ulp; the
+one-pass forward equals basis-then-prediction bit for bit; a quadratic field leaves no
+difference (control: 0.1+ without the prediction); known-truth fold, a textured dark frame and a
+glow falling along x, pair offset unclamped / input range, MEASURED: one octave off 0.0104 /
+0.0103, on 0.00007 / 0.0011; four octaves off 0.0173 / 0.0170, on 0.00065 / 0.00068; fine
+detail across a hand-over (period 2.9 px: off 0.0008, on 0.0016-0.0019 of the texture's rms,
+limit 0.003; period 6 px: off 0.0054, on 0.0049-0.0051); placebo (basis only equals off, red and
+blue bit-identical); green view. GPU: four planes lifted, bit-identical to the CPU in the fold,
+two half-stacks and the device finish; writing the WGSL pair prediction as a quarter fails them
+(`4 planes, lift true: num[2] differs`). Byte-freeze passes with the switch unset.
+
+**Real stacks**, release build `d84c099e7`, `analysis/render.py`. Pair offset as a fraction of
+the box's green level, MEASURED:
+
+| Stack A four-plane (`STREHL_CARRY_RGB=off`, restoration off) | off | on | one frame (100) |
+| --- | --- | --- | --- |
+| site 3 dark side (4955, 4590, 4995, 4670) | +4.37 % | +0.08 % | +0.04 % |
+| site 3 near edge (4944, 4590, 4966, 4670) | +1.10 % | -0.20 % | -0.45 % |
+| line site (4836, 2174, 4852, 2186) | -3.26 % | -3.09 % | +1.21 % |
+| dark C (1872, 3488, 1888, 3520) | +36.7 % | +3.7 % | +0.9 % |
+| dark D (5552, 1248, 5568, 1280) | -85.5 % | +0.2 % | +0.2 % |
+| glint A (3856, 1168, 3872, 1184), level 0.0011 | -22.1 % | -41.3 % | -0.2 % |
+| glint B (6000, 3312, 6016, 3328), level 0.03 | -43.6 % | -60.0 % | +0.3 % |
+
+Census, 16 px blocks over 3 / 6 / 12 % of level (`green-pair.py map`), and how the blocks move:
+
+| Stack | off | on | blocks over 6 % cleared (on under 3 %) / new |
+| --- | --- | --- | --- |
+| A four-plane, restoration off | 6212 / 1535 / 284 | 5457 / 1288 / 250 | 186 / 44 |
+| B four-plane (`stack-1796516720085-650`), restoration default | 5554 / 1491 / 334 | 4658 / 1151 / 211 | 253 / 31 |
+| C four-plane (`stack-1796268703331-23913`), restoration default | 24148 / 11919 / 4245 | 15154 / 5339 / 1353 | 4674 / 336 |
+| coffee-bean, native Bayer, 105 frames | 8 / 0 / 0 | 0 / 0 / 0 | 0 / 0 |
+| bee-1-cpl, native Bayer, 299 frames | 400 / 22 / 2 | 8 / 0 / 0 | 21 / 0 |
+
+- What A's census keeps is structure, not the defect: the default twelve-plane render of A
+  (carry on, site lift on; no shared pair) reads 5255 / 1173 / 208 with the same metric; of the
+  1072 blocks over 6 % in both of A's four-plane arms, 951 are over 6 % there too (median on/off
+  0.955), and of the 186 the lift cleared, 185 are under 6 % there. One frame reads 1352 / 186 /
+  25 because it is softer. On C the median on/off over the blocks over 6 % is 0.39; on the bee
+  0.07.
+- CPU and GPU folds, A lift on: 0 samples differ. One frame (`STREHL_ONLY_FRAME=100`) on against
+  off: 0 differ.
+- Crops (`zipper-crops.py`, 6x, white at the frame's p99.5 and at each crop's own): A's dark D
+  and site 3, C's blue-lit scales and the bee beside a highlight show a checker or maze without
+  the lift at a normal white, none with it. Glint A looks alike in both arms (both carry the
+  demosaic's fringe at a blown point). In one persisting block a blown glint shows a dark dot
+  with the lift: the twelve-plane reference has it too (green 0.02 there, on -0.01, off 0.15), so
+  the off arm had smeared real detail.
+- Glint feet read worse, the residual of the site lift's spec section 8, for the same reason.
+
+How each number can be fooled: the census counts real edges in every arm (hence the twelve-plane
+reference); a blurring change would lower it too (hence the line site, -3.26 % against -3.09 %,
+the fine-detail test and the crops).
+
+**Not yet done**: the rule-51 timings and the default. The owner was playing when the proof
+finished (rule 51: no timings then), so the switch stays off until they are measured.
 
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 

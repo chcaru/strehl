@@ -419,7 +419,9 @@ it rather than tune the predictor: the limiter that fixes glint A (`on-mc`, +15.
 main defect.
 
 Not in scope: four-plane Bayer stacks share one weight map between two green sites in the same
-way (UNVERIFIED that it shows); record it as a follow-up, do not build it here.
+way (UNVERIFIED that it shows); record it as a follow-up, do not build it here. (It shows; built
+afterwards as the green-pair lift, `STREHL_GREEN_PAIR_LIFT`: see the record's section "The
+green pair".)
 
 ## 9. Reproducing the measurements
 

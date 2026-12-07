@@ -4,12 +4,13 @@ At each green site s, e(s) = G(s) - mean of its four diagonal green neighbours. 
 reads 0; an offset G1 = f + d, G2 = f reads +d at G1 and -d at G2; curvature reads the same sign
 at both and cancels in pair(s) = sign(s) * e(s), sign +1 on G1 rows and -1 on G2 rows.
 Blind spot (as period2.py): a sharp real edge or thin line reads as structure in every arm.
-Greens sit at x + y odd (the decoder accepts RGGB only); `map` checks that with `phase`: the Malvar
-demosaic keeps each site's own sample, so the measured greens are not a mean of their neighbours.
+Greens sit at x + y odd (the decoder accepts RGGB only).
 
   python green-pair.py control
   python green-pair.py box <tag> x0 y0 x1 y1 [...]     mean pair / level, |8-site-coherent| / level
-  python green-pair.py map <tag> [--block 16]          census of blocks over 3 / 6 / 12 % of level
+  python green-pair.py map <tag> [--block 16] [--phase odd|even|auto]   census over 3 / 6 / 12 % of level
+`auto` (`phase`) is NOT reliable: on the green scarab and two native stacks it chose `even`, because
+Malvar's green at a red or blue site carries that colour's Laplacian; RGGB puts greens at x+y odd.
 """
 import sys
 
@@ -80,7 +81,8 @@ if __name__ == '__main__':
         tag = sys.argv[2]
         blk = int(sys.argv[sys.argv.index('--block') + 1]) if '--block' in sys.argv else 16
         G = p2.load(tag)[..., 1]
-        odd = phase(G[:2048, :2048])
+        want = sys.argv[sys.argv.index('--phase') + 1] if '--phase' in sys.argv else 'odd'
+        odd = phase(G[:2048, :2048]) if want == 'auto' else want == 'odd'
         pm, green = pair(G, (0, 0), odd)
         h, w = G.shape
         hh, ww = h // blk, w // blk
