@@ -46,10 +46,6 @@ SWEEP = list(range(P0 - 40, P0 + 41, 5))
 def camera_up():
     s = state()
     note({'event': 'arm-before', **rigx.brief(s)})
-    if s['power']['manage_stack']:
-        cmd('power_plan', enabled=False)
-        s = wait(lambda a: not a['busy'] and not a['power']['manage_stack'], 60)
-        note({'event': 'manage-power', 'enabled': False})
     t_on = time.time()
     if not (s['power']['camera'] or {}).get('on'):
         cmd('power', device='camera', on=True)
@@ -66,6 +62,10 @@ def camera_up():
         s = wait(lambda a: a['connected'] and not a['busy'], 180)
     s = settled()
     note({'event': 'connected', 'seconds_after_on': round(time.time() - t_on, 1), **rigx.brief(s)})
+    if s['power']['manage_stack']:  # the host takes this only with a camera connected
+        cmd('power_plan', enabled=False)
+        s = wait(lambda a: not a['busy'] and not a['power']['manage_stack'], 60)
+        note({'event': 'manage-power', 'enabled': False})
     rigx.set_aperture(F)
     rigx.set_exposure(ISO, BASE)
     return t_on

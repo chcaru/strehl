@@ -75,3 +75,70 @@ butterfly stack before the rig was touched (VERIFIED; commands below, outputs in
 
 CLI for renders: built in this worktree at 6e5da304a (`cargo build --release --locked -p
 strehl-cli`, 5 m 39 s, NASM from `%LOCALAPPDATA%\bin\NASM`).
+
+## Session log
+
+- 03:00:03 `rig.lock` taken ("rig 2026-12-07 03:00:03").
+- **Thermostat**, read before any change (03:00): `selected_mode 1` (Heat), `target_c 21`,
+  `indoor_c 21`, `equipment_state 0`. Switched `off` at 03:00 ("Verified mode: OFF"; read back
+  `selected_mode 0`, target unchanged 21). To be restored to mode 1 (Heat) at the end.
+- Rig as found (`stack8.py found`, 03:00): camera plug off, lamp off, not connected, managed power
+  ON, plan 22275..23055 step 8 with both marks NOT set (`start_set`/`end_set` false), shots 4,
+  error correction on (2 retakes), f/5.6, 0.5 s, ISO 100, highlight groups 1/20 s with the 1/200 s
+  reaction; last run the owner's f/5.6 stack (sequence 8, 2026-12-06 13:04). The camera had been
+  off about 14 hours: a cold start.
+- First attempt at the idle arm stopped before touching anything: the host refuses `power_plan`
+  without a connected camera (409 "Connect a camera that supports verified standby first"); the
+  scripts now switch managed power off after connecting and back on before the camera goes off.
+- 03:01:11 camera plug on (idle arm); connected 8.1 s later, USB 5000 Mbit/s, the lens woke at
+  23055 (the end of the owner's stack: H10's restore). Managed power off for the session.
+- 03:02-03:42 arm IDLE: 14 probes (1.0 to 40.0 min), 3 sweeps (1.2, 22.2, 40.2 min, 41-42 s each).
+  03:42:11 camera and lamp off (`warm.py off`).
+
+## Arm IDLE: a camera that is only on (MEASURED)
+
+`python rig/warm.py arm idle idle 40 180`, then
+`python rig/warm-analyse.py <series.jsonl> <poll.jsonl> idle warm-idle.json` and
+`python rig/hot.py <series.jsonl> hot.json idle` (scratch `C:\strehl-scratch\night\rig`).
+Registration control on probe 0: planted 150 ppm / 80 µrad / (0.40, -0.25) px read 148.7 / 80.1 /
+(0.397, -0.248).
+
+While idle the host stays connected and pulls live view: the preview counter advanced at a
+median **6.2 frames/s** over 423 idle polls (`poll.py`), so "only on" means the sensor reads out
+continuously, as the camera does on its own screen. The camera plug drew **3.9 W** (quartiles
+3.9 / 3.9 / 3.9) the whole time.
+
+| minutes on | walk down, px | walk across, px | scale, ppm | rot, µrad | residual, px | focus from probe, units | hot sites, DN |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0 | 0 | 0 | 0 | 0 | - | 0.4 | 3.82 |
+| 4.0 | -3.68 | -0.47 | 8.6 | 9 | 0.03 | 1.8 | 4.06 |
+| 7.0 | -5.09 | -0.86 | 23.5 | 33 | 0.05 | 2.8 | 4.29 |
+| 10.0 | -5.15 | -1.21 | 54.0 | 52 | 0.05 | 3.3 | 4.48 |
+| 13.0 | -5.15 | -1.03 | 68.3 | 51 | 0.06 | 4.0 | 4.80 |
+| 16.0 | -5.32 | -1.41 | 59.3 | 64 | 0.07 | 6.5 | 5.03 |
+| 19.0 | -5.09 | -1.33 | 73.3 | 69 | 0.08 | 7.2 | 5.32 |
+| 22.0 | -5.23 | -1.52 | 78.5 | 66 | 0.08 | 7.6 | 5.55 |
+| 25.0 | -4.96 | -1.72 | 81.5 | 73 | 0.10 | 8.7 | 5.76 |
+| 28.0 | -4.66 | -1.74 | 91.8 | 75 | 0.10 | 10.9 | 6.19 |
+| 31.0 | -4.74 | -1.92 | 90.7 | 73 | 0.11 | 12.0 | 5.97 |
+| 34.0 | -4.90 | -2.00 | 85.6 | 65 | 0.12 | 12.2 | 6.24 |
+| 37.0 | -4.86 | -2.22 | 87.6 | 70 | 0.13 | 12.5 | 6.60 |
+| 40.0 | -4.31 | -2.32 | 105.8 | 67 | 0.13 | 13.4 | 6.60 |
+
+- **Walk:** -4.97 + 8.33 exp(-t / 1.96 min) px down (se of tau 0.37 min; residual 0.28 px), then a
+  slow return (+0.9 px from 22 to 40 min); across, a steady -0.05 px/min. The amplitude is the
+  survey's (about 5 px), and it is faster: the survey's capturing camera had tau 5.5 to 6 min.
+- **Focus creep:** the sweeps' whole-curve best focus moved **+9.1 +- 0.8 units by 22 min and
+  +14.4 +- 1.2 by 40 min** (31 paired tiles); the probes' single-frame track agrees (+0.35
+  units/min, residual 0.56). 14 units is almost two of the butterfly's 8-unit planes.
+- **Scale:** +106 ppm by 40 min (102.8 - 116.1 exp(-t / 14.0 min); residual 6.6 ppm), about 7 ppm
+  per unit of creep, near the lens's breathing (the f/5.6 stack's fitted track: 12 ppm/unit):
+  the scale drift is mostly the focus creeping, as the survey argued.
+- **Sensor warmth:** 2482 hot photosites (the ground is small here; sites picked on the mean of all
+  4 s frames, see `hot.py`) read 3.82 DN at 1 min and 6.60 DN at 40 min, still rising (+0.07
+  DN/min); sites 6 px away read -0.24 to +0.11 DN. A factor of 1.73 in dark current is about 5 K
+  (ARGUED, doubling per 6 to 7 K).
+
+So **yes: a camera that is only on warms, walks and creeps.** The walk is done in about 6 minutes;
+the focus creep and the sensor's warming are not done at 40 minutes. (The comparison with a
+capturing camera follows.)

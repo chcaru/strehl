@@ -139,20 +139,22 @@ def restore():
             cmd('error_correction', enabled=bool(f['error_correction']),
                 max_retakes=(f.get('retakes') or {}).get('max', 2))
             idle()
-        if f.get('position') is not None:
-            cmd('focus', target=f['position'])
-            wait(lambda a: not a['busy'] and a.get('position') == f['position'], 90)
+        # found disconnected (position null): the lens is left where the owner's stack ended it, the plan's
+        # end, which is where the host's lens restore (H10) brings it back at the next switch-on
+        target = f['position'] if f.get('position') is not None else p['end']
+        cmd('focus', target=target)
+        wait(lambda a: not a['busy'] and a.get('position') == target, 90)
     s = idle()
+    if s['connected'] and bool(s['power']['manage_stack']) != bool(f['power']['manage_stack']):
+        # the host takes this only with a camera connected, so before the camera goes off
+        cmd('power_plan', enabled=bool(f['power']['manage_stack']))
+        s = wait(lambda a: not a['busy'] and bool(a['power']['manage_stack']) == bool(f['power']['manage_stack']), 60)
     rigx.set_light(bool((f['power']['light'] or {}).get('on')))
     want_cam = bool((f['power']['camera'] or {}).get('on'))
     s = state()
     if bool((s['power']['camera'] or {}).get('on')) != want_cam:
         cmd('power', device='camera', on=want_cam)
         s = wait(lambda a: not a['busy'] and bool((a['power']['camera'] or {}).get('on')) == want_cam, 180)
-    s = idle()
-    if bool(s['power']['manage_stack']) != bool(f['power']['manage_stack']):
-        cmd('power_plan', enabled=bool(f['power']['manage_stack']))
-        s = wait(lambda a: not a['busy'] and bool(a['power']['manage_stack']) == bool(f['power']['manage_stack']), 60)
     s = idle()
     note({'event': 'restore', **rigx.brief(s)})
     check = {'plan': (s['plan'], p), 'f': ((s.get('exposure') or {}).get('f_number'), exposure_found(f)['f_number']),
