@@ -36,6 +36,7 @@ the rig schedule, installs, and this file's lane table.
 | glints | 5.5 E14 (glints as their own layer): premise first on compact-glint subjects, build if it holds | [glints.md](glints.md) |
 | desktop | 5.6 X1, X8, X15, X17 | [desktop.md](desktop.md) |
 | q13 | 4 Q13 (group checks on the device): time first, then build | [q13.md](q13.md) |
+| gs3 | 5.5 continued: E14's premise failed on both subjects (glints lane), but the scarab render draws compact glints at about 1.9x their own-focus area; the specular plan's GS3, a glint layer weighted by the measured surface depth | [gs3.md](gs3.md) |
 | root | 2 option (b): archive the uncompressed RAWs under `D:\personal\macro` losslessly; integration, installs | this file |
 
 ## Protocols every lane follows
