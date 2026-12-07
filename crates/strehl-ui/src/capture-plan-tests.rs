@@ -338,6 +338,18 @@ fn lines_say_what_the_rig_test_shot_and_calibration_found() {
     let (ends, disk) = footer_lines(&s, &rows);
     assert!(ends.is_some());
     assert_eq!(disk, "371 GB free · needs up to 64.7 GB");
+    // The host's program: the camera's warm-up wait and the sentinels end
+    // the stack later than its planes alone (rig, 2026-12-07: "Ends about"
+    // left the wait out).
+    let planes = rows.iter().find(|r| r.current).unwrap().seconds.unwrap();
+    assert_eq!(seconds_to_end(&s, &rows), Some(planes));
+    let mut s = s;
+    s.host.program = Some(crate::capture_client::host::ProgramState {
+        sentinel_seconds: Some(51.0),
+        warm_up_wait_s: Some(600.0),
+        ..Default::default()
+    });
+    assert_eq!(seconds_to_end(&s, &rows), Some(planes + 651.0));
 }
 
 thread_local! {

@@ -58,7 +58,7 @@ impl Bench {
 fn sentinels_on() -> ProgramSettings {
     ProgramSettings {
         sentinels: Sentinels { enabled: true },
-        ..ProgramSettings::default()
+        ..ProgramSettings::off()
     }
 }
 
@@ -161,7 +161,7 @@ fn warm_rule(mode: WarmUpMode, minutes: f64) -> ProgramSettings {
             minutes,
             ..WarmUpRule::default()
         },
-        ..ProgramSettings::default()
+        ..ProgramSettings::off()
     }
 }
 

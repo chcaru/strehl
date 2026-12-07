@@ -2217,8 +2217,9 @@ mod tests {
         let session = open();
         let state = session.state();
         assert_eq!(state["capabilities"]["program"], true);
+        // A new Pi: the defaults (the warm-up on since 2026-12-07).
         assert_eq!(state["program"]["settings"]["sentinels"]["enabled"], false);
-        assert_eq!(state["program"]["settings"]["warm_up"]["mode"], "off");
+        assert_eq!(state["program"]["settings"]["warm_up"]["mode"], "rate");
         assert_eq!(state["camera_warmth"], Value::Null, "nothing on yet");
         session
             .dispatch(request(&session, "connect-01", Command::Connect {}))
@@ -2285,12 +2286,12 @@ mod tests {
         assert_eq!(state["planned"], 11);
         assert_eq!(state["program"]["sentinel_groups"], 5);
         assert!(state["program"]["sentinel_seconds"].as_f64().unwrap() > 5.0 * 4.5);
-        // Just connected: the law's drift at switch-on, about ten minutes to wait.
+        // Just connected: the law's drift at switch-on, about 14 minutes to wait.
         let warmth = &state["camera_warmth"];
         assert_eq!(warmth["source"], "connected");
-        assert!(warmth["rate_px_min"].as_f64().unwrap() > 1.3);
+        assert!(warmth["rate_px_min"].as_f64().unwrap() > 1.5);
         let wait = state["program"]["warm_up_wait_s"].as_f64().unwrap();
-        assert!((600.0..630.0).contains(&wait), "{wait}");
+        assert!((800.0..825.0).contains(&wait), "{wait}");
         assert!(state["initial_seconds"].as_f64().unwrap() > wait);
         // Not warming: "start now" is refused.
         assert!(

@@ -450,7 +450,7 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
     assert!(sentinel_help(&v).ends_with("This plan: 5 groups, about 51 s."));
     let help = warm_up_help(&settings.warm_up);
     assert!(
-        help.contains("under 0.2 px/min: about 11 min after the camera comes on, at most 20 min"),
+        help.contains("under 0.2 px/min: about 14 min after the camera comes on, at most 20 min"),
         "{help}"
     );
     // The steppers walk the drift ladder, the minutes by hand theirs.
@@ -460,7 +460,7 @@ fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
         mode: WarmUpMode::Minutes,
         ..WarmUpRule::default()
     };
-    assert_eq!(step_rule(&by_hand, true).minutes, 12.0);
+    assert_eq!(step_rule(&by_hand, true).minutes, 20.0);
     let top = WarmUpRule {
         max_rate_px_min: 1.0,
         ..settings.warm_up.clone()

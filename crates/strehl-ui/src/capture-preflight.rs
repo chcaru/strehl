@@ -549,7 +549,15 @@ pub(crate) fn strip_ui(
                         style::chip(ui, Mark::Ok, "Ready", palette.ink, palette);
                     }
                     Some(b) => {
-                        let r = style::chip(ui, Mark::Warn, &b.sentence, palette.ink, palette);
+                        // Within the space the chips leave (it ran over
+                        // them), the whole sentence on hover.
+                        let shown = fit_words(ui, &b.sentence, ui.available_width());
+                        let r = style::chip(ui, Mark::Warn, &shown, palette.ink, palette);
+                        let r = if shown == b.sentence {
+                            r
+                        } else {
+                            r.on_hover_text(&b.sentence)
+                        };
                         if r.clicked() && b.fix.is_some() {
                             fix = b.fix;
                         }
@@ -559,6 +567,31 @@ pub(crate) fn strip_ui(
         },
     );
     fix
+}
+
+/// `text` as a strip chip no wider than `width`: whole words, then "…".
+pub(crate) fn fit_words(ui: &egui::Ui, text: &str, width: f32) -> String {
+    let wide = |t: &str| {
+        ui.painter()
+            .layout_job(style::job(t, 12.0, egui::Color32::WHITE, 0.0))
+            .size()
+            .x
+            + 13.0
+    };
+    if wide(text) <= width {
+        return text.to_owned();
+    }
+    let words: Vec<&str> = text.split(' ').collect();
+    (1..words.len())
+        .rev()
+        .map(|n| {
+            format!(
+                "{}…",
+                words[..n].join(" ").trim_end_matches([',', ';', ':', '.'])
+            )
+        })
+        .find(|t| wide(t) <= width)
+        .unwrap_or_else(|| "…".to_owned())
 }
 
 #[cfg(test)]

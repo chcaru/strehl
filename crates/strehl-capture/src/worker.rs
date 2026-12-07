@@ -159,7 +159,8 @@ impl Default for Snapshot {
             timing: None,
             camera_on: None,
             connected_at: None,
-            program: ProgramSettings::default(),
+            // The session gives it the Pi's stored settings at start.
+            program: ProgramSettings::off(),
             skip_warm_up: false,
             command_pending: false,
             pending_revision: None,

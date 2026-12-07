@@ -311,7 +311,7 @@ fn the_host_warmth_reads_by_its_law_and_rule() {
     assert!(!warm);
     assert_eq!(
         line,
-        "Camera on 4 min: predicted drift 0.64 px/min; under 0.2 px/min after about 11 min on"
+        "Camera on 4 min: predicted drift 0.64 px/min; under 0.2 px/min after about 14 min on"
     );
     let (line, warm) = warmth_words(&w(900.0, false, "connected", 0.09, 0.0), None).unwrap();
     assert!(warm);

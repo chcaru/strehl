@@ -348,3 +348,77 @@ fn an_unnamed_subject_blocks_start_and_its_chip_says_so() {
     let chip = chips.iter().find(|c| c.label == "Subject").unwrap();
     assert_eq!((chip.mark, chip.sentence.as_ref()), (Mark::Ok, None));
 }
+
+/// Rig, 2026-12-07: with every chip shown (the camera warming among them)
+/// a long first blocker ran over the last chips at 1440 px. It is cut to
+/// whole words within the space they leave, the whole sentence on hover.
+#[test]
+fn a_long_blocker_keeps_off_the_chips() {
+    let labels = [
+        "Rig",
+        "Light warm",
+        "Camera warming",
+        "Exposure",
+        "Bounds",
+        "Step",
+        "Disk",
+        "Receiver",
+        "Subject",
+    ];
+    let chips: Vec<StripChip> = labels
+        .iter()
+        .map(|&label| StripChip {
+            label,
+            mark: Mark::Ok,
+            sentence: None,
+            fix: None,
+        })
+        .collect();
+    let sentence = "Name the new subject this stack starts, or choose an existing one";
+    let blockers = [blocker(Check::Plan, "Subject", sentence, None)];
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let draw = |width: f32| {
+        let out = ctx.run(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(width, 36.0),
+                )),
+                ..Default::default()
+            },
+            |ctx| {
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE)
+                    .show(ctx, |ui| {
+                        strip_ui(ui, &chips, &blockers, "", &CapturePalette::default())
+                    });
+            },
+        );
+        out.shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => {
+                    Some((t.galley.text().to_owned(), t.visual_bounding_rect()))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    // Wide: the whole sentence.
+    let wide = draw(1800.0);
+    assert!(wide.iter().any(|(t, _)| t == sentence));
+    // The live strip's width: cut, and clear of every chip.
+    let texts = draw(1100.0);
+    let shown = texts
+        .iter()
+        .find(|(t, _)| t.starts_with("Name the"))
+        .unwrap();
+    assert!(
+        shown.0.ends_with('…') && shown.0.len() < sentence.len(),
+        "{}",
+        shown.0
+    );
+    let subject = texts.iter().find(|(t, _)| t == "Subject").unwrap();
+    assert!(subject.1.right() < shown.1.left(), "{subject:?} {shown:?}");
+}

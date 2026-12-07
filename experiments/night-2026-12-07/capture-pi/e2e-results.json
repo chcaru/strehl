@@ -1,0 +1,369 @@
+{
+ "A": {
+  "wall_s": 111.27,
+  "starting": [
+   {
+    "stage": "camera",
+    "t": 0.27,
+    "camera": {
+     "age_s": 31.435462422,
+     "known": true,
+     "max_rate_px_min": 0.2,
+     "mode": "minutes",
+     "rate_px_min": 1.4354819005477668,
+     "source": "plug",
+     "target": "1.519 min on",
+     "wait_s": 59.704537578
+    },
+    "seconds": 59.704537578
+   },
+   {
+    "stage": "approach",
+    "t": 60.1,
+    "camera": null,
+    "seconds": null
+   }
+  ],
+  "phase": "complete",
+  "folder": "D:\\StrehlCaptures\\stack-1796650081165-4899",
+  "journal": {
+   "events": [
+    "approach_complete",
+    "approach_intent",
+    "camera_power",
+    "camera_warm_up",
+    "capture_buffered",
+    "capture_intent",
+    "created",
+    "error_correction",
+    "finished",
+    "focus_complete",
+    "focus_intent",
+    "program",
+    "reapproach_complete",
+    "sentinel_complete",
+    "sentinel_focus",
+    "sentinel_intent"
+   ],
+   "camera_warm_up": [
+    {
+     "end": {
+      "age_s": 91.172463366,
+      "known": true,
+      "rate_px_min": 1.2372622888589744,
+      "source": "plug",
+      "wait_s": 0.0
+     },
+     "lead_s": 0.0,
+     "outcome": "waited",
+     "rule": {
+      "law": {
+       "amplitude_px": 10.4,
+       "clock": "power_on",
+       "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+       "tau_min": 6.7
+      },
+      "max_rate_px_min": 0.2,
+      "max_wait_min": 20.0,
+      "minutes": 1.519,
+      "mode": "minutes"
+     },
+     "start": {
+      "age_s": 31.306625881,
+      "known": true,
+      "rate_px_min": 1.435942030303773,
+      "source": "plug",
+      "wait_s": 59.833374119
+     },
+     "target": "1.519 min on",
+     "waited_s": 59.865854429
+    }
+   ],
+   "program": [
+    {
+     "planes": 8,
+     "sentinels": [
+      {
+       "after_ordinal": 3,
+       "ordinal": 0,
+       "target": 22275,
+       "visit": "middle"
+      },
+      {
+       "after_ordinal": 3,
+       "ordinal": 3,
+       "target": 22299,
+       "visit": "middle"
+      },
+      {
+       "after_ordinal": 7,
+       "ordinal": 0,
+       "target": 22275,
+       "visit": "end"
+      },
+      {
+       "after_ordinal": 7,
+       "ordinal": 3,
+       "target": 22299,
+       "visit": "end"
+      },
+      {
+       "after_ordinal": 7,
+       "ordinal": 7,
+       "target": 22331,
+       "visit": "end"
+      }
+     ],
+     "warm_up": {
+      "law": {
+       "amplitude_px": 10.4,
+       "clock": "power_on",
+       "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+       "tau_min": 6.7
+      },
+      "max_rate_px_min": 0.2,
+      "max_wait_min": 20.0,
+      "minutes": 1.519,
+      "mode": "minutes"
+     }
+    }
+   ],
+   "sentinels": [
+    {
+     "group": "ptp-4947-5",
+     "ordinal": 0,
+     "plane": 1,
+     "target": 22275,
+     "visit": "middle"
+    },
+    {
+     "group": "ptp-4947-6",
+     "ordinal": 3,
+     "plane": 4,
+     "target": 22299,
+     "visit": "middle"
+    },
+    {
+     "group": "ptp-4947-11",
+     "ordinal": 0,
+     "plane": 1,
+     "target": 22275,
+     "visit": "end"
+    },
+    {
+     "group": "ptp-4947-12",
+     "ordinal": 3,
+     "plane": 4,
+     "target": 22299,
+     "visit": "end"
+    },
+    {
+     "group": "ptp-4947-13",
+     "ordinal": 7,
+     "plane": 8,
+     "target": 22331,
+     "visit": "end"
+    }
+   ],
+   "frames": 13,
+   "order": [
+    [
+     "base",
+     0
+    ],
+    [
+     "base",
+     1
+    ],
+    [
+     "base",
+     2
+    ],
+    [
+     "base",
+     3
+    ],
+    [
+     "sentinel",
+     0
+    ],
+    [
+     "sentinel",
+     3
+    ],
+    [
+     "base",
+     4
+    ],
+    [
+     "base",
+     5
+    ],
+    [
+     "base",
+     6
+    ],
+    [
+     "base",
+     7
+    ],
+    [
+     "sentinel",
+     0
+    ],
+    [
+     "sentinel",
+     3
+    ],
+    [
+     "sentinel",
+     7
+    ]
+   ],
+   "tiers": {
+    "base": 8,
+    "sentinel": 5
+   },
+   "ok": {
+    "planes": true,
+    "sentinel_groups": 5
+   },
+   "reapproach": 1,
+   "finished": [
+    {
+     "completed": 8,
+     "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+     "outcome": "complete"
+    }
+   ]
+  }
+ },
+ "B": {
+  "wall_s": 16.16,
+  "starting": [
+   {
+    "stage": "camera",
+    "t": 0.26,
+    "camera": {
+     "age_s": 144.079189265,
+     "known": true,
+     "max_rate_px_min": 0.2,
+     "mode": "minutes",
+     "rate_px_min": 1.08468794388802,
+     "source": "plug",
+     "target": "7.398 min on",
+     "wait_s": 299.800810735
+    },
+    "seconds": 299.800810735
+   },
+   {
+    "stage": "approach",
+    "t": 5.36,
+    "camera": null,
+    "seconds": null
+   }
+  ],
+  "skipped_at_s": 5.1,
+  "phase": "complete",
+  "folder": "D:\\StrehlCaptures\\stack-1796650193928-4899",
+  "journal": {
+   "events": [
+    "approach_complete",
+    "approach_intent",
+    "camera_power",
+    "camera_warm_up",
+    "capture_buffered",
+    "capture_intent",
+    "created",
+    "error_correction",
+    "finished",
+    "focus_complete",
+    "focus_intent",
+    "program"
+   ],
+   "camera_warm_up": [
+    {
+     "end": {
+      "age_s": 149.112537464,
+      "known": true,
+      "rate_px_min": 1.0711914885422675,
+      "source": "plug",
+      "wait_s": 294.767462536
+     },
+     "lead_s": 0.0,
+     "outcome": "skipped",
+     "rule": {
+      "law": {
+       "amplitude_px": 10.4,
+       "clock": "power_on",
+       "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+       "tau_min": 6.7
+      },
+      "max_rate_px_min": 0.2,
+      "max_wait_min": 20.0,
+      "minutes": 7.398,
+      "mode": "minutes"
+     },
+     "start": {
+      "age_s": 144.079188506,
+      "known": true,
+      "rate_px_min": 1.0846879459359753,
+      "source": "plug",
+      "wait_s": 299.800811494
+     },
+     "target": "7.398 min on",
+     "waited_s": 5.033364718
+    }
+   ],
+   "program": [
+    {
+     "planes": 3,
+     "sentinels": [],
+     "warm_up": {
+      "law": {
+       "amplitude_px": 10.4,
+       "clock": "power_on",
+       "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+       "tau_min": 6.7
+      },
+      "max_rate_px_min": 0.2,
+      "max_wait_min": 20.0,
+      "minutes": 7.398,
+      "mode": "minutes"
+     }
+    }
+   ],
+   "sentinels": [],
+   "frames": 3,
+   "order": [
+    [
+     "base",
+     0
+    ],
+    [
+     "base",
+     1
+    ],
+    [
+     "base",
+     2
+    ]
+   ],
+   "tiers": {
+    "base": 3
+   },
+   "ok": {
+    "planes": true,
+    "sentinel_groups": 0
+   },
+   "reapproach": 0,
+   "finished": [
+    {
+     "completed": 3,
+     "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+     "outcome": "complete"
+    }
+   ]
+  }
+ }
+}

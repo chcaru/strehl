@@ -285,7 +285,7 @@ pub(crate) fn warm_up_help(rule: &WarmUpRule) -> String {
         law.amplitude_px.abs(),
         law.tau_min,
         if *law == strehl_capture::program::WarmUpLaw::default() {
-            "measured on the scarab, 2026-12-05"
+            "measured on the butterfly, 2026-12-07: a camera only on warms too, and walks 8 px of it in about 6 min; taking pictures adds the rest. The focus creeps on, about 13 units in 40 min, which no wait removes"
         } else if law.source.is_empty() {
             "the host's law"
         } else {

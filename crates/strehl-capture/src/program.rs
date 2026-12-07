@@ -42,16 +42,21 @@ pub struct WarmUpLaw {
 }
 
 impl Default for WarmUpLaw {
-    /// Survey 2, section 3.1 (MEASURED on the scarab, 2026-12-05): after the
-    /// camera came back on the walk followed -4.3 + 7.3 exp(-t / 5.5 min) px
-    /// (four passes, residual 0.12 px); the first warm-up fits the same law
-    /// with 6 minutes.
+    /// The rig lane, night of 2026-12-07 (MEASURED on the butterfly, f/5.6,
+    /// from a cold camera; experiments/night-2026-12-07/rig.md): with the
+    /// camera capturing as in a stack, the picture's walk (down and across
+    /// together) followed 10.4 exp(-t / 6.7 min) px from where it settled
+    /// (residual 0.23 px; down alone -8.36 + 9.66 exp(-t / 6.3 min)). A
+    /// camera only on, with live view running, walked 8.2 px with 2.2 min:
+    /// being on is most of the warm-up, taking pictures adds to the walk, so
+    /// the law is the capturing camera's on the switch-on clock. Survey 2
+    /// section 3.1 had 7.3 px and 5.5 min on the scarab.
     fn default() -> Self {
         Self {
-            amplitude_px: 7.3,
-            tau_min: 5.5,
+            amplitude_px: 10.4,
+            tau_min: 6.7,
             clock: WarmClock::PowerOn,
-            source: "survey 2 section 3.1: -4.3 + 7.3 exp(-t / 5.5 min) px, scarab, 2026-12-05"
+            source: "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly"
                 .into(),
         }
     }
@@ -104,15 +109,19 @@ pub struct WarmUpRule {
 }
 
 /// Survey 15.2 item 3: "about 10 minutes for the walk to fall under 0.2 px a
-/// minute".
+/// minute" (13.7 minutes by the 2026-12-07 law).
 pub const DEFAULT_MAX_RATE_PX_MIN: f64 = 0.2;
 
 impl Default for WarmUpRule {
+    /// On by default since 2026-12-07 (owner, 5.3: "warm up is fine if
+    /// needed"): a stack waits until the predicted walk is under 0.2 px a
+    /// minute, 13.7 minutes after switch-on, nothing once the camera has
+    /// been on that long; never more than 20 minutes.
     fn default() -> Self {
         Self {
-            mode: WarmUpMode::Off,
+            mode: WarmUpMode::Rate,
             max_rate_px_min: DEFAULT_MAX_RATE_PX_MIN,
-            minutes: 10.0,
+            minutes: 15.0,
             max_wait_min: 20.0,
             law: WarmUpLaw::default(),
         }
@@ -120,6 +129,13 @@ impl Default for WarmUpRule {
 }
 
 impl WarmUpRule {
+    /// No wait (every stack before 2026-12-07).
+    pub fn off() -> Self {
+        Self {
+            mode: WarmUpMode::Off,
+            ..Self::default()
+        }
+    }
     pub fn validate(&self) -> Result<()> {
         ensure!(
             self.max_rate_px_min.is_finite() && (0.01..=5.0).contains(&self.max_rate_px_min),
@@ -243,7 +259,10 @@ pub struct ProgramSettings {
 impl ProgramSettings {
     /// Neither option: a program that is exactly its plan.
     pub fn off() -> Self {
-        Self::default()
+        Self {
+            warm_up: WarmUpRule::off(),
+            sentinels: Sentinels { enabled: false },
+        }
     }
     pub fn validate(&self) -> Result<()> {
         self.warm_up.validate()
@@ -463,7 +482,7 @@ mod tests {
         let positions = plan(11).positions().unwrap();
         let settings = ProgramSettings {
             sentinels: Sentinels { enabled: true },
-            ..ProgramSettings::default()
+            ..ProgramSettings::off()
         };
         let program = Program::stack(&positions, None, &settings);
         assert_eq!(program.planes(), 11);
@@ -513,11 +532,13 @@ mod tests {
             ..WarmUpRule::default()
         };
         rule.validate().unwrap();
-        // 7.3 / 5.5 = 1.33 px/min at switch-on; 0.2 px/min after
-        // 5.5 ln(6.64) = 10.4 min (survey 15.2: "about 10 minutes").
-        assert!((rule.law.rate(Duration::ZERO) - 1.327).abs() < 1e-3);
+        // On by default.
+        assert_eq!(rule, WarmUpRule::default());
+        // 10.4 / 6.7 = 1.55 px/min at switch-on; 0.2 px/min after
+        // 6.7 ln(7.76) = 13.7 min (the rig, 2026-12-07).
+        assert!((rule.law.rate(Duration::ZERO) - 1.552).abs() < 1e-3);
         let required = rule.required_age().unwrap().as_secs_f64() / 60.0;
-        assert!((required - 10.41).abs() < 0.01, "{required}");
+        assert!((required - 13.73).abs() < 0.01, "{required}");
         assert!((rule.law.rate(rule.required_age().unwrap()) - 0.2).abs() < 1e-9);
         // A camera on for 4 minutes waits the rest; one on for an hour none.
         let wait = rule.wait(Duration::from_secs(240)).as_secs_f64();
@@ -540,7 +561,7 @@ mod tests {
             Duration::from_secs(180)
         );
         // Off: nothing.
-        assert_eq!(WarmUpRule::default().wait(Duration::ZERO), Duration::ZERO);
+        assert_eq!(WarmUpRule::off().wait(Duration::ZERO), Duration::ZERO);
         let settings = ProgramSettings {
             warm_up: rule.clone(),
             ..ProgramSettings::default()
@@ -569,8 +590,11 @@ mod tests {
         ] {
             assert!(bad.validate().is_err());
         }
-        // A saved setting without the newer fields still reads.
+        // A saved setting without the newer fields still reads, as the
+        // defaults (a Pi updated from before them takes them).
         let old: ProgramSettings = serde_json::from_value(json!({})).unwrap();
-        assert_eq!(old, ProgramSettings::off());
+        assert_eq!(old, ProgramSettings::default());
+        assert!(old.warm_up.on());
+        assert!(!ProgramSettings::off().warm_up.on() && !ProgramSettings::off().sentinels.enabled);
     }
 }

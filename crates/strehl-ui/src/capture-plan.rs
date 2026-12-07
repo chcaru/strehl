@@ -552,12 +552,22 @@ pub(crate) fn calibration_sentence(view: &CalibrationView, step: u16) -> String 
 }
 
 /// "Ends about" and the disk line of the footer.
-pub(crate) fn footer_lines(s: &Snapshot, rows: &[StepRow]) -> (Option<String>, String) {
-    let current = rows.iter().find(|r| r.current);
-    let ends = current
+/// Seconds from now until the marked stack would end: the step table times
+/// the planes; the host's program adds the camera's warm-up wait and the
+/// sentinel groups.
+pub(crate) fn seconds_to_end(s: &Snapshot, rows: &[StepRow]) -> Option<f64> {
+    let program = s.host.program.as_ref().map_or(0.0, |p| {
+        p.warm_up_wait_s.unwrap_or(0.0).max(0.0) + p.sentinel_seconds.unwrap_or(0.0).max(0.0)
+    });
+    rows.iter()
+        .find(|r| r.current)
         .and_then(|r| r.seconds)
+        .map(|t| t + program)
         .or(s.host.initial_seconds)
-        .map(style::local_time_in);
+}
+
+pub(crate) fn footer_lines(s: &Snapshot, rows: &[StepRow]) -> (Option<String>, String) {
+    let ends = seconds_to_end(s, rows).map(style::local_time_in);
     let free = s.receiver["free_bytes"]
         .as_u64()
         .map(|b| format!("{:.0} GB free", b as f64 / 1e9));
