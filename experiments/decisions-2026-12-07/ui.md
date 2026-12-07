@@ -4,8 +4,9 @@ The ui lane of [the round](README.md): the owner's item 1 (the camera warm-up as
 slider with its trade-off shown) and the half of item 2 about the aperture picker ("the dropdown
 looked broken though (smooshed width-wise), so fix that").
 
-Commits on main: `c79767641` (the pickers), `19c405c1b` (the slider), `3078c0a5c` (the
-smoothness harness can drag the slider), and the one carrying this record. Desktop only: no
+Commits on main: `c79767641` (the pickers), `19c405c1b` (the slider), `91b7d0f27` (the
+smoothness harness can drag the slider; built and measured as `3078c0a5c` before a rebase over the
+gs4 lane's record, the same tree for every file this lane touched), and the one carrying this record. Desktop only: no
 host change, **no Pi deploy needed**. The desktop is not installed (the root installs).
 
 Screenshots for the owner, before and after, are in `C:\strehl-scratch\day\shared\ui\`
