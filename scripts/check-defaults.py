@@ -3519,25 +3519,37 @@ REGISTRY: dict[str, Declared] = {
         ),
     ),
     "STREHL_SITE_LIFT": Declared(
-        kind="control",
-        default="off (a twelve-plane merge folds its site planes as supplied)",
-        verified="code",
+        kind="quality",
+        default="on (twelve-plane merges on the default route fold their site planes lifted)",
+        verified="measured",
         backend="pyramid",
         evidence=(
-            "strehl-core pyramid.rs site_lift_default() / site_lift_from() (SITE_LIFT_ENV), "
-            "cached in a OnceLock and read by BandMerge::site_lift_for() at construction: "
-            "unset or `off` -> off; `on` -> on for a twelve-plane (four-shot colour carry) "
+            "MEASURED 2026-12-06: target/release/strehl.exe built from the W7 commit, "
+            "`stack D:/StrehlCaptures/stack-1796555766941-2293 --merge pyramid` with every "
+            "STREHL_* variable unset except the harness's STREHL_PIXEL_SHIFT/STREHL_CACHE_DIR "
+            "and STREHL_OPTICAL_RESTORE=off "
+            "(experiments/opportunities-impl-2026-12-05/analysis/render.py): its banner printed "
+            "`site lift       : on (STREHL_SITE_LIFT)` and its linear master equals the "
+            "STREHL_SITE_LIFT=on master of the switch-off build bit for bit (0 of 180652032 "
+            "samples differ); STREHL_SITE_LIFT=off prints `off` and equals that build's "
+            "default master (0 differ). "
+            "Code: strehl-core pyramid.rs site_lift_default() / site_lift_from() "
+            "(SITE_LIFT_ENV), cached in a OnceLock and read by BandMerge::site_lift_for() at "
+            "construction: unset or `on` -> on for a twelve-plane (four-shot colour carry) "
             "merge whose configuration config_refusal() accepts (never four planes, never the "
-            "per-level hull); anything else is refused (check_environment()). Both folds "
-            "read it from the merge: PlaneCache::ensure / finish_with_report on the CPU, "
-            "GpuFold::record_fold / finish_planes (site_haar, site_predict) on the device."
+            "per-level hull); `off` -> off; anything else is refused (check_environment()). "
+            "Both folds read it from the merge: PlaneCache::ensure / finish_with_report on "
+            "the CPU, GpuFold::record_fold / finish_planes (site_haar, site_predict) on the "
+            "device."
         ),
         note=(
             "The four-shot zipper fix (docs/proposals/2026-12-site-lift-fold-spec.md): each "
             "colour's four site planes folded as their mean and three gradient-predicted "
-            "details, the prediction restored from the merged mean. Default-off while it is "
-            "proven on real stacks and timed (spec W5, W6); W7 turns it on and makes this "
-            "a quality switch."
+            "details, the prediction restored from the merged mean. Ladder scarab, site 3 dark "
+            "side, column: -2.31/-2.02/-2.50 % -> -0.02/-0.02/-0.01 %; green column blocks over "
+            "3/6/12 % of level 894/171/19 -> 698/113/8 (record: experiments/"
+            "opportunities-impl-2026-12-05/README.md, 'The site lift, implemented'). "
+            "`off` is the controlled-comparison arm."
         ),
     ),
     "STREHL_LENS_TEST_CHILD": Declared(

@@ -1,7 +1,10 @@
 # Strehl: the four-shot zipper and the site-lift fold (fix spec)
 
-**Status:** Spec. The cause is measured and the fix is proven on a CPU prototype. Nothing is
-implemented in the product: this document is the hand-over to an implementation agent.
+**Status:** Implemented, default on (W1-W7, 2026-12-06: `ebdacfa16`, `7be711ded`, `9dc07aa0f`
+and the W7 commit). Every W5 acceptance row holds and W6 stays under its stop line; results,
+timings and the deviations from this text are in
+[the experiment record](../../experiments/opportunities-impl-2026-12-05/README.md#the-site-lift-implemented-2026-12-06).
+The text below is the spec as handed over.
 **Date:** 2026-12-06.
 **Origin:** the owner's report of a green/yellow column zipper on the dark side of bright edges in
 exposure-ladder renders ("please fix"), then: plan the proper fix, do not implement it.

@@ -749,7 +749,9 @@ pub const SITE_LIFT_PLANES: usize = 12;
 /// taken out, and the prediction is put back from the merged mean after the
 /// collapse. Weights, election and hull bounds do not change.
 ///
-/// Unset is off. Any other value is refused, for [`HULL_ENV`]'s reason.
+/// Unset is on (the default since spec W7, after the real-stack proof and
+/// the rule-51 timings); `off` folds the site planes as supplied, as before.
+/// Any other value is refused, for [`HULL_ENV`]'s reason.
 pub const SITE_LIFT_ENV: &str = "STREHL_SITE_LIFT";
 
 /// Whether twelve-plane merges lift their site planes, honouring
@@ -764,7 +766,7 @@ pub fn site_lift_default() -> bool {
 
 fn site_lift_from(var: Result<String, std::env::VarError>) -> Result<bool, String> {
     match var {
-        Err(_) => Ok(false),
+        Err(_) => Ok(true),
         Ok(raw) => match raw.trim() {
             "on" => Ok(true),
             "off" => Ok(false),
@@ -2496,7 +2498,7 @@ impl BandMerge {
     }
 
     /// The site lift a new merge of this shape runs: on for twelve planes
-    /// when [`SITE_LIFT_ENV`] asks for it and the configuration is the
+    /// unless [`SITE_LIFT_ENV`] turns it off, when the configuration is the
     /// default route ([`Self::config_refusal`]: the per-level hull's bounds
     /// are per slot and level, which a lifted fold cannot honour, and the
     /// research features read the planes' pyramids).
@@ -2518,7 +2520,7 @@ impl BandMerge {
             Some(why) => {
                 static SAID: std::sync::Once = std::sync::Once::new();
                 SAID.call_once(|| {
-                    eprintln!("{SITE_LIFT_ENV}=on: the site lift is off for this merge ({why})");
+                    eprintln!("site lift       : off for this merge ({why}; {SITE_LIFT_ENV})");
                 });
                 Lift::Off
             }
@@ -6196,7 +6198,7 @@ mod environment_tests {
         assert_eq!(pooled_evidence_from(unset()), Ok(true));
         assert_eq!(ensemble_gate_from(unset()), Ok(true));
         assert_eq!(platform_weight_math_from(unset()), Ok(false));
-        assert_eq!(site_lift_from(unset()), Ok(false));
+        assert_eq!(site_lift_from(unset()), Ok(true));
         assert_eq!(site_lift_from(set("on")), Ok(true));
         assert_eq!(site_lift_from(set(" off ")), Ok(false));
         // Every value accepted before resolves as before.

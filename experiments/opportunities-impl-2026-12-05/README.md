@@ -646,6 +646,136 @@ Helpers kept for the implementation: `analysis/zipper-arms.py` (render arms and 
 `zipper-compare.py`, `zipper-crops.py`, `zipper-rows.py`, `zipper-spectrum.py`. The masters were deleted and the tree
 holds no prototype code.
 
+## The site lift, implemented (2026-12-06)
+
+Built to [the spec](../../docs/proposals/2026-12-site-lift-fold-spec.md) and on by default:
+W1 `ebdacfa16` (transform, CPU fold), W2-W4 `7be711ded` (GPU fold and finish, green view, switch
+and register, T9), W6 `9dc07aa0f` (one-pass CPU forward step, timings), W7 (default on).
+`STREHL_SITE_LIFT=off` is the comparison arm; anything but `on`/`off` is refused. Twelve-plane
+renders say `site lift       : on|off (STREHL_SITE_LIFT)` in their log.
+
+**Deviations from the spec text.**
+
+- T2's bound is 3 ulp, not 2: the change of basis alone measures 3 ulp on random planes; the
+  prediction can add one rounding on small planes (17 x 9: 1.5 to 2).
+- T6: `the_gpu_fold_is_bit_identical_to_the_cpu_fold` folds four planes and cannot lift, so the
+  lift-on arms went to `twelve_planes_fold_bit_identically`, `two_accumulators_fold_two_half_stacks`
+  and `the_device_finish_is_finish_with_report` (T7, both hulls).
+- `FinishPlan` carries the lift; the device refuses a plan that disagrees with its fold.
+- W4: no cache or journal under `STREHL_CACHE_DIR` holds a fold result (warp maps, journals,
+  archive records, GPU pipeline caches keyed by the shader's words), so no key needed the lift.
+  Checked on stack A: off and on each equal a render from an empty cache (0 samples differ).
+- W6 changed the CPU forward step to one pass (below); the GPU keeps the specified two kernels.
+  The test `one_pass_forward_is_the_two_pass_forward` holds the two forms to the same bits.
+
+**Gates exercised** (each failed, then the code was put back): the inverse's add-back removed
+(T2, T4, T10 fail); the prediction removed both ways, the placebo (T4 fails at 0.0052267457,
+the prototype's `haar` bits; T3, T5 fail); the GPU's 1/64 written 0.0156 (every lift-on GPU arm
+fails, the four-plane arms pass); T9 with the quad order swapped; the one-pass forward reading
+the wrong row below.
+
+**Real-stack checks**, stack A (`D:/StrehlCaptures/stack-1796555766941-2293`), restoration off,
+MEASURED: `STREHL_FINISH_CHECK=1` with the lift on, the device finish is bit identical to the
+CPU's; CPU fold against GPU fold with the lift on, 0 of 180652032 master samples differ (also
+after W6); one frame alone (`STREHL_ONLY_FRAME=100`) on against off, 0 differ; the four-plane
+byte-freeze (`STREHL_FREEZE_REQUIRE=1`, release) reproduces every row before and after W7. W7's
+build with the switch unset equals the switch-off build's `on` master, and `off` its default
+master (0 differ each).
+
+**W3, the desktop** (built from the W7 tree, not installed), VERIFIED: a headless workspace
+(`scripts/strehl-control.py launch`, scratch state) stacked A with its own engine in 108 s; the
+run's `render.log` says `site lift       : on (STREHL_SITE_LIFT)` and the engine wrote its live
+and evidence files. That run's Stack station, drawn offscreen (`screenshot --open-run ...
+--route stack --plane-hold 1|68|135`), shows the photograph, every band's kept map and the depth
+rail as before. Not drawn: the view during a running stack (the offscreen screenshot opens a
+finished run and the agent's preview does not expose the live accumulator surface); T8 holds
+the green view that view is drawn from (slot 4, green's quad mean).
+
+**W5 acceptance**, stack A, restoration off, GPU fold, MEASURED (`analysis/zipper-arms.py`,
+`period2.py map`); all rows hold and repeat the prototype's numbers:
+
+| Check | Off | On | Accept |
+| --- | --- | --- | --- |
+| Site 3 dark side, column, R / G / B | -2.31 / -2.02 / -2.50 % | -0.02 / -0.02 / -0.01 % | at most 0.3 % |
+| Dark C, green column | -23.6 % | -2.6 % | at most 5 % |
+| Dark D, green column | +25.6 % | -0.2 % | at most 2 % |
+| Line site, green column, checker | +1.49 %, +2.16 % | +1.32 %, +2.08 % | within 0.3 % |
+| Census, green column, blocks over 3 / 6 / 12 % | 894 / 171 / 19 | 698 / 113 / 8 | at most the baseline |
+| Census, green row | 445 / 69 / 6 | 320 / 48 / 4 | at most the baseline |
+| Unclamped, site 3, column, R / G / B | -22.7 / -17.1 / -34.0 % | -1.7 / -1.3 / -2.5 % | green at most 3 % |
+| One frame alone, on against off | | max difference 0 | 0 |
+| CPU fold against GPU fold, lift on | | 0 samples differ | bit identical |
+
+Census of green blocks of 16 photosites over 3 / 6 / 12 % of level, off to on, all stacks
+(B `stack-1796516720085-650`, C `stack-1796268703331-23913`), MEASURED:
+
+| Stack | Restoration | Column | Row | Checker |
+| --- | --- | --- | --- | --- |
+| A | off | 894/171/19 to 698/113/8 | 445/69/6 to 320/48/4 | 82/6/0 to 58/5/0 |
+| A | on | 1339/249/33 to 1092/171/16 | 669/106/10 to 475/74/5 | 72/4/0 to 51/3/0 |
+| B | off | 866/211/36 to 600/110/13 | 455/75/9 to 286/43/4 | 69/9/1 to 54/7/1 |
+| B | on | 1296/284/59 to 954/158/20 | 660/113/12 to 441/64/5 | 63/11/1 to 50/7/1 |
+| C | off | 6789/1931/269 to 2351/458/64 | 6351/1713/235 to 2148/379/74 | 679/88/21 to 511/72/18 |
+| C | on | 6856/1819/261 to 3210/628/84 | 6182/1598/251 to 2668/523/105 | 518/63/7 to 366/46/9 |
+
+Every count falls except C restored's checker over 12 % (7 to 9). Green photosites that change by
+more than 1 / 5 / 20 % (`zipper-compare.py off on`): A 1.6 / 0.21 / 0.02 %, A restored
+1.9 / 0.28 / 0.03 %, B 1.5 / 0.22 / 0.02 %, B restored 6.2 / 0.40 / 0.03 %, C 8.8 / 3.3 / 0.45 %,
+C restored 12.1 / 4.2 / 0.71 %. C changes most because it carried the most zipper (its census
+above).
+
+**Crops** (6x, `zipper-crops.py`; linear master, gamma 1/2.2, no white balance; each at a normal
+white, the stack's whole-frame green p99.5, and stretched to the crop's own p99.5), of site 3,
+glint A and glint B (A, restoration off and on) and the blocks that differ most on each stack.
+VERIFIED by eye:
+
+- Site 3: column stripes beside the edge with the lift off, none with it on, both restorations.
+- C (both restorations): a column and row grid over the blue-lit scales and the ground beside
+  them in the off arm, visible at a normal white; gone with the lift. No new pattern.
+- B's block at (4928, 4672), beside a blown highlight: off shows a strong green column zipper,
+  on shows a smooth green fringe. The green is in both arms: over 2 x 2 photosite boxes the two
+  differ by 0.3 % of level (raw samples 1.8 %), so the lift removed the alternation and kept the
+  local mean (`box-mean`-style comparison, not kept). Reported, not a defect of the lift.
+- Glint A: the residual of spec section 8 reads as predicted (+7.4 % to +28.7 % green column at
+  a level of 0.0012). At a normal white the two arms look alike; at the crop's own stretch the
+  glint's foot differs by a pixel or two, no grid. Glint B: no visible change.
+- The largest absolute differences over the frame (A, up to 4.0 at levels of 24-28 against a
+  white of 0.17) sit inside fused highlight glows; at a white of 40 neither arm shows a pattern.
+
+How each number can be fooled (spec section 1.1). The period-2 metric reads the second
+difference, so a sharp real edge or thin line reads as a pattern in every arm (counts biased
+up equally in both), and a fix that blurred would lower it too: hence the line site (held within
+0.3 %), T10 (fine detail kept, both arms within the test's limits) and the crops. The changed
+fraction counts any change, wanted or not: the 2 x 2 comparison at B's block and the crops say
+the changes are the period-2 part.
+
+**W6, rule 51**, MEASURED. Release build, `STREHL_FOLD_TRACE=1`, restoration at its default,
+pass 1 from an empty `STREHL_CACHE_DIR`, pass 2 reusing it; host idle (1-5 % CPU) before each
+render, nothing else running; wall seconds:
+
+| Fold | Stack | Order | Pass 1 off / on | Pass 2 off / on |
+| --- | --- | --- | --- | --- |
+| GPU | A | off, on, on, off | 100.4, 87.7 / 88.9, 90.6 | 55.5, 50.4 / 51.9, 50.7 |
+| GPU | C | off, on, on, off | 83.9, 79.2 / 84.1, 80.0 | 37.1, 36.1 / 38.3, 37.7 |
+| CPU | C | off, on, on, off | 256.4, 247.1 / 255.5, 251.2 (+0.6 %) | 206.3, 202.5 / 209.8, 207.6 (+2.1 %) |
+| CPU | A | on, off | 222.6 / 228.1 | 185.2 / 190.1 (+2.6 %) |
+
+- GPU fold: no difference above the run-to-run spread. The fold waits on decodes (19 of 28 s
+  on A's pass 2) and the device never runs late (drain 0). Device kernel time
+  (`STREHL_GPU_PROFILE=1`, A, restoration off): 6282 ms off, 6519 ms on; `site_predict` 136.8 ms
+  and `site_haar` 127.4 ms over 135 frames, 2 ms a frame.
+- CPU fold: the first build took the prediction out in a second pass (+7 to +8 s on C's
+  passes, about 40 ms a frame over 182 frames, single runs). W6 made it one pass: C's pyramid
+  stage 186.6 to 191.0 s on pass 2, about 24 ms a frame, the one pass the lift must make over the
+  twelve level-0 planes. A ran on before off, which puts any drift on the lift; the first
+  build's off-then-on run read +0.8 / +0.6 %.
+- Under the spec's stop line (5 % of a render pass) on both folds.
+
+**Open.** The glint-foot residual (spec section 8) stays; its limiter costs the main defect.
+Four-plane Bayer stacks share one weight map between their two green sites in the same way
+(UNVERIFIED that it shows; not built). A region-only repair (E4) of a master rendered before
+this default folds its region lifted and the rest not. The desktop is not installed with it.
+
 ## A28, first step: the blur from the stacks' own glints -- not possible on these subjects
 
 A15 says the cutoff has to come from a known object. The cheapest known objects on disk are the
