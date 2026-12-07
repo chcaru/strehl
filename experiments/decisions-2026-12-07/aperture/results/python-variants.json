@@ -1,0 +1,168 @@
+{
+ "never_clipped_lit_tiles": 24,
+ "A": {
+  "tiles": 194,
+  "amplitude_by_ring": [
+   1.175,
+   1.107,
+   1.088,
+   1.005,
+   0.887,
+   0.834
+  ],
+  "error_by_ring": [
+   0.011,
+   0.014,
+   0.024,
+   0.022,
+   0.028,
+   0.033
+  ],
+  "fine_0.10_0.25": 0.955,
+  "fine_error": 0.023,
+  "mid_0.03_0.10": 1.102,
+  "mid_error": 0.013,
+  "focus_shift_units_median": 12.5,
+  "focus_shift_error": 0.6,
+  "width_ratio_median": 1.125
+ },
+ "B": {
+  "tiles": 24,
+  "amplitude_by_ring": [
+   1.065,
+   1.07,
+   1.16,
+   1.276,
+   1.333,
+   1.385
+  ],
+  "error_by_ring": [
+   0.01,
+   0.011,
+   0.011,
+   0.012,
+   0.012,
+   0.015
+  ],
+  "fine_0.10_0.25": 1.305,
+  "fine_error": 0.011,
+  "mid_0.03_0.10": 1.105,
+  "mid_error": 0.012,
+  "focus_shift_units_median": -4.0,
+  "focus_shift_error": 1.14,
+  "width_ratio_median": 1.067
+ },
+ "C_median_of_tiles": [
+  1.084,
+  1.074,
+  1.14,
+  1.259,
+  1.324,
+  1.398
+ ],
+ "D": {
+  "tiles": 24,
+  "amplitude_by_ring": [
+   1.065,
+   1.07,
+   1.16,
+   1.276,
+   1.333,
+   1.385
+  ],
+  "error_by_ring": [
+   0.01,
+   0.011,
+   0.012,
+   0.012,
+   0.013,
+   0.016
+  ],
+  "fine_0.10_0.25": 1.305,
+  "fine_error": 0.011,
+  "mid_0.03_0.10": 1.105,
+  "mid_error": 0.013,
+  "focus_shift_units_median": -4.0,
+  "focus_shift_error": 1.14,
+  "width_ratio_median": 1.067
+ },
+ "E_member3": {
+  "tiles": 24,
+  "amplitude_by_ring": [
+   1.065,
+   1.07,
+   1.16,
+   1.276,
+   1.333,
+   1.385
+  ],
+  "error_by_ring": [
+   0.01,
+   0.012,
+   0.011,
+   0.012,
+   0.012,
+   0.014
+  ],
+  "fine_0.10_0.25": 1.306,
+  "fine_error": 0.011,
+  "mid_0.03_0.10": 1.106,
+  "mid_error": 0.013,
+  "focus_shift_units_median": -4.0,
+  "focus_shift_error": 1.14,
+  "width_ratio_median": 1.065
+ },
+ "F_dim_half": {
+  "tiles": 12,
+  "amplitude_by_ring": [
+   1.064,
+   1.065,
+   1.166,
+   1.282,
+   1.322,
+   1.376
+  ],
+  "error_by_ring": [
+   0.015,
+   0.016,
+   0.017,
+   0.016,
+   0.017,
+   0.024
+  ],
+  "fine_0.10_0.25": 1.304,
+  "fine_error": 0.015,
+  "mid_0.03_0.10": 1.103,
+  "mid_error": 0.019,
+  "focus_shift_units_median": -4.0,
+  "focus_shift_error": 1.07,
+  "width_ratio_median": 1.058
+ },
+ "F_bright_half": {
+  "tiles": 12,
+  "amplitude_by_ring": [
+   1.068,
+   1.079,
+   1.151,
+   1.268,
+   1.347,
+   1.396
+  ],
+  "error_by_ring": [
+   0.009,
+   0.013,
+   0.015,
+   0.02,
+   0.02,
+   0.025
+  ],
+  "fine_0.10_0.25": 1.307,
+  "fine_error": 0.019,
+  "mid_0.03_0.10": 1.11,
+  "mid_error": 0.013,
+  "focus_shift_units_median": 5.5,
+  "focus_shift_error": 4.83,
+  "width_ratio_median": 1.067
+ },
+ "level_ratio_at_best_focus_median": 1.141
+}

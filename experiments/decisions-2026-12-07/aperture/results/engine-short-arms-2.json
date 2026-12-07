@@ -1,0 +1,434 @@
+{
+ "plane 18, f/5.6 9 frames 16 apart": {
+  "clean": 867,
+  "tiles": 33,
+  "fine": 0.7732753544042731,
+  "fine_error": 0.016760350936174607,
+  "mid": 0.9101567222383403,
+  "focus_shift": 0.0,
+  "focus_shift_error": 0.6469222095157455,
+  "width_ratio": 0.9375,
+  "control": {
+   "tiles": 46,
+   "fine": 1.0013747884544117,
+   "fine_error": 0.0010156926494895844,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.29 over f/5.6",
+  "seconds": 1.9826728,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 18, f/5.6 9 frames 24 apart": {
+  "clean": 866,
+  "tiles": 48,
+  "fine": 0.7744484157437191,
+  "fine_error": 0.01619621146859177,
+  "mid": 0.8998585298611377,
+  "focus_shift": -2.0,
+  "focus_shift_error": 0.8045993390667794,
+  "width_ratio": 0.9333333333333333,
+  "control": {
+   "tiles": 46,
+   "fine": 1.0013747884544117,
+   "fine_error": 0.0010156926494895844,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.29 over f/5.6",
+  "seconds": 1.9726915,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 18, f/5.6 11 frames 16 apart": {
+  "clean": 867,
+  "tiles": 41,
+  "fine": 0.7645233006037238,
+  "fine_error": 0.0153601887913148,
+  "mid": 0.8963483903349864,
+  "focus_shift": -2.0,
+  "focus_shift_error": 0.8705793505320004,
+  "width_ratio": 0.9333333333333333,
+  "control": {
+   "tiles": 46,
+   "fine": 1.0013747884544117,
+   "fine_error": 0.0010156926494895844,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.31 over f/5.6",
+  "seconds": 2.1442127,
+  "frames": [
+   11,
+   25
+  ]
+ },
+ "plane 30, f/5.6 9 frames 16 apart": {
+  "clean": 741,
+  "tiles": 45,
+  "fine": 0.8029910467029012,
+  "fine_error": 0.008075431375340943,
+  "mid": 0.9245944330659627,
+  "focus_shift": 0.0,
+  "focus_shift_error": 0.2769955413844561,
+  "width_ratio": 0.9333333333333333,
+  "control": {
+   "tiles": 68,
+   "fine": 0.9998460217930686,
+   "fine_error": 0.0017158126318334763,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.25 over f/5.6",
+  "seconds": 1.9669818000000001,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 30, f/5.6 9 frames 24 apart": {
+  "clean": 741,
+  "tiles": 62,
+  "fine": 0.8044131910028506,
+  "fine_error": 0.0074629654350431285,
+  "mid": 0.9220827133130196,
+  "focus_shift": 1.0,
+  "focus_shift_error": 0.47196868728892327,
+  "width_ratio": 0.9375,
+  "control": {
+   "tiles": 68,
+   "fine": 0.9998460217930686,
+   "fine_error": 0.0017158126318334763,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.24 over f/5.6",
+  "seconds": 1.9786001,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 30, f/5.6 11 frames 16 apart": {
+  "clean": 741,
+  "tiles": 53,
+  "fine": 0.8042907652672711,
+  "fine_error": 0.007674661514928665,
+  "mid": 0.925303437483212,
+  "focus_shift": 0.0,
+  "focus_shift_error": 0.510471025371744,
+  "width_ratio": 0.9333333333333333,
+  "control": {
+   "tiles": 68,
+   "fine": 0.9998460217930686,
+   "fine_error": 0.0017158126318334763,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.24 over f/5.6",
+  "seconds": 2.172799,
+  "frames": [
+   11,
+   25
+  ]
+ },
+ "plane 42, f/5.6 9 frames 16 apart": {
+  "clean": 914,
+  "tiles": 22,
+  "fine": 0.7714219114042,
+  "fine_error": 0.008715763252548874,
+  "mid": 0.8756054776247988,
+  "focus_shift": 7.0,
+  "focus_shift_error": 0.39615732914686214,
+  "width_ratio": 1.0,
+  "control": {
+   "tiles": 35,
+   "fine": 0.9937300218321271,
+   "fine_error": 0.0015901616017879234,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.30 over f/5.6",
+  "seconds": 2.0455762,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 42, f/5.6 9 frames 24 apart": {
+  "clean": 914,
+  "tiles": 30,
+  "fine": 0.7887761487423163,
+  "fine_error": 0.012826576452456011,
+  "mid": 0.8951153358802161,
+  "focus_shift": 7.0,
+  "focus_shift_error": 0.3392488687089492,
+  "width_ratio": 1.0,
+  "control": {
+   "tiles": 35,
+   "fine": 0.9937300218321271,
+   "fine_error": 0.0015901616017879234,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.27 over f/5.6",
+  "seconds": 1.9975597999999999,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 42, f/5.6 11 frames 16 apart": {
+  "clean": 914,
+  "tiles": 26,
+  "fine": 0.7676187662843351,
+  "fine_error": 0.007653800602988863,
+  "mid": 0.8736789346243526,
+  "focus_shift": 8.0,
+  "focus_shift_error": 0.7288234826505879,
+  "width_ratio": 1.0,
+  "control": {
+   "tiles": 35,
+   "fine": 0.9937300218321271,
+   "fine_error": 0.0015901616017879234,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.30 over f/5.6",
+  "seconds": 2.1139449,
+  "frames": [
+   11,
+   25
+  ]
+ },
+ "plane 54, f/5.6 9 frames 16 apart": {
+  "clean": 1158,
+  "tiles": 10,
+  "fine": 0.7284597734399552,
+  "fine_error": 0.011102211739393887,
+  "mid": 0.8731544926076938,
+  "focus_shift": 11.0,
+  "focus_shift_error": 1.175192554028327,
+  "width_ratio": 1.0625,
+  "control": {
+   "tiles": 16,
+   "fine": 1.0014211737323226,
+   "fine_error": 0.0037847641551161455,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "could_not_tell",
+  "reason": "could not tell: 10 tiles in focus in both sweeps, 12 needed; f/8 kept",
+  "seconds": 2.0135075,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 54, f/5.6 9 frames 24 apart": {
+  "clean": 1158,
+  "tiles": 16,
+  "fine": 0.7852970572819458,
+  "fine_error": 0.04093921303875387,
+  "mid": 0.9051092513577119,
+  "focus_shift": 10.0,
+  "focus_shift_error": 0.464535645,
+  "width_ratio": 1.0526315789473684,
+  "control": {
+   "tiles": 16,
+   "fine": 1.0014211737323226,
+   "fine_error": 0.0037847641551161455,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.27 over f/5.6",
+  "seconds": 1.9988896999999999,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 54, f/5.6 11 frames 16 apart": {
+  "clean": 1158,
+  "tiles": 15,
+  "fine": 0.7811328346730642,
+  "fine_error": 0.04596278908855169,
+  "mid": 0.8996608959915914,
+  "focus_shift": 10.0,
+  "focus_shift_error": 0.4797703511479255,
+  "width_ratio": 1.0526315789473684,
+  "control": {
+   "tiles": 16,
+   "fine": 1.0014211737323226,
+   "fine_error": 0.0037847641551161455,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.28 over f/5.6",
+  "seconds": 2.115501,
+  "frames": [
+   11,
+   25
+  ]
+ },
+ "plane 66, f/5.6 9 frames 16 apart": {
+  "clean": 1248,
+  "tiles": 15,
+  "fine": 0.7651427650610458,
+  "fine_error": 0.020196306426823935,
+  "mid": 0.8921578009833115,
+  "focus_shift": 11.0,
+  "focus_shift_error": 1.4393110534437765,
+  "width_ratio": 0.9375,
+  "control": {
+   "tiles": 22,
+   "fine": 1.0059152266334126,
+   "fine_error": 0.0016830794586862633,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.31 over f/5.6",
+  "seconds": 1.9667031000000001,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 66, f/5.6 9 frames 24 apart": {
+  "clean": 1248,
+  "tiles": 21,
+  "fine": 0.7568770179605394,
+  "fine_error": 0.01498969590805672,
+  "mid": 0.8922221999748976,
+  "focus_shift": 12.0,
+  "focus_shift_error": 0.40547995356526373,
+  "width_ratio": 1.0,
+  "control": {
+   "tiles": 22,
+   "fine": 1.0059152266334126,
+   "fine_error": 0.0016830794586862633,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.32 over f/5.6",
+  "seconds": 1.9732212,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 66, f/5.6 11 frames 16 apart": {
+  "clean": 1248,
+  "tiles": 17,
+  "fine": 0.7665585782788429,
+  "fine_error": 0.019299957594154083,
+  "mid": 0.8908622982782483,
+  "focus_shift": 11.0,
+  "focus_shift_error": 0.9013315440938486,
+  "width_ratio": 0.967741935483871,
+  "control": {
+   "tiles": 22,
+   "fine": 1.0059152266334126,
+   "fine_error": 0.0016830794586862633,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.30 over f/5.6",
+  "seconds": 2.0257813,
+  "frames": [
+   11,
+   25
+  ]
+ },
+ "plane 78, f/5.6 9 frames 16 apart": {
+  "clean": 1404,
+  "tiles": 42,
+  "fine": 0.775840034443618,
+  "fine_error": 0.00896010075223336,
+  "mid": 0.9066364630938045,
+  "focus_shift": 15.0,
+  "focus_shift_error": 0.8601528744036131,
+  "width_ratio": 0.9444444444444444,
+  "control": {
+   "tiles": 101,
+   "fine": 1.0017210392995848,
+   "fine_error": 0.0012835285272726215,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.29 over f/5.6",
+  "seconds": 2.350395,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 78, f/5.6 9 frames 24 apart": {
+  "clean": 1403,
+  "tiles": 88,
+  "fine": 0.7735719402654252,
+  "fine_error": 0.0055428665249810825,
+  "mid": 0.906386123727504,
+  "focus_shift": 14.0,
+  "focus_shift_error": 0.39615732914686214,
+  "width_ratio": 0.9411764705882353,
+  "control": {
+   "tiles": 101,
+   "fine": 1.0017210392995848,
+   "fine_error": 0.0012835285272726215,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.29 over f/5.6",
+  "seconds": 2.3492235,
+  "frames": [
+   9,
+   25
+  ]
+ },
+ "plane 78, f/5.6 11 frames 16 apart": {
+  "clean": 1403,
+  "tiles": 63,
+  "fine": 0.7764209915703773,
+  "fine_error": 0.0074082546967467675,
+  "mid": 0.9113884652763609,
+  "focus_shift": 14.0,
+  "focus_shift_error": 0.46820792068380385,
+  "width_ratio": 0.9411764705882353,
+  "control": {
+   "tiles": 101,
+   "fine": 1.0017210392995848,
+   "fine_error": 0.0012835285272726215,
+   "passed": true
+  },
+  "choice": 800,
+  "verdict": "measured",
+  "reason": "f/8: finest detail \u00d71.29 over f/5.6",
+  "seconds": 2.2025778,
+  "frames": [
+   11,
+   25
+  ]
+ }
+}

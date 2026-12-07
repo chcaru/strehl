@@ -1,0 +1,1790 @@
+{
+ "rings_cycles_per_px": [
+  [
+   0.015,
+   0.03
+  ],
+  [
+   0.03,
+   0.06
+  ],
+  [
+   0.06,
+   0.1
+  ],
+  [
+   0.1,
+   0.15
+  ],
+  [
+   0.15,
+   0.2
+  ],
+  [
+   0.2,
+   0.25
+  ]
+ ],
+ "fine_rings_cycles_per_px": [
+  0.1,
+  0.25
+ ],
+ "planes": 99,
+ "tiles": 888,
+ "lit_tiles": 533,
+ "clipped_tile_frames_share": [
+  0.202,
+  0.271
+ ],
+ "focus_a": [
+  22275.0,
+  23055.0
+ ],
+ "focus_b": [
+  22265.0,
+  23045.0
+ ],
+ "whole_stack": {
+  "f8_over_f56": {
+   "tiles": 194,
+   "amplitude_by_ring": [
+    1.175,
+    1.107,
+    1.088,
+    1.005,
+    0.887,
+    0.834
+   ],
+   "error_by_ring": [
+    0.011,
+    0.014,
+    0.024,
+    0.022,
+    0.028,
+    0.033
+   ],
+   "fine_0.10_0.25": 0.955,
+   "fine_error": 0.023,
+   "mid_0.03_0.10": 1.102,
+   "mid_error": 0.013,
+   "focus_shift_units_median": 12.5,
+   "focus_shift_error": 0.6,
+   "width_ratio_median": 1.125
+  },
+  "control_f56_member3_over_member1": {
+   "tiles": 262,
+   "amplitude_by_ring": [
+    1.006,
+    1.005,
+    0.999,
+    1.003,
+    1.012,
+    1.011
+   ],
+   "error_by_ring": [
+    0.005,
+    0.008,
+    0.004,
+    0.006,
+    0.008,
+    0.011
+   ],
+   "fine_0.10_0.25": 1.007,
+   "fine_error": 0.007,
+   "mid_0.03_0.10": 1.003,
+   "mid_error": 0.007,
+   "focus_shift_units_median": 0.0,
+   "focus_shift_error": 0.0,
+   "width_ratio_median": 1.0
+  },
+  "control_f8_member3_over_member1": {
+   "tiles": 194,
+   "amplitude_by_ring": [
+    1.001,
+    0.999,
+    0.998,
+    1.001,
+    1.0,
+    0.984
+   ],
+   "error_by_ring": [
+    0.001,
+    0.002,
+    0.005,
+    0.006,
+    0.011,
+    0.015
+   ],
+   "fine_0.10_0.25": 0.999,
+   "fine_error": 0.007,
+   "mid_0.03_0.10": 0.999,
+   "mid_error": 0.003,
+   "focus_shift_units_median": 0.0,
+   "focus_shift_error": 0.0,
+   "width_ratio_median": 1.0
+  },
+  "f8_over_f56_by_depth": {
+   "planes 8-20": {
+    "tiles": 39,
+    "amplitude_by_ring": [
+     1.148,
+     1.075,
+     1.144,
+     0.96,
+     0.805,
+     0.67
+    ],
+    "error_by_ring": [
+     0.015,
+     0.015,
+     0.057,
+     0.055,
+     0.049,
+     0.054
+    ],
+    "fine_0.10_0.25": 0.89,
+    "fine_error": 0.048,
+    "mid_0.03_0.10": 1.096,
+    "mid_error": 0.022,
+    "focus_shift_units_median": 15.0,
+    "focus_shift_error": 0.6,
+    "width_ratio_median": 1.143
+   },
+   "planes 20-25": {
+    "tiles": 40,
+    "amplitude_by_ring": [
+     1.12,
+     1.061,
+     1.148,
+     1.014,
+     0.934,
+     0.857
+    ],
+    "error_by_ring": [
+     0.015,
+     0.017,
+     0.048,
+     0.037,
+     0.046,
+     0.057
+    ],
+    "fine_0.10_0.25": 0.976,
+    "fine_error": 0.038,
+    "mid_0.03_0.10": 1.085,
+    "mid_error": 0.021,
+    "focus_shift_units_median": 14.0,
+    "focus_shift_error": 0.59,
+    "width_ratio_median": 1.129
+   },
+   "planes 25-30": {
+    "tiles": 39,
+    "amplitude_by_ring": [
+     1.199,
+     1.144,
+     1.064,
+     0.991,
+     0.841,
+     0.819
+    ],
+    "error_by_ring": [
+     0.025,
+     0.034,
+     0.055,
+     0.045,
+     0.066,
+     0.075
+    ],
+    "fine_0.10_0.25": 0.935,
+    "fine_error": 0.049,
+    "mid_0.03_0.10": 1.125,
+    "mid_error": 0.029,
+    "focus_shift_units_median": 15.0,
+    "focus_shift_error": 1.19,
+    "width_ratio_median": 1.143
+   },
+   "planes 30-76": {
+    "tiles": 39,
+    "amplitude_by_ring": [
+     1.207,
+     1.128,
+     0.961,
+     0.977,
+     0.8,
+     0.784
+    ],
+    "error_by_ring": [
+     0.015,
+     0.03,
+     0.039,
+     0.047,
+     0.049,
+     0.063
+    ],
+    "fine_0.10_0.25": 0.906,
+    "fine_error": 0.046,
+    "mid_0.03_0.10": 1.089,
+    "mid_error": 0.026,
+    "focus_shift_units_median": 9.0,
+    "focus_shift_error": 1.79,
+    "width_ratio_median": 1.143
+   },
+   "planes 76-93": {
+    "tiles": 39,
+    "amplitude_by_ring": [
+     1.159,
+     1.116,
+     1.138,
+     1.139,
+     1.168,
+     1.153
+    ],
+    "error_by_ring": [
+     0.025,
+     0.034,
+     0.039,
+     0.059,
+     0.053,
+     0.064
+    ],
+    "fine_0.10_0.25": 1.149,
+    "fine_error": 0.055,
+    "mid_0.03_0.10": 1.123,
+    "mid_error": 0.029,
+    "focus_shift_units_median": -3.0,
+    "focus_shift_error": 0.6,
+    "width_ratio_median": 1.067
+   }
+  },
+  "planted_blur_sigma_0.6": {
+   "expected_factor_by_ring": [
+    0.986,
+    0.944,
+    0.834,
+    0.641,
+    0.419,
+    0.237
+   ],
+   "read": {
+    "tiles": 194,
+    "amplitude_by_ring": [
+     1.159,
+     1.045,
+     0.907,
+     0.645,
+     0.372,
+     0.198
+    ],
+    "error_by_ring": [
+     0.01,
+     0.012,
+     0.02,
+     0.014,
+     0.011,
+     0.008
+    ],
+    "fine_0.10_0.25": 0.543,
+    "fine_error": 0.012,
+    "mid_0.03_0.10": 1.01,
+    "mid_error": 0.01,
+    "focus_shift_units_median": 12.5,
+    "focus_shift_error": 0.6,
+    "width_ratio_median": 1.125
+   }
+  }
+ },
+ "busiest_plane": {
+  "index": 29,
+  "focus_f56": 22507.0,
+  "tiles_within_4_units": 14
+ },
+ "windows": {
+  "busiest 5 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 5,
+   "span_units": 32,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "busiest 7 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 7,
+   "span_units": 48,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "busiest 9 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 9,
+   "span_units": 64,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "busiest 13 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 13,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 11,
+    "amplitude_by_ring": [
+     0.998,
+     0.993,
+     0.973,
+     0.986,
+     0.979,
+     0.979
+    ],
+    "error_by_ring": [
+     0.003,
+     0.002,
+     0.011,
+     0.009,
+     0.012,
+     0.011
+    ],
+    "fine_0.10_0.25": 0.984,
+    "fine_error": 0.009,
+    "mid_0.03_0.10": 0.985,
+    "mid_error": 0.005,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "busiest 17 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 17,
+   "span_units": 128,
+   "f8_over_f56": {
+    "tiles": 12,
+    "amplitude_by_ring": [
+     1.044,
+     1.021,
+     1.1,
+     1.221,
+     1.361,
+     1.356
+    ],
+    "error_by_ring": [
+     0.007,
+     0.012,
+     0.021,
+     0.033,
+     0.085,
+     0.109
+    ],
+    "fine_0.10_0.25": 1.273,
+    "fine_error": 0.051,
+    "mid_0.03_0.10": 1.053,
+    "mid_error": 0.015,
+    "focus_shift_units_median": 10.0,
+    "focus_shift_error": 0.54,
+    "width_ratio_median": 1.071
+   },
+   "control_member3_over_member1": {
+    "tiles": 22,
+    "amplitude_by_ring": [
+     0.995,
+     0.989,
+     0.997,
+     1.028,
+     1.017,
+     1.079
+    ],
+    "error_by_ring": [
+     0.004,
+     0.011,
+     0.009,
+     0.041,
+     0.044,
+     0.099
+    ],
+    "fine_0.10_0.25": 1.03,
+    "fine_error": 0.048,
+    "mid_0.03_0.10": 0.992,
+    "mid_error": 0.009,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.2,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 12,
+    "amplitude_by_ring": [
+     1.029,
+     0.964,
+     0.917,
+     0.783,
+     0.57,
+     0.322
+    ],
+    "error_by_ring": [
+     0.008,
+     0.011,
+     0.017,
+     0.02,
+     0.037,
+     0.027
+    ],
+    "fine_0.10_0.25": 0.697,
+    "fine_error": 0.027,
+    "mid_0.03_0.10": 0.946,
+    "mid_error": 0.012,
+    "focus_shift_units_median": 10.0,
+    "focus_shift_error": 0.54,
+    "width_ratio_median": 1.071
+   }
+  },
+  "busiest 25 planes 8 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 25,
+   "span_units": 192,
+   "f8_over_f56": {
+    "tiles": 38,
+    "amplitude_by_ring": [
+     1.046,
+     1.008,
+     1.158,
+     1.137,
+     1.033,
+     0.996
+    ],
+    "error_by_ring": [
+     0.006,
+     0.011,
+     0.024,
+     0.026,
+     0.056,
+     0.069
+    ],
+    "fine_0.10_0.25": 1.094,
+    "fine_error": 0.035,
+    "mid_0.03_0.10": 1.062,
+    "mid_error": 0.011,
+    "focus_shift_units_median": 11.0,
+    "focus_shift_error": 0.3,
+    "width_ratio_median": 1.071
+   },
+   "control_member3_over_member1": {
+    "tiles": 56,
+    "amplitude_by_ring": [
+     1.003,
+     1.0,
+     0.997,
+     1.014,
+     1.005,
+     1.017
+    ],
+    "error_by_ring": [
+     0.003,
+     0.003,
+     0.009,
+     0.013,
+     0.014,
+     0.03
+    ],
+    "fine_0.10_0.25": 1.012,
+    "fine_error": 0.014,
+    "mid_0.03_0.10": 0.999,
+    "mid_error": 0.005,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 38,
+    "amplitude_by_ring": [
+     1.031,
+     0.951,
+     0.965,
+     0.73,
+     0.432,
+     0.236
+    ],
+    "error_by_ring": [
+     0.005,
+     0.01,
+     0.02,
+     0.019,
+     0.021,
+     0.014
+    ],
+    "fine_0.10_0.25": 0.619,
+    "fine_error": 0.018,
+    "mid_0.03_0.10": 0.956,
+    "mid_error": 0.009,
+    "focus_shift_units_median": 11.0,
+    "focus_shift_error": 0.3,
+    "width_ratio_median": 1.071
+   }
+  },
+  "busiest 5 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 5,
+   "span_units": 64,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "busiest 7 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 7,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 9,
+    "amplitude_by_ring": [
+     0.999,
+     1.001,
+     0.999,
+     0.999,
+     0.999,
+     1.002
+    ],
+    "error_by_ring": [
+     0.004,
+     0.002,
+     0.001,
+     0.002,
+     0.002,
+     0.004
+    ],
+    "fine_0.10_0.25": 0.999,
+    "fine_error": 0.002,
+    "mid_0.03_0.10": 1.0,
+    "mid_error": 0.001,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "busiest 9 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 9,
+   "span_units": 128,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 14,
+    "amplitude_by_ring": [
+     0.997,
+     1.001,
+     1.0,
+     0.99,
+     0.981,
+     0.975
+    ],
+    "error_by_ring": [
+     0.002,
+     0.006,
+     0.002,
+     0.016,
+     0.021,
+     0.029
+    ],
+    "fine_0.10_0.25": 0.986,
+    "fine_error": 0.018,
+    "mid_0.03_0.10": 1.001,
+    "mid_error": 0.004,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "busiest 13 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 13,
+   "span_units": 192,
+   "f8_over_f56": {
+    "tiles": 32,
+    "amplitude_by_ring": [
+     1.054,
+     1.018,
+     1.144,
+     1.084,
+     1.032,
+     0.951
+    ],
+    "error_by_ring": [
+     0.009,
+     0.01,
+     0.025,
+     0.046,
+     0.072,
+     0.07
+    ],
+    "fine_0.10_0.25": 1.056,
+    "fine_error": 0.05,
+    "mid_0.03_0.10": 1.064,
+    "mid_error": 0.014,
+    "focus_shift_units_median": 10.0,
+    "focus_shift_error": 0.49,
+    "width_ratio_median": 1.133
+   },
+   "control_member3_over_member1": {
+    "tiles": 44,
+    "amplitude_by_ring": [
+     0.999,
+     1.002,
+     1.003,
+     1.005,
+     1.015,
+     1.027
+    ],
+    "error_by_ring": [
+     0.002,
+     0.003,
+     0.006,
+     0.007,
+     0.021,
+     0.027
+    ],
+    "fine_0.10_0.25": 1.01,
+    "fine_error": 0.012,
+    "mid_0.03_0.10": 1.003,
+    "mid_error": 0.003,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 32,
+    "amplitude_by_ring": [
+     1.039,
+     0.961,
+     0.954,
+     0.696,
+     0.432,
+     0.226
+    ],
+    "error_by_ring": [
+     0.009,
+     0.009,
+     0.021,
+     0.031,
+     0.032,
+     0.018
+    ],
+    "fine_0.10_0.25": 0.596,
+    "fine_error": 0.028,
+    "mid_0.03_0.10": 0.959,
+    "mid_error": 0.012,
+    "focus_shift_units_median": 10.0,
+    "focus_shift_error": 0.49,
+    "width_ratio_median": 1.133
+   }
+  },
+  "busiest 17 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 17,
+   "span_units": 256,
+   "f8_over_f56": {
+    "tiles": 69,
+    "amplitude_by_ring": [
+     1.107,
+     1.089,
+     1.136,
+     1.017,
+     0.914,
+     0.85
+    ],
+    "error_by_ring": [
+     0.012,
+     0.025,
+     0.04,
+     0.036,
+     0.055,
+     0.053
+    ],
+    "fine_0.10_0.25": 0.973,
+    "fine_error": 0.04,
+    "mid_0.03_0.10": 1.103,
+    "mid_error": 0.023,
+    "focus_shift_units_median": 13.0,
+    "focus_shift_error": 0.67,
+    "width_ratio_median": 1.133
+   },
+   "control_member3_over_member1": {
+    "tiles": 88,
+    "amplitude_by_ring": [
+     1.003,
+     1.004,
+     1.002,
+     0.999,
+     1.008,
+     1.009
+    ],
+    "error_by_ring": [
+     0.002,
+     0.019,
+     0.01,
+     0.007,
+     0.012,
+     0.016
+    ],
+    "fine_0.10_0.25": 1.003,
+    "fine_error": 0.008,
+    "mid_0.03_0.10": 1.003,
+    "mid_error": 0.015,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 69,
+    "amplitude_by_ring": [
+     1.091,
+     1.028,
+     0.947,
+     0.652,
+     0.383,
+     0.202
+    ],
+    "error_by_ring": [
+     0.013,
+     0.023,
+     0.034,
+     0.022,
+     0.022,
+     0.011
+    ],
+    "fine_0.10_0.25": 0.555,
+    "fine_error": 0.021,
+    "mid_0.03_0.10": 1.006,
+    "mid_error": 0.021,
+    "focus_shift_units_median": 13.0,
+    "focus_shift_error": 0.67,
+    "width_ratio_median": 1.133
+   }
+  },
+  "busiest 25 planes 16 apart": {
+   "centre_plane": 29,
+   "frames_per_arm": 25,
+   "span_units": 384,
+   "f8_over_f56": {
+    "tiles": 119,
+    "amplitude_by_ring": [
+     1.159,
+     1.114,
+     1.095,
+     0.989,
+     0.842,
+     0.798
+    ],
+    "error_by_ring": [
+     0.016,
+     0.023,
+     0.03,
+     0.029,
+     0.037,
+     0.037
+    ],
+    "fine_0.10_0.25": 0.931,
+    "fine_error": 0.028,
+    "mid_0.03_0.10": 1.109,
+    "mid_error": 0.022,
+    "focus_shift_units_median": 15.0,
+    "focus_shift_error": 0.51,
+    "width_ratio_median": 1.133
+   },
+   "control_member3_over_member1": {
+    "tiles": 150,
+    "amplitude_by_ring": [
+     0.999,
+     1.006,
+     1.001,
+     1.0,
+     1.002,
+     1.006
+    ],
+    "error_by_ring": [
+     0.002,
+     0.005,
+     0.007,
+     0.007,
+     0.011,
+     0.014
+    ],
+    "fine_0.10_0.25": 1.001,
+    "fine_error": 0.008,
+    "mid_0.03_0.10": 1.005,
+    "mid_error": 0.005,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 119,
+    "amplitude_by_ring": [
+     1.142,
+     1.052,
+     0.913,
+     0.634,
+     0.353,
+     0.189
+    ],
+    "error_by_ring": [
+     0.017,
+     0.021,
+     0.026,
+     0.02,
+     0.017,
+     0.009
+    ],
+    "fine_0.10_0.25": 0.535,
+    "fine_error": 0.017,
+    "mid_0.03_0.10": 1.015,
+    "mid_error": 0.019,
+    "focus_shift_units_median": 15.0,
+    "focus_shift_error": 0.51,
+    "width_ratio_median": 1.133
+   }
+  },
+  "quarter 5 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 5,
+   "span_units": 32,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "quarter 7 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 7,
+   "span_units": 48,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "quarter 9 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 9,
+   "span_units": 64,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 8,
+    "amplitude_by_ring": [
+     0.997,
+     0.999,
+     1.0,
+     0.998,
+     1.0,
+     1.0
+    ],
+    "error_by_ring": [
+     0.003,
+     0.002,
+     0.003,
+     0.003,
+     0.005,
+     0.007
+    ],
+    "fine_0.10_0.25": 0.999,
+    "fine_error": 0.004,
+    "mid_0.03_0.10": 1.0,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "quarter 13 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 13,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 12,
+    "amplitude_by_ring": [
+     0.997,
+     1.0,
+     1.002,
+     1.004,
+     1.005,
+     1.008
+    ],
+    "error_by_ring": [
+     0.002,
+     0.001,
+     0.006,
+     0.005,
+     0.007,
+     0.006
+    ],
+    "fine_0.10_0.25": 1.005,
+    "fine_error": 0.005,
+    "mid_0.03_0.10": 1.001,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "quarter 17 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 17,
+   "span_units": 128,
+   "f8_over_f56": {
+    "tiles": 14,
+    "amplitude_by_ring": [
+     1.048,
+     1.046,
+     1.141,
+     1.227,
+     1.163,
+     1.105
+    ],
+    "error_by_ring": [
+     0.007,
+     0.005,
+     0.018,
+     0.045,
+     0.029,
+     0.062
+    ],
+    "fine_0.10_0.25": 1.196,
+    "fine_error": 0.035,
+    "mid_0.03_0.10": 1.082,
+    "mid_error": 0.008,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 1.49,
+    "width_ratio_median": 1.13
+   },
+   "control_member3_over_member1": {
+    "tiles": 24,
+    "amplitude_by_ring": [
+     0.999,
+     1.001,
+     0.997,
+     0.977,
+     0.983,
+     0.984
+    ],
+    "error_by_ring": [
+     0.002,
+     0.003,
+     0.008,
+     0.01,
+     0.011,
+     0.019
+    ],
+    "fine_0.10_0.25": 0.979,
+    "fine_error": 0.009,
+    "mid_0.03_0.10": 1.0,
+    "mid_error": 0.004,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 14,
+    "amplitude_by_ring": [
+     1.033,
+     0.987,
+     0.952,
+     0.787,
+     0.487,
+     0.262
+    ],
+    "error_by_ring": [
+     0.007,
+     0.005,
+     0.014,
+     0.028,
+     0.015,
+     0.017
+    ],
+    "fine_0.10_0.25": 0.671,
+    "fine_error": 0.021,
+    "mid_0.03_0.10": 0.974,
+    "mid_error": 0.007,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 1.49,
+    "width_ratio_median": 1.13
+   }
+  },
+  "quarter 25 planes 8 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 25,
+   "span_units": 192,
+   "f8_over_f56": {
+    "tiles": 44,
+    "amplitude_by_ring": [
+     1.065,
+     1.045,
+     1.232,
+     1.157,
+     1.075,
+     0.976
+    ],
+    "error_by_ring": [
+     0.008,
+     0.015,
+     0.039,
+     0.026,
+     0.051,
+     0.053
+    ],
+    "fine_0.10_0.25": 1.117,
+    "fine_error": 0.027,
+    "mid_0.03_0.10": 1.111,
+    "mid_error": 0.02,
+    "focus_shift_units_median": 12.5,
+    "focus_shift_error": 0.7,
+    "width_ratio_median": 1.071
+   },
+   "control_member3_over_member1": {
+    "tiles": 61,
+    "amplitude_by_ring": [
+     0.995,
+     0.986,
+     0.99,
+     1.004,
+     1.017,
+     1.018
+    ],
+    "error_by_ring": [
+     0.003,
+     0.006,
+     0.009,
+     0.013,
+     0.019,
+     0.029
+    ],
+    "fine_0.10_0.25": 1.009,
+    "fine_error": 0.015,
+    "mid_0.03_0.10": 0.987,
+    "mid_error": 0.006,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 44,
+    "amplitude_by_ring": [
+     1.05,
+     0.987,
+     1.027,
+     0.742,
+     0.45,
+     0.232
+    ],
+    "error_by_ring": [
+     0.007,
+     0.014,
+     0.034,
+     0.015,
+     0.019,
+     0.012
+    ],
+    "fine_0.10_0.25": 0.635,
+    "fine_error": 0.013,
+    "mid_0.03_0.10": 1.0,
+    "mid_error": 0.017,
+    "focus_shift_units_median": 12.5,
+    "focus_shift_error": 0.7,
+    "width_ratio_median": 1.071
+   }
+  },
+  "quarter 5 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 5,
+   "span_units": 64,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "quarter 7 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 7,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 10,
+    "amplitude_by_ring": [
+     0.998,
+     1.002,
+     1.003,
+     1.001,
+     1.003,
+     0.997
+    ],
+    "error_by_ring": [
+     0.003,
+     0.001,
+     0.004,
+     0.005,
+     0.007,
+     0.005
+    ],
+    "fine_0.10_0.25": 1.001,
+    "fine_error": 0.006,
+    "mid_0.03_0.10": 1.002,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "quarter 9 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 9,
+   "span_units": 128,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 16,
+    "amplitude_by_ring": [
+     0.999,
+     1.001,
+     1.0,
+     0.999,
+     0.998,
+     0.994
+    ],
+    "error_by_ring": [
+     0.002,
+     0.002,
+     0.003,
+     0.003,
+     0.004,
+     0.001
+    ],
+    "fine_0.10_0.25": 0.998,
+    "fine_error": 0.003,
+    "mid_0.03_0.10": 1.001,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "quarter 13 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 13,
+   "span_units": 192,
+   "f8_over_f56": {
+    "tiles": 35,
+    "amplitude_by_ring": [
+     1.07,
+     1.047,
+     1.211,
+     1.202,
+     1.11,
+     1.051
+    ],
+    "error_by_ring": [
+     0.009,
+     0.011,
+     0.029,
+     0.024,
+     0.057,
+     0.063
+    ],
+    "fine_0.10_0.25": 1.161,
+    "fine_error": 0.027,
+    "mid_0.03_0.10": 1.109,
+    "mid_error": 0.015,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 0.63,
+    "width_ratio_median": 1.071
+   },
+   "control_member3_over_member1": {
+    "tiles": 54,
+    "amplitude_by_ring": [
+     0.997,
+     0.991,
+     0.99,
+     1.024,
+     1.01,
+     1.814
+    ],
+    "error_by_ring": [
+     0.002,
+     0.006,
+     0.012,
+     0.029,
+     0.037,
+     0.478
+    ],
+    "fine_0.10_0.25": 1.136,
+    "fine_error": 0.095,
+    "mid_0.03_0.10": 0.99,
+    "mid_error": 0.005,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 35,
+    "amplitude_by_ring": [
+     1.054,
+     0.989,
+     1.009,
+     0.771,
+     0.465,
+     0.249
+    ],
+    "error_by_ring": [
+     0.008,
+     0.009,
+     0.024,
+     0.015,
+     0.022,
+     0.014
+    ],
+    "fine_0.10_0.25": 0.656,
+    "fine_error": 0.012,
+    "mid_0.03_0.10": 0.996,
+    "mid_error": 0.012,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 0.63,
+    "width_ratio_median": 1.071
+   }
+  },
+  "quarter 17 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 17,
+   "span_units": 256,
+   "f8_over_f56": {
+    "tiles": 71,
+    "amplitude_by_ring": [
+     1.095,
+     1.08,
+     1.192,
+     1.085,
+     0.99,
+     0.911
+    ],
+    "error_by_ring": [
+     0.01,
+     0.02,
+     0.034,
+     0.032,
+     0.045,
+     0.052
+    ],
+    "fine_0.10_0.25": 1.042,
+    "fine_error": 0.034,
+    "mid_0.03_0.10": 1.115,
+    "mid_error": 0.018,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 0.44,
+    "width_ratio_median": 1.067
+   },
+   "control_member3_over_member1": {
+    "tiles": 95,
+    "amplitude_by_ring": [
+     1.0,
+     1.005,
+     1.012,
+     1.023,
+     1.016,
+     1.23
+    ],
+    "error_by_ring": [
+     0.001,
+     0.004,
+     0.009,
+     0.02,
+     0.021,
+     0.232
+    ],
+    "fine_0.10_0.25": 1.047,
+    "fine_error": 0.047,
+    "mid_0.03_0.10": 1.007,
+    "mid_error": 0.004,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 71,
+    "amplitude_by_ring": [
+     1.079,
+     1.019,
+     0.994,
+     0.696,
+     0.414,
+     0.216
+    ],
+    "error_by_ring": [
+     0.01,
+     0.02,
+     0.029,
+     0.022,
+     0.019,
+     0.013
+    ],
+    "fine_0.10_0.25": 0.592,
+    "fine_error": 0.018,
+    "mid_0.03_0.10": 1.012,
+    "mid_error": 0.018,
+    "focus_shift_units_median": 12.0,
+    "focus_shift_error": 0.44,
+    "width_ratio_median": 1.067
+   }
+  },
+  "quarter 25 planes 16 apart": {
+   "centre_plane": 24,
+   "frames_per_arm": 25,
+   "span_units": 384,
+   "f8_over_f56": {
+    "tiles": 121,
+    "amplitude_by_ring": [
+     1.138,
+     1.109,
+     1.106,
+     1.022,
+     0.902,
+     0.8
+    ],
+    "error_by_ring": [
+     0.01,
+     0.03,
+     0.031,
+     0.033,
+     0.038,
+     0.045
+    ],
+    "fine_0.10_0.25": 0.966,
+    "fine_error": 0.031,
+    "mid_0.03_0.10": 1.108,
+    "mid_error": 0.026,
+    "focus_shift_units_median": 14.0,
+    "focus_shift_error": 0.51,
+    "width_ratio_median": 1.133
+   },
+   "control_member3_over_member1": {
+    "tiles": 164,
+    "amplitude_by_ring": [
+     0.994,
+     0.99,
+     0.997,
+     1.0,
+     0.988,
+     1.023
+    ],
+    "error_by_ring": [
+     0.003,
+     0.006,
+     0.009,
+     0.014,
+     0.019,
+     0.124
+    ],
+    "fine_0.10_0.25": 1.0,
+    "fine_error": 0.029,
+    "mid_0.03_0.10": 0.992,
+    "mid_error": 0.006,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 121,
+    "amplitude_by_ring": [
+     1.121,
+     1.047,
+     0.922,
+     0.655,
+     0.378,
+     0.19
+    ],
+    "error_by_ring": [
+     0.011,
+     0.028,
+     0.022,
+     0.02,
+     0.017,
+     0.012
+    ],
+    "fine_0.10_0.25": 0.552,
+    "fine_error": 0.018,
+    "mid_0.03_0.10": 1.014,
+    "mid_error": 0.024,
+    "focus_shift_units_median": 14.0,
+    "focus_shift_error": 0.51,
+    "width_ratio_median": 1.133
+   }
+  },
+  "three_quarters 5 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 5,
+   "span_units": 32,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 7 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 7,
+   "span_units": 48,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 9,
+    "amplitude_by_ring": [
+     0.996,
+     0.997,
+     0.998,
+     0.997,
+     0.999,
+     1.004
+    ],
+    "error_by_ring": [
+     0.006,
+     0.004,
+     0.004,
+     0.005,
+     0.018,
+     0.135
+    ],
+    "fine_0.10_0.25": 0.998,
+    "fine_error": 0.011,
+    "mid_0.03_0.10": 0.998,
+    "mid_error": 0.003,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.62,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "three_quarters 9 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 9,
+   "span_units": 64,
+   "f8_over_f56": {
+    "tiles": 8,
+    "amplitude_by_ring": [
+     1.084,
+     1.112,
+     1.233,
+     1.319,
+     1.348,
+     1.394
+    ],
+    "error_by_ring": [
+     0.065,
+     0.093,
+     0.141,
+     0.059,
+     0.059,
+     0.041
+    ],
+    "fine_0.10_0.25": 1.335,
+    "fine_error": 0.052,
+    "mid_0.03_0.10": 1.163,
+    "mid_error": 0.097,
+    "focus_shift_units_median": -5.5,
+    "focus_shift_error": 3.28,
+    "width_ratio_median": 1.026
+   },
+   "control_member3_over_member1": {
+    "tiles": 10,
+    "amplitude_by_ring": [
+     0.995,
+     0.996,
+     0.997,
+     0.995,
+     0.997,
+     1.0
+    ],
+    "error_by_ring": [
+     0.004,
+     0.003,
+     0.002,
+     0.004,
+     0.015,
+     0.029
+    ],
+    "fine_0.10_0.25": 0.996,
+    "fine_error": 0.007,
+    "mid_0.03_0.10": 0.996,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.59,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 8,
+    "amplitude_by_ring": [
+     1.069,
+     1.05,
+     1.028,
+     0.846,
+     0.564,
+     0.33
+    ],
+    "error_by_ring": [
+     0.076,
+     0.111,
+     0.149,
+     0.045,
+     0.022,
+     0.013
+    ],
+    "fine_0.10_0.25": 0.736,
+    "fine_error": 0.043,
+    "mid_0.03_0.10": 1.041,
+    "mid_error": 0.117,
+    "focus_shift_units_median": -5.5,
+    "focus_shift_error": 3.28,
+    "width_ratio_median": 1.026
+   }
+  },
+  "three_quarters 13 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 13,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 17 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 17,
+   "span_units": 128,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 25 planes 8 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 25,
+   "span_units": 192,
+   "f8_over_f56": null,
+   "control_member3_over_member1": {
+    "tiles": 8,
+    "amplitude_by_ring": [
+     0.999,
+     0.987,
+     0.995,
+     1.002,
+     1.009,
+     1.01
+    ],
+    "error_by_ring": [
+     0.003,
+     0.013,
+     0.002,
+     0.01,
+     0.009,
+     0.016
+    ],
+    "fine_0.10_0.25": 1.005,
+    "fine_error": 0.008,
+    "mid_0.03_0.10": 0.989,
+    "mid_error": 0.01,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": null
+  },
+  "three_quarters 5 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 5,
+   "span_units": 64,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 7 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 7,
+   "span_units": 96,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 9 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 9,
+   "span_units": 128,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 13 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 13,
+   "span_units": 192,
+   "f8_over_f56": null,
+   "control_member3_over_member1": null,
+   "planted_blur": null
+  },
+  "three_quarters 17 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 17,
+   "span_units": 256,
+   "f8_over_f56": {
+    "tiles": 13,
+    "amplitude_by_ring": [
+     1.127,
+     1.142,
+     1.128,
+     1.191,
+     1.234,
+     1.25
+    ],
+    "error_by_ring": [
+     0.018,
+     0.079,
+     0.039,
+     0.041,
+     0.047,
+     0.054
+    ],
+    "fine_0.10_0.25": 1.21,
+    "fine_error": 0.041,
+    "mid_0.03_0.10": 1.138,
+    "mid_error": 0.049,
+    "focus_shift_units_median": -4.0,
+    "focus_shift_error": 1.55,
+    "width_ratio_median": 1.056
+   },
+   "control_member3_over_member1": {
+    "tiles": 18,
+    "amplitude_by_ring": [
+     0.998,
+     0.994,
+     0.989,
+     0.989,
+     0.993,
+     0.954
+    ],
+    "error_by_ring": [
+     0.003,
+     0.004,
+     0.009,
+     0.006,
+     0.006,
+     0.028
+    ],
+    "fine_0.10_0.25": 0.986,
+    "fine_error": 0.007,
+    "mid_0.03_0.10": 0.992,
+    "mid_error": 0.005,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 13,
+    "amplitude_by_ring": [
+     1.111,
+     1.078,
+     0.94,
+     0.764,
+     0.517,
+     0.296
+    ],
+    "error_by_ring": [
+     0.016,
+     0.077,
+     0.038,
+     0.026,
+     0.021,
+     0.013
+    ],
+    "fine_0.10_0.25": 0.66,
+    "fine_error": 0.021,
+    "mid_0.03_0.10": 1.038,
+    "mid_error": 0.051,
+    "focus_shift_units_median": -4.0,
+    "focus_shift_error": 1.55,
+    "width_ratio_median": 1.056
+   }
+  },
+  "three_quarters 25 planes 16 apart": {
+   "centre_plane": 74,
+   "frames_per_arm": 25,
+   "span_units": 384,
+   "f8_over_f56": {
+    "tiles": 52,
+    "amplitude_by_ring": [
+     1.191,
+     1.155,
+     1.082,
+     1.03,
+     1.035,
+     1.005
+    ],
+    "error_by_ring": [
+     0.014,
+     0.031,
+     0.036,
+     0.054,
+     0.094,
+     0.077
+    ],
+    "fine_0.10_0.25": 1.029,
+    "fine_error": 0.065,
+    "mid_0.03_0.10": 1.135,
+    "mid_error": 0.027,
+    "focus_shift_units_median": -3.0,
+    "focus_shift_error": 0.52,
+    "width_ratio_median": 1.067
+   },
+   "control_member3_over_member1": {
+    "tiles": 69,
+    "amplitude_by_ring": [
+     0.999,
+     0.995,
+     0.99,
+     0.998,
+     1.009,
+     1.01
+    ],
+    "error_by_ring": [
+     0.001,
+     0.003,
+     0.004,
+     0.004,
+     0.013,
+     0.014
+    ],
+    "fine_0.10_0.25": 1.003,
+    "fine_error": 0.007,
+    "mid_0.03_0.10": 0.993,
+    "mid_error": 0.002,
+    "focus_shift_units_median": 0.0,
+    "focus_shift_error": 0.0,
+    "width_ratio_median": 1.0
+   },
+   "planted_blur": {
+    "tiles": 52,
+    "amplitude_by_ring": [
+     1.174,
+     1.091,
+     0.902,
+     0.661,
+     0.434,
+     0.238
+    ],
+    "error_by_ring": [
+     0.015,
+     0.028,
+     0.032,
+     0.036,
+     0.038,
+     0.018
+    ],
+    "fine_0.10_0.25": 0.566,
+    "fine_error": 0.035,
+    "mid_0.03_0.10": 1.042,
+    "mid_error": 0.024,
+    "focus_shift_units_median": -3.0,
+    "focus_shift_error": 0.52,
+    "width_ratio_median": 1.067
+   }
+  }
+ }
+}

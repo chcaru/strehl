@@ -1,0 +1,1036 @@
+//! `strehl aperture-check`: which aperture gives the finest detail on this
+//! subject at this magnification, from short through-focus sweeps at each
+//! aperture (the owner's decision 2 of 2026-12-07; record
+//! `experiments/decisions-2026-12-07/aperture.md`).
+//!
+//! Each arm is a run of single RAWs at one aperture over a few lens
+//! positions around the same subject. Per frame, per 128 px tile, the cross
+//! spectrum of the two green lattices (noise is independent between them, so
+//! it does not enter the cross power in expectation) per ring of spatial
+//! frequency, over the squared mean level (so the exposure does not enter):
+//! survey 2's `aperture-sharpness.py`, ported. Per tile and arm, the cross
+//! power of the 0.06 to 0.15 cycles/px band against focus is fitted with
+//! `A exp(-(z - z0)^2 / 2 s^2)` (z0 on a 1-unit grid, s on a 2-unit grid, A
+//! linear), then each ring's height at the arm's own z0 with its own width:
+//! the detail each tile carries at its own best focus, which is what a stack
+//! keeps of it.
+//!
+//! Tiles: lit (above the 40th percentile of the reference arm's brightest
+//! frame) and **clean**: no green sample at the clip in any frame of any
+//! arm. A tile-frame with a clipped sample left out of its fit biased the
+//! butterfly's verdict from 1.29 to 1.04 (the brighter arm loses its
+//! near-focus frames); MEASURED, `aperture/variants.py`. A good fit in both
+//! arms compared: R^2 over 0.6, the peak one spacing inside the frames, two
+//! frames each side, the width off the grid's ends.
+//!
+//! The control is free: the reference arm's even and odd frames are two
+//! sweeps of one aperture and must read 1.00. The verdict is "could not
+//! tell" when it does not, or when too few tiles are clean.
+//!
+//! The choice: each arm's fine-detail amplitude (0.10 to 0.25 cycles/px)
+//! over the reference's, with a bootstrap error over tiles. The best is the
+//! largest; any aperture within max(2 sigma, 5 %) of it ties, and of tied
+//! apertures the widest is chosen (shorter exposure, the same detail).
+//!
+//! Read-only over the runs.
+
+use anyhow::{Context, Result, bail, ensure};
+use rayon::prelude::*;
+use serde::Serialize;
+use std::path::{Path, PathBuf};
+
+use crate::survey_cmd::{Shot, code_seconds, shots};
+
+#[derive(clap::Args, Debug)]
+pub struct ApertureCheckArgs {
+    /// An arm: `<f-number value>=<run folder>` (f/8 is 800). Repeat.
+    #[arg(long = "arm", required = true)]
+    pub arms: Vec<String>,
+    /// The arm the others are compared with (its f-number value).
+    #[arg(long)]
+    pub reference: u64,
+    /// Only an arm's frames inside this focus window:
+    /// `<f-number value>=<low>..<high>`. Repeat.
+    #[arg(long = "window")]
+    pub windows: Vec<String>,
+    /// Start an arm's tiles this many sensor px down and right (even):
+    /// `<f-number value>=<dy>,<dx>`. For arms captured apart, when the
+    /// subject moved between them; a calibration's arms need none.
+    #[arg(long = "shift")]
+    pub shifts: Vec<String>,
+    /// Every k-th of an arm's frames: `<f-number value>=<k>`. For reading
+    /// a stack as a short sweep.
+    #[arg(long = "stride")]
+    pub strides: Vec<String>,
+    /// Write the JSON here.
+    #[arg(long, visible_alias = "out")]
+    pub json: Option<PathBuf>,
+    /// Print the JSON on stdout.
+    #[arg(long)]
+    pub print_json: bool,
+    /// Exposures decoded at once.
+    #[arg(long, default_value_t = 4)]
+    pub decodes: usize,
+}
+
+/// Tile edge in green-lattice samples (128 sensor px). 256 px tiles left
+/// the butterfly 24 clean tiles, 128 px tiles 322 (MEASURED).
+pub const TILE: usize = 64;
+/// Ring edges in cycles per lattice sample (half that per sensor px).
+pub const EDGES: [f64; 7] = [0.03, 0.06, 0.12, 0.20, 0.30, 0.40, 0.50];
+pub const RINGS: usize = 6;
+/// The fitted band (0.06 to 0.15 cycles/px), the fine band (0.10 to 0.25)
+/// and the middle band (0.03 to 0.10).
+const REF_RINGS: [usize; 2] = [2, 3];
+const FINE_RINGS: [usize; 3] = [3, 4, 5];
+const MID_RINGS: [usize; 2] = [1, 2];
+/// A green sample at or above this share of black-to-white is clipped.
+const CLIP_SHARE: f32 = 0.94;
+const R2_MIN: f64 = 0.6;
+const S_MIN: f64 = 10.0;
+const S_MAX: f64 = 80.0;
+const S_STEP: f64 = 2.0;
+/// Fewer tiles than this: the arm cannot be judged.
+pub const MIN_TILES: usize = 12;
+/// A tie: within this share or two bootstrap errors of the best.
+pub const TIE_SHARE: f64 = 0.05;
+const TIE_SIGMAS: f64 = 2.0;
+/// The control passes within this share or three of its errors of 1.
+const CONTROL_SHARE: f64 = 0.05;
+const BOOTS: usize = 400;
+
+// --------------------------------------------------------------------- FFT
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct C64 {
+    pub re: f64,
+    pub im: f64,
+}
+
+impl C64 {
+    fn mul(self, o: Self) -> Self {
+        Self {
+            re: self.re * o.re - self.im * o.im,
+            im: self.re * o.im + self.im * o.re,
+        }
+    }
+}
+
+/// In-place radix-2 FFT, `e^{-2 pi i k n / N}` (numpy's convention); `N` a
+/// power of two.
+pub fn fft(x: &mut [C64]) {
+    let n = x.len();
+    debug_assert!(n.is_power_of_two());
+    let mut j = 0;
+    for i in 1..n {
+        let mut bit = n >> 1;
+        while j & bit != 0 {
+            j ^= bit;
+            bit >>= 1;
+        }
+        j |= bit;
+        if i < j {
+            x.swap(i, j);
+        }
+    }
+    let mut len = 2;
+    while len <= n {
+        let ang = -2.0 * std::f64::consts::PI / len as f64;
+        let w = C64 {
+            re: ang.cos(),
+            im: ang.sin(),
+        };
+        for start in (0..n).step_by(len) {
+            let mut wk = C64 { re: 1.0, im: 0.0 };
+            for k in 0..len / 2 {
+                let a = x[start + k];
+                let b = x[start + k + len / 2].mul(wk);
+                x[start + k] = C64 {
+                    re: a.re + b.re,
+                    im: a.im + b.im,
+                };
+                x[start + k + len / 2] = C64 {
+                    re: a.re - b.re,
+                    im: a.im - b.im,
+                };
+                wk = wk.mul(w);
+            }
+        }
+        len <<= 1;
+    }
+}
+
+/// 2-D FFT of an `n` x `n` row-major block.
+fn fft2(x: &mut [C64], n: usize) {
+    for row in x.chunks_mut(n) {
+        fft(row);
+    }
+    let mut col = vec![C64::default(); n];
+    for c in 0..n {
+        for r in 0..n {
+            col[r] = x[r * n + c];
+        }
+        fft(&mut col);
+        for r in 0..n {
+            x[r * n + c] = col[r];
+        }
+    }
+}
+
+/// numpy's `fftfreq(n)[k]`.
+fn freq(k: usize, n: usize) -> f64 {
+    if k < n.div_ceil(2) {
+        k as f64 / n as f64
+    } else {
+        k as f64 / n as f64 - 1.0
+    }
+}
+
+/// Per frequency bin of a `TILE` x `TILE` block: its ring (or none: outside
+/// the edges, or within one and a half bins of an axis, where banding is
+/// common to both lattices) and the de-phasing factor for lattice b sitting
+/// `delta` (dy, dx) lattice samples from lattice a.
+pub struct Spectrum {
+    ring: Vec<Option<usize>>,
+    dephase: Vec<C64>,
+    window: Vec<f64>,
+    window_sq: f64,
+}
+
+impl Spectrum {
+    pub fn new(delta: (f64, f64)) -> Self {
+        let n = TILE;
+        let mut ring = vec![None; n * n];
+        let mut dephase = vec![C64::default(); n * n];
+        for y in 0..n {
+            for x in 0..n {
+                let (fy, fx) = (freq(y, n), freq(x, n));
+                let fr = fy.hypot(fx);
+                let axis = (fy * n as f64).abs() < 1.5 || (fx * n as f64).abs() < 1.5;
+                if !axis && (EDGES[0]..EDGES[RINGS]).contains(&fr) {
+                    ring[y * n + x] = (0..RINGS).find(|&r| (EDGES[r]..EDGES[r + 1]).contains(&fr));
+                }
+                let ang = 2.0 * std::f64::consts::PI * (fy * delta.0 + fx * delta.1);
+                dephase[y * n + x] = C64 {
+                    re: ang.cos(),
+                    im: ang.sin(),
+                };
+            }
+        }
+        // numpy's hanning(n): 0.5 - 0.5 cos(2 pi k / (n - 1)).
+        let h: Vec<f64> = (0..n)
+            .map(|k| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (n as f64 - 1.0)).cos())
+            .collect();
+        let window: Vec<f64> = (0..n * n).map(|i| h[i / n] * h[i % n]).collect();
+        let window_sq = window.iter().map(|w| w * w).sum();
+        Self {
+            ring,
+            dephase,
+            window,
+            window_sq,
+        }
+    }
+
+    /// One tile of both lattices (`TILE` x `TILE` each, above black): the
+    /// cross power per ring over the squared level, and the level.
+    pub fn tile(&self, a: &[f32], b: &[f32]) -> ([f64; RINGS], f64) {
+        let n = TILE;
+        let m = (a.iter().chain(b).map(|v| f64::from(*v)).sum::<f64>()) / (2 * n * n) as f64;
+        let load = |v: &[f32]| -> Vec<C64> {
+            v.iter()
+                .zip(&self.window)
+                .map(|(s, w)| C64 {
+                    re: (f64::from(*s) - m) * w,
+                    im: 0.0,
+                })
+                .collect()
+        };
+        let (mut fa, mut fb) = (load(a), load(b));
+        fft2(&mut fa, n);
+        fft2(&mut fb, n);
+        let mut cross = [0.0; RINGS];
+        for i in 0..n * n {
+            if let Some(r) = self.ring[i] {
+                let conj = C64 {
+                    re: fb[i].re,
+                    im: -fb[i].im,
+                };
+                cross[r] += fa[i].mul(conj).mul(self.dephase[i]).re;
+            }
+        }
+        let norm = self.window_sq * m.max(1e-3).powi(2);
+        for c in &mut cross {
+            *c /= norm;
+        }
+        (cross, m)
+    }
+}
+
+// ------------------------------------------------------------------ frames
+
+/// What one frame gives each tile.
+#[derive(Clone, Debug, Default)]
+pub struct FramePowers {
+    pub focus: f64,
+    pub cross: Vec<[f64; RINGS]>,
+    pub level: Vec<f64>,
+    pub clipped: Vec<bool>,
+}
+
+/// The tile grid of a frame's active area less `reserve` (dy, dx) sensor
+/// px: columns and rows.
+pub fn grid(active_width: usize, active_height: usize, reserve: (usize, usize)) -> (usize, usize) {
+    (
+        active_width.saturating_sub(reserve.1) / 2 / TILE,
+        active_height.saturating_sub(reserve.0) / 2 / TILE,
+    )
+}
+
+/// The two green lattices of the active area (RGGB from the active origin:
+/// a at (x 1, y 0), b at (x 0, y 1), so b sits (+0.5, -0.5) lattice samples
+/// from a), tiled from `start` (dy, dx, even) over a grid that leaves
+/// `reserve` (the largest start of any arm) so every arm has the same tiles.
+fn frame_powers(
+    f: &strehl_raw::Frame,
+    focus: f64,
+    spec: &Spectrum,
+    start: (usize, usize),
+    reserve: (usize, usize),
+) -> FramePowers {
+    let (ax, ay) = (f.active.x + start.1, f.active.y + start.0);
+    let (cols, rows) = grid(f.active.width, f.active.height, reserve);
+    let black = f.levels.black;
+    let clip = CLIP_SHARE * (f.levels.white - black);
+    let n = TILE;
+    let tiles: Vec<([f64; RINGS], f64, bool)> = (0..cols * rows)
+        .into_par_iter()
+        .map(|t| {
+            let (tx, ty) = (t % cols, t / cols);
+            let mut a = vec![0f32; n * n];
+            let mut b = vec![0f32; n * n];
+            let mut clipped = false;
+            for j in 0..n {
+                let ly = ty * n + j;
+                let ra = &f.data[(ay + 2 * ly) * f.stride + ax..];
+                let rb = &f.data[(ay + 2 * ly + 1) * f.stride + ax..];
+                for i in 0..n {
+                    let lx = tx * n + i;
+                    let va = f32::from(ra[2 * lx + 1]) - black;
+                    let vb = f32::from(rb[2 * lx]) - black;
+                    clipped |= va >= clip || vb >= clip;
+                    a[j * n + i] = va;
+                    b[j * n + i] = vb;
+                }
+            }
+            let (cross, level) = spec.tile(&a, &b);
+            (cross, level, clipped)
+        })
+        .collect();
+    FramePowers {
+        focus,
+        cross: tiles.iter().map(|t| t.0).collect(),
+        level: tiles.iter().map(|t| t.1).collect(),
+        clipped: tiles.iter().map(|t| t.2).collect(),
+    }
+}
+
+/// One arm as read: its aperture, frames sorted by focus, and its shutter.
+#[derive(Clone, Debug, Default)]
+pub struct Arm {
+    pub f_number: u64,
+    pub frames: Vec<FramePowers>,
+    pub shutter: Option<u64>,
+    pub dir: Option<PathBuf>,
+}
+
+/// The arm's shots: inside the window, at the arm's commonest shutter (the
+/// survey's long frames), one per focus position (the last taken).
+pub fn arm_shots(all: &[Shot], window: Option<(f64, f64)>) -> Vec<Shot> {
+    let inside: Vec<&Shot> = all
+        .iter()
+        .filter(|s| window.is_none_or(|(lo, hi)| (lo..=hi).contains(&(s.focus as f64))))
+        .collect();
+    let mut counts: std::collections::BTreeMap<u64, usize> = Default::default();
+    for s in &inside {
+        *counts.entry(s.shutter).or_default() += 1;
+    }
+    let Some(code) = counts
+        .into_iter()
+        .max_by(|a, b| {
+            a.1.cmp(&b.1).then(
+                code_seconds(a.0)
+                    .unwrap_or(0.0)
+                    .total_cmp(&code_seconds(b.0).unwrap_or(0.0)),
+            )
+        })
+        .map(|(c, _)| c)
+    else {
+        return Vec::new();
+    };
+    let mut by_focus: std::collections::BTreeMap<u64, &Shot> = Default::default();
+    for s in inside.into_iter().filter(|s| s.shutter == code) {
+        match by_focus.get(&s.focus) {
+            Some(prev) if prev.order > s.order => {}
+            _ => {
+                by_focus.insert(s.focus, s);
+            }
+        }
+    }
+    by_focus.into_values().cloned().collect()
+}
+
+fn read_arm(
+    f_number: u64,
+    dir: &Path,
+    window: Option<(f64, f64)>,
+    stride: usize,
+    start: (usize, usize),
+    reserve: (usize, usize),
+    pool: &rayon::ThreadPool,
+) -> Result<Arm> {
+    let (all, _) = shots(dir)?;
+    let chosen: Vec<Shot> = arm_shots(&all, window)
+        .into_iter()
+        .step_by(stride.max(1))
+        .collect();
+    ensure!(
+        chosen.len() >= 5,
+        "{}: {} frames at one shutter{}; five or more are needed",
+        dir.display(),
+        chosen.len(),
+        if window.is_some() {
+            " in the window"
+        } else {
+            ""
+        }
+    );
+    let spec = Spectrum::new((0.5, -0.5));
+    // A few decodes at once (memory), the tiles of each on every core.
+    let mut frames = Vec::with_capacity(chosen.len());
+    for chunk in chosen.chunks(pool.current_num_threads().max(1)) {
+        let decoded: Vec<Result<strehl_raw::Frame>> = pool.install(|| {
+            chunk
+                .par_iter()
+                .map(|s| strehl_raw::decode(&s.path).with_context(|| s.path.display().to_string()))
+                .collect()
+        });
+        for (s, f) in chunk.iter().zip(decoded) {
+            frames.push(frame_powers(&f?, s.focus as f64, &spec, start, reserve));
+        }
+    }
+    frames.sort_by(|a, b| a.focus.total_cmp(&b.focus));
+    Ok(Arm {
+        f_number,
+        frames,
+        shutter: chosen.first().map(|s| s.shutter),
+        dir: Some(dir.to_path_buf()),
+    })
+}
+
+// --------------------------------------------------------------------- fit
+
+/// One tile's through-focus fit in one arm.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TileFit {
+    pub a: f64,
+    pub z0: f64,
+    pub s: f64,
+    pub r2: f64,
+    pub good: bool,
+    pub rings: [f64; RINGS],
+}
+
+fn s_grid() -> impl Iterator<Item = f64> {
+    (0..)
+        .map(|k| S_MIN + S_STEP * f64::from(k))
+        .take_while(|s| *s <= S_MAX + 1e-9)
+}
+
+/// `c` against `z`: the least-squares `A exp(-(z - z0)^2 / 2 s^2)` with A
+/// positive, z0 on a 1-unit grid from 30 units outside the frames (or fixed),
+/// s on the grid. Returns (A, z0, s, R^2).
+pub fn gauss_fit(c: &[f64], z: &[f64], z0_fixed: Option<f64>) -> (f64, f64, f64, f64) {
+    let n = c.len() as f64;
+    let mean = c.iter().sum::<f64>() / n.max(1.0);
+    let tot: f64 = c.iter().map(|v| (v - mean).powi(2)).sum();
+    let cc: f64 = c.iter().map(|v| v * v).sum();
+    let (lo, hi) = z
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    let mut best = (f64::INFINITY, 0.0, 0.0, 0.0);
+    let centres: Vec<f64> = match z0_fixed {
+        Some(z0) => vec![z0],
+        None => {
+            let k = ((hi - lo) + 60.0).floor() as usize;
+            (0..=k).map(|i| lo - 30.0 + i as f64).collect()
+        }
+    };
+    for s in s_grid() {
+        for &z0 in &centres {
+            let mut cg = 0.0;
+            let mut gg = 0.0;
+            for (ci, zi) in c.iter().zip(z) {
+                let g = (-(zi - z0).powi(2) / (2.0 * s * s)).exp();
+                cg += ci * g;
+                gg += g * g;
+            }
+            if gg <= 1e-30 {
+                continue;
+            }
+            let a = cg / gg;
+            if a <= 0.0 {
+                continue;
+            }
+            let res = cc - a * a * gg;
+            if res < best.0 {
+                best = (res, a, z0, s);
+            }
+        }
+    }
+    let r2 = if best.0.is_finite() {
+        1.0 - best.0 / tot.max(1e-30)
+    } else {
+        f64::NEG_INFINITY
+    };
+    (best.1, best.2, best.3, r2)
+}
+
+/// Per tile, the arm's fit over `frames` (indices into the arm's frames).
+pub fn fit_arm(arm: &Arm, frames: &[usize], tiles: &[usize]) -> Vec<TileFit> {
+    let z: Vec<f64> = frames.iter().map(|&i| arm.frames[i].focus).collect();
+    let spacing = {
+        let mut d: Vec<f64> = z
+            .windows(2)
+            .map(|w| w[1] - w[0])
+            .filter(|d| *d > 0.0)
+            .collect();
+        d.sort_by(f64::total_cmp);
+        d.get(d.len() / 2).copied().unwrap_or(1.0)
+    };
+    let (zmin, zmax) = z
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    tiles
+        .par_iter()
+        .map(|&t| {
+            let refc: Vec<f64> = frames
+                .iter()
+                .map(|&i| REF_RINGS.iter().map(|&r| arm.frames[i].cross[t][r]).sum())
+                .collect();
+            let (a, z0, s, r2) = gauss_fit(&refc, &z, None);
+            let mut rings = [0.0; RINGS];
+            for (r, ring) in rings.iter_mut().enumerate() {
+                let c: Vec<f64> = frames.iter().map(|&i| arm.frames[i].cross[t][r]).collect();
+                *ring = gauss_fit(&c, &z, Some(z0)).0;
+            }
+            let below = z.iter().filter(|v| **v < z0).count();
+            let above = z.iter().filter(|v| **v > z0).count();
+            let good = r2 > R2_MIN
+                && z0 >= zmin + spacing
+                && z0 <= zmax - spacing
+                && s > S_MIN
+                && s < S_MAX
+                && a > 0.0
+                && z.len() >= 5
+                && below >= 2
+                && above >= 2;
+            TileFit {
+                a,
+                z0,
+                s,
+                r2,
+                good,
+                rings,
+            }
+        })
+        .collect()
+}
+
+// ------------------------------------------------------------------ verdict
+
+/// One arm against the reference.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct Compared {
+    pub f_number: u64,
+    pub tiles: usize,
+    /// Amplitude of detail at best focus over the reference's, by ring.
+    pub by_ring: Vec<f64>,
+    pub by_ring_error: Vec<f64>,
+    /// 0.10 to 0.25 cycles/px, and 0.03 to 0.10.
+    pub fine: f64,
+    pub fine_error: f64,
+    pub mid: f64,
+    pub mid_error: f64,
+    /// Best focus here less best focus at the reference, lens units (the
+    /// median over tiles), with its error.
+    pub focus_shift: f64,
+    pub focus_shift_error: f64,
+    /// The width of the through-focus peak over the reference's.
+    pub width_ratio: f64,
+    /// Enough tiles to judge.
+    pub measured: bool,
+}
+
+/// Small deterministic generator for the bootstrap.
+struct Rng(u64);
+impl Rng {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 % n as u64) as usize
+    }
+}
+
+fn amp(arm: &[TileFit], refs: &[TileFit], idx: &[usize], rings: &[usize]) -> f64 {
+    let s = |f: &[TileFit]| {
+        idx.iter()
+            .map(|&i| rings.iter().map(|&r| f[i].rings[r]).sum::<f64>())
+            .sum::<f64>()
+    };
+    (s(arm) / s(refs).max(1e-300)).max(0.0).sqrt()
+}
+
+fn sd(v: &[f64]) -> f64 {
+    let m = v.iter().sum::<f64>() / v.len().max(1) as f64;
+    (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / v.len().max(1) as f64).sqrt()
+}
+
+fn median(v: &mut [f64]) -> f64 {
+    v.sort_by(f64::total_cmp);
+    if v.is_empty() {
+        return f64::NAN;
+    }
+    v[v.len() / 2]
+}
+
+/// `arm` against `refs` over the tiles `use_` (indices into the fits).
+pub fn compare(
+    f_number: u64,
+    arm: &[TileFit],
+    refs: &[TileFit],
+    idx: &[usize],
+    seed: u64,
+) -> Compared {
+    let n = idx.len();
+    if n == 0 {
+        return Compared {
+            f_number,
+            ..Default::default()
+        };
+    }
+    let all: Vec<usize> = (0..RINGS).collect();
+    let by_ring: Vec<f64> = all.iter().map(|&r| amp(arm, refs, idx, &[r])).collect();
+    let mut rng = Rng(seed | 1);
+    let mut boots_ring: Vec<Vec<f64>> = (0..RINGS).map(|_| Vec::with_capacity(BOOTS)).collect();
+    let (mut boots_fine, mut boots_mid) = (Vec::with_capacity(BOOTS), Vec::with_capacity(BOOTS));
+    let mut pick = vec![0usize; n];
+    for _ in 0..BOOTS {
+        for p in pick.iter_mut() {
+            *p = idx[rng.below(n)];
+        }
+        for (r, b) in boots_ring.iter_mut().enumerate() {
+            b.push(amp(arm, refs, &pick, &[r]));
+        }
+        boots_fine.push(amp(arm, refs, &pick, &FINE_RINGS));
+        boots_mid.push(amp(arm, refs, &pick, &MID_RINGS));
+    }
+    let mut dz: Vec<f64> = idx.iter().map(|&i| arm[i].z0 - refs[i].z0).collect();
+    let shift = median(&mut dz);
+    let mut dev: Vec<f64> = dz.iter().map(|d| (d - shift).abs()).collect();
+    let mad = median(&mut dev);
+    let mut w: Vec<f64> = idx.iter().map(|&i| arm[i].s / refs[i].s).collect();
+    Compared {
+        f_number,
+        tiles: n,
+        by_ring,
+        by_ring_error: boots_ring.iter().map(|b| sd(b)).collect(),
+        fine: amp(arm, refs, idx, &FINE_RINGS),
+        fine_error: sd(&boots_fine),
+        mid: amp(arm, refs, idx, &MID_RINGS),
+        mid_error: sd(&boots_mid),
+        focus_shift: shift,
+        focus_shift_error: 1.2533 * 1.4826 * mad / (n as f64).sqrt(),
+        width_ratio: median(&mut w),
+        measured: n >= MIN_TILES,
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub struct Control {
+    pub tiles: usize,
+    pub fine: f64,
+    pub fine_error: f64,
+    pub passed: bool,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct ArmJson {
+    pub f_number: u64,
+    pub frames: usize,
+    pub first: f64,
+    pub last: f64,
+    pub shutter_code: Option<u64>,
+    pub dir: Option<PathBuf>,
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct Check {
+    pub reference: u64,
+    pub arms: Vec<ArmJson>,
+    pub rings_cycles_per_px: Vec<[f64; 2]>,
+    pub tile_px: usize,
+    pub tiles: usize,
+    pub lit: usize,
+    pub clean: usize,
+    pub control: Control,
+    pub compared: Vec<Compared>,
+    /// The aperture chosen, and whether it was measured or the reference
+    /// kept for want of a verdict.
+    pub choice: u64,
+    pub verdict: &'static str,
+    pub reason: String,
+    pub seconds: f64,
+}
+
+/// "f/8" for 800.
+pub fn f_label(f: u64) -> String {
+    let v = f as f64 / 100.0;
+    if (v - v.round()).abs() < 1e-9 {
+        format!("f/{v:.0}")
+    } else {
+        format!("f/{v:.1}")
+    }
+}
+
+/// The choice among the reference (1, no error) and the measured arms: the
+/// widest within the tie margin of the best.
+pub fn choose(reference: u64, compared: &[Compared]) -> u64 {
+    let mut cands: Vec<(u64, f64, f64)> = vec![(reference, 1.0, 0.0)];
+    cands.extend(
+        compared
+            .iter()
+            .filter(|c| c.measured)
+            .map(|c| (c.f_number, c.fine, c.fine_error)),
+    );
+    let best = cands
+        .iter()
+        .copied()
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .expect("the reference");
+    cands
+        .iter()
+        .filter(|c| {
+            let margin = (TIE_SIGMAS * c.2.hypot(best.2)).max(TIE_SHARE * best.1);
+            c.1 >= best.1 - margin
+        })
+        .map(|c| c.0)
+        .min()
+        .unwrap_or(reference)
+}
+
+/// The whole check over arms already read.
+pub fn analyse(reference: u64, arms: &[Arm]) -> Result<Check> {
+    let r = arms
+        .iter()
+        .position(|a| a.f_number == reference)
+        .context("no arm at the reference aperture")?;
+    let ntiles = arms[r].frames.first().map_or(0, |f| f.cross.len());
+    ensure!(ntiles > 0, "the reference arm has no tiles");
+    ensure!(
+        arms.iter()
+            .all(|a| a.frames.iter().all(|f| f.cross.len() == ntiles)),
+        "the arms' frames are not the same size"
+    );
+    // Lit: above the 40th percentile of the reference's brightest frame.
+    let lit_level: Vec<f64> = (0..ntiles)
+        .map(|t| {
+            arms[r]
+                .frames
+                .iter()
+                .map(|f| f.level[t])
+                .fold(0.0, f64::max)
+        })
+        .collect();
+    let mut sorted = lit_level.clone();
+    sorted.sort_by(f64::total_cmp);
+    let cut = sorted[(0.4 * (sorted.len() - 1) as f64).round() as usize];
+    let lit: Vec<bool> = lit_level.iter().map(|l| *l > cut).collect();
+    let clean: Vec<bool> = (0..ntiles)
+        .map(|t| arms.iter().all(|a| a.frames.iter().all(|f| !f.clipped[t])))
+        .collect();
+    let tiles: Vec<usize> = (0..ntiles).filter(|&t| lit[t] && clean[t]).collect();
+    let all_frames = |a: &Arm| (0..a.frames.len()).collect::<Vec<_>>();
+    let place = |fits: Vec<TileFit>| {
+        let mut full = vec![TileFit::default(); ntiles];
+        for (k, &t) in tiles.iter().enumerate() {
+            full[t] = fits[k];
+        }
+        full
+    };
+    let ref_fit = place(fit_arm(&arms[r], &all_frames(&arms[r]), &tiles));
+    // The control: the reference's even and odd frames.
+    let nref = arms[r].frames.len();
+    let control = if nref >= 10 {
+        let even: Vec<usize> = (0..nref).step_by(2).collect();
+        let odd: Vec<usize> = (1..nref).step_by(2).collect();
+        let fe = place(fit_arm(&arms[r], &even, &tiles));
+        let fo = place(fit_arm(&arms[r], &odd, &tiles));
+        let idx: Vec<usize> = tiles
+            .iter()
+            .copied()
+            .filter(|&t| fe[t].good && fo[t].good)
+            .collect();
+        let c = compare(reference, &fo, &fe, &idx, 11);
+        Control {
+            tiles: c.tiles,
+            fine: c.fine,
+            fine_error: c.fine_error,
+            passed: c.tiles >= MIN_TILES
+                && (c.fine - 1.0).abs() <= (3.0 * c.fine_error).max(CONTROL_SHARE),
+        }
+    } else {
+        Control::default()
+    };
+    let mut compared = Vec::new();
+    for (k, a) in arms.iter().enumerate() {
+        if k == r {
+            continue;
+        }
+        let fit = place(fit_arm(a, &all_frames(a), &tiles));
+        let idx: Vec<usize> = tiles
+            .iter()
+            .copied()
+            .filter(|&t| ref_fit[t].good && fit[t].good)
+            .collect();
+        compared.push(compare(a.f_number, &fit, &ref_fit, &idx, 5 + k as u64));
+    }
+    compared.sort_by_key(|c| c.f_number);
+    let measurable = control.passed && compared.iter().any(|c| c.measured);
+    let choice = if measurable {
+        choose(reference, &compared)
+    } else {
+        reference
+    };
+    let reason = reason(reference, choice, &compared, &control);
+    Ok(Check {
+        reference,
+        arms: arms
+            .iter()
+            .map(|a| ArmJson {
+                f_number: a.f_number,
+                frames: a.frames.len(),
+                first: a.frames.first().map_or(0.0, |f| f.focus),
+                last: a.frames.last().map_or(0.0, |f| f.focus),
+                shutter_code: a.shutter,
+                dir: a.dir.clone(),
+            })
+            .collect(),
+        rings_cycles_per_px: (0..RINGS)
+            .map(|i| [EDGES[i] / 2.0, EDGES[i + 1] / 2.0])
+            .collect(),
+        tile_px: 2 * TILE,
+        tiles: ntiles,
+        lit: lit.iter().filter(|v| **v).count(),
+        clean: tiles.len(),
+        control,
+        compared,
+        choice,
+        verdict: if measurable {
+            "measured"
+        } else {
+            "could_not_tell"
+        },
+        reason,
+        seconds: 0.0,
+    })
+}
+
+/// The verdict in a line: "f/8: finest detail x1.30 over f/5.6; f/11 no
+/// better and twice the exposure".
+fn reason(reference: u64, choice: u64, compared: &[Compared], control: &Control) -> String {
+    if !control.passed {
+        return if control.tiles < MIN_TILES {
+            format!(
+                "could not tell: {} clean tiles in focus (the highlights clip); {} kept",
+                control.tiles,
+                f_label(reference)
+            )
+        } else {
+            format!(
+                "could not tell: two sweeps at one aperture differed by \u{d7}{:.2}; {} kept",
+                control.fine,
+                f_label(reference)
+            )
+        };
+    }
+    // Fine detail relative to the chosen aperture.
+    let level = |f: u64| -> Option<(f64, f64)> {
+        if f == reference {
+            Some((1.0, 0.0))
+        } else {
+            compared
+                .iter()
+                .find(|c| c.f_number == f && c.measured)
+                .map(|c| (c.fine, c.fine_error))
+        }
+    };
+    if !compared.iter().any(|c| c.measured) {
+        let most = compared.iter().map(|c| c.tiles).max().unwrap_or(0);
+        return format!(
+            "could not tell: {most} tiles in focus in both sweeps, {MIN_TILES} needed; {} kept",
+            f_label(reference)
+        );
+    }
+    let Some((chosen, _)) = level(choice) else {
+        return format!(
+            "{} kept: no other aperture could be judged",
+            f_label(reference)
+        );
+    };
+    let mut parts = Vec::new();
+    let mut others: Vec<u64> = std::iter::once(reference)
+        .chain(compared.iter().filter(|c| c.measured).map(|c| c.f_number))
+        .filter(|f| *f != choice)
+        .collect();
+    others.sort_unstable();
+    for f in others {
+        let Some((v, _)) = level(f) else { continue };
+        let x = chosen / v;
+        let light = (f as f64 / choice as f64).powi(2);
+        let exposure = if f > choice {
+            format!(
+                " and {} the exposure",
+                if (light - 2.0).abs() < 0.3 {
+                    "twice".to_string()
+                } else {
+                    format!("\u{d7}{light:.1}")
+                }
+            )
+        } else {
+            String::new()
+        };
+        let words = if x >= 1.0 + TIE_SHARE {
+            format!("finest detail \u{d7}{x:.2} over {}", f_label(f))
+        } else if x <= 0.98 {
+            format!(
+                "{} \u{d7}{:.2}, within the error{exposure}",
+                f_label(f),
+                1.0 / x
+            )
+        } else {
+            format!("{} no better{exposure}", f_label(f))
+        };
+        parts.push(words);
+    }
+    for c in compared.iter().filter(|c| !c.measured) {
+        parts.push(format!(
+            "{} not judged ({} tiles)",
+            f_label(c.f_number),
+            c.tiles
+        ));
+    }
+    format!("{}: {}", f_label(choice), parts.join("; "))
+}
+
+// --------------------------------------------------------------------- run
+
+fn parse_arm(s: &str) -> Result<(u64, PathBuf)> {
+    let (f, dir) = s
+        .split_once('=')
+        .context("an arm is <f-number value>=<folder>")?;
+    Ok((
+        f.trim().parse().context("the arm's f-number value")?,
+        PathBuf::from(dir),
+    ))
+}
+
+fn parse_shift(s: &str) -> Result<(u64, (usize, usize))> {
+    let (f, w) = s
+        .split_once('=')
+        .context("a shift is <f-number value>=<dy>,<dx>")?;
+    let (dy, dx) = w.split_once(',').context("a shift is <dy>,<dx>")?;
+    let (dy, dx): (usize, usize) = (dy.trim().parse()?, dx.trim().parse()?);
+    ensure!(
+        dy % 2 == 0 && dx % 2 == 0,
+        "a shift keeps the colour pattern: even px"
+    );
+    Ok((f.trim().parse()?, (dy, dx)))
+}
+
+fn parse_window(s: &str) -> Result<(u64, (f64, f64))> {
+    let (f, w) = s
+        .split_once('=')
+        .context("a window is <f-number value>=<low>..<high>")?;
+    let (lo, hi) = w.split_once("..").context("a window is <low>..<high>")?;
+    Ok((f.trim().parse()?, (lo.trim().parse()?, hi.trim().parse()?)))
+}
+
+pub fn run(args: &ApertureCheckArgs) -> Result<()> {
+    let started = std::time::Instant::now();
+    let windows = args
+        .windows
+        .iter()
+        .map(|w| parse_window(w))
+        .collect::<Result<Vec<_>>>()?;
+    let shifts = args
+        .shifts
+        .iter()
+        .map(|w| parse_shift(w))
+        .collect::<Result<Vec<_>>>()?;
+    let reserve = shifts
+        .iter()
+        .fold((0, 0), |r, (_, (dy, dx))| (r.0.max(*dy), r.1.max(*dx)));
+    let strides = args
+        .strides
+        .iter()
+        .map(|w| -> Result<(u64, usize)> {
+            let (f, k) = w
+                .split_once('=')
+                .context("a stride is <f-number value>=<k>")?;
+            Ok((f.trim().parse()?, k.trim().parse()?))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let arms = args
+        .arms
+        .iter()
+        .map(|a| parse_arm(a))
+        .collect::<Result<Vec<_>>>()?;
+    if !arms.iter().any(|(f, _)| *f == args.reference) {
+        bail!("no --arm at the reference aperture {}", args.reference);
+    }
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(args.decodes.max(1))
+        .build()?;
+    let mut read = Vec::new();
+    for (f, dir) in &arms {
+        let window = windows.iter().find(|(wf, _)| wf == f).map(|(_, w)| *w);
+        let start = shifts
+            .iter()
+            .find(|(sf, _)| sf == f)
+            .map_or((0, 0), |(_, s)| *s);
+        let stride = strides
+            .iter()
+            .find(|(sf, _)| sf == f)
+            .map_or(1, |(_, k)| *k);
+        read.push(read_arm(*f, dir, window, stride, start, reserve, &pool)?);
+    }
+    let mut check = analyse(args.reference, &read)?;
+    check.seconds = started.elapsed().as_secs_f64();
+    eprintln!(
+        "aperture check: {} ({} clean tiles; control x{:.3}); {:.1} s",
+        check.reason, check.clean, check.control.fine, check.seconds
+    );
+    let text = serde_json::to_vec_pretty(&check)?;
+    if let Some(path) = &args.json {
+        std::fs::write(path, &text)?;
+    }
+    if args.print_json {
+        println!("{}", String::from_utf8_lossy(&text));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "aperture-check-cmd-tests.rs"]
+mod tests;
