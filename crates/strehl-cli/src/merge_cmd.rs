@@ -10914,7 +10914,7 @@ fn run_pyramid_prepared_with_sensor(
                 #[cfg(feature = "gpu")]
                 let device = match (worker.luma_tap.device, worker.gpu.as_mut()) {
                     (true, Some(gpu)) => gpu.enable_glint(
-                        glint_layer::power().unwrap_or(2),
+                        glint_layer::power().unwrap_or(glint_layer::POWER),
                         glint_layer::SCALE,
                         glint_layer::W_MAX,
                     ),

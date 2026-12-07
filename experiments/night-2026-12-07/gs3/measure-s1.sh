@@ -9,6 +9,7 @@ O=C:/strehl-scratch/night/gs3/out
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 WARP=C:/strehl-scratch/night/gs3/cache/stack-1796268703331-23913/stack-1796268703331-23913-61270763f2a1c311.warpmap.txt
 cd "$HERE"
+. gs3/quiet.sh
 case "$1" in
 place)
   for c in "pronotum 7300 2900" "elytra 4600 2700" "margin 6200 3600" "apex 3000 3300" "head 8200 3100" "tarsus 8000 1700"; do
@@ -20,7 +21,7 @@ place)
 arm)
   shift
   for tag in "$@"; do
-    python glints/e14-render-glints.py "$E" "$O/$tag/master.tiff" "$E/render-glints-$tag.json" "$WARP" 1 "$E/placement.json" > "$E/render-glints-$tag.log" 2>&1
+    t python glints/e14-render-glints.py "$E" "$O/$tag/master.tiff" "$E/render-glints-$tag.json" "$WARP" 1 "$E/placement.json" > "$E/render-glints-$tag.log" 2>&1
     python -c "
 import json; d=json.load(open('$E/render-glints-$tag.json'))
 m=lambda v: v.get('median', v) if isinstance(v, dict) else v

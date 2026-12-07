@@ -34,9 +34,13 @@
 //!   body level (the median of 16 px blocks, the largest over each block's
 //!   3 x 3 neighbourhood, never below half the subject's level), ramping in
 //!   from half that; grown by [`RADIUS`] plane px (the defocused disc the
-//!   election draws) and feathered by a box of half that. The picture is
-//!   `planes + m (G - planes)` where `m > 0`, and the election's bits where
-//!   `m = 0`.
+//!   election draws) and feathered by a box of half that.
+//! * **After the restoration and the chroma smoothing**, which see the
+//!   election exactly as without the layer, the layer is blended into the
+//!   full-resolution picture: `p + m (t - p)` where `m > 0`, with `t` the
+//!   layer at the cores and, in the grown ring, the darker of the layer and
+//!   the picture ([`RING_ENV`]): the ring removes the election's disc and
+//!   adds no light. Where `m = 0` every sample keeps its bits.
 //!
 //! Every operation is an f32 add, multiply, compare or a division of the
 //! totals, in a fixed order per pixel, so the layer is the same whatever the
@@ -52,6 +56,10 @@ pub(super) const POWER_ENV: &str = "STREHL_GLINT_LAYER_POWER";
 pub(super) const CORE_ENV: &str = "STREHL_GLINT_LAYER_CORE";
 /// Experiment: the mask's growth, plane px.
 pub(super) const RADIUS_ENV: &str = "STREHL_GLINT_LAYER_RADIUS";
+/// Experiment: what the grown ring takes, `min` (default: the darker of the
+/// layer and the election, so the ring removes a disc and never adds light)
+/// or `layer` (the layer itself).
+pub(super) const RING_ENV: &str = "STREHL_GLINT_LAYER_RING";
 
 /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
 const CELL: usize = 8;
@@ -59,7 +67,7 @@ const CELL: usize = 8;
 pub(super) const SCALE: f32 = 1.0 / 1024.0;
 /// The largest weight (keeps the totals finite at any power).
 pub(super) const W_MAX: f32 = 1.0e30;
-const POWER: u32 = 2;
+pub(super) const POWER: u32 = 4;
 const CORE: f32 = 8.0;
 const RADIUS: usize = 4;
 /// Side of the body level's blocks, plane px.
@@ -70,6 +78,8 @@ pub(super) struct Settings {
     pub power: u32,
     pub core: f32,
     pub radius: usize,
+    /// The ring takes the darker of the layer and the election.
+    pub ring_min: bool,
 }
 
 fn parse_env<T: std::str::FromStr>(name: &str) -> Result<Option<T>> {
@@ -108,10 +118,16 @@ pub(super) fn settings() -> Result<Option<Settings>> {
     );
     let radius = parse_env::<usize>(RADIUS_ENV)?.unwrap_or(RADIUS);
     ensure!(radius <= 16, "{RADIUS_ENV} must be 0 to 16");
+    let ring_min = match std::env::var(RING_ENV).ok().as_deref().map(str::trim) {
+        None | Some("") | Some("min") => true,
+        Some("layer") => false,
+        Some(other) => anyhow::bail!("{RING_ENV}={other:?} is not min or layer"),
+    };
     Ok(Some(Settings {
         power,
         core,
         radius,
+        ring_min,
     }))
 }
 
@@ -172,8 +188,15 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
     }
     eprintln!(
         "glint layer     : on ({ENV}=depth): weight = (3 x 3 cells' finest-band energy / 1024)^{}, \
-         core {} x the body level, grown {} plane px",
-        settings.power, settings.core, settings.radius
+         core {} x the body level, grown {} plane px, the ring {}",
+        settings.power,
+        settings.core,
+        settings.radius,
+        if settings.ring_min {
+            "only darkening"
+        } else {
+            "the layer"
+        }
     );
     *layer() = Some(Layer {
         w,
@@ -436,6 +459,10 @@ struct Ready {
     g: Vec<Vec<f32>>,
     /// The mask, plane grid.
     mask: Vec<f32>,
+    /// The glints' cores (grown 1 px), where the layer is taken whole;
+    /// elsewhere under the mask the ring's rule ([`Settings::ring_min`]).
+    core: Vec<f32>,
+    ring_min: bool,
 }
 
 static READY: Mutex<Option<Ready>> = Mutex::new(None);
@@ -538,7 +565,15 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
         100.0 * touched as f64 / n as f64,
         t0.elapsed().as_secs_f64()
     );
-    *ready() = Some(Ready { w, h, g, mask });
+    let core = max_filter(&core, w, h, 1);
+    *ready() = Some(Ready {
+        w,
+        h,
+        g,
+        mask,
+        core,
+        ring_min: s.ring_min,
+    });
     Ok(())
 }
 
@@ -581,9 +616,17 @@ pub(super) fn apply_rgb(
                 .iter()
                 .position(|&o| o == (dx, dy))
                 .expect("quad site");
+            let k = r.core[i];
             for c in 0..3 {
                 let plane = table[site][c];
                 let gv = norm(plane, r.g[plane][i]);
+                // In the ring the layer may only take light away (the
+                // election's disc), never add it.
+                let gv = if r.ring_min && k < 1.0 {
+                    k * gv + (1.0 - k) * gv.min(row[3 * x + c])
+                } else {
+                    gv
+                };
                 let p = &mut row[3 * x + c];
                 *p += m * (gv - *p);
             }
@@ -595,6 +638,9 @@ pub(super) fn apply_rgb(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The finished layer is one static: the tests that set it take turns.
+    static READY_TESTS: Mutex<()> = Mutex::new(());
 
     #[test]
     fn cell_weights_sum_the_neighbourhood_then_take_the_power() {
@@ -643,7 +689,7 @@ mod tests {
 
     #[test]
     fn apply_rgb_changes_only_samples_under_the_mask() {
-        let _g = Guard;
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let (gw, gh) = (4, 3);
         let n = gw * gh;
         let mut mask = vec![0f32; n];
@@ -656,6 +702,8 @@ mod tests {
             h: gh,
             g,
             mask,
+            core: vec![1.0; n],
+            ring_min: true,
         });
         let base: Vec<f32> = (0..4 * n * 3).map(|i| i as f32 * 0.25).collect();
         let mut rgb = base.clone();
@@ -680,5 +728,30 @@ mod tests {
         let before = rgb.clone();
         apply_rgb(&mut rgb, gw, gh, |_, v| v).unwrap();
         assert_eq!(rgb, before);
+    }
+
+    #[test]
+    fn the_ring_only_takes_light_away() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let (gw, gh) = (2, 1);
+        let n = gw * gh;
+        // layer 10 everywhere; mask 1; no core: each sample becomes min(layer, picture)
+        let g: Vec<Vec<f32>> = (0..colour_carry::PLANES).map(|_| vec![10.0; n]).collect();
+        *ready() = Some(Ready {
+            w: gw,
+            h: gh,
+            g,
+            mask: vec![1.0; n],
+            core: vec![0.0; n],
+            ring_min: true,
+        });
+        let base: Vec<f32> = (0..4 * n * 3)
+            .map(|i| if i % 2 == 0 { 5.0 } else { 20.0 })
+            .collect();
+        let mut rgb = base.clone();
+        apply_rgb(&mut rgb, gw, gh, |_, v| v).unwrap();
+        for (o, b) in rgb.iter().zip(&base) {
+            assert_eq!(*o, b.min(10.0));
+        }
     }
 }

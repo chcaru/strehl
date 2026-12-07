@@ -1,5 +1,5 @@
 # python glint-cache-resume.py <stack> <index.json> <out> [member 1] [tier highlight]
-"""Resume an interrupted improvement-opportunities-2026-12-05/analysis/glint-cache.py run (stopped to
+"""Start or resume an interrupted improvement-opportunities-2026-12-05/analysis/glint-cache.py run (stopped to
 keep another lane's timing window quiet): reopens <out>/cube.npy, keeps the frames <out>/meta.json
 already lists, recomputes the last kept frame's luminance as the pair reference, and caches the rest
 with the original's code path (same frame selection, same per-pair fit)."""
@@ -25,10 +25,22 @@ for r in sel:
     by_plane[r['plane']] = r
 sel = sorted(by_plane.values(), key=lambda r: r['focus'])
 
-meta = json.loads((out / 'meta.json').read_text())
+out.mkdir(parents=True, exist_ok=True)
+if (out / 'meta.json').exists() and (out / 'cube.npy').exists():
+    meta = json.loads((out / 'meta.json').read_text())
+    cube = np.load(out / 'cube.npy', mmap_mode='r+')
+else:
+    # a fresh start: the original's header, from the first frame
+    arw = raws.restore(src / (sel[0]['name'] + '.straw'), out / 'tmp')
+    with rawpy.imread(str(arw)) as raw:
+        img = raw.raw_image_visible.copy()
+        meta = {'frames': [], 'pairs': [], 'black': [float(b) for b in raw.black_level_per_channel],
+                'pattern': raw.raw_pattern.copy().tolist(), 'colours': raw.color_desc.decode(),
+                'shape': list(img.shape)}
+    arw.unlink()
+    cube = np.lib.format.open_memmap(out / 'cube.npy', mode='w+', dtype=np.uint16, shape=(len(sel),) + img.shape)
 done = len(meta['frames'])
 assert [f['name'] for f in meta['frames']] == [r['name'] for r in sel[:done]], 'meta does not match the selection'
-cube = np.load(out / 'cube.npy', mmap_mode='r+')
 assert cube.shape[0] == len(sel)
 k = np.array([1, 2, 1], np.float32) / 4
 black = meta['black']
