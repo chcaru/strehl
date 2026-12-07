@@ -83,8 +83,21 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             sixteen_shot: true,
             start_keep_power: true,
             highlight_ladder: true,
+            program: true,
+            camera_warm_up: true,
+            sentinels: true,
         }
     );
+    // C1: the program's settings, both options off; no warmth before a
+    // camera is connected.
+    let program = host.program.as_ref().unwrap();
+    assert_eq!(
+        program.settings,
+        Some(strehl_capture::program::ProgramSettings::off())
+    );
+    assert_eq!(program.sentinel_groups, Some(0));
+    assert_eq!(program.warm_up_wait_s, None);
+    assert_eq!(host.camera_warmth, None);
     assert_eq!(host.lens_restored, None, "not connected yet");
     assert_eq!(host.lens_travel, LensTravel::default(), "no end met yet");
     assert_eq!(host.lens_travel.range(), (0, u16::MAX));
@@ -102,6 +115,13 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
     assert_eq!(keys(&state), known);
     assert!(host.connected && host.editable);
     assert_eq!(host.camera_model.as_deref(), Some("Simulator"));
+    // Connected just now: its time on is a bound from the connect, and the
+    // law predicts the walk of a camera just switched on.
+    let warmth = host.camera_warmth.as_ref().unwrap();
+    assert_eq!(warmth.source.as_deref(), Some("connected"));
+    assert!(!warmth.known);
+    assert!(warmth.rate_px_min.unwrap() > 1.0);
+    assert_eq!(warmth.wait_s, Some(0.0), "the rule is off");
     // The simulator offers sixteen as the A7CR does on firmware 2.01 (H25).
     assert_eq!(host.pixel_shift_options, vec![1, 4, 16]);
     let exposure = host.exposure.as_ref().unwrap();
@@ -272,4 +292,48 @@ fn the_camera_age_reads_in_minutes_and_says_when_it_is_a_bound() {
         camera_age(&parsed.camera),
         Some(("on at least 5 min".into(), false))
     );
+}
+
+/// C1: the host's warmth in words: warm by the rule when one is on, else
+/// by a predicted drift under 0.2 px/min; the wait or the time to warm said.
+#[test]
+fn the_host_warmth_reads_by_its_law_and_rule() {
+    use strehl_capture::program::{ProgramSettings, WarmUpMode};
+    let w = |age_s: f64, known, source: &str, rate, wait_s| CameraWarmth {
+        age_s: Some(age_s),
+        known,
+        source: Some(source.into()),
+        rate_px_min: Some(rate),
+        wait_s: Some(wait_s),
+        target: None,
+    };
+    let (line, warm) = warmth_words(&w(240.0, true, "plug", 0.64, 0.0), None).unwrap();
+    assert!(!warm);
+    assert_eq!(
+        line,
+        "Camera on 4 min: predicted drift 0.64 px/min; under 0.2 px/min after about 11 min on"
+    );
+    let (line, warm) = warmth_words(&w(900.0, false, "connected", 0.09, 0.0), None).unwrap();
+    assert!(warm);
+    assert_eq!(
+        line,
+        "Camera on at least 15 min (counted from the connect): predicted drift 0.09 px/min"
+    );
+    let mut rule = ProgramSettings::off();
+    rule.warm_up.mode = WarmUpMode::Rate;
+    let (line, warm) = warmth_words(&w(240.0, true, "plug", 0.64, 385.0), Some(&rule)).unwrap();
+    assert!(!warm);
+    assert!(
+        line.ends_with("; a stack waits about 7 min more before its first plane"),
+        "{line}"
+    );
+    assert!(
+        warmth_words(&w(900.0, true, "plug", 0.09, 0.0), Some(&rule))
+            .unwrap()
+            .1
+    );
+    assert_eq!(warmth_words(&CameraWarmth::default(), None), None);
+    // The host's state, leniently: a malformed warmth reads as absent.
+    let host = HostState::parse(&json!({"camera_warmth":"warm","program":7})).unwrap();
+    assert_eq!((host.camera_warmth, host.program), (None, None));
 }

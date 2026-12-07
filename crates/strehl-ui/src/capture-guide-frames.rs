@@ -22,6 +22,7 @@ use serde_json::json;
 use strehl_capture::power::Outlet;
 use strehl_capture::session::{Command, PositionsKind};
 
+use super::focus_offsets::FocusOffsetSetting;
 use super::proof_picture::{self, Settings};
 use crate::capture_client::{Snapshot, host::HostPhase};
 
@@ -137,10 +138,32 @@ pub(crate) struct GuidePlan {
     pub guide: Settings,
     pub restore: Settings,
     pub under_stops: f64,
+    /// The stack's planes the frames match (the plan's focus units).
     pub positions: Vec<u16>,
     /// The rig is powered down after the stack ("power the rig down" on):
     /// the stack keeps it on and the after sweep powers it down.
     pub power_down: bool,
+    /// V5: lens units from a plane's position at the stack's aperture to
+    /// the same plane at the guide frames' (0 when off or unknown).
+    pub focus_offset: f64,
+}
+
+impl GuidePlan {
+    /// With V5's offset from the stack's aperture to the frames'.
+    pub fn with_focus_offset(self, offsets: &FocusOffsetSetting, lens: Option<&str>) -> Self {
+        let units = offsets.between(lens, Some(self.restore.f_number), Some(self.guide.f_number));
+        Self {
+            focus_offset: units,
+            ..self
+        }
+    }
+    /// Where the lens is sent for each frame: the plane moved by the offset.
+    pub fn lens_positions(&self) -> Vec<u16> {
+        self.positions
+            .iter()
+            .map(|&p| super::focus_offsets::shift(p, self.focus_offset))
+            .collect()
+    }
 }
 
 /// The guide plan from the camera's state, its lists and the marked plan.
@@ -165,6 +188,7 @@ pub(crate) fn plan(s: &Snapshot) -> anyhow::Result<GuidePlan> {
         under_stops: proof.under_stops,
         positions: positions(start, end, step),
         power_down,
+        focus_offset: 0.0,
     })
 }
 
@@ -223,7 +247,7 @@ impl Sweep {
                 shutter: g.shutter,
             });
         }
-        steps.push_back(Step::Sweep(plan.positions.clone()));
+        steps.push_back(Step::Sweep(plan.lens_positions()));
         // Back in reverse: the shutter before the aperture keeps the
         // camera's own checks satisfied at every step.
         if r.shutter != g.shutter || r.iso != g.iso {
@@ -611,11 +635,15 @@ impl GuideFrames {
 }
 
 fn under(plan: &GuidePlan) -> String {
-    if plan.under_stops >= 0.3 {
+    let mut text = if plan.under_stops >= 0.3 {
         format!(" · {:.1} stops darker than the stack", plan.under_stops)
     } else {
         String::new()
+    };
+    if plan.focus_offset.abs() >= 0.5 {
+        text += &format!(" · focus {:+.0} units for the aperture", plan.focus_offset);
     }
+    text
 }
 
 /// Moves a sweep's frames from its survey run into `stack/guide/`, named by
@@ -650,12 +678,13 @@ pub(crate) fn collect(
         Ok(bytes) => serde_json::from_slice(&bytes)?,
         Err(_) => json!({
             "schema": "strehl-guide-v1",
-            "what": "Guide frames: single stopped-down RAWs of the same staging, taken just before and just after the stack, for alignment anchors (N3) and coarse-band tone (N4). Positions are the stack's lens focus units.",
+            "what": "Guide frames: single stopped-down RAWs of the same staging, taken just before and just after the stack, for alignment anchors (N3) and coarse-band tone (N4). `position` is the stack's plane each frame matches, in the stack's lens focus units; `lens_position` is where the lens was sent, the plane moved by `focus_offset_units` because best focus moves as the lens stops down (V5).",
             "frames": [],
         }),
     };
     let shutter = strehl_capture::timing::shutter_seconds(plan.guide.shutter);
-    for (src, position) in files.iter().zip(&plan.positions) {
+    let lens_positions = plan.lens_positions();
+    for ((src, position), lens_position) in files.iter().zip(&plan.positions).zip(&lens_positions) {
         let name = src.file_name().and_then(|n| n.to_str()).unwrap_or_default();
         let suffix = name.find('.').map_or("", |i| &name[i..]);
         let target = guide.join(format!("{}-{position}{suffix}", when.name()));
@@ -671,6 +700,9 @@ pub(crate) fn collect(
             .push(json!({
                 "file": target.file_name().and_then(|n| n.to_str()),
                 "position": position,
+                "lens_position": lens_position,
+                "focus_offset_units": plan.focus_offset,
+                "stack_f_number": plan.restore.f_number as f64 / 100.0,
                 "when": when.name(),
                 "f_number": plan.guide.f_number as f64 / 100.0,
                 "iso": plan.guide.iso,

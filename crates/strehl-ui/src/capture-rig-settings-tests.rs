@@ -235,7 +235,7 @@ fn frame(
     let mut out = Vec::new();
     let output = ctx.run(
         RawInput {
-            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(282.0, 900.0))),
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(282.0, 1400.0))),
             time: Some(time),
             events,
             ..Default::default()
@@ -415,4 +415,126 @@ fn the_editor_sends_steps_typed_values_and_switches() {
         )
         .is_empty()
     );
+}
+
+/// C1: the host's warm-up rule and sentinels, read from its state and
+/// shown only where it takes them; each control sends the rule or switch;
+/// V5's setting is this desktop's own.
+#[test]
+fn the_warm_up_sentinels_and_focus_offsets_are_read_shown_and_sent() {
+    use strehl_capture::program::{ProgramSettings, WarmUpMode, WarmUpRule};
+    // An older host: none of the three rows.
+    let s = snapshot(ready());
+    let v = RigValues::read(&s, 500, true);
+    assert_eq!((v.warm_up.clone(), v.sentinels), (None, None));
+    let mut state = ready();
+    state["capabilities"]["program"] = json!(true);
+    state["capabilities"]["camera_warm_up"] = json!(true);
+    state["capabilities"]["sentinels"] = json!(true);
+    let mut settings = ProgramSettings::off();
+    settings.warm_up.mode = WarmUpMode::Rate;
+    settings.sentinels.enabled = true;
+    state["program"] = json!({"settings":settings,"sentinel_groups":5,"sentinel_seconds":51.0,
+        "warm_up_wait_s":120.0});
+    state["storage"] = json!({"mode":"host-pc"});
+    let s = snapshot(state);
+    let mut v = RigValues::read(&s, 500, true);
+    v.focus_offsets = Some((true, "Best focus moves".into()));
+    assert_eq!(v.warm_up, Some(settings.warm_up.clone()));
+    assert_eq!(v.sentinels, Some(true));
+    assert_eq!(v.sentinel_cost, Some((5, Some(51.0))));
+    assert_eq!(
+        summary(&v),
+        "Approach 128 · settle 500 ms · warm-up 5 s · camera until drift under 0.2 px/min · sentinels"
+    );
+    assert!(sentinel_help(&v).ends_with("This plan: 5 groups, about 51 s."));
+    let help = warm_up_help(&settings.warm_up);
+    assert!(
+        help.contains("under 0.2 px/min: about 11 min after the camera comes on, at most 20 min"),
+        "{help}"
+    );
+    // The steppers walk the drift ladder, the minutes by hand theirs.
+    assert_eq!(step_rule(&settings.warm_up, true).max_rate_px_min, 0.3);
+    assert_eq!(step_rule(&settings.warm_up, false).max_rate_px_min, 0.15);
+    let by_hand = WarmUpRule {
+        mode: WarmUpMode::Minutes,
+        ..WarmUpRule::default()
+    };
+    assert_eq!(step_rule(&by_hand, true).minutes, 12.0);
+    let top = WarmUpRule {
+        max_rate_px_min: 1.0,
+        ..settings.warm_up.clone()
+    };
+    assert_eq!(step_rule(&top, true), top, "the ladder's end");
+    // Drawn and clicked.
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let plan = s.host.plan.clone();
+    let mut editor = RigEditor::default();
+    let (out, _) = frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
+    let all = texts(&out);
+    for label in [
+        "Camera warm-up",
+        "Until drift under",
+        "0.2 px/min",
+        "Sentinel planes",
+        "Focus follows the aperture",
+    ] {
+        assert!(all.iter().any(|(t, _)| t == label), "{label} drawn");
+    }
+    for (t, r) in all.iter().filter(|(t, _)| !t.is_empty()) {
+        assert!(r.right() <= 282.5, "{t} runs past the column: {r:?}");
+    }
+    let at = |label: &str| all.iter().find(|(t, _)| t == label).unwrap().1.center();
+    assert_eq!(
+        click(&ctx, &mut editor, &v, plan.as_ref(), at("By hand")),
+        [PlanIntent::SetCameraWarmUp(WarmUpRule {
+            mode: WarmUpMode::Minutes,
+            ..settings.warm_up.clone()
+        })]
+    );
+    let row = |label: &str| {
+        let r = all.iter().find(|(t, _)| t == label).unwrap().1;
+        Pos2::new(282.0 - 13.0, r.center().y)
+    };
+    assert_eq!(
+        click(&ctx, &mut editor, &v, plan.as_ref(), row("Sentinel planes")),
+        [PlanIntent::SetSentinels(false)]
+    );
+    assert_eq!(
+        click(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            row("Focus follows the aperture")
+        ),
+        [PlanIntent::SetFocusOffsets(false)]
+    );
+    let plus = Pos2::new(282.0 - 11.0, at("Until drift under").y);
+    assert_eq!(
+        click(&ctx, &mut editor, &v, plan.as_ref(), plus),
+        [PlanIntent::SetCameraWarmUp(step_rule(
+            &settings.warm_up,
+            true
+        ))]
+    );
+    // Through the workspace: the host's commands; the offsets saved here.
+    let (dir, mut ws, inbox, s) = workspace(s.state.clone());
+    let mut sent = |intent: PlanIntent| {
+        ws.apply_plan(&s, intent);
+        let request = inbox.command();
+        ws.connection.as_ref().unwrap().replace(s.clone());
+        request.map(|r| serde_json::to_value(r.command).unwrap())
+    };
+    assert_eq!(
+        sent(PlanIntent::SetSentinels(false)),
+        Some(json!({"op":"sentinels","enabled":false}))
+    );
+    let sent_rule = sent(PlanIntent::SetCameraWarmUp(by_hand.clone())).unwrap();
+    assert_eq!(sent_rule["op"], "camera_warm_up");
+    assert_eq!(sent_rule["rule"]["mode"], "minutes");
+    assert_eq!(sent(PlanIntent::SetFocusOffsets(false)), None);
+    let saved = std::fs::read_to_string(dir.path().join("capture-focus-offsets.json")).unwrap();
+    assert!(saved.contains("\"on\": false"), "{saved}");
 }

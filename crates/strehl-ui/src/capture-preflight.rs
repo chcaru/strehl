@@ -450,30 +450,54 @@ pub(crate) fn strip_chips(s: &Snapshot, blockers: &[Blocker]) -> Vec<StripChip> 
                 }),
                 fix: None,
             });
-            // Survey 2026-12-05 B1: the picture walks while the camera warms.
-            if let Some((age, warm)) = crate::capture_client::host::camera_age(&power.camera) {
-                chips.push(StripChip {
-                    label: if warm {
-                        "Camera warm"
-                    } else {
-                        "Camera warming"
-                    },
-                    mark: if warm { Mark::Ok } else { Mark::Warn },
-                    sentence: Some(if warm {
-                        format!("Camera {age}")
-                    } else {
-                        format!(
-                            "Camera {age}: on this rig the picture walks about 1 px a minute \
-                             at switch-on and settles by about {} min",
-                            crate::capture_client::host::CAMERA_WARM_MINUTES
-                        )
-                    }),
-                    fix: None,
-                });
-            }
+        }
+        if *label == "Rig"
+            && let Some(chip) = camera_chip(s)
+        {
+            chips.push(chip);
         }
     }
     chips
+}
+
+/// Survey 2026-12-05 B1: the picture walks while the camera warms. The
+/// host's own law and warm-up rule where it reports them (C1), else the
+/// camera plug's time on against [`CAMERA_WARM_MINUTES`]; nothing when
+/// neither says the camera is on.
+///
+/// [`CAMERA_WARM_MINUTES`]: crate::capture_client::host::CAMERA_WARM_MINUTES
+pub(crate) fn camera_chip(s: &Snapshot) -> Option<StripChip> {
+    use crate::capture_client::host;
+    let chip = |warm: bool, sentence: String| StripChip {
+        label: if warm {
+            "Camera warm"
+        } else {
+            "Camera warming"
+        },
+        mark: if warm { Mark::Ok } else { Mark::Warn },
+        sentence: Some(sentence),
+        fix: None,
+    };
+    if let Some(w) = &s.host.camera_warmth
+        && let Some((line, warm)) =
+            host::warmth_words(w, s.host.program.as_ref().and_then(|p| p.settings.as_ref()))
+    {
+        return Some(chip(warm, line));
+    }
+    let power = s.host.power.as_ref()?;
+    let (age, warm) = host::camera_age(&power.camera)?;
+    Some(chip(
+        warm,
+        if warm {
+            format!("Camera {age}")
+        } else {
+            format!(
+                "Camera {age}: on this rig the picture walks about 1 px a minute \
+                 at switch-on and settles by about {} min",
+                host::CAMERA_WARM_MINUTES
+            )
+        },
+    ))
 }
 
 /// Draws the pre-flight strip (`.cstrip`, 36 px): the chips, and at the

@@ -589,6 +589,12 @@ impl CaptureWorkspace {
         if retakes {
             fixture::add_retakes(&mut snapshot, open == "done");
         }
+        // `plan+program` (the rig settings open), `flight+warming` (C1).
+        let warming = which != Fixture::Plan && open == "warming";
+        if (which == Fixture::Plan && open == "program") || warming {
+            fixture::add_program(&mut snapshot, warming);
+        }
+        let open = if open == "program" { "rig" } else { open };
         if which != Fixture::Plan && open == "done" {
             fixture::finish(&mut snapshot);
             self.station.review = true;
@@ -698,6 +704,7 @@ impl CaptureWorkspace {
                 Some((progress, _)) => progress,
                 None if retakes => fixture::retake_progress(open == "done").0,
                 None if open == "done" => fixture::finished_progress().0,
+                None if warming => Default::default(),
                 None => fixture::progress(),
             }));
             let image = fixture::subject_image(960, 640, 0.8);
@@ -1433,6 +1440,11 @@ impl CaptureWorkspace {
                     engine: self.engine.is_some(),
                     subjects: &self.station.subjects,
                     subject_home: &self.station.subject_home,
+                    focus_offsets: s
+                        .host
+                        .capabilities
+                        .aperture
+                        .then(|| (self.focus_offsets.on, self.focus_offsets.help())),
                 };
                 let mut intents = self.station.plan.show(ui, &inputs, &palette);
                 // The comparison panel ("What changes"), left of the inspector.
@@ -1794,19 +1806,20 @@ impl CaptureWorkspace {
                 self.held.exposure = true;
                 self.command(s, Command::Exposure { iso, shutter })
             }
-            PlanIntent::SetAperture(f_number) => match super::aperture::change(&s.host, f_number) {
-                // Each sent once the camera is ready for it, ahead of any
-                // value still waiting.
-                Ok(change) => {
-                    for intent in change.intents.into_iter().rev() {
-                        self.fill_queue.push_front(intent);
+            PlanIntent::SetAperture(f_number) => {
+                match super::aperture::change(&s.host, f_number, &self.focus_offsets) {
+                    // Each sent once the camera is ready for it, ahead of any
+                    // value still waiting.
+                    Ok(change) => {
+                        for intent in change.intents.into_iter().rev() {
+                            self.fill_queue.push_front(intent);
+                        }
+                        // Said once they are sent: each command clears the line.
+                        self.fill_note = change.note;
                     }
-                    if let Some(note) = change.note {
-                        self.error = Some(note);
-                    }
+                    Err(why) => self.error = Some(why),
                 }
-                Err(why) => self.error = Some(why),
-            },
+            }
             PlanIntent::TestShot => {
                 if !self.test_shot.running() && !self.calibrating() {
                     let result = self.test_shot();
@@ -1853,6 +1866,18 @@ impl CaptureWorkspace {
                     };
                     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                     let (intents, _, _) = super::measure::fill(&survey, only, marks);
+                    // V5: bounds measured at another aperture, moved to
+                    // where those planes are in focus now.
+                    let units = self.calibration_focus_offset(s);
+                    let intents = intents.into_iter().map(|i| match i {
+                        PlanIntent::UseSubjectBounds(lo, hi) if units.abs() >= 0.5 => {
+                            PlanIntent::UseSubjectBounds(
+                                super::focus_offsets::shift(lo, units),
+                                super::focus_offsets::shift(hi, units),
+                            )
+                        }
+                        other => other,
+                    });
                     self.held = held;
                     self.fill_queue.extend(intents);
                 }
@@ -1941,6 +1966,22 @@ impl CaptureWorkspace {
                 }
             }
             PlanIntent::SetGuideFrames(on) => self.guide_frames_on = on,
+            PlanIntent::SetCameraWarmUp(rule) => {
+                if s.host.capabilities.camera_warm_up {
+                    self.command(s, Command::CameraWarmUp { rule })
+                }
+            }
+            PlanIntent::SetFocusOffsets(on) => {
+                self.focus_offsets.on = on;
+                let path = super::focus_offsets::FocusOffsetSetting::path(&self.path);
+                let result = self.focus_offsets.save(&path);
+                self.record(result);
+            }
+            PlanIntent::SetSentinels(enabled) => {
+                if s.host.capabilities.sentinels {
+                    self.command(s, Command::Sentinels { enabled })
+                }
+            }
             PlanIntent::Schedule => self.schedule_ui.open(s),
             PlanIntent::OpenSettings => self.station.settings_open = true,
             PlanIntent::Fix(fix) => self.apply_fix(s, fix),
@@ -2049,6 +2090,11 @@ impl CaptureWorkspace {
         match intent {
             FlightIntent::Pause => self.command(s, Command::Pause {}),
             FlightIntent::Resume => self.command(s, Command::Resume {}),
+            FlightIntent::StartNow => {
+                if s.host.capabilities.camera_warm_up {
+                    self.command(s, Command::SkipWarmUp {})
+                }
+            }
             FlightIntent::AskStop => self.confirm = Some(Confirm::Stop),
             FlightIntent::Stop => {
                 self.confirm = None;

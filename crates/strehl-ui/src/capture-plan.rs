@@ -129,6 +129,9 @@ pub(crate) struct PlanInputs<'a> {
     pub subjects: &'a [SubjectChoice],
     /// Where a new subject is made ("Bugs").
     pub subject_home: &'a str,
+    /// V5: positions follow the aperture, and the setting's line; `None`
+    /// hides the setting.
+    pub focus_offsets: Option<(bool, String)>,
 }
 
 /// What the user asked of the plan.
@@ -214,6 +217,12 @@ pub(crate) enum PlanIntent {
     SetPowerDown(bool),
     /// Guide frames before and after the stack (N3/N4).
     SetGuideFrames(bool),
+    /// C1: the camera's warm-up rule before every stack's first plane.
+    SetCameraWarmUp(strehl_capture::program::WarmUpRule),
+    /// C1, V3: sentinel planes in every stack.
+    SetSentinels(bool),
+    /// V5: positions follow the aperture by the focus offsets, or not.
+    SetFocusOffsets(bool),
     Start,
     Schedule,
     /// The connection, storage and past captures window.
@@ -1487,7 +1496,8 @@ fn rig_step(
     ];
     let ready = !has(inputs.blockers, &rig_checks);
     let s = inputs.s;
-    let values = RigValues::read(s, inputs.settle_ms, inputs.switches.check);
+    let mut values = RigValues::read(s, inputs.settle_ms, inputs.switches.check);
+    values.focus_offsets = inputs.focus_offsets.clone();
     step(ui, 1, ready, palette, |ui| {
         title(ui, "Rig", palette, |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;

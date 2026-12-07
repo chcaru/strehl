@@ -32,6 +32,8 @@ pub(crate) mod core_sample;
 pub(crate) mod fixture;
 #[path = "capture-flight.rs"]
 pub(crate) mod flight;
+#[path = "capture-focus-offsets.rs"]
+pub(crate) mod focus_offsets;
 #[path = "capture-follow.rs"]
 pub(crate) mod follow;
 #[path = "capture-glance.rs"]
@@ -219,6 +221,8 @@ pub(crate) struct CaptureWorkspace {
     /// A finished pass's values, applied one a frame once the camera is
     /// ready (marks move the lens; settings and exposure wait their turn).
     fill_queue: std::collections::VecDeque<plan::PlanIntent>,
+    /// Said once the fill queue's values are sent (a new aperture's note).
+    fill_note: Option<String>,
     /// The proof plane (spec 5.8), and the plan's base shutter while it runs.
     pub(crate) proof: measure::Proof,
     proof_base_shutter: Option<u64>,
@@ -232,13 +236,23 @@ pub(crate) struct CaptureWorkspace {
     /// A proof that could not be sent waits until then; tries so far.
     proof_retry: Option<Instant>,
     proof_tries: u32,
+    /// V5: the owner's focus offsets by aperture (on, the measured table).
+    pub(crate) focus_offsets: focus_offsets::FocusOffsetSetting,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
         let path = path.unwrap_or_else(crate::capture_client::default_path);
         let loaded = Config::load(&path);
-        let error = loaded.as_ref().err().map(|e| format!("{e:#}"));
+        let (offsets, offsets_error) = focus_offsets::FocusOffsetSetting::load(
+            &focus_offsets::FocusOffsetSetting::path(&path),
+        );
+        let error = loaded
+            .as_ref()
+            .err()
+            .map(|e| format!("{e:#}"))
+            .or(offsets_error);
         Self {
+            focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
             path,
             connection: None,
@@ -306,6 +320,7 @@ impl CaptureWorkspace {
             held: Default::default(),
             marked_at: None,
             fill_queue: Default::default(),
+            fill_note: None,
             proof: Default::default(),
             proof_base_shutter: None,
             proof_retry: None,
@@ -597,7 +612,12 @@ impl CaptureWorkspace {
             let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
             v.stale = match &self.pass.outline_key {
                 Some(k) if *k != outline => Some("The outline changed after the survey".into()),
-                _ => aperture::stale(self.pass.facts.f_number, f_now).or_else(|| {
+                _ => aperture::stale(
+                    self.pass.facts.f_number,
+                    f_now,
+                    self.calibration_focus_offset(s),
+                )
+                .or_else(|| {
                     self.pass
                         .facts
                         .light_on_seconds
@@ -632,6 +652,15 @@ impl CaptureWorkspace {
             ));
         }
         v
+    }
+    /// V5: lens units from the calibration's aperture to the camera's now
+    /// (0 when the same, off or unknown).
+    pub(crate) fn calibration_focus_offset(&self, s: &Snapshot) -> f64 {
+        self.focus_offsets.between(
+            s.host.lens_travel.lens.as_deref(),
+            self.pass.facts.f_number,
+            s.host.exposure.as_ref().and_then(|e| e.f_number),
+        )
     }
     /// The lens memory beside `capture.json` (spec 8).
     fn lens_memory_path(&self) -> PathBuf {
@@ -870,6 +899,16 @@ impl CaptureWorkspace {
             && let Some(intent) = self.fill_queue.pop_front()
         {
             self.apply_plan(&s, intent);
+        }
+        // What the queue's values are told with, once they are all sent
+        // (each sent command clears the line, so it is said after them).
+        if self.fill_queue.is_empty()
+            && self.station.mark_at.is_none()
+            && self.station.mark_queue.is_empty()
+            && self.error.is_none()
+            && let Some(note) = self.fill_note.take()
+        {
+            self.error = Some(note);
         }
         use tools::Calibration as C;
         let stage_before = self.calibration.stage();
@@ -3117,7 +3156,9 @@ impl CaptureWorkspace {
             "A proof picture is being taken"
         );
         if self.guide_frames_on {
-            let plan = guide_frames::plan(s)?;
+            // V5: the frames at their planes' focus for their aperture.
+            let plan = guide_frames::plan(s)?
+                .with_focus_offset(&self.focus_offsets, s.host.lens_travel.lens.as_deref());
             self.drop_survey_run();
             self.guide_frames = guide_frames::GuideFrames::start(plan);
         } else {

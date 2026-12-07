@@ -633,7 +633,7 @@ impl Sweep {
                 // where it stands: a search over a lens whose ends are not
                 // known yet asks for positions past them.
                 let at_end = position.filter(|&p| {
-                    let t = host.lens_travel;
+                    let t = &host.lens_travel;
                     (t.far == Some(p) && target > p) || (t.near == Some(p) && target < p)
                 });
                 if let (false, Some(p)) = (host.busy, at_end) {

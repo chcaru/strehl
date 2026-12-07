@@ -11,6 +11,9 @@
 //! and `error_correction` commands.
 use eframe::egui::{self, Align2, Sense, Stroke, Ui};
 use strehl_capture::model::Plan;
+use strehl_capture::program::{ProgramSettings, WarmUpMode, WarmUpRule};
+
+use crate::capture_client::host::minutes_words;
 
 use super::plan::PlanIntent;
 use super::style::{self, ButtonKind, CapturePalette};
@@ -177,6 +180,17 @@ pub(crate) struct RigValues {
     pub between: bool,
     /// Each plane is checked as it arrives (error correction needs it).
     pub checking: bool,
+    /// C1: the camera's warm-up rule; `None` from a host without one.
+    pub warm_up: Option<WarmUpRule>,
+    /// C1, V3: sentinel planes; `None` from a host without them.
+    pub sentinels: Option<bool>,
+    /// What sentinels add to the marked plan: groups and seconds.
+    pub sentinel_cost: Option<(u64, Option<f64>)>,
+    /// The host stores RAWs on the camera's card (no sentinels there).
+    pub card_storage: bool,
+    /// V5, this desktop's setting: positions follow the aperture, and its
+    /// line; `None` where the host cannot set the aperture.
+    pub focus_offsets: Option<(bool, String)>,
 }
 
 impl RigValues {
@@ -196,6 +210,22 @@ impl RigValues {
             plan_editable: s.fresh() && host.editable && !s.pending && plan.is_some(),
             between,
             checking,
+            warm_up: host
+                .capabilities
+                .camera_warm_up
+                .then(|| program_settings(s).map(|p| p.warm_up.clone()))
+                .flatten(),
+            sentinels: host
+                .capabilities
+                .sentinels
+                .then(|| program_settings(s).map(|p| p.sentinels.enabled))
+                .flatten(),
+            sentinel_cost: host
+                .program
+                .as_ref()
+                .and_then(|p| Some((p.sentinel_groups?, p.sentinel_seconds))),
+            card_storage: host.storage.mode.as_deref() == Some("camera-sd"),
+            focus_offsets: None,
         }
     }
     pub fn value(&self, key: Key) -> Option<u32> {
@@ -214,6 +244,87 @@ impl RigValues {
             _ => self.plan_editable,
         }
     }
+}
+
+/// The host's program settings (C1), when it reports them.
+fn program_settings(s: &Snapshot) -> Option<&ProgramSettings> {
+    s.host.program.as_ref()?.settings.as_ref()
+}
+
+/// The warm-up drifts a stepper walks, px a minute.
+pub(crate) const DRIFT_LADDER: [f64; 7] = [0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0];
+/// The by-hand warm-ups a stepper walks, minutes.
+pub(crate) const MINUTES_LADDER: [f64; 9] = [2.0, 5.0, 8.0, 10.0, 12.0, 15.0, 20.0, 30.0, 45.0];
+
+/// The rule with its value (the drift, or the minutes by hand) one step
+/// up or down its ladder, kept in the host's range.
+pub(crate) fn step_rule(rule: &WarmUpRule, up: bool) -> WarmUpRule {
+    let next = |ladder: &[f64], value: f64| {
+        let found = if up {
+            ladder.iter().copied().find(|&v| v > value + 1e-9)
+        } else {
+            ladder.iter().rev().copied().find(|&v| v < value - 1e-9)
+        };
+        found.unwrap_or(value)
+    };
+    let mut rule = rule.clone();
+    match rule.mode {
+        WarmUpMode::Rate => rule.max_rate_px_min = next(&DRIFT_LADDER, rule.max_rate_px_min),
+        WarmUpMode::Minutes => rule.minutes = next(&MINUTES_LADDER, rule.minutes),
+        WarmUpMode::Off => {}
+    }
+    rule
+}
+
+/// The warm-up rule's line: what it waits for, how long that is from
+/// switch-on by the host's law, and its longest wait.
+pub(crate) fn warm_up_help(rule: &WarmUpRule) -> String {
+    let law = &rule.law;
+    let law_words = format!(
+        "The picture walks about {:.1} px as the camera warms after switch-on, a time constant of {:.1} min ({})",
+        law.amplitude_px.abs(),
+        law.tau_min,
+        if *law == strehl_capture::program::WarmUpLaw::default() {
+            "measured on the scarab, 2026-12-05"
+        } else if law.source.is_empty() {
+            "the host's law"
+        } else {
+            law.source.as_str()
+        }
+    );
+    match rule.mode {
+        WarmUpMode::Off => format!(
+            "{law_words}. Off: the first plane is taken whatever the camera's time on; the strip shows its predicted drift."
+        ),
+        WarmUpMode::Rate => format!(
+            "{law_words}. Before the first plane the stack waits until the predicted drift is under {} px/min: about {} after the camera comes on, at most {}. Start now skips it.",
+            rule.max_rate_px_min,
+            minutes_words(law.age_for_rate(rule.max_rate_px_min).as_secs_f64()),
+            minutes_words(rule.max_wait_min * 60.0),
+        ),
+        WarmUpMode::Minutes => format!(
+            "{law_words}. By hand: the stack waits until the camera has been on {} min, at most {}. Start now skips it.",
+            rule.minutes,
+            minutes_words(rule.max_wait_min * 60.0),
+        ),
+    }
+}
+
+/// The sentinels' line, with what they add to the marked plan.
+pub(crate) fn sentinel_help(v: &RigValues) -> String {
+    let mut text = "The first and middle planes taken again halfway through, and the first, middle and last at the end, at the base exposure: they measure how far the picture moved during the stack. Five extra groups, about 50 s at a 5.7 s plane; stacks under six planes take none.".to_owned();
+    if v.card_storage {
+        text += " Only with RAWs saved to this PC.";
+    } else if v.sentinels == Some(true)
+        && let Some((groups, seconds)) = v.sentinel_cost
+        && groups > 0
+    {
+        text += &match seconds {
+            Some(s) => format!(" This plan: {groups} groups, about {}.", style::minutes(s)),
+            None => format!(" This plan: {groups} groups."),
+        };
+    }
+    text
 }
 
 /// The value as the summary line writes it.
@@ -237,6 +348,12 @@ pub(crate) fn summary(v: &RigValues) -> String {
     }
     if let Some(w) = v.warmup {
         parts.push(format!("warm-up {w} s"));
+    }
+    if let Some(rule) = v.warm_up.as_ref().filter(|r| r.on()) {
+        parts.push(format!("camera until {}", rule.target()));
+    }
+    if v.sentinels == Some(true) {
+        parts.push("sentinels".into());
     }
     let mut text = parts.join(" · ");
     if let Some(first) = text.get(..1) {
@@ -349,6 +466,7 @@ impl RigEditor {
                 ui.add_space(6.0);
             }
         }
+        program_rows(ui, v, palette, out);
         let top = ui.cursor().top();
         style::hairline(
             ui.painter(),
@@ -550,6 +668,142 @@ impl RigEditor {
             }
             Err(e) => self.error = Some((key, e)),
         }
+    }
+}
+
+/// C1: the camera's warm-up (Off, a drift, or minutes by hand) and the
+/// sentinel planes, where the host takes them; changed between sequences.
+fn program_rows(ui: &mut Ui, v: &RigValues, palette: &CapturePalette, out: &mut Vec<PlanIntent>) {
+    let left = ui.max_rect().left();
+    let right = ui.max_rect().right();
+    let rule_line = |ui: &mut Ui| {
+        let top = ui.cursor().top();
+        style::hairline(
+            ui.painter(),
+            egui::pos2(left, top + 0.5),
+            egui::pos2(right, top + 0.5),
+            palette.line,
+        );
+        ui.add_space(6.0);
+    };
+    if let Some(rule) = &v.warm_up {
+        rule_line(ui);
+        ui.horizontal(|ui| {
+            ui.set_min_height(22.0);
+            style::text(ui, "Camera warm-up", 12.5, palette.ink);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                // Right to left: the last choice first.
+                for (mode, label) in [
+                    (WarmUpMode::Minutes, "By hand"),
+                    (WarmUpMode::Rate, "Drift"),
+                    (WarmUpMode::Off, "Off"),
+                ] {
+                    let on = rule.mode == mode;
+                    if style::button(
+                        ui,
+                        label,
+                        if on {
+                            ButtonKind::On
+                        } else {
+                            ButtonKind::Quiet
+                        },
+                        22.0,
+                        v.between && !on,
+                        palette,
+                    )
+                    .clicked()
+                    {
+                        out.push(PlanIntent::SetCameraWarmUp(WarmUpRule {
+                            mode,
+                            ..rule.clone()
+                        }));
+                    }
+                }
+            });
+        });
+        if rule.mode != WarmUpMode::Off {
+            ui.horizontal(|ui| {
+                ui.set_min_height(24.0);
+                style::text(
+                    ui,
+                    if rule.mode == WarmUpMode::Rate {
+                        "Until drift under"
+                    } else {
+                        "Until the camera is on"
+                    },
+                    12.5,
+                    palette.ink2,
+                );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    let up = step_rule(rule, true);
+                    let down = step_rule(rule, false);
+                    if stepper(ui, true, v.between && up != *rule, palette).clicked() {
+                        out.push(PlanIntent::SetCameraWarmUp(up));
+                    }
+                    let shown = if rule.mode == WarmUpMode::Rate {
+                        format!("{} px/min", rule.max_rate_px_min)
+                    } else {
+                        format!("{} min", rule.minutes)
+                    };
+                    let (rect, _) = ui.allocate_exact_size(egui::vec2(82.0, 22.0), Sense::hover());
+                    let p = ui.painter();
+                    p.rect_filled(rect, 0.0, palette.bg);
+                    p.rect_stroke(
+                        rect,
+                        0.0,
+                        Stroke::new(1.0_f32, palette.line2),
+                        egui::StrokeKind::Inside,
+                    );
+                    style::paint_job(
+                        p,
+                        rect.right_center() - egui::vec2(6.0, 0.0),
+                        Align2::RIGHT_CENTER,
+                        style::job(
+                            &shown,
+                            12.5,
+                            if v.between { palette.ink } else { palette.ink3 },
+                            0.1,
+                        ),
+                    );
+                    if stepper(ui, false, v.between && down != *rule, palette).clicked() {
+                        out.push(PlanIntent::SetCameraWarmUp(down));
+                    }
+                });
+            });
+        }
+        help_line(ui, &warm_up_help(rule), palette);
+        ui.add_space(6.0);
+    }
+    if let Some(on) = v.sentinels {
+        rule_line(ui);
+        ui.horizontal(|ui| {
+            ui.set_min_height(22.0);
+            style::text(ui, "Sentinel planes", 12.5, palette.ink);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if style::toggle(ui, on, v.between, palette).clicked() {
+                    out.push(PlanIntent::SetSentinels(!on));
+                }
+            });
+        });
+        help_line(ui, &sentinel_help(v), palette);
+        ui.add_space(6.0);
+    }
+    if let Some((on, help)) = &v.focus_offsets {
+        rule_line(ui);
+        ui.horizontal(|ui| {
+            ui.set_min_height(22.0);
+            style::text(ui, "Focus follows the aperture", 12.5, palette.ink);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // This desktop's setting: it may change at any time.
+                if style::toggle(ui, *on, true, palette).clicked() {
+                    out.push(PlanIntent::SetFocusOffsets(!on));
+                }
+            });
+        });
+        help_line(ui, help, palette);
+        ui.add_space(6.0);
     }
 }
 

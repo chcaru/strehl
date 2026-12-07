@@ -70,6 +70,23 @@ pub(crate) fn starting(s: &Snapshot) -> Option<(String, Option<f32>)> {
     if let Some(start) = &host.starting {
         let elapsed = start.elapsed.unwrap_or(0.0).max(0.0);
         return Some(match (start.stage.as_deref(), start.seconds) {
+            // C1: the camera's warm-up; `seconds` is the wait left.
+            (Some("camera"), left) => {
+                let left = left.unwrap_or(0.0).max(0.0);
+                let camera = start.camera.clone().unwrap_or_default();
+                let mut text = "Warming the camera".to_owned();
+                if let Some(rate) = camera.rate_px_min {
+                    text += &format!(" · drift {rate:.2} px/min");
+                }
+                if let Some(target) = camera.target.as_deref().filter(|t| !t.is_empty()) {
+                    text += &format!(" · until {target}");
+                }
+                text += &format!(" · {} left", style::clock(left));
+                (
+                    text,
+                    Some((elapsed / (elapsed + left).max(1e-6)).clamp(0.0, 1.0) as f32),
+                )
+            }
             (Some("light"), Some(total)) if total >= 0.5 => (
                 format!(
                     "Warming the light: {:.0} of {:.0} s",
@@ -1482,6 +1499,9 @@ pub(crate) enum FlightIntent {
     StackStopped,
     /// Take a highlight pass over the planes whose highlights pinned (X5).
     HighlightPass,
+    /// Start the first plane now, without waiting out the camera's warm-up
+    /// (C1, the by-hand override).
+    StartNow,
 }
 
 /// The view's state across frames: where each feed row starts.
@@ -2469,7 +2489,31 @@ pub(crate) fn inspector(
             }
             let paused = host.phase == HostPhase::Paused;
             let w = ui.available_width() - 56.0 - 72.0 - 16.0;
-            let pause = style::button_sized(
+            // C1: while the camera warms, the wide button starts the first
+            // plane at once (the warm-up's by-hand override).
+            let warming = !paused
+                && host.capabilities.camera_warm_up
+                && host
+                    .starting
+                    .as_ref()
+                    .is_some_and(|st| st.stage.as_deref() == Some("camera"));
+            if warming {
+                if style::button_sized(
+                    ui,
+                    "Start now",
+                    ButtonKind::Primary,
+                    egui::vec2(w, 28.0),
+                    fresh && host.phase == HostPhase::Capturing,
+                    palette,
+                )
+                .on_hover_text(
+                    "Take the first plane now, without waiting for the camera to warm; the picture may walk more over the first planes",
+                )
+                .clicked()
+                {
+                    out.push(FlightIntent::StartNow);
+                }
+            } else if style::button_sized(
                 ui,
                 if paused { "Resume" } else { "Pause" },
                 ButtonKind::Plain,
@@ -2478,8 +2522,9 @@ pub(crate) fn inspector(
                     && (paused
                         || (host.phase == HostPhase::Capturing && host.pending_control != 1)),
                 palette,
-            );
-            if pause.clicked() {
+            )
+            .clicked()
+            {
                 out.push(if paused {
                     FlightIntent::Resume
                 } else {

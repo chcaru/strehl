@@ -235,6 +235,48 @@ pub(crate) fn survey_result() -> Value {
             "census":{"top":2.55}}})
 }
 
+/// `plan+program`, `flight+warming` (C1): a host with the program's
+/// settings (the warm-up by drift, sentinels on) and the camera's warmth,
+/// four minutes after switch-on; `warming`: a capture waiting for it.
+pub(crate) fn add_program(s: &mut Snapshot, warming: bool) {
+    use strehl_capture::program::{AgeSource, ProgramSettings, WarmUpMode, Warmth};
+    let mut settings = ProgramSettings::off();
+    settings.warm_up.mode = WarmUpMode::Rate;
+    settings.sentinels.enabled = true;
+    let age = std::time::Duration::from_secs(240);
+    let warmth = Warmth::new(&settings.warm_up, age, true, AgeSource::Plug);
+    let mut state = s.state.clone();
+    for key in ["program", "camera_warm_up", "sentinels"] {
+        state["capabilities"][key] = json!(true);
+    }
+    state["program"] = json!({"settings":settings,"sentinel_groups":5,"sentinel_seconds":51.0,
+        "warm_up_wait_s":warmth.wait_s});
+    state["camera_warmth"] = warmth.json();
+    if warming {
+        let mut camera = warmth.json();
+        camera["target"] = json!(settings.warm_up.target());
+        for (key, value) in [
+            ("completed", json!(0)),
+            ("position", json!(36_972)),
+            ("message", json!("Warming the camera")),
+            (
+                "timer",
+                json!({"elapsed":95.0,"remaining":warmth.wait_s + 600.0,"finished":false,"paused":false}),
+            ),
+            (
+                "starting",
+                json!({"stage":"camera","elapsed":95.0,"seconds":warmth.wait_s,"camera":camera}),
+            ),
+        ] {
+            state[key] = value;
+        }
+        state["storage"]["captured_frames"] = json!(0);
+        state["storage"]["saved_frames"] = json!(0);
+        state["storage"]["pending_frames"] = json!(0);
+    }
+    s.set_state(state);
+}
+
 /// The host's state, the receiver and the pictures for `fixture`.
 pub(crate) fn snapshot(fixture: Fixture) -> Snapshot {
     snapshot_from(fixture, plan_state())

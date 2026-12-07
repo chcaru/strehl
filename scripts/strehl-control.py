@@ -305,6 +305,13 @@ def route_name(value):
     return value
 
 
+def capture_fixture(value):
+    name, _, variant = value.partition("+")
+    if name not in ("plan", "flight", "glance") or not all(c.isalnum() or c == "-" for c in variant):
+        raise argparse.ArgumentTypeError("use plan, flight or glance, optionally with +variant")
+    return value
+
+
 def positive_timeout(value):
     seconds = float(value)
     if not math.isfinite(seconds) or not 0 < seconds <= 300:
@@ -341,8 +348,9 @@ def parser():
                               "engine (the Stack station's engine room), develop or export")
     capture.add_argument("--overlay", choices=["projects", "activity", "agent", "palette", "preferences"],
                          help="open a drawer, the command palette or Preferences over the station")
-    capture.add_argument("--capture-fixture", choices=["plan", "flight", "glance"],
-                         help="draw Capture from a fabricated state; no camera host is reached")
+    capture.add_argument("--capture-fixture", type=capture_fixture,
+                         help="draw Capture from a fabricated state (plan, flight or glance, with an "
+                              "optional +variant such as plan+rig or flight+warming); no camera host is reached")
     capture.add_argument("--plane-hold", type=int, metavar="N",
                          help="hold plane N (from 1) on the Stack station")
     capture.add_argument("--input-script", type=Path,

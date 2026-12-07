@@ -83,6 +83,9 @@ pub(crate) struct Progress {
     /// Plan X3/X5: each plane's latest highlight (or shadow) group line,
     /// kept apart from its base group: never a retake, never the plane.
     pub tiers: BTreeMap<u64, Value>,
+    /// C1, V3: sentinel groups checked (repeats of a plane for the drift
+    /// record), kept out of the plane's lines and the highlight groups.
+    pub sentinels: usize,
 }
 
 impl Progress {
@@ -444,6 +447,12 @@ impl JournalReader {
             let Some(plane) = v["plane"].as_u64() else {
                 continue;
             };
+            // C1, V3: a sentinel group repeats a plane to measure drift; it
+            // is neither the plane nor its highlight groups.
+            if v["tier"] == "sentinel" {
+                p.sentinels += 1;
+                continue;
+            }
             // Plan X3: a highlight or shadow group is kept apart: it is not
             // a retake and does not stand for the plane.
             if v["tier"].as_str().is_some_and(|t| t != "base") {
@@ -1004,9 +1013,14 @@ mod tests {
             r#"{"plane":3,"group_id":"g3","verdict":"pass","pinned":0}"#,
             r#"{"plane":4,"group_id":"g4","tier":"base","verdict":"pass","pinned":7}"#,
             r#"{"plane":4,"group_id":"h4","tier":"highlight","verdict":"pass","pinned":3}"#,
+            // C1, V3: a sentinel of plane 4 is neither it nor its highlight.
+            r#"{"plane":4,"group_id":"s4","tier":"sentinel","verdict":"pass","pinned":9}"#,
         ]
         .join("\n");
         let p = progress(&journal);
+        assert_eq!(p.sentinels, 1);
+        assert_eq!(p.tiers[&4]["group_id"], "h4");
+        assert_eq!(p.planes[&4]["group_id"], "g4");
         assert_eq!(p.retaken, 0, "a highlight group is not a retake");
         assert_eq!(
             p.planes[&1]["group_id"], "g1",

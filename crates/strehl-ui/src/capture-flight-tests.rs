@@ -1045,6 +1045,37 @@ fn the_start_says_warm_up_and_approach() {
     assert!(headline(&snapshot(capturing()), None).starting.is_none());
 }
 
+/// C1: while the camera warms, the headline says the drift, what the rule
+/// waits for and the time left, with the bar's share; the foot's wide
+/// button starts the first plane now instead of pausing.
+#[test]
+fn the_camera_warm_up_is_said_and_can_be_skipped() {
+    let mut state = capturing();
+    state["completed"] = json!(0);
+    state["storage"]["captured_frames"] = json!(0);
+    state["capabilities"]["camera_warm_up"] = json!(true);
+    state["starting"] = json!({"stage":"camera","elapsed":60.0,"seconds":180.0,
+        "camera":{"target":"drift under 0.2 px/min","age_s":445.0,"known":false,
+            "source":"plug","rate_px_min":0.33,"wait_s":180.0}});
+    let s = snapshot(state.clone());
+    let (text, fraction) = headline(&s, None).starting.unwrap();
+    assert_eq!(
+        text,
+        "Warming the camera · drift 0.33 px/min · until drift under 0.2 px/min · 3:00 left"
+    );
+    assert!((fraction.unwrap() - 0.25).abs() < 1e-6);
+    let ctx = egui::Context::default();
+    let p = journal();
+    let input = inputs(&s, Some(&p));
+    assert_eq!(click(&ctx, &input, "Start now"), [FlightIntent::StartNow]);
+    assert_eq!(click(&ctx, &input, "Stop…"), [FlightIntent::AskStop]);
+    // A host without the warm-up keeps Pause.
+    state["capabilities"]["camera_warm_up"] = json!(false);
+    let s = snapshot(state);
+    let input = inputs(&s, Some(&p));
+    assert_eq!(click(&ctx, &input, "Pause"), [FlightIntent::Pause]);
+}
+
 /// Once the capture's stack has said, the Captured panel says whether it
 /// used the highlight groups (spec 5.7 point 6).
 #[test]

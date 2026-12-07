@@ -255,6 +255,62 @@ fn both_sweeps_go_into_the_stacks_guide_folder_and_the_rig_powers_down_after() {
     );
 }
 
+/// V5: the frames are taken where their planes are in focus at f/22 (an
+/// f/5.6 stack: 13.6 units lower on the measured table), and `guide.json`
+/// keeps the plane each matches as `position` with the lens's own.
+#[test]
+fn the_frames_follow_best_focus_to_their_aperture() {
+    let mut h = host(false, "complete");
+    let offsets = super::super::focus_offsets::FocusOffsetSetting::default();
+    let p = plan(&h.state).unwrap().with_focus_offset(&offsets, None);
+    assert!((p.focus_offset + 13.6).abs() < 1e-9, "{}", p.focus_offset);
+    let lens = p.lens_positions();
+    assert_eq!(lens[0], 56856);
+    assert_eq!(lens[6], 59866);
+    assert!(
+        GuideFrames::start(p.clone())
+            .line()
+            .unwrap()
+            .contains("focus -14 units for the aperture")
+    );
+    let mut guide = GuideFrames::start(p.clone());
+    h.run(&mut guide);
+    assert_eq!(guide.stage(), "done", "{:?}", guide.line());
+    let sweeps: Vec<&Vec<u16>> = h
+        .sent
+        .iter()
+        .filter_map(|c| match c {
+            Command::CapturePositions { positions, .. } => Some(positions),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(sweeps, [&lens, &lens]);
+    let index: Value = serde_json::from_slice(
+        &std::fs::read(
+            h.root
+                .path()
+                .join("run-2")
+                .join(GUIDE_DIR)
+                .join(GUIDE_INDEX),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let first = &index["frames"][0];
+    assert_eq!(first["position"], 56870, "the plane it matches");
+    assert_eq!(first["lens_position"], 56856);
+    assert_eq!(first["focus_offset_units"], -13.6);
+    assert_eq!(first["stack_f_number"], 5.6);
+    assert_eq!(first["file"], "before-56870.ARW.straw");
+    // Off, or one aperture: the planes themselves.
+    let off = super::super::focus_offsets::FocusOffsetSetting {
+        on: false,
+        by_hand: None,
+    };
+    let p = plan(&h.state).unwrap().with_focus_offset(&off, None);
+    assert_eq!(p.lens_positions(), p.positions);
+}
+
 /// A stack that stops: no second sweep, the first kept, the rig (kept on
 /// for the sweep) powered down; with power not managed nothing is sent.
 #[test]

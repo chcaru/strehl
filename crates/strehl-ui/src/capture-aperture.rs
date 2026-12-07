@@ -13,6 +13,7 @@
 //! the plan's fill queue, so each is sent once the camera is ready for it.
 use strehl_capture::model::Highlight;
 
+use super::focus_offsets::{FocusOffsetSetting, shift};
 use super::plan::PlanIntent;
 use super::reuse::aperture_for;
 use crate::capture_client::host::HostState;
@@ -58,8 +59,41 @@ pub(crate) fn exposure_factor(from: u64, to: u64) -> f64 {
     (to as f64 / from as f64).powi(2)
 }
 
+/// The intents that set `f_number` and keep the exposure, and (V5) move
+/// marked Start and End by the focus offset between the two apertures.
+pub(crate) fn change(
+    host: &HostState,
+    f_number: u64,
+    offsets: &FocusOffsetSetting,
+) -> Result<ApertureChange, String> {
+    let mut change = change_exposure(host, f_number)?;
+    let from = host.exposure.as_ref().and_then(|e| e.f_number);
+    let to = aperture_for(f_number, host)?;
+    let units = offsets.between(host.lens_travel.lens.as_deref(), from, Some(to));
+    if host.bounds_set() && units.abs() >= 0.5 {
+        let (start, end) = host.plan_bounds();
+        change.intents.push(PlanIntent::UseBounds {
+            start: shift(start, units),
+            end: shift(end, units),
+        });
+        let moved = format!(
+            "Start and End moved {:+.0} focus units: best focus moves as the lens stops down",
+            units
+        );
+        change.note = Some(match change.note {
+            Some(note) => format!("{note} {moved}."),
+            None => format!(
+                "{} from {}: {moved}.",
+                f_label(to),
+                f_label(from.unwrap_or(0))
+            ),
+        });
+    }
+    Ok(change)
+}
+
 /// The intents that set `f_number` and keep the exposure.
-pub(crate) fn change(host: &HostState, f_number: u64) -> Result<ApertureChange, String> {
+fn change_exposure(host: &HostState, f_number: u64) -> Result<ApertureChange, String> {
     let f_number = aperture_for(f_number, host)?;
     let mut intents = vec![PlanIntent::UseAperture(f_number)];
     let e = host.exposure.as_ref();
@@ -157,14 +191,26 @@ pub(crate) fn change(host: &HostState, f_number: u64) -> Result<ApertureChange, 
     Ok(ApertureChange { intents, note })
 }
 
-/// Why a calibration measured at `measured` no longer holds at `now`.
-pub(crate) fn stale(measured: Option<u64>, now: Option<u64>) -> Option<String> {
+/// Why a calibration measured at `measured` no longer holds at `now`;
+/// `offset` is the focus offset between them (V5), by which its bounds
+/// are moved when taken.
+pub(crate) fn stale(measured: Option<u64>, now: Option<u64>, offset: f64) -> Option<String> {
     match (measured, now) {
-        (Some(m), Some(n)) if m != n && m > 0 && n > 0 => Some(format!(
-            "Calibrated at {}, now {}: best focus moves with the aperture (about two planes from f/5.6 to f/8)",
-            f_label(m),
-            f_label(n)
-        )),
+        (Some(m), Some(n)) if m != n && m > 0 && n > 0 => Some(if offset.abs() >= 0.5 {
+            format!(
+                "Calibrated at {}, now {}: best focus moves with the aperture, so its bounds are taken {:+.0} focus units over; the depth and exposure were measured at {}",
+                f_label(m),
+                f_label(n),
+                offset,
+                f_label(m)
+            )
+        } else {
+            format!(
+                "Calibrated at {}, now {}: best focus moves with the aperture (about two planes from f/5.6 to f/8)",
+                f_label(m),
+                f_label(n)
+            )
+        }),
         _ => None,
     }
 }

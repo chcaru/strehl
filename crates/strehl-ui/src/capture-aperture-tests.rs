@@ -1,4 +1,5 @@
 //! The aperture choice keeps the exposure, base and highlight groups alike.
+use super::super::focus_offsets::FocusOffsetSetting;
 use super::*;
 use crate::capture_client::Snapshot;
 use serde_json::{Value, json};
@@ -80,7 +81,19 @@ fn the_choice_reaches_the_host_in_order() {
         matches!(ours[2], Command::Highlight { highlight: Some(h) } if h.shutter == S_1_8 && h.every == 2)
     );
     assert!(ws.held.exposure, "the owner's exposure");
+    // V5 (on by default): the marks follow best focus to f/8, said once
+    // they are marked (this connection never moves the lens).
     assert_eq!(ws.error, None);
+    let note = ws.fill_note.clone().unwrap();
+    assert!(
+        note.contains("Start and End moved -12 focus units"),
+        "{note}"
+    );
+    assert!(
+        sent.iter()
+            .any(|c| matches!(c, Command::Focus { target: 37_089 })),
+        "{sent:?}"
+    );
     // One the camera does not offer is refused, nothing sent.
     ws.apply_plan(&s, PlanIntent::SetAperture(900));
     assert!(ws.error.as_deref().unwrap().contains("does not offer f/9"));
@@ -105,7 +118,7 @@ fn highlight_shutter(intents: &[PlanIntent]) -> Option<u64> {
 #[test]
 fn stopping_down_lengthens_every_shutter_by_the_light_it_loses() {
     let h = host(560, S_0_4, &ALL, every_second(S_1_15));
-    let c = change(&h, 800).unwrap();
+    let c = change(&h, 800, &off()).unwrap();
     assert_eq!(c.intents[0], PlanIntent::UseAperture(800));
     assert_eq!(
         c.intents[1],
@@ -120,7 +133,7 @@ fn stopping_down_lengthens_every_shutter_by_the_light_it_loses() {
         "the base lengthens first"
     );
     assert_eq!(c.note, None);
-    let c = change(&h, 710).unwrap();
+    let c = change(&h, 710, &off()).unwrap();
     assert!(c.intents.contains(&PlanIntent::Exposure {
         iso: 100,
         shutter: S_0_6
@@ -134,7 +147,7 @@ fn stopping_down_lengthens_every_shutter_by_the_light_it_loses() {
 #[test]
 fn opening_up_shortens_the_highlight_groups_first() {
     let h = host(800, S_0_8, &ALL, every_second(S_1_8));
-    let c = change(&h, 560).unwrap();
+    let c = change(&h, 560, &off()).unwrap();
     assert_eq!(c.intents[0], PlanIntent::UseAperture(560));
     assert!(matches!(c.intents[1], PlanIntent::UseHighlight(Some(h)) if h.shutter == S_1_15));
     assert_eq!(
@@ -151,7 +164,7 @@ fn opening_up_shortens_the_highlight_groups_first() {
 #[test]
 fn a_shutter_that_cannot_follow_is_said() {
     let h = host(560, S_0_4, &[S_0_4, S_1], Value::Null);
-    let c = change(&h, 800).unwrap();
+    let c = change(&h, 800, &off()).unwrap();
     assert_eq!(
         c.intents,
         [
@@ -175,20 +188,78 @@ fn a_shutter_that_cannot_follow_is_said() {
 fn only_an_offered_aperture_is_set() {
     let h = host(560, S_0_4, &ALL, every_second(S_1_15));
     assert_eq!(
-        change(&h, 560).unwrap().intents,
+        change(&h, 560, &off()).unwrap().intents,
         [PlanIntent::UseAperture(560)]
     );
-    assert!(change(&h, 900).unwrap_err().contains("does not offer f/9"));
+    assert!(
+        change(&h, 900, &off())
+            .unwrap_err()
+            .contains("does not offer f/9")
+    );
     let mut old = h.clone();
     old.capabilities.aperture = false;
-    assert!(change(&old, 800).unwrap_err().contains("cannot set it"));
+    assert!(
+        change(&old, 800, &off())
+            .unwrap_err()
+            .contains("cannot set it")
+    );
+}
+
+fn off() -> FocusOffsetSetting {
+    FocusOffsetSetting {
+        on: false,
+        by_hand: None,
+    }
+}
+
+/// V5: with the focus offsets on, a new aperture moves marked Start and
+/// End to where those planes are in focus there (f/5.6 to f/8 on the
+/// measured table: 11.5 units lower), after the exposure; back again on
+/// opening up; nothing without marks or with the offsets off.
+#[test]
+fn the_marks_follow_best_focus_to_a_new_aperture() {
+    let on = FocusOffsetSetting::default();
+    let h = host(560, S_0_4, &ALL, every_second(S_1_15));
+    let c = change(&h, 800, &on).unwrap();
+    assert_eq!(
+        c.intents.last(),
+        Some(&PlanIntent::UseBounds {
+            start: 37_089,
+            end: 37_753
+        })
+    );
+    assert_eq!(c.intents.len(), 4, "aperture, exposure, highlight, marks");
+    let note = c.note.unwrap();
+    assert!(
+        note.starts_with("f/8 from f/5.6: Start and End moved -12 focus units"),
+        "{note}"
+    );
+    let back = change(&host(800, S_0_8, &ALL, every_second(S_1_8)), 560, &on).unwrap();
+    assert!(back.intents.contains(&PlanIntent::UseBounds {
+        start: 37_112,
+        end: 37_776
+    }));
+    // Without marks there is nothing to move.
+    let mut unmarked = h.clone();
+    unmarked.end_set = false;
+    assert!(
+        !change(&unmarked, 800, &on)
+            .unwrap()
+            .intents
+            .iter()
+            .any(|i| matches!(i, PlanIntent::UseBounds { .. }))
+    );
+    assert_eq!(change(&h, 800, &off()).unwrap().intents.len(), 3);
+    // The calibration's line names the offset its bounds are taken with.
+    let why = stale(Some(560), Some(800), -11.5).unwrap();
+    assert!(why.contains("taken -12 focus units over"), "{why}");
 }
 
 #[test]
 fn a_calibration_at_another_aperture_is_stale() {
-    assert_eq!(stale(Some(560), Some(560)), None);
-    assert_eq!(stale(None, Some(800)), None);
-    let why = stale(Some(560), Some(710)).unwrap();
+    assert_eq!(stale(Some(560), Some(560), 0.0), None);
+    assert_eq!(stale(None, Some(800), 0.0), None);
+    let why = stale(Some(560), Some(710), 0.0).unwrap();
     assert!(why.starts_with("Calibrated at f/5.6, now f/7.1"), "{why}");
     assert_eq!(exposure_factor(560, 800), (800.0f64 / 560.0).powi(2));
     assert_eq!(f_label(710), "f/7.1");

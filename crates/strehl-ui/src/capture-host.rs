@@ -113,6 +113,64 @@ pub(crate) fn camera_age(camera: &Outlet) -> Option<(String, bool)> {
     Some((format!("on {bound}{age}"), minutes >= CAMERA_WARM_MINUTES))
 }
 
+/// The predicted walk under which the camera reads as warm when no warm-up
+/// rule is on (the rule's own default, survey 2 section 15.2).
+pub(crate) const WARM_DRIFT_PX_MIN: f64 = strehl_capture::program::DEFAULT_MAX_RATE_PX_MIN;
+
+/// The camera's warmth from the host's law (C1) in words, and whether it is
+/// warm: the rule met when the host's warm-up rule is on, else a predicted
+/// walk under [`WARM_DRIFT_PX_MIN`]. `None` when the host does not know how
+/// long the camera has been on.
+pub(crate) fn warmth_words(
+    w: &CameraWarmth,
+    settings: Option<&strehl_capture::program::ProgramSettings>,
+) -> Option<(String, bool)> {
+    let rule_on = settings.is_some_and(|s| s.warm_up.on());
+    let law = settings.map(|s| s.warm_up.law.clone()).unwrap_or_default();
+    let age = w.age_s?;
+    let rate = w.rate_px_min?;
+    let minutes = (age / 60.0).floor() as u64;
+    let age_words = if minutes < 60 {
+        format!("{minutes} min")
+    } else {
+        format!("{} h {} min", minutes / 60, minutes % 60)
+    };
+    let bound = if w.known { "" } else { "at least " };
+    let since = match w.source.as_deref() {
+        Some("connected") => " (counted from the connect)",
+        _ => "",
+    };
+    let wait = w.wait_s.unwrap_or(0.0);
+    let warm = if rule_on {
+        wait <= 0.0
+    } else {
+        rate < WARM_DRIFT_PX_MIN
+    };
+    let mut line = format!("Camera on {bound}{age_words}{since}: predicted drift {rate:.2} px/min");
+    if rule_on && wait > 0.0 {
+        line += &format!(
+            "; a stack waits about {} more before its first plane",
+            minutes_words(wait)
+        );
+    } else if !warm {
+        line += &format!(
+            "; under {WARM_DRIFT_PX_MIN} px/min after about {} on",
+            minutes_words(law.age_for_rate(WARM_DRIFT_PX_MIN).as_secs_f64())
+        );
+    }
+    Some((line, warm))
+}
+
+/// Seconds as "4 min" (at least 1) or "1 h 5 min".
+pub(crate) fn minutes_words(seconds: f64) -> String {
+    let minutes = (seconds / 60.0).ceil().max(1.0) as u64;
+    if minutes < 60 {
+        format!("{minutes} min")
+    } else {
+        format!("{} h {} min", minutes / 60, minutes % 60)
+    }
+}
+
 /// `power`: present only when the Pi has studio outlets configured.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]
@@ -260,11 +318,44 @@ pub(crate) struct Schedule {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]
 pub(crate) struct Starting {
-    /// `"light"` or `"approach"`.
+    /// `"camera"`, `"light"` or `"approach"`.
     pub stage: Option<String>,
     pub elapsed: Option<f64>,
-    /// How long the stage takes, when known.
+    /// How long the stage takes, when known (the camera's: the wait left).
     pub seconds: Option<f64>,
+    /// The camera's warm-up (C1): what it waits for and how warm it is.
+    #[serde(deserialize_with = "lenient")]
+    pub camera: Option<CameraWarmth>,
+}
+
+/// `camera_warmth` (survey 2 V2, C1): the camera's time on and the walk the
+/// host's warm-up law predicts now; also `starting.camera` while a capture
+/// waits for it, with `target` in words.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub(crate) struct CameraWarmth {
+    pub age_s: Option<f64>,
+    /// The age is exact, else a lower bound.
+    pub known: bool,
+    /// `"plug"` or `"connected"`.
+    pub source: Option<String>,
+    pub rate_px_min: Option<f64>,
+    /// The warm-up rule's wait from now, seconds.
+    pub wait_s: Option<f64>,
+    /// While starting: what the rule waits for ("drift under 0.2 px/min").
+    pub target: Option<String>,
+}
+
+/// `program` (C1): the host's warm-up and sentinel settings and what they
+/// add to the planned stack. Absent from older hosts.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub(crate) struct ProgramState {
+    #[serde(deserialize_with = "lenient")]
+    pub settings: Option<strehl_capture::program::ProgramSettings>,
+    pub sentinel_groups: Option<u64>,
+    pub sentinel_seconds: Option<f64>,
+    pub warm_up_wait_s: Option<f64>,
 }
 
 /// `capabilities`: what the host accepts beyond the original protocol.
@@ -301,6 +392,12 @@ pub(crate) struct Capabilities {
     /// `highlight.shorter` and `highlight.shortest`: an exposure ladder of
     /// highlight groups in one visit (survey N13).
     pub highlight_ladder: bool,
+    /// `program` and `camera_warmth` in the state (C1).
+    pub program: bool,
+    /// `camera_warm_up` and `skip_warm_up` (C1, survey V2).
+    pub camera_warm_up: bool,
+    /// `sentinels` (C1, survey V3).
+    pub sentinels: bool,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at
@@ -315,11 +412,13 @@ pub(crate) struct LensRestored {
 /// `lens_travel`: the ends the lens stopped at when sent past them; `None`
 /// where an end has not been met (the camera's property admits 0-65535
 /// whatever the lens).
-#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub(crate) struct LensTravel {
     pub near: Option<u16>,
     pub far: Option<u16>,
+    /// H29: the lens they were found with, as the camera names it.
+    pub lens: Option<String>,
 }
 
 impl LensTravel {
@@ -430,6 +529,13 @@ pub(crate) struct HostState {
     /// H10: the lens put back at the last connect; absent from older hosts.
     #[serde(deserialize_with = "lenient")]
     pub lens_restored: Option<LensRestored>,
+    /// C1: the warm-up and sentinel settings; absent from older hosts.
+    #[serde(deserialize_with = "lenient")]
+    pub program: Option<ProgramState>,
+    /// The camera's warmth by the host's law; `None` while nothing says it
+    /// is on, and from older hosts.
+    #[serde(deserialize_with = "lenient")]
+    pub camera_warmth: Option<CameraWarmth>,
 }
 
 /// The top-level keys [`HostState`] reads. A test holds this against the
@@ -483,6 +589,8 @@ pub(crate) const KNOWN_KEYS: &[&str] = &[
     "starting",
     "lens_travel",
     "lens_restored",
+    "program",
+    "camera_warmth",
 ];
 
 impl HostState {
