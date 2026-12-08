@@ -343,13 +343,15 @@ MEASURED under this lane's host-quiet lock, 20:52:39-21:04:49, with harness
 - Before every run: no cargo, rustc, other strehl process, working python or Wow.exe. CPU load
   over the 3 s before each run was 0.3-1.2 %, with 51 GB free.
 - The owner started playing at 21:09 (`owner-gaming.txt`), after this window closed.
+- The butterfly was not timed. The owner's game held the host from 21:09, and the root ruled
+  the timing not needed for a switch that stays off by default.
 
 | Capture, fold | Off (s) | On (s) | Engine total, off -> on | Fold trace, off -> on | Cost |
 | --- | --- | --- | --- | --- | --- |
 | Scarab, GPU | 35.76, 37.20 | 38.97, 38.38 | 28.9 / 30.2 -> 31.8 / 31.2 s | 20.88 / 21.22 -> 20.75 / 21.08 s | **+6.0 %** |
 | Scarab, CPU | 213.69 | 234.27 | 195.8 -> 216.7 s | 181.94 -> 200.17 s | **+9.6 %** (one rep each) |
-| Butterfly, GPU | not taken: owed after the owner's game (below) | | | | |
-| Butterfly, CPU | not taken | | | | |
+| Butterfly, GPU | not run | | | | |
+| Butterfly, CPU | not run | | | | |
 
 Masters were hashed in the harness. On = `1f5b2aefab62`, the gate render `s1-def2`; off =
 `f60451b2f063`, the review's off.
@@ -405,8 +407,8 @@ What does not pass:
    can be fooled upward by rims (section 4), so part of this is the rims going. The gate as
    written still fails.
 3. **Cost: +6.0 % on the GPU fold and +9.6 % on the CPU fold** on the scarab. That is above the
-   5 % target and within the owner's 15 %. The butterfly timings were not taken: the owner's
-   game from 21:09 held them. They are owed once Wow.exe has been closed 5 minutes and a23 has had its slot.
+   5 % target and within the owner's 15 %. The butterfly was not timed: the owner's game held
+   the host, and the root ruled it not needed while the switch stays off by default.
 
 The way forward, ARGUED, not built:
 
