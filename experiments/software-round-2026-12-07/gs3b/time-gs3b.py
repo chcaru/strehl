@@ -66,6 +66,12 @@ held_since = None
 def acquire():
     global held_since
     while held_since is None:
+        # The root's queue (20:58): another lane holds the next slot while next-slot.txt exists.
+        if (LOCK.parent / 'next-slot.txt').exists():
+            print('next slot reserved:', (LOCK.parent / 'next-slot.txt').read_text(errors='replace').strip(),
+                  '- waiting 60 s', flush=True)
+            time.sleep(60)
+            continue
         try:
             fd = os.open(str(LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.write(fd, ('gs3b %s\n' % time.strftime('%Y-%m-%d %H:%M:%S')).encode())
@@ -141,17 +147,29 @@ def run(name, capture, fold, arm, rep, timed=True):
     if timed:
         if held_since is not None and time.time() - held_since > 26 * 60:
             release(26 * 60)
-        acquire()
-        wait_quiet()
+        # Wait for a quiet host WITHOUT the lock, then take it and check again: the lock is
+        # never held while waiting on other work (gs3b held it 10 minutes that way at 20:05).
+        while True:
+            if held_since is None:
+                wait_quiet()
+                acquire()
+            bad = offenders()
+            if not bad:
+                break
+            print('host busy under the lock, releasing:', '; '.join(bad), flush=True)
+            release(30)
         host = load()
     else:
-        # the root's render.lock rule (19:20): one untimed render per hold
-        while True:
+        # the root's render.lock rule (19:20): one untimed render per hold. Holding
+        # host-quiet.lock ourselves implies render.lock; otherwise take render.lock.
+        took_render = False
+        while held_since is None:
             if not LOCK.exists():
                 try:
                     fd = os.open(str(RENDER_LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                     os.write(fd, ('gs3b %s warm %s\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), name)).encode())
                     os.close(fd)
+                    took_render = True
                     break
                 except FileExistsError:
                     pass
@@ -173,7 +191,7 @@ def run(name, capture, fold, arm, rep, timed=True):
           host and host['cpu_percent'], flush=True)
     for f in (master, result):
         f.unlink(missing_ok=True)
-    if not timed:
+    if not timed and took_render:
         RENDER_LOCK.unlink(missing_ok=True)
 
 

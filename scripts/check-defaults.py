@@ -3777,11 +3777,16 @@ REGISTRY: dict[str, Declared] = {
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> restore; `off` -> "
-            "blended after the restoration, unrestored (the first build); anything else "
-            "refused. merge_cmd.rs passes layered() rows to optical_restore::restore()."
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> restore; `ring` -> "
+            "restored, then the cores take back the values the layer drew (carry_cores); "
+            "`off` -> blended after the restoration, unrestored (the first build); anything "
+            "else refused. merge_cmd.rs passes layered() rows to optical_restore::restore()."
         ),
-        note="gs3b arm; `off` undoes the restoration's gain inside the mask (review section 1.3).",
+        note=(
+            "gs3b arm; `off` undoes the restoration's gain inside the mask (review section "
+            "1.3); restoring widens the compacted glints (scarab render over own focus: on "
+            "1.23, ring 1.16, off 1.06)."
+        ),
     ),
     "STREHL_GLINT_LAYER_DUMP": Declared(
         kind="diagnostic",

@@ -170,6 +170,9 @@ pub(super) struct Settings {
     pub test: CoreTest,
     /// The layer is restored with the picture.
     pub restore: bool,
+    /// Restored, but its cores (the samples the layer draws whole) keep the
+    /// values the layer drew: `STREHL_GLINT_LAYER_RESTORE=ring`.
+    pub carry_cores: bool,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -256,10 +259,11 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("either") => CoreTest::Either,
         Some(other) => anyhow::bail!("{CORE_TEST_ENV}={other:?} is not held, election or either"),
     };
-    let restore = match word_env(RESTORE_ENV)?.as_deref() {
-        None | Some("on") => true,
-        Some("off") => false,
-        Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on or off"),
+    let (restore, carry_cores) = match word_env(RESTORE_ENV)?.as_deref() {
+        None | Some("on") => (true, false),
+        Some("ring") => (true, true),
+        Some("off") => (false, false),
+        Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on, ring or off"),
     };
     Ok(Some(Settings {
         power,
@@ -272,6 +276,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         conserve,
         test,
         restore,
+        carry_cores,
         asked,
     }))
 }
@@ -372,7 +377,9 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
             Ring::Min => "only darkening".to_string(),
             Ring::Layer => "the layer".to_string(),
         },
-        if settings.restore {
+        if settings.carry_cores {
+            "restored with the picture outside its cores"
+        } else if settings.restore {
             "restored with the picture"
         } else {
             "blended after the restoration, unrestored"
@@ -802,6 +809,9 @@ pub(super) struct Layered {
     /// [`blend`] has run: `img` holds the picture as it was before it, where
     /// the mask is positive.
     blended: bool,
+    /// The cores' samples as the layer drew them (`(index into img, value)`),
+    /// for [`carry_cores`]; empty unless asked.
+    cores: Vec<(usize, f32)>,
 }
 
 impl Layered {
@@ -1057,6 +1067,20 @@ pub(super) fn layered(
                 }
             }
         });
+    // `STREHL_GLINT_LAYER_RESTORE=ring`: the cores as drawn, put back after
+    // the restoration (carry_cores).
+    let cores: Vec<(usize, f32)> = if before && s.carry_cores {
+        (0..rows * mw)
+            .filter(|k| {
+                let (x, y) = (k % mw, y0 + k / mw);
+                kcore[(y / 2) * gw + x / 2] >= 1.0
+            })
+            .flat_map(|k| (0..3).map(move |c| 3 * k + c))
+            .map(|j| (j, img[j]))
+            .collect()
+    } else {
+        Vec::new()
+    };
     Ok(Some(Layered {
         y0,
         img,
@@ -1064,7 +1088,17 @@ pub(super) fn layered(
         gw,
         restored,
         blended: false,
+        cores,
     }))
+}
+
+/// `STREHL_GLINT_LAYER_RESTORE=ring`: after the restoration, the layer's
+/// cores take back the values it drew, so the restoration's filters do not
+/// widen the glints it compacted; the ring stays restored. A no-op otherwise.
+pub(super) fn carry_cores(l: &mut Layered) {
+    for &(j, v) in &l.cores {
+        l.img[j] = v;
+    }
 }
 
 /// Whether any quad within `r` master px of `(x, y)` is under the mask
@@ -1137,6 +1171,7 @@ mod tests {
             conserve: 0.0,
             test: CoreTest::Election,
             restore,
+            carry_cores: false,
             asked: true,
         }
     }

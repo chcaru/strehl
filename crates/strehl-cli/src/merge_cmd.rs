@@ -13601,6 +13601,9 @@ fn write_merged_observed_with_reconstruction(
                 // Defaulted, a stack the restoration cannot measure is
                 // written unrestored; asked for, it is an error. The image is
                 // untouched until every measurement has succeeded.
+                if let Some(l) = layered.as_mut() {
+                    glint_layer::carry_cores(l);
+                }
                 match restored {
                     Ok(chroma) => {
                         restored_ok = true;
