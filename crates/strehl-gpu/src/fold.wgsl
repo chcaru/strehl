@@ -1800,24 +1800,38 @@ fn hl_variance(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgr
 @group(0) @binding(11) var<storage, read_write> glint: array<f32>;
 
 // One cell per invocation: band 0's energies summed over the cell's 3 x 3
-// neighbourhood (edge clamped, row-major from the top left), times the scale,
-// to the power, at most the cap (`glint_layer::cell_weights`).
-// a = (energies in rgbw, cw, ch, dst in rgbw), b.x = power, f = (scale, cap).
+// neighbourhood (edge clamped, row-major from the top left); by b.y: 0 times
+// the scale; 1 divided by the same cells' noise variances summed the same way
+// (`gl_var`; in f64, rounded once); 2 less kv times that sum, at least zero,
+// times the scale. Then to the power, at most the cap
+// (`glint_layer::cell_weights`).
+// a = (energies in rgbw, cw, ch, dst in rgbw), b = (power, mode, variance cells
+// in rgbw, 0), f = (scale, cap, kv).
 @compute @workgroup_size(256)
 fn gl_cells(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let c = gid(id, nwg);
     let cw = p.a.y; let ch = p.a.z;
     if (c >= cw * ch) { return; }
     let cx = i32(c % cw); let cy = i32(c / cw);
+    let mode = p.b.y;
+    let snr = mode != 0u;
     var s: f32 = 0.0;
+    var vs: f32 = 0.0;
     for (var dy = -1; dy <= 1; dy = dy + 1) {
         let y = clampi(cy + dy, ch);
         for (var dx = -1; dx <= 1; dx = dx + 1) {
             let x = clampi(cx + dx, cw);
             s = s + rgbw[p.a.x + y * cw + x];
+            if (snr) { vs = vs + rgbw[p.b.z + y * cw + x]; }
         }
     }
-    let z = s * p.f.x;
+    var z = s * p.f.x;
+    if (mode == 1u) {
+        z = 0.0;
+        if (vs > 0.0) { z = div(s, vs); }
+    } else if (mode == 2u) {
+        z = max(s - p.f.z * vs, 0.0) * p.f.x;
+    }
     var v = z;
     for (var k = 1u; k < p.b.x; k = k + 1u) {
         v = v * z;
@@ -1860,4 +1874,24 @@ fn gl_accum(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         let o = k * n + i;
         glint[o] = glint[o] + wt * work[p.b.z + k * p.b.w + i];
     }
+}
+
+// One cell per invocation: the mean of the level-0 luma noise variance over
+// the cell's 8 x 8 px, summed row-major in f32, times 1/64
+// (`glint_layer::var_cells`).
+// a = (variance in work, w, cw, dst in rgbw), b.x = ch.
+@compute @workgroup_size(256)
+fn gl_var(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let c = gid(id, nwg);
+    let w = p.a.y; let cw = p.a.z; let ch = p.b.x;
+    if (c >= cw * ch) { return; }
+    let cx = c % cw; let cy = c / cw;
+    var s: f32 = 0.0;
+    for (var y = cy * 8u; y < cy * 8u + 8u; y = y + 1u) {
+        let row = p.a.x + y * w + cx * 8u;
+        for (var x = 0u; x < 8u; x = x + 1u) {
+            s = s + work[row + x];
+        }
+    }
+    rgbw[p.a.w + c] = s * 0.015625;
 }

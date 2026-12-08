@@ -212,4 +212,5 @@ pub const ENTRY_POINTS: &[&str] = &[
     "site_predict",
     "gl_cells",
     "gl_accum",
+    "gl_var",
 ];

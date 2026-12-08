@@ -1342,12 +1342,18 @@ fn tile_records(
 /// DN) on the `mw / 2 x mh / 2` quad grid, for the clipping guard. Returns
 /// whether the measured chroma filter (`STREHL_CHROMA_FILTER=measured`) was
 /// applied, in which case the write must not smooth the chroma again.
+///
+/// `extra`: rows of another interleaved image as wide as the picture,
+/// starting at the picture's row given (the glint layer's, `glint_layer`),
+/// filtered exactly as the picture is (the same kernels, glint split and
+/// chroma filter). The measurement reads only the election.
 pub(super) fn restore(
     rgb: &mut [f32],
     mw: usize,
     mh: usize,
     merged: &[Vec<f32>],
     norm: Norm,
+    mut extra: Option<(&mut [f32], usize)>,
 ) -> Result<bool> {
     let started = Instant::now();
     // `STREHL_FOLD_TRACE=1`: the restoration's phases, timed.
@@ -1693,34 +1699,49 @@ pub(super) fn restore(
     let carry = glints_carried()?;
     let times = body_cap()?;
     let mut carried = [0usize; 3];
-    for c in 0..3 {
+    // One channel of an interleaved image `mw` wide whose first row is the
+    // picture's row `y0` (the picture itself, or the glint layer's rows):
+    // filtered in the square-root domain, glints carried or guarded.
+    let channel = |img: &mut [f32], y0: usize, c: usize| -> Result<usize> {
+        let ih = img.len() / (3 * mw);
         let off = ROOT_OFFSET_DN * norm.scale(c);
-        let x: Vec<f32> = rgb.par_chunks_exact(3).map(|p| p[c]).collect();
+        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
         let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
         if carry {
             // GR1: filter the capped layer, add the excess back; no guard.
-            let (capped, excess) = split_glints(&x, &root, mw, mh, off, times);
+            let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
             drop(root);
-            carried[c] = excess.par_iter().filter(|s| **s > 0.0).count();
-            let y = convolve(&capped, mw, mh, &kernels[c])?;
-            rgb.par_chunks_exact_mut(3)
+            let n = excess.par_iter().filter(|s| **s > 0.0).count();
+            let y = convolve(&capped, mw, ih, &kernels[c])?;
+            img.par_chunks_exact_mut(3)
                 .zip(y.par_iter().zip(excess.par_iter()))
                 .for_each(|(p, (y, s))| {
                     p[c] = (y.max(0.0) + s).powi(2) - off;
                 });
-            phase("a channel's restoration (glints carried)");
-            continue;
+            return Ok(n);
         }
-        let y = convolve(&root, mw, mh, &kernels[c])?;
-        rgb.par_chunks_exact_mut(3)
+        let y = convolve(&root, mw, ih, &kernels[c])?;
+        img.par_chunks_exact_mut(3)
             .zip(y.par_iter().zip(x.par_iter()))
             .enumerate()
             .for_each(|(i, (p, (y, x)))| {
                 let restored = y.max(0.0).powi(2) - off;
-                let k = keep[(i / mw / 2) * gw + (i % mw) / 2];
+                let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
                 p[c] = x + k * (restored - x);
             });
-        phase("a channel's restoration");
+        Ok(0)
+    };
+    for (c, slot) in carried.iter_mut().enumerate() {
+        *slot = channel(rgb, 0, c)?;
+        phase(if carry {
+            "a channel's restoration (glints carried)"
+        } else {
+            "a channel's restoration"
+        });
+        if let Some((img, y0)) = extra.as_mut() {
+            channel(img, *y0, c)?;
+            phase("the glint layer's rows, that channel");
+        }
     }
     if carry {
         let n = (mw * mh) as f64;
@@ -1773,11 +1794,19 @@ pub(super) fn restore(
         for (k, c) in [0usize, 2].into_iter().enumerate() {
             let grid = core::radial_grid(&filters[k], 128);
             let kern = core::kernel(&grid, 128, MAX_RADIUS, TOLERANCE, (0.05, 0.45));
-            let d: Vec<f32> = rgb.par_chunks_exact(3).map(|p| p[c] - p[1]).collect();
-            let fd = convolve(&d, mw, mh, &kern)?;
-            rgb.par_chunks_exact_mut(3)
-                .zip(fd.par_iter())
-                .for_each(|(p, d)| p[c] = p[1] + d);
+            let filter = |img: &mut [f32]| -> Result<()> {
+                let ih = img.len() / (3 * mw);
+                let d: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c] - p[1]).collect();
+                let fd = convolve(&d, mw, ih, &kern)?;
+                img.par_chunks_exact_mut(3)
+                    .zip(fd.par_iter())
+                    .for_each(|(p, d)| p[c] = p[1] + d);
+                Ok(())
+            };
+            filter(rgb)?;
+            if let Some((img, _)) = extra.as_mut() {
+                filter(img)?;
+            }
             let at_f =
                 |f: f64| filters[k][((f / core::BIN_WIDTH) as usize).min(filters[k].len() - 1)];
             parts.push(format!(

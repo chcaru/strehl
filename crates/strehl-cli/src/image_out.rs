@@ -1988,6 +1988,12 @@ pub(crate) fn write_demosaiced_with_master_coverage(
 /// native-site samples (red at the even-even site, green the mean of the two
 /// green sites, blue at the odd-odd one), so an image whose native sites hold
 /// the mosaic's values gets the mosaic's tone exactly.
+/// `measured`: the picture the development is measured on (the tone's
+/// placement, the gamut knee and the ground key), pixel index to camera RGB;
+/// `None` measures `rgb_lin` itself. The glint layer passes the picture as
+/// it was before its blend, so that the delivered photograph outside the
+/// layer's mask is the one the render would write without it.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn write_rgb_full(
     path: &Path,
     width: usize,
@@ -1996,9 +2002,11 @@ pub(crate) fn write_rgb_full(
     dev: &Develop,
     linear_master: Option<&Path>,
     baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
+    measured: Option<&(dyn Fn(usize) -> [f32; 3] + Sync)>,
 ) -> Result<()> {
     assert_eq!(rgb_lin.len(), width * height * 3);
     let (px, _) = rgb_lin.as_chunks::<3>();
+    let at = |i: usize| measured.map_or(px[i], |f| f(i));
     let dev = &resolve_tone(dev, || {
         let mut lum = Vec::with_capacity((width / TONE_STRIDE + 1) * (height / TONE_STRIDE + 1));
         let mut y = 0;
@@ -2006,9 +2014,9 @@ pub(crate) fn write_rgb_full(
             let mut x = 0;
             while x + 1 < width {
                 let i = y * width + x;
-                let r = px[i][0];
-                let g = 0.5 * (px[i + 1][1] + px[i + width][1]);
-                let b = px[i + width + 1][2];
+                let r = at(i)[0];
+                let g = 0.5 * (at(i + 1)[1] + at(i + width)[1]);
+                let b = at(i + width + 1)[2];
                 let v = match &dev.matrix {
                     Some(m) => m.develop([r, g, b]),
                     None => [r, g, b],
@@ -2026,9 +2034,9 @@ pub(crate) fn write_rgb_full(
                 let i = 2 * qy * width + 2 * qx;
                 developed_triple(
                     [
-                        px[i][0],
-                        0.5 * (px[i + 1][1] + px[i + width][1]),
-                        px[i + width + 1][2],
+                        at(i)[0],
+                        0.5 * (at(i + 1)[1] + at(i + width)[1]),
+                        at(i + width + 1)[2],
                     ],
                     dev,
                 )
@@ -2036,7 +2044,7 @@ pub(crate) fn write_rgb_full(
         )
     });
     let dev = &with_gamut_knee(dev, width, height, |y, x| {
-        let v = px[y * width + x];
+        let v = at(y * width + x);
         dev.matrix.as_ref().map_or(v, |m| m.develop(v))
     })?;
     if let Some(master) = linear_master {
@@ -2085,9 +2093,9 @@ pub(crate) fn write_rgb_full(
         luma709(
             developed_triple(
                 [
-                    px[i][0],
-                    0.5 * (px[i + 1][1] + px[i + width][1]),
-                    px[i + width + 1][2],
+                    at(i)[0],
+                    0.5 * (at(i + 1)[1] + at(i + width)[1]),
+                    at(i + width + 1)[2],
                 ],
                 dev,
             )

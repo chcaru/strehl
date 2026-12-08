@@ -7628,7 +7628,7 @@ impl BandWorker {
         self.swap_half();
         self.next_half();
         if matches!(added, Ok(true)) {
-            glint_layer_add(index, &self.planes);
+            glint_layer_add(index, &self.planes, &self.var);
         }
         added
     }
@@ -7761,7 +7761,7 @@ impl BandWorker {
         self.add_prepared_main(prep, index, progress);
         self.swap_half();
         self.next_half();
-        glint_layer_add(index, &prep.planes);
+        glint_layer_add(index, &prep.planes, &prep.var);
     }
 
     fn add_prepared_main(
@@ -7851,15 +7851,15 @@ struct PrepBuffers<'a> {
 }
 
 /// The glint layer's add of a frame prepared on the host (`glint_layer`),
-/// with the band-0 energies the depth measurement recorded for it. A no-op
-/// when the layer is off.
-fn glint_layer_add(index: usize, planes: &[Vec<f32>]) {
+/// with its luma noise variance and the band-0 energies the depth measurement
+/// recorded for it. A no-op when the layer is off.
+fn glint_layer_add(index: usize, planes: &[Vec<f32>], var: &[f32]) {
     if !glint_layer::active() {
         return;
     }
     if let Some(e0) = depth_guide::tap_band0(index) {
         let refs: Vec<&[f32]> = planes.iter().map(|v| v.as_slice()).collect();
-        glint_layer::add(&refs, &e0);
+        glint_layer::add(&refs, var, &e0);
     }
 }
 
@@ -10917,6 +10917,8 @@ fn run_pyramid_prepared_with_sensor(
                         glint_layer::power().unwrap_or(glint_layer::POWER),
                         glint_layer::SCALE,
                         glint_layer::W_MAX,
+                        glint_layer::weight_mode().unwrap_or(glint_layer::WEIGHT_EXCESS),
+                        glint_layer::noise_factor(),
                     ),
                     (false, _) => Err("the depth energies are measured on the CPU".to_string()),
                     (true, None) => Err("no device".to_string()),
@@ -13561,6 +13563,24 @@ fn write_merged_observed_with_reconstruction(
             drop(mosaic);
             let mut restored_ok = false;
             let mut chroma_filtered = false;
+            // `STREHL_GLINT_LAYER`: the glints from their own focus, as the
+            // picture with the layer's target blended in over the rows its
+            // mask touches. Restored with the picture (the default), it is
+            // made here and filtered beside it; otherwise after every filter.
+            let glint_norm =
+                |p: usize, v: f32| norm(v.max(0.0), gains[colour_carry::plane_channel(p)]);
+            let mut layered = match (carried, glint_layer::pending()) {
+                (Some(raw), Some(true)) if restoring => glint_layer::layered(
+                    &rgb,
+                    geom.width,
+                    geom.height,
+                    raw,
+                    range,
+                    glint_norm,
+                    true,
+                )?,
+                _ => None,
+            };
             if restoring {
                 let Merged::Bands { planes: raw, .. } = &merged else {
                     anyhow::bail!("{} needs the pyramid merge", optical_restore::ENV);
@@ -13576,6 +13596,7 @@ fn write_merged_observed_with_reconstruction(
                         range,
                         pin: f32::from(strehl_core::clip::CONTAINER_MAX_DN) - black,
                     },
+                    layered.as_mut().map(|l| (l.img.as_mut_slice(), l.y0)),
                 );
                 // Defaulted, a stack the restoration cannot measure is
                 // written unrestored; asked for, it is an error. The image is
@@ -13614,20 +13635,51 @@ fn write_merged_observed_with_reconstruction(
                     );
                 }
                 colour_carry::smooth_chroma(&mut rgb, mw, mh);
+                if let Some(l) = layered.as_mut() {
+                    let rows = l.rows(mw);
+                    colour_carry::smooth_chroma(&mut l.img, mw, rows);
+                }
             }
-            // `STREHL_GLINT_LAYER`: the glints from their own focus, blended
-            // where the layer's mask is positive, after every filter, so the
-            // samples outside it keep their bits.
-            if carried.is_some() {
-                glint_layer::apply_rgb(&mut rgb, geom.width, geom.height, |p, v| {
-                    norm(v.max(0.0), gains[colour_carry::plane_channel(p)])
-                })?;
+            // The layer where its mask is positive, after every filter, so
+            // the samples outside it keep their bits.
+            if let Some(raw) = carried {
+                if layered.is_none() {
+                    layered = glint_layer::layered(
+                        &rgb,
+                        geom.width,
+                        geom.height,
+                        raw,
+                        range,
+                        glint_norm,
+                        false,
+                    )?;
+                }
+                if let Some(l) = layered.as_mut() {
+                    glint_layer::blend(&mut rgb, mw, l);
+                }
             }
             if let Some(progress) = progress {
                 progress.render_step("develop", "finished");
                 progress.render_step("write", "started");
             }
-            image_out::write_rgb_full(path, mw, mh, &rgb, &dev, linear_master, baked_recipe)?;
+            // The development is measured on the picture without the layer,
+            // so that the photograph outside the mask keeps its bits too.
+            let picture = &rgb;
+            let unlayered = layered
+                .as_ref()
+                .map(|l| move |i: usize| l.unlayered(picture, mw, i));
+            image_out::write_rgb_full(
+                path,
+                mw,
+                mh,
+                &rgb,
+                &dev,
+                linear_master,
+                baked_recipe,
+                unlayered
+                    .as_ref()
+                    .map(|f| f as &(dyn Fn(usize) -> [f32; 3] + Sync)),
+            )?;
             if let Some(progress) = progress {
                 progress.render_step("write", "finished");
             }

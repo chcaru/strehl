@@ -105,6 +105,7 @@ enum Kernel {
     SitePredict,
     GlCells,
     GlAccum,
+    GlVar,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -872,6 +873,10 @@ struct GlintPlan {
     power: u32,
     scale: f32,
     cap: f32,
+    /// The weight's form: 0 the raw energy, 1 over the cells' luma noise
+    /// variance, 2 less `kv` times it.
+    mode: u32,
+    kv: f32,
     /// Frames added so far.
     frames: usize,
 }
@@ -2205,12 +2210,26 @@ impl GpuFold {
             let (at, _) = self.record_depth(rec, plan, l.luma_keep);
             let (cw, ch) = plan.cells;
             let s0 = sizes[0];
+            // The cells' mean noise variance over the depth blur's dead
+            // scratch (`record_depth`'s first blur, from `n0`).
+            let vcells = n0 as u32;
+            if g.mode != 0 {
+                rec.push(
+                    Kernel::GlVar,
+                    Params {
+                        a: [l.var_lv[0], s0.width as u32, cw, vcells],
+                        b: [ch, 0, 0, 0],
+                        ..Default::default()
+                    },
+                    (cw * ch) as usize,
+                );
+            }
             rec.push(
                 Kernel::GlCells,
                 Params {
                     a: [at, cw, ch, 0],
-                    b: [g.power, 0, 0, 0],
-                    f: [g.scale, g.cap, 0.0, 0.0],
+                    b: [g.power, g.mode, vcells, 0],
+                    f: [g.scale, g.cap, g.kv, 0.0],
                     ..Default::default()
                 },
                 (cw * ch) as usize,
@@ -3750,13 +3769,27 @@ impl GpuFold {
     /// variance and the hull have read its planes and before they are lifted
     /// or decomposed, `sum w x` per plane and `sum w` at level 0. `w` is the
     /// frame's band-0 cell energies summed over each cell's 3 x 3
-    /// neighbourhood (edge clamped, row-major), times `scale`, to `power`, at
-    /// most `cap`, read bilinearly between cell centres: the engine's
-    /// `glint_layer::cell_weights` and `weight_at`, operation for operation.
+    /// neighbourhood (edge clamped, row-major) -- by `mode`: times `scale`;
+    /// divided by the same cells' mean luma noise variance (the fold's level-0
+    /// variance, in f64, rounded once); or less `kv` times it, at least zero,
+    /// times `scale` -- to `power`, at most `cap`,
+    /// read bilinearly between cell centres: the engine's
+    /// `glint_layer::var_cells`, `cell_weights` and `weight_at`, operation
+    /// for operation.
     /// The energies are then measured before the fold instead of after it
     /// (the same kernels on the same luma). [`Self::glint_totals`] reads the
     /// totals back.
-    pub fn enable_glint(&mut self, power: u32, scale: f32, cap: f32) -> Result<(), String> {
+    pub fn enable_glint(
+        &mut self,
+        power: u32,
+        scale: f32,
+        cap: f32,
+        mode: u32,
+        kv: f32,
+    ) -> Result<(), String> {
+        if mode > 2 {
+            return Err("the glint layer's weight form is 0 to 2".into());
+        }
         if self.depth.is_none() {
             return Err("the glint layer needs the device's depth energies".into());
         }
@@ -3798,6 +3831,8 @@ impl GpuFold {
             power,
             scale,
             cap,
+            mode,
+            kv,
             frames: 0,
         });
         self.rebind();

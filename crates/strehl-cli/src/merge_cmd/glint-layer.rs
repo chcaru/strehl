@@ -1,6 +1,6 @@
-//! GS3 of the specular-subject plan, as the night of 2026-12-07 measured it
-//! (`STREHL_GLINT_LAYER=depth`; on by default for part of 2026-12-07, off
-//! again after the independent review found ghosts): the glints drawn from the frames at
+//! GS3 of the specular-subject plan (`STREHL_GLINT_LAYER=depth`; on by
+//! default for part of 2026-12-07, off again after the independent review
+//! found ghosts, reworked by lane gs3b): the glints drawn from the frames at
 //! their own measured focus, as a layer beside the election, and the
 //! election's picture everywhere else.
 //!
@@ -22,31 +22,58 @@
 //!
 //! * **During the fold**, every placed frame `k` is also accumulated into a
 //!   layer `G = sum_k w_k x_k / sum_k w_k`, per folded plane, at level 0. The
-//!   weight is the frame's measured focus at that place: the depth
-//!   measurement's finest-band energy (`depth_guide`'s band 0, the energies the
-//!   fold already measures for the optical restoration), summed over each
-//!   8 px cell's 3 x 3 neighbourhood, scaled by [`SCALE`], raised to
-//!   [`POWER_ENV`] (default [`POWER`]), capped at [`W_MAX`], and read
-//!   bilinearly between cell centres. Where a glint is, its own sharpest
-//!   frames carry by far the most energy, so the layer is the glint at its
-//!   own focus, with the surface around it at that focus.
-//! * **After the fold**, a soft mask of the glints from the data: a core
-//!   where the election or the layer is at least [`CORE`] times the local
-//!   body level (the median of 16 px blocks, the largest over each block's
-//!   3 x 3 neighbourhood, never below half the subject's level), ramping in
-//!   from half that; grown by [`RADIUS`] plane px (the defocused disc the
+//!   weight is the frame's measured focus at that place, against its noise:
+//!   the depth measurement's finest-band energy (`depth_guide`'s band 0, the
+//!   energies the fold already measures for the optical restoration) summed
+//!   over each 8 px cell's 3 x 3 neighbourhood, less [`NOISE_MARGIN`] times
+//!   the energy the same cells' luma noise would put there (their variance
+//!   from the fold's injected model, the variance the election weighs with,
+//!   highlight fusion's ratio squared included, times the band's own noise
+//!   gain), floored at zero, raised to [`POWER_ENV`] (default [`POWER`]),
+//!   capped at [`W_MAX`], and read bilinearly between cell centres. Noise
+//!   energy grows with the signal; the excess over it does not, so a bright,
+//!   defocused frame no longer outweighs a sharp one (the review's ghosts).
+//!   `STREHL_GLINT_LAYER_WEIGHT=energy` is the first build's raw energy over
+//!   1024, `snr` the energy over the noise (it draws fused glints as discs:
+//!   their ratio-squared variance divides the in-focus frame down).
+//! * **At the write**, a soft mask of the glints: a core where the larger
+//!   of the election's green and the layer's is at least [`CORE`] times the
+//!   local body level (the median of 16 px blocks, the largest over each
+//!   block's 3 x 3 neighbourhood, never below half the subject's level),
+//!   ramping in from half that, and only where the election's own green
+//!   holds at least half the core level (`STREHL_GLINT_LAYER_CORE_TEST`:
+//!   a bright layer value cannot qualify itself, the review's second cause).
+//!   [`BRIGHT_ENV`] can also ask for a fraction of the white level (off by
+//!   default). Where the layer's light around a core exceeds [`CONSERVE`]
+//!   times the election's (box means of radius + 2 plane px), the layer
+//!   would add light the election does not hold: the core fades out by 1.25
+//!   times that. Grown by [`RADIUS`] plane px (the defocused disc the
 //!   election draws) and feathered by a box of half that.
-//! * **After the restoration and the chroma smoothing**, which see the
-//!   election exactly as without the layer, the layer is blended into the
-//!   full-resolution picture: `p + m (t - p)` where `m > 0`, with `t` the
-//!   layer at the cores and, in the grown ring, the darker of the layer and
-//!   the picture ([`RING_ENV`]): the ring removes the election's disc and
-//!   adds no light. Where `m = 0` every sample keeps its bits.
+//! * The layer's target `t`: the layer at the cores (grown 1 px); in the
+//!   grown ring, the picture less the low-pass part of its excess over the
+//!   layer (`p - max(0, blur(p - L))`, a Gaussian of [`RING_SIGMA`] master
+//!   px): the disc's light goes, the picture's own fine detail stays, and no
+//!   light is added.
+//! * **Restored as the picture is.** The picture with the target blended in
+//!   (`p + m (t - p)`, over the rows the mask touches and a margin) is
+//!   developed with the picture: the optical restoration filters it with the
+//!   kernels it measured on the election (its measurement does not see it),
+//!   and the chroma smoothing smooths it. Then the picture takes it where the
+//!   mask is positive: `p + m (b - p)`. Every sample where `m = 0` keeps its
+//!   bits. `STREHL_GLINT_LAYER_RESTORE=off` blends after the restoration
+//!   instead, unrestored (the first build).
+//! * **The development is measured without it.** [`blend`] keeps the
+//!   picture it replaced, and the write measures the tone's placement, the
+//!   gamut knee and the ground key on the picture without the layer
+//!   ([`Layered::unlayered`]): compacting the glints would otherwise move
+//!   the tone's white (the scarab's by about 0.12 stop) and every pixel of
+//!   the delivered photograph with it.
 //!
-//! Every operation is an f32 add, multiply, compare or a division of the
-//! totals, in a fixed order per pixel, so the layer is the same whatever the
-//! thread count. Refused (off with a line saying why) without the fold's depth
-//! energies, in the lateral-colour preview, and with the temporal consumer.
+//! The fold's part is an f32 add, multiply, compare or an f64 division
+//! rounded once to f32, in a fixed order per pixel, so the layer is the same
+//! whatever the thread count, on the CPU fold or the device. Refused (off
+//! with a line saying why) without the fold's depth energies, in the
+//! lateral-colour preview, and with the temporal consumer.
 use super::*;
 use std::sync::Mutex;
 
@@ -57,35 +84,92 @@ pub(super) const POWER_ENV: &str = "STREHL_GLINT_LAYER_POWER";
 pub(super) const CORE_ENV: &str = "STREHL_GLINT_LAYER_CORE";
 /// Experiment: the mask's growth, plane px.
 pub(super) const RADIUS_ENV: &str = "STREHL_GLINT_LAYER_RADIUS";
-/// Experiment: what the grown ring takes, `min` (default: the darker of the
-/// layer and the election, so the ring removes a disc and never adds light)
-/// or `layer` (the layer itself).
+/// Experiment: what the grown ring takes: `lowpass` (default: the picture
+/// less the low-pass part of its excess over the layer), `min` (the darker of
+/// the layer and the picture, the first build) or `layer`.
 pub(super) const RING_ENV: &str = "STREHL_GLINT_LAYER_RING";
+/// Experiment: the ring's low-pass sigma, master px.
+pub(super) const RING_SIGMA_ENV: &str = "STREHL_GLINT_LAYER_RING_SIGMA";
+/// Experiment: the weight: `excess` (default: the energy above its expected
+/// noise, from the injected model), `snr` (the energy over that noise) or
+/// `energy` (the first build's raw energy).
+pub(super) const WEIGHT_ENV: &str = "STREHL_GLINT_LAYER_WEIGHT";
+/// Experiment: the core's brightness test, a fraction of the white level
+/// (0 switches it off).
+pub(super) const BRIGHT_ENV: &str = "STREHL_GLINT_LAYER_BRIGHT";
+/// Experiment: the light-conservation bound (0 switches it off).
+pub(super) const CONSERVE_ENV: &str = "STREHL_GLINT_LAYER_CONSERVE";
+/// Experiment: which green the core test reads: `held` (default: the larger
+/// of the election's and the layer's, where the election holds at least
+/// half the core's level itself), `election` (the election's alone) or
+/// `either` (the larger, unheld: the first build).
+pub(super) const CORE_TEST_ENV: &str = "STREHL_GLINT_LAYER_CORE_TEST";
+/// Experiment: `on` (default) restores the layer with the picture; `off`
+/// blends it after the restoration, unrestored (the first build).
+pub(super) const RESTORE_ENV: &str = "STREHL_GLINT_LAYER_RESTORE";
 
 /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
 const CELL: usize = 8;
-/// The energies' scale before the power (a power of two, exact).
+/// The raw energies' scale before the power (`energy` weight; a power of
+/// two, exact).
 pub(super) const SCALE: f32 = 1.0 / 1024.0;
 /// The largest weight (keeps the totals finite at any power).
 pub(super) const W_MAX: f32 = 1.0e30;
 pub(super) const POWER: u32 = 4;
 /// Whether the layer runs when [`ENV`] is unset. Off since the independent
 /// review of 2026-12-07 (`experiments/software-round-2026-12-07/review.md`):
-/// the noise-driven weight pastes defocused light as blocky ghosts beside
-/// silhouettes and over dark wing membrane, and the layer is not restored.
+/// the first build's noise-driven weight pasted defocused light as blocky
+/// ghosts beside silhouettes and over dark wing membrane, and the layer was
+/// not restored. The rework (lane gs3b) is gated in
+/// `experiments/software-round-2026-12-07/gs3b.md`; the default is the
+/// root's decision.
 const DEFAULT_ON: bool = false;
 const CORE: f32 = 8.0;
 const RADIUS: usize = 4;
+/// The core's brightness, a fraction of the white level.
+const BRIGHT: f32 = 0.0;
+/// The light-conservation bound: the layer's box mean over the election's.
+const CONSERVE: f32 = 2.0;
+/// The ring's low-pass sigma, master px.
+const RING_SIGMA: f32 = 0.6;
 /// Side of the body level's blocks, plane px.
 const BODY_BLOCK: usize = 16;
+/// Rows (master px) the layered picture keeps beyond the mask: the
+/// restoration's kernel radius and two of its body blocks, rounded up.
+const MARGIN: usize = 128;
+
+/// Which green the core test reads ([`CORE_TEST_ENV`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum CoreTest {
+    Held,
+    Election,
+    Either,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Ring {
+    LowPass,
+    Min,
+    Layer,
+}
 
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Settings {
     pub power: u32,
     pub core: f32,
     pub radius: usize,
-    /// The ring takes the darker of the layer and the election.
-    pub ring_min: bool,
+    pub ring: Ring,
+    pub ring_sigma: f32,
+    /// The weight's form (`weight_mode`'s numbers: 0 energy, 1 snr, 2 excess).
+    pub weight: u32,
+    /// The core's brightness test, a fraction of white (0: none).
+    pub bright: f32,
+    /// The light-conservation bound (0: none).
+    pub conserve: f32,
+    /// Which green the core test reads.
+    pub test: CoreTest,
+    /// The layer is restored with the picture.
+    pub restore: bool,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -101,6 +185,16 @@ fn parse_env<T: std::str::FromStr>(name: &str) -> Result<Option<T>> {
             .parse::<T>()
             .map(Some)
             .map_err(|_| anyhow::anyhow!("{name}={v:?} is not a number")),
+    }
+}
+
+/// A two-way word switch: `None` unset or empty.
+fn word_env(name: &str) -> Result<Option<String>> {
+    match std::env::var(name) {
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Err(e) => Err(e).context(name.to_string()),
+        Ok(v) if v.trim().is_empty() => Ok(None),
+        Ok(v) => Ok(Some(v.trim().to_string())),
     }
 }
 
@@ -129,16 +223,55 @@ pub(super) fn settings() -> Result<Option<Settings>> {
     );
     let radius = parse_env::<usize>(RADIUS_ENV)?.unwrap_or(RADIUS);
     ensure!(radius <= 16, "{RADIUS_ENV} must be 0 to 16");
-    let ring_min = match std::env::var(RING_ENV).ok().as_deref().map(str::trim) {
-        None | Some("") | Some("min") => true,
-        Some("layer") => false,
-        Some(other) => anyhow::bail!("{RING_ENV}={other:?} is not min or layer"),
+    let ring = match word_env(RING_ENV)?.as_deref() {
+        None | Some("lowpass") => Ring::LowPass,
+        Some("min") => Ring::Min,
+        Some("layer") => Ring::Layer,
+        Some(other) => anyhow::bail!("{RING_ENV}={other:?} is not lowpass, min or layer"),
+    };
+    let ring_sigma = parse_env::<f32>(RING_SIGMA_ENV)?.unwrap_or(RING_SIGMA);
+    ensure!(
+        ring_sigma.is_finite() && (0.5..=8.0).contains(&ring_sigma),
+        "{RING_SIGMA_ENV} must be 0.5 to 8"
+    );
+    let weight = match word_env(WEIGHT_ENV)?.as_deref() {
+        None | Some("excess") => WEIGHT_EXCESS,
+        Some("snr") => WEIGHT_SNR,
+        Some("energy") => WEIGHT_ENERGY,
+        Some(other) => anyhow::bail!("{WEIGHT_ENV}={other:?} is not excess, snr or energy"),
+    };
+    let bright = parse_env::<f32>(BRIGHT_ENV)?.unwrap_or(BRIGHT);
+    ensure!(
+        bright.is_finite() && (0.0..=4.0).contains(&bright),
+        "{BRIGHT_ENV} must be 0 to 4"
+    );
+    let conserve = parse_env::<f32>(CONSERVE_ENV)?.unwrap_or(CONSERVE);
+    ensure!(
+        conserve == 0.0 || (conserve.is_finite() && (1.0..=8.0).contains(&conserve)),
+        "{CONSERVE_ENV} must be 0 or 1 to 8"
+    );
+    let test = match word_env(CORE_TEST_ENV)?.as_deref() {
+        None | Some("held") => CoreTest::Held,
+        Some("election") => CoreTest::Election,
+        Some("either") => CoreTest::Either,
+        Some(other) => anyhow::bail!("{CORE_TEST_ENV}={other:?} is not held, election or either"),
+    };
+    let restore = match word_env(RESTORE_ENV)?.as_deref() {
+        None | Some("on") => true,
+        Some("off") => false,
+        Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on or off"),
     };
     Ok(Some(Settings {
         power,
         core,
         radius,
-        ring_min,
+        ring,
+        ring_sigma,
+        weight,
+        bright,
+        conserve,
+        test,
+        restore,
         asked,
     }))
 }
@@ -204,20 +337,45 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         return Ok(None);
     }
     eprintln!(
-        "glint layer     : on ({ENV}{}): weight = (3 x 3 cells' finest-band energy / 1024)^{}, \
-         core {} x the body level, grown {} plane px, the ring {}",
+        "glint layer     : on ({ENV}{}): weight = (3 x 3 cells' finest-band {})^{}, core {} x the \
+         body level{}{}, grown {} plane px, the ring {}, {}",
         if settings.asked {
             "=depth"
         } else {
             ", default; =off disables it"
         },
+        match settings.weight {
+            WEIGHT_EXCESS => "energy above 1.25 x its expected noise (the injected model), / 1024",
+            WEIGHT_SNR => "energy / its injected noise variance",
+            _ => "energy / 1024",
+        },
         settings.power,
         settings.core,
-        settings.radius,
-        if settings.ring_min {
-            "only darkening"
+        match settings.test {
+            CoreTest::Held => {
+                " (the election's or the layer's green, the election holding at least half)"
+            }
+            CoreTest::Election => " (the election's green)",
+            CoreTest::Either => " (the election's or the layer's green)",
+        },
+        if settings.bright > 0.0 {
+            format!(" and at least {} of white", settings.bright)
         } else {
-            "the layer"
+            String::new()
+        },
+        settings.radius,
+        match settings.ring {
+            Ring::LowPass => format!(
+                "the picture less its low-pass excess over the layer (sigma {} px)",
+                settings.ring_sigma
+            ),
+            Ring::Min => "only darkening".to_string(),
+            Ring::Layer => "the layer".to_string(),
+        },
+        if settings.restore {
+            "restored with the picture"
+        } else {
+            "blended after the restoration, unrestored"
         }
     );
     *layer() = Some(Layer {
@@ -244,27 +402,98 @@ pub(super) fn power() -> Option<u32> {
     layer().as_ref().map(|l| l.settings.power)
 }
 
+/// The layer's weight form, when active (the device's kernels take it).
+pub(super) fn weight_mode() -> Option<u32> {
+    layer().as_ref().map(|l| l.settings.weight)
+}
+
+/// The weight's form: the raw energy.
+pub(super) const WEIGHT_ENERGY: u32 = 0;
+/// The energy over the cells' noise variance.
+pub(super) const WEIGHT_SNR: u32 = 1;
+/// The energy less [`noise_factor`] times the cells' noise variance.
+pub(super) const WEIGHT_EXCESS: u32 = 2;
+/// The margin over the expected noise energy that `excess` subtracts: about
+/// four standard errors of a noise-only energy over the 3 x 3 cells' 576
+/// samples (relative standard error sqrt(2 / 576) = 0.06).
+const NOISE_MARGIN: f64 = 1.25;
+
+/// What `excess` subtracts per unit of the cells' mean luma variance:
+/// the expected band-0 energy of white noise of unit variance (luma minus
+/// its blur with `depth_guide`'s first sigma, the same taps: `1 - 2 k0^2 +
+/// (sum k^2)^2` for the separable kernel `k`), times [`NOISE_MARGIN`]. The
+/// gather correlates the noise, which only lowers the true value: the
+/// subtraction errs towards removing noise.
+pub(super) fn noise_factor() -> f32 {
+    let (r, k) = axial_colour::gaussian_taps(depth_guide::record_sigmas()[0]);
+    let k0 = f64::from(k[r]);
+    let s2: f64 = k.iter().map(|v| f64::from(*v) * f64::from(*v)).sum();
+    ((1.0 - 2.0 * k0 * k0 + s2 * s2) * NOISE_MARGIN) as f32
+}
+
+/// The mean of the luma noise variance `var` (`w` wide) over each
+/// [`CELL`] cell of a `cw x ch` grid, summed row-major in f32 and times
+/// 1/64 (`gl_var` on the device).
+pub(super) fn var_cells(var: &[f32], w: usize, cw: usize, ch: usize) -> Vec<f32> {
+    const INV: f32 = 1.0 / (CELL * CELL) as f32;
+    (0..cw * ch)
+        .into_par_iter()
+        .map(|c| {
+            let (cy, cx) = (c / cw, c % cw);
+            let mut s = 0f32;
+            for y in cy * CELL..(cy + 1) * CELL {
+                let o = y * w + cx * CELL;
+                for v in &var[o..o + CELL] {
+                    s += *v;
+                }
+            }
+            s * INV
+        })
+        .collect()
+}
+
 /// One frame's cell weights from its band-0 cell energies (`cw x ch`):
 /// the 3 x 3 neighbourhood's sum (edge clamped, row-major from the top
-/// left), times [`SCALE`], to the `power`, at most [`W_MAX`].
-pub(super) fn cell_weights(e0: &[f32], cw: usize, ch: usize, power: u32) -> Vec<f32> {
+/// left); by `mode` ([`WEIGHT_ENERGY`], [`WEIGHT_SNR`], [`WEIGHT_EXCESS`]):
+/// times [`SCALE`]; divided by the cells' noise variances `vc` summed the
+/// same way (in f64, rounded once); or less `kv` times that sum, at least
+/// zero, times [`SCALE`]. Then to the `power`, at most [`W_MAX`].
+pub(super) fn cell_weights(
+    e0: &[f32],
+    vc: Option<&[f32]>,
+    cw: usize,
+    ch: usize,
+    power: u32,
+    mode: u32,
+    kv: f32,
+) -> Vec<f32> {
     (0..cw * ch)
         .map(|c| {
-            let (cy, cx) = ((c / cw) as isize, (c % cw) as isize);
+            let (cy, cx) = (c / cw, c % cw);
+            let (cy, cx) = (cy as isize, cx as isize);
             let mut s = 0f32;
+            let mut v = 0f32;
             for dy in -1..=1isize {
                 let y = (cy + dy).clamp(0, ch as isize - 1) as usize;
                 for dx in -1..=1isize {
                     let x = (cx + dx).clamp(0, cw as isize - 1) as usize;
                     s += e0[y * cw + x];
+                    if let Some(vc) = vc {
+                        v += vc[y * cw + x];
+                    }
                 }
             }
-            let z = s * SCALE;
-            let mut v = z;
+            let z = match (mode, vc) {
+                (WEIGHT_SNR, Some(_)) if v > 0.0 => (f64::from(s) / f64::from(v)) as f32,
+                (WEIGHT_SNR, _) => 0.0,
+                (WEIGHT_EXCESS, Some(_)) => (s - kv * v).max(0.0) * SCALE,
+                _ => s * SCALE,
+            };
+            let mut w = z;
             for _ in 1..power {
-                v *= z;
+                w *= z;
             }
-            v.min(W_MAX)
+            w.min(W_MAX)
         })
         .collect()
 }
@@ -292,17 +521,28 @@ pub(super) fn weight_at(cells: &[f32], cw: usize, ch: usize, x: usize, y: usize)
     top + (bottom - top) * ty
 }
 
-/// Fold frame `index`'s gathered level-0 planes into the layer, with its
-/// band-0 cell energies `e0` (the depth measurement's). A no-op when off.
-pub(super) fn add(planes: &[&[f32]], e0: &[f32]) {
+/// Fold a frame's gathered level-0 planes into the layer, with its luma
+/// noise variance `var` (the fold's, from the injected model) and its band-0
+/// cell energies `e0` (the depth measurement's). A no-op when off.
+pub(super) fn add(planes: &[&[f32]], var: &[f32], e0: &[f32]) {
     let mut guard = layer();
     let Some(l) = guard.as_mut() else { return };
     let (w, h) = (l.w, l.h);
     let (cw, ch) = (w / CELL, h / CELL);
-    if e0.len() != cw * ch || planes.len() != l.planes || l.device {
+    if e0.len() != cw * ch || planes.len() != l.planes || l.device || var.len() != w * h {
         return;
     }
-    let cells = cell_weights(e0, cw, ch, l.settings.power);
+    let mode = l.settings.weight;
+    let vc = (mode != WEIGHT_ENERGY).then(|| var_cells(var, w, cw, ch));
+    let cells = cell_weights(
+        e0,
+        vc.as_deref(),
+        cw,
+        ch,
+        l.settings.power,
+        mode,
+        noise_factor(),
+    );
     if l.num.is_empty() {
         l.num = (0..l.planes).map(|_| vec![0f32; w * h]).collect();
         l.den = vec![0f32; w * h];
@@ -468,23 +708,22 @@ fn box_filter(v: &[f32], w: usize, h: usize, r: usize) -> Vec<f32> {
     out
 }
 
-/// Experiment hook: `STREHL_GLINT_LAYER_DUMP=<prefix>` writes the mask and
-/// the layer's green as raw f32 (`<prefix>-mask.f32`, `<prefix>-g.f32`) with
-/// `<prefix>.json`.
+/// Experiment hook: `STREHL_GLINT_LAYER_DUMP=<prefix>` writes the mask, the
+/// layer's green, the core weight, the election's green and the body level
+/// as raw f32 (`<prefix>-mask.f32`, `<prefix>-g.f32`, `<prefix>-core.f32`,
+/// `<prefix>-e.f32`, `<prefix>-body.f32`; plane grid) with `<prefix>.json`.
 pub(super) const DUMP_ENV: &str = "STREHL_GLINT_LAYER_DUMP";
 
-/// The finished layer and its mask, from [`prepare`] to [`apply_rgb`].
+/// The finished layer, from [`prepare`] to [`layered`].
 struct Ready {
     w: usize,
     h: usize,
     /// The layer's value per folded plane (raw units, as the merged planes).
     g: Vec<Vec<f32>>,
-    /// The mask, plane grid.
-    mask: Vec<f32>,
-    /// The glints' cores (grown 1 px), where the layer is taken whole;
-    /// elsewhere under the mask the ring's rule ([`Settings::ring_min`]).
-    core: Vec<f32>,
-    ring_min: bool,
+    /// `sum_k w_k`: where it is zero no weight arrived.
+    den: Vec<f32>,
+    frames: usize,
+    settings: Settings,
 }
 
 static READY: Mutex<Option<Ready>> = Mutex::new(None);
@@ -498,16 +737,13 @@ pub(super) fn reset() {
     *ready() = None;
 }
 
-/// Finish the layer from the totals and measure its mask on the election's
-/// planes (`w x h` each, the fold's; planes 1 and 2 are the two green sites).
-/// The planes are not changed: the optical restoration measures and filters
-/// the election as it would without the layer, and [`apply_rgb`] blends the
-/// layer into its result. A no-op when off.
+/// Finish the layer from the totals (`w x h` planes, as the fold's). The
+/// election's planes are not changed: the mask is measured at the write
+/// ([`layered`]). A no-op when off.
 pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
     let Some(l) = layer().take() else {
         return Ok(());
     };
-    let t0 = Instant::now();
     ensure!(
         l.w == w && l.h == h && planes.len() == l.planes,
         "glint layer: {} planes of {} x {} for {} of {w} x {h}",
@@ -520,7 +756,6 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
         eprintln!("glint layer     : no frame was added; the picture is the election's");
         return Ok(());
     }
-    let n = w * h;
     // The layer's value per plane, where any weight arrived.
     let g: Vec<Vec<f32>> = l
         .num
@@ -532,129 +767,355 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
                 .collect()
         })
         .collect();
+    *ready() = Some(Ready {
+        w,
+        h,
+        g,
+        den: l.den,
+        frames: l.frames,
+        settings: l.settings,
+    });
+    Ok(())
+}
+
+/// Whether a finished layer waits for the write, and whether it is to be
+/// restored with the picture (`Some(true)`: [`layered`] before the
+/// restoration).
+pub(super) fn pending() -> Option<bool> {
+    ready().as_ref().map(|r| r.settings.restore)
+}
+
+/// The picture with the layer's target blended in, over the rows the mask
+/// touches and [`MARGIN`] more: from [`layered`], developed with the picture
+/// (restored, chroma smoothed), then taken by [`blend`].
+pub(super) struct Layered {
+    /// First row (master px) of [`Self::img`]; a multiple of 64.
+    pub y0: usize,
+    /// Interleaved RGB rows `y0..y0 + rows`, the picture's width.
+    pub img: Vec<f32>,
+    /// The mask, plane grid.
+    mask: Vec<f32>,
+    gw: usize,
+    /// Developed with the picture (restored): [`blend`] mixes by the mask
+    /// again; else `img` is the final value under the mask.
+    restored: bool,
+    /// [`blend`] has run: `img` holds the picture as it was before it, where
+    /// the mask is positive.
+    blended: bool,
+}
+
+impl Layered {
+    pub fn rows(&self, mw: usize) -> usize {
+        self.img.len() / (3 * mw)
+    }
+
+    /// The picture without the layer at pixel `i` (row-major, width `mw`),
+    /// from the blended picture `rgb` and what [`blend`] kept: the samples
+    /// the development is measured on, so that the layer moves no global
+    /// statistic (the tone's white, the gamut knee, the ground key).
+    pub fn unlayered(&self, rgb: &[f32], mw: usize, i: usize) -> [f32; 3] {
+        let (y, x) = (i / mw, i % mw);
+        let from = if self.blended
+            && y >= self.y0
+            && y < self.y0 + self.rows(mw)
+            && self.mask[(y / 2) * self.gw + x / 2] > 0.0
+        {
+            &self.img[3 * ((y - self.y0) * mw + x)..]
+        } else {
+            &rgb[3 * i..]
+        };
+        [from[0], from[1], from[2]]
+    }
+}
+
+/// The finished layer's mask and target on the interleaved picture `rgb`
+/// (`2 gw x 2 gh x 3`, [`colour_carry::interleave`]'s layout): the
+/// election's merged planes `raw` (raw units, 0 at black) give the cores,
+/// `white` is the white level in those units, and `norm` puts a folded
+/// plane's raw value on the picture's scale, as the picture's own planes
+/// were. `before`: made before the restoration, to be developed with the
+/// picture. `None` when there is no layer or its mask is empty.
+pub(super) fn layered(
+    rgb: &[f32],
+    gw: usize,
+    gh: usize,
+    raw: &[Vec<f32>],
+    white: f32,
+    norm: impl Fn(usize, f32) -> f32 + Sync,
+    before: bool,
+) -> Result<Option<Layered>> {
+    let Some(r) = ready().take() else {
+        return Ok(None);
+    };
+    let t0 = Instant::now();
+    let s = r.settings;
+    let n = gw * gh;
+    ensure!(
+        r.w == gw
+            && r.h == gh
+            && rgb.len() == 4 * n * 3
+            && r.g.len() == colour_carry::PLANES
+            && raw.len() == colour_carry::PLANES
+            && raw.iter().all(|p| p.len() == n),
+        "glint layer: a layer of {} x {} for a picture of {gw} x {gh}",
+        r.w,
+        r.h
+    );
+    let g = &r.g;
     let ye: Vec<f32> = (0..n)
         .into_par_iter()
-        .map(|i| 0.5 * (planes[1][i] + planes[2][i]))
+        .map(|i| 0.5 * (raw[1][i] + raw[2][i]))
         .collect();
     let yg: Vec<f32> = (0..n)
         .into_par_iter()
         .map(|i| 0.5 * (g[1][i] + g[2][i]))
         .collect();
-    let (body, subject) = body_level(&ye, w, h);
-    let s = l.settings;
+    let (body, subject) = body_level(&ye, gw, gh);
     let lo = 0.5 * s.core;
-    let core: Vec<f32> = (0..n)
+    let bright = s.bright * white;
+    let ramp_at = |i: usize, lead: f32| ((lead / body[i] - lo) / (s.core - lo)).clamp(0.0, 1.0);
+    let mut core: Vec<f32> = (0..n)
         .into_par_iter()
         .map(|i| {
-            if l.den[i] <= 0.0 || body[i] <= 0.0 {
+            if r.den[i] <= 0.0 || body[i] <= 0.0 {
                 return 0.0;
             }
-            let r = ye[i].max(yg[i]) / body[i];
-            ((r - lo) / (s.core - lo)).clamp(0.0, 1.0)
+            let k = match s.test {
+                CoreTest::Election => ramp_at(i, ye[i]),
+                CoreTest::Either => ramp_at(i, ye[i].max(yg[i])),
+                // The layer may draw the glint brighter (compact) than
+                // the election, but only where the election holds the
+                // light: at least half the core's level, ramping in from
+                // a quarter.
+                CoreTest::Held => {
+                    let hold =
+                        ((ye[i] / body[i] - 0.25 * s.core) / (0.25 * s.core)).clamp(0.0, 1.0);
+                    ramp_at(i, ye[i].max(yg[i])) * hold
+                }
+            };
+            if bright > 0.0 {
+                k * ((ye[i] - 0.5 * bright) / (0.5 * bright)).clamp(0.0, 1.0)
+            } else {
+                k
+            }
         })
         .collect();
+    let candidates = core.iter().filter(|v| **v > 0.0).count();
+    // Light conservation: around a core the layer may rearrange the
+    // election's light, not add to it.
+    let mut refused = 0usize;
+    if s.conserve > 0.0 {
+        let rr = s.radius + 2;
+        let bg = box_filter(&yg, gw, gh, rr);
+        let be = box_filter(&ye, gw, gh, rr);
+        let (c, top) = (s.conserve, 1.25 * s.conserve);
+        core.par_iter_mut().enumerate().for_each(|(i, k)| {
+            if *k <= 0.0 {
+                return;
+            }
+            let q = if be[i] > 0.0 {
+                bg[i] / be[i]
+            } else {
+                f32::INFINITY
+            };
+            *k *= ((top - q) / (top - c)).clamp(0.0, 1.0);
+        });
+        refused = core.iter().filter(|v| **v <= 0.0).count() - (n - candidates);
+    }
     let cores = core.iter().filter(|v| **v >= 1.0).count();
-    let grown = max_filter(&core, w, h, s.radius);
-    let mut mask = box_filter(&grown, w, h, s.radius / 2);
+    let grown = max_filter(&core, gw, gh, s.radius);
+    let mut mask = box_filter(&grown, gw, gh, s.radius / 2);
     // No weight arrived: nothing to blend.
     mask.par_iter_mut()
-        .zip(l.den.par_iter())
+        .zip(r.den.par_iter())
         .for_each(|(m, d)| {
             if *d <= 0.0 {
                 *m = 0.0;
             }
         });
     let touched = mask.iter().filter(|m| **m > 0.0).count();
+    let kcore = max_filter(&core, gw, gh, 1);
     if let Ok(prefix) = std::env::var(DUMP_ENV)
         && !prefix.trim().is_empty()
     {
         let bytes = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
         std::fs::write(format!("{prefix}-mask.f32"), bytes(&mask))?;
         std::fs::write(format!("{prefix}-g.f32"), bytes(&yg))?;
+        std::fs::write(format!("{prefix}-core.f32"), bytes(&core))?;
+        std::fs::write(format!("{prefix}-e.f32"), bytes(&ye))?;
+        std::fs::write(format!("{prefix}-body.f32"), bytes(&body))?;
         std::fs::write(
             format!("{prefix}.json"),
             format!(
-                "{{\"w\":{w},\"h\":{h},\"subject\":{subject},\"frames\":{}}}",
-                l.frames
+                "{{\"w\":{gw},\"h\":{gh},\"subject\":{subject},\"white\":{white},\"frames\":{}}}",
+                r.frames
             ),
         )?;
     }
+    let rows_hit: Vec<usize> = (0..gh)
+        .into_par_iter()
+        .filter(|py| mask[py * gw..(py + 1) * gw].iter().any(|m| *m > 0.0))
+        .collect();
+    // Made before the restoration, to be developed with the picture.
+    let restored = before;
+    let mw = 2 * gw;
+    let mh = 2 * gh;
+    let (y0, y1) = match (rows_hit.first(), rows_hit.last()) {
+        (Some(a), Some(b)) => (
+            (2 * a).saturating_sub(MARGIN) / 64 * 64,
+            (2 * b + 2 + MARGIN).min(mh),
+        ),
+        _ => (0, 0),
+    };
     eprintln!(
-        "glint layer     : {} frames; {cores} core samples (at least {} x the body level), \
-         {:.2} % of the picture to be blended ({touched} samples), subject level {subject:.1}; {:.1} s",
-        l.frames,
+        "glint layer     : {} frames; {cores} core samples ({candidates} candidates at least {} x \
+         the body level{}; {refused} refused by light conservation{}), {:.2} % of the picture to \
+         be blended ({touched} samples, rows {y0}..{y1}), subject level {subject:.1}; {:.1} s",
+        r.frames,
         s.core,
+        if bright > 0.0 {
+            format!(" and {bright:.0} raw")
+        } else {
+            String::new()
+        },
+        if s.conserve > 0.0 {
+            format!(" at {} x", s.conserve)
+        } else {
+            " off".to_string()
+        },
         100.0 * touched as f64 / n as f64,
         t0.elapsed().as_secs_f64()
     );
-    let core = max_filter(&core, w, h, 1);
-    *ready() = Some(Ready {
-        w,
-        h,
-        g,
-        mask,
-        core,
-        ring_min: s.ring_min,
-    });
-    Ok(())
-}
-
-/// Blend the finished layer into the full-resolution interleaved picture
-/// (`rgb`, `2 gw x 2 gh x 3`, [`colour_carry::interleave`]'s layout), after
-/// the restoration and the chroma smoothing: each sample becomes
-/// `p + m (norm(plane, G) - p)` where the mask `m` of its quad is positive,
-/// and keeps its bits elsewhere. `norm` puts a folded plane's raw value on the
-/// picture's scale, as the picture's own planes were. A no-op when off.
-pub(super) fn apply_rgb(
-    rgb: &mut [f32],
-    gw: usize,
-    gh: usize,
-    norm: impl Fn(usize, f32) -> f32 + Sync,
-) -> Result<()> {
-    let Some(r) = ready().take() else {
-        return Ok(());
-    };
-    ensure!(
-        r.w == gw && r.h == gh && rgb.len() == 4 * gw * gh * 3 && r.g.len() == colour_carry::PLANES,
-        "glint layer: a layer of {} x {} for a picture of {gw} x {gh}",
-        r.w,
-        r.h
-    );
-    let mw = 2 * gw;
-    let table: [[usize; 3]; 4] = std::array::from_fn(|s| {
-        let (dx, dy) = BAND_PLANE_OFFSETS[s];
+    if touched == 0 {
+        return Ok(None);
+    }
+    let table: [[usize; 3]; 4] = std::array::from_fn(|site| {
+        let (dx, dy) = BAND_PLANE_OFFSETS[site];
         std::array::from_fn(|c| colour_carry::plane_of(dx, dy, c))
     });
-    rgb.par_chunks_mut(mw * 3).enumerate().for_each(|(y, row)| {
-        let (py, dy) = (y / 2, y % 2);
-        for x in 0..mw {
-            let (px, dx) = (x / 2, x % 2);
-            let i = py * gw + px;
-            let m = r.mask[i];
-            if m <= 0.0 {
-                continue;
+    let site_of = |x: usize, y: usize| {
+        BAND_PLANE_OFFSETS
+            .iter()
+            .position(|&o| o == (x % 2, y % 2))
+            .expect("quad site")
+    };
+    let rows = y1 - y0;
+    let mut img = rgb[y0 * mw * 3..y1 * mw * 3].to_vec();
+    // The layer on the picture's scale, per sample of the window.
+    let lval = |x: usize, y: usize, c: usize| {
+        let i = (y / 2) * gw + x / 2;
+        let plane = table[site_of(x, y)][c];
+        norm(plane, g[plane][i])
+    };
+    // The ring's low-pass excess of the picture over the layer, per channel.
+    let excess: Option<[Vec<f32>; 3]> = (s.ring == Ring::LowPass).then(|| {
+        std::array::from_fn(|c| {
+            let d: Vec<f32> = (0..rows * mw)
+                .into_par_iter()
+                .map(|k| {
+                    let (x, yy) = (k % mw, k / mw);
+                    let y = y0 + yy;
+                    if mask[(y / 2) * gw + x / 2] > 0.0 || near_mask(&mask, gw, gh, x, y, 4) {
+                        img[k * 3 + c] - lval(x, y, c)
+                    } else {
+                        0.0
+                    }
+                })
+                .collect();
+            axial_colour::blur(&d, mw, rows, f64::from(s.ring_sigma))
+        })
+    });
+    img.par_chunks_mut(mw * 3)
+        .enumerate()
+        .for_each(|(yy, row)| {
+            let y = y0 + yy;
+            for x in 0..mw {
+                let i = (y / 2) * gw + x / 2;
+                let m = mask[i];
+                if m <= 0.0 {
+                    continue;
+                }
+                let k = kcore[i];
+                for c in 0..3 {
+                    let gv = lval(x, y, c);
+                    let p = &mut row[3 * x + c];
+                    let t = if k >= 1.0 {
+                        gv
+                    } else {
+                        match s.ring {
+                            Ring::Layer => gv,
+                            // In the ring the layer may only take light away
+                            // (the election's disc), never add it.
+                            Ring::Min => k * gv + (1.0 - k) * gv.min(*p),
+                            Ring::LowPass => {
+                                let e = excess.as_ref().expect("low-pass excess")[c][yy * mw + x];
+                                k * gv + (1.0 - k) * (*p - e.max(0.0))
+                            }
+                        }
+                    };
+                    *p += m * (t - *p);
+                }
             }
-            let site = BAND_PLANE_OFFSETS
-                .iter()
-                .position(|&o| o == (dx, dy))
-                .expect("quad site");
-            let k = r.core[i];
-            for c in 0..3 {
-                let plane = table[site][c];
-                let gv = norm(plane, r.g[plane][i]);
-                // In the ring the layer may only take light away (the
-                // election's disc), never add it.
-                let gv = if r.ring_min && k < 1.0 {
-                    k * gv + (1.0 - k) * gv.min(row[3 * x + c])
-                } else {
-                    gv
-                };
-                let p = &mut row[3 * x + c];
-                *p += m * (gv - *p);
+        });
+    Ok(Some(Layered {
+        y0,
+        img,
+        mask,
+        gw,
+        restored,
+        blended: false,
+    }))
+}
+
+/// Whether any quad within `r` master px of `(x, y)` is under the mask
+/// (the ring's low-pass reads that far).
+#[inline]
+fn near_mask(mask: &[f32], gw: usize, gh: usize, x: usize, y: usize, r: usize) -> bool {
+    let (qx, qy) = (x / 2, y / 2);
+    let q = r.div_ceil(2);
+    for yy in qy.saturating_sub(q)..(qy + q + 1).min(gh) {
+        for xx in qx.saturating_sub(q)..(qx + q + 1).min(gw) {
+            if mask[yy * gw + xx] > 0.0 {
+                return true;
             }
         }
-    });
-    Ok(())
+    }
+    false
+}
+
+/// Take the layered picture into `rgb` (`mw` wide) where the mask is
+/// positive: `p + m (b - p)` when it was developed with the picture, else
+/// `b` (already `p + m (t - p)`). Every other sample keeps its bits.
+pub(super) fn blend(rgb: &mut [f32], mw: usize, l: &mut Layered) {
+    assert!(!l.blended, "the glint layer is blended once");
+    let rows = l.rows(mw);
+    let gw = l.gw;
+    let (mask, restored, y0) = (&l.mask, l.restored, l.y0);
+    rgb[y0 * mw * 3..(y0 + rows) * mw * 3]
+        .par_chunks_mut(mw * 3)
+        .zip(l.img.par_chunks_mut(mw * 3))
+        .enumerate()
+        .for_each(|(yy, (row, b))| {
+            let y = y0 + yy;
+            for x in 0..mw {
+                let m = mask[(y / 2) * gw + x / 2];
+                if m <= 0.0 {
+                    continue;
+                }
+                for c in 0..3 {
+                    let p = &mut row[3 * x + c];
+                    let was = *p;
+                    if restored {
+                        *p += m * (b[3 * x + c] - *p);
+                    } else {
+                        *p = b[3 * x + c];
+                    }
+                    // Keep the picture as it was, for Layered::unlayered.
+                    b[3 * x + c] = was;
+                }
+            }
+        });
+    l.blended = true;
 }
 
 #[cfg(test)]
@@ -664,19 +1125,113 @@ mod tests {
     /// The finished layer is one static: the tests that set it take turns.
     static READY_TESTS: Mutex<()> = Mutex::new(());
 
+    fn settings_for(ring: Ring, restore: bool) -> Settings {
+        Settings {
+            power: 4,
+            core: CORE,
+            radius: 0,
+            ring,
+            ring_sigma: RING_SIGMA,
+            weight: WEIGHT_EXCESS,
+            bright: 0.0,
+            conserve: 0.0,
+            test: CoreTest::Election,
+            restore,
+            asked: true,
+        }
+    }
+
     #[test]
     fn cell_weights_sum_the_neighbourhood_then_take_the_power() {
         // 3 x 2 cells; the centre-top cell's clamped 3 x 3 sum.
         let e = [1.0f32, 2.0, 3.0, 4.0, 5.0, 6.0];
-        let w1 = cell_weights(&e, 3, 2, 1);
+        let w1 = cell_weights(&e, None, 3, 2, 1, WEIGHT_ENERGY, 0.0);
         // cell (0, 1): rows 0, 0, 1 (clamped) x columns 0, 1, 2
         let s = 2.0 * (1.0 + 2.0 + 3.0) + (4.0 + 5.0 + 6.0);
         assert_eq!(w1[1], s * SCALE);
-        let w2 = cell_weights(&e, 3, 2, 2);
+        let w2 = cell_weights(&e, None, 3, 2, 2, WEIGHT_ENERGY, 0.0);
         assert_eq!(w2[1], (s * SCALE) * (s * SCALE));
         // the cap
         let big = [1.0e20f32; 6];
-        assert!(cell_weights(&big, 3, 2, 4).iter().all(|v| *v == W_MAX));
+        assert!(
+            cell_weights(&big, None, 3, 2, 4, WEIGHT_ENERGY, 0.0)
+                .iter()
+                .all(|v| *v == W_MAX)
+        );
+    }
+
+    #[test]
+    fn the_noise_normalised_weight_does_not_grow_with_brightness() {
+        // Pure noise: energy proportional to the variance, at any level. A
+        // frame 100 times brighter (variance 100 times) weighs the same.
+        let (cw, ch) = (3, 3);
+        let dim_e = vec![0.76f32; cw * ch];
+        let dim_v = vec![1.0f32; cw * ch];
+        let bright_e = vec![76.0f32; cw * ch];
+        let bright_v = vec![100.0f32; cw * ch];
+        let a = cell_weights(&dim_e, Some(&dim_v), cw, ch, 4, WEIGHT_SNR, 0.0);
+        let b = cell_weights(&bright_e, Some(&bright_v), cw, ch, 4, WEIGHT_SNR, 0.0);
+        for (x, y) in a.iter().zip(&b) {
+            assert!((x / y - 1.0).abs() < 1e-5, "{x} {y}");
+        }
+        // The raw energy weight would prefer the bright frame by 100^4.
+        let ra = cell_weights(&dim_e, None, cw, ch, 4, WEIGHT_ENERGY, 0.0);
+        let rb = cell_weights(&bright_e, None, cw, ch, 4, WEIGHT_ENERGY, 0.0);
+        assert!(rb[4] > 1e7 * ra[4]);
+        // A sharp frame (energy well above its noise) outweighs both.
+        let sharp_e = vec![20.0f32; cw * ch];
+        let s = cell_weights(&sharp_e, Some(&dim_v), cw, ch, 4, WEIGHT_SNR, 0.0);
+        assert!(s[4] > 1e5 * b[4]);
+        // No variance: no weight.
+        assert_eq!(
+            cell_weights(&dim_e, Some(&[0.0; 9]), cw, ch, 4, WEIGHT_SNR, 0.0)[4],
+            0.0
+        );
+    }
+
+    #[test]
+    fn the_excess_weight_ignores_noise_and_keeps_signal() {
+        // Noise alone (energy at its expectation, any brightness): no
+        // weight. A sharp frame's energy above it: weight, whatever its noise.
+        let kv = noise_factor();
+        let k0 = kv / 1.25;
+        assert!((0.70..0.80).contains(&k0), "{k0}");
+        let (cw, ch) = (3, 3);
+        for level in [1.0f32, 100.0, 6400.0] {
+            let e = vec![k0 * level; cw * ch];
+            let v = vec![level; cw * ch];
+            let w = cell_weights(&e, Some(&v), cw, ch, 4, WEIGHT_EXCESS, kv);
+            assert!(w.iter().all(|x| *x == 0.0), "{level}");
+        }
+        // The fused, in-focus frame (noise 6400 x) with a sharp glint beats
+        // a defocused frame with a little structure at the long frame's noise.
+        let fused = cell_weights(
+            &[k0 * 6400.0 + 5.0e5; 9],
+            Some(&[6400.0; 9]),
+            cw,
+            ch,
+            4,
+            WEIGHT_EXCESS,
+            kv,
+        );
+        let soft = cell_weights(
+            &[k0 * 100.0 + 50.0; 9],
+            Some(&[100.0; 9]),
+            cw,
+            ch,
+            4,
+            WEIGHT_EXCESS,
+            kv,
+        );
+        assert!(fused[4] > 1e6 * soft[4], "{} {}", fused[4], soft[4]);
+    }
+
+    #[test]
+    fn var_cells_average_each_cell_in_order() {
+        let (w, h) = (16, 8);
+        let var: Vec<f32> = (0..w * h).map(|i| (i % w) as f32).collect();
+        let v = var_cells(&var, w, 2, 1);
+        assert_eq!(v, vec![3.5, 11.5]);
     }
 
     #[test]
@@ -709,71 +1264,185 @@ mod tests {
         assert_eq!(b[3 * w + 4], 1.0);
     }
 
-    #[test]
-    fn apply_rgb_changes_only_samples_under_the_mask() {
-        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
-        let (gw, gh) = (4, 3);
-        let n = gw * gh;
-        let mut mask = vec![0f32; n];
-        mask[5] = 0.5;
+    /// A 24 x 24 quad layer whose glint (quad 12, 12) the election holds
+    /// too, at `ye` there and `body` elsewhere; the layer is `lg` everywhere
+    /// but the glint, where it is `lg_core`.
+    fn ready_with(
+        s: Settings,
+        body: f32,
+        ye: f32,
+        lg: f32,
+        lg_core: f32,
+    ) -> (usize, Vec<Vec<f32>>) {
+        let gw = 24;
+        let n = gw * gw;
+        let at = 12 * gw + 12;
+        let raw: Vec<Vec<f32>> = (0..colour_carry::PLANES)
+            .map(|_| {
+                let mut v = vec![body; n];
+                v[at] = ye;
+                v
+            })
+            .collect();
         let g: Vec<Vec<f32>> = (0..colour_carry::PLANES)
-            .map(|p| vec![10.0 + p as f32; n])
+            .map(|_| {
+                let mut v = vec![lg; n];
+                v[at] = lg_core;
+                v
+            })
             .collect();
         *ready() = Some(Ready {
             w: gw,
-            h: gh,
+            h: gw,
             g,
-            mask,
-            core: vec![1.0; n],
-            ring_min: true,
+            den: vec![1.0; n],
+            frames: 1,
+            settings: s,
         });
-        let base: Vec<f32> = (0..4 * n * 3).map(|i| i as f32 * 0.25).collect();
-        let mut rgb = base.clone();
-        apply_rgb(&mut rgb, gw, gh, |_, v| v).unwrap();
-        let mw = 2 * gw;
-        for y in 0..2 * gh {
-            for x in 0..mw {
-                let i = (y / 2) * gw + x / 2;
-                for c in 0..3 {
-                    let k = (y * mw + x) * 3 + c;
-                    if i == 5 {
-                        let plane = colour_carry::plane_of(x % 2, y % 2, c);
-                        let want = base[k] + 0.5 * ((10.0 + plane as f32) - base[k]);
-                        assert_eq!(rgb[k], want);
-                    } else {
-                        assert_eq!(rgb[k].to_bits(), base[k].to_bits());
-                    }
-                }
-            }
-        }
-        // taken: a second call is a no-op
-        let before = rgb.clone();
-        apply_rgb(&mut rgb, gw, gh, |_, v| v).unwrap();
-        assert_eq!(rgb, before);
+        (gw, raw)
     }
 
     #[test]
-    fn the_ring_only_takes_light_away() {
+    fn the_layer_changes_only_samples_under_the_mask() {
         let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
-        let (gw, gh) = (2, 1);
-        let n = gw * gh;
-        // layer 10 everywhere; mask 1; no core: each sample becomes min(layer, picture)
-        let g: Vec<Vec<f32>> = (0..colour_carry::PLANES).map(|_| vec![10.0; n]).collect();
-        *ready() = Some(Ready {
-            w: gw,
-            h: gh,
-            g,
-            mask: vec![1.0; n],
-            core: vec![0.0; n],
-            ring_min: true,
-        });
-        let base: Vec<f32> = (0..4 * n * 3)
-            .map(|i| if i % 2 == 0 { 5.0 } else { 20.0 })
-            .collect();
-        let mut rgb = base.clone();
-        apply_rgb(&mut rgb, gw, gh, |_, v| v).unwrap();
-        for (o, b) in rgb.iter().zip(&base) {
-            assert_eq!(*o, b.min(10.0));
+        for restore in [false, true] {
+            let mut s = settings_for(Ring::Min, restore);
+            s.radius = 2;
+            let (gw, raw) = ready_with(s, 1.0, 100.0, 0.5, 60.0);
+            let base: Vec<f32> = (0..4 * gw * gw * 3).map(|i| 1.0 + (i % 7) as f32).collect();
+            let mut rgb = base.clone();
+            let mut l = layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, restore)
+                .unwrap()
+                .expect("a mask");
+            blend(&mut rgb, 2 * gw, &mut l);
+            let mw = 2 * gw;
+            let mut changed = 0;
+            for y in 0..2 * gw {
+                for x in 0..mw {
+                    // what the development is measured on: the picture as it was
+                    let was = l.unlayered(&rgb, mw, y * mw + x);
+                    for (c, v) in was.iter().enumerate() {
+                        let k = (y * mw + x) * 3 + c;
+                        assert_eq!(v.to_bits(), base[k].to_bits(), "{x} {y}");
+                    }
+                    let m = l.mask[(y / 2) * gw + x / 2];
+                    for c in 0..3 {
+                        let k = (y * mw + x) * 3 + c;
+                        if m <= 0.0 {
+                            assert_eq!(rgb[k].to_bits(), base[k].to_bits(), "{x} {y}");
+                        } else if rgb[k] != base[k] {
+                            changed += 1;
+                        }
+                    }
+                }
+            }
+            assert!(changed > 0);
+            // taken: a second call is a no-op
+            assert!(
+                layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, restore)
+                    .unwrap()
+                    .is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn the_core_needs_the_elections_own_light() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        // The layer is bright where the election is dark: the first build's
+        // `either` test takes it, the election's does not.
+        let mut s = settings_for(Ring::Min, false);
+        s.test = CoreTest::Either;
+        let (gw, raw) = ready_with(s, 1.0, 1.0, 0.5, 60.0);
+        let rgb = vec![1.0f32; 4 * gw * gw * 3];
+        assert!(
+            layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, false)
+                .unwrap()
+                .is_some()
+        );
+        let s = settings_for(Ring::Min, false);
+        let (gw, raw) = ready_with(s, 1.0, 1.0, 0.5, 60.0);
+        assert!(
+            layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, false)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn light_conservation_refuses_a_layer_brighter_than_the_election() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let rgb = vec![1.0f32; 4 * 24 * 24 * 3];
+        // The election holds a glint (100); the layer pastes ten times more
+        // light over the whole neighbourhood.
+        let mut s = settings_for(Ring::Min, false);
+        s.conserve = CONSERVE;
+        let (gw, raw) = ready_with(s, 1.0, 100.0, 10.0, 100.0);
+        assert!(
+            layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, false)
+                .unwrap()
+                .is_none()
+        );
+        // The same light, compacted (darker around the core): kept.
+        let (gw, raw) = ready_with(s, 1.0, 100.0, 0.9, 110.0);
+        assert!(
+            layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, false)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn the_brightness_test_keeps_sheen_out() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let rgb = vec![1.0f32; 4 * 24 * 24 * 3];
+        // 20 x the body but a fifth of white: sheen, not a glint.
+        let mut s = settings_for(Ring::Min, false);
+        // The default BRIGHT is 0 (no test); exercise the switch at 0.8 of white.
+        s.bright = 0.8;
+        let (gw, raw) = ready_with(s, 1.0, 20.0, 0.5, 20.0);
+        assert!(
+            layered(&rgb, gw, gw, &raw, 100.0, |_, v| v, false)
+                .unwrap()
+                .is_none()
+        );
+        let (gw, raw) = ready_with(s, 1.0, 20.0, 0.5, 20.0);
+        assert!(
+            layered(&rgb, gw, gw, &raw, 20.0, |_, v| v, false)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn the_rings_only_take_light_away() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        for ring in [Ring::Min, Ring::LowPass] {
+            let mut s = settings_for(ring, false);
+            s.radius = 3;
+            let (gw, raw) = ready_with(s, 1.0, 100.0, 0.25, 100.0);
+            let mw = 2 * gw;
+            let base: Vec<f32> = (0..mw * mw * 3)
+                .map(|i| if i % 2 == 0 { 0.5 } else { 2.0 })
+                .collect();
+            let mut rgb = base.clone();
+            let mut l = layered(&rgb, gw, gw, &raw, 1.0, |_, v| v, false)
+                .unwrap()
+                .expect("a mask");
+            blend(&mut rgb, mw, &mut l);
+            for y in 0..mw {
+                for x in 0..mw {
+                    let i = (y / 2) * gw + x / 2;
+                    // outside the core (grown 1 px)
+                    if (y / 2).abs_diff(12) <= 1 && (x / 2).abs_diff(12) <= 1 {
+                        continue;
+                    }
+                    for c in 0..3 {
+                        let k = (y * mw + x) * 3 + c;
+                        assert!(rgb[k] <= base[k], "{ring:?} {x} {y} {i}");
+                    }
+                }
+            }
         }
     }
 }

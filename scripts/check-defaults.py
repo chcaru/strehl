@@ -3610,6 +3610,12 @@ REGISTRY: dict[str, Declared] = {
             "masters bit-identical between them."
         ),
         note=(
+            "Reworked by lane gs3b (experiments/software-round-2026-12-07/gs3b.md), still off "
+            "by default: noise-excess weight, the election must hold the core, light "
+            "conservation, the layer restored with the picture, a low-pass ring, and the "
+            "development (tone, knee, ground key) measured without the layer; 0 ghost blocks "
+            "and 0 linear and sRGB samples changed outside the mask on the scarab, wing and "
+            "butterfly. "
             "GS3 of docs/proposals/2026-12-specular-subject-quality-plan.md as the night of "
             "2026-12-07 built it: render over own-focus glint size, scarab 0-1 plane bin "
             "2.12 -> 1.04, butterfly 1.23 -> 1.04; 0 samples differ outside the layer's mask; "
@@ -3652,17 +3658,92 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GLINT_LAYER_RING": Declared(
         kind="control",
-        default="min (the ring takes the darker of the layer and the picture)",
+        default="lowpass (the picture less the low-pass part of its excess over the layer)",
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd/glint-layer.rs settings(): unset, empty or `min` -> ring_min true; "
-            "`layer` -> false; anything else refused. Read by apply_rgb()."
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `lowpass` -> Ring::LowPass; "
+            "`min` -> Ring::Min (the first build); `layer` -> Ring::Layer; anything else "
+            "refused. Read by layered()."
         ),
         note=(
-            "`layer` lifts a veil in the ring (body level x1.4-1.7 inside the mask on the "
-            "scarab); kept as the comparison arm."
+            "gs3b (experiments/software-round-2026-12-07/gs3b.md): `min` is the first build's "
+            "ring; `layer` lifts a veil in the ring (body level x1.4-1.7 on the scarab)."
         ),
+    ),
+    "STREHL_GLINT_LAYER_RING_SIGMA": Declared(
+        kind="control",
+        default="0.6 (master px)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<f32>(RING_SIGMA_ENV) unwrap_or("
+            "RING_SIGMA = 0.6); 0.5 to 8 accepted. The ring's low-pass sigma."
+        ),
+        note="gs3b arm: 2 leaves dark rims around compacted glints on the scarab pronotum.",
+    ),
+    "STREHL_GLINT_LAYER_WEIGHT": Declared(
+        kind="control",
+        default="excess (band-0 energy above 1.25 x its expected noise, the injected model)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `excess` -> WEIGHT_EXCESS; "
+            "`snr` -> WEIGHT_SNR; `energy` -> WEIGHT_ENERGY (the first build); anything else "
+            "refused. cell_weights() on the host, gl_var / gl_cells (fold.wgsl) on the device."
+        ),
+        note=(
+            "gs3b: `energy` (raw energy, brightness-biased in noise) is the first build's; "
+            "`snr` draws the scarab's glints as defocused discs (fused glint pixels carry the "
+            "ratio squared in their variance and divide the in-focus frame's weight down)."
+        ),
+    ),
+    "STREHL_GLINT_LAYER_BRIGHT": Declared(
+        kind="control",
+        default="0 (no brightness test)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<f32>(BRIGHT_ENV) unwrap_or("
+            "BRIGHT = 0.0); 0 to 4 accepted. A fraction of the white level the election's "
+            "green must reach at a core."
+        ),
+        note="gs3b arm: at 0.8 of white it kept the scarab's pronotum glints out (median 0.09).",
+    ),
+    "STREHL_GLINT_LAYER_CONSERVE": Declared(
+        kind="control",
+        default="2 (the layer's box mean at most twice the election's)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<f32>(CONSERVE_ENV) unwrap_or("
+            "CONSERVE = 2.0); 0 (off) or 1 to 8 accepted. Read by layered()."
+        ),
+        note="gs3b: q = box(layer)/box(election) reads 1.0-2.0 at the scarab's glints, 17-30 at the review's ghosts.",
+    ),
+    "STREHL_GLINT_LAYER_CORE_TEST": Declared(
+        kind="control",
+        default="held (the larger green, the election holding at least half the core level)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `held` -> CoreTest::Held; "
+            "`election` -> Election; `either` -> Either (the first build); anything else "
+            "refused."
+        ),
+        note="gs3b arm; `either` lets a bright layer value qualify itself (the review's ghosts).",
+    ),
+    "STREHL_GLINT_LAYER_RESTORE": Declared(
+        kind="control",
+        default="on (the layer is restored and chroma-smoothed with the picture)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> restore; `off` -> "
+            "blended after the restoration, unrestored (the first build); anything else "
+            "refused. merge_cmd.rs passes layered() rows to optical_restore::restore()."
+        ),
+        note="gs3b arm; `off` undoes the restoration's gain inside the mask (review section 1.3).",
     ),
     "STREHL_GLINT_LAYER_DUMP": Declared(
         kind="diagnostic",
@@ -3670,8 +3751,9 @@ REGISTRY: dict[str, Declared] = {
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd/glint-layer.rs prepare(): a non-empty prefix writes <prefix>-mask.f32, "
-            "<prefix>-g.f32 (the layer's green) and <prefix>.json; output unchanged."
+            "merge_cmd/glint-layer.rs layered(): a non-empty prefix writes <prefix>-mask.f32, "
+            "<prefix>-g.f32 (the layer's green), -core.f32, -e.f32 (the election's green), "
+            "-body.f32 and <prefix>.json; output unchanged."
         ),
         note="Measurement hook of experiments/night-2026-12-07/gs3/gates.py.",
     ),
