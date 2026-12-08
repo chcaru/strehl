@@ -182,7 +182,7 @@ def release(pause=0):
                                                       time.strftime('%H:%M:%S')), flush=True)
         held_since = None
         if pause:
-            reserve_slot()
+            # This round has no slot reservation (locks/README.txt): the gap is simply left free.
             print('pausing %d min for other lanes' % (pause // 60), flush=True)
             time.sleep(pause)
         elif slot_ours():
