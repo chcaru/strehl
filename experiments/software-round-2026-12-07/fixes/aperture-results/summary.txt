@@ -1,0 +1,41 @@
+== placebo-f56-narrow: control 0.9998 +- 0.0008 (passed, 411 tiles); choice 560 (f/5.6: f/8 no better and twice the exposure)
+   choice under the old 5 % margin: 560
+   f 800: fine 1.0053 +- 0.0008, mid 1.0041 +- 0.0003, 411 tiles
+      rings 1.005 1.004 1.004 1.006 1.004 1.007
+== placebo-f8-narrow: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 800 (f/8: f/11 no better and twice the exposure)
+   choice under the old 5 % margin: 800
+   f 1100: fine 1.0047 +- 0.0006, mid 1.0050 +- 0.0004, 314 tiles
+      rings 1.005 1.005 1.005 1.005 1.004 1.004
+== placebo-f8-wide: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 560 (f/5.6: f/8 no better and twice the exposure)
+   choice under the old 5 % margin: 560
+   f 560: fine 1.0047 +- 0.0006, mid 1.0050 +- 0.0004, 314 tiles
+      rings 1.005 1.005 1.005 1.005 1.004 1.004
+== plant-0.3: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 800 (f/8: finest detail ×1.13 over f/11)
+   choice under the old 5 % margin: 800
+   f 1100: fine 0.8829 +- 0.0006, mid 0.9735 +- 0.0004, 314 tiles
+      rings 0.996 0.985 0.960 0.913 0.856 0.807
+      plant 0.996 0.985 0.956 0.907 0.852 0.807  (predicted)
+== plant-0.5: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 800 (f/8: finest detail ×1.40 over f/11)
+   choice under the old 5 % margin: 800
+   f 1100: fine 0.7149 +- 0.0012, mid 0.9289 +- 0.0011, 314 tiles
+      rings 0.988 0.960 0.893 0.777 0.650 0.553
+      plant 0.989 0.958 0.884 0.765 0.642 0.554  (predicted)
+== whole: control 0.9990 +- 0.0011 (passed, 300 tiles); choice 800 (f/8: finest detail ×1.28 over f/5.6)
+   choice under the old 5 % margin: 800
+   f 800: fine 1.2812 +- 0.0085, mid 1.0970 +- 0.0046, 300 tiles
+      rings 1.063 1.060 1.146 1.243 1.325 1.363
+== wideplant-0.18: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 560 (f/5.6: f/8 ×1.05, within the error and twice the exposure)
+   choice under the old 5 % margin: 560
+   f 560: fine 0.9557 +- 0.0002, mid 0.9904 +- 0.0002, 314 tiles
+      rings 0.998 0.995 0.985 0.968 0.945 0.926
+      plant 0.999 0.994 0.984 0.966 0.944 0.926  (predicted)
+== wideplant-0.24: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 560 (f/5.6: f/8 ×1.08, within the error and twice the exposure)
+   choice under the old 5 % margin: 800
+   f 560: fine 0.9229 +- 0.0004, mid 0.9830 +- 0.0003, 314 tiles
+      rings 0.997 0.991 0.974 0.943 0.905 0.872
+      plant 0.997 0.990 0.972 0.940 0.902 0.872  (predicted)
+== wideplant-0.3: control 1.0005 +- 0.0007 (passed, 314 tiles); choice 800 (f/8: finest detail ×1.13 over f/5.6)
+   choice under the old 5 % margin: 800
+   f 560: fine 0.8829 +- 0.0006, mid 0.9735 +- 0.0004, 314 tiles
+      rings 0.996 0.985 0.960 0.913 0.856 0.807
+      plant 0.996 0.985 0.956 0.907 0.852 0.807  (predicted)

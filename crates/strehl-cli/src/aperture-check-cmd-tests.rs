@@ -251,7 +251,7 @@ fn the_sharper_aperture_is_chosen_and_a_tie_goes_wide() {
     );
     // The clipped tile is never used.
     assert!(c.clean < c.lit);
-    // Wide open as good within 5 %: the wider (faster) aperture.
+    // Wide open as good within the tie margin: the wider (faster) aperture.
     let tie = arm(560, (1011.0, 16.0, 9), (0.97, 11.0, 0.9, 1.0));
     let c = analyse(800, &[reference.clone(), tie]).unwrap();
     assert_eq!(c.choice, 560, "{}", c.reason);
@@ -309,6 +309,106 @@ fn the_tie_rule_prefers_the_widest_within_the_margin() {
         ..c(560, 2.0, 0.0)
     };
     assert_eq!(choose(800, &[unmeasured]), 800);
+}
+
+/// Review 2026-12-07 section 4: both known biases favour the narrower
+/// aperture (lattice aliasing about 2 %, 128 px tiles about 5 %) and the
+/// bootstrap error understates the spread between regions, so a narrower
+/// aperture must beat a wider one by about 10 %, not 5 %. A wider aperture
+/// that reads a few per cent lower is chosen (the same detail within the
+/// biases, half the exposure).
+#[test]
+fn a_narrower_aperture_must_beat_the_wider_by_ten_percent() {
+    let c = |f, fine, err| Compared {
+        f_number: f,
+        fine,
+        fine_error: err,
+        measured: true,
+        ..Default::default()
+    };
+    // f/11 8 % over f/8 on a tight error: inside the biases, f/8 kept.
+    assert_eq!(choose(800, &[c(1100, 1.08, 0.005)]), 800);
+    // 13 % over: f/11.
+    assert_eq!(choose(800, &[c(1100, 1.13, 0.005)]), 1100);
+    // f/8 7 % over f/5.6 (f/5.6 at 0.935): f/5.6, the wider.
+    assert_eq!(choose(800, &[c(560, 0.935, 0.005)]), 560);
+    // The reason says no better rather than finer for an 8 % reading.
+    let control = Control {
+        tiles: 40,
+        fine: 1.0,
+        fine_error: 0.01,
+        passed: true,
+    };
+    let eight = Compared {
+        tiles: 30,
+        ..c(1100, 1.08, 0.005)
+    };
+    assert_eq!(
+        reason(800, 800, &[eight], &control),
+        "f/8: f/11 \u{d7}1.08, within the error and twice the exposure"
+    );
+}
+
+/// The planted control's blur (`--plant-blur`): the discrete Gaussian of
+/// sigma s passes a sinusoid of f cycles a sample at exactly
+/// exp(-s^2 (1 - cos 2 pi f)), small sigmas included (a sampled Gaussian
+/// of sigma 0.15 passed everything: the first planted runs read 1.000),
+/// and a flat plane unchanged (the edges mirrored).
+#[test]
+fn the_planted_blur_has_its_gaussian_transfer() {
+    let (w, h) = (256usize, 64usize);
+    for (s, f) in [(0.15f64, 0.35f64), (0.5, 0.35), (0.5, 0.1), (1.5, 0.1)] {
+        let wave = |x: usize| (2.0 * std::f64::consts::PI * f * x as f64).sin();
+        let mut p: Vec<f32> = (0..w * h)
+            .map(|i| (100.0 + 10.0 * wave(i % w)) as f32)
+            .collect();
+        gaussian_blur(&mut p, w, h, s);
+        // The amplitude in the middle rows and columns, against the sinusoid.
+        let (mut num, mut den) = (0.0, 0.0);
+        for y in 16..48 {
+            for x in 32..224 {
+                num += (f64::from(p[y * w + x]) - 100.0) * wave(x);
+                den += 10.0 * wave(x) * wave(x);
+            }
+        }
+        let expected = (-s * s * (1.0 - (2.0 * std::f64::consts::PI * f).cos())).exp();
+        assert!(
+            (num / den - expected).abs() < 2e-3,
+            "sigma {s}, f {f}: {} against {expected}",
+            num / den
+        );
+    }
+    let mut flat = vec![7.0f32; w * h];
+    gaussian_blur(&mut flat, w, h, 2.0);
+    assert!(flat.iter().all(|v| (v - 7.0).abs() < 1e-4));
+}
+
+/// The readings recorded on 2026-12-07 keep f/8 under the wider margin
+/// (experiments/decisions-2026-12-07/aperture.md): the whole butterfly
+/// stacks (f/8 over f/5.6 x1.281 +- 0.009), the rig's dense sweeps and the
+/// calibration pass's compare.
+#[test]
+fn the_recorded_readings_keep_f8() {
+    let c = |f, fine, err| Compared {
+        f_number: f,
+        fine,
+        fine_error: err,
+        measured: true,
+        ..Default::default()
+    };
+    assert_eq!(choose(560, &[c(800, 1.281, 0.009)]), 800);
+    assert_eq!(
+        choose(800, &[c(560, 0.728, 0.011), c(1100, 1.008, 0.012)]),
+        800
+    );
+    assert_eq!(
+        choose(800, &[c(560, 0.747, 0.016), c(1100, 1.012, 0.010)]),
+        800
+    );
+    assert_eq!(
+        choose(800, &[c(560, 0.826, 0.011), c(1100, 0.940, 0.004)]),
+        800
+    );
 }
 
 #[test]

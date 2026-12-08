@@ -29,8 +29,10 @@
 //!
 //! The choice: each arm's fine-detail amplitude (0.10 to 0.25 cycles/px)
 //! over the reference's, with a bootstrap error over tiles. The best is the
-//! largest; any aperture within max(2 sigma, 5 %) of it ties, and of tied
-//! apertures the widest is chosen (shorter exposure, the same detail).
+//! largest; any aperture within max(2 sigma, 10 %) of it ties, and of tied
+//! apertures the widest is chosen (shorter exposure, the same detail): a
+//! narrower aperture must beat the wider by about 10 %, the size of the
+//! biases that favour it ([`TIE_SHARE`]).
 //!
 //! Read-only over the runs.
 
@@ -62,6 +64,18 @@ pub struct ApertureCheckArgs {
     /// a stack as a short sweep.
     #[arg(long = "stride")]
     pub strides: Vec<String>,
+    /// Only an arm's frames of this capture tier (`base`, or a highlight
+    /// tier's name as the journal records it): `<f-number value>=<tier>`.
+    /// A control: one aperture's base frames against its highlight frames
+    /// (another key for the same folder) is a two-shutter placebo.
+    #[arg(long = "tier", hide = true)]
+    pub tiers: Vec<String>,
+    /// Blur an arm's two green lattices by a Gaussian of this sigma, in
+    /// lattice samples, before they are measured: `<f-number value>=<sigma>`.
+    /// A planted control on real frames (review 2026-12-07 section 4): the
+    /// loss read must follow the plant, and a blurred narrower arm must lose.
+    #[arg(long = "plant-blur", hide = true)]
+    pub plant_blurs: Vec<String>,
     /// Write the JSON here.
     #[arg(long, visible_alias = "out")]
     pub json: Option<PathBuf>,
@@ -92,8 +106,15 @@ const S_MAX: f64 = 80.0;
 const S_STEP: f64 = 2.0;
 /// Fewer tiles than this: the arm cannot be judged.
 pub const MIN_TILES: usize = 12;
-/// A tie: within this share or two bootstrap errors of the best.
-pub const TIE_SHARE: f64 = 0.05;
+/// A tie: within this share or two bootstrap errors of the best, so a
+/// narrower aperture is chosen only when it beats every wider one by about
+/// 10 %. Review 2026-12-07 section 4: both known biases favour the narrower
+/// aperture (lattice aliasing about 2 %, 128 px tiles about 5 % against 32
+/// px) and the bootstrap error understates the spread between regions (the
+/// rig's f/11 against f/8 read 1.008, 1.012 and 0.940 on three tile sets,
+/// half the range 3.6 %): 7 % of bias and 3 % of spread. 5 % until then.
+/// The butterfly's f/8 over f/5.6 (x1.21 to x1.37) is far outside it.
+pub const TIE_SHARE: f64 = 0.10;
 const TIE_SIGMAS: f64 = 2.0;
 /// The control passes within this share or three of its errors of 1.
 const CONTROL_SHARE: f64 = 0.05;
@@ -286,6 +307,74 @@ pub fn grid(active_width: usize, active_height: usize, reserve: (usize, usize)) 
     )
 }
 
+/// The discrete Gaussian of variance `t` (Lindeberg): `exp(-t) I_n(t)`
+/// for n in -r..=r. Its transfer along an axis is exactly
+/// `exp(-t (1 - cos 2 pi f))` at f cycles a sample, at any `t`, where a
+/// sampled continuous Gaussian is near a delta below a sample's width.
+pub fn discrete_gaussian(t: f64) -> Vec<f64> {
+    let r = (4.0 * t.sqrt()).ceil() as usize + 2;
+    let bessel = |n: usize| -> f64 {
+        // I_n(t) by its series, with exp(-t) taken in at each term.
+        let half = t / 2.0;
+        let mut term = (-t).exp();
+        for j in 1..=n {
+            term *= half / j as f64;
+        }
+        let mut sum = 0.0;
+        for k in 0..200 {
+            sum += term;
+            term *= half * half / ((k + 1) as f64 * (k + 1 + n) as f64);
+            if term < 1e-18 * sum {
+                break;
+            }
+        }
+        sum
+    };
+    let half: Vec<f64> = (0..=r).map(bessel).collect();
+    let k: Vec<f64> = (0..=2 * r).map(|i| half[i.abs_diff(r)]).collect();
+    let sum: f64 = k.iter().sum();
+    k.into_iter().map(|v| v / sum).collect()
+}
+
+/// A separable discrete Gaussian of `sigma` samples ([`discrete_gaussian`]
+/// of variance sigma^2) over the `w` x `h` plane `p`, in place, mirrored at
+/// the edges (`--plant-blur`).
+pub fn gaussian_blur(p: &mut [f32], w: usize, h: usize, sigma: f64) {
+    let k: Vec<f32> = discrete_gaussian(sigma * sigma)
+        .into_iter()
+        .map(|v| v as f32)
+        .collect();
+    let r = (k.len() / 2) as isize;
+    let mirror = |i: isize, n: usize| -> usize {
+        let n = n as isize;
+        let mut i = i;
+        while i < 0 || i >= n {
+            i = if i < 0 { -i - 1 } else { 2 * n - i - 1 };
+        }
+        i as usize
+    };
+    p.par_chunks_mut(w).for_each(|row| {
+        let src = row.to_vec();
+        for (x, v) in row.iter_mut().enumerate() {
+            *v = k
+                .iter()
+                .enumerate()
+                .map(|(j, kv)| kv * src[mirror(x as isize + j as isize - r, w)])
+                .sum();
+        }
+    });
+    let src = p.to_vec();
+    p.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+        for (x, v) in row.iter_mut().enumerate() {
+            *v = k
+                .iter()
+                .enumerate()
+                .map(|(j, kv)| kv * src[mirror(y as isize + j as isize - r, h) * w + x])
+                .sum();
+        }
+    });
+}
+
 /// The two green lattices of the active area (RGGB from the active origin:
 /// a at (x 1, y 0), b at (x 0, y 1), so b sits (+0.5, -0.5) lattice samples
 /// from a), tiled from `start` (dy, dx, even) over a grid that leaves
@@ -296,12 +385,30 @@ fn frame_powers(
     spec: &Spectrum,
     start: (usize, usize),
     reserve: (usize, usize),
+    blur: f64,
 ) -> FramePowers {
     let (ax, ay) = (f.active.x + start.1, f.active.y + start.0);
     let (cols, rows) = grid(f.active.width, f.active.height, reserve);
     let black = f.levels.black;
     let clip = CLIP_SHARE * (f.levels.white - black);
     let n = TILE;
+    // The planted control's blurred lattices, whole (so tiles see the blur
+    // their neighbours spread into them, as an optical one does).
+    let blurred = (blur > 0.0).then(|| {
+        let (w, h) = (cols * n, rows * n);
+        let plane = |dx: usize, dy: usize| {
+            let mut p = vec![0f32; w * h];
+            p.par_chunks_mut(w).enumerate().for_each(|(ly, row)| {
+                let r = &f.data[(ay + 2 * ly + dy) * f.stride + ax..];
+                for (lx, v) in row.iter_mut().enumerate() {
+                    *v = f32::from(r[2 * lx + dx]) - black;
+                }
+            });
+            gaussian_blur(&mut p, w, h, blur);
+            p
+        };
+        (plane(1, 0), plane(0, 1), w)
+    });
     let tiles: Vec<([f64; RINGS], f64, bool)> = (0..cols * rows)
         .into_par_iter()
         .map(|t| {
@@ -317,9 +424,12 @@ fn frame_powers(
                     let lx = tx * n + i;
                     let va = f32::from(ra[2 * lx + 1]) - black;
                     let vb = f32::from(rb[2 * lx]) - black;
+                    // The clip mask is the captured frame's, blurred or not.
                     clipped |= va >= clip || vb >= clip;
-                    a[j * n + i] = va;
-                    b[j * n + i] = vb;
+                    (a[j * n + i], b[j * n + i]) = match &blurred {
+                        Some((pa, pb, w)) => (pa[ly * w + lx], pb[ly * w + lx]),
+                        None => (va, vb),
+                    };
                 }
             }
             let (cross, level) = spec.tile(&a, &b);
@@ -379,16 +489,34 @@ pub fn arm_shots(all: &[Shot], window: Option<(f64, f64)>) -> Vec<Shot> {
     by_focus.into_values().cloned().collect()
 }
 
-fn read_arm(
-    f_number: u64,
-    dir: &Path,
+/// How one arm is read: its window, stride, start, tier and planted blur.
+#[derive(Clone, Debug, Default)]
+struct ArmRead<'a> {
     window: Option<(f64, f64)>,
     stride: usize,
     start: (usize, usize),
+    tier: Option<&'a str>,
+    blur: f64,
+}
+
+fn read_arm(
+    f_number: u64,
+    dir: &Path,
+    how: &ArmRead<'_>,
     reserve: (usize, usize),
     pool: &rayon::ThreadPool,
 ) -> Result<Arm> {
-    let (all, _) = shots(dir)?;
+    let ArmRead {
+        window,
+        stride,
+        start,
+        tier,
+        blur,
+    } = *how;
+    let (mut all, _) = shots(dir)?;
+    if let Some(tier) = tier {
+        all.retain(|s| s.tier == tier);
+    }
     let chosen: Vec<Shot> = arm_shots(&all, window)
         .into_iter()
         .step_by(stride.max(1))
@@ -415,7 +543,14 @@ fn read_arm(
                 .collect()
         });
         for (s, f) in chunk.iter().zip(decoded) {
-            frames.push(frame_powers(&f?, s.focus as f64, &spec, start, reserve));
+            frames.push(frame_powers(
+                &f?,
+                s.focus as f64,
+                &spec,
+                start,
+                reserve,
+                blur,
+            ));
         }
     }
     frames.sort_by(|a, b| a.focus.total_cmp(&b.focus));
@@ -991,6 +1126,28 @@ pub fn run(args: &ApertureCheckArgs) -> Result<()> {
             Ok((f.trim().parse()?, k.trim().parse()?))
         })
         .collect::<Result<Vec<_>>>()?;
+    let keyed = |list: &[String], what: &str| -> Result<Vec<(u64, String)>> {
+        list.iter()
+            .map(|w| {
+                let (f, v) = w
+                    .split_once('=')
+                    .with_context(|| format!("a {what} is <f-number value>=<value>"))?;
+                Ok((f.trim().parse()?, v.trim().to_string()))
+            })
+            .collect()
+    };
+    let tiers = keyed(&args.tiers, "tier")?;
+    let blurs = keyed(&args.plant_blurs, "planted blur")?
+        .into_iter()
+        .map(|(f, s)| {
+            let sigma: f64 = s.parse().context("a planted blur's sigma")?;
+            ensure!(
+                sigma.is_finite() && (0.0..=4.0).contains(&sigma),
+                "a planted blur is 0 to 4 lattice samples"
+            );
+            Ok((f, sigma))
+        })
+        .collect::<Result<Vec<_>>>()?;
     let arms = args
         .arms
         .iter()
@@ -1013,7 +1170,20 @@ pub fn run(args: &ApertureCheckArgs) -> Result<()> {
             .iter()
             .find(|(sf, _)| sf == f)
             .map_or(1, |(_, k)| *k);
-        read.push(read_arm(*f, dir, window, stride, start, reserve, &pool)?);
+        let how = ArmRead {
+            window,
+            stride,
+            start,
+            tier: tiers
+                .iter()
+                .find(|(tf, _)| tf == f)
+                .map(|(_, t)| t.as_str()),
+            blur: blurs
+                .iter()
+                .find(|(bf, _)| bf == f)
+                .map_or(0.0, |(_, s)| *s),
+        };
+        read.push(read_arm(*f, dir, &how, reserve, &pool)?);
     }
     let mut check = analyse(args.reference, &read)?;
     check.seconds = started.elapsed().as_secs_f64();

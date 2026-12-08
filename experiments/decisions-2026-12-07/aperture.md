@@ -65,6 +65,29 @@ So f/8 is right everywhere measured, and the one plausible exception (high magni
 exactly where nothing has been measured. A check at the subject's own magnification is worth its
 18 frames.
 
+**Correction (2026-12-07, fixes lane; the paragraphs above are left as written).** The physics
+paragraph does not predict this estimator's readings, and its own rig data show it. With N_eff
+13.1, 18.7 and 25.7 at f/5.6, f/8 and f/11, diffraction alone gives f/11 / f/8 = 0.55 at 0.175
+cycles/px (DERIVED, recomputed). The check read 1.008 +- 0.012 and 1.012 +- 0.010 on the rig's
+dense sweeps, the same as the f/8 repeat (1.009), and 0.940 +- 0.004 in the calibration pass
+(section 6). Survey 2's scarab finest ring read 0.947, against 0.26 from the same model. For
+diffraction alone to give 0.94 at 0.175 cycles/px, f/8's N_eff would have to be about 4.3. At
+about life size it cannot be below about 16 (N (1 + m)), so diffraction at the stated N_eff is not
+what limits the band this check measures (DERIVED, `experiments/software-round-2026-12-07/fixes/neff.py`).
+Possible causes are the measured N_eff (13.1 may not hold at these lens positions), focus sampling
+(a tile's best plane falls between planes 8 units apart, which costs the shallower aperture more)
+and the two biases that favour the narrower aperture (aliasing about 2 %, 128 px tiles about 5 %).
+None is separated here (UNVERIFIED). Three statements above rest on the model and are withdrawn as
+derivations:
+- "diffraction alone would favour f/5.6 by 1.4x", and so "aberrations cost at least 1.8x";
+- "f/11 costs 0.55x" and "f/8 to f/11 falling as diffraction predicts";
+- the magnification argument's numbers (N_eff near 36 at 2.83x; cutoff 0.19 cycles/px). Whether f/8
+  loses at high magnification remains an open, unmeasured question, as it was.
+
+f/8 stays the default on the measurements alone. The check now requires a narrower aperture to beat
+a wider one by about 10 % rather than 5 %, so the biases cannot choose it
+(`experiments/software-round-2026-12-07/fixes.md`, item 2).
+
 **Data: the butterfly** (`D:\StrehlCaptures\stack-1796590004308-2293` at f/5.6, 0.5 s, and
 `stack-1796648455445-2293` at f/8, 1 s; 99 planes 8 apart each; f/8 registered (6, 10) px over by
 `powers.py offset`, even crop).
