@@ -381,13 +381,12 @@ fn row_posterior(pts: &[(f64, [f64; 2], f64)], h: f64) -> RowTerm {
         for v in &mut m[c] {
             *v /= d;
         }
-        for r in 0..n {
-            if r != c {
-                let f = m[r][c];
-                if f != 0.0 {
-                    for j in c..n + 2 {
-                        m[r][j] -= f * m[c][j];
-                    }
+        let pivot = m[c].clone();
+        for (r, row) in m.iter_mut().enumerate() {
+            let f = row[c];
+            if r != c && f != 0.0 {
+                for (v, p) in row[c..].iter_mut().zip(&pivot[c..]) {
+                    *v -= f * p;
                 }
             }
         }
@@ -1255,18 +1254,6 @@ fn check(
                         }
                     }
                 }
-                // A stencil under the prior can lean on samples further out
-                // than any under weight 1 (a near member refused leaves the
-                // far ones): its sites keep clear of the edge by its own
-                // reach. Where none does (every group the default met before
-                // A23's rebuilt passing highlight groups) this is the reach
-                // above, and nothing changes.
-                let reach = under
-                    .iter()
-                    .flatten()
-                    .flat_map(|s| s.iter().flat_map(|s| s.taps.iter()))
-                    .map(|t| t.dx.abs().max(t.dy.abs()) + 1)
-                    .fold(reach, isize::max);
                 let q0 = (y_lo + sk.shift[1]).ceil() as isize;
                 let q1 = (y_hi + sk.shift[1]).ceil() as isize;
                 for qy in q0..q1 {
@@ -1315,7 +1302,22 @@ fn check(
                         };
                         // Green photosites: (odd, even) or (even, odd).
                         let s = &st[if x_a.rem_euclid(2) == 1 { 0 } else { 1 }];
-                        if !s.taps.is_empty() {
+                        // A stencil under the prior can lean on samples further
+                        // out than any under weight 1 (a near member refused
+                        // leaves the far ones), past the reach the sites keep
+                        // from the edge: a run whose taps would fall outside
+                        // the copy is not checked. Every run the reach alone
+                        // kept inside is checked exactly as before, so a render
+                        // that never met such a run is unchanged (survey A23's
+                        // rebuilt passing highlight groups met one).
+                        let inside = s.taps.iter().all(|t| {
+                            let (ty, tx) = (qy + t.dy, x_a + t.dx);
+                            ty >= 0
+                                && tx >= 0
+                                && ty as usize * snap.w2 + (tx as usize >> 1) + n
+                                    <= snap.g[t.k].len()
+                        });
+                        if !s.taps.is_empty() && inside {
                             let mut est = [0f32; ROBUST_TILE / 2 + 1];
                             let mut clipped = [false; ROBUST_TILE / 2 + 1];
                             let (est, clipped) = (&mut est[..n], &mut clipped[..n]);

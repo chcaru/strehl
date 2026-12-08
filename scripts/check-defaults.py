@@ -3455,10 +3455,11 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "Survey A23/A24 (experiments/software-round-2026-12-07/a23.md). The row term places "
-            "short members better at held-out glints (0.13-0.24 px removed at 1/200-1/20 s, "
-            "placebo worse on every member) but the glint-core image metrics did not improve "
-            "against the same assembly by translation (chroma high-pass ratio 1.00), while the "
-            "reversed term was seen (+5 to +11 %). Off by default: no image gain to pay for. "
+            "short members better at held-out glints (0.13-0.21 px removed at 1/200-1/20 s, "
+            "the reversed term worse on every member) but the glint-core image metrics barely "
+            "moved against the same assembly by translation (chroma high-pass ratio 1.00 on both "
+            "butterflies, 0.953 on the green-and-gold scarab's brightest 37 tiles only), while "
+            "the reversed term was seen (+2 to +18 %). Off by default: no image gain to pay for. "
             "`rows`, `translation` and `negate` rebuild every highlight group and are comparison "
             "arms only."
         ),
