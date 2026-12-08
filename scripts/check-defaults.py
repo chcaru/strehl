@@ -3459,7 +3459,9 @@ REGISTRY: dict[str, Declared] = {
             "the reversed term worse on every member) but the glint-core image metrics barely "
             "moved against the same assembly by translation (chroma high-pass ratio 1.00 on both "
             "butterflies, 0.953 on the green-and-gold scarab's brightest 37 tiles only), while "
-            "the reversed term was seen (+2 to +18 %). Off by default: no image gain to pay for. "
+            "the reversed term was seen (+2 to +18 %). `refused` costs +35 % wall time "
+            "(butterfly f/5.6, GPU fold, 42.7 -> 58.1 s median). Off by default: no image gain "
+            "to pay for and over the cost bound. "
             "`rows`, `translation` and `negate` rebuild every highlight group and are comparison "
             "arms only."
         ),

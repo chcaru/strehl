@@ -25,6 +25,11 @@ try {
     $b = [System.Text.Encoding]::UTF8.GetBytes("a23 $(Get-Date -Format s) rule-51 timing, at most 30 min`n")
     $f.Write($b, 0, $b.Length); $f.Close()
 } catch { Write-Output 'host-quiet.lock taken meanwhile'; exit 4 }
+# A slot the root reserved for this lane is used now.
+if ((Get-Content "$locks\next-slot.txt" -ErrorAction SilentlyContinue) -match 'a23') {
+    Remove-Item -Force "$locks\next-slot.txt"
+}
+Write-Output "host-quiet.lock taken $(Get-Date -Format s)"
 try {
     $start = Get-Date
     $runs = @(
