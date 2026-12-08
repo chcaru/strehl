@@ -1,0 +1,31 @@
+tiles 3670 white 0.72267
+
+core: 271 tiles, 165828 px; off E_exp/E_tot = 0.782 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                0.9287  1.1139  0.4050   [1.0580, 1.1719]  [0.8759, 0.9832]
+  split4            0.9295  1.1108  0.4167   [1.0544, 1.1702]  [0.8760, 0.9853]
+
+ring: 3670 tiles, 5276400 px; off E_exp/E_tot = 0.923 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                0.9818  1.0016  0.9087   [0.9969, 1.0063]  [0.9750, 0.9875]
+  split4            0.9821  0.9999  0.9055   [0.9931, 1.0059]  [0.9750, 0.9879]
+
+ring_edge: 1 tiles, 582 px; off E_exp/E_tot = 0.780 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                0.9154  1.1238  0.4653   [1.1238, 1.1238]  [0.9154, 0.9154]
+  split4            0.9104  1.1172  0.4641   [1.1172, 1.1172]  [0.9104, 0.9104]
+
+ring_clear: 3669 tiles, 5238237 px; off E_exp/E_tot = 0.931 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                0.9823  0.9894  0.9125   [0.9767, 0.9982]  [0.9755, 0.9881]
+  split4            0.9829  0.9894  0.9127   [0.9766, 0.9984]  [0.9760, 0.9890]
+
+core_edge: 1 tiles, 613 px; off E_exp/E_tot = 0.727 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                1.6284  2.0800  0.1733   [2.0800, 2.0800]  [1.6284, 1.6284]
+  split4            1.6919  2.1421  0.2044   [2.1421, 2.1421]  [1.6919, 1.6919]
+
+core_other: 221 tiles, 131518 px; off E_exp/E_tot = 0.802 (the frame-explained share)
+  arm                  tot     exp     res   exp 90% CI        tot 90% CI
+  on                0.8272  0.9415  0.4373   [0.8795, 0.9988]  [0.7741, 0.8826]
+  split4            0.8299  0.9422  0.4494   [0.8784, 1.0018]  [0.7749, 0.8864]

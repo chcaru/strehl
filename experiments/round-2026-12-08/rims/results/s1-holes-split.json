@@ -1,0 +1,39 @@
+{
+ "white": 1.31467,
+ "core_all": {
+  "px": 1855252,
+  "off_energy_share": 1.0,
+  "on": 1.0886,
+  "on_part_of_class_change": 0.0886
+ },
+ "core_near": {
+  "px": 10778,
+  "off_energy_share": 0.0205,
+  "on": 0.2609,
+  "on_part_of_class_change": -0.0152
+ },
+ "core_rest": {
+  "px": 1844474,
+  "off_energy_share": 0.9795,
+  "on": 1.1059,
+  "on_part_of_class_change": 0.1037
+ },
+ "ring_all": {
+  "px": 7922688,
+  "off_energy_share": 1.0,
+  "on": 0.9691,
+  "on_part_of_class_change": -0.0309
+ },
+ "ring_near": {
+  "px": 2130,
+  "off_energy_share": 0.004,
+  "on": 0.7145,
+  "on_part_of_class_change": -0.0011
+ },
+ "ring_rest": {
+  "px": 7920558,
+  "off_energy_share": 0.996,
+  "on": 0.9701,
+  "on_part_of_class_change": -0.0298
+ }
+}
