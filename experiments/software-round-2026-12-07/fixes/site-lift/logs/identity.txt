@@ -1,0 +1,39 @@
+id-site-on-hull exit 0 7.5 s
+id-site-off-hull exit 0 6.1 s
+id-site-on-free exit 0 10.2 s
+id-site-off-free exit 0 8.6 s
+id-pair-on-free exit 0 9.4 s
+id-pair-off-free exit 0 4.9 s
+all-site-on-free exit 0 82.0 s
+all-site-off-free exit 0 39.3 s
+== id-site-on-hull vs id-site-off-hull
+a C:\strehl-scratch\sw\fixes\site-lift\out\id-site-on-hull\master.tiff (6336, 9504, 3) float32 48C59EADAE9B6F920869EBFC4C37604CA832A3A0FD70E93131102F329212628A
+b C:\strehl-scratch\sw\fixes\site-lift\out\id-site-off-hull\master.tiff (6336, 9504, 3) float32 48C59EADAE9B6F920869EBFC4C37604CA832A3A0FD70E93131102F329212628A
+differing samples 0 of 180652032 (0.0000 %)
+== id-site-on-free vs id-site-off-free
+a C:\strehl-scratch\sw\fixes\site-lift\out\id-site-on-free\master.tiff (6336, 9504, 3) float32 D11C25393A60836AB6F1331D5D527E2E4D95652E13D492D1F371CA34C17A6926
+b C:\strehl-scratch\sw\fixes\site-lift\out\id-site-off-free\master.tiff (6336, 9504, 3) float32 2104DBC37DDC809E28167760EFEC44AC757F0947389370BEEE63DE85F34D027D
+differing samples 64523200 of 180652032 (35.7168 %)
+max |a-b| 1.90735e-06 at (2492, 7228, 1) (a 8.9321, b 8.93211); mean over differing 2.05e-09
+max ulps 4194304.0; samples over 4 ulps 17322751
+  channel 0: differing 25224068, max 1.90735e-06
+  channel 1: differing 20703555, max 1.90735e-06
+  channel 2: differing 18595577, max 1.19209e-06
+== id-pair-on-free vs id-pair-off-free
+a C:\strehl-scratch\sw\fixes\site-lift\out\id-pair-on-free\master.tiff (6336, 9504, 3) float32 0DECFE6E418E45A2B2480F97B624DB31B5897E557D6E16E3822190478689ADB2
+b C:\strehl-scratch\sw\fixes\site-lift\out\id-pair-off-free\master.tiff (6336, 9504, 3) float32 5465528FB4D2DAA84640F083275699D55C10EA37CD5EBC1C55E7744BEE8CECEE
+differing samples 37418921 of 180652032 (20.7133 %)
+max |a-b| 0.000146057 at (1746, 5094, 0) (a 0.05288, b 0.0530261); mean over differing 1.917e-09
+max ulps 4194304.0; samples over 4 ulps 11640983
+  channel 0: differing 12275254, max 0.000146057
+  channel 1: differing 13943897, max 3.60049e-05
+  channel 2: differing 11199770, max 0.000102291
+== all-site-on-free vs all-site-off-free
+a C:\strehl-scratch\sw\fixes\site-lift\out\all-site-on-free\master.tiff (6336, 9504, 3) float32 EA7F2F4DDE4FCDD655446D091A192608DD23F7432B04D91CBEC2EA454E7D405E
+b C:\strehl-scratch\sw\fixes\site-lift\out\all-site-off-free\master.tiff (6336, 9504, 3) float32 7748690D035EB888E989BB08F0E6345457293902EE729B384D526D45ADFD6B67
+differing samples 176251877 of 180652032 (97.5643 %)
+max |a-b| 1.61078 at (2754, 6301, 1) (a 7.43792, b 9.0487); mean over differing 0.0009672
+max ulps 33529819.0; samples over 4 ulps 175874195
+  channel 0: differing 58760142, max 1.59331
+  channel 1: differing 58754606, max 1.61078
+  channel 2: differing 58737129, max 1.35908

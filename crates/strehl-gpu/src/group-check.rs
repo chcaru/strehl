@@ -147,19 +147,104 @@ struct Slot {
     stage: Option<wgpu::Buffer>,
     /// The last copy out of `stage`, after which it is re-mapped.
     stage_copy: Option<wgpu::SubmissionIndex>,
-    stage_mapped: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    stage_mapped: std::sync::Arc<std::sync::atomic::AtomicU8>,
 }
 
 struct Pool {
     free: Vec<Slot>,
     made: usize,
+    /// When a slot was last given back.
+    last_given: Option<std::time::Instant>,
+    /// Whether the thread that lets idle slots go is running.
+    reaper: bool,
 }
 
 static POOL: Mutex<Pool> = Mutex::new(Pool {
     free: Vec::new(),
     made: 0,
+    last_given: None,
+    reaper: false,
 });
 static FREED: Condvar = Condvar::new();
+/// Milliseconds without a check after which the slots are let go. Review
+/// 2026-12-07 section 3: the two slots (about 1.1 GB each at 61 MP) were
+/// held for the rest of the process. A render lets them go when its checks
+/// end ([`release_slots`]); this bounds every other holder. Not shorter: a
+/// render's preview and main pass check groups up to about 18 s apart
+/// (MEASURED, butterfly, verifying, a busy host), and a slot built again
+/// costs its allocation (though no number: every buffer is written before
+/// it is read).
+static IDLE_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(60_000);
+
+/// A mapping's outcome as its callback reports it.
+const PENDING: u8 = 0;
+const MAPPED: u8 = 1;
+const FAILED: u8 = 2;
+
+/// The outcome of a mapping whose submission has been waited for. The
+/// mapping is then done, but its callback may still be running on another
+/// thread whose poll took it (two slots poll one device): wait for it,
+/// polling, at most two seconds. MEASURED on the butterfly before this
+/// wait: a read-back found its callback not yet run, and the stack went to
+/// the CPU after 87 of 199 groups.
+fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    loop {
+        let s = state.load(std::sync::atomic::Ordering::Acquire);
+        if s != PENDING || std::time::Instant::now() >= deadline {
+            return s;
+        }
+        let _ = device.poll(wgpu::PollType::Poll);
+        std::thread::sleep(std::time::Duration::from_micros(100));
+    }
+}
+
+/// A device fault a test injects ([`with_fault`]).
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fault {
+    None,
+    /// The read-back buffer's mapping reports failure (a lost device).
+    ReadBack,
+    /// The upload buffer's re-mapping after its copy reports failure.
+    UploadRemap,
+}
+
+thread_local! {
+    static FAULT: std::cell::Cell<Fault> = const { std::cell::Cell::new(Fault::None) };
+}
+
+/// Run `f` with `fault` injected into this thread's device group checks.
+#[doc(hidden)]
+pub fn with_fault<R>(fault: Fault, f: impl FnOnce() -> R) -> R {
+    FAULT.with(|c| c.set(fault));
+    let r = f();
+    FAULT.with(|c| c.set(Fault::None));
+    r
+}
+
+/// Slots made and not yet let go (each up to about 1.1 GB at 61 MP).
+#[doc(hidden)]
+pub fn slots_held() -> usize {
+    POOL.lock().unwrap_or_else(|e| e.into_inner()).made
+}
+
+/// The idle time after which the slots are let go (60 s unless set).
+#[doc(hidden)]
+pub fn set_idle_release(idle: std::time::Duration) {
+    IDLE_MS.store(
+        u64::try_from(idle.as_millis()).unwrap_or(u64::MAX),
+        std::sync::atomic::Ordering::Relaxed,
+    );
+}
+
+/// Destroy the process's shared device, as a driver reset leaves it.
+#[doc(hidden)]
+pub fn lose_device_for_test() {
+    if let Ok(ctx) = context::shared() {
+        ctx.device.destroy();
+    }
+}
 
 fn take_slot() -> Slot {
     let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
@@ -176,11 +261,88 @@ fn take_slot() -> Slot {
 }
 
 fn give_slot(slot: Slot) {
-    POOL.lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .free
-        .push(slot);
+    let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
+    pool.free.push(slot);
+    pool.last_given = Some(std::time::Instant::now());
+    if !pool.reaper {
+        let spawned = std::thread::Builder::new()
+            .name("strehl-group-check-release".into())
+            .spawn(release_idle_slots);
+        pool.reaper = spawned.is_ok();
+    }
+    drop(pool);
     FREED.notify_one();
+}
+
+/// Let go every slot no check holds now: for a render whose group checks
+/// have ended. A later check builds its slot again. The number let go.
+pub fn release_slots() -> usize {
+    let t = std::time::Instant::now();
+    let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
+    let slots = take_free(&mut pool);
+    drop(pool);
+    let n = let_go(slots);
+    if n > 0 && std::env::var_os(PROFILE_ENV).is_some() {
+        eprintln!(
+            "group check device: {n} slot(s) let go in {:.2} ms, the render's checks ended",
+            t.elapsed().as_secs_f64() * 1e3
+        );
+    }
+    n
+}
+
+/// The pool's free slots, no longer counted as made.
+fn take_free(pool: &mut Pool) -> Vec<Slot> {
+    let slots = std::mem::take(&mut pool.free);
+    pool.made -= slots.len();
+    slots
+}
+
+/// Drop `slots` (outside the pool's lock); the device frees them at its next
+/// maintenance, asked for here. The number dropped.
+fn let_go(slots: Vec<Slot>) -> usize {
+    let n = slots.len();
+    drop(slots);
+    if n > 0
+        && let Ok(ctx) = context::shared()
+    {
+        let _ = ctx.device.poll(wgpu::PollType::Poll);
+    }
+    n
+}
+
+/// Let every slot go once all are free and none has been given back for
+/// the idle time; then end (the next slot given back starts it again).
+fn release_idle_slots() {
+    loop {
+        let idle =
+            std::time::Duration::from_millis(IDLE_MS.load(std::sync::atomic::Ordering::Relaxed));
+        let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
+        let since = pool.last_given.map_or(idle, |t| t.elapsed());
+        if pool.made == 0 {
+            pool.reaper = false;
+            return;
+        }
+        if pool.free.len() == pool.made && since >= idle {
+            let slots = take_free(&mut pool);
+            pool.reaper = false;
+            drop(pool);
+            let n = let_go(slots);
+            if std::env::var_os(PROFILE_ENV).is_some() {
+                eprintln!(
+                    "group check device: {n} idle slot(s) let go after {:.1} s",
+                    since.as_secs_f64()
+                );
+            }
+            return;
+        }
+        drop(pool);
+        // At most a second at a time, so a changed idle time takes effect.
+        std::thread::sleep(idle.saturating_sub(since).clamp(
+            std::time::Duration::from_millis(50),
+            std::time::Duration::from_secs(1),
+        ));
+    }
 }
 
 /// A buffer of at least `bytes` in `slot`, kept if large enough.
@@ -362,7 +524,7 @@ impl Session {
                 mapped_at_creation: true,
             }));
             slot.stage_copy = None;
-            slot.stage_mapped = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+            slot.stage_mapped = std::sync::Arc::new(std::sync::atomic::AtomicU8::new(MAPPED));
         }
         if let Some(e) = pollster::block_on(scope.pop()) {
             // Nothing kept: a later group tries again from nothing.
@@ -399,21 +561,25 @@ impl Session {
         }
         // The members' samples into the upload buffer, once its last copy is
         // done and it is mapped again; the first submission copies them.
-        if let Some(index) = slot.stage_copy.take() {
-            device
-                .poll(wgpu::PollType::Wait {
-                    submission_index: Some(index),
-                    timeout: None,
-                })
-                .map_err(|e| format!("group check upload wait: {e:?}"))?;
+        if let Some(index) = slot.stage_copy.take()
+            && let Err(e) = device.poll(wgpu::PollType::Wait {
+                submission_index: Some(index),
+                timeout: None,
+            })
+        {
+            *slot = Slot::default();
+            return Err(format!("group check upload wait: {e:?}"));
         }
-        if !slot.stage_mapped.load(std::sync::atomic::Ordering::Acquire) {
+        if settled(&device, &slot.stage_mapped) != MAPPED {
             *slot = Slot::default();
             return Err("group check: the upload buffer was not re-mapped".into());
         }
-        fill_stage(slot.stage.as_ref().expect("made"), m, &s.bases);
+        if let Err(e) = fill_stage(slot.stage.as_ref().expect("made"), m, &s.bases) {
+            *slot = Slot::default();
+            return Err(e);
+        }
         slot.stage_mapped
-            .store(false, std::sync::atomic::Ordering::Release);
+            .store(PENDING, std::sync::atomic::Ordering::Release);
         slot.stage.as_ref().expect("made").unmap();
         session.upload = raw_bytes;
         // The uniform's fixed part.
@@ -450,8 +616,20 @@ impl Session {
     }
 
     /// Run `steps` (entry, invocations) in one submission with the current
-    /// uniform; read back `read` f64 of `out` when asked.
+    /// uniform; read back `read` f64 of `out` when asked. On a device
+    /// failure nothing of the slot is kept (its buffers may be lost or left
+    /// mapped): a later group starts it again from nothing.
     fn run(&mut self, steps: &[(usize, usize)], read: usize) -> Result<Vec<f64>, String> {
+        let r = self.submit(steps, read);
+        if r.is_err()
+            && let Some(slot) = self.slot.as_mut()
+        {
+            *slot = Slot::default();
+        }
+        r
+    }
+
+    fn submit(&mut self, steps: &[(usize, usize)], read: usize) -> Result<Vec<f64>, String> {
         let slot = self.slot.as_ref().expect("held");
         let (device, queue) = (&self.ctx.device, &self.ctx.queue);
         queue.write_buffer(
@@ -496,14 +674,20 @@ impl Session {
             );
         }
         let index = queue.submit([encoder.finish()]);
+        let fault = FAULT.with(std::cell::Cell::get);
         if upload > 0 {
             let slot = self.slot.as_mut().expect("held");
             let mapped = slot.stage_mapped.clone();
+            // A failed re-map (a lost device) is recorded; the next group's
+            // [`Session::begin`] finds it so and starts again.
             slot.stage.as_ref().expect("made").slice(..).map_async(
                 wgpu::MapMode::Write,
                 move |r| {
-                    r.expect("re-map group check upload buffer");
-                    mapped.store(true, std::sync::atomic::Ordering::Release);
+                    let ok = r.is_ok() && fault != Fault::UploadRemap;
+                    mapped.store(
+                        if ok { MAPPED } else { FAILED },
+                        std::sync::atomic::Ordering::Release,
+                    );
                 },
             );
             slot.stage_copy = Some(index.clone());
@@ -513,15 +697,28 @@ impl Session {
         if read == 0 {
             return Ok(Vec::new());
         }
-        readback.slice(..bytes).map_async(wgpu::MapMode::Read, |r| {
-            r.expect("map group check read-back")
-        });
+        let state = std::sync::Arc::new(std::sync::atomic::AtomicU8::new(PENDING));
+        let told = state.clone();
+        readback
+            .slice(..bytes)
+            .map_async(wgpu::MapMode::Read, move |r| {
+                let ok = r.is_ok() && fault != Fault::ReadBack;
+                told.store(
+                    if ok { MAPPED } else { FAILED },
+                    std::sync::atomic::Ordering::Release,
+                );
+            });
         device
             .poll(wgpu::PollType::Wait {
                 submission_index: Some(index),
                 timeout: None,
             })
             .map_err(|e| format!("group check wait: {e:?}"))?;
+        match settled(device, &state) {
+            MAPPED => {}
+            FAILED => return Err("group check read-back: the device could not map it".into()),
+            _ => return Err("group check read-back: the device never mapped it".into()),
+        }
         let values = {
             let view = readback
                 .slice(..bytes)
@@ -637,7 +834,11 @@ impl Session {
 /// (u16 elements), each region zero-padded to whole 8-byte words, in pieces
 /// on a few threads: the copy is write-only memory traffic, about 0.5 GB a
 /// group at 61 MP.
-fn fill_stage(stage: &wgpu::Buffer, m: &[MemberView<'_>; 4], bases: &[u32; 4]) {
+fn fill_stage(
+    stage: &wgpu::Buffer,
+    m: &[MemberView<'_>; 4],
+    bases: &[u32; 4],
+) -> Result<(), String> {
     const PIECE: usize = 1 << 22;
     let mut jobs: Vec<(usize, usize, usize)> = Vec::new();
     for (k, v) in m.iter().enumerate() {
@@ -647,6 +848,7 @@ fn fill_stage(stage: &wgpu::Buffer, m: &[MemberView<'_>; 4], bases: &[u32; 4]) {
         );
     }
     let next = std::sync::atomic::AtomicUsize::new(0);
+    let failed: Mutex<Option<String>> = Mutex::new(None);
     let work = || {
         loop {
             let j = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -656,10 +858,19 @@ fn fill_stage(stage: &wgpu::Buffer, m: &[MemberView<'_>; 4], bases: &[u32; 4]) {
             let v = &m[k];
             let src: &[u8] = bytemuck::cast_slice(&v.data[..v.stride * v.buffer_height]);
             let base = u64::from(bases[k]) * 2;
-            let mut view = stage
+            // A lost device destroys the buffer under its mapping.
+            let mut view = match stage
                 .slice(base + at as u64..base + end as u64)
                 .get_mapped_range_mut()
-                .expect("mapped upload buffer");
+            {
+                Ok(view) => view,
+                Err(e) => {
+                    let mut f = failed.lock().unwrap_or_else(|e| e.into_inner());
+                    f.get_or_insert(format!("group check upload: {e:?}"));
+                    next.store(jobs.len(), std::sync::atomic::Ordering::Relaxed);
+                    break;
+                }
+            };
             let have = src.len().saturating_sub(at).min(end - at);
             view.slice(..have).copy_from_slice(&src[at..at + have]);
             if have < end - at {
@@ -674,6 +885,10 @@ fn fill_stage(stage: &wgpu::Buffer, m: &[MemberView<'_>; 4], bases: &[u32; 4]) {
         }
         work();
     });
+    match failed.into_inner().unwrap_or_else(|e| e.into_inner()) {
+        Some(e) => Err(e),
+        None => Ok(()),
+    }
 }
 
 /// The whole of an ensured buffer, as a binding.

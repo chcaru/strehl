@@ -1,0 +1,114 @@
+{
+ "port": 58050,
+ "offered": {
+  "camera_warmth": {
+   "age_s": 0.4606873,
+   "known": false,
+   "offered_wait_s": 823.292061958,
+   "rate_px_min": 1.55046097732656,
+   "source": "connected",
+   "wait_requested": false,
+   "wait_s": 0.0
+  },
+  "capabilities": {
+   "aperture": true,
+   "camera_warm_up": true,
+   "exposure_check": true,
+   "exposure_tiers": true,
+   "highlight_ladder": true,
+   "lens_restore": true,
+   "lens_travel": true,
+   "max_retakes": true,
+   "new_plan": true,
+   "pixel_shift_interval": true,
+   "program": true,
+   "queue_retakes": true,
+   "sentinels": true,
+   "sixteen_shot": true,
+   "start_keep_power": true,
+   "subject": true,
+   "survey_kind": true,
+   "test_shot": true,
+   "warm_up_wait": true
+  },
+  "program_warm_up_wait_s": 0.0
+ },
+ "shot_offered": {
+  "png": "C:\\strehl-scratch\\sw\\fixes\\ui\\chip-offered.png",
+  "exit": 0,
+  "exists": true,
+  "tail": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\sw\\\\fixes\\\\ui\\\\chip-offered.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\sw\\\\fixes\\\\ui\\\\chip-offered.png.log\",\"pid\":26536,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1197894}}\n"
+ },
+ "asked": {
+  "camera_warmth": {
+   "age_s": 7.4185322,
+   "known": false,
+   "offered_wait_s": 816.334217058,
+   "rate_px_min": 1.5238563884922238,
+   "source": "connected",
+   "wait_requested": true,
+   "wait_s": 816.334217058
+  },
+  "capabilities": {
+   "aperture": true,
+   "camera_warm_up": true,
+   "exposure_check": true,
+   "exposure_tiers": true,
+   "highlight_ladder": true,
+   "lens_restore": true,
+   "lens_travel": true,
+   "max_retakes": true,
+   "new_plan": true,
+   "pixel_shift_interval": true,
+   "program": true,
+   "queue_retakes": true,
+   "sentinels": true,
+   "sixteen_shot": true,
+   "start_keep_power": true,
+   "subject": true,
+   "survey_kind": true,
+   "test_shot": true,
+   "warm_up_wait": true
+  },
+  "program_warm_up_wait_s": 816.334217058
+ },
+ "shot_asked": {
+  "png": "C:\\strehl-scratch\\sw\\fixes\\ui\\chip-asked.png",
+  "exit": 0,
+  "exists": true,
+  "tail": "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\sw\\\\fixes\\\\ui\\\\chip-asked.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\sw\\\\fixes\\\\ui\\\\chip-asked.png.log\",\"pid\":56552,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1198069}}\n"
+ },
+ "withdrawn": {
+  "camera_warmth": {
+   "age_s": 12.7676476,
+   "known": false,
+   "offered_wait_s": 810.985101658,
+   "rate_px_min": 1.5037138713827092,
+   "source": "connected",
+   "wait_requested": false,
+   "wait_s": 0.0
+  },
+  "capabilities": {
+   "aperture": true,
+   "camera_warm_up": true,
+   "exposure_check": true,
+   "exposure_tiers": true,
+   "highlight_ladder": true,
+   "lens_restore": true,
+   "lens_travel": true,
+   "max_retakes": true,
+   "new_plan": true,
+   "pixel_shift_interval": true,
+   "program": true,
+   "queue_retakes": true,
+   "sentinels": true,
+   "sixteen_shot": true,
+   "start_keep_power": true,
+   "subject": true,
+   "survey_kind": true,
+   "test_shot": true,
+   "warm_up_wait": true
+  },
+  "program_warm_up_wait_s": 0.0
+ }
+}

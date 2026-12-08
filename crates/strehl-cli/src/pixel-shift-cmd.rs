@@ -3182,6 +3182,31 @@ pub(crate) mod tests {
         assert_eq!(digest_of(&through), PINNED_DIGEST);
     }
 
+    /// Review 2026-12-07 section 3: a fault on the device (its read-back
+    /// reported unmapped, as for a lost device) sends the group to the
+    /// CPU, which measures it, and the process stays there; before, the
+    /// callback's `expect` panicked the decoder thread. It latches this
+    /// process onto the CPU, so alone:
+    /// `cargo test -p strehl-cli --lib -- --ignored a_device_fault --test-threads 1`.
+    #[cfg(feature = "gpu")]
+    #[test]
+    #[ignore = "needs a Vulkan GPU with f64; leaves the process's group checks on the CPU"]
+    fn a_device_fault_measures_the_group_on_the_cpu() {
+        use std::sync::atomic::Ordering;
+        use strehl_gpu::group_check as gc;
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
+        let f = [&frames[0], &frames[1], &frames[2], &frames[3]];
+        let noise = synthetic_noise();
+        gc::self_test().expect("a working device first");
+        let on_device = GROUP_CHECKS_ON_DEVICE.load(Ordering::Relaxed);
+        let m = gc::with_fault(gc::Fault::ReadBack, || measure(f, &noise));
+        assert_eq!(digest_of(&m), PINNED_DIGEST, "the CPU's measurement");
+        assert_eq!(GROUP_CHECKS_ON_DEVICE.load(Ordering::Relaxed), on_device);
+        // The fault is gone, but the process stays on the CPU.
+        assert_eq!(digest_of(&measure(f, &noise)), PINNED_DIGEST);
+        assert_eq!(GROUP_CHECKS_ON_DEVICE.load(Ordering::Relaxed), on_device);
+    }
+
     #[test]
     fn group_check_device_switch_refuses_a_typo() {
         assert!(group_check_device_from(None).unwrap(), "default auto");

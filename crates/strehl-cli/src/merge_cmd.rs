@@ -11253,6 +11253,14 @@ fn run_pyramid_prepared_with_sensor(
         fold_result
     })?;
     fold_trace::report(t_trace.elapsed().as_secs_f64());
+    // Review 2026-12-07 section 3: the render's group checks end with its
+    // fold, so the device's group-check slots (about 2.2 GB at 61 MP) are
+    // let go now, not held through the restoration and the rest of the
+    // process. A lateral-colour preview keeps them for the main pass.
+    #[cfg(feature = "gpu")]
+    if !ca_refine::preview_active() {
+        strehl_gpu::group_check::release_slots();
+    }
     // GS3: the device's glint layer totals, read back once.
     #[cfg(feature = "gpu")]
     if glint_layer::active()
