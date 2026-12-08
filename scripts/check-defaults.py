@@ -3586,18 +3586,23 @@ REGISTRY: dict[str, Declared] = {
         ),
     ),
     "STREHL_GLINT_LAYER": Declared(
-        kind="quality",
-        default="on (four-shot renders that measure the fold's depth energies draw their glints from their own focus)",
-        verified="measured",
+        kind="control",
+        default="off (the election's picture; `depth` draws glints from their own focus)",
+        verified="code",
         backend="pyramid",
         evidence=(
+            "Code: merge_cmd/glint-layer.rs DEFAULT_ON = false since the independent review "
+            "(experiments/software-round-2026-12-07/review.md): MEASURED 229 16 px blocks on the "
+            "green scarab and 156 on a dragonfly wing where `depth` is over 10x brighter than "
+            "`off` (pasted defocused light beside silhouettes and over dark membrane), and the "
+            "layer undoes the restoration inside its mask. Earlier, on by default: "
             "MEASURED 2026-12-07 (experiments/night-2026-12-07/gs3.md, section 5): the default "
             "build's banner prints `glint layer     : on (STREHL_GLINT_LAYER, default; =off "
             "disables it)` on the green scarab and the butterfly, and their linear masters equal "
             "the STREHL_GLINT_LAYER=depth masters of the timed build bit for bit; "
             "STREHL_GLINT_LAYER=off equals the previous default's masters (the switch-off "
             "build's hashes). Code: merge_cmd/glint-layer.rs settings(): unset or empty -> "
-            "DEFAULT_ON (true), `depth`/`on`/`1` -> on, `off`/`0` -> off, anything else is "
+            "DEFAULT_ON (then true), `depth`/`on`/`1` -> on, `off`/`0` -> off, anything else is "
             "refused. begin() runs it only where depth_guide::tap_active() (the optical "
             "restoration's depth tap: four-shot colour carry) and not in the CA preview or the "
             "temporal consumer; a defaulted render without the tap prints nothing. Both folds: "

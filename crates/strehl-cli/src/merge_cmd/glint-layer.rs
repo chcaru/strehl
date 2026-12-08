@@ -1,6 +1,6 @@
 //! GS3 of the specular-subject plan, as the night of 2026-12-07 measured it
-//! (`STREHL_GLINT_LAYER`, on by default since 2026-12-07; `off` is the
-//! comparison arm): the glints drawn from the frames at
+//! (`STREHL_GLINT_LAYER=depth`; on by default for part of 2026-12-07, off
+//! again after the independent review found ghosts): the glints drawn from the frames at
 //! their own measured focus, as a layer beside the election, and the
 //! election's picture everywhere else.
 //!
@@ -69,8 +69,11 @@ pub(super) const SCALE: f32 = 1.0 / 1024.0;
 /// The largest weight (keeps the totals finite at any power).
 pub(super) const W_MAX: f32 = 1.0e30;
 pub(super) const POWER: u32 = 4;
-/// Whether the layer runs when [`ENV`] is unset.
-const DEFAULT_ON: bool = true;
+/// Whether the layer runs when [`ENV`] is unset. Off since the independent
+/// review of 2026-12-07 (`experiments/software-round-2026-12-07/review.md`):
+/// the noise-driven weight pastes defocused light as blocky ghosts beside
+/// silhouettes and over dark wing membrane, and the layer is not restored.
+const DEFAULT_ON: bool = false;
 const CORE: f32 = 8.0;
 const RADIUS: usize = 4;
 /// Side of the body level's blocks, plane px.
