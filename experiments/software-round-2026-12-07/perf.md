@@ -246,6 +246,11 @@ The comparison is against the build being replaced (`base`, origin/main `db05683
     (`image_out::Tone` has no `body`).
 - rustfmt (`experiments/opportunities-impl-2026-12-05/analysis/fmt-mine.py`): 0 hunks in my
   changes.
+- After rebasing onto `ea3c11b88` (the a23 and gs3b lanes' work, both default off; gs3b changed
+  `restore`'s signature), the rebased build (executable `9613612726843331...`) passes the 13
+  `optical_restore` tests. Untimed under `render.lock`, it writes the same hashes: scarab
+  `f60451b2f063` / `4c6f2efa1b20`, butterfly `3186746478f6` / `7e4f1b7150c2` (GPU fold, later
+  render).
 - `scripts/check-defaults.py`: `STREHL_REFERENCE_PREDICT` is declared. 13 undeclared switches
   remain, as on origin/main.
 
