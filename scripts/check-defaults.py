@@ -3440,6 +3440,41 @@ REGISTRY: dict[str, Declared] = {
             "s28 0.9825 against 0.9827, median robustness weight; measuring cost 15 s on s29)."
         ),
     ),
+    "STREHL_HIGHLIGHT_ROW_TERM": Declared(
+        kind="control",
+        default="off (highlight members and ladder rungs placed by whole-frame translation, as before A23)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs ROW_TERM_ENV / row_term_mode(): unset, ``, "
+            "`off`, `0` -> Off; `refused`, `on`, `1` -> Refused; `rows`, `translation`, `negate` "
+            "-> those arms; any other value -> error. Read in decode_group() (which highlight "
+            "groups are rebuilt), rebuild_companion() (row terms through "
+            "measured_assembly::measure_row_terms) and fuse_ladder() (the shorter rung's term "
+            "against the longer). Off takes none of the new paths; byte-freeze unchanged."
+        ),
+        note=(
+            "Survey A23/A24 (experiments/software-round-2026-12-07/a23.md). The row term places "
+            "short members better at held-out glints (0.13-0.24 px removed at 1/200-1/20 s, "
+            "placebo worse on every member) but the glint-core image metrics did not improve "
+            "against the same assembly by translation (chroma high-pass ratio 1.00), while the "
+            "reversed term was seen (+5 to +11 %). Off by default: no image gain to pay for. "
+            "`rows`, `translation` and `negate` rebuild every highlight group and are comparison "
+            "arms only."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_ROW_TERM_TRACE": Declared(
+        kind="diagnostic",
+        default="unset (no trace)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs rebuild_companion() and fuse_ladder(): "
+            "set to anything -> one `row term` / `row term pair` line per group on stderr, only "
+            "when STREHL_HIGHLIGHT_ROW_TERM is not off."
+        ),
+        note="For experiments/software-round-2026-12-07/a23/engine-terms.py, which scores the traced terms at glints.",
+    ),
     "STREHL_HIGHLIGHT_RATIO_PLANT": Declared(
         kind="diagnostic",
         default="unset (factor 1.0; the commanded ratio is the start)",

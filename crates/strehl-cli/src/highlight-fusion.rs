@@ -118,6 +118,62 @@ static SHIFT_FALLBACKS: [std::sync::atomic::AtomicUsize; 2] = [
     std::sync::atomic::AtomicUsize::new(0),
 ];
 
+/// Survey A23: how a highlight group's members are placed.
+pub const ROW_TERM_ENV: &str = "STREHL_HIGHLIGHT_ROW_TERM";
+
+/// [`ROW_TERM_ENV`]. Off (unset, empty, `off`; the default): a passing
+/// highlight group is assembled by the gate's assembly, a refused one
+/// rebuilt from its members' whole-frame fits (N11), and a ladder's rungs
+/// are placed by their whole-frame shifts. `refused`: the groups rebuilt
+/// anyway place each member by its whole-frame fit plus its row term
+/// (`measured_assembly::measure_row_terms`), and a ladder's shorter rung is
+/// placed by its shift plus its row term against the longer rung; passing
+/// groups as before. `rows`: as `refused`, and every passing group rebuilt
+/// too. `translation`: every group rebuilt by its fits alone (the control:
+/// the same assembly without the row term). `negate`: `rows` with every row
+/// term reversed (the placebo).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowTermMode {
+    Off,
+    Refused,
+    Rows,
+    Translation,
+    Negate,
+}
+
+impl RowTermMode {
+    /// Whether a group its gate passes is rebuilt too.
+    fn rebuilds_passing(self) -> bool {
+        matches!(self, Self::Rows | Self::Translation | Self::Negate)
+    }
+
+    /// The sign the row terms are applied with (`None`: not measured).
+    fn sign(self) -> Option<f64> {
+        match self {
+            Self::Refused | Self::Rows => Some(1.0),
+            Self::Negate => Some(-1.0),
+            Self::Off | Self::Translation => None,
+        }
+    }
+}
+
+fn row_term_mode() -> Result<RowTermMode> {
+    match std::env::var(ROW_TERM_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(RowTermMode::Off),
+        Err(e) => Err(e).context(ROW_TERM_ENV),
+        Ok(v) => match v.trim() {
+            "" | "off" | "0" => Ok(RowTermMode::Off),
+            "refused" | "on" | "1" => Ok(RowTermMode::Refused),
+            "rows" => Ok(RowTermMode::Rows),
+            "translation" => Ok(RowTermMode::Translation),
+            "negate" => Ok(RowTermMode::Negate),
+            other => anyhow::bail!(
+                "{ROW_TERM_ENV}={other:?} is not off, refused, rows, translation or negate"
+            ),
+        },
+    }
+}
+
 fn ladder_enabled() -> Result<bool> {
     match std::env::var(LADDER_ENV) {
         Err(std::env::VarError::NotPresent) => Ok(true),
@@ -824,12 +880,52 @@ fn decode_group(
     // demoted base group; or, as the stack does with a refused base group
     // (survey N11, `STREHL_PIXEL_SHIFT_ASSEMBLY`), rebuilt from where its
     // members were measured into a virtual group.
+    let rows = row_term_mode()?;
     let (group, gate, rebuilt) = match gate {
+        // Survey A23: a passing group rebuilt too, its members placed by
+        // their row terms; as the gate's assembly assembles it when none
+        // could be placed.
+        None if rows.rebuilds_passing() => {
+            let (offsets, gains, residuals) = (group.offsets, group.gains, group.residuals);
+            match rebuild_companion(&mut m1, group, &noise, &m, rows) {
+                Ok((g, w)) => (Some(g), None, Some(w)),
+                Err(members) => match <[strehl_raw::Frame; 3]>::try_from(members) {
+                    Ok(members) => (
+                        Some(MeasuredGroup {
+                            members,
+                            offsets,
+                            gains,
+                            residuals,
+                            keep: true,
+                        }),
+                        None,
+                        None,
+                    ),
+                    Err(members) => {
+                        for f in members {
+                            recycle_buffer(f.data);
+                        }
+                        (
+                            None,
+                            Some("its members could not be read back".into()),
+                            None,
+                        )
+                    }
+                },
+            }
+        }
         None => (Some(group), None, None),
-        Some(why) if crate::measured_assembly::mode().rebuilds_refused() => {
-            match rebuild_companion(&mut m1, group, &noise, &m) {
-                Some((g, w)) => (Some(g), None, Some(w)),
-                None => (None, Some(why), None),
+        Some(why)
+            if crate::measured_assembly::mode().rebuilds_refused() || rows.rebuilds_passing() =>
+        {
+            match rebuild_companion(&mut m1, group, &noise, &m, rows) {
+                Ok((g, w)) => (Some(g), None, Some(w)),
+                Err(members) => {
+                    for f in members {
+                        recycle_buffer(f.data);
+                    }
+                    (None, Some(why), None)
+                }
             }
         }
         Some(why) => {
@@ -939,8 +1035,12 @@ fn fuse_ladder(
         /// `x + shift` does.
         k: f64,
         shift: [f64; 2],
+        /// Survey A23/A24: the row term against rung 1's member 1
+        /// (cumulative), added to `shift` at each row.
+        rows: Option<crate::measured_assembly::RowTerm>,
         bright: Bright,
     }
+    let row_mode = row_term_mode().unwrap_or(RowTermMode::Off);
     let mut rungs: Vec<Measured> = Vec::new();
     let first_bright = Bright::new_rows(m1, group.as_ref(), None);
     let (gw, gh) = (m1.active.width / 2, m1.active.height / 2);
@@ -957,10 +1057,11 @@ fn fuse_ladder(
         } = rung;
         let measured = (|| -> std::result::Result<Measured, String> {
             let (rm1, rgroup) = frames?;
-            let (prev_m1, prev_group, prev_bright, prev_k, prev_shift) = match rungs.last() {
-                Some(p) => (&p.m1, p.group.as_ref(), &p.bright, p.k, p.shift),
-                None => (&*m1, group.as_ref(), &first_bright, 1.0, [0.0, 0.0]),
-            };
+            let (prev_m1, prev_group, prev_bright, prev_k, prev_shift, prev_rows) =
+                match rungs.last() {
+                    Some(p) => (&p.m1, p.group.as_ref(), &p.bright, p.k, p.shift, p.rows),
+                    None => (&*m1, group.as_ref(), &first_bright, 1.0, [0.0, 0.0], None),
+                };
             if rm1.levels != prev_m1.levels
                 || rm1.active != prev_m1.active
                 || rm1.stride != prev_m1.stride
@@ -1004,9 +1105,30 @@ fn fuse_ladder(
             )
             .map_err(|why| format!("its exposure ratio was refused: {why}"))?;
             let bright = Bright::new_rows(&rm1, rgroup.as_ref(), None);
+            let rows = match row_mode.sign() {
+                Some(sign) => {
+                    let own = measure_shift_rows(prev_m1, &rm1, start_data.unwrap_or(start), d)
+                        .map(|r| if sign < 0.0 { r.negated() } else { r });
+                    if std::env::var("STREHL_HIGHLIGHT_ROW_TERM_TRACE").is_ok() {
+                        eprintln!(
+                            "row term pair   : {} against {} shift {:?} term {}",
+                            rm1.path.display(),
+                            prev_m1.path.display(),
+                            d,
+                            own.map_or("none".into(), |r| format!("{:?}", r.knots))
+                        );
+                    }
+                    match (prev_rows, own) {
+                        (Some(a), Some(b)) => Some(a.plus(&b)),
+                        (a, b) => a.or(b),
+                    }
+                }
+                None => None,
+            };
             Ok(Measured {
                 k: prev_k * fit.k,
                 shift: [prev_shift[0] + d[0], prev_shift[1] + d[1]],
+                rows,
                 m1: rm1,
                 group: rgroup,
                 bright,
@@ -1057,16 +1179,20 @@ fn fuse_ladder(
         let mut n = rungs.len() - 1;
         // From the shortest up: each longer rung keeps its own sample where
         // its brightness is under the ramp.
+        let place = |m: &Measured| -> (f64, f64) {
+            let r = m.rows.map_or([0.0, 0.0], |r| r.at(y));
+            (x + m.shift[0] + r[0], y + m.shift[1] + r[1])
+        };
         let at = |n: usize| {
             let m = &rungs[n];
-            let (u, v) = (x + m.shift[0], y + m.shift[1]);
+            let (u, v) = place(m);
             (m.k as f32) * views[n].interpolate(c, u, v)
         };
         let mut acc = at(n);
         while n > 0 {
             n -= 1;
             let m = &rungs[n];
-            let (u, v) = (x + m.shift[0], y + m.shift[1]);
+            let (u, v) = place(m);
             let (ui, vi) = (u.round() as isize, v.round() as isize);
             let top = m
                 .bright
@@ -1158,28 +1284,68 @@ fn fuse_ladder(
 /// A refused highlight group rebuilt from where its members were measured
 /// (N11, as `StackGroups::assemble_measured` rebuilds a base group, by
 /// their whole-frame fits without fields): the virtual group at the output
-/// offsets. `None` (the members' buffers returned) when no member could be
-/// placed.
+/// offsets. `Err` (the members, unchanged) when no member could be placed.
+/// `rows` ([`ROW_TERM_ENV`]): each member's row term added (`Rows`), or
+/// reversed (`Negate`).
 fn rebuild_companion(
     m1: &mut strehl_raw::Frame,
     group: MeasuredGroup,
     noise: &NoiseModel,
     m: &crate::pixel_shift_cmd::GroupMeasurement,
-) -> Option<(MeasuredGroup, f32)> {
+    rows: RowTermMode,
+) -> std::result::Result<(MeasuredGroup, f32), Vec<strehl_raw::Frame>> {
     let fits = crate::measured_assembly::fits_of_check(&m.check);
     let members: Vec<strehl_raw::Frame> = group.members.into();
     // Placed by the whole-frame fits alone: a highlight group's tiles are
     // mostly dark, and its fields read noise (MEASURED on the 2026-11-29
     // wing: corners at 0.96 px median against the base groups' 0.23,
     // taken seconds apart on the same rig; `field-sizes.py` in
-    // `experiments/exposure-ladder-2026-12-04`).
+    // `experiments/exposure-ladder-2026-12-04`). Survey A23: those fields
+    // were a real local slope of the rig's motion during the readout,
+    // extended to the corners; `STREHL_HIGHLIGHT_ROW_TERM` places each
+    // member by a bounded function of the row instead
+    // (`experiments/software-round-2026-12-07/a23.md`).
     // `STREHL_HIGHLIGHT_REBUILD_FIELDS=measure` (diagnostic): measure them
     // as a base group's are, to compare the members' agreement each way.
-    let fields = if std::env::var("STREHL_HIGHLIGHT_REBUILD_FIELDS").is_ok_and(|v| v == "measure") {
-        crate::measured_assembly::measure_fields(m1, &members, &fits)
-    } else {
-        vec![None; members.len()]
+    let fields = match rows.sign() {
+        Some(sign) => crate::measured_assembly::measure_row_terms(m1, &members, &fits)
+            .into_iter()
+            .map(|r| {
+                r.map(|r| {
+                    crate::measured_assembly::Field::of_rows(if sign < 0.0 {
+                        r.negated()
+                    } else {
+                        r
+                    })
+                })
+            })
+            .collect(),
+        _ if std::env::var("STREHL_HIGHLIGHT_REBUILD_FIELDS").is_ok_and(|v| v == "measure") => {
+            crate::measured_assembly::measure_fields(m1, &members, &fits)
+        }
+        _ => vec![None; members.len()],
     };
+    if rows != RowTermMode::Off && std::env::var("STREHL_HIGHLIGHT_ROW_TERM_TRACE").is_ok() {
+        // Diagnostic: the measured terms, for scoring against glints.
+        let terms: Vec<String> = fields
+            .iter()
+            .map(|f| match f.and_then(|f| f.rows) {
+                Some(r) => format!("{:?}", r.knots),
+                None => "none".into(),
+            })
+            .collect();
+        eprintln!(
+            "row term        : {} fits {:?} terms [{}]",
+            m1.path.display(),
+            fits.iter()
+                .map(|f| [
+                    f.offset.0 as f64 + f.residual[0],
+                    f.offset.1 as f64 + f.residual[1]
+                ])
+                .collect::<Vec<_>>(),
+            terms.join("; ")
+        );
+    }
     match crate::measured_assembly::assemble_group(
         m1,
         members,
@@ -1203,20 +1369,18 @@ fn rebuild_companion(
                 .map(|(w, _)| *w)
                 .collect();
             let weight = w.iter().sum::<f32>() / w.len().max(1) as f32;
-            Some((MeasuredGroup {
-                members: three,
-                offsets: crate::measured_assembly::OUTPUT_OFFSETS,
-                gains: [1.0; 4],
-                residuals: None,
-                keep: true,
-            }, weight))
+            Ok((
+                MeasuredGroup {
+                    members: three,
+                    offsets: crate::measured_assembly::OUTPUT_OFFSETS,
+                    gains: [1.0; 4],
+                    residuals: None,
+                    keep: true,
+                },
+                weight,
+            ))
         }
-        Err(members) => {
-            for f in members {
-                recycle_buffer(f.data);
-            }
-            None
-        }
+        Err(members) => Err(members),
     }
 }
 
@@ -1625,6 +1789,49 @@ fn measure_shift(
         fit.offset.0 as f64 + fit.residual[0],
         fit.offset.1 as f64 + fit.residual[1],
     ])
+}
+
+/// Survey A23/A24 (`STREHL_HIGHLIGHT_ROW_TERM`): a ladder's shorter rung
+/// against the longer rung's member 1 as [`measure_shift`] reads them (the
+/// same clipping and scale), on strips of rows: the two rungs' member 1s
+/// each sample the rig's motion row by row, so their displacement is a
+/// function of the row about the whole-frame shift `whole`. `None` when
+/// fewer than three strips measure.
+fn measure_shift_rows(
+    anchor: &strehl_raw::Frame,
+    companion: &strehl_raw::Frame,
+    k: f64,
+    whole: [f64; 2],
+) -> Option<crate::measured_assembly::RowTerm> {
+    let black = anchor.levels.black;
+    let full = f32::from(CONTAINER_MAX_DN) - black;
+    let cap = (black + 0.6 * full) as u16;
+    let a: Vec<u16> = anchor.data.par_iter().map(|&v| v.min(cap)).collect();
+    let kf = k as f32;
+    let c: Vec<u16> = companion
+        .data
+        .par_iter()
+        .map(|&v| ((f32::from(v) - black) * kf + black).clamp(0.0, f32::from(cap)) as u16)
+        .collect();
+    fn view<'a>(
+        data: &'a [u16],
+        f: &strehl_raw::Frame,
+    ) -> strehl_core::pixel_shift::MemberView<'a> {
+        strehl_core::pixel_shift::MemberView {
+            data,
+            stride: f.stride,
+            buffer_height: f.buffer_height,
+            active: [f.active.x, f.active.y, f.active.width, f.active.height],
+            black: f.levels.black,
+            white: f.levels.white,
+        }
+    }
+    let terms = crate::measured_assembly::row_terms_of(
+        &view(&a, anchor),
+        &[view(&c, companion)],
+        &[Some(whole)],
+    );
+    terms.into_iter().next().flatten()
 }
 
 /// The measured exposure ratio of one base frame and its companion.

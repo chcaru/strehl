@@ -830,6 +830,7 @@ fn field_from_json(v: &Value) -> Option<Option<crate::measured_assembly::Field>>
         centre: pair(&v["centre"])?,
         a: [pair(&a[0])?, pair(&a[1])?],
         offset: pair(&v["offset"])?,
+        rows: None,
     }))
 }
 
@@ -3094,6 +3095,7 @@ pub(crate) mod tests {
                 [std::f64::consts::PI * 1e-6, 0.0],
             ],
             offset: [0.1 + 0.2, -0.123_456_789],
+            rows: None,
         };
         for v in [Some(f), None] {
             let back = field_from_json(&serde_json::from_str(&field_json(&v).to_string()).unwrap())

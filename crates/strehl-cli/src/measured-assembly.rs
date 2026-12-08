@@ -265,17 +265,216 @@ pub struct Field {
     /// The constant part the tiles add to the whole-frame shift (the
     /// whole-frame fit reads the central half).
     pub offset: [f64; 2],
+    /// Survey A23 (`STREHL_HIGHLIGHT_ROW_TERM`): a displacement that is a
+    /// function of the row alone, added to the affine part.
+    pub rows: Option<RowTerm>,
 }
 
 impl Field {
     #[inline]
     fn at(&self, x: f64, y: f64) -> [f64; 2] {
         let (dx, dy) = (x - self.centre[0], y - self.centre[1]);
+        let r = self.rows.map_or([0.0, 0.0], |r| r.at(y));
         [
-            self.offset[0] + self.a[0][0] * dx + self.a[0][1] * dy,
-            self.offset[1] + self.a[1][0] * dx + self.a[1][1] * dy,
+            self.offset[0] + self.a[0][0] * dx + self.a[0][1] * dy + r[0],
+            self.offset[1] + self.a[1][0] * dx + self.a[1][1] * dy + r[1],
         ]
     }
+
+    /// A field that is a row term alone.
+    pub fn of_rows(rows: RowTerm) -> Self {
+        Self {
+            centre: [0.0, 0.0],
+            a: [[0.0; 2]; 2],
+            offset: [0.0, 0.0],
+            rows: Some(rows),
+        }
+    }
+}
+
+/// Knots of a [`RowTerm`], evenly over the active height (both ends
+/// included).
+pub const ROW_KNOTS: usize = 33;
+/// Strips of rows the row term is measured on.
+const ROW_STRIPS: usize = 24;
+/// The row term's prior: the fast motion's amplitude, photosites rms
+/// (MEASURED 0.08-0.10 px rms in both directions, survey 2 section 3.2), and
+/// its correlation length in frame heights (a motion near one cycle per
+/// readout decorrelates over about a sixth of the frame).
+const ROW_AMPLITUDE: f64 = 0.10;
+const ROW_LENGTH: f64 = 0.15;
+/// No knot moves further than this from the whole-frame shift, photosites.
+const ROW_BOUND: f64 = 0.3;
+/// A strip's standard error is taken as at least this, photosites.
+const ROW_SE_FLOOR: f64 = 0.02;
+
+/// Survey A23: a short member's displacement against member 1 as a smooth
+/// function of the row (the electronic shutter reads the rows one after
+/// another, so a short exposure's rows each sample the rig's motion at
+/// their own moment), relative to its whole-frame shift. Linear between
+/// [`ROW_KNOTS`] knots; constant beyond the ends.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RowTerm {
+    pub knots: [[f32; 2]; ROW_KNOTS],
+    /// The active height the knots span, photosites.
+    pub h: f32,
+}
+
+impl RowTerm {
+    #[inline]
+    pub fn at(&self, y: f64) -> [f64; 2] {
+        let t = (y / f64::from(self.h.max(1.0))).clamp(0.0, 1.0) * (ROW_KNOTS - 1) as f64;
+        let i = (t.floor() as usize).min(ROW_KNOTS - 2);
+        let f = t - i as f64;
+        let (a, b) = (self.knots[i], self.knots[i + 1]);
+        [
+            f64::from(a[0]) * (1.0 - f) + f64::from(b[0]) * f,
+            f64::from(a[1]) * (1.0 - f) + f64::from(b[1]) * f,
+        ]
+    }
+
+    /// The same term reversed (the placebo).
+    pub fn negated(mut self) -> Self {
+        for k in &mut self.knots {
+            k[0] = -k[0];
+            k[1] = -k[1];
+        }
+        self
+    }
+
+    /// The sum of two terms over the same height (a ladder's rungs chained).
+    pub fn plus(mut self, other: &Self) -> Self {
+        for (a, b) in self.knots.iter_mut().zip(&other.knots) {
+            a[0] += b[0];
+            a[1] += b[1];
+        }
+        self
+    }
+}
+
+/// The posterior mean, at the knots, of a Gaussian process in the row with
+/// the prior [`ROW_AMPLITUDE`] / [`ROW_LENGTH`] (`length` in photosites),
+/// given measurements `(row, displacement, standard error)`; clamped to
+/// [`ROW_BOUND`]. Far from every measurement it returns to zero (the
+/// whole-frame shift): the term is bounded by the motion's measured size and
+/// never extrapolates a local slope.
+fn row_posterior(pts: &[(f64, [f64; 2], f64)], h: f64) -> RowTerm {
+    let length = ROW_LENGTH * h;
+    let kern = |a: f64, b: f64| ROW_AMPLITUDE.powi(2) * (-0.5 * ((a - b) / length).powi(2)).exp();
+    let n = pts.len();
+    // K + noise, solved for both axes at once (Gauss-Jordan; n is small).
+    let mut m: Vec<Vec<f64>> = (0..n)
+        .map(|i| {
+            let mut row: Vec<f64> = (0..n).map(|j| kern(pts[i].0, pts[j].0)).collect();
+            row[i] += pts[i].2.max(ROW_SE_FLOOR).powi(2);
+            row.push(pts[i].1[0]);
+            row.push(pts[i].1[1]);
+            row
+        })
+        .collect();
+    for c in 0..n {
+        let p = (c..n)
+            .max_by(|&a, &b| m[a][c].abs().total_cmp(&m[b][c].abs()))
+            .unwrap_or(c);
+        m.swap(c, p);
+        let d = m[c][c];
+        for v in &mut m[c] {
+            *v /= d;
+        }
+        for r in 0..n {
+            if r != c {
+                let f = m[r][c];
+                if f != 0.0 {
+                    for j in c..n + 2 {
+                        m[r][j] -= f * m[c][j];
+                    }
+                }
+            }
+        }
+    }
+    let knots = std::array::from_fn(|q| {
+        let y = h * q as f64 / (ROW_KNOTS - 1) as f64;
+        let mut v = [0f64; 2];
+        for (i, p) in pts.iter().enumerate() {
+            let k = kern(y, p.0);
+            v[0] += k * m[i][n];
+            v[1] += k * m[i][n + 1];
+        }
+        v.map(|a| a.clamp(-ROW_BOUND, ROW_BOUND) as f32)
+    });
+    RowTerm { knots, h: h as f32 }
+}
+
+/// Survey A23 (`STREHL_HIGHLIGHT_ROW_TERM`): each member's row term against
+/// `first`, from fits on [`ROW_STRIPS`] full-width strips of rows
+/// (`Reference::new_in`, as the whole-frame fit), less its whole-frame fit.
+/// A strip is used where its structure exceeds 0.9 (a short member's strip
+/// with no glint reads nothing); `None` for an unplaced member and for one
+/// with fewer than three strips measured.
+pub fn measure_row_terms(
+    first: &strehl_raw::Frame,
+    members: &[strehl_raw::Frame],
+    fits: &[MemberFit],
+) -> Vec<Option<RowTerm>> {
+    let views: Vec<strehl_core::pixel_shift::MemberView<'_>> = members.iter().map(view).collect();
+    let wholes: Vec<Option<[f64; 2]>> = fits
+        .iter()
+        .map(|fit| {
+            placeable(fit).then(|| {
+                [
+                    fit.offset.0 as f64 + fit.residual[0],
+                    fit.offset.1 as f64 + fit.residual[1],
+                ]
+            })
+        })
+        .collect();
+    row_terms_of(&view(first), &views, &wholes)
+}
+
+/// [`measure_row_terms`] on views: each member's row term against `first`
+/// about its whole-frame shift `wholes[k]` (`None`: not measured).
+pub fn row_terms_of(
+    first: &strehl_core::pixel_shift::MemberView<'_>,
+    members: &[strehl_core::pixel_shift::MemberView<'_>],
+    wholes: &[Option<[f64; 2]>],
+) -> Vec<Option<RowTerm>> {
+    let (w, h) = (first.active[2] as isize, first.active[3] as isize);
+    let (inset_x, inset_y) = (128isize, 32isize);
+    if w < 4 * inset_x || h < 2 * inset_y + 8 * ROW_STRIPS as isize {
+        return vec![None; members.len()];
+    }
+    let sh = (h - 2 * inset_y) / ROW_STRIPS as isize;
+    let strips: Vec<(f64, Vec<strehl_core::pixel_shift::Fit>)> = (0..ROW_STRIPS)
+        .into_par_iter()
+        .map(|i| {
+            let roi = [inset_x, inset_y + i as isize * sh, w - 2 * inset_x, sh];
+            let r = strehl_core::pixel_shift::Reference::new_in(first, 2, roi);
+            let f = members.iter().map(|m| r.register(m, 2)).collect();
+            ((roi[1] + roi[3] / 2) as f64, f)
+        })
+        .collect();
+    wholes
+        .iter()
+        .enumerate()
+        .map(|(k, whole)| {
+            let whole = (*whole)?;
+            let pts: Vec<(f64, [f64; 2], f64)> = strips
+                .iter()
+                .filter_map(|(y, f)| {
+                    let f = f.get(k)?;
+                    let d = [
+                        f.offset.0 as f64 + f.residual[0] - whole[0],
+                        f.offset.1 as f64 + f.residual[1] - whole[1],
+                    ];
+                    (f.structure > 0.9
+                        && f.se.is_finite()
+                        && d.iter().all(|v| v.is_finite() && v.abs() <= 1.0))
+                    .then_some((*y, d, f.se))
+                })
+                .collect();
+            (pts.len() >= 3).then(|| row_posterior(&pts, h as f64))
+        })
+        .collect()
 }
 
 /// Tiles of the field measurement, across and down.
@@ -420,6 +619,7 @@ fn fit_affine(pts: &[([f64; 2], [f64; 2])]) -> Option<Field> {
         centre: [0.0, 0.0],
         a: [[x[1], x[2]], [y[1], y[2]]],
         offset: [x[0], y[0]],
+        rows: None,
     })
 }
 
@@ -479,6 +679,9 @@ fn place(f: &MemberFit, field: Option<Field>, sign: f64) -> Option<Placed> {
         field: field.map(|mut fl| {
             fl.offset = fl.offset.map(|v| sign * v);
             fl.a = fl.a.map(|r| r.map(|v| sign * v));
+            if sign < 0.0 {
+                fl.rows = fl.rows.map(RowTerm::negated);
+            }
             fl
         }),
     })
@@ -1052,6 +1255,18 @@ fn check(
                         }
                     }
                 }
+                // A stencil under the prior can lean on samples further out
+                // than any under weight 1 (a near member refused leaves the
+                // far ones): its sites keep clear of the edge by its own
+                // reach. Where none does (every group the default met before
+                // A23's rebuilt passing highlight groups) this is the reach
+                // above, and nothing changes.
+                let reach = under
+                    .iter()
+                    .flatten()
+                    .flat_map(|s| s.iter().flat_map(|s| s.taps.iter()))
+                    .map(|t| t.dx.abs().max(t.dy.abs()) + 1)
+                    .fold(reach, isize::max);
                 let q0 = (y_lo + sk.shift[1]).ceil() as isize;
                 let q1 = (y_hi + sk.shift[1]).ceil() as isize;
                 for qy in q0..q1 {
@@ -1729,21 +1944,31 @@ fn srcs_of(placed: &[Option<Placed>]) -> Vec<Option<Src>> {
         .collect()
 }
 
-fn corners(w: usize, h: usize) -> [(f64, f64); 4] {
-    [
+/// Where a member's placement is extreme: an affine field's at the frame's
+/// corners, a row term's at a knot (both sides of the frame at each knot's
+/// row; the corners come first).
+fn corners(w: usize, h: usize) -> Vec<(f64, f64)> {
+    let mut v = vec![
         (0.0, 0.0),
         (w as f64, 0.0),
         (0.0, h as f64),
         (w as f64, h as f64),
-    ]
+    ];
+    for q in 1..ROW_KNOTS - 1 {
+        let y = h as f64 * q as f64 / (ROW_KNOTS - 1) as f64;
+        v.push((0.0, y));
+        v.push((w as f64, y));
+    }
+    v
 }
 
 /// The largest shift of any member anywhere in a `w x h` frame, whole
 /// photosites (rounded up).
 fn largest_shift(srcs: &[Option<Src>], w: usize, h: usize) -> usize {
+    let corners = corners(w, h);
     srcs.iter()
         .flatten()
-        .flat_map(|s| corners(w, h).map(|(x, y)| s.at(x, y)))
+        .flat_map(|s| corners.iter().map(|&(x, y)| s.at(x, y)))
         .map(|s| s.shift[0].abs().max(s.shift[1].abs()).ceil() as usize)
         .max()
         .unwrap_or(0)
@@ -3205,6 +3430,7 @@ mod tests {
             centre: [AW as f64 / 2.0, AH as f64 / 2.0],
             a: [[0.002, -0.0025], [0.0025, 0.002]],
             offset: [0.0, 0.0],
+            rows: None,
         };
         let mut frames = group(&scene, &CLEAN, 1001);
         frames[2] = member_field(&scene, CLEAN[1], field, 1003);
@@ -3242,6 +3468,7 @@ mod tests {
             centre: [0.0, 0.0],
             a: [[3e-5, -1e-5], [2e-5, 4e-5]],
             offset: [0.05, -0.02],
+            rows: None,
         };
         let mut pts = Vec::new();
         for y in [-2000.0, 0.0, 2000.0] {
@@ -3551,6 +3778,7 @@ mod tests {
             centre: [AW as f64 / 2.0, AH as f64 / 2.0],
             a: [[0.001, -0.002], [0.002, 0.001]],
             offset: [0.0, 0.0],
+            rows: None,
         };
         let fields = [None, Some(field), None];
         let fits = fits_for(&SWAY);
@@ -3894,6 +4122,7 @@ mod tests {
             centre: [size.0 as f64 / 2.0, size.1 as f64 / 2.0],
             a: [[0.0008, -0.0011], [0.0011, 0.0008]],
             offset: [0.0, 0.0],
+            rows: None,
         };
         let fields = [None, Some(field), None];
         let fits = fits_for(&SWAY);
@@ -4381,4 +4610,184 @@ fn colour_region_impl(
         })
         .collect();
     (vals, stats)
+}
+
+#[cfg(test)]
+mod row_term_tests {
+    use super::*;
+
+    const W: usize = 768;
+    const H: usize = 512;
+    const PAD: usize = 8;
+
+    /// SplitMix64, the same on every platform.
+    struct Rng(u64);
+    impl Rng {
+        fn u(&mut self) -> f64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+        }
+        fn normal(&mut self) -> f64 {
+            let u1 = self.u().max(1e-300);
+            let u2 = self.u();
+            (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos()
+        }
+    }
+
+    /// Glints (Gaussian spots, sigma 1 px) on a dark ground, `rows_with` the
+    /// fraction of the frame's height (from the top) that holds any.
+    fn glints(seed: u64, rows_with: f64) -> Vec<(f64, f64, f64)> {
+        let mut r = Rng(seed);
+        (0..900)
+            .map(|_| {
+                (
+                    24.0 + r.u() * (W as f64 - 48.0),
+                    24.0 + r.u() * (rows_with * H as f64 - 48.0),
+                    600.0 + 3000.0 * r.u(),
+                )
+            })
+            .collect()
+    }
+
+    /// A short member: photosite `q` sees the scene at `q - shift - s(q.y)`,
+    /// read noise and shot noise of a few electrons per DN.
+    fn frame(
+        spots: &[(f64, f64, f64)],
+        shift: [f64; 2],
+        s: &dyn Fn(f64) -> [f64; 2],
+        seed: u64,
+    ) -> strehl_raw::Frame {
+        let (stride, bh) = (W + 2 * PAD, H + 2 * PAD);
+        let mut data = vec![0u16; stride * bh];
+        let mut img = vec![0f64; stride * bh];
+        for by in 0..bh {
+            let y = by as f64 - PAD as f64;
+            let d = s(y);
+            let (cx, cy) = (shift[0] + d[0], shift[1] + d[1]);
+            for &(gx, gy, a) in spots {
+                let sy = y - cy - gy;
+                if sy.abs() > 6.0 {
+                    continue;
+                }
+                let x0 = ((gx + cx) as isize - 6).max(-(PAD as isize));
+                let x1 = ((gx + cx) as isize + 6).min((W + PAD - 1) as isize);
+                for x in x0..=x1 {
+                    let sx = x as f64 - cx - gx;
+                    img[by * stride + (x + PAD as isize) as usize] +=
+                        a * (-0.5 * (sx * sx + sy * sy)).exp();
+                }
+            }
+        }
+        let mut r = Rng(seed);
+        for (v, s) in data.iter_mut().zip(&img) {
+            let n = r.normal() * (4.0 + 0.25 * s).sqrt();
+            *v = (512.0 + s + n).round().clamp(0.0, 16383.0) as u16;
+        }
+        strehl_raw::Frame {
+            data,
+            stride,
+            buffer_height: bh,
+            active: strehl_raw::Region {
+                x: PAD,
+                y: PAD,
+                width: W,
+                height: H,
+            },
+            levels: strehl_core::noise::Levels {
+                black: 512.0,
+                white: 15360.0,
+            },
+            iso: Some(100.0),
+            wb_coeffs: [2.0, 1.0, 1.5, f32::NAN],
+            xyz_to_cam_rgbe: [[0.0; 3]; 4],
+            color_matrices: Vec::new(),
+            camera: "synthetic".into(),
+            path: std::path::PathBuf::from(format!("row-term-{seed}")),
+        }
+    }
+
+    fn fit_at(shift: [f64; 2]) -> MemberFit {
+        let o = (shift[0].round() as isize, shift[1].round() as isize);
+        MemberFit {
+            offset: o,
+            residual: [shift[0] - o.0 as f64, shift[1] - o.1 as f64],
+            structure: 1.0,
+            gain: 1.0,
+        }
+    }
+
+    fn rms_error(t: &RowTerm, want: &dyn Fn(f64) -> [f64; 2], rows: std::ops::Range<usize>) -> f64 {
+        let n = rows.len() as f64;
+        (rows
+            .map(|y| {
+                let (a, b) = (t.at(y as f64), want(y as f64));
+                (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)
+            })
+            .sum::<f64>()
+            / n)
+            .sqrt()
+    }
+
+    /// The planted control: a member whose rows move by a sinusoid of
+    /// 0.12 px (one cycle over the frame, the rig's measured size) has it
+    /// read back; a member that did not move reads nothing; and where no
+    /// glint lies the term returns to the whole-frame shift rather than
+    /// extending the slope measured above.
+    #[test]
+    fn a_planted_row_motion_is_read_back_and_bounded() {
+        let spots = glints(5, 1.0);
+        let still = |_y: f64| [0.0, 0.0];
+        let wave = |y: f64| {
+            let p = std::f64::consts::TAU * y / H as f64;
+            [0.06 * (p + 1.0).sin(), 0.12 * p.sin()]
+        };
+        let first = frame(&spots, [0.0, 0.0], &still, 11);
+        let whole = [1.0, 0.0];
+        let moved = frame(&spots, whole, &wave, 12);
+        let quiet = frame(&spots, [0.0, 1.0], &still, 13);
+        let fits = [fit_at(whole), fit_at([0.0, 1.0])];
+        let t = measure_row_terms(&first, &[moved, quiet], &fits);
+        let (tm, tq) = (t[0].expect("measured"), t[1].expect("measured"));
+        let e = rms_error(&tm, &wave, 40..H - 40);
+        let size = rms_error(&tm, &still, 40..H - 40);
+        let q = rms_error(&tq, &still, 40..H - 40);
+        eprintln!("row term: planted error {e:.4} px (read {size:.4} px), still member {q:.4} px");
+        assert!(e < 0.03, "planted wave read back within 0.03 px: {e}");
+        assert!(size > 0.07, "the plant is read, not shrunk away: {size}");
+        assert!(q < 0.02, "a still member reads no row motion: {q}");
+        // Glints only in the top third: the slope there is not carried down.
+        let top = glints(7, 0.33);
+        let slope = |y: f64| [0.0, 0.4 * y / H as f64];
+        let first = frame(&top, [0.0, 0.0], &still, 21);
+        let moved = frame(&top, whole, &slope, 22);
+        let t = measure_row_terms(&first, &[moved], &[fit_at(whole)])[0].expect("measured");
+        let bottom = t.at(H as f64 - 1.0);
+        let affine = 0.4 * (H as f64 - 1.0) / H as f64;
+        eprintln!("row term: bottom {bottom:?}, an extended slope would read about {affine:.3}");
+        assert!(bottom[1].abs() < 0.5 * affine, "{bottom:?}");
+        assert!(
+            t.knots
+                .iter()
+                .all(|k| k.iter().all(|v| v.abs() <= ROW_BOUND as f32))
+        );
+    }
+
+    /// The posterior is the plain Gaussian-process mean: one measurement at
+    /// the knot it sits on is shrunk by `amplitude^2 / (amplitude^2 + se^2)`.
+    #[test]
+    fn one_strip_is_shrunk_by_its_standard_error() {
+        let h = 3200.0;
+        let t = row_posterior(&[(1600.0, [0.1, -0.1], 0.1)], h);
+        let k = ROW_AMPLITUDE.powi(2) / (ROW_AMPLITUDE.powi(2) + 0.01);
+        let mid = t.at(1600.0);
+        assert!(
+            (mid[0] - 0.1 * k).abs() < 1e-6 && (mid[1] + 0.1 * k).abs() < 1e-6,
+            "{mid:?}"
+        );
+        // Over three correlation lengths away it is back near zero.
+        assert!(t.at(0.0)[0].abs() < 1e-3);
+    }
 }
