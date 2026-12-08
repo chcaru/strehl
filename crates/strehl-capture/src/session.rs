@@ -285,6 +285,10 @@ impl Session {
             "program": true,
             "camera_warm_up": true,
             "sentinels": true,
+            // Review 2026-12-07 section 5: a lower-bound age offers the
+            // warm-up (`camera_warmth.offered_wait_s`) and the
+            // `warm_up_wait` command asks the next stack to take it.
+            "warm_up_wait": true,
         });
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
@@ -356,6 +360,10 @@ impl Session {
         if let Command::SkipWarmUp {} = request.command {
             // Like Pause, bound to the capture it names.
             return self.worker.skip_warm_up(request.sequence_id);
+        }
+        if let Command::WarmUpWait { wait } = request.command {
+            // For the next stack; any client, any revision.
+            return self.worker.wait_warm_up(wait);
         }
         if let Command::CancelSchedule { ref id } = request.command {
             let mut store = self
@@ -991,6 +999,14 @@ pub enum Command {
     /// camera's warm-up. Send only to a controller whose state has
     /// `capabilities.camera_warm_up`.
     SkipWarmUp {},
+    /// Ask the next stack to wait out the warm-up offered for a camera
+    /// whose time on is only a lower bound (`camera_warmth.known` false:
+    /// such an age offers the wait, it does not impose it), or withdraw the
+    /// ask. Send only to a controller whose state has
+    /// `capabilities.warm_up_wait`.
+    WarmUpWait {
+        wait: bool,
+    },
     ScheduleStack {
         start_at: u64,
         power: StackPower,
@@ -2286,13 +2302,39 @@ mod tests {
         assert_eq!(state["planned"], 11);
         assert_eq!(state["program"]["sentinel_groups"], 5);
         assert!(state["program"]["sentinel_seconds"].as_f64().unwrap() > 5.0 * 4.5);
-        // Just connected: the law's drift at switch-on, about 14 minutes to wait.
+        // Just connected, no plug: the law's drift at switch-on, about 14
+        // minutes offered; the age is a lower bound, so nothing is imposed
+        // (review 2026-12-07 section 5) until the owner asks for the wait.
         let warmth = &state["camera_warmth"];
         assert_eq!(warmth["source"], "connected");
+        assert_eq!(warmth["known"], false);
         assert!(warmth["rate_px_min"].as_f64().unwrap() > 1.5);
+        let offered = warmth["offered_wait_s"].as_f64().unwrap();
+        assert!((800.0..825.0).contains(&offered), "{offered}");
+        assert_eq!(state["program"]["warm_up_wait_s"], 0.0);
+        assert_eq!(state["capabilities"]["warm_up_wait"], true);
+        let quick = state["initial_seconds"].as_f64().unwrap();
+        session
+            .dispatch(request(
+                &session,
+                "warm-wait-1",
+                Command::WarmUpWait { wait: true },
+            ))
+            .unwrap();
+        let state = session.state();
+        assert_eq!(state["camera_warmth"]["wait_requested"], true);
         let wait = state["program"]["warm_up_wait_s"].as_f64().unwrap();
         assert!((800.0..825.0).contains(&wait), "{wait}");
-        assert!(state["initial_seconds"].as_f64().unwrap() > wait);
+        assert!(state["initial_seconds"].as_f64().unwrap() > quick + 700.0);
+        // Withdrawn: nothing imposed again.
+        session
+            .dispatch(request(
+                &session,
+                "warm-wait-2",
+                Command::WarmUpWait { wait: false },
+            ))
+            .unwrap();
+        assert_eq!(session.state()["program"]["warm_up_wait_s"], 0.0);
         // Not warming: "start now" is refused.
         assert!(
             session

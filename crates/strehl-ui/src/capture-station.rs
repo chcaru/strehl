@@ -1651,6 +1651,11 @@ impl CaptureWorkspace {
             Fix::NameSubject => self.station.plan.focus_subject = true,
             Fix::UseMeasuredBounds => self.apply_plan(s, PlanIntent::TakeCalibrated("bounds")),
             Fix::GoToMarks => self.command(s, Command::Go { start: true }),
+            Fix::WarmUpWait(wait) => {
+                if s.host.capabilities.warm_up_wait {
+                    self.command(s, Command::WarmUpWait { wait })
+                }
+            }
         }
     }
 

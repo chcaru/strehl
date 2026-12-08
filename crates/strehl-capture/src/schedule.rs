@@ -119,7 +119,7 @@ pub fn now() -> u64 {
 }
 impl Store {
     pub fn open(path: PathBuf, default_warmup: u32, now: u64) -> Result<Self> {
-        let settings: Settings = match std::fs::read(&path) {
+        let mut settings: Settings = match std::fs::read(&path) {
             Ok(bytes) => serde_json::from_slice(&bytes).context("Read saved studio schedule")?,
             Err(e) if e.kind() == ErrorKind::NotFound => Settings {
                 warmup_seconds: default_warmup,
@@ -129,6 +129,13 @@ impl Store {
             Err(e) => return Err(e.into()),
         };
         ensure!(settings.warmup_seconds <= 300, "Invalid saved light warmup");
+        // The program settings are checked as a command's are (review
+        // 2026-12-07 section 5); a refused rule is replaced and said.
+        let (program, refused) = settings.program.checked();
+        settings.program = program;
+        if let Some(reason) = &refused {
+            eprintln!("strehl-capture: {}: {reason}", path.display());
+        }
         let mut store = Self {
             path,
             settings,
@@ -142,6 +149,7 @@ impl Store {
                 _ => (),
             }
         }
+        store.error = store.error.take().or(refused);
         Ok(store)
     }
     pub fn warmup(&self) -> u32 {
@@ -386,5 +394,41 @@ mod tests {
         assert_eq!(manifest["focus_positions"], json!([30000, 30001]));
         assert_eq!(manifest["planned_raws"], 8);
         assert!(!session.state()["start_set"].as_bool().unwrap());
+    }
+    /// Review 2026-12-07 section 5: the program settings kept in the file
+    /// are checked when the store opens, as a command's are. A rule the
+    /// commands would refuse (here `tau_min: 0`, which made every rate NaN)
+    /// is replaced by the default, the reason kept as the store's error and
+    /// logged; the job and the light's warm-up are untouched.
+    #[test]
+    fn a_stored_rule_the_commands_would_refuse_is_replaced_on_open() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("schedule.json");
+        let mut s = Store::open(path.clone(), 5, 100).unwrap();
+        s.set_warmup(7).unwrap();
+        s.set_program(crate::program::ProgramSettings {
+            sentinels: crate::program::Sentinels { enabled: true },
+            ..Default::default()
+        })
+        .unwrap();
+        let mut stored: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        stored["program"]["warm_up"]["law"]["tau_min"] = json!(0.0);
+        stored["program"]["warm_up"]["max_wait_min"] = json!(-3.0);
+        std::fs::write(&path, serde_json::to_vec(&stored).unwrap()).unwrap();
+        let s = Store::open(path.clone(), 5, 101).unwrap();
+        let program = s.program();
+        assert_eq!(program.warm_up, crate::program::WarmUpRule::default());
+        assert!(program.sentinels.enabled, "the valid part is kept");
+        assert_eq!(s.warmup(), 7);
+        let error = s.error.clone().expect("the reason is kept");
+        assert!(error.contains("warm-up"), "{error}");
+        program.validate().unwrap();
+        // A valid file opens with no error.
+        let mut fresh = Store::open(tmp.path().join("other.json"), 5, 100).unwrap();
+        fresh
+            .set_program(crate::program::ProgramSettings::default())
+            .unwrap();
+        let reopened = Store::open(tmp.path().join("other.json"), 5, 101).unwrap();
+        assert_eq!(reopened.error, None);
     }
 }

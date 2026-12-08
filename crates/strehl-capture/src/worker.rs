@@ -56,6 +56,11 @@ pub struct Snapshot {
     pub program: ProgramSettings,
     /// The owner asked to start without waiting out the warm-up.
     pub skip_warm_up: bool,
+    /// The owner asked the next stack to wait out the warm-up although the
+    /// camera's time on is only a lower bound (review 2026-12-07 section 5:
+    /// such an age offers the wait, it does not impose it). Used up by the
+    /// stack that starts next.
+    pub wait_warm_up: bool,
     pub command_pending: bool,
     /// The revision [`Worker::send`] gave the queued command. The worker
     /// carries out the command whose envelope still matches it, not the one
@@ -162,6 +167,7 @@ impl Default for Snapshot {
             // The session gives it the Pi's stored settings at start.
             program: ProgramSettings::off(),
             skip_warm_up: false,
+            wait_warm_up: false,
             command_pending: false,
             pending_revision: None,
             sequence_id: 0,
@@ -461,13 +467,25 @@ impl Worker {
         v.revision += 1;
         Ok(())
     }
+    /// Ask the next stack to wait out the warm-up offered for a camera whose
+    /// time on is only a lower bound (`wait`), or withdraw the ask. Not
+    /// while a capture runs: it has already passed its warm-up.
+    pub fn wait_warm_up(&self, wait: bool) -> Result<()> {
+        let mut v = self.state.lock().unwrap();
+        ensure!(
+            !v.phase.active(),
+            "A capture is running; ask again for the next one"
+        );
+        v.wait_warm_up = wait;
+        v.revision += 1;
+        Ok(())
+    }
     /// The camera's warmth by `rule` now: its time on from its plug (this
     /// controller's readings), else since it was connected; `None` while it
     /// is not connected and no plug reads it on.
     pub fn warmth(&self, rule: &WarmUpRule) -> Option<Warmth> {
         let v = self.state.lock().unwrap();
-        camera_age(self.power.as_deref(), &v)
-            .map(|(age, known, source)| Warmth::new(rule, age, known, source))
+        warmth_now(rule, self.power.as_deref(), &v)
     }
     /// Forgets the focus survey and its suggested bounds (`new_plan`).
     pub fn clear_survey(&self) {
@@ -1833,8 +1851,8 @@ fn capture_program(
         let light = Duration::from_secs(managed.map_or(0, |(_, secs)| u64::from(secs)));
         let camera = program
             .warm_up()
-            .and_then(|rule| camera_age(rig, v).map(|(age, ..)| rule.wait(age)))
-            .unwrap_or_default();
+            .and_then(|rule| warmth_now(rule, rig, v))
+            .map_or(Duration::ZERO, |w| Duration::from_secs_f64(w.wait_s));
         v.timing = Some(
             RunTiming::new(
                 positions.len(),
@@ -1908,14 +1926,17 @@ fn capture_program(
                 let still = {
                     let v = s.lock().unwrap();
                     !v.skip_warm_up
-                        && camera_age(Some(rig), &v)
-                            .is_some_and(|(age, ..)| !rule.wait(age).is_zero())
+                        && warmth_now(rule, Some(rig), &v).is_some_and(|w| w.wait_s > 0.0)
                 };
                 if still && !warm_camera(c, s, control, Some(rig), rule, Duration::ZERO, &mut log)?
                 {
                     return Ok(false);
                 }
             }
+        }
+        // The owner's ask to wait is used up by this stack.
+        if program.warm_up().is_some() {
+            s.lock().unwrap().wait_warm_up = false;
         }
         if !checkpoint(c, s, control, Phase::Capturing)? {
             return Ok(false);
@@ -2146,6 +2167,11 @@ fn capture_program(
         }
         Ok(true)
     })();
+    // A stack stopped in its warm-up has used the owner's ask to wait too
+    // (a run with no warm-up entry, such as a test shot, leaves it).
+    if program.warm_up().is_some() {
+        s.lock().unwrap().wait_warm_up = false;
+    }
     // Every run leaves the camera at the shutter it found, finished or not:
     // a two-shutter survey (owner, 2026-11-24: the exposure was changed
     // after Calibrate step) and a highlight group that failed between its
@@ -3066,6 +3092,13 @@ fn camera_age(rig: Option<&RigPower>, v: &Snapshot) -> Option<(Duration, bool, A
         .map(|t| (t.elapsed(), false, AgeSource::Connected))
 }
 
+/// The camera's warmth by `rule` now, with the owner's ask to wait out a
+/// lower-bound age ([`Snapshot::wait_warm_up`]).
+fn warmth_now(rule: &WarmUpRule, rig: Option<&RigPower>, v: &Snapshot) -> Option<Warmth> {
+    camera_age(rig, v)
+        .map(|(age, known, source)| Warmth::new(rule, age, known, source).requested(v.wait_warm_up))
+}
+
 /// The program's warm-up entry (survey 2 V2, V15; the owner's 5.3): before
 /// the first plane, wait until the camera is warm by `rule`, said in the
 /// state's `starting` (stage `camera`, with what it waits for) and in the
@@ -3083,23 +3116,40 @@ fn warm_camera(
     log: &mut Journal,
 ) -> Result<bool> {
     let started = Instant::now();
+    let asked = s.lock().unwrap().wait_warm_up;
     let read = || camera_age(rig, &s.lock().unwrap());
-    let first = read();
-    let warmth = |age: Option<(Duration, bool, AgeSource)>| {
-        age.map(|(a, known, source)| Warmth::new(rule, a, known, source))
+    let warmth = |(a, known, source): (Duration, bool, AgeSource)| {
+        Warmth::new(rule, a, known, source).requested(asked)
     };
-    let initial = warmth(first);
     // No clock at all (not connected, no plug): nothing to wait for.
-    let Some(start) = initial.clone() else {
+    let Some(first) = read() else {
         log.record(
             "camera_warm_up",
             json!({"rule":rule,"target":rule.target(),"outcome":"no_clock","waited_s":0.0}),
         )?;
         return Ok(true);
     };
-    let mut outcome = "warm";
+    let start = warmth(first);
+    // A lower-bound age offers the wait and does not impose it (review
+    // 2026-12-07 section 5); the journal says so.
+    let mut outcome = if start.offered_wait_s > start.wait_s + lead.as_secs_f64() {
+        "offered"
+    } else {
+        "warm"
+    };
+    // The last reading and when it was made: a clock lost during the wait
+    // (the connection gone, no plug) counts on from it rather than freezing
+    // the wait (review 2026-12-07 section 5).
+    let mut last = (first, Instant::now());
     loop {
-        let now = warmth(read()).unwrap_or_else(|| start.clone());
+        let age = match read() {
+            Some(a) => {
+                last = (a, Instant::now());
+                a
+            }
+            None => (last.0.0 + last.1.elapsed(), last.0.1, last.0.2),
+        };
+        let now = warmth(age);
         let left = Duration::from_secs_f64(now.wait_s);
         if left <= lead {
             break;
@@ -3147,7 +3197,7 @@ fn warm_camera(
         }
         thread::sleep(Duration::from_millis(100));
     }
-    let end = warmth(read());
+    let end = read().map(warmth);
     update(s, |v| {
         if v.starting.as_ref().is_some_and(|st| st.stage == "camera") {
             v.starting = None;

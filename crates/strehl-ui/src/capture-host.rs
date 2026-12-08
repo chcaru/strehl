@@ -141,16 +141,29 @@ pub(crate) fn warmth_words(
         _ => "",
     };
     let wait = w.wait_s.unwrap_or(0.0);
+    let offer = warm_up_offer(w, settings);
     let warm = if rule_on {
-        wait <= 0.0
+        wait <= 0.0 && offer.is_none()
     } else {
         rate < WARM_DRIFT_PX_MIN
     };
-    let mut line = format!("Camera on {bound}{age_words}{since}: predicted drift {rate:.2} px/min");
-    if rule_on && wait > 0.0 {
+    let most = if offer.is_some() { " at most" } else { "" };
+    let mut line =
+        format!("Camera on {bound}{age_words}{since}: predicted drift {rate:.2} px/min{most}");
+    if offer == Some(false) {
         line += &format!(
-            "; a stack waits about {} more before its first plane",
-            minutes_words(wait)
+            "; a lower bound, so a stack starts without the warm-up (click to wait about {}, as if just switched on)",
+            minutes_words(w.offered_wait_s.unwrap_or(0.0))
+        );
+    } else if rule_on && wait > 0.0 {
+        line += &format!(
+            "; a stack waits about {} more before its first plane{}",
+            minutes_words(wait),
+            if offer == Some(true) {
+                ", as asked (click to start without it)"
+            } else {
+                ""
+            }
         );
     } else if !warm {
         line += &format!(
@@ -159,6 +172,20 @@ pub(crate) fn warmth_words(
         );
     }
     Some((line, warm))
+}
+
+/// Review 2026-12-07 section 5: whether the host offers the warm-up rather
+/// than imposing it (the camera's time on is a lower bound and the rule
+/// would still wait): `Some(false)` offered, `Some(true)` asked for (the
+/// owner's "Wait", which can be withdrawn), `None` nothing to offer (the
+/// rule off or met, an exact age, or an older host that sends no offer).
+pub(crate) fn warm_up_offer(
+    w: &CameraWarmth,
+    settings: Option<&strehl_capture::program::ProgramSettings>,
+) -> Option<bool> {
+    let offered = w.offered_wait_s?;
+    (settings.is_some_and(|s| s.warm_up.on()) && !w.known && offered > 0.0)
+        .then_some(w.wait_requested)
 }
 
 /// Seconds as "4 min" (at least 1) or "1 h 5 min".
@@ -340,8 +367,15 @@ pub(crate) struct CameraWarmth {
     /// `"plug"` or `"connected"`.
     pub source: Option<String>,
     pub rate_px_min: Option<f64>,
-    /// The warm-up rule's wait from now, seconds.
+    /// The warm-up rule's wait from now, seconds: what a stack started now
+    /// waits.
     pub wait_s: Option<f64>,
+    /// The wait the rule would ask were the age exact: offered, not imposed,
+    /// while the age is a lower bound (review 2026-12-07 section 5). Absent
+    /// from older hosts, which impose `wait_s` whatever `known` says.
+    pub offered_wait_s: Option<f64>,
+    /// The owner asked the next stack to wait out the offered warm-up.
+    pub wait_requested: bool,
     /// While starting: what the rule waits for ("drift under 0.2 px/min").
     pub target: Option<String>,
 }
@@ -398,6 +432,9 @@ pub(crate) struct Capabilities {
     pub camera_warm_up: bool,
     /// `sentinels` (C1, survey V3).
     pub sentinels: bool,
+    /// `warm_up_wait`, and `camera_warmth.offered_wait_s`: a lower-bound age
+    /// offers the warm-up rather than imposing it (review 2026-12-07).
+    pub warm_up_wait: bool,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at

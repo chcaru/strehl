@@ -350,6 +350,41 @@ fn an_unnamed_subject_blocks_start_and_its_chip_says_so() {
     assert_eq!((chip.mark, chip.sentence.as_ref()), (Mark::Ok, None));
 }
 
+/// Review 2026-12-07 section 5: the camera's time on is a lower bound (no
+/// plug, counted from the connect), so the host offers the warm-up rather
+/// than imposing it. The camera chip says so and its click asks for the
+/// wait; asked, the click withdraws it. Neither blocks Start. A host without
+/// the command offers no click.
+#[test]
+fn a_lower_bound_age_offers_the_warm_up_on_the_camera_chip() {
+    let state = |asked: bool, capable: bool| {
+        let mut v = ready_state();
+        v["capabilities"]["warm_up_wait"] = json!(capable);
+        v["program"] = json!({"settings":strehl_capture::program::ProgramSettings::default(),
+            "warm_up_wait_s": if asked { 764.0 } else { 0.0 }});
+        v["camera_warmth"] = json!({"age_s":60.0,"known":false,"source":"connected",
+            "rate_px_min":1.34,"wait_s":if asked { 764.0 } else { 0.0 },
+            "offered_wait_s":764.0,"wait_requested":asked});
+        snapshot(v)
+    };
+    let (_dir, ui) = workspace();
+    for (asked, label, fix) in [
+        (false, "Camera warm?", Fix::WarmUpWait(true)),
+        (true, "Camera warming", Fix::WarmUpWait(false)),
+    ] {
+        let s = state(asked, true);
+        let blockers = start_blockers(&s, &ui);
+        assert!(blockers.is_empty(), "{blockers:?}");
+        let chip = camera_chip(&s).unwrap();
+        assert_eq!(
+            (chip.label, chip.mark, chip.fix),
+            (label, Mark::Warn, Some(fix))
+        );
+        assert!(chip.sentence.unwrap().contains("click to"));
+    }
+    assert_eq!(camera_chip(&state(false, false)).unwrap().fix, None);
+}
+
 /// Rig, 2026-12-07: with every chip shown (the camera warming among them)
 /// a long first blocker ran over the last chips at 1440 px. It is cut to
 /// whole words within the space they leave, the whole sentence on hover.

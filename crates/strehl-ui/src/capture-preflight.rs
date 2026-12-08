@@ -77,6 +77,9 @@ pub(crate) enum Fix {
     UseMeasuredBounds,
     /// Move the lens to the start mark (through the approach) to look.
     GoToMarks,
+    /// Ask the next stack to wait out the warm-up the host offers for a
+    /// camera whose time on is a lower bound (`true`), or withdraw the ask.
+    WarmUpWait(bool),
 }
 
 /// One reason Start is not available.
@@ -478,11 +481,25 @@ pub(crate) fn camera_chip(s: &Snapshot) -> Option<StripChip> {
         sentence: Some(sentence),
         fix: None,
     };
+    let settings = s.host.program.as_ref().and_then(|p| p.settings.as_ref());
     if let Some(w) = &s.host.camera_warmth
-        && let Some((line, warm)) =
-            host::warmth_words(w, s.host.program.as_ref().and_then(|p| p.settings.as_ref()))
+        && let Some((line, warm)) = host::warmth_words(w, settings)
     {
-        return Some(chip(warm, line));
+        // Review 2026-12-07 section 5: a lower-bound age offers the warm-up;
+        // the chip takes the offer ("Wait") or withdraws it.
+        let offer = host::warm_up_offer(w, settings).filter(|_| s.host.capabilities.warm_up_wait);
+        return Some(match offer {
+            Some(asked) => StripChip {
+                label: if asked {
+                    "Camera warming"
+                } else {
+                    "Camera warm?"
+                },
+                fix: Some(Fix::WarmUpWait(!asked)),
+                ..chip(warm, line)
+            },
+            None => chip(warm, line),
+        });
     }
     let power = s.host.power.as_ref()?;
     let (age, warm) = host::camera_age(&power.camera)?;

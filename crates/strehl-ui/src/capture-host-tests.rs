@@ -86,6 +86,7 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             program: true,
             camera_warm_up: true,
             sentinels: true,
+            warm_up_wait: true,
         }
     );
     // C1: the program's settings, both options off; no warmth before a
@@ -305,7 +306,7 @@ fn the_host_warmth_reads_by_its_law_and_rule() {
         source: Some(source.into()),
         rate_px_min: Some(rate),
         wait_s: Some(wait_s),
-        target: None,
+        ..Default::default()
     };
     let (line, warm) = warmth_words(&w(240.0, true, "plug", 0.64, 0.0), None).unwrap();
     assert!(!warm);
@@ -336,4 +337,73 @@ fn the_host_warmth_reads_by_its_law_and_rule() {
     // The host's state, leniently: a malformed warmth reads as absent.
     let host = HostState::parse(&json!({"camera_warmth":"warm","program":7})).unwrap();
     assert_eq!((host.camera_warmth, host.program), (None, None));
+}
+
+/// Review 2026-12-07 section 5: a lower-bound age offers the warm-up and
+/// does not impose it. The words say the stack starts without it and how
+/// long the wait would be; the offer can be taken (the chip's "Wait") and
+/// withdrawn. An exact age, or an older host that sends no offer, reads as
+/// before.
+#[test]
+fn a_lower_bound_age_offers_the_warm_up_in_words() {
+    use strehl_capture::program::{ProgramSettings, WarmUpMode};
+    let mut rule = ProgramSettings::off();
+    rule.warm_up.mode = WarmUpMode::Rate;
+    let bound = CameraWarmth {
+        age_s: Some(60.0),
+        known: false,
+        source: Some("connected".into()),
+        rate_px_min: Some(1.34),
+        wait_s: Some(0.0),
+        offered_wait_s: Some(764.0),
+        ..Default::default()
+    };
+    let (line, warm) = warmth_words(&bound, Some(&rule)).unwrap();
+    assert!(!warm);
+    assert_eq!(
+        line,
+        "Camera on at least 1 min (counted from the connect): predicted drift 1.34 px/min at most; \
+         a lower bound, so a stack starts without the warm-up (click to wait about 13 min, as if just switched on)"
+    );
+    assert_eq!(warm_up_offer(&bound, Some(&rule)), Some(false));
+    // Asked: the rule's wait, which can be withdrawn.
+    let asked = CameraWarmth {
+        wait_s: Some(764.0),
+        wait_requested: true,
+        ..bound.clone()
+    };
+    let (line, _) = warmth_words(&asked, Some(&rule)).unwrap();
+    assert!(
+        line.ends_with(
+            "; a stack waits about 13 min more before its first plane, as asked (click to start without it)"
+        ),
+        "{line}"
+    );
+    assert_eq!(warm_up_offer(&asked, Some(&rule)), Some(true));
+    // Nothing to offer: the rule off, the wait already over, an exact age,
+    // or an older host.
+    assert_eq!(warm_up_offer(&bound, None), None);
+    let over = CameraWarmth {
+        offered_wait_s: Some(0.0),
+        ..bound.clone()
+    };
+    assert_eq!(warm_up_offer(&over, Some(&rule)), None);
+    let exact = CameraWarmth {
+        known: true,
+        wait_s: Some(764.0),
+        ..bound.clone()
+    };
+    assert_eq!(warm_up_offer(&exact, Some(&rule)), None);
+    let old = CameraWarmth {
+        offered_wait_s: None,
+        wait_s: Some(764.0),
+        ..bound.clone()
+    };
+    assert_eq!(warm_up_offer(&old, Some(&rule)), None);
+    assert!(
+        warmth_words(&old, Some(&rule))
+            .unwrap()
+            .0
+            .ends_with("; a stack waits about 13 min more before its first plane")
+    );
 }

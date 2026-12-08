@@ -64,18 +64,29 @@ impl Default for WarmUpLaw {
 
 impl WarmUpLaw {
     /// The predicted walk rate, px a minute, `age` after the clock started.
+    /// 0 for a law [`WarmUpRule::validate`] refuses (never NaN).
     pub fn rate(&self, age: Duration) -> f64 {
+        if !(self.tau_min.is_finite() && self.tau_min > 0.0 && self.amplitude_px.is_finite()) {
+            return 0.0;
+        }
         let t = age.as_secs_f64() / 60.0;
         self.amplitude_px.abs() / self.tau_min * (-t / self.tau_min).exp()
     }
-    /// The age at which the rate falls to `rate` px a minute.
+    /// The age at which the rate falls to `rate` px a minute (zero for a
+    /// law or rate the rule's validation refuses).
     pub fn age_for_rate(&self, rate: f64) -> Duration {
-        let start = self.amplitude_px.abs() / self.tau_min;
-        if rate <= 0.0 || start <= rate {
+        let start = self.rate(Duration::ZERO);
+        if rate.is_nan() || rate <= 0.0 || start <= rate {
             return Duration::ZERO;
         }
-        Duration::from_secs_f64(self.tau_min * (start / rate).ln() * 60.0)
+        minutes(self.tau_min * (start / rate).ln())
     }
+}
+
+/// `m` minutes; zero for a negative or not finite `m` (a stored setting
+/// the validation refuses must not panic before it is refused).
+fn minutes(m: f64) -> Duration {
+    Duration::try_from_secs_f64(m * 60.0).unwrap_or(Duration::ZERO)
 }
 
 /// What the warm-up waits for.
@@ -166,7 +177,7 @@ impl WarmUpRule {
         match self.mode {
             WarmUpMode::Off => None,
             WarmUpMode::Rate => Some(self.law.age_for_rate(self.max_rate_px_min)),
-            WarmUpMode::Minutes => Some(Duration::from_secs_f64(self.minutes * 60.0)),
+            WarmUpMode::Minutes => Some(minutes(self.minutes)),
         }
     }
     /// How long to wait from a camera on for `age` (no longer than
@@ -174,7 +185,7 @@ impl WarmUpRule {
     pub fn wait(&self, age: Duration) -> Duration {
         self.required_age()
             .map_or(Duration::ZERO, |r| r.saturating_sub(age))
-            .min(Duration::from_secs_f64(self.max_wait_min * 60.0))
+            .min(minutes(self.max_wait_min))
     }
     /// What the rule waits for, in words ("drift under 0.2 px/min").
     pub fn target(&self) -> String {
@@ -207,19 +218,39 @@ pub struct Warmth {
     pub source: AgeSource,
     /// The law's predicted walk now, px a minute.
     pub rate_px_min: f64,
-    /// The rule's wait from now, seconds (0 when off or warm).
+    /// The rule's wait from now, seconds (0 when off or warm): what a stack
+    /// started now waits. Only an exact age imposes it, or the owner's ask.
     pub wait_s: f64,
+    /// The wait the rule would ask of a camera on exactly `age_s`: equal to
+    /// `wait_s` when the age is known; offered, not imposed, when it is only
+    /// a lower bound (review 2026-12-07 section 5: a camera already warm
+    /// waited up to 13.7 minutes after a Pi restart, or with no plug).
+    pub offered_wait_s: f64,
+    /// The owner asked the next stack to wait out the offered wait (the
+    /// desktop's "Wait"), treating the lower bound as the age.
+    pub wait_requested: bool,
 }
 
 impl Warmth {
     pub fn new(rule: &WarmUpRule, age: Duration, known: bool, source: AgeSource) -> Self {
+        let full = rule.wait(age).as_secs_f64();
         Self {
             age_s: age.as_secs_f64(),
             known,
             source,
             rate_px_min: rule.law.rate(age),
-            wait_s: rule.wait(age).as_secs_f64(),
+            wait_s: if known { full } else { 0.0 },
+            offered_wait_s: full,
+            wait_requested: false,
         }
+    }
+    /// With the owner's ask: the offered wait becomes the wait.
+    pub fn requested(mut self, asked: bool) -> Self {
+        self.wait_requested = asked;
+        if asked {
+            self.wait_s = self.offered_wait_s;
+        }
+        self
     }
     pub fn json(&self) -> Value {
         serde_json::to_value(self).unwrap_or(Value::Null)
@@ -266,6 +297,24 @@ impl ProgramSettings {
     }
     pub fn validate(&self) -> Result<()> {
         self.warm_up.validate()
+    }
+    /// Settings read back from the Pi's file, checked as a command's are
+    /// (review 2026-12-07 section 5: `tau_min: 0` made every rate NaN, a
+    /// negative duration panicked). A warm-up rule the commands would refuse
+    /// is replaced by the default; the reason comes back to be logged.
+    pub fn checked(self) -> (Self, Option<String>) {
+        match self.warm_up.validate() {
+            Ok(()) => (self, None),
+            Err(e) => (
+                Self {
+                    warm_up: WarmUpRule::default(),
+                    ..self
+                },
+                Some(format!(
+                    "The saved warm-up rule was refused ({e}); the default is used"
+                )),
+            ),
+        }
     }
 }
 
@@ -596,5 +645,80 @@ mod tests {
         assert_eq!(old, ProgramSettings::default());
         assert!(old.warm_up.on());
         assert!(!ProgramSettings::off().warm_up.on() && !ProgramSettings::off().sentinels.enabled);
+    }
+
+    /// Review 2026-12-07 section 5: an age that is only a lower bound (the
+    /// plug found on after a restart, or no plug: counted from the connect)
+    /// does not impose the wait; it offers it. A camera already warm would
+    /// otherwise wait up to 13.7 minutes. Asked for, the wait is the rule's.
+    #[test]
+    fn a_lower_bound_age_offers_the_wait_and_does_not_impose_it() {
+        let rule = WarmUpRule::default();
+        let age = Duration::from_secs(60);
+        let full = rule.wait(age).as_secs_f64();
+        assert!(full > 700.0, "{full}");
+        // Exact: the rule's wait, imposed.
+        let known = Warmth::new(&rule, age, true, AgeSource::Plug);
+        assert_eq!((known.wait_s, known.offered_wait_s), (full, full));
+        // A lower bound, either source: nothing imposed, the wait offered.
+        for source in [AgeSource::Plug, AgeSource::Connected] {
+            let bound = Warmth::new(&rule, age, false, source);
+            assert_eq!(bound.wait_s, 0.0, "{source:?}");
+            assert_eq!(bound.offered_wait_s, full);
+            assert!(!bound.wait_requested);
+            // The owner asks for it: the rule's wait.
+            let asked = bound.clone().requested(true);
+            assert_eq!((asked.wait_s, asked.wait_requested), (full, true));
+            // Asking changes nothing for a known age.
+            assert_eq!(known.clone().requested(true).wait_s, full);
+        }
+        // The predicted drift is the law's at the bound either way.
+        assert_eq!(
+            Warmth::new(&rule, age, false, AgeSource::Connected).rate_px_min,
+            rule.law.rate(age)
+        );
+        // Off: nothing offered.
+        let off = Warmth::new(&WarmUpRule::off(), age, false, AgeSource::Connected);
+        assert_eq!((off.wait_s, off.offered_wait_s), (0.0, 0.0));
+    }
+
+    /// Review 2026-12-07 section 5: settings read back from the Pi's file
+    /// are checked as a command's are. `tau_min: 0` made every rate NaN and
+    /// a negative duration panicked in `wait`; such a rule is replaced by
+    /// the default with the reason, and the arithmetic itself no longer
+    /// panics on one.
+    #[test]
+    fn stored_settings_are_checked_on_load() {
+        let good = ProgramSettings {
+            sentinels: Sentinels { enabled: true },
+            ..ProgramSettings::default()
+        };
+        assert_eq!(good.clone().checked(), (good.clone(), None));
+        for (bad, words) in [
+            (json!({"tau_min": 0.0}), "Invalid warm-up law"),
+            (json!({"max_wait_min": -5.0}), "longest warm-up wait"),
+            (json!({"minutes": -1.0}), "warm-up of 0 to 60 minutes"),
+        ] {
+            let mut stored = serde_json::to_value(&good).unwrap();
+            for (k, v) in bad.as_object().unwrap() {
+                if k == "tau_min" {
+                    stored["warm_up"]["law"][k] = v.clone();
+                } else {
+                    stored["warm_up"][k] = v.clone();
+                }
+            }
+            let read: ProgramSettings = serde_json::from_value(stored).unwrap();
+            assert!(read.validate().is_err());
+            // Nothing in the rule panics on it, whatever it holds.
+            let _ = read.warm_up.wait(Duration::from_secs(10));
+            let _ = read.warm_up.law.rate(Duration::from_secs(10));
+            let (kept, reason) = read.checked();
+            let reason = reason.expect("a reason");
+            assert!(reason.contains(words), "{reason}");
+            assert_eq!(kept.warm_up, WarmUpRule::default(), "{reason}");
+            // The sentinels are kept.
+            assert!(kept.sentinels.enabled);
+            kept.validate().unwrap();
+        }
     }
 }

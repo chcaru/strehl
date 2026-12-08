@@ -165,10 +165,94 @@ fn warm_rule(mode: WarmUpMode, minutes: f64) -> ProgramSettings {
     }
 }
 
+/// Review 2026-12-07 section 5: a camera whose time on is only a lower
+/// bound (no plug, so counted from the connect) is not held. The wait is
+/// offered (the state and journal say how long it would be) and the stack
+/// starts at once; a camera already warm used to wait up to 13.7 minutes.
+#[test]
+fn a_lower_bound_age_is_not_held() {
+    let bench = Bench::new(3);
+    {
+        let mut v = bench.shared.lock().unwrap();
+        v.connected = true;
+        v.connected_at = Some(Instant::now() - Duration::from_millis(58_000));
+    }
+    let mut camera = PcSim::new(vec![]);
+    let t = Instant::now();
+    bench
+        .run(&mut camera, &warm_rule(WarmUpMode::Minutes, 1.0))
+        .unwrap();
+    let w = &bench.named("camera_warm_up")[0];
+    assert_eq!(w["outcome"], "offered", "{w}");
+    assert!(w["waited_s"].as_f64().unwrap() < 0.5, "{w}");
+    assert!(t.elapsed() < Duration::from_millis(1500));
+    assert_eq!(w["start"]["known"], false);
+    assert_eq!(w["start"]["wait_s"], 0.0);
+    assert!(w["start"]["offered_wait_s"].as_f64().unwrap() > 1.0, "{w}");
+    assert_eq!(camera.groups.len(), 3);
+}
+
+/// The owner's "Wait" on a lower-bound age: the rule's wait is kept as if
+/// the age were exact, and the request is used up by the stack. A clock
+/// lost during the wait (the camera's connection gone, no plug) no longer
+/// freezes it: the wait counts on from the last reading.
+#[test]
+fn a_wait_asked_for_is_kept_and_survives_a_lost_clock() {
+    for lose in [false, true] {
+        let bench = Bench::new(3);
+        {
+            let mut v = bench.shared.lock().unwrap();
+            v.connected = true;
+            v.connected_at = Some(Instant::now() - Duration::from_millis(58_000));
+            v.wait_warm_up = true;
+        }
+        let shared = bench.shared.clone();
+        let watcher = thread::spawn(move || {
+            let end = Instant::now() + Duration::from_secs(10);
+            let mut lost = false;
+            loop {
+                let mut v = shared.lock().unwrap();
+                let waiting = v.starting.as_ref().is_some_and(|st| st.stage == "camera");
+                if waiting && lose && !lost {
+                    v.connected = false;
+                    lost = true;
+                }
+                if lost && !waiting {
+                    v.connected = true;
+                    return;
+                }
+                if Instant::now() > end {
+                    // Frozen: end it so the test reports, not hangs.
+                    v.skip_warm_up = true;
+                    v.connected = true;
+                    return;
+                }
+                if !lose && v.phase == Phase::Complete {
+                    return;
+                }
+                drop(v);
+                thread::sleep(Duration::from_millis(10));
+            }
+        });
+        let mut camera = PcSim::new(vec![]);
+        bench
+            .run(&mut camera, &warm_rule(WarmUpMode::Minutes, 1.0))
+            .unwrap();
+        watcher.join().unwrap();
+        let w = &bench.named("camera_warm_up")[0];
+        assert_eq!(w["outcome"], "waited", "lose {lose}: {w}");
+        let waited = w["waited_s"].as_f64().unwrap();
+        assert!((0.5..3.5).contains(&waited), "lose {lose}: {waited}");
+        assert_eq!(w["start"]["wait_requested"], true);
+        assert!(!bench.shared.lock().unwrap().wait_warm_up, "used up");
+        assert_eq!(camera.groups.len(), 3);
+    }
+}
+
 /// The warm-up entry waits before the first plane until the camera has been
-/// on as long as the rule asks (here by hand: a camera connected 58 s ago
-/// and a rule of one minute waits up to 2 s), says so in the journal, and
-/// a camera already warm is not held at all.
+/// on as long as the rule asks (here by hand: a camera connected 58 s ago,
+/// the wait asked for, and a rule of one minute waits up to 2 s), says so
+/// in the journal, and a camera already warm is not held at all.
 #[test]
 fn the_warm_up_waits_out_the_rule_before_the_first_plane() {
     let bench = Bench::new(3);
@@ -176,6 +260,7 @@ fn the_warm_up_waits_out_the_rule_before_the_first_plane() {
         let mut v = bench.shared.lock().unwrap();
         v.connected = true;
         v.connected_at = Some(Instant::now() - Duration::from_millis(58_000));
+        v.wait_warm_up = true;
     }
     let mut camera = PcSim::new(vec![]);
     let t = Instant::now();
@@ -219,6 +304,7 @@ fn the_warm_up_is_shown_and_can_be_skipped_or_stopped() {
             let mut v = bench.shared.lock().unwrap();
             v.connected = true;
             v.connected_at = Some(Instant::now());
+            v.wait_warm_up = true;
         }
         let shared = bench.shared.clone();
         let control = bench.control.clone();
