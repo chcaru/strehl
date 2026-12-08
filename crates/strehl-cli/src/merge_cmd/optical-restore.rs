@@ -924,7 +924,7 @@ pub(super) fn predict(
     // ranks its tiles ([`plan_tiles`]); [`keep_cool_predictions`] keeps the
     // first [`MAX_PREDICTED`] that are not near clipping.
     if every {
-        found.sort_by(|a, b| b.0.cmp(&a.0));
+        found.sort_by_key(|a| std::cmp::Reverse(a.0));
     }
     let n = found.len();
     *PREDICTION.lock().unwrap_or_else(|e| e.into_inner()) =
