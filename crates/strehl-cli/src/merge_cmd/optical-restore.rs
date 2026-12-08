@@ -145,7 +145,7 @@ pub(super) const GATHER_ENV: &str = "STREHL_OPTICAL_RESTORE_GATHER";
 pub(super) const CHROMA_ENV: &str = "STREHL_CHROMA_FILTER";
 const MAX_GAIN: f64 = 8.0;
 /// Added before the square root, DN.
-const ROOT_OFFSET_DN: f32 = 25.0;
+pub(super) const ROOT_OFFSET_DN: f32 = 25.0;
 /// Samples above this fraction of the black-to-white range count as clipped
 /// for the spectrum tiles (the measurement's choice of tiles; unchanged by
 /// plan D3).
@@ -201,7 +201,7 @@ const BODY_BLOCK: usize = 32;
 /// The carried layer starts at this multiple of the local body level (8 and
 /// 2.5 measured too: 8 darkens as many samples beside glints as the guard,
 /// 2.5 leaves bright body texture unrestored).
-const BODY_CAP: f32 = 4.0;
+pub(super) const BODY_CAP: f32 = 4.0;
 
 /// Experiment: `STREHL_RESTORE_GLINTS_CAP=k` sets [`BODY_CAP`] (1 to 64).
 pub(super) const GLINTS_CAP_ENV: &str = "STREHL_RESTORE_GLINTS_CAP";
@@ -240,7 +240,7 @@ fn glints_carried() -> Result<bool> {
 /// median, then the largest over each block's 3 x 3 neighbourhood (so a
 /// block at the subject's edge takes the subject's level, not the
 /// ground's). Returns the block grid and its size.
-fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, usize) {
+pub(super) fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, usize) {
     let (bw, bh) = (w.div_ceil(BODY_BLOCK), h.div_ceil(BODY_BLOCK));
     let med: Vec<f32> = (0..bw * bh)
         .into_par_iter()
@@ -282,7 +282,7 @@ fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, usize) {
 /// Bilinear read of the block grid at pixel `(x, y)` (block centres at
 /// `BODY_BLOCK / 2`).
 #[inline]
-fn body_at(g: &[f32], bw: usize, bh: usize, x: usize, y: usize) -> f32 {
+pub(super) fn body_at(g: &[f32], bw: usize, bh: usize, x: usize, y: usize) -> f32 {
     let half = BODY_BLOCK as f32 / 2.0;
     let fx = ((x as f32 + 0.5 - half) / BODY_BLOCK as f32).clamp(0.0, (bw - 1) as f32);
     let fy = ((y as f32 + 0.5 - half) / BODY_BLOCK as f32).clamp(0.0, (bh - 1) as f32);

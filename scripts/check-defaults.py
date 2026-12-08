@@ -3720,6 +3720,19 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="gs3b arm: 2 leaves dark rims around compacted glints on the scarab pronotum.",
     ),
+    "STREHL_GLINT_LAYER_SPLIT_CAP": Declared(
+        kind="control",
+        default="4 (optical_restore::BODY_CAP, GR1's cap; read only with RESTORE=split)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): parse_env::<f32>(SPLIT_CAP_ENV) unwrap_or("
+            "optical_restore::BODY_CAP); 1 to 64 accepted. The cap of RESTORE=split, a multiple "
+            "of the local body level (optical_restore::body_blocks on the layered rows, at least "
+            "the restoration's root offset)."
+        ),
+        note="gs3c arm; the cap search and gates are in experiments/software-round-2026-12-07/gs3c.md.",
+    ),
     "STREHL_GLINT_LAYER_WEIGHT": Declared(
         kind="control",
         default="excess (band-0 energy above 1.25 x its expected noise, the injected model)",
@@ -3779,6 +3792,9 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> restore; `ring` -> "
             "restored, then the cores take back the values the layer drew (carry_cores); "
+            "`split` -> under the mask each sample above STREHL_GLINT_LAYER_SPLIT_CAP x its "
+            "local body level is cut to that cap before the development and the excess added "
+            "back unfiltered at blend() (gs3c); "
             "`off` -> blended after the restoration, unrestored (the first build); anything "
             "else refused. merge_cmd.rs passes layered() rows to optical_restore::restore()."
         ),

@@ -61,7 +61,10 @@
 //!   and the chroma smoothing smooths it. Then the picture takes it where the
 //!   mask is positive: `p + m (b - p)`. Every sample where `m = 0` keeps its
 //!   bits. `STREHL_GLINT_LAYER_RESTORE=off` blends after the restoration
-//!   instead, unrestored (the first build).
+//!   instead, unrestored (the first build). `=split` (lane gs3c) cuts each
+//!   sample under the mask at [`SPLIT_CAP_ENV`] times its local body level
+//!   (GR1's) before the development and adds the excess back unfiltered at
+//!   [`blend`]: the body is restored, the peak keeps the layer's size.
 //! * **The development is measured without it.** [`blend`] keeps the
 //!   picture it replaced, and the write measures the tone's placement, the
 //!   gamut knee and the ground key on the picture without the layer
@@ -105,8 +108,16 @@ pub(super) const CONSERVE_ENV: &str = "STREHL_GLINT_LAYER_CONSERVE";
 /// `either` (the larger, unheld: the first build).
 pub(super) const CORE_TEST_ENV: &str = "STREHL_GLINT_LAYER_CORE_TEST";
 /// Experiment: `on` (default) restores the layer with the picture; `off`
-/// blends it after the restoration, unrestored (the first build).
+/// blends it after the restoration, unrestored (the first build); `ring`
+/// restores it, then its cores take back the values it drew; `split`
+/// restores each sample under the mask up to [`SPLIT_CAP_ENV`] times the
+/// local body level and carries the excess around the development (lane
+/// gs3c).
 pub(super) const RESTORE_ENV: &str = "STREHL_GLINT_LAYER_RESTORE";
+/// Experiment: `STREHL_GLINT_LAYER_RESTORE=split`'s cap, a multiple of the
+/// local body level (GR1's, `optical_restore::body_blocks`; 1 to 64,
+/// default GR1's `BODY_CAP`).
+pub(super) const SPLIT_CAP_ENV: &str = "STREHL_GLINT_LAYER_SPLIT_CAP";
 
 /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
 const CELL: usize = 8;
@@ -173,6 +184,9 @@ pub(super) struct Settings {
     /// Restored, but its cores (the samples the layer draws whole) keep the
     /// values the layer drew: `STREHL_GLINT_LAYER_RESTORE=ring`.
     pub carry_cores: bool,
+    /// `STREHL_GLINT_LAYER_RESTORE=split`: the cap, a multiple of the local
+    /// body level (0: no split).
+    pub split: f32,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -259,11 +273,22 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("either") => CoreTest::Either,
         Some(other) => anyhow::bail!("{CORE_TEST_ENV}={other:?} is not held, election or either"),
     };
-    let (restore, carry_cores) = match word_env(RESTORE_ENV)?.as_deref() {
-        None | Some("on") => (true, false),
-        Some("ring") => (true, true),
-        Some("off") => (false, false),
-        Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on, ring or off"),
+    let (restore, carry_cores, split) = match word_env(RESTORE_ENV)?.as_deref() {
+        None | Some("on") => (true, false, false),
+        Some("ring") => (true, true, false),
+        Some("split") => (true, false, true),
+        Some("off") => (false, false, false),
+        Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on, ring, split or off"),
+    };
+    let split = if split {
+        let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
+        ensure!(
+            k.is_finite() && (1.0..=64.0).contains(&k),
+            "{SPLIT_CAP_ENV} must be 1 to 64"
+        );
+        k
+    } else {
+        0.0
     };
     Ok(Some(Settings {
         power,
@@ -277,6 +302,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         test,
         restore,
         carry_cores,
+        split,
         asked,
     }))
 }
@@ -379,6 +405,8 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
         },
         if settings.carry_cores {
             "restored with the picture outside its cores"
+        } else if settings.split > 0.0 {
+            "restored with the picture up to a cap, the excess carried (RESTORE=split)"
         } else if settings.restore {
             "restored with the picture"
         } else {
@@ -812,6 +840,10 @@ pub(super) struct Layered {
     /// The cores' samples as the layer drew them (`(index into img, value)`),
     /// for [`carry_cores`]; empty unless asked.
     cores: Vec<(usize, f32)>,
+    /// `STREHL_GLINT_LAYER_RESTORE=split`: the excess over the cap taken out
+    /// of [`Self::img`] before the development (`(index into img, excess)`),
+    /// added back unfiltered by [`blend`]; empty unless asked.
+    excess: Vec<(usize, f32)>,
 }
 
 impl Layered {
@@ -1081,6 +1113,26 @@ pub(super) fn layered(
     } else {
         Vec::new()
     };
+    // `STREHL_GLINT_LAYER_RESTORE=split`: under the mask, each channel's
+    // sample above `split` times its local body level (GR1's, measured on
+    // these rows, never below the restoration's root offset) is cut to that
+    // cap; the excess waits for blend, unfiltered.
+    let excess: Vec<(usize, f32)> = if before && s.split > 0.0 {
+        let t1 = Instant::now();
+        let floor: [f32; 3] =
+            std::array::from_fn(|c| norm(table[0][c], optical_restore::ROOT_OFFSET_DN));
+        let e = split_peaks(&mut img, mw, y0, &mask, gw, s.split, floor);
+        eprintln!(
+            "glint layer     : split at {} x the local body level (RESTORE=split): {} samples \
+             carried around the development; {:.1} s",
+            s.split,
+            e.len(),
+            t1.elapsed().as_secs_f64()
+        );
+        e
+    } else {
+        Vec::new()
+    };
     Ok(Some(Layered {
         y0,
         img,
@@ -1089,7 +1141,46 @@ pub(super) fn layered(
         restored,
         blended: false,
         cores,
+        excess,
     }))
+}
+
+/// `STREHL_GLINT_LAYER_RESTORE=split`: in the interleaved rows `img`
+/// (`mw` wide, first row `y0` of the picture), every sample under `mask`
+/// (plane grid, `gw` wide) above `k` times its channel's local body level
+/// (`optical_restore::body_blocks` on these rows, at least `floor[c]`) is
+/// set to that cap. Returns the excess taken, `(index into img, excess)`.
+fn split_peaks(
+    img: &mut [f32],
+    mw: usize,
+    y0: usize,
+    mask: &[f32],
+    gw: usize,
+    k: f32,
+    floor: [f32; 3],
+) -> Vec<(usize, f32)> {
+    let rows = img.len() / (3 * mw);
+    let mut out = Vec::new();
+    for (c, &floor) in floor.iter().enumerate() {
+        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
+        let (g, bw, bh) = optical_restore::body_blocks(&x, mw, rows);
+        let taken: Vec<(usize, f32, f32)> = (0..rows * mw)
+            .into_par_iter()
+            .filter_map(|i| {
+                let (xx, yy) = (i % mw, i / mw);
+                if mask[((y0 + yy) / 2) * gw + xx / 2] <= 0.0 {
+                    return None;
+                }
+                let cap = k * optical_restore::body_at(&g, bw, bh, xx, yy).max(floor);
+                (x[i] > cap).then(|| (3 * i + c, cap, x[i] - cap))
+            })
+            .collect();
+        for &(j, cap, e) in &taken {
+            img[j] = cap;
+            out.push((j, e));
+        }
+    }
+    out
 }
 
 /// `STREHL_GLINT_LAYER_RESTORE=ring`: after the restoration, the layer's
@@ -1122,6 +1213,11 @@ fn near_mask(mask: &[f32], gw: usize, gh: usize, x: usize, y: usize, r: usize) -
 /// `b` (already `p + m (t - p)`). Every other sample keeps its bits.
 pub(super) fn blend(rgb: &mut [f32], mw: usize, l: &mut Layered) {
     assert!(!l.blended, "the glint layer is blended once");
+    // `RESTORE=split`: the peaks' excess, unfiltered, on the developed body.
+    for &(j, e) in &l.excess {
+        l.img[j] += e;
+    }
+    l.excess = Vec::new();
     let rows = l.rows(mw);
     let gw = l.gw;
     let (mask, restored, y0) = (&l.mask, l.restored, l.y0);
@@ -1172,6 +1268,7 @@ mod tests {
             test: CoreTest::Election,
             restore,
             carry_cores: false,
+            split: 0.0,
             asked: true,
         }
     }
@@ -1378,6 +1475,50 @@ mod tests {
                     .unwrap()
                     .is_none()
             );
+        }
+    }
+
+    #[test]
+    fn the_split_cuts_the_peaks_under_the_mask_and_adds_the_excess_back() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        // Raw units / 100 on the picture's scale: the root offset floor is
+        // 0.25, the body (0.01) is under it, so the cap at 2 x is 0.5; the
+        // layer's core (0.6) carries 0.1 of excess, nothing else is cut.
+        let norm = |_: usize, v: f32| v / 100.0;
+        let run = |split: f32| {
+            let mut s = settings_for(Ring::Min, true);
+            s.radius = 2;
+            s.split = split;
+            let (gw, raw) = ready_with(s, 1.0, 100.0, 0.5, 60.0);
+            let base = vec![0.01f32; 4 * gw * gw * 3];
+            let mut rgb = base.clone();
+            let mut l = layered(&rgb, gw, gw, &raw, 1.0, norm, true)
+                .unwrap()
+                .expect("a mask");
+            let (cut, excess) = (l.img.clone(), l.excess.clone());
+            blend(&mut rgb, 2 * gw, &mut l);
+            (gw, base, rgb, cut, excess, l.mask.clone())
+        };
+        let (gw, base, plain, _, none, _) = run(0.0);
+        assert!(none.is_empty());
+        let (_, _, split, cut, excess, mask) = run(2.0);
+        // the core's 4 samples x 3 channels
+        assert_eq!(excess.len(), 12, "{excess:?}");
+        for &(j, e) in &excess {
+            assert_eq!(cut[j], 0.5);
+            assert!((e - 0.1).abs() < 1e-6, "{e}");
+            let (x, y) = ((j / 3) % (2 * gw), (j / 3) / (2 * gw));
+            assert!(mask[(y / 2) * gw + x / 2] > 0.0);
+        }
+        assert!(cut.iter().all(|v| *v <= 0.5));
+        // Undeveloped, the split adds back to the unsplit layer; outside the
+        // mask nothing moves.
+        for (k, (a, b)) in split.iter().zip(&plain).enumerate() {
+            assert!((a - b).abs() <= 1e-6 * b.abs().max(1.0), "{k}: {a} {b}");
+            let (x, y) = ((k / 3) % (2 * gw), (k / 3) / (2 * gw));
+            if mask[(y / 2) * gw + x / 2] <= 0.0 {
+                assert_eq!(a.to_bits(), base[k].to_bits());
+            }
         }
     }
 
