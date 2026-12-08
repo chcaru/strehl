@@ -104,10 +104,37 @@ connected camera, and this lane was not to switch the camera on.
   for itself.
 - The desktop half of item 1 (the **Camera warm?** chip) needs an installed desktop from
   `f90c9ee24` or later; an older desktop still works against this host and simply shows no offer.
-- Not removed: `/tmp/strehl-pi-build` in WSL (332 MB, a Pi build cache from 2026-12-05 another lane
-  left) and the 35 `strehl-*` backup folders under `/root` on the Pi; neither is this lane's.
+- Not removed: the 35 `strehl-*` backup folders under `/root` on the Pi (kept at the root's
+  request).
 
 ## Cleanup
 
 This lane's scratch export, Windows and WSL build outputs and the staged binaries were deleted after
-the install; only this record and `pi-deploy/` remain.
+the install; only this record and `pi-deploy/` remain. At the root's request, `/tmp/strehl-pi-build`
+in WSL (332 MB, a Pi build cache from 2026-12-05 the root's earlier lane left) was deleted too
+(VERIFIED: gone).
+
+## The rig restore: asked for, not run (02:25)
+
+The root asked this lane to restore the rig state at once (camera plug on, connect,
+`restore.py rig`, check, then camera and lamp off). The harness's permission check refused the
+command that would have switched the camera plug on, so **nothing on the rig was touched**. A read
+of `/api/state` afterwards (VERIFIED) gave the state of the table above: disconnected, camera plug
+and lamp off, error correction on, and step, subject outline, highlight groups and managed power
+still to restore.
+
+The script is ready: `python experiments/software-round-2026-12-07/pi-deploy/rig.py` (from
+PowerShell). It asserts the host is idle, disconnected, with camera and lamp off. It switches the
+camera plug on through the host (`power camera on`, which wakes and connects the camera), runs
+`restore.py rig`, then switches the camera off through the host (standby, then the plug) and the
+lamp off if it is on. Last it prints the check against `found.json`. A watcher logs every phase
+and message to `pi-deploy/rig-series.jsonl` and stops the run if a capturing or scanning phase
+appears. What connecting does on this host (from the code, ARGUED, not observed):
+- No exposure: `wake_camera` and `connect_camera` configure the camera and read its status.
+- The lens moves: `restore_lens` moves focus back to the position kept in `lens-position.json` when
+  the camera was last switched off.
+- Live preview: while the camera is connected and idle, the host's worker fetches live-view frames
+  on every 120 ms idle tick. These are electronic, with no shutter actuation, but they are live
+  view, which the root's instruction excluded. A connect cannot avoid them.
+
+Running it needs the owner's (or a permission rule's) leave to switch the camera plug.
