@@ -115,6 +115,7 @@ def offenders():
 
 held_since = None
 wow_seen = 0.0
+foreign_seen = [0.0]  # when host-quiet.lock was last seen held by another lane
 
 
 def slot_ours():
@@ -289,10 +290,19 @@ def run(name, fold, state, rep, arm=None):
                 while gaming():
                     print(time.strftime('%H:%M:%S'), 'owner gaming, waiting 60 s:', gaming(), flush=True)
                     time.sleep(60)
-                while LOCK.exists() or RENDER_LOCK.exists() or slot_taken():
-                    held = LOCK if LOCK.exists() else RENDER_LOCK if RENDER_LOCK.exists() else NEXT_SLOT
-                    print('waiting: %s held by' % held.name, held.read_text(errors='replace').strip(), flush=True)
-                    time.sleep(45)
+                while True:
+                    while LOCK.exists() or RENDER_LOCK.exists() or slot_taken():
+                        if LOCK.exists():
+                            foreign_seen[0] = time.time()
+                        held = LOCK if LOCK.exists() else RENDER_LOCK if RENDER_LOCK.exists() else NEXT_SLOT
+                        print('waiting: %s held by' % held.name, held.read_text(errors='replace').strip(), flush=True)
+                        time.sleep(45)
+                    # Another lane's hold is followed by 25 free minutes (locks/README.txt).
+                    gap = foreign_seen[0] + 25 * 60 - time.time()
+                    if gap <= 0:
+                        break
+                    print(time.strftime('%H:%M:%S'), 'another lane released host-quiet.lock; %.0f s of its 25-minute gap left' % gap, flush=True)
+                    time.sleep(min(gap, 60))
                 wait_quiet()
                 acquire()
             bad = offenders()
