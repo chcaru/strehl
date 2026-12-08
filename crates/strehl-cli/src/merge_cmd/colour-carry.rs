@@ -109,6 +109,46 @@ pub(super) fn smooth_chroma(rgb: &mut [f32], w: usize, h: usize) {
     }
 }
 
+/// [`smooth_chroma`] at the samples of the `wanted` tiles (`t` px,
+/// row-major over the image) only, the same bits there; every other sample
+/// keeps its value (lane glint-ship: the glint layer's rows, read only under
+/// its mask). The colour differences are taken on those tiles grown by one,
+/// what [`axial_colour::blur_where`] reads.
+pub(super) fn smooth_chroma_where(rgb: &mut [f32], w: usize, h: usize, wanted: &[bool], t: usize) {
+    if RAW.load(Ordering::Relaxed) {
+        return;
+    }
+    assert_eq!(rgb.len(), w * h * 3);
+    let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
+    let near = optical_restore::grow_tiles(wanted, tw, th, 1);
+    for c in [0usize, 2] {
+        let mut diff = vec![0f32; w * h];
+        diff.par_chunks_mut(w)
+            .zip(rgb.par_chunks(3 * w))
+            .enumerate()
+            .for_each(|(y, (d, p))| {
+                let ty = y / t;
+                for tx in (0..tw).filter(|tx| near[ty * tw + tx]) {
+                    for x in tx * t..((tx + 1) * t).min(w) {
+                        d[x] = p[3 * x + c] - p[3 * x + 1];
+                    }
+                }
+            });
+        let smooth = axial_colour::blur_where(&diff, w, h, CHROMA_SIGMA, wanted, t);
+        rgb.par_chunks_mut(3 * w)
+            .zip(smooth.par_chunks(w))
+            .enumerate()
+            .for_each(|(y, (p, s))| {
+                let ty = y / t;
+                for tx in (0..tw).filter(|tx| wanted[ty * tw + tx]) {
+                    for x in tx * t..((tx + 1) * t).min(w) {
+                        p[3 * x + c] = p[3 * x + 1] + s[x];
+                    }
+                }
+            });
+    }
+}
+
 /// Planes the band merge folds in this render.
 pub(super) fn band_planes() -> usize {
     if active() { PLANES } else { BAND_PLANES }
@@ -311,6 +351,36 @@ pub(super) fn interleave(planes: &[Vec<f32>], gw: usize, gh: usize) -> Vec<f32> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lane glint-ship: the chroma smoothing at its tiles equals the whole
+    /// image's there, bit for bit, and moves nothing else; partial tiles at
+    /// the right and bottom edges, wanted tiles at both edges.
+    #[test]
+    fn the_chroma_smoothing_at_its_tiles_equals_the_whole_images() {
+        let (t, w, h) = (16usize, 16 * 4 + 5, 16 * 3 + 7);
+        let img: Vec<f32> = (0..w * h * 3)
+            .map(|i| ((i * 40_503) % 65_521) as f32 * 0.001)
+            .collect();
+        let mut whole = img.clone();
+        smooth_chroma(&mut whole, w, h);
+        let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
+        let wanted: Vec<bool> = (0..tw * th)
+            .map(|i| [0, 7, tw * th - 1].contains(&i))
+            .collect();
+        let mut sparse = img.clone();
+        smooth_chroma_where(&mut sparse, w, h, &wanted, t);
+        for i in 0..w * h {
+            let tile = (i / w / t) * tw + (i % w) / t;
+            for c in 0..3 {
+                let expect = if wanted[tile] {
+                    whole[3 * i + c]
+                } else {
+                    img[3 * i + c]
+                };
+                assert_eq!(sparse[3 * i + c].to_bits(), expect.to_bits(), "{i} {c}");
+            }
+        }
+    }
 
     #[test]
     fn every_site_has_each_channel_exactly_once() {

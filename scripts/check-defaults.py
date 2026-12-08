@@ -3894,6 +3894,28 @@ REGISTRY: dict[str, Declared] = {
             "1.23, ring 1.16, off 1.06)."
         ),
     ),
+    "STREHL_GLINT_LAYER_CUT": Declared(
+        kind="control",
+        default="on (the same bits as `off`, the layer's work where it is read)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> cut; `off` -> the "
+            "work as lane gs3b built it; anything else refused. Cut: frame_cells() on the "
+            "threads that prepare a frame (FramePrep::prepare), add_cells() on the fold thread "
+            "(one pass, skipping samples whose weight is exactly 0 and whose planes are "
+            "finite); after the fold optical_restore::carry_where (core::convolve_where), "
+            "colour_carry::smooth_chroma_where, axial_colour::blur_where and "
+            "body_blocks_where on the 64 px tiles the mask reads. Unit tests: "
+            "the_carried_restoration_at_its_tiles_equals_the_whole_images, "
+            "the_chroma_smoothing_at_its_tiles_equals_the_whole_images, "
+            "tiled_convolution_equals_the_row_sweep (sparse arm)."
+        ),
+        note=(
+            "Lane glint-ship (experiments/round-2026-12-08/glint-ship.md): `off` is the "
+            "control for the cost cut; masters bit-identical between the two on both folds."
+        ),
+    ),
     "STREHL_GLINT_LAYER_DUMP": Declared(
         kind="diagnostic",
         default="unset (nothing written)",

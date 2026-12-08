@@ -1056,6 +1056,26 @@ pub fn kernel_response(k: &Kernel, n: usize) -> Vec<f64> {
 /// (the test keeps that form as the reference). MEASURED on a 9504 x 6336
 /// channel at radius 32 (3,209 live taps): 0.48 s against 0.92 s.
 pub fn convolve(src: &[f32], w: usize, h: usize, k: &Kernel) -> Vec<f32> {
+    convolve_where(src, w, h, k, None)
+}
+
+/// Which output pixels [`convolve_where`] computes: `want(x, y)` for the
+/// block of [`CONV_BLOCK`] columns that starts at column `x` (a multiple of
+/// it) on row `y`, and for each column of a row's last, partial block.
+pub type Want<'a> = &'a (dyn Fn(usize, usize) -> bool + Sync);
+
+/// [`convolve`] at the output pixels `want` asks for, with the same bits
+/// there (the same tiles, copies and sums); every other output is 0, and a
+/// tile with nothing wanted is not copied. `None` computes every pixel. For
+/// a caller that reads a sparse set of the output (the glint layer's rows,
+/// lane glint-ship).
+pub fn convolve_where(
+    src: &[f32],
+    w: usize,
+    h: usize,
+    k: &Kernel,
+    want: Option<Want<'_>>,
+) -> Vec<f32> {
     assert_eq!(src.len(), w * h);
     let r = k.radius;
     let side = 2 * r + 1;
@@ -1094,6 +1114,15 @@ pub fn convolve(src: &[f32], w: usize, h: usize, k: &Kernel) -> Vec<f32> {
             while x0 < w {
                 let nx = CONV_COLS.min(w - x0);
                 let tw = nx + 2 * r;
+                let wanted = |x: usize, yy: usize| want.is_none_or(|f| f(x0 + x, y0 + yy));
+                if want.is_some()
+                    && !(0..nrows).any(|yy| (0..nx).step_by(B).any(|xb| wanted(xb, yy)))
+                    && (nx.is_multiple_of(B)
+                        || !(0..nrows).any(|yy| (nx / B * B..nx).any(|x| wanted(x, yy))))
+                {
+                    x0 += nx;
+                    continue;
+                }
                 for ty in 0..nrows + 2 * r {
                     let sy = reflect((y0 + ty) as isize - r as isize, h);
                     let s = &src[sy * w..sy * w + w];
@@ -1106,6 +1135,10 @@ pub fn convolve(src: &[f32], w: usize, h: usize, k: &Kernel) -> Vec<f32> {
                     let orow = &mut rows[yy * w + x0..yy * w + x0 + nx];
                     let mut xb = 0;
                     while xb + B <= nx {
+                        if !wanted(xb, yy) {
+                            xb += B;
+                            continue;
+                        }
                         let mut acc = [0f32; B];
                         for (ky, taps) in live.iter().enumerate() {
                             let p = &tile[(yy + ky) * tw + xb..(yy + ky) * tw + xb + B + 2 * r];
@@ -1120,6 +1153,9 @@ pub fn convolve(src: &[f32], w: usize, h: usize, k: &Kernel) -> Vec<f32> {
                         xb += B;
                     }
                     for (x, o) in orow.iter_mut().enumerate().skip(xb) {
+                        if !wanted(x, yy) {
+                            continue;
+                        }
                         let mut acc = 0f32;
                         for (ky, taps) in live.iter().enumerate() {
                             let p = &tile[(yy + ky) * tw + x..];
@@ -1263,6 +1299,15 @@ mod tests {
                 a.iter().zip(&b).all(|(a, b)| a.to_bits() == b.to_bits()),
                 "{w}x{h} radius {r}"
             );
+            // Sparse: the wanted pixels' bits, zeros elsewhere (64 px tiles,
+            // a scattered third of them).
+            let tw = w.div_ceil(64);
+            let want = |x: usize, y: usize| ((y / 64) * tw + x / 64) % 3 == 1;
+            let s = convolve_where(&src, w, h, &k, Some(&want));
+            for (i, (s, a)) in s.iter().zip(&a).enumerate() {
+                let expect = if want(i % w, i / w) { *a } else { 0.0 };
+                assert_eq!(s.to_bits(), expect.to_bits(), "{w}x{h} radius {r} at {i}");
+            }
         }
     }
 

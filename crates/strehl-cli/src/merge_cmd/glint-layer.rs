@@ -118,6 +118,15 @@ pub(super) const RESTORE_ENV: &str = "STREHL_GLINT_LAYER_RESTORE";
 /// local body level (GR1's, `optical_restore::body_blocks`; 1 to 64,
 /// default GR1's `BODY_CAP`).
 pub(super) const SPLIT_CAP_ENV: &str = "STREHL_GLINT_LAYER_SPLIT_CAP";
+/// Experiment: `off` runs the layer's work as lane gs3b built it, the
+/// control for the cut (lane glint-ship, `experiments/round-2026-12-08/
+/// glint-ship.md`). `on` (default): the same bits, with the work where it
+/// is read. On the CPU fold each frame's cell weights are made on the
+/// threads that prepare the frame, and the fold thread adds the frame in one
+/// pass that skips the samples a zero weight leaves unchanged; after the
+/// fold the layer's rows are restored and smoothed on the tiles its mask
+/// reads, not across the whole rows window.
+pub(super) const CUT_ENV: &str = "STREHL_GLINT_LAYER_CUT";
 
 /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
 const CELL: usize = 8;
@@ -187,6 +196,8 @@ pub(super) struct Settings {
     /// `STREHL_GLINT_LAYER_RESTORE=split`: the cap, a multiple of the local
     /// body level (0: no split).
     pub split: f32,
+    /// The work where it is read ([`CUT_ENV`]; the same bits either way).
+    pub cut: bool,
     /// [`ENV`] was set (not the default): a render that cannot carry the
     /// layer says so.
     pub asked: bool,
@@ -280,6 +291,11 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some("off") => (false, false, false),
         Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on, ring, split or off"),
     };
+    let cut = match word_env(CUT_ENV)?.as_deref() {
+        None | Some("on") => true,
+        Some("off") => false,
+        Some(other) => anyhow::bail!("{CUT_ENV}={other:?} is not on or off"),
+    };
     let split = if split {
         let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
         ensure!(
@@ -303,6 +319,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         restore,
         carry_cores,
         split,
+        cut,
         asked,
     }))
 }
@@ -336,7 +353,27 @@ pub(super) struct Guard;
 impl Drop for Guard {
     fn drop(&mut self) {
         *layer() = None;
+        *params() = None;
     }
+}
+
+/// What a frame's preparation needs to make its weights ([`frame_cells`]),
+/// apart from [`LAYER`], which the fold thread holds while it adds.
+#[derive(Clone, Copy)]
+struct Params {
+    w: usize,
+    h: usize,
+    planes: usize,
+    power: u32,
+    weight: u32,
+    /// The device accumulates: no host weights.
+    device: bool,
+}
+
+static PARAMS: Mutex<Option<Params>> = Mutex::new(None);
+
+fn params() -> std::sync::MutexGuard<'static, Option<Params>> {
+    PARAMS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Start the layer for a fold of `planes` planes of `w x h`, when asked for
@@ -413,6 +450,14 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
             "blended after the restoration, unrestored"
         }
     );
+    *params() = settings.cut.then_some(Params {
+        w,
+        h,
+        planes,
+        power: settings.power,
+        weight: settings.weight,
+        device: false,
+    });
     *layer() = Some(Layer {
         w,
         h,
@@ -605,11 +650,160 @@ pub(super) fn add(planes: &[&[f32]], var: &[f32], e0: &[f32]) {
     l.frames += 1;
 }
 
+/// One frame's weights for the layer, made where the frame is prepared
+/// ([`frame_cells`]): the work that is the frame's alone, off the thread
+/// that feeds the fold (rule 51).
+pub(super) struct FrameCells {
+    /// [`cell_weights`] of the frame's band-0 energies and noise variance.
+    cells: Vec<f32>,
+    /// Per cell: its 3 x 3 neighbourhood's weights are all zero, so every
+    /// sample whose weight reads it is weighted exactly 0, and every plane
+    /// sample in it is finite, so `0 x` adds nothing: [`add_cells`] skips
+    /// such a sample, with the same bits as adding it (a sum that starts at
+    /// +0 and adds products never holds -0, and `n + (+-0) = n`).
+    skip: Vec<bool>,
+}
+
+/// Whether frames' preparations make their [`FrameCells`] (reads only
+/// [`PARAMS`], never the [`LAYER`] the fold thread holds while it adds).
+pub(super) fn cells_on_host() -> bool {
+    params().is_some_and(|p| !p.device)
+}
+
+/// Frame `index`'s [`FrameCells`] from its prepared planes and luma noise
+/// variance (`var`, the fold's), when the layer is accumulated on the host
+/// with the work cut ([`CUT_ENV`]) and the depth measurement has recorded
+/// the frame's energies; else `None` (the fold thread then does what
+/// [`add`] does).
+pub(super) fn frame_cells(index: usize, planes: &[Vec<f32>], var: &[f32]) -> Option<FrameCells> {
+    let p = (*params())?;
+    if p.device {
+        return None;
+    }
+    let (w, h) = (p.w, p.h);
+    let (cw, ch) = (w / CELL, h / CELL);
+    if planes.len() != p.planes || var.len() != w * h || planes.iter().any(|q| q.len() != w * h) {
+        return None;
+    }
+    let e0 = depth_guide::tap_band0(index)?;
+    if e0.len() != cw * ch {
+        return None;
+    }
+    let vc = (p.weight != WEIGHT_ENERGY).then(|| var_cells(var, w, cw, ch));
+    let cells = cell_weights(
+        &e0,
+        vc.as_deref(),
+        cw,
+        ch,
+        p.power,
+        p.weight,
+        noise_factor(),
+    );
+    let skip = skip_cells(&cells, planes, w, cw, ch);
+    Some(FrameCells { cells, skip })
+}
+
+/// [`FrameCells::skip`] of the cell weights `cells` (`cw x ch`) and the
+/// frame's planes (`w` wide).
+fn skip_cells(cells: &[f32], planes: &[Vec<f32>], w: usize, cw: usize, ch: usize) -> Vec<bool> {
+    (0..cw * ch)
+        .into_par_iter()
+        .map(|c| {
+            let (cy, cx) = (c / cw, c % cw);
+            let zero = (cy.saturating_sub(1)..(cy + 2).min(ch)).all(|y| {
+                (cx.saturating_sub(1)..(cx + 2).min(cw)).all(|x| cells[y * cw + x] == 0.0)
+            });
+            zero && planes.iter().all(|q| {
+                (cy * CELL..(cy + 1) * CELL).all(|y| {
+                    q[y * w + cx * CELL..y * w + (cx + 1) * CELL]
+                        .iter()
+                        .all(|v| v.is_finite())
+                })
+            })
+        })
+        .collect()
+}
+
+/// [`add`] of a frame whose weights [`frame_cells`] made: the same f32
+/// operations on every sample it adds, in one pass over the rows that
+/// weighs each sample once and adds it to the denominator and every plane's
+/// numerator, skipping the runs of samples [`FrameCells::skip`] marks.
+pub(super) fn add_cells(planes: &[&[f32]], f: &FrameCells) {
+    let mut guard = layer();
+    let Some(l) = guard.as_mut() else { return };
+    let (w, h) = (l.w, l.h);
+    let (cw, ch) = (w / CELL, h / CELL);
+    if f.cells.len() != cw * ch
+        || f.skip.len() != cw * ch
+        || planes.len() != l.planes
+        || l.device
+        || planes.iter().any(|q| q.len() != w * h)
+    {
+        return;
+    }
+    if l.num.is_empty() {
+        l.num = (0..l.planes).map(|_| vec![0f32; w * h]).collect();
+        l.den = vec![0f32; w * h];
+    }
+    let (num, den) = (&mut l.num, &mut l.den);
+    // Each row's slice of every numerator, for one task per row.
+    let mut rows: Vec<Vec<&mut [f32]>> = (0..h).map(|_| Vec::with_capacity(planes.len())).collect();
+    for plane in num.iter_mut() {
+        for (row, chunk) in rows.iter_mut().zip(plane.chunks_mut(w)) {
+            row.push(chunk);
+        }
+    }
+    let cells = &f.cells;
+    rows.into_par_iter()
+        .zip(den.par_chunks_mut(w))
+        .enumerate()
+        .for_each_init(
+            || vec![0f32; w],
+            |wt, (y, (mut nums, d))| {
+                for (x, v) in wt.iter_mut().enumerate() {
+                    *v = weight_at(cells, cw, ch, x, y);
+                }
+                // Runs of samples not skipped: skipped only inside the cell
+                // grid, by whole cells.
+                let skip_row =
+                    (y < ch * CELL).then(|| &f.skip[(y / CELL) * cw..(y / CELL + 1) * cw]);
+                let mut x = 0;
+                while x < w {
+                    let skipped = |x: usize| x < cw * CELL && skip_row.is_some_and(|r| r[x / CELL]);
+                    if skipped(x) {
+                        x = (x / CELL + 1) * CELL;
+                        continue;
+                    }
+                    let mut end = x + 1;
+                    while end < w && !skipped(end) {
+                        end += 1;
+                    }
+                    let run = x..end;
+                    for (a, b) in d[run.clone()].iter_mut().zip(&wt[run.clone()]) {
+                        *a += *b;
+                    }
+                    for (n, q) in nums.iter_mut().zip(planes) {
+                        let src = &q[y * w + run.start..y * w + run.end];
+                        for ((a, b), v) in n[run.clone()].iter_mut().zip(&wt[run.clone()]).zip(src)
+                        {
+                            *a += *b * *v;
+                        }
+                    }
+                    x = end;
+                }
+            },
+        );
+    l.frames += 1;
+}
+
 /// The device accumulates the layer ([`set_totals`] then brings the
 /// totals): host adds are refused from now on.
 pub(super) fn on_device() {
     if let Some(l) = layer().as_mut() {
         l.device = true;
+    }
+    if let Some(p) = params().as_mut() {
+        p.device = true;
     }
 }
 
@@ -791,6 +985,7 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
         eprintln!("glint layer     : no frame was added; the picture is the election's");
         return Ok(());
     }
+    let t = Instant::now();
     // The layer's value per plane, where any weight arrived.
     let g: Vec<Vec<f32>> = l
         .num
@@ -810,6 +1005,7 @@ pub(super) fn prepare(planes: &[Vec<f32>], w: usize, h: usize) -> Result<()> {
         frames: l.frames,
         settings: l.settings,
     });
+    trace("the layer from its totals", t);
     Ok(())
 }
 
@@ -844,11 +1040,31 @@ pub(super) struct Layered {
     /// of [`Self::img`] before the development (`(index into img, excess)`),
     /// added back unfiltered by [`blend`]; empty unless asked.
     excess: Vec<(usize, f32)>,
+    /// With the work cut ([`CUT_ENV`]): the [`optical_restore::EXTRA_TILE`]
+    /// tiles of [`Self::img`] that hold a masked sample (`read`: all that
+    /// [`blend`] and [`Layered::unlayered`] read), and those within the
+    /// chroma smoothing's reach of one (`developed`: what the smoothing of
+    /// `read` reads, so what the restoration must give).
+    tiles: Option<Tiles>,
+}
+
+struct Tiles {
+    read: Vec<bool>,
+    developed: Vec<bool>,
 }
 
 impl Layered {
     pub fn rows(&self, mw: usize) -> usize {
         self.img.len() / (3 * mw)
+    }
+
+    /// The rows for the optical restoration, with the tiles it must give.
+    pub fn extra(&mut self) -> optical_restore::Extra<'_> {
+        optical_restore::Extra {
+            img: &mut self.img,
+            y0: self.y0,
+            wanted: self.tiles.as_ref().map(|t| t.developed.as_slice()),
+        }
     }
 
     /// The picture without the layer at pixel `i` (row-major, width `mw`),
@@ -890,6 +1106,7 @@ pub(super) fn layered(
         return Ok(None);
     };
     let t0 = Instant::now();
+    let mut phase = tracer();
     let s = r.settings;
     let n = gw * gh;
     ensure!(
@@ -977,6 +1194,7 @@ pub(super) fn layered(
         });
     let touched = mask.iter().filter(|m| **m > 0.0).count();
     let kcore = max_filter(&core, gw, gh, 1);
+    phase("mask (body level, cores, conservation, growth)");
     if let Ok(prefix) = std::env::var(DUMP_ENV)
         && !prefix.trim().is_empty()
     {
@@ -1042,6 +1260,24 @@ pub(super) fn layered(
             .expect("quad site")
     };
     let rows = y1 - y0;
+    // With the work cut: the tiles of the rows that are read, and those the
+    // development of them reads (the chroma smoothing's radius further).
+    let tiles = s.cut.then(|| Tiles {
+        read: mask_tiles(&mask, gw, gh, y0, rows, 0),
+        developed: mask_tiles(
+            &mask,
+            gw,
+            gh,
+            y0,
+            rows,
+            axial_colour::gaussian_taps(colour_carry::CHROMA_SIGMA).0,
+        ),
+    });
+    let tw = mw.div_ceil(optical_restore::EXTRA_TILE);
+    let read_near = tiles.as_ref().map(|t| {
+        optical_restore::grow_tiles(&t.read, tw, rows.div_ceil(optical_restore::EXTRA_TILE), 1)
+    });
+    phase("rows and tiles");
     let mut img = rgb[y0 * mw * 3..y1 * mw * 3].to_vec();
     // The layer on the picture's scale, per sample of the window.
     let lval = |x: usize, y: usize, c: usize| {
@@ -1049,24 +1285,61 @@ pub(super) fn layered(
         let plane = table[site_of(x, y)][c];
         norm(plane, g[plane][i])
     };
-    // The ring's low-pass excess of the picture over the layer, per channel.
+    // The ring's low-pass excess of the picture over the layer, per channel;
+    // with the work cut, on the tiles read (and the difference on those
+    // grown by one, all the blur reads: the same bits there).
+    const T: usize = optical_restore::EXTRA_TILE;
+    // With the work cut, `near_mask` once per quad (the quads within two of a
+    // masked one: the same test), not per sample and channel.
+    let near_q: Option<Vec<f32>> = (s.ring == Ring::LowPass && s.cut).then(|| {
+        let hit: Vec<f32> = mask
+            .par_iter()
+            .map(|m| f32::from(u8::from(*m > 0.0)))
+            .collect();
+        max_filter(&hit, gw, gh, 2)
+    });
     let excess: Option<[Vec<f32>; 3]> = (s.ring == Ring::LowPass).then(|| {
         std::array::from_fn(|c| {
-            let d: Vec<f32> = (0..rows * mw)
-                .into_par_iter()
-                .map(|k| {
-                    let (x, yy) = (k % mw, k / mw);
-                    let y = y0 + yy;
-                    if mask[(y / 2) * gw + x / 2] > 0.0 || near_mask(&mask, gw, gh, x, y, 4) {
-                        img[k * 3 + c] - lval(x, y, c)
-                    } else {
-                        0.0
-                    }
-                })
-                .collect();
-            axial_colour::blur(&d, mw, rows, f64::from(s.ring_sigma))
+            let d_at = |x: usize, yy: usize| {
+                let y = y0 + yy;
+                let near = match &near_q {
+                    Some(q) => q[(y / 2) * gw + x / 2] > 0.0,
+                    None => mask[(y / 2) * gw + x / 2] > 0.0 || near_mask(&mask, gw, gh, x, y, 4),
+                };
+                if near {
+                    img[(yy * mw + x) * 3 + c] - lval(x, y, c)
+                } else {
+                    0.0
+                }
+            };
+            match (&tiles, &read_near) {
+                (Some(t), Some(near)) => {
+                    // Only the tiles the blur reads (zeroed elsewhere, as
+                    // the difference is there: no sample within reach of
+                    // the mask).
+                    let mut d = vec![0f32; rows * mw];
+                    d.par_chunks_mut(mw).enumerate().for_each(|(yy, row)| {
+                        let ty = yy / T;
+                        for tx in (0..tw).filter(|tx| near[ty * tw + tx]) {
+                            let x1 = ((tx + 1) * T).min(mw);
+                            for (x, v) in row.iter_mut().enumerate().take(x1).skip(tx * T) {
+                                *v = d_at(x, yy);
+                            }
+                        }
+                    });
+                    axial_colour::blur_where(&d, mw, rows, f64::from(s.ring_sigma), &t.read, T)
+                }
+                _ => {
+                    let d: Vec<f32> = (0..rows * mw)
+                        .into_par_iter()
+                        .map(|k| d_at(k % mw, k / mw))
+                        .collect();
+                    axial_colour::blur(&d, mw, rows, f64::from(s.ring_sigma))
+                }
+            }
         })
     });
+    phase("the ring's low-pass excess");
     img.par_chunks_mut(mw * 3)
         .enumerate()
         .for_each(|(yy, row)| {
@@ -1099,6 +1372,7 @@ pub(super) fn layered(
                 }
             }
         });
+    phase("the target blended in");
     // `STREHL_GLINT_LAYER_RESTORE=ring`: the cores as drawn, put back after
     // the restoration (carry_cores).
     let cores: Vec<(usize, f32)> = if before && s.carry_cores {
@@ -1121,7 +1395,16 @@ pub(super) fn layered(
         let t1 = Instant::now();
         let floor: [f32; 3] =
             std::array::from_fn(|c| norm(table[0][c], optical_restore::ROOT_OFFSET_DN));
-        let e = split_peaks(&mut img, mw, y0, &mask, gw, s.split, floor);
+        let e = split_peaks(
+            &mut img,
+            mw,
+            y0,
+            &mask,
+            gw,
+            s.split,
+            floor,
+            read_near.as_deref(),
+        );
         eprintln!(
             "glint layer     : split at {} x the local body level (RESTORE=split): {} samples \
              carried around the development; {:.1} s",
@@ -1142,7 +1425,57 @@ pub(super) fn layered(
         blended: false,
         cores,
         excess,
+        tiles,
     }))
+}
+
+/// `STREHL_FOLD_TRACE=1`: the time of one of the layer's steps after the
+/// fold, since `t`.
+pub(super) fn trace(what: &str, t: Instant) {
+    if super::fold_trace::requested().unwrap_or(false) {
+        eprintln!(
+            "glint trace     : {what} {:.0} ms",
+            t.elapsed().as_secs_f64() * 1e3
+        );
+    }
+}
+
+/// `STREHL_FOLD_TRACE=1`: a closure that prints each named phase's time
+/// since the last (the glint layer's work after the fold).
+fn tracer() -> impl FnMut(&str) {
+    let on = super::fold_trace::requested().unwrap_or(false);
+    let mut last = Instant::now();
+    move |what: &str| {
+        if on {
+            eprintln!(
+                "glint trace     : {what} {:.0} ms",
+                last.elapsed().as_secs_f64() * 1e3
+            );
+        }
+        last = Instant::now();
+    }
+}
+
+/// The [`optical_restore::EXTRA_TILE`] tiles of the picture's rows
+/// `y0..y0 + rows` (`2 gw` wide) holding a master sample within `pad` px of
+/// one under the mask (plane grid, `gw x gh`).
+fn mask_tiles(mask: &[f32], gw: usize, gh: usize, y0: usize, rows: usize, pad: usize) -> Vec<bool> {
+    const T: usize = optical_restore::EXTRA_TILE;
+    let (mw, mh) = (2 * gw, 2 * gh);
+    let (tw, th) = (mw.div_ceil(T), rows.div_ceil(T));
+    (0..tw * th)
+        .into_par_iter()
+        .map(|i| {
+            let (tx, ty) = (i % tw, i / tw);
+            let (xa, xb) = ((tx * T).saturating_sub(pad), ((tx + 1) * T + pad).min(mw));
+            let (ya, yb) = (
+                (y0 + ty * T).saturating_sub(pad),
+                (y0 + ((ty + 1) * T).min(rows) + pad).min(mh),
+            );
+            (ya / 2..yb.div_ceil(2))
+                .any(|qy| (xa / 2..xb.div_ceil(2)).any(|qx| mask[qy * gw + qx] > 0.0))
+        })
+        .collect()
 }
 
 /// `STREHL_GLINT_LAYER_RESTORE=split`: in the interleaved rows `img`
@@ -1150,6 +1483,11 @@ pub(super) fn layered(
 /// (plane grid, `gw` wide) above `k` times its channel's local body level
 /// (`optical_restore::body_blocks` on these rows, at least `floor[c]`) is
 /// set to that cap. Returns the excess taken, `(index into img, excess)`.
+/// `near`: with the work cut, the [`optical_restore::EXTRA_TILE`] tiles
+/// within one of a masked sample; the body level's medians are taken there
+/// only (a sample's level reads the blocks within two of its own, less than
+/// a tile: the same bits).
+#[allow(clippy::too_many_arguments)]
 fn split_peaks(
     img: &mut [f32],
     mw: usize,
@@ -1158,21 +1496,37 @@ fn split_peaks(
     gw: usize,
     k: f32,
     floor: [f32; 3],
+    near: Option<&[bool]>,
 ) -> Vec<(usize, f32)> {
+    const T: usize = optical_restore::EXTRA_TILE;
     let rows = img.len() / (3 * mw);
+    let tw = mw.div_ceil(T);
     let mut out = Vec::new();
     for (c, &floor) in floor.iter().enumerate() {
-        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
-        let (g, bw, bh) = optical_restore::body_blocks(&x, mw, rows);
+        let (g, bw, bh) = match near {
+            // Two blocks to a tile side (`EXTRA_TILE`).
+            Some(near) => optical_restore::body_blocks_where(img, mw, rows, c, |bx, by| {
+                near[(by / 2) * tw + bx / 2]
+            }),
+            None => {
+                let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
+                optical_restore::body_blocks(&x, mw, rows)
+            }
+        };
+        let src: &[f32] = img;
         let taken: Vec<(usize, f32, f32)> = (0..rows * mw)
             .into_par_iter()
             .filter_map(|i| {
                 let (xx, yy) = (i % mw, i / mw);
-                if mask[((y0 + yy) / 2) * gw + xx / 2] <= 0.0 {
+                // (`near` holds every masked sample's tile.)
+                if near.is_some_and(|t| !t[(yy / T) * tw + xx / T])
+                    || mask[((y0 + yy) / 2) * gw + xx / 2] <= 0.0
+                {
                     return None;
                 }
+                let x = src[3 * i + c];
                 let cap = k * optical_restore::body_at(&g, bw, bh, xx, yy).max(floor);
-                (x[i] > cap).then(|| (3 * i + c, cap, x[i] - cap))
+                (x > cap).then(|| (3 * i + c, cap, x - cap))
             })
             .collect();
         for &(j, cap, e) in &taken {
@@ -1189,6 +1543,23 @@ fn split_peaks(
 pub(super) fn carry_cores(l: &mut Layered) {
     for &(j, v) in &l.cores {
         l.img[j] = v;
+    }
+}
+
+/// The colour carry's chroma smoothing of the layer's rows (`mw` wide), as
+/// the picture's: on the tiles read when the work is cut (the same bits
+/// there), else on every sample.
+pub(super) fn smooth_chroma(l: &mut Layered, mw: usize) {
+    let rows = l.rows(mw);
+    match &l.tiles {
+        Some(t) => colour_carry::smooth_chroma_where(
+            &mut l.img,
+            mw,
+            rows,
+            &t.read,
+            optical_restore::EXTRA_TILE,
+        ),
+        None => colour_carry::smooth_chroma(&mut l.img, mw, rows),
     }
 }
 
@@ -1269,6 +1640,7 @@ mod tests {
             restore,
             carry_cores: false,
             split: 0.0,
+            cut: true,
             asked: true,
         }
     }
@@ -1356,6 +1728,93 @@ mod tests {
             kv,
         );
         assert!(fused[4] > 1e6 * soft[4], "{} {}", fused[4], soft[4]);
+    }
+
+    /// Lane glint-ship: a frame added through its prepared weights
+    /// (`add_cells`, runs of zero weight skipped) leaves the layer's totals
+    /// bit-identical to `add`'s, NaN samples (a gather's uncovered edge)
+    /// included, over three frames; the plane is not a whole number of cells.
+    #[test]
+    fn adding_prepared_weights_equals_adding_the_frame() {
+        let _turn = READY_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let (w, h, planes) = (8 * 9 + 5, 8 * 7 + 3, 3);
+        let (cw, ch) = (w / CELL, h / CELL);
+        let kv = noise_factor();
+        // Per frame: its planes, noise variance and cell energies.
+        type Frame = (Vec<Vec<f32>>, Vec<f32>, Vec<f32>);
+        let frames: Vec<Frame> = (0..3usize)
+            .map(|f| {
+                let p: Vec<Vec<f32>> = (0..planes)
+                    .map(|q| {
+                        (0..w * h)
+                            .map(|i| {
+                                if f == 1 && q == 2 && (i == 3 * w + 70 || i == 40 * w + 9) {
+                                    f32::NAN
+                                } else {
+                                    ((i * 7 + q * 13 + f * 31) % 97) as f32 * 0.5 - 4.0
+                                }
+                            })
+                            .collect()
+                    })
+                    .collect();
+                let var = vec![1.0f32; w * h];
+                // Energy above the noise in a band of cells that moves with
+                // the frame; noise alone (weight 0) elsewhere.
+                let e0: Vec<f32> = (0..cw * ch)
+                    .map(|c| {
+                        let x = c % cw;
+                        if x.abs_diff(2 + 3 * f) <= 1 {
+                            50.0 + c as f32
+                        } else {
+                            kv * 0.5
+                        }
+                    })
+                    .collect();
+                (p, var, e0)
+            })
+            .collect();
+        let totals = |prepared: bool| {
+            let s = settings_for(Ring::Min, true);
+            *layer() = Some(Layer {
+                w,
+                h,
+                settings: s,
+                num: Vec::new(),
+                den: Vec::new(),
+                planes,
+                frames: 0,
+                weights: Vec::new(),
+                device: false,
+            });
+            let mut skipped = 0;
+            for (p, var, e0) in &frames {
+                let refs: Vec<&[f32]> = p.iter().map(|v| v.as_slice()).collect();
+                if prepared {
+                    let vc = var_cells(var, w, cw, ch);
+                    let cells = cell_weights(e0, Some(&vc), cw, ch, 4, WEIGHT_EXCESS, kv);
+                    let skip = skip_cells(&cells, p, w, cw, ch);
+                    skipped += skip.iter().filter(|s| **s).count();
+                    add_cells(&refs, &FrameCells { cells, skip });
+                } else {
+                    add(&refs, var, e0);
+                }
+            }
+            let l = layer().take().expect("the layer");
+            (l.num, l.den, l.frames, skipped)
+        };
+        let (n0, d0, f0, _) = totals(false);
+        let (n1, d1, f1, skipped) = totals(true);
+        assert_eq!((f0, f1), (3, 3));
+        assert!(skipped > 0, "some cells are skipped");
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&d0), bits(&d1));
+        assert!(
+            n0[2].iter().any(|v| v.is_nan()),
+            "the NaN reaches the totals"
+        );
+        for (a, b) in n0.iter().zip(&n1) {
+            assert_eq!(bits(a), bits(b));
+        }
     }
 
     #[test]

@@ -269,6 +269,69 @@ pub(super) fn blur_into(
     });
 }
 
+/// [`blur`] at the samples of the `wanted` tiles only (`t` px, row-major
+/// over the plane), the same bits there; every other output is 0 (lane
+/// glint-ship: the glint layer's rows). Each sample sums its taps in tap
+/// order from zero, edge clamped, as both of [`blur_into`]'s row loops and
+/// its column loop do. The row pass runs on the wanted tiles and the tiles
+/// above and below them; it reads `src` one tile further sideways, so
+/// `src` need be right only on the wanted tiles grown by one (`t` at least
+/// the radius).
+pub(super) fn blur_where(
+    src: &[f32],
+    w: usize,
+    h: usize,
+    sigma: f64,
+    wanted: &[bool],
+    t: usize,
+) -> Vec<f32> {
+    let (ru, k) = gaussian_taps(sigma);
+    let (tw, th) = (w.div_ceil(t), h.div_ceil(t));
+    assert!(ru <= t && wanted.len() == tw * th);
+    let r = ru as isize;
+    let rows_need: Vec<bool> = (0..tw * th)
+        .map(|i| {
+            let (tx, ty) = (i % tw, i / tw);
+            (ty.saturating_sub(1)..(ty + 2).min(th)).any(|yy| wanted[yy * tw + tx])
+        })
+        .collect();
+    let mut tmp = vec![0f32; w * h];
+    tmp.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+        let line = &src[y * w..(y + 1) * w];
+        let ty = y / t;
+        for tx in (0..tw).filter(|tx| rows_need[ty * tw + tx]) {
+            for (x, o) in row
+                .iter_mut()
+                .enumerate()
+                .take(((tx + 1) * t).min(w))
+                .skip(tx * t)
+            {
+                let mut acc = 0f32;
+                for (ti, kv) in k.iter().enumerate() {
+                    let xx = (x as isize + ti as isize - r).clamp(0, w as isize - 1) as usize;
+                    acc += kv * line[xx];
+                }
+                *o = acc;
+            }
+        }
+    });
+    let mut out = vec![0f32; w * h];
+    out.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+        let ty = y / t;
+        for tx in (0..tw).filter(|tx| wanted[ty * tw + tx]) {
+            let xs = tx * t..((tx + 1) * t).min(w);
+            for (ti, kv) in k.iter().enumerate() {
+                let yy = (y as isize + ti as isize - r).clamp(0, h as isize - 1) as usize;
+                let line = &tmp[yy * w + xs.start..yy * w + xs.end];
+                for (o, v) in row[xs.clone()].iter_mut().zip(line) {
+                    *o += kv * v;
+                }
+            }
+        }
+    });
+    out
+}
+
 /// Through-focus peak of one energy curve, in fractional frames, and its
 /// contrast (peak above the curve's floor, over the floor). `None` when the
 /// curve has no interior, well-formed peak.

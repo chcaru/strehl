@@ -261,7 +261,12 @@ pub(super) fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, us
             *v.select_nth_unstable_by(k, f32::total_cmp).1
         })
         .collect();
-    let grown = (0..bw * bh)
+    (grow_blocks(&med, bw, bh), bw, bh)
+}
+
+/// The largest of each block's 3 x 3 neighbourhood of medians.
+fn grow_blocks(med: &[f32], bw: usize, bh: usize) -> Vec<f32> {
+    (0..bw * bh)
         .map(|b| {
             let (bx, by) = ((b % bw) as isize, (b / bw) as isize);
             let mut m = f32::NEG_INFINITY;
@@ -275,8 +280,169 @@ pub(super) fn body_blocks(x: &[f32], w: usize, h: usize) -> (Vec<f32>, usize, us
             }
             m
         })
+        .collect()
+}
+
+/// [`body_blocks`] of channel `c` of the interleaved `img` (`w x h`), with
+/// the medians taken only for the blocks `want(bx, by)` asks for; the others
+/// read as infinity, so a level that reads one differs from the whole
+/// image's (and the test comparing the two finds it). Each median is the
+/// same order statistic of the same samples, so its bits are the whole
+/// image's.
+pub(super) fn body_blocks_where(
+    img: &[f32],
+    w: usize,
+    h: usize,
+    c: usize,
+    want: impl Fn(usize, usize) -> bool + Sync,
+) -> (Vec<f32>, usize, usize) {
+    let (bw, bh) = (w.div_ceil(BODY_BLOCK), h.div_ceil(BODY_BLOCK));
+    let med: Vec<f32> = (0..bw * bh)
+        .into_par_iter()
+        .map(|b| {
+            if !want(b % bw, b / bw) {
+                return f32::INFINITY;
+            }
+            let (bx, by) = (b % bw * BODY_BLOCK, b / bw * BODY_BLOCK);
+            let mut v: Vec<f32> = (by..(by + BODY_BLOCK).min(h))
+                .flat_map(|y| {
+                    (y * w + bx..y * w + (bx + BODY_BLOCK).min(w)).map(|i| img[3 * i + c])
+                })
+                .filter(|v| v.is_finite())
+                .collect();
+            if v.is_empty() {
+                return 0.0;
+            }
+            let k = v.len() / 2;
+            *v.select_nth_unstable_by(k, f32::total_cmp).1
+        })
         .collect();
-    (grown, bw, bh)
+    (grow_blocks(&med, bw, bh), bw, bh)
+}
+
+/// The glint layer's rows for [`restore`] (`glint_layer::Layered`).
+pub(super) struct Extra<'a> {
+    /// Interleaved RGB rows as wide as the picture.
+    pub img: &'a mut [f32],
+    /// The picture's row of `img`'s first: a multiple of [`EXTRA_TILE`].
+    pub y0: usize,
+    /// `Some`: the [`EXTRA_TILE`] px tiles of `img` (row-major over its own
+    /// rows) whose values are read after the restoration. The filters run
+    /// where they reach those tiles and nowhere else, with the same bits
+    /// there; the other samples keep their values (lane glint-ship). `None`:
+    /// every sample, as the picture.
+    pub wanted: Option<&'a [bool]>,
+}
+
+/// Side of [`Extra::wanted`]'s tiles, master px: two body blocks, and more
+/// than any kernel's radius, so the reach of each filter is a whole number
+/// of tiles ([`carry_where`]).
+pub(super) const EXTRA_TILE: usize = 2 * BODY_BLOCK;
+const _: () = assert!(MAX_RADIUS < EXTRA_TILE && BODY_BLOCK * 2 == EXTRA_TILE);
+
+/// `t` (a `tw x th` tile grid) grown by `n` tiles, the 8-neighbourhood.
+pub(super) fn grow_tiles(t: &[bool], tw: usize, th: usize, n: usize) -> Vec<bool> {
+    assert_eq!(t.len(), tw * th);
+    (0..tw * th)
+        .into_par_iter()
+        .map(|i| {
+            let (tx, ty) = (i % tw, i / tw);
+            (ty.saturating_sub(n)..(ty + n + 1).min(th))
+                .any(|y| (tx.saturating_sub(n)..(tx + n + 1).min(tw)).any(|x| t[y * tw + x]))
+        })
+        .collect()
+}
+
+/// GR1's carried restoration (the `carry` path of [`restore`]'s channels)
+/// of channel `c` of the interleaved `img` (`w` wide), at the samples of the
+/// `wanted` [`EXTRA_TILE`] tiles only, with the bits the whole image's path
+/// gives there; the other samples keep their values.
+///
+/// What each output reads (lane glint-ship, DERIVED from the code): the
+/// convolution, the capped part within [`MAX_RADIUS`] px, so one tile
+/// further; each capped sample, the bilinear body level at the four block
+/// centres around it, each the largest median of its 3 x 3 blocks, so one
+/// tile further again. So the capped part is made on the wanted tiles
+/// grown by one, the medians on those grown by two, both on the whole
+/// image's block grid. The convolution runs on the CPU where wanted
+/// ([`core::convolve_where`]), also when the picture's runs on the device:
+/// MEASURED on the scarab (S1, 32 % of the tiles wanted) the device took
+/// 205-244 ms a channel for the whole rows, the CPU about 150 ms for the
+/// tiles, and [`restore`] runs it beside the picture's device convolution.
+fn carry_where(
+    img: &mut [f32],
+    w: usize,
+    c: usize,
+    off: f32,
+    times: f32,
+    kernel: &core::Kernel,
+    wanted: &[bool],
+) -> Result<usize> {
+    const T: usize = EXTRA_TILE;
+    let trace = super::fold_trace::requested()?;
+    let mut last = Instant::now();
+    let mut step = |name: &str| {
+        if trace {
+            eprintln!(
+                "restore trace   :   {name} {:.0} ms",
+                last.elapsed().as_secs_f64() * 1e3
+            );
+        }
+        last = Instant::now();
+    };
+    let h = img.len() / (3 * w);
+    let (tw, th) = (w.div_ceil(T), h.div_ceil(T));
+    let near = grow_tiles(wanted, tw, th, 1);
+    let blocks = grow_tiles(wanted, tw, th, 2);
+    let (g, bw, bh) = body_blocks_where(img, w, h, c, |bx, by| {
+        blocks[(by * BODY_BLOCK / T) * tw + bx * BODY_BLOCK / T]
+    });
+    step("body blocks");
+    // Zeroed by the allocator: rows never touched cost no pages.
+    let mut capped = vec![0f32; w * h];
+    let mut excess = vec![0f32; w * h];
+    {
+        let src: &[f32] = img;
+        capped
+            .par_chunks_mut(w)
+            .zip(excess.par_chunks_mut(w))
+            .enumerate()
+            .for_each(|(y, (dl, sl))| {
+                let ty = y / T;
+                for tx in (0..tw).filter(|tx| near[ty * tw + tx]) {
+                    for xx in tx * T..((tx + 1) * T).min(w) {
+                        let r = (src[3 * (y * w + xx) + c].max(0.0) + off).sqrt();
+                        let body = body_at(&g, bw, bh, xx, y).max(off);
+                        let cap = (times * body + off).sqrt();
+                        dl[xx] = r.min(cap);
+                        sl[xx] = (r - cap).max(0.0);
+                    }
+                }
+            });
+    }
+    step("split");
+    let want = |x: usize, y: usize| wanted[(y / T) * tw + x / T];
+    let y = core::convolve_where(&capped, w, h, kernel, Some(&want));
+    drop(capped);
+    step("convolved (CPU, its tiles)");
+    let n = img
+        .par_chunks_mut(3 * w)
+        .enumerate()
+        .map(|(yy, row)| {
+            let ty = yy / T;
+            let mut n = 0usize;
+            for tx in (0..tw).filter(|tx| wanted[ty * tw + tx]) {
+                for xx in tx * T..((tx + 1) * T).min(w) {
+                    let (v, s) = (y[yy * w + xx], excess[yy * w + xx]);
+                    row[3 * xx + c] = (v.max(0.0) + s).powi(2) - off;
+                    n += usize::from(s > 0.0);
+                }
+            }
+            n
+        })
+        .sum();
+    step("written");
+    Ok(n)
 }
 
 /// Bilinear read of the block grid at pixel `(x, y)` (block centres at
@@ -1484,14 +1650,15 @@ fn tile_records(
 /// `extra`: rows of another interleaved image as wide as the picture,
 /// starting at the picture's row given (the glint layer's, `glint_layer`),
 /// filtered exactly as the picture is (the same kernels, glint split and
-/// chroma filter). The measurement reads only the election.
+/// chroma filter), where [`Extra::wanted`] asks. The measurement reads only
+/// the election.
 pub(super) fn restore(
     rgb: &mut [f32],
     mw: usize,
     mh: usize,
     merged: &[Vec<f32>],
     norm: Norm,
-    mut extra: Option<(&mut [f32], usize)>,
+    mut extra: Option<Extra<'_>>,
 ) -> Result<bool> {
     let started = Instant::now();
     // `STREHL_FOLD_TRACE=1`: the restoration's phases, timed.
@@ -1843,45 +2010,86 @@ pub(super) fn restore(
     // One channel of an interleaved image `mw` wide whose first row is the
     // picture's row `y0` (the picture itself, or the glint layer's rows):
     // filtered in the square-root domain, glints carried or guarded.
-    let channel = |img: &mut [f32], y0: usize, c: usize| -> Result<usize> {
-        let ih = img.len() / (3 * mw);
-        let off = ROOT_OFFSET_DN * norm.scale(c);
-        let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
-        let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
-        if carry {
-            // GR1: filter the capped layer, add the excess back; no guard.
-            let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
-            drop(root);
-            let n = excess.par_iter().filter(|s| **s > 0.0).count();
-            let y = convolve(&capped, mw, ih, &kernels[c])?;
+    // `wanted`: only those tiles are read afterwards (`Extra::wanted`; the
+    // guard, not the default, filters every sample regardless).
+    let channel =
+        |img: &mut [f32], y0: usize, c: usize, wanted: Option<&[bool]>| -> Result<usize> {
+            let ih = img.len() / (3 * mw);
+            let off = ROOT_OFFSET_DN * norm.scale(c);
+            if let (true, Some(wanted)) = (carry, wanted) {
+                return carry_where(img, mw, c, off, times, &kernels[c], wanted);
+            }
+            let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
+            let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
+            if carry {
+                // GR1: filter the capped layer, add the excess back; no guard.
+                let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
+                drop(root);
+                let n = excess.par_iter().filter(|s| **s > 0.0).count();
+                let y = convolve(&capped, mw, ih, &kernels[c])?;
+                img.par_chunks_exact_mut(3)
+                    .zip(y.par_iter().zip(excess.par_iter()))
+                    .for_each(|(p, (y, s))| {
+                        p[c] = (y.max(0.0) + s).powi(2) - off;
+                    });
+                return Ok(n);
+            }
+            let y = convolve(&root, mw, ih, &kernels[c])?;
             img.par_chunks_exact_mut(3)
-                .zip(y.par_iter().zip(excess.par_iter()))
-                .for_each(|(p, (y, s))| {
-                    p[c] = (y.max(0.0) + s).powi(2) - off;
+                .zip(y.par_iter().zip(x.par_iter()))
+                .enumerate()
+                .for_each(|(i, (p, (y, x)))| {
+                    let restored = y.max(0.0).powi(2) - off;
+                    let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
+                    p[c] = x + k * (restored - x);
                 });
-            return Ok(n);
-        }
-        let y = convolve(&root, mw, ih, &kernels[c])?;
-        img.par_chunks_exact_mut(3)
-            .zip(y.par_iter().zip(x.par_iter()))
-            .enumerate()
-            .for_each(|(i, (p, (y, x)))| {
-                let restored = y.max(0.0).powi(2) - off;
-                let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
-                p[c] = x + k * (restored - x);
-            });
-        Ok(0)
-    };
+            Ok(0)
+        };
+    // The glint layer's rows are restored where they are read and, with the
+    // measured chroma filter (whose kernels reach less than a tile), one
+    // tile further.
+    let extra_tiles: Option<Vec<bool>> = extra.as_ref().and_then(|e| {
+        let rows = e.img.len() / (3 * mw);
+        let (tw, th) = (mw.div_ceil(EXTRA_TILE), rows.div_ceil(EXTRA_TILE));
+        e.wanted.map(|t| {
+            if chroma {
+                grow_tiles(t, tw, th, 1)
+            } else {
+                t.to_vec()
+            }
+        })
+    });
     for (c, slot) in carried.iter_mut().enumerate() {
-        *slot = channel(rgb, 0, c)?;
-        phase(if carry {
-            "a channel's restoration (glints carried)"
-        } else {
-            "a channel's restoration"
-        });
-        if let Some((img, y0)) = extra.as_mut() {
-            channel(img, *y0, c)?;
-            phase("the glint layer's rows, that channel");
+        match (extra.as_mut(), extra_tiles.as_deref()) {
+            // The glint layer's tiles on the CPU beside the picture's channel
+            // (whose convolution is on the device when there is one): two
+            // independent images, so the bits are those of the one after the
+            // other.
+            (Some(e), Some(tiles)) => {
+                let (picture, layer) = rayon::join(
+                    || channel(&mut *rgb, 0, c, None),
+                    || channel(&mut *e.img, e.y0, c, Some(tiles)),
+                );
+                *slot = picture?;
+                layer?;
+                phase(if carry {
+                    "a channel's restoration (glints carried), beside the glint layer's tiles"
+                } else {
+                    "a channel's restoration, beside the glint layer's tiles"
+                });
+            }
+            (e, _) => {
+                *slot = channel(rgb, 0, c, None)?;
+                phase(if carry {
+                    "a channel's restoration (glints carried)"
+                } else {
+                    "a channel's restoration"
+                });
+                if let Some(e) = e {
+                    channel(e.img, e.y0, c, None)?;
+                    phase("the glint layer's rows, that channel");
+                }
+            }
         }
     }
     if carry {
@@ -1945,8 +2153,10 @@ pub(super) fn restore(
                 Ok(())
             };
             filter(rgb)?;
-            if let Some((img, _)) = extra.as_mut() {
-                filter(img)?;
+            // The glint layer's rows whole: where it reads them, the
+            // restoration ran (its tiles grown by one, above).
+            if let Some(e) = extra.as_mut() {
+                filter(e.img)?;
             }
             let at_f =
                 |f: f64| filters[k][((f / core::BIN_WIDTH) as usize).min(filters[k].len() - 1)];
@@ -2218,6 +2428,71 @@ mod tests {
     /// Serialises the tests that set the render's restoration state.
     static STATE_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use super::*;
+
+    /// Lane glint-ship: the carried restoration at the wanted tiles only
+    /// equals the whole image's there, bit for bit, and leaves every other
+    /// sample as it was. The image holds glints (over the cap) and partial
+    /// tiles and blocks at its right and bottom edges; the wanted tiles are
+    /// scattered, one touching each edge.
+    #[test]
+    fn the_carried_restoration_at_its_tiles_equals_the_whole_images() {
+        let (w, h, c) = (5 * EXTRA_TILE + 23, 4 * EXTRA_TILE + 9, 1);
+        let r = 9;
+        let side = 2 * r + 1;
+        let kernel = core::Kernel {
+            radius: r,
+            taps: (0..side * side)
+                .map(|i| ((i * 7919) % 211) as f32 / 211.0 - 0.3)
+                .collect(),
+            band_error: 0.0,
+            max_error: 0.0,
+            delivered: 1.0,
+        };
+        let img: Vec<f32> = (0..w * h * 3)
+            .map(|i| {
+                let v = ((i * 40_503) % 65_521) as f32 * 0.01 - 20.0;
+                if i % 997 == 5 { v + 9000.0 } else { v }
+            })
+            .collect();
+        let (off, times) = (2.5f32, 4.0f32);
+        // The whole image's path (`restore`'s channel, carried).
+        let x: Vec<f32> = img.as_chunks::<3>().0.iter().map(|p| p[c]).collect();
+        let root: Vec<f32> = x.iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
+        let (capped, excess) = split_glints(&x, &root, w, h, off, times);
+        let y = core::convolve(&capped, w, h, &kernel);
+        let whole: Vec<f32> = y
+            .iter()
+            .zip(&excess)
+            .map(|(y, s)| (y.max(0.0) + s).powi(2) - off)
+            .collect();
+        let (tw, th) = (w.div_ceil(EXTRA_TILE), h.div_ceil(EXTRA_TILE));
+        let wanted: Vec<bool> = (0..tw * th)
+            .map(|t| [2, 9, 17, tw * th - 1].contains(&t))
+            .collect();
+        let mut sparse = img.clone();
+        let n = carry_where(&mut sparse, w, c, off, times, &kernel, &wanted).unwrap();
+        assert!(n > 0, "some glint is carried in the wanted tiles");
+        let mut checked = 0;
+        for (i, p) in sparse.as_chunks::<3>().0.iter().enumerate() {
+            let t = (i / w / EXTRA_TILE) * tw + (i % w) / EXTRA_TILE;
+            for k in 0..3 {
+                let expect = if wanted[t] && k == c {
+                    whole[i]
+                } else {
+                    img[3 * i + k]
+                };
+                assert_eq!(p[k].to_bits(), expect.to_bits(), "pixel {i} channel {k}");
+            }
+            checked += usize::from(wanted[t]);
+        }
+        assert!(checked > 4 * EXTRA_TILE * EXTRA_TILE / 2);
+        // Wanting every tile is the whole image's path.
+        let mut all = img.clone();
+        carry_where(&mut all, w, c, off, times, &kernel, &vec![true; tw * th]).unwrap();
+        for (i, p) in all.as_chunks::<3>().0.iter().enumerate() {
+            assert_eq!(p[c].to_bits(), whole[i].to_bits(), "pixel {i}");
+        }
+    }
 
     /// GR1: with nothing over the cap the split is the identity (the filtered
     /// part is the whole root, nothing carried); a glint is carried only

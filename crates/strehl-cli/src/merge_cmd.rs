@@ -7628,7 +7628,7 @@ impl BandWorker {
         self.swap_half();
         self.next_half();
         if matches!(added, Ok(true)) {
-            glint_layer_add(index, &self.planes, &self.var);
+            glint_layer_add(index, &self.planes, &self.var, None);
         }
         added
     }
@@ -7761,7 +7761,7 @@ impl BandWorker {
         self.add_prepared_main(prep, index, progress);
         self.swap_half();
         self.next_half();
-        glint_layer_add(index, &prep.planes, &prep.var);
+        glint_layer_add(index, &prep.planes, &prep.var, prep.glint.as_ref());
     }
 
     fn add_prepared_main(
@@ -7852,15 +7852,29 @@ struct PrepBuffers<'a> {
 
 /// The glint layer's add of a frame prepared on the host (`glint_layer`),
 /// with its luma noise variance and the band-0 energies the depth measurement
-/// recorded for it. A no-op when the layer is off.
-fn glint_layer_add(index: usize, planes: &[Vec<f32>], var: &[f32]) {
+/// recorded for it; `cells`, its weights when its preparation made them
+/// (`glint_layer::frame_cells`, lane glint-ship). A no-op when the layer is
+/// off.
+fn glint_layer_add(
+    index: usize,
+    planes: &[Vec<f32>],
+    var: &[f32],
+    cells: Option<&glint_layer::FrameCells>,
+) {
     if !glint_layer::active() {
         return;
     }
-    if let Some(e0) = depth_guide::tap_band0(index) {
-        let refs: Vec<&[f32]> = planes.iter().map(|v| v.as_slice()).collect();
-        glint_layer::add(&refs, var, &e0);
-    }
+    let refs: Vec<&[f32]> = planes.iter().map(|v| v.as_slice()).collect();
+    fold_trace::time(fold_trace::Step::GlintAdd, || {
+        if let Some(f) = cells {
+            glint_layer::add_cells(&refs, f);
+        } else if let Some(f) = glint_layer::frame_cells(index, planes, var) {
+            // Prepared here (the serial loop): the same weights.
+            glint_layer::add_cells(&refs, &f);
+        } else if let Some(e0) = depth_guide::tap_band0(index) {
+            glint_layer::add(&refs, var, &e0);
+        }
+    });
 }
 
 /// `STREHL_FRAME_PARITY` (experiment-only): whether frame `index` is folded.
@@ -8313,6 +8327,9 @@ struct FramePrep {
     floor: Option<gatefloor::Probe>,
     beta: Vec<f32>,
     accepted: bool,
+    /// The glint layer's weights of the frame (`glint_layer::frame_cells`),
+    /// made here rather than on the fold thread.
+    glint: Option<glint_layer::FrameCells>,
 }
 
 impl FramePrep {
@@ -8328,6 +8345,7 @@ impl FramePrep {
             floor: gatefloor::enabled().then(|| gatefloor::Probe::new(domain, cfg.bands)),
             beta: Vec::new(),
             accepted: false,
+            glint: None,
         }
     }
 
@@ -8365,6 +8383,14 @@ impl FramePrep {
             defect,
             progress,
         )?;
+        // The glint layer's weights of this frame, here on the preparing
+        // threads, off the fold's (lane glint-ship; `None` when it is off).
+        self.glint = None;
+        if self.accepted && glint_layer::cells_on_host() {
+            self.glint = fold_trace::time(fold_trace::Step::GlintCells, || {
+                glint_layer::frame_cells(index, &self.planes, &self.var)
+            });
+        }
         Ok(())
     }
 }
@@ -11269,10 +11295,12 @@ fn run_pyramid_prepared_with_sensor(
         && worker.gpu_prep
         && let Some(gpu) = worker.gpu.as_mut()
     {
+        let t = Instant::now();
         let (num, den, frames) = gpu
             .glint_totals()
             .map_err(|e| anyhow::anyhow!("glint layer: {e}"))?;
         glint_layer::set_totals(num, den, frames);
+        glint_layer::trace("the device's totals read back", t);
     }
     // The lateral-colour preview's fold is done; the main pass reads every
     // frame next. Its first files are read now, while the preview collapses
@@ -13600,7 +13628,7 @@ fn write_merged_observed_with_reconstruction(
                         range,
                         pin: f32::from(strehl_core::clip::CONTAINER_MAX_DN) - black,
                     },
-                    layered.as_mut().map(|l| (l.img.as_mut_slice(), l.y0)),
+                    layered.as_mut().map(|l| l.extra()),
                 );
                 // Defaulted, a stack the restoration cannot measure is
                 // written unrestored; asked for, it is an error. The image is
@@ -13643,8 +13671,9 @@ fn write_merged_observed_with_reconstruction(
                 }
                 colour_carry::smooth_chroma(&mut rgb, mw, mh);
                 if let Some(l) = layered.as_mut() {
-                    let rows = l.rows(mw);
-                    colour_carry::smooth_chroma(&mut l.img, mw, rows);
+                    let t = Instant::now();
+                    glint_layer::smooth_chroma(l, mw);
+                    glint_layer::trace("its chroma smoothing", t);
                 }
             }
             // The layer where its mask is positive, after every filter, so
@@ -13662,7 +13691,9 @@ fn write_merged_observed_with_reconstruction(
                     )?;
                 }
                 if let Some(l) = layered.as_mut() {
+                    let t = Instant::now();
                     glint_layer::blend(&mut rgb, mw, l);
+                    glint_layer::trace("blended", t);
                 }
             }
             if let Some(progress) = progress {
@@ -13675,6 +13706,7 @@ fn write_merged_observed_with_reconstruction(
             let unlayered = layered
                 .as_ref()
                 .map(|l| move |i: usize| l.unlayered(picture, mw, i));
+            let t_write = Instant::now();
             image_out::write_rgb_full(
                 path,
                 mw,
@@ -13687,6 +13719,7 @@ fn write_merged_observed_with_reconstruction(
                     .as_ref()
                     .map(|f| f as &(dyn Fn(usize) -> [f32; 3] + Sync)),
             )?;
+            glint_layer::trace("the write (with or without the layer)", t_write);
             if let Some(progress) = progress {
                 progress.render_step("write", "finished");
             }

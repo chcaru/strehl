@@ -64,9 +64,14 @@ pub(crate) enum Step {
     HlShiftWait,
     HlBright,
     HlFit,
+    /// The glint layer's cell weights of a frame, where it is prepared
+    /// (`glint_layer::frame_cells`).
+    GlintCells,
+    /// The glint layer's add of a frame, on the thread that folds it.
+    GlintAdd,
 }
 
-const STEPS: usize = 29;
+const STEPS: usize = 31;
 const NAMES: [&str; STEPS] = [
     "fold thread waiting for decodes",
     "upload (stage)",
@@ -97,6 +102,8 @@ const NAMES: [&str; STEPS] = [
     "hl: shift awaited",
     "hl: brightness map",
     "hl: ratio fit",
+    "glint layer: frame weights (prep)",
+    "glint layer: add (fold thread)",
 ];
 
 static ON: AtomicBool = AtomicBool::new(false);
