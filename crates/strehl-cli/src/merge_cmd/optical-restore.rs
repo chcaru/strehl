@@ -541,6 +541,9 @@ struct Tile {
     frames: [usize; 2],
     /// Those frames' planes, `SIDE x SIDE` about the core.
     reference: [Option<Vec<Vec<f32>>>; 2],
+    /// Near clipping in the final merged planes ([`refuse_hot_tiles`]): the
+    /// restoration refuses it, so its reference frames are not gathered.
+    refused_hot: bool,
 }
 
 #[derive(Default)]
@@ -787,6 +790,7 @@ pub(super) fn plan_tiles(
                     y0,
                     frames: [a, b],
                     reference: [None, None],
+                    refused_hot: false,
                 },
             ));
         }
@@ -810,6 +814,41 @@ pub(super) const CAPTURE_CHECK_ENV: &str = "STREHL_CAPTURE_CHECK";
 /// plan's focus for every tile it predicts; three frames either side held
 /// both reference frames for 186 of the 200 planned tiles.
 const CAPTURE_RADIUS: f32 = 3.0;
+/// Under [`PREDICT_ENV`] `cool`: frames captured before and after a tile's
+/// predicted focus. MEASURED 2026-12-07 (perf lane): on the green scarab the
+/// plan's reference frames lie a median 3 frames after the preview's focus
+/// (p95 7), on the butterfly f/8 a median 0 (p5 -1, p95 1).
+const CAPTURE_BEFORE: f32 = 3.0;
+const CAPTURE_AFTER: f32 = 6.0;
+/// Under [`PREDICT_ENV`] `cool`: at most this many predicted tiles (ten crops
+/// each, 888 KB a crop at 12 planes: about 2.2 GB of host memory, what the
+/// butterfly's `confident` prediction held).
+const MAX_PREDICTED: usize = 250;
+
+/// `STREHL_REFERENCE_PREDICT` (perf lane, 2026-12-07; default `cool`): which
+/// tiles the preview predicts for capture. `confident`, as before: the tiles
+/// most of whose cells show a confident peak in the preview's coarse depth
+/// map, [`CAPTURE_RADIUS`] frames either side of its focus. The restoration
+/// uses only planned tiles not near clipping, and on the butterfly f/8 most of
+/// those had no confident preview peak (44 of 106 of their crops captured).
+/// `cool`: every tile, at the preview's filled focus, unless it is near
+/// clipping in the preview's own merged planes ([`keep_cool_predictions`]),
+/// [`CAPTURE_BEFORE`] to [`CAPTURE_AFTER`] frames about it. Either way a
+/// planned crop not captured is gathered after the fold, from the same
+/// samples: the choice moves time and memory, never a pixel.
+pub(super) const PREDICT_ENV: &str = "STREHL_REFERENCE_PREDICT";
+
+fn predict_cool() -> Result<bool> {
+    match std::env::var(PREDICT_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(e) => Err(e).context(PREDICT_ENV),
+        Ok(v) => match v.trim() {
+            "" | "cool" => Ok(true),
+            "confident" => Ok(false),
+            other => anyhow::bail!("{PREDICT_ENV}={other:?} is not cool or confident"),
+        },
+    }
+}
 
 /// Round-2 performance plan stage Q18. The tiles' reference frames are known
 /// only after the fold (from its depth energies), and gathering them again
@@ -826,6 +865,7 @@ const CAPTURE_RADIUS: f32 = 3.0;
 static PREDICTION: Mutex<Vec<((usize, usize), f32)>> = Mutex::new(Vec::new());
 
 pub(super) fn capture_enabled() -> Result<bool> {
+    predict_cool()?;
     match std::env::var(CAPTURE_ENV) {
         Err(std::env::VarError::NotPresent) => Ok(true),
         Err(e) => Err(e).context(CAPTURE_ENV),
@@ -857,14 +897,18 @@ pub(super) fn predict(
     confident: &[bool],
 ) -> usize {
     let per = TP / cell;
+    // `cool`: every tile, at the filled depth map's focus.
+    let every = predict_cool().unwrap_or(false);
     let mut found = Vec::new();
     for ty in 1..(h / TP).saturating_sub(1) {
         for tx in 1..(w / TP).saturating_sub(1) {
             let (x0, y0) = (tx * TP, ty * TP);
             let mut d = Vec::with_capacity(per * per);
+            let mut sure = 0usize;
             for cy in y0 / cell..y0 / cell + per {
                 for cx in x0 / cell..x0 / cell + per {
-                    if confident[cy * cw + cx] {
+                    sure += usize::from(confident[cy * cw + cx]);
+                    if every || confident[cy * cw + cx] {
                         d.push(depth[cy * cw + cx]);
                     }
                 }
@@ -873,11 +917,18 @@ pub(super) fn predict(
                 continue;
             }
             d.sort_by(f32::total_cmp);
-            found.push(((x0, y0), d[d.len() / 2]));
+            found.push((sure, ((x0, y0), d[d.len() / 2])));
         }
     }
+    // `cool`: most confident first, in grid order among equals, as the plan
+    // ranks its tiles ([`plan_tiles`]); [`keep_cool_predictions`] keeps the
+    // first [`MAX_PREDICTED`] that are not near clipping.
+    if every {
+        found.sort_by(|a, b| b.0.cmp(&a.0));
+    }
     let n = found.len();
-    *PREDICTION.lock().unwrap_or_else(|e| e.into_inner()) = found;
+    *PREDICTION.lock().unwrap_or_else(|e| e.into_inner()) =
+        found.into_iter().map(|(_, p)| p).collect();
     n
 }
 
@@ -888,13 +939,52 @@ pub(super) fn capture_windows(index: usize) -> Vec<(usize, usize)> {
     if !active() {
         return Vec::new();
     }
+    let (before, after) = if predict_cool().unwrap_or(false) {
+        (CAPTURE_BEFORE, CAPTURE_AFTER)
+    } else {
+        (CAPTURE_RADIUS, CAPTURE_RADIUS)
+    };
     PREDICTION
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .iter()
-        .filter(|(_, focus)| (index as f32 - focus.round()).abs() <= CAPTURE_RADIUS)
+        .filter(|(_, focus)| {
+            let d = index as f32 - focus.round();
+            d >= -before && d <= after
+        })
         .map(|&(at, _)| at)
         .collect()
+}
+
+/// Under [`PREDICT_ENV`] `cool`, in the lateral-colour preview after its
+/// collapse: drop the predicted tiles near clipping in the preview's merged
+/// `planes` (rows of `w`, the analysis grid both passes share), as
+/// [`restore`] tests the render's. A tile hot there is likely hot in the
+/// render, which the restoration refuses; one predicted wrongly either way
+/// costs time or memory only.
+pub(super) fn keep_cool_predictions(planes: &[Vec<f32>], w: usize, range: f32) -> Result<()> {
+    if !predict_cool()? {
+        return Ok(());
+    }
+    let mut p = PREDICTION.lock().unwrap_or_else(|e| e.into_inner());
+    if p.is_empty() {
+        return Ok(());
+    }
+    ensure!(
+        w > 0 && planes.iter().all(|q| q.len() % w == 0),
+        "reference crops: the preview's planes do not match its grid"
+    );
+    let clip = CLIP_FRACTION * range;
+    let before = p.len();
+    p.retain(|&((x0, y0), _)| !clipped(planes, w, clip, x0, y0));
+    let cool = p.len();
+    p.truncate(MAX_PREDICTED);
+    eprintln!(
+        "reference crops : {} of the {before} predicted tiles kept ({cool} not near clipping in \
+         the preview, at most {MAX_PREDICTED}; {PREDICT_ENV}=confident predicts as before)",
+        p.len()
+    );
+    Ok(())
 }
 
 /// A crop's corner for the tile core at `at`, and its side.
@@ -964,6 +1054,52 @@ pub(super) fn take_checked() -> usize {
     CHECKED.swap(0, std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Mark the planned tiles [`restore`] will refuse as near clipping: any
+/// sample of the final merged `planes` (analysis plane, the restoration's
+/// grid) over [`CLIP_FRACTION`] of `range` in the tile's crop, the test
+/// `restore` applies to the same planes. Their reference frames are then not
+/// gathered. Not under `capped` tiles (a hot tile may be kept), the dump (it
+/// records every tile) or the capture check (it compares every capture).
+pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
+    if tiles_capped()? || std::env::var_os(DUMP_ENV).is_some() || capture_check() {
+        return Ok(());
+    }
+    let mut guard = state();
+    let Some(st) = guard.as_mut() else {
+        return Ok(());
+    };
+    let w = st.width;
+    ensure!(
+        w > 0 && planes.iter().all(|p| p.len() % w == 0),
+        "optical restoration: the merged planes do not match the planned grid"
+    );
+    let clip = CLIP_FRACTION * range;
+    for t in &mut st.tiles {
+        t.refused_hot = clipped(planes, w, clip, t.x0, t.y0);
+    }
+    let hot = st.tiles.iter().filter(|t| t.refused_hot).count();
+    if hot > 0 {
+        eprintln!(
+            "reference tiles : {hot} of {} planned tiles near clipping in the merged planes; the \
+             restoration refuses them, so their reference frames are not gathered",
+            st.tiles.len()
+        );
+    }
+    Ok(())
+}
+
+/// Any sample of `planes` (rows of `w`) over `clip` in the crop about the
+/// tile core at (`x0`, `y0`).
+fn clipped(planes: &[Vec<f32>], w: usize, clip: f32, x0: usize, y0: usize) -> bool {
+    planes.iter().any(|p| {
+        (y0 - MARGIN..y0 + TP + MARGIN).any(|y| {
+            p[y * w + x0 - MARGIN..y * w + x0 + TP + MARGIN]
+                .iter()
+                .any(|v| *v > clip)
+        })
+    })
+}
+
 /// The frames the planned tiles take their reference planes from, each once
 /// in index order, with the analysis-plane rows and columns [`observe`]
 /// crops from that frame for them (one pair per tile).
@@ -973,7 +1109,8 @@ pub(super) fn reference_windows() -> Vec<(usize, Vec<Window>)> {
         return Vec::new();
     };
     let mut by_frame: std::collections::BTreeMap<usize, Vec<Window>> = Default::default();
-    for t in &st.tiles {
+    // A tile refused near clipping ([`refuse_hot_tiles`]) needs no references.
+    for t in st.tiles.iter().filter(|t| !t.refused_hot) {
         // A crop captured during the fold ([`use_captured`]) is not gathered.
         for (&k, _) in t
             .frames
@@ -1007,10 +1144,11 @@ pub(super) fn crops_of(index: usize, planes: &[Vec<f32>]) -> Vec<Vec<Vec<f32>>> 
     st.tiles
         .iter()
         .filter(|t| {
-            t.frames
-                .iter()
-                .zip(&t.reference)
-                .any(|(&k, r)| k == index && r.is_none())
+            !t.refused_hot
+                && t.frames
+                    .iter()
+                    .zip(&t.reference)
+                    .any(|(&k, r)| k == index && r.is_none())
         })
         .map(|t| crop(planes, st.width, t.x0, t.y0))
         .collect()
@@ -1022,7 +1160,7 @@ pub(super) fn observe(index: usize, planes: &[Vec<f32>]) {
     let Some(st) = guard.as_mut() else { return };
     let w = st.width;
     let check = capture_check();
-    for t in st.tiles.iter_mut() {
+    for t in st.tiles.iter_mut().filter(|t| !t.refused_hot) {
         let Some(slot) = t.frames.iter().position(|&k| k == index) else {
             continue;
         };
@@ -1385,15 +1523,7 @@ pub(super) fn restore(
         "optical restoration: the measured grid does not match the output"
     );
     let clip = CLIP_FRACTION * norm.range;
-    let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| {
-        planes.iter().any(|p| {
-            (y0 - MARGIN..y0 + TP + MARGIN).any(|y| {
-                p[y * gw + x0 - MARGIN..y * gw + x0 + TP + MARGIN]
-                    .iter()
-                    .any(|v| *v > clip)
-            })
-        })
-    };
+    let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| clipped(planes, gw, clip, x0, y0);
     let mut out: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
     let mut refs: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
     // Red minus green and blue minus green, for the measured chroma filter.
@@ -1414,6 +1544,17 @@ pub(super) fn restore(
     let dumping = std::env::var_os(DUMP_ENV).is_some();
     let mut per_tile: Vec<(UsableTile<'_>, bool)> = Vec::new();
     for t in &st.tiles {
+        // Refused near clipping before the write, on these planes: its
+        // references were never gathered, and the test below would refuse it.
+        if t.refused_hot {
+            ensure!(
+                clipped(merged, t.x0, t.y0),
+                "optical restoration: a tile refused near clipping is not near clipping in the \
+                 planes restored"
+            );
+            hot += 1;
+            continue;
+        }
         let [Some(r0), Some(r1)] = &t.reference else {
             no_ref += 1;
             continue;
@@ -2074,6 +2215,8 @@ fn stand_in(
 
 #[cfg(test)]
 mod tests {
+    /// Serialises the tests that set the render's restoration state.
+    static STATE_TEST: std::sync::Mutex<()> = std::sync::Mutex::new(());
     use super::*;
 
     /// GR1: with nothing over the cap the split is the identity (the filtered
@@ -2165,6 +2308,105 @@ mod tests {
             capped_mask(&[&many], 500.0).is_none(),
             "a tile full of glints is refused"
         );
+    }
+
+    /// Perf lane 2026-12-07: a tile is refused near clipping exactly when a
+    /// merged sample over the clip lies in its crop (core and margin), and a
+    /// refused tile's frames are neither planned for the gather nor filled by
+    /// it. Controls: the same sample one px outside the crop, and at the clip.
+    #[test]
+    fn a_tile_near_clipping_is_refused_and_not_gathered() {
+        let (w, h) = (8 * TP, 6 * TP);
+        let (x0, y0) = (2 * TP, 2 * TP);
+        let mut planes = vec![vec![0.0f32; w * h], vec![0.0f32; w * h]];
+        assert!(!clipped(&planes, w, 0.5, x0, y0));
+        // Inside the margin, left of the core: hot.
+        planes[1][(y0 + 3) * w + x0 - MARGIN] = 0.6;
+        assert!(clipped(&planes, w, 0.5, x0, y0));
+        // At the clip, not over it: not hot.
+        assert!(!clipped(&planes, w, 0.6, x0, y0));
+        // One px further out: outside the crop.
+        planes[1][(y0 + 3) * w + x0 - MARGIN] = 0.0;
+        planes[1][(y0 + 3) * w + x0 - MARGIN - 1] = 0.6;
+        assert!(!clipped(&planes, w, 0.5, x0, y0));
+        // Below the crop's last row: outside; on it: inside.
+        planes[0][(y0 + TP + MARGIN) * w + x0] = 0.6;
+        assert!(!clipped(&planes, w, 0.5, x0, y0));
+        planes[0][(y0 + TP + MARGIN - 1) * w + x0] = 0.6;
+        assert!(clipped(&planes, w, 0.5, x0, y0));
+
+        // Through the render's state: one hot tile and one cool one.
+        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        let cool = (4 * TP, 2 * TP);
+        let tile = |(x0, y0): (usize, usize), frames: [usize; 2]| Tile {
+            x0,
+            y0,
+            frames,
+            reference: [None, None],
+            refused_hot: false,
+        };
+        *state() = Some(State {
+            width: w,
+            tiles: vec![tile((x0, y0), [3, 4]), tile(cool, [4, 5])],
+            ..State::default()
+        });
+        // range 1: the clip is CLIP_FRACTION (0.8); the hot sample is 0.9.
+        planes[0][(y0 + TP + MARGIN - 1) * w + x0] = 0.9;
+        refuse_hot_tiles(&planes, 1.0).unwrap();
+        let windows: Vec<usize> = reference_windows().into_iter().map(|(k, _)| k).collect();
+        assert_eq!(
+            windows,
+            vec![4, 5],
+            "only the cool tile's frames are gathered"
+        );
+        let frame: Vec<Vec<f32>> = vec![vec![1.0; w * h]; 2];
+        observe(4, &frame);
+        {
+            let st = state();
+            let st = st.as_ref().unwrap();
+            assert!(st.tiles[0].refused_hot && !st.tiles[1].refused_hot);
+            assert!(
+                st.tiles[0].reference[1].is_none(),
+                "the refused tile is not filled"
+            );
+            assert!(st.tiles[1].reference[0].is_some());
+        }
+        *state() = None;
+    }
+
+    /// Perf lane 2026-12-07, `STREHL_REFERENCE_PREDICT=cool`: every tile is
+    /// predicted at the filled focus whether or not its cells are confident;
+    /// the preview's hot tiles are dropped; a frame is captured from 3 before
+    /// to 6 after the rounded focus. `confident` keeps the old rule.
+    #[test]
+    fn the_cool_prediction_takes_every_tile_but_the_hot_ones() {
+        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        let (w, h, cell) = (6 * TP, 4 * TP, 8);
+        let (cw, ch) = (w / cell, h / cell);
+        let depth = vec![10.4f32; cw * ch];
+        let confident = vec![false; cw * ch];
+        // SAFETY: test-only; serialised by STATE_TEST (no other test reads it).
+        unsafe { std::env::set_var(PREDICT_ENV, "confident") };
+        assert_eq!(predict(w, h, cw, cell, &depth, &confident), 0);
+        unsafe { std::env::remove_var(PREDICT_ENV) };
+        // 4 x 2 interior tiles.
+        assert_eq!(predict(w, h, cw, cell, &depth, &confident), 8);
+        let mut planes = vec![vec![0.0f32; w * h]];
+        planes[0][(TP + 5) * w + TP + 5] = 0.9;
+        keep_cool_predictions(&planes, w, 1.0).unwrap();
+        *state() = Some(State::default());
+        let at = |k: usize| capture_windows(k).len();
+        assert_eq!(
+            (at(6), at(7), at(16), at(17)),
+            (0, 7, 7, 0),
+            "7 of 8 tiles, frames 7..=16"
+        );
+        assert!(
+            !capture_windows(10).contains(&(TP, TP)),
+            "the hot tile is not captured"
+        );
+        *state() = None;
+        clear_prediction();
     }
 
     /// E11: a failed device convolution hands over to the CPU (said once a

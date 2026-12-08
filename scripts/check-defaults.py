@@ -436,6 +436,27 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Round-2 performance plan stage Q18 (2026-11-18).",
     ),
+    "STREHL_REFERENCE_PREDICT": Declared(
+        kind="control",
+        default="cool (the preview predicts the tiles the restoration keeps)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs predict_cool() (PREDICT_ENV): unset, "
+            "empty or `cool` -> predict() takes every tile at the preview's "
+            "filled focus, ranked by confident cells, keep_cool_predictions() "
+            "drops those near clipping in the preview's merged planes and keeps "
+            "at most MAX_PREDICTED (250), and capture_windows() captures 3 "
+            "frames before to 6 after; `confident` -> the confident tiles within "
+            "3 frames, as before; anything else is an error (capture_enabled()). "
+            "It decides only whether a crop is captured during the fold or "
+            "gathered after it, from the same samples, so the output is "
+            "byte-identical (STREHL_CAPTURE_CHECK). MEASURED 2026-12-07: both "
+            "values write the same master and photograph on the butterfly f/8 "
+            "and the green scarab, GPU fold."
+        ),
+        note="Perf lane, software round 2026-12-07 (experiments/software-round-2026-12-07/perf.md).",
+    ),
     "STREHL_CAPTURE_CHECK": Declared(
         kind="diagnostic",
         default="off",

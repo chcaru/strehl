@@ -11396,69 +11396,54 @@ fn run_pyramid_prepared_with_sensor(
             anyhow::bail!("{}=on: {why}", optical_restore::ENV);
         }
     }
-    // The reference tiles and the half-stacks need nothing of each other (the
-    // restoration needs both): they run at once (plan stage Q2, step 4).
+    // The reference tiles are gathered after the collapse (below), once the
+    // planes the restoration measures are known.
     let halves = merged_alt.take();
-    std::thread::scope(|scope| -> Result<()> {
-        let references = reference_ca.map(|ca| {
-            let (noise, pool) = (&noise, &pool);
-            scope.spawn(move || {
-                gather_restoration_references(
-                    source, domain, cfg, levels, noise, warps, ca, workers, pool,
-                )
-            })
-        });
-        if let Some(odd) = halves {
-            // `STREHL_OPTICAL_RESTORE`: `merge` holds every second folded
-            // frame and `odd` the others. Finish each half, then fold them into
-            // the full stack.
-            let t_halves = Instant::now();
-            let mut ws = Workspace::new(&sizes);
-            let (even_planes, odd_planes) = match device.as_mut() {
-                Some(dev) => {
-                    // The host's part of each half's finish (the blend
-                    // maps), side by side; the device resolves and collapses.
-                    let (even_plan, odd_plan) =
-                        rayon::join(|| merge.finish_plan(), || odd.finish_plan());
-                    let even_planes = device_finish(dev, 0, &even_plan)?;
-                    let odd_planes = device_finish(dev, 1, &odd_plan)?;
-                    if finish_checked {
-                        let mut host_even = host_merge(dev, 0, &merge, g);
-                        let host_odd = host_merge(dev, 1, &odd, g);
-                        same_planes(
-                            &host_even.finish(&mut ws),
-                            &even_planes,
-                            "the even half-stack",
-                        )?;
-                        same_planes(&host_odd.finish(&mut ws), &odd_planes, "the odd half-stack")?;
-                        host_even.absorb(&host_odd);
-                        check_full = Some(host_even);
-                    }
-                    device_absorb(dev)?;
-                    merge.absorb_device_finish(&odd);
-                    (even_planes, odd_planes)
+    if let Some(odd) = halves {
+        // `STREHL_OPTICAL_RESTORE`: `merge` holds every second folded
+        // frame and `odd` the others. Finish each half, then fold them into
+        // the full stack.
+        let t_halves = Instant::now();
+        let mut ws = Workspace::new(&sizes);
+        let (even_planes, odd_planes) = match device.as_mut() {
+            Some(dev) => {
+                // The host's part of each half's finish (the blend
+                // maps), side by side; the device resolves and collapses.
+                let (even_plan, odd_plan) =
+                    rayon::join(|| merge.finish_plan(), || odd.finish_plan());
+                let even_planes = device_finish(dev, 0, &even_plan)?;
+                let odd_planes = device_finish(dev, 1, &odd_plan)?;
+                if finish_checked {
+                    let mut host_even = host_merge(dev, 0, &merge, g);
+                    let host_odd = host_merge(dev, 1, &odd, g);
+                    same_planes(
+                        &host_even.finish(&mut ws),
+                        &even_planes,
+                        "the even half-stack",
+                    )?;
+                    same_planes(&host_odd.finish(&mut ws), &odd_planes, "the odd half-stack")?;
+                    host_even.absorb(&host_odd);
+                    check_full = Some(host_even);
                 }
-                None => {
-                    let even_planes = merge.finish(&mut ws);
-                    let odd_planes = odd.finish(&mut ws);
-                    merge.absorb(&odd);
-                    (even_planes, odd_planes)
-                }
-            };
-            drop_later(odd);
-            dump_halves(sizes[0], &even_planes, &odd_planes)?;
-            fusion_calibrated::route_halves(even_planes, odd_planes);
-            eprintln!(
-                "half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement ({:.1} s)",
-                t_halves.elapsed().as_secs_f64()
-            );
-        }
-        match references.map(|h| h.join()) {
-            Some(Ok(done)) => done,
-            Some(Err(_)) => anyhow::bail!("the reference tiles' preparation panicked"),
-            None => Ok(()),
-        }
-    })?;
+                device_absorb(dev)?;
+                merge.absorb_device_finish(&odd);
+                (even_planes, odd_planes)
+            }
+            None => {
+                let even_planes = merge.finish(&mut ws);
+                let odd_planes = odd.finish(&mut ws);
+                merge.absorb(&odd);
+                (even_planes, odd_planes)
+            }
+        };
+        drop_later(odd);
+        dump_halves(sizes[0], &even_planes, &odd_planes)?;
+        fusion_calibrated::route_halves(even_planes, odd_planes);
+        eprintln!(
+            "half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement ({:.1} s)",
+            t_halves.elapsed().as_secs_f64()
+        );
+    }
     ensure!(
         folded_total > 0,
         "every frame was refused by the alignment solve"
@@ -11697,6 +11682,25 @@ fn run_pyramid_prepared_with_sensor(
     }
     progress.reconstruction(&planes, sizes[0], paths.len() - 1, folded_total);
     progress.render_step("reconstruct", "finished");
+    // The optical restoration's reference tiles, now that the planes it
+    // measures are final (nothing below changes them). A planned tile with a
+    // merged sample near clipping is refused by the restoration whatever its
+    // references hold, so only the other tiles' frames are prepared again:
+    // 147 of 200 planned tiles on the butterfly, 163 on the green scarab
+    // (perf lane, experiments/software-round-2026-12-07/perf.md). Before, the
+    // gather ran beside the half-stacks for every planned tile.
+    // The lateral-colour preview's own merged planes: the tiles near clipping
+    // in them are not predicted for capture (the restoration refuses such
+    // tiles; see `optical_restore::PREDICT_ENV`).
+    if ca_refine::preview_active() {
+        optical_restore::keep_cool_predictions(&planes, g.width, levels.range())?;
+    }
+    if let Some(ca) = reference_ca {
+        optical_restore::refuse_hot_tiles(&planes, levels.range())?;
+        gather_restoration_references(
+            source, domain, cfg, levels, &noise, warps, ca, workers, &pool,
+        )?;
+    }
 
     // The confidence map, if asked for. Deliberately AFTER `finish` and before
     // the write: the question it answers is about the merged output, so the
