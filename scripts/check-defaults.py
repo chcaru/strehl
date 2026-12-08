@@ -3531,6 +3531,52 @@ REGISTRY: dict[str, Declared] = {
             "experiments/fusion-perf-2026-11-29). Default pool until timed on an idle PC."
         ),
     ),
+    "STREHL_HIGHLIGHT_PLAN_JOURNAL": Declared(
+        kind="control",
+        default="off (every render measures the highlight plan's shifts and ratio fits)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-plan-journal.rs ENV / enabled(): unset, empty, `off` "
+            "or `0` -> false; `on` or `1` -> true; anything else -> error (PlanJournal::open, "
+            "called by highlight-fusion.rs pair() before anything is read). On: each companion's "
+            "shift, each base frame's ratio fit and each ladder rung's pair measurement are kept "
+            "in <cache root>/highlight-plans/<capture>-<digest>.jsonl, keyed by the files' "
+            "archive SHA-256, the exact inputs and a fingerprint of the settings (version, build, "
+            "every STREHL_* variable but the listed output/scheduling ones), and read back by a "
+            "later render."
+        ),
+        note=(
+            "Off until the owner decides (disk per capture against seconds per later render: "
+            "experiments/round-2026-12-08/plan.md). Pixels are bit-identical either way (VERIFIED "
+            "there)."
+        ),
+    ),
+    "STREHL_HIGHLIGHT_LOADERS": Declared(
+        kind="control",
+        default="3 (companion loaders of a fold pass)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs LOADERS_ENV / loader_plan(): unset or "
+            "empty -> LOADERS (3); a number from 1 to 16 is used; anything else is said and the "
+            "default kept. begin_pass() starts that many loader threads."
+        ),
+        note="Scheduling only: a companion's decode is a pure function of its files.",
+    ),
+    "STREHL_HIGHLIGHT_LOAD_AHEAD": Declared(
+        kind="control",
+        default="0 (the loaders reach as far past the fold as the decoders' window)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs LOAD_AHEAD_ENV / loader_plan(): unset or "
+            "empty -> 0; a number from 0 to 64 is used; anything else is said and the default "
+            "kept. begin_pass() lets the loaders decode a companion once its first frame is "
+            "within window + this many plan positions of the fold, and sizes the cache for it."
+        ),
+        note="Scheduling only: a companion's decode is a pure function of its files.",
+    ),
     "STREHL_FUSION_BENCH": Declared(
         kind="diagnostic",
         default="unset (the ignored bench returns at once)",
@@ -3541,6 +3587,29 @@ REGISTRY: dict[str, Declared] = {
             "`let Ok(dir) = std::env::var(..) else { return }`; any value is a stack folder, read only."
         ),
         note="Times each step of one frame's fusion planning on a real capture; test only.",
+    ),
+    "STREHL_FUSION_BENCH_PLANE": Declared(
+        kind="diagnostic",
+        default="0 (the first plane with its own laddered companion)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs test bench_ladder_steps (#[ignore]): "
+            "`var(..).ok().and_then(|v| v.parse().ok()).unwrap_or(0)`; the n-th such plane."
+        ),
+        note="Times a laddered companion's planning steps on a real capture; test only.",
+    ),
+    "STREHL_FUSION_BENCH_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-cli/src/highlight-fusion.rs test bench_ladder_steps (#[ignore]): a "
+            "folder the fused companion's samples and the read-tile mask are written to, for the "
+            "plan journal's size estimate (experiments/round-2026-12-08/plan.md); test only."
+        ),
+        note="Diagnostic of the plan lane, round of 2026-12-08; test only.",
     ),    "STREHL_HIGHLIGHT_REPORT": Declared(
         kind="diagnostic",
         default="unset (nothing is written)",

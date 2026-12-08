@@ -43,9 +43,30 @@ pub(crate) enum Step {
     /// Within members 2-4: measuring a group no journal holds (the group
     /// check, `pixel_shift_cmd::measure`), on whichever thread runs it.
     GroupCheck,
+    /// Highlight planning (`highlight_fusion::prepare`), on whichever
+    /// thread: getting the decoded companion (waiting for its loader).
+    HlLoad,
+    /// A companion decoded and judged (`decode_companion`), any thread.
+    HlCompanion,
+    /// Within it: the RAW files of the companion and its rungs.
+    HlFiles,
+    /// Within it: the groups' measurements (journal or fresh).
+    HlMeasure,
+    /// Within it: a refused group rebuilt (N11).
+    HlRebuild,
+    /// Within it: the ladder fused (N13), and of that the rungs' measurement.
+    HlLadder,
+    HlLadderMeasure,
+    /// `prepare`: the data ratio, the shift (measured or awaited), the
+    /// brightness map and the ratio fit.
+    HlDataRatio,
+    HlShift,
+    HlShiftWait,
+    HlBright,
+    HlFit,
 }
 
-const STEPS: usize = 17;
+const STEPS: usize = 29;
 const NAMES: [&str; STEPS] = [
     "fold thread waiting for decodes",
     "upload (stage)",
@@ -64,6 +85,18 @@ const NAMES: [&str; STEPS] = [
     "admission maps (collect, write)",
     "highlight planning (fold thread)",
     "    of which group checks",
+    "hl: companion get (load/wait)",
+    "hl: companion decode+judge",
+    "hl:   RAW files (comp+rungs)",
+    "hl:   group measurements",
+    "hl:   rebuild (N11)",
+    "hl:   ladder fuse (N13)",
+    "hl:     of which rung measure",
+    "hl: data ratio",
+    "hl: shift measured",
+    "hl: shift awaited",
+    "hl: brightness map",
+    "hl: ratio fit",
 ];
 
 static ON: AtomicBool = AtomicBool::new(false);

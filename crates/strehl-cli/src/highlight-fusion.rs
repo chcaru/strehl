@@ -59,7 +59,12 @@ use strehl_core::optics::{Channel, OpticalProfile};
 use strehl_core::plane::PlaneGeometry;
 
 use crate::align_cmd::{CARRIED_SITES, MeasuredGroup, WarpScratch};
+use crate::merge_cmd::fold_trace::Step;
 use crate::pixel_shift_cmd::{GroupJournal, RecordedGroup, ResidualMode, Tier};
+
+#[path = "highlight-plan-journal.rs"]
+pub(crate) mod plan_journal;
+use plan_journal::PlanJournal;
 
 /// `STREHL_HIGHLIGHT_FUSION`: `on` (the default) fuses a capture's highlight
 /// groups; `off` renders it as its base exposure alone.
@@ -273,6 +278,32 @@ pub struct CompanionRef {
     pub rungs: Vec<Rung>,
     journal: Option<Arc<GroupJournal>>,
     residual: ResidualMode,
+    /// The base frame's plane's four files (member 1 first).
+    pub base_paths: [PathBuf; 4],
+    /// [`plan_journal::ENV`]: the capture's highlight-plan journal.
+    plan: Option<Arc<PlanJournal>>,
+}
+
+impl CompanionRef {
+    /// The fused companion's inputs for a plan-journal key: its files and
+    /// its rungs' (archive SHA-256), and the commanded ratios and plant;
+    /// `None` if a file is not an archive.
+    fn plan_ids(&self) -> Option<String> {
+        let mut paths: Vec<&Path> = self.paths.iter().map(PathBuf::as_path).collect();
+        for rung in &self.rungs {
+            paths.extend(rung.paths.iter().map(PathBuf::as_path));
+        }
+        let ids = plan_journal::file_ids(&paths)?;
+        let nominal = |n: Option<f64>| n.map_or("none".into(), plan_journal::fbits);
+        let rungs: Vec<String> = self.rungs.iter().map(|g| nominal(g.nominal)).collect();
+        Some(format!(
+            "companion {} nominal {} rungs {} plant {}",
+            ids.join(","),
+            nominal(self.nominal),
+            rungs.join(","),
+            plan_journal::fbits(self.plant)
+        ))
+    }
 }
 
 /// A shorter highlight group of a ladder.
@@ -381,6 +412,7 @@ fn pair(
         .map(|g| (g.plane, g))
         .collect();
     let seconds = crate::pixel_shift_cmd::shutter_seconds;
+    let plan_j = PlanJournal::open(dir)?.map(Arc::new);
     let mut out = HashMap::new();
     let (mut own, mut near, mut uncommanded) = (0usize, 0usize, 0usize);
     let (mut laddered, mut most_rungs) = (0usize, 0usize);
@@ -456,6 +488,8 @@ fn pair(
                 rungs,
                 journal: journal.clone(),
                 residual,
+                base_paths: std::array::from_fn(|k| g.files[k].path.clone()),
+                plan: plan_j.clone(),
             }),
         );
     }
@@ -482,6 +516,14 @@ fn pair(
     }
     if let Some(l) = ladder_line {
         line += &l;
+    }
+    if let Some(j) = &plan_j {
+        line += &format!(
+            "\nhighlight plan  : journal ON ({}=on): shifts and ratio fits measured by an earlier \
+             render with the same files and settings are read from {}",
+            plan_journal::ENV,
+            j.counts().2.display()
+        );
     }
     if let Some(o) = other_line {
         line += &format!("\n{o}");
@@ -795,6 +837,14 @@ fn load(r: &CompanionRef) -> Result<Arc<Loaded>> {
 }
 
 fn decode_companion(r: &CompanionRef) -> Result<Arc<Loaded>> {
+    tr(Step::HlCompanion, || decode_companion_traced(r))
+}
+
+fn tr<T>(step: Step, f: impl FnOnce() -> T) -> T {
+    crate::merge_cmd::fold_trace::time(step, f)
+}
+
+fn decode_companion_traced(r: &CompanionRef) -> Result<Arc<Loaded>> {
     let (mut m1, mut group, gate, rebuilt, noise) = decode_group(
         &r.paths,
         r.journal.as_deref(),
@@ -837,12 +887,15 @@ fn decode_group(
     // Into the sample buffers of companions no longer kept, when there are
     // any: no fresh 120 MB allocations to fault in (every sample is
     // overwritten).
-    let frames: Vec<strehl_raw::Frame> = paths
-        .par_iter()
-        .map(|p| {
-            strehl_raw::decode_serial(p, spare_buffer()).with_context(|| p.display().to_string())
-        })
-        .collect::<Result<_>>()?;
+    let frames: Vec<strehl_raw::Frame> = tr(Step::HlFiles, || {
+        paths
+            .par_iter()
+            .map(|p| {
+                strehl_raw::decode_serial(p, spare_buffer())
+                    .with_context(|| p.display().to_string())
+            })
+            .collect::<Result<_>>()
+    })?;
     let first = &frames[0];
     let noise = strehl_core::profile::noise_model_for(
         &first.camera,
@@ -852,13 +905,15 @@ fn decode_group(
             white: first.levels.white,
         },
     );
-    let m = crate::pixel_shift_cmd::measure_cached(
-        journal,
-        [&paths[0], &paths[1], &paths[2], &paths[3]].map(PathBuf::as_path),
-        [&frames[0], &frames[1], &frames[2], &frames[3]],
-        &noise,
-        plane as usize,
-    );
+    let m = tr(Step::HlMeasure, || {
+        crate::pixel_shift_cmd::measure_cached(
+            journal,
+            [&paths[0], &paths[1], &paths[2], &paths[3]].map(PathBuf::as_path),
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &noise,
+            plane as usize,
+        )
+    });
     // A highlight group's own check, under the witness's signal floor.
     let gate = crate::pixel_shift_cmd::judge_highlight(&m, residual);
     let mut it = frames.into_iter();
@@ -887,7 +942,9 @@ fn decode_group(
         // could be placed.
         None if rows.rebuilds_passing() => {
             let (offsets, gains, residuals) = (group.offsets, group.gains, group.residuals);
-            match rebuild_companion(&mut m1, group, &noise, &m, rows) {
+            match tr(Step::HlRebuild, || {
+                rebuild_companion(&mut m1, group, &noise, &m, rows)
+            }) {
                 Ok((g, w)) => (Some(g), None, Some(w)),
                 Err(members) => match <[strehl_raw::Frame; 3]>::try_from(members) {
                     Ok(members) => (
@@ -918,7 +975,9 @@ fn decode_group(
         Some(why)
             if crate::measured_assembly::mode().rebuilds_refused() || rows.rebuilds_passing() =>
         {
-            match rebuild_companion(&mut m1, group, &noise, &m, rows) {
+            match tr(Step::HlRebuild, || {
+                rebuild_companion(&mut m1, group, &noise, &m, rows)
+            }) {
                 Ok((g, w)) => (Some(g), None, Some(w)),
                 Err(members) => {
                     for f in members {
@@ -963,6 +1022,21 @@ struct LadderOutcome {
 /// The u16 container's room above black for a stored companion sample.
 const STORE_MAX: f32 = 65535.0;
 
+/// A ladder's unblended samples stored at its scale, in place: each is
+/// `(((v - black) * inv + black).round().clamp(0, STORE_MAX)) as u16`, as
+/// [`fuse_ladder`] writes a sample, in integer steps a compiler vectorises.
+/// For `black >= 0` and `0 < inv <= 1` the value is at least zero and at
+/// most the container's top, where rounding half away from zero is its
+/// truncation plus one when the (exact) remainder is at least one half.
+fn rescale_run(p: &mut [u16], black: f32, inv: f32) {
+    for v in p.iter_mut() {
+        let x = (f32::from(*v) - black) * inv + black;
+        let t = x as i32;
+        let r = t + i32::from(x - t as f32 >= 0.5);
+        *v = r.clamp(0, STORE_MAX as i32) as u16;
+    }
+}
+
 /// Survey N13: fuse the companion plane's shorter highlight groups into its
 /// longest, in place, so the fold sees one companion whose samples reach
 /// the shortest rung's pin. Where a photosite of the longest rung lies
@@ -1001,7 +1075,48 @@ fn merge_ladder(
             .map_err(|e| format!("it could not be read: {e:#}")),
         })
         .collect();
-    fuse_ladder(m1, group, noise, decoded)
+    // The plan journal keeps each rung's pair measurement under the fused
+    // companion's whole identity (every rung's files and commanded ratio).
+    let plan = r.plan.as_deref().and_then(|j| Some((j, r.plan_ids()?)));
+    tr(Step::HlLadder, || {
+        fuse_ladder_planned(m1, group, noise, decoded, plan)
+    })
+}
+
+/// A rung's pair measurement (its ratio to the rung before and its shift
+/// against it, or why it was refused) and its shift's note, as a journal
+/// value.
+fn rung_json(
+    pair: &std::result::Result<(f64, [f64; 2]), String>,
+    note: &Option<ShiftNote>,
+) -> serde_json::Value {
+    use plan_journal::fbits;
+    match pair {
+        Ok((k, d)) => serde_json::json!({
+            "ok": { "k": fbits(*k), "d": [fbits(d[0]), fbits(d[1])] },
+            "note": ShiftNote::json(note),
+        }),
+        Err(why) => serde_json::json!({ "err": why, "note": ShiftNote::json(note) }),
+    }
+}
+
+type RungPair = (
+    std::result::Result<(f64, [f64; 2]), String>,
+    Option<ShiftNote>,
+);
+
+fn rung_from_json(v: &serde_json::Value) -> Option<RungPair> {
+    use plan_journal::unfbits;
+    let note = ShiftNote::from_json(&v["note"])?;
+    if let Some(why) = v["err"].as_str() {
+        return Some((Err(why.to_string()), note));
+    }
+    let d = v["ok"]["d"].as_array()?;
+    (d.len() == 2).then_some(())?;
+    Some((
+        Ok((unfbits(&v["ok"]["k"])?, [unfbits(&d[0])?, unfbits(&d[1])?])),
+        note,
+    ))
 }
 
 /// A shorter rung, decoded ([merge_ladder]).
@@ -1012,11 +1127,25 @@ struct RungInput {
 }
 
 /// [merge_ladder] on decoded rungs.
+#[cfg(test)]
 fn fuse_ladder(
     m1: &mut strehl_raw::Frame,
     group: &mut Option<MeasuredGroup>,
     noise: &NoiseModel,
     decoded: Vec<RungInput>,
+) -> LadderOutcome {
+    fuse_ladder_planned(m1, group, noise, decoded, None)
+}
+
+/// [fuse_ladder], each rung's pair measurement read from and kept in a
+/// plan journal (`plan`: the journal and the fused companion's identity,
+/// [`CompanionRef::plan_ids`]) when no row term is measured.
+fn fuse_ladder_planned(
+    m1: &mut strehl_raw::Frame,
+    group: &mut Option<MeasuredGroup>,
+    noise: &NoiseModel,
+    decoded: Vec<RungInput>,
+    plan: Option<(&PlanJournal, String)>,
 ) -> LadderOutcome {
     let mut out = LadderOutcome {
         rungs: 1,
@@ -1038,7 +1167,9 @@ fn fuse_ladder(
         /// Survey A23/A24: the row term against rung 1's member 1
         /// (cumulative), added to `shift` at each row.
         rows: Option<crate::measured_assembly::RowTerm>,
-        bright: Bright,
+        /// Its brightness, built only once a shorter rung needs it (the
+        /// shortest rung's is never read).
+        bright: Option<Bright>,
     }
     let row_mode = row_term_mode().unwrap_or(RowTermMode::Off);
     let mut rungs: Vec<Measured> = Vec::new();
@@ -1055,85 +1186,152 @@ fn fuse_ladder(
             nominal,
             frames,
         } = rung;
-        let measured = (|| -> std::result::Result<Measured, String> {
-            let (rm1, rgroup) = frames?;
-            let (prev_m1, prev_group, prev_bright, prev_k, prev_shift, prev_rows) =
-                match rungs.last() {
-                    Some(p) => (&p.m1, p.group.as_ref(), &p.bright, p.k, p.shift, p.rows),
-                    None => (&*m1, group.as_ref(), &first_bright, 1.0, [0.0, 0.0], None),
+        // The rung before is measured against now: its brightness is read.
+        if frames.is_ok()
+            && let Some(p) = rungs.last_mut()
+            && p.bright.is_none()
+        {
+            p.bright = Some(Bright::new_rows(&p.m1, p.group.as_ref(), None));
+        }
+        let measured = tr(
+            Step::HlLadderMeasure,
+            || -> std::result::Result<Measured, String> {
+                let (rm1, rgroup) = frames?;
+                let (prev_m1, prev_group, prev_bright, prev_k, prev_shift, prev_rows) =
+                    match rungs.last() {
+                        Some(p) => (
+                            &p.m1,
+                            p.group.as_ref(),
+                            p.bright.as_ref().expect("built for the next rung"),
+                            p.k,
+                            p.shift,
+                            p.rows,
+                        ),
+                        None => (&*m1, group.as_ref(), &first_bright, 1.0, [0.0, 0.0], None),
+                    };
+                if rm1.levels != prev_m1.levels
+                    || rm1.active != prev_m1.active
+                    || rm1.stride != prev_m1.stride
+                    || rm1.buffer_height != prev_m1.buffer_height
+                {
+                    return Err("its geometry or levels differ from the longer group's".into());
+                }
+                let base = Assembled::new(prev_m1, prev_group);
+                let comp = Assembled::new(&rm1, rgroup.as_ref());
+                // The pair measurement, from the plan journal when it keeps it
+                // (not under a row term, which measures the pair again).
+                let rung_plan =
+                    plan.as_ref()
+                        .filter(|_| row_mode.sign().is_none())
+                        .map(|(j, ids)| {
+                            (
+                                *j,
+                                plan_journal::key("rung", &[ids.clone(), format!("rung {i}")]),
+                            )
+                        });
+                let kept = rung_plan
+                    .as_ref()
+                    .and_then(|(j, k)| rung_from_json(&j.get(k)?));
+                let (fit_k, d, scale) = match kept {
+                    Some((pair, note)) => {
+                        if let Some(n) = note {
+                            n.apply();
+                        }
+                        let (k, d) = pair?;
+                        (k, d, None)
+                    }
+                    None => {
+                        let mut note = None;
+                        let pair = (|| -> std::result::Result<(f64, [f64; 2], f64), String> {
+                            let start_data = data_ratio(&base, &comp, full);
+                            let (start, commanded) = match (nominal, start_data) {
+                                (Some(n), _) => (n, true),
+                                (None, Some(d)) => (d, false),
+                                (None, None) => {
+                                    return Err(
+                                        "no commanded exposure and too few well-exposed sites"
+                                            .into(),
+                                    );
+                                }
+                            };
+                            let (d, said) =
+                                measure_shift_noted(prev_m1, &rm1, start_data.unwrap_or(start));
+                            if let Some(n) = &said {
+                                n.apply();
+                            }
+                            note = said;
+                            let d = d?;
+                            if !(d[0].hypot(d[1]) <= MAX_SHIFT_PX) {
+                                return Err(format!(
+                                    "it moved {:.2} photosites against the longer group",
+                                    d[0].hypot(d[1])
+                                ));
+                            }
+                            let t_c = Similarity {
+                                a: identity.a,
+                                b: Cx::new(0.5 * d[0], 0.5 * d[1]),
+                            };
+                            let maps = [0, 1, 2]
+                                .map(|_| PointMap::new(identity, t_c, centre).expect("invertible"));
+                            let fit = fit_pair(
+                                &base,
+                                &comp,
+                                prev_bright,
+                                &maps,
+                                noise,
+                                start,
+                                commanded,
+                                false,
+                                black,
+                                full,
+                            )
+                            .map_err(|why| format!("its exposure ratio was refused: {why}"))?;
+                            Ok((fit.k, d, start_data.unwrap_or(start)))
+                        })();
+                        if let Some((j, k)) = rung_plan {
+                            j.put(
+                                k,
+                                rung_json(
+                                    &pair.as_ref().map(|p| (p.0, p.1)).map_err(String::clone),
+                                    &note,
+                                ),
+                            );
+                        }
+                        let (k, d, scale) = pair?;
+                        (k, d, Some(scale))
+                    }
                 };
-            if rm1.levels != prev_m1.levels
-                || rm1.active != prev_m1.active
-                || rm1.stride != prev_m1.stride
-                || rm1.buffer_height != prev_m1.buffer_height
-            {
-                return Err("its geometry or levels differ from the longer group's".into());
-            }
-            let base = Assembled::new(prev_m1, prev_group);
-            let comp = Assembled::new(&rm1, rgroup.as_ref());
-            let start_data = data_ratio(&base, &comp, full);
-            let (start, commanded) = match (nominal, start_data) {
-                (Some(n), _) => (n, true),
-                (None, Some(d)) => (d, false),
-                (None, None) => {
-                    return Err("no commanded exposure and too few well-exposed sites".into());
-                }
-            };
-            let d = measure_shift(prev_m1, &rm1, start_data.unwrap_or(start))?;
-            if !(d[0].hypot(d[1]) <= MAX_SHIFT_PX) {
-                return Err(format!(
-                    "it moved {:.2} photosites against the longer group",
-                    d[0].hypot(d[1])
-                ));
-            }
-            let t_c = Similarity {
-                a: identity.a,
-                b: Cx::new(0.5 * d[0], 0.5 * d[1]),
-            };
-            let maps = [0, 1, 2].map(|_| PointMap::new(identity, t_c, centre).expect("invertible"));
-            let fit = fit_pair(
-                &base,
-                &comp,
-                prev_bright,
-                &maps,
-                noise,
-                start,
-                commanded,
-                false,
-                black,
-                full,
-            )
-            .map_err(|why| format!("its exposure ratio was refused: {why}"))?;
-            let bright = Bright::new_rows(&rm1, rgroup.as_ref(), None);
-            let rows = match row_mode.sign() {
-                Some(sign) => {
-                    let own = measure_shift_rows(prev_m1, &rm1, start_data.unwrap_or(start), d)
-                        .map(|r| if sign < 0.0 { r.negated() } else { r });
-                    if std::env::var("STREHL_HIGHLIGHT_ROW_TERM_TRACE").is_ok() {
-                        eprintln!(
-                            "row term pair   : {} against {} shift {:?} term {}",
-                            rm1.path.display(),
-                            prev_m1.path.display(),
-                            d,
-                            own.map_or("none".into(), |r| format!("{:?}", r.knots))
-                        );
+                let rows = match row_mode.sign() {
+                    Some(sign) => {
+                        let scale = scale.expect("measured under a row term");
+                        let own = measure_shift_rows(prev_m1, &rm1, scale, d)
+                            .map(|r| if sign < 0.0 { r.negated() } else { r });
+                        if std::env::var("STREHL_HIGHLIGHT_ROW_TERM_TRACE").is_ok() {
+                            eprintln!(
+                                "row term pair   : {} against {} shift {:?} term {}",
+                                rm1.path.display(),
+                                prev_m1.path.display(),
+                                d,
+                                own.map_or("none".into(), |r| format!("{:?}", r.knots))
+                            );
+                        }
+                        match (prev_rows, own) {
+                            (Some(a), Some(b)) => Some(a.plus(&b)),
+                            (a, b) => a.or(b),
+                        }
                     }
-                    match (prev_rows, own) {
-                        (Some(a), Some(b)) => Some(a.plus(&b)),
-                        (a, b) => a.or(b),
-                    }
-                }
-                None => None,
-            };
-            Ok(Measured {
-                k: prev_k * fit.k,
-                shift: [prev_shift[0] + d[0], prev_shift[1] + d[1]],
-                rows,
-                m1: rm1,
-                group: rgroup,
-                bright,
-            })
-        })();
+                    None => None,
+                };
+                Ok(Measured {
+                    k: prev_k * fit_k,
+                    shift: [prev_shift[0] + d[0], prev_shift[1] + d[1]],
+                    rows,
+                    m1: rm1,
+                    group: rgroup,
+                    bright: None,
+                })
+            },
+        );
         match measured {
             Ok(m) => {
                 out.ratios.push(m.k / rungs.last().map_or(1.0, |p| p.k));
@@ -1194,9 +1392,14 @@ fn fuse_ladder(
             let m = &rungs[n];
             let (u, v) = place(m);
             let (ui, vi) = (u.round() as isize, v.round() as isize);
-            let top = m
-                .bright
-                .max(ui - GUARD, vi - GUARD, ui + GUARD, vi + GUARD, true);
+            // Built when rung `n + 1` was measured against it.
+            let top = m.bright.as_ref().expect("a longer rung's brightness").max(
+                ui - GUARD,
+                vi - GUARD,
+                ui + GUARD,
+                vi + GUARD,
+                true,
+            );
             let w = ramp(top, black, full);
             if w < 1.0 {
                 let own = at(n);
@@ -1230,31 +1433,42 @@ fn fuse_ladder(
         rows.enumerate().for_each(|(y, row)| {
             let ty = y / TILE;
             let mut n = 0u64;
-            for x in 0..aw {
-                let at = origin.0 + x;
-                let raw = row[at];
-                let mut v = f32::from(raw) - black;
-                let mut blended = false;
-                if hot[ty * tw + x / TILE] {
-                    // The scene point member 1 sees at this photosite.
-                    let (sx, sy) = (x as f64 - shift[0], y as f64 - shift[1]);
-                    let (si, sj) = (sx.round() as isize, sy.round() as isize);
-                    let top =
-                        first_bright.max(si - GUARD, sj - GUARD, si + GUARD, sj + GUARD, true);
-                    let w = ramp(top, black, full);
-                    if w > 0.0 {
-                        let c = strehl_core::pixel_shift::cfa_colour(x as isize, y as isize);
-                        let shorter = value_from(c, sx, sy);
-                        v = v * (1.0 - w) + shorter * w;
-                        n += 1;
-                        blended = true;
+            for (tx, &tile_hot) in hot[ty * tw..(ty + 1) * tw].iter().enumerate() {
+                let (xa, xb) = (tx * TILE, ((tx + 1) * TILE).min(aw));
+                // A tile under the ramp only changes scale: its photosites
+                // at once, the same arithmetic ([`rescale_run`]).
+                if !tile_hot && black >= 0.0 {
+                    if out.scale > 1.0 {
+                        rescale_run(&mut row[origin.0 + xa..origin.0 + xb], black, inv_scale);
                     }
+                    continue;
                 }
-                if out.scale > 1.0 {
-                    v *= inv_scale;
-                }
-                if out.scale > 1.0 || blended {
-                    row[at] = (v + black).round().clamp(0.0, STORE_MAX) as u16;
+                for x in xa..xb {
+                    let at = origin.0 + x;
+                    let raw = row[at];
+                    let mut v = f32::from(raw) - black;
+                    let mut blended = false;
+                    if tile_hot {
+                        // The scene point member 1 sees at this photosite.
+                        let (sx, sy) = (x as f64 - shift[0], y as f64 - shift[1]);
+                        let (si, sj) = (sx.round() as isize, sy.round() as isize);
+                        let top =
+                            first_bright.max(si - GUARD, sj - GUARD, si + GUARD, sj + GUARD, true);
+                        let w = ramp(top, black, full);
+                        if w > 0.0 {
+                            let c = strehl_core::pixel_shift::cfa_colour(x as isize, y as isize);
+                            let shorter = value_from(c, sx, sy);
+                            v = v * (1.0 - w) + shorter * w;
+                            n += 1;
+                            blended = true;
+                        }
+                    }
+                    if out.scale > 1.0 {
+                        v *= inv_scale;
+                    }
+                    if out.scale > 1.0 || blended {
+                        row[at] = (v + black).round().clamp(0.0, STORE_MAX) as u16;
+                    }
                 }
             }
             replaced.fetch_add(n, std::sync::atomic::Ordering::Relaxed);
@@ -1569,6 +1783,10 @@ fn ramp(v: u16, black: f32, full: f32) -> f32 {
 struct Assembled<'a> {
     sources: [&'a [u16]; 4],
     offsets: [(isize, isize); 4],
+    /// `site_members` at each photosite parity (`(y & 1) * 2 + (x & 1)`):
+    /// a member's colour at a photosite depends only on the parity of its
+    /// position plus its offset, so this is `site_members` everywhere.
+    members_at: [[usize; 4]; 4],
     inv: [f32; 4],
     single: bool,
     stride: isize,
@@ -1593,9 +1811,12 @@ impl<'a> Assembled<'a> {
             ),
             None => ([&frame.data[..]; 4], [(0, 0); 4], [1.0; 4]),
         };
+        let members_at = [(0, 0), (1, 0), (0, 1), (1, 1)]
+            .map(|(x, y)| strehl_core::pixel_shift::site_members(&offsets, x, y));
         Self {
             sources,
             offsets,
+            members_at,
             inv,
             single: group.is_none(),
             stride: frame.stride as isize,
@@ -1642,12 +1863,29 @@ impl<'a> Assembled<'a> {
                 .sum();
             return sum / near.len() as f32;
         }
-        let sm = strehl_core::pixel_shift::site_members(&self.offsets, x, y);
+        // `site_members(&self.offsets, x, y)` (`x`, `y` are not negative).
+        let sm = &self.members_at[((y & 1) * 2 + (x & 1)) as usize];
         match c {
             0 => self.at(sm[0], x, y),
             2 => self.at(sm[3], x, y),
             _ => (self.at(sm[1], x, y) + self.at(sm[2], x, y)) * 0.5,
         }
+    }
+
+    /// `[self.sample(0, x, y), self.sample(1, x, y), self.sample(2, x, y)]`,
+    /// the photosite's members found once.
+    fn sample3(&self, x: isize, y: isize) -> [f32; 3] {
+        if self.single {
+            return [0, 1, 2].map(|c| self.sample(c, x, y));
+        }
+        let x = x.clamp(0, self.size.0 - 1);
+        let y = y.clamp(0, self.size.1 - 1);
+        let sm = &self.members_at[((y & 1) * 2 + (x & 1)) as usize];
+        [
+            self.at(sm[0], x, y),
+            (self.at(sm[1], x, y) + self.at(sm[2], x, y)) * 0.5,
+            self.at(sm[3], x, y),
+        ]
     }
 
     /// Colour `c` at a fractional photosite, Catmull-Rom.
@@ -1719,16 +1957,138 @@ impl PointMap {
 /// both clipped at 0.6 of the pin and the companion scaled by `k`, so the
 /// pinned parts of the base cannot steer it: photosites, the companion's
 /// position of the scene point base `(x, y)` sees is `(x + d.x, y + d.y)`.
+#[cfg(test)]
 fn measure_shift(
     anchor: &strehl_raw::Frame,
     companion: &strehl_raw::Frame,
     k: f64,
 ) -> std::result::Result<[f64; 2], String> {
+    let (shift, note) = measure_shift_noted(anchor, companion, k);
+    if let Some(n) = note {
+        n.apply();
+    }
+    shift
+}
+
+/// What [`measure_shift`] says when its fallback takes a shift: its log
+/// line, and whether it fused at zero ([`SHIFT_FALLBACKS`]). Kept with a
+/// journaled shift so a later render says it too.
+#[derive(Clone, Debug)]
+struct ShiftNote {
+    line: String,
+    zero: bool,
+}
+
+impl ShiftNote {
+    fn apply(&self) {
+        eprintln!("{}", self.line);
+        SHIFT_FALLBACKS[usize::from(self.zero)].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    fn json(note: &Option<ShiftNote>) -> serde_json::Value {
+        match note {
+            Some(n) => serde_json::json!({ "line": n.line, "zero": n.zero }),
+            None => serde_json::Value::Null,
+        }
+    }
+
+    /// `None` if `v` is not a note's value; `Some(None)` for no note.
+    fn from_json(v: &serde_json::Value) -> Option<Option<ShiftNote>> {
+        if v.is_null() {
+            return Some(None);
+        }
+        Some(Some(ShiftNote {
+            line: v["line"].as_str()?.to_string(),
+            zero: v["zero"].as_bool()?,
+        }))
+    }
+}
+
+/// A shift (or why it was refused) and its note as a journal value.
+fn shift_json(m: &Measured<[f64; 2]>, note: &Option<ShiftNote>) -> serde_json::Value {
+    use plan_journal::fbits;
+    match m {
+        Ok(d) => {
+            serde_json::json!({ "ok": [fbits(d[0]), fbits(d[1])], "note": ShiftNote::json(note) })
+        }
+        Err(why) => serde_json::json!({ "err": why, "note": ShiftNote::json(note) }),
+    }
+}
+
+fn shift_from_json(v: &serde_json::Value) -> Option<(Measured<[f64; 2]>, Option<ShiftNote>)> {
+    let note = ShiftNote::from_json(&v["note"])?;
+    if let Some(why) = v["err"].as_str() {
+        return Some((Err(why.to_string()), note));
+    }
+    let d = v["ok"].as_array()?;
+    (d.len() == 2).then_some(())?;
+    Some((
+        Ok([plan_journal::unfbits(&d[0])?, plan_journal::unfbits(&d[1])?]),
+        note,
+    ))
+}
+
+/// A ratio fit (or why it was refused) as a journal value, exact bits.
+fn fit_json(f: &Measured<PairFit>) -> serde_json::Value {
+    use plan_journal::fbits;
+    match f {
+        Ok(f) => serde_json::json!({ "ok": {
+            "k": fbits(f.k),
+            "start": fbits(f.start),
+            "commanded": f.commanded,
+            "correction_ev": fbits(f.correction_ev),
+            "cells": f.cells,
+            "split": f.split.map(fbits),
+            "handover": f.handover.map(|(m, s, n)| serde_json::json!([fbits(m), fbits(s), n])),
+        }}),
+        Err(why) => serde_json::json!({ "err": why }),
+    }
+}
+
+fn fit_from_json(v: &serde_json::Value) -> Option<Measured<PairFit>> {
+    use plan_journal::unfbits;
+    if let Some(why) = v["err"].as_str() {
+        return Some(Err(why.to_string()));
+    }
+    let f = &v["ok"];
+    let split = match &f["split"] {
+        serde_json::Value::Null => None,
+        s => Some(unfbits(s)?),
+    };
+    let handover = match &f["handover"] {
+        serde_json::Value::Null => None,
+        h => {
+            let h = h.as_array()?;
+            (h.len() == 3).then_some(())?;
+            Some((unfbits(&h[0])?, unfbits(&h[1])?, h[2].as_u64()? as usize))
+        }
+    };
+    Some(Ok(PairFit {
+        k: unfbits(&f["k"])?,
+        start: unfbits(&f["start"])?,
+        commanded: f["commanded"].as_bool()?,
+        correction_ev: unfbits(&f["correction_ev"])?,
+        cells: f["cells"].as_u64()? as usize,
+        split,
+        handover,
+    }))
+}
+
+/// [`measure_shift`] without saying anything: the shift, and what it
+/// would say.
+fn measure_shift_noted(
+    anchor: &strehl_raw::Frame,
+    companion: &strehl_raw::Frame,
+    k: f64,
+) -> (std::result::Result<[f64; 2], String>, Option<ShiftNote>) {
     if anchor.stride != companion.stride
         || anchor.buffer_height != companion.buffer_height
         || anchor.active != companion.active
     {
-        return Err("the companion's geometry differs from its plane's base group".into());
+        return (
+            Err("the companion's geometry differs from its plane's base group".into()),
+            None,
+        );
     }
     let black = anchor.levels.black;
     let full = f32::from(CONTAINER_MAX_DN) - black;
@@ -1755,7 +2115,6 @@ fn measure_shift(
     }
     let fit = strehl_core::pixel_shift::register(&view(&a, anchor), &view(&c, companion), 2, 2);
     if !(fit.structure > 0.8) && shift_fallback() {
-        use std::sync::atomic::Ordering;
         let measured = [
             fit.offset.0 as f64 + fit.residual[0],
             fit.offset.1 as f64 + fit.residual[1],
@@ -1763,7 +2122,7 @@ fn measure_shift(
         let usable = fit.se <= SHIFT_SE_MAX
             && measured[0].hypot(measured[1]) <= SHIFT_FALLBACK_MAX
             && measured.iter().all(|v| v.is_finite());
-        eprintln!(
+        let line = format!(
             "highlights      : {}: structure {:.2}, shift {:.3?} +- {:.3} photosites; {} ({SHIFT_ENV}=fallback)",
             companion.path.display(),
             fit.structure,
@@ -1775,20 +2134,31 @@ fn measure_shift(
                 "fused at zero shift"
             }
         );
-        SHIFT_FALLBACKS[usize::from(!usable)].fetch_add(1, Ordering::Relaxed);
-        return Ok(if usable { measured } else { [0.0, 0.0] });
+        return (
+            Ok(if usable { measured } else { [0.0, 0.0] }),
+            Some(ShiftNote {
+                line,
+                zero: !usable,
+            }),
+        );
     }
     if !(fit.structure > 0.8) {
-        return Err(format!(
-            "its shift against the base group is unmeasurable (structure {:.2}, offset {:?}, \
-             remainder {:.2?} px, flux ratio {:.3})",
-            fit.structure, fit.offset, fit.residual, fit.gain
-        ));
+        return (
+            Err(format!(
+                "its shift against the base group is unmeasurable (structure {:.2}, offset {:?}, \
+                 remainder {:.2?} px, flux ratio {:.3})",
+                fit.structure, fit.offset, fit.residual, fit.gain
+            )),
+            None,
+        );
     }
-    Ok([
-        fit.offset.0 as f64 + fit.residual[0],
-        fit.offset.1 as f64 + fit.residual[1],
-    ])
+    (
+        Ok([
+            fit.offset.0 as f64 + fit.residual[0],
+            fit.offset.1 as f64 + fit.residual[1],
+        ]),
+        None,
+    )
 }
 
 /// Survey A23/A24 (`STREHL_HIGHLIGHT_ROW_TERM`): a ladder's shorter rung
@@ -1989,8 +2359,9 @@ fn ratio_cells(
                 let mut long = [0.0f64; 3];
                 for y in y0..=y1 {
                     for x in x0..=x1 {
-                        for (c, s) in long.iter_mut().enumerate() {
-                            *s += f64::from(base.sample(c, x, y));
+                        let v = base.sample3(x, y);
+                        for (s, v) in long.iter_mut().zip(v) {
+                            *s += f64::from(v);
                         }
                     }
                 }
@@ -2836,7 +3207,7 @@ fn prepare(
     } else {
         None
     };
-    let l = load(r)?;
+    let l = tr(Step::HlLoad, || load(r))?;
     // The fold takes planes in order, so the next plane's companion is
     // usually next. During a fold pass its loader decodes them ahead
     // ([`begin_pass`]); a partial consumer (the restoration's reference
@@ -2916,10 +3287,10 @@ fn prepare(
         ));
     }
     let base = Assembled::new(frame, i.group);
-    let start_data = {
+    let start_data = tr(Step::HlDataRatio, || {
         let comp = Assembled::new(cm1, cgroup);
         data_ratio(&base, &comp, full)
-    };
+    });
     // A ladder's stored companion is scaled down by `scale` (above black):
     // its ratio to the base is that much larger.
     let scale = l.ladder.as_ref().map_or(1.0, |o| o.scale);
@@ -2949,7 +3320,7 @@ fn prepare(
         // A decoder measures only what the fold would measure first: another
         // frame's decoder measures this shift, and this one waits for it.
         None if mode == Mode::Warm && !first_of_companion(i.frame, r) => {
-            match await_shift(&r.key) {
+            match tr(Step::HlShiftWait, || await_shift(&r.key)) {
                 Some(s) => s,
                 None => return Err(Refusal(String::new())),
             }
@@ -2969,15 +3340,64 @@ fn prepare(
             let measured = match memo {
                 Some(m) => m,
                 None => {
-                    let m = if r.companion_plane == r.plane {
-                        measure_shift(frame, cm1, scale)
-                    } else {
-                        match strehl_raw::decode_serial(&r.anchor_m1, None) {
-                            Ok(a) => measure_shift(&a, cm1, scale),
-                            Err(e) => Err(format!(
-                                "its plane's base member 1 could not be read: {e:#}"
-                            )),
+                    // The plan journal's record of this measurement: the
+                    // fused companion, the frame measured against (this
+                    // plane's group, or the anchor's member 1 as read) and
+                    // the scale.
+                    let own = r.companion_plane == r.plane;
+                    let plan_key = r.plan.as_deref().and_then(|j| {
+                        let against: Vec<&Path> = if own {
+                            r.base_paths.iter().map(PathBuf::as_path).collect()
+                        } else {
+                            vec![r.anchor_m1.as_path()]
+                        };
+                        let key = plan_journal::key(
+                            "shift",
+                            &[
+                                r.plan_ids()?,
+                                format!(
+                                    "{} {}",
+                                    if own { "own" } else { "anchor" },
+                                    plan_journal::file_ids(&against)?.join(",")
+                                ),
+                                plan_journal::fbits(scale),
+                            ],
+                        );
+                        Some((j, key))
+                    });
+                    let kept = plan_key
+                        .as_ref()
+                        .and_then(|(j, k)| shift_from_json(&j.get(k)?));
+                    let m = match kept {
+                        Some((m, note)) => {
+                            if let Some(n) = note {
+                                n.apply();
+                            }
+                            m
                         }
+                        None => tr(Step::HlShift, || {
+                            let (m, note) = if own {
+                                measure_shift_noted(frame, cm1, scale)
+                            } else {
+                                match strehl_raw::decode_serial(&r.anchor_m1, None) {
+                                    Ok(a) => measure_shift_noted(&a, cm1, scale),
+                                    // Not kept: a failed read is not a
+                                    // measurement.
+                                    Err(e) => {
+                                        return Err(format!(
+                                            "its plane's base member 1 could not be read: {e:#}"
+                                        ));
+                                    }
+                                }
+                            };
+                            if let Some(n) = &note {
+                                n.apply();
+                            }
+                            if let Some((j, k)) = plan_key {
+                                j.put(k, shift_json(&m, &note));
+                            }
+                            m
+                        }),
                     };
                     shift_memo()
                         .lock()
@@ -3016,11 +3436,44 @@ fn prepare(
         bits(t_c),
         start.to_bits()
     );
-    let known = pair_fits()
+    let mut known = pair_fits()
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .get(&fit_key)
         .cloned();
+    // The plan journal's record of this fit: the base group's files, the
+    // fused companion, both placements, the start and the lateral-colour
+    // profile.
+    let fit_plan = r.plan.as_deref().and_then(|j| {
+        let base: Vec<&Path> = r.base_paths.iter().map(PathBuf::as_path).collect();
+        let key = plan_journal::key(
+            "fit",
+            &[
+                format!("base {}", plan_journal::file_ids(&base)?.join(",")),
+                r.plan_ids()?,
+                format!(
+                    "t {} t_c {} start {} commanded {commanded} borrowed {}",
+                    bits(i.t),
+                    bits(t_c),
+                    plan_journal::fbits(start),
+                    r.companion_plane != r.plane
+                ),
+                format!("group {} ca {ca:?}", i.group.is_some()),
+            ],
+        );
+        Some((j, key))
+    });
+    if known.is_none()
+        && let Some(f) = fit_plan
+            .as_ref()
+            .and_then(|(j, k)| fit_from_json(&j.get(k)?))
+    {
+        pair_fits()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(fit_key.clone(), f.clone());
+        known = Some(f);
+    }
     // A partial consumer uses the fold's ratio, and without it leaves the
     // frame alone.
     if partial && known.is_none() {
@@ -3044,8 +3497,11 @@ fn prepare(
             // The CPU weighs sites from the group's brightness; the device
             // measures it there, so here it is needed only for a ratio not
             // yet fitted.
-            (cpu || known.is_none())
-                .then(|| Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..])))
+            (cpu || known.is_none()).then(|| {
+                tr(Step::HlBright, || {
+                    Bright::new_rows(frame, i.group, rows.as_ref().map(|r| &r.1[..]))
+                })
+            })
         }
     };
     lap(2);
@@ -3074,18 +3530,23 @@ fn prepare(
                 },
             );
             let comp = Assembled::new(cm1, cgroup);
-            let f = fit_pair(
-                &base,
-                &comp,
-                bright.as_ref().expect("measured for the fit"),
-                &maps,
-                &noise,
-                start,
-                commanded,
-                r.companion_plane != r.plane,
-                black,
-                full,
-            );
+            let f = tr(Step::HlFit, || {
+                fit_pair(
+                    &base,
+                    &comp,
+                    bright.as_ref().expect("measured for the fit"),
+                    &maps,
+                    &noise,
+                    start,
+                    commanded,
+                    r.companion_plane != r.plane,
+                    black,
+                    full,
+                )
+            });
+            if let Some((j, k)) = fit_plan {
+                j.put(k, fit_json(&f));
+            }
             pair_fits()
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
@@ -3562,10 +4023,14 @@ pub(crate) fn begin_pass(
             ahead.push((pos, r));
         }
     }
-    // The most distinct companions in any `window + 1` consecutive plan
+    // How far past the fold the loaders decode ([`LOAD_AHEAD_ENV`]): the
+    // decoders' window, and as many positions more.
+    let (loaders, extra) = loader_plan();
+    let reach = window + extra;
+    // The most distinct companions in any `reach + 1` consecutive plan
     // positions, one for the next companion loaded ahead ([`load_next`])
     // and one for a slot still being decoded.
-    let span = window + 1;
+    let span = reach + 1;
     let mut cap = 0usize;
     let mut count: HashMap<&str, usize> = HashMap::new();
     for (pos, key) in keys.iter().enumerate() {
@@ -3615,7 +4080,7 @@ pub(crate) fn begin_pass(
     // second under a render's load, slower than the fold uses them.
     let ahead = Arc::new(ahead);
     let next = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    for _ in 0..LOADERS.min(ahead.len()) {
+    for _ in 0..loaders.min(ahead.len()) {
         let (ahead, next) = (Arc::clone(&ahead), Arc::clone(&next));
         std::thread::spawn(move || {
             loop {
@@ -3628,7 +4093,7 @@ pub(crate) fn begin_pass(
                     if PASS_GEN.load(std::sync::atomic::Ordering::SeqCst) != generation {
                         return;
                     }
-                    if *q <= FOLD_AT.load(std::sync::atomic::Ordering::Relaxed) + window {
+                    if *q <= FOLD_AT.load(std::sync::atomic::Ordering::Relaxed) + reach {
                         break;
                     }
                     std::thread::sleep(std::time::Duration::from_millis(5));
@@ -3639,8 +4104,41 @@ pub(crate) fn begin_pass(
     }
 }
 
-/// Companion loaders of a pass ([`begin_pass`]).
+/// Companion loaders of a pass ([`begin_pass`]), unless [`LOADERS_ENV`].
 const LOADERS: usize = 3;
+
+/// `STREHL_HIGHLIGHT_LOADERS=<n>` (1 to 16): companion loaders of a fold
+/// pass ([`begin_pass`]); unset, [`LOADERS`]. Scheduling only: a decode is
+/// a pure function of the files.
+pub const LOADERS_ENV: &str = "STREHL_HIGHLIGHT_LOADERS";
+
+/// `STREHL_HIGHLIGHT_LOAD_AHEAD=<positions>` (0 to 64): how many plan
+/// positions beyond the decoders' window the loaders decode a companion
+/// before its first frame is folded (the cache keeps that many more);
+/// unset, 0. Scheduling only.
+pub const LOAD_AHEAD_ENV: &str = "STREHL_HIGHLIGHT_LOAD_AHEAD";
+
+/// [`LOADERS_ENV`] and [`LOAD_AHEAD_ENV`]; a value out of range or not a
+/// number is said and the default kept.
+fn loader_plan() -> (usize, usize) {
+    let read = |name: &str, default: usize, lo: usize, hi: usize| match std::env::var(name) {
+        Err(_) => default,
+        Ok(v) if v.trim().is_empty() => default,
+        Ok(v) => match v.trim().parse::<usize>() {
+            Ok(n) if (lo..=hi).contains(&n) => n,
+            _ => {
+                eprintln!(
+                    "highlights      : {name}={v:?} is not a number from {lo} to {hi}; {default}, the default"
+                );
+                default
+            }
+        },
+    };
+    (
+        read(LOADERS_ENV, LOADERS, 1, 16),
+        read(LOAD_AHEAD_ENV, 0, 0, 64),
+    )
+}
 
 /// Counts fold passes, so a pass's companion loader stops when it ends.
 static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -3999,6 +4497,16 @@ fn summary_of(s: &Stats) -> Option<String> {
         .values()
         .filter_map(|r| r.fit.as_ref()?.handover.map(|h| h.0))
         .collect();
+    // The plan journal's use so far this run ([`plan_journal::ENV`]).
+    let plan_note = order()
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .find_map(|r| r.plan.clone())
+        .map_or(String::new(), |j| {
+            let (used, written, _) = j.counts();
+            format!("; highlight plan journal: {used} measurements read, {written} kept")
+        });
     let (kmin, kmax) = ks
         .iter()
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), k| {
@@ -4010,7 +4518,7 @@ fn summary_of(s: &Stats) -> Option<String> {
          sites replaced or blended ({pinned} with a pinned sample in their footprint, {unreplaced} \
          of those not fully replaced; {companion_pinned} near the companion's own pin); hand-over \
          {}; {:.1} s summed over the frames (prepared on the decoder threads at once: not wall \
-         time){}{ladder_note}{shift_note}",
+         time){}{ladder_note}{shift_note}{plan_note}",
         s.fused.len(),
         lone.0,
         lone.1,
@@ -4710,6 +5218,167 @@ mod tests {
         }
     }
 
+    /// The ladder's run rescale writes what its per-sample arithmetic
+    /// writes, for every raw code, at storage scales from just over one to
+    /// sixteen and blacks from none to 2048 (plan lane, round of
+    /// 2026-12-08).
+    #[test]
+    fn rescale_run_is_the_per_sample_rescale() {
+        let all: Vec<u16> = (0..=u16::MAX).collect();
+        for black in [0.0f32, 0.5, 512.0, 1024.0, 2048.0] {
+            for scale in [
+                1.000_000_1f64,
+                1.000_1,
+                1.5,
+                2.462_504_854_599_305,
+                2.468_093_674_544_923_6,
+                4.0,
+                16.0,
+                101.3,
+            ] {
+                let inv = (1.0 / scale) as f32;
+                let mut run = all.clone();
+                rescale_run(&mut run, black, inv);
+                for (&raw, &got) in all.iter().zip(&run) {
+                    let mut v = f32::from(raw) - black;
+                    v *= inv;
+                    let want = (v + black).round().clamp(0.0, STORE_MAX) as u16;
+                    assert_eq!(got, want, "{raw} {black} {scale}");
+                }
+            }
+        }
+    }
+
+    /// A group's three colours at once are its three samples, bit for bit,
+    /// and the parity table is `site_members` everywhere, edges included.
+    #[test]
+    fn sample3_is_three_samples() {
+        let f = rung_frame(1.0, [0.0, 0.0], 7);
+        for offsets in [
+            [(0isize, 0isize), (1, 0), (0, 1), (1, 1)],
+            [(0, 0), (-1, 0), (0, -1), (1, 1)],
+            [(0, 0), (1, 2), (-2, 1), (3, 3)],
+        ] {
+            let group = MeasuredGroup {
+                members: [
+                    rung_frame(1.0, [0.3, 0.0], 8),
+                    rung_frame(1.0, [0.0, 0.3], 9),
+                    rung_frame(1.0, [0.3, 0.3], 10),
+                ],
+                offsets,
+                gains: [1.0, 1.01, 0.99, 1.02],
+                residuals: None,
+                keep: true,
+            };
+            for g in [Some(&group), None] {
+                let a = Assembled::new(&f, g);
+                for y in -3..f.active.height as isize + 3 {
+                    for x in (-3..f.active.width as isize + 3).step_by(5) {
+                        let three = a.sample3(x, y);
+                        for (c, v) in three.iter().enumerate() {
+                            assert_eq!(v.to_bits(), a.sample(c, x, y).to_bits());
+                        }
+                        if x >= 0 && y >= 0 {
+                            assert_eq!(
+                                a.members_at[((y & 1) * 2 + (x & 1)) as usize],
+                                strehl_core::pixel_shift::site_members(&a.offsets, x, y)
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A ladder fused with the plan journal, first measuring and keeping its
+    /// rung's pair, then reading it, writes the same samples and outcome as
+    /// without it; a changed identity reads nothing.
+    #[test]
+    fn a_journaled_ladder_is_the_measured_ladder() {
+        let n = noise();
+        let long = rung_frame(1.0, [0.0, 0.0], 11);
+        let short = rung_frame(1.0 / 16.0, [0.4, -0.3], 12);
+        let rung = |f: &strehl_raw::Frame| {
+            vec![RungInput {
+                key: "short".into(),
+                nominal: Some(16.0),
+                frames: Ok((f.clone(), None)),
+            }]
+        };
+        let dir =
+            std::env::temp_dir().join(format!("strehl-plan-ladder-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let journal = PlanJournal::at(dir.join("j.jsonl"));
+        let run = |plan: Option<(&PlanJournal, String)>| {
+            let mut m1 = long.clone();
+            let out = fuse_ladder_planned(&mut m1, &mut None, &n, rung(&short), plan);
+            (m1.data, format!("{out:?}"))
+        };
+        let plain = run(None);
+        let first = run(Some((&journal, "id".into())));
+        assert_eq!(journal.counts(), (0, 1, journal.counts().2));
+        let again = PlanJournal::at(dir.join("j.jsonl"));
+        let second = run(Some((&again, "id".into())));
+        assert_eq!(again.counts().0, 1, "the kept pair was read");
+        assert!(
+            plain == first && first == second,
+            "the journal changes nothing"
+        );
+        let _ = run(Some((&again, "another".into())));
+        assert_eq!(
+            again.counts(),
+            (1, 1, again.counts().2),
+            "another identity is measured"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Kept fits, shifts and notes come back exactly.
+    #[test]
+    fn plan_values_round_trip_exactly() {
+        let fit = PairFit {
+            k: 10.0 / 3.0,
+            start: 10.0,
+            commanded: true,
+            correction_ev: (1.0f64 / 3.0).log2(),
+            cells: 1234,
+            split: Some(0.1 + 0.2),
+            handover: Some((0.9963, 1e-3 / 7.0, 5000)),
+        };
+        let back = fit_from_json(&fit_json(&Ok(fit.clone()))).unwrap().unwrap();
+        assert_eq!(format!("{back:?}"), format!("{fit:?}"));
+        assert_eq!(back.k.to_bits(), fit.k.to_bits());
+        let bare = PairFit {
+            split: None,
+            handover: None,
+            ..fit
+        };
+        let back = fit_from_json(&fit_json(&Ok(bare.clone())))
+            .unwrap()
+            .unwrap();
+        assert_eq!(format!("{back:?}"), format!("{bare:?}"));
+        let why = "refused: \"quoted\"";
+        assert_eq!(
+            fit_from_json(&fit_json(&Err(why.into())))
+                .unwrap()
+                .unwrap_err(),
+            why
+        );
+        let note = Some(ShiftNote {
+            line: "highlights      : x: structure 0.12".into(),
+            zero: true,
+        });
+        let (d, n) = shift_from_json(&shift_json(&Ok([0.1 + 0.2, -1.0 / 3.0]), &note)).unwrap();
+        assert_eq!(
+            d.unwrap().map(f64::to_bits),
+            [0.1f64 + 0.2, -1.0 / 3.0].map(f64::to_bits)
+        );
+        assert_eq!(format!("{n:?}"), format!("{note:?}"));
+        let (pair, n) = rung_from_json(&rung_json(&Ok((10.1, [0.25, -0.5])), &None)).unwrap();
+        assert_eq!(pair.unwrap(), (10.1, [0.25, -0.5]));
+        assert!(n.is_none());
+    }
+
     #[test]
     fn spans_intersect_as_column_sets() {
         let a = [(0, 10), (20, 30), (40, 50)];
@@ -4944,5 +5613,303 @@ mod tests {
             let _ = Dilated::new(&bright, GUARD as usize, 0);
         });
         eprintln!("shift {shift:?}, start {start:?}");
+    }
+
+    /// `STREHL_FUSION_BENCH=<stack dir>`: the CPU and wall time of each step
+    /// of a laddered companion's planning on a real capture, as a decoder
+    /// and a loader run them (plan lane, round of 2026-12-08; not a check:
+    /// `--ignored --nocapture`, release). `STREHL_FUSION_BENCH_PLANE=<n>`
+    /// picks the n-th plane with its own laddered companion (default 0).
+    #[test]
+    #[ignore]
+    fn bench_ladder_steps() {
+        let Ok(dir) = std::env::var("STREHL_FUSION_BENCH") else {
+            return;
+        };
+        let pick: usize = std::env::var("STREHL_FUSION_BENCH_PLANE")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0);
+        let dir = PathBuf::from(dir);
+        let groups = crate::pixel_shift_cmd::StackGroups::discover(
+            &dir,
+            None,
+            crate::pixel_shift_cmd::GroupMode::Remosaic,
+        )
+        .expect("groups");
+        let (path, r) = groups
+            .planes
+            .iter()
+            .filter_map(|p| {
+                companion_of(p)
+                    .filter(|r| r.plane == r.companion_plane && !r.rungs.is_empty())
+                    .map(|r| (p.clone(), r))
+            })
+            .nth(pick)
+            .expect("a plane with its own laddered companion");
+        let cpu = || -> f64 {
+            #[cfg(windows)]
+            {
+                use windows_sys::Win32::Foundation::FILETIME;
+                use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+                let z = FILETIME {
+                    dwLowDateTime: 0,
+                    dwHighDateTime: 0,
+                };
+                let (mut a, mut b, mut k, mut u) = (z, z, z, z);
+                // SAFETY: valid out-pointers for the current process.
+                unsafe { GetProcessTimes(GetCurrentProcess(), &mut a, &mut b, &mut k, &mut u) };
+                let s = |t: FILETIME| {
+                    ((u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)) as f64 * 1e-7
+                };
+                s(k) + s(u)
+            }
+            #[cfg(not(windows))]
+            0.0
+        };
+        let clock = |name: &str, f: &mut dyn FnMut()| {
+            let (mut best, mut best_cpu) = (f64::INFINITY, f64::INFINITY);
+            for _ in 0..3 {
+                let (t, c) = (std::time::Instant::now(), cpu());
+                f();
+                best = best.min(t.elapsed().as_secs_f64());
+                best_cpu = best_cpu.min(cpu() - c);
+            }
+            eprintln!(
+                "{name:<40} {:8.1} ms wall {:8.1} ms CPU (best of 3)",
+                best * 1e3,
+                best_cpu * 1e3
+            );
+        };
+        eprintln!(
+            "plane {} companion {} rungs {}",
+            r.plane,
+            r.key,
+            r.rungs.len()
+        );
+        // The base group, as the decoder has it.
+        let members = groups.members_of(&path).expect("members").clone();
+        let files: Vec<PathBuf> = std::iter::once(path.clone()).chain(members).collect();
+        let frames: Vec<strehl_raw::Frame> = files
+            .par_iter()
+            .map(|p| strehl_raw::decode(p).unwrap())
+            .collect();
+        let noise = strehl_core::profile::noise_model_for(
+            &frames[0].camera,
+            frames[0].iso,
+            strehl_core::noise::Levels {
+                black: frames[0].levels.black,
+                white: frames[0].levels.white,
+            },
+        );
+        let m = crate::pixel_shift_cmd::measure(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &noise,
+        );
+        let mut it = frames.into_iter();
+        let m1 = it.next().unwrap();
+        let group = MeasuredGroup {
+            members: [it.next().unwrap(), it.next().unwrap(), it.next().unwrap()],
+            offsets: m.check.offsets,
+            gains: m.check.gains,
+            residuals: None,
+            keep: true,
+        };
+        // The loader's steps.
+        let journal = r.journal.as_deref();
+        let mut comp = None;
+        clock("loader: companion files+judge", &mut || {
+            comp = Some(decode_group(&r.paths, journal, r.companion_plane, r.residual).unwrap());
+        });
+        let rung = &r.rungs[0];
+        let mut short = None;
+        clock("loader: rung files+judge", &mut || {
+            short =
+                Some(decode_group(&rung.paths, journal, r.companion_plane, r.residual).unwrap());
+        });
+        let (cm1, cgroup, gate, rebuilt, _) = comp.unwrap();
+        let (sm1, sgroup, sgate, srebuilt, _) = short.unwrap();
+        eprintln!(
+            "companion gate {gate:?} rebuilt {rebuilt:?}; rung gate {sgate:?} rebuilt {srebuilt:?}"
+        );
+        let black = m1.levels.black;
+        let full = f32::from(CONTAINER_MAX_DN) - black;
+        let mut cb = None;
+        clock("loader: companion bright", &mut || {
+            cb = Some(Bright::new_rows(&cm1, cgroup.as_ref(), None))
+        });
+        let cb = cb.unwrap();
+        let cview = Assembled::new(&cm1, cgroup.as_ref());
+        let sview = Assembled::new(&sm1, sgroup.as_ref());
+        let mut sd = None;
+        clock("loader: rung data ratio", &mut || {
+            sd = data_ratio(&cview, &sview, full)
+        });
+        let start = rung.nominal.or(sd).unwrap_or(10.0);
+        let mut d = Err(String::new());
+        clock("loader: rung shift", &mut || {
+            d = measure_shift(&cm1, &sm1, sd.unwrap_or(start))
+        });
+        let d = d.clone().unwrap_or([0.0, 0.0]);
+        let identity = Similarity {
+            a: Cx::new(1.0, 0.0),
+            b: Cx::new(0.0, 0.0),
+        };
+        let centre = (
+            cm1.active.width as f64 * 0.25,
+            cm1.active.height as f64 * 0.25,
+        );
+        let t_c = Similarity {
+            a: identity.a,
+            b: Cx::new(0.5 * d[0], 0.5 * d[1]),
+        };
+        let lmaps = [0, 1, 2].map(|_| PointMap::new(identity, t_c, centre).expect("invertible"));
+        clock("loader: rung ratio cells", &mut || {
+            let _ = ratio_cells(&cview, &sview, &cb, &lmaps, &noise, black, full);
+        });
+        clock("loader: rung hand-over", &mut || {
+            let _ = handover_samples(&cview, &sview, &cb, &lmaps, start, black, full);
+        });
+        clock("loader: rung bright (unused at 2 rungs)", &mut || {
+            let _ = Bright::new_rows(&sm1, sgroup.as_ref(), None);
+        });
+        // The whole ladder fuse, once (it rewrites the companion in place).
+        let (mut fm1, mut fgroup) = (cm1, cgroup);
+        let (t, c) = (std::time::Instant::now(), cpu());
+        let outcome = fuse_ladder(
+            &mut fm1,
+            &mut fgroup,
+            &noise,
+            vec![RungInput {
+                key: rung.key.clone(),
+                nominal: rung.nominal,
+                frames: Ok((sm1, sgroup)),
+            }],
+        );
+        eprintln!(
+            "{:<40} {:8.1} ms wall {:8.1} ms CPU (once)",
+            "loader: ladder fuse (all of it)",
+            t.elapsed().as_secs_f64() * 1e3,
+            (cpu() - c) * 1e3
+        );
+        eprintln!("ladder {outcome:?}");
+        // `STREHL_FUSION_BENCH_DUMP=<dir>`: the fused companion's samples
+        // (active area, u16 little-endian) and the tiles the blend can read
+        // (16-photosite tiles of the base groups using this companion at or
+        // above the ramp, dilated one tile), for sizing a kept companion.
+        if let Ok(out) = std::env::var("STREHL_FUSION_BENCH_DUMP") {
+            let out = PathBuf::from(out);
+            std::fs::create_dir_all(&out).unwrap();
+            let (aw, ah) = (fm1.active.width, fm1.active.height);
+            let write = |name: &str, f: &strehl_raw::Frame| {
+                let mut bytes = Vec::with_capacity(aw * ah * 2);
+                for y in 0..ah {
+                    let row = &f.data[(f.active.y + y) * f.stride + f.active.x..][..aw];
+                    for v in row {
+                        bytes.extend_from_slice(&v.to_le_bytes());
+                    }
+                }
+                std::fs::write(out.join(name), bytes).unwrap();
+            };
+            write("m1.u16", &fm1);
+            if let Some(g) = fgroup.as_ref() {
+                for (k, f) in g.members.iter().enumerate() {
+                    write(&format!("m{}.u16", k + 2), f);
+                }
+            }
+            let lo = (black + RAMP_LO * full) as u16;
+            let (tw, th) = (aw.div_ceil(TILE), ah.div_ceil(TILE));
+            let mut mask = vec![0u8; tw * th];
+            let users: Vec<PathBuf> = groups
+                .planes
+                .iter()
+                .filter(|p| companion_of(p).is_some_and(|c| c.key == r.key))
+                .cloned()
+                .collect();
+            for p in &users {
+                let members = groups.members_of(p).expect("members").clone();
+                let files: Vec<PathBuf> = std::iter::once(p.clone()).chain(members).collect();
+                let fr: Vec<strehl_raw::Frame> = files
+                    .par_iter()
+                    .map(|p| strehl_raw::decode(p).unwrap())
+                    .collect();
+                let m = crate::pixel_shift_cmd::measure([&fr[0], &fr[1], &fr[2], &fr[3]], &noise);
+                let mut it = fr.into_iter();
+                let b1 = it.next().unwrap();
+                let g = MeasuredGroup {
+                    members: [it.next().unwrap(), it.next().unwrap(), it.next().unwrap()],
+                    offsets: m.check.offsets,
+                    gains: m.check.gains,
+                    residuals: None,
+                    keep: true,
+                };
+                let b = Bright::new(&b1, Some(&g));
+                for ty in 0..th as isize {
+                    for tx in 0..tw as isize {
+                        let s = TILE as isize;
+                        if b.max(tx * s, ty * s, tx * s + s - 1, ty * s + s - 1, false) >= lo {
+                            for dy in -1..=1 {
+                                for dx in -1..=1 {
+                                    let (x, y) = (tx + dx, ty + dy);
+                                    if x >= 0 && y >= 0 && (x as usize) < tw && (y as usize) < th {
+                                        mask[y as usize * tw + x as usize] = 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            std::fs::write(out.join("mask.u8"), &mask).unwrap();
+            std::fs::write(
+                out.join("dims.json"),
+                format!(
+                    "{{\"aw\":{aw},\"ah\":{ah},\"tile\":{TILE},\"tw\":{tw},\"th\":{th},\"users\":{},\"black\":{black},\"scale\":{}}}",
+                    users.len(),
+                    outcome.scale
+                ),
+            )
+            .unwrap();
+            eprintln!(
+                "dumped to {} ({} planes use the companion)",
+                out.display(),
+                users.len()
+            );
+        }
+        // The decoder's steps against the fused companion.
+        let base = Assembled::new(&m1, Some(&group));
+        let fview = Assembled::new(&fm1, fgroup.as_ref());
+        let mut bd = None;
+        clock("decoder: data ratio", &mut || {
+            bd = data_ratio(&base, &fview, full)
+        });
+        let scale = outcome.scale;
+        let bstart = r.nominal.map_or(bd.unwrap_or(10.0), |n| n * scale);
+        let mut s = Err(String::new());
+        clock("decoder: shift", &mut || {
+            s = measure_shift(&m1, &fm1, bd.unwrap_or(bstart))
+        });
+        let s = s.clone().unwrap_or([0.0, 0.0]);
+        let mut bb = None;
+        clock("decoder: base bright", &mut || {
+            bb = Some(Bright::new(&m1, Some(&group)))
+        });
+        let bb = bb.unwrap();
+        let tc = Similarity {
+            a: identity.a,
+            b: Cx::new(0.5 * s[0], 0.5 * s[1]),
+        };
+        let maps = [0, 1, 2].map(|_| PointMap::new(identity, tc, centre).expect("invertible"));
+        clock("decoder: ratio cells", &mut || {
+            let _ = ratio_cells(&base, &fview, &bb, &maps, &noise, black, full);
+        });
+        clock("decoder: hand-over", &mut || {
+            let _ = handover_samples(&base, &fview, &bb, &maps, bstart, black, full);
+        });
+        clock("decoder: fit_pair (all of it)", &mut || {
+            let _ = fit_pair(
+                &base, &fview, &bb, &maps, &noise, bstart, true, false, black, full,
+            );
+        });
     }
 }
