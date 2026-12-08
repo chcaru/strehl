@@ -865,3 +865,18 @@ Owner answers (2026-12-07 ~11:00) to the night's open items: warm-up slider with
 | decisions-gs4-2026-12-07 | GS4 veil subtraction: gate (veil between beads under 10 % of body) on scarab and both butterflies. | experiments/decisions-2026-12-07/gs4.md, experiments/decisions-2026-12-07/gs4/ | gs4 agent; DONE, gate failed (0-4.6 %), nothing built (285c76c93) |
 | decisions-ratio-2026-12-07 | The butterfly's logged highlight ratio 24 against frames reading 10 and 100. | experiments/decisions-2026-12-07/ratio.md, experiments/decisions-2026-12-07/ratio/ | ratio agent; DONE, log-only (ladder's stored multiplier), fixed (d73a249b1), pixels unchanged |
 | decisions-creep-2026-12-07 | 3.1 focus-creep compensation: worth it? | experiments/decisions-2026-12-07/README.md | root; DONE, not built (about 5 units a stack; no image gain) |
+
+## Software round of 2026-12-07
+
+Owner, 2026-12-07 ~15:00: "sounds like a plan. go for it." Record: [experiments/software-round-2026-12-07](../../experiments/software-round-2026-12-07/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| sw-review-2026-12-07 | Independent review of the defaults shipped 2026-12-06/07. | experiments/software-round-2026-12-07/review.md, experiments/software-round-2026-12-07/review/ | review agent; DONE (e65e4d83d); GS3 turned off (80fada102) |
+| sw-fixes-2026-12-07 | The review's follow-ups: warm-up offer, aperture 10 % rule, Q13 fallback, site-lift checks. | experiments/software-round-2026-12-07/fixes.md, experiments/software-round-2026-12-07/fixes/ | fixes agent; DONE (f90c9ee24, 15754fa69, e052b34da); installed, Pi deployed |
+| sw-perf-2026-12-07 | Profile the shipped default render; optimise keeping pixels. | experiments/software-round-2026-12-07/perf.md, experiments/software-round-2026-12-07/perf/ | perf agent; DONE, gather -11 % butterfly GPU, bytes identical (d73d0e3dd..a4d868cf2); installed |
+| sw-a23-2026-12-07 | A23/A24 short-member fields. | experiments/software-round-2026-12-07/a23.md, experiments/software-round-2026-12-07/a23/ | a23 agent; DONE, built off (+35 %, no image gain) (c6a3a1dbe..208a17988) |
+| sw-gs3b-2026-12-07 | GS3 glint layer rework. | experiments/software-round-2026-12-07/gs3b.md, experiments/software-round-2026-12-07/gs3b/ | gs3b agent; DONE, off (28449542d..ea3c11b88) |
+| sw-gs3c-2026-12-07 | Glint layer split restoration, one bounded try. | experiments/software-round-2026-12-07/gs3c.md, experiments/software-round-2026-12-07/gs3c/ | gs3c agent; DONE, stopped by its stop rule, off (4156742d8) |
+| sw-pi-deploy-2026-12-07 | Install the round's host code on the Pi. | experiments/software-round-2026-12-07/pi-deploy.md, experiments/software-round-2026-12-07/pi-deploy/ | pi-deploy agent; DONE (f85dfcaec, 7ab2f7675); rig settings restore owed (camera on) |
+| sw-site-lift-look-2026-12-07 | The review's owed matched off/on crops of smooth butterfly body. | experiments/software-round-2026-12-07/root/ | root; DONE, not visible, default holds |
