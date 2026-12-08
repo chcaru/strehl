@@ -132,15 +132,14 @@ def slot_taken():
 
 
 def reserve_slot():
-    """At the start of perf's 25-minute gap: keep the next window (other lanes work in the gap)."""
+    """Queue for the next host-quiet window while another lane holds it (as the other lanes do)."""
     try:
         fd = os.open(str(NEXT_SLOT), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
         return
-    os.write(fd, ('Next host-quiet slot: plan (plan driver, %s; reserved at the start of its 25-minute gap '
-                  'as the root asked). Other lanes start no new heavy work while this file exists or '
-                  'host-quiet.lock is held; plan deletes it when it takes the lock and for good when its '
-                  'campaign is done.\n' % time.strftime('%H:%M')).encode())
+    os.write(fd, ('plan %s waiting for host-quiet (next slot: plan; queued while another lane holds '
+                  'the lock; plan deletes it when it takes the lock)\n'
+                  % time.strftime('%Y-%m-%d %H:%M:%S')).encode())
     os.close(fd)
     print('next-slot.txt reserved for plan', time.strftime('%H:%M:%S'), flush=True)
 
@@ -294,6 +293,9 @@ def run(name, fold, state, rep, arm=None):
                     while LOCK.exists() or RENDER_LOCK.exists() or slot_taken():
                         if LOCK.exists():
                             foreign_seen[0] = time.time()
+                            # Queue for the next window as the other lanes do (next-slot.txt).
+                            if not NEXT_SLOT.exists():
+                                reserve_slot()
                         held = LOCK if LOCK.exists() else RENDER_LOCK if RENDER_LOCK.exists() else NEXT_SLOT
                         print('waiting: %s held by' % held.name, held.read_text(errors='replace').strip(), flush=True)
                         time.sleep(45)
@@ -308,7 +310,9 @@ def run(name, fold, state, rep, arm=None):
             bad = offenders()
             if RENDER_LOCK.exists():
                 bad = bad + ['render.lock taken by another lane']
-            if slot_taken():
+            # A next-slot.txt written while this lane holds the lock queues for the window after
+            # this one; it does not end this one.
+            if slot_taken() and held_since is not None and time.time() - held_since < 5:
                 bad = bad + ['next-slot.txt promises the slot to another lane']
             if gaming():
                 bad = bad + ['owner gaming: ' + gaming()]

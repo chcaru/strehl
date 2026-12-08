@@ -25,5 +25,5 @@ echo "runs: $R"
 python prof.py \
   "--arm=base=$B/strehl-base.exe" "--arm=n1=$B/strehl-n1.exe" \
   "--arm=j=$B/strehl-n1.exe;STREHL_HIGHLIGHT_PLAN_JOURNAL=on" \
-  --tag-prefix=t52 $R
+  --tag-prefix=t53 $R
 echo campaign-finished
