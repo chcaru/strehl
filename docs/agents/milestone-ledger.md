@@ -880,3 +880,12 @@ Owner, 2026-12-07 ~15:00: "sounds like a plan. go for it." Record: [experiments/
 | sw-gs3c-2026-12-07 | Glint layer split restoration, one bounded try. | experiments/software-round-2026-12-07/gs3c.md, experiments/software-round-2026-12-07/gs3c/ | gs3c agent; DONE, stopped by its stop rule, off (4156742d8) |
 | sw-pi-deploy-2026-12-07 | Install the round's host code on the Pi. | experiments/software-round-2026-12-07/pi-deploy.md, experiments/software-round-2026-12-07/pi-deploy/ | pi-deploy agent; DONE (f85dfcaec, 7ab2f7675); rig settings restore owed (camera on) |
 | sw-site-lift-look-2026-12-07 | The review's owed matched off/on crops of smooth butterfly body. | experiments/software-round-2026-12-07/root/ | root; DONE, not visible, default holds |
+
+## Round of 2026-12-08
+
+Owner, 2026-12-08: "yeah, proceed with the suggested next steps." Record: [experiments/round-2026-12-08](../../experiments/round-2026-12-08/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| r8-plan-2026-12-08 | Highlight planning speed-up keeping pixels; highlight-plan journal measured and built default-off. | experiments/round-2026-12-08/plan.md, experiments/round-2026-12-08/plan/ | plan agent; ACTIVE |
+| r8-rims-2026-12-08 | Independent check: glint layer fine-band shortfall, rims or detail. | experiments/round-2026-12-08/rims.md, experiments/round-2026-12-08/rims/ | rims agent; ACTIVE |
