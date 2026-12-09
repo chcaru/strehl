@@ -127,7 +127,42 @@ Each was exercised before the camera was touched (VERIFIED; scratch `C:\strehl-s
   1/20 s with the 1/200 s rung, react on, error correction on), camera on 56 min at its start:
   **`D:\StrehlCaptures\stack-1796815577662-6379`**, 31 planes, 31 base and 32 highlight groups,
   252 RAWs, 11 GB, 306 s. Kept.
-- 03:31:27 **R2/R3 began** (`night.py r2 800 10 62660 62700 62740`).
+- 03:31:27 **R2/R3 began** (`night.py r2 800 10 62660 62700 62740`). Position 62660: ten rounds
+  03:31:30-03:38:18 (each round = one four-shot group at 1/30 s ISO 800, then four four-shot groups
+  at 1/8, 1/4, 1/2, 1 s ISO 100, all at the same position; about 40 s a round).
+- 03:38-03:43 **stall (mine)**: `r2` held the capture until fewer than two reductions ran, and the
+  reductions were now serialised by the lock, so the rig sat idle (camera and lamp on, live view).
+  03:43:20 I stopped my `night.py r2` process (between runs; host phase complete), added
+  `RIG_DEFER_REDUCE` (reduce afterwards with `night.py r2reduce`) and restarted it; it skipped the
+  recorded 62660 block and began 62700 at 03:43:25.
+- 03:43:25-03:50:04 R2 position 62700, 03:50:05-03:56:43 position 62740, ten rounds each. R2 done:
+  30 rounds, 150 four-shot groups. 03:57 `night.py r2reduce` queued (behind the R1 reductions).
+- 03:57:00-04:01:40 **calibration for E1** (`calib.py`, the installed desktop
+  desktop-91a4c3304971948c headless on a scratch copy of the Capture settings; owner's window not
+  open): stages sweep 1.7 s, test 39.7, survey 48.2, compare 202.3, return 277.8, done 279.1. Aperture
+  compare left **f/8** ("finest detail x1.38 over f/5.6; f/11 not judged (0 tiles)"). It filled the
+  exposure with **base 3.2 s ISO 100** and a highlight ladder 2 s / 1/5 s (every 2nd plane), plan
+  62486..63005 step 15 (in focus 62543..62948, core 62664..62858). Its kept survey run (3.0 GB)
+  deleted. The advice JSON itself (accept / highlight_pass / body_first rows) is not in
+  `tools.calibration` of this build's snapshot; only the filled exposure is recorded.
+- **E1 parameters (ARGUED):** T_cal = 3.2 s is over 1/8 s, so ISO 3200 (x32): T_cal = 1/10 s;
+  T_short = the ladder's short rung 1/5 s / 32 = 1/160 s (the 2 s rung is 0.7 stop under the base,
+  no use as a tier); T_hi = nearest 4 x T_cal = 0.4 s. 16 planes 62630..62855 step 15, f/8.
+- 04:02:43 **E1 began** (`night.py e1 62630 15 65546 65696 16 3200`). 04:02:46-04:08:14 E1 ran:
+  **`D:\StrehlCaptures\stack-1796817766087-6379`**, 16 planes, 16 base groups (0.4 s) and 32
+  highlight groups (1/10 s, 1/160 s) on every plane, 192 RAWs, 16 GB. Kept.
+- **Error correction switched itself off** in both kept stacks: M1 at its 9th group
+  (`error_correction_off`, "no check from the PC within 15 s", highlight reactions off) and E1 at its
+  first group (same reason). The receiver alone was running (no desktop window), CPU at 95-99 % from
+  other lanes and my reductions. MEASURED (events.jsonl); cause UNVERIFIED.
+- 04:08:20 `night.py restore`: every setting OK against found-connected.json except the start/end
+  marks (found unset, now 62630/62855; the host has no "clear mark" command).
+- 04:08:35 `night.py safe`: lamp off, camera shut down then supply off. 04:08:54 read back
+  **camera off 0.0 W, light off 0.0 W**, host disconnected. VERIFIED.
+- 04:09:01 **heater restored**: `t6_local.py heat`, "Verified mode: HEAT"; read back selected_mode 1
+  (Heat), target 21 °C, indoor 20 °C, equipment heating. VERIFIED.
+- 04:09:11 pollers stopped (`poll.stop`), watchdog task StrehlRigWatchdog-2026-12-09 deleted,
+  **rig.lock deleted**. The rig is done; reductions (CPU only, one at a time, 3 workers) continue.
 
 **The scene** (fine survey's best frame, `focus-fine-idle-best.png`): the razor's cutting edge runs
 diagonally (x = 0.554 y + 4488 in active photosites, about 29 degrees from the columns); left of it

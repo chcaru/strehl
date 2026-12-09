@@ -428,6 +428,10 @@ def r2(f, rounds, positions):
             log('R2 position', pos, 'round', r, 'done')
         rec['blocks'].append(block)
         rec_path.write_text(json.dumps(rec, indent=1))
+        if os.environ.get('RIG_DEFER_REDUCE'):
+            # 2026-12-09 03:44: reductions are serialised (reduce.lock), so throttling the capture on them
+            # stalled the rig; reduce afterwards with `night.py r2reduce`
+            continue
         for fo in folders:
             procs.append(reduce_bg(fo, SCR / 'r2' / ('p%d' % pos) / pathlib.Path(fo).name, rois))
             # at most 2 reducers at once
@@ -436,6 +440,18 @@ def r2(f, rounds, positions):
     for p in procs:
         p.wait()
     log('R2 reductions finished')
+
+
+def r2reduce():
+    rec = json.loads((SCR / 'r2.json').read_text())
+    rois = SCR / 'rois.json'
+    for b in rec['blocks']:
+        for run in b['runs']:
+            out = SCR / 'r2' / ('p%d' % b['position']) / pathlib.Path(run['folder']).name
+            if pathlib.Path(run['folder']).exists() and not (out / 'groups.json').exists():
+                p = reduce_bg(run['folder'], out, rois)
+                p.wait()
+    log('R2 deferred reductions finished')
 
 
 def e1(start, step, t_cal, t_short, planes=16, iso=100):
@@ -565,6 +581,8 @@ if __name__ == '__main__':
         m1(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), float(sys.argv[6]))
     elif op == 'r2':
         r2(int(sys.argv[2]), int(sys.argv[3]), [int(v) for v in sys.argv[4:]])
+    elif op == 'r2reduce':
+        r2reduce()
     elif op == 'e1':
         e1(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 16,
            int(sys.argv[7]) if len(sys.argv) > 7 else 100)
