@@ -1894,10 +1894,12 @@ REGISTRY: dict[str, Declared] = {
             'code8 is `(v * 255 + 0.5) as u8` (and `(v + 128) / 257`) when off.'
         ),
         note=(
-            'fix-finish-2026-12-09 CANDIDATE DEFAULT (defect: 8-bit banding). Deterministic '
+            'fix-finish-2026-12-09: NOT a candidate on current evidence. Deterministic '
             'monochrome TPDF of one code, amplitude zero under half a code and over 254.5 so '
-            'black and white are kept. Treads >= 8 px in smooth areas 17-40 % -> 2-6 % on five '
-            f'subjects. Root flips after phase 2 and smoothness. Record: experiments/fixes-2026-12-09/finish.md'
+            'black and white are kept. Treads >= 8 px fall 17-41 % -> 2-6 % on five subjects, '
+            'but the low-frequency quantisation error (the review lane estimator) is already at '
+            'the noise floor without it on the owner masters; it adds 0.21 code rms. '
+            'Record: experiments/fixes-2026-12-09/finish.md'
         ),
     ),
     "STREHL_HDR_GAMUT": Declared(

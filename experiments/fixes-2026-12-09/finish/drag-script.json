@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "settle_ms": 600,
+  "phases": [
+    {"name": "drag", "kind": "scrub", "press": true, "steps": 240, "passes": 2, "interval_ms": 8},
+    {"name": "zoom", "kind": "zoom", "steps": 24, "out_steps": 8, "notch": 60, "interval_ms": 40},
+    {"name": "pan", "kind": "pan", "steps": 240, "radius": 0.2, "interval_ms": 8}
+  ]
+}

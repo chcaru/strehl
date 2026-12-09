@@ -1,0 +1,162 @@
+{
+ "bfly": {
+  "label": "bfly",
+  "visible_samples": 5343422,
+  "out_of_range_frac_visible": 0.023716262724523724,
+  "neg_frac_visible": 0.023691933745828047,
+  "clamp_vs_ref": {
+   "hue_deg_p50": 2.4632964194943536,
+   "hue_deg_p95": 16.648198791257805,
+   "hue_deg_max": 65.19260114017777,
+   "chroma_kept_p50": 0.9176447627329475,
+   "lightness_err_x100_p50": 0.09615991655935185,
+   "lightness_err_x100_p95abs": 0.6282458142169212,
+   "luminance_rel_err_p95abs": 0.027856113724830635
+  },
+  "blend_vs_ref": {
+   "hue_deg_p50": 1.258225769221236,
+   "hue_deg_p95": 9.578469340294449,
+   "hue_deg_max": 65.94789430457048,
+   "chroma_kept_p50": 0.9045487252027666,
+   "lightness_err_x100_p50": -0.012199943028093352,
+   "lightness_err_x100_p95abs": 0.23413004233900914,
+   "luminance_rel_err_p95abs": 2.1046661390206294e-16
+  },
+  "product_check": {
+   "crop": [
+    3904,
+    360,
+    2048
+   ],
+   "px_where_maps_differ_gt4_codes": 117283,
+   "clamp": {
+    "median_abs_code_err_vs_own_twin": 0.6177477678883218,
+    "median_abs_code_err_vs_other_twin": 2.90005223211165
+   },
+   "blend": {
+    "median_abs_code_err_vs_own_twin": 0.6194522321116979,
+    "median_abs_code_err_vs_other_twin": 2.970403672293068
+   }
+  }
+ },
+ "scarab": {
+  "label": "scarab",
+  "visible_samples": 1569266,
+  "out_of_range_frac_visible": 0.1102375250594864,
+  "neg_frac_visible": 0.11023242713472413,
+  "clamp_vs_ref": {
+   "hue_deg_p50": 1.8612522725172536,
+   "hue_deg_p95": 25.701573265746,
+   "hue_deg_max": 69.3780855519142,
+   "chroma_kept_p50": 0.8211069698159329,
+   "lightness_err_x100_p50": 0.1329112980536437,
+   "lightness_err_x100_p95abs": 1.3358686235891561,
+   "luminance_rel_err_p95abs": 0.0914703257974019
+  },
+  "blend_vs_ref": {
+   "hue_deg_p50": 1.0976856683969838,
+   "hue_deg_p95": 14.685710961249136,
+   "hue_deg_max": 83.21010119952692,
+   "chroma_kept_p50": 0.8125436648754139,
+   "lightness_err_x100_p50": 0.01121154897139598,
+   "lightness_err_x100_p95abs": 0.3703446214554664,
+   "luminance_rel_err_p95abs": 2.1484767950375443e-16
+  },
+  "product_check": {
+   "crop": [
+    4640,
+    2040,
+    2048
+   ],
+   "px_where_maps_differ_gt4_codes": 186102,
+   "clamp": {
+    "median_abs_code_err_vs_own_twin": 0.6131504984052902,
+    "median_abs_code_err_vs_other_twin": 2.7750619119588222
+   },
+   "blend": {
+    "median_abs_code_err_vs_own_twin": 0.6086467076880268,
+    "median_abs_code_err_vs_other_twin": 2.7985489865510518
+   }
+  }
+ },
+ "s650": {
+  "label": "s650",
+  "visible_samples": 1450883,
+  "out_of_range_frac_visible": 0.03144843519429203,
+  "neg_frac_visible": 0.03144085360432233,
+  "clamp_vs_ref": {
+   "hue_deg_p50": 1.9481014616507344,
+   "hue_deg_p95": 15.479779753659376,
+   "hue_deg_max": 63.8922788314663,
+   "chroma_kept_p50": 0.8423851116328681,
+   "lightness_err_x100_p50": 0.0985100502623043,
+   "lightness_err_x100_p95abs": 0.5679473035653421,
+   "luminance_rel_err_p95abs": 0.044475490258903794
+  },
+  "blend_vs_ref": {
+   "hue_deg_p50": 0.652207140856484,
+   "hue_deg_p95": 7.5137551295020675,
+   "hue_deg_max": 59.96447210418475,
+   "chroma_kept_p50": 0.8210326354148911,
+   "lightness_err_x100_p50": 0.03539468911731847,
+   "lightness_err_x100_p95abs": 0.3277825537690554,
+   "luminance_rel_err_p95abs": 2.1621390959253256e-16
+  },
+  "product_check": {
+   "crop": [
+    3440,
+    0,
+    2048
+   ],
+   "px_where_maps_differ_gt4_codes": 23584,
+   "clamp": {
+    "median_abs_code_err_vs_own_twin": 0.5520522321116047,
+    "median_abs_code_err_vs_other_twin": 3.427736655494241
+   },
+   "blend": {
+    "median_abs_code_err_vs_own_twin": 0.549383460877146,
+    "median_abs_code_err_vs_other_twin": 3.429147767888344
+   }
+  }
+ },
+ "wclose": {
+  "label": "wclose",
+  "visible_samples": 4877547,
+  "out_of_range_frac_visible": 0.004970941335880516,
+  "neg_frac_visible": 0.004970941335880516,
+  "clamp_vs_ref": {
+   "hue_deg_p50": 4.737526633321118,
+   "hue_deg_p95": 45.3343497886983,
+   "hue_deg_max": 64.20012521011012,
+   "chroma_kept_p50": 0.8797341411858448,
+   "lightness_err_x100_p50": 0.5716771851551659,
+   "lightness_err_x100_p95abs": 8.720044134840908,
+   "luminance_rel_err_p95abs": 0.33578553989223314
+  },
+  "blend_vs_ref": {
+   "hue_deg_p50": 3.0147284989244874,
+   "hue_deg_p95": 37.763251205105135,
+   "hue_deg_max": 59.884825488565845,
+   "chroma_kept_p50": 0.8377567673163886,
+   "lightness_err_x100_p50": 0.13034336253116147,
+   "lightness_err_x100_p95abs": 4.808751247626927,
+   "luminance_rel_err_p95abs": 2.1777463218965348e-16
+  },
+  "product_check": {
+   "crop": [
+    7456,
+    3072,
+    2048
+   ],
+   "px_where_maps_differ_gt4_codes": 0,
+   "clamp": {
+    "median_abs_code_err_vs_own_twin": NaN,
+    "median_abs_code_err_vs_other_twin": NaN
+   },
+   "blend": {
+    "median_abs_code_err_vs_own_twin": NaN,
+    "median_abs_code_err_vs_other_twin": NaN
+   }
+  }
+ }
+}
