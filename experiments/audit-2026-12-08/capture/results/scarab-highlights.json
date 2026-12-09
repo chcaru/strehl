@@ -1,0 +1,21 @@
+{
+ "0.0333333 s": {
+  "tiles": 250,
+  "level_DN_median": 10.38,
+  "base_clipped_fraction_of_tile_median": 0.00732,
+  "snr_median_B1_B2_B3": [
+   685.0,
+   92.3,
+   10.9
+  ],
+  "snr_p25_p75_B2": [
+   7.6,
+   173.0
+  ],
+  "wiener_kept_one_group_median_B1_B2_B3": [
+   0.999,
+   0.989,
+   0.916
+  ]
+ }
+}

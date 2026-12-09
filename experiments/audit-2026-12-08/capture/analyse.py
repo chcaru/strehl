@@ -327,9 +327,11 @@ for sh in sorted({r['shutter'] for r in hl}):
         # contrast power divides by the tile mean squared; at a few DN a tenth of a DN of black-level
         # error moves it by percent, so compare absolute power (cross x mean^2) scaled by one exposure
         # ratio per group, read on bright tiles of both groups.
-        bright = (LV[k] > 1000) & (r['clip_frac'] == 0) & (CF[k] == 0)
+        bright = (LV[k] > max(20.0, np.percentile(LV[k], 90))) & (r['clip_frac'] == 0) & (CF[k] == 0)
         kexp = np.median(r['pair_level'][bright] / LV[k][bright]) if bright.sum() > 10 else np.nan
         kexps.append(kexp)
+        if not np.isfinite(kexp):
+            continue
         corr = (r['pair_level'] ** 2) / (kexp ** 2 * LV[k] ** 2)
         for b in range(nb):
             num[b].append((r['pair_cross'][..., b] * corr)[inf])
@@ -379,7 +381,7 @@ for name, lab in strata.items():
                 'signal_median': float('%.3g' % np.median(Sb[sel, b])), 'snr_one_group_median': float('%.3g' % np.median(Sb[sel, b] / n_)),
                 'wiener_kept_one_group_median': float('%.3g' % np.median(s_ / (s_ + n_))),
                 'wiener_kept_n_groups_median': float('%.3g' % np.median(s_ / (s_ + n_ / np.maximum(nwin[sel, b], 1)))),
-                'focus_kept_worst_median': (float('%.3g' % np.median(np.exp(-4 * np.log(2) * (step / 2) ** 2 / Wt[okw] ** 2))) if okw.sum() >= 5 else None),
+                'focus_kept_worst_median': (float('%.3g' % np.median(np.exp(-4 * np.log(2) * (cstep / 2) ** 2 / Wt[okw] ** 2))) if okw.sum() >= 5 else None),
                 'placement_kept_median': float('%.3g' % np.median(pl_tile[sel, b])),
                 'v_over_h_ratio_of_sums': float('%.3g' % (SV[kb[sel], jj[sel], ii[sel], b].sum() / SH[kb[sel], jj[sel], ii[sel], b].sum()))}
         res['spots']['%s %s' % (name, kname)] = ent

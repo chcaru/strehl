@@ -1,0 +1,156 @@
+{
+"schema": "audit-2026-12-08 capture reference v1",
+"label": "weevil-close-2.83x-1s",
+"stack": "C:\\strehl-scratch\\sw\\audit-capture\\m\\weevil-close-1s",
+"unit": "bands.py contrast power (variance of image/tile-mean per band), greens; tiles 256 px, index (j, i)",
+"bands_cy_per_px": [
+[
+0.06,
+0.15
+],
+[
+0.15,
+0.3
+],
+[
+0.3,
+0.5
+]
+],
+"step_units": 13.0,
+"note": "signal = cross power of the four-shot group nearest the tile's B1 through-focus peak (chosen on B1, so B2/B3 are not selected on their own noise); peak_fit = fitted through-focus peak per band (NaN where the fit failed); noise = auto - cross of that one group; n_groups = groups within half the band's through-focus width (what a merge could average). Tiles with a clipped sample in any base group are absent.",
+"tiles": [
+{
+"j": 5,
+"i": 2,
+"z0": 61814.3,
+"plane": 17,
+"group": "ptp-10398-97",
+"level_DN": 2358.4,
+"signal": [
+0.01224,
+0.001527,
+-4.866e-05
+],
+"noise": [
+1.281e-05,
+5.339e-05,
+0.0003191
+],
+"peak_fit": [
+0.01144,
+0.001608,
+0.0003084
+],
+"fwhm_units": [
+160.0,
+127.0,
+141.0
+],
+"n_groups": [
+12,
+10,
+11
+]
+},
+{
+"j": 5,
+"i": 3,
+"z0": 61787.7,
+"plane": 14,
+"group": "ptp-10398-83",
+"level_DN": 1211.7,
+"signal": [
+0.05533,
+0.006659,
+0.0002058
+],
+"noise": [
+2e-05,
+7.703e-05,
+0.0004444
+],
+"peak_fit": [
+0.05039,
+0.006211,
+0.0009061
+],
+"fwhm_units": [
+144.0,
+116.0,
+145.0
+],
+"n_groups": [
+11,
+9,
+11
+]
+},
+{
+"j": 6,
+"i": 4,
+"z0": 61840.4,
+"plane": 18,
+"group": "ptp-10398-70",
+"level_DN": 428.0,
+"signal": [
+0.02487,
+0.002459,
+0.000153
+],
+"noise": [
+3.47e-05,
+0.0001313,
+0.0003094
+],
+"peak_fit": [
+0.02318,
+0.002008,
+0.0003335
+],
+"fwhm_units": [
+163.0,
+155.0,
+92.3
+],
+"n_groups": [
+12,
+12,
+7
+]
+},
+{
+"j": 8,
+"i": 17,
+"z0": 61776.8,
+"plane": 13,
+"group": "ptp-10398-42",
+"level_DN": 757.2,
+"signal": [
+0.0332,
+0.003856,
+0.0001716
+],
+"noise": [
+3.589e-05,
+0.0001255,
+0.0004615
+],
+"peak_fit": [
+0.02655,
+0.003463,
+0.0007198
+],
+"fwhm_units": [
+88.0,
+121.0,
+300.0
+],
+"n_groups": [
+7,
+9,
+23
+]
+}
+]
+}

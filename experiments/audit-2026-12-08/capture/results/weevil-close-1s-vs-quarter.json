@@ -1,0 +1,66 @@
+{
+ "reference": "C:/strehl-scratch/sw/audit-capture/m/weevil-close",
+ "test": "C:/strehl-scratch/sw/audit-capture/m/weevil-close-1s",
+ "reference_in_focus_tiles": 262,
+ "test_over_reference": {
+  "delta_units": 0.0,
+  "tiles": 82,
+  "B1": [
+   0.8735,
+   0.0215,
+   82
+  ],
+  "B2": [
+   0.6882,
+   0.0225,
+   82
+  ],
+  "B3": [
+   -0.6553,
+   0.3569,
+   82
+  ]
+ },
+ "test_groups": 24,
+ "test_groups_placed_within_0.3_px": 16,
+ "test_placed_within_0.3_px_over_reference": {
+  "delta_units": 0.0,
+  "tiles": 47,
+  "B1": [
+   0.8693,
+   0.0304,
+   47
+  ],
+  "B2": [
+   0.7129,
+   0.0315,
+   47
+  ],
+  "B3": [
+   0.5255,
+   0.0618,
+   47
+  ]
+ },
+ "test_member_residual_max_px_p50": 0.1926573152304627,
+ "reference_member_residual_max_px_p50": 0.2455619159154594,
+ "placebo_even_over_odd_fit": {
+  "delta_units": 2.0,
+  "tiles": 392,
+  "B1": [
+   0.9776,
+   0.0242,
+   392
+  ],
+  "B2": [
+   0.985,
+   0.0146,
+   392
+  ],
+  "B3": [
+   0.7592,
+   0.1147,
+   392
+  ]
+ }
+}
