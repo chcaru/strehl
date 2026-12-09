@@ -443,6 +443,64 @@ fn an_unnamed_capture_never_lands_in_the_most_recent_subject() {
     assert_eq!(app.capture_parent, Some(recent));
 }
 
+/// Fix round 2 of 2026-12-09 (planted M1): a rig capture opened with
+/// nothing naming its place (here M1, taken by a script with no desktop
+/// open) is not filed into the subject of the stack the catalog last
+/// selected (the butterfly's): it goes where an unnamed finished capture
+/// goes. A folder that is not a rig capture still goes beside the selection.
+#[test]
+fn an_opened_capture_is_not_filed_under_the_selected_subject() {
+    use crate::library_station::tests::draft;
+    let (_dir, mut app) = station("plan");
+    let collection = app.catalog.create_project("Collection").unwrap();
+    let butterfly = app.catalog.create_subject(collection, "butterfly").unwrap();
+    let old = app
+        .catalog
+        .create_stack(
+            butterfly,
+            "stack-1796648455445-2293",
+            draft("D:/StrehlCaptures/stack-1796648455445-2293", 1),
+        )
+        .unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let open = |app: &mut StrehlApp, name: &str, capture: bool| {
+        let source = files.path().join(name);
+        std::fs::create_dir(&source).unwrap();
+        if capture {
+            std::fs::write(source.join("manifest.json"), b"{}").unwrap();
+            std::fs::write(source.join("events.jsonl"), b"").unwrap();
+        }
+        let path = source.join("frame-000001.ARW");
+        std::fs::write(&path, [7u8; 42]).unwrap();
+        app.catalog.selected = Some(old);
+        app.active_stack = None;
+        app.capture_parent = None;
+        app.stack = Some(jobs::StackScan {
+            directory: source,
+            frames: vec![jobs::FrameFile { path, bytes: 42 }],
+            total_bytes: 42,
+        });
+        app.ensure_project_stack();
+        let id = app.active_stack.expect("a stack");
+        let subject = app.catalog.subject_of(id);
+        (app.catalog.node(id).unwrap().name.clone(), subject)
+    };
+    let (name, subject) = open(&mut app, "stack-1796815577662-6379", true);
+    assert_eq!(name, "stack-1796815577662-6379");
+    assert_ne!(subject, Some(butterfly), "M1 filed under the butterfly");
+    let made = app.catalog.node(subject.expect("a subject")).unwrap();
+    assert_eq!(
+        (made.name.as_str(), made.parent),
+        ("stack-1796815577662-6379", Some(collection))
+    );
+    let (_, subject) = open(&mut app, "more-butterfly-photos", false);
+    assert_eq!(
+        subject,
+        Some(butterfly),
+        "photos still go beside the selection"
+    );
+}
+
 /// A subject chosen on purpose is found by its identity, not its name: two
 /// subjects may share one.
 #[test]

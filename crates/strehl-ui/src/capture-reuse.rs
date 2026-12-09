@@ -58,9 +58,12 @@ pub(crate) fn from_manifest(m: &Value) -> anyhow::Result<StackPlan> {
     let mut plan: Plan = serde_json::from_value(raw)
         .map_err(|e| anyhow::anyhow!("This stack's capture plan cannot be read: {e}"))?;
     let (subject, highlight) = parts.unwrap_or_default();
+    // An outline drawn for another framing (fix round 2 of 2026-12-09) is
+    // not this stack's to shoot again with.
     plan.subject = subject
         .and_then(|v| serde_json::from_value::<Subject>(v).ok())
-        .filter(|s| s.validate().is_ok());
+        .filter(|s| s.validate().is_ok())
+        .filter(|_| strehl_capture::model::manifest_subject(m).is_ok());
     plan.highlight = highlight
         .and_then(|v| serde_json::from_value::<Highlight>(v).ok())
         .filter(|h| h.validate().is_ok());

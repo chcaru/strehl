@@ -191,6 +191,43 @@ impl Highlight {
     }
 }
 
+/// Focus units a subject outline's reference focus may lie outside the
+/// planes of the run that records it (`strehl_core::subject::
+/// OUTLINE_FOCUS_MARGIN`, the engine's and desktop's side; the reasons are
+/// there): 22 outlines drawn for their own framing lay 0 to 698 units
+/// outside, three from an earlier session 24 306 to 39 988.
+pub const SUBJECT_FOCUS_MARGIN: u16 = 2000;
+
+/// The subject outline a capture's `manifest.json` records (`plan.subject`)
+/// for the readers on the PC: `Ok(None)` when it records none (or one that
+/// does not parse or validate), `Err` with the reason when the outline was
+/// drawn for another framing ([`Subject::fits_positions`] against the
+/// manifest's `focus_positions`, else the plan's start and end). Manifests
+/// written before the host checked carry such outlines (M1, E1).
+pub fn manifest_subject(
+    manifest: &serde_json::Value,
+) -> std::result::Result<Option<Subject>, String> {
+    let Ok(subject) = serde_json::from_value::<Subject>(manifest["plan"]["subject"].clone()) else {
+        return Ok(None);
+    };
+    if subject.validate().is_err() {
+        return Ok(None);
+    }
+    let as_focus = |v: &serde_json::Value| v.as_u64().and_then(|p| u16::try_from(p).ok());
+    let mut positions: Vec<u16> = manifest["focus_positions"]
+        .as_array()
+        .map(|a| a.iter().filter_map(as_focus).collect())
+        .unwrap_or_default();
+    if positions.is_empty() {
+        positions.extend(as_focus(&manifest["plan"]["start"]));
+        positions.extend(as_focus(&manifest["plan"]["end"]));
+        // Both 0: marks never set, which say nothing about the planes.
+        positions.retain(|&p| p != 0);
+    }
+    subject.fits_positions(&positions)?;
+    Ok(Some(subject))
+}
+
 /// The subject: outer rings and holes (even-odd), normalised to the
 /// sensor's active area (live view shows that same area), at most
 /// [`Subject::MAX_POINTS`] points a ring (`strehl_edit`'s polygon limit),
@@ -240,6 +277,30 @@ impl Subject {
             );
         }
         Ok(())
+    }
+
+    /// Whether this outline can belong to a run whose planes are
+    /// `positions`: `Err` with the reason when it was drawn more than
+    /// [`SUBJECT_FOCUS_MARGIN`] units outside them (another framing's
+    /// outline left in the plan: fix round 2 of 2026-12-09, M1 and E1
+    /// carried the butterfly's from 46 hours before). An outline without a
+    /// reference focus, or a run without positions, cannot be judged.
+    pub fn fits_positions(&self, positions: &[u16]) -> std::result::Result<(), String> {
+        let (Some(at), Some(&lo), Some(&hi)) = (
+            self.reference_focus,
+            positions.iter().min(),
+            positions.iter().max(),
+        ) else {
+            return Ok(());
+        };
+        let outside = lo.saturating_sub(at).max(at.saturating_sub(hi));
+        if outside > SUBJECT_FOCUS_MARGIN {
+            Err(format!(
+                "the subject outline was drawn at focus {at}, {outside} units outside this run's planes ({lo} to {hi}; at most {SUBJECT_FOCUS_MARGIN}): it belongs to another framing"
+            ))
+        } else {
+            Ok(())
+        }
     }
 
     /// The rectangle around every ring, at least 5 % a side: the subject
@@ -397,6 +458,66 @@ impl Phase {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn outline(reference: Option<u16>) -> Subject {
+        Subject {
+            rings: vec![vec![[0.1, 0.1], [0.9, 0.1], [0.5, 0.9]]],
+            reference_focus: reference,
+            rate_ppm: Some(-12.0),
+            provenance: serde_json::Value::Null,
+        }
+    }
+
+    /// Fix round 2 of 2026-12-09: the butterfly's outline (drawn at 22642)
+    /// does not belong to M1's planes (62505 to 62895); one drawn among or
+    /// beside a run's planes does; one without a reference cannot be judged.
+    #[test]
+    fn an_outline_from_another_framing_does_not_fit() {
+        let m1: Vec<u16> = (0..31).map(|i| 62505 + 13 * i).collect();
+        let why = outline(Some(22642)).fits_positions(&m1).unwrap_err();
+        assert!(why.contains("22642") && why.contains("39863"), "{why}");
+        assert!(outline(Some(62700)).fits_positions(&m1).is_ok());
+        assert!(
+            outline(Some(60505)).fits_positions(&m1).is_ok(),
+            "at the margin"
+        );
+        assert!(outline(Some(60504)).fits_positions(&m1).is_err());
+        assert!(outline(Some(64895)).fits_positions(&m1).is_ok());
+        assert!(outline(Some(64896)).fits_positions(&m1).is_err());
+        assert!(outline(None).fits_positions(&m1).is_ok());
+        assert!(outline(Some(1)).fits_positions(&[]).is_ok());
+    }
+
+    /// The manifest reader: M1's shape refused, the butterfly's own capture
+    /// read, a manifest without a subject or positions as before.
+    #[test]
+    fn a_manifest_subject_is_read_only_for_its_own_planes() {
+        let manifest = |subject: &Subject, positions: serde_json::Value| {
+            serde_json::json!({"plan":{"start":62505,"end":62895,"step":13,"subject":subject},
+                "focus_positions":positions})
+        };
+        let butterfly = outline(Some(22642));
+        let m1 = manifest(&butterfly, serde_json::json!([62505, 62700, 62895]));
+        assert!(manifest_subject(&m1).is_err());
+        let own = manifest(&butterfly, serde_json::json!([22265, 22642, 23045]));
+        assert_eq!(manifest_subject(&own), Ok(Some(butterfly.clone())));
+        // No positions: the plan's start and end (here M1's) decide.
+        let bare = manifest(&butterfly, serde_json::Value::Null);
+        assert!(manifest_subject(&bare).is_err());
+        // Unset marks (0, 0) and no positions: nothing to judge by.
+        let mut unset = bare.clone();
+        unset["plan"]["start"] = serde_json::json!(0);
+        unset["plan"]["end"] = serde_json::json!(0);
+        assert_eq!(manifest_subject(&unset), Ok(Some(butterfly.clone())));
+        assert_eq!(
+            manifest_subject(&serde_json::json!({"plan":{"start":1,"end":2,"step":1}})),
+            Ok(None)
+        );
+        let mut broken = m1.clone();
+        broken["plan"]["subject"]["rings"] = serde_json::json!([[[0.1, 0.1]]]);
+        assert_eq!(manifest_subject(&broken), Ok(None));
+    }
+
     #[test]
     fn directional_endpoints_and_short_last_interval() {
         let mut p = Plan {

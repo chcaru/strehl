@@ -151,10 +151,37 @@ pub fn load(path: &Path) -> Result<LoadedSubject> {
     })
 }
 
+/// Whether the outline a capture manifest records (`plan.subject`) can be
+/// this capture's: its reference focus against the manifest's
+/// `focus_positions` (else the plan's start and end), by
+/// [`strehl_core::subject::outline_fits_focus`]. `Err` with the reason for
+/// an outline left in the plan from another framing (fix round 2 of
+/// 2026-12-09: M1 and E1 carried the butterfly's); `Ok` when there is none
+/// or it cannot be judged.
+pub fn manifest_outline_fits(v: &Value) -> std::result::Result<(), String> {
+    let plan = &v["plan"];
+    let positions: Vec<f64> = v["focus_positions"]
+        .as_array()
+        .map(|a| a.iter().filter_map(Value::as_f64).collect())
+        .unwrap_or_default();
+    strehl_core::subject::outline_fits_capture(
+        plan["subject"]["reference_focus"].as_f64(),
+        &positions,
+        plan["start"].as_f64(),
+        plan["end"].as_f64(),
+    )
+}
+
 /// The subject recorded in the capture folder's own manifest, if any. An
-/// unreadable manifest or one without a subject reads as none.
+/// unreadable manifest or one without a subject reads as none, and so does
+/// an outline drawn for another framing ([`manifest_outline_fits`]; said on
+/// stderr).
 pub fn from_manifest(dir: &Path) -> Option<LoadedSubject> {
     let v = read(&dir.join("manifest.json")).ok()?;
+    if let Err(why) = manifest_outline_fits(&v) {
+        eprintln!("subject         : the manifest's outline is not used: {why}");
+        return None;
+    }
     let (rings, reference_focus, rate_ppm) = parse(&v).ok()??;
     (!rings.is_empty()).then_some(LoadedSubject {
         rings,
@@ -393,6 +420,36 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    /// Fix round 2 of 2026-12-09 (planted M1): the butterfly's outline,
+    /// drawn at 22642, in a manifest whose planes run 62505 to 62895, is not
+    /// this capture's subject; given on purpose (`--subject`) it still is.
+    #[test]
+    fn an_outline_from_another_framing_is_not_the_captures_subject() {
+        let d = dir("stale");
+        let ring = json!([[0.2, 0.2], [0.6, 0.2], [0.6, 0.7], [0.2, 0.7]]);
+        let manifest = |positions: Value| {
+            json!({"plan":{"start":62505,"end":62895,"step":13,
+                "subject":{"rings":[ring],"reference_focus":22642,"rate_ppm":-12.0}},
+                "focus_positions":positions})
+        };
+        let m1 = manifest(json!([62505, 62700, 62895]));
+        std::fs::write(d.join("manifest.json"), m1.to_string()).unwrap();
+        assert!(manifest_outline_fits(&m1).is_err());
+        assert!(
+            from_manifest(&d).is_none(),
+            "M1 read the butterfly's outline"
+        );
+        assert!(
+            resolve(&d, Some(&d.join("manifest.json")))
+                .unwrap()
+                .is_some()
+        );
+        let own = manifest(json!([22265, 22642, 23045]));
+        std::fs::write(d.join("manifest.json"), own.to_string()).unwrap();
+        assert!(from_manifest(&d).is_some(), "the butterfly's own");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// A manifest's `plan.subject`, a subject JSON and a manifest without a

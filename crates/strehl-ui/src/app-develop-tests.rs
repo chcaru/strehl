@@ -344,3 +344,38 @@ fn the_subjects_outline_is_a_region() {
         other => panic!("{other:?}"),
     }
 }
+
+/// Fix round 2 of 2026-12-09 (planted M1): the butterfly's outline, drawn at
+/// 22642, recorded with planes 62505 to 62895, is no region of this capture;
+/// the same outline with its own planes is. The desktop and the engine judge
+/// with the same margin.
+#[test]
+fn an_outline_from_another_framing_is_no_region() {
+    assert_eq!(
+        f64::from(strehl_capture::model::SUBJECT_FOCUS_MARGIN),
+        strehl_core::subject::OUTLINE_FOCUS_MARGIN
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let outline = strehl_capture::model::Subject {
+        rings: vec![vec![[0.3, 0.2], [0.7, 0.25], [0.6, 0.8], [0.35, 0.7]]],
+        reference_focus: Some(22642),
+        rate_ppm: Some(-12.0),
+        ..Default::default()
+    };
+    let write = |positions: serde_json::Value| {
+        std::fs::write(
+            dir.path().join("manifest.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "plan": {"start":62505,"end":62895,"step":13,"settle_ms":500,"approach":128,
+                    "capture_timeout_s":120,"subject":outline},
+                "focus_positions": positions,
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    };
+    write(serde_json::json!([62505, 62700, 62895]));
+    assert!(subject_polygon(dir.path()).is_none(), "M1's stale outline");
+    write(serde_json::json!([22265, 22642, 23045]));
+    assert!(subject_polygon(dir.path()).is_some(), "the butterfly's own");
+}

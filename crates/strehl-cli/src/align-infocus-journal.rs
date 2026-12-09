@@ -66,7 +66,10 @@ impl SurveyJournal {
         let rings = std::fs::read_to_string(run.join("manifest.json"))
             .ok()
             .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .map(|v| v["plan"]["subject"]["rings"].to_string())
+            // The rings the survey used: "null" for none, as for a
+            // manifest without an outline (fix round 2 of 2026-12-09: one
+            // from another framing is not used, so not journalled as used).
+            .map(|v| super::manifest_rings(&v).map_or_else(|| "null".to_owned(), |r| r.to_string()))
             .unwrap_or_default();
         let identity = hex(&sha2::Sha256::digest(
             format!(

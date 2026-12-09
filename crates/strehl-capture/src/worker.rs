@@ -1785,6 +1785,18 @@ fn capture_program(
         }
         None => plan.positions()?,
     };
+    // Fix round 2 of 2026-12-09: an outline drawn for another framing is
+    // left out of this run's manifest (the engine would read it as this
+    // capture's subject); the events say why.
+    let mut plan = plan;
+    let outline_left_out = plan.subject.as_ref().and_then(|o| {
+        o.fits_positions(&positions)
+            .err()
+            .map(|why| json!({"reference_focus":o.reference_focus,"reason":why}))
+    });
+    if outline_left_out.is_some() {
+        plan.subject = None;
+    }
     let status = refresh(c, s)?;
     validate_exposure(&status)?;
     let host = status["capture_destination"] == "host-pc";
@@ -1831,6 +1843,9 @@ fn capture_program(
         .context("Cannot estimate timed shutter speed")?;
     let mut log = Journal::create(&root, &plan, &positions, kind, c.identity(), status)?;
     c.sync_journal(&log.directory)?;
+    if let Some(why) = outline_left_out {
+        log.record("subject_left_out", why)?;
+    }
     // Validate the registered destination too: another client could have changed
     // the default folder between the initial admission and run registration.
     while !c.prepare_capture()? {

@@ -36,7 +36,10 @@ pub use evidence::{
 };
 pub use live::{LiveFrame, live_frame_cells, live_view_evidence, live_view_subject};
 pub use outline::{MAX_RING_POINTS, Ring, Source, ThresholdKind, rasterize, ring_area};
-pub use region::{REGION_CELL_PX, SubjectRegion, plane_scale};
+pub use region::{
+    OUTLINE_FOCUS_MARGIN, REGION_CELL_PX, SubjectRegion, outline_fits_capture, outline_fits_focus,
+    plane_scale,
+};
 pub use select::{Depth, Params, Quiet, Selection, Stats, quiet, select};
 
 /// Layout of RAW evidence over an active area of `width` x `height` sensor

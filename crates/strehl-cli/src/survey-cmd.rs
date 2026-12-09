@@ -1970,7 +1970,15 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
                     .with_context(|| format!("{} holds no subject with rings", p.display()))?,
             )
         }
-        None => outline_from(&manifest),
+        // Not an outline left from another framing (fix round 2 of
+        // 2026-12-09).
+        None => match crate::subject_use::manifest_outline_fits(&manifest) {
+            Ok(()) => outline_from(&manifest),
+            Err(why) => {
+                notes.push(format!("the manifest's outline is not used: {why}"));
+                None
+            }
+        },
     };
     let frames = spread(&plan.longs, args.count);
     let chosen: Vec<(u64, (Option<f64>, PathBuf))> = frames

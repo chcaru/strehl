@@ -26,6 +26,64 @@ pub fn plane_scale(rate_ppm: Option<f64>, reference: Option<f64>, focus: Option<
     }
 }
 
+/// Focus units an outline's reference focus may lie outside the focus range
+/// of the capture that records it (fix round 2 of 2026-12-09, `outline`
+/// lane). An outline is drawn on the live view of the framing being
+/// planned, at a lens position that shows the subject, so it lies within or
+/// beside the stack's planes: over the 25 captures that recorded an outline
+/// by 2026-12-09 the 22 drawn for their own framing lay 0 to 698 units
+/// outside, and the three that carried an earlier session's outline 24 306
+/// to 39 988 (`experiments/fixes2-2026-12-09/outline.md`). At the measured
+/// rate of about -13 ppm a unit, 2000 units change the magnification by
+/// 2.6 %. The Pi host applies the same number
+/// (`strehl_capture::model::SUBJECT_FOCUS_MARGIN`).
+pub const OUTLINE_FOCUS_MARGIN: f64 = 2000.0;
+
+/// Whether an outline drawn at focus `reference` can belong to a capture
+/// whose planes lie from `first` to `last` (either order): `Err` with the
+/// reason when the reference lies more than [`OUTLINE_FOCUS_MARGIN`] outside
+/// them. An outline without a reference, or a capture without known planes,
+/// cannot be judged and is accepted.
+pub fn outline_fits_focus(
+    reference: Option<f64>,
+    first: Option<f64>,
+    last: Option<f64>,
+) -> Result<(), String> {
+    let (Some(at), Some(a), Some(b)) = (reference, first, last) else {
+        return Ok(());
+    };
+    if !(at.is_finite() && a.is_finite() && b.is_finite()) {
+        return Ok(());
+    }
+    let (lo, hi) = (a.min(b), a.max(b));
+    let outside = (lo - at).max(at - hi).max(0.0);
+    if outside > OUTLINE_FOCUS_MARGIN {
+        Err(format!(
+            "the outline was drawn at focus {at:.0}, {outside:.0} units outside this capture's planes ({lo:.0} to {hi:.0}; at most {OUTLINE_FOCUS_MARGIN:.0}): it belongs to another framing"
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+/// [`outline_fits_focus`] for a capture manifest's numbers: the outline's
+/// `plan.subject.reference_focus` against the manifest's `focus_positions`,
+/// or the plan's `start` and `end` when it lists none (both 0 are unset
+/// marks, which say nothing).
+pub fn outline_fits_capture(
+    reference: Option<f64>,
+    positions: &[f64],
+    start: Option<f64>,
+    end: Option<f64>,
+) -> Result<(), String> {
+    let finite = || positions.iter().copied().filter(|p| p.is_finite());
+    match (finite().reduce(f64::min), finite().reduce(f64::max)) {
+        (Some(lo), Some(hi)) => outline_fits_focus(reference, Some(lo), Some(hi)),
+        _ if start == Some(0.0) && end == Some(0.0) => Ok(()),
+        _ => outline_fits_focus(reference, start, end),
+    }
+}
+
 /// An outline rasterised over an active area and grown by a margin.
 #[derive(Clone, Debug)]
 pub struct SubjectRegion {
@@ -204,6 +262,39 @@ mod tests {
         let m = SubjectRegion::new(&[ring], [640, 480], 32.0);
         assert_eq!(m.tiles(64, 10, 8, 1.0).iter().filter(|v| **v).count(), 16);
         assert_eq!(m.bounds(1.0).unwrap(), [128.0, 88.0, 352.0, 272.0]);
+    }
+
+    /// An outline belongs to the planes it was drawn among, or beside them;
+    /// one drawn about 40 000 units away (M1 carried the butterfly's,
+    /// reference 22642, over planes 62505 to 62895) does not.
+    #[test]
+    fn an_outline_from_another_framing_is_refused() {
+        let fits = |r, a, b| outline_fits_focus(Some(r), Some(a), Some(b));
+        assert!(fits(22642.0, 62505.0, 62895.0).is_err(), "M1");
+        assert!(fits(22642.0, 62855.0, 62630.0).is_err(), "E1, either order");
+        assert!(fits(32564.0, 56870.0, 59880.0).is_err());
+        assert!(fits(22642.0, 22265.0, 23045.0).is_ok(), "the butterfly");
+        assert!(fits(43451.0, 43341.0, 43424.0).is_ok(), "27 beside");
+        assert!(
+            fits(33262.0, 32564.0, 32564.0).is_ok(),
+            "a test shot 698 off"
+        );
+        assert!(fits(10_000.0, 12_000.0, 12_100.0).is_ok(), "at the margin");
+        assert!(fits(9_999.0, 12_000.0, 12_100.0).is_err(), "past it");
+        assert!(outline_fits_focus(None, Some(1.0), Some(2.0)).is_ok());
+        assert!(outline_fits_focus(Some(1.0), None, None).is_ok());
+        assert!(outline_fits_focus(Some(f64::NAN), Some(1.0), Some(2.0)).is_ok());
+        let why = fits(22642.0, 62505.0, 62895.0).unwrap_err();
+        assert!(why.contains("22642") && why.contains("39863"), "{why}");
+        // A manifest's numbers: its positions, else the plan's ends.
+        let m1 = [62505.0, 62700.0, 62895.0];
+        assert!(outline_fits_capture(Some(22642.0), &m1, None, None).is_err());
+        assert!(outline_fits_capture(Some(62600.0), &m1, Some(1.0), Some(2.0)).is_ok());
+        let (start, end) = (Some(62505.0), Some(62895.0));
+        assert!(outline_fits_capture(Some(22642.0), &[], start, end).is_err());
+        assert!(outline_fits_capture(Some(22642.0), &[], None, None).is_ok());
+        let unset = (Some(0.0), Some(0.0));
+        assert!(outline_fits_capture(Some(22642.0), &[], unset.0, unset.1).is_ok());
     }
 
     /// A plane magnified 10 % sees the outline 10 % farther from the centre.

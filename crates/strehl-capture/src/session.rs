@@ -776,10 +776,25 @@ impl Session {
                     Command::Start { keep_power_on } => {
                         ensure!(c.start_set && c.end_set, "Mark both focus bounds first");
                         c.plan.validate()?;
-                        within_travel(&s.lens_travel, &c.plan, &c.plan.positions()?)?;
+                        let positions = c.plan.positions()?;
+                        within_travel(&s.lens_travel, &c.plan, &positions)?;
+                        let plan = c.plan.clone();
+                        // Fix round 2 of 2026-12-09: an outline drawn for
+                        // another framing (the marks moved far from where it
+                        // was drawn, no new plan between) leaves the plan;
+                        // the run leaves it out of its manifest and records
+                        // why (`capture_program`).
+                        if let Some(stale) = c
+                            .plan
+                            .subject
+                            .take_if(|o| o.fits_positions(&positions).is_err())
+                            && c.roi == stale.bounding_box()
+                        {
+                            c.roi = Roi::subject();
+                        }
                         self.worker.request_resume();
                         action = Some(Action::Capture {
-                            plan: c.plan.clone(),
+                            plan,
                             root: c.root.clone(),
                             positions: None,
                             keep_power_on,
@@ -1698,6 +1713,90 @@ mod tests {
             .dispatch(request(&session, "subject-renew", Command::NewPlan {}))
             .unwrap();
         assert!(session.state()["plan"].get("subject").is_none());
+    }
+    /// Fix round 2 of 2026-12-09 (planted M1): an outline drawn at 22642
+    /// for an earlier framing stays in the plan while new marks are set far
+    /// from it, with no new plan between. Start leaves it out of the
+    /// manifest, records why, and clears it (and its box) from the plan; an
+    /// outline drawn among the marks still reaches the manifest.
+    #[test]
+    fn an_outline_from_another_framing_is_left_out_of_the_capture() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        session
+            .dispatch(request(&session, "stale-connect", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        let outline = |reference| crate::model::Subject {
+            rings: vec![vec![[0.30, 0.20], [0.70, 0.25], [0.60, 0.80], [0.35, 0.70]]],
+            reference_focus: Some(reference),
+            rate_ppm: Some(-12.0),
+            provenance: json!({"kind":"auto"}),
+        };
+        let capture = |tag: &str, reference: u16| {
+            session
+                .dispatch(request(
+                    &session,
+                    &format!("{tag}-subject"),
+                    Command::Subject {
+                        subject: Some(outline(reference)),
+                    },
+                ))
+                .unwrap();
+            for (id, command) in [
+                ("focus-a", Command::Focus { target: 60500 }),
+                ("mark-a", Command::Mark { start: true }),
+                ("focus-b", Command::Focus { target: 60503 }),
+                ("mark-b", Command::Mark { start: false }),
+            ] {
+                session
+                    .dispatch(request(&session, &format!("{tag}-{id}"), command))
+                    .unwrap();
+                until(&session, |s| !s.command_pending);
+            }
+            session
+                .dispatch(request(
+                    &session,
+                    &format!("{tag}-start"),
+                    Command::Start {
+                        keep_power_on: true,
+                    },
+                ))
+                .unwrap();
+            let done = until(&session, |s| {
+                s.phase == Phase::Complete && !s.command_pending
+            });
+            let run = done.journal.unwrap();
+            let manifest: Value =
+                serde_json::from_slice(&std::fs::read(run.join("manifest.json")).unwrap()).unwrap();
+            let events = std::fs::read_to_string(run.join("events.jsonl")).unwrap();
+            (manifest, events, session.state())
+        };
+        let (manifest, events, state) = capture("stale", 22642);
+        assert!(
+            manifest["plan"].get("subject").is_none(),
+            "the stale outline reached the manifest: {}",
+            manifest["plan"]
+        );
+        let left_out: Value = events
+            .lines()
+            .map(|l| serde_json::from_str::<Value>(l).unwrap())
+            .find(|e| e["event"] == "subject_left_out")
+            .expect("the run records why");
+        assert_eq!(left_out["data"]["reference_focus"], 22642);
+        assert!(
+            state["plan"].get("subject").is_none(),
+            "cleared from the plan"
+        );
+        assert_eq!(state["roi"], json!(Roi::subject()), "and its box");
+        let (manifest, events, state) = capture("own", 60501);
+        assert_eq!(manifest["plan"]["subject"]["reference_focus"], 60501);
+        assert!(!events.contains("subject_left_out"));
+        assert_eq!(state["plan"]["subject"]["reference_focus"], 60501);
     }
     #[test]
     fn absolute_focus_and_mode_selection_refresh_estimates_and_reject_stale_requests() {

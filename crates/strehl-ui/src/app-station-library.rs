@@ -42,16 +42,15 @@ pub(super) struct CaptureTarget {
 }
 
 /// The subject outline a capture was taken with (`manifest.json`'s
-/// `plan.subject`), if any (plan S1).
+/// `plan.subject`), if any (plan S1); not one it carried from another
+/// framing (fix round 2 of 2026-12-09).
 fn last_outline(capture: &std::path::Path) -> Option<strehl_capture::model::Subject> {
     let bytes = std::fs::read(capture.join("manifest.json")).ok()?;
     if bytes.len() > 4 * 1024 * 1024 {
         return None;
     }
     let manifest: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
-    let subject: strehl_capture::model::Subject =
-        serde_json::from_value(manifest["plan"]["subject"].clone()).ok()?;
-    subject.validate().ok().map(|()| subject)
+    strehl_capture::model::manifest_subject(&manifest).ok()?
 }
 
 enum FolderPick {

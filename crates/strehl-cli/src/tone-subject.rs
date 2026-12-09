@@ -683,6 +683,25 @@ fn activate_subject(dir: &Path, body: BodyMode) -> Result<Option<Active>> {
             let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else {
                 return Ok(None);
             };
+            // Fix round 2 of 2026-12-09: an outline left in the plan from
+            // another framing is not this capture's subject (read here, not
+            // through `subject_use`, for the examples that include this
+            // file by path).
+            let positions: Vec<f64> = v["focus_positions"]
+                .as_array()
+                .map(|a| a.iter().filter_map(serde_json::Value::as_f64).collect())
+                .unwrap_or_default();
+            if let Err(why) = strehl_core::subject::outline_fits_capture(
+                v["plan"]["subject"]["reference_focus"].as_f64(),
+                &positions,
+                v["plan"]["start"].as_f64(),
+                v["plan"]["end"].as_f64(),
+            ) {
+                eprintln!(
+                    "tone subject    : the manifest's outline is not this capture's ({why}); white from the frame"
+                );
+                return Ok(None);
+            }
             (v, "the capture's manifest (plan.subject)".to_string())
         }
     };
@@ -1589,6 +1608,39 @@ mod tests {
     fn a_tiny_subject_is_refused() {
         let inside = vec![false; 100 * 100];
         assert!(measure(100, 100, &inside, |_, _| ([0.5; 3], false)).is_none());
+    }
+
+    /// Fix round 2 of 2026-12-09 (planted M1): the tone does not take the
+    /// butterfly's outline (drawn at 22642) for a capture whose planes run
+    /// 62505 to 62895; it takes the same outline with its own planes.
+    #[test]
+    fn the_tone_refuses_an_outline_from_another_framing() {
+        if std::env::var_os(ENV).is_some() {
+            return; // a given subject decides; nothing to test here
+        }
+        let d = std::env::temp_dir().join(format!(
+            "strehl-tone-stale-outline-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let ring = serde_json::json!([[[0.1, 0.1], [0.9, 0.1], [0.5, 0.9]]]);
+        let write = |positions: serde_json::Value| {
+            let m = serde_json::json!({"plan":{"start":62505,"end":62895,"step":13,
+                "subject":{"rings":ring,"reference_focus":22642,"rate_ppm":-12.0}},
+                "focus_positions":positions});
+            std::fs::write(d.join("manifest.json"), m.to_string()).unwrap();
+        };
+        write(serde_json::json!([62505, 62700, 62895]));
+        let stale = activate_subject(&d, BodyMode::Off).unwrap();
+        assert!(stale.is_none(), "the tone read M1's stale outline");
+        assert!(!active());
+        write(serde_json::json!([22265, 22642, 23045]));
+        let own = activate_subject(&d, BodyMode::Off).unwrap();
+        assert!(own.is_some() && active());
+        drop(own);
+        assert!(!active());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     /// The JSON forms: `strehl subject --json` / a Subject, and a manifest.

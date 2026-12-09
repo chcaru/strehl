@@ -353,11 +353,22 @@ impl StrehlApp {
                 self.error = Some(error.to_string());
             }
         } else {
-            let parent = match self
-                .capture_parent
-                .take()
-                .or_else(|| self.catalog.selected_container())
-            {
+            // Fix round 2 of 2026-12-09: a rig capture opened with nothing
+            // naming its place goes where a finished capture goes (the
+            // subject already holding that folder, else a new subject named
+            // for it), not into the subject of whatever stack the catalog
+            // last selected: the PLA stack M1 was filed under the butterfly
+            // that way (owner feedback 2026-11-22: never the most recent
+            // subject).
+            let mut chosen = self.capture_parent.take();
+            if chosen.is_none() && crate::library_delete::is_capture_folder(&draft.source) {
+                let (subject, name) = self.capture_destination(&draft.source);
+                if subject.is_some() {
+                    self.session_ui.pending_name.get_or_insert(name);
+                }
+                chosen = subject;
+            }
+            let parent = match chosen.or_else(|| self.catalog.selected_container()) {
                 Some(id) => id,
                 None => match self.catalog.create_project("Untitled project") {
                     Ok(id) => id,

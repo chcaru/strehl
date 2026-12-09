@@ -2009,12 +2009,12 @@ mod tests;
 
 /// The capture's subject outline as one polygon (plan S4): its largest
 /// ring, which is the outer outline (holes and small parts are left to the
-/// owner's brush).
+/// owner's brush). None for an outline drawn for another framing (fix round
+/// 2 of 2026-12-09: M1 and E1 carried the butterfly's).
 pub(super) fn subject_polygon(capture: &Path) -> Option<strehl_edit::RegionShape> {
     let bytes = std::fs::read(capture.join("manifest.json")).ok()?;
     let manifest: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
-    let subject: strehl_capture::model::Subject =
-        serde_json::from_value(manifest["plan"]["subject"].clone()).ok()?;
+    let subject = strehl_capture::model::manifest_subject(&manifest).ok()??;
     let area = |r: &Vec<[f32; 2]>| {
         let n = r.len();
         (0..n)

@@ -2072,6 +2072,25 @@ fn decode_plane(path: &Path) -> Result<(strehl_raw::Frame, PlaneGeometry, Vec<f3
     Ok((raw, geom, plane))
 }
 
+/// A capture manifest's outline rings (`plan.subject.rings`), unless the
+/// outline was drawn for another framing (fix round 2 of 2026-12-09:
+/// `strehl_core::subject::outline_fits_capture`; M1 and E1 carried the
+/// butterfly's). The survey journal's identity reads the same rings.
+pub(crate) fn manifest_rings(v: &serde_json::Value) -> Option<&serde_json::Value> {
+    let positions: Vec<f64> = v["focus_positions"]
+        .as_array()
+        .map(|a| a.iter().filter_map(serde_json::Value::as_f64).collect())
+        .unwrap_or_default();
+    strehl_core::subject::outline_fits_capture(
+        v["plan"]["subject"]["reference_focus"].as_f64(),
+        &positions,
+        v["plan"]["start"].as_f64(),
+        v["plan"]["end"].as_f64(),
+    )
+    .ok()?;
+    v.get("plan")?.get("subject")?.get("rings")
+}
+
 /// The capture's subject outline (`manifest.json` `plan.subject.rings`,
 /// normalised to the active area) on the alignment plane, when it has one.
 /// Read here rather than through the tone's parser so the examples that
@@ -2080,7 +2099,7 @@ fn decode_plane(path: &Path) -> Result<(strehl_raw::Frame, PlaneGeometry, Vec<f3
 fn subject_mask(dir: &Path, geom: PlaneGeometry) -> Option<Vec<bool>> {
     let text = std::fs::read_to_string(dir.join("manifest.json")).ok()?;
     let v: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let rings = v.get("plan")?.get("subject")?.get("rings")?;
+    let rings = manifest_rings(&v)?;
     let rings: Vec<Vec<[f32; 2]>> = serde_json::from_value(rings.clone()).ok()?;
     let valid = |r: &Vec<[f32; 2]>| {
         r.len() >= 3
