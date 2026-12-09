@@ -1,0 +1,155 @@
+diff --git a/crates/strehl-cli/src/merge_cmd/glint-layer.rs b/crates/strehl-cli/src/merge_cmd/glint-layer.rs
+index 6dccf49fb..604ff0efd 100644
+--- a/crates/strehl-cli/src/merge_cmd/glint-layer.rs
++++ b/crates/strehl-cli/src/merge_cmd/glint-layer.rs
+@@ -128,6 +128,24 @@ pub(super) const SPLIT_CAP_ENV: &str = "STREHL_GLINT_LAYER_SPLIT_CAP";
+ /// fold the layer's rows are restored and smoothed on the tiles its mask
+ /// reads, not across the whole rows window.
+ pub(super) const CUT_ENV: &str = "STREHL_GLINT_LAYER_CUT";
++/// `election` (edges lane, fix round 2026-12-09; default `layer`, today's
++/// picture): the layer's value `L` gives the mask only its low-pass part,
++/// the election's picture `p` its fine detail: everywhere the layer's value
++/// enters the target (the cores, and the core share of the ring) it is
++/// `p - blur(p - L)`, a Gaussian of [`FINE_SIGMA_ENV`] master px (default
++/// [`FINE_SIGMA`]). Why: the layer is a weighted mean of the frames near a
++/// glint's focus (weight power [`POWER`] over 8 px cells), so where several
++/// frames hold the glint about equally sharp it averages them, with their
++/// residual misplacement, and draws an in-focus glint wider than the
++/// election, which selects per coefficient. MEASURED on the close weevil
++/// (`experiments/fixes-2026-12-09/edges.md`): an in-focus glint drawn about
++/// 1 px wider on one side, the tile's B3 transfer 0.87 -> 0.76. The defocused
++/// disc the layer exists to remove is coarse (its radius the layer's growth),
++/// so it is the low-pass part that has to come from the layer.
++pub(super) const FINE_ENV: &str = "STREHL_GLINT_LAYER_FINE";
++/// Experiment: [`FINE_ENV`]'s low-pass sigma, master px (0.5 to 8).
++pub(super) const FINE_SIGMA_ENV: &str = "STREHL_GLINT_LAYER_FINE_SIGMA";
++const FINE_SIGMA: f32 = 1.5;
+ 
+ /// Cell side of the energies, plane px (`depth_guide::RECORD_CELL`).
+ const CELL: usize = 8;
+@@ -201,6 +219,9 @@ pub(super) struct Settings {
+     pub split: f32,
+     /// The work where it is read ([`CUT_ENV`]; the same bits either way).
+     pub cut: bool,
++    /// [`FINE_ENV`]`=election`: the low-pass sigma, master px (`None`: the
++    /// layer's value whole).
++    pub fine: Option<f32>,
+     /// [`ENV`] was set (not the default): a render that cannot carry the
+     /// layer says so.
+     pub asked: bool,
+@@ -299,6 +320,18 @@ pub(super) fn settings() -> Result<Option<Settings>> {
+         Some("off") => false,
+         Some(other) => anyhow::bail!("{CUT_ENV}={other:?} is not on or off"),
+     };
++    let fine = match word_env(FINE_ENV)?.as_deref() {
++        None | Some("layer") => None,
++        Some("election") => {
++            let s = parse_env::<f32>(FINE_SIGMA_ENV)?.unwrap_or(FINE_SIGMA);
++            ensure!(
++                s.is_finite() && (0.5..=8.0).contains(&s),
++                "{FINE_SIGMA_ENV} must be 0.5 to 8"
++            );
++            Some(s)
++        }
++        Some(other) => anyhow::bail!("{FINE_ENV}={other:?} is not layer or election"),
++    };
+     let split = if split {
+         let k = parse_env::<f32>(SPLIT_CAP_ENV)?.unwrap_or(optical_restore::BODY_CAP);
+         ensure!(
+@@ -323,6 +356,7 @@ pub(super) fn settings() -> Result<Option<Settings>> {
+         carry_cores,
+         split,
+         cut,
++        fine,
+         asked,
+     }))
+ }
+@@ -453,6 +487,12 @@ pub(super) fn begin(w: usize, h: usize, planes: usize, temporal: bool) -> Result
+             "blended after the restoration, unrestored"
+         }
+     );
++    if let Some(sigma) = settings.fine {
++        eprintln!(
++            "glint layer     : fine detail from the election ({FINE_ENV}=election): the layer \
++             gives its low-pass part only, p - blur(p - L), sigma {sigma} px"
++        );
++    }
+     *params() = settings.cut.then_some(Params {
+         w,
+         h,
+@@ -1294,14 +1334,17 @@ pub(super) fn layered(
+     const T: usize = optical_restore::EXTRA_TILE;
+     // With the work cut, `near_mask` once per quad (the quads within two of a
+     // masked one: the same test), not per sample and channel.
+-    let near_q: Option<Vec<f32>> = (s.ring == Ring::LowPass && s.cut).then(|| {
+-        let hit: Vec<f32> = mask
+-            .par_iter()
+-            .map(|m| f32::from(u8::from(*m > 0.0)))
+-            .collect();
+-        max_filter(&hit, gw, gh, 2)
+-    });
+-    let excess: Option<[Vec<f32>; 3]> = (s.ring == Ring::LowPass).then(|| {
++    let near_q: Option<Vec<f32>> =
++        ((s.ring == Ring::LowPass || s.fine.is_some()) && s.cut).then(|| {
++            let hit: Vec<f32> = mask
++                .par_iter()
++                .map(|m| f32::from(u8::from(*m > 0.0)))
++                .collect();
++            max_filter(&hit, gw, gh, 2)
++        });
++    // The low-pass part of the picture's excess over the layer, per channel,
++    // at sigma `sigma` (the ring's, and `FINE_ENV`'s).
++    let lowpass = |sigma: f32| -> [Vec<f32>; 3] {
+         std::array::from_fn(|c| {
+             let d_at = |x: usize, yy: usize| {
+                 let y = y0 + yy;
+@@ -1330,19 +1373,25 @@ pub(super) fn layered(
+                             }
+                         }
+                     });
+-                    axial_colour::blur_where(&d, mw, rows, f64::from(s.ring_sigma), &t.read, T)
++                    axial_colour::blur_where(&d, mw, rows, f64::from(sigma), &t.read, T)
+                 }
+                 _ => {
+                     let d: Vec<f32> = (0..rows * mw)
+                         .into_par_iter()
+                         .map(|k| d_at(k % mw, k / mw))
+                         .collect();
+-                    axial_colour::blur(&d, mw, rows, f64::from(s.ring_sigma))
++                    axial_colour::blur(&d, mw, rows, f64::from(sigma))
+                 }
+             }
+         })
+-    });
++    };
++    let excess: Option<[Vec<f32>; 3]> = (s.ring == Ring::LowPass).then(|| lowpass(s.ring_sigma));
+     phase("the ring's low-pass excess");
++    // `FINE_ENV=election`: the layer's value replaced by `p - blur(p - L)`.
++    let fine: Option<[Vec<f32>; 3]> = s.fine.map(lowpass);
++    if fine.is_some() {
++        phase("the layer's low-pass part (fine detail from the election)");
++    }
+     img.par_chunks_mut(mw * 3)
+         .enumerate()
+         .for_each(|(yy, row)| {
+@@ -1355,8 +1404,11 @@ pub(super) fn layered(
+                 }
+                 let k = kcore[i];
+                 for c in 0..3 {
+-                    let gv = lval(x, y, c);
+                     let p = &mut row[3 * x + c];
++                    let gv = match &fine {
++                        Some(f) => *p - f[c][yy * mw + x],
++                        None => lval(x, y, c),
++                    };
+                     let t = if k >= 1.0 {
+                         gv
+                     } else {
+@@ -1644,6 +1696,7 @@ mod tests {
+             carry_cores: false,
+             split: 0.0,
+             cut: true,
++            fine: None,
+             asked: true,
+         }
+     }
