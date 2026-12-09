@@ -1,0 +1,21 @@
+{
+ "sampled_px": 6690816,
+ "knee_limit": 1.3872737884521484,
+ "kneed_in_gamut": {
+  "frac_of_visible": 0.332563350467358,
+  "dE_ok_p50": 0.13301454082296826,
+  "dE_ok_p95": 0.843671734695235,
+  "dE_ok_max": 5.984093142125265,
+  "chroma_ratio_p50": 0.9831772491222472
+ },
+ "kneed_out_of_gamut": {
+  "frac_of_visible": 0.06777755118766045,
+  "dE_vs_plain_blend_p50": 0.7538967047720828
+ },
+ "hdr_negative": {
+  "frac": 0.03894831362871136,
+  "frac_in_visible": 0.034032322837636894,
+  "frac_in_dark": 0.039921435502988246,
+  "neg_depth_p99_of_luma": 1.4939136057653981
+ }
+}

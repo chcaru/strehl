@@ -24,14 +24,14 @@ requirement failures:
 3. **Highlight and shadow fine detail is compressed by the display tone curve.** In the
    brightest tone bin, the finest band (2–6 px periods) keeps 0.29× (butterfly) to 0.66×
    (scarab) of the contrast a neutral placement would show. The shoulder alone costs a
-   further 20–25 %. In shadows, 0.63–0.87×. This is a tone-mapping choice, not a defect, but
+   further 14–21 %. In shadows, 0.63–0.91×. This is a tone-mapping choice, not a defect, but
    it is where the finish hides detail.
 4. **Zoomed out, the desktop view is softer and aliased** compared with an antialiased
    resize. The finest output band keeps 0.69–0.88×, and aliasing reaches up to 25 % of band
    energy at a GPU minify near 2×. At 100 % the view is pixel-exact.
-5. **Colour:** the SDR gamut knee moves 23–32 % of visible pixels that were already inside
-   sRGB, but by a small amount (OKLab ΔE×100 p95 1.2–1.8). The HDR export has no gamut map
-   at all. It clips negative BT.2020 channels, which affects 1–11 % of visible samples, with
+5. **Colour:** the SDR gamut knee moves 23–33 % of visible pixels that were already inside
+   sRGB, but by a small amount (OKLab ΔE×100 p95 0.8–1.8). The HDR export has no gamut map
+   at all. It clips negative BT.2020 channels, which affects 0.6–11 % of visible samples, with
    a p95 hue shift of 8–11° against a hue-keeping blend.
 6. **The Web preset** (Mitchell + screen sharpening) keeps 0.77–0.84× of a Lanczos-3
    resize's finest band and 0.85–0.99× of a box resize. The optional Lanczos 3 filter rings
@@ -138,7 +138,7 @@ recipe.
 | Placement toe (R0→P) | b0 1.00 / 0.93 / 0.82 | 0.99 / 0.95 / 0.88 | 1.02 / 0.98 / 0.89 | small; the toe matters for the ground, see below |
 | Recipe (P→Rc): tone, vibrance, adaptive curves, key | b0 0.90 / 1.20 / 0.68; b2 0.94 / 1.21 / 0.96 | 0.85 / 1.09 / 1.04; b2 0.86 / 1.09 / 1.06 | 0.74 / 0.97 / 1.01 | owner's choice; highlights +30 flattens bright fine detail on the butterfly |
 | Shoulder + knee + display contrast (Rc→D) | b0 0.98 / 1.02 / **0.66** | 0.90 / 0.98 / **0.72** | 0.81 / 1.07 / 0.90 (no shoulder in this baseline) | top and bottom of the display S-curve have slope 1 − 0.55 = 0.45 |
-| Same chain without the shoulder (Rc→Dns, ablation) | b0 0.99 / 1.17 / 0.84 | 0.91 / 1.03 / 0.86 | same as above (nothing to remove) | the shoulder alone costs 20–25 % of fine highlight contrast |
+| Same chain without the shoulder (Rc→Dns, ablation) | b0 0.99 / 1.17 / 0.84 | 0.91 / 1.03 / 0.86 | same as above (nothing to remove) | the shoulder alone costs 14–21 % of fine highlight contrast |
 | 8-bit codes (D→D8) | gain 1.000, nsr ≤ 0.004 | gain 1.000, nsr ≤ 0.0003 | gain 1.000, nsr ≤ 0.007 | detail-transparent; banding is the cost, see below |
 | **Total to the desktop view (R0→D8)** | b0 **0.87 / 1.05 / 0.29** | **0.76 / 1.01 / 0.66** | **0.63 / 1.06 / 1.06** | shadows −13…−37 %; highlights −34…−71 % where a shoulder exists, none where the glints clip instead |
 | HDR: 10-bit PQ rounding (H→H10) | gain 1.000, nsr ≤ 0.0008 | gain 1.000, nsr 0.000 | gain 1.000, nsr ≤ 0.0006 | transparent |
@@ -161,8 +161,21 @@ PQ), so only the shape across bands is meaningful. In the high bin, b0/b4 is 0.3
 contrast curve also to the HDR value, so the HDR export flattens fine highlight detail as well,
 though without a shoulder (DERIVED from the table, `image.rs` `developed_sample`).
 
-Rows for the weevils and the striped scarab:
-see [Pending rows](#what-i-could-not-settle).
+The other two owner masters, same instrument (MEASURED; twin max error 3.3e-6 and 1.0e-6,
+0 mismatches in the 8-bit codes):
+
+| Step, b0 shadow / mid / high | Weevil close tile (no shoulder) | Striped scarab 650 (shoulder) |
+| --- | --- | --- |
+| Placement toe (R0→P) | 1.00 / 0.94 / 0.61 | 1.03 / 1.04 / 0.96 |
+| Recipe (P→Rc) | 0.77 / 1.09 / 0.64 | 0.91 / 1.30 / 0.78 |
+| Shoulder + knee + display contrast (Rc→D) | 0.88 / 1.12 / 0.55 (nsr 1.07: clipping) | 0.99 / 1.13 / **0.69** (without the shoulder 0.80) |
+| 8-bit codes (D→D8) | gain 1.000; **nsr 0.045 in shadows** | gain 1.000; nsr ≤ 0.003 |
+| **Total (R0→D8)** | **0.70 / 1.24 / 0.48** | **0.91 / 1.49 / 0.47** |
+| HDR 10-bit PQ rounding | nsr ≤ 0.006 | nsr ≤ 0.0007 |
+| Tone-bin share of image | 18 % / 43 % / 0.19 % | 4.7 % / 12 % / 0.33 % |
+
+The close tile's 8-bit nsr of 0.045 in shadows is the quantisation of its very smooth dark
+defocused surround, the same cause as the banding below.
 
 ## Display path
 
@@ -382,12 +395,12 @@ looking. The census has no seam detector.
    visible-width treads on the close tile. It affects how the owner judges every smooth
    background.
 3. **Highlight fine detail compressed in SDR** — MEASURED: b0 0.29–0.66 in the top tone bin.
-   The shoulder alone costs 20–25 %, and the weevils' missing shoulder clips glints to flat
+   The shoulder alone costs 14–21 %, and the weevils' missing shoulder clips glints to flat
    white instead (#3). Area share is small (≤ 0.3 % of the subject), but glints are what
    catches the eye.
-4. **Shadow fine detail compressed** — MEASURED: b0 0.63–0.87 over 5–25 % of the image. The
+4. **Shadow fine detail compressed** — MEASURED: b0 0.63–0.91 over 5–25 % of the image. The
    bottom of the display S-curve has slope 0.45, plus the recipe's adaptive curves.
-5. **HDR export has no gamut map** — MEASURED: 1–11 % of visible samples clipped per channel;
+5. **HDR export has no gamut map** — MEASURED: 0.6–11 % of visible samples clipped per channel;
    hue p95 8–11°.
 6. **Zoomed-out view aliasing and softness** — MEASURED: b0 0.69–0.88, nsr up to 0.25. Judge
    at 100 %.
@@ -404,7 +417,7 @@ looking. The census has no seam detector.
 | Seed the ground key (or a dark key at the measured ground level) whenever Develop opens a master and the measurement succeeds. Find why the butterfly and the striped scarab have none (`ground_key_seeded` absent). | Ground 99 %+ exactly 0, as the scarab and the life-size weevil show, at ≤ 2.5 % near-edge fine-energy cost | MEASURED by ablation |
 | Make the baseline toe reach exactly 0 a little below black (for example, subtract the toe's value at y = −k and clamp), or carry the engine's GT1 key into Develop by default. Make the engine photograph's key zero the ground on all subjects. | Pure black with no recipe action | ARGUED |
 | Dither the desktop's 8-bit tiles: TPDF ±1 LSB before `as u8` in `display-region.rs`, or upload 16-bit / f16 tiles. Dither JPEG exports. | Treads ≥ 8 px from 11–41 % to 2–7 % of smooth pixels | MEASURED (simulated) |
-| Highlight detail: a local-contrast-preserving shoulder (shoulder on a base layer, detail added back) or a gentler top of the display S-curve; a shoulder for baselines without one (weevils). | Up to +30–50 % finest-band contrast in the top tone bin; no flat white glint cores | ARGUED from the ablation (no-shoulder b0 0.84–0.86 vs 0.66–0.72) |
+| Highlight detail: a local-contrast-preserving shoulder (shoulder on a base layer, detail added back) or a gentler top of the display S-curve; a shoulder for baselines without one (weevils). | Up to +30–50 % finest-band contrast in the top tone bin; no flat white glint cores | ARGUED from the ablation (no-shoulder b0 0.80–0.86 vs 0.66–0.72) |
 | HDR gamut map: the SDR knee in BT.2020 before the PQ clamp, or a hue-keeping blend. | p95 hue error 8–11° → about 0 relative to the blend | MEASURED relative |
 | Display: mipmapped (or CPU area) minification for the remaining 1–2×, or always the next finer stride with an area filter. | b0 aliasing nsr 0.25 → < 0.05 at fit | ARGUED from the table (pure-box strides give 0.04–0.08) |
 | Remove Lanczos 3 from the export choices, or clamp its result to the local range before the zero clip. | Removes dark rims (97 k px on the butterfly Web) | MEASURED |
@@ -435,10 +448,6 @@ These are noted here for the root's fold. The merge lane owns the verdicts.
 
 ## What I could not settle
 
-- **Pending rows.** Finish-loss rows for the close-tile weevil and the striped scarab 650
-  were still computing when this revision was written. The exports, Web,
-  banding and ground rows above include them. If they finish, they are added in a later commit
-  as `finish/results/owner-<name>.json`.
 - **Which display path the owner actually uses.** SDR 8-bit, or HDR f16 if Windows HDR is
   active, which would remove the banding of #2. Monitor and OS colour processing are not
   determinable from code.
