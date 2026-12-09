@@ -45,7 +45,7 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
 | unit | Shared unit (capture/bands.py) | CONFIRMED with caveats | sound estimator; contrast power is exposure-free for signal, not for noise; the budget mixes power and amplitude rows |
 | 1 | Noise / exposure | size REFUTED as stated; lever PLAUSIBLE for the weevils only | selection-biased tile means; true headroom 0 / 1 / 2+ stops |
 | 2 | Fold keeps less than the frames share | pending | independent estimator running |
-| 3 | Placement residuals | pending | |
+| 3 | Placement residuals | CONFIRMED, and local (a better global map cannot remove it); weevil about 2x the audit's | independent RAW-pair estimator: 0.10-0.16 / 0.52-0.65 / 0.45 px, vertical 1.4-2.7x horizontal |
 | 4 | Fold seams | arcs PLAUSIBLE (visual, one bead); U as their measure REFUTED (confounded by depth spread); cause UNSETTLED | depth map is not read by the fold, so not a depth-map step; present without restoration |
 | 5 | Gather kernel | magnitude REFUTED (overstated about 2x for real signal); lever UNSETTLED, prior art null | 12-16 % of B3 on real spectra; restoration absorbs most |
 | 6 | Sway at closest focus | B2 PLAUSIBLE; B3 UNSETTLED | the B3 placebo itself reads 0.76 +- 0.11 |
@@ -197,6 +197,43 @@ Control: a planted 1 % code-1 patch in an all-zero image reads 1 % (asserted).
   the right instrument. Planted check to add: a synthetic ground at +0.0005 range units with blue
   2x must render 0 after the fix and code 1-2 before.
 
+## Row 3: placement residuals between adjacent planes
+
+Command (MEASURED): `python review/placement_check.py D:/StrehlCaptures/<stack> <planes>`; outputs
+`review/results/placement-<stack>.json`. Independent of the engine's map and of the merge lane's
+renders: RAW G1 lattices of member 1 of the base groups of planes p and p + 1 (capture lane's loader);
+per 256-photosite tile (textured in both, top 30 % of band energy) the shift of p + 1 against p by
+phase correlation (upsample 100) in two disjoint bands (DoG 2-4 and 0.7-1.4 lattice px); a similarity
+fitted to all tiles per band (robust): the best any per-frame global map could do for this pair. The
+residual after it is local. Estimator noise is separated by the two bands: cov(rL, rH) estimates the
+true residual variance. Control: frame p against itself shifted by (+0.30, -0.20) px reads the shift to
+0.002 px and residuals under 0.008 px on all three subjects.
+
+| Subject, pair | Tiles | True local residual rms x / y, photosite px | 2-D | Estimator noise x / y (one band, one tile) | merge lane (pair a - b) |
+| --- | --- | --- | --- | --- | --- |
+| Butterfly 37/38 | 265 | 0.048 / 0.086 | 0.10 | 0.04 / 0.08 | 0.11 |
+| Butterfly 56/57 | 260 | 0.094 / 0.131 | 0.16 | 0.06 / 0.08 | |
+| Scarab 61/62 | 134 | 0.31 / 0.41 | 0.52 | 0.30 / 0.23 | 0.42 |
+| Scarab 101/102 | 233 | 0.27 / 0.59 | 0.65 | 0.30 / 0.18 | |
+| Scarab 129/130 | 246 | 0.20 / 0.52 | 0.56 | 0.19 / 0.20 | |
+| Weevil close 65/66 | 132 | 0.16 / 0.43 | 0.46 | 0.25 / 0.11 | 0.21 |
+| Weevil close 101/102 | 123 | 0.19 / 0.41 | 0.45 | 0.19 / 0.17 | |
+
+- **CONFIRMED in size on the butterfly and the scarab; the close weevil reads about twice the audit's
+  figure** (different tiles: 256 px textured tiles here, 128 px depth-flat tiles there). Vertical is
+  1.4-2.7x horizontal on every pair, as the audit found.
+- **It is local.** This is what remains after the best per-pair similarity, so a better global map
+  cannot remove it; only a local (or depth-dependent) correction can. Within-group sway is a rigid
+  shift per member and is absorbed by the similarity.
+- **Placement lane:** (1) one tile's single-band shift has estimator noise of 0.2-0.3 px on the scarab and
+  the weevil, comparable to the residual itself, so a per-tile field estimated tile by tile would add
+  about as much error as it removes: pool (both bands, larger windows, a smooth or depth-indexed field)
+  and prove it with a planted non-rigid field read back. (2) The residual is pair-specific and mostly
+  vertical; the merge lane's open lead (a vertical offset growing with defocus on both sides of focus)
+  predicts exactly a local, depth-dependent vertical disagreement between adjacent planes, so a field
+  indexed by depth (or by each tile's defocus difference) may fit where a per-frame field does not.
+  (3) Score where the fold consumes it: the T and seam measures on depth-pure tiles, not U.
+
 ## Row 4: fold seams
 
 - **Depth-map steps are not a cause (VERIFIED by reading).** `STREHL_DEPTH_MAP` only writes the depth map
@@ -279,4 +316,4 @@ compress somewhere. Not a fix item this round.
 
 ## Pending
 
-Rows 2 and 3 (independent estimators on renders and on RAW pairs): running.
+Row 2 (independent estimator of the fold's loss against a RAW reference): renders queued behind other lanes.
