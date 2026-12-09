@@ -900,3 +900,17 @@ Owner, 2026-12-08: "yes. deep analysis into this." (where the picture still lose
 | audit-capture-2026-12-08 | Loss budget, capture stage: what the RAWs carry and what limits it (focus sampling, aperture, lens and converter, sway, drift, exposure and noise). | experiments/audit-2026-12-08/capture.md, experiments/audit-2026-12-08/capture/ | capture agent; DONE (34dce9af6, b55ef8e9b, 6e6f70b7e) |
 | audit-merge-2026-12-08 | Loss budget, merge stage: aligned frames to linear master (placement, resampling, pixel shift, demosaic, fold, depth edges, glints, highlights, restoration). | experiments/audit-2026-12-08/merge.md, experiments/audit-2026-12-08/merge/ | merge agent; DONE (f20a93d3d, 26ece2011, 20606618e, e69e48704; diagnostic branch audit/merge c7de294ab not merged) |
 | audit-finish-2026-12-08 | Loss budget, finish stage: master to display and export (develop, colour, sharpening, display path, encoding) and a defect census at native crops. | experiments/audit-2026-12-08/finish.md, experiments/audit-2026-12-08/finish/ | finish agent; DONE (f6cbc3b48, cfec885c4); root folded the loss budget into the README |
+
+## Fix round of 2026-12-09
+
+Owner, 2026-12-09: "work through fixes to the issues you found, as you proposed." Record: [experiments/fixes-2026-12-09](../../experiments/fixes-2026-12-09/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| fix-review-2026-12-09 | Independent review of the audit budget (phase 1) and of each candidate default (phase 2). | experiments/fixes-2026-12-09/review.md, experiments/fixes-2026-12-09/review/ | review agent; ACTIVE |
+| fix-finish-2026-12-09 | Ground pure black without a key, dither in 8-bit views and exports, HDR gamut blend, Lanczos 3 rims. | experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/finish/ | finish agent; ACTIVE |
+| fix-placement-2026-12-09 | Local correction of adjacent-plane placement residuals before the fold; fold loss, seams, scarab re-measured. | experiments/fixes-2026-12-09/placement.md, experiments/fixes-2026-12-09/placement/ | placement agent; ACTIVE |
+| fix-gather-2026-12-09 | A sharper gather kernel for four-shot assembly than Catmull-Rom. | experiments/fixes-2026-12-09/gather.md, experiments/fixes-2026-12-09/gather/ | gather agent; ACTIVE |
+| fix-edges-2026-12-09 | Restoration at depth edges and restoration noise budget. | experiments/fixes-2026-12-09/edges.md, experiments/fixes-2026-12-09/edges/ | edges agent; ACTIVE |
+| fix-exposure-2026-12-09 | Base exposure for the body with highlight tiers for glints: how it is chosen today, what it gains and risks. | experiments/fixes-2026-12-09/exposure.md, experiments/fixes-2026-12-09/exposure/ | exposure agent; ACTIVE |
+| fix-rig-2026-12-09 | Rig night: warm-up idle law, R1 aperture sweeps on the matte target at closest focus, M1 stack, R2/R3 exposure-time series. | experiments/fixes-2026-12-09/rig.md, experiments/fixes-2026-12-09/rig/ | rig agent; ACTIVE |
