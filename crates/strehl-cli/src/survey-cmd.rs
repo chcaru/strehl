@@ -1099,6 +1099,104 @@ pub struct LadderAdvice {
     pub histogram: LadderHistogram,
 }
 
+/// Fix round 2026-12-09 (exposure lane): the base exposed for the body, not
+/// for its brightest thousandth. The base is lengthened past `accept` (whose
+/// body top sits at [`TARGET`]) while at most [`BODY_FIRST_SHARE`] of the
+/// body reaches the fusion's hand-over, by at most [`BODY_FIRST_MAX_STOPS`];
+/// what the longer base clips is carried by highlight groups on every plane
+/// whose first rung is `accept` itself, so no site is read worse than today.
+/// Advice only: the desktop applies it when the owner chooses it (or turns
+/// on "Body first"), and caps the shutter by the stillness it measured.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct BodyFirst {
+    /// The base shutter (effective seconds) and its code.
+    pub s: f64,
+    pub code: u64,
+    pub code_s: Option<f64>,
+    /// How much more light the body gets than at `accept`, in stops.
+    pub stops: f64,
+    /// Shares of the body's sites (highlights set aside) at or over the
+    /// hand-over, and pinned, at this base.
+    pub body_share: f64,
+    pub body_pinned_share: f64,
+    /// The highlight groups' shutters, longest first: `accept`, then the
+    /// shortest of the highlight pass's (at most three in all).
+    pub rungs: Vec<u64>,
+    /// Highlight groups on every `every`-th plane (1: every plane, so the
+    /// body's carried sites are read at their own focus).
+    pub every: u16,
+    /// Exposure seconds a plane per shot, this way and the suggested way
+    /// (highlight groups every second plane).
+    pub seconds_per_plane: f64,
+    pub suggested_seconds_per_plane: f64,
+}
+
+/// The body-first base may clip this share of the body's sites (at the
+/// fusion's hand-over, so the sites the highlight groups carry). MEASURED on
+/// four stacks (exposure lane): +2 stops over their base reached the ramp at
+/// 0.02-0.6 % of in-focus body sites.
+const BODY_FIRST_SHARE: f64 = 0.01;
+/// At most this many stops over `accept`: time a plane and camera heat.
+const BODY_FIRST_MAX_STOPS: f64 = 2.0;
+/// A longer base must give at least this much (two thirds of a stop).
+const BODY_FIRST_MIN_STOPS: f64 = 0.6;
+
+/// The body-first advice (see [`BodyFirst`]); `None` when no offered
+/// shutter gives the body two thirds of a stop more within the limits.
+/// `body` is the pooled body histogram of the long frames (shares of full
+/// scale at `t_long`), `rungs_after` the suggested highlight shutters
+/// (longest first, may be empty), `suggested_s` the suggested exposure
+/// seconds a plane per shot.
+#[allow(clippy::too_many_arguments)]
+pub fn body_first_advice(
+    body: &[(f64, u64)],
+    pin_share: f64,
+    t_long: f64,
+    accept: (u64, f64),
+    rungs_after: &[u64],
+    offered: &[u64],
+    suggested_s: f64,
+) -> Option<BodyFirst> {
+    let total: u64 = body.iter().map(|p| p.1).sum();
+    let positive = |x: f64| x.is_finite() && x > 0.0;
+    if total == 0 || !positive(t_long) || !positive(accept.1) {
+        return None;
+    }
+    let share_at = |t: f64, level: f64| {
+        let cut = level * t_long / t;
+        body.iter().filter(|p| p.0 >= cut).map(|p| p.1).sum::<u64>() as f64 / total as f64
+    };
+    let (code, s) = offered
+        .iter()
+        .filter_map(|&c| Some((c, code_effective(c)?)))
+        .filter(|&(_, t)| {
+            let stops = (t / accept.1).log2();
+            (BODY_FIRST_MIN_STOPS..=BODY_FIRST_MAX_STOPS + 0.05).contains(&stops)
+                && share_at(t, LADDER_HANDOVER) <= BODY_FIRST_SHARE
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))?;
+    let mut rungs = vec![accept.0];
+    let shorter: Vec<u64> = rungs_after
+        .iter()
+        .copied()
+        .filter(|&c| code_effective(c).is_some_and(|t| t < accept.1 * 0.99))
+        .collect();
+    rungs.extend(shorter.iter().skip(shorter.len().saturating_sub(2)));
+    let seconds_per_plane = s + rungs.iter().filter_map(|&c| code_effective(c)).sum::<f64>();
+    Some(BodyFirst {
+        s,
+        code,
+        code_s: code_seconds(code),
+        stops: (s / accept.1).log2(),
+        body_share: share_at(s, LADDER_HANDOVER),
+        body_pinned_share: share_at(s, pin_share),
+        rungs,
+        every: 1,
+        seconds_per_plane,
+        suggested_seconds_per_plane: suggested_s,
+    })
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct LadderHistogram {
     pub lo_stops: f64,
@@ -1126,6 +1224,10 @@ pub struct AdviceJson {
     /// without highlights or a timed short shutter).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ladder: Option<LadderAdvice>,
+    /// Fix round 2026-12-09: the base exposed for the body (absent when no
+    /// shutter gives it two thirds of a stop more within the limits).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body_first: Option<BodyFirst>,
     /// `"highlight_pass"` when the census top exceeds the body's top by more
     /// than a stop, else `"accept"`.
     pub suggested: String,
@@ -1358,7 +1460,38 @@ pub fn census(
             )
         })
         .flatten();
+    let suggest_pass = top > HIGHLIGHT_OVER_BODY * body_top && census.highlights;
+    let body_first = base_code.and_then(|bc| {
+        let accept = (bc, code_effective(bc)?);
+        let rungs: Vec<u64> = match (&ladder, short_code) {
+            _ if !census.highlights => Vec::new(),
+            (Some(l), _) if !l.codes.is_empty() => l.codes.clone(),
+            (_, Some(c)) => vec![c],
+            _ => Vec::new(),
+        };
+        // Today's suggestion: highlight groups every second plane.
+        let suggested_s = accept.1
+            + if suggest_pass {
+                rungs.iter().filter_map(|&c| code_effective(c)).sum::<f64>() / 2.0
+            } else {
+                0.0
+            };
+        let pooled: Vec<(f64, u64)> = (0..3)
+            .flat_map(|c| as_values(&body_hist[c], black, range, 1.0))
+            .collect();
+        let pin_share = f64::from(white - PIN_MARGIN_DN - black) / f64::from(range);
+        body_first_advice(
+            &pooled,
+            pin_share,
+            t_long,
+            accept,
+            &rungs,
+            offered,
+            suggested_s,
+        )
+    });
     let advice = AdviceJson {
+        body_first,
         ladder,
         highlight_pass: HighlightPass {
             base_s,
@@ -1379,7 +1512,7 @@ pub fn census(
             code_s: base_code_s,
             pinned_sites_per_plane: pinned_per_plane,
         },
-        suggested: if top > HIGHLIGHT_OVER_BODY * body_top && census.highlights {
+        suggested: if suggest_pass {
             "highlight_pass"
         } else {
             "accept"

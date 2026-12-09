@@ -115,6 +115,10 @@ pub(crate) struct PlanInputs<'a> {
     pub test_shot: TestShotView,
     /// Plan Q7: the stillness check's stage and line.
     pub stillness: (&'static str, Option<String>),
+    /// Fix round 2026-12-09: "Body first" is on, and the stillness check's
+    /// longest still exposure (`None` before the check; `Some(None)` when
+    /// even its shortest span blurred).
+    pub body_first: (bool, Option<Option<f64>>),
     /// N1: whether a proof picture is being taken, and its line.
     pub proof_picture: (bool, Option<String>),
     /// Guide frames (N3/N4): their line while taken and after.
@@ -195,6 +199,10 @@ pub(crate) enum PlanIntent {
         /// Survey N13: the ladder's shorter highlight groups' shutters, each
         /// shorter than the one before (empty: one highlight shutter).
         ladder: Vec<u64>,
+        /// Highlight groups on every `every`-th plane (2 as before; 1 for
+        /// "Body first", whose groups carry the body's clipped sites at
+        /// their own focus).
+        every: u16,
     },
     /// Plan S4: mark Start and End at the subject's sharp range.
     UseSubjectBounds(u16, u16),
@@ -217,6 +225,8 @@ pub(crate) enum PlanIntent {
     SetPowerDown(bool),
     /// Guide frames before and after the stack (N3/N4).
     SetGuideFrames(bool),
+    /// Fix round 2026-12-09: the calibration fills the exposure body first.
+    SetBodyFirst(bool),
     /// C1: the camera's warm-up rule before every stack's first plane.
     SetCameraWarmUp(strehl_capture::program::WarmUpRule),
     /// C1, V3: sentinel planes in every stack.
@@ -2087,6 +2097,7 @@ fn advice_rows(
             advice["highlight_pass"]["base_code"].as_u64(),
             advice["highlight_pass"]["short_code"].as_u64(),
             Vec::new(),
+            2u16,
         ),
         (
             "protect",
@@ -2098,6 +2109,7 @@ fn advice_rows(
             advice["protect"]["code"].as_u64(),
             None,
             Vec::new(),
+            2,
         ),
         (
             "accept",
@@ -2112,6 +2124,7 @@ fn advice_rows(
             advice["accept"]["code"].as_u64(),
             None,
             Vec::new(),
+            2,
         ),
     ];
     if laddered {
@@ -2141,20 +2154,25 @@ fn advice_rows(
                 advice["highlight_pass"]["base_code"].as_u64(),
                 Some(ladder[0]),
                 ladder[1..].to_vec(),
+                2,
             ),
         );
     }
     rows.sort_by_key(|r| r.0 != suggested);
+    if advice["body_first"].is_object() || inputs.body_first.0 {
+        rows.push(body_first_row(advice, e, inputs.body_first.1));
+    }
     ui.add_space(4.0);
     style::text(ui, "From the calibration", 12.5, palette.ink2);
     // A ruled list: each choice's button in a column of its own, what it
     // does wrapped beside it (owner, 2026-11-24: the rows were ragged).
     const CHOICE: f32 = 124.0;
-    for (key, name, text, shutter, highlight, rungs) in rows {
+    for (key, name, text, shutter, highlight, rungs, every) in rows {
         let held = inputs.s.host.plan.as_ref().and_then(|p| p.highlight);
         let current = e.shutter == shutter
             && held.map(|h| h.shutter) == highlight
-            && held.map_or(Vec::new(), |h| h.shutters().skip(1).collect::<Vec<_>>()) == rungs;
+            && held.map_or(Vec::new(), |h| h.shutters().skip(1).collect::<Vec<_>>()) == rungs
+            && (key != "body_first" || held.map(|h| h.every) == Some(every));
         ui.add_space(4.0);
         ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
@@ -2188,6 +2206,7 @@ fn advice_rows(
                     shutter,
                     highlight,
                     ladder: rungs.clone(),
+                    every,
                 });
             }
             let text = match (current, key == suggested) {
@@ -2203,6 +2222,90 @@ fn advice_rows(
                 }
             });
         });
+    }
+    // Fix round 2026-12-09: the automatic path; the row above is by hand.
+    ui.add_space(4.0);
+    let on = inputs.body_first.0;
+    if style::option(
+        ui,
+        on,
+        "Body first when a calibration fills the exposure",
+        Some("held by the stillness check"),
+        editable,
+        palette,
+    ) {
+        out.push(PlanIntent::SetBodyFirst(!on));
+    }
+}
+
+/// One advice row's key, name, words, base, first highlight shutter, the
+/// shorter ones and how often the groups are taken.
+type AdviceRow = (
+    &'static str,
+    &'static str,
+    String,
+    Option<u64>,
+    Option<u64>,
+    Vec<u64>,
+    u16,
+);
+
+/// Fix round 2026-12-09: the "Body first" row (by hand), held by the
+/// stillness check; without room it says why and offers nothing.
+fn body_first_row(
+    advice: &serde_json::Value,
+    e: &crate::capture_client::host::Exposure,
+    longest: Option<Option<f64>>,
+) -> AdviceRow {
+    let b = &advice["body_first"];
+    match super::measure::body_first_choice(advice, &e.shutter_options, longest) {
+        Ok(c) => {
+            let mut groups = vec![style::shutter_label(c.highlight)];
+            groups.extend(c.ladder.iter().map(|&x| style::shutter_label(x)));
+            let per = |k: &str| b[k].as_f64().unwrap_or(0.0);
+            let mut text = format!(
+                "{}, groups at {} on every plane: {:+.1} stops on the body; the {:.1} % it \
+                 clips is read from the {} group, as now. {:.2} s a plane a shot, against {:.2} s.",
+                style::shutter_label(c.shutter),
+                groups.join(" and "),
+                c.stops,
+                100.0 * per("body_share"),
+                style::shutter_label(c.highlight),
+                per("seconds_per_plane"),
+                per("suggested_seconds_per_plane"),
+            );
+            if c.stops + 0.05 < c.wanted_stops {
+                text.push_str(&format!(
+                    " Held by the stillness check to {:+.1} of {:+.1} stops; more light would \
+                     give the rest.",
+                    c.stops, c.wanted_stops
+                ));
+            }
+            if c.unchecked {
+                text.push_str(
+                    " Check stillness first: at closest focus a 1 s group kept half the finest \
+                     detail of a 1/4 s one.",
+                );
+            }
+            (
+                "body_first",
+                "Body first",
+                text,
+                Some(c.shutter),
+                Some(c.highlight),
+                c.ladder,
+                c.every,
+            )
+        }
+        Err(why) => (
+            "body_first",
+            "Body first",
+            format!("Not offered: {why}."),
+            None,
+            None,
+            Vec::new(),
+            1,
+        ),
     }
 }
 

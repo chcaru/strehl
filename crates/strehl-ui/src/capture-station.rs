@@ -1426,6 +1426,7 @@ impl CaptureWorkspace {
                     },
                     subject_depth: self.auto_subject.depth_range(),
                     stillness: (self.stillness.stage(), self.stillness.line(Instant::now())),
+                    body_first: (self.body_first_on, self.stillness.longest()),
                     proof_picture: (self.proof_picture.running(), self.proof_picture.line()),
                     guide_frames: self.guide_frames.line(),
                     switches: Switches {
@@ -1708,6 +1709,7 @@ impl CaptureWorkspace {
                 shutter,
                 highlight,
                 ladder,
+                every,
             } => {
                 // The exposure now, its highlight plan once the camera has it.
                 let iso = s.host.exposure.as_ref().and_then(|e| e.iso).unwrap_or(100);
@@ -1723,7 +1725,13 @@ impl CaptureWorkspace {
                     self.pending_highlight = Some(highlight.map(|short| {
                         let h = strehl_capture::model::Highlight {
                             react,
-                            ..strehl_capture::model::Highlight::single(short, 2, 1, u32::MAX, shots)
+                            ..strehl_capture::model::Highlight::single(
+                                short,
+                                every.max(1),
+                                1,
+                                u32::MAX,
+                                shots,
+                            )
                         };
                         with_ladder(h, &rungs)
                     }));
@@ -1874,7 +1882,8 @@ impl CaptureWorkspace {
                         aperture: true,
                     };
                     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-                    let (intents, _, _) = super::measure::fill(&survey, only, marks);
+                    let body = self.body_first_fill(s);
+                    let (intents, _, _) = super::measure::fill_with(&survey, only, marks, body);
                     // V5: bounds measured at another aperture, moved to
                     // where those planes are in focus now.
                     let units = self.calibration_focus_offset(s);
@@ -1975,6 +1984,7 @@ impl CaptureWorkspace {
                 }
             }
             PlanIntent::SetGuideFrames(on) => self.guide_frames_on = on,
+            PlanIntent::SetBodyFirst(on) => self.body_first_on = on,
             PlanIntent::SetCameraWarmUp(rule) => {
                 if s.host.capabilities.camera_warm_up {
                     self.command(s, Command::CameraWarmUp { rule })

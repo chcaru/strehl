@@ -447,3 +447,95 @@ fn step_over_tiles() {
     assert_eq!(flat.tiles, 0);
     assert_eq!(flat.width, None);
 }
+
+// ------------------------------------------------- body first (2026-12-09)
+
+const OFFERED_BF: [u64; 7] = [
+    0x1003c, 0x10010, 0x10008, 0x10004, 0x10002, 655_370, 1_310_730,
+];
+
+/// A dark body with a bright thousandth: the base goes the full two stops
+/// over `accept`, the highlight groups start at `accept` on every plane, and
+/// keep the shortest of the suggested shutters behind it.
+#[test]
+fn body_first_gives_a_dark_body_two_stops() {
+    // Long frame 1/4 s: 99.5 % of the body at 0.05, 0.5 % at 0.4.
+    let body = [(0.05, 995u64), (0.4, 5)];
+    let accept = (0x10008u64, 0.125);
+    let rungs = [0x10010u64, 0x1003c];
+    let b = body_first_advice(&body, 0.999, 0.25, accept, &rungs, &OFFERED_BF, 0.125).unwrap();
+    assert_eq!(b.code, 0x10002, "{b:?}");
+    assert!((b.stops - 2.0).abs() < 1e-9);
+    assert_eq!(b.rungs, [0x10008, 0x10010, 0x1003c]);
+    assert_eq!(b.every, 1);
+    // 0.4 at 1/4 s reads 0.8 at 1/2 s: over the hand-over, under the pin.
+    assert!((b.body_share - 0.005).abs() < 1e-12);
+    assert_eq!(b.body_pinned_share, 0.0);
+    let want = 0.5 + 0.125 + 1.0 / 16.0 + 1.0 / 64.0;
+    assert!(
+        (b.seconds_per_plane - want).abs() < 1e-9,
+        "{}",
+        b.seconds_per_plane
+    );
+}
+
+/// The share of the body the longer base hands to the highlight groups
+/// holds it back: two percent of the body would reach the hand-over at 1 s,
+/// so the base stops at 1/2 s.
+#[test]
+fn body_first_stops_where_too_much_of_the_body_would_clip() {
+    let body = [(0.05, 98u64), (0.3, 2)];
+    let accept = (0x10004u64, 0.25);
+    let b = body_first_advice(&body, 0.999, 0.25, accept, &[], &OFFERED_BF, 0.25).unwrap();
+    assert_eq!(b.code, 0x10002, "{b:?}");
+    assert!((b.stops - 1.0).abs() < 1e-9);
+    assert_eq!(b.rungs, [0x10004]);
+    // A body already at its limit gets nothing.
+    let full = [(0.5, 100u64)];
+    assert_eq!(
+        body_first_advice(&full, 0.999, 0.25, accept, &[], &OFFERED_BF, 0.25),
+        None
+    );
+    // No body, or no timed accept: nothing.
+    assert_eq!(
+        body_first_advice(&[], 0.999, 0.25, accept, &[], &OFFERED_BF, 0.25),
+        None
+    );
+    assert_eq!(
+        body_first_advice(&body, 0.999, 0.25, (0, 0.0), &[], &OFFERED_BF, 0.25),
+        None
+    );
+}
+
+/// The rungs are at most three, `accept` first, each shorter than the one
+/// before; a suggested shutter as long as `accept` is dropped.
+#[test]
+fn body_first_rungs_are_accept_then_the_shortest() {
+    let body = [(0.01, 1000u64)];
+    let accept = (0x10008u64, 0.125);
+    let rungs = [0x10008u64, 0x10010, 0x1003c, 0x100fa];
+    let b = body_first_advice(&body, 0.999, 0.25, accept, &rungs, &OFFERED_BF, 0.2).unwrap();
+    assert_eq!(b.rungs, [0x10008, 0x1003c, 0x100fa]);
+    assert!(
+        b.rungs
+            .windows(2)
+            .all(|w| code_effective(w[1]).unwrap() < code_effective(w[0]).unwrap())
+    );
+    assert!((b.suggested_seconds_per_plane - 0.2).abs() < 1e-12);
+}
+
+/// The census carries the advice: the synthetic body (0.10-0.30 of the long
+/// full scale, nearly uniform) has no thin bright tail, so a longer base
+/// would hand far more than a percent of it to the highlight groups.
+#[test]
+fn census_offers_body_first_only_with_room() {
+    let glints = [(40, 40), (41, 40), (100, 120)];
+    let ratio = 0.0625;
+    let (long, short) = frames(ratio, &glints, 3.0);
+    let p = pair(25_000, &long, &short, ratio);
+    let offered = [
+        0x10004u64, 393_226, 851_978, 655_370, 0x10028, 0x1001e, 0x1003c, 0x100fa,
+    ];
+    let r = census(&[p], (BLACK, WHITE), LONG, &offered).unwrap();
+    assert_eq!(r.advice.body_first, None, "{:?}", r.advice.body_first);
+}

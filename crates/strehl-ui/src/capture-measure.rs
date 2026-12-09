@@ -706,13 +706,125 @@ pub(crate) fn calibrated(survey: &Value, marks: Option<(u16, u16)>) -> Calibrate
     }
 }
 
+/// Fix round 2026-12-09 (exposure lane): "Body first", the calibration's
+/// base exposed for the body (`advice.body_first`, `strehl survey`) with
+/// highlight groups on every plane whose first is the usual base. The sway
+/// inside a longer exposure is what limits it at high magnification (a 1 s
+/// group kept 0.53 of the finest band against 1/4 s at closest focus,
+/// audit 2026-12-08), so the base is held to the stillness check's longest
+/// still exposure.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct BodyChoice {
+    pub shutter: u64,
+    /// The highlight groups: the first, then the shorter ones.
+    pub highlight: u64,
+    pub ladder: Vec<u64>,
+    pub every: u16,
+    /// Stops more light on the body than the usual base, after any hold.
+    pub stops: f64,
+    /// The survey's stops, before the stillness hold.
+    pub wanted_stops: f64,
+    /// The stillness check has not run: nothing holds the base yet.
+    pub unchecked: bool,
+}
+
+/// A longer base must give the body this much more light (two thirds of a
+/// stop; `strehl survey`'s `BODY_FIRST_MIN_STOPS`).
+const BODY_FIRST_MIN_STOPS: f64 = 0.6;
+
+/// The body-first choice from a survey's `advice`, held by the stillness
+/// check: `longest` is `None` before the check, `Some(None)` when even its
+/// shortest span blurred, else the longest exposure it found still.
+/// `offered` are the camera's shutters. `Err` says why there is none.
+pub(crate) fn body_first_choice(
+    advice: &Value,
+    offered: &[u64],
+    longest: Option<Option<f64>>,
+) -> Result<BodyChoice, String> {
+    use strehl_capture::timing::shutter_seconds;
+    let b = &advice["body_first"];
+    let (Some(code), Some(rungs)) = (b["code"].as_u64(), b["rungs"].as_array()) else {
+        return Err(
+            "the calibration found no room: a longer base would clip too much of the body".into(),
+        );
+    };
+    let rungs: Vec<u64> = rungs.iter().filter_map(Value::as_u64).collect();
+    let (Some(&first), Some(base_s), Some(accept_s)) = (
+        rungs.first(),
+        shutter_seconds(code),
+        rungs.first().and_then(|&c| shutter_seconds(c)),
+    ) else {
+        return Err("the calibration's body-first advice is incomplete".into());
+    };
+    let every = b["every"].as_u64().map_or(1, |e| e.clamp(1, 16) as u16);
+    let wanted_stops = (base_s / accept_s).log2();
+    let choice = |shutter: u64, secs: f64, unchecked: bool| BodyChoice {
+        shutter,
+        highlight: first,
+        ladder: rungs[1..].to_vec(),
+        every,
+        stops: (secs / accept_s).log2(),
+        wanted_stops,
+        unchecked,
+    };
+    match longest {
+        None => Ok(choice(code, base_s, true)),
+        Some(None) => Err("the stillness check found even its shortest span blurred".into()),
+        Some(Some(t)) if base_s <= t * 1.01 => Ok(choice(code, base_s, false)),
+        Some(Some(t)) => offered
+            .iter()
+            .filter_map(|&c| Some((c, shutter_seconds(c)?)))
+            .filter(|&(_, x)| x <= t * 1.01 && (x / accept_s).log2() >= BODY_FIRST_MIN_STOPS)
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(c, x)| choice(c, x, false))
+            .ok_or_else(|| {
+                format!(
+                    "the stillness check holds the base at {}: more light, not time, would give \
+                     the body its {wanted_stops:.1} stops",
+                    super::style::shutter_label(longest_code(offered, t).unwrap_or(first))
+                )
+            }),
+    }
+}
+
+/// The longest offered shutter not longer than `t` seconds.
+fn longest_code(offered: &[u64], t: f64) -> Option<u64> {
+    offered
+        .iter()
+        .filter_map(|&c| Some((c, strehl_capture::timing::shutter_seconds(c)?)))
+        .filter(|&(_, x)| x <= t * 1.01)
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(c, _)| c)
+}
+
+/// The owner turned "Body first" on: the camera's shutters and the
+/// stillness check's longest still exposure (see [`body_first_choice`]).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct BodyFirstFill {
+    pub offered: Vec<u64>,
+    pub longest: Option<Option<f64>>,
+}
+
 /// What a finished pass sets, value by value: the plan intents to apply for
 /// those not held, and the readout's words for both. `marks` are the host's
-/// (see [`measured_bounds`]).
+/// (see [`measured_bounds`]). The product calls [`fill_with`].
+#[cfg(test)]
 pub(crate) fn fill(
     survey: &Value,
     held: Held,
     marks: Option<(u16, u16)>,
+) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
+    fill_with(survey, held, marks, None)
+}
+
+/// The pass's fill (`fill` in tests), with "Body first" on when `body` is given: the exposure is the
+/// body-first choice once the stillness check has held it; before the
+/// check, or without room, the usual advice, and the words say why.
+pub(crate) fn fill_with(
+    survey: &Value,
+    held: Held,
+    marks: Option<(u16, u16)>,
+    body: Option<BodyFirstFill>,
 ) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
     use super::plan::PlanIntent;
     let (mut intents, mut set, mut kept) = (Vec::new(), Vec::new(), Vec::new());
@@ -763,7 +875,46 @@ pub(crate) fn fill(
             .map(|c| (c, None, Vec::new(), "the exposure")),
         _ => None,
     };
-    if let Some((shutter, highlight, ladder, words)) = choice {
+    let mut choice = choice.map(|(shutter, highlight, ladder, words)| {
+        (shutter, highlight, ladder, 2u16, words.to_string())
+    });
+    let mut note = None;
+    if let Some(b) = body.filter(|_| !held.exposure) {
+        let mut used = false;
+        match body_first_choice(advice, &b.offered, b.longest) {
+            Ok(c) if !c.unchecked => {
+                choice = Some((
+                    c.shutter,
+                    Some(c.highlight),
+                    c.ladder,
+                    c.every,
+                    format!("the exposure for the body, {:+.1} stops", c.stops),
+                ));
+                used = true;
+            }
+            Ok(_) => note = Some("not body first: check stillness first".to_string()),
+            Err(why) => note = Some(format!("not body first: {why}")),
+        }
+        // The usual advice is held by the stillness check too: the survey
+        // places the body's top without regard to sway (a 1/4 s weevil at
+        // closest focus would be advised about 3 s).
+        if let (false, Some(Some(t)), Some(c)) = (used, b.longest, choice.as_mut()) {
+            let secs = strehl_capture::timing::shutter_seconds(c.0);
+            if let (Some(x), Some(held_code)) = (secs, longest_code(&b.offered, t))
+                && x > t * 1.01
+            {
+                let held_s = strehl_capture::timing::shutter_seconds(held_code).unwrap_or(x);
+                c.0 = held_code;
+                c.4 = format!(
+                    "{}, held to {} by the stillness check ({:.1} stops of light short)",
+                    c.4,
+                    super::style::shutter_label(held_code),
+                    (x / held_s).log2()
+                );
+            }
+        }
+    }
+    if let Some((shutter, highlight, ladder, every, words)) = choice {
         if held.exposure {
             kept.push("the exposure".to_string());
         } else {
@@ -771,10 +922,12 @@ pub(crate) fn fill(
                 shutter,
                 highlight,
                 ladder,
+                every,
             });
-            set.push(words.to_string());
+            set.push(words);
         }
     }
+    set.extend(note);
     (intents, set, kept)
 }
 
@@ -1422,6 +1575,114 @@ mod tests {
         );
     }
 
+    /// A survey with body-first advice: base 1/2 s over `accept` 1/8 s,
+    /// groups at 1/8 then 1/60 on every plane.
+    fn body_survey() -> Value {
+        json!({"advice":{"suggested":"highlight_pass",
+            "highlight_pass":{"base_code":code(1, 8),"short_code":code(1, 60)},
+            "body_first":{"code":code(1, 2),"rungs":[code(1, 8), code(1, 60)],"every":1,
+                "body_share":0.004,"seconds_per_plane":0.64,"suggested_seconds_per_plane":0.13}}})
+    }
+
+    /// Fix round 2026-12-09: body first is held by the stillness check, never
+    /// past what it found still, and offers nothing where it would give the
+    /// body under two thirds of a stop.
+    #[test]
+    fn body_first_is_held_by_the_stillness_check() {
+        let survey = body_survey();
+        let advice = &survey["advice"];
+        let o = options();
+        // Before the check: the survey's base, marked unchecked.
+        let c = body_first_choice(advice, &o, None).unwrap();
+        assert_eq!(c.shutter, code(1, 2));
+        assert_eq!(
+            (c.highlight, c.ladder.clone(), c.every),
+            (code(1, 8), vec![code(1, 60)], 1)
+        );
+        assert!(c.unchecked && (c.stops - 2.0).abs() < 1e-9);
+        // Still for a second: the full two stops.
+        let c = body_first_choice(advice, &o, Some(Some(1.0))).unwrap();
+        assert_eq!(c.shutter, code(1, 2));
+        assert!(!c.unchecked);
+        // Still for 0.3 s: 1/4 s, one stop, and the two it wanted said.
+        let c = body_first_choice(advice, &o, Some(Some(0.3))).unwrap();
+        assert_eq!(c.shutter, code(1, 4));
+        assert!((c.stops - 1.0).abs() < 1e-9 && (c.wanted_stops - 2.0).abs() < 1e-9);
+        // Still only for 0.15 s: no longer base gives two thirds of a stop.
+        let e = body_first_choice(advice, &o, Some(Some(0.15))).unwrap_err();
+        assert!(e.contains("more light"), "{e}");
+        assert!(body_first_choice(advice, &o, Some(None)).is_err());
+        // No advice: nothing.
+        assert!(body_first_choice(&json!({}), &o, None).is_err());
+    }
+
+    /// With "Body first" on, a calibration fills the body-first exposure once
+    /// the stillness check has run; before it, or with the exposure held,
+    /// the usual advice (or nothing) and the words say why.
+    #[test]
+    fn body_first_fills_only_after_the_stillness_check() {
+        use super::super::plan::PlanIntent;
+        let survey = body_survey();
+        let on = |longest| {
+            Some(BodyFirstFill {
+                offered: options(),
+                longest,
+            })
+        };
+        let (intents, set, _) = fill_with(&survey, Held::default(), None, on(Some(Some(1.0))));
+        assert_eq!(
+            intents,
+            [PlanIntent::UseAdvice {
+                shutter: code(1, 2),
+                highlight: Some(code(1, 8)),
+                ladder: vec![code(1, 60)],
+                every: 1,
+            }]
+        );
+        assert_eq!(set, ["the exposure for the body, +2.0 stops"]);
+        let (intents, set, _) = fill_with(&survey, Held::default(), None, on(None));
+        assert_eq!(
+            intents,
+            [PlanIntent::UseAdvice {
+                shutter: code(1, 8),
+                highlight: Some(code(1, 60)),
+                ladder: Vec::new(),
+                every: 2,
+            }]
+        );
+        assert_eq!(set[1], "not body first: check stillness first");
+        // No room for body first, still for 0.3 s: the usual base (1 s) is
+        // held to 1/4 s, the highlight groups as advised.
+        let usual = json!({"advice":{"suggested":"highlight_pass",
+            "highlight_pass":{"base_code":code(1, 1),"short_code":code(1, 60)}}});
+        let (intents, set, _) = fill_with(&usual, Held::default(), None, on(Some(Some(0.3))));
+        assert_eq!(
+            intents,
+            [PlanIntent::UseAdvice {
+                shutter: code(1, 4),
+                highlight: Some(code(1, 60)),
+                ladder: Vec::new(),
+                every: 2,
+            }]
+        );
+        assert!(
+            set[0].contains("held to 1/4") && set[0].contains("2.0 stops"),
+            "{set:?}"
+        );
+        // Off is the usual fill exactly.
+        assert_eq!(
+            fill_with(&survey, Held::default(), None, None),
+            fill(&survey, Held::default(), None)
+        );
+        let held = Held {
+            exposure: true,
+            ..Held::default()
+        };
+        let (intents, set, kept) = fill_with(&survey, held, None, on(Some(Some(1.0))));
+        assert!(intents.is_empty() && set.is_empty());
+        assert_eq!(kept, ["the exposure"]);
+    }
+
     #[test]
     fn a_pass_fills_only_what_the_owner_has_not_set() {
         use super::super::plan::PlanIntent;
@@ -1438,6 +1699,7 @@ mod tests {
                 shutter: 851978,
                 highlight: Some(65636),
                 ladder: Vec::new(),
+                every: 2,
             }
         );
         assert_eq!(set.len(), 3);
@@ -1453,6 +1715,7 @@ mod tests {
                 shutter: 851978,
                 highlight: Some(65544),
                 ladder: vec![65636],
+                every: 2,
             }]
         );
         assert_eq!(set, ["the exposure with an exposure ladder"]);

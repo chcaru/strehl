@@ -141,6 +141,9 @@ pub(crate) struct CaptureWorkspace {
     /// Guide frames before and after the stack (N3/N4): the owner's choice
     /// for the next Start (off for each new desktop), and their stages.
     pub(crate) guide_frames_on: bool,
+    /// Fix round 2026-12-09: a calibration fills the exposure body first
+    /// (off by default; the owner's choice for the session).
+    pub(crate) body_first_on: bool,
     pub(crate) guide_frames: guide_frames::GuideFrames,
     /// The ISO and shutter codes the test shot was taken at, for the
     /// exposure guidance.
@@ -288,6 +291,7 @@ impl CaptureWorkspace {
             test_shot: test_shot::TestShot::Idle,
             proof_picture: proof_picture::ProofPicture::Idle,
             guide_frames_on: false,
+            body_first_on: false,
             guide_frames: guide_frames::GuideFrames::Idle,
             test_shot_exposure: None,
             test_shot_f_number: None,
@@ -652,6 +656,19 @@ impl CaptureWorkspace {
             ));
         }
         v
+    }
+    /// Fix round 2026-12-09: what "Body first" needs from the camera and
+    /// the stillness check when a calibration fills; `None` while it is off.
+    pub(crate) fn body_first_fill(&self, s: &Snapshot) -> Option<measure::BodyFirstFill> {
+        self.body_first_on.then(|| measure::BodyFirstFill {
+            offered: s
+                .host
+                .exposure
+                .as_ref()
+                .map(|e| e.shutter_options.clone())
+                .unwrap_or_default(),
+            longest: self.stillness.longest(),
+        })
     }
     /// V5: lens units from the calibration's aperture to the camera's now
     /// (0 when the same, off or unknown).
@@ -1844,7 +1861,9 @@ impl CaptureWorkspace {
                     self.pass.aperture_left = f_now;
                     if let Some(survey) = &self.pass.facts.survey {
                         let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-                        let (intents, mut set, mut kept) = measure::fill(survey, self.held, marks);
+                        let body = self.body_first_fill(s);
+                        let (intents, mut set, mut kept) =
+                            measure::fill_with(survey, self.held, marks, body);
                         self.fill_queue.extend(intents);
                         // The aperture the pass left, said with the rest.
                         if self.held.aperture {

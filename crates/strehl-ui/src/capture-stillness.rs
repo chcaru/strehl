@@ -529,6 +529,15 @@ impl StillnessCheck {
             Self::Failed(_) => "failed",
         }
     }
+    /// Fix round 2026-12-09: the longest exposure the check found still
+    /// (`None` before it is done; `Some(None)` when even its shortest span
+    /// blurred), which holds "Body first"'s base.
+    pub fn longest(&self) -> Option<Option<f64>> {
+        match self {
+            Self::Done(s) => Some(s.longest_seconds),
+            _ => None,
+        }
+    }
     /// The plan's line.
     pub fn line(&self, now: std::time::Instant) -> Option<String> {
         match self {

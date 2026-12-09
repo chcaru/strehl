@@ -233,7 +233,10 @@ pub(crate) fn survey_result() -> Value {
         "survey":{"advice":{"suggested":"highlight_pass",
             "highlight_pass":{"base_code":1310730,"short_code":65561},
             "protect":{"code":65561},
-            "accept":{"code":1310730,"pinned_sites_per_plane":9341.7}},
+            "accept":{"code":1310730,"pinned_sites_per_plane":9341.7},
+            "body_first":{"code":2_097_162,"s":3.17,"stops":0.67,"rungs":[1310730,65561],
+                "every":1,"body_share":0.006,"body_pinned_share":0.001,
+                "seconds_per_plane":5.21,"suggested_seconds_per_plane":2.02}},
             "census":{"top":2.55}}})
 }
 

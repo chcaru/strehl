@@ -62,6 +62,7 @@ fn inputs<'a>(s: &'a Snapshot, blockers: &'a [Blocker]) -> PlanInputs<'a> {
             ..Default::default()
         },
         stillness: ("idle", None),
+        body_first: (false, None),
         proof_picture: (false, None),
         guide_frames: None,
         subject_depth: None,
@@ -1003,6 +1004,7 @@ fn the_calibrations_advice_is_offered_three_ways() {
             shutter: 65546,
             highlight: Some(65661),
             ladder: Vec::new(),
+            every: 2,
         }),
         "{intents:?}"
     );
@@ -1011,6 +1013,7 @@ fn the_calibrations_advice_is_offered_three_ways() {
         shutter: 65661,
         highlight: None,
         ladder: Vec::new(),
+        every: 2,
     }));
     // Survey N15: a ladder is offered (suggested in the highlight pass's
     // place) only by a host that takes it, and asks for its shutters.
@@ -1042,6 +1045,7 @@ fn the_calibrations_advice_is_offered_three_ways() {
             shutter: 65546,
             highlight: Some(65576),
             ladder: vec![65661],
+            every: 2,
         }),
         "{intents:?}"
     );
