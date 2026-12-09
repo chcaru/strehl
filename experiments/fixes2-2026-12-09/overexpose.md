@@ -1,0 +1,83 @@
+# Fix round 2: Pi deploy and an overexposed second capture (2026-12-09 afternoon)
+
+**Status:** done, author-run; no independent review. Owner, 14:10: "yes, please update the Pi now.
+work on the not done yet. can you over expose the current subject?"
+
+## 1. Pi deploy (VERIFIED)
+
+Source `git archive badd93649` (crates, tools, third-party, the workspace files), cross-built in WSL
+as root (aarch64-unknown-linux-gnu, private target dir; exit 0, **Compiling strehl-capture**, readelf
+ELF64 AArch64). The outline lane's `cargo test --locked -p strehl-capture` on main passed
+([outline.md](outline.md)). Installed with [pi-deploy/deploy.py](pi-deploy/deploy.py) at 14:15:
+
+| Binary | sha256 installed |
+| --- | --- |
+| `strehl-capture-headless` | `26ec5d13c81ab12df8f03ae5365d4352216129d2454bb6908bc40be81887ce19` |
+| `strehl-sony-ptp` | `adfa3d529ab92e69a7107149e9000762fc4f38de1bc8a1b91c5c0d4da2d8e898` (unchanged) |
+
+Backup `/root/strehl-before-night-capture-1796854532`. The controller state as found (14:14,
+[pi-deploy/found.json](pi-deploy/found.json)) was put back: error correction at once
+(`restore.py ec`), the rest with the camera on after the capture (`overexpose/night.py restore`, then
+`safe`). `restore.py check` after the camera was off: every row OK (step 8, highlight groups, subject
+outline, box, error correction on with 2 retakes, managed power on, marks unset). Camera and lamp off
+(read from the plugs, 14:35:47). The heater was not touched.
+
+## 2. Desktop: the host's `subject_left_out` event (VERIFIED)
+
+`68e3b4919`: the Stack station's capture events list "The subject outline (drawn at focus N) belongs
+to another framing and was left out; the stack finds the subject itself" as a note. Test
+`a_left_out_outline_is_noted_once` (`cargo test --locked -p strehl-ui run_events`: 6 passed,
+**Compiling strehl-ui**); clippy `-D warnings` exit 0; fmt clean. Installed as
+`desktop-ea130a7a71713bb2` (receiver restarted from the install, listening on 8789); backup
+`Strehl-backup-20261209-pre-runevents` (the oldest backup, pre-ground-ui, deleted).
+
+## 3. The overexposed capture (MEASURED)
+
+The subject on the stage was still the PLA print and razor blade (E1's), so this is a second exposure
+condition, not a second subject. Scripts: [overexpose/](overexpose/) (the rig lane's `night.py`,
+`rigx.py` with scratch `C:\strehl-scratch\sw\rig2`, an `e2` op that takes the base code; the
+highlights lane's `render.py`, `summarise.py`, `make_arm_a.py` with this capture's codes).
+
+- Meter (one test RAW at 62740, 0.4 s ISO 800 f/8; deleted): green p50 0.06, p99 0.48, p99.9 0.97 of
+  the clip; at x4, 4.2 % of green photosites over the clip.
+- **Capture** `D:\StrehlCaptures\stack-1796854665711-8919` (kept, 15 GB): f/8 ISO 800, 62630..62855
+  step 15, 16 planes, four-shot; per plane a 1.6 s base, then 0.4 s and 1/40 s groups (48 groups,
+  192 RAWs). The host waited 10.4 min for warm-up first (0.94 -> 0.2 px/min, rule of 2026-12-07);
+  the stack itself took 5 min. Error correction switched itself off at the first group, "no check from
+  the PC within 15 s", as in M1 and E1: the checks come from a desktop Capture window and none was
+  open (ARGUED from `strehl-capture/src/worker.rs` and `receiver.rs`).
+- **Arm A** is an isolated copy with the 0.4 s group as base and 1/40 s its tier (`make_arm_a.py`).
+- **Renders:** the installed CLI (desktop-39abbbac2b1bdffb, which carries `STREHL_RESTORE_CLIP=step`),
+  the desktop's settings, `--master`, about 35 s each. No timings taken.
+
+| arm | master sha256 | fusion | tiles near clipping | restoration | tone (linear) |
+| --- | --- | --- | --- | --- | --- |
+| B, 1.6 s base, `step` (default) | `6497e5a6...` | 11 planes fused, **5 refused** | 200/200 | **NOT applied** | black 0.0164, white 4.649 |
+| B, `STREHL_RESTORE_CLIP=base` | `6497e5a6...` (same bytes) | same | 200/200 | not applied | same |
+| A, 0.4 s base, `step` | `6ce54aa8...` | all fused | 127/200 | applied: G MTF at 0.3 cy/px 0.12 -> 0.39 (target 0.42) | black 0.00385, white 1.277 |
+| A, `base` | `6ce54aa8...` (same bytes) | same | 127/200 | same | same |
+
+Summaries: [overexpose/results/summaries.txt](overexpose/results/summaries.txt).
+
+**Why the fix did not fire (VERIFIED by reading).** Planes 1, 4, 6, 7 and 8 failed the hand-over gate:
+the 1.6 s base and the 0.4 s group read 1.032-1.039 (planes 1, 4, 6, 8) and 0.931 (plane 7) after the
+measured ratio (limit 1 +- 0.03), so those planes are the base exposure alone. `fused_ceilings()`
+(`highlight-fusion.rs` `ceilings_of`) returns only the base's ceiling when **any** plane was refused,
+so `step` has nothing to step to and every tile is near clipping at the base's range. E1 (0.4 s base,
+ISO 3200) had no refused plane (hand-over 0.985-1.000), so the fix fired there.
+
+**What it means.**
+- Tone holds: B's white is 4.65 against A's x 4 = 5.11 (0.14 stop lower); the tone fix of the
+  morning is not needed for this.
+- Raising the base exposure is still not safe to ship: at a 1.6 s base on this rig a third of the
+  planes disagree with their 0.4 s group by 3-7 %, and then the overexposed stack loses restoration
+  entirely (A's G transfer at 0.3 cy/px 0.39 restored against B's 0.12 unrestored; B's system MTF not
+  measured since no tile was usable).
+- Why 1.6 s and 0.4 s disagree is not known (UNVERIFIED: sway beyond the 1 s measured by R2, lamp
+  drift, sensor response near the clip).
+- Two candidate fixes, neither built: (1) test each plane's tiles at that plane's own ceiling, so one
+  refused plane does not block the rest; (2) find why long bases fail the gate (a sway or flicker
+  check at 1.6 s against 0.4 s, single shots, same plane).
+
+Scratch: the arm A copy and render outputs deleted after the summaries were taken; the capture kept
+on D: for the next step.

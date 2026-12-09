@@ -1,0 +1,124 @@
+== b-step-r
+  master 6497e5a63e6ce4b6b8aecbb09d62de492e3fef9b868029abd72f2c5189db955f | result 3042b665c9d8fd87b7810752950031ed178a4fbeba6a03a0571ccb7b860c157a
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over median 0.9747 (planes 0.9747-0.9747)
+   ratio 4.019-4.019
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   reference tiles : 200 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+   tone            : black 0.01642, white 4.64851 (linear), contrast 0.55
+   hand-over median 1.0008 (planes 0.9747-1.0290)
+   ratio 3.961-4.058
+   wall 37.7 s exit 0
+== b-base-r
+  master 6497e5a63e6ce4b6b8aecbb09d62de492e3fef9b868029abd72f2c5189db955f | result 3042b665c9d8fd87b7810752950031ed178a4fbeba6a03a0571ccb7b860c157a
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over median 0.9747 (planes 0.9747-0.9747)
+   ratio 4.019-4.019
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   reference tiles : 200 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+   tone            : black 0.01642, white 4.64851 (linear), contrast 0.55
+   hand-over median 1.0008 (planes 0.9747-1.0290)
+   ratio 3.961-4.058
+   wall 35.3 s exit 0
+== a-step-r
+  master 6ce54aa8b45b94b08b03161f81c222306ea79187ed5a44e1967f9c3d06364f84 | result 5e6431723f6cb51c32854d54bf63414afc57a8a1cf44b0647919765526311984
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over median 0.9846 (planes 0.9846-0.9846)
+   ratio 16.215-16.215
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   reference tiles : 127 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.36->0.67', '0.68'), ('0.12->0.39', '0.42'), ('0.00->0.00', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone            : black 0.00385, white 1.27681 (linear), contrast 0.55
+   hand-over median 1.0140 (planes 0.9781-1.0272)
+   ratio 16.027-16.336
+   wall 35.6 s exit 0
+== a-base-r
+  master 6ce54aa8b45b94b08b03161f81c222306ea79187ed5a44e1967f9c3d06364f84 | result 5e6431723f6cb51c32854d54bf63414afc57a8a1cf44b0647919765526311984
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over median 0.9846 (planes 0.9846-0.9846)
+   ratio 16.215-16.215
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   hand-over ?
+   ratio ?
+   reference tiles : 127 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.36->0.67', '0.68'), ('0.12->0.39', '0.42'), ('0.00->0.00', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone            : black 0.00385, white 1.27681 (linear), contrast 0.55
+   hand-over median 1.0140 (planes 0.9781-1.0272)
+   ratio 16.027-16.336
+   wall 34.7 s exit 0
