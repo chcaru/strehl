@@ -17,7 +17,7 @@ C:/strehl-scratch/sw/locks/rig.lock (the `lock` step takes it).
                                            highlight groups as found, scaled to the base; kept on D:
   python night.py r2 F ROUNDS P1 [P2 ...]  per position, ROUNDS rounds of [1/30 s ISO 800] then
                                            [1/8, 1/4, 1/2, 1 s ISO 100], four-shot; reduced per position
-  python night.py e1 START STEP T_CAL T_SHORT [PLANES]   the exposure lane's E1 stack (codes are the
+  python night.py e1 START STEP T_CAL T_SHORT [PLANES] [ISO]   the exposure lane's E1 stack (codes are the
                                            camera's shutter values); kept on D:
   python night.py restore                  the camera's own settings and the plan as found
   python night.py safe                     lamp off, camera off (standby, then the plug), verified
@@ -438,7 +438,7 @@ def r2(f, rounds, positions):
     log('R2 reductions finished')
 
 
-def e1(start, step, t_cal, t_short, planes=16):
+def e1(start, step, t_cal, t_short, planes=16, iso=100):
     """The exposure lane's E1: one stack, every plane three groups: base T_hi (nearest 4 x T_cal, at most
     1/2 s), then T_cal, then T_short (highlight every plane; react as found). ISO 100, f/8 (or the camera's
     current aperture if the caller set another). Kept on D: (plan kind)."""
@@ -449,7 +449,7 @@ def e1(start, step, t_cal, t_short, planes=16):
     opts = s['exposure']['shutter_options']
     want = min(4 * seconds(t_cal), 0.5)
     t_hi = nearest([c for c in opts if seconds(c) and seconds(c) <= 0.5 + 1e-9], want)
-    rigx.set_exposure(100, t_hi)
+    rigx.set_exposure(iso, t_hi)
     h = {'shutter': t_cal, 'shorter': t_short, 'every': 1, 'first_plane': 1, 'last_plane': 4294967295, 'shots': 4,
          'react': bool((p.get('highlight') or {}).get('react'))}
     cmd('highlight', highlight=h)
@@ -467,7 +467,7 @@ def e1(start, step, t_cal, t_short, planes=16):
         idle()
     rigx.set_shots(4)
     s = idle()
-    note({'event': 'e1-start', 't_hi': t_hi, 't_cal': t_cal, 't_short': t_short, 'highlight': h, **rigx.brief(s)})
+    note({'event': 'e1-start', 'iso': iso, 't_hi': t_hi, 't_cal': t_cal, 't_short': t_short, 'highlight': h, **rigx.brief(s)})
     log('E1 start', seconds(t_hi), seconds(t_cal), seconds(t_short), start, '..', end, 'step', step)
     began = time.time()
     cmd('start', keep_power_on=True)
@@ -566,7 +566,8 @@ if __name__ == '__main__':
     elif op == 'r2':
         r2(int(sys.argv[2]), int(sys.argv[3]), [int(v) for v in sys.argv[4:]])
     elif op == 'e1':
-        e1(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 16)
+        e1(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 16,
+           int(sys.argv[7]) if len(sys.argv) > 7 else 100)
     elif op == 'restore':
         restore()
     elif op == 'safe':

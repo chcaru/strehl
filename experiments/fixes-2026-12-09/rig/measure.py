@@ -106,7 +106,12 @@ def pick_tiles(ref, count=140, other=None):
             cand.append((v, y, x))
     cand.sort(reverse=True)
     floor = np.median([c[0] for c in cand])
-    return [(y, x) for e, y, x in cand[:count] if e > 2.5 * floor]
+    sel = [(y, x) for e, y, x in cand[:count] if e > 2.5 * floor]
+    if len(sel) < 40:
+        # 2026-12-09: a scene textured everywhere (PLA + razor) has no tile at 2.5x the median: take
+        # the `count` most textured half-overlapping tiles instead
+        sel = [(y, x) for e, y, x in cand[:count]]
+    return sel
 
 
 def fit_similarity(pts, d, shape):

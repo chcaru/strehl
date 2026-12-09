@@ -34,6 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import edge  # noqa: E402
 
+GUESS = {}
 T = 256
 BN = ('B1', 'B2', 'B3')
 
@@ -77,6 +78,13 @@ def load_arm(root, label):
 
 def class_mask(classes, name, ny, nx):
     m = np.zeros((ny, nx), bool)
+    spec = classes.get(name)
+    if isinstance(spec, dict):  # a band along a line: tile centres within `half` px of x = slope y + c
+        for j in range(ny):
+            for i in range(nx):
+                yc, xc = (j + 0.5) * T, (i + 0.5) * T
+                m[j, i] = abs(xc - (spec['slope'] * yc + spec['c'])) <= spec['half']
+        return m
     for (t, l, h, w) in classes.get(name, []):
         for j in range(ny):
             for i in range(nx):
@@ -126,14 +134,14 @@ def boot_ratio(a, b, rng, n=400):
     return med, float(np.std(bs))
 
 
-def edge_series(recs, name):
+def edge_series(recs, name, guess=None):
     rows = []
     for r in recs:
         ka, kb = 'crop_%s_a' % name, 'crop_%s_b' % name
         if ka not in r['crops']:
             return None
         img = 0.5 * (r['crops'][ka] + r['crops'][kb])
-        e = edge.edge_mtf(img, r['crops'].get('clip_%s' % name))
+        e = edge.edge_mtf(img, r['crops'].get('clip_%s' % name), guess)
         if not e['ok'] or e['contrast'] < 0.2 or e['line_resid_px'] > 1.0 or not (0.7 < np.interp(0.05, e['f'], e['mtf']) < 1.3):
             rows.append(None)  # not a clean straight edge in this crop and group
             continue
@@ -169,7 +177,11 @@ def main():
     ap.add_argument('--ref', default='f56a')
     ap.add_argument('--edges', default='')
     ap.add_argument('--labels', default='')
+    ap.add_argument('--edge-guess', default='')
     a = ap.parse_args()
+    if a.edge_guess:
+        for k, v in json.load(open(a.edge_guess)).items():
+            GUESS[k] = (v['slope'], v['x_at_top'])
     runs = json.load(open(a.r1))['runs']
     if a.labels:
         want = a.labels.split(',')
@@ -187,7 +199,7 @@ def main():
     ref = arms[a.ref]['t']
     ny, nx = ref['ok'].shape
     out = {'ref': a.ref, 'arms': {}}
-    for cname in ('pla', 'razor', 'all'):
+    for cname in [k for k in classes] + ['all']:
         cm = np.ones((ny, nx), bool) if cname == 'all' else class_mask(classes, cname, ny, nx)
         for lab, arm in arms.items():
             t = arm['t']
@@ -224,7 +236,7 @@ def main():
     mt_by = {}
     for lab, arm in arms.items():
         for n in names:
-            rows = edge_series(arm['recs'], n)
+            rows = edge_series(arm['recs'], n, GUESS.get(n))
             if rows is None or not any(rows):
                 continue
             res, f, mt = edge_best(arm['recs'], rows)

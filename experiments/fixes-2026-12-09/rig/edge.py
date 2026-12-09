@@ -38,12 +38,18 @@ def model(f, neff, sigma):
     return diffraction(f / fc) * np.abs(np.sinc(f)) * np.exp(-2 * np.pi ** 2 * sigma ** 2 * f ** 2)
 
 
-def edge_mtf(img, clip=None):
+def edge_mtf(img, clip=None, guess=None):
+    """guess: (slope dx/dy, x at row 0) in crop coordinates; crossings are searched within 40 px of it."""
     img = np.asarray(img, np.float64)
     gy, gx = np.gradient(ndimage.gaussian_filter(img, 1.5))
-    transposed = np.abs(gy).sum() > np.abs(gx).sum()     # edge runs nearer horizontal: work on columns
+    transposed = np.abs(gy).sum() > np.abs(gx).sum() if guess is None else False
     a = img.T if transposed else img
     lo, hi = np.percentile(a, 5), np.percentile(a, 95)
+    if guess is not None:
+        # levels from the two sides of the expected line (other texture in the crop does not count)
+        Yg, Xg = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        dg = Xg - (guess[1] + guess[0] * Yg)
+        lo, hi = np.median(a[(dg < -8) & (dg > -30)]), np.median(a[(dg > 8) & (dg < 30)])
     mid = 0.5 * (lo + hi)
     sm = ndimage.gaussian_filter1d(a, 1.0, axis=1)
     ys, xs = [], []
@@ -51,6 +57,8 @@ def edge_mtf(img, clip=None):
         r = sm[y]
         s = np.sign(r - mid)
         idx = np.nonzero(np.diff(s) != 0)[0]
+        if guess is not None and not transposed:
+            idx = idx[np.abs(idx - (guess[1] + guess[0] * y)) < 40]
         if len(idx) == 0:
             continue
         # the crossing with the largest local gradient

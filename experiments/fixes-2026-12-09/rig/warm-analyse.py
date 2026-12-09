@@ -137,6 +137,12 @@ for r in probes:
         row.update({'focus_from_probe_units': round(dlt, 3), 'focus_from_probe_se': round(se, 3), 'focus_tiles': n,
                     'focus_at_grid_edge': edge})
     del db
+    if len(ys) == 0:
+        # 2026-12-09: no unlit ground in view (PLA + razor fill the frame): no thermometer
+        row.update({'hot_mean_dn': float('nan')})
+        probe_rows.append(row)
+        say('probe', r['k'], '%.1f min' % r['minutes_on'], {k: row.get(k) for k in ('ty', 'tx', 'scale_ppm', 'resid_rms', 'focus_from_probe_units')})
+        continue
     dt = M.load(r['folder'], th_name)
     e = M.excess(dt['cfa'])
     row['th_ground_level_dn'] = round(float(dt['cfa'][ground].mean()), 3)
@@ -188,7 +194,7 @@ def law(t, y, name):
 
 
 t = [r['minutes_on'] for r in probe_rows]
-laws = {q: law(t, [r[q] for r in probe_rows], q) for q in ('ty', 'tx', 'scale_ppm', 'hot_mean_dn')}
+laws = {q: law(t, [r[q] for r in probe_rows], q) for q in ('ty', 'tx', 'scale_ppm', 'hot_mean_dn') if np.all(np.isfinite([r[q] for r in probe_rows]))}
 if f0 is not None:
     laws['focus_from_probe_units'] = law(t, [r['focus_from_probe_units'] for r in probe_rows], 'focus')
 if len(sweeps) > 1:
@@ -200,8 +206,8 @@ res = {'label': label, 'mode': start['mode'], 't_on_unix': t_on, 'p0': P0, 'cont
        'camera_w_mean': round(float(w.mean()), 2) if len(w) else None,
        'camera_w_quartiles': [round(float(v), 2) for v in np.percentile(w, [25, 50, 75])] if len(w) else None,
        'live_view': gens,
-       'correlation_hot_with_ty': round(float(np.corrcoef(hot, [r['ty'] for r in probe_rows])[0, 1]), 3),
-       'correlation_hot_with_scale': round(float(np.corrcoef(hot, [r['scale_ppm'] for r in probe_rows])[0, 1]), 3),
+       'correlation_hot_with_ty': round(float(np.corrcoef(hot, [r['ty'] for r in probe_rows])[0, 1]), 3) if np.all(np.isfinite(hot)) else None,
+       'correlation_hot_with_scale': round(float(np.corrcoef(hot, [r['scale_ppm'] for r in probe_rows])[0, 1]), 3) if np.all(np.isfinite(hot)) else None,
        'conventions': {'ty_tx': 'px of the full frame; the content of probe k sits (ty, tx) from probe 0 (down, across)',
                        'scale_ppm': 'magnification of probe k against probe 0, about the frame centre',
                        'focus': 'units; best focus moved by this much (positive: to higher commanded positions)'}}

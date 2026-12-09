@@ -87,3 +87,57 @@ Each was exercised before the camera was touched (VERIFIED; scratch `C:\strehl-s
 ## Session log
 
 (times local, 2026-12-09)
+
+- 01:05 watchdog task `StrehlRigWatchdog-2026-12-09` created (07:30, acts only if `rig.lock` exists).
+- 02:30:00 `rig.lock` taken. **Found** (`night.py found`): camera plug off, lamp off, disconnected,
+  managed power ON, marks unset (start/end 0), step 8, settle 500 ms, highlight groups every second
+  plane (1/20 s, ladder 1/200 s, react on), error correction on (2 retakes), subject outline the
+  butterfly's (reference focus 22642).
+- **Thermostat** read before any change (02:30:02): `selected_mode 1` (Heat), `target_c 21`,
+  `indoor_c 21`, `equipment_state 0`. 02:30:07 switched **off** ("Verified mode: OFF"); read back
+  `selected_mode 0`, target 21. Recorded in `heater-found.json`; to be restored to Heat.
+- 02:30:17 **camera plug on** (cold: off since 2026-12-08 20:27, about 6 h); connected 8.5 s later,
+  USB 5000 Mbit/s; the lens woke at 51048 and the host returned it to 23055. The camera read, before
+  any change, f/5.6, 1.6 s, ISO 100, four-shot (`found-connected.json`). 02:30:25 **lamp on**;
+  managed power off for the session. Poller (5 s) and thermostat reader (10 min) running.
+- 02:30:27-02:31:13 coarse single-shot focus survey (22 frames 57000..63300 step 300, f/5.6, 1/4 s,
+  ISO 100): every textured tile peaks at 62700. 02:31:29-02:31:58 fine survey (13 frames
+  62400..63000 step 50): PLA (left two thirds, print lines nearly horizontal) best at 62700, the
+  razor's bevel at 62650, the blade body right of it 62800-62850. **P0 = 62700.** The two surveys
+  (35 single frames in the first 100 s) precede the probes; the arm is otherwise idle.
+- 02:32:23 probe 0 (1.9 min on); 02:32:24-02:33:04 sweep 0 (P0 +- 72, step 8, 19 frames).
+
+- 02:35-03:05 probes 1-11 every 3 minutes (4.9 ... 34.9 min on), sweep 1 at 20.1 min (02:50:22),
+  sweep 2 at 35.1 min (03:05:23-03:06:04). 03:06:04 idle arm ended (12 probes, 3 sweeps). The camera
+  plug drew 3.9-4.6 W; live view about 6.2 frames/s while idle (poller).
+- 03:06:05 **R1 began** (`night.py r1 62690 0.25`): f/5.6 1/4 s 03:06-03:08:38 (152 s for 30
+  four-shot groups, 6.9 GB), f/6.3 1/3 s 03:08:39-03:11:19, f/7.1 0.4 s 03:11:20-03:14:05, f/8 1/2 s
+  03:14:06-03:16:52, f/11 1 s from 03:16:53. EXIF of an f/6.3 frame: ExposureTime 0.3 (1/3),
+  FNumber 6.3, ISO 100, "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter", 200 mm, **ShutterCount 2,
+  ElectronicFrontCurtainShutter Off** (electronic shutter: no wear; VERIFIED with exiftool).
+- 03:15 **memory incident (mine)**: three background reductions (15 workers, 22 GB) beside another
+  lane's render (`strehl-k1.exe`, 21 GB) left 2.2 GB free. I stopped my three reducers (resumable;
+  their processes only) at 03:16 and changed `reduce.py` to run one reduction at a time (a lock
+  file) with 3 workers; memory free rose to 32-51 GB. Nothing else was touched.
+- R1 continued: f/11 1 s 03:16:53-03:20:36 (222 s), f/11 1/4 s ISO 400 03:20:36-03:23:35, f/5.6
+  1/4 s again 03:23:35-03:26:05. All seven sweeps 62600..62774 step 6, four-shot, 30 groups each.
+- 03:23 the idle arm's 35 single-shot runs deleted after `warm-analyse.py` (6.7 GB).
+- 03:26:17-03:31:23 **M1** (`night.py m1 62505 62895 13 800 0.5`): a plan stack through the product
+  path (marks 62505 and 62895, step 13, f/8, 1/2 s, ISO 100, highlight groups every second plane at
+  1/20 s with the 1/200 s rung, react on, error correction on), camera on 56 min at its start:
+  **`D:\StrehlCaptures\stack-1796815577662-6379`**, 31 planes, 31 base and 32 highlight groups,
+  252 RAWs, 11 GB, 306 s. Kept.
+- 03:31:27 **R2/R3 began** (`night.py r2 800 10 62660 62700 62740`).
+
+**The scene** (fine survey's best frame, `focus-fine-idle-best.png`): the razor's cutting edge runs
+diagonally (x = 0.554 y + 4488 in active photosites, about 29 degrees from the columns); left of it
+a narrow dark gap, then the PLA; right of it the bevel (about 160 px wide, grind marks across it),
+then the blade body. At native scale the cutting edge is serrated by the grind marks and the bevel's
+brightness ramps up over 40-50 px (`edge-look.png`): **not a clean knife edge**. The slanted-edge
+reading on a single frame's lattices gave line residuals of 3-26 lattice px and meaningless MTFs, so
+the edge MTF is demoted to a secondary, relative reading (the ratio of two apertures' edge spectra
+cancels the object); the band powers on PLA tiles and on the bevel band (grind marks: fine,
+high-contrast texture) are the primary R1 measurement. Levels at 1/4 s, f/5.6, ISO 100 (probe 0,
+`levels.py`): PLA median 135-166 DN, p99.9 3000-4800 (print-line glints); bevel median 94-136,
+p99.9 1100-2600; frame max 13645. **T0 = 1/4 s** (the audit's close-weevil exposure; at 1/2 s the
+print-line glints would reach the clip, and f/11 would need 2 s at closest focus).

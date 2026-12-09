@@ -117,6 +117,32 @@ def main():
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     rois = json.loads(pathlib.Path(a.rois).read_text()) if a.rois else {}
+    # 2026-12-09 03:16: the host ran out of memory with three reductions beside another lane's render:
+    # one reduction at a time (a lock file; a stale lock whose process is gone is taken over), 3 workers
+    a.workers = min(a.workers, int(os.environ.get('RIG_REDUCE_WORKERS', '3')))
+    lockf = common.SCRATCH.parent / 'reduce.lock'
+    while True:
+        try:
+            fd = os.open(str(lockf), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            break
+        except FileExistsError:
+            try:
+                import psutil
+                if not psutil.pid_exists(int(lockf.read_text() or 0)):
+                    lockf.unlink()
+                    continue
+            except (ValueError, OSError):
+                pass
+            time.sleep(5)
+    try:
+        run(a, out, rois)
+    finally:
+        lockf.unlink()
+
+
+def run(a, out, rois):
     G = common.groups(a.folder)
     json.dump(G, open(out / 'groups.json', 'w'), indent=0)
     man = json.loads((pathlib.Path(a.folder) / 'manifest.json').read_text())
