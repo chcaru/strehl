@@ -46,13 +46,13 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
 | 1 | Noise / exposure | size REFUTED as stated; lever PLAUSIBLE for the weevils only | selection-biased tile means; true headroom 0 / 1 / 2+ stops |
 | 2 | Fold keeps less than the frames share | pending | independent estimator running |
 | 3 | Placement residuals | pending | |
-| 4 | Fold seams | pending | |
+| 4 | Fold seams | arcs PLAUSIBLE (visual, one bead); U as their measure REFUTED (confounded by depth spread); cause UNSETTLED | depth map is not read by the fold, so not a depth-map step; present without restoration |
 | 5 | Gather kernel | magnitude REFUTED (overstated about 2x for real signal); lever UNSETTLED, prior art null | 12-16 % of B3 on real spectra; restoration absorbs most |
-| 6 | Sway at closest focus | not reviewed yet | |
+| 6 | Sway at closest focus | B2 PLAUSIBLE; B3 UNSETTLED | the B3 placebo itself reads 0.76 +- 0.11 |
 | 7 | Ground not pure black | size CONFIRMED; mechanism REFUTED | toe inactive in the dark; ground is real light above black |
-| 8 | 8-bit banding | pending | |
-| 9 | Restoration at depth edges | pending | |
-| 10 | Tone curve compresses highlights | pending | |
+| 8 | 8-bit banding | regime CONFIRMED; percentages metric-dependent (+-50 %) | row-run metric reproduced (39 % / 30 %); a direction-free estimator reads 25 % / 53 % |
+| 9 | Restoration at depth edges | UNSETTLED | intervals overlap; the glint layer's light lowers contrast-normalised T |
+| 10 | Tone curve compresses highlights | arithmetic CONFIRMED (slope 0.45 at both ends); a tone choice, reference-dependent | not a fix lane item this round |
 
 ## The shared unit
 
@@ -197,7 +197,86 @@ Control: a planted 1 % code-1 patch in an all-zero image reads 1 % (asserted).
   the right instrument. Planted check to add: a synthetic ground at +0.0005 range units with blue
   2x must render 0 after the fix and code 1-2 before.
 
+## Row 4: fold seams
+
+- **Depth-map steps are not a cause (VERIFIED by reading).** `STREHL_DEPTH_MAP` only writes the depth map
+  the restoration measured; `depth-guide.rs` says "nothing in the render reads this file" and fusion is
+  off. The fold selects per pyramid coefficient. Restoration is not the cause either: the arcs are in
+  the fold-only master (merge lane's crop), and restoration amplifies them.
+- **U is not a seam measure (REFUTED as evidence, ARGUED from the estimator).** `U = (P_M - T^2 S) / N` counts
+  every part of the master's power that is not coherent with the bracketing pair. On a tile whose depth
+  straddles more than the pair, the master's correct in-focus content from planes a - 1 or a + 2 is
+  incoherent with a and b and lands in U. The merge lane's own summary shows it: U in B1 is 6.7 (fold
+  only) and 8.8 (default) on the close weevil, where N is only 0.4-2 % of S (focus difference, not
+  noise) - that is 3-15 % of the signal power incoherent with the pair, the same content that pulls T
+  below 1 on straddling tiles. The subject order of U (weevil 128 px tiles at IQR 2 > scarab at IQR 3 >
+  butterfly at IQR 1.5) is also the order of depth spread inside the tiles. U cannot tell seams from
+  legitimately selected other-plane detail.
+- **What remains:** the arcs in the 6x bead crop (author-viewed, one bead). Misregistration between
+  the planes either side of a selection boundary, a photometric step between planes, and pyramid mask
+  disagreement across levels all draw contour-following arcs on a smooth curved surface; none is
+  separated. **Placement lane:** score seams with something that localises them: B3 (or high-pass)
+  power on the selection boundaries against inside the regions, on depth-pure smooth tiles, before
+  and after your correction; add a photometric plant (one plane's gain +1 %) to see whether a level
+  step draws the same arcs. If local placement removes the arcs, the cause is settled; a fall in U
+  alone is not evidence.
+
+## Row 6: sway at closest focus (capture)
+
+Not re-measured (the rig lane's R2 is the direct test). From capture.md: the 1 s / 1/4 s comparison
+reads B2 0.71 +- 0.03 against a placebo of 0.985 (PLAUSIBLE, one 24-plane partial stack, 47 tiles), but
+B3 0.53 +- 0.06 against a placebo of **0.76 +- 0.11**, so the instrument itself reads a quarter of B3
+lost when nothing differs: the B3 figure is UNSETTLED. The "12 % of B3 between members" is the zipper
+dose against groups placed within 0.1 px, a real but lower-bound reading (the zipper makes B3 cross
+power negative). Rig lane: fit B2 first; read B3 only with a placebo near 1.
+
+## Row 8: 8-bit banding
+
+Command (MEASURED): `python review/banding_check.py <owner masters>`; output
+`review/results/banding-check.json`. The finish lane's `treads()` is executed from `banding.py`'s source
+unchanged (ast). Image: the owner master's green through the baseline alone (no recipe), the finish
+lane's smooth mask.
+
+| | Controls (1 code / 10 px ramp along x / y / 45 deg) | Weevil close tile | Scarab 23913 |
+| --- | --- | --- | --- |
+| Smooth share of image | | 28.8 % (finish: 31 %) | 2.1 % (1.3 %) |
+| Row runs, share of smooth px in treads >= 8 (finish metric) | 9.8 / **0 (not counted)** / 13.8 px | 38.7 % (finish: 41 %) | 29.9 % (31 %) |
+| Column runs, same | 0 / 9.8 / 13.8 px | 40.1 % | 26.7 % |
+| Direction-free: tread = 1 / gradient of the 3 px Gaussian | 10 / 10 / 10 px | 24.7 % | 52.6 % |
+
+- The finish lane's figures reproduce on the baseline view (CONFIRMED). The row-run metric is direction
+  dependent: a purely vertical gradient reads no treads at all (full-width runs are dropped, partial
+  ones are cut by the mask), a 45-degree one reads 1.4x the true width; runs are also truncated by the
+  mask's edges. A direction-free estimator moves the shares by up to a factor of 1.8 either way. The
+  regime is real (a quarter to a half of smooth pixels on treads of 8 px or more); the percentages
+  are +-50 %.
+- **Finish lane:** a run-length metric is guaranteed to favour any dither (noise breaks runs). Score the
+  dither by the low-frequency quantisation error instead (the error image low-passed below about 0.1
+  cy/px, D8 against D8d against the float), plus the added noise (TPDF +-1 LSB adds 0.41 code rms),
+  and look at a native crop of the close tile's surround. Also fix the aggregation (`banding.py`
+  weights per-strip pixel fractions by run counts).
+
+## Row 9: restoration at depth edges
+
+UNSETTLED (ARGUED from merge.md's numbers). The pooled close-weevil B3 is 0.764 [0.687, 1.023] default
+against 0.820 [0.713, 0.890] fold only: overlapping intervals. Pair 83 (0.70 against 0.82) is one pair.
+T is contrast-normalised per tile: the glint layer paints glints from their own focus (merge.md: it
+raises the scarab's 99.9th percentile G 1.52 -> 3.51), which raises a tile's mean and so lowers T
+without removing any detail; the "glint layer off" arm alone moves B3 0.764 -> 0.831. **Edges lane:**
+before attributing a loss to restoration, (1) compare tile means default against fold only on the
+straddling tiles, (2) use a gain fitted over many tiles instead of each tile's own mean, (3) separate
+glint-layer off from restoration off (arms exist: `noG`, `noR`), and (4) record which tiles the
+restoration refused (100 of 200 near clipping on this stack).
+
+## Row 10: tone curve and highlight detail
+
+The S-curve `x + (smoothstep(x) - x) * 0.55` has slope 1 - 0.55 = 0.45 at both ends and 1.275 at
+mid-grey (DERIVED), so fine contrast in the top and bottom display tones is compressed by about half
+against a neutral placement by construction; the shoulder adds 14-21 % (the finish lane's ablation,
+twin-checked against the product to 1e-6). CONFIRMED as arithmetic. Calling it a loss depends on the
+reference (R0, a neutral linear placement that itself clips glints at code 255); any SDR tone map must
+compress somewhere. Not a fix item this round.
+
 ## Pending
 
-Rows 2, 3, 4 (independent estimator of the fold's loss on renders, placement and seams), 6, 8, 9,
-10.
+Rows 2 and 3 (independent estimators on renders and on RAW pairs): running.
