@@ -121,6 +121,10 @@ def main():
     # one reduction at a time (a lock file; a stale lock whose process is gone is taken over), 3 workers
     a.workers = min(a.workers, int(os.environ.get('RIG_REDUCE_WORKERS', '3')))
     lockf = common.SCRATCH.parent / 'reduce.lock'
+    if os.environ.get('RIG_REDUCE_NOLOCK'):
+        # the rig is idle and memory is free: the caller runs a bounded number of reductions in parallel
+        run(a, out, rois)
+        return
     while True:
         try:
             fd = os.open(str(lockf), os.O_CREAT | os.O_EXCL | os.O_WRONLY)

@@ -31,7 +31,8 @@ def load_run(root, pos, folder):
         f = d / ('%04d.npz' % i)
         if f.exists():
             z = np.load(f)
-            out.append({'S': z['pair_cross'], 'N': z['pair_auto'] - z['pair_cross'], 'CF': z['clip_frac'],
+            # bands.py already divides each tile's power by its level squared: S is contrast power
+            out.append({'S': z['pair_cross'], 'Sc': z['pair_cross'], 'N': z['pair_auto'] - z['pair_cross'], 'CF': z['clip_frac'],
                         'res': z['res_global'], 'shutter': g.get('shutter'), 'iso': g.get('iso')})
         else:
             out.append(None)
@@ -51,6 +52,9 @@ def main():
         pos = blk['position']
         rounds = {}
         for run in blk['runs']:
+            if not (pathlib.Path(a.root) / ('p%d' % pos) / pathlib.Path(run['folder']).name / 'groups.json').exists():
+                res.setdefault('not_reduced', []).append(run['folder'])
+                continue
             gs = load_run(a.root, pos, run['folder'])
             rounds.setdefault(run['round'], {})[run['tag']] = (run, gs)
         R = sorted(rounds)
@@ -70,6 +74,9 @@ def main():
         def nsum(g):
             return g['N'][tiles].sum(0)
 
+        def csum(g):
+            return g['Sc'][tiles].sum(0)
+
         kept = {}
         snr = {}
         place = {}
@@ -79,28 +86,28 @@ def main():
             fr = [rounds[q]['frozen'][1][0] for q in R[ri:ri + 2] if 'frozen' in rounds[q] and rounds[q]['frozen'][1][0] is not None]
             if not fr or 'long' not in rounds[r]:
                 continue
-            ref = np.mean([ssum(g) for g in fr], 0)
+            ref = np.mean([csum(g) for g in fr], 0)
             snr.setdefault('1/30 s ISO 800', []).append(ssum(fr[0]) / nsum(fr[0]))
             place.setdefault('1/30 s ISO 800', []).append(float(np.sqrt(np.mean(fr[0]['res'] ** 2))))
             if len(fr) == 2:
-                plac_frozen.append(ssum(fr[1]) / ssum(fr[0]))
+                plac_frozen.append(csum(fr[1]) / csum(fr[0]))
             run, gs = rounds[r]['long']
             for code, g in zip(run['shutter_codes'], gs):
                 if g is None:
                     continue
                 t = (code >> 16) / (code & 0xFFFF)
                 key = '%g s' % t
-                kept.setdefault(key, []).append(ssum(g) / ref)
+                kept.setdefault(key, []).append(csum(g) / ref)
                 snr.setdefault(key, []).append(ssum(g) / nsum(g))
                 place.setdefault(key, []).append(float(np.sqrt(np.mean(g['res'] ** 2))))
                 if ri + 1 < len(R) and 'long' in rounds[R[ri + 1]]:
                     run2, gs2 = rounds[R[ri + 1]]['long']
                     g2 = gs2[run2['shutter_codes'].index(code)] if code in run2['shutter_codes'] else None
                     if g2 is not None:
-                        plac_long.setdefault(key, []).append(ssum(g2) / ssum(g))
+                        plac_long.setdefault(key, []).append(csum(g2) / csum(g))
         # primary (stable when one group's B3 is near the noise): ratio of means over the block,
         # mean of every long group of one exposure over the mean of every frozen group
-        fz_mean = np.mean([ssum(g) for g in frozen], 0)
+        fz_mean = np.mean([csum(g) for g in frozen], 0)
         by_exp = {}
         for r in R:
             if 'long' not in rounds[r]:
@@ -108,9 +115,9 @@ def main():
             run, gs = rounds[r]['long']
             for code, g in zip(run['shutter_codes'], gs):
                 if g is not None:
-                    by_exp.setdefault('%g s' % ((code >> 16) / (code & 0xFFFF)), []).append(ssum(g))
+                    by_exp.setdefault('%g s' % ((code >> 16) / (code & 0xFFFF)), []).append(csum(g))
         rng = np.random.default_rng(0)
-        fz_all = np.array([ssum(g) for g in frozen])
+        fz_all = np.array([csum(g) for g in frozen])
         for key, v in by_exp.items():
             v = np.array(v)
             boots = []

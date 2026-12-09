@@ -176,3 +176,170 @@ high-contrast texture) are the primary R1 measurement. Levels at 1/4 s, f/5.6, I
 `levels.py`): PLA median 135-166 DN, p99.9 3000-4800 (print-line glints); bevel median 94-136,
 p99.9 1100-2600; frame max 13645. **T0 = 1/4 s** (the audit's close-weevil exposure; at 1/2 s the
 print-line glints would reach the clip, and f/11 would need 2 s at closest focus).
+
+## Results
+
+### 1. Warm-up while idle, from cold, at closest focus (MEASURED)
+
+`python rig/warm-analyse.py series.jsonl poll.jsonl idle warm-idle.json sites.npz` (scratch
+`C:\strehl-scratch\sw\rig`), 02:30:17-03:06:04: camera on, live view, lamp on, heater off; one
+f/5.6 1/4 s ISO 100 single shot at 62700 every 3 minutes (12 probes) and a 19-frame focus sweep
+(62628..62772 step 8) at 2.1, 20.1 and 35.1 minutes. Placement is the probe's fitted shift / scale
+/ rotation against probe 0 on the most textured 256 px tiles (control: a planted shift read back
+within 0.003 px, scale within 1 ppm). Camera plug 3.9 W mean (3.8-3.9 quartiles); live view
+6.2 frames/s while idle.
+
+| min on | ty px | tx px | scale ppm | rot µrad | focus units (probe) | rate px/min |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.9 | 0 | 0 | 0 | 0 | -0.8 | |
+| 4.9 | -3.24 | -1.14 | 59 | 26 | 3.6 | 1.14 |
+| 7.9 | -4.01 | -2.08 | 113 | 43 | 6.7 | 0.40 |
+| 10.9 | -4.02 | -2.60 | 132 | 47 | 9.5 | 0.17 |
+| 13.9 | -3.24 | -2.72 | 168 | 65 | 12.4 | 0.26 |
+| 16.9 | -2.19 | -2.93 | 202 | 75 | 15.5 | 0.36 |
+| 19.9 | -1.89 | -3.36 | 232 | 75 | 18.1 | 0.17 |
+| 22.9 | -1.01 | -4.58 | 243 | 101 | 20.0* | 0.50 |
+| 25.9 | 0.33 | -4.71 | 267 | 97 | 20.0* | 0.45 |
+| 28.9 | 1.03 | -5.24 | 297 | 116 | 20.0* | 0.30 |
+| 31.9 | 2.31 | -5.50 | 319 | 115 | 20.0* | 0.43 |
+| 34.9 | 3.70 | -5.47 | 347 | 119 | 20.0* | 0.46 |
+
+\* the probe's focus reading is clipped at the edge of its 20-unit grid; the sweeps carry it on.
+Focus from the sweeps (paired tiles' best-focus change against sweep 0): **+15.5 ± 0.1 units at
+20.1 min, +25.7 ± 0.2 at 35.1 min** (530 tiles; quartiles 14.2-17.6 and 24.0-28.6).
+
+- **It did not settle in 35 minutes.** The image walked 1.1 px/min at first, slowed to 0.17 px/min
+  at 11 minutes, then **reversed in y and kept moving at 0.3-0.5 px/min to the end** (y -4.0 ->
+  +3.7 px between 11 and 35 min). Scale grew almost linearly, about 10 ppm/min (347 ppm at 35 min,
+  i.e. 1.6 px at the frame corners), and focus crept about 0.7 units/min the whole time, with no
+  sign of an asymptote (the exponential fits are degenerate: ty's time constant runs to its 200-min
+  bound; scale tau 32 ± 6 min, focus tau 14 ± 2 min from the probes alone).
+- **Against the earlier arms** (`rig/idle-compare.py`, 2026-12-07 laws at life size, weevil): idle
+  then settled under 0.2 px/min in **6 min** (-4.97 + 8.33 exp(-t/1.96)), capturing in **13 min**
+  (-8.36 + 9.66 exp(-t/6.3)). Tonight's idle walk is still at 0.4-0.5 px/min at 35 min. The first
+  10 minutes look like the old idle law (the same -4 px in y, settling by ~10 min); the later
+  reversal does not.
+- **ARGUED, not separated:** the heater was off (room 21.5 -> 20.5 °C over the arm, thermostat
+  log every 10 min), so the late, slow, roughly linear walk, scale and focus creep can be the
+  stand and lens cooling with the room, on top of the camera warming; and closest focus with the
+  2x converter magnifies any subject-side motion about 2-3x against life size. One arm cannot split
+  room from camera. The warm-up thermometer (hot-site dark excess) had no unlit ground to read
+  (PLA and razor fill the frame), so `hot.py` was not run and there is no camera-temperature proxy.
+- For a stack: at 0.4 px/min and 0.7 units/min, a 5-minute stack moves about 2 px and 3.5 focus
+  units end to end (DERIVED from the table); placement absorbs the shift; the focus creep is a
+  quarter of a 13-15 unit step.
+
+### 2. R1: aperture at closest focus (MEASURED unless marked)
+
+Seven sweeps, 03:06-03:26, each 30 four-shot groups at 62600..62774 step 6, ISO 100, exposure
+scaled with the f-number to the camera's nearest shutter; f/11 repeated at 1/4 s ISO 400 (same
+light, a quarter of the time) and f/5.6 repeated last. Reduced per group with the audit's shared unit
+(`rig/reduce.py`: two-green cross power per 256 px tile, B1 0.06-0.15, B2 0.15-0.30, B3 0.30-0.50
+cy/px; 37 x 24 tiles), then `python rig/r1-analyse.py r1.json r1 classes.json r1-results.json
+--edges edge1,...,edge5 --edge-guess edges.json` (scratch). Per tile and band a Gaussian + constant
+through-focus fit; a tile counts if its B2 peak lies 2 steps inside the sweep and above 8x one
+group's noise. Ratios are sums over the same tiles of the mean of the three groups nearest the
+peak, against f/5.6 (first sweep), bootstrap s.e. 0.002-0.02. `bands.py` divides each tile's
+power by its own level squared, so these are ratios of contrast power; the arms' levels differ
+from f/5.6's by 1.06-1.07x (shutter steps and nominal f-numbers), which the normalisation absorbs.
+PLA class: 466-474 tiles.
+
+| arm | shutter | B1 kept | B2 kept | best focus B2, drift-corrected | B2 FWHM (units) | B2 S/N one group | member rms px |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| f/5.6 | 1/4 s | 1 | 1 | 0 | 93 | 94 | 0.144 |
+| f/6.3 | 1/3 s | 1.25 | 1.16 | -28 | 100 | 109 | 0.139 |
+| f/7.1 | 0.4 s | 1.60 | 1.63 | -42 | 93 | 162 | 0.133 |
+| **f/8** | 1/2 s | **1.79** | **1.75** | -48 | 105 | 121 | 0.172 |
+| f/11 | 1 s | 1.61 | 0.71 | -61 | 200 (wider than the sweep: extrapolated) | 95 | 0.249 |
+| f/11 ISO 400 | 1/4 s | 1.62 | 0.71 | -66 | 205 | 27 | 0.183 |
+| f/5.6 repeat (+17.5 min) | 1/4 s | 1.03 | 0.99 | +10.0 raw | 100 | 100 | 0.169 |
+
+- **f/8 is the best aperture here for B1-B2**: +79 % B1 and +75 % B2 contrast power over f/5.6,
+  f/7.1 close behind (+60/+63 %); f/11 loses B2 (0.71) and doubles the through-focus width. The
+  repeat control holds to 3 % (B1 1.03, B2 0.99), so steps of 10 % and more are real. This agrees
+  with the desktop's own aperture compare run at 03:58 ("f/8: finest detail x1.38 over f/5.6",
+  left at f/8) and with the 2026-12-05 scarab finding (f/7.1-f/8 beat wide open).
+- **Best focus moves with aperture**: B2's peak sits 28, 42, 48 and 61-66 units nearer the low end
+  at f/6.3, f/7.1, f/8 and f/11 than at f/5.6 (corrected for the 0.57 units/min creep the repeat
+  measured: f/5.6 moved +10.0 units in 17.5 minutes; corrected with B2's own rate). At f/8 that is
+  three to four 13-15 unit planes: a focus range surveyed at one aperture and captured at another is
+  off by that much. Shift s.e. 0.2-0.5 units; the drift correction assumes a linear creep (ARGUED).
+- **Time is free at f/11 for B1-B2**: 1 s at ISO 100 and 1/4 s at ISO 400 give the same contrast
+  (1.61/0.71 and 1.62/0.71); the long exposure gains the expected S/N (95 against 27, x3.5 for x4 light).
+- **B3 is not measurable on this scene at these levels.** One group's B3 S/N is +0.2 to +1.3 at
+  f/5.6 and -0.5 to +0.7 at f/8 and f/11, and it does **not** vary with focus (the same at 90
+  units out of focus as at the peak; per-group table from the reduced files), so it is a bias or
+  noise floor, not optics; at f/11 its sum is negative (-0.77 of f/5.6's), which no optical signal
+  can give (UNVERIFIED cause; the matte black PLA sits at 135-166 DN). The B3 ratio columns in
+  `r1-results.json` must not be read as detail.
+- **PLA against the razor: not available.** The blade body is in focus at 62800-62850, beyond the
+  sweep (centred on the PLA as the brief asked), so no razor tile has a peak inside it; the bevel
+  band yields 0-2 tiles. The slanted-edge MTF fails its own quality gate on every crop (straight-line
+  residual 6-15 px: the edge is serrated by grind marks and its bevel ramps over 40-50 px), so there
+  is **no edge MTF and no N_eff measurement** tonight. DERIVED instead: with N_eff = N(1+m) and m
+  about 2 at closest focus with the 2x converter, f/8 gives N_eff about 24 and a diffraction cutoff
+  of 3.756/(0.55 x 24) = 0.28 cy/px, below B3; f/11 about 0.21, inside B2, matching f/11's B2 loss.
+  The earlier measured N_eff 13.1 at f/5.6 (other framing) would put f/8's cutoff at 0.36.
+- Crops: `C:\strehl-scratch\sw\shared\rig\r1-<roi>-strip.png` (pla1-3, edge1/3/5; native
+  384 px, mean of the two assembled greens, one display transform per ROI from f/5.6; order f/5.6,
+  6.3, 7.1, 8, 11, 11 ISO 400, f/5.6 repeat; each arm at the ROI's own B2 best focus; the edge
+  crops sit at the sweep's end, 62774, short of the blade's focus). `r1-<roi>.json` lists groups.
+
+### 3. R2/R3: exposure time at closest focus, f/8 (MEASURED unless marked)
+
+30 rounds (ten at each of 62660, 62700, 62740), each one four-shot group at 1/30 s ISO 800 (the
+frozen reference) then four-shot groups at 1/8, 1/4, 1/2 and 1 s at ISO 100 at the same position.
+147 of 150 groups reduced (round 8's long run and round 9 at 62700 were not: their reduction was
+stopped when the root's host-quiet.lock appeared at 04:41; the three runs, 2.0 GB, are still on D:).
+`python rig/r2-analyse.py r2.json r2 r2-results.json`: tiles with no clipped sample in any group of
+the block and frozen B1 above 8x noise (669-722 tiles); kept = mean contrast power of every long
+group of one exposure over the mean of every frozen group (ratio of means, bootstrap s.e.).
+
+| exposure | B1 kept (3 positions) | B2 kept | B2 S/N one group | member rms px |
+| --- | --- | --- | --- | --- |
+| 1/30 s ISO 800 (frozen) | 1 | 1 | 4.5-5.5 | 0.13-0.16 |
+| 1/8 s ISO 100 | 0.98 / 0.99 / 0.98 | 0.96 / 1.02 / 0.99 | 18-23 | 0.10-0.13 |
+| 1/4 s | 0.97 / 0.97 / 0.97 | 0.94 / 0.94 / 0.94 | 35-41 | 0.12-0.14 |
+| 1/2 s | 0.98 / 0.97 / 0.98 | 0.97 / 0.95 / 0.97 | 65-74 | 0.12-0.17 |
+| 1 s | 0.97 / 0.98 / 0.97 | 0.94 / 0.98 / 0.94 | 72-143 | 0.15-0.18 |
+
+B1 s.e. 0.004-0.01, B2 0.015-0.04. Placebos: frozen against the next round's frozen 1.000 (B1) and
+0.997-1.007 (B2); each long exposure against itself one round later 0.997-1.010 (B1), 0.99-1.05
+(B2); frozen first half against second half 0.99-1.01 (B1), 0.98-1.04 (B2).
+
+- **At f/8 and closest focus, 1/8 s to 1 s keep the same B1 and B2.** Every long exposure sits
+  2-3 % (B1) and 2-6 % (B2) under the frozen group, and the shortfall does not grow from 1/8 s to
+  1 s (1 s against 1/8 s: B1 0.97-0.99, B2 0.96-0.99, within 2 s.e.). Sway inside the exposure is not
+  visible in B1-B2 up to 1 s here. The common offset is between ISO 800 and ISO 100, not a time
+  effect (ARGUED: it is flat in time; its cause is not separated).
+- **S/N gained:** B2 S/N of one group doubles with each stop, 18-23 -> 35-41 -> 65-74, then 72-143
+  at 1 s (the 1 s step gains less at 62660 and 62740, 1.6x and 1.1x: clip-matched tiles, so not
+  clipping; UNVERIFIED cause). Against the frozen reference (ISO 800, 1/30 s: 0.27 of 1 s's light)
+  1/2 s at ISO 100 gives about 14x the S/N power.
+- **B3 kept: not measurable.** B3 S/N is -0.24 to +0.18 in every exposure, frozen included; the B3
+  placebos read 1.1-1.7 ± 0.2-0.5. At f/8 at this magnification B3 lies at or beyond the
+  diffraction cutoff (section 2, DERIVED), so the series cannot test the exposure lane's B3 model;
+  that needs f/5.6 or a brighter, finer subject.
+- Calibration advice for this framing (asked for by the exposure lane): base **3.2 s ISO 100 at
+  f/8**, highlight ladder 2 s and 1/5 s; the stillness check's longest still exposure was not read
+  (no desktop session was up apart from the pass).
+
+### 4. M1 and E1 (kept for the other lanes)
+
+- **M1** `D:\StrehlCaptures\stack-1796815577662-6379`: product-path plan stack, f/8 1/2 s ISO 100,
+  62505..62895 step 13, 31 planes, 31 base and 32 highlight groups (1/20 s, 1/200 s), 10.5 GB.
+- **E1** `D:\StrehlCaptures\stack-1796817766087-6379`: f/8 ISO 3200, 62630..62855 step 15,
+  16 planes, base 0.4 s plus highlight groups 1/10 s (T_cal) and 1/160 s (T_short) on every plane,
+  15.4 GB. Neither is rendered or analysed here (the exposure lane reads E1 read-only).
+- In both, error correction switched itself off early ("no check from the PC within 15 s").
+
+## End state and disk
+
+- **Camera off, light off** (host power read-back 0.0 W each, 04:08:54), **heater Heat, 21 °C**
+  (read back 04:09:05), rig.lock deleted 04:09:11, watchdog task deleted, pollers stopped. VERIFIED.
+- Written to D: tonight about 120 GiB; deleted after reduction 91.8 GiB; **left: 27.9 GiB** (M1
+  10.5, E1 15.4, three unreduced R2 runs 2.0).
+- Scratch left in `C:\strehl-scratch\sw\rig` (2.1 GB): reduced groups `r1/` (1.2 GB) and `r2/`
+  (0.9 GB) for review, the logs, `series.jsonl`, `poll.jsonl`, the results JSONs and the focus maps.
+  Dry-check data, RAW temp and the audit temp are deleted. Owner crops in
+  `C:\strehl-scratch\sw\shared\rig` (6.3 MB).

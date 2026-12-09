@@ -442,10 +442,12 @@ def r2(f, rounds, positions):
     log('R2 reductions finished')
 
 
-def r2reduce():
+def r2reduce(positions=None):
     rec = json.loads((SCR / 'r2.json').read_text())
     rois = SCR / 'rois.json'
     for b in rec['blocks']:
+        if positions and b['position'] not in positions:
+            continue
         for run in b['runs']:
             out = SCR / 'r2' / ('p%d' % b['position']) / pathlib.Path(run['folder']).name
             if pathlib.Path(run['folder']).exists() and not (out / 'groups.json').exists():
@@ -582,7 +584,7 @@ if __name__ == '__main__':
     elif op == 'r2':
         r2(int(sys.argv[2]), int(sys.argv[3]), [int(v) for v in sys.argv[4:]])
     elif op == 'r2reduce':
-        r2reduce()
+        r2reduce([int(v) for v in sys.argv[2:]])
     elif op == 'e1':
         e1(int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), int(sys.argv[6]) if len(sys.argv) > 6 else 16,
            int(sys.argv[7]) if len(sys.argv) > 7 else 100)

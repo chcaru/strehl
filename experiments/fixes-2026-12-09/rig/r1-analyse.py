@@ -208,8 +208,8 @@ def main():
             row = {'tiles': int(both.sum()), 'f_number': arm['run']['f_number'], 'iso': arm['run']['iso'],
                    'shutter_s': arm['run']['shutter_s']}
             if both.sum() >= 5:
-                # mean level over the same tiles, against the reference arm: exposures matched only to
-                # the camera's shutter steps and nominal f-numbers; contrast ratio = power ratio / level ratio^2
+                # mean level over the same tiles against the reference arm (information only: bands.py
+                # already divides each tile's power by its level squared, so the ratios are of contrast)
                 lr = float(t['level'][both].sum() / ref['level'][both].sum())
                 row['level_ratio'] = round(lr, 4)
                 for b, bn in enumerate(BN):
@@ -226,7 +226,6 @@ def main():
                         q = rng.integers(0, len(x), len(x))
                         bs.append(x[q].sum() / y[q].sum())
                     row['%s_sum_ratio' % bn] = [round(float(x.sum() / y.sum()), 4), round(float(np.std(bs)), 4)]
-                    row['%s_contrast_sum_ratio' % bn] = round(float(x.sum() / y.sum()) / lr ** 2, 4)
                     dz = (t['fits'][..., b, 1] - ref['fits'][..., b, 1])[both]
                     dz = dz[np.isfinite(dz)]
                     if len(dz):
