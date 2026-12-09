@@ -1,7 +1,9 @@
 # Fix round 2026-12-09, gather lane: a sharper gather for four-shot assembly
 
 Ledger row `fix-gather-2026-12-09`. Owned paths: this file, [gather/](gather/), the switch
-`STREHL_GATHER_KERNEL`. Status: **in progress** (author-run; the review lane checks the candidate).
+`STREHL_GATHER_KERNEL` (on branch `fix/gather-kernel`). Status: **stopped under the stop rule**
+(author-run, 2026-12-09): the gather's loss is measured; no sharper gather keeps measurably more B3
+after restoration on every subject without more ringing at glints (section 5). No candidate default.
 
 ## Question
 
@@ -49,7 +51,9 @@ A global restoration can undo the mean loss but not this modulation.
 
 ## The switch
 
-`STREHL_GATHER_KERNEL=catmull-rom|keys-0.75|keys-1.0` (default `catmull-rom`): the four-tap cubic of
+`STREHL_GATHER_KERNEL=catmull-rom|keys-0.75|keys-1.0|keys-1.0-hull|keys-1.0-hull4` (default
+`catmull-rom`; the last two clamp the keys-1.0 sum to the range of its 16 taps / its 4 nearest taps,
+section 3): the four-tap cubic of
 an assembled pixel-shift group's gather (frame, carried channels, the colour-component green share
 and the highlight companion); demosaiced frames, demoted planes and the gate floor's probe keep
 Catmull-Rom. CPU: `strehl_core::align::GatherCubic` and `gather_rows_cubic_checked` (Catmull-Rom
@@ -62,7 +66,10 @@ when a non-default kernel gathers.
 Identities. Worktree `C:\strehl-wt\gather` (branch `fix/gather` from `dca4e743a`), release builds
 with `cargo build --release --locked -j 8 -p strehl-cli --bin strehl`, NASM as the protocol says:
 `strehl-k1.exe` (the switch; masters) and `strehl-gather.exe` (the switch plus the audit's
-default-off `STREHL_AUDIT_COVER_MAP` patch `c7de294ab`, branch only; single planes). Renders through
+default-off `STREHL_AUDIT_COVER_MAP` patch `c7de294ab`, branch only; single planes), then
+`strehl-hull.exe` and `strehl-hull4.exe` as the clamped forms were added (each renders the earlier
+kernels' bytes: `bfly-k1-def-cpu` from `strehl-hull.exe` matches `bfly-k1-def` from `strehl-k1.exe`),
+and `strehl-final.exe` (the branch code rebased on `1dbc7cb27`, for the checks). Renders through
 [gather/render.py](gather/render.py) (the audit's driver: desktop environment, GPU fold auto, a private
 `STREHL_CACHE_DIR` per capture and kernel arm, render.lock held), outputs in
 `C:\strehl-scratch\sw\gather\out\<tag>`. Kernel arms solve their own maps: the butterfly's two
@@ -104,6 +111,11 @@ brightest 70 %), B3 power of each arm, binned by the block centre's predicted so
   Frame average: keys-1.0 keeps **1.278x the B3 power (1.131x amplitude)** and 1.125x B2 power
   (1.062x) of Catmull-Rom on this plane; DERIVED on any band spectrum f^0..f^-6: 1.29-1.31x B3 power.
   The prediction's corners run high because real B3 signal is concentrated at the band's low edge.
+- **On the full masters** (`--depth=<default render's result.depth.tif>`: each block takes the
+  placement of its in-focus plane from the depth map; blocks whose cells span more than one plane are
+  skipped): keys-1.0 / Catmull-Rom B3 power 1.365 fold only and 1.354 restored against 1.348 predicted;
+  per-bin correlation with the prediction 0.44-0.46 (weaker than on one plane: many planes and an
+  uncertain in-focus plane per block). So the model also holds where the fold mixes planes.
 - **So the Catmull-Rom loss is (DERIVED from the now-validated model):** B3 rms amplitude 0.79-0.85 of
   what a phase-0 gather keeps (uniform to f^-6 weighting), i.e. 15-21 %, not "about a quarter"; it is
   not uniform: a checker of ~150 px period (the coverage scale) runs from 1.00 to 0.56-0.60 at phase
@@ -174,9 +186,23 @@ ground noise / U (DERIVED from the rows above):
 | keys-1.0 at 0.67 | 1.533 | 1.441 (+6.4 %) | 1.413 (+8.5 %) |
 | keys-1.0-hull default | 1.350 | 1.284 (+5.1 %) | 1.300 (+3.8 %) |
 
+The same with a paired bootstrap over tiles (`python gather/frontier.py <bt out> def def-s060 <arms>`,
+2000 draws, 90 %; subject and ground tiles resampled, every arm on the same draw; the inner-four-tap
+clamp `keys-1.0-hull4` added from a second bt run on the same tiles and planes, merged by tile):
+
+| Arm | B3 gain at matched U | at matched ground | B2 gain at matched U | at matched ground |
+| --- | --- | --- | --- | --- |
+| keys-1.0 | +7.8 % [+4.9, +10.7] | +6.7 % [+3.9, +9.3] | +2.7 % [-0.4, +6.8] | -8.2 % [-14.3, -4.5] |
+| keys-1.0-hull | +3.9 % [+1.4, +6.3] | +5.1 % [+2.5, +7.8] | +1.7 % [-0.8, +4.8] | -7.4 % [-14.0, -3.8] |
+| keys-1.0-hull4 | +3.3 % [+0.8, +5.8] | +5.0 % [+2.2, +7.3] | +1.2 % [-1.2, +4.3] | -9.1 % [-15.5, -5.3] |
+
 So the gain is real after restoration but small: **about 7 % B3 detail amplitude at matched noise for
-keys-1.0 and 4-5 % for the hull-clamped form** (MEASURED on one subject; the frontier is a straight-line
-interpolation between two Catmull-Rom points). It is much less than the fold-only 13 % amplitude
+keys-1.0 and 3-5 % for the clamped forms** (MEASURED on one subject; the frontier is a straight-line
+interpolation between two Catmull-Rom points). In B2 there is no gain on the subject, and on the dark
+ground the kernels cost B2 noise that the restoration's target does not (ground B1 power rises 1.36x
+under keys-1.0 although the kernels are flat there: the ground sits at black, where gathered values are
+clamped at zero, so the ground is a bent noise instrument for a kernel with bigger negative lobes;
+ARGUED). The kernel is a different sharpening shape, not a free lunch. It is much less than the fold-only 13 % amplitude
 (1.33x power) because the restoration re-fits to the sharper system and the gather's gain is
 SNR-neutral per frequency; what survives is ARGUED to be the phase modulation a global restoration
 cannot undo (section 1). `arms.py`'s absolute power read the gain as larger (subject B3 power 1.33 at
@@ -192,6 +218,111 @@ hull, keys-1.0). keys-1.0 puts 1-2 px black notches on the dark side of bright s
 
 **GPU and CPU fold agree with the switch on (VERIFIED):** `bfly-k1-def` (GPU) and `bfly-k1-def-cpu`
 (`STREHL_GPU_FOLD=off`) are both `11e29ff1...2306`; `bfly-hull-def` and `bfly-hull-def-cpu` are both
-`b251aa3b...35df`.
+`b251aa3b...35df`; `bfly-hull4-def` and `-cpu` both `b92b5595...24a7`.
 
-(in progress: inner-four-tap clamp `keys-1.0-hull4`, three more subjects, cost)
+**The clamped forms.** `keys-1.0-hull` clamps each gathered value to the range of its 16 taps;
+`keys-1.0-hull4` to the range of the four nearest (the cell the position falls in), the tighter and
+usual anti-ringing clamp. Both are nonlinear only where they bind. On the butterfly default: dark ring
+pixels 119 (hull) and 75 (hull4) against 36 (Catmull-Rom) and 66 (Catmull-Rom sharpened to the same
+ground noise); matched-noise B3 gain +3-5 % (table above).
+
+### 4. Three more subjects (MEASURED)
+
+Same arms and instruments: the scarab (`stack-1796268703331-23913`) and the close weevil
+(`stack-1795476520452-8651`) with the audit's tiles and 17 single planes each (rendered as for the
+butterfly, [gather/planes.sh](gather/planes.sh)), the Catmull-Rom frontier through the default target
+(0.70 px on both) and 0.63 px; the life-size weevil (`stack-1795460665629-8651`, no audit tiles) with
+tiles chosen by the audit's `merge/tiles.py` on its default render (10 subject, 491 ground tiles) and
+`arms.py` only (no planes). Kernel arms' maps are byte-identical to the Catmull-Rom arm's (scarab,
+`md5sum`).
+
+Matched-noise B3 gain over Catmull-Rom's frontier (`frontier.py`, paired bootstrap, 90 %):
+
+| Subject (tiles) | Arm | at matched U | at matched ground | B2 at matched U |
+| --- | --- | --- | --- | --- |
+| butterfly (81) | keys-1.0 | +7.8 % [+4.9, +10.7] | +6.7 % [+3.9, +9.3] | +2.7 % [-0.4, +6.8] |
+| | keys-1.0-hull | +3.9 % [+1.4, +6.3] | +5.1 % [+2.5, +7.8] | +1.7 % [-0.8, +4.8] |
+| | keys-1.0-hull4 | +3.3 % [+0.8, +5.8] | +5.0 % [+2.2, +7.3] | +1.2 % [-1.2, +4.3] |
+| scarab (20) | keys-1.0 | -3.2 % [-8.6, +1.6] | +8.2 % [+4.5, +10.8] | +0.1 % [-1.2, +1.5] |
+| | keys-1.0-hull | -3.1 % [-7.1, +0.5] | +6.3 % [+2.5, +8.9] | -0.4 % [-1.5, +0.8] |
+| | keys-1.0-hull4 | -3.8 % [-7.8, -0.4] | +7.7 % [+3.9, +10.0] | -0.8 % [-2.0, +0.5] |
+| close weevil (21) | keys-1.0 | +7.4 % [-0.7, +12.2] | +9.3 % [+2.6, +15.0] | +5.9 % [+1.5, +8.6] |
+| | keys-1.0-hull | +3.2 % [-3.0, +6.1] | +4.9 % [+0.9, +8.5] | +5.3 % [+1.7, +7.0] |
+| | keys-1.0-hull4 | +2.1 % [-4.1, +4.6] | +3.7 % [-0.2, +7.0] | +4.8 % [+1.2, +6.4] |
+
+Caveats: the scarab's B3 is noise-heavy (bias N / 2S = 0.31 against 0.09 on the butterfly); the close
+weevil's frontier is nearly flat (T 0.764 -> 0.798 from 0.70 to 0.63 px), so a small T difference
+reads as a large gain there; the ground reading is bent near black (section 3), and it is the instrument
+that favours the kernels on every subject.
+
+Fold only and ringing (`arms.py`, `holes.py`; dark ring pixels beside glints):
+
+| Subject | keys-1.0 / Catmull-Rom fold only: subject B3 / ground B3 power | dark ring px: Catmull-Rom / keys-1.0 / hull / hull4 (default arms) |
+| --- | --- | --- |
+| butterfly | 1.331 / 1.334 | 36 / 623 / 119 / 75 |
+| scarab | 1.366 / 1.181 | 751 / 2254 / 1500 / 1352 |
+| close weevil | 1.318 / 1.196 | 29 / 48 / 48 / 45 |
+| life-size weevil | 1.346 / 1.227 | 138 / 482 / 369 / 289 |
+
+Crops (native strips at 192 px, x1 and x8 gain, one display transform):
+`C:\strehl-scratch\sw\shared\gather\bfly-glint-x{6012-y1795,7124-y2487,5026-y3232}[-g8]-strip.png`
+(Catmull-Rom, keys-1.0, hull); 6x pixel-replicated zooms of the cells with the most keys-1.0 holes,
+for inspection only: `bfly-hole-*-zoom.png`, `scarab-hole-*-zoom.png` (Catmull-Rom, hull or hull4,
+keys-1.0). On the butterfly keys-1.0 puts black-blue notches on the dark side of bright scales that
+the other two do not; on the scarab the three are indistinguishable at 6x.
+
+**Placebo / flat control.** Switch off is byte-identical to the audit's renders (a null arm with no
+effect at all); a single plane at phase (0, 0) reads the same through both kernels (0.996 / 1.010,
+section 1); the ground tiles carry no common signal (bt S / N 0.005-0.020 in B3). The plants (blur 0.4
+px, noise, blend, self) move T and U as the audit documents on every subject.
+
+### 5. Verdict: stopped under the stop rule
+
+No candidate keeps measurably more B3, on every subject, without more ringing:
+
+- **keys-1.0** keeps the most (B3 +7-8 % amplitude at matched subject noise on the butterfly and the
+  close weevil) but not on the scarab (-3 %), and it multiplies the dark ring pixels beside glints by
+  1.7-17x, visibly on the butterfly. It fails the ringing condition.
+- **keys-1.0-hull4** (the ring-safe form) holds ringing to 1.6-2.1x Catmull-Rom's (Catmull-Rom
+  sharpened to the same ground noise reaches 1.8x on the butterfly), but its matched-noise B3 gain is
+  +3.3 %, -3.8 % and +2.1 % on the three subjects with planes: not measurable as a gain. **keys-1.0-hull**
+  is the same within noise.
+- Lanczos-3 was not built: its DERIVED B3 is keys-1.0's (0.897 against 0.901) at 2.25x the taps, so it
+  would carry keys-1.0's ringing at more cost.
+
+Why: a linear gather does not change per-frequency SNR (MEASURED fold only: subject and ground rise
+together), and the restoration re-fits to whichever gather it is given (it picks a softer target,
+0.70 against 0.67 px, on the butterfly). What survives is the phase modulation a global restoration
+cannot undo; it is worth a few per cent of B3 amplitude, below what the scarab's noise and the glints'
+ringing allow. The review's expectation (prior art: BUILD-SHARP and STREHL_OPTICAL_RESTORE_GATHER near
+null) holds. No candidate default, so no rule-51 timing was run; the kernels cost the same 16 taps as
+Catmull-Rom (ARGUED), the clamps add 16 or 4 min/max per sample.
+
+What the audit's row 5 should now read: the Catmull-Rom gather costs 15-21 % of B3 amplitude before
+restoration (DERIVED, model validated by MEASURED per-phase ratios), not about a quarter, and a
+sharper four-tap kernel recovers about 13 % of it before restoration but only 0-8 % after, at matched
+noise, subject-dependent.
+
+## Code and checks
+
+The switch is on branch **`fix/gather-kernel`** (`b1c64f3db`, on top of `1dbc7cb27`), not on main: the
+lane stopped, and the device gather as written computes the clamp ranges for every kernel, so its
+default path would need a guard and a rule-51 timing before it could ship. Checks on that code:
+
+- `cargo test --locked -j 8 -p strehl-core`: every target passed, 0 failed (lib 864 passed, 6
+  ignored; the new `gather_cubic_kernels_keep_the_row_kernels_contract` checks names, the Keys closed
+  form, Catmull-Rom bit identity with the old row kernel and a cell-by-cell bit-exact gather for every
+  kernel); `-p strehl-gpu` passed; `-p strehl-cli --lib --bins --tests`: 503 passed, 13 failed, all
+  private-corpus or environment-dependent (`m194f`/`m194g` controls, `native-green-probe`; other lanes'
+  runs leave the same retained temp dirs). The `native-cfa-develop` example does not compile on
+  `origin/main` either (`image_out::Tone` lacks `body`).
+- clippy: the three crates carry pre-existing findings that fail `-D warnings` without this change;
+  `clippy --message-format=short` reports 96 findings, none in the changed lines.
+- fmt-mine: 0 hunks in my changes in every touched file.
+- Byte-freeze (VERIFIED): `STREHL_FREEZE_REQUIRE=1 cargo test --release --locked -j 8 -p strehl-cli
+  --test byte-freeze` under render.lock, "Compiling strehl-cli" seen, 5 passed, exit 0.
+- GPU / CPU fold (VERIFIED): with the switch off the final build (`strehl-final.exe`, the branch code
+  on `1dbc7cb27`) renders the butterfly default `1ec38ca1...8123` on both folds (the audit's hash);
+  with it on, see section 3.
+- `scripts/check-defaults.py`: `STREHL_GATHER_KERNEL` declared (control, default catmull-rom,
+  verified measured); the same 14 undeclared + 1 quality-off failures as before.
