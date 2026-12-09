@@ -194,9 +194,16 @@ vs tpdf interleaved 3 each. Results are appended below when the slot runs.
 
 ## Checks
 
-`cargo test --locked -p strehl-edit` (all pass, including the new unit tests and
-`tests/ground-robust.rs`); `cargo test --locked -p strehl-cli --lib tone` (34 pass);
-`cargo clippy -p strehl-edit -p strehl-cli --all-targets --no-deps -D warnings` (strehl-edit
-clean; strehl-cli's failures are all in files this lane did not touch); `cargo fmt -p strehl-edit
---check` clean; `fmt-mine.py` on `tone-ground.rs` and `tone-subject.rs`: 0 hunks in my changes;
-byte-freeze and `scripts/check-defaults.py` as recorded in the commit.
+After rebasing on `58765bea8` (all VERIFIED, `CARGO_TARGET_DIR` in the lane's scratch):
+`cargo test --locked -p strehl-edit` all pass (20 test binaries, including the new unit tests and
+`tests/ground-robust.rs`); `cargo test --locked -p strehl-cli --lib` 501 pass, 13 fail, all in
+`merge_cmd::gatefloor` / `known_scene_benchmark` experiment tests that panic on missing private
+experiment files or output directories (none touches this lane's code; before the rebase the
+`tone` subset passed 34/34); `cargo test --locked -p strehl-ui` 1699/1699 before the rebase, 1700
+pass and 1 fail after it (`frame_trace::tests::a_run_injects_due_events...`, a timing test, failed
+under host load and passes alone, 5/5); `cargo clippy -p strehl-edit --all-targets --no-deps -D
+warnings` clean (strehl-cli's clippy failures are all in files this lane did not touch);
+`cargo fmt -p strehl-edit --check` clean; `fmt-mine.py` on `tone-ground.rs` and `tone-subject.rs`:
+0 hunks in my changes; byte-freeze `cargo test --release --locked -p strehl-cli --test byte-freeze`
+5/5 with the switches off; `scripts/check-defaults.py` fails only on the 14 undeclared and 1 off
+quality switch it failed on before (the four switches here are declared, kind `control`).
