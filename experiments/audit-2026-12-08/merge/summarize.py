@@ -23,7 +23,7 @@ ax = (np.abs(np.fft.fftfreq(T))[:, None] < 1.5 / T) | (np.abs(np.fft.fftfreq(T))
 nbins = {b: int(((fr >= lo) & (fr < hi) & ~ax).sum()) for b, (lo, hi) in d['bands'].items()}
 subj = [t for t in d['tiles'] if t['kind'] == 'subject']
 ground = [t for t in d['tiles'] if t['kind'] == 'ground']
-arms = list(subj[0]['arms']) if subj else []
+arms = [a for a in (subj[0]['arms'] if subj else []) if all(a in t['arms'] for t in subj)]  # arms every tile has
 rng = np.random.default_rng(1)
 
 

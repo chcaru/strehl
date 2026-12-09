@@ -25,6 +25,8 @@ itself), defocus3 (M = plane a - 3, when rendered). Each must move T or U the wa
 results says, or the run is not used.
 """
 import json
+import pathlib
+import re
 import sys
 
 import numpy as np
@@ -74,11 +76,18 @@ def fshift(img, dy, dx):
 WE = float((hann ** 2).sum())
 
 
+CW = None  # the current tile's shared clip window (None: Hann alone)
+
+
 def spec(t):
     """Spectrum in contrast units: |spec|^2 summed over a band is the capture lane's contrast power."""
     t = t[P:P + T, P:P + T]
-    m = max(t.mean(), 1e-3)
-    return np.fft.fft2((t - m) * hann) / (m * np.sqrt(WE))
+    if CW is None:
+        m = max(t.mean(), 1e-3)
+        return np.fft.fft2((t - m) * hann) / (m * np.sqrt(WE))
+    w = hann * CW
+    m = max((t * w).sum() / w.sum(), 1e-3)
+    return np.fft.fft2((t - m) * w) / (m * np.sqrt(float((w ** 2).sum())))
 
 
 # Each single plane is rendered in its own geometry (STREHL_ONLY_FRAME re-solves alignment for one frame:
@@ -176,6 +185,36 @@ def frame_win(k, x, y, target):
     return fshift(f, s[0], s[1]), [float(s[0]), float(s[1])]
 
 
+# Planes whose planted render fused no highlight companion (the stack shoots one every 2 planes and
+# the other half borrow the nearest plane's, which a planted map leaves unplaced): such a plane is the
+# base exposure alone and is flat where the base clips. Where a tile's pair includes one, the clipped
+# region (any channel above CLIP_FRAC of that plane's own per-channel ceiling, grown 6 px, edge
+# softened 2 px) is windowed out of every arm, plane and plant alike (one shared window, so the
+# estimators still compare like with like); the tile then speaks for its unclipped content only.
+CLIP_FRAC = cfg.get('clip_frac', 0.7)
+base_only, ceiling = set(), {}
+for k, pth in cfg['frames'].items():
+    log = pathlib.Path(pth).parent / 'log.txt'
+    if log.exists() and re.search(r'highlights\s+: 0 planes fused .* 1 the base exposure alone', log.read_text(errors='replace')):
+        base_only.add(str(k))
+        sub = np.asarray(frames[str(k)][::8, ::8], np.float64).reshape(-1, 3)
+        ceiling[str(k)] = np.percentile(sub, 99.99, axis=0)
+print('base-only planes (no highlight companion fused):', sorted(base_only, key=int))
+
+
+def clip_window(ks, x, y):
+    m = np.zeros((T, T), bool)
+    for k in ks:
+        if k in base_only:
+            w = np.asarray(frames[k][max(0, y):y + T, max(0, x):x + T], np.float64)
+            c = (w / ceiling[k][None, None, :] > CLIP_FRAC).any(axis=2)
+            m[:c.shape[0], :c.shape[1]] |= c
+    if not m.any():
+        return None
+    m = ndimage.binary_dilation(m, iterations=6)
+    return 1.0 - ndimage.gaussian_filter(m.astype(np.float64), 2.0)
+
+
 def bandsum(z):
     return {b: float(z[m].sum()) for b, m in masks.items()}
 
@@ -188,6 +227,11 @@ for t in cfg['tiles'] + [g + ['ground'] for g in cfg.get('ground', [])]:
     ka, kb = str(a), str(a + 1)
     if ka not in frames or kb not in frames:
         continue
+    CW = clip_window((ka, kb), x, y)
+    kept = 1.0 if CW is None else float((hann * CW).sum() / hann.sum())
+    if kept < cfg.get('min_kept', 0.4):
+        print(x, y, a, kind, 'skipped: %.2f of the window left after the base-only clip mask' % kept)
+        continue
     win = {arm: green(mm, x - P, y - P, R, R) for arm, mm in masters.items()}
     ref_w = win[ref]
     A, sa = frame_win(ka, x, y, ref_w)
@@ -198,7 +242,8 @@ for t in cfg['tiles'] + [g + ['ground'] for g in cfg.get('ground', [])]:
     N = {b: (PA[b] + PB[b]) / 2 - S[b] for b in BANDS}
     # plants from the ref arm
     # white noise of sd s gives s^2 / mean^2 per bin after the scaling in spec(): plant one plane's B3 noise
-    mloc = max(ref_w[P:P + T, P:P + T].mean(), 1e-3)
+    tw = hann if CW is None else hann * CW  # the mean spec() divides by, so the plant reads back as 1
+    mloc = max(float((ref_w[P:P + T, P:P + T] * tw).sum() / tw.sum()) if CW is not None else ref_w[P:P + T, P:P + T].mean(), 1e-3)
     sd = float(np.sqrt(max(N['B3'], 0) / masks['B3'].sum()) * mloc) if N['B3'] > 0 else 0.0
     plants = {
         'plant-blur0.4': ndimage.gaussian_filter(ref_w, 0.4),
@@ -213,7 +258,7 @@ for t in cfg['tiles'] + [g + ['ground'] for g in cfg.get('ground', [])]:
     rc, _, _ = phase_cross_correlation(bp(fshift(B, 0.2, -0.3))[P // 2:-P // 2, P // 2:-P // 2],
                                        bp(B)[P // 2:-P // 2, P // 2:-P // 2], upsample_factor=50,
                                        normalization=None)
-    row = {'x': x, 'y': y, 'a': a, 'kind': kind, 'reg_check': [float(rc[0]), float(rc[1])], 'shift_a': sa, 'shift_b': sb, 'S': S, 'N': N, 'PA': PA, 'PB': PB,
+    row = {'x': x, 'y': y, 'a': a, 'kind': kind, 'window_kept': kept, 'reg_check': [float(rc[0]), float(rc[1])], 'shift_a': sa, 'shift_b': sb, 'S': S, 'N': N, 'PA': PA, 'PB': PB,
            'mean': float(ref_w[P:P + T, P:P + T].mean()), 'arms': {}}
     # each arm registered to the frames too (its own sub-pixel placement against plane a)
     for arm, w in list(win.items()) + list(plants.items()):

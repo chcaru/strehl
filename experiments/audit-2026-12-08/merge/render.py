@@ -104,5 +104,5 @@ if not keep_result:
     result.unlink(missing_ok=True)
 # leave the lock free for a while so other lanes' pollers (30-60 s) get their turn before this
 # lane's next render takes it again
-time.sleep(max(0.0, 45 - (time.time() - released)))
+time.sleep(max(0.0, 35 - (time.time() - released)))
 sys.exit(rc)
