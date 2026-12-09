@@ -1,0 +1,26 @@
+{
+ "wclose": {
+  "smooth_windows": 9,
+  "noise_rms_codes_p10_p50_p90": [
+   0.22103790640830995,
+   0.30121004581451416,
+   0.4951664209365845
+  ]
+ },
+ "bfly": {
+  "smooth_windows": 0,
+  "noise_rms_codes_p10_p50_p90": null
+ },
+ "s650": {
+  "smooth_windows": 0,
+  "noise_rms_codes_p10_p50_p90": null
+ },
+ "wlife": {
+  "smooth_windows": 0,
+  "noise_rms_codes_p10_p50_p90": null
+ },
+ "scarab": {
+  "smooth_windows": 0,
+  "noise_rms_codes_p10_p50_p90": null
+ }
+}

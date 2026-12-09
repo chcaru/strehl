@@ -1,10 +1,14 @@
 # Fix round 2026-12-09, review lane: independent review of the audit of 2026-12-08
 
-**Status:** phase 1 complete (lane fix-review-2026-12-09); phase 2 on the root's request. This file is updated as verdicts land;
+**Status:** phase 1 complete (lane fix-review-2026-12-09); phase 2 batches 1-2 complete ([Phase 2](#phase-2-candidate-defaults)). This file is updated as verdicts land;
 the fix lanes read it. Scripts and outputs: [review/](review/).
 
 ## Read first (fix lanes)
 
+- **Phase 2 verdicts** (candidate defaults): ground region FLIP WITH CONDITIONS (the key cuts a dim
+  seta into dashes and blacks specks in the weevil's dark bands: owner to see the witnesses), HDR
+  gamut FLIP, Lanczos clamp FLIP, dither DO NOT FLIP, restoration noise gate FLIP WITH CONDITIONS,
+  row 9 REFUTED for B1/B2 (halos untested). See [Phase 2](#phase-2-candidate-defaults).
 - **finish: the toe is NOT what lifts the ground (row 7 mechanism REFUTED).** On the owner's
   butterfly, striped scarab and life-size weevil masters, `DisplayBaseline::place` with its soft toe
   and the same placement **without any toe** give identical 8-bit codes on every ground pixel
@@ -381,8 +385,275 @@ twin-checked against the product to 1e-6). CONFIRMED as arithmetic. Calling it a
 reference (R0, a neutral linear placement that itself clips glints at code 255); any SDR tone map must
 compress somewhere. Not a fix item this round.
 
+## Phase 2: candidate defaults
+
+Batch 1: the finish lane's four switches. Batch 2: the edges lane's restoration noise gate and its
+row 9 claim. **No timings were run** (rig.lock held; the root's instruction). Every flip below also
+needs the owed timings and, where it touches the engine photograph, the root's byte-freeze
+re-baseline; those conditions are not repeated per row.
+
+| Switch | Verdict | One line |
+| --- | --- | --- |
+| `STREHL_GROUND_REGION=robust` | **FLIP WITH CONDITIONS** | region rule reproduced exactly; it blacks only light at codes 1-3, but some of that light is subject (a dim seta cut into dashes, specks in the weevil's dark bands): the owner sees the two witnesses first |
+| `STREHL_HDR_GAMUT=blend` | **FLIP** | hue error halves in OKLab and falls further in CIELAB; the saturation it gives up is under one just-noticeable difference at the median; "luminance error 0" is by construction, not evidence |
+| `STREHL_LANCZOS_CLAMP=on` | **FLIP** (optional filter only) | a correct main-lobe min/max clamp, tested on a failing input; Mitchell, the default, does not run it |
+| `STREHL_DITHER=tpdf` | **DO NOT FLIP** (no-flip confirmed) | the one master with smooth areas carries 0.30 code of noise (median), where the lane's own control shows rounding at the noise floor |
+| `STREHL_RESTORE_NOISE_GATE=on` | **FLIP WITH CONDITIONS** | E_n is the injected model; reproduced byte-identically; lit subject keeps 97-99.5 % of the increment, and what the gate takes from dim textured areas looks like speckle |
+| Row 9 "REFUTED" (edges lane) | **ACCEPTED for B1/B2**; artefacts UNSETTLED | restoration's gain is the same on straddling and depth-pure tiles (reproduced on the life-size weevil); auto-power T cannot see a halo |
+
+### Instruments and identities
+
+- **Desktop dumps (MEASURED).** I built the finish lane's `finish/finish-fix.rs` (unchanged) in a
+  review worktree `C:\strehl-wt\review` on `fix/review` at `7712afb96`. It was registered locally
+  in `strehl-edit/Cargo.toml` and never committed: `cargo build --release --locked -j 8 -p
+  strehl-edit --example finish-fix`, "Compiling strehl-edit" seen, NASM on PATH.
+  - For each owner master there are two `dump`s, each under render.lock
+    ([review/phase2_dumps.py](review/phase2_dumps.py)). Before: the saved recipe with its backdrop
+    removed. After: the same plus `seed` with `STREHL_GROUND_REGION=robust`.
+  - The masters are under `C:\Users\chris\Pictures\Strehl\`, read-only: butterfly
+    `strehl-1796662060204-26336-0`, striped scarab `...1796517716087-30520-0`, life-size weevil
+    `...1796502948836-8236-1`, scarab 23913 `...1796501579584-8236-0` and close tile
+    `...1795477911678-55588-0`.
+- **Engine renders (MEASURED).** I built `strehl-cli` at `7712afb96`: `strehl 0.1.0-alpha.6
+  (7712afb96c09)`, sha256 `190a0da2e46920a3...`, "Compiling strehl-cli" seen.
+  - The environment is the desktop's ([review/render.py](review/render.py), now with a
+    `REVIEW_CLI` override), with `--master` and render.lock held.
+  - Capture: life-size weevil `D:\StrehlCaptures\stack-1795460665629-8651`, read-only, private
+    `STREHL_CACHE_DIR`.
+  - The linear masters' sha256 **equal the edges lane's** (VERIFIED):
+
+    | Arm | Switch | sha256 prefix |
+    | --- | --- | --- |
+    | fold only | `STREHL_OPTICAL_RESTORE=off` | `c9692c7a94a2` |
+    | default | none | `3558eff305e1` |
+    | gate | `STREHL_RESTORE_NOISE_GATE=on` | `75eed9c8198d` |
+
+  - The gate's log reads mean weight R 0.240, G 0.286, B 0.302.
+- Scripts and outputs live in [review/](review/). Witness crops are in
+  `C:\strehl-scratch\sw\shared\review\` (native 256 px; panels are before | after | before x8 |
+  after x8 unless stated).
+
+### Ground region (`STREHL_GROUND_REGION=robust`): FLIP WITH CONDITIONS
+
+**The rule does what it says (VERIFIED).**
+- An independent Python twin of `robust_region` ([review/ground_probe.py](review/ground_probe.py):
+  quad luma, 16-quad blocks, floor scan, pockets) reproduces the tool's seeded share **exactly** on
+  all four seeded masters:
+
+  | Master | Seeded share | Floor percentile |
+  | --- | --- | --- |
+  | butterfly | 0.0999 | p5 |
+  | striped scarab | 0.6124 | p10 |
+  | life-size weevil | 0.2552 | p15 |
+  | scarab 23913 | 0.4774 | p5 |
+
+- Like the tool, the twin finds no region on the close tile (largest 2.17 % < 4 %).
+- The planted test `tests/ground-robust.rs` and the unit tests exercise the two defeats (rim and
+  pockets) and a refusal.
+
+**What the key blacks (MEASURED, `ground_probe.py`; keyed = largest channel falls by >= 1 code).**
+- Across the four seeded masters, the keyed pixels' **before** codes have p99 of 1-3.
+- Codes >= 4 are 0.04-0.25 % of keyed pixels, and codes >= 8 are at most 0.04 %. The maximum is
+  16-36 codes, at isolated pixels inside the feather.
+- So the seed removes only light the 8-bit view already shows at codes 1-3. Where the planted
+  control puts a code-6 textured disc behind a bright ring, the probe flags it.
+
+**It does reach the subject (MEASURED, witnessed). This is the condition.**
+
+The lane's census cannot see this. Its "ground" is any dark area 48 px from code 26, so a dark
+subject part counts as ground. Its detail zones start at code 26, and the near-edge b0 sum is
+dominated by bright edges. Neither measure sees subject light at codes 1-3.
+
+1. **Butterfly.** A long dim seta crosses the ground from the thorax. Before codes are about 1-3,
+   with a 9 px mean of 3.2 at its brightest keyed point. It is **cut into dashes**: its middle run
+   goes to 0 while its ends survive.
+   - Witness: `bfly-brightest-x9020-y5336-before-after-x8.png`.
+   - Context: `bfly-context-x8480-y4600-half.png`.
+2. **Life-size weevil.** Inside the dark bare-cuticle bands of the elytra, scattered specks and
+   patches go from codes 1-3 to 0.
+   - Witness: `wlife-brightest-x4018-y4242-before-after-x8.png`, at x8 only.
+   - Overview: `wlife-subject-keyed-overview.png`, keyed-inside pixels in red.
+   - Most of that overview's red is ground enclosed by the legs, which my filled outline counts as
+     subject. So its 3.8 % "keyed inside" is an upper bound. The other three read 0.07-0.19 % of
+     their outline ([review/subject_keyed.py](review/subject_keyed.py),
+     `results/subject-keyed.json`).
+3. **Scarab 23913.** On the dark underside, the dim light between parts goes to 0, and every small
+   feature keeps a lifted ring the width of the key's disc and blur (about 17 px) inside a black
+   surround.
+   - Witness: `scarab-island0-x4504-y4684-before-after-x8.png`, visible at x8.
+   - This scarab already carries the owner's first-rule key, and the desktop keeps a saved key, so
+     its desktop view does not change.
+
+These are properties of the key operator (`GROUND_RADIUS/SIGMA` disc, threshold one stop over the
+ground's p99.9). The robust rule does not cause them; it makes the operator act on three more
+subjects. At normal viewing they are codes 1-3 against a black ground (ARGUED: hard to see
+unaided). The seta's dashes are the one artefact a print could show.
+
+**Conditions.**
+- (a) The owner looks at the butterfly seta and weevil band witnesses and accepts them.
+  Alternatively, a later change keeps the key from acting on keyed components that are not
+  connected to the measured region. Detached keyed components are 0-13 % of keyed pixels
+  (butterfly 13 %, weevil 4.9 %, striped 2.7 %, scarab 0.04 %), measured by `ground_probe.py`;
+  some of them are ground pockets under the 0.2 % pocket size.
+- (b) The close tile stays unkeyed. That is the right refusal: its dark field is defocused body,
+  and the 2.17 % largest pocket is far from the 4 % bound.
+- (c) Owed engine timings.
+- (d) Byte-freeze re-baseline.
+- I did not re-render the engine photograph arms. The engine shares `robust_region` (code read),
+  so the desktop findings apply to it with the engine's own constants (UNVERIFIED on renders).
+- The under-black rim the lane hands to merge/placement is visible in the weevil overview as a
+  dark moat around the outline. It agrees with my phase-1 finding that black sits at or below 0
+  there.
+
+### HDR gamut (`STREHL_HDR_GAMUT=blend`): FLIP
+
+- **The reference (challenged).**
+  - The lane's "luminance error p95 0" is true **by construction**: the blend moves along the line
+    to the grey of the same Rec.2020 luminance. It is not evidence.
+  - The independent figures are OKLab lightness (the lane's: p95 0.57-8.7 -> 0.23-4.8, x100) and
+    hue in a second space.
+  - The blend is linear-light, so a space whose hue lines curve could flatter it in OKLab.
+    [review/hdr_check.py](review/hdr_check.py) therefore scores hue against the unclipped value in
+    OKLab **and** CIELAB D65, every 2nd pixel of each master's developed value (`dev.f32`).
+  - Out-of-range samples are 0.2-13 % of visible samples. In practice they are all negative
+    channels: over the peak is under 0.2 % of them.
+- **Hue p50 / p95, clamp -> blend (MEASURED):**
+
+  | Master | OKLab p50 | OKLab p95 | CIELAB p50 | CIELAB p95 |
+  | --- | --- | --- | --- | --- |
+  | butterfly | 2.4 -> 1.2 | 15.9 -> 9.1 | 1.9 -> 0.7 | 9.4 -> 5.4 |
+  | scarab | 2.9 -> 1.8 | 39.9 -> 18.5 | 2.0 -> 0.3 | 19.5 -> 5.2 |
+  | striped scarab | 1.9 -> 0.6 | 15.1 -> 7.3 | 2.1 -> 0.2 | 11.0 -> 5.6 |
+  | life-size weevil | 5.7 -> 4.0 | 54.5 -> 37.1 | 2.2 -> 0.5 | 25.1 -> 6.2 |
+  | close tile | 4.8 -> 3.0 | 45.5 -> 38.3 | 3.0 -> 0.5 | 16.0 -> 5.5 |
+
+  - The blend is the better map in both spaces, by more in CIELAB.
+  - Samples where the blend's hue is worse than the clamp's by over 5 degrees are 0.06-1.5 % (OKLab)
+    and 0.005-0.45 % (CIELAB) of out-of-range samples.
+- **Saturation given up (MEASURED).** Measured as the OKLab chroma difference, blend minus clamp,
+  x100.
+  - The median is -0.04 to -0.5, and p5 is -0.9 to -6.5 (the weevils, whose out-of-range samples
+    are 0.2-0.5 % of the frame).
+  - Samples that are less saturated by more than 2 units (about one just-noticeable difference)
+    **with no hue gain in return** are at most 0.07 % of visible samples.
+  - The loss is invisible at the median and confined to a small share where it is not.
+  - The SDR path already maps with the same `gamut_map` by default, so the flip also makes HDR
+    and SDR agree (code read).
+- The lane's product check (decoded AVIF follows its own twin) stands; I did not repeat it.
+
+### Lanczos clamp (`STREHL_LANCZOS_CLAMP=on`): FLIP for the optional filter
+
+Code read (VERIFIED by reading `resample.rs` `resize_clamped`):
+- Each output is clamped per channel to the min/max of the source rectangle under both passes'
+  main lobes (`|x| < 1` filter unit), which is the standard anti-ringing clamp.
+- Mitchell never takes the path (unit-tested). The test's failing input rings under 0 without the
+  clamp, and a ramp is unchanged with it.
+- The clamp cannot invent values. It can only remove over- and undershoot, so its failure mode is
+  a softer edge than unclamped Lanczos; the lane measures that as 94-98 % of Lanczos b0, still
+  above Mitchell.
+- The residual dark drops on scarab 23913 (3 119, 18x Mitchell) are against a box-filter reference
+  that is itself softer. They may be real dark gaps (ARGUED).
+- I ran no new measurement. Nothing in the evidence argues against the flip, and the default
+  filter is untouched.
+
+### Dither (`STREHL_DITHER=tpdf`): do not flip (confirmed)
+
+- [review/phase2_dumps.py](review/phase2_dumps.py) `noise_census` measures smooth-area noise on
+  the product view before quantisation. It uses 512 px windows over half smooth: a Gaussian-4
+  gradient under 0.25 code per pixel, codes 8-247.
+  - **Only the close tile has such windows** (9). Their noise is p10 / p50 / p90 =
+    **0.22 / 0.30 / 0.50 code** (MEASURED).
+  - The other four masters have none, which agrees with the lane's 0.4-2.2 % smooth share.
+- On the lane's own control (`finish/lf_control.py`), rounding's low-frequency error with
+  0.2-0.3 code of noise already in the signal is 0.064 -> 0.037. TPDF reads about 0.035-0.041.
+  - So the most dither could gain, in the quietest tenth of the close tile's smooth area, is about
+    0.02-0.03 code rms at sigma 4 (DERIVED). It adds 0.21 code rms of noise and 36 % to the JPEG.
+- The tread metric fails in the direction that flatters dither: dither breaks runs whether or not
+  the low-frequency error changes. So treads alone cannot carry the flip.
+- Revisit only if masters become much cleaner (under 0.2 code in smooth areas), for example after
+  a denoiser.
+
+### Restoration noise gate (`STREHL_RESTORE_NOISE_GATE=on`): FLIP WITH CONDITIONS
+
+**The noise reference (VERIFIED, code read).**
+- `set_noise` receives the fold's injected `NoiseModel` (call site in `merge_cmd.rs`, after the
+  model is built). It stores per-plane `(gain_dn_per_e, read_floor_dn)` for R, G1 and B.
+- `gate_weights` carries `scale (g s + f^2) / (4 (s + offset))` into the square-root domain. No
+  statistic is measured from the image, so this is **not** a private per-stage estimate (rule 3
+  holds).
+- Two biases, both towards leaving samples unrestored (DERIVED):
+  - E_n is one frame's variance, but the merged sample averages at least the two green members of
+    a four-shot site and often several frames. For green it overstates the merged noise at least
+    2x.
+  - G uses the G1 plane's model alone.
+- The cost lands on detail whose restored increment sits within a few times one frame's noise. It
+  is bounded below by fold-only: the gate only scales the increment, `k` in [0, 1].
+- Exposure-ladder (highlight-group) samples scaled up from a short exposure carry more noise than
+  the model's one frame at that level. The gate would under-protect there, but only in highlights
+  (ARGUED, not measured).
+
+**Does it remove texture? (MEASURED, [review/gate_probe.py](review/gate_probe.py) on the three
+weevil masters above.)**
+- Per 64 px tile in green, "kept" is the high-passed power of `gate - noR` over that of `def - noR`
+  (the share of restoration's increment the gate keeps).
+- "Texture" is the tile's high-passed fold-only rms over the lower envelope of tiles at the same
+  level. About 1 means as smooth as the smoothest tiles at that light.
+- Controls: an unchanged increment reads 1, and a zeroed one reads 0 (asserted).
+
+| Tiles | Count | Kept p10 / p50 / p90 | Kept, power-weighted |
+| --- | --- | --- | --- |
+| Ground (level < 0.2 % of white) | 9 525 | median 0.037 | |
+| Dim, 0.2-2 % (dark cuticle, defocus) | 983 | 0.74 / 0.94 / 0.98 | 0.971 |
+| Dim with texture > 2 | 730 | median 0.95; 3 tiles under 0.5 | |
+| Subject > 2 %, texture low tercile | 1 380 | 0.92 / 0.97 / 0.99 | 0.982 |
+| Subject, texture high tercile | 1 380 | 0.98 / 0.995 / 0.999 | 0.997 |
+
+- No lit subject tile has texture > 2 with kept < 0.5.
+- **Native crops** (green, sqrt display per crop; panels fold only | default | gate | (default -
+  gate) x8):
+  - `wlife-gate-dimtex-x3424-y5216-...png` and `wlife-gate-dimtex-x6048-y3616-...png` are the
+    textured dim tiles with the lowest kept. In the first, the fine diagonal hair strokes in the
+    dark cuticle are the same in all three arms. The difference panel is flat there, and fine
+    speckle along the dim scale band is all the gate took.
+  - `wlife-gate-lowkept-x2464-y4960-...png` (lit, smooth, kept 0.41): the difference is
+    structureless speckle.
+- **Against the RAW reference** (`fold_rawref.py`, decoder matrix of the render's log, S4 warp
+  map; T_c medians B1 / B2 / B3 by through-focus-width tercile):
+  - Fold-only reproduces the lane's 1.018 / 0.997 / 0.853 on the narrowest third.
+
+  | Arm | Narrowest third | Widest third |
+  | --- | --- | --- |
+  | default | 1.119 / 1.181 / 1.052 | 1.227 / 1.394 / 1.326 |
+  | gate | 1.117 / 1.177 / 1.048 | 1.221 / 1.393 / 1.322 |
+
+  - The cost is 0.1-0.5 % of amplitude. T here is auto power, so this bounds the detail cost from
+    above (noise removed lowers it too).
+- **Conditions.**
+  - Timings: two blurs and a pass per channel, serialised with the glint layer's rows.
+  - Byte-freeze re-baseline for every restored row.
+  - Scope of evidence: one subject reproduced here (life-size weevil). The other three are the
+    lane's.
+  - A softer `lambda` 0.5 remains the fallback if the owner finds dim surfaces flattened.
+
+### Row 9 (edges lane: "REFUTED"): accepted for B1/B2
+
+- On the life-size weevil, restoration's gain over fold only is the same on the widest
+  (straddling) third as on the narrowest (depth-pure) third: B1 1.098 against 1.099, B2 1.165
+  against 1.185 (MEASURED, table above). That reproduces the lane's table 1 pattern with my own
+  renders.
+- The pair-83 decomposition (glint layer 0.11, restoration about 0) is the lane's MEASURED result
+  with tile means fixed per arm. I did not re-run it, but it answers my phase-1 items (1)-(4).
+- **Still UNSETTLED:** whether restoration with one PSF per tile adds out-of-phase artefacts
+  (halos) at a depth step. Auto-power T rises with in-phase sharpening and cannot distinguish them
+  from detail. That would need a cross-power or a residual (U-like) measure on straddling tiles,
+  read against a RAW pair rather than the depth spread (my row 4 caveat).
+- So the verdict is **REFUTED as a loss of B1/B2 at depth edges; artefacts not tested.**
+
 ## Pending
 
-Phase 1 complete. Not covered: the close weevil's fold (no render here), the default (restored)
-master against the RAW reference, and the cause of the audit's low T on the scarab (ARGUED above).
-Phase 2 (candidate defaults from the fix lanes) starts when the root sends them.
+Phases 1 and 2 (batches 1 and 2) are complete. Not covered:
+- the close weevil's fold;
+- the cause of the audit's low T on the scarab (ARGUED above);
+- engine-photograph renders of the robust ground key;
+- the HDR product decode;
+- a halo measure at depth steps.

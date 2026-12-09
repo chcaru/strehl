@@ -4,7 +4,8 @@
 
 Adapted from the audit merge lane's merge/render.py (same environment: every STREHL_* / RAYON_* of the
 caller removed, then the desktop's render settings, a private STREHL_CACHE_DIR per capture, then the
-KEY=VALUE arms). The installed CLI (%LOCALAPPDATA%/Programs/Strehl/strehl-cli.exe) is run, read-only.
+KEY=VALUE arms). The installed CLI (%LOCALAPPDATA%/Programs/Strehl/strehl-cli.exe) is run, read-only, unless REVIEW_CLI
+names another build (phase 2: a build of main for switches the installed CLI predates).
 Outputs in C:/strehl-scratch/sw/review/out/<tag>/: log.txt, cam.tiff (--out without --srgb: the
 camera-linear measurement output; --linear-master requires --srgb, so no BT.709 master), sha256.txt
 (of cam.tiff). With --master: master.tiff (full resolution, BT.709 linear) instead; note the
@@ -21,7 +22,7 @@ import time
 LOCKS = pathlib.Path('C:/strehl-scratch/sw/locks')
 RENDER_LOCK, QUIET = LOCKS / 'render.lock', LOCKS / 'host-quiet.lock'
 SCRATCH = pathlib.Path('C:/strehl-scratch/sw/review')
-CLI = str(pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Strehl' / 'strehl-cli.exe')
+CLI = os.environ.get('REVIEW_CLI') or str(pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Strehl' / 'strehl-cli.exe')
 
 tag, capture = sys.argv[1], sys.argv[2]
 envs = [x for x in sys.argv[3:] if x != '--master']

@@ -1,0 +1,58 @@
+{
+ "wlife": {
+  "outline_frac": 0.3364697054722307,
+  "keyed_inside_px": 766374,
+  "keyed_inside_frac_of_outline": 0.0378245002100555,
+  "keyed_inside_before_code_p50_p99": [
+   1.0,
+   3.0
+  ],
+  "keyed_inside_before_ge3": 0.02034646269314982,
+  "blacked_areas_ge_32px": 31,
+  "blacked_area_px_largest": 237312,
+  "label": "wlife",
+  "overview": "C:/strehl-scratch/sw/shared/review/wlife-subject-keyed-overview.png"
+ },
+ "bfly": {
+  "outline_frac": 0.8716361850831548,
+  "keyed_inside_px": 35789,
+  "keyed_inside_frac_of_outline": 0.0006818560782032851,
+  "keyed_inside_before_code_p50_p99": [
+   1.0,
+   2.0
+  ],
+  "keyed_inside_before_ge3": 0.007628042135851798,
+  "blacked_areas_ge_32px": 4,
+  "blacked_area_px_largest": 6336,
+  "label": "bfly",
+  "overview": "C:/strehl-scratch/sw/shared/review/bfly-subject-keyed-overview.png"
+ },
+ "s650": {
+  "outline_frac": 0.2267721405978982,
+  "keyed_inside_px": 10569,
+  "keyed_inside_frac_of_outline": 0.0007739672820325352,
+  "keyed_inside_before_code_p50_p99": [
+   1.0,
+   3.0
+  ],
+  "keyed_inside_before_ge3": 0.02166713974832056,
+  "blacked_areas_ge_32px": 2,
+  "blacked_area_px_largest": 1664,
+  "label": "s650",
+  "overview": "C:/strehl-scratch/sw/shared/review/s650-subject-keyed-overview.png"
+ },
+ "scarab": {
+  "outline_frac": 0.25911152773526513,
+  "keyed_inside_px": 29433,
+  "keyed_inside_frac_of_outline": 0.001886367038970947,
+  "keyed_inside_before_code_p50_p99": [
+   2.0,
+   4.0
+  ],
+  "keyed_inside_before_ge3": 0.08694322699011314,
+  "blacked_areas_ge_32px": 6,
+  "blacked_area_px_largest": 8576,
+  "label": "scarab",
+  "overview": "C:/strehl-scratch/sw/shared/review/scarab-subject-keyed-overview.png"
+ }
+}

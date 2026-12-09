@@ -1,0 +1,207 @@
+{
+ "wclose": {
+  "label": "wclose",
+  "visible": 10976044,
+  "oog_frac_visible": 0.004988318195517438,
+  "over_peak_frac_of_oog": 0.0,
+  "oklab": {
+   "hue_p50_clamp_blend": [
+    4.774146307484834,
+    3.029071127556737
+   ],
+   "hue_p95_clamp_blend": [
+    45.53197105222304,
+    38.34271146867258
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.0008584161309175921
+  },
+  "cielab": {
+   "hue_p50_clamp_blend": [
+    3.0458704521394733,
+    0.510313940835234
+   ],
+   "hue_p95_clamp_blend": [
+    15.973907677057062,
+    5.476078602366045
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.004474722384570426
+  },
+  "sat": {
+   "dC_blend_minus_clamp_x100_p5_p50": [
+    -5.897621403054405,
+    -0.5035191221692499
+   ],
+   "dE_blend_vs_clamp_x100_p50_p95": [
+    0.8118390843084525,
+    7.437989168389131
+   ],
+   "less_sat_gt2_frac_of_oog": 0.19058664523670368,
+   "less_sat_gt2_no_hue_gain_frac_of_visible": 2.2503554103828303e-05,
+   "clamp_chroma_x100_p50": 12.445919181004042
+  }
+ },
+ "bfly": {
+  "label": "bfly",
+  "visible": 12022553,
+  "oog_frac_visible": 0.023503660162695894,
+  "over_peak_frac_of_oog": 0.0017623702109889798,
+  "oklab": {
+   "hue_p50_clamp_blend": [
+    2.4219572717953612,
+    1.2409249117886825
+   ],
+   "hue_p95_clamp_blend": [
+    15.911448601989553,
+    9.073080551110333
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.002866505764861594
+  },
+  "cielab": {
+   "hue_p50_clamp_blend": [
+    1.8740523366105404,
+    0.7406840630172837
+   ],
+   "hue_p95_clamp_blend": [
+    9.413893250326277,
+    5.427143529807564
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.001100596657866612
+  },
+  "sat": {
+   "dC_blend_minus_clamp_x100_p5_p50": [
+    -0.9350817982828689,
+    -0.06437021154931943
+   ],
+   "dE_blend_vs_clamp_x100_p50_p95": [
+    0.3490735245738574,
+    2.022042323170609
+   ],
+   "less_sat_gt2_frac_of_oog": 0.014113117271935847,
+   "less_sat_gt2_no_hue_gain_frac_of_visible": 0.00011852723793357368,
+   "clamp_chroma_x100_p50": 13.001911380908016
+  }
+ },
+ "s650": {
+  "label": "s650",
+  "visible": 3265375,
+  "oog_frac_visible": 0.030908548022815143,
+  "over_peak_frac_of_oog": 0.0002278852251109702,
+  "oklab": {
+   "hue_p50_clamp_blend": [
+    1.9177359720165255,
+    0.638265700152558
+   ],
+   "hue_p95_clamp_blend": [
+    15.127876746252207,
+    7.335987989662626
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.0006341154090044388
+  },
+  "cielab": {
+   "hue_p50_clamp_blend": [
+    2.1309035543452906,
+    0.18388880668809762
+   ],
+   "hue_p95_clamp_blend": [
+    10.992837896431555,
+    5.567916811456602
+   ],
+   "blend_hue_worse_by_5deg_frac": 4.9540266328471785e-05
+  },
+  "sat": {
+   "dC_blend_minus_clamp_x100_p5_p50": [
+    -1.2770518425903432,
+    -0.12206151510809893
+   ],
+   "dE_blend_vs_clamp_x100_p50_p95": [
+    0.27194107819635494,
+    1.8806050123624642
+   ],
+   "less_sat_gt2_frac_of_oog": 0.024116201648700063,
+   "less_sat_gt2_no_hue_gain_frac_of_visible": 2.3580752593499982e-05,
+   "clamp_chroma_x100_p50": 8.135336169203281
+  }
+ },
+ "wlife": {
+  "label": "wlife",
+  "visible": 4411128,
+  "oog_frac_visible": 0.0020162643206000823,
+  "over_peak_frac_of_oog": 0.0,
+  "oklab": {
+   "hue_p50_clamp_blend": [
+    5.698320044392287,
+    3.998006716919419
+   ],
+   "hue_p95_clamp_blend": [
+    54.53103432287627,
+    37.063980888921506
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.014841466156959748
+  },
+  "cielab": {
+   "hue_p50_clamp_blend": [
+    2.2201770241119974,
+    0.5226367573739626
+   ],
+   "hue_p95_clamp_blend": [
+    25.095162638870576,
+    6.1578259238107895
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.00404767258826175
+  },
+  "sat": {
+   "dC_blend_minus_clamp_x100_p5_p50": [
+    -6.54323129512471,
+    -0.4488128535807587
+   ],
+   "dE_blend_vs_clamp_x100_p50_p95": [
+    0.9054661755874616,
+    9.094112571645075
+   ],
+   "less_sat_gt2_frac_of_oog": 0.2054193838542838,
+   "less_sat_gt2_no_hue_gain_frac_of_visible": 9.02263548008582e-05,
+   "clamp_chroma_x100_p50": 16.137234552403058
+  }
+ },
+ "scarab": {
+  "label": "scarab",
+  "visible": 3523625,
+  "oog_frac_visible": 0.13188747383731242,
+  "over_peak_frac_of_oog": 4.518830612710395e-05,
+  "oklab": {
+   "hue_p50_clamp_blend": [
+    2.888967892919484,
+    1.7730965362565514
+   ],
+   "hue_p95_clamp_blend": [
+    39.87332036388356,
+    18.513769515018243
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.002491812309294589
+  },
+  "cielab": {
+   "hue_p50_clamp_blend": [
+    2.03485922623072,
+    0.3104516412018613
+   ],
+   "hue_p95_clamp_blend": [
+    19.49399035337076,
+    5.221295539047835
+   ],
+   "blend_hue_worse_by_5deg_frac": 0.00038517651413102886
+  },
+  "sat": {
+   "dC_blend_minus_clamp_x100_p5_p50": [
+    -1.4968502373926391,
+    -0.03877767181038258
+   ],
+   "dE_blend_vs_clamp_x100_p50_p95": [
+    0.30791393762071595,
+    3.76266030626441
+   ],
+   "less_sat_gt2_frac_of_oog": 0.0370393482555162,
+   "less_sat_gt2_no_hue_gain_frac_of_visible": 0.0007339032956117634,
+   "clamp_chroma_x100_p50": 8.11030730948975
+  }
+ }
+}

@@ -1,0 +1,391 @@
+{
+ "wclose": {
+  "label": "wclose",
+  "tool_seeded": {
+   "not_seeded": "no background region: the largest dark flat region at any floor is 2.17 % of the frame (needs 4 %)"
+  },
+  "py_region_share": 0.0,
+  "py_floor_pct": null,
+  "py_floor": null,
+  "keyed_frac": 0.0,
+  "detached_frac_of_keyed": 0.0,
+  "ground_tex_rms_codes": NaN,
+  "keyed": {
+   "px": 0,
+   "before_code_ge4": 0.0,
+   "before_code_ge8": 0.0,
+   "before_code_p99": null,
+   "before_code_max": null,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "detached": {
+   "px": 0,
+   "before_code_ge4": 0.0,
+   "before_code_ge8": 0.0,
+   "before_code_p99": null,
+   "before_code_max": null,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "islands": [],
+  "brightest_keyed": {
+   "centre": [
+    0,
+    0
+   ],
+   "mean_before_code_9px": 0.0
+  },
+  "crops": [
+   "C:\\strehl-scratch\\sw\\shared\\review\\wclose-brightest-x0-y0-before-after-x8.png"
+  ]
+ },
+ "bfly": {
+  "label": "bfly",
+  "tool_seeded": {
+   "median": 0.0005622990429401398,
+   "share": 0.09990477162194333,
+   "threshold": 0.001085280324332416
+  },
+  "py_region_share": 0.09990477162194333,
+  "py_floor_pct": 5,
+  "py_floor": 0.0005594685208052397,
+  "keyed_frac": 0.021132981222154203,
+  "detached_frac_of_keyed": 0.13251823865368717,
+  "ground_tex_rms_codes": NaN,
+  "keyed": {
+   "px": 1272572,
+   "before_code_ge4": 0.0003874044061946986,
+   "before_code_ge8": 1.5716203091062823e-05,
+   "before_code_p99": 1.0,
+   "before_code_max": 16,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "detached": {
+   "px": 168639,
+   "before_code_ge4": 0.0006226317755679291,
+   "before_code_ge8": 2.9649132169901387e-05,
+   "before_code_p99": 1.0,
+   "before_code_max": 10,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "islands": [
+   {
+    "px": 85968,
+    "centre": [
+     237,
+     179
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 27344,
+    "centre": [
+     8900,
+     3730
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 16192,
+    "centre": [
+     9424,
+     3440
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 11328,
+    "centre": [
+     9436,
+     3627
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 6240,
+    "centre": [
+     9254,
+     3858
+    ],
+    "before_code_p99_near": 1.0
+   }
+  ],
+  "brightest_keyed": {
+   "centre": [
+    9148,
+    5464
+   ],
+   "mean_before_code_9px": 3.172839403152466
+  },
+  "crops": [
+   "C:\\strehl-scratch\\sw\\shared\\review\\bfly-island0-x109-y51-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\bfly-island1-x8772-y3602-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\bfly-island2-x9248-y3312-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\bfly-brightest-x9020-y5336-before-after-x8.png"
+  ]
+ },
+ "s650": {
+  "label": "s650",
+  "tool_seeded": {
+   "median": 6.891875091241673e-05,
+   "share": 0.6124375063769003,
+   "threshold": 0.0001830497058108449
+  },
+  "py_region_share": 0.6124375063769003,
+  "py_floor_pct": 10,
+  "py_floor": 5.2886294724885374e-05,
+  "keyed_frac": 0.0939482485311873,
+  "detached_frac_of_keyed": 0.0265882360427581,
+  "ground_tex_rms_codes": NaN,
+  "keyed": {
+   "px": 5657314,
+   "before_code_ge4": 0.0006640960710330026,
+   "before_code_ge8": 1.5024797987172005e-05,
+   "before_code_p99": 2.0,
+   "before_code_max": 36,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "detached": {
+   "px": 150418,
+   "before_code_ge4": 0.0015224241779574254,
+   "before_code_ge8": 7.31295456660772e-05,
+   "before_code_p99": 2.0,
+   "before_code_max": 10,
+   "textured_3x": 0.0,
+   "textured_3x_and_ge4": 0.0
+  },
+  "islands": [
+   {
+    "px": 5936,
+    "centre": [
+     6017,
+     2747
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 4752,
+    "centre": [
+     6508,
+     3439
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 4144,
+    "centre": [
+     6523,
+     4693
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 3840,
+    "centre": [
+     6059,
+     3177
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 3552,
+    "centre": [
+     5045,
+     554
+    ],
+    "before_code_p99_near": 2.0
+   }
+  ],
+  "brightest_keyed": {
+   "centre": [
+    2231,
+    5046
+   ],
+   "mean_before_code_9px": 3.7530863285064697
+  },
+  "crops": [
+   "C:\\strehl-scratch\\sw\\shared\\review\\s650-island0-x5889-y2619-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\s650-island1-x6380-y3311-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\s650-island2-x6395-y4565-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\s650-brightest-x2103-y4918-before-after-x8.png"
+  ]
+ },
+ "wlife": {
+  "label": "wlife",
+  "tool_seeded": {
+   "median": 0.0001069403369911015,
+   "share": 0.2551610379893208,
+   "threshold": 0.00019720839918591082
+  },
+  "py_region_share": 0.2551610379893208,
+  "py_floor_pct": 15,
+  "py_floor": 5.974566374788992e-05,
+  "keyed_frac": 0.5109524757518366,
+  "detached_frac_of_keyed": 0.04909377054576574,
+  "ground_tex_rms_codes": 0.09602471441030502,
+  "keyed": {
+   "px": 30768201,
+   "before_code_ge4": 0.002548085278044043,
+   "before_code_ge8": 0.0003912805951833193,
+   "before_code_p99": 2.0,
+   "before_code_max": 35,
+   "textured_3x": 0.0013396298340614715,
+   "textured_3x_and_ge4": 9.763326754138144e-05
+  },
+  "detached": {
+   "px": 1510527,
+   "before_code_ge4": 0.001677560215739275,
+   "before_code_ge8": 0.00019728214060390844,
+   "before_code_p99": 3.0,
+   "before_code_max": 24,
+   "textured_3x": 0.004937349679946138,
+   "textured_3x_and_ge4": 0.0004607663418131553
+  },
+  "islands": [
+   {
+    "px": 233744,
+    "centre": [
+     6241,
+     1630
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 148352,
+    "centre": [
+     6929,
+     1266
+    ],
+    "before_code_p99_near": 3.6200000000000045
+   },
+   {
+    "px": 139344,
+    "centre": [
+     7018,
+     3367
+    ],
+    "before_code_p99_near": 2.680000000000007
+   },
+   {
+    "px": 117584,
+    "centre": [
+     5180,
+     4840
+    ],
+    "before_code_p99_near": 1.0
+   },
+   {
+    "px": 113696,
+    "centre": [
+     4909,
+     1884
+    ],
+    "before_code_p99_near": 2.0
+   }
+  ],
+  "brightest_keyed": {
+   "centre": [
+    4146,
+    4370
+   ],
+   "mean_before_code_9px": 3.9506173133850098
+  },
+  "crops": [
+   "C:\\strehl-scratch\\sw\\shared\\review\\wlife-island0-x6113-y1502-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\wlife-island1-x6801-y1138-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\wlife-island2-x6890-y3239-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\wlife-brightest-x4018-y4242-before-after-x8.png"
+  ]
+ },
+ "scarab": {
+  "label": "scarab",
+  "tool_seeded": {
+   "median": 0.0004538007196970284,
+   "share": 0.4773662551440329,
+   "threshold": 0.00047811956028454006
+  },
+  "py_region_share": 0.4773662551440329,
+  "py_floor_pct": 5,
+  "py_floor": 0.0003274998161941767,
+  "keyed_frac": 0.6769461801569993,
+  "detached_frac_of_keyed": 0.0004400952695866865,
+  "ground_tex_rms_codes": 0.05076012760400772,
+  "keyed": {
+   "px": 40763901,
+   "before_code_ge4": 0.0007384720122836134,
+   "before_code_ge8": 2.0091305785479167e-05,
+   "before_code_p99": 3.0,
+   "before_code_max": 26,
+   "textured_3x": 0.008705570156300791,
+   "textured_3x_and_ge4": 5.801701853804424e-05
+  },
+  "detached": {
+   "px": 17940,
+   "before_code_ge4": 0.04292084726867335,
+   "before_code_ge8": 0.0023411371237458192,
+   "before_code_p99": 4.0,
+   "before_code_max": 21,
+   "textured_3x": 0.1306020066889632,
+   "textured_3x_and_ge4": 0.00758082497212932
+  },
+  "islands": [
+   {
+    "px": 6208,
+    "centre": [
+     4632,
+     4812
+    ],
+    "before_code_p99_near": 3.0
+   },
+   {
+    "px": 4944,
+    "centre": [
+     3407,
+     4108
+    ],
+    "before_code_p99_near": 3.0
+   },
+   {
+    "px": 1664,
+    "centre": [
+     1690,
+     1967
+    ],
+    "before_code_p99_near": 3.0
+   },
+   {
+    "px": 576,
+    "centre": [
+     4758,
+     1697
+    ],
+    "before_code_p99_near": 2.0
+   },
+   {
+    "px": 576,
+    "centre": [
+     6526,
+     4706
+    ],
+    "before_code_p99_near": 4.0
+   }
+  ],
+  "brightest_keyed": {
+   "centre": [
+    3994,
+    5014
+   ],
+   "mean_before_code_9px": 9.975308418273926
+  },
+  "crops": [
+   "C:\\strehl-scratch\\sw\\shared\\review\\scarab-island0-x4504-y4684-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\scarab-island1-x3279-y3980-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\scarab-island2-x1562-y1839-before-after-x8.png",
+   "C:\\strehl-scratch\\sw\\shared\\review\\scarab-brightest-x3866-y4886-before-after-x8.png"
+  ]
+ }
+}
