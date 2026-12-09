@@ -53,6 +53,8 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
 | 8 | 8-bit banding | regime CONFIRMED; percentages metric-dependent (+-50 %) | row-run metric reproduced (39 % / 30 %); a direction-free estimator reads 25 % / 53 % |
 | 9 | Restoration at depth edges | UNSETTLED | intervals overlap; the glint layer's light lowers contrast-normalised T |
 | 10 | Tone curve compresses highlights | arithmetic CONFIRMED (slope 0.45 at both ends); a tone choice, reference-dependent | not a fix lane item this round |
+| 11 | Aperture | not re-measured; R1 decides | the DERIVED diffraction figures assume N_eff that the capture lane itself says is unmeasured per stack |
+| 12 | Smaller (HDR clip, zoomed-out view, Lanczos-3 rims, borrowed companions) | PLAUSIBLE, not re-measured | borrowed companions grow with any base-exposure increase (row 1) |
 
 ## The shared unit
 
