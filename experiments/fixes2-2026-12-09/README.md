@@ -40,3 +40,30 @@ with controls first; a correction that only moves pixels where the bug fires may
 lane's evidence and the review. Defaults move only after the review lane and the root's rule-51
 timings. The owner is awake and may game in the daytime: no timings while Wow.exe runs. Rig
 captures only after 02:30, by the root.
+
+## Outcome (root, 2026-12-09 ~12:10)
+
+| Lane | Result | Default |
+| --- | --- | --- |
+| outline | Root cause: the Pi host kept the plan's subject outline until a new plan; rig scripts started M1/E1 without one, and no reader checked it. Fixed on host, engine and desktop: an outline drawn more than 2000 focus units outside the capture's planes is dropped (56 outlined captures surveyed by the review: 32 refused, all from another framing; none of their own). A parentless rig folder no longer files under the selected subject. Correct captures byte-identical. | on (a correctness fix) |
+| highlights | A: the hand-over gate works as designed (>= 400 sites, own companion); the report now says which planes were gated. B: `STREHL_RESTORE_CLIP=step` restores E1 arm B (was refused on 200/200 tiles). C: `STREHL_TONE_PIN=step` returned to `base` by the root (bbd3717c9): the review's planted sheen moves white +3.06 stops and, with the outline fix, `step` no longer changes E1. | B on; C off |
+| gather | `keys-1.0-glint` removes keys-1.0's glint rings but loses B3 on the scarab (-3.7 % at matched noise). Stopped; branch `fix2/gather`. | off |
+| razor | Real colour in the light (each single exposure has it; consistent across time, ISO, focus; rises with f-number); restoration adds about 10 % chroma. No pipeline fix. | - |
+| review | [review.md](review.md): A, outline ship as is; B with conditions (a second subject before bases are raised; per-rung noise variance); C condition led to the root's revert; razor confirmed. | - |
+
+**Rule-51 timing of `STREHL_RESTORE_CLIP` (MEASURED,
+[root/quiet_slot_clip.py](root/quiet_slot_clip.py), [root/results/quiet.jsonl](root/results/quiet.jsonl)).**
+Package build of main 0baee2293 (`strehl-cli.exe` of desktop-39abbbac2b1bdffb), s650
+(`D:\StrehlCaptures\stack-1796516720085-650`, four-shot with highlight groups, where `step` does not
+fire), desktop environment, `STREHL_FOLD_TRACE=1`, interleaved, medians of 3 after one warm-up, host
+quiet (no Wow.exe, no cargo, about 49 GB free): GPU fold base 21.37 s, step 21.64 s (+1.3 %; one step
+run at 27.2 s, the others 21.1-21.6); CPU fold base 155.46 s, step 157.06 s (+1.0 %). master.tiff
+identical in every arm (`b409bcde0e0d8cb5...`). Within the 5 % rule; the outline check is a few
+comparisons per render and was not timed separately.
+
+**Installed** desktop-39abbbac2b1bdffb (source 0baee2293) at about 12:05; receiver restarted, listening
+on 8789. **Not deployed:** the Pi host's half of the outline fix (restarting the controller clears its
+in-memory plan, error correction and managed power, and restoring them needs the camera on); the engine
+and desktop already refuse stale outlines on read. Open: the review's conditions on B, a desktop line
+for the host's `subject_left_out` event, per-rung noise variance in the fold, diffraction vs thin film
+on the razor (an optional capture).
