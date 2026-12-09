@@ -1,0 +1,145 @@
+{
+ "strehl-1796662060204-26336-0": {
+  "baseline": {
+   "black": 0.00023055683,
+   "white": 1.7859172,
+   "contrast": 0.55,
+   "exposure_gain": 1.0,
+   "shoulder": 0.8
+  },
+  "ground_blocks": 1255,
+  "ground_share_of_image": 0.08565383565383565,
+  "photograph_8bit": {
+   "zero": 0.3050592041015625,
+   "c1_2": 0.692872314453125,
+   "ge3": 0.0020684814453125
+  },
+  "photograph_16bit_exact_zero": 0.0011822509765625,
+  "photograph_lift_channel_share_RGB": [
+   0.08351550293301106,
+   0.6520023432470483,
+   0.9604915197819058
+  ],
+  "baseline_view_8bit": {
+   "zero": 0.305057373046875,
+   "c1_2": 0.6928729248046875,
+   "ge3": 0.0020697021484375
+  },
+  "ground_luma_in_range_units": {
+   "p5": 0.00010228650353383273,
+   "p25": 0.0001466688117943704,
+   "p50": 0.0001773744006641209,
+   "p75": 0.00021694751922041178,
+   "p95": 0.00039400564855895936
+  },
+  "ground_luma_below_black_share": 0.0037109375,
+  "ground_luma_below_minus_0.0115_share": 0.0
+ },
+ "strehl-1796517716087-30520-0": {
+  "baseline": {
+   "black": -7.4393975e-05,
+   "white": 0.43773368,
+   "contrast": 0.55,
+   "exposure_gain": 1.0,
+   "shoulder": 0.8
+  },
+  "ground_blocks": 10002,
+  "ground_share_of_image": 0.6826371826371826,
+  "photograph_8bit": {
+   "zero": 0.2833697509765625,
+   "c1_2": 0.71550048828125,
+   "ge3": 0.0011297607421875
+  },
+  "photograph_16bit_exact_zero": 0.039432373046875,
+  "photograph_lift_channel_share_RGB": [
+   0.03726343061696052,
+   0.02138950897134637,
+   0.9914906990470367
+  ],
+  "baseline_view_8bit": {
+   "zero": 0.2833642578125,
+   "c1_2": 0.7155059814453125,
+   "ge3": 0.0011297607421875
+  },
+  "ground_luma_in_range_units": {
+   "p5": 0.0002220007445430383,
+   "p25": 0.0002989392669405788,
+   "p50": 0.00032887724228203297,
+   "p75": 0.0003615414316300303,
+   "p95": 0.00043188949348405004
+  },
+  "ground_luma_below_black_share": 0.0006683349609375,
+  "ground_luma_below_minus_0.0115_share": 0.0
+ },
+ "strehl-1796502948836-8236-1": {
+  "baseline": {
+   "black": -8.288227e-05,
+   "white": 0.24320604,
+   "contrast": 0.55,
+   "exposure_gain": 1.0
+  },
+  "ground_blocks": 8147,
+  "ground_share_of_image": 0.556033306033306,
+  "photograph_8bit": {
+   "zero": 0.11672119140625,
+   "c1_2": 0.8471319580078125,
+   "ge3": 0.0361468505859375
+  },
+  "photograph_16bit_exact_zero": 0.094354248046875,
+  "photograph_lift_channel_share_RGB": [
+   0.549281905851721,
+   0.8254537840908148,
+   0.9835105074476701
+  ],
+  "baseline_view_8bit": {
+   "zero": 0.1166473388671875,
+   "c1_2": 0.84718017578125,
+   "ge3": 0.0361724853515625
+  },
+  "ground_luma_in_range_units": {
+   "p5": 0.0003377097309567034,
+   "p25": 0.0006885777693241835,
+   "p50": 0.0008021446410566568,
+   "p75": 0.0008768272236920893,
+   "p95": 0.0009889979846775532
+  },
+  "ground_luma_below_black_share": 0.00150390625,
+  "ground_luma_below_minus_0.0115_share": 0.0
+ },
+ "strehl-1796501579584-8236-0": {
+  "baseline": {
+   "black": -1.0595671e-05,
+   "white": 1.0814389,
+   "contrast": 0.55,
+   "exposure_gain": 1.0,
+   "shoulder": 0.8
+  },
+  "ground_blocks": 8924,
+  "ground_share_of_image": 0.609063609063609,
+  "photograph_8bit": {
+   "zero": 0.99828125,
+   "c1_2": 0.0010577392578125,
+   "ge3": 0.0006610107421875
+  },
+  "photograph_16bit_exact_zero": 0.992890625,
+  "photograph_lift_channel_share_RGB": [
+   0.7347301136363636,
+   0.9137073863636364,
+   0.9985795454545454
+  ],
+  "baseline_view_8bit": {
+   "zero": 0.0213385009765625,
+   "c1_2": 0.764683837890625,
+   "ge3": 0.2139776611328125
+  },
+  "ground_luma_in_range_units": {
+   "p5": 0.000265512935584411,
+   "p25": 0.00039839674718678,
+   "p50": 0.0005139909917488694,
+   "p75": 0.000658468110486865,
+   "p95": 0.0007887817919254303
+  },
+  "ground_luma_below_black_share": 0.0018646240234375,
+  "ground_luma_below_minus_0.0115_share": 0.0
+ }
+}
