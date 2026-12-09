@@ -890,3 +890,13 @@ Owner, 2026-12-08: "yeah, proceed with the suggested next steps." Record: [exper
 | r8-plan-2026-12-08 | Highlight planning speed-up keeping pixels; highlight-plan journal measured and built default-off. | experiments/round-2026-12-08/plan.md, experiments/round-2026-12-08/plan/ | plan agent; DONE (1fb0ae797, b0b262b2d): pixels identical; later GPU render butterfly -10.7 %, scarab -3.2 %; journal STREHL_HIGHLIGHT_PLAN_JOURNAL built default-off (46-76 KB, saves 11-15 s per later render), owner decides |
 | r8-rims-2026-12-08 | Independent check: glint layer fine-band shortfall, rims or detail. | experiments/round-2026-12-08/rims.md, experiments/round-2026-12-08/rims/ | rims agent; DONE (91c902178): shortfall is disc rims and glare holes; corrected gate (E_exp vs own-focus frame) passes the layer on four subjects |
 | r8-glint-ship-2026-12-08 | Glint layer made shippable: restoration choice under the corrected gate, cost cut keeping pixels, rule-51 timings on scarab and butterfly; root decides the default. | experiments/round-2026-12-08/glint-ship.md, experiments/round-2026-12-08/glint-ship/ | glint-ship agent; DONE (03e95af0f, 2ce628353): split4, cost cut keeping pixels, +2.0 to +4.4 %; root turned the layer ON by default with RESTORE=split (default render master = split4 350c6dd9c412; byte-freeze 5/5) |
+
+## Audit of 2026-12-08
+
+Owner, 2026-12-08: "yes. deep analysis into this." (where the picture still loses). Record: [experiments/audit-2026-12-08](../../experiments/audit-2026-12-08/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| audit-capture-2026-12-08 | Loss budget, capture stage: what the RAWs carry and what limits it (focus sampling, aperture, lens and converter, sway, drift, exposure and noise). | experiments/audit-2026-12-08/capture.md, experiments/audit-2026-12-08/capture/ | capture agent; ACTIVE |
+| audit-merge-2026-12-08 | Loss budget, merge stage: aligned frames to linear master (placement, resampling, pixel shift, demosaic, fold, depth edges, glints, highlights, restoration). | experiments/audit-2026-12-08/merge.md, experiments/audit-2026-12-08/merge/ | merge agent; ACTIVE |
+| audit-finish-2026-12-08 | Loss budget, finish stage: master to display and export (develop, colour, sharpening, display path, encoding) and a defect census at native crops. | experiments/audit-2026-12-08/finish.md, experiments/audit-2026-12-08/finish/ | finish agent; ACTIVE |
