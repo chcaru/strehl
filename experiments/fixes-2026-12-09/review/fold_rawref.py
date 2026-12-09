@@ -86,6 +86,9 @@ def main():
     ap.add_argument('--stack')
     ap.add_argument('--anchor-groups', type=int, default=0)
     ap.add_argument('--matrix', required=True)
+    ap.add_argument('--identity-plane', type=int, default=None,
+                    help='placebo: the master is a single-plane render (STREHL_ONLY_FRAME) of this plane in its '
+                         'own geometry: identity map, k = 1, only the tiles whose reference plane it is')
     ap.add_argument('--frame-of-plane', default='plane-1', help='how map index relates to plane number')
     a = ap.parse_args()
 
@@ -93,6 +96,9 @@ def main():
     mk = re.search(r'cover\w*[^\n]*?(0\.\d{3,})', log, re.I)
     k = float(mk.group(1)) if mk else 1.0
     (gw, gh), frames = parse_map(a.warpmap)
+    if a.identity_plane is not None:
+        k = 1.0
+        frames = {a.identity_plane - 1: (1 + 0j, 0j)}
     c = complex(gw * 0.5, gh * 0.5)
     cam = tifffile.memmap(a.cam)
     H, W = cam.shape[:2]
