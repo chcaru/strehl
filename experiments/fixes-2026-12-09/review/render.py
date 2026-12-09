@@ -7,7 +7,8 @@ caller removed, then the desktop's render settings, a private STREHL_CACHE_DIR p
 KEY=VALUE arms). The installed CLI (%LOCALAPPDATA%/Programs/Strehl/strehl-cli.exe) is run, read-only.
 Outputs in C:/strehl-scratch/sw/review/out/<tag>/: log.txt, cam.tiff (--out without --srgb: the
 camera-linear measurement output; --linear-master requires --srgb, so no BT.709 master), sha256.txt
-(of cam.tiff).
+(of cam.tiff). With --master: master.tiff (full resolution, BT.709 linear) instead; note the
+camera-linear --out of a four-shot stack is at quad resolution (4752 x 3168).
 Waits while host-quiet.lock or render.lock exists; takes render.lock with O_EXCL; deletes it after.
 """
 import hashlib
@@ -23,7 +24,8 @@ SCRATCH = pathlib.Path('C:/strehl-scratch/sw/review')
 CLI = str(pathlib.Path(os.environ['LOCALAPPDATA']) / 'Programs' / 'Strehl' / 'strehl-cli.exe')
 
 tag, capture = sys.argv[1], sys.argv[2]
-envs = sys.argv[3:]
+envs = [x for x in sys.argv[3:] if x != '--master']
+want_master = '--master' in sys.argv[3:]
 out = SCRATCH / 'out' / tag
 out.mkdir(parents=True, exist_ok=True)
 cache = SCRATCH / 'cache' / pathlib.Path(capture).name
@@ -42,6 +44,10 @@ for kv in envs:
     env[k] = v
 master, cam = out / 'master.tiff', out / 'cam.tiff'
 cmd = [CLI, 'stack', str(pathlib.Path(capture)), '--merge', 'pyramid', '--out', str(cam)]
+if want_master:  # full-resolution BT.709 linear master (needs --srgb; result.tiff deleted after)
+    cmd = [CLI, 'stack', str(pathlib.Path(capture)), '--merge', 'pyramid', '--srgb', '--out',
+           str(out / 'result.tiff'), '--linear-master', str(master)]
+    cam = master
 while True:
     while QUIET.exists() or RENDER_LOCK.exists():
         time.sleep(30)
@@ -65,7 +71,8 @@ finally:
     RENDER_LOCK.unlink(missing_ok=True)
     released = time.time()
 digest = hashlib.sha256(cam.read_bytes()).hexdigest() if cam.exists() else None
-print(tag, 'exit', rc, 'cam', digest, flush=True)
+print(tag, 'exit', rc, cam.name, digest, flush=True)
+(out / 'result.tiff').unlink(missing_ok=True)
 (out / 'sha256.txt').write_text(f'{digest}\nexit {rc}\n')
 time.sleep(max(0.0, 35 - (time.time() - released)))
 sys.exit(rc)
