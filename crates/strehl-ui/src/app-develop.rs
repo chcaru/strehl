@@ -349,6 +349,7 @@ impl StrehlApp {
             hdr_display: self.editor.viewport.hdr_active(loaded.image.origin),
             display: self.develop_display_lines(),
             ground_status: self.editor.ground_status(),
+            ground_robust: self.controls.settings.ground_robust,
         };
         let canvas = &self.editor.develop;
         let panel = &mut self.edit_pane.develop.panel;
@@ -487,6 +488,22 @@ impl StrehlApp {
     }
 
     fn handle_develop_intent(&mut self, intent: &DevelopIntent, time: f64) -> anyhow::Result<()> {
+        if let DevelopIntent::SetGroundRobust(on) = *intent {
+            // One setting with the render settings' "Find the ground in every
+            // pocket"; a measured key is measured again under the new rule.
+            self.controls.settings.ground_robust = on;
+            self.editor.ground_largest_only = !on;
+            let measured = self
+                .editor
+                .recipe
+                .backdrop
+                .is_some_and(|b| b.key == strehl_edit::BackdropKey::Ground);
+            if measured {
+                self.editor
+                    .apply_develop(&DevelopIntent::MeasureGround, time)?;
+            }
+            return Ok(());
+        }
         if *intent == DevelopIntent::SubjectRegion {
             // Plan S4: the capture's outline (its outer rings; the
             // photograph is the active area) as a polygon region.

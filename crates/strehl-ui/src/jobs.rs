@@ -399,6 +399,11 @@ pub struct RenderSettings {
     /// (`STREHL_TONE_GROUND`: `key`; off passes `off`). The Develop key is
     /// the recipe's own and separate.
     pub ground_key: bool,
+    /// The fix round of 2026-12-09: the ground is measured over every pocket
+    /// of dark backdrop, not only the largest connected region
+    /// (`STREHL_GROUND_REGION`: `robust`; off passes `off`, the first rule).
+    /// Develop's measured key follows it too. On by default.
+    pub ground_robust: bool,
 }
 
 /// The Detail control (plan D2): how far the restoration may raise the
@@ -473,6 +478,7 @@ impl Default for RenderSettings {
             highlight_shift_fallback: true,
             carry_glints: true,
             ground_key: true,
+            ground_robust: true,
         }
     }
 }
@@ -1015,6 +1021,10 @@ pub(crate) fn render_command(
     command.env(
         "STREHL_TONE_GROUND",
         if s.ground_key { "key" } else { "off" },
+    );
+    command.env(
+        strehl_edit::finish_switches::GROUND_REGION,
+        if s.ground_robust { "robust" } else { "off" },
     );
     // N3: only a capture that has guide frames is aligned to them.
     if request.settings.guide_align && has_guide_frames(source) {
@@ -2096,6 +2106,7 @@ pub(crate) mod tests {
             "STREHL_HIGHLIGHT_SHIFT",
             "STREHL_RESTORE_GLINTS",
             "STREHL_TONE_GROUND",
+            "STREHL_GROUND_REGION",
         ];
         let defaults = RenderSettings::default();
         assert!(
@@ -2103,6 +2114,7 @@ pub(crate) mod tests {
                 && defaults.highlight_shift_fallback
                 && defaults.carry_glints
                 && defaults.ground_key
+                && defaults.ground_robust
         );
         let mut request = request(four.path().to_path_buf(), PathBuf::from("out"));
         let on = render_command(&request, four.path(), partial).unwrap();
@@ -2112,13 +2124,15 @@ pub(crate) mod tests {
                 Some("infocus".into()),
                 Some("fallback".into()),
                 Some("carry".into()),
-                Some("key".into())
+                Some("key".into()),
+                Some("robust".into())
             ]
         );
         request.settings.infocus_alignment = false;
         request.settings.highlight_shift_fallback = false;
         request.settings.carry_glints = false;
         request.settings.ground_key = false;
+        request.settings.ground_robust = false;
         let off = render_command(&request, four.path(), partial).unwrap();
         assert_eq!(
             names.map(|n| env(&off, n)),
@@ -2126,6 +2140,7 @@ pub(crate) mod tests {
                 Some("ladder".into()),
                 Some("refuse".into()),
                 Some("guard".into()),
+                Some("off".into()),
                 Some("off".into())
             ]
         );
@@ -2135,7 +2150,7 @@ pub(crate) mod tests {
         // Settings saved before these switches take their defaults.
         let old: RenderSettings = serde_json::from_str(r#"{"binned": true}"#).unwrap();
         assert!(old.infocus_alignment && old.highlight_shift_fallback);
-        assert!(old.carry_glints && old.ground_key);
+        assert!(old.carry_glints && old.ground_key && old.ground_robust);
         // A highlight-group capture is recognised from its plan.
         assert!(!records_highlight_groups(four.path()));
         fs::write(

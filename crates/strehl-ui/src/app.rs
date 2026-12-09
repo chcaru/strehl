@@ -3008,6 +3008,8 @@ impl StrehlApp {
     }
     fn update_workspace(&mut self, ctx: &egui::Context) {
         self.updates += 1;
+        // Develop's measured ground key follows the render settings' rule.
+        self.editor.ground_largest_only = !self.controls.settings.ground_robust;
         self.tick(ctx);
         let image_domain = (self.epoch, self.process_view, self.picker_active());
         let domain_changed = ctx.data_mut(|data| {

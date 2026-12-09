@@ -64,7 +64,8 @@ pub use gamut::{
     lattice_limit,
 };
 pub use ground_key::{
-    GROUND_SOFT_STOPS, GroundKey, ROBUST_MIN_SHARE, measure_ground_key, robust_region,
+    GROUND_SOFT_STOPS, GroundKey, ROBUST_MIN_SHARE, measure_ground_key, measure_ground_key_with,
+    robust_region,
 };
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,

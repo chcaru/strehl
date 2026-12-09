@@ -47,12 +47,8 @@ const ROBUST_FLOOR_PCTS: [f64; 5] = [5.0, 10.0, 15.0, 20.0, 25.0];
 /// has scattered pockets of at most 2.1 % (keying them cut its dim discs).
 const ROBUST_MIN_LARGEST: f64 = 0.04;
 
-fn min_share() -> f64 {
-    if crate::finish_switches::ground_region_robust() {
-        ROBUST_MIN_SHARE
-    } else {
-        MIN_SHARE
-    }
+fn min_share(robust: bool) -> f64 {
+    if robust { ROBUST_MIN_SHARE } else { MIN_SHARE }
 }
 /// The background's percentile of the key the threshold starts from.
 const KEY_PCT: f64 = 99.9;
@@ -83,7 +79,12 @@ fn percentile(v: &mut [f32], pct: f64) -> f32 {
 
 /// The background region on a `qw x qh` quad grid of luminance `lum`: its
 /// median luminance, its share of the frame, and one flag per block.
-fn ground_region(lum: &[f32], qw: usize, qh: usize) -> Result<(f32, f64, Vec<bool>), String> {
+fn ground_region(
+    lum: &[f32],
+    qw: usize,
+    qh: usize,
+    robust: bool,
+) -> Result<(f32, f64, Vec<bool>), String> {
     let (bw, bh) = (qw / BLOCK, qh / BLOCK);
     if bw * bh < 64 {
         return Err("the frame is too small for ground blocks".into());
@@ -115,7 +116,7 @@ fn ground_region(lum: &[f32], qw: usize, qh: usize) -> Result<(f32, f64, Vec<boo
     if medians.len() < 64 {
         return Err("too few measurable blocks".into());
     }
-    if crate::finish_switches::ground_region_robust() {
+    if robust {
         let (region, share) = robust_region(&stats, bw, bh, DARK, FLAT, MIN_REGION)?;
         let mut v: Vec<f32> = (0..bw * bh)
             .into_par_iter()
@@ -314,8 +315,17 @@ fn components(mask: &[bool], bw: usize, bh: usize) -> (Vec<u32>, Vec<usize>) {
 }
 
 /// Measure the ground key of a scene-linear master. `Err` says why there is
-/// none (not a dark ground, too small a background, nothing to key on).
+/// none (not a dark ground, too small a background, nothing to key on). The
+/// region rule is [`crate::finish_switches::ground_region_robust`]'s.
 pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
+    measure_ground_key_with(image, crate::finish_switches::ground_region_robust())
+}
+
+/// [`measure_ground_key`] under an explicit region rule: `robust` the union
+/// of the ground's pockets ([`robust_region`], the default since
+/// 2026-12-09), else the largest connected region alone (the first rule).
+/// The desktop passes its own setting.
+pub fn measure_ground_key_with(image: &LinearImage, robust: bool) -> Result<GroundKey, String> {
     if image.origin != ImageOrigin::SceneLinear {
         return Err("the photograph is not a scene-linear master".into());
     }
@@ -338,12 +348,12 @@ pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
                 *l = 0.25 * (px(x, y) + px(x + 1, y) + px(x, y + 1) + px(x + 1, y + 1));
             }
         });
-    let (median, share, region) = ground_region(&lum, qw, qh)?;
+    let (median, share, region) = ground_region(&lum, qw, qh, robust)?;
     drop(lum);
     // The robust rule reads the median against the baseline's range (the
     // master's white is not 1: 0.18 on the close weevil tile).
     let range = match image.baseline {
-        Some(b) if crate::finish_switches::ground_region_robust() => b.white - b.black,
+        Some(b) if robust => b.white - b.black,
         _ => 1.0,
     };
     if median.is_nan() || median > DARK_GROUND * range {
@@ -351,11 +361,11 @@ pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
             "the background's median luminance {median:.5} is over {DARK_GROUND:.5}: not a dark ground"
         ));
     }
-    if share < min_share() {
+    if share < min_share(robust) {
         return Err(format!(
             "the background covers {:.1} % of the frame, under {:.0} %",
             100.0 * share,
-            100.0 * min_share()
+            100.0 * min_share(robust)
         ));
     }
     let (bw, bh) = (qw / BLOCK, qh / BLOCK);

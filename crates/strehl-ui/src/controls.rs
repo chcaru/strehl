@@ -28,6 +28,11 @@ impl Default for Controls {
         Self::for_machine(MachineResources::detect())
     }
 }
+/// The black ground's region rule (fix round 2026-12-09), as the render
+/// settings and Develop's Backdrop tool both show it.
+pub(crate) const GROUND_POCKETS_LABEL: &str = "Find the ground in every pocket";
+pub(crate) const GROUND_POCKETS_TIP: &str = "On by default. The black ground is measured over every pocket of dark backdrop around the subject, not only the largest one, so a subject that splits the backdrop (open wings, legs, a subject touching the frame's edges) gets a black ground too. Under the earlier rule the butterfly, the striped scarab and the life-size weevil kept a grey ground.\n\nWarning: the key can also take very faint subject light that touches the ground, about 1 to 3 levels out of 255: a dim hair can break into dashes and faint specks in dark bands can vanish. A dark patch inside the subject as dark as the backdrop is counted as ground and goes black with it. This is invisible at normal brightness; brighten the shadows to check before you publish.\n\nOff measures the largest region alone, as before 2026-12-09; some subjects then get no key.";
+
 impl Controls {
     fn for_machine(machine: MachineResources) -> Self {
         Self {
@@ -126,7 +131,13 @@ impl Controls {
                         .on_hover_text("On by default. Each channel is split, in the square-root domain, at four times its local body level: the body is restored and the glints above it are added back unfiltered, so they do not ring dark around their edges and the body beside them is restored too. Off keeps the earlier highlight guard, which leaves the area around clipped light unrestored.");
                 }
                 ui.checkbox(&mut self.settings.ground_key, "Key the dark ground to black")
-                    .on_hover_text("On by default. The engine measures the dark ground around the subject and keys it to exactly black, keeping lit setae and claws, in the photograph it writes. Develop has its own key (Backdrop: Measured), saved with the edit. Off writes the ground as captured.");
+                    .on_hover_text("On by default. The engine measures the dark ground around the subject and keys it to exactly black, keeping lit setae and claws, in the photograph it writes. Develop has its own key (Backdrop: Measured), saved with the edit. Off writes the ground as captured.\n\nWarning: the key can take very faint subject light that touches the ground with it; see Find the ground in every pocket.");
+                ui.horizontal(|ui| {
+                    ui.add_space(18.0);
+                    ui.add_enabled(self.settings.ground_key, egui::Checkbox::new(&mut self.settings.ground_robust, GROUND_POCKETS_LABEL))
+                        .on_hover_text(GROUND_POCKETS_TIP)
+                        .on_disabled_hover_text(GROUND_POCKETS_TIP);
+                });
                 note(ui,"As-shot WB / sRGB tone");
             });
             section(ui,"03","Geometry", |ui| {

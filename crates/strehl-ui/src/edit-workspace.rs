@@ -147,6 +147,10 @@ pub(crate) struct EditorState {
     ground: Option<(PathBuf, Task<strehl_edit::GroundKey>)>,
     /// Why the last measurement found no ground key.
     ground_refused: Option<String>,
+    /// The ground key's region rule is the first one (the largest region
+    /// alone, not every pocket); the app sets it from the render settings'
+    /// "Find the ground in every pocket" each frame.
+    pub(crate) ground_largest_only: bool,
 }
 
 impl EditorState {
@@ -287,7 +291,9 @@ impl EditorState {
         let mut develop = std::mem::take(&mut self.develop);
         develop.reset_document();
         let um_per_px = self.um_per_px;
+        let ground_largest_only = self.ground_largest_only;
         *self = Self {
+            ground_largest_only,
             show_regions: true,
             exporting,
             last_export,
@@ -415,6 +421,7 @@ impl EditorState {
         }
         self.reset_document();
         self.path = Some(path.clone());
+        let robust = !self.ground_largest_only;
         self.loading = Some(spawn_task("strehl-edit-load", move |_| {
             let master = path.parent().unwrap_or(Path::new(".")).join("master.tiff");
             let source = if master.is_file() {
@@ -441,14 +448,16 @@ impl EditorState {
             let recipe = match read_bounded(&sidecar, 2 * 1024 * 1024) {
                 Ok(bytes) => {
                     match serde_json::from_slice::<DevelopmentRecipe>(&bytes) {
-                        Ok(recipe) if recipe.validate().is_ok() => seed_ground_key(&image, recipe),
+                        Ok(recipe) if recipe.validate().is_ok() => {
+                            seed_ground_key(&image, recipe, robust)
+                        }
                         _ => {
                             warnings.push("The saved edit recipe could not be read. Original pixels are intact.".into());
                             fallback.clone()
                         }
                     }
                 }
-                Err(_) if !sidecar.exists() => seed_ground_key(&image, fallback.clone()),
+                Err(_) if !sidecar.exists() => seed_ground_key(&image, fallback.clone(), robust),
                 _ => {
                     warnings.push("The saved edit recipe is unavailable or exceeds 2 MiB.".into());
                     fallback
@@ -474,11 +483,12 @@ impl EditorState {
             return Ok(());
         }
         let image = Arc::clone(&loaded.image);
+        let robust = !self.ground_largest_only;
         self.ground_refused = None;
         self.ground = Some((
             path.clone(),
             spawn_task("strehl-ground-key", move |_| {
-                strehl_edit::measure_ground_key(&image).map_err(anyhow::Error::msg)
+                strehl_edit::measure_ground_key_with(&image, robust).map_err(anyhow::Error::msg)
             }),
         ));
         Ok(())
@@ -1363,10 +1373,12 @@ impl EditorState {
 /// the master, and offered for photographs already edited too). Runs on the
 /// loader thread; nothing is written until the photograph is edited. A
 /// recipe that has a backdrop keeps it, and one whose seeded key was removed
-/// (`ground_key_seeded`) is not seeded again.
+/// (`ground_key_seeded`) is not seeded again. `robust` is the region rule
+/// ([`strehl_edit::measure_ground_key_with`]).
 pub(crate) fn seed_ground_key(
     image: &LinearImage,
     mut recipe: DevelopmentRecipe,
+    robust: bool,
 ) -> DevelopmentRecipe {
     if recipe.backdrop.is_some()
         || recipe.ground_key_seeded
@@ -1375,7 +1387,7 @@ pub(crate) fn seed_ground_key(
         return recipe;
     }
     let started = Instant::now();
-    match strehl_edit::measure_ground_key(image) {
+    match strehl_edit::measure_ground_key_with(image, robust) {
         Ok(key) => {
             eprintln!(
                 "ground key      : seeded on opening ({:.2} s): background {:.1} % of the frame, \

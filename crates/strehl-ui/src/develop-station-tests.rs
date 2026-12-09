@@ -250,6 +250,7 @@ fn view<'a>(
         hdr_display: false,
         display: Vec::new(),
         ground_status: None,
+        ground_robust: true,
     }
 }
 
@@ -422,6 +423,17 @@ fn the_backdrop_strip_shows_the_measured_key_and_asks_a_worker_for_it() {
     strip(&ctx, vec![egui::Event::PointerMoved(again)], &seen);
     let (_, intents) = strip(&ctx, click(again), &seen);
     assert_eq!(intents, vec![DevelopIntent::MeasureGround]);
+    // The region rule is shown with the key and switches either way.
+    let pockets = text_at(&output, crate::controls::GROUND_POCKETS_LABEL)
+        .expect("the ground's region rule is drawn");
+    strip(&ctx, vec![egui::Event::PointerMoved(pockets)], &seen);
+    let (_, intents) = strip(&ctx, click(pockets), &seen);
+    assert_eq!(intents, vec![DevelopIntent::SetGroundRobust(false)]);
+    let mut first = view(&recipe, &versions, &palette);
+    first.ground_robust = false;
+    strip(&ctx, vec![egui::Event::PointerMoved(pockets)], &first);
+    let (_, intents) = strip(&ctx, click(pockets), &first);
+    assert_eq!(intents, vec![DevelopIntent::SetGroundRobust(true)]);
     // Back to a hand-set dark ground: no pedestal, the dark key's level.
     let dark = text_at(&output, "Dark ground").unwrap();
     strip(&ctx, vec![egui::Event::PointerMoved(dark)], &seen);

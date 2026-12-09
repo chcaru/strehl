@@ -426,6 +426,9 @@ pub(crate) struct DevelopView<'a> {
     pub subject_outline: bool,
     /// The ground measurement under way, or why it found no key.
     pub ground_status: Option<String>,
+    /// The measured key's region rule: every pocket of ground (the render
+    /// settings' "Find the ground in every pocket").
+    pub ground_robust: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -477,6 +480,9 @@ pub(crate) enum DevelopIntent {
     /// Measure the ground key from the master on a worker; it arrives as
     /// the backdrop.
     MeasureGround,
+    /// The measured key's region rule (every pocket, or the largest region
+    /// alone); the app keeps it with the render settings and measures again.
+    SetGroundRobust(bool),
     AddNote([f32; 2]),
     Layer(LayerIntent),
     OpenVersion(String),
@@ -835,6 +841,21 @@ pub(crate) fn control_strip(
             }
             if next != current || (view.recipe.backdrop.is_none() && matches!(key, Some(1 | 2))) {
                 intents.push(DevelopIntent::SetBackdrop(Some(next)));
+            }
+            // The measured key's region rule, with its warning on hover.
+            let pockets = ui
+                .horizontal(|ui| {
+                    let tip = crate::controls::GROUND_POCKETS_TIP;
+                    let tick = style::checkbox(ui, pal, view.ground_robust).on_hover_text(tip);
+                    let words =
+                        style::text(ui, crate::controls::GROUND_POCKETS_LABEL, 12.5, pal.ink_2)
+                            .interact(egui::Sense::click())
+                            .on_hover_text(tip);
+                    tick.clicked() || words.clicked()
+                })
+                .inner;
+            if pockets {
+                intents.push(DevelopIntent::SetGroundRobust(!view.ground_robust));
             }
             if ground
                 && style::link(ui, pal, "Measure again", false)
