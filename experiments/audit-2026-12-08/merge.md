@@ -10,46 +10,66 @@ contrast power, 256 px grid tiles; [capture.md](capture.md)). **Detail transfer 
 master's in-focus detail against the detail the two focal planes bracketing the tile's focus
 hold in common, as amplitude (1 = the frames' contrast kept; T^2 is the power ratio).
 
-1. **The fold alone keeps 93-96 % of the frames' common detail amplitude** (butterfly, 81
-   tiles: B1 0.952, B2 0.934, B3 0.961; scarab 0.771 / 0.832 / 0.903, a 10-23 % loss). In tiles whose depth stays
-   within the bracketing planes the B3 loss vanishes (1.005) and B1/B2 keep a 4-5 % loss.
-   The selection exponent does not move it (exponent 16: identical to 3 decimals); a noise
-   gate of 0.5 instead of 2.0 recovers 0.03-0.04 on the scarab and nothing on the butterfly,
-   for 13-40 % more ground noise power. MEASURED.
-   Default restoration more than recovers it (butterfly B1/B2/B3 1.08/1.16/1.22); on the
-   scarab 1.37 / 1.74 / 1.63 at 2.5-3x the fold's ground noise power. MEASURED.
-2. **Pixel-shift assembly is the largest single gain the merge already takes**: folding member
-   1 alone instead (`STREHL_PIXEL_SHIFT=member1`) costs 32 % of B3 amplitude on the butterfly
-   (T 0.683 against the default's fold path) and raises ground noise 3.5-7x. Nothing to fix;
-   it bounds what a failed group costs. 30 of 99 butterfly groups are refused by the gate
-   and rebuilt (N11) with red/blue variance 0.76-0.99 of a sample (smoothed). MEASURED.
-3. **Resampling (Catmull-Rom gather) is the largest merge-stage loss the instrument cannot
-   see**, because frames and master share it: DERIVED band means 0.997 / 0.952 / 0.746
-   (B1/B2/B3) for random sub-pixel positions; Lanczos-3 would keep about 10 % more B3
-   amplitude (DERIVED kernel means 0.780 against 0.858 over 0.25-0.5 cy/px) but cannot be
-   tried: the four-shot assembly runs only on the banded Catmull-Rom gather (MEASURED: `--resampler
-   lanczos3` exits 1, "pixel-shift assembly is implemented on the default banded Catmull-Rom
-   gather only").
-4. **Placement** is small where the merge consumes it on the butterfly (in-focus robust rms
-   0.027 / 0.036 plane px across / down, planted 0.30/-0.20 read 0.314/-0.196) and an order
-   larger on the scarab (0.064 / 0.145 in focus; near focus 0.198 / 0.501 plane px, vertical
-   twice horizontal on both). MEASURED; its cost in the master is DERIVED below 1 % (butterfly)
-   and up to about 5 % of B3 (scarab, in focus).
-5. **Highlight companions every second plane**: half the planes borrow the neighbouring
-   plane's companion. On the butterfly, a plane rendered without its own companion is flat
-   wherever the base clips; in the full render it takes highlights from one focal step away.
-   MEASURED for planted renders (odd planes: 0 planes fused); the cost in the full master is
-   ARGUED small (adjacent planes agree at 0.97-0.99 in the fine band).
-6. **Noise**: on flat ground the default master holds 0.16-0.21 of one plane's noise power
-   (butterfly; restoration raises it from 0.10-0.14); site lift lowers B3 subject excess from
-   0.84 to 0.61 plane-noise units; the ensemble gate lowers B1 ground noise from 0.28 to 0.18.
+Ranked by size of the loss in the linear master. Pixel-shift assembly, the largest *gain*
+the merge takes, is listed last for scale.
+
+1. **The fold loses 4-7 % (butterfly) to 10-23 % (green scarab) of the frames' common detail
+   amplitude before restoration.** Fold only (`STREHL_OPTICAL_RESTORE=off`, which also drops
+   the glint layer): butterfly B1/B2/B3 0.952 / 0.934 / 0.961 (81 tiles); scarab 0.771 / 0.832
+   / 0.903 (20 tiles); close weevil 0.977 / 0.973 / 0.820 (21 tiles of 128 px). On butterfly
+   tiles whose depth stays inside the bracketing pair, B3 is 1.005 and B1/B2 keep a 4-5 % loss.
+   The selection exponent does not move it (16: identical to 3 decimals); a noise gate of 0.5
+   instead of 2.0 recovers 0.03-0.04 on the scarab and nothing on the butterfly, for 13-40 %
+   more ground noise power. On the scarab the fold also holds the brightest content at under
+   half the default's level (G 99.9th percentile 1.52 against 3.51). MEASURED.
+2. **Gather kernel (Catmull-Rom), invisible to the fold comparison because frames and master
+   share it**: DERIVED band means 0.997 / 0.952 / 0.746 for random sub-pixel positions, so about
+   a quarter of B3 amplitude. Lanczos-3 would keep about 10 % more of B3 (DERIVED: 0.780 against
+   0.858 over 0.25-0.5 cy/px) but cannot be tried on four-shot stacks: MEASURED, `--resampler
+   lanczos3` exits 1 with "pixel-shift assembly is implemented on the default banded
+   Catmull-Rom gather only".
+3. **Placement residuals between frames**, small on the butterfly and three to four times larger
+   on the scarab and the close weevil. Adjacent planes, each placed by the stack's map, disagree
+   per tile by 0.11 / 0.42 / 0.21 master px rms (butterfly / scarab / weevil); the placement
+   check reads in-focus robust rms 0.027 / 0.036, 0.064 / 0.145 and 0.078 / 0.161 plane px
+   (across / down), vertical about twice horizontal everywhere. DERIVED cost where the fold
+   blends adjacent planes equally: under 1 % (butterfly), up to 14 % of B3 (scarab).
+   MEASURED residuals; cost DERIVED.
+4. **Fold seams on smooth curved surfaces**: thin contour-like arcs across the close weevil's
+   bead faces in the default and fold-only masters, absent from the single planes (6x native
+   view). The fold alone adds B3 power beyond the frames' noise, U 1.69 (weevil), 1.53 (scarab),
+   0.41 (butterfly), in the order of the pair misregistration; restoration amplifies it (U 2.47
+   / 4.49 / 0.61). MEASURED; cause (selection boundaries across residual misregistration)
+   ARGUED.
+5. **Restoration subtracts at depth edges on the close weevil**: the default's pooled B3 (0.764,
+   interval 0.69-1.02) is not above fold only (0.820); on tiles that straddle depth (bead rims)
+   restoration and the glint layer lower it (pair 83: 0.70 against 0.82), on depth-pure tiles
+   the default holds 1.46. Elsewhere the default more than recovers the fold's loss (butterfly
+   1.08 / 1.16 / 1.22; scarab 1.37 / 1.74 / 1.63, at 2.5-3x the fold's ground noise power).
    MEASURED.
-7. **Halos**: none added. Beside in-focus silhouettes on the butterfly the master's ground is
-   1.0-1.3 % of the edge contrast *darker* than the in-focus plane draws it. MEASURED (6 tiles).
-8. **Finish-lane suspects**: none is a merge-made defect. Hair speckle is scene colour
-   amplified 1.22x by restoration; the wing-tear "ghost" is in every single plane; the
-   weevil's glint rims sit on defocused glints with no common colour offset; the 2-px pattern
-   is gradient leakage in the statistic. Details below. MEASURED / VERIFIED as labelled.
+6. **Highlight companions every second plane** (butterfly, scarab): half the planes borrow the
+   neighbouring plane's companion, taking highlights from one focal step away. A planted odd
+   plane renders as the base exposure alone (0 planes fused), flat wherever the base clips.
+   The cost in the full master is ARGUED small (planes two apart agree at 0.96-0.98 in the fine
+   band on unclipped tiles).
+7. **Noise**: on flat ground the default master holds 0.16-0.21 (butterfly), 0.26-0.79 (scarab)
+   and 0.15-0.19 (weevil) of one plane's noise power; restoration raises it 1.3-1.5x, 1.5-3.1x and
+   1.4-1.9x over fold only. Site lift lowers B3 subject excess (butterfly 0.84 -> 0.61); the
+   ensemble gate lowers B1 ground noise (0.28 -> 0.18 butterfly, 0.81 -> 0.63 scarab). MEASURED.
+8. **Halos**: none added by the default. Butterfly ground beside in-focus silhouettes is 1.0-1.3 %
+   of the edge contrast *darker* than the in-focus plane (6 tiles); scarab default within the
+   instrument's spread (9 tiles), fold only about +2 % within 6 px. MEASURED.
+9. **Finish-lane suspects**: none is a merge-made defect. Hair speckle is scene colour in every
+   frame, amplified 1.22x by restoration; the wing-tear "ghost" is in every single plane; the
+   weevil's glint rims have no common colour offset and sit on defocused glints at the start of
+   the stack; the 2-px pattern is gradient leakage in the statistic. MEASURED / VERIFIED as
+   labelled in the table below.
+10. **For scale, pixel-shift assembly**: folding member 1 alone (`STREHL_PIXEL_SHIFT=member1`)
+   keeps B3 0.683 / 0.639 / 0.622 (butterfly / scarab / weevil) against fold only's 0.961 /
+   0.903 / 0.820, with 5-13x fold only's ground noise power. 30 of 99 butterfly groups are refused by the
+   gate and rebuilt from measured positions (red/blue variance 0.76-0.99 of a sample). Demosaic
+   is not on the four-shot path (colour carry; `STREHL_DEMOSAIC=directional` is refused on it).
+   MEASURED.
 
 ## Identities
 
@@ -57,7 +77,7 @@ hold in common, as amplitude (1 = the frames' contrast kept; T^2 is the power ra
   `bin/strehl-audit-merge.exe` sha256 `3a3119e9...`. Planted single planes:
   `bin/strehl-audit-merge-cov.exe` sha256 `37259365...`, branch `audit/merge` (c7de294ab,
   pushed, not for main), which adds one default-off diagnostic, `STREHL_AUDIT_COVER_MAP`
-  (coverage scale taken from a named full map; [align_cmd.rs](https://github.com/) on the branch).
+  (coverage scale taken from a named full map; `crates/strehl-cli/src/align_cmd.rs` on the branch).
   VERIFIED non-perturbing: unset, that binary renders the butterfly default master
   bit-identical (`1ec38ca1bbcb...`, tag bfly-defcov).
 - Settings: the desktop's render environment (`merge/render.py`, from the profiler's env_for):
@@ -99,7 +119,9 @@ only by the fold.
 - Each plane and arm is registered to the default master per tile (phase correlation 1/50 px,
   Fourier shift). Planes against the master: rms 0.075 (a) and 0.132 (b) master px, a-b
   0.113 px (butterfly), so the planes land on the master's lattice.
-- **Base-only planes.** These stacks carry a highlight companion every second plane; the other
+- **Base-only planes** (`merge/extras.py families`: on tiles with clipped highlights, planes
+  20 and 22 agree at 0.95-0.97 in the fine band while either against plane 21 reads 0.50-0.55,
+  and the master without highlight fusion against the default 0.33). These stacks carry a highlight companion every second plane; the other
   half borrow the nearest plane's, which a planted map leaves unplaced. Such a plane renders
   as the base exposure alone (`highlights : 0 planes fused ... 1 the base exposure alone`,
   bt.py detects it from the log; butterfly odd planes 15...35). Where a pair includes one, the
@@ -130,6 +152,25 @@ Tiles (`merge/tiles.py`) are on the capture lane's 256 px grid: subject tiles wh
 depth leaves the bracketing pair partly reflects the reference, not the merge (table below). T
 is blind to anything frames and master share: decode, assembly, gather kernel, CA correction.
 Highlights in base-only planes are windowed out, so T says nothing about clipped regions.
+
+### Scripts and crops
+
+Run from `C:\strehl-scratch\sw\audit-merge` (renders under `out/<subject>-<arm>/`):
+`merge/render.py` and `merge/batch.sh` (renders, lock-taking), `merge/tiles.py`, `merge/mkmap.py`,
+`merge/mkcfg.py`, `merge/bt.py`, `merge/summarize.py`, `merge/halo.py`, `merge/placement.py`
+(placement-check reports), `merge/suspects.py` (chroma, parity, channel registration),
+`merge/glintsplit.py` and `merge/glints-frame.py` (per-glint colour offsets), `merge/extras.py`
+(parity control, near-focus offset, depth purity, tile means, hair, tear, plane families),
+`merge/derived.py` and `merge/kernel-mtf.py` (DERIVED transfers), `merge/crops.py`.
+
+Crops in `C:\strehl-scratch\sw\shared\audit-merge` (native px, linear master / the default's
+tone white, sRGB curve, no other processing, identical per strip; strips left to right as
+named): `bfly-fold-x1792-y1536-strip.png` (default, fold only, glint layer off, plane 22,
+member 1; 256 px); `bfly-hair-x1024-y4352-strip.png` (default, fold only, planes 29, 30);
+`bfly-tear-x1536-y3072-strip.png` and `bfly-tear-def-p20-p22-x1536-y3072-x2view.png` (2x
+nearest); `scarab-fold-x4608-y2560-strip.png`; `wclose-b3drop-x5376-y2304-strip.png` (128 px;
+default, glint layer off, fold only, plane 83) and its 3x view; `wclose-bead-x5390-y2310-x6view.png`
+(72 px at 6x nearest: default, fold only, planes 83, 84).
 
 ## Results by subject
 
@@ -249,32 +290,71 @@ exceeded even at the widest target: x1.68 delivered) and multiplies ground noise
 visibly softer and flatter than plane 144; glint layer off shows speckle in the yellow
 granules that the default does not.
 
-### Close-tile weevil 2.83x (WCLOSE_TILES)
+### Close-tile weevil 2.83x
 
-WCLOSE_SECTION
+`python merge/bt.py wclose-cfg.json wclose-bt.json` (128 px tiles, a deviation from the shared
+unit: this tile has few flat-depth 256 px tiles; 28 subject tiles, 21 with signal in every band;
+60 ground tiles; no highlight companions on this stack, so no clip window).
+
+| Arm (switch) | B1 T | B2 T | B3 T | B3 U | ground P_M/N B1/B2/B3 |
+| --- | --- | --- | --- | --- | --- |
+| default | 1.063 [1.042,1.107] | 1.010 [0.953,1.165] | 0.764 [0.687,1.023] | 2.47 | 0.15 / 0.19 / 0.16 |
+| fold only | 0.977 [0.919,1.023] | 0.973 [0.956,1.006] | 0.820 [0.713,0.890] | 1.69 | 0.11 / 0.12 / 0.08 |
+| glint layer off | 1.044 | 1.027 | 0.831 | 2.36 | 0.15 / 0.19 / 0.16 |
+| site lift off | 1.063 | 1.009 | 0.762 | 3.06 | 0.14 / 0.18 / 0.16 |
+| ensemble gate off | 1.063 | 1.010 | 0.764 | 2.47 | 0.19 / 0.20 / 0.21 |
+| member 1 only | 0.988 | 0.978 | 0.622 | 8.40 | 1.05 / 0.71 / 1.09 |
+| Detail = crisp | 1.069 | 1.021 | 0.793 | 3.17 | 0.15 / 0.22 / 0.27 |
+| plant: Gaussian 0.4 / blend +-0.25 / self | 1.048 / 1.057 / 1.020 | 0.951 / 0.981 / 1.074 | 0.658 / 0.704 / 1.058 | | |
+
+Controls: noise plant U(B3) +0.99; blur and blend plants read 0.86 and 0.92 of the default in
+B3, as on the other subjects. Planes against the master: rms 0.21 (a) and 0.27 (b) master px,
+a-b 0.21 px. Placement check (`STREHL_PLACEMENT_CHECK=on`, plant 0.30 / -0.20 on frame 90,
+master bit-identical to the default): in focus robust rms 0.078 / 0.161 plane px over 1848
+tiles and 144 frames (plant read (+0.307, -0.165)); near focus 0.231 / 0.598.
+
+By depth purity (`merge/extras.py purity wclose`): where at least 90 % of the tile's depth cells
+sit in the pair (7 tiles) the default holds B3 1.46 and fold only 1.08; where 50-75 % do (17
+tiles) the default holds 0.83 and fold only 0.86. **The weevil's low pooled B3 comes from tiles
+that straddle depth (bead rims), where restoration and the glint layer do not add and can
+subtract** (pair 83: default 0.70, glint layer off 0.80, fold only 0.82). MEASURED.
+
+**Fold seams on smooth curved surfaces.** Native 6x view of a bead
+(`wclose-bead-x5390-y2310-x6view.png`: default, fold only, planes 83 and 84; origin (5390,
+2310), 72 px, identical transform, white 0.175 from the default's tone): the default and the
+fold-only master both draw thin bright arcs across the bead's smooth face, which neither
+single plane has. They follow the bead's curvature like contour lines: selection boundaries
+between frames that are not exactly co-registered. The excess U(B3) agrees: the fold alone adds
+power that is not in the frames on this weevil (1.69 one-plane noise units) and the scarab
+(1.53), not on the butterfly (0.41), in the same order as the pair disagreement (0.21 and 0.42
+against 0.11 px). MEASURED (U, crops); the cause (selection boundaries across residual
+misregistration) is ARGUED.
 
 ## Finish-lane suspects (census #5-#8 of finish.md)
 
 | # | Suspect | Verdict | Evidence |
 | --- | --- | --- | --- |
-| 5 | Butterfly grey hair (1024, 4352): multicolour single-pixel speckle | **Scene colour in every frame, amplified by restoration; not made by the merge.** MEASURED (ARGUED that it is the hair's own colour, not optics) | Fine chroma (R/G minus its 2 px Gaussian, rms over lit px): default 0.095, fold only 0.078, single plane 29 0.083, member 1 only 0.085. It correlates 0.92-0.98 between independent single planes (29/30/31; shifted-by-3-px control 0.03), so it is fixed in the scene, not noise. No channel shift within +-0.6 px lowers it by more than 1 %, so it is not lateral colour. Channels peak at the same plane (29-31). Restoration multiplies it by 1.22 (correlation with fold only 0.995). |
-| 6 | Butterfly wing tear (1536, 3072): translucent ghost of scales | **In the frames, not a fold blend.** MEASURED | The translucent layer is in single planes 20 and 22 alike (native 2x view, `bfly-tear-def-p20-p22-x1536-y3072-x2view.png`). Depth there spans 20.7-22.2 (no depth step). The fold-only master is explained by planes 20 + 22 as well as on three ordinary tiles (unexplained fine-band energy 0.26 against 0.22-0.30). |
-| 7 | Close weevil glints (3072, 3328; 2560, 2816): red rim one side, blue the other | **Not a channel placement or lateral-CA residual.** MEASURED (cause ARGUED: defocused glints at the stack's end) | Per glint (48 px patch, phase correlation; planted R shift (1.0, 0) read back 0.90, (0, -0.5) read -0.45), over 810-866 glints of the whole frame: median R-G vector within 0.15 px of zero, clipped and unclipped alike, so no common direction; per-glint |R-G| about 2 px, |B-G| 0.6-1.1 px. Field lateral colour per tile: median 0.03-0.10 px. The glint layer *reduces* the split on clipped glints (R-G 1.95 -> 0.87 px). The suspect tiles' glints are soft discs whose depth cells peak at planes 1.6-4 of 153 (2560, 2816) or have no peak (74 % of cells): content at or past the start of the stack, which no fold can draw sharp; a defocused highlight's colour blur is the lens's. |
-| 8 | Close weevil smooth areas: 2-px row/column pattern | **Instrument artefact (gradient leakage), not a lattice pattern.** VERIFIED with a control | A synthetic ramp plus white noise with no lattice reads 15,189x / 3,666x the spectral median at (pi,0) / (0,pi) in the finish lane's statistic (unwindowed FFT of a sloped window). Detrended (Gaussian 4 px removed, 24 px border dropped), the alternating row and column means are -1.4e-5..+2.1e-5 of the level in two tiles and -6.0e-5 in one (noise floor 1.3e-5; a planted 2e-4 row parity reads 1.1e-4), and single planes show the same at their own noise floor (1.4e-4). At most 1e-4 of a 0.016 level: about 1e-6 linear, far below one display code. |
+| 5 | Butterfly grey hair (1024, 4352): multicolour single-pixel speckle | **Scene colour in every frame, amplified by restoration; not made by the merge.** MEASURED (ARGUED that it is the hair's own colour, not optics) | `merge/suspects.py chroma`, `merge/extras.py hair`: fine chroma (R/G minus its 2 px Gaussian, rms over lit px): default 0.095, fold only 0.078, single plane 29 0.083, member 1 only 0.085. It correlates 0.92-0.98 between independent single planes (29/30/31; shifted-by-3-px control 0.03), so it is fixed in the scene, not noise. No channel shift within +-0.6 px lowers it by more than 1 %, so it is not lateral colour. Channels peak at the same plane (29-31). Restoration multiplies it by 1.22 (correlation with fold only 0.995). |
+| 6 | Butterfly wing tear (1536, 3072): translucent ghost of scales | **In the frames, not a fold blend.** MEASURED | `merge/extras.py tear`; the translucent layer is in single planes 20 and 22 alike (native 2x view, `bfly-tear-def-p20-p22-x1536-y3072-x2view.png`). Depth there spans 20.7-22.2 (no depth step). The fold-only master is explained by planes 20 + 22 as well as on three ordinary tiles (unexplained fine-band energy 0.26 against 0.22-0.30). |
+| 7 | Close weevil glints (3072, 3328; 2560, 2816): red rim one side, blue the other | **Not a channel placement or lateral-CA residual.** MEASURED (cause ARGUED: defocused glints at the stack's end) | `merge/glints-frame.py wclose noR def`, `merge/glintsplit.py`: per glint (48 px patch, phase correlation; planted R shift (1.0, 0) read back 0.90, (0, -0.5) read -0.45), over 810-866 glints of the whole frame: median R-G vector within 0.15 px of zero, clipped and unclipped alike, so no common direction; per-glint R-G magnitude about 2 px, B-G magnitude 0.6-1.1 px. Field lateral colour per tile: median 0.03-0.10 px. The glint layer *reduces* the split on clipped glints (R-G 1.95 -> 0.87 px). The suspect tiles' glints are soft discs whose depth cells peak at planes 1.6-4 of 153 (2560, 2816) or have no peak (74 % of cells): content at or past the start of the stack, which no fold can draw sharp; a defocused highlight's colour blur is the lens's. |
+| 8 | Close weevil smooth areas: 2-px row/column pattern | **Instrument artefact (gradient leakage), not a lattice pattern.** VERIFIED with a control | `merge/extras.py parity wclose`: a synthetic ramp plus white noise with no lattice reads 15,189x / 3,666x the spectral median at (pi,0) / (0,pi) in the finish lane's statistic (unwindowed FFT of a sloped window). Detrended (Gaussian 4 px removed, 24 px border dropped), the alternating row and column means are -1.4e-5..+2.1e-5 of the level in two tiles and -6.0e-5 in one (noise floor 1.3e-5; a planted 2e-4 row parity reads 1.1e-4), and single planes show the same at their own noise floor (1.4e-4). At most 1e-4 of a 0.016 level: about 1e-6 linear, far below one display code. |
 
 ## Fixes to try next (expected gain)
 
 Ranked by expected gain on what this lane measured; each needs its own arm, controls and
 rule-51 measurement before it ships.
 
-1. **Find what the fold averages on the scarab** (expected: up to 10-20 % B1/B2 amplitude on
+1. **Local placement before the fold, then re-measure seams and the scarab's fold loss**
+   (expected: the seams of item 4 and up to about 14 % of B3 where adjacent planes blend on
+   stacks like the scarab, DERIVED; near zero on the butterfly). The map is a global fit per
+   frame; the residual is local (0.42 px between adjacent scarab planes per tile). A per-tile
+   residual field from the existing in-focus tiles, composed into the single resample, would
+   be the arm; score it with this lane's T and U and the placement check. ARGUED.
+2. **Find what else the fold averages on the scarab** (expected: up to 10-20 % B1/B2 amplitude on
    glint-heavy subjects before restoration, which would also let restoration work at a lower
    gain and lower noise). Next arms: the noise gate (`--pyramid-gate`, started here), pooled
    evidence off, and per-tile placement of the pair (rendering the pair through a map whose
    per-tile residual is removed) to split placement from averaging. ARGUED.
-2. **Per-tile (local) placement on stacks like the scarab** (expected: up to about 14 % B3 and
-   3 % B2 amplitude where the fold blends adjacent planes, DERIVED from 0.42 px pair disagreement;
-   near zero on the butterfly). The map is a global fit per frame; the residual is local.
 3. **Give every plane its own highlight companion, or render the odd planes' borrowed
    companion at their own focus** (expected: small on the butterfly; the planted renders show
    the odd planes are otherwise base-only where they clip). Capture-side alternative in rig
@@ -283,7 +363,10 @@ rule-51 measurement before it ships.
    DERIVED from kernel transfer; the shared kernel loss is invisible to the fold comparison).
    Today `--resampler lanczos3` refuses four-shot stacks; the assembly would need a Lanczos
    (or windowed-sinc) banded gather, with ringing checked at glints. ARGUED.
-5. **Restoration noise budget** (expected: lower ground noise; scarab ground noise power x2.5-3
+5. **Restoration at depth edges** (close weevil pair 83: default B3 0.70 against fold only
+   0.82): find whether the restoration's refused near-clipping tiles (100 of 200 on this stack)
+   or the glint layer's mask does it; expected to remove a B3 loss of up to 15 % on such tiles.
+6. **Restoration noise budget** (expected: lower ground noise; scarab ground noise power x2.5-3
    from restoration, butterfly x1.3-1.5; hair chroma x1.22). Not a merge loss but the merge's
    biggest noise term. ARGUED.
 

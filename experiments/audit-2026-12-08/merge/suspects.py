@@ -14,7 +14,9 @@ parity: per channel, the four site-parity means (y % 2, x % 2) of the window aft
   sd / sqrt(n/4).
 chroma: c_r = R / G - smooth(R / G), c_b likewise (smooth = Gaussian sigma 2 px), over pixels with
   G above 0.2 x the window's 99th percentile; reported as rms. Single-pixel speckle lives there.
-glints: glint cores = G above 0.5 x the window max, labelled; per core, the intensity-weighted
+glints: SUPERSEDED -- FAILS ITS CONTROL (a planted +1 px R shift read -0.6 px): use glintsplit.py
+  (phase correlation per glint patch; the same plant reads +0.90). Kept for the record:
+  glint cores = G above 0.5 x the window max, labelled; per core, the intensity-weighted
   centroids of R, G and B over a 7 px disc around it; the R - B centroid offset, its median vector
   and its radial component (along the direction from the frame centre), in px.
 """
