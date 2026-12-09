@@ -1,6 +1,6 @@
 # Fix round 2026-12-09, review lane: independent review of the audit of 2026-12-08
 
-**Status:** phase 1 in progress (lane fix-review-2026-12-09). This file is updated as verdicts land;
+**Status:** phase 1 complete (lane fix-review-2026-12-09); phase 2 on the root's request. This file is updated as verdicts land;
 the fix lanes read it. Scripts and outputs: [review/](review/).
 
 ## Read first (fix lanes)
@@ -227,7 +227,11 @@ per tile, amplitude, contrast-normalised as the audit (a global-gain variant agr
 
 **Controls.** Anchor: the RAW groups themselves through the same estimator read 1.000 / 1.004 (butterfly)
 and 1.001 / 1.009 (scarab) in B1 / B2 (24 and 22 tiles), so the estimator reproduces the capture lane's
-reference; the mapped master tile sits 0.5 / 0.8 px (median) from the RAW tile. Weights: using the
+reference; the mapped master tile sits 0.5 / 0.8 px (median) from the RAW tile. Master-path placebo:
+an engine render of one plane alone (`STREHL_ONLY_FRAME=36`, plane 37, restoration off, own geometry;
+master `b87cb850399cfa49...`; `--identity-plane 37`, 9 tiles) reads **1.011 / 0.983** against its own
+RAW group, so the engine's per-plane path (assembly, CA, colour) reads 1 in this unit; output
+`review/results/fold-rawref-bfly-only37-placebo.json`. Weights: using the
 master's BT.709 green directly instead reads 8 % higher (the matrix's negative lobes add contrast),
 which is why it is inverted. Bias, stated: one RAW group holds one plane, so on tiles that straddle
 depth the master legitimately holds more; the tiles are split by their RAW B1 through-focus width (a
@@ -379,4 +383,6 @@ compress somewhere. Not a fix item this round.
 
 ## Pending
 
-Single-plane placebo for row 2's master path (engine render of one plane against its own RAW group): running.
+Phase 1 complete. Not covered: the close weevil's fold (no render here), the default (restored)
+master against the RAW reference, and the cause of the audit's low T on the scarab (ARGUED above).
+Phase 2 (candidate defaults from the fix lanes) starts when the root sends them.
