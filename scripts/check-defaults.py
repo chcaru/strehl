@@ -3903,6 +3903,30 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="gs3c arm; the cap search and gates are in experiments/software-round-2026-12-07/gs3c.md.",
     ),
+    "STREHL_RESTORE_NOISE_GATE": Declared(
+        kind="control",
+        default="off (the restoration's increment kept whole everywhere, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs noise_gate(): unset, empty or `off` -> None; `on` -> "
+            "lambda 1; a number 0.25 to 16 -> lambda; anything else refused. restore(): with "
+            "Some, each channel's increment is scaled by gate_weights() (the injected model, "
+            "set_noise)."
+        ),
+        note=(
+            "Edges lane (experiments/fixes-2026-12-09/edges.md): candidate default, off until the "
+            "review lane's phase-2 check; the root flips it."
+        ),
+    ),
+    "STREHL_RESTORE_NOISE_GATE_SIGMA": Declared(
+        kind="control",
+        default="2 px (read only with STREHL_RESTORE_NOISE_GATE on)",
+        verified="code",
+        backend="pyramid",
+        evidence="merge_cmd/optical-restore.rs noise_gate(): NOISE_GATE_SIGMA_ENV parsed, 0.5 to 8 accepted, unwrap NOISE_GATE_SIGMA.",
+        note="Edges lane experiment knob.",
+    ),
     "STREHL_GLINT_LAYER_WEIGHT": Declared(
         kind="control",
         default="excess (band-0 energy above 1.25 x its expected noise, the injected model)",
