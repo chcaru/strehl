@@ -3,7 +3,8 @@
 """python render.py <tag> <capture> [KEY=VALUE ...] [--flag=VALUE ...] [--keep-result] [--cli=<path>]
 
 Environment: every STREHL_* and RAYON_* of the caller removed, then the desktop's render settings
-(experiments/round-2026-12-08/plan/prof.py env_for(), GPU fold), a private STREHL_CACHE_DIR per
+(experiments/round-2026-12-08/plan/prof.py env_for(), GPU fold; without its TIFF deflate, which
+changes no pixel, so masters can be memory-mapped and hashed against earlier lanes), a private STREHL_CACHE_DIR per
 capture (warp maps and caches live there, never beside the capture), then KEY=VALUE arms.
 `--flag=VALUE` items are passed to `strehl stack` as `--flag VALUE` (for example --resampler=lanczos3).
 Writes C:/strehl-scratch/sw/audit-merge/out/<tag>/{log.txt, master.tiff, master.depth.tif/json,
@@ -56,7 +57,7 @@ env = {k: v for k, v in os.environ.items()
        if not k.upper().startswith('STREHL_') and not k.upper().startswith('RAYON_')}
 env.update({
     'STREHL_UI_PROGRESS': '1', 'STREHL_GPU_FOLD': 'auto', 'STREHL_TEMPORAL_ENERGY': 'off',
-    'STREHL_TIFF_COMPRESS': 'deflate', 'STREHL_DEPTH_MAP': 'on',
+    'STREHL_DEPTH_MAP': 'on',
     'STREHL_HIGHLIGHT_REPORT': str(out / 'highlight-report.jsonl'),
     'STREHL_ALIGN_TILES': 'infocus', 'STREHL_HIGHLIGHT_SHIFT': 'fallback', 'STREHL_TONE_GROUND': 'key',
     'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused',
@@ -95,9 +96,13 @@ try:
         rc = p.wait()
 finally:
     RENDER_LOCK.unlink(missing_ok=True)
+    released = time.time()
 digest = hashlib.sha256(master.read_bytes()).hexdigest() if master.exists() else None
 print(tag, 'exit', rc, f'{time.time() - t0:.1f} s', 'master', digest, flush=True)
 (out / 'sha256.txt').write_text(f'{digest}\nexit {rc}\n')
 if not keep_result:
     result.unlink(missing_ok=True)
+# leave the lock free for a while so other lanes' pollers (30-60 s) get their turn before this
+# lane's next render takes it again
+time.sleep(max(0.0, 45 - (time.time() - released)))
 sys.exit(rc)
