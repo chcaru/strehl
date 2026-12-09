@@ -1,0 +1,91 @@
+{
+ "schema": "exposure-body-first-sim-1",
+ "label": "weevil-close",
+ "stack": "D:/StrehlCaptures/stack-1795476520452-8651",
+ "rows": [
+  {
+   "by_share_up_to_3_stops": {
+    "0.01": {
+     "stops_over_accept": 0.0,
+     "lit_footprint": 0.010319531279703214
+    },
+    "0.03": {
+     "stops_over_accept": 0.33333333333333337,
+     "lit_footprint": 0.04354112482940861
+    },
+    "0.05": {
+     "stops_over_accept": 0.6666666666666665,
+     "lit_footprint": 0.11549861730047123
+    },
+    "0.1": {
+     "stops_over_accept": 1.0,
+     "lit_footprint": 0.19031883771643904
+    }
+   },
+   "plane": 65,
+   "group": "ptp-10285-107",
+   "shutter_s": 0.25,
+   "lit_share_of_frame": 0.7652425188331122,
+   "set_aside_share_of_lit": 0.002630353870039612,
+   "body_top_stops_under_clip": 3.8986411094665527,
+   "accept_stops_over_capture": 3.5767130851745605,
+   "body_first_stops_over_accept": 0.0,
+   "body_first_stops_over_capture": 3.5767130297815206,
+   "at_capture": {
+    "lit_sites_at_handover": 9.98244998488744e-07,
+    "lit_footprint": 2.345875746448548e-05
+   },
+   "at_accept": {
+    "lit_sites_at_handover": 0.001912225098518101,
+    "lit_footprint": 0.010319531279703214
+   },
+   "at_body_first": {
+    "body_sites_at_handover": 0.0010100596255459924,
+    "lit_sites_at_handover": 0.001912225098518101,
+    "lit_footprint": 0.010319531279703214
+   }
+  },
+  {
+   "by_share_up_to_3_stops": {
+    "0.01": {
+     "stops_over_accept": 0.0,
+     "lit_footprint": 0.009241015410521443
+    },
+    "0.03": {
+     "stops_over_accept": 0.33333333333333337,
+     "lit_footprint": 0.051232564712757084
+    },
+    "0.05": {
+     "stops_over_accept": 0.33333333333333337,
+     "lit_footprint": 0.051232564712757084
+    },
+    "0.1": {
+     "stops_over_accept": 1.0,
+     "lit_footprint": 0.20959815032809817
+    }
+   },
+   "plane": 90,
+   "group": "ptp-10285-140",
+   "shutter_s": 0.25,
+   "lit_share_of_frame": 0.7529812008978676,
+   "set_aside_share_of_lit": 0.0017405072782884978,
+   "body_top_stops_under_clip": 3.962401866912842,
+   "accept_stops_over_capture": 3.6404736042022705,
+   "body_first_stops_over_accept": 0.0,
+   "body_first_stops_over_capture": 3.640473662774364,
+   "at_capture": {
+    "lit_sites_at_handover": 9.483370666937671e-07,
+    "lit_footprint": 1.9231393538534066e-05
+   },
+   "at_accept": {
+    "lit_sites_at_handover": 0.00186500408623004,
+    "lit_footprint": 0.009241015410521443
+   },
+   "at_body_first": {
+    "body_sites_at_handover": 0.0012260621993266157,
+    "lit_sites_at_handover": 0.00186500408623004,
+    "lit_footprint": 0.009241015410521443
+   }
+  }
+ ]
+}
