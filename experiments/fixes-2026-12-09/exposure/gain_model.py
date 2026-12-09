@@ -49,27 +49,31 @@ def vertical_mtf2_band(sig2, band):
     return float((np.exp(-4 * np.pi ** 2 * fy ** 2 * sig2) * w).sum() / w.sum())
 
 
-def fit_sway():
-    """Closest focus: blur variance law fitted to m(1 s) / m(1/4 s) = 0.53 in B3 (MEASURED)."""
-    target = 0.53
+def fit_sway(band=2, target=0.53):
+    """Closest focus: blur variance law fitted to m(1 s) / m(1/4 s) in one band (MEASURED: B3 0.53,
+    placebo 0.76; B2 0.71, placebo 0.985, the review lane's preferred fit)."""
     out = {}
-    for law in ('random_walk', 'drift'):
+    for law in ('random_walk', 'drift', 'random_walk_B2', 'drift_B2'):
+        if law.endswith('_B2'):
+            band_, target_ = 1, 0.71
+        else:
+            band_, target_ = band, target
         def ratio(a):
-            s1 = a * 1.0 if law == 'random_walk' else a * 1.0 ** 2
-            s4 = a * 0.25 if law == 'random_walk' else a * 0.25 ** 2
-            return vertical_mtf2_band(s1, 2) / vertical_mtf2_band(s4, 2)
+            s1 = a
+            s4 = a * 0.25 if law.startswith('random_walk') else a * 0.25 ** 2
+            return vertical_mtf2_band(s1, band_) / vertical_mtf2_band(s4, band_)
         lo, hi = 1e-4, 5.0
         for _ in range(60):
             mid = (lo * hi) ** 0.5
-            if ratio(mid) > target:
+            if ratio(mid) > target_:
                 lo = mid
             else:
                 hi = mid
         a = (lo * hi) ** 0.5
-        s1 = a if law == 'random_walk' else a
-        s4 = a * 0.25 if law == 'random_walk' else a * 0.0625
+        s1 = a
+        s4 = a * 0.25 if law.startswith('random_walk') else a * 0.0625
         out[law] = {'a_px2': a,
-                    'check_B2_ratio_1s_over_quarter (measured 0.71)': vertical_mtf2_band(s1, 1) / vertical_mtf2_band(s4, 1),
+                    'ratio_1s_over_quarter_B1_B2_B3 (measured 0.87 / 0.71 / 0.53)': [vertical_mtf2_band(s1, b) / vertical_mtf2_band(s4, b) for b in range(3)],
                     'm_quarter_s_B1_B2_B3': [vertical_mtf2_band(s4, b) for b in range(3)]}
     return out
 
@@ -77,7 +81,7 @@ def fit_sway():
 def m_of_t(law, a, t, band):
     if law is None:
         return 1.0
-    s2 = a * t if law == 'random_walk' else a * t * t
+    s2 = a * t if law.startswith('random_walk') else a * t * t
     return vertical_mtf2_band(s2, band)
 
 
@@ -101,7 +105,7 @@ def main():
         excess = np.clip(N - mod0, 0, None)
         dark = L <= np.percentile(L, 100 / 3)
         sub = {'tiles': int(L.size), 'base_s': t0, 'measured_over_model_median': [float(np.median(N[:, b] / mod0[:, b])) for b in range(3)], 'rows': []}
-        laws = [None] if where == 'life' else ['random_walk', 'drift']
+        laws = [None] if where == 'life' else ['random_walk', 'drift', 'random_walk_B2', 'drift_B2']
         for k in KS:
             Lk = L * 2.0 ** k
             modk = model_noise(Lk)

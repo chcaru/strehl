@@ -1,6 +1,6 @@
 # Fix round 2026-12-09, review lane: independent review of the audit of 2026-12-08
 
-**Status:** phase 1 complete (lane fix-review-2026-12-09); phase 2 on the root's request. This file is updated as verdicts land;
+**Status:** phase 1 in progress (lane fix-review-2026-12-09). This file is updated as verdicts land;
 the fix lanes read it. Scripts and outputs: [review/](review/).
 
 ## Read first (fix lanes)
@@ -29,11 +29,6 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
   clip nothing measurable at +2 stops (0.01-0.03 %). Headroom without leaning on the tiers is about
   0 stops (butterfly), 1 stop (scarab), 2+ stops (weevils, which have no tiers at all and are not
   glint-limited). Details: [row 1](#row-1-noise-and-exposure).
-- **placement: the audit's "fold loses 4-7 % / 10-23 %" (row 2) is REFUTED against a RAW reference.**
-  On depth-pure tiles the fold-only master keeps B1 1.00 / B2 0.98 (butterfly) and 1.06 / 1.07
-  (scarab) of the best RAW group's signal; the B2 shortfall is the gather. The residuals of row 3 are
-  real and local, but `bt.py`'s T is not a safe score for them: check any gain with the RAW-referenced
-  estimator (`review/fold_rawref.py`). Details: [row 2](#row-2-does-the-fold-keep-less-than-the-frames-hold).
 - **gather: prior art says a sharper kernel was a null, and the restoration already absorbs most of
   the Catmull-Rom loss.** `strehl-core/src/restore.rs` records BUILD-SHARP: Lanczos-3 against
   Catmull-Rom scored -0.045 +- 0.67 um on ESF rise (null). `STREHL_OPTICAL_RESTORE_GATHER` (gather in
@@ -49,7 +44,7 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
 | --- | --- | --- | --- |
 | unit | Shared unit (capture/bands.py) | CONFIRMED with caveats | sound estimator; contrast power is exposure-free for signal, not for noise; the budget mixes power and amplitude rows |
 | 1 | Noise / exposure | size REFUTED as stated; lever PLAUSIBLE for the weevils only | selection-biased tile means; true headroom 0 / 1 / 2+ stops |
-| 2 | Fold keeps less than the frames share | REFUTED as a loss against what the frames hold (B1/B2); the T figures are a reference artefact | against the best RAW group on depth-pure tiles the fold-only master keeps B1 1.00 / B2 0.98 (butterfly) and 1.06 / 1.07 (scarab) |
+| 2 | Fold keeps less than the frames share | pending | independent estimator running |
 | 3 | Placement residuals | CONFIRMED, and local (a better global map cannot remove it); weevil about 2x the audit's | independent RAW-pair estimator: 0.10-0.16 / 0.52-0.65 / 0.45 px, vertical 1.4-2.7x horizontal |
 | 4 | Fold seams | arcs PLAUSIBLE (visual, one bead); U as their measure REFUTED (confounded by depth spread); cause UNSETTLED | depth map is not read by the fold, so not a depth-map step; present without restoration |
 | 5 | Gather kernel | magnitude REFUTED (overstated about 2x for real signal); lever UNSETTLED, prior art null | 12-16 % of B3 on real spectra; restoration absorbs most |
@@ -58,8 +53,6 @@ the fix lanes read it. Scripts and outputs: [review/](review/).
 | 8 | 8-bit banding | regime CONFIRMED; percentages metric-dependent (+-50 %) | row-run metric reproduced (39 % / 30 %); a direction-free estimator reads 25 % / 53 % |
 | 9 | Restoration at depth edges | UNSETTLED | intervals overlap; the glint layer's light lowers contrast-normalised T |
 | 10 | Tone curve compresses highlights | arithmetic CONFIRMED (slope 0.45 at both ends); a tone choice, reference-dependent | not a fix lane item this round |
-| 11 | Aperture | not re-measured; R1 decides | the DERIVED diffraction figures assume N_eff that the capture lane itself says is unmeasured per stack |
-| 12 | Smaller (HDR clip, zoomed-out view, Lanczos-3 rims, borrowed companions) | PLAUSIBLE, not re-measured | borrowed companions grow with any base-exposure increase (row 1) |
 
 ## The shared unit
 
@@ -204,66 +197,6 @@ Control: a planted 1 % code-1 patch in an all-zero image reads 1 % (asserted).
   the right instrument. Planted check to add: a synthetic ground at +0.0005 range units with blue
   2x must render 0 after the fix and code 1-2 before.
 
-## Row 2: does the fold keep less than the frames hold?
-
-Commands (MEASURED; installed CLI `strehl 0.1.0-alpha.6 (desktop-91a4c3304971948c)`, sha256
-`61e7c898...`, desktop render environment of `review/render.py`, `STREHL_OPTICAL_RESTORE=off` (fold only,
-as the audit's arm), private `STREHL_CACHE_DIR`, render.lock held):
-`python review/render.py bfly-noR-m <butterfly> STREHL_OPTICAL_RESTORE=off --master` (master sha256
-`4838154176895ff5...`), the same for the scarab (`fdf697e2312989384...`);
-`python review/decoder_matrix.py <log> <npy>`;
-`python review/fold_rawref.py <master> <S4 in-focus warp map> <log> <capture reference json> <out>
---matrix <npy> --stack <stack> --anchor-groups 3`; `python review/rawref_strata.py <out> <reference>`.
-Outputs `review/results/fold-rawref-{bfly,scarab}-noR.json`.
-
-**Estimator (independent of `bt.py`):** reference = the capture lane's best RAW four-shot group per
-in-focus tile (nominal assembly, G1-member x G2-member cross power: noise-free signal, shared unit).
-Master = the full-resolution linear master turned back into white-balanced camera green with the
-decoder matrix of the render's own log (camera green = 0.078 R + 0.689 G + 0.233 B; a direct fit of the
-camera-linear output gives 0.071 / 0.713 / 0.216 and the same results to 0.01). Each tile is mapped into
-the master through the render's own warp map and coverage scale; band edges are scaled by the frame's
-magnification; power spectra need no sub-pixel registration. T = sqrt(master power / reference signal)
-per tile, amplitude, contrast-normalised as the audit (a global-gain variant agrees within 0.02).
-
-**Controls.** Anchor: the RAW groups themselves through the same estimator read 1.000 / 1.004 (butterfly)
-and 1.001 / 1.009 (scarab) in B1 / B2 (24 and 22 tiles), so the estimator reproduces the capture lane's
-reference; the mapped master tile sits 0.5 / 0.8 px (median) from the RAW tile. Master-path placebo:
-an engine render of one plane alone (`STREHL_ONLY_FRAME=36`, plane 37, restoration off, own geometry;
-master `b87cb850399cfa49...`; `--identity-plane 37`, 9 tiles) reads **1.011 / 0.983** against its own
-RAW group, so the engine's per-plane path (assembly, CA, colour) reads 1 in this unit; output
-`review/results/fold-rawref-bfly-only37-placebo.json`. Weights: using the
-master's BT.709 green directly instead reads 8 % higher (the matrix's negative lobes add contrast),
-which is why it is inverted. Bias, stated: one RAW group holds one plane, so on tiles that straddle
-depth the master legitimately holds more; the tiles are split by their RAW B1 through-focus width (a
-wider curve = more depth inside the tile).
-
-| Fold only against the best RAW group, median T (B1 / B2 / B3*) | Butterfly | Scarab |
-| --- | --- | --- |
-| narrowest third of through-focus widths (depth-pure) | **1.000 / 0.977 / 0.88** (61 tiles; B1 IQR 0.99-1.02) | **1.058 / 1.068 / 0.98** (43) |
-| middle third | 1.015 / 1.002 / 0.89 | 1.068 / 1.094 / 1.03 |
-| widest third (straddling depth) | 1.115 / 1.231 / 1.19 | 1.196 / 1.342 / 1.40 |
-| audit (merge lane, against the bracketing pair) | 0.952 / 0.934 / 0.961 | 0.771 / 0.832 / 0.903 |
-
-\* B3 includes the master's noise (auto power) and the gather (0.79 in power-rms amplitude), so it is
-neither a loss nor a gain here; B2 includes the gather's 0.96, so the butterfly's depth-pure B2 0.977 is
-the gather, not the fold.
-
-- **REFUTED as a loss against what the frames hold:** on depth-pure tiles the fold-only master keeps
-  all of the best single group's B1 and B2 on both subjects (the butterfly's 2 % in B2 is the shared
-  gather). On the scarab the audit's 23 % B1 loss becomes a 6 % excess. The audit's T is measured
-  against a different reference (two engine-rendered planes at the depth map's focus, per-tile phase
-  registration, the clip window over base-only planes on the scarab, and BT.709 green); one or more of
-  those reads low, most likely on the scarab's glint-heavy tiles where the base-only planes keep
-  unclipped glint halos the highlight-fused master does not reproduce (ARGUED, not isolated).
-- **Consequences:** the "fold loss" is not a target for the placement lane by itself; the residuals
-  (row 3) are real, but their cost to the master must be shown by a measure that reads 1 for a good
-  fold. **Placement lane:** before using `bt.py` T as the score, run it and this estimator on the same
-  master; a fix that raises T but not the RAW-referenced figure has changed the reference, not the
-  picture. The noise gate (`--pyramid-gate`) "recovering" 0.03-0.04 of T is likewise not established
-  as detail.
-- Not covered: the close weevil (no render here); restoration on (the default) is a separate question
-  (it raises detail and noise; row 9).
-
 ## Row 3: placement residuals between adjacent planes
 
 Command (MEASURED): `python review/placement_check.py D:/StrehlCaptures/<stack> <planes>`; outputs
@@ -383,6 +316,4 @@ compress somewhere. Not a fix item this round.
 
 ## Pending
 
-Phase 1 complete. Not covered: the close weevil's fold (no render here), the default (restored)
-master against the RAW reference, and the cause of the audit's low T on the scarab (ARGUED above).
-Phase 2 (candidate defaults from the fix lanes) starts when the root sends them.
+Row 2 (independent estimator of the fold's loss against a RAW reference): renders queued behind other lanes.

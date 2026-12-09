@@ -129,7 +129,11 @@ band's width (what a merge could reach):
 | Weevil 2.83x (1/4 s) | 0.48-0.49 / 0.17-0.22; avg 0.72-0.73 | 0.52-0.66 / 0.27-0.37; avg 0.78-0.85 | 0.55-0.79 / 0.40-0.55; avg 0.82-0.92 | **0.35-0.46** / 0.17-0.24; avg 0.56-0.62 | **0.21-0.36** / 0.14-0.21; avg 0.37-0.45 |
 
 Read: at closest focus a longer exposure loses more to sway than it gains in noise, under either
-motion law (random walk shown; drift is worse from +2). More light is the lever there, and its
+motion law (random walk shown; drift is worse from +2). The review lane rates the audit's B3 ratio
+UNSETTLED (its placebo reads 0.76) and B2's 0.71 (placebo 0.985) plausible; fitted to B2 instead,
+the laws predict B3 0.45-0.51 for 1 s / 1/4 s and the closest-focus rows barely move (+1 stop of
+time 0.34-0.49, +2 stops 0.16-0.34, against 0.48-0.49 now): the conclusion does not rest on the
+B3 figure. More light is the lever there, and its
 size depends on how much of the B3 "noise" is unshared signal (the excess bound: 0.55 against
 0.79 at +2 stops). ISO does not help: the A7CR at ISO 100 is shot-noise limited at body levels
 (read noise is 15 % of the variance at 24 DN, under 2 % at 300 DN; DERIVED from the profile).
@@ -161,6 +165,27 @@ noise, not worse, when its first highlight group is the old base on every plane)
   is the old `fill` exactly (tested). `PlanIntent::UseAdvice` gained `every` (2 everywhere it was
   implicit before).
 - Tests `body_first_is_held_by_the_stillness_check`, `body_first_fills_only_after_the_stillness_check`.
+- The capture fixture's survey (`capture-fixture.rs` `survey_result`) carries a `body_first` block so
+  `--capture-fixture plan+survey` shows the row (screenshot inspected at 1440 x 1900, debug build:
+  the row sits under "Accept specks" in the same ruled column, the switch below it; VERIFIED by
+  looking).
+
+### Checks (commit `d436a7c88` on `fix/exposure`)
+
+- `cargo test --locked -p strehl-ui` (bin): 1701 passed, 57 ignored, 0 failed (VERIFIED).
+- `cargo test --locked -p strehl-cli --lib survey`: 18 passed (4 new). The whole lib: 501 passed,
+  13 failed, all private-corpus or independent-input tests (`gatefloor` native probes, M194f/g
+  bridges) that fail without their environment, none touching the survey (VERIFIED from the log;
+  their retained temp folders from this run deleted).
+- `cargo clippy -p strehl-ui --all-targets --no-deps -- -D warnings`: clean. `strehl-cli`: 37
+  errors, all in files this lane did not touch (`image_out.rs`, `merge_cmd.rs`,
+  `measured-assembly.rs`, `focus-step-cmd.rs`, experiment sources); none in `survey-cmd*.rs`
+  (VERIFIED by file list; the toolchain's newer lints, pre-existing).
+- `cargo fmt -p strehl-ui -- --check` clean; `fmt-mine.py` on the two survey files: 0 hunks in
+  this lane's changes.
+- `scripts/check-defaults.py`: 1 failure (the existing off quality switch), no new switch: the
+  body-first switch is a desktop session toggle, not an environment variable.
+
 
 Candidate default: **none yet.** The switch stays off until E1 shows the hand-over clean at body
 scale and the review lane checks it. The stillness hold is the part most worth turning on (it only
@@ -194,6 +219,17 @@ companions), which no existing stack can.
   print lines, and scores the hand-over region on the razor and the PLA's bright edges.
 - **Disk and time:** 16 planes x 3 groups x 4 RAWs = 192 RAWs, about 24 GB on receipt (about 123
   MB a RAW); about 4-6 minutes. Desktop not stacking during it. The lane reads it read-only.
+- **How it is read:** (1) per plane, the audit's shared unit (`capture/bands.py`) on the T_hi base
+  group and on the T_cal group at the same tiles, B1-B3 signal and noise, unclipped tiles only:
+  the measured SNR gain of +2 stops against the model's 4x (the excess-noise bound); (2) two renders
+  from one isolated copy of the stack journal (arm A: T_cal relabelled base, T_short its tier;
+  arm B: as captured), each under `render.lock` with `STREHL_WARPMAP` / `STREHL_CACHE_DIR` in
+  scratch, same build; (3) on the masters: B3 kept on the PLA print lines (dark and mid tones), the
+  hand-over band (sites whose B window max lies between 0.6 and 0.95 of the pin) for seams, colour
+  shifts and a step in level against arm A, the razor's glint and edge at native crops with one
+  display transform, the fusion's ratio and hand-over reports, tone's white placement and
+  restoration's refused tiles. Controls first: arm A against itself (two renders, bytes equal),
+  and a planted 3 % ratio error on arm B's rung (must show as a step in the hand-over band).
 
 ### Notes on the planned R2/R3 exposure-time series
 
