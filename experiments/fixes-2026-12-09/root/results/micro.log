@@ -1,0 +1,30 @@
+test avif::root_timing_2026_12_09::hdr_gamut_blend_against_clamp ... rep 0 blend false: 3016.9 ms (acc 67108864) over 60217344 px
+rep 0 blend true: 3059.4 ms (acc 67108864) over 60217344 px
+rep 1 blend false: 3015.6 ms (acc 67108864) over 60217344 px
+rep 1 blend true: 3065.3 ms (acc 67108864) over 60217344 px
+rep 2 blend false: 3016.8 ms (acc 67108864) over 60217344 px
+rep 2 blend true: 3061.0 ms (acc 67108864) over 60217344 px
+rep 3 blend false: 3015.3 ms (acc 67108864) over 60217344 px
+rep 3 blend true: 3065.9 ms (acc 67108864) over 60217344 px
+rep 4 blend false: 3018.9 ms (acc 67108864) over 60217344 px
+rep 4 blend true: 3060.3 ms (acc 67108864) over 60217344 px
+test resample::root_timing_2026_12_09::lanczos_clamp_against_plain ... to [2048, 1365] rep 0 clamp false: 30.5 ms (8386560 values)
+to [2048, 1365] rep 0 clamp true: 71.5 ms (8386560 values)
+to [2048, 1365] rep 1 clamp false: 30.3 ms (8386560 values)
+to [2048, 1365] rep 1 clamp true: 71.8 ms (8386560 values)
+to [2048, 1365] rep 2 clamp false: 33.6 ms (8386560 values)
+to [2048, 1365] rep 2 clamp true: 84.8 ms (8386560 values)
+to [2048, 1365] rep 3 clamp false: 31.4 ms (8386560 values)
+to [2048, 1365] rep 3 clamp true: 65.0 ms (8386560 values)
+to [2048, 1365] rep 4 clamp false: 30.0 ms (8386560 values)
+to [2048, 1365] rep 4 clamp true: 61.8 ms (8386560 values)
+to [4752, 3168] rep 0 clamp false: 51.8 ms (45163008 values)
+to [4752, 3168] rep 0 clamp true: 126.8 ms (45163008 values)
+to [4752, 3168] rep 1 clamp false: 49.6 ms (45163008 values)
+to [4752, 3168] rep 1 clamp true: 118.3 ms (45163008 values)
+to [4752, 3168] rep 2 clamp false: 50.5 ms (45163008 values)
+to [4752, 3168] rep 2 clamp true: 118.9 ms (45163008 values)
+to [4752, 3168] rep 3 clamp false: 50.6 ms (45163008 values)
+to [4752, 3168] rep 3 clamp true: 127.9 ms (45163008 values)
+to [4752, 3168] rep 4 clamp false: 58.8 ms (45163008 values)
+to [4752, 3168] rep 4 clamp true: 133.3 ms (45163008 values)

@@ -1,0 +1,14 @@
+mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms
+phase    metric               n      p50      p95      p99      max  >16.7   >33
+drag     latency            115    13.33    17.36    18.12    36.36     16     1
+drag     frame_time         150     1.00     1.54     1.74     1.79      0     0
+drag     interval           114    16.67    17.26    19.19    37.79     58     1
+drag     spikes 1 (wait 1)
+zoom     latency             25     8.74    16.19    16.32    16.32      0     0
+zoom     frame_time          94     1.04     1.55     1.92     1.92      0     0
+zoom     spikes 0
+pan      latency            117    13.66    17.27    17.67    18.06     13     0
+pan      frame_time         152     1.10     1.30     1.34     1.47      0     0
+pan      interval           116    16.64    17.52    17.76    17.84     52     0
+pan      spikes 0
+result: C:\strehl-scratch\sw\timing\ground\smooth-robust-2\result.json

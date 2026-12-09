@@ -1860,26 +1860,32 @@ REGISTRY: dict[str, Declared] = {
         ),
     ),
     "STREHL_GROUND_REGION": Declared(
-        kind='control',
-        default='off (the first ground-region rule)',
+        kind='quality',
+        default='robust (on since 2026-12-09; `off` restores the first ground-region rule)',
         verified='measured',
         backend='any',
         evidence=(
-            'strehl-edit finish-switches.rs ground_region_robust(): unset, empty or '
-            '`off` -> false; `robust` or `on` -> true; anything else is reported and '
-            'read as off. Read in ground-key.rs ground_region/measure_ground_key (the '
+            'strehl-edit finish-switches.rs ground_region_robust(): unset, empty, `robust` '
+            'or `on` -> true; `off` -> false; anything else is reported and read as the '
+            'default (on). Read in ground-key.rs ground_region/measure_ground_key (the '
             'desktop seed) and in strehl-cli tone-subject.rs measure_ground_region and '
             'tone-ground.rs Key::measure (the engine photograph). Off: byte-identical '
-            'photographs (byte-freeze 5/5) and the same seeds.'
+            'photographs (byte-freeze 5/5) and the same seeds. MEASURED 2026-12-09 (root, '
+            'build 61a428e6e + flips): the new default photograph of s650 equals the timed robust '
+            'arm pixel for pixel (STREHL_RESTORE_NOISE_GATE=off to isolate it); rule 51 on s650 '
+            'GPU fold 19.84 -> 19.78 s, CPU fold 151.13 -> 152.02 s (medians of 3); desktop '
+            'develop drag frame time p50 10.1 -> 1.0 ms, seeding 0.28 s once on opening.'
         ),
         note=(
-            'fix-finish-2026-12-09 CANDIDATE DEFAULT (requirement: the ground renders pure '
+            'fix-finish-2026-12-09 DEFAULT ON since 2026-12-09 after the review lane phase 2 '
+            '(FLIP WITH CONDITIONS: faint subject light at codes 1-3 beside keyed ground goes to '
+            'black, witness crops for the owner). (requirement: the ground renders pure '
             'black). Robust: floor scan p5..p25 past an under-black rim, union of ground '
             'pockets, largest >= 4 %, share >= 5 %. Seeds the key on the butterfly, striped '
             'scarab and life-size weevil where the first rule failed; ground at exactly 0 '
             'desktop 82/87/23 % -> 98/99/100 %, photograph 36/29/17 % -> 99/100/100 %, '
-            'near-edge b0 kept >= 99.3 %. Off on main until the review lane phase-2 '
-            f'check; the root flips it (then kind quality). Record: experiments/fixes-2026-12-09/finish.md'
+            'near-edge b0 kept >= 99.3 %. '
+            f'Record: experiments/fixes-2026-12-09/finish.md, review.md, experiments/fixes-2026-12-09/README.md'
         ),
     ),
     "STREHL_DITHER": Declared(
@@ -1903,33 +1909,41 @@ REGISTRY: dict[str, Declared] = {
         ),
     ),
     "STREHL_HDR_GAMUT": Declared(
-        kind='control',
-        default='off (each channel clamped to 0..peak)',
-        verified='code',
+        kind='quality',
+        default='blend (on since 2026-12-09; `off` clamps each channel to 0..peak)',
+        verified='measured',
         backend='any',
         evidence=(
-            'strehl-edit finish-switches.rs hdr_gamut_blend(): `blend` or `on` -> true, '
-            'else off. avif.rs export_avif_job: hdr_gamut (gamut_map in the output '
-            'space, scaled to the peak) before the PQ encode instead of the clamp.'
+            'strehl-edit finish-switches.rs hdr_gamut_blend(): unset, empty, `blend` or '
+            '`on` -> true; `off` -> false; anything else reported and read as on. avif.rs export_avif_job: hdr_gamut (gamut_map in the output '
+            'space, scaled to the peak) before the PQ encode instead of the clamp. MEASURED '
+            '2026-12-09: the twelve HDR AVIF cases of tests/export-freeze.rs moved and were '
+            're-recorded; with the switch off all reproduce their previous bytes. Cost: +45 ms '
+            'per 60 MP export (3.02 -> 3.06 s for the clamp-and-PQ loop, release, 5 reps).'
         ),
         note=(
-            f'fix-finish-2026-12-09 CANDIDATE DEFAULT. Hue-keeping blend of HDR export light '
-            f'outside 0..peak. Record: experiments/fixes-2026-12-09/finish.md'
+            'fix-finish-2026-12-09 DEFAULT ON since 2026-12-09 (review lane phase 2: FLIP; hue '
+            'error p95 falls from 9.4-25.1 to 5.2-6.2 degrees CIELAB). Hue-keeping blend of HDR '
+            f'export light outside 0..peak. Record: experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/README.md'
         ),
     ),
     "STREHL_LANCZOS_CLAMP": Declared(
-        kind='control',
-        default='off (Lanczos 3 unclamped; Mitchell is the default filter either way)',
-        verified='code',
+        kind='quality',
+        default='on since 2026-12-09 (a Lanczos 3 resize is clamped; `off` unclamped; Mitchell, the default filter, never clamps)',
+        verified='measured',
         backend='any',
         evidence=(
-            'strehl-edit finish-switches.rs lanczos_clamp(): `on` -> true, else off. '
+            'strehl-edit finish-switches.rs lanczos_clamp(): unset, empty or `on` -> true; '
+            '`off` -> false; anything else reported and read as on. '
             'resample.rs resize_rgb: a Lanczos 3 resize goes through resize_clamped '
-            '(each output held inside the min/max of its main-lobe source rectangle).'
+            '(each output held inside the min/max of its main-lobe source rectangle). MEASURED '
+            '2026-12-09: 9504x6336 -> 2048 px 30 -> 62-85 ms, -> 4752 px 50 -> 118-133 ms '
+            '(release, 5 reps); no export-freeze case uses Lanczos 3.'
         ),
         note=(
-            f'fix-finish-2026-12-09 CANDIDATE DEFAULT for the optional Lanczos 3 filter: '
-            f'removes the dark rims beside glints. Record: experiments/fixes-2026-12-09/finish.md'
+            'fix-finish-2026-12-09 DEFAULT ON since 2026-12-09 for the optional Lanczos 3 filter '
+            '(review lane phase 2: FLIP): removes the dark rims beside glints. '
+            f'Record: experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/README.md'
         ),
     ),
     "STREHL_TONE_GROUND": Declared(
@@ -3904,19 +3918,24 @@ REGISTRY: dict[str, Declared] = {
         note="gs3c arm; the cap search and gates are in experiments/software-round-2026-12-07/gs3c.md.",
     ),
     "STREHL_RESTORE_NOISE_GATE": Declared(
-        kind="control",
-        default="off (the restoration's increment kept whole everywhere, as before)",
-        verified="code",
+        kind="quality",
+        default="on, lambda 1 (since 2026-12-09; `off` keeps the restoration's increment whole everywhere)",
+        verified="measured",
         backend="pyramid",
         evidence=(
-            "merge_cmd/optical-restore.rs noise_gate(): unset, empty or `off` -> None; `on` -> "
-            "lambda 1; a number 0.25 to 16 -> lambda; anything else refused. restore(): with "
+            "merge_cmd/optical-restore.rs noise_gate(): `off` or `0` -> None; unset, empty, `on` "
+            "or `1` -> lambda 1; a number 0.25 to 16 -> lambda; anything else refused. restore(): with "
             "Some, each channel's increment is scaled by gate_weights() (the injected model, "
-            "set_noise)."
+            "set_noise). MEASURED 2026-12-09 (root): the life-size weevil's linear master with "
+            "the new default equals the reviewed gate arm (75eed9c8198d...) and with `off` the old "
+            "default (3558eff305e1...). Rule 51, medians of 3: close weevil GPU fold 17.74 -> "
+            "17.87 s, CPU fold 146.64 -> 146.45 s; butterfly GPU fold 35.66 -> 36.95 s; the "
+            "restoration phase +0.6-1.0 s. Byte-freeze 5/5 unchanged (no row restores)."
         ),
         note=(
-            "Edges lane (experiments/fixes-2026-12-09/edges.md): candidate default, off until the "
-            "review lane's phase-2 check; the root flips it."
+            "Edges lane (experiments/fixes-2026-12-09/edges.md): DEFAULT ON since 2026-12-09 after "
+            "the review lane's phase 2 (FLIP WITH CONDITIONS; lambda 0.5 is the fallback if dim "
+            f"surfaces look flattened). Record: experiments/fixes-2026-12-09/README.md"
         ),
     ),
     "STREHL_RESTORE_NOISE_GATE_SIGMA": Declared(

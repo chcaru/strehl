@@ -268,6 +268,23 @@ pub(crate) fn measure_ground_region(
     qh: usize,
     lum: impl Fn(usize, usize) -> f32 + Sync,
 ) -> std::result::Result<(Ground, Vec<bool>), String> {
+    measure_ground_region_by(
+        qw,
+        qh,
+        lum,
+        strehl_edit::finish_switches::ground_region_robust(),
+    )
+}
+
+/// [`measure_ground_region`] under an explicit rule: `robust` the
+/// fix-finish-2026-12-09 region (on by default since 2026-12-09), else the
+/// first rule (the largest connected dark flat region over a p5 floor).
+fn measure_ground_region_by(
+    qw: usize,
+    qh: usize,
+    lum: impl Fn(usize, usize) -> f32 + Sync,
+    robust: bool,
+) -> std::result::Result<(Ground, Vec<bool>), String> {
     let (bw, bh) = (qw / GROUND_BLOCK, qh / GROUND_BLOCK);
     if bw * bh < 64 {
         return Err("the frame is too small for ground blocks".into());
@@ -301,7 +318,7 @@ pub(crate) fn measure_ground_region(
     if medians.len() < 64 {
         return Err("too few measurable blocks".into());
     }
-    if strehl_edit::finish_switches::ground_region_robust() {
+    if robust {
         // fix-finish-2026-12-09: a floor over an under-black rim and a
         // ground in pockets (strehl_edit::robust_region).
         let (region, share) =
@@ -1166,13 +1183,24 @@ mod tests {
         }
     }
 
+    /// The first rule's ground (`STREHL_GROUND_REGION=off`).
+    fn first_rule(
+        qw: usize,
+        qh: usize,
+        lum: impl Fn(usize, usize) -> f32 + Sync,
+    ) -> std::result::Result<Ground, String> {
+        measure_ground_region_by(qw, qh, lum, false).map(|(g, _)| g)
+    }
+
     /// The background is the large connected dark flat region: the band, at
     /// its p99.5 with the gradient under it, not the cells. Without a
-    /// background (the failing input) nothing is found.
+    /// background (the failing input) nothing is found. The first rule,
+    /// pinned: the default since 2026-12-09 is the robust region
+    /// ([`the_robust_region_also_takes_isolated_cells_at_the_grounds_level`]).
     #[test]
     fn the_ground_is_the_background_and_not_the_cells() {
         let lum = ground_frame(true);
-        let g = measure_ground(320, 240, &lum).expect("a background");
+        let g = first_rule(320, 240, &lum).expect("a background");
         // The band is 5 of 15 block rows; the cells are not joined to it.
         assert!((g.share - 100.0 / 300.0).abs() < 1e-9, "{}", g.share);
         let mut band: Vec<f32> = (0..80)
@@ -1188,10 +1216,27 @@ mod tests {
             g.level
         );
         // Cells only: the largest dark flat region is one block.
-        let why = measure_ground(320, 240, ground_frame(false)).expect_err("no background");
+        let why = first_rule(320, 240, ground_frame(false)).expect_err("no background");
         assert!(why.contains("no background region"), "{why}");
         // A frame too small for blocks.
-        assert!(measure_ground(64, 64, &lum).is_err());
+        assert!(first_rule(64, 64, &lum).is_err());
+    }
+
+    /// The robust region (the default since 2026-12-09) is the union of
+    /// ground pockets, so isolated cells as dark and flat as the ground join
+    /// it: here the 50 single-block cells with the 100-block band, half the
+    /// frame. This is the review lane's phase-2 caveat (faint subject light
+    /// beside keyed ground goes to black; experiments/fixes-2026-12-09,
+    /// review.md), recorded rather than hidden; a later change may keep the
+    /// key off pockets not connected to the measured region.
+    #[test]
+    fn the_robust_region_also_takes_isolated_cells_at_the_grounds_level() {
+        let lum = ground_frame(true);
+        let (g, region) = measure_ground_region_by(320, 240, &lum, true).expect("a background");
+        assert!((g.share - 150.0 / 300.0).abs() < 1e-9, "{}", g.share);
+        assert_eq!(region.iter().filter(|&&r| r).count(), 150);
+        // Cells only: the robust rule needs one pocket of at least 4 %.
+        assert!(measure_ground_region_by(320, 240, ground_frame(false), true).is_err());
     }
 
     /// With a ground the black moves over it: the background develops to

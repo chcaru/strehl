@@ -1,5 +1,8 @@
 //! The finish fixes of 2026-12-09 (`experiments/fixes-2026-12-09/finish.md`),
-//! each behind a default-off environment switch until its default is flipped:
+//! each behind an environment switch. The ground region, the HDR gamut blend
+//! and the Lanczos clamp are on by default since 2026-12-09 (the review
+//! lane's phase 2 and the root's timings, experiments/fixes-2026-12-09);
+//! `off` restores the old behaviour. The dither stays off.
 //!
 //! - [`GROUND_REGION`] `robust`: the ground region a key is measured on
 //!   survives an under-black rim beside the subject and a ground split into
@@ -49,7 +52,7 @@ macro_rules! switch {
 
 // The defaults: flipping one is its `false` to `true` here (and its
 // declaration in scripts/check-defaults.py).
-switch!(ground_region_robust, GROUND_REGION, "robust", false);
+switch!(ground_region_robust, GROUND_REGION, "robust", true);
 switch!(dither_on, DITHER, "tpdf", false);
-switch!(hdr_gamut_blend, HDR_GAMUT, "blend", false);
-switch!(lanczos_clamp, LANCZOS_CLAMP, "on", false);
+switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
+switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);

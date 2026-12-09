@@ -52,9 +52,14 @@ fn downscale_is_anti_aliased_where_point_sampling_aliases() {
 #[test]
 fn mitchell_overshoots_a_step_less_than_lanczos() {
     // A hard step downscaled 4x; overshoot is light the master does not hold.
+    // The filters themselves, unclamped: since 2026-12-09 the Lanczos 3
+    // export resize is clamped by default (`STREHL_LANCZOS_CLAMP`), which
+    // [`a_clamped_lanczos_does_not_ring_under_the_samples_beside_a_glint`]
+    // covers.
     let src = grey(400, 4, |x, _| if x < 200 { 0.1 } else { 0.9 });
     let overshoot = |filter| {
-        let out = resize(&src, [400, 4], [100, 4], filter);
+        let cancel = AtomicBool::new(false);
+        let out = resize_rgb_with(&src, [400, 4], [100, 4], filter, false, &cancel).unwrap();
         let hi = out.iter().copied().fold(f32::MIN, f32::max) - 0.9;
         let lo = 0.1 - out.iter().copied().fold(f32::MAX, f32::min);
         hi.max(lo) / 0.8

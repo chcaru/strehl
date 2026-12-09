@@ -340,6 +340,12 @@ fn cases() -> Vec<(String, Vec<u8>)> {
 /// fixtures' sRGB exports (the gamut knee replaces the clip for their
 /// out-of-gamut samples). Scene and display-referred sRGB exports are
 /// unchanged.
+///
+/// Changed deliberately again on 2026-12-09 by the HDR gamut blend
+/// (`STREHL_HDR_GAMUT`, on by default; experiments/fixes-2026-12-09):
+/// the twelve HDR AVIF cases only, recorded again under `cargo test`
+/// (debug). With `STREHL_HDR_GAMUT=off` all of them reproduce their
+/// previous bytes; no SDR case moved.
 const FROZEN: &[(&str, &str)] = &[
     (
         "scene-neutral-Srgb-Tiff-false",
@@ -359,7 +365,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-neutral-Srgb-Avif-true",
-        "11d34d27f30e30664acc42de94beab8adf84aebc6cfd1aa7daa305bd6d942cca",
+        "ef504d9d81201c03d3b7cbdeaddefb7570b835a66ebfbde37a9956f3564325db",
     ),
     (
         "scene-neutral-DisplayP3-Tiff-false",
@@ -379,7 +385,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-neutral-DisplayP3-Avif-true",
-        "978c4f6c916e8cb9e06c1ae7a6a3902992861d5e773f2e641248faa5a4f02eb0",
+        "f812a7abb055dfaf22176c49a1007c5626dfb66dccf347e13a2f00e05dcbadb0",
     ),
     (
         "scene-neutral-Rec2020-Tiff-false",
@@ -399,7 +405,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-neutral-Rec2020-Avif-true",
-        "8b874b6416a5e0de25c3c54553724d5bc0d2df332fd519abd5372122ed9b231f",
+        "371a55cee702ab9f50c4478b0f5e9af9588b9812b083cee8fe1dce8866602bd2",
     ),
     (
         "scene-edited-Srgb-Tiff-false",
@@ -419,7 +425,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-edited-Srgb-Avif-true",
-        "bc6447fddf79ecd0ca5d2a4c75542990d966815a900038cd3d3be3bdef4cf5aa",
+        "99ddd48851b08eef989d2d58f35ee9fe4339deb1a481d539391e718b00652d22",
     ),
     (
         "scene-edited-DisplayP3-Tiff-false",
@@ -439,7 +445,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-edited-DisplayP3-Avif-true",
-        "1a275574c4f46ce1d7174c269769037423f46a2d72a9841a00fc2891d49a749b",
+        "c25ca49e8286f417cbbecbc7357f7b94d877899512dfe47f3104162e0b5aa3ae",
     ),
     (
         "scene-edited-Rec2020-Tiff-false",
@@ -459,7 +465,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "scene-edited-Rec2020-Avif-true",
-        "ad4109aed2ef705fcb05e4f121e25f8d5b655bf9380dd085e65b939dd7502ad8",
+        "7f6aec2a128add0e7e2df0a96137da5e71bf5de37f0bda451716a0d609488bea",
     ),
     (
         "placed-neutral-Srgb-Tiff-false",
@@ -479,7 +485,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-Srgb-Avif-true",
-        "1aa463f233fcde20df6bb1e45f147c345b1463ab8bcf097caae64771d023ce59",
+        "c4732e838e3ac8006500aa43fb29dc8b2d70f0865c0d4c2d6ecd56cc453b35af",
     ),
     (
         "placed-neutral-DisplayP3-Tiff-false",
@@ -499,7 +505,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-DisplayP3-Avif-true",
-        "abab91640386d65fffb27485d91e492a7f33d42215a65a797a8f2df76d0b9f6c",
+        "2f044b83f8f63c2da0d7cd0a1d0fdd77144b4632c57490cdc51f63ecba857c15",
     ),
     (
         "placed-neutral-Rec2020-Tiff-false",
@@ -519,7 +525,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-neutral-Rec2020-Avif-true",
-        "72818cda96e4bb3dd3bce7f8e3bd6647fc089e555f32dc49fec8ad4d2b375896",
+        "66f3ffb182da3032e7b26059b2eb1cd7a67aedcd10325feb17014af1fe3b2467",
     ),
     (
         "placed-edited-Srgb-Tiff-false",
@@ -539,7 +545,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-Srgb-Avif-true",
-        "4e392ed6154548e8ffb10b3a7c604e1a08342e06650252edc149db0d27121019",
+        "69f60cc26f27bd7a852969a69f60cb225bf444f48dc4f82c782bde3106b075dc",
     ),
     (
         "placed-edited-DisplayP3-Tiff-false",
@@ -559,7 +565,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-DisplayP3-Avif-true",
-        "4d399c84f36515a8a8bd5453daa1d43580eeb09a31e20d076c0f92ed5d60a585",
+        "2913ac7abc834e0faec7011f81b0a773c33f122b3b5d856340fbdaf92e931c3f",
     ),
     (
         "placed-edited-Rec2020-Tiff-false",
@@ -579,7 +585,7 @@ const FROZEN: &[(&str, &str)] = &[
     ),
     (
         "placed-edited-Rec2020-Avif-true",
-        "ff7a116c58fe7dc7db7a458c17317460f91a67b4196dbcf6dba24c1baa73e977",
+        "766218a7d4c1ac95d61e58827c5d25c61d8411d4e8907a9ae42f44e1d44335aa",
     ),
     (
         "display-neutral-Srgb-Tiff-false",

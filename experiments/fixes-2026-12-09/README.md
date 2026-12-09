@@ -21,6 +21,60 @@ lens brought as close as it goes (closest focus).
 | exposure | How the base exposure is chosen today; expose the base for the body and let the highlight tiers carry the glints; what it gains, what it risks | [exposure.md](exposure.md) |
 | rig | The rig night: warm-up idle-law check, R1 aperture sweeps on the matte target at closest focus, M1 through-focus stack, R2/R3 exposure-time series (sway inside the exposure against signal), requests from the exposure lane | [rig.md](rig.md) |
 
+## Outcome (root, 2026-12-09 ~06:00)
+
+Defaults flipped after the review lane's phase 2 ([review.md](review.md), 835bcdeba) and the
+root's rule-51 timings (scripts and logs: [root/](root/), `finish/quiet_slot.py` variant
+`root/quiet_slot_ground.py`, `edges/timing.py`). Build: main 61a428e6e plus the flips, release,
+`CARGO_TARGET_DIR=C:/strehl-scratch/sw/timing/target`; host quiet (CPU under 4 % before each
+render, 50 GB free, no Wow.exe, rig off, no other lane running).
+
+| Switch | Was | Now | Review | Cost (MEASURED, medians of 3 unless stated) | Identity |
+| --- | --- | --- | --- | --- | --- |
+| `STREHL_GROUND_REGION` | off | **robust** | FLIP WITH CONDITIONS | s650 (key on 61 % of the frame): GPU fold 19.84 -> 19.78 s, CPU fold 151.13 -> 152.02 s; desktop develop drag frame time p50 10.1 -> 1.0 ms, latency p50 22 -> 13 ms (the key is now seeded: 0.28 s once on opening) | new default photograph = timed robust arm pixel for pixel |
+| `STREHL_RESTORE_NOISE_GATE` | off | **on** (lambda 1) | FLIP WITH CONDITIONS | close weevil GPU 17.74 -> 17.87 s (+0.7 %), CPU 146.64 -> 146.45 s; butterfly GPU 35.66 -> 36.95 s (+3.6 %); restoration phase +0.6-1.0 s | life-size weevil master: default = reviewed gate arm `75eed9c8198d`, `off` = old default `3558eff305e1` |
+| `STREHL_HDR_GAMUT` | off | **blend** | FLIP | +45 ms per 60 MP HDR export (clamp-and-PQ loop 3.02 -> 3.06 s, release, 5 reps); the AV1 encode takes minutes | 12 HDR AVIF cases of `strehl-edit/tests/export-freeze.rs` re-recorded; with `off` all reproduce their old bytes; no SDR case moved |
+| `STREHL_LANCZOS_CLAMP` | off | **on** | FLIP (optional Lanczos 3 only) | 9504x6336 -> 2048 px 30 -> 62-85 ms; -> 4752 px 50 -> 118-133 ms (release, 5 reps) | Mitchell (the default filter) never clamps; no freeze case uses Lanczos 3 |
+| `STREHL_DITHER` | off | off | DO NOT FLIP | - | - |
+
+Byte-freeze (`strehl-cli/tests/byte-freeze.rs`) holds 5/5 with the new defaults (no row restores
+or keys a photograph); the three new variables joined its `RENDER_ENV`. One SDR Display P3 case of
+the export freeze differs under `--release` only, with every switch off (pre-existing; the freeze is
+recorded under `cargo test`).
+
+Each flip is one environment variable away from the old behaviour: `STREHL_GROUND_REGION=off`,
+`STREHL_RESTORE_NOISE_GATE=off` (or `0.5` if dim surfaces look flattened),
+`STREHL_HDR_GAMUT=off`, `STREHL_LANCZOS_CLAMP=off`.
+
+**For the owner to look at (review condition of the ground flip):** the key now also acts on the
+butterfly, striped scarab and life-size weevil, and takes some faint subject light at codes 1-3
+beside keyed ground to black (a dim seta cut into dashes, specks in dark cuticle bands), visible
+only at 8x gain: `C:/strehl-scratch/sw/shared/review/bfly-brightest-x9020-y5336-before-after-x8.png`
+and `wlife-brightest-x4018-y4242-before-after-x8.png`. If that is not acceptable, the next change
+is to stop the key acting on keyed areas not connected to the measured region (0-13 % of keyed
+pixels). A planted test now records the same behaviour: under the robust rule, isolated cells as dark and
+flat as the ground join the region (`tone-subject.rs`
+`the_robust_region_also_takes_isolated_cells_at_the_grounds_level`; the first rule is pinned in
+`the_ground_is_the_background_and_not_the_cells`).
+
+Checks on the flipped tree (VERIFIED): `cargo test -p strehl-edit` all pass; `cargo test -p
+strehl-cli --lib` 509 pass, 8 fail, all private-data or environment tests (`gatefloor`,
+`known_scene_benchmark`) that fail the same way on main; `cargo test -p strehl-ui` 1701 pass;
+byte-freeze 5/5 (release); clippy finds nothing in the changed files (the `native-cfa-develop`
+example fails to compile on main already); fmt clean in the changed lines;
+`scripts/check-defaults.py` the same 14 undeclared + 1 quality-off failures as before, none of
+them these switches.
+
+| Lane | Result |
+| --- | --- |
+| review | Phase 1: audit rows 1 and 2 refuted (exposure size a tile-selection artefact; fold loss about 1.00 against the RAW reference), row 3 confirmed, row 5 is 12-16 % not 25 %, row 7 confirmed but its mechanism refuted. Phase 2: the verdicts above. |
+| finish | Four switches built; three flipped (above), dither not. |
+| placement | Stopped under the stop rule: gain at most about 0.5 % of B2. Code kept on branch `fix/placement` (11e539bf6), not merged. |
+| gather | Stopped, no candidate: Catmull-Rom loses 15-21 % of B3 before restoration, only 0-8 % is recoverable after it, and sharper kernels ring at glints. Code kept on branch `fix/gather-kernel` (b1c64f3db), not merged. |
+| edges | Row 9 refuted as a restoration loss (halos untested); the noise gate flipped (above). |
+| exposure | The calibration already exposes for the body; at closest focus light, not time, is the lever. "Body first" and its stillness hold are on main behind a default-off switch, waiting on E1. |
+| rig | Warm-up did not settle in 35 min at closest focus (room cooling with the heater off is a candidate cause, not separated); f/8 is the best aperture (B2 x1.75 over f/5.6; f/11 x0.71); from 1/8 s to 1 s at f/8 nothing is lost to sway; M1 and E1 kept on D:. Camera, light off and heater Heat 21 C verified by the root at 04:44. |
+
 ## Protocol (every lane)
 
 - **Locks** in `C:\strehl-scratch\sw\locks\` (README.txt there): render.lock for every strehl

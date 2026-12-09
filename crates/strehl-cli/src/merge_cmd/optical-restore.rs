@@ -207,7 +207,8 @@ pub(super) const BODY_CAP: f32 = 4.0;
 pub(super) const GLINTS_CAP_ENV: &str = "STREHL_RESTORE_GLINTS_CAP";
 
 /// `STREHL_RESTORE_NOISE_GATE` (edges lane, fix round 2026-12-09; default
-/// `off`): a noise budget on the restoration, per sample. In the square-root
+/// on since 2026-12-09, `off` restores the old behaviour): a noise budget on
+/// the restoration, per sample. In the square-root
 /// domain the filter adds `d = K * r - r` to each channel; the gate keeps
 /// `k d`, `k = max(0, 1 - lambda E_n / E_d)`, where `E_d` is the local mean of
 /// `d^2` (a Gaussian of [`NOISE_GATE_SIGMA`] px) and `E_n` what one frame's
@@ -219,7 +220,7 @@ pub(super) const GLINTS_CAP_ENV: &str = "STREHL_RESTORE_GLINTS_CAP";
 /// unrestored value; where detail lifts it well above, the filter goes
 /// through whole. One frame's variance bounds a merged sample's (the fold
 /// selects or averages), so the gate errs towards leaving a sample alone.
-/// `on` is `lambda` 1; a number sets it (0.25 to 16).
+/// Unset, empty or `on` is `lambda` 1; a number sets it (0.25 to 16).
 pub(super) const NOISE_GATE_ENV: &str = "STREHL_RESTORE_NOISE_GATE";
 /// Experiment: the gate's local window, a Gaussian sigma in px (0.5 to 8).
 pub(super) const NOISE_GATE_SIGMA_ENV: &str = "STREHL_RESTORE_NOISE_GATE_SIGMA";
@@ -234,11 +235,11 @@ struct NoiseGate {
 
 fn noise_gate() -> Result<Option<NoiseGate>> {
     let lambda = match std::env::var(NOISE_GATE_ENV) {
-        Err(std::env::VarError::NotPresent) => return Ok(None),
+        Err(std::env::VarError::NotPresent) => 1.0,
         Err(e) => return Err(e).context(NOISE_GATE_ENV),
         Ok(v) => match v.trim() {
-            "" | "off" => return Ok(None),
-            "on" => 1.0,
+            "off" | "0" => return Ok(None),
+            "" | "on" | "1" => 1.0,
             other => {
                 let l: f32 = other.parse().map_err(|_| {
                     anyhow::anyhow!("{NOISE_GATE_ENV}={other:?} is not off, on or a number")

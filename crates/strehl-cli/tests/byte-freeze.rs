@@ -668,6 +668,14 @@ const RENDER_ENV: &[&str] = &[
     // sites): read once by every four-plane `BandMerge`; `on` rewrites the
     // pyramid rows' green.
     "STREHL_GREEN_PAIR_LIFT",
+    // The fix round of 2026-12-09 (experiments/fixes-2026-12-09): the
+    // restoration's noise gate (on by default; `off` keeps the increment
+    // whole, its window sigma an experiment knob) and the robust ground
+    // region (on by default; it measures the photograph's key). Each changes
+    // a render when set otherwise.
+    "STREHL_RESTORE_NOISE_GATE",
+    "STREHL_RESTORE_NOISE_GATE_SIGMA",
+    "STREHL_GROUND_REGION",
 ];
 
 impl Freeze {
