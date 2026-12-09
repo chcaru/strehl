@@ -1,0 +1,83 @@
+== base-m1
+3aa46098b613d9b6f8d8f645d735389492a950e7d3e1118ff6368c363f65e734  master.tiff
+ea6054f4408e79cee4de9ed532b802f7d317610b4db3ef70240dc2fe1775d5c0  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796815577662-6379 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-base.exe start: 2026-12-09 09:19:31
+alignment      : in-focus solve: 124 pairs measured, 0 absent (nothing in focus in both); 39024 tiles, 38910 kept; kappa 32.2; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 1.1 s, tiles 3.9 s (prepared frames held at most 2.5 GB), solve 0.2 s (thread-seconds: decode 23.3, prepare 10.4, tile fits 85.3)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 1096 DN (0.074 of full scale; the outlined subject's median 137 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 31 placed frames, 12.7 s since the fold began); fusion off
+reference tiles : 16 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (2.4 s; 6.8 slot-seconds, 3.1 of them decoding rows)
+tone            : black 0.00060, white 0.28647 (linear), contrast 0.55, highlight shoulder from 0.80
+tone ground key : not applied: no background region: the largest dark flat region at any floor is 0.00 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+tone subject    : 2 ring(s) from the capture's manifest (plan.subject); white will be placed on the subject's diffuse level
+tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 2.719 % of it set aside as highlights (0.000 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.24359 -> 0.85; white 0.28248 -> 0.28647 (-0.02 stops); subject median luminance 0.00794, placed 0.026 -> 0.026; shoulder from 0.8
+wall 42.4 s exit 0
+== fix-m1
+38acf4f425a5bd8eb96435753e7969ff0d379d3932f29f871e27a76248b64b65  master.tiff
+6b7e51694d86b34dd32df2ec019f9f3fc037591fe3a5ae13f8c085ca1d9674b8  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796815577662-6379 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-fix.exe start: 2026-12-09 09:34:11
+alignment      : in-focus solve: 124 pairs measured, 0 absent (nothing in focus in both); 39042 tiles, 38926 kept; kappa 32.4; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 1.5 s, tiles 6.0 s (prepared frames held at most 2.5 GB), solve 0.2 s (thread-seconds: decode 33.4, prepare 11.0, tile fits 141.1)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 1092 DN (0.074 of full scale; the lit samples' median 136 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 31 placed frames, 11.5 s since the fold began); fusion off
+reference tiles : 16 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (2.5 s; 7.6 slot-seconds, 4.1 of them decoding rows)
+tone            : black 0.00060, white 0.28250 (linear), contrast 0.55
+tone ground key : not applied: no background region: the largest dark flat region at any floor is 0.00 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+tone subject    : the manifest's outline is not this capture's (the outline was drawn at focus 22642, 39863 units outside this capture's planes (62505 to 62895; at most 2000): it belongs to another framing); white from the frame
+wall 45.2 s exit 0
+== base-butterfly
+3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b  master.tiff
+1104c37ce72db4f7a73f8ec67ec904018f0b6e2566dd07ee6c86e3b6ddf84bc2  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796648455445-2293 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-base.exe start: 2026-12-09 09:20:14
+alignment      : in-focus solve: 531 pairs measured, 0 absent (nothing in focus in both); 54426 tiles, 51744 kept; kappa 51.5; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 3.3 s, tiles 6.7 s (prepared frames held at most 3.8 GB), solve 0.3 s (thread-seconds: decode 77.7, prepare 29.3, tile fits 94.8)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 7720 DN (0.520 of full scale; the outlined subject's median 965 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 99 placed frames, 62.1 s since the fold began); fusion off
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.2 s; 10.6 slot-seconds, 2.9 of them decoding rows)
+tone            : black 0.00024, white 1.84466 (linear), contrast 0.55, highlight shoulder from 0.80
+tone ground key : background 10.0 % of the frame, median luminance 0.000562; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.001087 (the background's p99.9 0.000543, +1 stop), feather 1 stop; 10.8 % of the frame developed black, 0.20 % feathered (STREHL_TONE_GROUND=key)
+tone subject    : 2 ring(s) from the capture's manifest (plan.subject); white will be placed on the subject's diffuse level
+tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 11.070 % of it set aside as highlights (9.954 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.56799 -> 0.85; white 4.81313 -> 1.84466 (+1.38 stops); subject median luminance 0.05087, placed 0.011 -> 0.027; shoulder from 0.8
+wall 106.2 s exit 0
+== fix-butterfly
+3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b  master.tiff
+1104c37ce72db4f7a73f8ec67ec904018f0b6e2566dd07ee6c86e3b6ddf84bc2  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796648455445-2293 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-fix.exe start: 2026-12-09 09:34:57
+alignment      : in-focus solve: 531 pairs measured, 0 absent (nothing in focus in both); 54426 tiles, 51744 kept; kappa 51.5; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 3.4 s, tiles 7.5 s (prepared frames held at most 3.8 GB), solve 0.4 s (thread-seconds: decode 81.1, prepare 30.0, tile fits 109.0)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 7720 DN (0.520 of full scale; the outlined subject's median 965 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 99 placed frames, 44.4 s since the fold began); fusion off
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.1 s; 10.3 slot-seconds, 2.3 of them decoding rows)
+tone            : black 0.00024, white 1.84466 (linear), contrast 0.55, highlight shoulder from 0.80
+tone ground key : background 10.0 % of the frame, median luminance 0.000562; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.001087 (the background's p99.9 0.000543, +1 stop), feather 1 stop; 10.8 % of the frame developed black, 0.20 % feathered (STREHL_TONE_GROUND=key)
+tone subject    : 2 ring(s) from the capture's manifest (plan.subject); white will be placed on the subject's diffuse level
+tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 11.070 % of it set aside as highlights (9.954 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.56799 -> 0.85; white 4.81313 -> 1.84466 (+1.38 stops); subject median luminance 0.05087, placed 0.011 -> 0.027; shoulder from 0.8
+wall 87.4 s exit 0
+== base-scarab
+7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2  master.tiff
+76888ff3eb24f60527a18f2ea0961c4fd92e706e42f6791f726a7b5dca4daf94  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796268703331-23913 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-base.exe start: 2026-12-09 09:22:01
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 60593 tiles, 30295 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 5.5 s, tiles 10.5 s (prepared frames held at most 3.8 GB), solve 0.7 s (thread-seconds: decode 123.7, prepare 56.9, tile fits 114.2)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 27.1 s since the fold began); fusion off
+reference tiles : 11 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.8 s; 5.2 slot-seconds, 1.0 of them decoding rows)
+tone            : black -0.00011, white 1.31470 (linear), contrast 0.55, highlight shoulder from 0.80
+tone ground key : background 48.4 % of the frame, median luminance 0.000460; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000457 (the background's p99.9 0.000229, +1 stop), feather 1 stop; 68.1 % of the frame developed black, 0.79 % feathered (STREHL_TONE_GROUND=key)
+tone subject    : 2 ring(s) from the capture's manifest (plan.subject); white will be placed on the subject's diffuse level
+tone subject    : subject 30.1 % of the frame (4527806 quads, from the capture's manifest (plan.subject)); 8.087 % of it set aside as highlights (5.765 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.11747 -> 0.85; white 1.80034 -> 1.31470 (+0.45 stops); subject median luminance 0.01087, placed 0.006 -> 0.008; shoulder from 0.8
+wall 70.0 s exit 0
+== fix-scarab
+7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2  master.tiff
+76888ff3eb24f60527a18f2ea0961c4fd92e706e42f6791f726a7b5dca4daf94  result.tiff
+exit 0
+capture: D:/StrehlCaptures/stack-1796268703331-23913 env:  cli: C:/strehl-scratch/sw/fix2-outline/bin/strehl-fix.exe start: 2026-12-09 09:36:25
+alignment      : in-focus solve: 1029 pairs measured, 0 absent (nothing in focus in both); 60593 tiles, 30295 kept; kappa 166.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 4.5 s, tiles 8.6 s (prepared frames held at most 3.8 GB), solve 0.6 s (thread-seconds: decode 103.9, prepare 50.4, tile fits 79.7)
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 3212 DN (0.216 of full scale; the outlined subject's median 402 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 182 placed frames, 36.7 s since the fold began); fusion off
+reference tiles : 11 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.3 s; 10.9 slot-seconds, 1.2 of them decoding rows)
+tone            : black -0.00011, white 1.31470 (linear), contrast 0.55, highlight shoulder from 0.80
+tone ground key : background 48.4 % of the frame, median luminance 0.000460; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000457 (the background's p99.9 0.000229, +1 stop), feather 1 stop; 68.1 % of the frame developed black, 0.79 % feathered (STREHL_TONE_GROUND=key)
+tone subject    : 2 ring(s) from the capture's manifest (plan.subject); white will be placed on the subject's diffuse level
+tone subject    : subject 30.1 % of the frame (4527806 quads, from the capture's manifest (plan.subject)); 8.087 % of it set aside as highlights (5.765 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.11747 -> 0.85; white 1.80034 -> 1.31470 (+0.45 stops); subject median luminance 0.01087, placed 0.006 -> 0.008; shoulder from 0.8
+wall 77.8 s exit 0

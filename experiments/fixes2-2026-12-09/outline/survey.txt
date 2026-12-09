@@ -1,0 +1,26 @@
+stack-1795638138175-14989    plan        43432..43470  ref 43451  outside 0      auto    rings 3 id f53c
+stack-1795640925619-14989    plan        43435..43471  ref 43451  outside 0      auto    rings 3 id f53c
+stack-1795641999314-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642010633-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642021537-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642032250-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642042983-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642053811-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642064505-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642075118-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642085613-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642096289-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642106916-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795642117786-14989    test        43453..43453  ref 43451  outside 2      auto    rings 3 id f53c
+stack-1795649995211-14989    plan        43341..43424  ref 43451  outside 27     auto    rings 3 id f53c
+stack-1795713134478-14989    test        32564..32564  ref 33262  outside 698    manual  rings 1 id 1971
+stack-1795713444768-14989    plan        32062..33262  ref 32564  outside 0      manual  rings 1 id 0d0f
+stack-1795860804269-14989    plan        56870..59880  ref 32564  outside 24306  manual  rings 1 id 0d0f
+stack-1796268703331-23913    plan        19475..20742  ref 20468  outside 0      manual  rings 2 id 838c
+stack-1796516720085-650      plan        22621..23422  ref 23006  outside 0      auto    rings 2 id 083b
+stack-1796555766941-2293     plan        22621..23422  ref 23006  outside 0      auto    rings 2 id 083b
+stack-1796590004308-2293     plan        22275..23055  ref 22642  outside 0      auto    rings 2 id e5eb
+stack-1796648455445-2293     plan        22265..23045  ref 22642  outside 0      auto    rings 2 id e5eb
+stack-1796815577662-6379     plan        62505..62895  ref 22642  outside 39863  auto    rings 2 id e5eb
+stack-1796817766087-6379     plan        62630..62855  ref 22642  outside 39988  auto    rings 2 id e5eb
+25 captures with a subject
