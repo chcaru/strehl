@@ -1,0 +1,231 @@
+== e1b-main
+  master fed10ec9083135760dc8deddc68fc246317929e5b8d96863bacb1d83dd2f31b0 | result da1ed8a64f37e3668593f96e27c4e69f81a84c188f91668a2b0dcda22c4c2dc6
+   hand-over median 0.9890 (planes 0.9874-0.9997)
+   ratio 4.013-4.027
+   reference tiles : 200 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 37.468 % of it set aside as highlights (37.253 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.14324 -> 0.85; white 5.89071 -> 1.34226 (+2.15 stops); subject median luminance 0.20531, placed 0.032 -> 0.143; shoulder from 0.8
+   tone            : black 0.01548, white 1.34226 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9925 (planes 0.9854-0.9997)
+   ratio 4.004-4.039
+   wall 94.9 s exit 0
+== e1b-fix3
+  master d1a8d5ef13549ea4c5e174c276e32e6c349c48aaa948d081409952ec31aac5f6 | result 14e3b2988c5b3039eea86282c52968479b2ec37753a9f984a7bb7c0ca9feca05
+   hand-over median 0.9890 (planes 0.9874-0.9997)
+   ratio 4.013-4.027
+   reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   reference tiles : 125 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.35->0.67', '0.68'), ('0.14->0.39', '0.42'), ('0.01->0.01', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x4.00, x64.27): 5.626 %, 0.403 %, 0.000 %; pinned judged at x4.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 8.352 % of it set aside as highlights (6.388 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 3.08890 -> 0.85; white 7.09018 -> 3.63129 (+0.97 stops); subject median luminance 0.19606, placed 0.026 -> 0.050; shoulder from 0.8
+   tone            : black 0.01531, white 3.63129 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9925 (planes 0.9854-0.9997)
+   ratio 4.004-4.039
+   wall 52.5 s exit 0
+== e1b-fix3-restoreonly
+  master 3cb4be64f6aba085f88694f81d66d4ba545f421325f752fe929a18a504cee184 | result 998919bedd104ad1f0d11f8290da8654a2ff8657f944234e5f198cc571a6d3d9
+   hand-over median 0.9890 (planes 0.9874-0.9997)
+   ratio 4.013-4.027
+   reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   reference tiles : 125 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.35->0.67', '0.68'), ('0.14->0.39', '0.42'), ('0.01->0.01', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 45.551 % of it set aside as highlights (45.162 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.34535 -> 0.85; white 7.09018 -> 1.58006 (+2.18 stops); subject median luminance 0.19606, placed 0.026 -> 0.116; shoulder from 0.8
+   tone            : black 0.01531, white 1.58006 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9925 (planes 0.9854-0.9997)
+   ratio 4.004-4.039
+   wall 34.1 s exit 0
+== e1b-fix3-toneonly
+  master da74292a8b37f4e24d3af866f01730465584a308171d6d4c15a1f55baf741da4 | result 968758646ecdb83183450fa9646b84de59fe1c526a37587bcbad996dbbe0994f
+   hand-over median 0.9890 (planes 0.9874-0.9997)
+   ratio 4.013-4.027
+   reference tiles : 200 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x4.00, x64.27): 4.757 %, 0.264 %, 0.000 %; pinned judged at x4.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 5.680 % of it set aside as highlights (4.394 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 2.90596 -> 0.85; white 5.89071 -> 3.41605 (+0.79 stops); subject median luminance 0.20531, placed 0.032 -> 0.056; shoulder from 0.8
+   tone            : black 0.01548, white 3.41605 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9925 (planes 0.9854-0.9997)
+   ratio 4.004-4.039
+   wall 27.2 s exit 0
+== e1b-fix
+  master 5707f7e0dcc003dcf96e294bd05b8b82c7c2dba0377765840b0eaa4d250a72a7 | result d1f2ddd01cc6be2e498a13ed100ed4d76657867a557d87ffb0bea87a44b2cc62
+   hand-over median 0.9890 (planes 0.9874-0.9997)
+   ratio 4.013-4.027
+   reference tiles : near clipping = over 0.8 of the fused data's ceiling, x64.27 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.40->0.66', '0.68'), ('0.17->0.38', '0.42'), ('0.03->0.03', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x4.00, x64.27): 5.498 %, 0.382 %, 0.000 %; pinned judged at x4.00, the first at which at most 5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 7.966 % of it set aside as highlights (6.149 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 3.02929 -> 0.85; white 6.88384 -> 3.56115 (+0.95 stops); subject median luminance 0.19740, placed 0.026 -> 0.051; shoulder from 0.8
+   tone            : black 0.01543, white 3.56115 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9925 (planes 0.9854-0.9997)
+   ratio 4.004-4.039
+   wall 182.6 s exit 0
+== e1a-main
+  master 1f12ace8fe5716117a33e679344977e6c6d17ed3680eaba27679e4765ff22a23 | result 5987db2ac86806ff47bba3ef8ea65a70e4ff38659f80c94d95cfd7817d5d1bc4
+   hand-over median 0.9922 (planes 0.9744-1.0033)
+   ratio 16.031-16.141
+   reference tiles : 137 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.40->0.66', '0.68'), ('0.19->0.37', '0.42'), ('0.04->0.04', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 4.478 % of it set aside as highlights (2.140 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.91921 -> 0.85; white 1.62448 -> 1.08083 (+0.59 stops); subject median luminance 0.04883, placed 0.028 -> 0.042; shoulder from 0.8
+   tone            : black 0.00339, white 1.08083 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9876 (planes 0.9743-1.0033)
+   ratio 15.958-16.159
+   wall 34.3 s exit 0
+== e1a-fix3
+  master 1f12ace8fe5716117a33e679344977e6c6d17ed3680eaba27679e4765ff22a23 | result 5987db2ac86806ff47bba3ef8ea65a70e4ff38659f80c94d95cfd7817d5d1bc4
+   hand-over median 0.9922 (planes 0.9744-1.0033)
+   ratio 16.031-16.141
+   reference tiles : 137 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.40->0.66', '0.68'), ('0.19->0.37', '0.42'), ('0.04->0.04', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x15.96): 0.226 %, 0.000 %; pinned judged at x1.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 4.478 % of it set aside as highlights (2.140 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.91921 -> 0.85; white 1.62448 -> 1.08083 (+0.59 stops); subject median luminance 0.04883, placed 0.028 -> 0.042; shoulder from 0.8
+   tone            : black 0.00339, white 1.08083 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9876 (planes 0.9743-1.0033)
+   ratio 15.958-16.159
+   wall 30.9 s exit 0
+== e1a-fix
+  master 7d82481dbb2fe53339f8ad7bd4dbc2107fcbe03c94c072fa2fef4e579f0fc09f | result 0df4f9d9c511aadf80ea0c3fe56d3569cb1c497259d849b2d0b4179b1b97d7d4
+   hand-over median 0.9922 (planes 0.9744-1.0033)
+   ratio 16.031-16.141
+   reference tiles : near clipping = over 0.8 of the fused data's ceiling, x15.96 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.29->0.67', '0.68'), ('0.10->0.39', '0.42'), ('0.00->0.00', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x15.96): 0.268 %, 0.000 %; pinned judged at x1.00, the first at which at most 5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 6.257 % of it set aside as highlights (3.484 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.94833 -> 0.85; white 1.75846 -> 1.11512 (+0.66 stops); subject median luminance 0.04827, placed 0.026 -> 0.041; shoulder from 0.8
+   tone            : black 0.00322, white 1.11512 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9876 (planes 0.9743-1.0033)
+   ratio 15.958-16.159
+   wall 26.8 s exit 0
+== m1-main
+  master 3aa46098b613d9b6f8d8f645d735389492a950e7d3e1118ff6368c363f65e734 | result 00bbaacb5e77b38b5db1c5541b6b57a582afdd41d6a76ddf8646f4470ef0dc77
+   hand-over median 1.0408 (planes 0.9955-1.0408)
+   ratio 10.016-10.262
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.39->0.68', '0.68'), ('0.16->0.41', '0.42'), ('0.02->0.07', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 2.719 % of it set aside as highlights (0.000 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.24359 -> 0.85; white 0.28248 -> 0.28647 (-0.02 stops); subject median luminance 0.00794, placed 0.026 -> 0.026; shoulder from 0.8
+   tone            : black 0.00060, white 0.28647 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9912 (planes 0.9430-1.0410)
+   ratio 9.831-10.263
+   wall 43.8 s exit 0
+== m1-fix3
+  master 3aa46098b613d9b6f8d8f645d735389492a950e7d3e1118ff6368c363f65e734 | result 00bbaacb5e77b38b5db1c5541b6b57a582afdd41d6a76ddf8646f4470ef0dc77
+   hand-over median 1.0408 (planes 0.9955-1.0408; gated by 1 +- 0.03 on 0, only reported on 2: 2 with fewer than 400 sites, 0 borrowed with a measured ratio; outside the limit, not gated: plane 22 1.041 (57 sites, borrowed))
+   ratio 10.016-10.262
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.39->0.68', '0.68'), ('0.16->0.41', '0.42'), ('0.02->0.07', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x9.83): 0.000 %, 0.000 %; pinned judged at x1.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 2.719 % of it set aside as highlights (0.000 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.24359 -> 0.85; white 0.28248 -> 0.28647 (-0.02 stops); subject median luminance 0.00794, placed 0.026 -> 0.026; shoulder from 0.8
+   tone            : black 0.00060, white 0.28647 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9912 (planes 0.9430-1.0410; gated by 1 +- 0.03 on 0, only reported on 14: 14 with fewer than 400 sites, 0 borrowed with a measured ratio; outside the limit, not gated: plane 10 0.944 (112 sites, borrowed), plane 12 0.943 (137 sites, borrowed), plane 17 0.958 (175 sites), plane 22 1.041 (57 sites, borrowed))
+   ratio 9.831-10.263
+   wall 31.7 s exit 0
+== bfly-main
+  master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b | result 006b3c029f0f0ca02762c6c733b81ca66cada77b94ebd5399ae2d80563b3defb
+   hand-over median 0.9963 (planes 0.9955-0.9970)
+   ratio 10.053-10.142
+   reference tiles : 147 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.55->0.70', '0.70'), ('0.35->0.45', '0.45'), ('0.18->0.23', '0.24')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.67 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 11.070 % of it set aside as highlights (9.954 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.56799 -> 0.85; white 4.81313 -> 1.84466 (+1.38 stops); subject median luminance 0.05087, placed 0.011 -> 0.027; shoulder from 0.8
+   tone            : black 0.00024, white 1.84466 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9964 (planes 0.9695-1.0056)
+   ratio 10.016-10.155
+   wall 101.8 s exit 0
+== bfly-fix3
+  master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b | result 006b3c029f0f0ca02762c6c733b81ca66cada77b94ebd5399ae2d80563b3defb
+   hand-over median 0.9963 (planes 0.9955-0.9970)
+   ratio 10.053-10.142
+   reference tiles : 147 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.55->0.70', '0.70'), ('0.35->0.45', '0.45'), ('0.18->0.23', '0.24')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.67 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x10.02, x99.11): 0.989 %, 0.010 %, 0.000 %; pinned judged at x1.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 11.070 % of it set aside as highlights (9.954 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.56799 -> 0.85; white 4.81313 -> 1.84466 (+1.38 stops); subject median luminance 0.05087, placed 0.011 -> 0.027; shoulder from 0.8
+   tone            : black 0.00024, white 1.84466 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9964 (planes 0.9695-1.0056; gated by 1 +- 0.03 on 50, only reported on 49: 0 with fewer than 400 sites, 49 borrowed with a measured ratio; outside the limit, not gated: plane 18 0.970 (34090 sites, borrowed))
+   ratio 10.016-10.155
+   wall 80.6 s exit 0
+== bfly-fix
+  master 66917b9e7d3c4460648461892e59c1ef58fa0b35998328c47ba356da94da28e1 | result 585546b5eae28a52f7d07fd388d725e775d840abe7978a92937cb89ebf689696
+   hand-over median 0.9963 (planes 0.9955-0.9970)
+   ratio 10.053-10.142
+   reference tiles : near clipping = over 0.8 of the fused data's ceiling, x99.11 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.47->0.67', '0.68'), ('0.30->0.41', '0.42'), ('0.16->0.21', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x10.02, x99.11): 0.987 %, 0.010 %, 0.000 %; pinned judged at x1.00, the first at which at most 5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 89.3 % of the frame (13448451 quads, from the capture's manifest (plan.subject)); 11.042 % of it set aside as highlights (9.925 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 1.57136 -> 0.85; white 4.82360 -> 1.84861 (+1.38 stops); subject median luminance 0.05075, placed 0.010 -> 0.027; shoulder from 0.8
+   tone            : black 0.00024, white 1.84861 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9964 (planes 0.9695-1.0056; gated by 1 +- 0.03 on 50, only reported on 49: 0 with fewer than 400 sites, 49 borrowed with a measured ratio; outside the limit, not gated: plane 18 0.970 (34090 sites, borrowed))
+   ratio 10.016-10.155
+   wall 95.0 s exit 0
+== scarab-main
+  master cb15f642fd2a9a1b87fc4d8b9ba1594871b68b94c1b54c08055e676ce4d55016 | result 35cd4b6b27a79025ee2e0338c409b92559f715fc17dfd6a100cb02fac8533a2c
+   hand-over median 0.9972 (planes 0.9880-1.0013)
+   ratio 6.016-6.417
+   reference tiles : 70 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.58->0.75', '0.76'), ('0.41->0.53', '0.54'), ('0.26->0.33', '0.33')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.59 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : subject 27.0 % of the frame (4063851 quads, from the capture's manifest (plan.subject)); 2.187 % of it set aside as highlights (1.447 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.36512 -> 0.85; white 1.80723 -> 0.42957 (+2.07 stops); subject median luminance 0.01710, placed 0.010 -> 0.040; shoulder from 0.8
+   tone            : black -0.00008, white 0.42957 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9966 (planes 0.9264-1.0251)
+   ratio 5.806-6.654
+   wall 77.6 s exit 0
+== scarab-fix3
+  master cb15f642fd2a9a1b87fc4d8b9ba1594871b68b94c1b54c08055e676ce4d55016 | result 35cd4b6b27a79025ee2e0338c409b92559f715fc17dfd6a100cb02fac8533a2c
+   hand-over median 0.9972 (planes 0.9880-1.0013; gated by 1 +- 0.03 on 13, only reported on 4: 4 with fewer than 400 sites, 0 borrowed with a measured ratio)
+   ratio 6.016-6.417
+   reference tiles : 70 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.58->0.75', '0.76'), ('0.41->0.53', '0.54'), ('0.26->0.33', '0.33')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.59 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x5.81, x46.50): 0.473 %, 0.158 %, 0.000 %; pinned judged at x1.00, the first at which at most 2.5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 27.0 % of the frame (4063851 quads, from the capture's manifest (plan.subject)); 2.187 % of it set aside as highlights (1.447 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.36512 -> 0.85; white 1.80723 -> 0.42957 (+2.07 stops); subject median luminance 0.01710, placed 0.010 -> 0.040; shoulder from 0.8
+   tone            : black -0.00008, white 0.42957 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9966 (planes 0.9264-1.0251; gated by 1 +- 0.03 on 51, only reported on 84: 35 with fewer than 400 sites, 49 borrowed with a measured ratio; outside the limit, not gated: plane 94 0.950 (235 sites, borrowed), plane 96 0.960 (285 sites, borrowed), plane 98 0.945 (272 sites, borrowed), plane 100 0.932 (232 sites, borrowed), plane 102 0.957 (169 sites, borrowed), plane 104 0.926 (153 sites, borrowed), plane 106 0.938 (112 sites, borrowed), plane 108 0.968 (122 sites, borrowed))
+   ratio 5.806-6.654
+   wall 88.6 s exit 0
+== scarab-fix
+  master 731ea41bd1f8f8b2b117ba3f385fc73e0d27fac030a498f453af6d25be301fa3 | result 16be2ac196f2216e27ea0af34e2c479526d341dde5bf2f60dc678e826991c6c8
+   hand-over median 0.9972 (planes 0.9880-1.0013; gated by 1 +- 0.03 on 13, only reported on 4: 4 with fewer than 400 sites, 0 borrowed with a measured ratio)
+   ratio 6.016-6.417
+   reference tiles : near clipping = over 0.8 of the fused data's ceiling, x46.50 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+   reference tiles : 5 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.63->0.77', '0.77'), ('0.44->0.56', '0.56'), ('0.28->0.36', '0.36')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.57 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone subject    : the subject's quads at 0.95 of the fused data's ceilings (x1.00, x5.81, x46.50): 0.474 %, 0.156 %, 0.000 %; pinned judged at x1.00, the first at which at most 5 % lie (STREHL_TONE_PIN=base keeps the base's)
+   tone subject    : subject 27.0 % of the frame (4063851 quads, from the capture's manifest (plan.subject)); 2.146 % of it set aside as highlights (1.438 % pinned: a colour at 0.95 of saturation or within 4 quads of one; the rest brighter than 2 x the local diffuse level, the 75th percentile of 16-quad blocks, 3 x 3 around); diffuse top (p99.9 of the brightest colour) 0.36181 -> 0.85; white 1.82848 -> 0.42568 (+2.10 stops); subject median luminance 0.01716, placed 0.009 -> 0.040; shoulder from 0.8
+   tone            : black -0.00008, white 0.42568 (linear), contrast 0.55, highlight shoulder from 0.80
+   hand-over median 0.9966 (planes 0.9264-1.0251; gated by 1 +- 0.03 on 51, only reported on 84: 35 with fewer than 400 sites, 49 borrowed with a measured ratio; outside the limit, not gated: plane 94 0.950 (235 sites, borrowed), plane 96 0.960 (285 sites, borrowed), plane 98 0.945 (272 sites, borrowed), plane 100 0.932 (232 sites, borrowed), plane 102 0.957 (169 sites, borrowed), plane 104 0.926 (153 sites, borrowed), plane 106 0.938 (112 sites, borrowed), plane 108 0.968 (122 sites, borrowed))
+   ratio 5.806-6.654
+   wall 68.4 s exit 0
+== wlife-main
+  master 769d42ffb5b357696eb8274dbeca6a8c7b01b304e33f20118d05fa4f8d41c950 | result c17a422c0c04c1aa3921374db7ee514226151766ec26ef4c2daa98a21e9d0367
+   reference tiles : 100 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.52->0.67', '0.68'), ('0.30->0.41', '0.42'), ('0.13->0.19', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone            : black -0.00002, white 0.17502 (linear), contrast 0.55
+   wall 46.6 s exit 0
+== wlife-fix3
+  master 769d42ffb5b357696eb8274dbeca6a8c7b01b304e33f20118d05fa4f8d41c950 | result c17a422c0c04c1aa3921374db7ee514226151766ec26ef4c2daa98a21e9d0367
+   reference tiles : 100 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+   restoration applied
+   G system->restored (target) at 0.2 / 0.3 / 0.4: [('0.52->0.67', '0.68'), ('0.30->0.41', '0.42'), ('0.13->0.19', '0.21')]
+   detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+   tone            : black -0.00002, white 0.17502 (linear), contrast 0.55
+   wall 46.9 s exit 0
