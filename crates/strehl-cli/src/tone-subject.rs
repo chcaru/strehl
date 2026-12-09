@@ -1618,10 +1618,8 @@ mod tests {
         if std::env::var_os(ENV).is_some() {
             return; // a given subject decides; nothing to test here
         }
-        let d = std::env::temp_dir().join(format!(
-            "strehl-tone-stale-outline-{}",
-            std::process::id()
-        ));
+        let d =
+            std::env::temp_dir().join(format!("strehl-tone-stale-outline-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let ring = serde_json::json!([[[0.1, 0.1], [0.9, 0.1], [0.5, 0.9]]]);
