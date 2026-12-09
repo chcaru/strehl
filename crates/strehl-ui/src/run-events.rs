@@ -378,6 +378,21 @@ pub(crate) fn read(text: &str) -> CaptureRecord {
                     ),
                 );
             }
+            // Fix round 2 of 2026-12-09: the host leaves out a subject
+            // outline drawn for another framing (it stays on the host until
+            // a new plan); the render finds the subject itself instead.
+            "subject_left_out" => {
+                let at = d["reference_focus"]
+                    .as_u64()
+                    .map_or_else(String::new, |f| format!(" (drawn at focus {f})"));
+                push(
+                    Weight::Note,
+                    None,
+                    format!(
+                        "The subject outline{at} belongs to another framing and was left out; the stack finds the subject itself"
+                    ),
+                );
+            }
             "manual_retakes_dropped" => {
                 let planes: Vec<String> = d["planes"]
                     .as_array()

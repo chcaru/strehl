@@ -97,3 +97,23 @@ fn shutter_codes_read_as_photographers_write_them() {
     assert_eq!(shutter_text(2 << 16 | 1), "2 s");
     assert_eq!(shutter_text(0), "code 0");
 }
+
+#[test]
+fn a_left_out_outline_is_noted_once() {
+    let record = read(&journal(&[
+        r#"{"event":"subject_left_out","unix_ms":1500,"data":{"reference_focus":22642,"reason":"the subject outline was drawn at focus 22642, 37859 units outside this run's planes (60501 to 60601; at most 2000): it belongs to another framing"}}"#.to_owned(),
+    ]));
+    let notes: Vec<_> = record
+        .events
+        .iter()
+        .filter(|e| e.text.contains("another framing"))
+        .collect();
+    assert_eq!(notes.len(), 1);
+    assert_eq!(notes[0].weight, Weight::Note);
+    assert!(
+        notes[0].text.contains("drawn at focus 22642"),
+        "{}",
+        notes[0].text
+    );
+    assert_eq!(record.looks(), 0);
+}
