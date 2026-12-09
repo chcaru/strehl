@@ -3533,12 +3533,12 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_HIGHLIGHT_PLAN_JOURNAL": Declared(
         kind="control",
-        default="off (every render measures the highlight plan's shifts and ratio fits)",
-        verified="code",
+        default="on (later renders read the highlight plan's shifts and ratio fits back; `off` measures them every render)",
+        verified="measured",
         backend="pyramid",
         evidence=(
-            "crates/strehl-cli/src/highlight-plan-journal.rs ENV / enabled(): unset, empty, `off` "
-            "or `0` -> false; `on` or `1` -> true; anything else -> error (PlanJournal::open, "
+            "crates/strehl-cli/src/highlight-plan-journal.rs ENV / enabled(): unset, empty, `on` "
+            "or `1` -> true; `off` or `0` -> false; anything else -> error (PlanJournal::open, "
             "called by highlight-fusion.rs pair() before anything is read). On: each companion's "
             "shift, each base frame's ratio fit and each ladder rung's pair measurement are kept "
             "in <cache root>/highlight-plans/<capture>-<digest>.jsonl, keyed by the files' "
@@ -3547,9 +3547,9 @@ REGISTRY: dict[str, Declared] = {
             "later render."
         ),
         note=(
-            "Off until the owner decides (disk per capture against seconds per later render: "
-            "experiments/round-2026-12-08/plan.md). Pixels are bit-identical either way (VERIFIED "
-            "there)."
+            "On since 2026-12-08 by the owner's decision: 46-76 KB per capture, a later render "
+            "11-15 s faster, writing it costs no measurable time (experiments/round-2026-12-08/"
+            "plan.md). Pixels are bit-identical either way (VERIFIED there)."
         ),
     ),
     "STREHL_HIGHLIGHT_LOADERS": Declared(

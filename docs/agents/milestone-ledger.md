@@ -878,7 +878,7 @@ Owner, 2026-12-07 ~15:00: "sounds like a plan. go for it." Record: [experiments/
 | sw-a23-2026-12-07 | A23/A24 short-member fields. | experiments/software-round-2026-12-07/a23.md, experiments/software-round-2026-12-07/a23/ | a23 agent; DONE, built off (+35 %, no image gain) (c6a3a1dbe..208a17988) |
 | sw-gs3b-2026-12-07 | GS3 glint layer rework. | experiments/software-round-2026-12-07/gs3b.md, experiments/software-round-2026-12-07/gs3b/ | gs3b agent; DONE, off (28449542d..ea3c11b88) |
 | sw-gs3c-2026-12-07 | Glint layer split restoration, one bounded try. | experiments/software-round-2026-12-07/gs3c.md, experiments/software-round-2026-12-07/gs3c/ | gs3c agent; DONE, stopped by its stop rule, off (4156742d8) |
-| sw-pi-deploy-2026-12-07 | Install the round's host code on the Pi. | experiments/software-round-2026-12-07/pi-deploy.md, experiments/software-round-2026-12-07/pi-deploy/ | pi-deploy agent; DONE (f85dfcaec, 7ab2f7675); rig settings restore owed (camera on) |
+| sw-pi-deploy-2026-12-07 | Install the round's host code on the Pi. | experiments/software-round-2026-12-07/pi-deploy.md, experiments/software-round-2026-12-07/pi-deploy/ | pi-deploy agent; DONE (f85dfcaec, 7ab2f7675); rig settings restored 2026-12-08 20:27 by the root with the owner's leave, 12/12 checks OK (6a89757fb) |
 | sw-site-lift-look-2026-12-07 | The review's owed matched off/on crops of smooth butterfly body. | experiments/software-round-2026-12-07/root/ | root; DONE, not visible, default holds |
 
 ## Round of 2026-12-08

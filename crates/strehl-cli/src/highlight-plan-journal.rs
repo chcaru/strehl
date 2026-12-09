@@ -1,5 +1,6 @@
-//! The highlight-plan journal (`STREHL_HIGHLIGHT_PLAN_JOURNAL`, default off;
-//! plan lane, round of 2026-12-08, `experiments/round-2026-12-08/plan.md`).
+//! The highlight-plan journal (`STREHL_HIGHLIGHT_PLAN_JOURNAL`, default on
+//! since 2026-12-08 by the owner's decision; plan lane, round of 2026-12-08,
+//! `experiments/round-2026-12-08/plan.md`).
 //!
 //! A tiered capture's highlight planning measures, from the RAWs, a few
 //! numbers per plane that every later render measures again: each
@@ -28,9 +29,10 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// `STREHL_HIGHLIGHT_PLAN_JOURNAL`: `on` keeps the highlight plan's
-/// measurements per capture for later renders; unset, empty or `off` (the
-/// default) measures them in every render, as before.
+/// `STREHL_HIGHLIGHT_PLAN_JOURNAL`: unset, empty or `on` (the default since
+/// 2026-12-08: 46-76 KB per capture, a later render 11-15 s faster, pixels
+/// bit-identical) keeps the highlight plan's measurements per capture for
+/// later renders; `off` measures them in every render, as before.
 pub const ENV: &str = "STREHL_HIGHLIGHT_PLAN_JOURNAL";
 
 /// Raise with any change to what a journaled measurement computes or how a
@@ -55,7 +57,7 @@ const IGNORED: &[&str] = &[
 /// [`ENV`]: on or off; anything else is refused.
 pub(crate) fn enabled() -> Result<bool> {
     match std::env::var(ENV) {
-        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(std::env::VarError::NotPresent) => Ok(true),
         Err(e) => Err(e).context(ENV),
         Ok(v) => enabled_from(&v),
     }
@@ -63,8 +65,8 @@ pub(crate) fn enabled() -> Result<bool> {
 
 fn enabled_from(v: &str) -> Result<bool> {
     match v.trim() {
-        "" | "off" | "0" => Ok(false),
-        "on" | "1" => Ok(true),
+        "off" | "0" => Ok(false),
+        "" | "on" | "1" => Ok(true),
         other => anyhow::bail!("{ENV}={other:?} is not on or off"),
     }
 }
@@ -307,7 +309,7 @@ mod tests {
             ("on", true),
             ("1", true),
             ("off", false),
-            ("", false),
+            ("", true),
             (" 0 ", false),
         ] {
             assert_eq!(enabled_from(v).unwrap(), want, "{v:?}");
