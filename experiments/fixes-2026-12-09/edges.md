@@ -232,12 +232,29 @@ On the committed tree (`7d12aa8e7` on `9a4199b03`), `CARGO_TARGET_DIR` in lane s
 
 ## Timings
 
-Owed: queued for host-quiet behind the finish lane while the rig lane holds `rig.lock`
-([edges/timing.py](edges/timing.py): close weevil GPU and CPU fold, butterfly GPU fold, gate off
-against gate 1 on `edges3`, interleaved, three each, `STREHL_FOLD_TRACE=1`). A first attempt at
-02:22 was stopped and discarded: another lane's `cargo test` (strehl-core, about 22 cores) and a
-release build ran during the hold. Indication only (UNVERIFIED, contended host): the restoration
-phase read 2.0-2.2 s with the gate off and 2.4-2.8 s on, of 20-30 s renders.
+**OWED, not run.** The rig lane holds `rig.lock` from 02:30 for its night, so no host-quiet run can
+start (the finish lane's are owed for the same reason). A first attempt at 02:22 was stopped and
+discarded: another lane's `cargo test -p strehl-core` (about 22 cores) and a release build ran
+during the hold. Indication only (UNVERIFIED, contended host): the restoration phase read
+2.0-2.2 s with the gate off and 2.4-2.8 s with it on, of 20-30 s renders.
+
+To run (a build of main with this change; takes `host-quiet.lock` through `next-slot.txt`, waits
+for an idle host before each render, renders each capture once unscored to fill the caches, stops
+at 27 min):
+
+```
+python experiments/fixes-2026-12-09/edges/timing.py <strehl.exe> 3 \
+  "wgpu-off=<close weevil>" "wgpu-on=<close weevil>|STREHL_RESTORE_NOISE_GATE=1" \
+  "wcpu-off=<close weevil>|STREHL_GPU_FOLD=off" \
+  "wcpu-on=<close weevil>|STREHL_GPU_FOLD=off|STREHL_RESTORE_NOISE_GATE=1" \
+  "bgpu-off=<butterfly>" "bgpu-on=<butterfly>|STREHL_RESTORE_NOISE_GATE=1"
+```
+
+with `<close weevil>` = `D:/StrehlCaptures/stack-1795476520452-8651` and `<butterfly>` =
+`D:/StrehlCaptures/stack-1796648455445-2293`; results in `C:/strehl-scratch/sw/edges/timing/`
+(each render's wall, `total`, restoration phase, host load and fold trace log). The gate runs
+everywhere restoration runs, so the close weevil (153 frames) is also the "triggers it everywhere"
+case.
 
 ## Recommendation
 

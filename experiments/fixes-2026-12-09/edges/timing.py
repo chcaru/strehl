@@ -93,8 +93,10 @@ t_start = time.time()
 try:
     while RL.exists():
         time.sleep(5)
-    for rep in range(reps):
+    for rep in range(-1, reps):  # rep -1: one warm-up render per capture (caches), not scored
         for label, cap, kv in arms:
+            if rep < 0 and label != next(l for l, c, _ in arms if c == cap):
+                continue
             if time.time() - t_start > 27 * 60:
                 raise SystemExit('time box reached')
             if RIG.exists() or wow():
@@ -125,7 +127,7 @@ try:
             text = (out / 'log.txt').read_text(errors='replace')
             tot = re.findall(r'^total +: ([\d.]+) s', text, re.M)
             rest = re.search(r'cutoffs R/G/B.*; ([\d.]+) s$', text, re.M)
-            rec = {'label': label, 'rep': rep, 'rc': rc, 'wall_s': round(wall, 2),
+            rec = {'label': label, 'rep': rep, 'warmup': rep < 0, 'rc': rc, 'wall_s': round(wall, 2),
                    'total_s': float(tot[-1]) if tot else None,
                    'restore_s': float(rest.group(1)) if rest else None,
                    'cpu_load_before_pct': load, 'top_procs': procs, 'env': dict(kv),
