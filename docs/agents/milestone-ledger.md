@@ -916,3 +916,16 @@ Owner, 2026-12-09: "work through fixes to the issues you found, as you proposed.
 | fix-rig-2026-12-09 | Rig night: warm-up idle law, R1 aperture sweeps on the matte target at closest focus, M1 stack, R2/R3 exposure-time series. | experiments/fixes-2026-12-09/rig.md, experiments/fixes-2026-12-09/rig/ | rig agent; DONE (88cb72686, 2dff8cb62, 61a428e6e; camera, light off and heater Heat 21 C verified by the root at 04:44) |
 | fix-e1m1-2026-12-09 | E1 (base clipping part of the body) analysed for the exposure lane; R2 leftovers reduced; M1 rendered with the new defaults for the owner. | experiments/fixes-2026-12-09/e1m1.md, experiments/fixes-2026-12-09/e1m1/ | e1m1 agent; DONE (859171adc; Body first not a candidate yet) |
 | fix-root-2026-12-09 | Rule-51 timings of the candidate defaults; flips, freeze attribution, install. | experiments/fixes-2026-12-09/README.md, experiments/fixes-2026-12-09/root/ | root; DONE (081f1b18e flips; desktop-fa9bb6b2503e93ea installed; Pi unchanged) |
+
+## Fix round 2 of 2026-12-09
+
+Owner, 2026-12-09 morning: "1. yes fix these. 4. yes. 6. yes." (the M1/E1 bugs, a glint-aware gather, the razor's rainbow streaks). Record: [experiments/fixes2-2026-12-09](../../experiments/fixes2-2026-12-09/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| fix2-outline-2026-12-09 | Tone and the desktop read a subject outline left from an earlier session (M1, E1): find where it enters and stop it. | experiments/fixes2-2026-12-09/outline.md, experiments/fixes2-2026-12-09/outline/ | outline agent; DISPATCHED |
+| fix2-highlights-2026-12-09 | Planes fused outside the hand-over gate; restoration and tone reading the base's range instead of the fused ceiling when the base clips the body (E1). | experiments/fixes2-2026-12-09/highlights.md, experiments/fixes2-2026-12-09/highlights/ | highlights agent; DISPATCHED |
+| fix2-gather-2026-12-09 | A four-shot gather sharper than Catmull-Rom away from glints and Catmull-Rom beside them. | experiments/fixes2-2026-12-09/gather.md, experiments/fixes2-2026-12-09/gather/ | gather agent; DISPATCHED |
+| fix2-razor-2026-12-09 | The razor bevel's rainbow streaks on M1: diffraction or a pipeline colour artefact. | experiments/fixes2-2026-12-09/razor.md, experiments/fixes2-2026-12-09/razor/ | razor agent; DISPATCHED |
+| fix2-review-2026-12-09 | Independent review of each lane's fix or candidate default before it ships. | experiments/fixes2-2026-12-09/review.md, experiments/fixes2-2026-12-09/review/ | review agent; NOT STARTED |
+| fix2-root-2026-12-09 | Rule-51 timings, flips, freeze attribution, install. | experiments/fixes2-2026-12-09/README.md, experiments/fixes2-2026-12-09/root/ | root; OPEN |
