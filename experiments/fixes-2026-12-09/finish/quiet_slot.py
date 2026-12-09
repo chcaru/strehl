@@ -33,8 +33,12 @@ def foreign(ps):
 def host():
     ps = procs()
     heavy = sorted(ps, key=lambda r: -int(r[2].replace(',', '').split()[0]))[:6]
-    free = subprocess.run(['wmic', 'OS', 'get', 'FreePhysicalMemory', '/value'], capture_output=True, text=True).stdout.strip()
-    return {'heavy': [f'{n}:{m}' for n, _, m in heavy], 'free': free}
+    import ctypes
+    class MS(ctypes.Structure):
+        _fields_ = [('len', ctypes.c_ulong), ('load', ctypes.c_ulong), ('total', ctypes.c_ulonglong), ('avail', ctypes.c_ulonglong),
+                    ('tp', ctypes.c_ulonglong), ('ap', ctypes.c_ulonglong), ('tv', ctypes.c_ulonglong), ('av', ctypes.c_ulonglong), ('ae', ctypes.c_ulonglong)]
+    m = MS(); m.len = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+    return {'heavy': [f'{n}:{m}' for n, _, m in heavy], 'free_gb': round(m.avail / 2**30, 1), 'mem_load_pct': m.load}
 wow_seen = time.time()
 while True:
     ps = procs(); bad = foreign(ps)
@@ -50,6 +54,12 @@ while True:
             pass
     print(time.strftime('%H:%M:%S'), 'waiting', bad, locks, 'queued' if queued else '', flush=True); time.sleep(45)
 t_start = time.time(); log = open(root / 'quiet.jsonl', 'a')
+host()  # fail here, not after the lock is useful
+# A render that started in the same instant finishes first (the holder implicitly holds render.lock).
+while (LOCKS / 'render.lock').exists() or foreign(procs()):
+    if time.time() - t_start > 300:
+        (LOCKS / 'host-quiet.lock').unlink(missing_ok=True); print('gave up: lanes still busy', flush=True); raise SystemExit(3)
+    time.sleep(10)
 def rec(d):
     d['t'] = time.strftime('%H:%M:%S'); print(json.dumps(d), flush=True); log.write(json.dumps(d) + '\n'); log.flush()
 try:

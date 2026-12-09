@@ -187,10 +187,24 @@ scarab, 2.5x Mitchell's on the close tile and 18x on scarab 23913 (still 84 % fe
 
 ## Timings
 
-Owed under host-quiet.lock (`python finish/quiet_slot.py`): engine s650 off vs robust, GPU and
-CPU fold, `STREHL_FOLD_TRACE=1`, interleaved medians of 3; desktop smoothness, develop route
-(`scripts/check-smoothness.py --env`, new in this lane, and `finish/drag-script.json`), dither off
-vs tpdf interleaved 3 each. Results are appended below when the slot runs.
+**OWED, not run.** The rig lane has held `rig.lock` since 02:30 for its night (warm-up idle arm
+about 108 minutes, then R1, M1, R2/R3), and no host-quiet run may start while it exists; this
+lane's slot (`python finish/quiet_slot.py <cli.exe> <ui.exe> <outroot>`) was withdrawn from the
+queue rather than held for hours. One attempt at 02:29 took host-quiet.lock for 0 s and released
+it without running anything (a helper failed; fixed). An earlier smoothness run had been started
+without render.lock and was stopped and discarded; no number from it is used.
+
+What the slot measures, for whoever runs it before a flip: s650 (the key acts on 61 % of the
+frame), `STREHL_GROUND_REGION` off vs robust, GPU fold and CPU fold (`STREHL_GPU_FOLD=off`),
+`STREHL_FOLD_TRACE=1`, interleaved medians of 3 after a warm-up render; then
+`scripts/check-smoothness.py run --route develop --script finish/drag-script.json --env
+STREHL_DITHER=off|tpdf` on the saved s650 render, interleaved 3 each.
+
+Expected cost (DERIVED, not measured): the robust region rescans block statistics (a few thousand
+blocks, at most five floors) once per run, off the fold's critical path; the dither is one integer
+hash and a compare per 8-bit sample in the view; the HDR blend and the Lanczos clamp touch the
+export only. The off arms are byte-identical (byte-freeze 5/5), so off costs nothing but one cached
+environment read per switch.
 
 ## Checks
 
