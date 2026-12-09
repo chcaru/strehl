@@ -3715,11 +3715,18 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GLINT_LAYER": Declared(
         kind="control",
-        default="off (the election's picture; `depth` draws glints from their own focus)",
-        verified="code",
+        default="on (`depth`: glints drawn from their own focus, RESTORE=split; `off` is the election's picture)",
+        verified="measured",
         backend="pyramid",
         evidence=(
-            "Code: merge_cmd/glint-layer.rs DEFAULT_ON = false since the independent review "
+            "On by default since 2026-12-08 (merge_cmd/glint-layer.rs DEFAULT_ON = true): "
+            "MEASURED experiments/round-2026-12-08/glint-ship.md: split4 masters equal the gs3c "
+            "masters by sha256 (scarab off f60451b2f063, split4 350c6dd9c412); glint size over "
+            "own focus 1.164 against off 1.921; frame-anchored gate (rims.md) passes on scarab, "
+            "wing and both butterflies; 0 ghost blocks at 10x, 0 samples changed outside the "
+            "mask; weevil GS5 0.999; rule 51 +2.0 to +4.4 % (scarab and f/8 butterfly, GPU and "
+            "CPU fold, first and later). "
+            "Before: DEFAULT_ON = false since the independent review "
             "(experiments/software-round-2026-12-07/review.md): MEASURED 229 16 px blocks on the "
             "green scarab and 156 on a dragonfly wing where `depth` is over 10x brighter than "
             "`off` (pasted defocused light beside silhouettes and over dark membrane), and the "
@@ -3876,11 +3883,14 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GLINT_LAYER_RESTORE": Declared(
         kind="control",
-        default="on (the layer is restored and chroma-smoothed with the picture)",
-        verified="code",
+        default="split (cap STREHL_GLINT_LAYER_SPLIT_CAP, 4: the body restored, the peaks carried)",
+        verified="measured",
         backend="pyramid",
         evidence=(
-            "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> restore; `ring` -> "
+            "Default `split` since 2026-12-08 (experiments/round-2026-12-08/glint-ship.md): "
+            "scarab glint size 1.164 against `on` 1.230 with the frame-anchored gate passing "
+            "for both. merge_cmd/glint-layer.rs settings(): unset or `split` -> split; `on` -> "
+            "restore; `ring` -> "
             "restored, then the cores take back the values the layer drew (carry_cores); "
             "`split` -> under the mask each sample above STREHL_GLINT_LAYER_SPLIT_CAP x its "
             "local body level is cut to that cap before the development and the excess added "

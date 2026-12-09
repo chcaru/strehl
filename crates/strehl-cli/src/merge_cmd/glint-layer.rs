@@ -1,6 +1,7 @@
 //! GS3 of the specular-subject plan (`STREHL_GLINT_LAYER=depth`; on by
 //! default for part of 2026-12-07, off again after the independent review
-//! found ghosts, reworked by lane gs3b): the glints drawn from the frames at
+//! found ghosts, reworked by lane gs3b, on by default again since
+//! 2026-12-08 with `RESTORE=split`, lane glint-ship): the glints drawn from the frames at
 //! their own measured focus, as a layer beside the election, and the
 //! election's picture everywhere else.
 //!
@@ -107,12 +108,12 @@ pub(super) const CONSERVE_ENV: &str = "STREHL_GLINT_LAYER_CONSERVE";
 /// half the core's level itself), `election` (the election's alone) or
 /// `either` (the larger, unheld: the first build).
 pub(super) const CORE_TEST_ENV: &str = "STREHL_GLINT_LAYER_CORE_TEST";
-/// Experiment: `on` (default) restores the layer with the picture; `off`
+/// `split` (default since 2026-12-08, lane glint-ship) restores each sample
+/// under the mask up to [`SPLIT_CAP_ENV`] times the local body level and
+/// carries the excess around the development (lane gs3c). Experiment: `on`
+/// restores the layer with the picture; `off`
 /// blends it after the restoration, unrestored (the first build); `ring`
-/// restores it, then its cores take back the values it drew; `split`
-/// restores each sample under the mask up to [`SPLIT_CAP_ENV`] times the
-/// local body level and carries the excess around the development (lane
-/// gs3c).
+/// restores it, then its cores take back the values it drew.
 pub(super) const RESTORE_ENV: &str = "STREHL_GLINT_LAYER_RESTORE";
 /// Experiment: `STREHL_GLINT_LAYER_RESTORE=split`'s cap, a multiple of the
 /// local body level (GR1's, `optical_restore::body_blocks`; 1 to 64,
@@ -140,10 +141,12 @@ pub(super) const POWER: u32 = 4;
 /// review of 2026-12-07 (`experiments/software-round-2026-12-07/review.md`):
 /// the first build's noise-driven weight pasted defocused light as blocky
 /// ghosts beside silhouettes and over dark wing membrane, and the layer was
-/// not restored. The rework (lane gs3b) is gated in
-/// `experiments/software-round-2026-12-07/gs3b.md`; the default is the
-/// root's decision.
-const DEFAULT_ON: bool = false;
+/// not restored. On again since 2026-12-08: the rework (lane gs3b) has no
+/// ghosts and moves nothing outside its mask; the frame-anchored detail gate
+/// (`experiments/round-2026-12-08/rims.md`) passes on four subjects; glints
+/// draw at 1.16x their own-focus size against 1.92x off; the cost after the
+/// cut is +2.0 to +4.4 % (`experiments/round-2026-12-08/glint-ship.md`).
+const DEFAULT_ON: bool = true;
 const CORE: f32 = 8.0;
 const RADIUS: usize = 4;
 /// The core's brightness, a fraction of the white level.
@@ -285,9 +288,9 @@ pub(super) fn settings() -> Result<Option<Settings>> {
         Some(other) => anyhow::bail!("{CORE_TEST_ENV}={other:?} is not held, election or either"),
     };
     let (restore, carry_cores, split) = match word_env(RESTORE_ENV)?.as_deref() {
-        None | Some("on") => (true, false, false),
+        Some("on") => (true, false, false),
         Some("ring") => (true, true, false),
-        Some("split") => (true, false, true),
+        None | Some("split") => (true, false, true),
         Some("off") => (false, false, false),
         Some(other) => anyhow::bail!("{RESTORE_ENV}={other:?} is not on, ring, split or off"),
     };
