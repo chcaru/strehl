@@ -1,0 +1,170 @@
+{
+ "planes": {
+  "1": {
+   "tiles": 5,
+   "level_ratio_median": 4.023880481719971,
+   "B1": {
+    "S_ratio_median": 1.0294185876846313,
+    "S_ratio_pooled": 1.0288509130477905,
+    "N_ratio_median": 0.24975807964801788,
+    "SNR_gain_median": 4.067538738250732,
+    "SNR_one_group_0.1s_median": 8.78081226348877
+   },
+   "B2": {
+    "S_ratio_median": 1.1019434928894043,
+    "S_ratio_pooled": 1.1384906768798828,
+    "N_ratio_median": 0.2482423633337021,
+    "SNR_gain_median": 4.361383438110352,
+    "SNR_one_group_0.1s_median": 0.22058354318141937
+   },
+   "B3": {
+    "S_ratio_median": -0.23393777012825012,
+    "S_ratio_pooled": -1.5463730096817017,
+    "N_ratio_median": 0.2418968677520752,
+    "SNR_gain_median": -0.9679120779037476,
+    "SNR_one_group_0.1s_median": -0.0031119841150939465
+   }
+  },
+  "2": {
+   "tiles": 16,
+   "level_ratio_median": 4.020514965057373,
+   "B1": {
+    "S_ratio_median": 0.9761800765991211,
+    "S_ratio_pooled": 0.9747370481491089,
+    "N_ratio_median": 0.2423219084739685,
+    "SNR_gain_median": 3.985870361328125,
+    "SNR_one_group_0.1s_median": 9.810352325439453
+   },
+   "B2": {
+    "S_ratio_median": 0.9644967317581177,
+    "S_ratio_pooled": 0.9609876871109009,
+    "N_ratio_median": 0.24319079518318176,
+    "SNR_gain_median": 3.924455165863037,
+    "SNR_one_group_0.1s_median": 0.27913108468055725
+   },
+   "B3": {
+    "S_ratio_median": -0.007269083522260189,
+    "S_ratio_pooled": 0.11241833865642548,
+    "N_ratio_median": 0.25116658210754395,
+    "SNR_gain_median": -0.03052249178290367,
+    "SNR_one_group_0.1s_median": 0.0014634353574365377
+   }
+  },
+  "3": {
+   "tiles": 13,
+   "level_ratio_median": 4.020233154296875,
+   "B1": {
+    "S_ratio_median": 0.9768725037574768,
+    "S_ratio_pooled": 0.9721776843070984,
+    "N_ratio_median": 0.2356308549642563,
+    "SNR_gain_median": 4.140291213989258,
+    "SNR_one_group_0.1s_median": 10.593461036682129
+   },
+   "B2": {
+    "S_ratio_median": 0.8943884968757629,
+    "S_ratio_pooled": 0.9172952175140381,
+    "N_ratio_median": 0.2455858737230301,
+    "SNR_gain_median": 3.6856508255004883,
+    "SNR_one_group_0.1s_median": 0.2909490168094635
+   },
+   "B3": {
+    "S_ratio_median": -0.15053054690361023,
+    "S_ratio_pooled": -10.10104751586914,
+    "N_ratio_median": 0.24946698546409607,
+    "SNR_gain_median": -0.5722362399101257,
+    "SNR_one_group_0.1s_median": 0.0029815095476806164
+   }
+  },
+  "4": {
+   "tiles": 7,
+   "level_ratio_median": 4.0302414894104,
+   "B1": {
+    "S_ratio_median": 1.008283257484436,
+    "S_ratio_pooled": 1.0007591247558594,
+    "N_ratio_median": 0.22560285031795502,
+    "SNR_gain_median": 4.442566871643066,
+    "SNR_one_group_0.1s_median": 13.451220512390137
+   },
+   "B2": {
+    "S_ratio_median": 1.0102241039276123,
+    "S_ratio_pooled": 1.0314304828643799,
+    "N_ratio_median": 0.23666547238826752,
+    "SNR_gain_median": 4.6880292892456055,
+    "SNR_one_group_0.1s_median": 0.3361697494983673
+   },
+   "B3": {
+    "S_ratio_median": -0.3234676718711853,
+    "S_ratio_pooled": -0.3808215856552124,
+    "N_ratio_median": 0.23551985621452332,
+    "SNR_gain_median": -1.4174060821533203,
+    "SNR_one_group_0.1s_median": -0.01837071217596531
+   }
+  },
+  "5": {
+   "tiles": 3,
+   "level_ratio_median": 4.026718616485596
+  },
+  "6": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "7": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "8": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "9": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "10": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "11": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "12": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "13": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "14": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "15": {
+   "tiles": 0,
+   "level_ratio_median": null
+  },
+  "16": {
+   "tiles": 0,
+   "level_ratio_median": null
+  }
+ },
+ "peak_limit": 0.75,
+ "pooled": {
+  "B1": {
+   "S_ratio": 0.9852040410041809,
+   "N_ratio": 0.23935483396053314,
+   "SNR_gain": 4.116081714630127
+  },
+  "B2": {
+   "S_ratio": 0.9788347482681274,
+   "N_ratio": 0.24079211056232452,
+   "SNR_gain": 4.065061569213867
+  },
+  "B3": {
+   "S_ratio": -0.46299099922180176,
+   "N_ratio": 0.24587702751159668,
+   "SNR_gain": -1.8830186128616333
+  }
+ }
+}

@@ -324,6 +324,15 @@ B1 s.e. 0.004-0.01, B2 0.015-0.04. Placebos: frozen against the next round's fro
   f/8**, highlight ladder 2 s and 1/5 s; the stillness check's longest still exposure was not read
   (no desktop session was up apart from the pass).
 
+**150 of 150 (lane fix-e1m1, 2026-12-09 ~05:50; MEASURED).** The three unreduced 62700 runs were
+reduced (`night.py r2reduce 62700`; the partly reduced -1796816936437 finished with the same
+`reduce.py` arguments) and deleted from D:, and `r2-analyse.py r2.json r2 r2-results.json` rerun
+(the 147-group file kept as `r2-results-147.json`). Position 62700 now has 10 rounds (681 tiles):
+kept B1 0.99 / 0.97 / 0.97 / 0.98 and B2 1.02 / 0.94 / 0.95 / 0.98 at 1/8, 1/4, 1/2, 1 s, every
+value within 0.004 of the 147-group figures; over the three positions B1 0.98 / 0.97 / 0.98 / 0.97,
+B2 0.99 / 0.94 / 0.96 / 0.95 (ratio of means; unchanged to two decimals). The table and conclusions
+above stand.
+
 ### 4. M1 and E1 (kept for the other lanes)
 
 - **M1** `D:\StrehlCaptures\stack-1796815577662-6379`: product-path plan stack, f/8 1/2 s ISO 100,
