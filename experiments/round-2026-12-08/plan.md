@@ -213,8 +213,8 @@ fold plus about 4 s of the preview, at most about 18 s of a 39 s later render. O
 the ceiling is about zero: its decoders never wait for a companion (0.0 s over 364).
 
 Recommendation: (a). It is 46-76 KB per capture, measured, keyed and tested; (b) costs 1.3 to
-24 GB per capture for at most about 18 s on the butterfly and about nothing on the scarab,
-and more loaders (section 5, arm `j6`) attack the same wait for no disk at all.
+24 GB per capture for at most about 18 s on the butterfly and about nothing on the scarab.
+More loaders were tried against the same wait and did not shorten it (section 5).
 
 ## 4. Identity (VERIFIED)
 
@@ -230,8 +230,8 @@ its own cache (`@j`).
 | butterfly | `3186746478f6` | `7e4f1b7150c2` | base and n1: GPU cold, GPU warm, CPU cold, CPU warm; j: GPU cold (writes), GPU warm (reads 39 + 192), CPU warm (writes its own fold's records); plus prof1 (instr) x 2 and smoke1 x 3 |
 | scarab | `f60451b2f063` | `4c6f2efa1b20` | the same set; j GPU warm read 46 + 250 records |
 
-The timed campaign (section 5) hashes every run again, including j and j6 reading on the
-CPU fold. `cargo test --release --locked -j 8 -p strehl-cli --test byte-freeze` (under
+The timed campaign (section 5) hashes every run again, including j reading on the CPU
+fold. `cargo test --release --locked -j 8 -p strehl-cli --test byte-freeze` (under
 render.lock, Rust code of `1fb0ae797`): 5 passed, `the_frozen_renders_still_produce_their_recorded_bytes`
 ok in 75 s; nothing re-baselined (`git status` clean but this record).
 `cargo test --release --locked -j 8 -p strehl-cli --lib highlight_`: 22 passed, 2 ignored
@@ -239,7 +239,159 @@ ok in 75 s; nothing re-baselined (`git status` clean but this record).
 warning in the changed lines (one pre-existing `items after a test module` in
 `fold-trace.rs` sits outside them). rustfmt clean on the three changed Rust files.
 
-## 5. Timings (rule 51)
+## 5. Timings (rule 51, MEASURED)
 
-PENDING: the campaign (`plan/campaign.sh`, tag `t51`) waits for a quiet host; this section
-is filled when it has run.
+`plan/campaign.sh` (tag `t53`, run 15:20-19:51 on 2026-12-08). One driver ran 50 renders.
+
+- **Holding the host:**
+  - every render ran under host-quiet.lock (4 holds of 20.8 to 27.9 min, each followed by
+    25 free minutes);
+  - after another lane's hold the driver waited out its 25-minute gap, and it queued with
+    next-slot.txt like the other lanes;
+  - each render also ran under render.lock.
+- **Quiet checks:** before each run the host was checked for no cargo, rustc, Wow or other
+  strehl process, and for no python above 10 %.
+- **What ran:** the order was interleaved by hand (A B C, C B A, A B C; cold A B C, C B A),
+  with the desktop's render environment and `STREHL_FOLD_TRACE=1`. Outputs were hashed, then
+  deleted.
+
+Every run's master and photograph hashed equal to section 4's (butterfly `3186746478f6` /
+`7e4f1b7150c2`, scarab `f60451b2f063` / `4c6f2efa1b20`); all exits were 0.
+
+Host load is the CPU percentage over the 3 s before each run: 0.7 to 2.8 % for every run.
+
+- **Discarded run:** one butterfly j GPU warm run (34.9 s). A glint-ship Python process at
+  31 % overlapped it, and the driver recorded it as an intruder.
+- **Hold 2:** it ended early when the same process reappeared between runs. Its last run
+  shows no intruder, and its wall matches its pair (176.4 vs 177.8 s).
+- **Earlier attempt:** a valid single run from an earlier attempt (t52: butterfly GPU warm
+  base, 57.0 s) agrees with t53.
+
+Arms:
+
+- **base:** origin/main `d05aaee05`.
+- **n1:** this lane's build with the journal off, the default.
+- **j:** n1 with `STREHL_HIGHLIGHT_PLAN_JOURNAL=on`. It reads a journal that an earlier render
+  of the same build wrote (cache `@j`). Cold j writes its journal into an emptied cache
+  (`@jc`).
+
+Warm is the later render: alignment, the group journal and the GPU self-test are cached.
+Cold is the first render: the cache is emptied except for the GPU self-test record.
+
+Medians, with the spread (min to max) in brackets:
+
+| Render | Capture | base | n1 (journal off) | n1 vs base | j (journal on) | j vs n1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| GPU, later | butterfly | 57.0 s [56.8-57.6], n=3 | 50.9 s [50.5-52.1], n=3 | -6.1 s (-10.7 %) | 36.1 s [35.6-36.6], n=2 | -14.8 s (-29 %) |
+| GPU, later | scarab | 34.3 s [33.7-34.3], n=3 | 33.2 s [32.9-33.3], n=3 | -1.1 s (-3.2 %) | 22.3 s [22.3-22.6], n=3 | -10.9 s (-33 %) |
+| GPU, first | butterfly | 79.2 s [78.3-80.0] | 73.8 s [73.6-73.9] | -5.4 s (-6.8 %) | 72.7 s [72.2-73.2] (writes) | -1.1 s |
+| GPU, first | scarab | 57.5 s [57.2-57.9] | 56.5 s [56.4-56.5] | -1.0 s (-1.7 %) | 56.1 s [55.9-56.3] (writes) | -0.4 s |
+| CPU, later | butterfly | 177.1 s [176.4-177.8] | 170.1 s [169.3-170.9] | -7.0 s (-4.0 %) | 154.6 s [154.5-154.7] | -15.5 s (-9.1 %) |
+| CPU, later | scarab | 210.6 s [209.3-211.9] | 208.1 s [207.2-208.9] | -2.5 s (-1.2 %) | 200.2 s [199.3-201.2] | -7.9 s (-3.8 %) |
+| CPU, first | butterfly | 215.1 s [215.1-215.2] | 207.8 s [207.6-208.1] | -7.3 s (-3.4 %) | | |
+| CPU, first | scarab | 254.4 s [253.5-255.4] | 252.9 s [252.4-253.4] | -1.5 s (-0.6 %) | | |
+
+n=2 unless marked. In every row the base and n1 ranges do not overlap.
+
+Process user CPU time (medians) for the GPU later render:
+
+| Capture | base | n1 | j |
+| --- | --- | --- | --- |
+| butterfly | 1242 s | 1066 s | 643 s |
+| scarab | 670 s | 637 s | 349 s |
+
+The main fold's trace on the GPU later render (one run per arm, the last of each label):
+
+| Row | Butterfly base / n1 / j | Scarab base / n1 / j |
+| --- | --- | --- |
+| fold | 38.9 / 33.5 / 21.8 s | 21.4 / 20.2 / 11.8 s |
+| fold thread waiting for decodes | 31.7 / 26.7 / 14.5 s | 10.5 / 9.8 / 2.2 s |
+| companion get (load/wait) | - / 160.3 / 60.0 s | - / 0.5 / 0.2 s |
+| companion decode+judge | - / 114.8 / 63.7 s | - / 28.3 / 23.3 s |
+| of which RAW files | - / 30.6 / 27.9 s | - / 27.7 / 22.6 s |
+| of which rebuild (N11) | - / 11.5 / 17.1 s | - / 0.2 / 0.2 s |
+| of which ladder fuse (N13) | - / 72.2 / 18.1 s | none |
+| of which rung measure | - / 37.5 / 0.0 s | none |
+| shift measured + awaited | - / 41.3 / 8.2 s | - / 32.0 / 2.6 s |
+| brightness map | - / 15.0 / not run | - / 15.3 / not run |
+| ratio fit | - / 60.1 / not run | - / 25.2 / not run |
+
+The base binary has no `hl:` rows; the trace steps are this lane's.
+
+What it says:
+
+- **The speed-up (n1, journal off) is the shipping change.** It shortens every render
+  measured, with output unchanged:
+  - butterfly: 4 to 11 %;
+  - scarab: 0.6 to 3 %, a small cut but outside the spread in all four rows.
+  - The butterfly gains more because S1 and S4 act on ladders and the scarab has none
+    (DERIVED).
+  - The laddered companion's fuse dropped from 2.09 s to 1.60 s each (section 1's untimed
+    `prof1` against this timed n1, so this is orientation). Its rewrite part, fuse minus rung
+    measure, dropped from 48.1 to 34.7 s summed (S4).
+- **The journal (j) helps on later renders, when it can be read:**
+  - GPU: -14.8 s butterfly, -10.9 s scarab;
+  - CPU: -15.5 s and -7.9 s.
+  - On the GPU, the fold's wait for decodes drops 26.7 -> 14.5 s (butterfly) and
+    9.8 -> 2.2 s (scarab).
+  - The CPU fold gains less because it is bound by its own per-pixel work. Its fold takes
+    126-180 s whatever the decoders do (main-fold trace 139.1 -> 126.2 s butterfly,
+    179.9 -> 175.1 s scarab).
+  - Against origin/main, a later GPU render with the journal on is 37 % (butterfly) and 35 %
+    (scarab) shorter.
+- **First render with the journal on:** the cost of writing is within noise. Cold j against
+  cold n1 is 72.7 vs 73.8 s and 56.1 vs 56.5 s.
+
+Rule 51 accounting for the switch (`STREHL_HIGHLIGHT_PLAN_JOURNAL`, default off):
+
+- **Off:** it costs nothing. `PlanJournal::open` returns `None` before touching the disk, and
+  every n1 row above is that path.
+- **On, first render:** no measurable cost (the rows above). It writes 46 KB (butterfly) and
+  76 KB (scarab) per fold kind. Its keys hash each file's 48-byte archive header, which the
+  decode reads anyway.
+- **On, later render:**
+  - It cannot remove the loaders' own work: RAW decode, N11 rebuild, and the ladder's rewrite
+    at its scale.
+  - On the butterfly the decoders still wait 60 s summed for companions, and the fold waits
+    14.5 s of 21.8 s.
+  - On the scarab nothing highlight-specific remains on the critical path.
+- **Placement:** nothing is listed, sorted or uploaded per site or per frame. Records are
+  read and written on the decoder and loader threads that did the measuring.
+
+**Loader knobs** (untimed, under render.lock but not host-quiet; tags `ld1`/`ld2`, butterfly GPU
+warm, one run each, hashes equal; baseline the untimed `id1` renders of the same build).
+Against the default of 3 loaders and none ahead:
+
+| Arm | Decoders' companion get, journal on / off | Fold waiting for decodes, on / off |
+| --- | --- | --- |
+| 3 loaders (id1) | 81.2 / 148.3 s | 14.4 / 25.4 s |
+| 6 loaders (ld1) | 57.7 / 130.8 s | 15.4 / 27.3 s |
+| 6 loaders, 4 ahead (ld2) | 36.6 / 80.6 s | 14.2 / 27.4 s |
+
+More loaders cut the decoders' wait for companions but not the fold's wait for decoders, and
+peak private memory in these runs was 40-44 GB. The fold is bound by the decoders as a whole
+(RAW decode of base frames plus companions), not by the loader count, so the defaults stay at
+3 and 0.
+
+## 6. What is next
+
+- **Owner decision:** whether `STREHL_HIGHLIGHT_PLAN_JOURNAL` goes on by default.
+  - For: it is 46-76 KB per capture and every render with it hashed equal. A later GPU render
+    is 15 s (butterfly) and 11 s (scarab) shorter.
+  - Against: nothing measured. It is one more cache file, invalidated by any `STREHL_*`
+    change and any new build.
+  - Turning it on is a one-line default in `enabled()`. The desktop links `strehl-cli` and
+    reads the same process environment, so it follows (ARGUED from the code; no desktop
+    render was run).
+- **Not built:** option (b), keeping fused companions. It costs 1.3 to 24 GB per capture for
+  at most about 18 s on the butterfly and nothing on the scarab (section 3).
+- **Remaining highlight cost on a later butterfly render:** the loaders' companion work.
+  - Per laddered companion: RAW decode about 0.6 s, N11 rebuild where demoted, and the
+    rescale of four 30 M-photosite planes.
+  - The rescale could move to the device, where the fold already uploads the companion. The
+    upload would carry the unscaled companion and its scale.
+  - That is the next measurable target; untested.
+- **Sharing records across fold kinds:** a GPU render and a CPU render keep separate records,
+  because `STREHL_GPU_FOLD` is in the fingerprint. They could share, since the measurements
+  run on the CPU in both. This was left conservative; the gain is one render's measurements
+  when the owner switches fold kind.
