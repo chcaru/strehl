@@ -1,0 +1,9 @@
+in focus   tiles   1320 frames 169 | |d| median 0.125 p90 0.555 | robust rms x 0.064 y 0.145 plane px
+near focus tiles  29640 frames 181 | |d| median 0.431 p90 1.586 | robust rms x 0.198 y 0.501 plane px
+plant frame 140 (+0.30, -0.20) in focus   tiles   59: median (+0.301, -0.062)
+   neighbour 139 in focus   tiles    1: median (+0.025, -0.001)
+   neighbour 141 in focus   tiles    2: median (+0.040, -0.030)
+plant frame 140 (+0.30, -0.20) near focus tiles  488: median (+0.275, -0.436)
+   neighbour 139 near focus tiles  554: median (-0.041, -0.182)
+   neighbour 141 near focus tiles  533: median (+0.201, -0.282)
+summary {"frames": 182, "frames_scored": 170, "median_frame_rms_px": 0.14608210759281548, "median_nominal_se_px": 0.013218573939348659, "near_focus_frames_scored": 182, "near_focus_tile_rms_px": 1.2536671891933362, "refused": [], "seconds": 152.9078814, "tile_median_px": 0.13443631296734465, "tile_p95_px": 0.7758357440665403, "tile_rms_px": 0.52885941138545, "worst_frame": {"file": "frame-000185.ARW.straw", "index": 29, "rms_px": 7.288339187595104, "tiles": 1}, "worst_tile": {"dx": -7.475990813173065, "dy": -0.45453872568521997, "px": 7.489795998009266, "tile_centre_full_plane_px": [364.0, 1196.0]}}

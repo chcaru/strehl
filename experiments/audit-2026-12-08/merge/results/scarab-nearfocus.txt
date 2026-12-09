@@ -1,0 +1,8 @@
+frame - focus in [-99, -6):   4075 tiles, median dy -0.53 dx -0.04 plane px
+frame - focus in [-6, -3):   2481 tiles, median dy -0.21 dx -0.01 plane px
+frame - focus in [-3, -1):   1750 tiles, median dy -0.06 dx -0.00 plane px
+frame - focus in [-1, 1):   1677 tiles, median dy -0.03 dx -0.01 plane px
+frame - focus in [1, 3):   1798 tiles, median dy -0.03 dx -0.01 plane px
+frame - focus in [3, 6):   2816 tiles, median dy -0.06 dx +0.00 plane px
+frame - focus in [6, 99):  10318 tiles, median dy -0.33 dx -0.00 plane px
+top half dy -0.22, bottom half dy -0.22

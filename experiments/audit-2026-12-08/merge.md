@@ -162,6 +162,7 @@ Run from `C:\strehl-scratch\sw\audit-merge` (renders under `out/<subject>-<arm>/
 `merge/glintsplit.py` and `merge/glints-frame.py` (per-glint colour offsets), `merge/extras.py`
 (parity control, near-focus offset, depth purity, tile means, hair, tear, plane families),
 `merge/derived.py` and `merge/kernel-mtf.py` (DERIVED transfers), `merge/crops.py`.
+Saved outputs in [merge/results/](merge/results/): band-transfer summaries by pair, tiles, placement and near-focus summaries per subject, and every render's master sha256 and exit code.
 
 Crops in `C:\strehl-scratch\sw\shared\audit-merge` (native px, linear master / the default's
 tone white, sRGB curve, no other processing, identical per strip; strips left to right as
