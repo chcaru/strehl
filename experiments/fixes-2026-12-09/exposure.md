@@ -9,8 +9,8 @@ the base clips part of the body, which nothing has tested (only glints, under 1.
 Plus two notes on the planned R2/R3 exposure-time series.**
 
 **Status:** reported (lane fix-exposure-2026-12-09). Author-run; no independent review of this
-lane's numbers yet. Code built behind a default-off switch, not on main until the checks below
-pass; nothing deployed (no Pi change is needed).
+lane's numbers yet. Code on main behind a default-off switch after the checks below; desktop not
+installed; nothing deployed (no Pi change is needed).
 **Worktree:** `C:\strehl-wt\exposure` on `fix/exposure`; scratch `C:\strehl-scratch\sw\exposure`.
 
 ## Answer in one paragraph
@@ -185,6 +185,17 @@ noise, not worse, when its first highlight group is the old base on every plane)
   this lane's changes.
 - `scripts/check-defaults.py`: 1 failure (the existing off quality switch), no new switch: the
   body-first switch is a desktop session toggle, not an environment variable.
+- Byte-freeze: `cargo test --release --locked -j 8 -p strehl-cli --test byte-freeze` under
+  `render.lock` (01:56-01:57): 5 passed (VERIFIED; the change touches no render path).
+- Smoothness, **probe under load** (not a gate: no host-quiet window tonight; other lanes' cargo,
+  rustc and a strehl render running, CPU 34-74 % at the runs): `scripts/check-smoothness.py run
+  --capture-fixture plan+survey --size 1440x1900`, release builds base `31cb6fc3e` and cand
+  `d436a7c88`, order A B B A. The plan view has no scripted input target (scrub/photo phases
+  INVALID), so the comparison is the per-frame CPU of drawing the plan with and without the row
+  (stages from `trace.json`): update p50 / p95 base 0.89 / 3.38 and 1.03 / 3.61 ms, cand 0.92 / 2.77
+  and 0.87 / 1.96 ms; tessellate p50 0.17 / 0.21 base, 0.18 / 0.15 cand (MEASURED, no difference
+  above the run-to-run spread). A quiet-host gate run is owed (`compare` on a fixture with an input
+  target in the Exposure step does not exist; the plan's row is static text and one toggle).
 
 
 Candidate default: **none yet.** The switch stays off until E1 shows the hand-over clean at body
