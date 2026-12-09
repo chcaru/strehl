@@ -13430,6 +13430,9 @@ fn write_merged_observed_with_reconstruction(
     // See `Develop::exposure_gain` and docs/research/BUILD-DEFECT.md S14.
     // Plan X4: a fused stack's ceiling is where its highlight groups pin.
     let headroom = crate::highlight_fusion::ceiling_factor();
+    // Fix round 2: tone's pinned test may step past a base that clips the
+    // body to the next exposure's ceiling (`tone_subject::Pins`).
+    image_out::tone_subject::set_fused_ceilings(crate::highlight_fusion::fused_ceilings());
     let dev = space
         .develop(matrix.map(|r| {
             let r = r.with_saturation(levels, gains, applied.gain());

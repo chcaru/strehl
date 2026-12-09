@@ -150,6 +150,89 @@ pub(super) const ROOT_OFFSET_DN: f32 = 25.0;
 /// for the spectrum tiles (the measurement's choice of tiles; unchanged by
 /// plan D3).
 const CLIP_FRACTION: f32 = 0.80;
+/// `STREHL_RESTORE_CLIP` (fix round 2 of 2026-12-09, highlights lane): the
+/// range [`CLIP_FRACTION`] is taken of, in a render whose highlight groups
+/// replaced sites on every plane (`highlight_fusion::fused_ceilings`: the
+/// base's range times where each stacked exposure pins). `step` (the
+/// default): the base's range, unless it leaves fewer than [`MIN_TILES`]
+/// tiles not near clipping; then the next exposure's ceiling, and so on.
+/// `fused`: always the shortest exposure's. `base`: always the base's
+/// (before the fix). Without fusion all three are the base's range.
+///
+/// On E1 (a 0.4 s base clipping part of the body under 1/10 s and 1/160 s
+/// rungs) the base's range refused all 200 planned tiles "near clipping" in
+/// a master that is not clipped there, and the restoration was not applied;
+/// `step` measures at the 1/10 s rung's ceiling, where the same capture with
+/// 1/10 s as its base measures. `fused` also takes the fused glints' tiles,
+/// and there the halves and the single-frame references disagree: the blend
+/// transfer fell from 0.93 to 0.79 on that arm and from 0.96 to 0.81 on the
+/// butterfly (MEASURED, highlights.md), so it is not the default.
+pub(super) const CLIP_ENV: &str = "STREHL_RESTORE_CLIP";
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum ClipMode {
+    Base,
+    Step,
+    Fused,
+}
+
+fn clip_mode() -> Result<ClipMode> {
+    match std::env::var(CLIP_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(ClipMode::Step),
+        Err(e) => Err(e).context(CLIP_ENV),
+        Ok(v) => match v.trim() {
+            "" | "step" => Ok(ClipMode::Step),
+            "fused" => Ok(ClipMode::Fused),
+            "base" => Ok(ClipMode::Base),
+            other => anyhow::bail!("{CLIP_ENV}={other:?} is not step, fused or base"),
+        },
+    }
+}
+
+/// The near-clip level for the merged `planes` (rows of `w`, black-subtracted
+/// DN, base exposure's `range`) and the planned tiles at `origins`
+/// ([`CLIP_ENV`]). Exactly `CLIP_FRACTION * range` whenever nothing was
+/// fused, and under `step` whenever the base's range leaves [`MIN_TILES`].
+fn near_clip(planes: &[Vec<f32>], w: usize, range: f32, origins: &[(usize, usize)]) -> Result<f32> {
+    let mode = clip_mode()?;
+    if mode == ClipMode::Base {
+        return Ok(CLIP_FRACTION * range);
+    }
+    Ok(clip_level(
+        range,
+        &crate::highlight_fusion::fused_ceilings(),
+        mode,
+        |clip| {
+            origins
+                .iter()
+                .filter(|&&(x0, y0)| !clipped(planes, w, clip, x0, y0))
+                .count()
+        },
+    ))
+}
+
+/// [`near_clip`] over the fused data's `ceilings` (ascending, the base's 1
+/// first); `cool(clip)` counts the tiles not near clipping at `clip`.
+fn clip_level(range: f32, ceilings: &[f32], mode: ClipMode, cool: impl Fn(f32) -> usize) -> f32 {
+    let at = |k: f32| {
+        if k > 1.0 {
+            CLIP_FRACTION * (range * k)
+        } else {
+            CLIP_FRACTION * range
+        }
+    };
+    let last = ceilings.last().copied().unwrap_or(1.0);
+    match mode {
+        ClipMode::Base => at(1.0),
+        ClipMode::Fused => at(last),
+        ClipMode::Step => ceilings
+            .iter()
+            .map(|&k| at(k))
+            .find(|&clip| cool(clip) >= MIN_TILES)
+            .unwrap_or(at(last)),
+    }
+}
+
 /// Plan D3: the highlight guard keeps restoration off around merged samples
 /// at or above this fraction of the raw pin (`Norm::pin`). Inside a pinned
 /// plateau the merge reproduces the pin; the dilation covers its edges.
@@ -1307,7 +1390,8 @@ pub(super) fn keep_cool_predictions(planes: &[Vec<f32>], w: usize, range: f32) -
         w > 0 && planes.iter().all(|q| q.len() % w == 0),
         "reference crops: the preview's planes do not match its grid"
     );
-    let clip = CLIP_FRACTION * range;
+    let origins: Vec<(usize, usize)> = p.iter().map(|&(o, _)| o).collect();
+    let clip = near_clip(planes, w, range, &origins)?;
     let before = p.len();
     p.retain(|&((x0, y0), _)| !clipped(planes, w, clip, x0, y0));
     let cool = p.len();
@@ -1406,11 +1490,19 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
         w > 0 && planes.iter().all(|p| p.len() % w == 0),
         "optical restoration: the merged planes do not match the planned grid"
     );
-    let clip = CLIP_FRACTION * range;
+    let origins: Vec<(usize, usize)> = st.tiles.iter().map(|t| (t.x0, t.y0)).collect();
+    let clip = near_clip(planes, w, range, &origins)?;
     for t in &mut st.tiles {
         t.refused_hot = clipped(planes, w, clip, t.x0, t.y0);
     }
     let hot = st.tiles.iter().filter(|t| t.refused_hot).count();
+    let raised = clip / (CLIP_FRACTION * range);
+    if raised > 1.0 {
+        eprintln!(
+            "reference tiles : near clipping = over {CLIP_FRACTION} of a fused exposure's ceiling, \
+             x{raised:.2} the base's range ({CLIP_ENV}=base tests the base's)"
+        );
+    }
     if hot > 0 {
         eprintln!(
             "reference tiles : {hot} of {} planned tiles near clipping in the merged planes; the \
@@ -1856,7 +1948,8 @@ pub(super) fn restore(
         st.width == gw && merged.iter().all(|p| p.len() == gw * gh),
         "optical restoration: the measured grid does not match the output"
     );
-    let clip = CLIP_FRACTION * norm.range;
+    let origins: Vec<(usize, usize)> = st.tiles.iter().map(|t| (t.x0, t.y0)).collect();
+    let clip = near_clip(merged, gw, norm.range, &origins)?;
     let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| clipped(planes, gw, clip, x0, y0);
     let mut out: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
     let mut refs: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
@@ -2846,6 +2939,67 @@ mod tests {
         assert!(
             capped_mask(&[&many], 500.0).is_none(),
             "a tile full of glints is refused"
+        );
+    }
+
+    #[test]
+    fn a_base_that_clips_every_tile_is_tested_at_the_next_ceiling() {
+        // Fix round 2 (E1): every planned tile holds a merged sample at twice
+        // the base's range, which a rung four times shorter measured (the
+        // body); three also hold a glint at 50 x. At the base's range all are
+        // refused (the bug: no restoration); `step` tests at the 4x rung's
+        // ceiling, where the glints' three are still refused; `fused` at the
+        // shortest's, where none is.
+        let (w, h) = (14 * TP, 4 * TP);
+        let range = 1000.0f32;
+        let origins: Vec<(usize, usize)> = (0..12).map(|i| (TP + i * TP, TP)).collect();
+        let mut planes = vec![vec![100.0f32; w * h]; 4];
+        let put = |planes: &mut [Vec<f32>], (x0, y0): (usize, usize), v: f32| {
+            planes[1][(y0 + 3) * w + x0 + 5] = v;
+        };
+        for &o in &origins {
+            put(&mut planes, o, 2.0 * range);
+        }
+        for &o in &origins[..3] {
+            planes[2][(o.1 + 9) * w + o.0 + 9] = 50.0 * range;
+        }
+        let count = |planes: &[Vec<f32>], clip: f32| {
+            origins
+                .iter()
+                .filter(|&&(x0, y0)| !clipped(planes, w, clip, x0, y0))
+                .count()
+        };
+        let ladder = [1.0f32, 4.0, 64.0];
+        let base = CLIP_FRACTION * range;
+        assert_eq!(count(&planes, base), 0, "the bug: every tile refused");
+        let step = clip_level(range, &ladder, ClipMode::Step, |c| count(&planes, c));
+        assert_eq!(step, CLIP_FRACTION * (range * 4.0));
+        assert_eq!(count(&planes, step), 9);
+        let fused = clip_level(range, &ladder, ClipMode::Fused, |c| count(&planes, c));
+        assert_eq!(fused, CLIP_FRACTION * (range * 64.0));
+        assert_eq!(count(&planes, fused), 12);
+        assert_eq!(
+            clip_level(range, &ladder, ClipMode::Base, |c| count(&planes, c)),
+            base
+        );
+        // Enough tiles at the base's range (nine with nothing over it): the
+        // base's range, bit for bit, as without fusion.
+        for &o in &origins[3..] {
+            put(&mut planes, o, 100.0);
+        }
+        for mode in [ClipMode::Step, ClipMode::Base] {
+            let clip = clip_level(range, &ladder, mode, |c| count(&planes, c));
+            assert_eq!(clip.to_bits(), base.to_bits(), "{mode:?}");
+        }
+        for mode in [ClipMode::Step, ClipMode::Fused, ClipMode::Base] {
+            let clip = clip_level(range, &[1.0], mode, |c| count(&planes, c));
+            assert_eq!(clip.to_bits(), base.to_bits(), "{mode:?}");
+        }
+        // Nothing cool at any ceiling: the shortest's, as `fused`.
+        let all_hot = |_: f32| 0;
+        assert_eq!(
+            clip_level(range, &ladder, ClipMode::Step, all_hot),
+            CLIP_FRACTION * (range * 64.0)
         );
     }
 

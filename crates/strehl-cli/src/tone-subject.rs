@@ -20,6 +20,10 @@
 //!     clipped sample is not a measurement of anything, least of all the
 //!     body; on the A7CR scarab its broad sheen is pinned over 0.28 % of the
 //!     subject and set white on its own;
+//!     In a render with highlight fusion the ceiling is the base
+//!     exposure's ([`near_pin`]), unless the base pins more than
+//!     [`PIN_SHARE_LIMIT`] of the subject: then the next exposure the fusion
+//!     stacked, and so on ([`Pins`]);
 //!   - compact glints: a sample brighter than [`HIGHLIGHT_RATIO`] times its
 //!     neighbourhood's diffuse level, the largest [`BLOCK_PCT`]th percentile
 //!     of the blocks of [`BLOCK`] quads around it (3 x 3 blocks). Glints are
@@ -87,6 +91,113 @@ pub(crate) const PIN_NEAR: f32 = 0.95;
 pub(crate) const PIN_REACH: usize = 4;
 /// Fewer subject quads than this and the frame rule stands.
 const MIN_QUADS: usize = 4096;
+/// Fix round 2 of 2026-12-09 (highlights lane): when more than this share of
+/// the subject's quads lie at or over [`PIN_NEAR`] of the base exposure's
+/// ceiling (the quads themselves, not grown by [`PIN_REACH`]), the base is not
+/// the body's exposure, and pinned is judged at the next ceiling of the fused
+/// data ([`Pins`]). MEASURED on the stacks in hand (highlights.md): glints and
+/// sheen put 0 % (M1), 0.23 % (E1 with 1/10 s as base), 0.47 % (the green
+/// scarab's ladder) and 0.99 % (the butterfly, 9.95 % once grown by the
+/// reach) there; E1's 0.4 s base, clipping part of the body, 5.63 %.
+pub(crate) const PIN_SHARE_LIMIT: f64 = 0.025;
+/// `STREHL_TONE_PIN`: `step` (the default) steps the pinned test past a
+/// base that pins more than [`PIN_SHARE_LIMIT`] of the subject; `base`
+/// judges pinned at the base exposure's ceiling whatever it pins (before
+/// fix round 2).
+pub(crate) const PIN_ENV: &str = "STREHL_TONE_PIN";
+
+/// The fused data's ceilings over the base's (`highlight_fusion::fused_ceilings`),
+/// published by the render before it develops ([`set_fused_ceilings`]).
+static FUSED_CEILINGS: std::sync::Mutex<Vec<f32>> = std::sync::Mutex::new(Vec::new());
+
+/// Publish the fused data's ceilings over the base exposure's, ascending
+/// from 1, for the next develop's [`Pins`].
+pub(crate) fn set_fused_ceilings(steps: Vec<f32>) {
+    *FUSED_CEILINGS.lock().unwrap_or_else(|e| e.into_inner()) = steps;
+}
+
+/// The ceilings a quad may be pinned at ([`near_pin`]'s first): the base
+/// exposure's, then, in a fused render, each further exposure's the fusion
+/// stacked ([`set_fused_ceilings`]), when their last is the render's own
+/// fused headroom.
+pub(crate) struct Pins {
+    ceiling: Option<[f32; 3]>,
+    steps: Vec<f32>,
+}
+
+impl Pins {
+    /// At most this many ceilings (a `u8` of bits).
+    const MAX: usize = 8;
+
+    pub(crate) fn new(render: Option<&strehl_core::color::Render>) -> Result<Self> {
+        let stepped = match std::env::var(PIN_ENV) {
+            Err(std::env::VarError::NotPresent) => true,
+            Err(e) => return Err(e).context(PIN_ENV),
+            Ok(v) => match v.trim() {
+                "" | "step" => true,
+                "base" => false,
+                other => anyhow::bail!("{PIN_ENV}={other:?} is not step or base"),
+            },
+        };
+        let mut steps = vec![1.0f32];
+        if stepped
+            && let Some(r) = render
+            && let Some(base) = r.unfused_ceiling()
+        {
+            let published = FUSED_CEILINGS
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .clone();
+            let headroom = r.ceiling()[1] / base[1];
+            if published.first() == Some(&1.0)
+                && published
+                    .last()
+                    .is_some_and(|k| (k / headroom - 1.0).abs() < 1e-3)
+            {
+                steps = published;
+                steps.truncate(Self::MAX);
+            }
+        }
+        Ok(Self {
+            ceiling: render.map(|r| r.unfused_ceiling().unwrap_or_else(|| r.ceiling())),
+            steps,
+        })
+    }
+
+    /// For tests: these ceilings over `ceiling`.
+    #[cfg(test)]
+    fn with(ceiling: [f32; 3], steps: &[f32]) -> Self {
+        Self {
+            ceiling: Some(ceiling),
+            steps: steps.to_vec(),
+        }
+    }
+
+    /// Bit `j` set: the camera triple `v` is pinned at the `j`th ceiling.
+    /// Bit 0 is [`near_pin`] exactly (its ceiling times 1).
+    pub(crate) fn bits(&self, v: [f32; 3]) -> u8 {
+        let Some(c) = self.ceiling else {
+            return 0;
+        };
+        let mut bits = 0u8;
+        for (j, s) in self.steps.iter().enumerate() {
+            if (0..3).any(|i| c[i].is_finite() && v[i] >= PIN_NEAR * (c[i] * s)) {
+                bits |= 1 << j;
+            } else {
+                break;
+            }
+        }
+        bits
+    }
+
+    pub(crate) fn levels(&self) -> usize {
+        self.steps.len()
+    }
+
+    fn step(&self, j: usize) -> f32 {
+        self.steps[j]
+    }
+}
 
 /// The body placement's switch (survey Q47): unset, empty or `off` -> none
 /// (the render is byte for byte what it was); `on` -> the global curve.
@@ -638,6 +749,10 @@ pub(crate) struct Diffuse {
     /// next to a pinned quad).
     pub highlights: usize,
     pub pinned: usize,
+    /// The ceiling pinned was judged at ([`Pins`]; 0: the base's), and the
+    /// subject quads at or over [`PIN_NEAR`] of each ceiling (not grown).
+    pub pin_level: usize,
+    pub clipped: Vec<usize>,
     /// The diffuse top: the kept samples' [`SUBJECT_PCT`]th percentile of the
     /// brightest colour, developed linear.
     pub top: f32,
@@ -658,16 +773,30 @@ pub(crate) fn measure(
     inside: &[bool],
     quad: impl Fn(usize, usize) -> ([f32; 3], bool) + Sync,
 ) -> Option<Diffuse> {
-    measure_with(qw, qh, inside, quad, false)
+    measure_with(
+        qw,
+        qh,
+        inside,
+        |x, y| {
+            let (v, p) = quad(x, y);
+            (v, u8::from(p))
+        },
+        false,
+        1,
+    )
 }
 
-/// [`measure`], and the body ([`Diffuse::body`]) when `body`.
+/// [`measure`], and the body ([`Diffuse::body`]) when `body`. `quad` gives
+/// each quad's pinned bits ([`Pins::bits`]) over `levels` ceilings: pinned is
+/// judged at the first at or over which at most [`PIN_SHARE_LIMIT`] of the
+/// subject's quads lie, else the last.
 pub(crate) fn measure_with(
     qw: usize,
     qh: usize,
     inside: &[bool],
-    quad: impl Fn(usize, usize) -> ([f32; 3], bool) + Sync,
+    quad: impl Fn(usize, usize) -> ([f32; 3], u8) + Sync,
     body: bool,
+    levels: usize,
 ) -> Option<Diffuse> {
     assert_eq!(inside.len(), qw * qh);
     let quads = inside.iter().filter(|v| **v).count();
@@ -677,11 +806,11 @@ pub(crate) fn measure_with(
     // Brightest colour and luminance of every subject quad (NaN outside),
     // and the pinned quads anywhere within reach of the subject.
     let near: Vec<bool> = dilate(inside, qw, qh, PIN_REACH);
-    let ((bright, lum), pinned): ((Vec<f32>, Vec<f32>), Vec<bool>) = (0..qw * qh)
+    let ((bright, lum), pin_bits): ((Vec<f32>, Vec<f32>), Vec<u8>) = (0..qw * qh)
         .into_par_iter()
         .map(|i| {
             if !near[i] {
-                return ((f32::NAN, f32::NAN), false);
+                return ((f32::NAN, f32::NAN), 0);
             }
             let (v, pin) = quad(i % qw, i / qw);
             if !inside[i] {
@@ -696,7 +825,19 @@ pub(crate) fn measure_with(
             )
         })
         .unzip();
-    let pinned = dilate(&pinned, qw, qh, PIN_REACH);
+    let clipped: Vec<usize> = (0..levels.max(1))
+        .map(|j| {
+            (0..qw * qh)
+                .filter(|&i| inside[i] && pin_bits[i] >> j & 1 == 1)
+                .count()
+        })
+        .collect();
+    let pin_level = clipped
+        .iter()
+        .position(|&n| n as f64 <= PIN_SHARE_LIMIT * quads as f64)
+        .unwrap_or(clipped.len() - 1);
+    let at: Vec<bool> = pin_bits.iter().map(|b| b >> pin_level & 1 == 1).collect();
+    let pinned = dilate(&at, qw, qh, PIN_REACH);
     // Each block's diffuse level.
     let (bw, bh) = (qw.div_ceil(BLOCK), qh.div_ceil(BLOCK));
     let level: Vec<f32> = (0..bw * bh)
@@ -766,6 +907,8 @@ pub(crate) fn measure_with(
         share: quads as f64 / (qw * qh) as f64,
         highlights,
         pinned: pinned_count,
+        pin_level,
+        clipped,
         top,
         median_luminance,
         body,
@@ -795,19 +938,20 @@ fn raster(s: &Subject, qw: usize, qh: usize) -> Vec<bool> {
 /// `tone` with white on the subject's diffuse level and the shoulder, when
 /// this render has a subject; else `tone` unchanged. `quad(x, y)` is the
 /// developed linear triple of quad `(x, y)` of the `qw x qh` grid the tone
-/// was measured on, and whether it is pinned ([`near_pin`]).
+/// was measured on, and its pinned bits over `pins` ([`Pins::bits`]).
 pub(crate) fn place(
     tone: Tone,
     qw: usize,
     qh: usize,
-    quad: impl Fn(usize, usize) -> ([f32; 3], bool) + Sync,
+    pins: &Pins,
+    quad: impl Fn(usize, usize) -> ([f32; 3], u8) + Sync,
 ) -> Tone {
     let Some(subject) = SUBJECT.with(|s| s.borrow().clone()) else {
         return tone;
     };
     let inside = raster(&subject, qw, qh);
     let wants_body = subject.body != BodyMode::Off;
-    let Some(d) = measure_with(qw, qh, &inside, &quad, wants_body) else {
+    let Some(d) = measure_with(qw, qh, &inside, &quad, wants_body, pins.levels()) else {
         eprintln!(
             "tone subject    : too few subject samples inside the outline from {}; white from the frame's 99.9th percentile",
             subject.source
@@ -816,6 +960,22 @@ pub(crate) fn place(
     };
     let placed = placed_tone(tone, d.top);
     let at = |t: &Tone, l: f32| (l - t.black) / (t.white - t.black);
+    if pins.levels() > 1 {
+        let share = |n: &usize| format!("{:.3} %", 100.0 * *n as f64 / d.quads as f64);
+        eprintln!(
+            "tone subject    : the subject's quads at {PIN_NEAR} of the fused data's ceilings \
+             (x{}): {}; pinned judged at x{:.2}, the first at which at most {:.1} % lie \
+             ({PIN_ENV}=base keeps the base's)",
+            pins.steps
+                .iter()
+                .map(|k| format!("{k:.2}"))
+                .collect::<Vec<_>>()
+                .join(", x"),
+            d.clipped.iter().map(share).collect::<Vec<_>>().join(", "),
+            pins.step(d.pin_level),
+            100.0 * PIN_SHARE_LIMIT,
+        );
+    }
     eprintln!(
         "tone subject    : subject {:.1} % of the frame ({} quads, from {}); {:.3} % of it set aside as \
          highlights ({:.3} % pinned: a colour at {PIN_NEAR} of saturation or within {PIN_REACH} quads \
@@ -1293,6 +1453,91 @@ mod tests {
         );
     }
 
+    /// Fix round 2 (E1): the same scene under a base four times longer that
+    /// pins over half the body, fused from a 4x and a 64x rung, sets the
+    /// same diffuse top (in scene terms) as under the shorter base with a
+    /// 16x rung: the pinned test steps to the rung that holds the body.
+    /// Control: judged at the longer base's ceiling alone (before the fix),
+    /// the top falls (white moves up, the picture renders brighter).
+    #[test]
+    fn a_base_that_clips_the_body_is_judged_at_the_next_ceiling() {
+        let (qw, qh) = (400usize, 300usize);
+        let inside: Vec<bool> = (0..qw * qh)
+            .map(|i| {
+                let (x, y) = ((i % qw) as f64, (i / qw) as f64);
+                ((x - 200.0) / 150.0).powi(2) + ((y - 150.0) / 110.0).powi(2) < 1.0
+            })
+            .collect();
+        // Scene radiance in the short base's units (its pin at 1): a body
+        // rising from 0.05 to 0.62 left to right with a fine texture, and
+        // sparse glints at 6.
+        let scene = |x: usize, y: usize| -> [f32; 3] {
+            if (x * 7 + y * 13).is_multiple_of(997) {
+                return [6.0, 5.0, 4.0];
+            }
+            let t = 0.05
+                + 0.55 * (x as f32 / qw as f32)
+                + 0.02 * (((x * 31 + y * 17) % 100) as f32 / 100.0);
+            [t * 0.8, t, t * 0.6]
+        };
+        let ceiling = [1.0f32; 3];
+        let run = |gain: f32, pins: &Pins| {
+            measure_with(
+                qw,
+                qh,
+                &inside,
+                |x, y| {
+                    let v = scene(x, y).map(|c| c * gain);
+                    (v, pins.bits(v))
+                },
+                false,
+                pins.levels(),
+            )
+            .unwrap()
+        };
+        let a = run(1.0, &Pins::with(ceiling, &[1.0, 16.0]));
+        let b = run(4.0, &Pins::with(ceiling, &[1.0, 4.0, 64.0]));
+        let b_base = run(4.0, &Pins::with(ceiling, &[1.0]));
+        assert_eq!(a.pin_level, 0);
+        assert!(a.clipped[0] > 0 && a.clipped[0] * 50 < a.quads, "{a:?}");
+        assert!(a.pinned > a.clipped[0] && a.highlights >= a.pinned, "{a:?}");
+        assert!(b.clipped[0] as f64 > 0.4 * b.quads as f64, "{b:?}");
+        assert_eq!(b.pin_level, 1, "{b:?}");
+        assert_eq!((b.pinned, b.highlights), (a.pinned, a.highlights));
+        assert_eq!(b.top, 4.0 * a.top, "{} {}", b.top, a.top);
+        // Before the fix: over half the body set aside, a lower top.
+        assert_eq!(b_base.pin_level, 0);
+        assert!(
+            b_base.clipped[0] == b.clipped[0] && b_base.top < 0.5 * b.top,
+            "{b_base:?}"
+        );
+        // A base that pins under the limit stays the judge, bit for bit.
+        let a1 = run(1.0, &Pins::with(ceiling, &[1.0]));
+        assert_eq!(
+            a1,
+            Diffuse {
+                clipped: vec![a.clipped[0]],
+                ..a
+            }
+        );
+    }
+
+    /// The pinned bits step with the ceilings and stop at the first unpinned.
+    #[test]
+    fn the_pinned_bits_count_the_ceilings_a_triple_reaches() {
+        let pins = Pins::with([1.0, 2.0, f32::INFINITY], &[1.0, 4.0, 64.0]);
+        assert_eq!(pins.bits([0.94, 1.0, 1e9]), 0);
+        assert_eq!(pins.bits([0.95, 0.0, 0.0]), 0b001);
+        assert_eq!(pins.bits([0.0, 1.95, 0.0]), 0b001);
+        assert_eq!(pins.bits([3.85, 0.0, 0.0]), 0b011);
+        assert_eq!(pins.bits([61.0, 0.0, 0.0]), 0b111);
+        let none = Pins {
+            ceiling: None,
+            steps: vec![1.0],
+        };
+        assert_eq!(none.bits([1e9; 3]), 0);
+    }
+
     /// The switch's values; the body is measured only when asked, and is the
     /// kept samples' median (glints set aside).
     #[test]
@@ -1315,7 +1560,18 @@ mod tests {
         };
         let off = measure(qw, qh, &inside, quad).unwrap();
         assert_eq!(off.body, None);
-        let on = measure_with(qw, qh, &inside, quad, true).unwrap();
+        let on = measure_with(
+            qw,
+            qh,
+            &inside,
+            |x, y| {
+                let (v, p) = quad(x, y);
+                (v, u8::from(p))
+            },
+            true,
+            1,
+        )
+        .unwrap();
         assert_eq!(
             Diffuse {
                 body: None,

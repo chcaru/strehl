@@ -1617,6 +1617,17 @@ fn developed_quad(d: &[f32], width: usize, dev: &Develop) -> ([f32; 3], bool) {
     developed_triple([d[0], 0.5 * (d[1] + d[width]), d[width + 1]], dev)
 }
 
+/// A camera triple developed through the matrix, and its pinned bits over
+/// `pins` ([`tone_subject::Pins::bits`]).
+#[inline]
+fn developed_pins(v: [f32; 3], dev: &Develop, pins: &tone_subject::Pins) -> ([f32; 3], u8) {
+    let bits = pins.bits(v);
+    match &dev.matrix {
+        Some(r) => (r.develop(v), bits),
+        None => (v, bits),
+    }
+}
+
 /// A camera triple developed through the matrix, and whether it is pinned.
 #[inline]
 fn developed_triple(v: [f32; 3], dev: &Develop) -> ([f32; 3], bool) {
@@ -1914,12 +1925,19 @@ pub(crate) fn write_demosaiced_with_master_coverage(
         anyhow::ensure!(width.is_multiple_of(2) && height.is_multiple_of(2) && mask.len()==width/2*(height/2)
             && mask.iter().any(|&v|v),"invalid union tone support");
     }
+    let pins = tone_subject::Pins::new(dev.matrix.as_ref())?;
     let dev = &resolve_tone(dev, || match coverage {
-        Some(mask)=>session_alpha_output::tone_from_supported_mosaic(&m,dev,mask),
-        None=>tone_subject::place(tone_from_mosaic(&m,dev), width / 2, height / 2, |qx, qy| {
-            let i = 2 * qy * width + 2 * qx;
-            developed_quad(&m.data[i..], width, dev)
-        }),
+        Some(mask) => session_alpha_output::tone_from_supported_mosaic(&m, dev, mask),
+        None => tone_subject::place(
+            tone_from_mosaic(&m, dev),
+            width / 2,
+            height / 2,
+            &pins,
+            |qx, qy| {
+                let d = &m.data[2 * qy * width + 2 * qx..];
+                developed_pins([d[0], 0.5 * (d[1] + d[width]), d[width + 1]], dev, &pins)
+            },
+        ),
     });
     let dev = &with_gamut_knee_mosaic(dev, &m)?;
     if let Some(master) = linear_master {
@@ -2007,6 +2025,7 @@ pub(crate) fn write_rgb_full(
     assert_eq!(rgb_lin.len(), width * height * 3);
     let (px, _) = rgb_lin.as_chunks::<3>();
     let at = |i: usize| measured.map_or(px[i], |f| f(i));
+    let pins = tone_subject::Pins::new(dev.matrix.as_ref())?;
     let dev = &resolve_tone(dev, || {
         let mut lum = Vec::with_capacity((width / TONE_STRIDE + 1) * (height / TONE_STRIDE + 1));
         let mut y = 0;
@@ -2030,15 +2049,17 @@ pub(crate) fn write_rgb_full(
             Tone::from_luminance(&mut lum),
             width / 2,
             height / 2,
+            &pins,
             |qx, qy| {
                 let i = 2 * qy * width + 2 * qx;
-                developed_triple(
+                developed_pins(
                     [
                         at(i)[0],
                         0.5 * (at(i + 1)[1] + at(i + width)[1]),
                         at(i + width + 1)[2],
                     ],
                     dev,
+                    &pins,
                 )
             },
         )

@@ -210,6 +210,17 @@ const HALVES_LIMIT: f64 = 0.01;
 /// and gate only a commanded ratio the cells could not measure.
 const HANDOVER_LIMIT: f64 = 0.03;
 const MIN_HANDOVER: usize = 400;
+
+/// Whether [`HANDOVER_LIMIT`] gates a pair with `cells` ratio cells (0: the
+/// commanded ratio), `sites` hand-over sites and a companion `borrowed` from
+/// the next plane: enough sites, and a companion of its own plane or a ratio
+/// the cells could not measure. Otherwise the hand-over is only reported
+/// (fix round 2 of 2026-12-09: M1's four planes outside 1 +- 0.03, at 0.943
+/// to 1.041, had 57 to 175 sites, three of them borrowed; the render's line
+/// said none of this).
+fn handover_gated(cells: usize, sites: usize, borrowed: bool) -> bool {
+    sites >= MIN_HANDOVER && (cells == 0 || !borrowed)
+}
 /// Cells this far inside the active area (the companion must cover them).
 const RATIO_MARGIN: usize = 128;
 /// The companion moved against its base group by more than this, in
@@ -2282,10 +2293,9 @@ fn fit_pair(
         let q = |p| f64::from(percentile(&samples, p));
         (q(0.5), 0.7413 * (q(0.75) - q(0.25)), samples.len())
     });
-    let gates = cells == 0 || !borrowed;
     let confirmed = match handover {
         Some((m, _, n)) if n >= MIN_HANDOVER => {
-            if gates && !((m - 1.0).abs() <= HANDOVER_LIMIT) {
+            if handover_gated(cells, n, borrowed) && !((m - 1.0).abs() <= HANDOVER_LIMIT) {
                 return Err(format!(
                     "the {n} hand-over sites read {m:.4} after the {} ratio {k:.3} (limit 1 \
                      +- {HANDOVER_LIMIT})",
@@ -2840,9 +2850,18 @@ struct Record {
     companion_weight: Option<f32>,
     /// Planned for a consumer of a few bands (counts cover only those).
     partial: bool,
+    /// The companion is the next plane's ([`handover_gated`]).
+    borrowed: bool,
 }
 
 impl Record {
+    /// The hand-over median, and whether [`HANDOVER_LIMIT`] gated it.
+    fn handover(&self) -> Option<(f64, bool)> {
+        let f = self.fit.as_ref()?;
+        let (m, _, n) = f.handover?;
+        Some((m, handover_gated(f.cells, n, self.borrowed)))
+    }
+
     /// The exposure ratio a reader means: base over the companion's own
     /// exposure (its longest rung), as the shutter codes and raw medians
     /// read. `k` without a ladder; with one, `k` over the ladder's storage
@@ -3574,6 +3593,7 @@ fn prepare(
         companion_weight: l.rebuilt_weight,
         ladder: l.ladder.clone(),
         partial,
+        borrowed: r.companion_plane != r.plane,
         ..Default::default()
     };
     drop(guard);
@@ -4330,6 +4350,7 @@ fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
             "ratio_cells": f.map(|f| f.cells),
             "ratio_halves_split": f.and_then(|f| f.split),
             "handover_median_spread_sites": f.and_then(|f| f.handover).map(|h| [h.0, h.1, h.2 as f64]),
+            "handover_gated": record.handover().map(|h| h.1),
             "shift_px": record.shift,
             "patched_sites": record.sites,
             "weight_one_sites": record.replaced,
@@ -4495,8 +4516,9 @@ fn summary_of(s: &Stats) -> Option<String> {
     let hand: Vec<f64> = s
         .fused
         .values()
-        .filter_map(|r| r.fit.as_ref()?.handover.map(|h| h.0))
+        .filter_map(|r| r.handover().map(|h| h.0))
         .collect();
+    let handover_note = handover_note(s);
     // The plan journal's use so far this run ([`plan_journal::ENV`]).
     let plan_note = order()
         .lock()
@@ -4531,7 +4553,7 @@ fn summary_of(s: &Stats) -> Option<String> {
             let mut h = hand.clone();
             h.sort_by(f64::total_cmp);
             format!(
-                "median {:.4} (planes {:.4}-{:.4})",
+                "median {:.4} (planes {:.4}-{:.4}{handover_note})",
                 h[h.len() / 2],
                 h[0],
                 h[h.len() - 1]
@@ -4547,6 +4569,54 @@ fn summary_of(s: &Stats) -> Option<String> {
             String::new()
         }
     ))
+}
+
+/// Which planes' hand-overs [`HANDOVER_LIMIT`] gated, and why the others
+/// were only reported, for the summary: empty when every plane was gated.
+fn handover_note(s: &Stats) -> String {
+    let (mut gated, mut few, mut borrowed, mut outside) = (0usize, 0usize, 0usize, Vec::new());
+    for (plane, r) in &s.fused {
+        let Some((m, g)) = r.handover() else {
+            continue;
+        };
+        if g {
+            gated += 1;
+            continue;
+        }
+        let sites = r.fit.as_ref().and_then(|f| f.handover).map_or(0, |h| h.2);
+        if sites < MIN_HANDOVER {
+            few += 1;
+        } else {
+            borrowed += 1;
+        }
+        if !((m - 1.0).abs() <= HANDOVER_LIMIT) {
+            outside.push((*plane, m, sites, r.borrowed));
+        }
+    }
+    if few + borrowed == 0 {
+        return String::new();
+    }
+    outside.sort_by_key(|o| o.0);
+    format!(
+        "; gated by 1 +- {HANDOVER_LIMIT} on {gated}, only reported on {}: {few} with fewer \
+         than {MIN_HANDOVER} sites, {borrowed} borrowed with a measured ratio{}",
+        few + borrowed,
+        if outside.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "; outside the limit, not gated: {}",
+                outside
+                    .iter()
+                    .map(|(p, m, n, b)| format!(
+                        "plane {p} {m:.3} ({n} sites{})",
+                        if *b { ", borrowed" } else { "" }
+                    ))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        }
+    )
 }
 
 /// The writer's headroom: the fused data's ceiling over the base exposure's,
@@ -4593,6 +4663,67 @@ pub(crate) fn ceiling_factor() -> Option<f32> {
         );
     }
     (!guarded).then_some(k)
+}
+
+/// The fused data's ceilings over the base exposure's full scale, one per
+/// exposure the fusion stacked, ascending: 1 (the base), then where each
+/// rung pins (the companion's own exposure, then each shorter ladder rung),
+/// the last the fused data's ceiling ([`ceiling_factor`] without its note).
+/// Each step is the smallest over the frames that replaced sites. Only the
+/// base (`[1.0]`) when nothing was fused or a plane was left on the base
+/// exposure alone: its pinned samples sit at the base pin, so no higher
+/// ceiling describes the whole picture.
+///
+/// Fix round 2 (2026-12-09, highlights lane): what tone's and the optical
+/// restoration's clipping tests read, so a base that clips part of the body
+/// is not taken for clipped where a shorter exposure measured it (E1).
+pub(crate) fn fused_ceilings() -> Vec<f32> {
+    ceilings_of(&stats().lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn ceilings_of(s: &Stats) -> Vec<f32> {
+    let mut steps = vec![1.0f32];
+    if !s.refused.is_empty() {
+        return steps;
+    }
+    let chains: Vec<Vec<f64>> = s
+        .fused
+        .values()
+        .filter(|r| r.sites > 0)
+        .map(|r| {
+            let mut chain = vec![r.ratio()];
+            if let Some(o) = &r.ladder {
+                for q in &o.ratios {
+                    chain.push(chain[chain.len() - 1] * q);
+                }
+            }
+            // The last is the record's own ceiling (a ladder's from its
+            // stored top), the writer's.
+            let n = chain.len();
+            chain[n - 1] = r.ceiling;
+            chain
+        })
+        .collect();
+    let Some(top) = chains
+        .iter()
+        .map(|c| c[c.len() - 1])
+        .reduce(f64::min)
+        .filter(|k| k.is_finite() && *k > 1.0)
+    else {
+        return steps;
+    };
+    let depth = chains.iter().map(Vec::len).max().unwrap_or(0);
+    for j in 0..depth {
+        let k = chains
+            .iter()
+            .filter_map(|c| c.get(j).copied())
+            .reduce(f64::min)
+            .map_or(top, |k| k.min(top));
+        if k.is_finite() && k > f64::from(steps[steps.len() - 1]) {
+            steps.push(k as f32);
+        }
+    }
+    steps
 }
 
 /// `STREHL_HIGHLIGHT_CEILING`: `image` (default) raises the develop ceiling
@@ -5334,6 +5465,104 @@ mod tests {
     }
 
     /// Kept fits, shifts and notes come back exactly.
+    fn fit_with(cells: usize, handover: Option<(f64, f64, usize)>) -> PairFit {
+        PairFit {
+            k: 10.0,
+            start: 10.0,
+            commanded: true,
+            correction_ev: 0.0,
+            cells,
+            split: Some(0.001),
+            handover,
+        }
+    }
+
+    /// Fix round 2 (M1): the gate tests the hand-over median only with at
+    /// least 400 sites and a companion of its own plane (or a commanded
+    /// ratio); M1's planes outside 1 +- 0.03 had 57 to 175 sites, three
+    /// borrowed. The summary now says which planes were gated and names
+    /// those outside the limit it did not gate.
+    #[test]
+    fn the_summary_says_which_hand_overs_were_gated() {
+        assert!(handover_gated(20_000, 400, false));
+        assert!(!handover_gated(20_000, 399, false));
+        assert!(!handover_gated(20_000, 5000, true));
+        assert!(handover_gated(0, 5000, true));
+        let mut s = Stats::default();
+        let record = |cells, h, borrowed| Record {
+            k: 10.0,
+            ceiling: 10.0,
+            fit: Some(fit_with(cells, h)),
+            sites: 100,
+            borrowed,
+            ..Default::default()
+        };
+        s.fused
+            .insert(9, record(24_593, Some((0.991, 0.02, 65)), false));
+        s.fused
+            .insert(10, record(25_412, Some((0.944, 0.05, 112)), true));
+        s.fused
+            .insert(11, record(25_872, Some((0.996, 0.07, 900)), false));
+        s.fused
+            .insert(12, record(25_849, Some((1.050, 0.04, 2000)), true));
+        let line = summary_of(&s).unwrap();
+        assert!(
+            line.contains(
+                "gated by 1 +- 0.03 on 1, only reported on 3: 2 with fewer than 400 sites, 1 \
+                 borrowed with a measured ratio; outside the limit, not gated: plane 10 0.944 \
+                 (112 sites, borrowed), plane 12 1.050 (2000 sites, borrowed)"
+            ),
+            "{line}"
+        );
+        // Every plane gated: the line as before.
+        let mut all = Stats::default();
+        all.fused
+            .insert(11, record(25_872, Some((0.996, 0.07, 900)), false));
+        let line = summary_of(&all).unwrap();
+        assert!(
+            line.contains("hand-over median 0.9960 (planes 0.9960-0.9960);"),
+            "{line}"
+        );
+    }
+
+    /// Fix round 2 (E1): the fused data's ceilings, base first, each the
+    /// smallest over the frames that replaced sites; only the base when a
+    /// plane was left on the base exposure alone or nothing was replaced.
+    #[test]
+    fn the_fused_ceilings_step_through_the_ladder() {
+        let ladder = |ratio: f64, rungs: &[f64], sites| {
+            let top: f64 = rungs.iter().product();
+            Record {
+                k: ratio,
+                ceiling: ratio * top,
+                sites,
+                ladder: (!rungs.is_empty()).then(|| LadderOutcome {
+                    rungs: rungs.len() + 1,
+                    scale: 1.0,
+                    top,
+                    ratios: rungs.to_vec(),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }
+        };
+        let mut s = Stats::default();
+        assert_eq!(ceilings_of(&s), vec![1.0]);
+        s.fused.insert(1, ladder(4.004, &[16.06], 10));
+        s.fused.insert(2, ladder(4.039, &[15.958], 10));
+        s.fused.insert(3, ladder(3.0, &[], 0));
+        let c = ceilings_of(&s);
+        assert_eq!(c.len(), 3, "{c:?}");
+        assert_eq!(c[0], 1.0);
+        assert!((c[1] - 4.004).abs() < 1e-6, "{c:?}");
+        assert!((f64::from(c[2]) - (4.004f64 * 16.06).min(4.039 * 15.958)).abs() < 1e-3);
+        // A plane whose ladder stopped at its first rung bounds the last.
+        s.fused.insert(4, ladder(4.01, &[], 10));
+        assert_eq!(ceilings_of(&s), vec![1.0, 4.004f32, 4.01]);
+        s.refused.insert(5, "its exposure ratio was refused".into());
+        assert_eq!(ceilings_of(&s), vec![1.0]);
+    }
+
     #[test]
     fn plan_values_round_trip_exactly() {
         let fit = PairFit {
