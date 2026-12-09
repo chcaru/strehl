@@ -907,10 +907,10 @@ Owner, 2026-12-09: "work through fixes to the issues you found, as you proposed.
 
 | Identifier | Question and scope | Owned paths | Owner and state |
 | --- | --- | --- | --- |
-| fix-review-2026-12-09 | Independent review of the audit budget (phase 1) and of each candidate default (phase 2). | experiments/fixes-2026-12-09/review.md, experiments/fixes-2026-12-09/review/ | review agent; ACTIVE |
+| fix-review-2026-12-09 | Independent review of the audit budget (phase 1) and of each candidate default (phase 2). | experiments/fixes-2026-12-09/review.md, experiments/fixes-2026-12-09/review/ | review agent; DONE (ec5fd6c38, 9a4199b03 restore, 835bcdeba phase 2) |
 | fix-finish-2026-12-09 | Ground pure black without a key, dither in 8-bit views and exports, HDR gamut blend, Lanczos 3 rims. | experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/finish/ | finish agent; ACTIVE |
-| fix-placement-2026-12-09 | Local correction of adjacent-plane placement residuals before the fold; fold loss, seams, scarab re-measured. | experiments/fixes-2026-12-09/placement.md, experiments/fixes-2026-12-09/placement/ | placement agent; ACTIVE |
-| fix-gather-2026-12-09 | A sharper gather kernel for four-shot assembly than Catmull-Rom. | experiments/fixes-2026-12-09/gather.md, experiments/fixes-2026-12-09/gather/ | gather agent; ACTIVE |
+| fix-placement-2026-12-09 | Local correction of adjacent-plane placement residuals before the fold; fold loss, seams, scarab re-measured. | experiments/fixes-2026-12-09/placement.md, experiments/fixes-2026-12-09/placement/ | placement agent; STOPPED under the stop rule (2ed3f944c; code on branch fix/placement 11e539bf6, not merged) |
+| fix-gather-2026-12-09 | A sharper gather kernel for four-shot assembly than Catmull-Rom. | experiments/fixes-2026-12-09/gather.md, experiments/fixes-2026-12-09/gather/ | gather agent; STOPPED, no candidate (1dbc7cb27, 489a0f077; code on branch fix/gather-kernel b1c64f3db, not merged) |
 | fix-edges-2026-12-09 | Restoration at depth edges and restoration noise budget. | experiments/fixes-2026-12-09/edges.md, experiments/fixes-2026-12-09/edges/ | edges agent; ACTIVE |
 | fix-exposure-2026-12-09 | Base exposure for the body with highlight tiers for glints: how it is chosen today, what it gains and risks. | experiments/fixes-2026-12-09/exposure.md, experiments/fixes-2026-12-09/exposure/ | exposure agent; ACTIVE |
 | fix-rig-2026-12-09 | Rig night: warm-up idle law, R1 aperture sweeps on the matte target at closest focus, M1 stack, R2/R3 exposure-time series. | experiments/fixes-2026-12-09/rig.md, experiments/fixes-2026-12-09/rig/ | rig agent; ACTIVE |
