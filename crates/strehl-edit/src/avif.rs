@@ -42,6 +42,21 @@ pub(crate) fn pq_decode(code: f32) -> f32 {
     10_000.0 * (num / den).powf(16384.0 / 2610.0)
 }
 
+/// Light in nits in `space`'s primaries brought inside `0..=peak` by the
+/// smallest blend toward the grey of the same luminance (the SDR view's
+/// [`crate::gamut::gamut_map`], scaled to the peak): hue and luminance are
+/// kept where a per-channel clamp of a negative channel turns the hue
+/// (`STREHL_HDR_GAMUT=blend`, fix-finish-2026-12-09; the audit of
+/// 2026-12-08 found 0.6 to 11 % of visible samples clamped, p95 hue shift
+/// 8 to 11 degrees). In range it is the identity.
+#[inline]
+pub(crate) fn hdr_gamut(lin: [f32; 3], peak: f32, space: OutputColorSpace) -> [f32; 3] {
+    if lin.iter().all(|v| (0.0..=peak).contains(v)) {
+        return lin;
+    }
+    crate::gamut::gamut_map(lin.map(|v| v / peak), space).map(|v| v * peak)
+}
+
 /// Encodes 10-bit 4:4:4 PQ BT.2020 using built-in rav1e. No external executable.
 /// Both AV1 sequence header and AVIF nclx carry the same colorimetry.
 pub fn export_hdr_avif(
@@ -166,6 +181,7 @@ pub(crate) fn export_avif_job(
     let (kr, kb) = settings.color_space.ycbcr_coefficients();
     let (w, h) = (width as usize, height as usize);
     let linear_sdr = !settings.hdr && staged.as_ref().is_some_and(|(b, _)| b.linear);
+    let blend = crate::finish_switches::hdr_gamut_blend();
     let mut band = vec![0.0f32; w * 3 * BAND_ROWS.min(h)];
     for top in (0..h).step_by(BAND_ROWS) {
         check_cancel(cancel)?;
@@ -200,7 +216,11 @@ pub(crate) fn export_avif_job(
                         .iter()
                         .filter(|&&v| v < 0.0 || v > recipe.hdr.peak_nits)
                         .count() as u64;
-                    let light = lin.map(|v| v.clamp(0.0, recipe.hdr.peak_nits));
+                    let light = if blend {
+                        hdr_gamut(lin, recipe.hdr.peak_nits, settings.color_space)
+                    } else {
+                        lin.map(|v| v.clamp(0.0, recipe.hdr.peak_nits))
+                    };
                     max_light = max_light.max(light.into_iter().fold(0.0, f32::max));
                     sum_light += f64::from(settings.color_space.luminance(light));
                     light.map(pq_encode)
@@ -308,5 +328,38 @@ mod tests {
         // A 60 MP four-shot master: 230, which rav1e rounds up to 16 x 16.
         assert_eq!(avif_tiles(9504, 6336), 230);
         assert_eq!(avif_tiles(16384, 16384), 256);
+    }
+
+    /// fix-finish-2026-12-09: an out-of-gamut Rec.2020 sample (blue under
+    /// zero, as vibrance leaves a saturated green) keeps its luminance and
+    /// the ratio of its in-range channels' distances from grey; the clamp
+    /// it replaces raised the luminance and turned the hue. In range and at
+    /// exactly zero it is the identity.
+    #[test]
+    fn the_hdr_gamut_blend_keeps_luminance_and_hue_direction() {
+        use super::hdr_gamut;
+        use crate::OutputColorSpace::Rec2020;
+        let peak = 1000.0;
+        let v = [120.0f32, 300.0, -40.0];
+        let y = Rec2020.luminance(v);
+        let b = hdr_gamut(v, peak, Rec2020);
+        assert!(b.iter().all(|c| (0.0..=peak).contains(c)), "{b:?}");
+        assert!(
+            b[2].abs() < 1e-3,
+            "the negative channel lands on zero: {b:?}"
+        );
+        assert!((Rec2020.luminance(b) - y).abs() < 1e-3 * y);
+        // Along the line to grey: (c - y) shrinks by one factor.
+        let k0 = (b[0] - y) / (v[0] - y);
+        let k1 = (b[1] - y) / (v[1] - y);
+        assert!((k0 - k1).abs() < 1e-4, "{k0} {k1}");
+        let clamped = v.map(|c| c.clamp(0.0, peak));
+        assert!(Rec2020.luminance(clamped) > y + 1.0);
+        for v in [[0.0f32; 3], [10.0, 20.0, 30.0], [1000.0, 0.0, 500.0]] {
+            assert_eq!(hdr_gamut(v, peak, Rec2020), v);
+        }
+        // Over the peak: blended toward grey, kept under it.
+        let hot = hdr_gamut([1500.0, 400.0, 300.0], peak, Rec2020);
+        assert!(hot.iter().all(|c| (0.0..=peak).contains(c)), "{hot:?}");
     }
 }

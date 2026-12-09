@@ -506,9 +506,15 @@ fn save_sdr(path: &Path, job: &Job<'_>) -> Result<(Option<StageReport>, Vec<Stri
                     written.push("xmp".to_owned());
                 }
                 ExportFormat::Jpeg => {
+                    // Dithered when STREHL_DITHER=tpdf (fix-finish-2026-12-09).
+                    let dither = crate::finish_switches::dither_on();
                     let bytes: Vec<u8> = pixels
                         .iter()
-                        .map(|&v| ((u32::from(v) + 128) / 257) as u8)
+                        .enumerate()
+                        .map(|(i, &v)| {
+                            let p = (i / 3) as u32;
+                            crate::dither::code8_from16(v, p % width, p / width, dither)
+                        })
                         .collect();
                     let mut inserter = metadata::JpegSegmentInserter::new(
                         &mut buffered,

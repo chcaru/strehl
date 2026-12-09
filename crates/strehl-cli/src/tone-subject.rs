@@ -301,6 +301,34 @@ pub(crate) fn measure_ground_region(
     if medians.len() < 64 {
         return Err("too few measurable blocks".into());
     }
+    if strehl_edit::finish_switches::ground_region_robust() {
+        // fix-finish-2026-12-09: a floor over an under-black rim and a
+        // ground in pockets (strehl_edit::robust_region).
+        let (region, share) =
+            strehl_edit::robust_region(&stats, bw, bh, GROUND_DARK, GROUND_FLAT, GROUND_MIN_SHARE)?;
+        let mut v: Vec<f32> = (0..bw * bh)
+            .into_par_iter()
+            .filter(|&b| region[b])
+            .flat_map_iter(|b| {
+                let (bx, by) = (b % bw, b / bw);
+                let lum = &lum;
+                (by * GROUND_BLOCK..(by + 1) * GROUND_BLOCK).flat_map(move |y| {
+                    (bx * GROUND_BLOCK..(bx + 1) * GROUND_BLOCK).map(move |x| lum(x, y))
+                })
+            })
+            .filter(|l| l.is_finite())
+            .collect();
+        let level = percentile(&mut v, GROUND_PCT);
+        let median = percentile(&mut v, 50.0);
+        return Ok((
+            Ground {
+                level,
+                median,
+                share,
+            },
+            region,
+        ));
+    }
     let floor = percentile(&mut medians, 5.0);
     if floor <= 0.0 {
         return Err(format!(

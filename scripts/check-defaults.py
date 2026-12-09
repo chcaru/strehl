@@ -1859,6 +1859,77 @@ REGISTRY: dict[str, Declared] = {
             f'default already paid. Record: experiments/specular-subject-impl-2026-12-04/README.md (section Performance)'
         ),
     ),
+    "STREHL_GROUND_REGION": Declared(
+        kind='control',
+        default='off (the first ground-region rule)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs ground_region_robust(): unset, empty or '
+            '`off` -> false; `robust` or `on` -> true; anything else is reported and '
+            'read as off. Read in ground-key.rs ground_region/measure_ground_key (the '
+            'desktop seed) and in strehl-cli tone-subject.rs measure_ground_region and '
+            'tone-ground.rs Key::measure (the engine photograph). Off: byte-identical '
+            'photographs (byte-freeze 5/5) and the same seeds.'
+        ),
+        note=(
+            'fix-finish-2026-12-09 CANDIDATE DEFAULT (requirement: the ground renders pure '
+            'black). Robust: floor scan p5..p25 past an under-black rim, union of ground '
+            'pockets, largest >= 4 %, share >= 5 %. Seeds the key on the butterfly, striped '
+            'scarab and life-size weevil where the first rule failed; ground at exactly 0 '
+            'desktop 82/87/23 % -> 98/99/100 %, photograph 36/29/17 % -> 99/100/100 %, '
+            'near-edge b0 kept >= 99.3 %. Off on main until the review lane phase-2 '
+            f'check; the root flips it (then kind quality). Record: experiments/fixes-2026-12-09/finish.md'
+        ),
+    ),
+    "STREHL_DITHER": Declared(
+        kind='control',
+        default='off (8-bit codes rounded, no dither)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs dither_on(): `tpdf` or `on` -> true, else off. '
+            'Read by display-region.rs render_display_region_mode (the desktop view), '
+            'image.rs render_region_sdr8, export.rs JPEG and export-preview.rs; dither.rs '
+            'code8 is `(v * 255 + 0.5) as u8` (and `(v + 128) / 257`) when off.'
+        ),
+        note=(
+            'fix-finish-2026-12-09 CANDIDATE DEFAULT (defect: 8-bit banding). Deterministic '
+            'monochrome TPDF of one code, amplitude zero under half a code and over 254.5 so '
+            'black and white are kept. Treads >= 8 px in smooth areas 17-40 % -> 2-6 % on five '
+            f'subjects. Root flips after phase 2 and smoothness. Record: experiments/fixes-2026-12-09/finish.md'
+        ),
+    ),
+    "STREHL_HDR_GAMUT": Declared(
+        kind='control',
+        default='off (each channel clamped to 0..peak)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs hdr_gamut_blend(): `blend` or `on` -> true, '
+            'else off. avif.rs export_avif_job: hdr_gamut (gamut_map in the output '
+            'space, scaled to the peak) before the PQ encode instead of the clamp.'
+        ),
+        note=(
+            f'fix-finish-2026-12-09 CANDIDATE DEFAULT. Hue-keeping blend of HDR export light '
+            f'outside 0..peak. Record: experiments/fixes-2026-12-09/finish.md'
+        ),
+    ),
+    "STREHL_LANCZOS_CLAMP": Declared(
+        kind='control',
+        default='off (Lanczos 3 unclamped; Mitchell is the default filter either way)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs lanczos_clamp(): `on` -> true, else off. '
+            'resample.rs resize_rgb: a Lanczos 3 resize goes through resize_clamped '
+            '(each output held inside the min/max of its main-lobe source rectangle).'
+        ),
+        note=(
+            f'fix-finish-2026-12-09 CANDIDATE DEFAULT for the optional Lanczos 3 filter: '
+            f'removes the dark rims beside glints. Record: experiments/fixes-2026-12-09/finish.md'
+        ),
+    ),
     "STREHL_TONE_GROUND": Declared(
         kind='quality',
         default='on (key: a dark ground is keyed to exactly black on a toned render)',

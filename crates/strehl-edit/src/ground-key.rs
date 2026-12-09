@@ -29,6 +29,31 @@ const MIN_REGION: f64 = 0.02;
 const DARK_GROUND: f32 = 1.0 / 128.0;
 /// The background covers at least this share of the frame to be keyed.
 const MIN_SHARE: f64 = 0.10;
+/// [`MIN_SHARE`] for the robust region ([`robust_region`]): the union of the
+/// ground's pockets. The butterfly of 2026-12-07 shows its ground in four
+/// pockets between wing, body and frame edge, 10.0 % of the frame together.
+pub const ROBUST_MIN_SHARE: f64 = 0.05;
+/// A pocket of ground joins the robust region from this share of the frame
+/// (the ground seen through a wing's cells is smaller and is left out).
+const ROBUST_MIN_POCKET: f64 = 0.002;
+/// The floor percentiles the robust region tries, darkest first. The ground
+/// is among the darkest quarter of the frame's blocks; a higher floor reaches
+/// the subject's dim defocused light (on the close weevil tile the 50th
+/// percentile found "ground" at 1 % of white).
+const ROBUST_FLOOR_PCTS: [f64; 5] = [5.0, 10.0, 15.0, 20.0, 25.0];
+/// The robust region's largest pocket covers at least this share of the
+/// frame. The four grounds of 2026-12 have one of 6.2 to 61 %; the close
+/// weevil tile, whose dark is gaps between defocused legs and glint discs,
+/// has scattered pockets of at most 2.1 % (keying them cut its dim discs).
+const ROBUST_MIN_LARGEST: f64 = 0.04;
+
+fn min_share() -> f64 {
+    if crate::finish_switches::ground_region_robust() {
+        ROBUST_MIN_SHARE
+    } else {
+        MIN_SHARE
+    }
+}
 /// The background's percentile of the key the threshold starts from.
 const KEY_PCT: f64 = 99.9;
 /// The threshold sits this many stops over that percentile.
@@ -89,6 +114,21 @@ fn ground_region(lum: &[f32], qw: usize, qh: usize) -> Result<(f32, f64, Vec<boo
         .collect();
     if medians.len() < 64 {
         return Err("too few measurable blocks".into());
+    }
+    if crate::finish_switches::ground_region_robust() {
+        let (region, share) = robust_region(&stats, bw, bh, DARK, FLAT, MIN_REGION)?;
+        let mut v: Vec<f32> = (0..bw * bh)
+            .into_par_iter()
+            .filter(|&b| region[b])
+            .flat_map_iter(|b| {
+                let (bx, by) = (b % bw, b / bw);
+                (by * BLOCK..(by + 1) * BLOCK)
+                    .flat_map(move |y| (bx * BLOCK..(bx + 1) * BLOCK).map(move |x| lum[y * qw + x]))
+            })
+            .filter(|l| l.is_finite())
+            .collect();
+        let median = percentile(&mut v, 50.0);
+        return Ok((median, share, region));
     }
     let floor = percentile(&mut medians, 5.0);
     if floor <= 0.0 {
@@ -161,6 +201,118 @@ fn ground_region(lum: &[f32], qw: usize, qh: usize) -> Result<(f32, f64, Vec<boo
     Ok((median, share, label.iter().map(|&l| l == best).collect()))
 }
 
+/// The background blocks by the robust rule (`STREHL_GROUND_REGION=robust`,
+/// fix-finish-2026-12-09) from each block's luminance `(median, p95)` on a
+/// `bw x bh` grid, and their share of the frame; the engine's
+/// `tone-subject.rs` calls it too, with its own constants.
+///
+/// The first rule takes the frame's 5th percentile of block medians as the
+/// ground's floor and keeps the largest connected region of blocks at most
+/// `dark` times over it. Two masters of 2026-12-05 defeat it: beside the
+/// subject an under-black rim (block medians at or under zero, 3.5 to 5.4 %
+/// of the blocks on the striped scarab and the life-size weevil) is the
+/// frame's darkest population, so the floor sits under the ground and no
+/// ground block qualifies; and the butterfly's ground is four pockets the
+/// wings separate, the largest 6.2 % of the frame. So the floor is the first
+/// of [`ROBUST_FLOOR_PCTS`] that is over zero and gives a connected region of
+/// at least `min_region` (and [`ROBUST_MIN_LARGEST`]) of the frame, and the
+/// region is the union of every
+/// pocket of at least [`ROBUST_MIN_POCKET`]. Blocks the rule keeps are dark
+/// and flat by the same tests as before; the caller still requires a dark
+/// ground and [`ROBUST_MIN_SHARE`].
+pub fn robust_region(
+    stats: &[(f32, f32)],
+    bw: usize,
+    bh: usize,
+    dark: f32,
+    flat: f32,
+    min_region: f64,
+) -> Result<(Vec<bool>, f64), String> {
+    let n = bw * bh;
+    let mut medians: Vec<f32> = stats
+        .iter()
+        .map(|s| s.0)
+        .filter(|m| m.is_finite())
+        .collect();
+    if medians.len() < 64 || stats.len() != n {
+        return Err("too few measurable blocks".into());
+    }
+    let mut largest_seen = 0.0f64;
+    for pct in ROBUST_FLOOR_PCTS {
+        let floor = percentile(&mut medians, pct);
+        if floor.is_nan() || floor <= 0.0 {
+            continue;
+        }
+        let candidate: Vec<bool> = stats
+            .iter()
+            .map(|&(m, p95)| m.is_finite() && m > 0.0 && m <= dark * floor && p95 <= flat * m)
+            .collect();
+        let (label, sizes) = components(&candidate, bw, bh);
+        let largest = sizes.iter().copied().max().unwrap_or(0);
+        largest_seen = largest_seen.max(largest as f64 / n as f64);
+        if (largest as f64) < min_region.max(ROBUST_MIN_LARGEST) * n as f64 {
+            continue;
+        }
+        let keep: Vec<bool> = sizes
+            .iter()
+            .map(|&s| s as f64 >= ROBUST_MIN_POCKET * n as f64)
+            .collect();
+        let region: Vec<bool> = label
+            .iter()
+            .map(|&l| l != u32::MAX && keep[l as usize])
+            .collect();
+        let share = region.iter().filter(|&&r| r).count() as f64 / n as f64;
+        return Ok((region, share));
+    }
+    Err(format!(
+        "no background region: the largest dark flat region at any floor is {:.2} % of the \
+         frame (needs {:.0} %)",
+        100.0 * largest_seen,
+        100.0 * min_region.max(ROBUST_MIN_LARGEST)
+    ))
+}
+
+/// 4-connected components of `mask` on a `bw x bh` grid: a label per block
+/// (`u32::MAX` outside the mask) and each component's size.
+fn components(mask: &[bool], bw: usize, bh: usize) -> (Vec<u32>, Vec<usize>) {
+    let mut label = vec![u32::MAX; bw * bh];
+    let mut sizes = Vec::new();
+    let mut stack = Vec::new();
+    for start in 0..bw * bh {
+        if !mask[start] || label[start] != u32::MAX {
+            continue;
+        }
+        let next = sizes.len() as u32;
+        let mut len = 0usize;
+        label[start] = next;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            len += 1;
+            let (x, y) = (i % bw, i / bw);
+            let mut visit = |j: usize| {
+                if mask[j] && label[j] == u32::MAX {
+                    label[j] = next;
+                    stack.push(j);
+                }
+            };
+            if x > 0 {
+                visit(i - 1);
+            }
+            if x + 1 < bw {
+                visit(i + 1);
+            }
+            if y > 0 {
+                visit(i - bw);
+            }
+            if y + 1 < bh {
+                visit(i + bw);
+            }
+        }
+        sizes.push(len);
+    }
+    (label, sizes)
+}
+
 /// Measure the ground key of a scene-linear master. `Err` says why there is
 /// none (not a dark ground, too small a background, nothing to key on).
 pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
@@ -188,16 +340,22 @@ pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
         });
     let (median, share, region) = ground_region(&lum, qw, qh)?;
     drop(lum);
-    if median.is_nan() || median > DARK_GROUND {
+    // The robust rule reads the median against the baseline's range (the
+    // master's white is not 1: 0.18 on the close weevil tile).
+    let range = match image.baseline {
+        Some(b) if crate::finish_switches::ground_region_robust() => b.white - b.black,
+        _ => 1.0,
+    };
+    if median.is_nan() || median > DARK_GROUND * range {
         return Err(format!(
             "the background's median luminance {median:.5} is over {DARK_GROUND:.5}: not a dark ground"
         ));
     }
-    if share < MIN_SHARE {
+    if share < min_share() {
         return Err(format!(
             "the background covers {:.1} % of the frame, under {:.0} %",
             100.0 * share,
-            100.0 * MIN_SHARE
+            100.0 * min_share()
         ));
     }
     let (bw, bh) = (qw / BLOCK, qh / BLOCK);
@@ -272,4 +430,64 @@ pub fn measure_ground_key(image: &LinearImage) -> Result<GroundKey, String> {
         median,
         percentile: p,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Block statistics of a frame: subject blocks bright and textured,
+    /// ground blocks dark and flat at `ground`, optional dark rim blocks at
+    /// `rim` (under-black when `rim <= 0`), and a grid of `bw x bh`.
+    fn stats(bw: usize, bh: usize, f: impl Fn(usize, usize) -> Option<f32>) -> Vec<(f32, f32)> {
+        (0..bw * bh)
+            .map(|i| match f(i % bw, i / bw) {
+                Some(m) if m > 0.0 => (m, 1.2 * m),
+                Some(m) => (m, 1e-5),
+                None => (0.05, 0.2),
+            })
+            .collect()
+    }
+
+    /// A ground in four pockets (corners), none 10 % alone, and a subject
+    /// with an under-black rim: the first rule fails on both counts, the
+    /// robust rule finds every pocket and leaves the rim and subject out.
+    #[test]
+    fn the_robust_region_survives_an_under_black_rim_and_pockets() {
+        let (bw, bh) = (100usize, 60usize);
+        let s = stats(bw, bh, |x, y| {
+            let corner = !(22..78).contains(&x) && !(15..45).contains(&y);
+            let rim = (25..75).contains(&x) && (y == 5 || y == 54);
+            if corner {
+                Some(4e-4 * (1.0 + 0.1 * ((x * 7 + y * 3) % 5) as f32 / 5.0))
+            } else if rim {
+                Some(-1e-5)
+            } else if (22..78).contains(&x) && (5..55).contains(&y) {
+                None
+            } else if x % 9 == 0 {
+                Some(0.0) // a few blocks exactly at zero
+            } else {
+                None
+            }
+        });
+        let (region, share) = robust_region(&s, bw, bh, DARK, FLAT, MIN_REGION).expect("a region");
+        assert!((share - 4.0 * 22.0 * 15.0 / 6000.0).abs() < 1e-9, "{share}");
+        assert!(region[0] && region[bw - 1] && region[(bh - 1) * bw] && region[bw * bh - 1]);
+        assert!(!region[5 * bw + 30], "the rim is not ground");
+        assert!(!region[30 * bw + 50], "the subject is not ground");
+    }
+
+    /// Failing input: a frame of subject texture with no dark flat region
+    /// has no robust region either.
+    #[test]
+    fn no_dark_flat_region_is_still_no_region() {
+        let (bw, bh) = (40usize, 30usize);
+        let s: Vec<(f32, f32)> = (0..bw * bh)
+            .map(|i| {
+                let m = 0.02 + 0.01 * (i % 7) as f32;
+                (m, 3.0 * m)
+            })
+            .collect();
+        assert!(robust_region(&s, bw, bh, DARK, FLAT, MIN_REGION).is_err());
+    }
 }

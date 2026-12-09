@@ -8,6 +8,7 @@ per-phase percentiles and writes a JSON result. `compare` is the gate.
 
   python scripts/check-smoothness.py run --exe EXE --run SAVED_RUN --catalog CATALOG --out NEW_DIR
   python scripts/check-smoothness.py run --exe EXE --capture-fixture flight --out NEW_DIR --script S.json
+  python scripts/check-smoothness.py run ... --env STREHL_DITHER=tpdf   (an arm's switch)
   python scripts/check-smoothness.py summarize TRACE.json
   python scripts/check-smoothness.py compare BASE.json NEW.json [--rel-tol 0.10] [--abs-tol-ms 1.0]
 
@@ -316,6 +317,13 @@ def run(args):
         del env[key]  # Only the harness's own switch reaches the desktop.
     if args.delay_ms:
         env[DELAY_ENV] = str(args.delay_ms)
+    # A switch under test (an arm), named on the command line and recorded.
+    for item in args.env or []:
+        key, _, value = item.partition("=")
+        if not key.startswith("STREHL_") or not _:
+            raise SystemExit(f"--env takes STREHL_NAME=VALUE, not {item!r}")
+        env[key] = value
+    receipt["env"] = list(args.env or [])
     protected = {}
     if args.run is not None:
         if args.catalog is None:
@@ -389,6 +397,8 @@ def main(argv=None):
     go.add_argument("--size", default="1680x1050")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
     go.add_argument("--window", action="store_true", help="open a real native window (owed on an idle PC)")
+    go.add_argument("--env", action="append", metavar="STREHL_NAME=VALUE",
+                    help="pass one STREHL_ switch to the desktop (an arm; repeatable)")
     go.add_argument("--delay-ms", type=int, default=0,
                     help=f"test only: {DELAY_ENV}, a per-frame delay to make the gate fail")
     show = commands.add_parser("summarize", help="statistics of a desktop trace.json")

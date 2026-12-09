@@ -258,6 +258,7 @@ impl LinearImage {
         let height = (rh as f32 / scale.max(1.0)).round().max(1.0) as u32;
         let prepared = recipe.prepare();
         let knee = self.srgb_knee();
+        let dither = crate::finish_switches::dither_on();
         let mut rgb = vec![0u8; (width * height * 3) as usize];
         if recipe.has_neighbourhood() {
             // Stage only the sampled rows, each with its halo.
@@ -274,7 +275,7 @@ impl LinearImage {
                         let (_, uv) = self.raw_uv((y * self.width + x) as usize);
                         let c = self.display_sample(raw, uv, &prepared, &knee);
                         for ch in 0..3 {
-                            p[ch] = (c[ch] * 255.0 + 0.5) as u8;
+                            p[ch] = crate::dither::code8(c[ch], x, y, dither);
                         }
                     }
                 });
@@ -285,7 +286,7 @@ impl LinearImage {
             let y = y0 + ((i / width as usize) as u32 * rh / height);
             let c = self.display_at((y * self.width + x) as usize, &prepared, &knee);
             for ch in 0..3 {
-                p[ch] = (c[ch] * 255.0 + 0.5) as u8;
+                p[ch] = crate::dither::code8(c[ch], x, y, dither);
             }
         });
         Ok((width, height, rgb))

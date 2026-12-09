@@ -68,6 +68,7 @@ pub fn render_export_preview(
     };
     check_cancel(cancel)?;
     let mut rgb = vec![0u8; buffer.pixels.len()];
+    let dither = crate::finish_switches::dither_on();
     rgb.par_chunks_mut(buffer.size[0] as usize * 3)
         .enumerate()
         .for_each(|(y, row)| {
@@ -76,7 +77,7 @@ pub fn render_export_preview(
                 for c in 0..3 {
                     // `save_sdr`'s 16-bit code, then its JPEG reduction.
                     let code = (p[c].clamp(0.0, 1.0) * 65535.0 + 0.5) as u16;
-                    out[c] = ((u32::from(code) + 128) / 257) as u8;
+                    out[c] = crate::dither::code8_from16(code, x as u32, y as u32, dither);
                 }
             }
         });

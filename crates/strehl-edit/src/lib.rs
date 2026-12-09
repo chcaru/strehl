@@ -6,11 +6,14 @@ mod avif;
 mod color;
 #[path = "display-region.rs"]
 mod display_region;
+mod dither;
 mod export;
 #[path = "export-pipeline.rs"]
 mod export_pipeline;
 #[path = "export-preview.rs"]
 mod export_preview;
+#[path = "finish-switches.rs"]
+pub mod finish_switches;
 mod gamut;
 #[path = "ground-key.rs"]
 mod ground_key;
@@ -60,7 +63,9 @@ pub use gamut::{
     GamutCensus, GamutKnee, KNEE_THRESHOLD, gamut_census, gamut_crops, gamut_lattice_step, hue_deg,
     lattice_limit,
 };
-pub use ground_key::{GROUND_SOFT_STOPS, GroundKey, measure_ground_key};
+pub use ground_key::{
+    GROUND_SOFT_STOPS, GroundKey, ROBUST_MIN_SHARE, measure_ground_key, robust_region,
+};
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,
     save_linear_tiff, save_sdr_tiff,

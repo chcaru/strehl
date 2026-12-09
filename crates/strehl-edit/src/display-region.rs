@@ -81,6 +81,7 @@ impl LinearImage {
         let mut rgba_linear = vec![0.0; size[1] as usize * linear_row];
         let prepared = recipe.prepare();
         let knee = self.srgb_knee();
+        let dither = crate::finish_switches::dither_on();
         let source_row = |y: u32| {
             (
                 region.min[1] + (u64::from(y) * u64::from(extent[1]) / u64::from(size[1])) as u32,
@@ -199,7 +200,7 @@ impl LinearImage {
                         );
                         let x = x as usize;
                         for c in 0..3 {
-                            sdr[x * 3 + c] = (display[c] * 255.0 + 0.5) as u8;
+                            sdr[x * 3 + c] = crate::dither::code8(display[c], x0, y0, dither);
                             if include_linear {
                                 linear[x * 4 + c] = extended[c];
                             }

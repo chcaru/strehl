@@ -109,3 +109,44 @@ fn catmull_rom_is_exact_at_centres_and_on_ramps() {
     let p = catmull_rom(&src, w, h, 3.25, 2.5);
     assert!((p[0] - (3.25 * 0.5 + 2.5 * 0.25)).abs() < 1e-5);
 }
+
+/// fix-finish-2026-12-09: a glint (a bright pixel) beside dark gaps. Lanczos
+/// 3's negative lobe drives the output under the darkest sample beside the
+/// glint (under zero here, which an encoder clips to black); clamped to its
+/// main lobe it cannot, while a smooth ramp and Mitchell are untouched.
+#[test]
+fn a_clamped_lanczos_does_not_ring_under_the_samples_beside_a_glint() {
+    let (w, h) = (90u32, 30u32);
+    let src = grey(w, h, |x, y| {
+        if (40..43).contains(&x) && (12..15).contains(&y) {
+            50.0
+        } else {
+            0.02
+        }
+    });
+    let to = [30, 10];
+    let cancel = AtomicBool::new(false);
+    let plain = resize_rgb_with(&src, [w, h], to, ResizeFilter::Lanczos3, false, &cancel).unwrap();
+    let clamped = resize_rgb_with(&src, [w, h], to, ResizeFilter::Lanczos3, true, &cancel).unwrap();
+    let min = |v: &[f32]| v.iter().copied().fold(f32::INFINITY, f32::min);
+    assert!(
+        min(&plain) < 0.0,
+        "the failing input must ring under zero: {}",
+        min(&plain)
+    );
+    assert!(min(&clamped) >= 0.02 - 1e-6, "{}", min(&clamped));
+    // The peak is not cut: the glint's own lobe holds its value.
+    let max = |v: &[f32]| v.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    assert!(max(&clamped) > 0.5 * max(&plain));
+    // A smooth ramp has no ringing to clamp.
+    let ramp = grey(w, h, |x, y| 0.1 + 0.01 * x as f32 + 0.003 * y as f32);
+    let a = resize_rgb_with(&ramp, [w, h], to, ResizeFilter::Lanczos3, false, &cancel).unwrap();
+    let b = resize_rgb_with(&ramp, [w, h], to, ResizeFilter::Lanczos3, true, &cancel).unwrap();
+    for (x, y) in a.iter().zip(&b).skip(3 * 31).take(3 * 28) {
+        assert!((x - y).abs() < 1e-6);
+    }
+    // Mitchell never takes the clamp.
+    let m = resize(&src, [w, h], to, ResizeFilter::Mitchell);
+    let m2 = resize_rgb_with(&src, [w, h], to, ResizeFilter::Mitchell, false, &cancel).unwrap();
+    assert_eq!(m, m2);
+}

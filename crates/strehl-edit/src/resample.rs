@@ -97,6 +97,10 @@ struct Taps {
     weights: Vec<f64>,
     /// Exact sum of `weights`; dividing by it keeps a constant exactly constant.
     sum: f64,
+    /// Source samples under the filter's main lobe (`|x| < 1` in filter
+    /// units), `lobe.0..lobe.1`: the range a clamped Lanczos 3 output keeps
+    /// inside.
+    lobe: (usize, usize),
 }
 
 fn taps(source: usize, target: usize, filter: ResizeFilter) -> Vec<Taps> {
@@ -122,21 +126,54 @@ fn taps(source: usize, target: usize, filter: ResizeFilter) -> Vec<Taps> {
                 w
             };
             let sum = weights.iter().sum();
+            let inside = |i: usize| ((i as f64 + 0.5 - centre) / scale).abs() < 1.0;
+            let lo = (left..right).find(|&i| inside(i));
+            let hi = (left..right).rev().find(|&i| inside(i));
+            let lobe = match (lo, hi) {
+                (Some(lo), Some(hi)) => (lo, hi + 1),
+                _ => {
+                    let nearest = ((centre - 0.5).round().max(0.0) as usize).clamp(left, right - 1);
+                    (nearest, nearest + 1)
+                }
+            };
             Taps {
                 start: left,
                 weights,
                 sum,
+                lobe,
             }
         })
         .collect()
 }
 
-/// Resample interleaved RGB from `from` to `to` pixels.
+/// Resample interleaved RGB from `from` to `to` pixels. A Lanczos 3 resize
+/// is clamped to the range of the samples under its main lobe when
+/// `STREHL_LANCZOS_CLAMP=on` ([`resize_rgb_with`]).
 pub(crate) fn resize_rgb(
     pixels: &[f32],
     from: [u32; 2],
     to: [u32; 2],
     filter: ResizeFilter,
+    cancel: &AtomicBool,
+) -> Result<Vec<f32>> {
+    let clamp = filter == ResizeFilter::Lanczos3 && crate::finish_switches::lanczos_clamp();
+    resize_rgb_with(pixels, from, to, filter, clamp, cancel)
+}
+
+/// [`resize_rgb`] with the clamp explicit. `clamp`: every output channel is
+/// held inside the minimum and maximum of that channel over the source
+/// samples under the main lobe of both passes (a rectangle), so Lanczos 3's
+/// negative lobes cannot ring a dark rim beside a glint or push a channel
+/// under zero, which the encoder would clip to black (the audit of
+/// 2026-12-08: 97 k such pixels on the butterfly's Web export against 2.9 k
+/// with Mitchell; fix-finish-2026-12-09). Inside a smooth region the range
+/// is wider than the ringing and nothing moves.
+pub(crate) fn resize_rgb_with(
+    pixels: &[f32],
+    from: [u32; 2],
+    to: [u32; 2],
+    filter: ResizeFilter,
+    clamp: bool,
     cancel: &AtomicBool,
 ) -> Result<Vec<f32>> {
     let [sw, sh] = from.map(|v| v as usize);
@@ -147,6 +184,9 @@ pub(crate) fn resize_rgb(
     );
     let horizontal = taps(sw, dw, filter);
     let vertical = taps(sh, dh, filter);
+    if clamp {
+        return resize_clamped(pixels, [sw, sh], [dw, dh], &horizontal, &vertical, cancel);
+    }
     let mut rows = vec![0.0f32; sh * dw * 3];
     rows.par_chunks_mut(dw * 3)
         .enumerate()
@@ -181,6 +221,80 @@ pub(crate) fn resize_rgb(
             }
             for (v, a) in row.iter_mut().zip(acc) {
                 *v = (a / tap.sum) as f32;
+            }
+            Ok(())
+        })?;
+    Ok(out)
+}
+
+/// The clamped form of [`resize_rgb_with`]: the same two passes, carrying
+/// each output's per-channel lobe minimum and maximum beside it.
+fn resize_clamped(
+    pixels: &[f32],
+    [sw, sh]: [usize; 2],
+    [dw, dh]: [usize; 2],
+    horizontal: &[Taps],
+    vertical: &[Taps],
+    cancel: &AtomicBool,
+) -> Result<Vec<f32>> {
+    // Per source row and output column: value, lobe minimum, lobe maximum.
+    let mut rows = vec![0.0f32; sh * dw * 9];
+    rows.par_chunks_mut(dw * 9)
+        .enumerate()
+        .try_for_each(|(y, out)| -> Result<()> {
+            crate::export::check_cancel(cancel)?;
+            let src = &pixels[y * sw * 3..(y + 1) * sw * 3];
+            for (o, tap) in horizontal.iter().enumerate() {
+                let mut acc = [0.0f64; 3];
+                for (k, &w) in tap.weights.iter().enumerate() {
+                    let i = (tap.start + k) * 3;
+                    for c in 0..3 {
+                        acc[c] += w * f64::from(src[i + c]);
+                    }
+                }
+                let mut lo = [f32::INFINITY; 3];
+                let mut hi = [f32::NEG_INFINITY; 3];
+                for i in tap.lobe.0..tap.lobe.1 {
+                    for c in 0..3 {
+                        lo[c] = lo[c].min(src[i * 3 + c]);
+                        hi[c] = hi[c].max(src[i * 3 + c]);
+                    }
+                }
+                for c in 0..3 {
+                    out[o * 9 + c] = (acc[c] / tap.sum) as f32;
+                    out[o * 9 + 3 + c] = lo[c];
+                    out[o * 9 + 6 + c] = hi[c];
+                }
+            }
+            Ok(())
+        })?;
+    let mut out = vec![0.0f32; dw * dh * 3];
+    out.par_chunks_mut(dw * 3)
+        .zip(vertical.par_iter())
+        .try_for_each(|(row, tap)| -> Result<()> {
+            crate::export::check_cancel(cancel)?;
+            let mut acc = vec![0.0f64; row.len()];
+            for (k, &w) in tap.weights.iter().enumerate() {
+                let src = &rows[(tap.start + k) * dw * 9..(tap.start + k + 1) * dw * 9];
+                for (o, a) in acc.chunks_mut(3).enumerate() {
+                    for c in 0..3 {
+                        a[c] += w * f64::from(src[o * 9 + c]);
+                    }
+                }
+            }
+            let mut lo = vec![f32::INFINITY; row.len()];
+            let mut hi = vec![f32::NEG_INFINITY; row.len()];
+            for y in tap.lobe.0..tap.lobe.1 {
+                let src = &rows[y * dw * 9..(y + 1) * dw * 9];
+                for o in 0..dw {
+                    for c in 0..3 {
+                        lo[o * 3 + c] = lo[o * 3 + c].min(src[o * 9 + 3 + c]);
+                        hi[o * 3 + c] = hi[o * 3 + c].max(src[o * 9 + 6 + c]);
+                    }
+                }
+            }
+            for (i, v) in row.iter_mut().enumerate() {
+                *v = ((acc[i] / tap.sum) as f32).clamp(lo[i], hi[i]);
             }
             Ok(())
         })?;

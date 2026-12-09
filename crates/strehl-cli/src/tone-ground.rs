@@ -152,11 +152,18 @@ impl Key {
                 ground.median
             ));
         }
-        if ground.share < MIN_SHARE {
+        // The robust region (STREHL_GROUND_REGION=robust) is the union of
+        // the ground's pockets and has its own floor.
+        let min_share = if strehl_edit::finish_switches::ground_region_robust() {
+            strehl_edit::ROBUST_MIN_SHARE
+        } else {
+            MIN_SHARE
+        };
+        if ground.share < min_share {
             return Err(format!(
                 "the background covers {:.1} % of the frame, under {:.0} %",
                 100.0 * ground.share,
-                100.0 * MIN_SHARE
+                100.0 * min_share
             ));
         }
         let bw = qw / GROUND_BLOCK;
