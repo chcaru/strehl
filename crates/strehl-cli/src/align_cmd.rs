@@ -4263,6 +4263,30 @@ where
 /// for A/B checks of the banded route. Default on; both produce the same bytes.
 pub const GATHER_BANDS_ENV: &str = "STREHL_GATHER_BANDS";
 
+/// `STREHL_GATHER_KERNEL`: the four-tap cubic an assembled pixel-shift
+/// group's channels are gathered with (its companion's too), one of
+/// [`strehl_core::align::GatherCubic::NAMES`]. Default `catmull-rom`; frames
+/// that are not assembled (demosaiced members, demoted planes, the gate
+/// floor's probe) keep Catmull-Rom. Fix round 2026-12-09, gather lane
+/// (`experiments/fixes-2026-12-09/gather.md`).
+pub const GATHER_KERNEL_ENV: &str = "STREHL_GATHER_KERNEL";
+
+/// The kernel [`GATHER_KERNEL_ENV`] selects for assembled groups.
+pub(crate) fn gather_cubic() -> Result<strehl_core::align::GatherCubic> {
+    use strehl_core::align::GatherCubic;
+    match std::env::var(GATHER_KERNEL_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(GatherCubic::CatmullRom),
+        Err(e) => Err(e).context(GATHER_KERNEL_ENV),
+        Ok(v) if v.trim().is_empty() => Ok(GatherCubic::CatmullRom),
+        Ok(v) => GatherCubic::from_name(v.trim()).with_context(|| {
+            format!(
+                "{GATHER_KERNEL_ENV}={v:?} is not one of {}",
+                GatherCubic::NAMES.join(", ")
+            )
+        }),
+    }
+}
+
 fn banded_gather_enabled() -> Result<bool> {
     static CHOICE: std::sync::OnceLock<std::result::Result<bool, String>> =
         std::sync::OnceLock::new();
@@ -4407,6 +4431,12 @@ where
     let gain = wb_gains(&frame.wb_coeffs);
     let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
     let measured = scratch.measured.take();
+    // `STREHL_GATHER_KERNEL`: assembled groups only.
+    let cubic = if measured.is_some() {
+        gather_cubic()?
+    } else {
+        strehl_core::align::GatherCubic::CatmullRom
+    };
     // Lateral colour by component: four-shot groups only, where every site
     // holds a measured green (`merge_cmd::colour_components`).
     let split = if measured.is_some() && !GREEN_ONLY {
@@ -4847,8 +4877,9 @@ where
                             dst.chunks_mut(gw).zip(cover.chunks_mut(gw)).enumerate()
                         {
                             let (drow, crow) = (&mut drow[c0..c1], &mut crow[c0..c1]);
-                            strehl_core::align::gather_rows_catmull_rom_checked(
+                            strehl_core::align::gather_rows_cubic_checked(
                                 src,
+                                cubic,
                                 s.t,
                                 2.0,
                                 offset,
@@ -4869,8 +4900,9 @@ where
                                     bs.resize(gw, 0.0);
                                     bsc.resize(gw, false);
                                 }
-                                strehl_core::align::gather_rows_catmull_rom_checked(
+                                strehl_core::align::gather_rows_cubic_checked(
                                     green,
+                                    cubic,
                                     tg,
                                     2.0,
                                     offset,
