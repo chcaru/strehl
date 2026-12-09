@@ -7099,7 +7099,8 @@ impl BandWorker {
         if let Some(progress) = progress {
             progress.merge_step(index, "gather", None, "started");
         }
-        fn raw_group(m: &align_cmd::MeasuredGroup) -> strehl_gpu::RawGroup<'_> {
+        let cubic = align_cmd::gather_cubic()?.id();
+        fn raw_group(m: &align_cmd::MeasuredGroup, cubic: u32) -> strehl_gpu::RawGroup<'_> {
             strehl_gpu::RawGroup {
                 members: [
                     &m.members[0].data[..],
@@ -7112,9 +7113,10 @@ impl BandWorker {
                 residuals: m
                     .residuals
                     .map(|(r, sign)| r.map(|v| [sign * v[0] as f32, sign * v[1] as f32])),
+                cubic,
             }
         }
-        let group = measured.as_ref().map(raw_group);
+        let group = measured.as_ref().map(|m| raw_group(m, cubic));
         let assembled = measured.is_some();
         let tag = fusion
             .as_ref()
@@ -7176,7 +7178,7 @@ impl BandWorker {
                                     gain: align_cmd::wb_gains(&cm1.wb_coeffs),
                                     pulls: Some(native),
                                     carried: carried_c,
-                                    group: cgroup.map(raw_group),
+                                    group: cgroup.map(|m| raw_group(m, cubic)),
                                 },
                                 key: f.companion_key(),
                                 active_size: [frame.active.width, frame.active.height],

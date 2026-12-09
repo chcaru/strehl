@@ -4016,6 +4016,111 @@ fn catmull_rom_weights(f: f32) -> [f32; 4] {
     ]
 }
 
+/// The four-tap interpolating cubic of an assembled pixel-shift group's
+/// gather (`STREHL_GATHER_KERNEL`): Keys' cubic convolution kernel at
+/// parameter `a`, on the same taps `-1, 0, 1, 2` and support as
+/// Catmull-Rom (`a = -1/2`, the default). A more negative `a` keeps more of
+/// the finest band (0.30-0.50 cycles per photosite, phases uniform: 0.79 /
+/// 0.84 / 0.90 of the amplitude at `a` = -1/2, -3/4, -1) for a deeper
+/// negative lobe beside a point (-0.074 / -0.111 / -0.148 of its height).
+/// Only the weights differ, so cost and support are Catmull-Rom's.
+///
+/// The device evaluates [`GatherCubic::weights`] with the same constants and
+/// the same operations in the same order (`cubic_weights` in the GPU fold's
+/// shader); [`GatherCubic::id`] is its number there.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum GatherCubic {
+    /// `a = -1/2`: [`catmull_rom_weights`] itself.
+    #[default]
+    CatmullRom,
+    /// `a = -3/4`.
+    Keys075,
+    /// `a = -1`.
+    Keys100,
+    /// `a = -1`, the sum then clamped to the range of its 16 taps (as
+    /// [`sample_clamped_catmull_rom`] does for Catmull-Rom): no value below
+    /// the darkest or above the brightest sample it reads, so no ring to
+    /// black beside a glint. Nonlinear where it binds.
+    Keys100Hull,
+    /// `a = -1`, the sum clamped to the range of the four nearest taps (the
+    /// cell the position falls in): tighter than [`GatherCubic::Keys100Hull`].
+    Keys100Hull4,
+}
+
+impl GatherCubic {
+    /// The values `STREHL_GATHER_KERNEL` accepts, in [`GatherCubic::id`] order.
+    pub const NAMES: [&'static str; 5] = [
+        "catmull-rom",
+        "keys-0.75",
+        "keys-1.0",
+        "keys-1.0-hull",
+        "keys-1.0-hull4",
+    ];
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "catmull-rom" => Some(Self::CatmullRom),
+            "keys-0.75" => Some(Self::Keys075),
+            "keys-1.0" => Some(Self::Keys100),
+            "keys-1.0-hull" => Some(Self::Keys100Hull),
+            "keys-1.0-hull4" => Some(Self::Keys100Hull4),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        Self::NAMES[self.id() as usize]
+    }
+
+    /// The kernel's number on the device (0 is Catmull-Rom).
+    pub fn id(self) -> u32 {
+        match self {
+            Self::CatmullRom => 0,
+            Self::Keys075 => 1,
+            Self::Keys100 => 2,
+            Self::Keys100Hull => 3,
+            Self::Keys100Hull4 => 4,
+        }
+    }
+
+    /// Keys' parameter `a`.
+    pub fn a(self) -> f32 {
+        match self {
+            Self::CatmullRom => -0.5,
+            Self::Keys075 => -0.75,
+            Self::Keys100 | Self::Keys100Hull | Self::Keys100Hull4 => -1.0,
+        }
+    }
+
+    /// The four weights at phase `f` in `[0, 1)`. Catmull-Rom returns
+    /// [`catmull_rom_weights`] bit for bit; the others evaluate, per tap,
+    /// `((c3 * f^3 + c2 * f^2) + c1 * f) + c0` with the exact constants
+    /// `(a, -2a, a, 0)`, `(a + 2, -(a + 3), 0, 1)`, `(-(a + 2), 2a + 3, -a, 0)`
+    /// and `(-a, a, 0, 0)`.
+    #[inline(always)]
+    pub fn weights(self, f: f32) -> [f32; 4] {
+        match self {
+            Self::CatmullRom => catmull_rom_weights(f),
+            Self::Keys075 => keys_weights(-0.75, f),
+            Self::Keys100 | Self::Keys100Hull | Self::Keys100Hull4 => keys_weights(-1.0, f),
+        }
+    }
+}
+
+/// Keys' cubic weights for the taps `-1, 0, 1, 2` (see [`GatherCubic::weights`]).
+#[inline(always)]
+fn keys_weights(a: f32, f: f32) -> [f32; 4] {
+    let f2 = f * f;
+    let f3 = f2 * f;
+    let c = [
+        [a, -2.0 * a, a, 0.0],
+        [a + 2.0, -(a + 3.0), 0.0, 1.0],
+        [-(a + 2.0), 2.0 * a + 3.0, -a, 0.0],
+        [-a, a, 0.0, 0.0],
+    ];
+    c.map(|[c3, c2, c1, c0]| ((c3 * f3 + c2 * f2) + c1 * f) + c0)
+}
+
 /// Catmull-Rom (cubic, `a = -1/2`) gather.
 ///
 /// The default for the merge's gather step. It is interpolating — it reproduces
@@ -4171,6 +4276,107 @@ pub fn gather_rows_catmull_rom_checked(
     src: PlaneRows<'_>,
     t: Similarity,
     scale: f64,
+    offset: (f64, f64),
+    py: usize,
+    centre: (f64, f64),
+    out: &mut [f32],
+    cover: &mut [bool],
+) {
+    gather_rows_cubic_impl::<_, 0>(
+        src,
+        catmull_rom_weights,
+        t,
+        scale,
+        offset,
+        py,
+        centre,
+        out,
+        cover,
+    );
+}
+
+/// [`gather_rows_catmull_rom_checked`] with another four-tap cubic's weights:
+/// the same coordinates, support test, cells and accumulation order, so
+/// [`GatherCubic::CatmullRom`] is that function bit for bit. The other
+/// kernels need a plane of at least 4 x 4 (the small-plane fallback is
+/// Catmull-Rom's).
+#[allow(clippy::too_many_arguments)]
+pub fn gather_rows_cubic_checked(
+    src: PlaneRows<'_>,
+    kernel: GatherCubic,
+    t: Similarity,
+    scale: f64,
+    offset: (f64, f64),
+    py: usize,
+    centre: (f64, f64),
+    out: &mut [f32],
+    cover: &mut [bool],
+) {
+    assert!(
+        kernel == GatherCubic::CatmullRom || (src.width >= 4 && src.height >= 4),
+        "a {} gather needs a plane of at least 4 x 4",
+        kernel.name()
+    );
+    match kernel {
+        GatherCubic::CatmullRom => {
+            gather_rows_catmull_rom_checked(src, t, scale, offset, py, centre, out, cover)
+        }
+        GatherCubic::Keys075 => gather_rows_cubic_impl::<_, 0>(
+            src,
+            |f| keys_weights(-0.75, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+        GatherCubic::Keys100Hull => gather_rows_cubic_impl::<_, 16>(
+            src,
+            |f| keys_weights(-1.0, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+        GatherCubic::Keys100Hull4 => gather_rows_cubic_impl::<_, 4>(
+            src,
+            |f| keys_weights(-1.0, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+        GatherCubic::Keys100 => gather_rows_cubic_impl::<_, 0>(
+            src,
+            |f| keys_weights(-1.0, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline(always)]
+/// `HULL`: 0 returns the cubic sum; 16 clamps it to the range of its 16 taps, 4
+/// to the range of the four nearest (the middle two of the middle two rows).
+fn gather_rows_cubic_impl<W: Fn(f32) -> [f32; 4] + Copy, const HULL: usize>(
+    src: PlaneRows<'_>,
+    weights: W,
+    t: Similarity,
+    scale: f64,
     (ox, oy): (f64, f64),
     py: usize,
     (cx, cy): (f64, f64),
@@ -4238,10 +4444,11 @@ pub fn gather_rows_catmull_rom_checked(
                 *c = false;
                 continue;
             }
-            let wx = catmull_rom_weights(fx[i]);
-            let wy = catmull_rom_weights(fy[i]);
+            let wx = weights(fx[i]);
+            let wy = weights(fy[i]);
             let base = (y0s[i] - 1 - src.first) * w + x0s[i] - 1;
             let mut acc = 0f32;
+            let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
             for (dy, wyv) in wy.iter().enumerate() {
                 let taps = &src.data[base + dy * w..base + dy * w + 4];
                 let mut r = 0f32;
@@ -4250,8 +4457,15 @@ pub fn gather_rows_catmull_rom_checked(
                 r += taps[2] * wx[2];
                 r += taps[3] * wx[3];
                 acc += r * *wyv;
+                if HULL == 16 || (HULL == 4 && (dy == 1 || dy == 2)) {
+                    let inner = if HULL == 4 { &taps[1..3] } else { taps };
+                    for &v in inner {
+                        lo = lo.min(v);
+                        hi = hi.max(v);
+                    }
+                }
             }
-            *o = acc;
+            *o = if HULL != 0 { acc.clamp(lo, hi) } else { acc };
             *c = true;
         }
         start += len;
@@ -4816,6 +5030,154 @@ mod tests {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /// `STREHL_GATHER_KERNEL`: Catmull-Rom through the cubic entry point is
+    /// the row kernel bit for bit; Keys' weights interpolate (identity at
+    /// phase 0), sum to one, and match their closed form in f64; the gather
+    /// keeps the same support and reads the same cells.
+    #[test]
+    fn gather_cubic_kernels_keep_the_row_kernels_contract() {
+        for k in [
+            GatherCubic::CatmullRom,
+            GatherCubic::Keys075,
+            GatherCubic::Keys100,
+            GatherCubic::Keys100Hull,
+        ] {
+            assert_eq!(GatherCubic::from_name(k.name()), Some(k));
+            assert_eq!(GatherCubic::NAMES[k.id() as usize], k.name());
+            assert_eq!(k.weights(0.0), [0.0, 1.0, 0.0, 0.0], "{}", k.name());
+            let a = f64::from(k.a());
+            for i in 0..=64 {
+                let f = i as f32 / 64.0;
+                let w = k.weights(f);
+                let sum: f64 = w.iter().map(|&v| f64::from(v)).sum();
+                assert!((sum - 1.0).abs() < 1e-6, "{} at {f}: sum {sum}", k.name());
+                // Keys: |x| < 1: (a + 2)|x|^3 - (a + 3)|x|^2 + 1; 1 <= |x| < 2:
+                // a|x|^3 - 5a|x|^2 + 8a|x| - 4a. Taps at -1, 0, 1, 2.
+                let keys = |x: f64| {
+                    let x = x.abs();
+                    if x < 1.0 {
+                        (a + 2.0) * x.powi(3) - (a + 3.0) * x * x + 1.0
+                    } else if x < 2.0 {
+                        a * x.powi(3) - 5.0 * a * x * x + 8.0 * a * x - 4.0 * a
+                    } else {
+                        0.0
+                    }
+                };
+                for (j, &v) in w.iter().enumerate() {
+                    let want = keys(j as f64 - 1.0 - f64::from(f));
+                    assert!(
+                        (f64::from(v) - want).abs() < 1e-6,
+                        "{} tap {j} at {f}",
+                        k.name()
+                    );
+                }
+            }
+        }
+        for i in 0..=1000 {
+            let f = i as f32 / 1000.0;
+            assert_eq!(
+                GatherCubic::CatmullRom.weights(f).map(f32::to_bits),
+                catmull_rom_weights(f).map(f32::to_bits)
+            );
+        }
+        let (w, h) = (37, 29);
+        let data: Vec<f32> = (0..w * h)
+            .map(|i| ((i * 7919) % 1009) as f32 * 0.37 - 50.0)
+            .collect();
+        let rows = PlaneRows {
+            data: &data,
+            width: w,
+            height: h,
+            first: 0,
+        };
+        let t = Similarity::from_params(SimilarityParams {
+            ax: 0.31,
+            ay: -0.27,
+            g: -0.0071,
+            rot: 0.002,
+        });
+        let (gw, gh) = (w / 2, h / 2);
+        let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
+        for py in 0..gh {
+            for (ox, oy) in [(0.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.5, 0.5)] {
+                let mut base = (vec![0f32; gw], vec![false; gw]);
+                gather_rows_catmull_rom_checked(
+                    rows,
+                    t,
+                    2.0,
+                    (ox, oy),
+                    py,
+                    centre,
+                    &mut base.0,
+                    &mut base.1,
+                );
+                for k in [
+                    GatherCubic::CatmullRom,
+                    GatherCubic::Keys075,
+                    GatherCubic::Keys100,
+                    GatherCubic::Keys100Hull,
+                    GatherCubic::Keys100Hull4,
+                ] {
+                    let mut got = (vec![0f32; gw], vec![false; gw]);
+                    gather_rows_cubic_checked(
+                        rows,
+                        k,
+                        t,
+                        2.0,
+                        (ox, oy),
+                        py,
+                        centre,
+                        &mut got.0,
+                        &mut got.1,
+                    );
+                    assert_eq!(got.1, base.1, "{} covers the same samples", k.name());
+                    for px in (0..gw).filter(|&px| base.1[px]) {
+                        if k == GatherCubic::CatmullRom {
+                            assert_eq!(got.0[px].to_bits(), base.0[px].to_bits());
+                            continue;
+                        }
+                        // The same cell and phase, the kernel's weights.
+                        let (sx, sy) =
+                            t.apply_at(px as f64 + ox, py as f64 + oy, centre.0, centre.1);
+                        let (x, y) = (2.0 * sx, 2.0 * sy);
+                        let (x0, y0) = ((x as usize).min(w - 3), (y as usize).min(h - 3));
+                        let wx = k.weights((x - x0 as f64) as f32);
+                        let wy = k.weights((y - y0 as f64) as f32);
+                        let mut acc = 0f32;
+                        let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
+                        let (mut lo4, mut hi4) = (f32::INFINITY, f32::NEG_INFINITY);
+                        for (dy, wyv) in wy.iter().enumerate() {
+                            let mut r = 0f32;
+                            for (dx, wxv) in wx.iter().enumerate() {
+                                let v = data[(y0 + dy - 1) * w + x0 + dx - 1];
+                                r += v * wxv;
+                                lo = lo.min(v);
+                                hi = hi.max(v);
+                                if (1..3).contains(&dx) && (1..3).contains(&dy) {
+                                    lo4 = lo4.min(v);
+                                    hi4 = hi4.max(v);
+                                }
+                            }
+                            acc += r * wyv;
+                        }
+                        if k == GatherCubic::Keys100Hull {
+                            acc = acc.clamp(lo, hi);
+                        }
+                        if k == GatherCubic::Keys100Hull4 {
+                            acc = acc.clamp(lo4, hi4);
+                        }
+                        assert_eq!(
+                            got.0[px].to_bits(),
+                            acc.to_bits(),
+                            "{} ({px},{py})",
+                            k.name()
+                        );
                     }
                 }
             }

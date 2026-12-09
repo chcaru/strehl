@@ -1026,6 +1026,10 @@ pub struct RawGroup<'a> {
     /// Each member's residual as `compensate_rows` applies it
     /// (`sign * r as f32`), or `None` to assemble at the integer offsets.
     pub residuals: Option<[[f32; 2]; 4]>,
+    /// The assembled channels' gather kernel
+    /// (`strehl_core::align::GatherCubic::id`, `STREHL_GATHER_KERNEL`; 0 is
+    /// Catmull-Rom).
+    pub cubic: u32,
 }
 
 /// A frame's highlight companion (plan X4, `highlight_fusion` in the
@@ -1128,6 +1132,9 @@ fn group_params(g: &RawGroup<'_>, len: usize) -> Result<GroupParams, String> {
         .fold(0u32, |acc, (j, &(x, y))| {
             acc | (((x + 8) as u32 | ((y + 8) as u32) << 4) << (8 * j))
         });
+    if g.cubic > 4 {
+        return Err("GPU preparation: an unknown gather kernel".into());
+    }
     let mut table = 0u32;
     for class in 0..4usize {
         let sm = strehl_core::pixel_shift::site_members(
@@ -1146,6 +1153,7 @@ fn group_params(g: &RawGroup<'_>, len: usize) -> Result<GroupParams, String> {
         table,
         inv: g.inv,
         residuals: g.residuals,
+        cubic: g.cubic,
     })
 }
 
@@ -1277,6 +1285,8 @@ struct GroupParams {
     table: u32,
     inv: [f32; 4],
     residuals: Option<[[f32; 2]; 4]>,
+    /// [`RawGroup::cubic`].
+    cubic: u32,
 }
 
 /// The gate-floor probe's noise fill (`gatefloor::ProbeFill`): SplitMix64
@@ -2799,15 +2809,18 @@ impl GpuFold {
             }
             return;
         }
+        let group = frame.group.filter(|_| !green_only);
         self.record_channels(
             rec,
-            frame.group.filter(|_| !green_only),
+            group,
             raw_base,
             frame.stride,
             black,
             frame.gain,
             green_only,
         );
+        // An assembled group's kernel; a demosaiced frame is Catmull-Rom's.
+        let cubic = group.map_or(0, |g| g.cubic);
         for (&s, &d) in sites.iter().zip(dst) {
             let ci = site_channel_of(s);
             let plane = if green_only {
@@ -2821,7 +2834,7 @@ impl GpuFold {
                 Params {
                     a: [plane, fw as u32, fh as u32, d],
                     b: rect,
-                    c: [u32::from(black_dn), (PULLS * pulls + s) as u32, 0, 0],
+                    c: [u32::from(black_dn), (PULLS * pulls + s) as u32, cubic, 0],
                     f: [black, inv, 0.0, 0.0],
                     ..Default::default()
                 },
@@ -2966,7 +2979,8 @@ impl GpuFold {
             let ci = site_channel_of(s);
             let flags = u32::from(s >= SITES.len())
                 | if s == 1 { 2 } else { 0 }
-                | if s == 2 { 4 } else { 0 };
+                | if s == 2 { 4 } else { 0 }
+                | f.group.map_or(0, |g| g.cubic) << 3;
             rec.push(
                 Kernel::HlBlend,
                 Params {

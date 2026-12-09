@@ -2186,7 +2186,7 @@ impl StackGroups {
                   a demoted group's members 2-4 FOLDED into member 1 as single-shot light at their measured offsets plus residuals, noise-gated against member 1 (STREHL_DEMOTED_MEMBERS=fold)",
             crate::demoted_members::Mode::Negate => "
                   a demoted group's members 2-4 folded with their residuals REVERSED: placebo arm (STREHL_DEMOTED_MEMBERS=negate)",
-        } + &self.assembly_line() + &self
+        } + &self.assembly_line() + &gather_kernel_line() + &self
             .companion_line
             .as_ref()
             .map(|l| format!("\n{l}"))
@@ -2911,6 +2911,20 @@ impl StackGroups {
         d.sort_by_key(|(i, _)| *i);
         d.dedup_by_key(|(i, _)| *i);
         d
+    }
+}
+
+/// The banner's `STREHL_GATHER_KERNEL` line (empty at the default).
+fn gather_kernel_line() -> String {
+    match crate::align_cmd::gather_cubic() {
+        Ok(strehl_core::align::GatherCubic::CatmullRom) => String::new(),
+        Ok(k) => format!(
+            "\n                  assembled groups (and their companions) GATHERED with {} instead of Catmull-Rom ({})",
+            k.name(),
+            crate::align_cmd::GATHER_KERNEL_ENV
+        ),
+        // The gather itself reports the bad value and fails.
+        Err(_) => String::new(),
     }
 }
 

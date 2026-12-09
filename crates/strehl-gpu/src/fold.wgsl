@@ -738,6 +738,36 @@ fn cr_weights(f: f32) -> vec4<f32> {
                 -1.5 * f3 + 2.0 * f2 + 0.5 * f, 0.5 * f3 - 0.5 * f2);
 }
 
+// strehl_core::align::GatherCubic::weights (`STREHL_GATHER_KERNEL`): kernel
+// `k` 0 is Catmull-Rom (`cr_weights` itself); 1 and 2 (and 3 and 4, the
+// clamped forms: `hull`) are Keys' cubic at a = -3/4 and -1, per tap ((c3 * f^3 + c2 * f^2) + c1 * f) + c0 with the
+// engine's exact constants (a, -2a, a, 0), (a + 2, -(a + 3), 0, 1),
+// (-(a + 2), 2a + 3, -a, 0), (-a, a, 0, 0), in the engine's order.
+fn keys_tap(c3: f32, c2: f32, c1: f32, c0: f32, f: f32, f2: f32, f3: f32) -> f32 {
+    return ((c3 * f3 + c2 * f2) + c1 * f) + c0;
+}
+
+// Kernel 3 clamps the 16-tap sum to the range of its taps (`lo`, `hi`), kernel
+// 4 to the range of the four nearest (`lo4`, `hi4`), as the engine's
+// `GatherCubic::Keys100Hull` / `Keys100Hull4`; other kernels return the sum.
+fn hull(k: u32, acc: f32, lo: f32, hi: f32, lo4: f32, hi4: f32) -> f32 {
+    if (k == 3u) { return clamp(acc, lo, hi); }
+    if (k == 4u) { return clamp(acc, lo4, hi4); }
+    return acc;
+}
+
+fn cubic_weights(k: u32, f: f32) -> vec4<f32> {
+    if (k == 0u) { return cr_weights(f); }
+    var a = -1.0;
+    if (k == 1u) { a = -0.75; }
+    let f2 = f * f;
+    let f3 = f2 * f;
+    return vec4(keys_tap(a, -2.0 * a, a, 0.0, f, f2, f3),
+                keys_tap(a + 2.0, -(a + 3.0), 0.0, 1.0, f, f2, f3),
+                keys_tap(-(a + 2.0), 2.0 * a + 3.0, -a, 0.0, f, f2, f3),
+                keys_tap(-a, a, 0.0, 0.0, f, f2, f3));
+}
+
 // f32::round (ties away) then clamp to [0, 65535], as `as u16` after it.
 fn quantize(v: f32) -> u32 {
     let magnitude = bitcast<u32>(v) & 0x7fffffffu;
@@ -750,8 +780,9 @@ fn quantize(v: f32) -> u32 {
 
 // One CFA site's checked Catmull-Rom pull, quantised as the writeback does and
 // extracted as `extract_planes` does: (code - black).max(0).
-// `src` is the channel plane, `s` the site's pull index in `xf`.
-fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
+// `src` is the channel plane, `s` the site's pull index in `xf`, `k` the
+// kernel (`cubic_weights`).
+fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32, k: u32) -> f32 {
     let o = 8u * s;
     let ar = xf[o]; let ai = xf[o + 1u]; let br = xf[o + 2u]; let bi = xf[o + 3u];
     let ox = xf[o + 4u]; let oy = xf[o + 5u]; let cx = xf[o + 6u]; let cy = xf[o + 7u];
@@ -767,10 +798,14 @@ fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
     if (x >= f64(1.5) && y >= f64(1.5) && x <= f64(fw) - f64(2.5) && y <= f64(fh) - f64(2.5)) {
         let x0 = min(u32(x), fw - 3u);
         let y0 = min(u32(y), fh - 3u);
-        let wx = cr_weights(f32(x - f64(x0)));
-        let wy = cr_weights(f32(y - f64(y0)));
+        let wx = cubic_weights(k, f32(x - f64(x0)));
+        let wy = cubic_weights(k, f32(y - f64(y0)));
         let base = src + (y0 - 1u) * fw + x0 - 1u;
         var acc = 0.0;
+        var lo = 3.0e38;
+        var hi = -3.0e38;
+        var lo4 = 3.0e38;
+        var hi4 = -3.0e38;
         for (var dy = 0u; dy < 4u; dy = dy + 1u) {
             let row = base + dy * fw;
             var r = 0.0;
@@ -779,7 +814,16 @@ fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
             r = r + rgbw[row + 2u] * wx[2];
             r = r + rgbw[row + 3u] * wx[3];
             acc = acc + r * wy[dy];
+            for (var dx = 0u; dx < 4u; dx = dx + 1u) {
+                lo = min(lo, rgbw[row + dx]);
+                hi = max(hi, rgbw[row + dx]);
+            }
+            if (dy == 1u || dy == 2u) {
+                lo4 = min(lo4, min(rgbw[row + 1u], rgbw[row + 2u]));
+                hi4 = max(hi4, max(rgbw[row + 1u], rgbw[row + 2u]));
+            }
         }
+        acc = hull(k, acc, lo, hi, lo4, hi4);
         code = quantize(acc * p.f.y + black);
     } else {
         code = p.c.x;
@@ -788,15 +832,15 @@ fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
 }
 
 // Gather one site into a compact plane over the analysis rectangle.
-// a = (channel plane, fw, fh, dst), b = (rect.x, rect.y, lw, lh), c = (black_dn, site),
-// f = (black, inverse gain).
+// a = (channel plane, fw, fh, dst), b = (rect.x, rect.y, lw, lh), c = (black_dn, site,
+// kernel), f = (black, inverse gain).
 @compute @workgroup_size(256)
 fn gather(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
     let i = gid(id, nwg);
     let lw = p.b.z;
     if (i >= lw * p.b.w) { return; }
     let lx = i % lw; let ly = i / lw;
-    work[p.a.w + i] = gather_value(p.a.x, p.a.y, p.a.z, p.c.y, p.b.x + lx, p.b.y + ly);
+    work[p.a.w + i] = gather_value(p.a.x, p.a.y, p.a.z, p.c.y, p.b.x + lx, p.b.y + ly, p.c.z);
 }
 
 // An unwarped site, extracted directly: a = (raw_base, stride, dst, _),
@@ -1689,7 +1733,8 @@ var<workgroup> hl_counts: array<atomic<u32>, 5>;
 // Counts patched sites, w = 1 sites, pinned sites (narrow max at the pin),
 // pinned sites not fully replaced, and companion samples near its own pin.
 // a = (plane, companion channel plane, fw, fh), b = rect, c = (base pull,
-// companion pull, flags: 1 carried, 2 writes w1, 4 writes w2, stats word),
+// companion pull, flags: 1 carried, 2 writes w1, 4 writes w2, the
+// companion's kernel (`cubic_weights`) from bit 3, stats word),
 // d = (wide, narrow, padded width, pad), e = (w, h, w1 plane, w2 plane),
 // f = (black, inverse gain, ratio, full), g = (ramp lo, ramp span, pin,
 // companion pin).
@@ -1723,10 +1768,14 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
             if (inside) {
                 let x0 = min(u32(c.x), fw - 3u);
                 let y0 = min(u32(c.y), fh - 3u);
-                let wx = cr_weights(f32(c.x - f64(x0)));
-                let wy = cr_weights(f32(c.y - f64(y0)));
+                let wx = cubic_weights(p.c.z >> 3u, f32(c.x - f64(x0)));
+                let wy = cubic_weights(p.c.z >> 3u, f32(c.y - f64(y0)));
                 let base = p.a.y + (y0 - 1u) * fw + x0 - 1u;
                 var acc = 0.0;
+                var lo = 3.0e38;
+                var hi = -3.0e38;
+                var lo4 = 3.0e38;
+                var hi4 = -3.0e38;
                 for (var dy = 0u; dy < 4u; dy = dy + 1u) {
                     let row = base + dy * fw;
                     var r = 0.0;
@@ -1735,7 +1784,16 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
                     r = r + rgbw[row + 2u] * wx[2];
                     r = r + rgbw[row + 3u] * wx[3];
                     acc = acc + r * wy[dy];
+                    for (var dx = 0u; dx < 4u; dx = dx + 1u) {
+                        lo = min(lo, rgbw[row + dx]);
+                        hi = max(hi, rgbw[row + dx]);
+                    }
+                    if (dy == 1u || dy == 2u) {
+                        lo4 = min(lo4, min(rgbw[row + 1u], rgbw[row + 2u]));
+                        hi4 = max(hi4, max(rgbw[row + 1u], rgbw[row + 2u]));
+                    }
                 }
+                acc = hull(p.c.z >> 3u, acc, lo, hi, lo4, hi4);
                 if ((p.c.z & 1u) != 0u) {
                     // A carried channel, quantised as a native site's.
                     v = max(f32(quantize(acc * p.f.y + p.f.x)) - p.f.x, 0.0);

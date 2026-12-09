@@ -3402,6 +3402,25 @@ REGISTRY: dict[str, Declared] = {
             "the same bytes; pixel-shift assembly refuses the whole-plane route."
         ),
     ),
+    "STREHL_GATHER_KERNEL": Declared(
+        kind="control",
+        default="catmull-rom (the four-shot assembly gathers with Catmull-Rom, as before)",
+        verified="measured",
+        backend="any",
+        evidence=(
+            "crates/strehl-cli/src/align_cmd.rs const GATHER_KERNEL_ENV, gather_cubic(): NotPresent or "
+            "trimmed `` -> GatherCubic::CatmullRom; a name in GatherCubic::NAMES (catmull-rom, keys-0.75, "
+            "keys-1.0, keys-1.0-hull, keys-1.0-hull4) -> that kernel; anything else -> Err listing the names. "
+            "Read only for assembled pixel-shift groups (warp_fullres_banded with a measured group, "
+            "merge_cmd.rs raw_group -> RawGroup::cubic on the device). Unset renders the audit's butterfly "
+            "masters byte for byte (experiments/fixes-2026-12-09/gather.md)."
+        ),
+        note=(
+            "Research arm of the gather lane (fix round 2026-12-09): a sharper cubic (Keys a = -1, optionally "
+            "clamped to its taps' range) for four-shot assembly. Off pending the review lane's phase-2 check; "
+            "the root flips it if the candidate passes."
+        ),
+    ),
     "STREHL_GPU_GATHER": Declared(
         kind="control",
         default="off (the CPU full-resolution gather)",
