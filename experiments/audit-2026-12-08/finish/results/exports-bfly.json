@@ -1,0 +1,40 @@
+[
+ {
+  "tag": "hdr-crop",
+  "rc": 0,
+  "report": "{\"width\":2048,\"height\":2048,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":6361210,\"hdr_metadata\":{\"width\":2048,\"height\":2048,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":993,\"average_light_nits\":13,\"clipped_samples\":70887,\"bytes\":6361210},\"crop\":{\"min\":[0.14478114,0.28030303],\"max\":[0.36026937,0.60353535]},\"metadata\":[\"exif\"]}",
+  "err": "",
+  "crop_px": [
+   1376,
+   1776,
+   3424,
+   3824
+  ],
+  "ffmpeg_rc": 3131621040,
+  "ffmpeg_err": "n#0 @ 0000019fb5ed7080] error reading header\n[in#0 @ 0000019fb5f59a00] Error opening input: Not yet implemented in FFmpeg, patches welcome\nError opening input file C:\\strehl-scratch\\sw\\audit-finish\\exports\\bfly\\hdr-crop.avif.\nError opening input files: Not yet implemented in FFmpeg, patches welcome\n"
+ },
+ {
+  "tag": "web-owner",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":7850268,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":13,\"clipped_samples\":81534,\"bytes\":7850268},\"resized_from\":[9504,6336],\"sharpened\":true,\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 3131621040,
+  "ffmpeg_err": "#0 @ 000001a16db51800] error reading header\n[in#0 @ 000001a16dbd6380] Error opening input: Not yet implemented in FFmpeg, patches welcome\nError opening input file C:\\strehl-scratch\\sw\\audit-finish\\exports\\bfly\\web-owner.avif.\nError opening input files: Not yet implemented in FFmpeg, patches welcome\n"
+ },
+ {
+  "tag": "web-nosharp",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":7741425,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":12,\"clipped_samples\":81443,\"bytes\":7741425},\"resized_from\":[9504,6336],\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 3131621040,
+  "ffmpeg_err": " @ 00000216ad8541c0] error reading header\n[in#0 @ 00000216ad8dcf00] Error opening input: Not yet implemented in FFmpeg, patches welcome\nError opening input file C:\\strehl-scratch\\sw\\audit-finish\\exports\\bfly\\web-nosharp.avif.\nError opening input files: Not yet implemented in FFmpeg, patches welcome\n"
+ },
+ {
+  "tag": "web-lanczos",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":8985041,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":12,\"clipped_samples\":361534,\"bytes\":8985041},\"resized_from\":[9504,6336],\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 3131621040,
+  "ffmpeg_err": " @ 0000026ccf807700] error reading header\n[in#0 @ 0000026ccf88ce80] Error opening input: Not yet implemented in FFmpeg, patches welcome\nError opening input file C:\\strehl-scratch\\sw\\audit-finish\\exports\\bfly\\web-lanczos.avif.\nError opening input files: Not yet implemented in FFmpeg, patches welcome\n"
+ }
+]

@@ -1,0 +1,271 @@
+{
+ "name": "bfly",
+ "tile": 256,
+ "stats": {
+  "clip_px": 717010,
+  "clip_all3_px": 0,
+  "placed_over_white_px": 557306,
+  "subject_frac": 0.560513296634272
+ },
+ "crops": [
+  {
+   "detector": "zipper",
+   "rank": "0",
+   "x": 6656,
+   "y": 4608,
+   "score": 3.4353818893432617,
+   "file": "bfly-zipper-0-x6656-y4608.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "1",
+   "x": 1024,
+   "y": 4352,
+   "score": 3.0809078216552734,
+   "file": "bfly-zipper-1-x1024-y4352.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "2",
+   "x": 7936,
+   "y": 4608,
+   "score": 2.9581000804901123,
+   "file": "bfly-zipper-2-x7936-y4608.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "ctrl",
+   "x": 4608,
+   "y": 768,
+   "score": 2.016526937484741,
+   "file": "bfly-zipper-ctrl-x4608-y768.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "0",
+   "x": 5632,
+   "y": 1024,
+   "score": 0.05117605999112129,
+   "file": "bfly-fringe-0-x5632-y1024.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "1",
+   "x": 7680,
+   "y": 256,
+   "score": 0.05075235664844513,
+   "file": "bfly-fringe-1-x7680-y256.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "2",
+   "x": 0,
+   "y": 768,
+   "score": 0.04893682524561882,
+   "file": "bfly-fringe-2-x0-y768.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "ctrl",
+   "x": 3840,
+   "y": 768,
+   "score": 0.04644664376974106,
+   "file": "bfly-fringe-ctrl-x3840-y768.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "0",
+   "x": 2048,
+   "y": 2816,
+   "score": 0.012441158294677734,
+   "file": "bfly-blotch-0-x2048-y2816.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "1",
+   "x": 1536,
+   "y": 2816,
+   "score": 0.01139062363654375,
+   "file": "bfly-blotch-1-x1536-y2816.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "2",
+   "x": 2048,
+   "y": 2304,
+   "score": 0.009328501299023628,
+   "file": "bfly-blotch-2-x2048-y2304.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "ctrl",
+   "x": 5632,
+   "y": 4608,
+   "score": 0.001297714770771563,
+   "file": "bfly-blotch-ctrl-x5632-y4608.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "0",
+   "x": 0,
+   "y": 1536,
+   "score": 0.1132049560546875,
+   "file": "bfly-glint-0-x0-y1536.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "1",
+   "x": 5632,
+   "y": 768,
+   "score": 0.1036834716796875,
+   "file": "bfly-glint-1-x5632-y768.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "2",
+   "x": 0,
+   "y": 768,
+   "score": 0.08526611328125,
+   "file": "bfly-glint-2-x0-y768.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "ctrl",
+   "x": 512,
+   "y": 3072,
+   "score": 0.016998291015625,
+   "file": "bfly-glint-ctrl-x512-y3072.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "0",
+   "x": 0,
+   "y": 1536,
+   "score": 0.1331787109375,
+   "file": "bfly-clip-0-x0-y1536.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "1",
+   "x": 5632,
+   "y": 768,
+   "score": 0.1195068359375,
+   "file": "bfly-clip-1-x5632-y768.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "2",
+   "x": 0,
+   "y": 768,
+   "score": 0.117218017578125,
+   "file": "bfly-clip-2-x0-y768.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "ctrl",
+   "x": 7168,
+   "y": 3328,
+   "score": 0.0069732666015625,
+   "file": "bfly-clip-ctrl-x7168-y3328.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "0",
+   "x": 2304,
+   "y": 5376,
+   "score": 0.005977381952106953,
+   "file": "bfly-ground-0-x2304-y5376.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "1",
+   "x": 2816,
+   "y": 5376,
+   "score": 0.005504534114152193,
+   "file": "bfly-ground-1-x2816-y5376.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "2",
+   "x": 3328,
+   "y": 5376,
+   "score": 0.004695662297308445,
+   "file": "bfly-ground-2-x3328-y5376.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "ctrl",
+   "x": 1792,
+   "y": 5376,
+   "score": 0.0028210554737597704,
+   "file": "bfly-ground-ctrl-x1792-y5376.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "0",
+   "x": 1536,
+   "y": 1280,
+   "score": 9.855231285095215,
+   "file": "bfly-depth-0-x1536-y1280.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "1",
+   "x": 1536,
+   "y": 2048,
+   "score": 9.855231285095215,
+   "file": "bfly-depth-1-x1536-y2048.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "2",
+   "x": 1536,
+   "y": 3072,
+   "score": 9.854926109313965,
+   "file": "bfly-depth-2-x1536-y3072.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "ctrl",
+   "x": 1280,
+   "y": 4096,
+   "score": 9.827616691589355,
+   "file": "bfly-depth-ctrl-x1280-y4096.png"
+  }
+ ],
+ "zipper_score_p50_p99_max": [
+  1.688722848892212,
+  2.8150100708007812,
+  3.4353818893432617
+ ],
+ "fringe_score_p50_p99_max": [
+  0.009448140859603882,
+  0.046484630554914474,
+  0.05117605999112129
+ ],
+ "blotch_score_p50_p99_max": [
+  0.0,
+  0.008492587134242058,
+  0.012441158294677734
+ ],
+ "glint_score_p50_p99_max": [
+  0.00272369384765625,
+  0.06733077764511108,
+  0.1132049560546875
+ ],
+ "clip_score_p50_p99_max": [
+  0.0037078857421875,
+  0.08365707099437714,
+  0.1331787109375
+ ],
+ "ground_score_p50_p99_max": [
+  0.0,
+  0.0029638251289725304,
+  0.005977381952106953
+ ],
+ "depth_score_p50_p99_max": [
+  4.544175148010254,
+  9.827628135681152,
+  9.855231285095215
+ ]
+}

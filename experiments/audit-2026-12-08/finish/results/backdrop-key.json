@@ -1,0 +1,40 @@
+{
+ "wlife": {
+  "px_changed_frac": 0.255020751953125,
+  "near_zone_fine_energy_kept": [
+   0.9761806495421932,
+   0.9847368692607322
+  ],
+  "subject_fine_energy_kept": [
+   0.9999994748708051,
+   0.9999787517919836
+  ],
+  "near_zone_mean_code_nokey_key": [
+   3.547004461288452,
+   2.994852066040039
+  ],
+  "witness_origin": [
+   6534,
+   1280
+  ]
+ },
+ "scarab": {
+  "px_changed_frac": 0.7158935546875,
+  "near_zone_fine_energy_kept": [
+   0.9997489426888897,
+   1.000043882489612
+  ],
+  "subject_fine_energy_kept": [
+   1.0,
+   1.0
+  ],
+  "near_zone_mean_code_nokey_key": [
+   5.138225078582764,
+   5.015146255493164
+  ],
+  "witness_origin": [
+   2415,
+   4125
+  ]
+ }
+}

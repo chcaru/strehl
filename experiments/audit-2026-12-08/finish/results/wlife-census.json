@@ -1,0 +1,271 @@
+{
+ "name": "wlife",
+ "tile": 256,
+ "stats": {
+  "clip_px": 133470,
+  "clip_all3_px": 54635,
+  "placed_over_white_px": 134201,
+  "subject_frac": 0.2548663554473608
+ },
+ "crops": [
+  {
+   "detector": "zipper",
+   "rank": "0",
+   "x": 3584,
+   "y": 5120,
+   "score": 2.44071888923645,
+   "file": "wlife-zipper-0-x3584-y5120.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "1",
+   "x": 4096,
+   "y": 2048,
+   "score": 2.3836047649383545,
+   "file": "wlife-zipper-1-x4096-y2048.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "2",
+   "x": 5632,
+   "y": 4352,
+   "score": 2.2694990634918213,
+   "file": "wlife-zipper-2-x5632-y4352.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "ctrl",
+   "x": 6400,
+   "y": 1792,
+   "score": 1.298986554145813,
+   "file": "wlife-zipper-ctrl-x6400-y1792.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "0",
+   "x": 6400,
+   "y": 2816,
+   "score": 0.048091065138578415,
+   "file": "wlife-fringe-0-x6400-y2816.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "1",
+   "x": 5632,
+   "y": 2304,
+   "score": 0.04737011715769768,
+   "file": "wlife-fringe-1-x5632-y2304.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "2",
+   "x": 5888,
+   "y": 2816,
+   "score": 0.04289704188704491,
+   "file": "wlife-fringe-2-x5888-y2816.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "ctrl",
+   "x": 6144,
+   "y": 1792,
+   "score": 0.033409979194402695,
+   "file": "wlife-fringe-ctrl-x6144-y1792.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "0",
+   "x": 5632,
+   "y": 4096,
+   "score": 0.0023642885498702526,
+   "file": "wlife-blotch-0-x5632-y4096.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "1",
+   "x": 8192,
+   "y": 3072,
+   "score": 0.0022589005529880524,
+   "file": "wlife-blotch-1-x8192-y3072.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "2",
+   "x": 1280,
+   "y": 5888,
+   "score": 0.0022588663268834352,
+   "file": "wlife-blotch-2-x1280-y5888.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "ctrl",
+   "x": 1024,
+   "y": 4608,
+   "score": 0.0,
+   "file": "wlife-blotch-ctrl-x1024-y4608.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "0",
+   "x": 5120,
+   "y": 3072,
+   "score": 0.0477294921875,
+   "file": "wlife-glint-0-x5120-y3072.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "1",
+   "x": 6400,
+   "y": 768,
+   "score": 0.0375213623046875,
+   "file": "wlife-glint-1-x6400-y768.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "2",
+   "x": 4864,
+   "y": 2304,
+   "score": 0.03082275390625,
+   "file": "wlife-glint-2-x4864-y2304.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "ctrl",
+   "x": 1792,
+   "y": 3328,
+   "score": 0.00274658203125,
+   "file": "wlife-glint-ctrl-x1792-y3328.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "0",
+   "x": 5120,
+   "y": 3072,
+   "score": 0.0464935302734375,
+   "file": "wlife-clip-0-x5120-y3072.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "1",
+   "x": 6400,
+   "y": 768,
+   "score": 0.038330078125,
+   "file": "wlife-clip-1-x6400-y768.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "2",
+   "x": 4864,
+   "y": 2304,
+   "score": 0.0311279296875,
+   "file": "wlife-clip-2-x4864-y2304.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "ctrl",
+   "x": 3328,
+   "y": 3584,
+   "score": 0.009124755859375,
+   "file": "wlife-clip-ctrl-x3328-y3584.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "0",
+   "x": 3328,
+   "y": 5376,
+   "score": 0.0027264070231467485,
+   "file": "wlife-ground-0-x3328-y5376.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "1",
+   "x": 5888,
+   "y": 4864,
+   "score": 0.0009613468428142369,
+   "file": "wlife-ground-1-x5888-y4864.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "2",
+   "x": 512,
+   "y": 5888,
+   "score": 0.0003595342277549207,
+   "file": "wlife-ground-2-x512-y5888.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "ctrl",
+   "x": 0,
+   "y": 3584,
+   "score": 0.0,
+   "file": "wlife-ground-ctrl-x0-y3584.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "0",
+   "x": 4608,
+   "y": 2304,
+   "score": 21.72690773010254,
+   "file": "wlife-depth-0-x4608-y2304.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "1",
+   "x": 2560,
+   "y": 2816,
+   "score": 21.69252586364746,
+   "file": "wlife-depth-1-x2560-y2816.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "2",
+   "x": 4608,
+   "y": 3840,
+   "score": 21.658140182495117,
+   "file": "wlife-depth-2-x4608-y3840.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "ctrl",
+   "x": 1280,
+   "y": 4096,
+   "score": 19.31850814819336,
+   "file": "wlife-depth-ctrl-x1280-y4096.png"
+  }
+ ],
+ "zipper_score_p50_p99_max": [
+  0.0,
+  2.0168299674987793,
+  2.44071888923645
+ ],
+ "fringe_score_p50_p99_max": [
+  0.0,
+  0.042430978268384933,
+  0.048091065138578415
+ ],
+ "blotch_score_p50_p99_max": [
+  0.0,
+  0.002062350045889616,
+  0.0023642885498702526
+ ],
+ "glint_score_p50_p99_max": [
+  0.0,
+  0.026201782748103142,
+  0.0477294921875
+ ],
+ "clip_score_p50_p99_max": [
+  0.0,
+  0.026232300326228142,
+  0.0464935302734375
+ ],
+ "ground_score_p50_p99_max": [
+  0.0,
+  0.0001886193495010957,
+  0.0027264070231467485
+ ],
+ "depth_score_p50_p99_max": [
+  0.0,
+  21.601787567138672,
+  21.72690773010254
+ ]
+}

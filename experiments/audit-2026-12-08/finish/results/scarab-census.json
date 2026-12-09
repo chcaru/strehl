@@ -1,0 +1,271 @@
+{
+ "name": "scarab",
+ "tile": 256,
+ "stats": {
+  "clip_px": 205563,
+  "clip_all3_px": 0,
+  "placed_over_white_px": 255761,
+  "subject_frac": 0.12092173975657246
+ },
+ "crops": [
+  {
+   "detector": "zipper",
+   "rank": "0",
+   "x": 5376,
+   "y": 3072,
+   "score": 2.0658929347991943,
+   "file": "scarab-zipper-0-x5376-y3072.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "1",
+   "x": 4864,
+   "y": 3072,
+   "score": 2.0255415439605713,
+   "file": "scarab-zipper-1-x4864-y3072.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "2",
+   "x": 4096,
+   "y": 2560,
+   "score": 2.0104238986968994,
+   "file": "scarab-zipper-2-x4096-y2560.png"
+  },
+  {
+   "detector": "zipper",
+   "rank": "ctrl",
+   "x": 4352,
+   "y": 2048,
+   "score": 0.0,
+   "file": "scarab-zipper-ctrl-x4352-y2048.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "0",
+   "x": 6912,
+   "y": 3072,
+   "score": 0.0461597703397274,
+   "file": "scarab-fringe-0-x6912-y3072.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "1",
+   "x": 5376,
+   "y": 3072,
+   "score": 0.04072907194495201,
+   "file": "scarab-fringe-1-x5376-y3072.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "2",
+   "x": 4864,
+   "y": 2816,
+   "score": 0.0399174690246582,
+   "file": "scarab-fringe-2-x4864-y2816.png"
+  },
+  {
+   "detector": "fringe",
+   "rank": "ctrl",
+   "x": 4352,
+   "y": 2048,
+   "score": 0.015967534855008125,
+   "file": "scarab-fringe-ctrl-x4352-y2048.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "0",
+   "x": 5376,
+   "y": 3328,
+   "score": 0.0031417696736752987,
+   "file": "scarab-blotch-0-x5376-y3328.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "1",
+   "x": 4096,
+   "y": 2560,
+   "score": 0.00283428723923862,
+   "file": "scarab-blotch-1-x4096-y2560.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "2",
+   "x": 5888,
+   "y": 3328,
+   "score": 0.002820005640387535,
+   "file": "scarab-blotch-2-x5888-y3328.png"
+  },
+  {
+   "detector": "blotch",
+   "rank": "ctrl",
+   "x": 3840,
+   "y": 3840,
+   "score": 0.0,
+   "file": "scarab-blotch-ctrl-x3840-y3840.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "0",
+   "x": 5888,
+   "y": 3072,
+   "score": 0.1014862060546875,
+   "file": "scarab-glint-0-x5888-y3072.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "1",
+   "x": 5120,
+   "y": 3072,
+   "score": 0.0916290283203125,
+   "file": "scarab-glint-1-x5120-y3072.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "2",
+   "x": 6400,
+   "y": 3072,
+   "score": 0.0645904541015625,
+   "file": "scarab-glint-2-x6400-y3072.png"
+  },
+  {
+   "detector": "glint",
+   "rank": "ctrl",
+   "x": 6656,
+   "y": 2816,
+   "score": 0.0233612060546875,
+   "file": "scarab-glint-ctrl-x6656-y2816.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "0",
+   "x": 5888,
+   "y": 3072,
+   "score": 0.09124755859375,
+   "file": "scarab-clip-0-x5888-y3072.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "1",
+   "x": 5120,
+   "y": 3072,
+   "score": 0.07989501953125,
+   "file": "scarab-clip-1-x5120-y3072.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "2",
+   "x": 6400,
+   "y": 3072,
+   "score": 0.05609130859375,
+   "file": "scarab-clip-2-x6400-y3072.png"
+  },
+  {
+   "detector": "clip",
+   "rank": "ctrl",
+   "x": 6400,
+   "y": 3072,
+   "score": 0.05609130859375,
+   "file": "scarab-clip-ctrl-x6400-y3072.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "0",
+   "x": 1280,
+   "y": 4096,
+   "score": 0.010189143009483814,
+   "file": "scarab-ground-0-x1280-y4096.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "1",
+   "x": 3072,
+   "y": 3840,
+   "score": 0.007959248498082161,
+   "file": "scarab-ground-1-x3072-y3840.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "2",
+   "x": 7168,
+   "y": 4608,
+   "score": 0.007486588787287474,
+   "file": "scarab-ground-2-x7168-y4608.png"
+  },
+  {
+   "detector": "ground",
+   "rank": "ctrl",
+   "x": 1536,
+   "y": 3840,
+   "score": 0.0021108349319547415,
+   "file": "scarab-ground-ctrl-x1536-y3840.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "0",
+   "x": 4352,
+   "y": 2560,
+   "score": 25.8365535736084,
+   "file": "scarab-depth-0-x4352-y2560.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "1",
+   "x": 4352,
+   "y": 3328,
+   "score": 25.300865173339844,
+   "file": "scarab-depth-1-x4352-y3328.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "2",
+   "x": 5632,
+   "y": 3072,
+   "score": 24.837207794189453,
+   "file": "scarab-depth-2-x5632-y3072.png"
+  },
+  {
+   "detector": "depth",
+   "rank": "ctrl",
+   "x": 4352,
+   "y": 3584,
+   "score": 22.8828182220459,
+   "file": "scarab-depth-ctrl-x4352-y3584.png"
+  }
+ ],
+ "zipper_score_p50_p99_max": [
+  0.0,
+  1.9372401237487793,
+  2.0658929347991943
+ ],
+ "fringe_score_p50_p99_max": [
+  0.0,
+  0.037531059235334396,
+  0.0461597703397274
+ ],
+ "blotch_score_p50_p99_max": [
+  0.0,
+  0.002132466295734048,
+  0.0031417696736752987
+ ],
+ "glint_score_p50_p99_max": [
+  0.0,
+  0.053867798298597336,
+  0.1014862060546875
+ ],
+ "clip_score_p50_p99_max": [
+  0.0,
+  0.04623107984662056,
+  0.09124755859375
+ ],
+ "ground_score_p50_p99_max": [
+  0.0,
+  0.005079724360257387,
+  0.010189143009483814
+ ],
+ "depth_score_p50_p99_max": [
+  0.0,
+  24.491514205932617,
+  25.8365535736084
+ ]
+}

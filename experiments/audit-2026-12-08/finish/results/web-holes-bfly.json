@@ -1,0 +1,25 @@
+{
+ "web-owner": {
+  "px_drop_gt150": 2906,
+  "px_drop_gt300": 0,
+  "p9999_drop": 200.22900390625,
+  "worst_xy": [
+   1534,
+   757
+  ]
+ },
+ "web-nosharp": {
+  "px_drop_gt150": 2601,
+  "px_drop_gt300": 0,
+  "p9999_drop": 199.92388916015625
+ },
+ "web-lanczos": {
+  "px_drop_gt150": 96978,
+  "px_drop_gt300": 3640,
+  "p9999_drop": 354.1985168457031,
+  "worst_xy": [
+   1788,
+   973
+  ]
+ }
+}

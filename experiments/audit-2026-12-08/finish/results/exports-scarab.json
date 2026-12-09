@@ -1,0 +1,40 @@
+[
+ {
+  "tag": "hdr-crop",
+  "rc": 0,
+  "report": "{\"width\":2048,\"height\":2048,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":7959493,\"hdr_metadata\":{\"width\":2048,\"height\":2048,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":22,\"clipped_samples\":747189,\"bytes\":7959493},\"crop\":{\"min\":[0.43939394,0.34343433],\"max\":[0.65488213,0.6666667]},\"metadata\":[\"exif\"]}",
+  "err": "",
+  "crop_px": [
+   4176,
+   2176,
+   6224,
+   4224
+  ],
+  "ffmpeg_rc": 0,
+  "ffmpeg_err": ""
+ },
+ {
+  "tag": "web-owner",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":2572113,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":4,\"clipped_samples\":174256,\"bytes\":2572113},\"resized_from\":[9504,6336],\"sharpened\":true,\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 0,
+  "ffmpeg_err": ""
+ },
+ {
+  "tag": "web-nosharp",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":2548071,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":923,\"average_light_nits\":3,\"clipped_samples\":174249,\"bytes\":2548071},\"resized_from\":[9504,6336],\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 0,
+  "ffmpeg_err": ""
+ },
+ {
+  "tag": "web-lanczos",
+  "rc": 0,
+  "report": "{\"width\":2546,\"height\":1697,\"format\":\"avif\",\"color_space\":\"rec2020\",\"hdr\":true,\"bit_depth\":10,\"bytes\":2921135,\"hdr_metadata\":{\"width\":2546,\"height\":1697,\"bit_depth\":10,\"color_primaries\":\"Rec.2020\",\"transfer\":\"SMPTE ST 2084 (PQ)\",\"reference_white_nits\":203.0,\"peak_nits\":1000.0,\"max_content_light_nits\":1000,\"average_light_nits\":3,\"clipped_samples\":240979,\"bytes\":2921135},\"resized_from\":[9504,6336],\"metadata\":[\"exif\"]}",
+  "err": "",
+  "ffmpeg_rc": 0,
+  "ffmpeg_err": ""
+ }
+]
