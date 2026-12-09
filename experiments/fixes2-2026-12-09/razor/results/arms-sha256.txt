@@ -1,0 +1,10 @@
+m1-default exit 0 master.tiff 3aa46098b613d9b6f8d8f645d735389492a950e7d3e1118ff6368c363f65e734
+m1-glint-off exit 0 master.tiff 8c2542ce3f795d4d0c52faed000ec76669821aa04342bb5a668ad908e6f84c52
+m1-restore-off exit 0 master.tiff 11ed0582b3c23a21a8966883f352947128c0e90ea01dedaf69653f25fe5c44e4
+m1-carry-raw exit 0 master.tiff c2df2382acc6772d2e155c3073a8bb96482b007f94d6cf27e0ced6c33390b9e1
+m1-ca-off exit 0 master.tiff e17fb15f05dd61aa0b1c491b7a6e15c9ed027bb0bb8c4eab92db71c564b45f71
+m1-refine-off exit 0 master.tiff 77e03d76735ef08a9e23b49e029400029e7df9446634171ef474664e1345f2ae
+m1-hl-off exit 0 master.tiff 9176e9a4bf466cc8642f58022da2662ed7cffb484b977b6fb4ec8530cd4e7bca
+m1-knee-off exit 0 master.tiff 3aa46098b613d9b6f8d8f645d735389492a950e7d3e1118ff6368c363f65e734
+m1-member1 exit 0 master.tiff 82afece1d04daa10f2d4430399dda7567c5db01eaddf0612a1ad232b97d58340
+m1-minimal exit 0 master.tiff f32c6de4a2046315c495268ecc5792b2d8c6222a5af42d80e8de57828b695bf9
