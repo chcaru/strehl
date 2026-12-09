@@ -72,7 +72,8 @@ them these switches.
 | placement | Stopped under the stop rule: gain at most about 0.5 % of B2. Code kept on branch `fix/placement` (11e539bf6), not merged. |
 | gather | Stopped, no candidate: Catmull-Rom loses 15-21 % of B3 before restoration, only 0-8 % is recoverable after it, and sharper kernels ring at glints. Code kept on branch `fix/gather-kernel` (b1c64f3db), not merged. |
 | edges | Row 9 refuted as a restoration loss (halos untested); the noise gate flipped (above). |
-| exposure | The calibration already exposes for the body; at closest focus light, not time, is the lever. "Body first" and its stillness hold are on main behind a default-off switch, waiting on E1. |
+| exposure | The calibration already exposes for the body; at closest focus light, not time, is the lever. "Body first" and its stillness hold are on main behind a default-off switch. E1 ([e1m1.md](e1m1.md)): no hand-over seam or step above about 2 %, but with the body clipped restoration is refused on every tile, tone moves white +2.15 stops, and the second rung hands over early and noisier; Body first is not a candidate until those read the fused ceiling. The stillness hold is untested beyond 1 s. |
+| e1m1 | R2 completed to 150/150 groups (results unchanged within 0.004). M1 rendered with the new defaults for the owner (crops in `C:/strehl-scratch/sw/shared/e1m1/`); open: tone read a stale subject outline from an earlier session, two planes fused outside the hand-over gate (0.943, 1.041), the base about 7 stops under full scale on the PLA, rainbow streaks on the razor bevel (diffraction or artefact, unverified). |
 | rig | Warm-up did not settle in 35 min at closest focus (room cooling with the heater off is a candidate cause, not separated); f/8 is the best aperture (B2 x1.75 over f/5.6; f/11 x0.71); from 1/8 s to 1 s at f/8 nothing is lost to sway; M1 and E1 kept on D:. Camera, light off and heater Heat 21 C verified by the root at 04:44. |
 
 ## Protocol (every lane)
