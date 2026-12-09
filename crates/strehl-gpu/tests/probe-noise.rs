@@ -94,6 +94,7 @@ fn the_device_probe_noise_matches_the_cpu_fill() {
                 pulls: Some([ident; 4]),
                 carried: None,
                 group: None,
+                field: None,
             };
             let got = gpu.probe_frame(&frame, noise).expect("probe frame");
             let mut want = data.clone();

@@ -336,6 +336,13 @@ pub(crate) fn hash_into(h: &mut impl Hasher) -> Result<()> {
     let t = tuning_from_env()?;
     STRATEGY.hash(h);
     GENERATION.hash(h);
+    // `STREHL_PLACEMENT_FIELD`: the field is measured by the solve and kept
+    // beside its map, so a render that wants one solves (once) under its own
+    // key; the map itself is unchanged. Off hashes nothing.
+    if crate::merge_cmd::placement_field::mode()? != crate::merge_cmd::placement_field::Mode::Off {
+        crate::merge_cmd::placement_field::ENV.hash(h);
+        crate::merge_cmd::placement_field::FIELD_GENERATION.hash(h);
+    }
     t.cap_fraction.map(f64::to_bits).hash(h);
     t.glint_mask.hash(h);
     t.in_focus.to_bits().hash(h);
@@ -2020,6 +2027,10 @@ pub(crate) struct Outcome {
     /// How far the in-focus map moved any frame from the starting map: the
     /// largest displacement over a 9 x 9 grid of the plane, plane px (A5).
     pub largest_move_px: f64,
+    /// `STREHL_PLACEMENT_FIELD` (when not off): each frame's local placement
+    /// correction against [`Self::placements`] ([`field::measure`]).
+    #[serde(skip)]
+    pub field: Option<Vec<Option<strehl_core::align::LocalField>>>,
 }
 
 /// The largest displacement between two placement sets over a 9 x 9 grid
@@ -2494,6 +2505,23 @@ pub(crate) fn solve(
         ladder_p.clone()
     };
     let largest_move_px = largest_move(&final_track.placements(), &ladder_p, geom);
+    let field = if crate::merge_cmd::placement_field::mode()?
+        != crate::merge_cmd::placement_field::Mode::Off
+    {
+        let t3 = std::time::Instant::now();
+        let f = field::measure(&meas, &keep, &placements, geom);
+        eprintln!(
+            "alignment      : placement field ({}): {} of {n} frames, {} x {} tile nodes, {:.2} s",
+            crate::merge_cmd::placement_field::ENV,
+            f.iter().flatten().count(),
+            Grid::of(geom).nx,
+            Grid::of(geom).ny,
+            t3.elapsed().as_secs_f64()
+        );
+        Some(f)
+    } else {
+        None
+    };
     let outcome = Outcome {
         largest_move_px,
         placements,
@@ -2518,6 +2546,7 @@ pub(crate) fn solve(
         seconds_solve,
         track: final_track,
         line,
+        field,
     };
     if let Some(dir) = &tuning.report {
         write_report(dir, &outcome, &meas, &keep, &ladder_p)?;
@@ -2631,6 +2660,9 @@ fn write_report(
 
 #[path = "align-infocus-journal.rs"]
 pub(crate) mod journal;
+
+#[path = "align-infocus-field.rs"]
+pub(crate) mod field;
 
 #[cfg(test)]
 #[path = "align-infocus-tests.rs"]

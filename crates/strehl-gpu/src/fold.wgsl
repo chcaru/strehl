@@ -748,10 +748,41 @@ fn quantize(v: f32) -> u32 {
     return whole + select(0u, 1u, v - f32(whole) >= 0.5);
 }
 
+// The first frame slot's local field in `xf` and the f64s per slot (the
+// engine's `XF_FIELD`, `FIELD_SLOT_WORDS`): nx, ny, x0, y0, inv_step, three
+// unused, then x and y per node.
+const XF_FIELD: u32 = 392u;
+const FIELD_SLOT_WORDS: u32 = 8200u;
+
+// `strehl_core::align::LocalField::at` for frame slot `slot` at the
+// centre-relative reference point (pr, pi): bilinear on the node grid, held
+// beyond its outer nodes, in f32 in the engine's order.
+fn field_at(slot: u32, pr: f64, pi: f64) -> vec2<f32> {
+    let o = XF_FIELD + slot * FIELD_SLOT_WORDS;
+    let nx = u32(xf[o]); let ny = u32(xf[o + 1u]);
+    let x0 = f32(xf[o + 2u]); let y0 = f32(xf[o + 3u]); let inv = f32(xf[o + 4u]);
+    let fx = (f32(pr) - x0) * inv;
+    let fy = (f32(pi) - y0) * inv;
+    let ix = clamp(floor(fx), 0.0, f32(nx - 2u));
+    let iy = clamp(floor(fy), 0.0, f32(ny - 2u));
+    let ax = clamp(fx - ix, 0.0, 1.0);
+    let ay = clamp(fy - iy, 0.0, 1.0);
+    let bx = 1.0 - ax; let by = 1.0 - ay;
+    let k = u32(iy) * nx + u32(ix);
+    let v = o + 8u + 2u * k;
+    let w = v + 2u * nx;
+    let tx = f32(xf[v]) * bx + f32(xf[v + 2u]) * ax;
+    let ty = f32(xf[v + 1u]) * bx + f32(xf[v + 3u]) * ax;
+    let lx = f32(xf[w]) * bx + f32(xf[w + 2u]) * ax;
+    let ly = f32(xf[w + 1u]) * bx + f32(xf[w + 3u]) * ax;
+    return vec2(tx * by + lx * ay, ty * by + ly * ay);
+}
+
 // One CFA site's checked Catmull-Rom pull, quantised as the writeback does and
 // extracted as `extract_planes` does: (code - black).max(0).
-// `src` is the channel plane, `s` the site's pull index in `xf`.
-fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
+// `src` is the channel plane, `s` the site's pull index in `xf`, `field` 1 +
+// the frame slot whose local field moves the pull (0: none).
+fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32, field: u32) -> f32 {
     let o = 8u * s;
     let ar = xf[o]; let ai = xf[o + 1u]; let br = xf[o + 2u]; let bi = xf[o + 3u];
     let ox = xf[o + 4u]; let oy = xf[o + 5u]; let cx = xf[o + 6u]; let cy = xf[o + 7u];
@@ -760,8 +791,15 @@ fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32) -> f32 {
     let pi = (f64(py) + oy) - cy;
     let qr = (ar * pr - ai * pi) + br;
     let qi = (ar * pi + ai * pr) + bi;
-    let x = f64(2.0) * (qr + cx);
-    let y = f64(2.0) * (qi + cy);
+    var sx = qr + cx;
+    var sy = qi + cy;
+    if (field != 0u) {
+        let u = field_at(field - 1u, pr, pi);
+        sx = sx + f64(u.x);
+        sy = sy + f64(u.y);
+    }
+    let x = f64(2.0) * sx;
+    let y = f64(2.0) * sy;
     let black = p.f.x;
     var code: u32;
     if (x >= f64(1.5) && y >= f64(1.5) && x <= f64(fw) - f64(2.5) && y <= f64(fh) - f64(2.5)) {
@@ -796,7 +834,7 @@ fn gather(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups)
     let lw = p.b.z;
     if (i >= lw * p.b.w) { return; }
     let lx = i % lw; let ly = i / lw;
-    work[p.a.w + i] = gather_value(p.a.x, p.a.y, p.a.z, p.c.y, p.b.x + lx, p.b.y + ly);
+    work[p.a.w + i] = gather_value(p.a.x, p.a.y, p.a.z, p.c.y, p.b.x + lx, p.b.y + ly, p.c.z);
 }
 
 // An unwarped site, extracted directly: a = (raw_base, stride, dst, _),

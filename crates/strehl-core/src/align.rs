@@ -4115,6 +4115,69 @@ pub struct PlaneRows<'a> {
     pub first: usize,
 }
 
+/// One frame's local placement correction (`STREHL_PLACEMENT_FIELD`): a
+/// displacement in that frame's plane px, bilinear on a regular node grid in
+/// the reference plane's centre-relative coordinates, held constant beyond
+/// the outer nodes. The gather pulls the frame at `t(p) + u(p)` instead of
+/// `t(p)`.
+///
+/// Evaluated in `f32` with plain IEEE operations in a fixed order and no fused
+/// multiply-add, so the device's `fold.wgsl` (`field_at`, every operation
+/// `NoContraction`) computes the same bits; the step enters as its reciprocal
+/// so no division is needed. The result is added to the `f64` pull.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LocalField {
+    /// Nodes across and down, each at least 2.
+    pub nx: usize,
+    pub ny: usize,
+    /// Node (0, 0), centre-relative reference plane px.
+    pub x0: f32,
+    pub y0: f32,
+    /// One over the node spacing, per plane px.
+    pub inv_step: f32,
+    /// Per node, row-major: (x, y) displacement, frame plane px.
+    pub values: Vec<[f32; 2]>,
+}
+
+impl LocalField {
+    /// The displacement at centre-relative reference point `(px, py)`.
+    #[inline(always)]
+    pub fn at(&self, px: f64, py: f64) -> (f32, f32) {
+        let fx = (px as f32 - self.x0) * self.inv_step;
+        let fy = (py as f32 - self.y0) * self.inv_step;
+        let ix = fx.floor().clamp(0.0, (self.nx - 2) as f32);
+        let iy = fy.floor().clamp(0.0, (self.ny - 2) as f32);
+        let ax = (fx - ix).clamp(0.0, 1.0);
+        let ay = (fy - iy).clamp(0.0, 1.0);
+        let (bx, by) = (1.0 - ax, 1.0 - ay);
+        let k = iy as usize * self.nx + ix as usize;
+        let (v00, v10) = (self.values[k], self.values[k + 1]);
+        let (v01, v11) = (self.values[k + self.nx], self.values[k + self.nx + 1]);
+        let tx = v00[0] * bx + v10[0] * ax;
+        let ty = v00[1] * bx + v10[1] * ax;
+        let lx = v01[0] * bx + v11[0] * ax;
+        let ly = v01[1] * bx + v11[1] * ax;
+        (tx * by + lx * ay, ty * by + ly * ay)
+    }
+
+    /// The largest displacement component anywhere (bilinear never exceeds
+    /// its nodes), plane px.
+    pub fn reach(&self) -> f64 {
+        self.values
+            .iter()
+            .flat_map(|v| v.iter())
+            .fold(0f64, |m, v| m.max(f64::from(v.abs())))
+    }
+
+    /// A field of zeros on the same grid (the placebo arm).
+    pub fn zeroed(&self) -> Self {
+        Self {
+            values: vec![[0.0, 0.0]; self.values.len()],
+            ..self.clone()
+        }
+    }
+}
+
 /// The checked Catmull-Rom source coordinate for destination `(px, py)`, or
 /// `None` outside the support; the same expressions as `apply_at` followed by
 /// [`Resampler::sample_checked`].
@@ -4126,8 +4189,14 @@ fn catmull_rom_coord(
     yy: f64,
     (cx, cy): (f64, f64),
     (hi_x, hi_y): (f64, f64),
+    field: Option<&LocalField>,
 ) -> Option<(f64, f64)> {
-    let (sx, sy) = t.apply_at(x, yy, cx, cy);
+    let (mut sx, mut sy) = t.apply_at(x, yy, cx, cy);
+    if let Some(f) = field {
+        let (ux, uy) = f.at(x - cx, yy - cy);
+        sx += f64::from(ux);
+        sy += f64::from(uy);
+    }
     let (x, y) = (scale * sx, scale * sy);
     (x.is_finite() && y.is_finite() && x >= 1.5 && y >= 1.5 && x <= hi_x && y <= hi_y)
         .then_some((x, y))
@@ -4154,7 +4223,7 @@ pub fn catmull_rom_row_support(
     let yy = py as f64 + oy;
     let mut span: Option<(usize, usize)> = None;
     for px in 0..n {
-        if let Some((_, y)) = catmull_rom_coord(t, scale, px as f64 + ox, yy, centre, hi) {
+        if let Some((_, y)) = catmull_rom_coord(t, scale, px as f64 + ox, yy, centre, hi, None) {
             let y0 = (y as usize).min(height - 3);
             span = Some(match span {
                 None => (y0 - 1, y0 + 2),
@@ -4171,9 +4240,26 @@ pub fn gather_rows_catmull_rom_checked(
     src: PlaneRows<'_>,
     t: Similarity,
     scale: f64,
+    offset: (f64, f64),
+    py: usize,
+    centre: (f64, f64),
+    out: &mut [f32],
+    cover: &mut [bool],
+) {
+    gather_rows_catmull_rom_checked_field(src, t, scale, offset, py, centre, None, out, cover);
+}
+
+/// [`gather_rows_catmull_rom_checked`] with a [`LocalField`] added to every
+/// pull (`STREHL_PLACEMENT_FIELD`); `None` is exactly the plain gather.
+#[allow(clippy::too_many_arguments)]
+pub fn gather_rows_catmull_rom_checked_field(
+    src: PlaneRows<'_>,
+    t: Similarity,
+    scale: f64,
     (ox, oy): (f64, f64),
     py: usize,
     (cx, cy): (f64, f64),
+    field: Option<&LocalField>,
     out: &mut [f32],
     cover: &mut [bool],
 ) {
@@ -4184,6 +4270,10 @@ pub fn gather_rows_catmull_rom_checked(
         assert!(
             src.first == 0 && src.data.len() == w * h,
             "a plane this small must be passed whole"
+        );
+        assert!(
+            field.is_none(),
+            "a local field needs a plane of 4 x 4 or more"
         );
         let whole = PlaneRef {
             data: src.data,
@@ -4220,7 +4310,7 @@ pub fn gather_rows_catmull_rom_checked(
         //    `x >= 1.5`, so truncation is `floor`; outside it the values are
         //    unused.
         for i in 0..len {
-            let p = catmull_rom_coord(t, scale, (start + i) as f64 + ox, yy, (cx, cy), hi);
+            let p = catmull_rom_coord(t, scale, (start + i) as f64 + ox, yy, (cx, cy), hi, field);
             ok[i] = p.is_some();
             let (x, y) = p.unwrap_or((1.5, 1.5));
             let x0 = (x as usize).min(w - 3);
@@ -4816,6 +4906,110 @@ mod tests {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    /// `STREHL_PLACEMENT_FIELD`: the banded gather with a local field pulls
+    /// each pixel at the similarity's point plus the field there, to the bit;
+    /// a zero field is the plain gather to the bit.
+    #[test]
+    fn a_local_field_moves_each_pull_by_its_value_there() {
+        let (w, h) = (211usize, 97usize);
+        let mut s = 0x9e37_79b9_7f4a_7c15u64;
+        let data: Vec<f32> = (0..w * h)
+            .map(|_| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                ((s >> 11) as f64 / (1u64 << 53) as f64 * 30000.0) as f32
+            })
+            .collect();
+        let src = PlaneRef {
+            data: &data,
+            width: w,
+            height: h,
+        };
+        let rows = PlaneRows {
+            data: &data,
+            width: w,
+            height: h,
+            first: 0,
+        };
+        let (gw, gh) = (w / 2, h / 2);
+        let (cx, cy) = (gw as f64 * 0.5, gh as f64 * 0.5);
+        let t = Similarity::from_params(SimilarityParams {
+            ax: 0.7,
+            ay: -1.3,
+            g: 0.004,
+            rot: 0.002,
+        });
+        let field = LocalField {
+            nx: 4,
+            ny: 3,
+            x0: -40.0,
+            y0: -16.0,
+            inv_step: 1.0 / 24.0,
+            values: (0..12)
+                .map(|i| [0.3 * (i as f32 * 0.7).sin(), -0.6 * (i as f32 * 0.4).cos()])
+                .collect(),
+        };
+        let zero = field.zeroed();
+        for (ox, oy) in [(0.0, 0.0), (0.5, 0.5)] {
+            for py in 0..gh {
+                let (mut out, mut cover) = (vec![0f32; gw], vec![false; gw]);
+                gather_rows_catmull_rom_checked_field(
+                    rows,
+                    t,
+                    2.0,
+                    (ox, oy),
+                    py,
+                    (cx, cy),
+                    Some(&field),
+                    &mut out,
+                    &mut cover,
+                );
+                let (mut zout, mut zcover) = (vec![0f32; gw], vec![false; gw]);
+                gather_rows_catmull_rom_checked_field(
+                    rows,
+                    t,
+                    2.0,
+                    (ox, oy),
+                    py,
+                    (cx, cy),
+                    Some(&zero),
+                    &mut zout,
+                    &mut zcover,
+                );
+                let (mut pout, mut pcover) = (vec![0f32; gw], vec![false; gw]);
+                gather_rows_catmull_rom_checked(
+                    rows,
+                    t,
+                    2.0,
+                    (ox, oy),
+                    py,
+                    (cx, cy),
+                    &mut pout,
+                    &mut pcover,
+                );
+                assert_eq!(zcover, pcover);
+                for px in 0..gw {
+                    if pcover[px] {
+                        assert_eq!(zout[px].to_bits(), pout[px].to_bits());
+                    }
+                    let (x, yy) = (px as f64 + ox, py as f64 + oy);
+                    let (sx, sy) = t.apply_at(x, yy, cx, cy);
+                    let (ux, uy) = field.at(x - cx, yy - cy);
+                    let want = Resampler::CatmullRom.sample_checked(
+                        src,
+                        2.0 * (sx + f64::from(ux)),
+                        2.0 * (sy + f64::from(uy)),
+                    );
+                    assert_eq!(cover[px], want.is_some(), "({px},{py})");
+                    if let Some(v) = want {
+                        assert_eq!(out[px].to_bits(), v.to_bits(), "({px},{py})");
                     }
                 }
             }

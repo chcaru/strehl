@@ -577,6 +577,38 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Control for survey item Q6: a known shift the check must read back.",
     ),
+    "STREHL_PLACEMENT_FIELD": Declared(
+        kind="control",
+        default="off (each frame is placed by its similarity alone)",
+        verified="measured",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/placement-field.rs mode(): unset, empty, `0` or `off` -> "
+            "Mode::Off; install_if_requested() then returns at once, no frame gets "
+            "a field and the in-focus solve's cache key (align-infocus.rs "
+            "hash_into) is unchanged. `on` adds the in-focus solve's per-tile "
+            "field (align-infocus-field.rs measure) to every pull of the frame's "
+            "gather, CPU and device; `zero` (placebo) and `reversed` (control). "
+            "Off and zero render byte-identical to the build without it "
+            "(experiments/fixes-2026-12-09/placement.md)."
+        ),
+        note=(
+            "Fix round 2026-12-09 placement lane: candidate default, off on main "
+            "until the review lane checks it and the root flips it."
+        ),
+    ),
+    "STREHL_PLACEMENT_FIELD_FILE": Declared(
+        kind="diagnostic",
+        default="unset (the field the solve wrote beside the map)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/placement-field.rs install_if_requested(): a path replaces "
+            "the field beside the map; read only when STREHL_PLACEMENT_FIELD is "
+            "not off."
+        ),
+        note="Research: renders a field estimated outside the engine.",
+    ),
     "STREHL_DEMOTED_MEMBERS": Declared(
         kind="control",
         default="off (a demoted four-shot group is folded as its member 1 alone)",

@@ -46,6 +46,7 @@ fn device_stage_timing() {
         pulls: Some([pull(0.0), pull(0.01), pull(0.02), pull(0.03)]),
         carried: None,
         group: None,
+        field: None,
     };
     let noise = ProbeNoise {
         seed: 7,
@@ -124,6 +125,7 @@ fn production_frame_timing() {
         pulls: Some([pull(0.0), pull(0.01), pull(0.02), pull(0.03)]),
         carried: None,
         group: None,
+        field: None,
     };
     let noise = ProbeNoise {
         seed: 7,
@@ -214,6 +216,7 @@ fn upload_timing() {
         ),
         carried: None,
         group: None,
+        field: None,
     };
     let noise = ProbeNoise {
         seed: 7,

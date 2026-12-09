@@ -2729,6 +2729,7 @@ pub(crate) fn load_or_solve_observed(
         ordinary_key
     };
     let side = sidecar_path(dir, key);
+    crate::merge_cmd::placement_field::set_map_path(&side);
 
     if let Some(map) = cached_map(
         &side,
@@ -2797,7 +2798,17 @@ pub(crate) fn load_or_solve_observed(
         if let Some(progress) = progress {
             progress.alignment_phase("solve", paths.len());
         }
-        infocus_map(dir, paths, map, want_ref, &spans)?
+        let (map, field) = infocus_map(dir, paths, map, want_ref, &spans)?;
+        // `STREHL_PLACEMENT_FIELD`: the solve's field, kept beside the map.
+        if let Some(f) = field {
+            let path = crate::merge_cmd::placement_field::path_beside(&side);
+            if let Err(e) = (crate::merge_cmd::placement_field::Fields { frames: f }).save(&path) {
+                eprintln!(
+                    "alignment      : could not keep the placement field ({e:#}); continuing"
+                );
+            }
+        }
+        map
     } else {
         map
     };
@@ -2886,7 +2897,7 @@ fn infocus_map(
     ordinary: WarpMap,
     reference: usize,
     spans: &[usize],
-) -> Result<WarpMap> {
+) -> Result<(WarpMap, Option<Vec<Option<strehl_core::align::LocalField>>>)> {
     let tuning = infocus::tuning_from_env()?;
     let positions = match guide_frames::plane_positions(dir, paths) {
         Ok(p) => Some(p),
@@ -2952,18 +2963,22 @@ fn infocus_map(
             outcome.largest_move_px
         );
     }
+    let field = outcome.field.take();
     if !outcome.chose_infocus {
         let mut provenance = ordinary.provenance().clone();
         provenance.note += &format!("; {}", outcome.line);
-        return Ok(WarpMap::new(
-            provenance,
-            ordinary.geometry(),
-            ordinary.resampler(),
-            ordinary.warps().to_vec(),
+        return Ok((
+            WarpMap::new(
+                provenance,
+                ordinary.geometry(),
+                ordinary.resampler(),
+                ordinary.warps().to_vec(),
+            ),
+            field,
         ));
     }
     let warps = ordinary_component_warps(&outcome.placements, reference)?;
-    Ok(WarpMap::new(
+    let map = WarpMap::new(
         Provenance {
             stack: ordinary.provenance().stack.clone(),
             strategy: infocus::STRATEGY.into(),
@@ -2984,7 +2999,8 @@ fn infocus_map(
         ordinary.geometry(),
         ordinary.resampler(),
         warps,
-    ))
+    );
+    Ok((map, field))
 }
 
 /// Save `map` to `path` via a uniquely-named temporary in the same directory,
@@ -3258,6 +3274,11 @@ pub struct WarpScratch {
     /// its gather and applied to the planes it extracts and to their luma
     /// variance (`highlight_fusion`). `None` for a frame without a companion.
     pub(crate) fusion: Option<crate::highlight_fusion::Fusion>,
+    /// `STREHL_PLACEMENT_FIELD`: the frame's local placement correction, added
+    /// to every pull of the default banded gather (`None`: the similarity
+    /// alone). Set by the consumer per frame; any other gather route refuses
+    /// a frame that carries one.
+    pub(crate) field: Option<std::sync::Arc<strehl_core::align::LocalField>>,
 }
 
 /// Plane rows per band of the banded gather, for [`WarpScratch::bands`].
@@ -3376,6 +3397,7 @@ impl WarpScratch {
             columns: None,
             valid_rows: None,
             fusion: None,
+            field: None,
         }
     }
 }
@@ -3649,6 +3671,9 @@ pub(crate) fn gather_companion(
     scratch.carried_fresh = false;
     scratch.flat = None;
     scratch.valid_rows = None;
+    // `STREHL_PLACEMENT_FIELD`: the companion keeps its similarity alone (the
+    // device's `hl_blend` pulls it that way too).
+    let field = scratch.field.take();
     let gathered = warp_frame_fullres_with_sink::<false, _>(
         frame,
         t,
@@ -3663,6 +3688,7 @@ pub(crate) fn gather_companion(
     let back = scratch.measured.take();
     scratch.bands = None;
     scratch.columns = None;
+    scratch.field = field;
     gathered?;
     anyhow::ensure!(
         back.is_some() == grouped,
@@ -4010,6 +4036,10 @@ where
             scratch.flat.is_none(),
             "direct CFA does not support STREHL_SELF_FLAT"
         );
+        anyhow::ensure!(
+            scratch.field.is_none(),
+            "direct CFA does not support STREHL_PLACEMENT_FIELD"
+        );
         let ident = strehl_raw::identity_cached(&frame.path);
         let ca =
             strehl_core::optics::profile_for_capture_env(ident.model.as_deref(), ident.lens_type3)?;
@@ -4053,6 +4083,10 @@ where
     anyhow::ensure!(
         banded || scratch.flat.is_none(),
         "STREHL_SELF_FLAT is implemented on the default banded Catmull-Rom gather only"
+    );
+    anyhow::ensure!(
+        banded || scratch.field.is_none(),
+        "STREHL_PLACEMENT_FIELD is implemented on the default banded Catmull-Rom gather only"
     );
     if banded {
         let ident = strehl_raw::identity_cached(&frame.path);
@@ -4407,6 +4441,11 @@ where
     let gain = wb_gains(&frame.wb_coeffs);
     let centre = (gw as f64 * 0.5, gh as f64 * 0.5);
     let measured = scratch.measured.take();
+    // `STREHL_PLACEMENT_FIELD`: every pull moved by the frame's field, so
+    // every source row and column bound below grows by its reach.
+    let field = scratch.field.clone();
+    let field = field.as_deref();
+    let slack = field.map_or(0, |f| (2.0 * f.reach()).ceil() as usize);
     // Lateral colour by component: four-shot groups only, where every site
     // holds a measured green (`merge_cmd::colour_components`).
     let split = if measured.is_some() && !GREEN_ONLY {
@@ -4656,6 +4695,9 @@ where
                     }
                 }
             }
+            if slack > 0 {
+                span = span.map(|(a, b)| (a.saturating_sub(slack), (b + slack).min(fh - 1)));
+            }
             if let (Some(v), Some((ylo, yhi))) = (valid.as_ref(), span) {
                 // The active rows this band reads: the measured rows with one
                 // row each way for the compensation and every member's
@@ -4711,8 +4753,8 @@ where
                         }
                     }
                 }
-                let first = (lo.floor() - 2.0).clamp(0.0, (fw - 1) as f64) as usize;
-                let last = (hi.floor() + 3.0).clamp(0.0, (fw - 1) as f64) as usize;
+                let first = (lo.floor() - 2.0 - slack as f64).clamp(0.0, (fw - 1) as f64) as usize;
+                let last = (hi.floor() + 3.0 + slack as f64).clamp(0.0, (fw - 1) as f64) as usize;
                 first..(last + 1).max(first)
             };
             let whole = [(0, gw)];
@@ -4847,13 +4889,14 @@ where
                             dst.chunks_mut(gw).zip(cover.chunks_mut(gw)).enumerate()
                         {
                             let (drow, crow) = (&mut drow[c0..c1], &mut crow[c0..c1]);
-                            strehl_core::align::gather_rows_catmull_rom_checked(
+                            strehl_core::align::gather_rows_catmull_rom_checked_field(
                                 src,
                                 s.t,
                                 2.0,
                                 offset,
                                 py0 + k,
                                 centre,
+                                field,
                                 drow,
                                 crow,
                             );
@@ -4869,13 +4912,14 @@ where
                                     bs.resize(gw, 0.0);
                                     bsc.resize(gw, false);
                                 }
-                                strehl_core::align::gather_rows_catmull_rom_checked(
+                                strehl_core::align::gather_rows_catmull_rom_checked_field(
                                     green,
                                     tg,
                                     2.0,
                                     offset,
                                     py0 + k,
                                     centre,
+                                    field,
                                     &mut bs[..cw],
                                     &mut bsc[..cw],
                                 );

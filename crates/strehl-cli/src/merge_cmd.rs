@@ -99,6 +99,8 @@ mod optical_restore;
 pub(crate) use optical_restore::{DETAIL_ENV, Detail};
 #[path = "merge_cmd/placement-check.rs"]
 mod placement_check;
+#[path = "merge_cmd/placement-field.rs"]
+pub(crate) mod placement_field;
 #[path = "merge_cmd/region-only.rs"]
 mod region_only;
 #[path = "merge_cmd/region-repair.rs"]
@@ -2545,6 +2547,7 @@ fn alignment_for_observed(
         progress.alignment_phase("cache", paths.len());
     }
     let path = PathBuf::from(explicit);
+    placement_field::set_map_path(&path);
     let map = WarpMap::load(&path).with_context(|| {
         format!(
             "loading the warp sidecar named by {WARPMAP_ENV}: {}",
@@ -7150,6 +7153,9 @@ impl BandWorker {
             }
             None => None,
         };
+        // `STREHL_PLACEMENT_FIELD`: the frame's local correction, as the CPU
+        // gather adds it (`load_frame_impl_observed`).
+        let field = pulls.and(placement_field::for_frame(index));
         let base_frame = strehl_gpu::RawFrame {
             data: &frame.data,
             stride: frame.stride,
@@ -7159,6 +7165,7 @@ impl BandWorker {
             pulls,
             carried,
             group,
+            field: field.as_deref(),
         };
         let staged = fold_trace::time(fold_trace::Step::Stage, || {
             match (&fusion, tag, companion_pulls) {
@@ -7177,6 +7184,8 @@ impl BandWorker {
                                     pulls: Some(native),
                                     carried: carried_c,
                                     group: cgroup.map(raw_group),
+                                    // The companion keeps its similarity alone.
+                                    field: None,
                                 },
                                 key: f.companion_key(),
                                 active_size: [frame.active.width, frame.active.height],
@@ -8102,7 +8111,9 @@ fn gather_restoration_references<S: PyramidFrameSource>(
                     );
                     // Malvar's two rows, the compensation's one and a
                     // member's offset, each way, and slack.
-                    match align_cmd::fullres_source_rows(t, full, ca, py, 8) {
+                    // `STREHL_PLACEMENT_FIELD` moves pulls by up to its reach.
+                    let margin = 8 + placement_field::reach_photosites();
+                    match align_cmd::fullres_source_rows(t, full, ca, py, margin) {
                         Some((lo, hi)) => {
                             let first = (ay + lo).saturating_sub(8);
                             let last = (ay + hi + 8).min(height - 1);
@@ -8724,6 +8735,9 @@ fn load_frame_impl_observed(
                     // `STREHL_REFINE_FRAMES`: the placement composed with
                     // this frame's measured residual (identity when off).
                     let t = &frame_refine::adjust(index, *t);
+                    // `STREHL_PLACEMENT_FIELD`: this frame's local correction
+                    // (`None` when off), read by the banded gather.
+                    scratch.field = placement_field::for_frame(index);
                     if let Some(progress) = progress {
                         progress.merge_step(index, "gather", None, "started");
                     }
@@ -8752,6 +8766,10 @@ fn load_frame_impl_observed(
                     if direct_mode != align_cmd::DirectPlaneMode::Off
                         && align_cmd::fullres_gather_enabled()
                     {
+                        ensure!(
+                            scratch.field.is_none(),
+                            "STREHL_PLACEMENT_FIELD cannot combine with direct plane gathering"
+                        );
                         align_cmd::warp_frame_fullres_into_planes::<false>(
                             &mut frame,
                             *t,
@@ -10730,6 +10748,8 @@ fn run_pyramid_prepared_with_sensor(
     // alignment leaves between neighbouring planes, before anything else
     // gathers them.
     let _frames = frame_refine::install_if_requested(source, paths.len(), domain, levels, warps)?;
+    // STREHL_PLACEMENT_FIELD: each frame's local placement correction.
+    let _fields = placement_field::install_if_requested(paths.len(), warps.is_some())?;
     // A render run again after its depth proved unusable during the fold:
     // abandon the defaulted restoration here, where and as the pre-pass's
     // failure would have (the chunks above were planned with it on).

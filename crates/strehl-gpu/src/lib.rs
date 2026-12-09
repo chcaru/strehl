@@ -916,10 +916,51 @@ const XF_NOISE: u64 = 2 * 8 * PULLS as u64;
 /// frame slots' companion pulls follow the probe noise.
 const XF_COMP: usize = (XF_NOISE as usize + 3).div_ceil(8);
 
-/// f64s in `xf`: two frame slots of twelve site pulls (8 each), the probe
-/// noise's level, sigma and f32-screen margin, then two frame slots of
-/// twelve companion pulls.
+/// f64s in `xf` before the local fields: two frame slots of twelve site
+/// pulls (8 each), the probe noise's level, sigma and f32-screen margin, then
+/// two frame slots of twelve companion pulls.
 const XF_LEN: u64 = ((XF_COMP + 2 * PULLS) * 8) as u64;
+
+/// Nodes a frame's [`strehl_core::align::LocalField`] may have
+/// (`STREHL_PLACEMENT_FIELD`); the in-focus solve's grid is about 25 x 17.
+pub const FIELD_NODES_MAX: usize = 4096;
+
+/// f64s per frame slot's field in `xf`: `nx, ny, x0, y0, inv_step`, three
+/// unused, then x and y per node (each an f32, exactly).
+const FIELD_SLOT_WORDS: u64 = 8 + 2 * FIELD_NODES_MAX as u64;
+
+/// The first frame slot's field in `xf` (`fold.wgsl`'s `XF_FIELD`).
+const XF_FIELD: u64 = XF_LEN;
+
+/// f64s in `xf`.
+const XF_TOTAL: u64 = XF_FIELD + 2 * FIELD_SLOT_WORDS;
+const _: () = assert!(XF_FIELD >= XF_LEN);
+
+/// A frame slot's field as `xf` holds it.
+fn field_words(f: &strehl_core::align::LocalField) -> Result<Vec<f64>, String> {
+    if f.nx < 2 || f.ny < 2 || f.nx * f.ny > FIELD_NODES_MAX || f.values.len() != f.nx * f.ny {
+        return Err(format!(
+            "GPU preparation: a local field of {} x {} nodes (at most {FIELD_NODES_MAX}, at least 2 x 2)",
+            f.nx, f.ny
+        ));
+    }
+    let mut w = vec![
+        f.nx as f64,
+        f.ny as f64,
+        f64::from(f.x0),
+        f64::from(f.y0),
+        f64::from(f.inv_step),
+        0.0,
+        0.0,
+        0.0,
+    ];
+    w.extend(
+        f.values
+            .iter()
+            .flat_map(|v| [f64::from(v[0]), f64::from(v[1])]),
+    );
+    Ok(w)
+}
 
 /// One accumulator arena's two banks (`fold.wgsl`'s `acc` and `acc_hi`): a
 /// second bank only when the totals exceed one binding, else a stand-in of
@@ -1011,6 +1052,10 @@ pub struct RawFrame<'a> {
     /// A checked pixel-shift group whose member 1 is `data`: its channels are
     /// assembled from the members (`assemble`) instead of demosaiced.
     pub group: Option<RawGroup<'a>>,
+    /// `STREHL_PLACEMENT_FIELD`: the frame's local correction, added to every
+    /// pull of its gather (and the probe's), as the engine's banded gather
+    /// does (needs `pulls`). A companion's frame carries none.
+    pub field: Option<&'a strehl_core::align::LocalField>,
 }
 
 /// A pixel-shift group's other members and measurements for [`RawFrame`]
@@ -1311,6 +1356,8 @@ pub struct Staged {
     warped: bool,
     /// Twelve planes are gathered (four native, eight carried).
     carried: bool,
+    /// Its slot holds a local field ([`RawFrame::field`]).
+    field: bool,
     group: Option<GroupParams>,
     /// Its highlight companion, staged with it ([`GpuFold::stage_fused`]).
     fusion: Option<StagedFusion>,
@@ -1601,7 +1648,7 @@ impl GpuFold {
         );
         let xf = small(
             "fold-xf",
-            8 * XF_LEN,
+            8 * XF_TOTAL,
             wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
         );
         let red = small(
@@ -2542,6 +2589,10 @@ impl GpuFold {
         if frame.carried.is_some() && frame.pulls.is_none() {
             return Err("GPU preparation: carried channels need the aligned gather".into());
         }
+        if frame.field.is_some() && frame.pulls.is_none() {
+            return Err("GPU preparation: a local field needs the aligned gather".into());
+        }
+        let field = frame.field.map(field_words).transpose()?;
         let group = match &frame.group {
             None => None,
             Some(g) => {
@@ -2588,6 +2639,13 @@ impl GpuFold {
                 bytemuck::cast_slice(&xf),
             );
         }
+        if let Some(words) = &field {
+            self.queue.write_buffer(
+                &self.xf,
+                (XF_FIELD + slot as u64 * FIELD_SLOT_WORDS) * 8,
+                bytemuck::cast_slice(words),
+            );
+        }
         let fusion = match companion {
             None => None,
             Some(c) => Some(self.stage_companion(frame, c, slot, (cx, cy))?),
@@ -2602,6 +2660,7 @@ impl GpuFold {
             gain: frame.gain,
             warped: frame.pulls.is_some(),
             carried: frame.carried.is_some(),
+            field: field.is_some(),
             group,
             fusion,
         })
@@ -2821,7 +2880,13 @@ impl GpuFold {
                 Params {
                     a: [plane, fw as u32, fh as u32, d],
                     b: rect,
-                    c: [u32::from(black_dn), (PULLS * pulls + s) as u32, 0, 0],
+                    // c.z: 1 + the slot whose field moves the pull, 0 for none.
+                    c: [
+                        u32::from(black_dn),
+                        (PULLS * pulls + s) as u32,
+                        if frame.field { pulls as u32 + 1 } else { 0 },
+                        0,
+                    ],
                     f: [black, inv, 0.0, 0.0],
                     ..Default::default()
                 },
@@ -4409,5 +4474,42 @@ impl GpuFold {
             }
         }
         self.pending_reset[self.target] = true;
+    }
+}
+
+#[cfg(test)]
+mod field_layout_tests {
+    use super::*;
+
+    /// `fold.wgsl` hard-codes where the local fields sit in `xf`.
+    #[test]
+    fn the_shader_reads_the_fields_where_they_are_written() {
+        assert!(SHADER.contains(&format!("const XF_FIELD: u32 = {XF_FIELD}u;")));
+        assert!(SHADER.contains(&format!(
+            "const FIELD_SLOT_WORDS: u32 = {FIELD_SLOT_WORDS}u;"
+        )));
+    }
+
+    #[test]
+    fn a_field_is_laid_out_header_then_nodes() {
+        let f = strehl_core::align::LocalField {
+            nx: 2,
+            ny: 2,
+            x0: -1.5,
+            y0: 2.25,
+            inv_step: 0.125,
+            values: vec![[0.1, -0.2], [0.3, 0.4], [0.5, 0.6], [-0.7, 0.8]],
+        };
+        let w = field_words(&f).unwrap();
+        assert_eq!(&w[..5], &[2.0, 2.0, -1.5, 2.25, 0.125]);
+        assert_eq!(w.len(), 8 + 8);
+        assert_eq!(w[8 + 6] as f32, -0.7);
+        let big = strehl_core::align::LocalField {
+            nx: FIELD_NODES_MAX + 1,
+            ny: 2,
+            values: vec![[0.0; 2]; 2 * (FIELD_NODES_MAX + 1)],
+            ..f
+        };
+        assert!(field_words(&big).is_err());
     }
 }
