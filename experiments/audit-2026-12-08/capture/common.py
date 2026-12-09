@@ -23,21 +23,29 @@ def groups(stack):
     """-> list of dicts: group, plane, tier, target, shutter (s), iso, at (unix ms), files [4 names]."""
     stack = pathlib.Path(stack)
     out = []
+    last_shutter = None
     for line in open(stack / 'events.jsonl', encoding='utf-8'):
         e = json.loads(line)
+        if e['event'] == 'capture_intent':
+            v = e['data'].get('camera_status', {}).get('properties', {}).get('ShutterSpeed', {}).get('value')
+            if v:
+                last_shutter = v
+            continue
         if e['event'] != 'capture_buffered':
             continue
         r = e['data']['response']
         files = sorted(r['files'], key=lambda f: f['member_index'])
         reply = {(f['group_id'], f['member_index']): f for f in r.get('camera_reply', {}).get('files', [])}
         ex = e['data'].get('exposure') or {}
-        sh = ex.get('shutter')
+        sh = ex.get('shutter') or last_shutter
         shutter = None
         if sh:
             num, den = sh >> 16, sh & 0xFFFF
             shutter = num / den if den else None
-        out.append({'group': files[0]['group_id'], 'plane': files[0].get('plane'), 'tier': files[0].get('tier', e['data'].get('tier')),
-                    'target': e['data'].get('target'), 'shutter': shutter, 'iso': ex.get('iso'), 'at': e['unix_ms'],
+        focus = [reply.get((f['group_id'], f['member_index']), {}).get('focus') for f in files]
+        out.append({'group': files[0]['group_id'], 'plane': files[0].get('plane', e['data'].get('ordinal', -1) + 1),
+                    'tier': files[0].get('tier', e['data'].get('tier')) or 'base',
+                    'target': e['data'].get('target') or focus[0], 'shutter': shutter, 'iso': ex.get('iso'), 'at': e['unix_ms'],
                     'files': [f['name'] for f in files], 'members': len(files),
                     'focus': [reply.get((f['group_id'], f['member_index']), {}).get('focus') for f in files]})
     return out

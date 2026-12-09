@@ -1,0 +1,40 @@
+{
+ "0.01 s": {
+  "tiles": 656,
+  "level_DN_median": 18.02,
+  "base_clipped_fraction_of_tile_median": 0.00924,
+  "snr_median_B1_B2_B3": [
+   229.0,
+   28.1,
+   1.77
+  ],
+  "snr_p25_p75_B2": [
+   7.51,
+   73.1
+  ],
+  "wiener_kept_one_group_median_B1_B2_B3": [
+   0.996,
+   0.966,
+   0.639
+  ]
+ },
+ "0.1 s": {
+  "tiles": 656,
+  "level_DN_median": 179.5,
+  "base_clipped_fraction_of_tile_median": 0.00846,
+  "snr_median_B1_B2_B3": [
+   1700.0,
+   131.0,
+   4.82
+  ],
+  "snr_p25_p75_B2": [
+   63.7,
+   226.0
+  ],
+  "wiener_kept_one_group_median_B1_B2_B3": [
+   0.999,
+   0.992,
+   0.828
+  ]
+ }
+}

@@ -32,8 +32,19 @@ def luma(cfa):
 
 
 def integer_offset(cfa0, cfam, crop=2048):
+    """The crop sits on the subject (the 512 px block grid's most textured 4 x 4 blocks), not on the
+    frame centre: on ground, fixed-pattern noise pins the correlation at zero."""
     H, W = cfa0.shape
-    y0, x0 = (H - crop) // 2, (W - crop) // 2
+    b = 512
+    blocks = cfa0[:H // b * b, :W // b * b].reshape(H // b, b, W // b, b)
+    tex = blocks[:, ::8, :, ::8].std((1, 3))
+    k = crop // b
+    best, y0, x0 = -1, (H - crop) // 2, (W - crop) // 2
+    for j in range(tex.shape[0] - k + 1):
+        for i in range(tex.shape[1] - k + 1):
+            v = tex[j:j + k, i:i + k].sum()
+            if v > best:
+                best, y0, x0 = v, j * b, i * b
     a = luma(cfa0[y0:y0 + crop, x0:x0 + crop])
     b = luma(cfam[y0:y0 + crop, x0:x0 + crop])
     shift, err, _ = phase_cross_correlation(a, b, upsample_factor=10, normalization=None)
@@ -92,13 +103,20 @@ def lk(ref, mov, wref, wmov, init):
     return u, reg, eig
 
 
-def member_residuals(cfas, clips, pattern):
+# The A7CR's four-shot sequence, in this module's convention (member m's photosite q sees member 0's
+# photosite q + s_m). VERIFIED: the luma correlation reads it on in-focus planes of all five stacks
+# measured (butterfly, scarab, weevil close tile at 1/4 s and 1 s, weevil life size), and the product's
+# checker reports the same sequence on the scarab in its own (x, y) convention. On defocused planes
+# the luma correlation pins to (0, 0) (fixed pattern) or wanders, so it is kept only as a diagnostic.
+A7CR_SEQUENCE = [(0, 0), (1, 0), (1, -1), (0, -1)]
+
+
+def member_residuals(cfas, clips, pattern, offsets=A7CR_SEQUENCE):
     """-> dict: integer offsets, raw luma shifts, per member per colour global and regional residuals
     (photosites)."""
-    out = {'offsets': [(0, 0)], 'luma_shift': [(0.0, 0.0)], 'global': {}, 'regional': {}, 'eig': {}}
+    out = {'offsets': list(offsets), 'luma_shift': [(0.0, 0.0)], 'global': {}, 'regional': {}, 'eig': {}}
     for m in range(1, len(cfas)):
         s, raw = integer_offset(cfas[0], cfas[m])
-        out['offsets'].append(s)
         out['luma_shift'].append(raw)
     colours = COLOURS
     refs = {}
@@ -115,8 +133,7 @@ def member_residuals(cfas, clips, pattern):
                     if pattern[y][x] == c:
                         mov, wm = _prep(cfas[m][y::2, x::2], clips[m][y::2, x::2])
             ref, wr = refs[c]
-            raw = out['luma_shift'][m]
-            u, reg, eig = lk(ref, mov, wr, wm, (raw[0] / 2.0, raw[1] / 2.0))
+            u, reg, eig = lk(ref, mov, wr, wm, (s[0] / 2.0, s[1] / 2.0))
             out['global'][(m, c)] = (2 * u - np.array(s)).tolist()
             out['regional'][(m, c)] = 2 * reg - np.array(s)[None, None, :]
             out['eig'][(m, c)] = eig
