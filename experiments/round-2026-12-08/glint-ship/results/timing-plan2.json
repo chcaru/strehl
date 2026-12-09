@@ -1,0 +1,9 @@
+{"arms": {"off": {"STREHL_GLINT_LAYER": "off"},
+          "on": {"STREHL_GLINT_LAYER": "depth", "STREHL_GLINT_LAYER_RESTORE": "split"}},
+ "sets": [
+  {"name": "butterfly", "capture": "D:/StrehlCaptures/stack-1796648455445-2293", "fold": "cpu", "kind": "later", "arms": ["off", "on"], "reps": 2, "rep0": 3, "expect_s": 175},
+  {"name": "scarab", "capture": "D:/StrehlCaptures/stack-1796268703331-23913", "fold": "gpu", "kind": "first", "arms": ["off", "on"], "reps": 3, "expect_s": 63},
+  {"name": "scarab", "capture": "D:/StrehlCaptures/stack-1796268703331-23913", "fold": "cpu", "kind": "first", "arms": ["off", "on"], "reps": 3, "expect_s": 240},
+  {"name": "butterfly", "capture": "D:/StrehlCaptures/stack-1796648455445-2293", "fold": "gpu", "kind": "first", "arms": ["off", "on"], "reps": 3, "expect_s": 80},
+  {"name": "butterfly", "capture": "D:/StrehlCaptures/stack-1796648455445-2293", "fold": "cpu", "kind": "first", "arms": ["off", "on"], "reps": 3, "expect_s": 200}
+ ]}

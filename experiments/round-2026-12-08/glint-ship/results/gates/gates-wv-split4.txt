@@ -1,0 +1,40 @@
+== gates wv-split4 over wv-off
+-- pasted 10x
+0 blocks (0 master px, 0.000 % of the frame) with on > 10.0 x off and on > 0.02
+-- pasted 4x
+0 blocks (0 master px, 0.000 % of the frame) with on > 4.0 x off and on > 0.02
+-- identity
+{"differing_outside_mask": 0, "differing_under_mask": 7113623, "under_mask_share": 0.04072826592949699, "negative_new_px": 8026, "negative_in_off_px": 11667155}
+-- srgb identity
+{"differing_outside_mask": 0, "outside_px": 57764796, "max_code_diff_outside": 0, "differing_under_mask": 1734309, "dtype": "uint16"}
+-- fine display
+{"white": 0.25978, "core": {"share": 0.0022, "display_fine_on_over_off": 0.9312}, "ring": {"share": 0.039, "display_fine_on_over_off": 0.9918}, "outside": {"share": 0.9587, "display_fine_on_over_off": 1.0}, "blocks": 166, "block_ratio_median": 0.9836, "block_ratio_p10": 0.9654}
+-- region stats (linear)
+{
+ "frame": {
+  "core": {
+   "share": 0.0022151093213277555,
+   "level_on_over_off": 1.0124201520914087,
+   "fine_energy_on_over_off": 1.056936065246665
+  },
+  "ring": {
+   "share": 0.03851315660816924,
+   "level_on_over_off": 0.9992748979505758,
+   "fine_energy_on_over_off": 0.9926875008772571
+  },
+  "outside": {
+   "share": 0.959271734070503,
+   "level_on_over_off": 1.0,
+   "fine_energy_on_over_off": 0.999998769970886
+  },
+  "gs5_detail_on_over_off": 0.9991950805762769
+ }
+}
+-- negatives
+{"new": 8026, "cleared": 18055, "deep": 2579, "in_edge": 5561, "off_negative": 11659476, "on_negative": 11649447}
+tone            : black -0.00007, white 0.25978 (linear), contrast 0.55
+tone            : black -0.00007, white 0.25978 (linear), contrast 0.55
+glint layer     : on (STREHL_GLINT_LAYER=depth): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+glint layer     : 199 frames; 2470 core samples (14760 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 4.07 % of the picture to be blended (613137 samples, rows 128..6336), subject level 207.6; 0.2 s
+glint layer     : split at 4 x the local body level (RESTORE=split): 172480 samples carried around the development; 0.2 s

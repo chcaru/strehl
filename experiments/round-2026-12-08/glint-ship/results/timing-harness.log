@@ -1,0 +1,83 @@
+11:21:21 scarab-warm exit 0 62.3 s f60451b2f063 None 
+11:21:22 next-slot.txt written
+11:38:39 host-quiet taken
+11:39:19 scarab-gpu-later-off-r0 exit 0 33.9 s f60451b2f063 1.6 
+11:40:00 scarab-gpu-later-on-r0 exit 0 34.1 s 350c6dd9c412 1.6 
+11:40:41 scarab-gpu-later-uncut-r0 exit 0 34.8 s 350c6dd9c412 2.4 
+11:41:22 scarab-gpu-later-uncut-r1 exit 0 35.3 s 350c6dd9c412 1.2 
+11:42:02 scarab-gpu-later-on-r1 exit 0 34.2 s 350c6dd9c412 2.3 
+11:42:41 scarab-gpu-later-off-r1 exit 0 32.4 s f60451b2f063 2.1 
+11:43:20 scarab-gpu-later-off-r2 exit 0 32.8 s f60451b2f063 1.4 
+11:44:00 scarab-gpu-later-on-r2 exit 0 33.9 s 350c6dd9c412 1.3 
+11:44:41 scarab-gpu-later-uncut-r2 exit 0 35.1 s 350c6dd9c412 1.0 
+11:48:16 scarab-cpu-later-off-r0 exit 0 208.7 s f60451b2f063 2.0 
+11:51:57 scarab-cpu-later-on-r0 exit 0 214.6 s 350c6dd9c412 1.7 
+11:55:42 scarab-cpu-later-uncut-r0 exit 0 219.1 s 350c6dd9c412 1.9 
+11:59:28 scarab-cpu-later-uncut-r1 exit 0 219.6 s 350c6dd9c412 1.5 
+12:03:07 scarab-cpu-later-on-r1 exit 0 212.8 s 350c6dd9c412 1.6 
+12:06:40 scarab-cpu-later-off-r1 exit 0 206.4 s f60451b2f063 1.1 
+12:06:40 host-quiet released after 28.0 min
+12:06:41 next-slot.txt written
+12:32:06 host-quiet taken
+12:35:40 scarab-cpu-later-off-r2 exit 0 207.1 s f60451b2f063 1.8 
+12:39:19 scarab-cpu-later-on-r2 exit 0 213.3 s 350c6dd9c412 1.3 
+12:43:05 scarab-cpu-later-uncut-r2 exit 0 219.5 s 350c6dd9c412 1.7 
+12:44:20 butterfly-warm exit 0 74.8 s 3186746478f6 None 
+12:45:17 butterfly-gpu-later-off-r0 exit 0 50.8 s 3186746478f6 1.4 
+12:46:16 butterfly-gpu-later-on-r0 exit 0 52.5 s 1ec38ca1bbcb 1.3 
+12:47:15 butterfly-gpu-later-on-r1 exit 0 53.0 s 1ec38ca1bbcb 2.3 
+12:48:12 butterfly-gpu-later-off-r1 exit 0 51.3 s 3186746478f6 1.6 
+12:49:09 butterfly-gpu-later-off-r2 exit 0 50.1 s 3186746478f6 1.9 
+12:50:08 butterfly-gpu-later-on-r2 exit 0 53.2 s 1ec38ca1bbcb 1.5 
+12:53:06 butterfly-cpu-later-off-r0 exit 0 172.0 s 3186746478f6 2.2 
+12:56:06 butterfly-cpu-later-on-r0 exit 0 173.4 s 1ec38ca1bbcb 1.8 
+12:59:06 butterfly-cpu-later-on-r1 exit 0 173.5 s 1ec38ca1bbcb 1.3 
+12:59:06 host-quiet released after 27.0 min
+12:59:07 next-slot.txt written
+13:24:32 host-quiet taken
+13:27:30 butterfly-cpu-later-off-r1 exit 0 171.9 s 3186746478f6 2.5 
+13:30:28 butterfly-cpu-later-off-r2 exit 0 172.0 s 3186746478f6 2.5 
+13:33:37 butterfly-cpu-later-on-r2 exit 0 182.6 s 1ec38ca1bbcb 5.1 
+13:34:43 scarab-gpu-first-off-r0 exit 0 58.9 s f60451b2f063 51.2 
+13:35:52 scarab-gpu-first-on-r0 exit 0 62.6 s 350c6dd9c412 4.9 
+13:36:50 stopped by the lane: Windows Update (wuaucltcore.exe 1500 %, TiWorker.exe, TrustedInstaller.exe, MoUsoCoreWorker.exe) busy on the host; host-quiet released; runs since 13:30 discarded
+== restart 13:37:34 with plan2.json (host-load gate added)
+13:40:29 butterfly-warm exit 0 174.5 s 3186746478f6 None 
+14:02:10 next-slot.txt written
+14:28:03 host-quiet taken
+14:31:10 butterfly-cpu-later-on-r3 exit 0 173.6 s 1ec38ca1bbcb 2.8 
+14:34:13 butterfly-cpu-later-off-r3 exit 0 169.1 s 3186746478f6 1.1 
+14:37:16 butterfly-cpu-later-off-r4 exit 0 169.2 s 3186746478f6 1.0 
+14:40:22 butterfly-cpu-later-on-r4 exit 0 173.0 s 1ec38ca1bbcb 1.1 
+14:41:32 scarab-gpu-first-off-r0 exit 0 56.5 s f60451b2f063 1.5 
+14:42:44 scarab-gpu-first-on-r0 exit 0 58.1 s 350c6dd9c412 1.1 
+14:43:55 scarab-gpu-first-on-r1 exit 0 57.8 s 350c6dd9c412 0.8 
+14:45:05 scarab-gpu-first-off-r1 exit 0 56.1 s f60451b2f063 1.1 
+14:46:15 scarab-gpu-first-off-r2 exit 0 56.7 s f60451b2f063 1.7 
+14:47:26 scarab-gpu-first-on-r2 exit 0 57.8 s 350c6dd9c412 2.3 
+14:51:53 scarab-cpu-first-off-r0 exit 0 253.3 s f60451b2f063 1.2 
+14:56:24 scarab-cpu-first-on-r0 exit 0 257.6 s 350c6dd9c412 1.7 
+14:56:24 host-quiet released after 28.4 min
+15:21:21 next-slot.txt written
+16:12:04 host-quiet taken
+16:16:35 scarab-cpu-first-on-r1 exit 0 257.3 s 350c6dd9c412 2.0 
+16:21:00 scarab-cpu-first-off-r1 exit 0 251.6 s f60451b2f063 1.2 
+16:25:25 scarab-cpu-first-off-r2 exit 0 251.7 s f60451b2f063 1.0 
+16:29:57 scarab-cpu-first-on-r2 exit 0 258.0 s 350c6dd9c412 2.4 
+16:31:24 butterfly-gpu-first-off-r0 exit 0 73.2 s 3186746478f6 1.6 
+16:32:53 butterfly-gpu-first-on-r0 exit 0 75.4 s 1ec38ca1bbcb 1.8 
+16:34:22 butterfly-gpu-first-on-r1 exit 0 75.5 s 1ec38ca1bbcb 2.1 
+16:35:50 butterfly-gpu-first-off-r1 exit 0 74.6 s 3186746478f6 1.6 
+16:37:18 butterfly-gpu-first-off-r2 exit 0 74.0 s 3186746478f6 1.1 
+16:38:47 butterfly-gpu-first-on-r2 exit 0 75.3 s 1ec38ca1bbcb 1.2 
+16:38:47 host-quiet released after 26.7 min
+17:03:46 next-slot.txt written
+17:50:03 host-quiet taken
+17:53:44 butterfly-cpu-first-off-r0 exit 0 207.0 s 3186746478f6 1.5 
+17:57:31 butterfly-cpu-first-on-r0 exit 0 212.9 s 1ec38ca1bbcb 1.8 
+18:01:17 butterfly-cpu-first-on-r1 exit 0 212.8 s 1ec38ca1bbcb 1.2 
+18:04:58 butterfly-cpu-first-off-r1 exit 0 207.6 s 3186746478f6 1.3 
+18:08:39 butterfly-cpu-first-off-r2 exit 0 206.4 s 3186746478f6 1.2 OVERLAP: load 3.2 % 
+18:08:43 host busy under the lock, releasing: host loaded 0.1 min ago
+18:08:43 host-quiet released after 18.7 min
+18:14:57 stopped by the lane: the remaining run (butterfly-cpu-first-on-r2) would wait for the plan lane's hold and a 25 min gap; the two on runs agree within 0.1 s. The 18:08:39 OVERLAP flag is the new load gate reading the host 0-3 s after the run's own exit (3.2 % total, no process listed); the run is kept (206.4 s against 207.0 / 207.6).

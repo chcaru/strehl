@@ -1,0 +1,3 @@
+s1-split4-b2 D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GLINT_LAYER=depth STREHL_GLINT_LAYER_RESTORE=split STREHL_FOLD_TRACE=1 --master-only --cli=C:/strehl-scratch/sw/glint-ship/bin/strehl-ship2.exe
+s1-split4-cpu D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GLINT_LAYER=depth STREHL_GLINT_LAYER_RESTORE=split STREHL_FOLD_TRACE=1 STREHL_GPU_FOLD=off --master-only --cli=C:/strehl-scratch/sw/glint-ship/bin/strehl-ship2.exe
+s1-split4-cpu-uncut D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GLINT_LAYER=depth STREHL_GLINT_LAYER_RESTORE=split STREHL_GLINT_LAYER_CUT=off STREHL_FOLD_TRACE=1 STREHL_GPU_FOLD=off --master-only --cli=C:/strehl-scratch/sw/glint-ship/bin/strehl-ship2.exe

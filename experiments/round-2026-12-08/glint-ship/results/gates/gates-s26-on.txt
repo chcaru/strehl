@@ -1,0 +1,42 @@
+== gates s26-on over s26-off
+-- pasted 10x
+0 blocks (0 master px, 0.000 % of the frame) with on > 10.0 x off and on > 0.02
+-- pasted 4x
+0 blocks (0 master px, 0.000 % of the frame) with on > 4.0 x off and on > 0.02
+-- identity
+{"differing_outside_mask": 0, "differing_under_mask": 28380798, "under_mask_share": 0.15997331267217632, "negative_new_px": 8388, "negative_in_off_px": 517809}
+-- srgb identity
+{"differing_outside_mask": 0, "outside_px": 50584176, "max_code_diff_outside": 0, "differing_under_mask": 6784177, "dtype": "uint16"}
+-- fine display
+{"white": 0.72267, "core": {"share": 0.0142, "display_fine_on_over_off": 0.9629}, "ring": {"share": 0.1476, "display_fine_on_over_off": 0.9846}, "outside": {"share": 0.8382, "display_fine_on_over_off": 1.0}, "blocks": 1195, "block_ratio_median": 0.9869, "block_ratio_p10": 0.9605}
+-- region stats (linear)
+{
+ "frame": {
+  "core": {
+   "share": 0.0140186189546985,
+   "level_on_over_off": 1.1019935911451686,
+   "fine_energy_on_over_off": 0.7764806442520417
+  },
+  "ring": {
+   "share": 0.1459546937174778,
+   "level_on_over_off": 0.9984839356385667,
+   "fine_energy_on_over_off": 0.9456375222004342
+  },
+  "outside": {
+   "share": 0.8400266873278237,
+   "level_on_over_off": 1.0,
+   "fine_energy_on_over_off": 1.0000004297426557
+  },
+  "gs5_detail_on_over_off": 0.9892651466572392
+ }
+}
+-- negatives
+{"new": 8379, "cleared": 7832, "deep": 2414, "in_edge": 4122, "off_negative": 517153, "on_negative": 517700}
+tone            : black 0.00042, white 0.72267 (linear), contrast 0.55, highlight shoulder from 0.80
+tone            : black 0.00042, white 0.72267 (linear), contrast 0.55, highlight shoulder from 0.80
+glint layer     : on (STREHL_GLINT_LAYER=depth): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture
+glint layer     : accumulated on the device
+glint layer     : 151 frames; 24168 core samples (111840 candidates at least 8 x the body level; 536 refused by light conservation at 2 x), 16.00 % of the picture to be blended (2408292 samples, rows 512..6084), subject level 114.7; 0.3 s
+restore trace   : the glint layer's rows, that channel (its tiles) 316 ms
+restore trace   : the glint layer's rows, that channel (its tiles) 403 ms
+restore trace   : the glint layer's rows, that channel (its tiles) 311 ms

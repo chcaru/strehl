@@ -1,0 +1,6 @@
+# runs discarded (tag@finish time): Windows Update (svchost 25720 = wuauserv, wuaucltcore.exe, TiWorker.exe, TrustedInstaller.exe, MoUsoCoreWorker.exe) busy on the host during the 13:24 hold
+butterfly-cpu-later-off-r1@13:27:30
+butterfly-cpu-later-off-r2@13:30:28
+butterfly-cpu-later-on-r2@13:33:37
+scarab-gpu-first-off-r0@13:34:43
+scarab-gpu-first-on-r0@13:35:52

@@ -1,0 +1,4 @@
+core: 261 tiles, 1 left out; off E_exp/E_tot 0.786 | on E_exp 1.1067 [1.0515, 1.1654] E_res 0.3939 | split4 E_exp 1.1048 [1.0477, 1.1643] E_res 0.4061 | split8 E_exp 1.1122 [1.0577, 1.1688] E_res 0.4043
+ring: 3304 tiles, 13 left out; off E_exp/E_tot 0.840 | on E_exp 1.0041 [0.9992, 1.0085] E_res 0.8596 | split4 E_exp 1.0038 [0.9987, 1.0085] E_res 0.8590 | split8 E_exp 1.0035 [0.9981, 1.0081] E_res 0.8586
+ring_clear: 3303 tiles, 13 left out; off E_exp/E_tot 0.852 | on E_exp 0.9956 [0.9913, 0.9993] E_res 0.8833 | split4 E_exp 0.9956 [0.9911, 0.9995] E_res 0.8829 | split8 E_exp 0.9951 [0.9906, 0.9989] E_res 0.8824
+core_other: 211 tiles, 1 left out; off E_exp/E_tot 0.805 | on E_exp 0.9341 [0.8728, 0.9926] E_res 0.4232 | split4 E_exp 0.9356 [0.8712, 0.9969] E_res 0.4361 | split8 E_exp 0.9444 [0.8821, 1.0047] E_res 0.4330

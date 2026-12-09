@@ -1,0 +1,2 @@
+wv-off D:/StrehlCaptures/stack-1795460665629-8651 STREHL_GLINT_LAYER=off --keep --cli=C:/strehl-scratch/sw/glint-ship/bin/strehl-ship2.exe
+wv-split4 D:/StrehlCaptures/stack-1795460665629-8651 STREHL_GLINT_LAYER=depth STREHL_GLINT_LAYER_RESTORE=split --keep --dump --cli=C:/strehl-scratch/sw/glint-ship/bin/strehl-ship2.exe

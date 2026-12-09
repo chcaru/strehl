@@ -46,6 +46,10 @@ NEXT = LOCKS / 'next-slot.txt'
 GAMING = [LOCKS / 'owner-gaming.txt', pathlib.Path('C:/strehl-scratch/sw/owner-gaming.txt')]
 LANE = 'glint-ship'
 HOLD_MAX = 29 * 60
+BUSY_CPU = 3.0
+BUSY_PROC = 20.0
+QUIET_FOR = 5 * 60
+busy_seen = 0.0
 GAP = 25 * 60
 
 cli = plan_path = None
@@ -111,6 +115,16 @@ def offenders():
         bad.append('owner-gaming.txt')
     if time.time() - wow_seen < 5 * 60:
         bad.append('Wow.exe ran %.1f min ago' % ((time.time() - wow_seen) / 60))
+    # Any other load (added 13:37 after Windows Update ran under a hold): the host's CPU over 3 s
+    # above BUSY_CPU %, or any process at BUSY_PROC % of a core or more, makes the host busy; it
+    # must then stay free of both for QUIET_FOR seconds before a timed run.
+    global busy_seen
+    h = load()
+    if h['cpu_percent'] > BUSY_CPU or h['busy_processes']:
+        busy_seen = time.time()
+        bad.append('load %.1f %% %s' % (h['cpu_percent'], '; '.join(h['busy_processes'])))
+    elif time.time() - busy_seen < QUIET_FOR:
+        bad.append('host loaded %.1f min ago' % ((time.time() - busy_seen) / 60))
     return bad
 
 
@@ -208,7 +222,7 @@ def load():
             c = p.cpu_percent(None)
         except psutil.Error:
             continue
-        if c >= 20.0 and p.info['name'] != 'System Idle Process':
+        if c >= BUSY_PROC and p.info['name'] != 'System Idle Process':
             busy.append('%s %d %.0f%%' % (p.info['name'], p.info['pid'], c))
     return {'busy_processes': busy, 'cpu_percent': round(sum(per) / len(per), 1),
             'mem_available_gb': round(psutil.virtual_memory().available / 2**30, 1)}
@@ -289,7 +303,7 @@ for s in plan['sets']:
     if s['kind'] == 'later' and s['capture'] not in warmed:
         run(s, s['arms'][0], 0, timed=False)
         warmed.add(s['capture'])
-    for rep in range(s['reps']):
+    for rep in range(s.get('rep0', 0), s.get('rep0', 0) + s['reps']):
         arms = s['arms'] if rep % 2 == 0 else list(reversed(s['arms']))
         for arm in arms:
             s['expect_s'] = run(s, arm, rep)

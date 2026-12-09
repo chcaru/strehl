@@ -3897,7 +3897,7 @@ REGISTRY: dict[str, Declared] = {
     "STREHL_GLINT_LAYER_CUT": Declared(
         kind="control",
         default="on (the same bits as `off`, the layer's work where it is read)",
-        verified="code",
+        verified="measured",
         backend="pyramid",
         evidence=(
             "merge_cmd/glint-layer.rs settings(): unset, empty or `on` -> cut; `off` -> the "
@@ -3909,7 +3909,14 @@ REGISTRY: dict[str, Declared] = {
             "body_blocks_where on the 64 px tiles the mask reads. Unit tests: "
             "the_carried_restoration_at_its_tiles_equals_the_whole_images, "
             "the_chroma_smoothing_at_its_tiles_equals_the_whole_images, "
-            "tiled_convolution_equals_the_row_sweep (sparse arm)."
+            "tiled_convolution_equals_the_row_sweep (sparse arm), "
+            "adding_prepared_weights_equals_adding_the_frame. MEASURED 2026-12-08 (lane "
+            "glint-ship, sha256 of linear masters): cut = `off` = the published uncut masters, "
+            "GPU fold, on the green scarab (RESTORE=split 350c6dd9c412, on 1f5b2aefab62) and "
+            "the dragonfly wing (7344f92bdd88, 1ec01d7f1217); CPU fold cut and `off` = the GPU "
+            "fold on the scarab, CPU fold cut = GPU fold on the wing and the f/8 butterfly "
+            "(1ec38ca1bbcb). Fold thread on the CPU fold, scarab: 79.7 -> 19.2 ms a frame "
+            "(host not quiet); rule 51 timings in the lane record."
         ),
         note=(
             "Lane glint-ship (experiments/round-2026-12-08/glint-ship.md): `off` is the "

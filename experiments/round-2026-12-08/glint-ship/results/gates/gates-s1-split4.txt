@@ -1,0 +1,45 @@
+== gates s1-split4 over s1-off
+-- pasted 10x
+0 blocks (0 master px, 0.000 % of the frame) with on > 10.0 x off and on > 0.02
+-- pasted 4x
+2 blocks (512 master px, 0.001 % of the frame) with on > 4.0 x off and on > 0.02
+  x 5984 y 2368: on/off 5, on RGB [0.34700000286102295, 0.31299999356269836, -0.03200000151991844], off RGB [0.0706000030040741, 0.06769999861717224, -0.009800000116229057]
+  x 4192 y 1888: on/off 4, on RGB [0.017999999225139618, 0.03799999877810478, -0.0010000000474974513], off RGB [-0.004000000189989805, 0.013000000268220901, -0.011500000022351742]
+-- identity
+{"differing_outside_mask": 0, "differing_under_mask": 29220791, "under_mask_share": 0.1623774705174642, "negative_new_px": 197603, "negative_in_off_px": 7469075}
+-- srgb identity
+{"differing_outside_mask": 0, "outside_px": 50439404, "max_code_diff_outside": 0, "differing_under_mask": 8441744, "dtype": "uint16"}
+-- fine display
+{"white": 1.31467, "core": {"share": 0.0312, "display_fine_on_over_off": 1.089}, "ring": {"share": 0.1334, "display_fine_on_over_off": 0.9616}, "outside": {"share": 0.8354, "display_fine_on_over_off": 1.0}, "blocks": 990, "block_ratio_median": 0.992, "block_ratio_p10": 0.8993}
+-- region stats (linear)
+{
+ "frame": {
+  "core": {
+   "share": 0.030809263191681122,
+   "level_on_over_off": 1.4126684037013437,
+   "fine_energy_on_over_off": 1.7388081490315868
+  },
+  "ring": {
+   "share": 0.1315682073257831,
+   "level_on_over_off": 1.028331213298695,
+   "fine_energy_on_over_off": 1.4782430856197788
+  },
+  "outside": {
+   "share": 0.8376225294825358,
+   "level_on_over_off": 1.0,
+   "fine_energy_on_over_off": 0.999993836637005
+  },
+  "gs5_detail_on_over_off": 0.9055038620917675
+ }
+}
+-- negatives
+{"new": 197603, "cleared": 396505, "deep": 88972, "in_edge": 181247, "off_negative": 7468275, "on_negative": 7269373}
+tone            : black -0.00017, white 1.31467 (linear), contrast 0.55, highlight shoulder from 0.80
+tone            : black -0.00017, white 1.31467 (linear), contrast 0.55, highlight shoulder from 0.80
+glint layer     : on (STREHL_GLINT_LAYER=depth): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+glint layer     : 182 frames; 76972 core samples (213708 candidates at least 8 x the body level; 3318 refused by light conservation at 2 x), 16.24 % of the picture to be blended (2444485 samples, rows 192..6336), subject level 81.5; 0.3 s
+glint layer     : split at 4 x the local body level (RESTORE=split): 2141278 samples carried around the development; 0.1 s
+restore trace   : the glint layer's rows, that channel (its tiles) 336 ms
+restore trace   : the glint layer's rows, that channel (its tiles) 221 ms
+restore trace   : the glint layer's rows, that channel (its tiles) 214 ms
