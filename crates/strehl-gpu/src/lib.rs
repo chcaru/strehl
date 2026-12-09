@@ -1132,7 +1132,7 @@ fn group_params(g: &RawGroup<'_>, len: usize) -> Result<GroupParams, String> {
         .fold(0u32, |acc, (j, &(x, y))| {
             acc | (((x + 8) as u32 | ((y + 8) as u32) << 4) << (8 * j))
         });
-    if g.cubic > 4 {
+    if g.cubic > 6 {
         return Err("GPU preparation: an unknown gather kernel".into());
     }
     let mut table = 0u32;
@@ -4423,5 +4423,19 @@ impl GpuFold {
             }
         }
         self.pending_reset[self.target] = true;
+    }
+}
+
+#[cfg(test)]
+mod shader_tests {
+    /// The fold's shader parses, validates and emits SPIR-V without a device
+    /// (the device tests are ignored without a GPU, so a shader that does not
+    /// compile would otherwise pass every default test and send the CLI's
+    /// `auto` route to the CPU fold).
+    #[test]
+    fn the_fold_shader_compiles_without_a_device() {
+        if let Err(e) = super::strict::compile(super::SHADER) {
+            panic!("fold.wgsl does not compile: {e}");
+        }
     }
 }

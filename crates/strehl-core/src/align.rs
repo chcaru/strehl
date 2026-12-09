@@ -4045,16 +4045,80 @@ pub enum GatherCubic {
     /// `a = -1`, the sum clamped to the range of the four nearest taps (the
     /// cell the position falls in): tighter than [`GatherCubic::Keys100Hull`].
     Keys100Hull4,
+    /// Glint-aware (fix round 2 of 2026-12-09): Keys' cubic at a parameter
+    /// chosen per sample from its own 16 taps, `a = -1` away from glints and
+    /// Catmull-Rom's `a = -1/2` beside them ([`glint_keys_a`], the level the
+    /// four nearest taps' smallest value).
+    Keys100Glint,
+    /// [`GatherCubic::Keys100Glint`] with the four nearest taps' mean as the
+    /// level.
+    Keys100GlintMean4,
+}
+
+/// The glint ramp of [`glint_keys_a`]: ratios of the brightest tap to the
+/// local level at which the gather steps from Keys `a = -1` towards
+/// Catmull-Rom, geometric from 2 to 8 (bin centres of eight steps:
+/// `2 * 4^((i + 1/2) / 8)`, exact f32 values; the device's `glint_a` holds the
+/// same literals).
+pub const GLINT_RAMP: [f32; 8] = [
+    2.181_015_5,
+    2.593_679_2,
+    3.084_421_6,
+    3.668_016_2,
+    4.362_031,
+    5.187_358_4,
+    6.168_843_3,
+    7.336_032_4,
+];
+
+/// The Keys parameter of a glint-aware gather ([`GatherCubic::Keys100Glint`],
+/// [`GatherCubic::Keys100GlintMean4`]) at one sample, from its 16 taps
+/// (row-major, the sample's cell the middle four).
+///
+/// A glint beside a darker sample pulls it down through the cubic's negative
+/// lobe by about `|lobe| * hi`, and Keys `a = -1` has twice Catmull-Rom's lobe
+/// (-0.148 against -0.074 of the glint's height in 2-D). So the sharper kernel
+/// is used only where the brightest tap `hi` is at most about twice the local
+/// level `lo` (the four nearest taps' smallest value, or with `mean4` their
+/// mean): `n` = the number of ramp ratios `t` with `hi > lo * t` (`mean4`:
+/// `4 hi > sum * t`), `a = -1 + n / 16`, so eight steps of 1/16 reach
+/// Catmull-Rom (`a = -1/2`) once `hi` is about 8 times the level. A level at
+/// or below black (noise on a dark ground) gives Catmull-Rom: there the
+/// sharper kernel only lifts noise. Only the sample's own taps are read (the
+/// glint must be within the kernel's support to ring through it), the
+/// operations are exact (min, max, sums in a fixed order, correctly rounded
+/// products, compares, a multiple of 1/16), and the device does the same.
+#[inline(always)]
+pub fn glint_keys_a(taps: &[f32; 16], mean4: bool) -> f32 {
+    let mut hi = f32::NEG_INFINITY;
+    for &v in taps {
+        hi = hi.max(v);
+    }
+    let (p, q, r, s) = (taps[5], taps[6], taps[9], taps[10]);
+    let (top, level) = if mean4 {
+        (hi * 4.0, ((p + q) + r) + s)
+    } else {
+        (hi, p.min(q).min(r.min(s)))
+    };
+    let mut n = 0u32;
+    for t in GLINT_RAMP {
+        if top > level * t {
+            n += 1;
+        }
+    }
+    -1.0 + n as f32 * 0.0625
 }
 
 impl GatherCubic {
     /// The values `STREHL_GATHER_KERNEL` accepts, in [`GatherCubic::id`] order.
-    pub const NAMES: [&'static str; 5] = [
+    pub const NAMES: [&'static str; 7] = [
         "catmull-rom",
         "keys-0.75",
         "keys-1.0",
         "keys-1.0-hull",
         "keys-1.0-hull4",
+        "keys-1.0-glint",
+        "keys-1.0-glint-mean4",
     ];
 
     pub fn from_name(name: &str) -> Option<Self> {
@@ -4064,6 +4128,8 @@ impl GatherCubic {
             "keys-1.0" => Some(Self::Keys100),
             "keys-1.0-hull" => Some(Self::Keys100Hull),
             "keys-1.0-hull4" => Some(Self::Keys100Hull4),
+            "keys-1.0-glint" => Some(Self::Keys100Glint),
+            "keys-1.0-glint-mean4" => Some(Self::Keys100GlintMean4),
             _ => None,
         }
     }
@@ -4080,19 +4146,27 @@ impl GatherCubic {
             Self::Keys100 => 2,
             Self::Keys100Hull => 3,
             Self::Keys100Hull4 => 4,
+            Self::Keys100Glint => 5,
+            Self::Keys100GlintMean4 => 6,
         }
     }
 
-    /// Keys' parameter `a`.
+    /// Keys' parameter `a` (the glint-aware kernels': away from glints).
     pub fn a(self) -> f32 {
         match self {
             Self::CatmullRom => -0.5,
             Self::Keys075 => -0.75,
-            Self::Keys100 | Self::Keys100Hull | Self::Keys100Hull4 => -1.0,
+            Self::Keys100
+            | Self::Keys100Hull
+            | Self::Keys100Hull4
+            | Self::Keys100Glint
+            | Self::Keys100GlintMean4 => -1.0,
         }
     }
 
-    /// The four weights at phase `f` in `[0, 1)`. Catmull-Rom returns
+    /// The four weights at phase `f` in `[0, 1)` (the glint-aware kernels':
+    /// away from glints, `a = -1`; the gather picks theirs per sample with
+    /// [`glint_keys_a`] and [`keys_weights`]). Catmull-Rom returns
     /// [`catmull_rom_weights`] bit for bit; the others evaluate, per tap,
     /// `((c3 * f^3 + c2 * f^2) + c1 * f) + c0` with the exact constants
     /// `(a, -2a, a, 0)`, `(a + 2, -(a + 3), 0, 1)`, `(-(a + 2), 2a + 3, -a, 0)`
@@ -4102,14 +4176,18 @@ impl GatherCubic {
         match self {
             Self::CatmullRom => catmull_rom_weights(f),
             Self::Keys075 => keys_weights(-0.75, f),
-            Self::Keys100 | Self::Keys100Hull | Self::Keys100Hull4 => keys_weights(-1.0, f),
+            Self::Keys100
+            | Self::Keys100Hull
+            | Self::Keys100Hull4
+            | Self::Keys100Glint
+            | Self::Keys100GlintMean4 => keys_weights(-1.0, f),
         }
     }
 }
 
 /// Keys' cubic weights for the taps `-1, 0, 1, 2` (see [`GatherCubic::weights`]).
 #[inline(always)]
-fn keys_weights(a: f32, f: f32) -> [f32; 4] {
+pub fn keys_weights(a: f32, f: f32) -> [f32; 4] {
     let f2 = f * f;
     let f3 = f2 * f;
     let c = [
@@ -4282,7 +4360,7 @@ pub fn gather_rows_catmull_rom_checked(
     out: &mut [f32],
     cover: &mut [bool],
 ) {
-    gather_rows_cubic_impl::<_, 0>(
+    gather_rows_cubic_impl::<_, 0, 0>(
         src,
         catmull_rom_weights,
         t,
@@ -4321,7 +4399,7 @@ pub fn gather_rows_cubic_checked(
         GatherCubic::CatmullRom => {
             gather_rows_catmull_rom_checked(src, t, scale, offset, py, centre, out, cover)
         }
-        GatherCubic::Keys075 => gather_rows_cubic_impl::<_, 0>(
+        GatherCubic::Keys075 => gather_rows_cubic_impl::<_, 0, 0>(
             src,
             |f| keys_weights(-0.75, f),
             t,
@@ -4332,7 +4410,7 @@ pub fn gather_rows_cubic_checked(
             out,
             cover,
         ),
-        GatherCubic::Keys100Hull => gather_rows_cubic_impl::<_, 16>(
+        GatherCubic::Keys100Hull => gather_rows_cubic_impl::<_, 16, 0>(
             src,
             |f| keys_weights(-1.0, f),
             t,
@@ -4343,7 +4421,7 @@ pub fn gather_rows_cubic_checked(
             out,
             cover,
         ),
-        GatherCubic::Keys100Hull4 => gather_rows_cubic_impl::<_, 4>(
+        GatherCubic::Keys100Hull4 => gather_rows_cubic_impl::<_, 4, 0>(
             src,
             |f| keys_weights(-1.0, f),
             t,
@@ -4354,7 +4432,29 @@ pub fn gather_rows_cubic_checked(
             out,
             cover,
         ),
-        GatherCubic::Keys100 => gather_rows_cubic_impl::<_, 0>(
+        GatherCubic::Keys100 => gather_rows_cubic_impl::<_, 0, 0>(
+            src,
+            |f| keys_weights(-1.0, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+        GatherCubic::Keys100Glint => gather_rows_cubic_impl::<_, 0, 1>(
+            src,
+            |f| keys_weights(-1.0, f),
+            t,
+            scale,
+            offset,
+            py,
+            centre,
+            out,
+            cover,
+        ),
+        GatherCubic::Keys100GlintMean4 => gather_rows_cubic_impl::<_, 0, 2>(
             src,
             |f| keys_weights(-1.0, f),
             t,
@@ -4372,7 +4472,9 @@ pub fn gather_rows_cubic_checked(
 #[inline(always)]
 /// `HULL`: 0 returns the cubic sum; 16 clamps it to the range of its 16 taps, 4
 /// to the range of the four nearest (the middle two of the middle two rows).
-fn gather_rows_cubic_impl<W: Fn(f32) -> [f32; 4] + Copy, const HULL: usize>(
+/// `GLINT`: 0 uses `weights`; 1 and 2 pick Keys' `a` per sample from its taps
+/// ([`glint_keys_a`]; 2 with the four nearest taps' mean as the level).
+fn gather_rows_cubic_impl<W: Fn(f32) -> [f32; 4] + Copy, const HULL: usize, const GLINT: u8>(
     src: PlaneRows<'_>,
     weights: W,
     t: Similarity,
@@ -4444,9 +4546,18 @@ fn gather_rows_cubic_impl<W: Fn(f32) -> [f32; 4] + Copy, const HULL: usize>(
                 *c = false;
                 continue;
             }
-            let wx = weights(fx[i]);
-            let wy = weights(fy[i]);
             let base = (y0s[i] - 1 - src.first) * w + x0s[i] - 1;
+            let (wx, wy) = if GLINT == 0 {
+                (weights(fx[i]), weights(fy[i]))
+            } else {
+                let mut taps = [0f32; 16];
+                for dy in 0..4 {
+                    taps[4 * dy..4 * dy + 4]
+                        .copy_from_slice(&src.data[base + dy * w..base + dy * w + 4]);
+                }
+                let a = glint_keys_a(&taps, GLINT == 2);
+                (keys_weights(a, fx[i]), keys_weights(a, fy[i]))
+            };
             let mut acc = 0f32;
             let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
             for (dy, wyv) in wy.iter().enumerate() {
@@ -5088,7 +5199,12 @@ mod tests {
         }
         let (w, h) = (37, 29);
         let data: Vec<f32> = (0..w * h)
-            .map(|i| ((i * 7919) % 1009) as f32 * 0.37 - 50.0)
+            .map(|i| match i % 23 {
+                // glints over a positive body, and a few samples below black
+                0 => 4000.0 + (i % 7) as f32 * 100.0,
+                5 => -3.0,
+                _ => ((i * 7919) % 1009) as f32 * 0.37 + 20.0,
+            })
             .collect();
         let rows = PlaneRows {
             data: &data,
@@ -5123,6 +5239,8 @@ mod tests {
                     GatherCubic::Keys100,
                     GatherCubic::Keys100Hull,
                     GatherCubic::Keys100Hull4,
+                    GatherCubic::Keys100Glint,
+                    GatherCubic::Keys100GlintMean4,
                 ] {
                     let mut got = (vec![0f32; gw], vec![false; gw]);
                     gather_rows_cubic_checked(
@@ -5147,8 +5265,21 @@ mod tests {
                             t.apply_at(px as f64 + ox, py as f64 + oy, centre.0, centre.1);
                         let (x, y) = (2.0 * sx, 2.0 * sy);
                         let (x0, y0) = ((x as usize).min(w - 3), (y as usize).min(h - 3));
-                        let wx = k.weights((x - x0 as f64) as f32);
-                        let wy = k.weights((y - y0 as f64) as f32);
+                        let (mut wx, mut wy) = (
+                            k.weights((x - x0 as f64) as f32),
+                            k.weights((y - y0 as f64) as f32),
+                        );
+                        if matches!(
+                            k,
+                            GatherCubic::Keys100Glint | GatherCubic::Keys100GlintMean4
+                        ) {
+                            let taps: [f32; 16] = std::array::from_fn(|j| {
+                                data[(y0 + j / 4 - 1) * w + x0 + j % 4 - 1]
+                            });
+                            let a = glint_keys_a(&taps, k == GatherCubic::Keys100GlintMean4);
+                            wx = keys_weights(a, (x - x0 as f64) as f32);
+                            wy = keys_weights(a, (y - y0 as f64) as f32);
+                        }
                         let mut acc = 0f32;
                         let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
                         let (mut lo4, mut hi4) = (f32::INFINITY, f32::NEG_INFINITY);
@@ -5182,6 +5313,52 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The glint-aware gather's choice of Keys' `a`: `-1` on a body whose
+    /// brightest tap is within about twice its level, one step of 1/16 per
+    /// ramp ratio passed, Catmull-Rom's `-1/2` beside a glint 8 or more times
+    /// the level and wherever the level is at or below black; never outside
+    /// `[-1, -1/2]` and never less sharp as the glint dims.
+    #[test]
+    fn glint_aware_gather_steps_from_keys_to_catmull_rom_beside_glints() {
+        let body = |hi: f32, at: usize, level: f32| {
+            let mut t = [level; 16];
+            t[at] = hi;
+            t
+        };
+        for mean4 in [false, true] {
+            assert_eq!(glint_keys_a(&[100.0; 16], mean4), -1.0);
+            assert_eq!(glint_keys_a(&body(200.0, 0, 100.0), mean4), -1.0);
+            // A glint at a corner tap (the deepest lobe) and at an edge tap.
+            for at in [0, 3, 12, 15, 1, 4] {
+                assert_eq!(glint_keys_a(&body(800.0, at, 100.0), mean4), -0.5);
+                assert_eq!(glint_keys_a(&body(8000.0, at, 100.0), mean4), -0.5);
+            }
+            // Noise at black: no level to be sharper against.
+            assert_eq!(glint_keys_a(&body(5.0, 0, 0.0), mean4), -0.5);
+            assert_eq!(glint_keys_a(&body(5.0, 0, -2.0), mean4), -0.5);
+            let mut last = -1.0;
+            for i in 0..=400 {
+                let hi = 100.0 + i as f32 * 2.5;
+                let a = glint_keys_a(&body(hi, 0, 100.0), mean4);
+                assert!((-1.0..=-0.5).contains(&a), "{a}");
+                assert!(a >= last, "a falls back to sharper at {hi}");
+                assert_eq!((a * 16.0).fract(), 0.0, "a step of 1/16: {a}");
+                last = a;
+            }
+        }
+        // Each ramp ratio is one step: just above it, n ratios are passed.
+        for (n, t) in GLINT_RAMP.iter().enumerate() {
+            let a = glint_keys_a(&body(100.0 * t * 1.0001, 0, 100.0), false);
+            assert_eq!(a, -1.0 + (n + 1) as f32 / 16.0);
+        }
+        // The level: the darkest of the four nearest, or their mean.
+        let mut t = [100.0; 16];
+        t[5] = 50.0;
+        t[0] = 180.0;
+        assert_eq!(glint_keys_a(&t, false), -1.0 + 3.0 / 16.0);
+        assert_eq!(glint_keys_a(&t, true), -1.0);
     }
 
     #[test]

@@ -4268,7 +4268,10 @@ pub const GATHER_BANDS_ENV: &str = "STREHL_GATHER_BANDS";
 /// [`strehl_core::align::GatherCubic::NAMES`]. Default `catmull-rom`; frames
 /// that are not assembled (demosaiced members, demoted planes, the gate
 /// floor's probe) keep Catmull-Rom. Fix round 2026-12-09, gather lane
-/// (`experiments/fixes-2026-12-09/gather.md`).
+/// (`experiments/fixes-2026-12-09/gather.md`); the glint-aware forms
+/// (`keys-1.0-glint`, `keys-1.0-glint-mean4`: Keys `a = -1` away from glints,
+/// Catmull-Rom beside them, chosen per sample from its own taps) fix round 2
+/// (`experiments/fixes2-2026-12-09/gather.md`).
 pub const GATHER_KERNEL_ENV: &str = "STREHL_GATHER_KERNEL";
 
 /// The kernel [`GATHER_KERNEL_ENV`] selects for assembled groups.

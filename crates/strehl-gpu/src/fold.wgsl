@@ -738,34 +738,118 @@ fn cr_weights(f: f32) -> vec4<f32> {
                 -1.5 * f3 + 2.0 * f2 + 0.5 * f, 0.5 * f3 - 0.5 * f2);
 }
 
-// strehl_core::align::GatherCubic::weights (`STREHL_GATHER_KERNEL`): kernel
-// `k` 0 is Catmull-Rom (`cr_weights` itself); 1 and 2 (and 3 and 4, the
-// clamped forms: `hull`) are Keys' cubic at a = -3/4 and -1, per tap ((c3 * f^3 + c2 * f^2) + c1 * f) + c0 with the
-// engine's exact constants (a, -2a, a, 0), (a + 2, -(a + 3), 0, 1),
-// (-(a + 2), 2a + 3, -a, 0), (-a, a, 0, 0), in the engine's order.
+// strehl_core::align::GatherCubic (`STREHL_GATHER_KERNEL`), by its id `k`:
+// 0 is Catmull-Rom (`cr_weights` itself); 1 and 2 (and 3 and 4, the clamped
+// forms: `cubic_hull`) are Keys' cubic at a = -3/4 and -1; 5 and 6 pick Keys'
+// a per sample from the taps (`glint_a`). Keys' weights per tap are
+// ((c3 * f^3 + c2 * f^2) + c1 * f) + c0 with the engine's exact constants
+// (a, -2a, a, 0), (a + 2, -(a + 3), 0, 1), (-(a + 2), 2a + 3, -a, 0),
+// (-a, a, 0, 0), in the engine's order (`keys_weights`).
 fn keys_tap(c3: f32, c2: f32, c1: f32, c0: f32, f: f32, f2: f32, f3: f32) -> f32 {
     return ((c3 * f3 + c2 * f2) + c1 * f) + c0;
 }
 
-// Kernel 3 clamps the 16-tap sum to the range of its taps (`lo`, `hi`), kernel
-// 4 to the range of the four nearest (`lo4`, `hi4`), as the engine's
-// `GatherCubic::Keys100Hull` / `Keys100Hull4`; other kernels return the sum.
-fn hull(k: u32, acc: f32, lo: f32, hi: f32, lo4: f32, hi4: f32) -> f32 {
-    if (k == 3u) { return clamp(acc, lo, hi); }
-    if (k == 4u) { return clamp(acc, lo4, hi4); }
-    return acc;
-}
-
-fn cubic_weights(k: u32, f: f32) -> vec4<f32> {
-    if (k == 0u) { return cr_weights(f); }
-    var a = -1.0;
-    if (k == 1u) { a = -0.75; }
+fn keys_weights(a: f32, f: f32) -> vec4<f32> {
     let f2 = f * f;
     let f3 = f2 * f;
     return vec4(keys_tap(a, -2.0 * a, a, 0.0, f, f2, f3),
                 keys_tap(a + 2.0, -(a + 3.0), 0.0, 1.0, f, f2, f3),
                 keys_tap(-(a + 2.0), 2.0 * a + 3.0, -a, 0.0, f, f2, f3),
                 keys_tap(-a, a, 0.0, 0.0, f, f2, f3));
+}
+
+fn cubic_weights(k: u32, f: f32) -> vec4<f32> {
+    if (k == 0u) { return cr_weights(f); }
+    var a = -1.0;
+    if (k == 1u) { a = -0.75; }
+    return keys_weights(a, f);
+}
+
+// strehl_core::align::glint_keys_a: Keys' a of a glint-aware pull (kernel 5:
+// the level is the four nearest taps' smallest value; 6: their sum against four
+// times the brightest tap) from the 16 taps at `base`, with the engine's ramp
+// (`GLINT_RAMP`, the same f32 literals) and operations.
+fn glint_a(k: u32, base: u32, fw: u32) -> f32 {
+    var hi = -3.0e38;
+    for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+        for (var dx = 0u; dx < 4u; dx = dx + 1u) {
+            hi = max(hi, rgbw[base + dy * fw + dx]);
+        }
+    }
+    let p0 = rgbw[base + fw + 1u];
+    let q0 = rgbw[base + fw + 2u];
+    let r0 = rgbw[base + 2u * fw + 1u];
+    let s0 = rgbw[base + 2u * fw + 2u];
+    var top = hi;
+    var level = min(min(p0, q0), min(r0, s0));
+    if (k == 6u) {
+        top = hi * 4.0;
+        level = ((p0 + q0) + r0) + s0;
+    }
+    var n = 0u;
+    if (top > level * 2.18101549) { n = n + 1u; }
+    if (top > level * 2.59367919) { n = n + 1u; }
+    if (top > level * 3.08442163) { n = n + 1u; }
+    if (top > level * 3.6680162) { n = n + 1u; }
+    if (top > level * 4.36203098) { n = n + 1u; }
+    if (top > level * 5.18735838) { n = n + 1u; }
+    if (top > level * 6.16884327) { n = n + 1u; }
+    if (top > level * 7.33603239) { n = n + 1u; }
+    return -1.0 + f32(n) * 0.0625;
+}
+
+// Kernel 3 clamps the 16-tap sum to the range of its taps, kernel 4 to the
+// range of the four nearest, as the engine's `GatherCubic::Keys100Hull` /
+// `Keys100Hull4`.
+fn cubic_hull(k: u32, acc: f32, base: u32, fw: u32) -> f32 {
+    var lo = 3.0e38;
+    var hi = -3.0e38;
+    var lo4 = 3.0e38;
+    var hi4 = -3.0e38;
+    for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+        let row = base + dy * fw;
+        for (var dx = 0u; dx < 4u; dx = dx + 1u) {
+            lo = min(lo, rgbw[row + dx]);
+            hi = max(hi, rgbw[row + dx]);
+        }
+        if (dy == 1u || dy == 2u) {
+            lo4 = min(lo4, min(rgbw[row + 1u], rgbw[row + 2u]));
+            hi4 = max(hi4, max(rgbw[row + 1u], rgbw[row + 2u]));
+        }
+    }
+    if (k == 3u) { return clamp(acc, lo, hi); }
+    return clamp(acc, lo4, hi4);
+}
+
+// A checked cubic pull of the channel plane whose 4 x 4 taps start at `base`,
+// at phases (fx, fy): strehl_core::align::gather_rows_cubic_checked's sum in
+// its order, then the kernel's clamp. Kernel 0 reads and adds exactly as the
+// Catmull-Rom pull always has.
+fn cubic_pull(k: u32, base: u32, fw: u32, fx: f32, fy: f32) -> f32 {
+    var wx: vec4<f32>;
+    var wy: vec4<f32>;
+    if (k >= 5u) {
+        let a = glint_a(k, base, fw);
+        wx = keys_weights(a, fx);
+        wy = keys_weights(a, fy);
+    } else {
+        wx = cubic_weights(k, fx);
+        wy = cubic_weights(k, fy);
+    }
+    var acc = 0.0;
+    for (var dy = 0u; dy < 4u; dy = dy + 1u) {
+        let row = base + dy * fw;
+        var r = 0.0;
+        r = r + rgbw[row] * wx[0];
+        r = r + rgbw[row + 1u] * wx[1];
+        r = r + rgbw[row + 2u] * wx[2];
+        r = r + rgbw[row + 3u] * wx[3];
+        acc = acc + r * wy[dy];
+    }
+    if (k == 3u || k == 4u) {
+        acc = cubic_hull(k, acc, base, fw);
+    }
+    return acc;
 }
 
 // f32::round (ties away) then clamp to [0, 65535], as `as u16` after it.
@@ -798,32 +882,8 @@ fn gather_value(src: u32, fw: u32, fh: u32, s: u32, px: u32, py: u32, k: u32) ->
     if (x >= f64(1.5) && y >= f64(1.5) && x <= f64(fw) - f64(2.5) && y <= f64(fh) - f64(2.5)) {
         let x0 = min(u32(x), fw - 3u);
         let y0 = min(u32(y), fh - 3u);
-        let wx = cubic_weights(k, f32(x - f64(x0)));
-        let wy = cubic_weights(k, f32(y - f64(y0)));
         let base = src + (y0 - 1u) * fw + x0 - 1u;
-        var acc = 0.0;
-        var lo = 3.0e38;
-        var hi = -3.0e38;
-        var lo4 = 3.0e38;
-        var hi4 = -3.0e38;
-        for (var dy = 0u; dy < 4u; dy = dy + 1u) {
-            let row = base + dy * fw;
-            var r = 0.0;
-            r = r + rgbw[row] * wx[0];
-            r = r + rgbw[row + 1u] * wx[1];
-            r = r + rgbw[row + 2u] * wx[2];
-            r = r + rgbw[row + 3u] * wx[3];
-            acc = acc + r * wy[dy];
-            for (var dx = 0u; dx < 4u; dx = dx + 1u) {
-                lo = min(lo, rgbw[row + dx]);
-                hi = max(hi, rgbw[row + dx]);
-            }
-            if (dy == 1u || dy == 2u) {
-                lo4 = min(lo4, min(rgbw[row + 1u], rgbw[row + 2u]));
-                hi4 = max(hi4, max(rgbw[row + 1u], rgbw[row + 2u]));
-            }
-        }
-        acc = hull(k, acc, lo, hi, lo4, hi4);
+        let acc = cubic_pull(k, base, fw, f32(x - f64(x0)), f32(y - f64(y0)));
         code = quantize(acc * p.f.y + black);
     } else {
         code = p.c.x;
@@ -1768,32 +1828,9 @@ fn hl_blend(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
             if (inside) {
                 let x0 = min(u32(c.x), fw - 3u);
                 let y0 = min(u32(c.y), fh - 3u);
-                let wx = cubic_weights(p.c.z >> 3u, f32(c.x - f64(x0)));
-                let wy = cubic_weights(p.c.z >> 3u, f32(c.y - f64(y0)));
                 let base = p.a.y + (y0 - 1u) * fw + x0 - 1u;
-                var acc = 0.0;
-                var lo = 3.0e38;
-                var hi = -3.0e38;
-                var lo4 = 3.0e38;
-                var hi4 = -3.0e38;
-                for (var dy = 0u; dy < 4u; dy = dy + 1u) {
-                    let row = base + dy * fw;
-                    var r = 0.0;
-                    r = r + rgbw[row] * wx[0];
-                    r = r + rgbw[row + 1u] * wx[1];
-                    r = r + rgbw[row + 2u] * wx[2];
-                    r = r + rgbw[row + 3u] * wx[3];
-                    acc = acc + r * wy[dy];
-                    for (var dx = 0u; dx < 4u; dx = dx + 1u) {
-                        lo = min(lo, rgbw[row + dx]);
-                        hi = max(hi, rgbw[row + dx]);
-                    }
-                    if (dy == 1u || dy == 2u) {
-                        lo4 = min(lo4, min(rgbw[row + 1u], rgbw[row + 2u]));
-                        hi4 = max(hi4, max(rgbw[row + 1u], rgbw[row + 2u]));
-                    }
-                }
-                acc = hull(p.c.z >> 3u, acc, lo, hi, lo4, hi4);
+                let acc = cubic_pull(p.c.z >> 3u, base, fw, f32(c.x - f64(x0)),
+                                     f32(c.y - f64(y0)));
                 if ((p.c.z & 1u) != 0u) {
                     // A carried channel, quantised as a native site's.
                     v = max(f32(quantize(acc * p.f.y + p.f.x)) - p.f.x, 0.0);
