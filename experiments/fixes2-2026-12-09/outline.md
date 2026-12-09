@@ -54,7 +54,7 @@ projects: ...") is UNVERIFIED.
 - **Consumers (manifests already written, M1/E1 and stack-1795860804269).**
   `strehl_core::subject::{outline_fits_focus, outline_fits_capture, OUTLINE_FOCUS_MARGIN}` (the
   same 2000; a UI test asserts both constants agree) against the manifest's `focus_positions`
-  (else the plan's start and end). The engine: tone (white from the frame, said on stderr),
+  (else the plan's start and end; both 0 are unset marks and judge nothing). The engine: tone (white from the frame, said on stderr),
   in-focus alignment mask and its journal identity (the rings used: "null" for a refused outline,
   so a journal surveyed with the stale mask is not reused), `subject_use::from_manifest`
   (focus-step, follow, pixel-shift), survey (a note). The desktop: `subject_polygon`,
@@ -101,6 +101,17 @@ fix = branch `fix2/outline`. Hashes, tone and alignment lines: [outline/results.
   - in-focus alignment cap: before "the outlined subject's median 137 DN", cap 1096 DN; after "the
     lit samples' median 136 DN", cap 1092 DN; solve 31/31 placed, census 0.07 px both.
   - ground key: not applied in both (no background in frame; correct for this staging).
+- M1's master moves too (pre-tone): the in-focus alignment's cap now comes from the lit samples,
+  not the stale outline, so placement differs slightly; same 31/31 placed.
+- **After rebasing on origin/main 9a59f6b49 (the highlights lane's code landed in between),
+  again VERIFIED** ([outline/final.ps1](outline/final.ps1), [outline/compare.py](outline/compare.py),
+  [outline/results-rebased.txt](outline/results-rebased.txt)): base2 = origin/main 9a59f6b49,
+  fix2 = 43a009579 (the branch). master.tiff identical on the butterfly (`3b5c42fe67c6...`) and the
+  scarab (`7b7dcaf45b40...`); result.tiff differs only in 11 bytes at offset 3382, the TIFF
+  Software tag "strehl 0.1.0-alpha.6 (<commit>)" (with it blanked: butterfly `273289dd0095...`,
+  scarab `e94a1a9fa837...`, identical). Before the rebase both builds were the same dirty commit,
+  so even the tag matched. M1 base2 / fix2: master `3aa46098...` / `38acf4f4...` (fix2 equals the
+  pre-rebase fix: deterministic), tone lines as above.
 - E1 not rendered (16 GB; the same outline and the same code path; its manifest check is in the
   core and host tests' numbers).
 
@@ -112,7 +123,46 @@ session test at "the stale outline reached the manifest"); with the fix all pass
 
 ## Checks
 
-(filled in below as they run)
+Before the rebase ([outline/checks.ps1](outline/checks.ps1), [outline/byte-freeze.ps1](outline/byte-freeze.ps1);
+"Compiling" seen for each changed crate; exit codes captured before filtering):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-core` | exit 0 (864 + integration, all pass) |
+| `cargo test --locked -p strehl-capture` | exit 0 (127 lib tests pass, the three new among them) |
+| `cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast` | exit 101: lib 506 passed, **13 failed, the known private-corpus / environment set** (`gatefloor` native green-probe and parallel-writeback controls, `m194f` / `m194g` bridges; the same 13 other lanes recorded, e.g. `../fixes-2026-12-09/` records); both new CLI tests pass; `tests/byte-freeze.rs` (debug) 5 passed. Examples are not built: `native-cfa-develop` fails to compile on main already (`image_out::Tone` has no `body` there) |
+| `cargo test --locked -p strehl-ui --no-fail-fast` | first run exit 101: 1702 passed, 1 failed, `a_subjects_last_outline_is_read_from_its_capture` (its manifest has the default plan's unset marks 0..0 and no positions, which the first version read as planes at 0). Fixed: unset marks (both 0) say nothing; core and host tests cover it. Rerun after the rebase below |
+| clippy `-D warnings`, `--no-deps` | strehl-capture exit 0, strehl-ui exit 0; strehl-core and strehl-cli exit 101 on pre-existing findings in files this change does not touch (none in `subject-region.rs`, `subject.rs`, `subject-use.rs`, `tone-subject.rs`, `align-infocus*.rs`, `survey-cmd.rs`) |
+| rustfmt | this change's hunks formatted; `cargo fmt --check` fails on main already in other files (`image_out.rs`, `merge.rs`, ...) |
+| `cargo test --release --locked -p strehl-cli --test byte-freeze` under render.lock | exit 0, 5 passed |
+
+After the rebase on origin/main 9a59f6b49 ([outline/final.ps1](outline/final.ps1); the CLI test
+step without `--tests`, so the only byte-freeze run is the release one under render.lock):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-core` | exit 0 |
+| `cargo test --locked -p strehl-capture` | exit 0 |
+| `cargo test --locked -p strehl-cli --lib --bins --no-fail-fast` | exit 101: 511 passed, the same 13 known failures (by name), the new tests pass |
+| `cargo test --locked -p strehl-ui --no-fail-fast` | exit 0, 1703 passed |
+| clippy `-D warnings` | strehl-capture 0, strehl-ui 0; strehl-core / strehl-cli 101, no finding in a changed file |
+| `cargo fmt --check` | strehl-capture 0, strehl-ui 0; strehl-core / strehl-cli 1 on other files only, after the follow-up commit 6d6afcf7a (rustfmt of one test line) |
+| `cargo test --release --locked -p strehl-cli --test byte-freeze` under render.lock | exit 0, 5 passed |
+
+Code on main: **43a009579** (the fix and its tests) and **6d6afcf7a** (rustfmt of the tone test),
+fast-forwarded from 9a59f6b49.
+
+Planted tests, all passing with the fix; the two host tests were run with the check neutralised and
+failed (VERIFIED, above); the others assert the stale outline is refused where the old code read it
+as is (ARGUED that they fail before, not run): core
+`subject::region::tests::an_outline_from_another_framing_is_refused`; host
+`model::tests::an_outline_from_another_framing_does_not_fit`,
+`model::tests::a_manifest_subject_is_read_only_for_its_own_planes`,
+`session::tests::an_outline_from_another_framing_is_left_out_of_the_capture`; engine
+`subject_use::tests::an_outline_from_another_framing_is_not_the_captures_subject`,
+`image_out::tone_subject::tests::the_tone_refuses_an_outline_from_another_framing`; desktop
+`app::develop::tests::an_outline_from_another_framing_is_no_region`,
+`app::station_capture::tests::an_opened_capture_is_not_filed_under_the_selected_subject`.
 
 ## Deploy
 
@@ -125,5 +175,10 @@ session test at "the stale outline reached the manifest"); with the fix all pass
 
 - Why the owner's 08:56 catalog save did not land (no M1 node in `projects.json`) is UNVERIFIED.
 - An outline from a different specimen at the same focus passes the margin; only `new_plan`
-  clears it. The rig scripts (`night.py`) do not send `new_plan` and restore the plan as found;
-  with the host fix, a stale outline is cleared at the first `Start` whose planes lie far from it.
+  clears it. The rig scripts (`night.py`) do not send `new_plan`, and `night.py restore` re-sends
+  the plan's subject as found (so the butterfly's outline is in the host's plan again now); with
+  the host fix it is cleared at the first `Start` whose planes lie far from it, and left out of
+  any run's manifest before that.
+- Protocol note: the CLI test run with `--tests` includes `tests/byte-freeze.rs` in debug, which
+  renders the five small freeze stacks; that run did not hold render.lock (the release byte-freeze
+  did).

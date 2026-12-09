@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 $steps = @(
     @('test-core', @('test', '--locked', '-j', '8', '-p', 'strehl-core')),
     @('test-capture', @('test', '--locked', '-j', '8', '-p', 'strehl-capture')),
-    @('test-cli', @('test', '--locked', '-j', '8', '-p', 'strehl-cli', '--lib', '--bins', '--tests', '--no-fail-fast')),
+    @('test-cli', @('test', '--locked', '-j', '8', '-p', 'strehl-cli', '--lib', '--bins', '--no-fail-fast')),
     @('test-ui', @('test', '--locked', '-j', '8', '-p', 'strehl-ui', '--no-fail-fast')),
     @('clippy-core', @('clippy', '--locked', '-j', '8', '-p', 'strehl-core', '--all-targets', '--no-deps', '--', '-D', 'warnings')),
     @('clippy-capture', @('clippy', '--locked', '-j', '8', '-p', 'strehl-capture', '--all-targets', '--no-deps', '--', '-D', 'warnings')),
