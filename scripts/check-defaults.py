@@ -2411,6 +2411,21 @@ REGISTRY: dict[str, Declared] = {
     # ---- resolving expression. An undeclared switch is one nobody has decided
     # ---- the default for, which is how this file's header says three measured
     # ---- fixes shipped turned off.
+    "STREHL_AUDIT_COVER_MAP": Declared(
+        kind="diagnostic",
+        default="unset (the render's own coverage fit)",
+        verified="code",
+        evidence=(
+            "align_cmd.rs audit_cover_map(): `std::env::var_os(AUDIT_COVER_MAP_ENV).filter(|v| "
+            "!v.is_empty())?` -> None when unset or empty, and fit_to_cover() takes cover_scale(map) "
+            "as before; set, the named sidecar is loaded (a load failure panics) and its placed "
+            "frames give the coverage scale."
+        ),
+        note=(
+            "Audit 2026-12-08 merge lane (branch audit/merge only): single planes rendered through "
+            "a planted map land on the full render's lattice. Not for product use."
+        ),
+    ),
     "STREHL_COVER": Declared(
         kind="control",
         default="on (the coverage fit is applied)",

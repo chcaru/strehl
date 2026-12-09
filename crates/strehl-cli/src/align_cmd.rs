@@ -5379,7 +5379,10 @@ fn quad_mad(
 ///
 /// Returns the scale applied, or `None` if no frame is placed.
 pub fn fit_to_cover(map: &WarpMap, margin: f64) -> Option<(WarpMap, f64)> {
-    let lo = cover_scale(map, margin)?;
+    let lo = match audit_cover_map() {
+        Some(full) => cover_scale(&full, margin)?,
+        None => cover_scale(map, margin)?,
+    };
     if lo >= 1.0 {
         return Some((map.clone(), 1.0));
     }
@@ -5403,6 +5406,24 @@ pub fn fit_to_cover(map: &WarpMap, margin: f64) -> Option<(WarpMap, f64)> {
         WarpMap::new(prov, map.geometry(), map.resampler(), warps),
         lo,
     ))
+}
+
+/// Audit instrument (merge lane, audit 2026-12-08), default off: `STREHL_AUDIT_COVER_MAP=<sidecar>`
+/// takes the coverage scale from that (full) map's placed frames instead of the render's own, so a
+/// render of one plane through a planted map (every other plane refused) lands on exactly the full
+/// render's lattice. Unset (the default) changes nothing. Not for product use.
+pub const AUDIT_COVER_MAP_ENV: &str = "STREHL_AUDIT_COVER_MAP";
+
+fn audit_cover_map() -> Option<WarpMap> {
+    let path = std::env::var_os(AUDIT_COVER_MAP_ENV).filter(|v| !v.is_empty())?;
+    let map = WarpMap::load(&path).unwrap_or_else(|e| {
+        panic!("{AUDIT_COVER_MAP_ENV}={}: {e}", PathBuf::from(&path).display())
+    });
+    eprintln!(
+        "  coverage      : AUDIT -- scale taken from {} ({AUDIT_COVER_MAP_ENV})",
+        PathBuf::from(&path).display()
+    );
+    Some(map)
 }
 
 /// The largest `k <= 1` for which the grid scaled by `k` about the plane centre
