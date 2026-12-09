@@ -134,8 +134,8 @@ def edge_series(recs, name):
             return None
         img = 0.5 * (r['crops'][ka] + r['crops'][kb])
         e = edge.edge_mtf(img, r['crops'].get('clip_%s' % name))
-        if not e['ok']:
-            rows.append(None)
+        if not e['ok'] or e['contrast'] < 0.2 or e['line_resid_px'] > 1.0 or not (0.7 < np.interp(0.05, e['f'], e['mtf']) < 1.3):
+            rows.append(None)  # not a clean straight edge in this crop and group
             continue
         rows.append(e)
     return rows
@@ -202,6 +202,13 @@ def main():
                         if good.sum() >= 5:
                             m, se = boot_ratio(x[good], y[good], rng)
                             row['%s_%s_ratio' % (bn, kind)] = [round(m, 4), round(se, 4)]
+                    # ratio of sums over tiles (per-tile ratios of noisy B3 are biased up; see the dry check)
+                    x, y = t['near'][..., b][both], ref['near'][..., b][both]
+                    bs = []
+                    for _ in range(400):
+                        q = rng.integers(0, len(x), len(x))
+                        bs.append(x[q].sum() / y[q].sum())
+                    row['%s_sum_ratio' % bn] = [round(float(x.sum() / y.sum()), 4), round(float(np.std(bs)), 4)]
                     dz = (t['fits'][..., b, 1] - ref['fits'][..., b, 1])[both]
                     dz = dz[np.isfinite(dz)]
                     if len(dz):

@@ -63,7 +63,17 @@ Each was exercised before the camera was touched (VERIFIED; scratch `C:\strehl-s
   -> 30 of 30, 1.5-3 MB a group, 26-87 s a group per worker (the host was busy with other lanes:
   CPU 96 %), about 2 GB of memory a worker. `--plant-blur 0.5` (control only) blurs both greens.
 - **R1 analysis** ([rig/r1-analyse.py](rig/r1-analyse.py)) on those 30 groups given as two arms
-  (identity): every ratio 1.0000 and every shift 0.00 (mechanics; the planted-blur control follows).
+  (identity): every ratio 1.0000 and every shift 0.00 (mechanics).
+- **Planted blur** (`reduce.py ... --plant-blur 0.5`: scipy's discrete Gaussian, sigma 0.5 px, on
+  both assembled greens): against the unblurred arm, R1's tile medians read B1 0.929 +- 0.001,
+  B2 0.730 +- 0.002 (ratio of sums 0.928 / 0.732); the 0.02 cy/px rings summed over all groups read
+  B1 0.933, B2 0.757, B3 0.357 against the kernel's own transfer weighted by the subject's spectrum
+  0.932, 0.757, 0.326. The planted shift reads -0.11 / +0.36 units (B1 / B2; truth 0). **B3 on this
+  subset (planes 1-30 of the close weevil, one group's B3 SNR about 1) is noise-limited**: tile
+  medians 0.46, the three-groups-near-the-peak sum 1.20, both unusable; B3 is quoted tonight only
+  with its bootstrap error and where the per-group SNR allows. R2's ratio of means over six
+  "rounds" read B1 0.933, B2 0.733, B3 0.171 (`r2-analyse.py` on a planted layout,
+  `dry/build-r2.py`); identity read 1.0000 in every band.
 - **Slanted-edge MTF** ([rig/edge.py](rig/edge.py) `selftest`): planted edges with a known MTF
   (diffraction x pixel aperture x Gaussian) at 5-85 degrees, photon and read noise: the MTF at
   0.1-0.5 cy/px reads within 0.031 of the truth (about +0.02 at 0.1-0.2: the ESF's +-24 px window

@@ -98,6 +98,34 @@ def main():
                     g2 = gs2[run2['shutter_codes'].index(code)] if code in run2['shutter_codes'] else None
                     if g2 is not None:
                         plac_long.setdefault(key, []).append(ssum(g2) / ssum(g))
+        # primary (stable when one group's B3 is near the noise): ratio of means over the block,
+        # mean of every long group of one exposure over the mean of every frozen group
+        fz_mean = np.mean([ssum(g) for g in frozen], 0)
+        by_exp = {}
+        for r in R:
+            if 'long' not in rounds[r]:
+                continue
+            run, gs = rounds[r]['long']
+            for code, g in zip(run['shutter_codes'], gs):
+                if g is not None:
+                    by_exp.setdefault('%g s' % ((code >> 16) / (code & 0xFFFF)), []).append(ssum(g))
+        rng = np.random.default_rng(0)
+        fz_all = np.array([ssum(g) for g in frozen])
+        for key, v in by_exp.items():
+            v = np.array(v)
+            boots = []
+            for _ in range(400):
+                a_ = v[rng.integers(0, len(v), len(v))].mean(0)
+                b_ = fz_all[rng.integers(0, len(fz_all), len(fz_all))].mean(0)
+                boots.append(a_ / b_)
+            boots = np.array(boots)
+            brow.setdefault('kept_ratio_of_means', {})[key] = {bn: [round(float(v.mean(0)[b] / fz_mean[b]), 4), round(float(boots[:, b].std()), 4)]
+                                                              for b, bn in enumerate(BN)}
+            allk.setdefault('rom ' + key, []).append(v.mean(0) / fz_mean)
+        half = len(fz_all) // 2
+        if half >= 2:
+            brow['placebo_frozen_first_vs_second_half'] = {bn: round(float(fz_all[half:].mean(0)[b] / fz_all[:half].mean(0)[b]), 4)
+                                                           for b, bn in enumerate(BN)}
         for key in sorted(set(kept) | set(snr), key=lambda k: (k != '1/30 s ISO 800', float(k.split()[0]) if k[0] != '1' or '/' not in k else 0)):
             row = {}
             if key in kept:
