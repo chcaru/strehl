@@ -100,10 +100,14 @@ const MIN_QUADS: usize = 4096;
 /// scarab's ladder) and 0.99 % (the butterfly, 9.95 % once grown by the
 /// reach) there; E1's 0.4 s base, clipping part of the body, 5.63 %.
 pub(crate) const PIN_SHARE_LIMIT: f64 = 0.025;
-/// `STREHL_TONE_PIN`: `step` (the default) steps the pinned test past a
-/// base that pins more than [`PIN_SHARE_LIMIT`] of the subject; `base`
-/// judges pinned at the base exposure's ceiling whatever it pins (before
-/// fix round 2).
+/// `STREHL_TONE_PIN`: `step` steps the pinned test past a base that pins
+/// more than [`PIN_SHARE_LIMIT`] of the subject; `base` (the default) judges
+/// pinned at the base exposure's ceiling whatever it pins. `step` is off by
+/// default since the root's reading of the review (fix round 2,
+/// experiments/fixes2-2026-12-09/review.md): a correctly exposed body with a
+/// broad sheen over more than the limit moves white +3.06 stops under `step`
+/// (planted), and with the outline fix it no longer changes E1. A test of
+/// whether the pinned quads are body is owed before it is a candidate.
 pub(crate) const PIN_ENV: &str = "STREHL_TONE_PIN";
 
 /// The fused data's ceilings over the base's (`highlight_fusion::fused_ceilings`),
@@ -131,11 +135,11 @@ impl Pins {
 
     pub(crate) fn new(render: Option<&strehl_core::color::Render>) -> Result<Self> {
         let stepped = match std::env::var(PIN_ENV) {
-            Err(std::env::VarError::NotPresent) => true,
+            Err(std::env::VarError::NotPresent) => false,
             Err(e) => return Err(e).context(PIN_ENV),
             Ok(v) => match v.trim() {
-                "" | "step" => true,
-                "base" => false,
+                "step" => true,
+                "" | "base" => false,
                 other => anyhow::bail!("{PIN_ENV}={other:?} is not step or base"),
             },
         };
@@ -984,7 +988,7 @@ pub(crate) fn place(
         eprintln!(
             "tone subject    : the subject's quads at {PIN_NEAR} of the fused data's ceilings \
              (x{}): {}; pinned judged at x{:.2}, the first at which at most {:.1} % lie \
-             ({PIN_ENV}=base keeps the base's)",
+             (unset {PIN_ENV} keeps the base's)",
             pins.steps
                 .iter()
                 .map(|k| format!("{k:.2}"))

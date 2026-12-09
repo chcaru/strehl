@@ -3966,12 +3966,12 @@ REGISTRY: dict[str, Declared] = {
         ),
     ),
     "STREHL_TONE_PIN": Declared(
-        kind="quality",
-        default="step (pinned judged at the first fused ceiling where at most 2.5 % of the subject's quads lie)",
+        kind="control",
+        default="base (pinned judged at the base exposure's ceiling); `step` is an experiment arm",
         verified="code",
         backend="pyramid",
         evidence=(
-            "tone-subject.rs Pins::new(): unset, empty or `step` -> stepped; `base` -> the base's "
+            "tone-subject.rs Pins::new(): `step` -> stepped; unset, empty or `base` -> the base's "
             "ceiling only; anything else refused. Stepped only when the render is fused "
             "(Render::unfused_ceiling) and the published ceilings (set_fused_ceilings, merge_cmd.rs "
             "write_merged_observed_with_reconstruction) end at the writer's headroom; measure_with() "
@@ -3981,7 +3981,9 @@ REGISTRY: dict[str, Declared] = {
         note=(
             "Highlights lane, fix round 2 of 2026-12-09; reviewed in "
             "experiments/fixes2-2026-12-09/review.md (the 2.5 % limit is fitted on one stack that "
-            "fires, measured with another framing's outline)."
+            "fires, measured with another framing's outline; a planted sheen over 3 % of a correctly "
+            "exposed body moves white +3.06 stops). Default returned to `base` by the root on the "
+            "review; a body test is owed before `step` is a candidate."
         ),
     ),
     "STREHL_GLINT_LAYER_WEIGHT": Declared(
