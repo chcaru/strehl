@@ -1,0 +1,45 @@
+326:--- UNDECLARED (nobody has thought about these) ---
+327-  STREHL_ALIGN_INFOCUS_MASK
+328-      seen at : align-infocus.rs:102
+329-  STREHL_ALIGN_INFOCUS_PASSES
+330-      seen at : align-infocus.rs:112
+331-  STREHL_BAND_NOISE_SCALE
+332-      seen at : byte-freeze.rs:661, pyramid.rs:5672
+333-  STREHL_ENERGY_LOO
+334-      seen at : byte-freeze.rs:660, pyramid.rs:5637
+335-  STREHL_ENSEMBLE_N_REF
+336-      seen at : byte-freeze.rs:658, pyramid.rs:5720
+337-  STREHL_GROUP_CHECK_DEVICE
+338-      seen at : pixel-shift-cmd.rs:1556
+339-  STREHL_GROUP_CHECK_PROFILE
+340-      seen at : group-check.rs:53
+341-  STREHL_GROUP_CHECK_VERIFY
+342-      seen at : pixel-shift-cmd.rs:1560
+343-  STREHL_HALVES_DUMP
+344-      seen at : merge_cmd.rs:10355
+345-  STREHL_NOISE_UNIT_MIN
+346-      seen at : byte-freeze.rs:659, pyramid.rs:5619
+347-  STREHL_PERF_OUT
+348-      seen at : highlight-plan-journal.rs:53
+349-  STREHL_THUMB_TIMING
+350-      seen at : image-thumbnail-tests.rs:10
+351-  STREHL_TIFF_COMPRESS
+352-      seen at : image_out.rs:722
+353-  STREHL_UI
+354-      seen at : pipeline.rs:720
+355-
+356-==========================================================================
+  quality, dark (DEFECT)       1
+  quality, not on default      2  (absent stage, not a dark flag)
+  quality, reachable          36
+  control / infrastructure   212
+  diagnostic                  49
+  undeclared (FAIL)           14
+  ----------------------------------------
+  partition sums to          314
+  switches found in crates/  314
+  declared but absent          0  (not counted above)
+
+  how the declared defaults were established
+  STREHL_RESTORE_CLIP          default=step (the base's range unless it leaves fewer than MIN_TILES tiles, then the next
+  STREHL_TONE_PIN              default=step (pinned judged at the first fused ceiling where at most 2.5 % of the subject

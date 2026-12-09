@@ -1,0 +1,21 @@
+--- UNDECLARED (nobody has thought about these) ---
+  STREHL_ALIGN_INFOCUS_MASK
+      seen at : align-infocus.rs:102
+  STREHL_ALIGN_INFOCUS_PASSES
+      seen at : align-infocus.rs:112
+  STREHL_BAND_NOISE_SCALE
+      seen at : byte-freeze.rs:661, pyramid.rs:5672
+  STREHL_ENERGY_LOO
+      seen at : byte-freeze.rs:660, pyramid.rs:5637
+  STREHL_ENSEMBLE_N_REF
+      seen at : byte-freeze.rs:658, pyramid.rs:5720
+  STREHL_GROUP_CHECK_DEVICE
+      seen at : pixel-shift-cmd.rs:1556
+  STREHL_GROUP_CHECK_PROFILE
+      seen at : group-check.rs:53
+  STREHL_GROUP_CHECK_VERIFY
+      seen at : pixel-shift-cmd.rs:1560
+  STREHL_HALVES_DUMP
+      seen at : merge_cmd.rs:10355
+  STREHL_NOISE_UNIT_MIN
+      seen at : byte-freeze.rs:659, pyramid.rs:5619

@@ -1,0 +1,12 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-wt\review\crates\strehl-cli)
+== build exit 0
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.04s
+== coffee-bean-20-gate2-unaligned exit 0
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.91s
+== coffee-bean-20-gate2-sidecar exit 0
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s
+== coffee-bean-20-gate2-pyramid exit 0
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+== coffee-bean-20-gate2-pyramid-sidecar exit 0
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.80s
+== coffee-bean-20-gate2-clamped-sidecar exit 0

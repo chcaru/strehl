@@ -676,6 +676,12 @@ const RENDER_ENV: &[&str] = &[
     "STREHL_RESTORE_NOISE_GATE",
     "STREHL_RESTORE_NOISE_GATE_SIGMA",
     "STREHL_GROUND_REGION",
+    // Fix round 2 of 2026-12-09 (experiments/fixes2-2026-12-09/highlights.md):
+    // the restoration's near-clip test and tone's pinned test step through a
+    // fused render's ceilings (`step`, the default); `fused` or `base` change
+    // a highlight-fused render when set. No row fuses highlights today.
+    "STREHL_RESTORE_CLIP",
+    "STREHL_TONE_PIN",
 ];
 
 impl Freeze {

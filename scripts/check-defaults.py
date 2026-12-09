@@ -3946,6 +3946,44 @@ REGISTRY: dict[str, Declared] = {
         evidence="merge_cmd/optical-restore.rs noise_gate(): NOISE_GATE_SIGMA_ENV parsed, 0.5 to 8 accepted, unwrap NOISE_GATE_SIGMA.",
         note="Edges lane experiment knob.",
     ),
+    "STREHL_RESTORE_CLIP": Declared(
+        kind="quality",
+        default="step (the base's range unless it leaves fewer than MIN_TILES tiles, then the next fused ceiling)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs clip_mode(): unset, empty or `step` -> Step; `fused` -> "
+            "Fused; `base` -> Base; anything else refused. near_clip()/clip_level(): Base and any "
+            "render without fusion (fused_ceilings() == [1]) test CLIP_FRACTION of the base's range; "
+            "Step keeps it while at least MIN_TILES (8) planned tiles stay under it. Author-MEASURED "
+            "(experiments/fixes2-2026-12-09/highlights.md): master and result bytes unchanged on five "
+            "stacks where the base leaves 8 tiles; E1 arm B restored (was NOT APPLIED)."
+        ),
+        note=(
+            "Highlights lane, fix round 2 of 2026-12-09; reviewed in "
+            "experiments/fixes2-2026-12-09/review.md. `fused` measured worse (blend transfer "
+            "0.93 -> 0.79) and is an experiment arm."
+        ),
+    ),
+    "STREHL_TONE_PIN": Declared(
+        kind="quality",
+        default="step (pinned judged at the first fused ceiling where at most 2.5 % of the subject's quads lie)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "tone-subject.rs Pins::new(): unset, empty or `step` -> stepped; `base` -> the base's "
+            "ceiling only; anything else refused. Stepped only when the render is fused "
+            "(Render::unfused_ceiling) and the published ceilings (set_fused_ceilings, merge_cmd.rs "
+            "write_merged_observed_with_reconstruction) end at the writer's headroom; measure_with() "
+            "takes the first level with at most PIN_SHARE_LIMIT of the subject. Acts only with a "
+            "subject outline. Author-MEASURED: bytes unchanged on five stacks under the limit."
+        ),
+        note=(
+            "Highlights lane, fix round 2 of 2026-12-09; reviewed in "
+            "experiments/fixes2-2026-12-09/review.md (the 2.5 % limit is fitted on one stack that "
+            "fires, measured with another framing's outline)."
+        ),
+    ),
     "STREHL_GLINT_LAYER_WEIGHT": Declared(
         kind="control",
         default="excess (band-0 energy above 1.25 x its expected noise, the injected model)",

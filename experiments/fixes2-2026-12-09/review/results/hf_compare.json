@@ -1,0 +1,75 @@
+{
+ "tiles": 888,
+ "B/A level median": 4.028046977857583,
+ "groups": {
+  "all": {
+   "n": 888,
+   "bands": {
+    "0.20-0.30": {
+     "gain A (main/off)": 2.197447343930594,
+     "gain B (main/off)": 2.512988265633447,
+     "B/A unrestored": 1.032342203626119,
+     "B/A restored": 1.104782519728373
+    },
+    "0.30-0.40": {
+     "gain A (main/off)": 2.666971928410998,
+     "gain B (main/off)": 6.404185691097595,
+     "B/A unrestored": 0.8568253987278359,
+     "B/A restored": 2.0559765760622453
+    },
+    "0.40-0.50": {
+     "gain A (main/off)": 1.1968402329941288,
+     "gain B (main/off)": 1.7200494019551122,
+     "B/A unrestored": 0.7421079748876042,
+     "B/A restored": 0.9419980209807757
+    }
+   }
+  },
+  "in focus (top third)": {
+   "n": 296,
+   "bands": {
+    "0.20-0.30": {
+     "gain A (main/off)": 2.1283440243183023,
+     "gain B (main/off)": 2.2049824332125274,
+     "B/A unrestored": 1.1717857653097536,
+     "B/A restored": 1.1920848576393417
+    },
+    "0.30-0.40": {
+     "gain A (main/off)": 2.658207217086287,
+     "gain B (main/off)": 6.399047846381847,
+     "B/A unrestored": 0.8775530475727278,
+     "B/A restored": 2.169046062675699
+    },
+    "0.40-0.50": {
+     "gain A (main/off)": 1.2462933655502653,
+     "gain B (main/off)": 1.8359068046134888,
+     "B/A unrestored": 0.8413568911075675,
+     "B/A restored": 1.09002016946326
+    }
+   }
+  },
+  "defocused (bottom third)": {
+   "n": 296,
+   "bands": {
+    "0.20-0.30": {
+     "gain A (main/off)": 2.145337129232516,
+     "gain B (main/off)": 2.808101245620452,
+     "B/A unrestored": 0.8521913896286993,
+     "B/A restored": 1.0871084875776922
+    },
+    "0.30-0.40": {
+     "gain A (main/off)": 2.56997098638959,
+     "gain B (main/off)": 6.231790388936978,
+     "B/A unrestored": 0.7735304329915567,
+     "B/A restored": 1.8688952540619863
+    },
+    "0.40-0.50": {
+     "gain A (main/off)": 1.0907461034423356,
+     "gain B (main/off)": 1.5634092934567545,
+     "B/A unrestored": 0.597537383015984,
+     "B/A restored": 0.758561864657118
+    }
+   }
+  }
+ }
+}
