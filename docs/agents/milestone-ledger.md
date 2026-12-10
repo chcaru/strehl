@@ -951,3 +951,24 @@ Owner, 2026-12-10: "look for more image quality improvements ... dig really deep
 | frontier-learned-2026-12-10 | A restoration trained on the stack's own half-stacks (odd planes against even planes, Noise2Noise): gain over the linear restoration at matched detail, hallucination controls, cost. | experiments/frontier-2026-12-10/learned.md, experiments/frontier-2026-12-10/learned/ | learned agent; DONE 2026-12-10 |
 | frontier-exposure-2026-12-10 | Photon budget and capture plan: sensor model, conversion gain, shutter against stillness, planes and step, ladder rungs. | experiments/frontier-2026-12-10/exposure.md, experiments/frontier-2026-12-10/exposure/ | root, then exposure agent; DONE 2026-12-10 |
 | frontier-plan-2026-12-10 | The plan and spec folded from the lanes, with an independent review of the headline claims. | docs/proposals/2026-12-image-quality-frontier.md, experiments/frontier-2026-12-10/README.md, experiments/frontier-2026-12-10/review.md | root; DONE 2026-12-10 |
+
+## Frontier implementation of 2026-12-10
+
+Owner, 2026-12-10: "can you drive the implementation (via delegation) ... be the architect, advisor, and manager". First hand-off: steps 0 to 2 of the plan's section 7. Contract and lane table: [experiments/frontier-impl-2026-12-10](../../experiments/frontier-impl-2026-12-10/README.md).
+
+| Identifier | Question and scope | Owned paths | Owner and state |
+| --- | --- | --- | --- |
+| frontier-impl-d1-2026-12-10 | D1: colours of non-positive luminance render black; the norm and the gamut blend target, in both copies. | strehl-edit, strehl-cli image output, shader twins; experiments/frontier-impl-2026-12-10/d1.md | d1 lane; OPEN |
+| frontier-impl-x1-2026-12-10 | X1: a lost graphics device ends a render cleanly and is retried. | strehl-gpu, the fold waits, the desktop message; experiments/frontier-impl-2026-12-10/x1.md | x1 lane; OPEN |
+| frontier-impl-c6-2026-12-10 | C6: storage admission from stored sizes per camera and ISO. | strehl-capture capacity and receiver, the plan readout; experiments/frontier-impl-2026-12-10/c6.md | c6 lane; OPEN |
+| frontier-impl-c5-2026-12-10 | C5: lamp steadiness check, lamp history and plug power in the journal, rungs on whole ripple periods. | strehl-capture journal, calibration report, survey ladder; experiments/frontier-impl-2026-12-10/c5.md | c5 lane; OPEN |
+| frontier-impl-c3c2-2026-12-10 | C3 and C2: stillness from RAWs per exposure; the step from the measured through-focus width. | calibration; experiments/frontier-impl-2026-12-10/c3c2.md | c3c2 lane; OPEN |
+| frontier-impl-c8a-2026-12-10 | C8: holds (settings, routes, sequence, release, watchdog, journal, UI). | strehl-capture, desktop rig settings and capture step; experiments/frontier-impl-2026-12-10/c8a.md | c8a lane; OPEN |
+| frontier-impl-p4-proto-2026-12-10 | P4 step 8: why the exact-assembly prototype fails on some real groups. | experiments/frontier-2026-12-10/rig, experiments/frontier-impl-2026-12-10; experiments/frontier-impl-2026-12-10/p4-proto.md | p4-proto lane; OPEN |
+| frontier-impl-p4a-2026-12-10 | P4 steps 1, 2, 6: the group report, offsets from the group itself, the rebuilt red. | pixel-shift gate and assembly; experiments/frontier-impl-2026-12-10/p4a.md | p4a lane; OPEN |
+| frontier-impl-p6-2026-12-10 | P6: filled blue rows as a site map in the camera profile; the noise model on them. | camera profile, noise model; experiments/frontier-impl-2026-12-10/p6.md | p6 lane; OPEN |
+| frontier-impl-c1-2026-12-10 | C1: the exposure rule behind plan.exposure. | desktop planner, camera profile; experiments/frontier-impl-2026-12-10/c1.md | c1 lane; OPEN |
+| frontier-impl-c8b-2026-12-10 | C8 steps 6 to 8: Measure this hold; the stillness trace. | calibration, stack report; experiments/frontier-impl-2026-12-10/c8b.md | c8b lane; OPEN |
+| frontier-impl-p4b-2026-12-10 | P4 steps 3 to 5: the exact assembly behind its switch. | pixel-shift assembly, the gather, both folds; experiments/frontier-impl-2026-12-10/p4b.md | p4b lane; OPEN |
+| frontier-impl-accept-2026-12-10 | Integration, off-is-identical, rule 51 timings, install. | none (verification); experiments/frontier-impl-2026-12-10/accept.md | accept lane; OPEN |
+| frontier-impl-rig-2026-12-10 | On-rig acceptance at night. | none (captures outside the library); experiments/frontier-impl-2026-12-10/rig.md | rig lane; OPEN |
