@@ -173,9 +173,10 @@ plan's items P4, C1, F2 and P5 run on them and a still night with the furnace of
 | `stack-1796895967525-8919` | `flat-iso100`: the lit defocused field | 0.6 GB |
 | `stack-1796905771911-8919` | `dark4-iso100`: the 04:30 dark set | 0.2 GB |
 
-They are this round's own test captures, not library stacks. `captures.json` beside them
-(`C:\strehl-scratch\frontier\rig\captures.json`, copied to `rig/captures.json` here) says what each
-folder is. Everything else can be shot again with `rig/fr.py`:
+They are this round's own test captures, not library stacks. `captures.json` beside them (and
+`rig/captures.json` here) says what each folder is, for the deleted ones too. The driver's log of the
+night is `rig/results-series.jsonl`; the thermostat as logged through the two furnace series is
+`rig/results-stillD-thermostat.jsonl` and `rig/results-stillE-thermostat.jsonl`. Everything else can be shot again with `rig/fr.py`:
 
 ```
 python fr.py repeat <tag> 56500 800 <ISO> <groups> <seconds>         # repeat groups at one position
