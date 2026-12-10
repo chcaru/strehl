@@ -25,6 +25,7 @@ crops), and a specification detailed enough to build from.
 | resample | The gather: what any 4-tap cubic costs and why the two earlier kernel rounds stopped; prefiltered splines, phase-aware compensation, a finer working lattice, accumulation without interpolation. | [resample.md](resample.md) |
 | optics | The measured system transfer against the restoration's model; the restoration target and its noise; apertures compared at equal capture time; restoration at depth edges. | [optics.md](optics.md) |
 | census | Defect census of the current build's output at native crops on every recent stack; depth edges, bristles and occlusion in particular, with a model for what the frames can and cannot give there. | [census.md](census.md) |
+| photometric | The lamp's output wanders by percent between planes and the merge applies no per-frame gain: the footprint in masters and the correction. | [photometric.md](photometric.md) |
 | exposure | Photon budget and capture plan: sensor model, ISO and conversion gain, shutter against stillness, planes and step, ladder rungs; the plan that maximises detail per capture minute. | [exposure.md](exposure.md) |
 
 ## Protocol (every lane)
