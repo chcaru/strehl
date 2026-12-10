@@ -130,16 +130,61 @@ if __name__ == '__main__':
                what='lamp off, four-shot groups')
         rigx.set_light(True)
     elif op == 'product':
-        # product START END STEP F T_S: a plan-kind stack through the product path with the ladder (night.m1)
-        start, end, step, f, t = int(a[0]), int(a[1]), int(a[2]), int(a[3]), float(a[4])
-        night.m1(start, end, step, f, t)
-        last = [json.loads(line) for line in open(rigx.LOG) if '"m1-end"' in line][-1]
-        s = state()
-        rec = {'folder': last['folder'], 'positions': [start, end, step], 'shutters': None, 'shots': 4,
-               'began_unix': last['began_unix'], 'wall_seconds': last['wall_seconds'], 'state': rigx.brief(s)}
-        register('product', rec, 'plan-kind stack through the product path, ladder as configured', step=step,
-                 base_shutter_s=t, highlight=s['plan'].get('highlight'))
-        log('product registered', last['folder'], last['phase'] if 'phase' in last else '')
+        # product START END STEP F ISO T_S [RUNG_S [SHORTER_S]] [every=N]: a plan-kind stack through the product
+        # path (marks, step, start), the ladder as given (no rung = no highlight groups)
+        kv = dict(x.split('=') for x in a if '=' in x)
+        a = [x for x in a if '=' not in x]
+        start, end, step, f, iso, t = int(a[0]), int(a[1]), int(a[2]), int(a[3]), int(a[4]), float(a[5])
+        rungs = [float(v) for v in a[6:8]]
+        fnd = json.loads(night.FOUND.read_text())
+        p0 = fnd['plan']
+        s = rigx.set_light(True)
+        s = rigx.set_aperture(f)
+        code = code_for(t)
+        rigx.set_exposure(iso, code)
+        h = None
+        if rungs:
+            h = {'shutter': code_for(rungs[0]), 'every': int(kv.get('every', 2)), 'first_plane': 1, 'last_plane': 4294967295,
+                 'shots': 4, 'react': bool((p0.get('highlight') or {}).get('react'))}
+            if len(rungs) > 1:
+                h['shorter'] = code_for(rungs[1])
+        rigx.cmd('highlight', highlight=h)
+        rigx.idle()
+        s = settled()
+        if s['plan']['step'] != step:
+            rigx.cmd('settings', step=step, settle_ms=p0['settle_ms'], approach=p0['approach'], capture_timeout_s=p0['capture_timeout_s'])
+            rigx.idle()
+        for target, is_start in ((start, True), (end, False)):
+            settled()
+            rigx.cmd('focus', target=target)
+            rigx.wait(lambda q: not q['busy'] and q.get('position') == target, 120)
+            rigx.cmd('mark', start=is_start)
+            rigx.idle()
+        rigx.set_shots(4)
+        s = rigx.idle()
+        note({'event': 'product-start', 'shutter_code': code, 'highlight': h, **rigx.brief(s)})
+        log('product start', json.dumps(rigx.brief(s)))
+        began = time.time()
+        rigx.cmd('start', keep_power_on=True)
+        rigx.wait(lambda q: q['busy'] or q['phase'] not in ('complete', 'ready'), 120)
+        s = rigx.wait(lambda q: not q['busy'] and q['phase'] in ('complete', 'failed', 'stopped', 'ready', 'fault', 'disconnected'), 4 * 3600)
+        s = rigx.wait(lambda q: (q.get('storage') or {}).get('pending_frames', 0) == 0, 900)
+        folder = None
+        for q in rigx.CAPTURES.glob('stack-*'):
+            m = q / 'manifest.json'
+            if m.exists():
+                try:
+                    man = json.loads(m.read_text())
+                except ValueError:
+                    continue
+                if man.get('capture_kind') == 'plan' and man['started_unix_ms'] / 1000 >= began - 5:
+                    folder = str(q)
+        rec = {'folder': folder, 'positions': [start, end, step], 'shutters': None, 'shots': 4, 'began_unix': began,
+               'wall_seconds': round(time.time() - began), 'state': rigx.brief(s), 'event': 'product-end'}
+        note(rec)
+        register(kv.get('tag', 'product'), rec, 'plan-kind stack through the product path', step=step, base_shutter_s=t,
+                 rungs_s=rungs, highlight=h, phase=s['phase'], message=s['message'])
+        log('product end', s['phase'], s['message'], folder)
     elif op == 'move':
         move(a[0])
     elif op == 'state':

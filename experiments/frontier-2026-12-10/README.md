@@ -26,6 +26,8 @@ crops), and a specification detailed enough to build from.
 | optics | The measured system transfer against the restoration's model; the restoration target and its noise; apertures compared at equal capture time; restoration at depth edges. | [optics.md](optics.md) |
 | census | Defect census of the current build's output at native crops on every recent stack; depth edges, bristles and occlusion in particular, with a model for what the frames can and cannot give there. | [census.md](census.md) |
 | photometric | The lamp's output wanders by percent between planes and the merge applies no per-frame gain: the footprint in masters and the correction. | [photometric.md](photometric.md) |
+| rendering | From the linear master to the developed picture: tone reproduction that keeps fine detail, colour through the curve, camera colour, output sharpening by size, HDR output, dither, noise in the darks. | [rendering.md](rendering.md) |
+| learned | A restoration trained on the stack's own half-stacks (odd planes against even planes): gain over the linear restoration at matched detail, hallucination controls, cost. | [learned.md](learned.md) |
 | exposure | Photon budget and capture plan: sensor model, ISO and conversion gain, shutter against stillness, planes and step, ladder rungs; the plan that maximises detail per capture minute. | [exposure.md](exposure.md) |
 
 ## Protocol (every lane)

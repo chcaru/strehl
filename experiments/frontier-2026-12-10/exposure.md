@@ -74,6 +74,95 @@ Reading: with the house awake a 3.2 s exposure loses 9 % of B2 power against 0.4
 against 0.1 s), yet its one-group signal-to-noise is 4.3 times higher in B2 and 6.8 times in B1, because it
 collects eight times the light. Blur costs percent; photons buy multiples.
 
-### 2b. House asleep, heater off (after 02:30)
+### 2b. House asleep, heater off (02:30-02:38)
 
-(to come)
+The same four settings (`results-stillB.json`, 33 tiles, control 0.996 / 0.979 / 0.73):
+
+| setting | B1 kept | B2 kept | B3 kept | one-group SNR B1 / B2 / B3 | member rms y / x, px | worst member, px |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.1 s ISO 3200 | 1.003 | 1.010 | 1.10 | 27 / 6.6 / 0.15 | 0.062 / 0.050 | 0.16 |
+| 0.4 s ISO 800 (reference) | 1 | 1 | 1 | 108 / 24 / 0.48 | 0.090 / 0.047 | 0.28 |
+| 1 s ISO 320 | 0.997 | 0.996 | 1.06 | 263 / 52 / 1.09 | 0.078 / 0.059 | 0.19 |
+| 3.2 s ISO 100 | 0.986 | 0.949 | 0.50 | 709 / 76 / 1.02 | 0.200 / 0.071 | 0.67 |
+
+and the ISO 100 bracket at the same position (`results-skirt-f8.json`, two groups per shutter): 1/4 s B2
+0.97 / 1.03, 1 s 0.98 / 1.00, 4 s 0.885 / 0.847 with members 0.33-0.39 px rms apart in y, 15 s 0.82 / 0.84
+on the 4 tiles that do not clip (one group's members 3.4 px apart in x).
+
+### 2c. Blur inside one exposure, separated from drift between members (`results-single-member.json`)
+
+The tables above assemble a group nominally, so a member that drifted between exposures counts as loss;
+the engine measures and compensates that. The blur inside one exposure is read from ONE member alone:
+the cross-spectrum of its two green lattices (B1, and B2 below 0.25 cy/px), against the 0.4 s series,
+same tiles. Mean over six groups, +- the standard error:
+
+| shutter | house awake, heater running | house asleep, heater off |
+| --- | --- | --- |
+| 0.1 s | B1 0.998 +- 0.019, B2 0.997 +- 0.060 | 1.000 +- 0.002, 1.001 +- 0.007 |
+| 0.4 s (reference) | 1 | 1 |
+| 1 s | 0.992 +- 0.005, 0.987 +- 0.014 | 0.994 +- 0.001, 0.987 +- 0.001 |
+| 3.2 s | **0.969 +- 0.004, 0.910 +- 0.014** | **0.992 +- 0.001, 0.982 +- 0.003** |
+| 4 s (bracket, two groups) | | 0.990, 0.990; 0.975, 0.976 |
+| 15 s (bracket, two groups, 4 tiles) | | 0.915, 0.911; 0.872, 0.854 |
+
+(1/250 s to 1/15 s in the bracket read above 1: a few DN, where read noise shared between lattice
+neighbours biases the estimator, capture.md's flat-ground control; not used.)
+
+- **In a quiet house with the heater off an exposure of up to 4 s loses 2-2.5 % of mid-band power to
+  motion** (an added blur of about 0.10-0.13 px rms, almost the same at 1 s, 3.2 s and 4 s: a small fast
+  vibration, not a drift that grows with time). DERIVED for the finest band from that blur: about 5-10 %
+  of B3 power at any shutter time from 1 s up.
+- **With the house awake and the heater running, 3.2 s loses 9 %** (blur 0.24 px rms): the stillness of
+  the night is worth more than a stop of shutter time, and it is the heater and the household, not the
+  stand, that set it. One series each; the awake series ran 25 minutes earlier with the camera 25
+  minutes on against 55 (warm-up drift is slow and would show between members, not inside a 3 s
+  exposure: ARGUED).
+- **Between members** the drift grows with the group's duration: members sit 0.06-0.09 px rms (y) apart
+  in groups of 0.1-1 s exposures, 0.20 px at 3.2 s, 0.33-0.39 px at 4 s, and one 15 s group had a member
+  3.4 px away. Long groups therefore depend on the assembly's measured member placement (already in the
+  engine); the nominal-assembly columns of 2a/2b show what it costs without it.
+- 15 s is past the knee even asleep (two groups, four tiles: weak evidence).
+
+## 3. The capture plan as an optimisation (DERIVED; uses sections 1-2 and the fusion lane's bound)
+
+**Symbols.** `e` electrons per second at a photosite for a tone at the working aperture; `T` shutter
+time; `t_o` overhead per shot; `t_m` move and settle per plane; step `dz`; depth range `D`; planes
+`n = D / dz`. A band's through-focus power curve has equivalent width `EW_b = 1.06 W_b / dz` planes
+(fusion.md 1.1); a fold delivers a fraction `eta_b` of it (1 for a matched filter; fusion.md measures
+the election at 0.3-0.5 in the finest band). Blur inside the exposure multiplies signal power by
+`M_s(T)^2`. Read noise `r` electrons.
+
+**Timing (MEASURED tonight, six four-shot groups per setting at one position).** 0.4 s: 6.3 s a group;
+1 s: 8.0 s; 3.2 s: 16.7 s. So a group costs `4 T + 4.0 to 4.7 s`: `t_o` is 1.0-1.2 s a shot, and a
+stack adds about 1 s of move and settle a plane (5.65 s a plane at 1/4 s in product stacks).
+
+**Signal-to-noise of the stack in band b**, per scene point:
+
+```text
+SNR_b = eta_b * 1.06 (W_b / dz) * C_b^2 M_lens^2 M_s(T)^2 * (e T)^2 / (e T + r^2)
+time  = (D / dz) * (4 T + 4 t_o + t_m)
+SNR_b / time = [eta_b 1.06 W_b C_b^2 M_lens^2 / (4 D)] * e * M_s(T)^2 * d(T) / (1 + r^2 / (e T))
+d(T) = T / (T + t_o + t_m / 4)        the duty cycle: the share of capture time the shutter is open
+```
+
+Three consequences:
+
+1. **The step cancels.** At a fixed shutter time, halving the step doubles the planes, the time and the
+   signal-to-noise: detail per capture minute does not depend on the step, as long as the step still
+   samples the finest band's through-focus curve (dz at most about W_B3 / 2) and the fold uses every
+   plane (`eta` near 1). Planes are photons (fusion.md 1.2), no more and no less.
+2. **The shutter time does not cancel: the duty cycle decides.** With `t_o + t_m / 4` = 1.35 s:
+   `d` = 0.16 at 1/4 s, 0.23 at 0.4 s, 0.43 at 1 s, 0.65 at 2.5 s, 0.70 at 3.2 s, 0.86 at 8 s. At equal
+   total capture time a 3.2 s stack (with a proportionally coarser step) collects 1.6 times the light
+   of a 1 s stack and 4.4 times that of a 1/4 s stack. Against that stands only `M_s(T)^2`, measured
+   in section 2 in percent.
+3. **ISO.** With `e T` far above `r^2` (6.9 e-^2 at ISO 100, 0.9 at ISO 800) the ISO does nothing but
+   move the clip. Only tones under about 30 electrons a frame gain from the low-noise range, and only
+   when the shutter time is capped; ISO 125-320 are never right on this body (same read noise as ISO
+   100, less headroom).
+
+So the plan that maximises detail per minute is: **ISO 100, the longest shutter time the stillness of
+the night allows, the coarsest step that still samples the finest band, highlight rungs for what the
+long base clips, and a fold that uses every plane.** Today's product stacks sit at 1/4 s to 1 s and 5 to
+10 planes per finest-band width: at the same capture time a 2.5-3.2 s base with half the planes holds
+1.5 to 4 times the light.
