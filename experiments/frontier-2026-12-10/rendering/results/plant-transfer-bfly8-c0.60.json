@@ -1,0 +1,135 @@
+{
+ "tiles": [
+  [
+   1.0,
+   7936,
+   1792
+  ],
+  [
+   1.0,
+   4864,
+   4864
+  ],
+  [
+   1.0,
+   1024,
+   3328
+  ],
+  [
+   0.99981689453125,
+   7936,
+   4096
+  ]
+ ],
+ "c": 0.6,
+ "rows": {
+  "A default | dark": {
+   "log_gain": 0.9999762506696803,
+   "codes_per_stop": 8.12418025663976,
+   "vs_default": 1.0,
+   "pixels": 690660
+  },
+  "A default | mid": {
+   "log_gain": 0.9999065229951767,
+   "codes_per_stop": 31.36444338051409,
+   "vs_default": 1.0,
+   "pixels": 2845960
+  },
+  "A default | bright": {
+   "log_gain": 1.0002847155834056,
+   "codes_per_stop": 47.65885460345842,
+   "vs_default": 1.0,
+   "pixels": 148082
+  },
+  "B exposure | dark": {
+   "log_gain": 0.9999762664377955,
+   "codes_per_stop": 16.14540656783804,
+   "vs_default": 1.987327466625653,
+   "pixels": 690660
+  },
+  "B exposure | mid": {
+   "log_gain": 0.9999065207186081,
+   "codes_per_stop": 45.81474685763787,
+   "vs_default": 1.460722458926256,
+   "pixels": 2845960
+  },
+  "B exposure | bright": {
+   "log_gain": 1.0002847256881857,
+   "codes_per_stop": 31.60205599846557,
+   "vs_default": 0.6630888690340521,
+   "pixels": 148082
+  },
+  "C global | dark": {
+   "log_gain": 1.0542735200606892,
+   "codes_per_stop": 16.36249163564636,
+   "vs_default": 2.014048324724647,
+   "pixels": 690660
+  },
+  "C global | mid": {
+   "log_gain": 1.006522424269908,
+   "codes_per_stop": 46.78097598798822,
+   "vs_default": 1.4915289718500797,
+   "pixels": 2845960
+  },
+  "C global | bright": {
+   "log_gain": 1.001263886064518,
+   "codes_per_stop": 28.29314930473297,
+   "vs_default": 0.5936598674085601,
+   "pixels": 148082
+  },
+  "G gamma | dark": {
+   "log_gain": 1.047617054811038,
+   "codes_per_stop": 15.89305721344283,
+   "vs_default": 1.9562659507036042,
+   "pixels": 690660
+  },
+  "G gamma | mid": {
+   "log_gain": 0.6606992409134135,
+   "codes_per_stop": 26.794698687179647,
+   "vs_default": 0.8543017442428612,
+   "pixels": 2845960
+  },
+  "G gamma | bright": {
+   "log_gain": 0.6012187594661775,
+   "codes_per_stop": 33.01065506880631,
+   "vs_default": 0.6926447423772297,
+   "pixels": 148082
+  },
+  "D lattice | dark": {
+   "log_gain": 1.0499114691260218,
+   "codes_per_stop": 16.04955970838204,
+   "vs_default": 1.9755297397869773,
+   "pixels": 690660
+  },
+  "D lattice | mid": {
+   "log_gain": 0.839107818848503,
+   "codes_per_stop": 36.23589433202708,
+   "vs_default": 1.1553176280673132,
+   "pixels": 2845960
+  },
+  "D lattice | bright": {
+   "log_gain": 0.7001483845842432,
+   "codes_per_stop": 37.775695230075065,
+   "vs_default": 0.7926270059233406,
+   "pixels": 148082
+  },
+  "E laplacian | dark": {
+   "log_gain": 0.9887632744296637,
+   "codes_per_stop": 17.199132878339437,
+   "vs_default": 2.117029944563683,
+   "pixels": 690660
+  },
+  "E laplacian | mid": {
+   "log_gain": 0.9378935593863812,
+   "codes_per_stop": 44.100533836795805,
+   "vs_default": 1.4060677979126617,
+   "pixels": 2845960
+  },
+  "E laplacian | bright": {
+   "log_gain": 0.848258491233895,
+   "codes_per_stop": 36.513680093468984,
+   "vs_default": 0.76614682407452,
+   "pixels": 148082
+  }
+ }
+}

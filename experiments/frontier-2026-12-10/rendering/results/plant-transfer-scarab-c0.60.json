@@ -1,0 +1,181 @@
+{
+ "tiles": [
+  [
+   0.999755859375,
+   4864,
+   3328
+  ],
+  [
+   0.99951171875,
+   4864,
+   2560
+  ],
+  [
+   0.977783203125,
+   4096,
+   1792
+  ],
+  [
+   0.732666015625,
+   3328,
+   1792
+  ],
+  [
+   0.54022216796875,
+   4864,
+   1024
+  ],
+  [
+   0.40203857421875,
+   2560,
+   4096
+  ]
+ ],
+ "c": 0.6,
+ "rows": {
+  "A default | dark": {
+   "log_gain": 0.9999196383747366,
+   "codes_per_stop": 7.061390879103976,
+   "vs_default": 1.0,
+   "pixels": 1804656
+  },
+  "A default | mid": {
+   "log_gain": 0.9999628173545919,
+   "codes_per_stop": 25.545815918235142,
+   "vs_default": 1.0,
+   "pixels": 1961884
+  },
+  "A default | bright": {
+   "log_gain": 0.9999981130051482,
+   "codes_per_stop": 43.621096642638804,
+   "vs_default": 1.0,
+   "pixels": 398937
+  },
+  "A default | glint": {
+   "log_gain": 1.0000000062376344,
+   "codes_per_stop": 25.38505249647598,
+   "vs_default": 1.0,
+   "pixels": 62612
+  },
+  "B exposure | dark": {
+   "log_gain": 0.9999936504348077,
+   "codes_per_stop": 30.370718043469846,
+   "vs_default": 4.300954098624208,
+   "pixels": 1804656
+  },
+  "B exposure | mid": {
+   "log_gain": 0.9999996633216246,
+   "codes_per_stop": 43.77911572070077,
+   "vs_default": 1.7137489701180504,
+   "pixels": 1961884
+  },
+  "B exposure | bright": {
+   "log_gain": 1.0000000061043135,
+   "codes_per_stop": 17.81053516584185,
+   "vs_default": 0.4083009492345588,
+   "pixels": 398937
+  },
+  "B exposure | glint": {
+   "log_gain": 1.000000025117836,
+   "codes_per_stop": 3.446383964495471,
+   "vs_default": 0.13576430322426583,
+   "pixels": 62612
+  },
+  "C global | dark": {
+   "log_gain": 1.2547364590866488,
+   "codes_per_stop": 31.445335150690482,
+   "vs_default": 4.453136172328787,
+   "pixels": 1804656
+  },
+  "C global | mid": {
+   "log_gain": 1.0233325454396107,
+   "codes_per_stop": 42.71261053950445,
+   "vs_default": 1.6720002475636446,
+   "pixels": 1961884
+  },
+  "C global | bright": {
+   "log_gain": 1.005160638808478,
+   "codes_per_stop": 18.30385701265322,
+   "vs_default": 0.41961019830853,
+   "pixels": 398937
+  },
+  "C global | glint": {
+   "log_gain": 1.0005664693149385,
+   "codes_per_stop": 6.264025760084457,
+   "vs_default": 0.24676040204975136,
+   "pixels": 62612
+  },
+  "G gamma | dark": {
+   "log_gain": 1.1044537050929857,
+   "codes_per_stop": 23.325373832479883,
+   "vs_default": 3.3032265500985343,
+   "pixels": 1804656
+  },
+  "G gamma | mid": {
+   "log_gain": 0.634805626954189,
+   "codes_per_stop": 29.18283743792574,
+   "vs_default": 1.1423724938491557,
+   "pixels": 1961884
+  },
+  "G gamma | bright": {
+   "log_gain": 0.6062242698259125,
+   "codes_per_stop": 21.6878814923182,
+   "vs_default": 0.49718790130367113,
+   "pixels": 398937
+  },
+  "G gamma | glint": {
+   "log_gain": 0.6003398445749436,
+   "codes_per_stop": 10.585340354499417,
+   "vs_default": 0.41699107598729224,
+   "pixels": 62612
+  },
+  "D lattice | dark": {
+   "log_gain": 1.1554160375458329,
+   "codes_per_stop": 25.368158775516363,
+   "vs_default": 3.5925158668932577,
+   "pixels": 1804656
+  },
+  "D lattice | mid": {
+   "log_gain": 0.7200601582769508,
+   "codes_per_stop": 32.710494070035466,
+   "vs_default": 1.2804638604902037,
+   "pixels": 1961884
+  },
+  "D lattice | bright": {
+   "log_gain": 0.635201430072954,
+   "codes_per_stop": 21.472488631955507,
+   "vs_default": 0.4922500873342682,
+   "pixels": 398937
+  },
+  "D lattice | glint": {
+   "log_gain": 0.6183161393115203,
+   "codes_per_stop": 10.156888041392886,
+   "vs_default": 0.4001129421655871,
+   "pixels": 62612
+  },
+  "E laplacian | dark": {
+   "log_gain": 1.1777541430962806,
+   "codes_per_stop": 29.330288906488832,
+   "vs_default": 4.153613559799223,
+   "pixels": 1804656
+  },
+  "E laplacian | mid": {
+   "log_gain": 0.8759113661999888,
+   "codes_per_stop": 40.58250881197556,
+   "vs_default": 1.5886166619953959,
+   "pixels": 1961884
+  },
+  "E laplacian | bright": {
+   "log_gain": 0.7813535917140582,
+   "codes_per_stop": 21.65289207504717,
+   "vs_default": 0.49638577985409643,
+   "pixels": 398937
+  },
+  "E laplacian | glint": {
+   "log_gain": 0.7599952975052722,
+   "codes_per_stop": 9.966072380689,
+   "vs_default": 0.39259609102925896,
+   "pixels": 62612
+  }
+ }
+}

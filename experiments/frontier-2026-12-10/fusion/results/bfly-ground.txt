@@ -1,0 +1,24 @@
+ground tile 48 level 9.03 DN
+ground tile 49 level 9.20 DN
+ground tile 50 level 9.21 DN
+ground tile 51 level 9.23 DN
+ground tile 52 level 9.23 DN
+ground tile 53 level 9.24 DN
+
+Flat ground, 6 tiles, planes 29..44. signal / noise per band (expected 0); noise over the nearest plane
+  nearest plane                                signal/noise +0.176 / +0.023 / -0.061    noise rel 1.000 / 1.000 / 1.000
+  mean of 3 nearest                            signal/noise +0.188 / +0.020 / -0.064    noise rel 0.388 / 0.387 / 0.348
+  mean of all                                  signal/noise +0.128 / +0.032 / -0.051    noise rel 0.160 / 0.126 / 0.077
+  matched, ring widths                         signal/noise +0.132 / +0.019 / -0.059    noise rel 0.300 / 0.344 / 0.257
+  matched, band widths                         signal/noise +0.133 / +0.022 / -0.059    noise rel 0.281 / 0.322 / 0.272
+  soft power 8, noise-free weights from B2     signal/noise +0.174 / +0.022 / -0.061    noise rel 0.454 / 0.442 / 0.406
+  pyramid election                             signal/noise +1.289 / +0.254 / -0.043    noise rel 0.762 / 0.864 / 0.869
+  pyramid election p=1 on fine levels          signal/noise +1.499 / +0.306 / -0.053    noise rel 0.626 / 0.669 / 0.677
+  pyramid election p=2 on fine levels          signal/noise +1.458 / +0.297 / -0.050    noise rel 0.711 / 0.777 / 0.788
+  pyramid energy-matched                       signal/noise +0.361 / +0.086 / -0.048    noise rel 0.452 / 0.439 / 0.325
+  pyramid energy-matched, checked              signal/noise +0.395 / +0.091 / -0.048    noise rel 0.455 / 0.446 / 0.333
+  pyramid matched                              signal/noise +0.176 / +0.023 / -0.066    noise rel 0.341 / 0.331 / 0.266
+  pyramid matched normalised                   signal/noise +0.178 / +0.024 / -0.066    noise rel 0.210 / 0.203 / 0.163
+  predicted noise rel of the matched filter (ring widths), 1 / sum h^2: 0.128 / 0.216 / 0.232; mean of 16 planes: 0.062
+
+Elsewhere placebo, 12 subject tiles: cross power with ANOTHER tile over the cross power with the same tile, per band: -0.0103 / -0.0135 / +0.0023

@@ -131,6 +131,18 @@ def positions_run(positions, kind='survey', shutters=None, timeout=1800):
     extra = {'shutters': shutters} if shutters else {}
     began = time.time()
     cmd('capture_positions', positions=positions, keep_power_on=True, kind=kind, **extra)
+    # 2026-12-10: the host refuses a run its storage estimate does not fit ("Stack needs up to ... GB")
+    # without starting it; the sequence id then never moves. Fail at once instead of waiting it out.
+    t0 = time.time()
+    while time.time() - t0 < 25:
+        a = state()
+        if a['sequence_id'] == expected or a['busy']:
+            break
+        if a.get('storage_error') or 'needs up to' in (a.get('message') or ''):
+            raise RuntimeError('host refused the run: ' + str(a.get('storage_error') or a.get('message')))
+        time.sleep(1.0)
+    else:
+        raise RuntimeError('run did not start within 25 s: ' + str(state().get('message')))
     s = wait(lambda a: a['sequence_id'] == expected and a['phase'] in ('complete', 'fault', 'stopped', 'disconnected')
              and not a['busy'], timeout)
     assert s['phase'] == 'complete', (s['phase'], s['message'])

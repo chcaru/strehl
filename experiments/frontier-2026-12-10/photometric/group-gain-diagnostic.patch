@@ -1,0 +1,82 @@
+--- a/crates/strehl-cli/src/align_cmd.rs
++++ b/crates/strehl-cli/src/align_cmd.rs
+@@ -3310,6 +3310,41 @@
+     (1, 1, 1),
+ ];
+ 
++/// Frontier 2026-12-10 photometric lane DIAGNOSTIC (scratch build only, not
++/// for main). `STREHL_AUDIT_GROUP_GAIN=<file>` holds lines
++/// `<member-1 frame name> <factor>`; every sample of an assembled pixel-shift
++/// group whose first member has that name is DIVIDED by the factor (a factor
++/// equal to the plane's measured lamp level equalises it; 1 / p plants p).
++/// Names match on the part before the first dot, case-insensitively.
++pub(crate) fn audit_group_gain(path: &std::path::Path) -> f64 {
++    static TABLE: std::sync::OnceLock<std::collections::HashMap<String, f64>> =
++        std::sync::OnceLock::new();
++    let key = |n: &str| n.split('.').next().unwrap_or(n).to_ascii_lowercase();
++    let t = TABLE.get_or_init(|| {
++        let mut m = std::collections::HashMap::new();
++        if let Ok(p) = std::env::var("STREHL_AUDIT_GROUP_GAIN") {
++            let text = std::fs::read_to_string(&p).expect("STREHL_AUDIT_GROUP_GAIN: unreadable");
++            for line in text.lines() {
++                let mut it = line.split_whitespace();
++                if let (Some(n), Some(v)) = (it.next(), it.next()) {
++                    m.insert(key(n), v.parse::<f64>().expect("STREHL_AUDIT_GROUP_GAIN: factor"));
++                }
++            }
++            eprintln!("audit           : STREHL_AUDIT_GROUP_GAIN divides {} groups by their factors (diagnostic build)", m.len());
++        }
++        m
++    });
++    let hit = path
++        .file_name()
++        .and_then(|n| n.to_str())
++        .and_then(|n| t.get(&key(n)).copied());
++    if !t.is_empty() && hit.is_none() {
++        static MISS: std::sync::Once = std::sync::Once::new();
++        MISS.call_once(|| eprintln!("audit           : no factor for {} (and perhaps others): left at 1", path.display()));
++    }
++    hit.unwrap_or(1.0)
++}
++
+ /// A checked pixel-shift group's other members, in member-1 coordinates.
+ /// See `strehl_core::pixel_shift` for the offset convention.
+ pub(crate) struct MeasuredGroup {
+@@ -4546,7 +4581,8 @@
+             &m.members[1].data,
+             &m.members[2].data,
+         ];
+-        let inv: [f32; 4] = m.gains.map(|g| (1.0 / g) as f32);
++        let audit = audit_group_gain(&frame.path);
++        let inv: [f32; 4] = m.gains.map(|g| (1.0 / (g * audit)) as f32);
+         let sample = |y: isize, x: usize| -> [f32; 3] {
+             let xi = x as isize;
+             let sm = strehl_core::pixel_shift::site_members(&m.offsets, xi, y);
+--- a/crates/strehl-cli/src/merge_cmd.rs
++++ b/crates/strehl-cli/src/merge_cmd.rs
+@@ -7099,7 +7099,7 @@
+         if let Some(progress) = progress {
+             progress.merge_step(index, "gather", None, "started");
+         }
+-        fn raw_group(m: &align_cmd::MeasuredGroup) -> strehl_gpu::RawGroup<'_> {
++        fn raw_group(m: &align_cmd::MeasuredGroup, audit: f64) -> strehl_gpu::RawGroup<'_> {
+             strehl_gpu::RawGroup {
+                 members: [
+                     &m.members[0].data[..],
+@@ -7108,13 +7108,14 @@
+                 ],
+                 offsets: m.offsets,
+                 // `measured_rows`' inverse gains and `compensate_rows`' residuals.
+-                inv: m.gains.map(|g| (1.0 / g) as f32),
++                inv: m.gains.map(|g| (1.0 / (g * audit)) as f32),
+                 residuals: m
+                     .residuals
+                     .map(|(r, sign)| r.map(|v| [sign * v[0] as f32, sign * v[1] as f32])),
+             }
+         }
+-        let group = measured.as_ref().map(raw_group);
++        let audit = align_cmd::audit_group_gain(&frame.path);
++        let group = measured.as_ref().map(|m| raw_group(m, audit));
+         let assembled = measured.is_some();
+         let tag = fusion
+             .as_ref()

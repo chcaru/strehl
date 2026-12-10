@@ -1,0 +1,165 @@
+Per-band scalar model, exponent 8, gate 2.0, 13-coefficient energy window, step 1 plane.
+gain = coherent amplitude kept; noise = error power in units of one frame; SNR x = (gain^2/noise) / snr one frame
+
+B3-like: power FWHM 5.4 planes, one-frame SNR power 0.3; equivalent planes EW = 5.74; depth rms 9.84; admitted 0.661
+  one frame (nearest to focus)                               gain 0.989  noise 0.999  SNR x 0.98
+  matched filter, depth known                                gain 0.999  noise 0.174  SNR x 5.73
+  soft power p=8, noise-free weights                         gain 0.965  noise 0.347  SNR x 2.68
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.616  noise 1.402  SNR x 0.27
+  matched filter, depth from this window energies            gain 0.545  noise 0.270  SNR x 1.10
+
+B3-like: power FWHM 5.4 planes, one-frame SNR power 1.0; equivalent planes EW = 5.74; depth rms 5.36; admitted 0.925
+  one frame (nearest to focus)                               gain 0.992  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 0.999  noise 0.174  SNR x 5.73
+  soft power p=8, noise-free weights                         gain 0.967  noise 0.347  SNR x 2.70
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.040  noise 1.387  SNR x 0.78
+  matched filter, depth from this window energies            gain 0.876  noise 0.267  SNR x 2.88
+
+B3-like: power FWHM 5.4 planes, one-frame SNR power 3.0; equivalent planes EW = 5.74; depth rms 1.49; admitted 0.998
+  one frame (nearest to focus)                               gain 0.994  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.174  SNR x 5.74
+  soft power p=8, noise-free weights                         gain 0.969  noise 0.347  SNR x 2.70
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.087  noise 0.897  SNR x 1.32
+  matched filter, depth from this window energies            gain 0.985  noise 0.186  SNR x 5.23
+
+B3-like: power FWHM 5.4 planes, one-frame SNR power 10.0; equivalent planes EW = 5.74; depth rms 0.52; admitted 1.000
+  one frame (nearest to focus)                               gain 0.995  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.174  SNR x 5.74
+  soft power p=8, noise-free weights                         gain 0.969  noise 0.347  SNR x 2.71
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.023  noise 0.611  SNR x 1.71
+  matched filter, depth from this window energies            gain 0.996  noise 0.175  SNR x 5.66
+
+B3-like: power FWHM 5.4 planes, one-frame SNR power 100.0; equivalent planes EW = 5.74; depth rms 0.14; admitted 1.000
+  one frame (nearest to focus)                               gain 0.996  noise 1.000  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.174  SNR x 5.74
+  soft power p=8, noise-free weights                         gain 0.970  noise 0.347  SNR x 2.71
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.977  noise 0.403  SNR x 2.37
+  matched filter, depth from this window energies            gain 1.000  noise 0.174  SNR x 5.74
+
+B2-like: power FWHM 6.5 planes, one-frame SNR power 0.3; equivalent planes EW = 6.91; depth rms 9.55; admitted 0.686
+  one frame (nearest to focus)                               gain 0.990  noise 0.999  SNR x 0.98
+  matched filter, depth known                                gain 0.999  noise 0.145  SNR x 6.90
+  soft power p=8, noise-free weights                         gain 0.965  noise 0.289  SNR x 3.23
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.711  noise 1.425  SNR x 0.36
+  matched filter, depth from this window energies            gain 0.604  noise 0.224  SNR x 1.63
+
+B2-like: power FWHM 6.5 planes, one-frame SNR power 1.0; equivalent planes EW = 6.91; depth rms 4.97; admitted 0.943
+  one frame (nearest to focus)                               gain 0.993  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 0.999  noise 0.145  SNR x 6.90
+  soft power p=8, noise-free weights                         gain 0.968  noise 0.289  SNR x 3.24
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.096  noise 1.347  SNR x 0.89
+  matched filter, depth from this window energies            gain 0.898  noise 0.210  SNR x 3.84
+
+B2-like: power FWHM 6.5 planes, one-frame SNR power 3.0; equivalent planes EW = 6.91; depth rms 1.54; admitted 0.999
+  one frame (nearest to focus)                               gain 0.995  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.145  SNR x 6.91
+  soft power p=8, noise-free weights                         gain 0.969  noise 0.289  SNR x 3.25
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.103  noise 0.864  SNR x 1.41
+  matched filter, depth from this window energies            gain 0.984  noise 0.153  SNR x 6.32
+
+B2-like: power FWHM 6.5 planes, one-frame SNR power 10.0; equivalent planes EW = 6.91; depth rms 0.66; admitted 1.000
+  one frame (nearest to focus)                               gain 0.996  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.145  SNR x 6.91
+  soft power p=8, noise-free weights                         gain 0.969  noise 0.289  SNR x 3.26
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.030  noise 0.565  SNR x 1.87
+  matched filter, depth from this window energies            gain 0.995  noise 0.146  SNR x 6.78
+
+B2-like: power FWHM 6.5 planes, one-frame SNR power 100.0; equivalent planes EW = 6.91; depth rms 0.21; admitted 1.000
+  one frame (nearest to focus)                               gain 0.997  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.145  SNR x 6.91
+  soft power p=8, noise-free weights                         gain 0.970  noise 0.289  SNR x 3.26
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.978  noise 0.343  SNR x 2.79
+  matched filter, depth from this window energies            gain 0.999  noise 0.145  SNR x 6.90
+
+B1-like: power FWHM 9.9 planes, one-frame SNR power 0.3; equivalent planes EW = 10.55; depth rms 8.97; admitted 0.748
+  one frame (nearest to focus)                               gain 0.992  noise 0.999  SNR x 0.98
+  matched filter, depth known                                gain 0.999  noise 0.095  SNR x 10.53
+  soft power p=8, noise-free weights                         gain 0.967  noise 0.189  SNR x 4.94
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.955  noise 1.461  SNR x 0.62
+  matched filter, depth from this window energies            gain 0.748  noise 0.137  SNR x 4.08
+
+B1-like: power FWHM 9.9 planes, one-frame SNR power 1.0; equivalent planes EW = 10.55; depth rms 4.59; admitted 0.973
+  one frame (nearest to focus)                               gain 0.995  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.095  SNR x 10.53
+  soft power p=8, noise-free weights                         gain 0.968  noise 0.189  SNR x 4.95
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.202  noise 1.265  SNR x 1.14
+  matched filter, depth from this window energies            gain 0.933  noise 0.120  SNR x 7.23
+
+B1-like: power FWHM 9.9 planes, one-frame SNR power 3.0; equivalent planes EW = 10.55; depth rms 2.00; admitted 1.000
+  one frame (nearest to focus)                               gain 0.997  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.095  SNR x 10.54
+  soft power p=8, noise-free weights                         gain 0.969  noise 0.189  SNR x 4.96
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.136  noise 0.796  SNR x 1.62
+  matched filter, depth from this window energies            gain 0.981  noise 0.099  SNR x 9.68
+
+B1-like: power FWHM 9.9 planes, one-frame SNR power 10.0; equivalent planes EW = 10.55; depth rms 1.17; admitted 1.000
+  one frame (nearest to focus)                               gain 0.998  noise 0.999  SNR x 1.00
+  matched filter, depth known                                gain 1.000  noise 0.095  SNR x 10.54
+  soft power p=8, noise-free weights                         gain 0.970  noise 0.189  SNR x 4.96
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 1.043  noise 0.470  SNR x 2.32
+  matched filter, depth from this window energies            gain 0.992  noise 0.097  SNR x 10.20
+
+B1-like: power FWHM 9.9 planes, one-frame SNR power 100.0; equivalent planes EW = 10.55; depth rms 0.46; admitted 1.000
+  one frame (nearest to focus)                               gain 0.998  noise 0.999  SNR x 1.00
+  matched filter, depth known                                gain 1.000  noise 0.095  SNR x 10.54
+  soft power p=8, noise-free weights                         gain 0.970  noise 0.189  SNR x 4.97
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.979  noise 0.236  SNR x 4.07
+  matched filter, depth from this window energies            gain 0.999  noise 0.095  SNR x 10.47
+
+Four-shot fold: every site plane of the fine bands is weighted by the half-resolution luma band
+(B2-like, higher SNR). Signal band B3-like (s 3.24), weights from a B2-like band (s 3.90):
+
+ B3 SNR 0.3, weight band SNR 10: EW 5.74
+  one frame (nearest to focus)                               gain 0.989  noise 0.999  SNR x 0.98
+  matched filter, depth known                                gain 0.999  noise 0.174  SNR x 5.73
+  soft power p=8, noise-free weights                         gain 0.953  noise 0.289  SNR x 3.15
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.940  noise 0.510  SNR x 1.73
+  matched filter, depth from this window energies            gain 0.988  noise 0.174  SNR x 5.61
+
+ B3 SNR 1.0, weight band SNR 30: EW 5.74
+  one frame (nearest to focus)                               gain 0.992  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 0.999  noise 0.174  SNR x 5.73
+  soft power p=8, noise-free weights                         gain 0.955  noise 0.289  SNR x 3.16
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.951  noise 0.388  SNR x 2.33
+  matched filter, depth from this window energies            gain 0.996  noise 0.174  SNR x 5.69
+
+ B3 SNR 3.0, weight band SNR 80: EW 5.74
+  one frame (nearest to focus)                               gain 0.994  noise 0.999  SNR x 0.99
+  matched filter, depth known                                gain 1.000  noise 0.174  SNR x 5.74
+  soft power p=8, noise-free weights                         gain 0.956  noise 0.289  SNR x 3.17
+  fold election p=8 gate=2 (mean where nothing admitted)     gain 0.955  noise 0.332  SNR x 2.75
+  matched filter, depth from this window energies            gain 0.998  noise 0.174  SNR x 5.72
+
+Depth error sensitivity of the matched filter (B3-like, SNR 1):
+  depth error 0.0 planes: gain 0.999 noise 0.174 SNR x 5.73
+  depth error 0.5 planes: gain 0.993 noise 0.174 SNR x 5.67
+  depth error 1.0 planes: gain 0.976 noise 0.174 SNR x 5.47
+  depth error 2.0 planes: gain 0.908 noise 0.174 SNR x 4.75
+  depth error 3.0 planes: gain 0.806 noise 0.174 SNR x 3.74
+
+Step dependence (B3-like signal, SNR 1; weights from the B2-like band at SNR 30): step in default-step units
+  step 0.25: EW 22.97
+    one frame (nearest to focus)                               gain 1.003  noise 1.004  SNR x 1.00
+    matched filter, depth known                                gain 1.000  noise 0.044  SNR x 22.93
+    fold election p=8 gate=2 (mean where nothing admitted)     gain 0.955  noise 0.129  SNR x 7.09
+    matched filter, depth from this window energies            gain 0.991  noise 0.044  SNR x 22.45
+  step 0.50: EW 11.49
+    one frame (nearest to focus)                               gain 1.001  noise 1.000  SNR x 1.00
+    matched filter, depth known                                gain 1.000  noise 0.087  SNR x 11.50
+    fold election p=8 gate=2 (mean where nothing admitted)     gain 0.954  noise 0.228  SNR x 3.99
+    matched filter, depth from this window energies            gain 0.992  noise 0.087  SNR x 11.32
+  step 1.00: EW 5.74
+    one frame (nearest to focus)                               gain 1.000  noise 0.995  SNR x 1.01
+    matched filter, depth known                                gain 1.000  noise 0.174  SNR x 5.73
+    fold election p=8 gate=2 (mean where nothing admitted)     gain 0.954  noise 0.387  SNR x 2.35
+    matched filter, depth from this window energies            gain 0.996  noise 0.174  SNR x 5.69
+  step 2.00: EW 2.87
+    one frame (nearest to focus)                               gain 0.988  noise 0.998  SNR x 0.98
+    matched filter, depth known                                gain 1.002  noise 0.348  SNR x 2.89
+    fold election p=8 gate=2 (mean where nothing admitted)     gain 0.953  noise 0.625  SNR x 1.45
+    matched filter, depth from this window energies            gain 1.000  noise 0.348  SNR x 2.88
+  step 4.00: EW 1.44
+    one frame (nearest to focus)                               gain 0.942  noise 1.002  SNR x 0.88
+    matched filter, depth known                                gain 1.001  noise 0.696  SNR x 1.44
+    fold election p=8 gate=2 (mean where nothing admitted)     gain 0.930  noise 0.891  SNR x 0.97
+    matched filter, depth from this window energies            gain 0.999  noise 0.696  SNR x 1.43

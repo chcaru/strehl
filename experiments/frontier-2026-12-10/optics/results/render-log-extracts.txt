@@ -1,0 +1,203 @@
+Optics lane: the optical restoration's lines of each engine render's log (C:/strehl-scratch/frontier/bin/strehl.exe, 3fa3a84c3).
+Line 1 of each log gives the capture, the switches and the start time; then the restoration block; then the SHA-256 of master.tiff and result.tiff.
+
+==== e1-off
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_OPTICAL_RESTORE=off cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:27:04
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+-- sha256
+05a4ebb2e5a1d23cbbc2cb346d770c3b91c163201a025f14ea95f1041b0664d7
+result 1182278d70ee87bbfc0a06a0a8af29d1cbc78e4ef8aae6b4fd476c5dc1bcc851
+exit 0
+
+==== e1-def
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/e1-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:15:28
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 8 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.9 s; 11.4 slot-seconds, 4.8 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1561698 samples carried around the development; 0.4 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.684/0.977/0.919 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.382 cycles/px (fitted 0.400, cube-root 0.408, fit rms 0.0075); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.29->0.65 (0.68) 0.08->0.28 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.914 of the designed gain in 0.25-0.40 cycles/px (worst 0.097 of the peak gain there, 0.097 anywhere)
+                  G: cutoff 0.428 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.67 (0.68) 0.14->0.39 (0.42) 0.01->0.01 (0.21); kernel radius 32 delivers 0.928 of the designed gain in 0.25-0.40 cycles/px (worst 0.085 of the peak gain there, 0.085 anywhere)
+                  B: cutoff 0.492 cycles/px (fitted 0.548, cube-root 0.603, fit rms 0.0060); blend transfer at 0.2/0.3/0.4 0.84/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.39->0.66 (0.68) 0.20->0.37 (0.42) 0.06->0.09 (0.21); kernel radius 32 delivers 0.920 of the designed gain in 0.25-0.40 cycles/px (worst 0.082 of the peak gain there, 0.082 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.57 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.382/0.428/0.492: one aperture fitted to all three reference channels (relative residual 0.0161; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796817766087-6379\optical-cutoffs.json); highlight guard covers 70.97% of the frame (around the 6.5033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 6.7 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.428 tiles=75 planned=200 hot=125 glints=carried
+-- sha256
+d53c9a0fd8849b935742c1ce1c6d7ca00f80f8b3bb857e976dd2c062ab4b79dd
+result b1ee7f86d60d83a86e6fb0e0ea16582d1b342c78e8e5abcfcfb1bec5be2cf990
+exit 0
+
+==== e1-crisp
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_DETAIL=crisp STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/e1-crisp.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:37:39
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 8 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (14.3 s; 42.4 slot-seconds, 13.1 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1561698 samples carried around the development; 0.3 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.684/0.977/0.919 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.382 cycles/px (fitted 0.400, cube-root 0.408, fit rms 0.0075); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.29->0.65 (0.68) 0.08->0.28 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.914 of the designed gain in 0.25-0.40 cycles/px (worst 0.097 of the peak gain there, 0.097 anywhere)
+                  G: cutoff 0.428 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.67 (0.68) 0.14->0.39 (0.42) 0.01->0.01 (0.21); kernel radius 32 delivers 0.928 of the designed gain in 0.25-0.40 cycles/px (worst 0.085 of the peak gain there, 0.085 anywhere)
+                  B: cutoff 0.492 cycles/px (fitted 0.548, cube-root 0.603, fit rms 0.0060); blend transfer at 0.2/0.3/0.4 0.84/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.39->0.66 (0.68) 0.20->0.37 (0.42) 0.06->0.09 (0.21); kernel radius 32 delivers 0.920 of the designed gain in 0.25-0.40 cycles/px (worst 0.082 of the peak gain there, 0.082 anywhere)
+detail          : CRISP (budget: restored noise power in 0.30-0.50 cycles/px at most 3.30 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.57 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.382/0.428/0.492: one aperture fitted to all three reference channels (relative residual 0.0161; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796817766087-6379\optical-cutoffs.json); highlight guard covers 70.97% of the frame (around the 6.5033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 7.5 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.428 tiles=75 planned=200 hot=125 glints=carried
+-- sha256
+d53c9a0fd8849b935742c1ce1c6d7ca00f80f8b3bb857e976dd2c062ab4b79dd
+result b1ee7f86d60d83a86e6fb0e0ea16582d1b342c78e8e5abcfcfb1bec5be2cf990
+exit 0
+
+==== e1-fcphys
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_OPTICAL_RESTORE_CUTOFF=0.341,0.382,0.440 STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/e1-fcphys.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:39:47
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 8 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.7 s; 11.0 slot-seconds, 4.6 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1561698 samples carried around the development; 0.2 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.684/0.977/0.919 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.341 cycles/px (fitted 0.400, cube-root 0.408, fit rms 0.0075); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.24->0.66 (0.68) 0.04->0.19 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.911 of the designed gain in 0.25-0.40 cycles/px (worst 0.124 of the peak gain there, 0.124 anywhere)
+                  G: cutoff 0.382 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.67 (0.68) 0.09->0.40 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.926 of the designed gain in 0.25-0.40 cycles/px (worst 0.100 of the peak gain there, 0.100 anywhere)
+                  B: cutoff 0.440 cycles/px (fitted 0.548, cube-root 0.603, fit rms 0.0060); blend transfer at 0.2/0.3/0.4 0.84/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.66 (0.68) 0.15->0.38 (0.42) 0.02->0.03 (0.21); kernel radius 32 delivers 0.916 of the designed gain in 0.25-0.40 cycles/px (worst 0.091 of the peak gain there, 0.091 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x11.03 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.341/0.382/0.440: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.428); highlight guard covers 70.97% of the frame (around the 6.5033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 5.6 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.382 tiles=75 planned=200 hot=125 glints=carried
+-- sha256
+90d834a6ce1f9a00ef109d1695bc3c584e09805eecb09c91c69418374a1c043d
+result 44b48ce19b05dc064fefac45ed903cd8bf1fab625216ec5551e0eb6965adf70d
+exit 0
+
+==== e1-fcphys-s085
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_OPTICAL_RESTORE_CUTOFF=0.341,0.382,0.440 STREHL_OPTICAL_RESTORE_SIGMA=0.85 cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:43:18
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 125 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 4 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.3 s; 9.0 slot-seconds, 2.4 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1561698 samples carried around the development; 0.3 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.684/0.977/0.919 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.85 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.341 cycles/px (fitted 0.400, cube-root 0.408, fit rms 0.0075); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.24->0.55 (0.57) 0.04->0.13 (0.28) 0.00->0.00 (0.10); kernel radius 32 delivers 0.911 of the designed gain in 0.25-0.40 cycles/px (worst 0.122 of the peak gain there, 0.122 anywhere)
+                  G: cutoff 0.382 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.30->0.56 (0.57) 0.09->0.26 (0.28) 0.00->0.00 (0.10); kernel radius 32 delivers 0.926 of the designed gain in 0.25-0.40 cycles/px (worst 0.092 of the peak gain there, 0.092 anywhere)
+                  B: cutoff 0.440 cycles/px (fitted 0.548, cube-root 0.603, fit rms 0.0060); blend transfer at 0.2/0.3/0.4 0.84/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.55 (0.57) 0.15->0.25 (0.28) 0.02->0.01 (0.10); kernel radius 32 delivers 0.918 of the designed gain in 0.25-0.40 cycles/px (worst 0.089 of the peak gain there, 0.089 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.341/0.382/0.440: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.428); highlight guard covers 70.97% of the frame (around the 6.5033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 6.9 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.382 tiles=75 planned=200 hot=125 glints=carried
+-- sha256
+3428c560d87869a5433a745ae0a582c5b809b588dad6f744785731596e94cb2f
+result 4dca6bf4ec31661285079170d063ca8404d4982ca672be30ad320980901ad2a8
+exit 0
+
+==== e1-nogate
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_RESTORE_NOISE_GATE=off cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:53:03
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 125 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 4 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.9 s; 5.6 slot-seconds, 1.8 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1561698 samples carried around the development; 0.2 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.684/0.977/0.919 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.382 cycles/px (fitted 0.400, cube-root 0.408, fit rms 0.0075); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.29->0.65 (0.68) 0.08->0.28 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.914 of the designed gain in 0.25-0.40 cycles/px (worst 0.097 of the peak gain there, 0.097 anywhere)
+                  G: cutoff 0.428 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.67 (0.68) 0.14->0.39 (0.42) 0.01->0.01 (0.21); kernel radius 32 delivers 0.928 of the designed gain in 0.25-0.40 cycles/px (worst 0.085 of the peak gain there, 0.085 anywhere)
+                  B: cutoff 0.492 cycles/px (fitted 0.548, cube-root 0.603, fit rms 0.0060); blend transfer at 0.2/0.3/0.4 0.84/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.39->0.66 (0.68) 0.20->0.37 (0.42) 0.06->0.09 (0.21); kernel radius 32 delivers 0.920 of the designed gain in 0.25-0.40 cycles/px (worst 0.082 of the peak gain there, 0.082 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.57 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.382/0.428/0.492: one aperture fitted to all three reference channels (relative residual 0.0161; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796817766087-6379\optical-cutoffs.json); highlight guard covers 70.97% of the frame (around the 6.5033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 4.3 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.428 tiles=75 planned=200 hot=125 glints=carried
+-- sha256
+6ddf1f53047a9de765137c2c90f260117ecb2c3870945f9217ca132d1a953d18
+result 3cc764da0818de673019bab67521b62a367771061a12bb61a79008795bd91888
+exit 0
+
+==== over-def
+capture: D:/StrehlCaptures/stack-1796854665711-8919 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/over-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:16:21
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 9 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (10.2 s; 34.0 slot-seconds, 18.5 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1268043 samples carried around the development; 0.4 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.664/0.699/0.727 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.382 cycles/px (fitted 0.548, cube-root -, fit rms 0.0164); blend transfer at 0.2/0.3/0.4 0.94/0.94/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.64 (0.68) 0.09->0.28 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.953 of the designed gain in 0.25-0.40 cycles/px (worst 0.055 of the peak gain there, 0.055 anywhere)
+                  G: cutoff 0.428 cycles/px (fitted 0.428, cube-root 0.431, fit rms 0.0119); blend transfer at 0.2/0.3/0.4 0.94/0.94/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.38->0.65 (0.68) 0.15->0.38 (0.42) 0.01->0.01 (0.21); kernel radius 32 delivers 0.949 of the designed gain in 0.25-0.40 cycles/px (worst 0.064 of the peak gain there, 0.064 anywhere)
+                  B: cutoff 0.492 cycles/px (fitted 0.548, cube-root -, fit rms 0.0101); blend transfer at 0.2/0.3/0.4 0.92/0.92/0.92; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.64 (0.68) 0.22->0.36 (0.42) 0.07->0.07 (0.21); kernel radius 32 delivers 0.956 of the designed gain in 0.25-0.40 cycles/px (worst 0.045 of the peak gain there, 0.045 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.19 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.382/0.428/0.492: the green channel's own fit, with diffraction ratios for red and blue, because one aperture does not fit the three reference channels (relative residual 0.1247 over 0.05; joint green 0.568; per channel 0.548/0.428/0.548); not stored; highlight guard covers 63.82% of the frame (around the 5.6179% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 8.4 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.428 fit=green tiles=93 planned=200 hot=107 glints=carried
+-- sha256
+329b5d4109e9048e4556ff2f8c12fcab1e2fcb9338e366d504aa1d33254c1219
+result f7eacce54bf5c59089b2bd160f5352b39425e1e44a05fec2f1fb315e2aa99a9f
+exit 0
+
+==== scarab-def
+capture: D:/StrehlCaptures/stack-1796268703331-23913 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/scarab-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:40:30
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 70 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (19.6 s; 66.9 slot-seconds, 12.2 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 2141278 samples carried around the development; 0.3 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 1.024/1.159/0.804 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.685 cycles/px (fitted 0.800, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 0.45/0.45/0.45; system -> restored (target) MTF at 0.2/0.3/0.4 0.27->0.63 (0.68) 0.18->0.37 (0.42) 0.10->0.18 (0.21); kernel radius 32 delivers 0.853 of the designed gain in 0.25-0.40 cycles/px (worst 0.140 of the peak gain there, 0.149 anywhere)
+                  G: cutoff 0.768 cycles/px (fitted 0.816, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.50/0.50/0.50; system -> restored (target) MTF at 0.2/0.3/0.4 0.32->0.64 (0.68) 0.22->0.38 (0.42) 0.14->0.19 (0.21); kernel radius 32 delivers 0.903 of the designed gain in 0.25-0.40 cycles/px (worst 0.089 of the peak gain there, 0.098 anywhere)
+                  B: cutoff 0.884 cycles/px (fitted 0.900, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.94/0.94/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.63->0.65 (0.68) 0.46->0.46 (0.42) 0.31->0.31 (0.21); kernel radius 32 delivers 0.932 of the designed gain in 0.25-0.40 cycles/px (worst 0.059 of the peak gain there, 0.068 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x2.06 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 20108; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.800/0.816/0.900); highlight guard covers 5.49% of the frame (around the 0.1654% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 6.9 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.768 from=stack-1795371396674-6430 from_focus=16120 focus=20108 fitted=0.900 tiles=37 planned=200 hot=163 glints=carried
+-- sha256
+7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2
+result 793d2f71aecbb77a79d2840215be40faf18c9447cec3b6227573b8a4afa67583
+exit 0
+
+==== bfly56-def
+capture: D:/StrehlCaptures/stack-1796590004308-2293 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/bfly56-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:44:19
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 60 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (19.7 s; 74.6 slot-seconds, 13.1 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 2143570 samples carried around the development; 0.2 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 1.330/1.037/0.917 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.58 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.685 cycles/px (fitted 0.900, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.91/0.90/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.76 (0.77) 0.36->0.54 (0.55) 0.19->0.32 (0.35); kernel radius 11 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.101 anywhere)
+                  G: cutoff 0.768 cycles/px (fitted 0.828, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.94/0.92/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.59->0.76 (0.77) 0.41->0.54 (0.55) 0.25->0.33 (0.35); kernel radius 15 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.145 anywhere)
+                  B: cutoff 0.884 cycles/px (fitted 0.628, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.59/0.59/0.59; system -> restored (target) MTF at 0.2/0.3/0.4 0.39->0.74 (0.77) 0.29->0.52 (0.55) 0.20->0.30 (0.35); kernel radius 32 delivers 0.888 of the designed gain in 0.25-0.40 cycles/px (worst 0.109 of the peak gain there, 0.114 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.58 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.68
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 22667; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.880 cycles/px; per channel 0.900/0.828/0.628); highlight guard covers 18.82% of the frame (around the 0.8395% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 4.7 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.768 from=stack-1795371396674-6430 from_focus=16120 focus=22667 fitted=0.880 tiles=63 planned=200 hot=137 glints=carried
+-- sha256
+4de9764d042dfa9a041960c5d3d4be25819db6962c656a2e91d82ca89a1c333e
+result 7360c12e73a2fa1b4416c6aaa49618aa412765d208799c697b2453a0e91890be
+exit 0
+
+==== bfly-def
+capture: D:/StrehlCaptures/stack-1796648455445-2293 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/bfly-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 02:59:30
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+reference tiles : 59 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (31.3 s; 119.0 slot-seconds, 32.2 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 2467482 samples carried around the development; 0.3 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 1.523/1.215/1.155 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.67 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.564 cycles/px (fitted 0.568, cube-root 0.552, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 0.97/0.96/0.95; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.70 (0.70) 0.29->0.44 (0.45) 0.13->0.22 (0.24); kernel radius 32 delivers 0.971 of the designed gain in 0.25-0.40 cycles/px (worst 0.026 of the peak gain there, 0.091 anywhere)
+                  G: cutoff 0.632 cycles/px (fitted 0.600, cube-root 0.582, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.96/0.96; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.70 (0.70) 0.35->0.45 (0.45) 0.18->0.23 (0.24); kernel radius 32 delivers 0.965 of the designed gain in 0.25-0.40 cycles/px (worst 0.034 of the peak gain there, 0.059 anywhere)
+                  B: cutoff 0.727 cycles/px (fitted 0.708, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.94/0.93/0.93; system -> restored (target) MTF at 0.2/0.3/0.4 0.58->0.69 (0.70) 0.39->0.44 (0.45) 0.24->0.24 (0.24); kernel radius 32 delivers 0.975 of the designed gain in 0.25-0.40 cycles/px (worst 0.024 of the peak gain there, 0.036 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.67 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.65
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.564/0.632/0.727: one aperture fitted to all three reference channels (relative residual 0.0003; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796648455445-2293\optical-cutoffs.json); highlight guard covers 23.05% of the frame (around the 1.1914% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 6.1 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.632 tiles=53 planned=200 hot=147 glints=carried
+-- sha256
+3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b
+result 6d3514c8eca7e44498cd1419394e6b8e4750a0a71d08f01025df38e5f4f4d807
+exit 0

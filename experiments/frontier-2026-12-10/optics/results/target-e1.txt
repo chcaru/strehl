@@ -1,0 +1,19 @@
+object fit: engine model alpha 1.83; true model alpha 1.19 (R1 measured 1.20 on the single groups)
+system MTF at 0.1/0.2/0.3: engine model 0.613 0.358 0.142; true 0.532 0.254 0.076
+measured S/N of the merged halves (green) at 0.11/0.19/0.27/0.31/0.35: 304.7 85.2 22.0 8.1 1.7
+check against the render log: designed rise x5.53 (log x5.57); engine-believed restored MTF at 0.2/0.3: 0.67 0.39 (log 0.67 0.39)
+design (scored on the true system)      MTF 0.1/0.2/0.3      noise x 0.30-0.50 / all   overshoot %  psf lobe %  LSF fwhm px
+unrestored                              0.532 0.254 0.076       1.00 /  1.00           0.00        0.13        2.96
+engine model, Gaussian 0.70 (today)     0.783 0.477 0.210       5.53 /  3.41           1.43        0.64        2.42
+engine model, Gaussian 0.50             0.822 0.576 0.322      17.36 /  6.97           1.73        1.93        2.16
+true model, Gaussian 0.70               0.902 0.672 0.384      11.49 /  6.85           0.89        4.58        2.11
+true model, perfect^1.00                0.670 0.374 0.117       0.54 /  1.48           0.00        0.23        2.69
+true model, perfect^0.85                0.711 0.433 0.159       1.10 /  2.01           0.00        1.48        2.55
+true model, perfect^0.72                0.749 0.491 0.208       2.11 /  2.72           0.00        2.66        2.42
+true model, perfect^0.60                0.786 0.551 0.267       3.88 /  3.72           0.00        3.88        2.30
+true model, perfect^0.50                0.817 0.607 0.328       6.50 /  4.96           0.00        4.76        2.19
+--- g chosen so that the noise rise in 0.30-0.50 meets a budget (true model)
+  budget 1.0: g 0.87  MTF 0.706 0.424 0.153  noise x 1.00 / 1.92  overshoot 0.00 %  lobe 1.30 %  fwhm 2.57
+  budget 1.7: g 0.77  MTF 0.734 0.467 0.188  noise x 1.64 / 2.41  overshoot 0.00 %  lobe 2.14 %  fwhm 2.47
+  budget 3.3: g 0.64  MTF 0.773 0.530 0.246  noise x 3.16 / 3.34  overshoot 0.00 %  lobe 3.49 %  fwhm 2.34
+  budget 5.6: g 0.53  MTF 0.808 0.590 0.309  noise x 5.57 / 4.54  overshoot 0.00 %  lobe 4.51 %  fwhm 2.22

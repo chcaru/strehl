@@ -79,12 +79,25 @@ def repeat(tag, pos, f, iso, n, times, shots=4, lamp=True, what=None):
                          what or ('%d rounds of %s s at one position, %d-shot' % (n, times, shots)), lamp=lamp)
 
 
+CHUNK = 40   # planes a run: the host refuses a run whose worst-case size (about 169 MB a frame) exceeds D:'s free space
+
+
 def dense(tag, start, end, step, f, iso, t):
+    """One through-focus stack, captured as consecutive runs of at most CHUNK planes (one capture folder
+    each, the same tag; rows carry chunk i of n and the whole stack's positions), each moved to C: as it ends."""
     code = code_for(t)
     sgn = 1 if end >= start else -1
     positions = list(range(start, end + sgn, sgn * abs(step)))
-    return run_positions(tag, positions, f, iso, [code] * len(positions), 4,
-                         'four-shot through-focus stack, step %d, no ladder' % step, step=step)
+    n = -(-len(positions) // CHUNK)
+    per = -(-len(positions) // n)
+    rows = []
+    for i in range(n):
+        part = positions[i * per:(i + 1) * per]
+        rows.append(run_positions(tag, part, f, iso, [code] * len(part), 4,
+                                  'four-shot through-focus stack, step %d, no ladder; chunk %d of %d of one stack %d..%d'
+                                  % (step, i + 1, n, start, end), step=step, chunk=i + 1, chunks=n, stack=[start, end, step]))
+        move(tag)
+    return rows
 
 
 def move(tag):

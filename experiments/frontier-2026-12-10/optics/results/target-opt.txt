@@ -1,0 +1,48 @@
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\equality_constrained_sqp.py:217: UserWarning: Singular Jacobian matrix. Using SVD decomposition to perform the factorizations.
+  Z, LS, Y = projections(A, factorization_method)
+delivered response (scored on the true system)  MTF 0.1/0.2/0.3      noise x 0.30-0.50 / all   overshoot %  psf lobe %  LSF fwhm px
+today (engine model, Gaussian 0.70)           0.783 0.477 0.210       5.53 /  3.41           1.43        0.64        2.42   acutance 0.514
+true model, g 0.72                            0.749 0.491 0.208       2.11 /  2.72           0.00        2.66        2.42   acutance 0.497
+today's acutance, ring <= 0.20 %              0.803 0.501 0.183       2.91 /  2.82           1.65        0.20        2.54
+today's acutance, ring <= 0.64 %              0.987 0.458 0.110       0.67 /  2.25           3.39        0.64        2.68
+today's acutance, ring <= 1.50 %              1.000 0.454 0.088       0.33 /  2.15           4.98        1.50        2.76
+today's acutance, ring <= 3.00 %              1.000 0.419 0.073       0.19 /  2.13           5.88        2.69        2.81
+0.9 x today's acutance, ring <= 0.64 %        0.952 0.382 0.063       0.17 /  1.66           3.34        0.64        2.90
+1.1 x today's acutance, ring <= 0.64 %        1.000 0.555 0.136       4.19 /  3.63           2.99        0.64        2.46
+Traceback (most recent call last):
+  File "C:\dev\blog\death-of-software\projects\strehl\experiments\frontier-2026-12-10\optics\target_opt.py", line 125, in <module>
+    main()
+  File "C:\dev\blog\death-of-software\projects\strehl\experiments\frontier-2026-12-10\optics\target_opt.py", line 117, in main
+    r = solve(A0 * mult, 0.0064)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev\blog\death-of-software\projects\strehl\experiments\frontier-2026-12-10\optics\target_opt.py", line 83, in solve
+    r = optimize.minimize(lambda d: qs * (d @ Qm @ d), d0, jac=lambda d: 2 * qs * (Qm @ d), hess=lambda d: 2 * qs * Qm,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_minimize.py", line 799, in minimize
+    res = _minimize_trustregion_constr(fun, x0, args, jac, hess, hessp,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\minimize_trustregion_constr.py", line 546, in _minimize_trustregion_constr
+    _, result = tr_interior_point(
+                ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\tr_interior_point.py", line 336, in tr_interior_point
+    z, state = equality_constrained_sqp(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\equality_constrained_sqp.py", line 214, in equality_constrained_sqp
+    c, A = grad_and_jac(x)
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\tr_interior_point.py", line 150, in gradient_and_jacobian
+    self._compute_jacobian(J_eq, J_ineq, s))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\optimize\_trustregion_constr\tr_interior_point.py", line 176, in _compute_jacobian
+    return np.block([[J_eq, zeros],
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\shape_base.py", line 947, in block
+    return _block_concatenate(arrays, list_ndim, result_ndim)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\shape_base.py", line 989, in _block_concatenate
+    result = _block(arrays, list_ndim, result_ndim)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\shape_base.py", line 760, in _block
+    return _concatenate(arrs, axis=-(max_depth - depth))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.12 MiB for an array with shape (364, 404) and data type float64
