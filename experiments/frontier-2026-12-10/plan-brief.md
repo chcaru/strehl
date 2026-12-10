@@ -96,3 +96,41 @@ the engine, switches and arms, controls and acceptance thresholds, cost, risks, 
 
 Each item: Mechanism / Evidence (labelled, with the record's section) / Specification (data flow, where in
 the engine by file, switches and arms) / Acceptance (controls first, thresholds) / Cost / Risks / Falsified by.
+
+## Drafting rules for the deliverable (parts are drafted in `C:\strehl-scratch\frontier\plan\`, assembled by the root)
+
+**Numbering.** The lanes' own labels collide (census R1-R4, rendering R1-R8, optics O1-O7, resample S1-S9,
+colour-focus CF1-CF5, veil V-1/V-2). The deliverable renumbers by stage and names the lane's label once:
+
+| Stage | Items | From |
+| --- | --- | --- |
+| 2 Capture | C1 exposure by capture time, C2 step, C3 stillness probe, C4 aperture, C5 lamp, C6 storage admission, C7 cadence, C8 light | exposure.md, rig.md, optics O4, fusion |
+| 3 Before the fold | P1 per-plane level, P2 photosite hits and noisy sites, P3 the gather | photometric.md, census R2, veil V-2, resample S1-S9 |
+| 4 The fold | F1 the depth product, F2 matched-filter fusion, F3 red and blue at their own focus, F4 the front layer at depth edges, F5 the veil behind a defocused foreground | fusion.md, colour-focus CF1-CF4, census D1-D2 |
+| 5 Restoration | R1 cutoff from the lens state, R2 the lens's measured transfer, R3 target and budget, R4 field map, R5 gauges | optics O1-O3, O5-O7 |
+| 6 Finish | D1 black holes (bug), D2 body placement and the roll-off, D3 colour at constant hue, D4 relief, D5 reduced exports, D6 gain-map export, D7 noise map, D8 camera colour, D9 learned restoration (optional) | census R1, R3, R4; rendering R1-R8; learned.md |
+
+**Item template** (every item, in this order, bold run-in heads):
+
+    ### <ID>. <Title in plain words>
+    **What the owner will see.** One or two sentences, no jargon.
+    **Mechanism.** Why the loss exists, with the formula if there is one.
+    **Evidence.** The numbers, each labelled MEASURED / VERIFIED / DERIVED / ARGUED / UNVERIFIED, with the
+    record and section, the subject(s), and the control that was run. What was NOT measured.
+    **Specification.** Numbered steps a later agent can build from: data flow, where in the engine (crate,
+    file, function as the lane found them), constants and formulae in full, device fold and CPU fold,
+    switches with their values and defaults, the arms to run.
+    **Acceptance.** Controls first (the input that makes the measure fail), then thresholds, subjects,
+    GPU and CPU fold, rule 51 timings where it would ship.
+    **Cost.** Passes, memory, time, as measured or as estimated (say which).
+    **Risks.** What can go wrong in the picture, and the guard.
+    **Falsified by.** The result that stops the item.
+    **Depends on / interacts with.** Other items by ID.
+
+**Rules.** Carry a lane's specification over in full (constants, tap values, thresholds); do not compress
+it to a summary. Do not upgrade a label: a prototype on crops is not an engine result. Where two lanes
+disagree, or a lane's premise was refuted by another (the veil; the halves step; the 4.0-4.7 s overhead,
+now 3.1 s a group), say so in the item and follow the refutation. Nothing in the document is implemented;
+every new behaviour is specified behind a default-off switch with off byte-identical to today. Plain
+words, short sentences, no em dashes, no "we". Links are relative to `docs/proposals/`
+(`../../experiments/frontier-2026-12-10/<lane>.md`). One final newline.

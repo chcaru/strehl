@@ -39,26 +39,31 @@ torch.backends.cuda.matmul.allow_tf32 = False
 SZ = 256
 
 
-def estimator(spec, A, Bh):
-    """-> f(x, s) on (3, h, w) tensors."""
+def estimator(spec, A, Bh, k, r):
+    """-> f(x, kk) on a (3, h, w) region and the block scale kk of that region."""
     if spec == 'dct':
-        ao, bo = D.opp(A), D.opp(Bh)
-        so = lib.noise_map(ao, bo)
         Bs = D.basis(16)
         tr, _ = lib.blocks(A.shape[1:])
         rng = np.random.default_rng(5)
-        q = D.coef_var(ao, bo, so, Bs, 2, [tr[i] for i in rng.choice(len(tr), 6, replace=False)])
+        o2 = D.OPP.to(A.device) ** 2
+        s = lib.sd_from(A, k, r)
+        so = torch.sqrt(torch.einsum('oc,chw->ohw', o2, s * s))
+        del s
+        q = D.coef_var(D.opp(A), D.opp(Bh), so, Bs, 2, [tr[i] for i in rng.choice(len(tr), 6, replace=False)])
+        del so
         t1, t2 = estimator.dct_t
 
-        def f(x, s):
-            # s is the RGB noise sd; the opponent sd follows from it for independent channel noise
-            so_ = torch.sqrt(torch.einsum('oc,chw->ohw', D.OPP.to(x.device) ** 2, s * s))
+        def f(x, kk):
+            s = lib.sd_from(x, kk, r)
+            # the opponent sd follows from the RGB sd for independent channel noise
+            so_ = torch.sqrt(torch.einsum('oc,chw->ohw', o2, s * s))
             return D.unopp(D.run(D.opp(x), so_, q, Bs, 2, t1, t2))
         return f
     model, _ = lib.load_model(spec)
 
-    def f(x, s):
-        return lib.apply_net(model, x, s, tile=2048, pad=0, half=False)
+    def f(x, kk):
+        st = lib.smooth_sd(x, kk, r)
+        return lib.apply_net(model, x, st, lib.rho_of(x, kk, r, st), tile=2048, pad=0)
     return f
 
 
@@ -131,8 +136,9 @@ def main():
     res = {'model': a.model, 'a': a.a, 'b': a.b}
     with torch.no_grad():
         A, Bh = lib.to_t(lib.load(a.a)), lib.to_t(lib.load(a.b))
-        s = lib.noise_map(A, Bh)
-        f = estimator(a.model, A, Bh)
+        k, r = lib.noise_model(A, Bh)
+        s = lib.sd_from(A, k, r)
+        f = estimator(a.model, A, Bh, k, r)
         tiles = lib.test_tiles(A.shape[1:])
         level = np.array([float(lum(A[:, y:y + SZ, x:x + SZ]).mean()) for y, x in tiles])
         st = lib.strata(level)
@@ -148,7 +154,7 @@ def main():
 
         # H0
         sg = s[:, :512, :512]
-        z0 = f(torch.zeros_like(sg), sg)
+        z0 = f(torch.zeros_like(sg), k[:, :512, :512])
         res['H0_zero_input_rms_over_s'] = float((z0 / sg).pow(2).mean().sqrt())
         print('H0 zero input: rms output / noise sd = %.2e' % res['H0_zero_input_rms_over_s'])
 
@@ -158,7 +164,7 @@ def main():
         for i in st['ground']:
             y, x = tiles[i]
             sl, off = region(y, x)
-            z = inner(lum(f(A[sl], s[sl])), off)
+            z = inner(lum(f(A[sl], k[sl])), off)
             xi, yi = lum(A[:, y:y + SZ, x:x + SZ]), lum(Bh[:, y:y + SZ, x:x + SZ])
             pin += band_power(xi)
             pout += band_power(z)
@@ -191,8 +197,9 @@ def main():
             d = d - d.mean((1, 2), keepdim=True)
             n = d / d.std((1, 2), keepdim=True) * ssel[:, None, None]
             field = colour[:, None, None] + n
-            sm = ssel[:, None, None].expand_as(field).contiguous()
-            z = f(field, sm)
+            # the block scale that gives the planted sd at the field's level
+            ksel = (ssel ** 2 / ((colour * torch.tensor(lib.LUMA, device=A.device)).sum() + r))[:, None, None].expand_as(field).contiguous()
+            z = f(field, ksel)
             r_in += band_power(inner(lum(field), off))
             r_out += band_power(inner(lum(z), off))
             if keep is None:
@@ -227,10 +234,10 @@ def main():
                         # the plant keeps the tile's own colour: every channel moves by the same relative amount
                         colr = inner(xa, off).mean((1, 2))
                         colr = colr / (colr * torch.tensor(lib.LUMA, device=A.device)).sum().clamp_min(1e-12)
-                        z0 = f(xa, sa)
+                        z0 = f(xa, k[sl])
                         xp = xa.clone()
                         xp[:, off[0]:off[0] + SZ, off[1]:off[1] + SZ] += amp * colr[:, None, None] * Pt[None]
-                        z1 = f(xp, sa)
+                        z1 = f(xp, k[sl])                         # the map follows the planted input, as in use
                         dz = inner(lum(z1 - z0), off)
                         g = float((dz * Pt).sum() / (amp * (Pt * Pt).sum()))
                         u = float(((dz - g * amp * Pt) ** 2).sum() / ((amp * Pt) ** 2).sum())

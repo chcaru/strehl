@@ -55,6 +55,8 @@ separable from the through-focus trend with frames alone and is left in the tren
 | butterfly f/8, 1 s (12-07) | 99, 11.5 s | 0.26 % | 1.7 % | 1.04 % | 0.29 % | +0.38 | 6.1 % / 1.0 % | 0.25 % / 0.85 % |
 | M1 PLA and razor f/8, 0.5 s (12-09 night) | 31, 9.4 s | 0.74 % | 3.1 % | 1.48 % | 0.47 % | +0.78 | 22.6 % / 12.9 % | 0.20 % / 0.52 % |
 | overexposed PLA f/8, 1.6 s ISO 800 (12-09 afternoon; blocks up to 2 % clipped allowed) | 16, 20 s | 0.46 % | 1.9 % | 1.52 % | 0.62 % | +0.13 | - | 0.29 % / 0.93 % |
+| tonight: scarab head, dense f/8, 1 s (12-10, four chunks joined) | 121, 7.1 s | **1.34 %** | 9.8 % | 5.78 % | 1.39 % | +0.46 | 48.8 % / 27.3 % | 1.01 % / 4.20 % |
+| tonight: scarab head, dense f/5.6 wide open, 0.5 s (12-10, first chunk) | 33, 5.2 s | **1.28 %** | 6.1 % | 4.59 % | 1.43 % | +0.39 | 45.5 % / 30.3 % | 0.83 % / 2.98 % |
 
 E1 (ISO 3200, 0.4 s) clips most of its blocks; with clipped blocks allowed its wander reads 0.7-1.0 % rms
 (a lower bound, clipped samples do not move) and is not used further.
@@ -95,11 +97,18 @@ Same focus position and exposure, every exposure against the capture's median (f
 
 The lamp was first switched on at 01:37:08, off and on four times for the darks between 01:48:34 and
 01:50:24, and on since. Tonight's light wanders 1-2.6 % rms and 4-10 % peak to peak within a minute,
-five to eight times what the December 2-7 stacks show, and it does not settle between 10 and 45 minutes
-after switch-on; the house heater is not the cause (off at 02:30:10, the next four series are no
-quieter). It is slow against one exposure (lag-1 0.6-0.9 at a 1.5-4 s cadence, dips of 4-5 % lasting 5 s
-in the 120 s series), so a plane is typically 1-3 % from the next. What changed since December 7 (lamp
-setting, lamp, supply) is UNVERIFIED.
+five to eight times what the December 2-7 stacks show. It is slow against one exposure (lag-1 0.6-0.9 at
+a 1.5-4 s cadence, dips of 4-5 % lasting 5 s in the 120 s series), so a plane is typically 1-3 % from
+the next: the dense f/8 stack of 02:55-03:10 (table above) has 1.34 % rms between planes, 27 % of its
+planes more than 1 % off their neighbours' trend and one step of 5.8 %.
+
+- **It does not settle.** 0.6-1.2 % rms at 9-11 minutes after first switch-on, 0.6-2.6 % at 11-15
+  minutes after the last, 1.9 % at 26, 0.7-1.7 % at 40-44, 1.3 % at 65-80 (the dense stacks).
+- **Not the house heater** (off at 02:30:10; the four series that follow are no quieter).
+- **Not the lens aperture.** The f/5.6 dense chunk (the lens wide open with the converter, no iris to
+  re-stop) wanders 1.28 % rms with steps to 4.6 %, as the f/8 stack does, and with the same colour
+  signature. MEASURED.
+- What changed since December 7 (lamp setting, lamp, supply) is UNVERIFIED.
 
 ## 3. Short rungs: the electronic readout against the lamp's ripple (MEASURED, `photometric/rows.py` and the spectrum run in this section)
 
@@ -120,23 +129,36 @@ frame. Averaged spectrum of that ratio over all groups of a tier (198 bins a fra
 
 (The 1/200 s and 1/30 s tiers of three stacks sit under 8 DN a row bin and were not read.)
 
+Tonight's exposure bracket (the veil lane's request: one focus position, four-shot groups, two of each,
+ISO 100, f/8; `photometric/ripple.py`) gives the same line on one scene:
+
+| nominal shutter | if times are powers of two: periods of 120 Hz, sinc | line at 12.0-12.1 cycles | band median |
+| --- | --- | --- | --- |
+| 1/60 s | 1/64 s: 1.875, 0.065 | 0.26 % | 0.06 % |
+| 1/15 s | 1/16 s: 7.5, 0.042 | 0.19 % | 0.02 % |
+| 1/4 s | 30, 0 | 0.005 % (none) | 0.005 % |
+| 1 s, 4 s | 120, 480, 0 | 0.002 % (none) | 0.001-0.003 % |
+
+(1/250 s was too dark to read by row; 15 s reads 0.02 % with clipped rows.)
+
 - The lamp carries a mains ripple: a line at 12.0-12.1 cycles per frame height appears only where the
-  exposure is not a whole number of ripple periods. Its size follows the exposure's averaging
-  (sinc of the period count: 0.156 at 1/100 s, 0.30 at 1/160 s), which puts the ripple's depth at about
-  **1.5-2.3 % of the light** (line / (sqrt 2 x sinc), two members at independent phase). DERIVED from
-  the two short tiers; the faint 0.03 % line tonight at 1/10 s and 0.4 s is what 11.9 and 47.6 periods
-  leave if the camera's nominal times are powers of two (ARGUED).
+  exposure is not a whole number of ripple periods, and its size follows the exposure's averaging (the
+  sinc of the period count). A line at 1/60 and 1/15 s, which would be whole periods if the camera's
+  times were the nominal ones, says they are **powers of two** (1/64 s, 1/16 s). With that, every tier
+  gives the same ripple depth (line / (sqrt 2 x sinc), two members at independent phase):
+  **1.5-2.3 % of the light on the December stacks, 2.8-3.2 % tonight.** DERIVED. A 100 Hz ripple (50 Hz
+  mains) would vanish at 1/100 s, where the butterfly shows the line, so the ripple is 120 Hz.
 - **The electronic shutter reads the frame in about 101 ms** (12.1 cycles of a 120 Hz ripple over 6336
-  rows; 16 microseconds a row). DERIVED; it assumes the ripple is twice a 60 Hz supply. Survey 2 left
-  the readout time unmeasured.
-- For the ladder: a rung at 1/8 s or longer is flat to 0.05 %; 1/15 to 1/60 s leave at most 0.15 %;
-  1/100, 1/160, 1/200 and 1/250 s print 0.2-1.5 % of row banding (12 bands down the frame), a different
-  phase in each member, so an assembled short group carries it as a colour pattern between members.
-  It lands only where the rung is used (clipped glints) and inside the hand-over gate's +-3 % it is at
-  most a third of the margin. **No photometric row term is needed for the picture**; the free fix is at
-  capture: prefer rung shutters that are whole ripple periods (1/60, 1/30, 1/15, 1/8 s and slower) and
-  go below 1/125 s only when a glint needs it. `STREHL_HIGHLIGHT_ROW_TERM` (A23/A24) is a displacement
-  term and stays off; it does nothing for this.
+  rows; 16 microseconds a row). DERIVED. Survey 2 left the readout time unmeasured.
+- For the ladder: rungs at 1/8, 1/4, 1/2, 1 s and longer are whole ripple periods and flat; 1/15, 1/30,
+  1/60 and 1/125 s leave 0.04-0.07 of the ripple (0.1-0.3 % of row banding, 12 bands down the frame);
+  1/100 s 0.15, 1/160 s 0.31, 1/200 s 0.52, 1/250 s 0.68 of it (0.4-2 %). Each member has its own phase,
+  so an assembled short group carries it as a colour pattern between members. It lands only where the
+  rung is used (clipped glints), and against the hand-over gate's +-3 % it is at most two thirds of the
+  margin at 1/250 s and a tenth at 1/60 s. **No photometric row term is needed for the picture**; the free
+  fix is at capture: prefer 1/8 s and longer for rungs, then the whole stops down to 1/125 s, and the
+  third-stop times between and below only when a glint needs them. `STREHL_HIGHLIGHT_ROW_TERM` (A23/A24)
+  is a displacement term and stays off; it does nothing for this.
 - How this reading can be fooled: at 0.2-0.5 % the corpus stacks' whole-profile rms is scene, not
   ripple (members are a photosite apart and sway 0.1 px, and a row bin that holds a bright edge moves by
   that much: the 1 s base reads the same 0.19 % as the 1/10 s tier). Only the narrow line at 12 cycles is
@@ -182,3 +204,60 @@ frame. Averaged spectrum of that ratio over all groups of a tier (198 bins a fra
 - **Sentinel groups** (host capability `sentinels`, off) revisit one focus position during a stack: they
   would measure the slow part of the lamp's drift directly, which the frames of a stack cannot separate
   from the through-focus trend (section 2).
+
+## 6. What a plane's level does to the master (MEASURED on the engine)
+
+**The clean experiment.** A scratch build of 3fa3a84c3 with one diagnostic switch
+([photometric/group-gain-diagnostic.patch](photometric/group-gain-diagnostic.patch), 82 lines, not for
+main, no branch: the lane does not commit; built from `git archive HEAD` in
+`C:\strehl-scratch\frontier\photometric\eng`): `STREHL_AUDIT_GROUP_GAIN=<file>` divides every sample of a
+named plane's assembled group by a factor, at the two places the members' inverse gains are applied (CPU
+`measured_rows`, device `RawGroup::inv`; the highlight companion's group with it). Renders through
+`photometric/render.py` (the protocol's driver and environment, GPU fold, render.lock held), butterfly f/8
+(`stack-1796648455445-2293`, 99 planes).
+
+- **Unset, the diagnostic build renders the stock bytes** (VERIFIED): master sha256 `3b5c42fe67c6...8a2b`,
+  the census lane's and the hand-over round's hash for this stack.
+- **Delta plant** (`mkgains.py delta`: planes 20, 35, 50, 65, 80 multiplied by 1.05; five of 99). The ratio
+  of the planted master to the default one, green on 16 px cells, against each cell's depth
+  (`photometric/kernel2.py`, `footprint.py`; depth from the default render's depth map):
+
+| cells | a plane's own depth carries | local kernel: peak, width (FWHM), integral | share of every plane everywhere |
+| --- | --- | --- | --- |
+| all lit cells with a depth peak (138,941) | **7.7 %** of the plane's level | 0.065, 3.0 planes, 0.23 | 0.0119 a plane (a plain mean of 99: 0.0101) |
+| smoothest third (by texture inside the cell) | 3.5 % | 0.024, broad, 0.07 | 0.0114 |
+| most textured third | 15.0 % | 0.140, 3.0 planes, 0.50 | 0.0105 |
+
+  Reading: **the picture's local level is mostly an average over many planes, not its in-focus plane's
+  level.** A 5 % brighter plane raises the cells it is in focus on by 0.4 % (0.2 % on smooth cells, 0.75 %
+  on textured ones) and every other cell by 0.06 %. Fine detail follows the plane more closely: at the
+  planted depth band power rises x1.045 (1-2 px), x1.037 (2-6 px), x1.031 (6-20 px), back to 1.00 by 3.5
+  planes away, that is +2.2 % of amplitude where the plane alone would give +5 %. The election barely
+  moves: the depth map shifts by at most 0.05 plane toward the brighter plane (0.16 plane rms over the
+  frame, noise included).
+- Over the whole planted master: ratio - 1 has a median of +0.34 %, 99 % of lit cells under +1.7 %, 3.0 %
+  of cells more than 1 % from the median and 0.21 % more than 2 % (largest +10.9 %, -5.9 %: single cells
+  at silhouettes and glints, where coarse bands do select). In the developed photograph (the engine's
+  sRGB result, green, 8-bit codes per cell): difference 0.11 codes rms, 99 % of cells within +-0.35,
+  largest 2.3.
+- Native crops (400 px, one display transform; default, planted, 20 x the ratio):
+  `C:\strehl-scratch\frontier\shared\photometric\bfly-delta-x3280-y1680-default-delta-ratio20.png` and
+  `...-x3840-y3120-...`, each with 45-47 % of its cells at planted plane 35: the two masters cannot be
+  told apart by eye; the amplified ratio shows the scales' own detail a few percent stronger and no band.
+
+So the hypothesis (each region carries its plane's lamp level, steps of a few percent along depth) is
+**refuted for the present fold**: the weights of its coarse bands and of the base are broad along the
+plane axis (they select on evidence that changes slowly with focus; the engine's log still reports them
+as selecting, mean selection 1.000 in the coarsest bands, and the ensemble gate averaged only 9.4 / 7.4 /
+2.6 % of the three finest bands' coefficients), so only about a quarter of a plane's level stays within
+three planes of its depth. The footprint is smooth at the coarse bands' scale; it cannot draw the thin arcs the audit
+called fold seams (merge.md item 4), which therefore need another cause.
+
+DERIVED from the kernel, for white wander of rms s: a tone footprint of about 0.10 s over the frame
+(0.04 s on smooth cells, 0.22 s on textured ones). December 2-7 stacks (0.3 %): 0.03 %. Tonight's stack
+(1.34 % rms, steps to 5.8 %): 0.13 % rms, 0.45 % at the worst plane's depth: a quarter of an 8-bit code
+at mid tones. The non-invasive test (`photometric/contour.py`: does an unmodified master's brightness
+follow the measured series along depth, against 300 shuffled series) has no power at this size: on the
+default butterfly master the placebo spread of the fitted transfer is +-2.2 to +-43 for assumed mixing
+widths of 1 to 8 planes, against an expected value under 1. The scene's own contrast hides it, which is
+the same statement as "not visible".

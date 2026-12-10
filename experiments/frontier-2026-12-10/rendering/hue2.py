@@ -37,7 +37,7 @@ for name, patches in PATCHES.items():
                   'Lc': pipe.finish_lum(p, 0.5, LIM_TOP, lim, C, style_on='channel'),
                   'Ll': pipe.finish_lum(p, 0.5, LIM_TOP, lim, C, style_on='luma'),
                   'Lr': pipe.finish_lum(p, 0.5, LIM_TOP, lim, C, style_on='ratio'),
-                  'Ok': pipe.finish_ok(p, 0.5, LIM_TOP, C)}
+                  'Ok': pipe.finish_ok(p, 0.5, LIM_TOP, C, limit=lim)}
         label = '%s %4.0f [%5.2f %5.2f %5.2f]' % (name[:4], h0, c[0], c[1], c[2])
         for tag, d in chains.items():
             lin = rl.srgb_decode(np.clip(d, 0, 1)).astype(np.float64)
@@ -57,4 +57,8 @@ for name, patches in PATCHES.items():
 print('worst hue drift over the 13 colours, median / max: ' + '; '.join('%s %.1f / %.1f' % (k, np.median(v), np.max(v)) for k, v in worst.items()))
 res = pathlib.Path(__file__).resolve().parent / 'results'
 res.mkdir(exist_ok=True)
-(res / 'hue2.json').write_text(json.dumps({'ev': ev.tolist(), 'colours': out}))
+sel4 = [int(np.argmin(np.abs(ev - e))) for e in (-4, -2, 0, 2)]
+slim = {name: {tag: {'worst_hue_drift': round(v['worst_hue_drift'], 2), 'hue_drift': [round(v['hue_drift'][i], 2) for i in sel4],
+                     'chroma': [round(v['chroma'][i], 4) for i in sel4], 'sat': [round(v['sat'][i], 3) for i in sel4]} for tag, v in chains.items()}
+        for name, chains in out.items()}
+(res / 'hue2.json').write_text(json.dumps({'ev_reported': [-4, -2, 0, 2], 'colours': slim}, indent=1))

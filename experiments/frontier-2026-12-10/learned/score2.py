@@ -76,6 +76,7 @@ def main():
     ap.add_argument('--mx')
     ap.add_argument('--my')
     ap.add_argument('--block', type=int)
+    ap.add_argument('--train', action='store_true', help='read the TRAIN blocks instead (for fitting, never for a score)')
     a = ap.parse_args()
     if a.block:
         lib.BLOCK = a.block
@@ -106,7 +107,9 @@ def main():
             k, v = e.split('=', 1)
             ests[k] = np.load(v, mmap_mode='r') if v.endswith('.npy') else lib.load(v)
         clean = np.load(a.clean, mmap_mode='r') if a.clean else None
-        _, te = lib.blocks(X.shape[1:])
+        tr_, te = lib.blocks(X.shape[1:])
+        if a.train:
+            te = tr_
         inner = torch.zeros(n, n, dtype=torch.bool, device=dev)
         inner[BORDER:n - BORDER, BORDER:n - BORDER] = True
         # strata thresholds from all test blocks

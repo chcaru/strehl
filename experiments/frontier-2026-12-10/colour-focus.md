@@ -21,11 +21,12 @@ below.
 
 - **The offset is a property of the focus distance, and it is large only near the lens's closest
   focus.** MEASURED, red against green: +51 units at 62,700 (f/8), +47 at 61,700 (f/5.6),
-  PENDING-DENSE at 56,500, +6..7 at 22,600 (f/8 and f/5.6 alike), +4 at 20,200. Blue: +13.5,
-  +12..15, PENDING-DENSE, +8..10, +6..8. Positive means the colour is sharp at larger lens units.
+  +33..+37 at 56,500 (f/8; +34..+37 at f/5.6), +6..7 at 22,600 (f/8 and f/5.6 alike), +4 at 20,200. Blue: +13.5,
+  +12..15, +6..+9 (f/8; +4..+9 at f/5.6), +8..10, +6..8. Positive means the colour is sharp at larger lens units.
 - **Cost of the green election, at the frames:** at closest focus red keeps 0.77 of its B1 power and
   0.65 of B2 at f/8 (amplitude 0.88 and 0.81), 0.76 / 0.61 / 0.69 of B1 / B2 / B3 at f/5.6; blue keeps
-  0.96-0.98 (0.82 of B3 at f/5.6). At 20,000-23,000 red keeps
+  0.96-0.98 (0.82 of B3 at f/5.6). The engine's fold-only master of M1 pays exactly that: red at 0.75 / 0.68
+  of green's delivery in B1 / B2 (MEASURED, `master_rgb.py`). At 20,000-23,000 red keeps
   0.95-0.99 and blue 0.91-0.97. The hypothesis's 8 % paired an offset measured at closest focus with
   band widths measured at 22,000; at closest focus the bands are twice as wide in lens units (and at
   f/8 there red has no B3 signal at all: diffraction).
@@ -36,7 +37,12 @@ below.
   and the false colour around fine detail on the neutral targets falls by 6-31 %. Electing red on its own energy reads higher
   still but at 1.8-2.7 times the B3 noise power, and part of its reading is the selector's own bias.
 - At 20,000-23,000 there is nothing to return (x 0.98-1.00 on the butterfly wing).
-- Specification below: CF1 the election (a ring of green weight maps in the device fold), CF2 the
+- **A lens offset applied blindly is not safe.** On one of two crops of tonight's green scarab head the fixed
+  shift lost 12-16 % of red amplitude (it gained 9-10 % on the other). Blending the shared and the shifted
+  fold per cell on the colour's own pooled evidence kept 60-100 % of the gain where there is one (by how sharply it chooses) and lost
+  nothing on the scarab. That is the form specified.
+- Specification below: CF1 the election (a ring of green weight maps in the device fold, two candidates for
+  red), CF2 the
   offset record, CF3 the stages that must follow the election, CF4 capture, CF5 two side findings.
 
 ## Method
@@ -104,8 +110,8 @@ closest focus.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1, PLA print and razor (`stack-1796815577662-6379`) | 8 | 62,706 | 13 | +51.1 / +52.0 | +13.5 / +13.5 | 148 / 109 / 141 | 0.77 / 0.65 | 0.98 / 0.96 |
 | coin cell, capture 3 (`stack-1794689780304-11226`, every second plane) | 5.6 | 61,742 | 8 | +46.9 / +46.6 | +14.7 / +12.4 | 144 / 107 / 83 | 0.76 / 0.61 | 0.97 / 0.96 |
-| dense, green scarab head (tonight) | 8 | PENDING-DENSE | 6 | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE |
-| dense, green scarab head (tonight) | 5.6 | PENDING-DENSE | 6 | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE | PENDING-DENSE |
+| dense, green scarab head (tonight, four chunks, every third plane) | 8 | 56,582 | 6 | +37.4 / +32.6 | +8.6 / +5.7 | 187 / 149 / 165 (tiles; slope-broadened) | 0.87 / 0.88 (overstated, see below) | 1.00 / 0.99 |
+| dense, green scarab head (tonight, four chunks, every third plane) | 5.6 | 56,601 | 6 | +37.2 / +33.6 | +8.5 / +4.5 | 181 / 142 / 141 (tiles; slope-broadened) | 0.87 / 0.90 (overstated, see below) | 0.99 / 0.99 |
 | butterfly (`stack-1796648455445-2293`) | 8 | 22,572 | 8 | +6.9 / +7.3 | +8.1 / +7.2 | 82 / 52 / 45 | 0.98 / 0.95 | 0.97 / 0.95 |
 | the same butterfly (`stack-1796590004308-2293`) | 5.6 | 22,580 | 8 | +6.3 / +7.4 | +9.8 / +8.2 | 79 / 61 / 50 | 0.98 / 0.96 | 0.95 / 0.95 |
 | green scarab (`stack-1796268703331-23913`, every second plane) | 5.6 | 20,163 | 7 | +3.7 / +4.3 | +8.5 / +6.2 | 65 / 50 / 39 | 0.99 / 0.97 | 0.95 / 0.95 |
@@ -118,14 +124,18 @@ tiles fit and they scatter from +10 to +113 units; blue B3 +20 (0.92). So the wo
 today's stacks is 0.61 of B2 power at f/5.6 and closest focus, and where red has B3 signal at all it
 keeps 0.69 of it, not 0.08.
 
-- **By aperture:** the same butterfly at f/8 and f/5.6 differs by less than 2 units in either colour.
+- **By aperture:** the same butterfly at f/8 and f/5.6 differs by less than 2 units in either colour. At 56,500 the dense stacks read red +37.4 / +32.6 units at f/8 and +37.2 / +33.6 at f/5.6 (standard errors 3.4 and 3.4 units in B1, 38 and 38 tiles), blue +8.6 / +5.7 and +8.5 / +4.5.
 - **By field position (M1):** red is uniform (B1 by radius 50.6 / 50.0 / 51.4 / 51.3 / 51.6 / 50.5
   from centre to corner; a fitted field's tilts are 4-7 units across the frame, which is the target's
   own slope leaking in at the 10 % level). Blue rises from 10.5 at the centre to 16.2 at the edge.
   On the coin cell at f/5.6 red reads 47.7 / 48.7 / 43.9 units by radius (thirds of the half-diagonal)
   and blue 11.7 / 13.5 / 20.4: the earlier report of red falling from 5.9 planes at the centre to 1.9
   at the corner (demosaiced single-shot planes, 64 px tiles) is not there in the four-shot run.
-- **By focus distance:** the table. In units of the B2 band width the red offset is 0.39-0.48 at
+- **By focus distance:** the table. Red: +4 at 20,200, +7 at 22,600, +33..+37 at 56,500, +47 at 61,700, +51 at
+  62,700 units: about 0.8 units per 1,000 units of focus position up to 56,500 and about 2.7 per 1,000 beyond.
+  The dense stacks' tile widths and kept figures are not comparable with the other rows: the cuticle slopes
+  about 1.3 units per px, so a 256 px tile spans 330 units and its curve is that much wider. On 128 px blocks
+  of the two crops green's widths are 135-152 / 103-126 units, with which red keeps about 0.84 / 0.80 at f/8. In units of the B2 band width the red offset is 0.39-0.48 at
   closest focus and 0.09-0.13 at 20,000-23,000.
 - The earlier figure (capture 3, +5.5 frames = 42-44 units) holds; it was taken at 61,050-61,898.
 
@@ -148,11 +158,36 @@ On M1 (`m/m1x`, the rerun with cross terms):
 - With s = 0.09: red's own band +57.1 / +54.7 units (B1 / B2), keeping 0.71 / 0.62 at green's focus;
   blue's +16.9 / +16.5, keeping 0.97 / 0.94. On a neutral subject the own band is 6 units further out
   than the channel: the split matters little there. It matters on a saturated subject, where a
-  channel can be mostly the other band's light (PENDING-DENSE: red on the green scarab's cuticle).
+  channel can be mostly the other band's light (tonight's green scarab: raw R/G 0.27 against a neutral 0.475. Its tiles' red energy still peaks +37 / +33
+  units from green's, own band +42 / +40 with s 0.09, like a neutral subject at that focus distance, so the
+  channel's energy there is not green-band light. But the energy peak did not predict where the fold should
+  take red on one of two crops; see "On the green scarab's head").
 
 ### In the engine's master
 
-PENDING-MASTER
+One master of M1 ran: fold only (`STREHL_OPTICAL_RESTORE=off STREHL_CARRY_RGB=raw`, `--demosaic`, full
+resolution, camera-native channels; engine 3fa3a84c3, device fold, 55 s; `render.py m1-foldraw`).
+`master_rgb.py` takes, per subject tile and band, the master's band power in contrast units over the frames'
+pair power at the colour's own focus (T2), and red's and blue's T2 over green's, which is what the green
+election costs them; `kept` is the same cost predicted from the frames:
+
+| Band | Tiles | T2 green | Red T2 / T2 green | Red kept (frames) | Blue T2 / T2 green | Blue kept (frames) |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | 645 | 0.995 | 0.745 (se 0.002, 510 tiles) | 0.765 | 0.961 (630 tiles) | 0.981 |
+| B2 | 648 | 0.912 | 0.676 (se 0.002, 519 tiles) | 0.646 | 0.949 (636 tiles) | 0.961 |
+| B3 | 641 | 0.786 | 0.54 (se 0.05, 139 tiles; noise, not read) | n/a | 0.782 (626 tiles) | 0.915 |
+
+MEASURED. **The engine's fold delivers red at 0.75 (B1) and 0.68 (B2) of what it delivers of green, measured
+against what the frames hold at each colour's own focus; the frames predicted 0.77 and 0.65.** Blue 0.96 and
+0.95 against 0.98 and 0.96. Noise bias: the master's auto power includes its own noise, which is negligible in
+B1 and B2 on this target and not in B3; red's B3 row is noise, and blue's B3 (0.78 against 0.92) was not chased.
+Fooled by a wrong tile correspondence (the master's lattice against the frames': the tile mean and the window
+make band power insensitive to a few px; the outer two rings of tiles are left out).
+
+The master with current defaults (restoration and the carried-colour smoothing on) waited on the shared
+render lock and did not run. Its red is green plus the 1 px-smoothed difference, so on a neutral subject
+its deficit above about 0.15 cy/px is covered by green's detail (the emulation's carried rows); UNVERIFIED
+on the engine.
 
 ### Lateral colour through focus
 
@@ -245,10 +280,14 @@ How to read it:
 - The component arm's score rises without bound as s is overstated (s 0.18: 1.37 / 1.65; 0.30: 1.58 /
   2.00): an overstated share adds green's sharp detail to red. On a neutral target that looks like
   detail; on a coloured one it is cross-talk. The false-colour minimum, not the amplitude, picks s.
-- Noise note: on the PLA crop the shifted arm's B3 "noise" reads 2.2 times shared while the signal
-  there is 0.5: red has no B3 signal at this aperture (signal over noise 0.7 in shared), and this
-  estimator books any difference between the two half folds as noise. In B1 and B2, where red has
-  signal, the weights are green's either way and independent of red's noise.
+- Noise. The share of one frame's noise variance left in a fused coefficient is `sum w^2 / (sum w)^2`,
+  and a shift of the same weights cannot raise it except at the stack's ends. Computed from the
+  weights on the lettering crop (full stack, finest two levels): shared 0.420 / 0.193, shifted 0.407 /
+  0.204, component 0.314 / 0.193 (its fractional offset spreads each weight over two planes), own
+  0.607 / 0.272 (DERIVED from the emulation's weights). The half-fold estimate agrees where red has B3
+  signal (coin, f/5.6: shifted 0.6-0.75 of shared) and misreads where it has none: on the M1 crops
+  red's B3 signal over noise is 0.2-0.7 and the estimator books any difference between the two half
+  folds as noise (1.3 on two crops, 2.2 on the PLA).
 
 Viewed (native crops, one display transform, `C:\strehl-scratch\frontier\shared\colour-focus\`):
 `m1-pla-arms-x3.png` (120 px at 3x, shared | shifted | placebo): the PLA's bright specks are
@@ -256,6 +295,44 @@ cyan-cored with a red haze in shared, neutral in shifted, more cyan and redder i
 `coin-dimple-arms-x2.png` (170 px at 2x, shared | component | placebo; f/5.6): the same on the coin's
 specks, and the red fringe along a bright scratch shrinks. `m1-letter-arms-x2.png`,
 `m1-edge-arms.png` (400 px): no visible harm on the blade's lettering or the bevel.
+
+
+### On the green scarab's head (tonight's dense f/8 stack)
+
+Two 512 px crops of the cuticle from the dense f/8 stack (61 planes 12 units apart, joined from the four
+chunks with `merge_chunks.py`; registration residual 0.27 px between adjacent planes, the worst of the
+night). By 128 px block the crops read red +30..37 units (B1 / B2), blue +6..10. A sixth arm was added:
+
+- **adaptive**: red and blue are a blend, per place, of the shared and the shifted fold, by which of the two
+  holds more detail energy over a cell (`alpha = E_shifted^p / (E_shared^p + E_shifted^p)`, Gaussian cell of
+  16 px, p = 4). The colour's own evidence, but one number per cell between two candidates, not one election
+  per coefficient.
+
+Red signal amplitude against shared, B1 / B2 (offsets 2.7 / 0.55 planes, own bands 3.2 / 0.95, s 0.09):
+
+| Crop | shifted | placebo | own | component0 | component | adaptive (mean alpha) |
+| --- | --- | --- | --- | --- | --- | --- |
+| scarab head, y 2560 | **0.88 / 0.84** | 0.95 / 0.91 | 1.06 / 1.08 | 1.03 / 1.12 | 0.92 / 1.00 | 1.00 / 0.99 (0.29) |
+| scarab head, y 3584 | 1.09 / 1.10 | 0.76 / 0.66 | 1.16 / 1.20 | 1.06 / 1.21 | 1.17 / 1.31 | 1.06 / 1.06 (0.63) |
+| M1 blade lettering | 1.15 / 1.23 | 0.70 / 0.56 | 1.24 / 1.37 | 1.12 / 1.18 | 1.30 / 1.42 | 1.11 / 1.17 (0.75) |
+| M1 PLA layers | 1.14 / 1.19 | 0.67 / 0.54 | 1.22 / 1.27 | 1.06 / 1.16 | 1.24 / 1.40 | 1.11 / 1.14 (0.74) |
+| coin dimples, f/5.6 | 1.14 / 1.25 | 0.70 / 0.52 | 1.30 / 1.41 | 1.00 / 1.01 | 1.19 / 1.35 | 1.10 / 1.18 (0.79) |
+
+MEASURED on the emulation. **On the upper scarab crop the fixed shift loses 12-16 % of red amplitude**, and the
+by-component shift loses against its own unshifted control, although the tiles' red energy peaks 33-37 units
+from green's. On the lower crop, 1,000 px away on the same head, the shift gains 9-10 % and the placebo loses
+24-34 %, like the neutral targets. The cause on the upper crop is not established. Candidates: its red detail
+is the red-brown furrows between the green cells (`dense-f8-head-arms.png`, 300 px, shared | shifted |
+adaptive), which may lie at another depth than the green cells whose weights they inherit; green-band light in
+the red channel of a green subject; the crop's 0.27 px registration; and the right third of that crop is out
+of the stack's range. What is established is narrower and enough for the design: **a lens offset applied
+blindly is not safe on this subject, and the colour's own evidence pooled over a cell chose correctly on all
+five crops**: it kept 60-75 % of the shift's gain where the shift gains and lost nothing where it loses (p = 4; all of the
+gain at p = 16, below).
+Cell and power (red B1 / B2 on M1 lettering, scarab upper, scarab lower): cell 16 px, power 16: 1.148 / 1.226, 1.022 / 1.022, 1.087 / 1.090; cell 32 px, power 8: 1.136 / 1.207, 1.011 / 1.004, 1.072 / 1.072.
+A sharper choice is better on all three crops: at p = 16 the blend keeps all of the shift's gain on the
+lettering and on the lower scarab crop (alpha 0.98 and 0.86) and reads 2 % above shared on the upper one
+(alpha 0.31). p = 16 with a 16 px cell is the value specified; neither was tuned further.
 
 ## What could not be settled
 
@@ -274,7 +351,14 @@ specks, and the red fringe along a bright scratch shrinks. `m1-letter-arms-x2.pn
 - **Red's B3 at closest focus and f/8:** below the estimator's reach (diffraction leaves 0.5 DN^2).
 - **Device details:** whether the device fold consumes frames strictly in index order; the ring's
   cost; the decimated ring for dense stacks. All UNVERIFIED until built.
-- PENDING-OPEN
+- **The engine's master with current defaults** (restoration, carried-colour smoothing): see "In the
+  engine's master"; the fold-only master is measured.
+- **Why the scarab's upper crop prefers the unshifted red.** One crop, poorly registered. The design does
+  not depend on the cause, but the acceptance on that subject does: it needs the engine's own alignment.
+- **The adaptive rule's cell and power** were not tuned, and the blend mixes two candidates whose red sits
+  0.15-0.5 px apart at closest focus; whether that softens B3 where alpha is near one half was not isolated.
+- **Not measured for time:** the dense f/7.1 stack, `stack-1795860804269-14989` (56,870-59,880, f/5.6) and
+  E1; the chain was stopped for the dense stacks. `run_dense.py dense-f71 3` and `run-measure2.sh` do them.
 
 ## Specification
 
@@ -283,6 +367,17 @@ it or it will fringe and mis-restore; CF4 is the capture side. Labels as in the 
 is built.
 
 ### CF1. The election: red and blue take green's weights from the plane where green stood at their focus
+
+**Form to build (amended after the scarab crops): two candidates and a pooled choice.** Red is accumulated
+twice: with green's weights as today (candidate 0) and with green's weights shifted by D (candidate D, the
+mechanism below). At the finish, per level and per cell of about 16 level px, `alpha = E_D^p / (E_0^p +
+E_D^p)` with E the cell's sum of squared fused coefficients of each candidate and p = 16 (p = 4 kept only
+60-75 % of the gain), and the fused red
+is `(1 - alpha) candidate 0 + alpha candidate D`. Both candidates carry the same weights' noise, so the
+comparison is between their signals; one number per cell cannot elect noise into structure the way a
+per-coefficient election does. Blue stays as today: it had nothing to gain at any measured position. The
+shift alone is the arm `fixed`. Extra cost over the ring: four red numerator pyramids and one den per
+accumulator (0.4 GB at 4752 x 3168, twice that with the restoration's halves).
 
 **Mechanism.** The election does not change: evidence from green luma, the injected noise model, the
 gate, pooled evidence, the ensemble gate, the exponent ladder and both fallbacks stay as they are,
@@ -310,14 +405,15 @@ and the same substitution in the power fallback's key and value sums. The unweig
   on the coin, `axial-colour.rs`), a second gather of every frame, and a 1 px split to protect a
   demosaic. Here each frame is gathered once at its own placement and four-shot groups carry
   measured red at every site.
-- *By component* (arm `component`, the form to ship if CF5's share question is settled): the folded
+- *By component* (arm `component`): the folded
   red and blue planes are the own bands `C - s_c G` at the same site (both are in hand in a four-shot
   group and the transform is linear, so it can be applied to the level coefficients inside `accum`),
   shifted by the own band's offset; at the finish `C = fused(C - s_c G) + s_c fused(G)`. The
   green-band light a red photosite records then keeps green's weights, which is where it is sharp.
   On a neutral subject this differs little from the whole-channel shift (own band 6 units further
   out). On a subject whose red channel is mostly green-band light it is the difference between
-  sharpening and defocusing that channel (PENDING-DENSE).
+  sharpening and defocusing that channel. On tonight's scarab crops it gained on one and lost on the other
+  against its unshifted control, with the share unsettled (CF5): a research arm, not the form to ship.
 
 **Data flow, device fold** (`strehl-gpu/src/fold.wgsl`, `strehl-gpu/src/lib.rs`):
 
@@ -358,7 +454,7 @@ before it (prepare, green pyramid and `level` only; no accumulation).
   step 13): K 7, 0.56 GB. Coin (6.6 planes at step 8): K 9, 0.72 GB. Plus `den_R`, `den_B`: 0.16 GB,
   0.32 GB with the halves. Against today's accumulators (`accumulator_floats`: 2 x 12 + 1 and more
   plane-equivalents per accumulator) about +10-15 % (DERIVED).
-- A dense stack makes D large in planes (step 6 at 56,500: PENDING-DENSE planes). Bound K at 10: write
+- A dense stack makes D large in planes (step 6 at 56,500: 5.4-7.1 planes, K 8-9, inside the bound; the same step at closest focus, 9.5 planes, is not). Bound K at 10: write
   only every q-th frame's weights into the ring, `q = ceil(D / 8)`, and interpolate along the plane
   axis. The weight curve along that axis is about `W / sqrt(p)` wide (p the exponent, 8: 40-50 units
   at closest focus), so samples up to about 10 units apart lose nothing (ARGUED; to be shown on the
@@ -370,8 +466,8 @@ before it (prepare, green pyramid and `level` only; no accumulation).
   applies: both passes, device and CPU fold, on a closest-focus stack (triggers everywhere) and a
   far one (self-disables: must cost nothing), against the same build with the switch off.
 
-**Switch and arms.** `STREHL_COLOUR_FOCUS` = `off` (default, bytes identical to today) | `on` (whole
-channels) | `component` | `placebo` (offsets reversed; must lose) | `own` (CPU fold only: each
+**Switch and arms.** `STREHL_COLOUR_FOCUS` = `off` (default, bytes identical to today) | `on` (two candidates and the pooled choice) | `fixed` (the shift alone, whole channels)
+| `component` | `placebo` (offsets reversed; must lose) | `own` (CPU fold only: each
 colour's own evidence; exists to reproduce the noise finding, not to ship). `STREHL_COLOUR_FOCUS_D`
 = `r,b` in lens units overrides the record (experiments, plants). Refused where the twelve-plane
 carry is off. `STREHL_AXIAL_CA` stays as it is for single-shot stacks and stays refused with
@@ -384,7 +480,7 @@ pixel-shift assembly.
    about 20 textured cells).
 2. *Red detail at the fold* (restoration off, `STREHL_CARRY_RGB=raw`), closest-focus neutral target
    (M1) and tonight's dense f/8 stack: the master's red band power over the frames' red at its own
-   focus, divided by the same for green (`master_rgb.py`), rises from about 0.77 / 0.65 (B1 / B2) to
+   focus, divided by the same for green (`master_rgb.py`), rises from 0.75 / 0.68 (B1 / B2, MEASURED on M1 tonight) to
    at least 0.93 / 0.90 with `on`; `placebo` falls below `off`. Fooled by: noise in the master (read
    B1 and B2 only), a wrong tile correspondence (the Ga against Gb ratio must stay 1).
 3. *False colour.* On the neutral target the signal amplitude of (R / mean - G / mean) in 0.05-0.25
@@ -398,9 +494,10 @@ pixel-shift assembly.
 5. *Noise.* Red and blue noise power in 0.30-0.50 cy/px from the half-stack difference within 5 % of
    `off` (`own` is expected to fail this at 1.8-2.7 times).
 6. *Far focus.* A 20,000-23,000 stack: the switch self-disables and the output is byte-identical.
-7. *Saturated subject.* Tonight's green scarab: per tile, red band power with `component` not below
-   `off`; `on` is predicted to fall on tiles whose red is green-band light (PENDING-DENSE). If
-   `component` falls too, the share is wrong for that subject and the item waits for CF5.
+7. *Saturated subject.* Tonight's dense scarab stacks, the two crops above and the whole head: red band
+   power from two half-stack renders with `on` not below `off` by more than 2 % in B1 or B2 on any tile,
+   and above it on the lower crop; `fixed` is expected to lose 12-16 % on the upper crop (if it does not,
+   the emulation's loss was its registration, and `fixed` may be enough).
 8. *Glints and highlights.* On the dense stacks and a ladder capture: clipped red samples per plane
    at j + D against the highlight groups that exist; glint cores' red over green against `off`.
 9. *Performance* (rule 51) as under Cost; desktop interaction unchanged.
@@ -443,7 +540,7 @@ seeded in code from this lane's lens table as `optical-cutoffs.rs` seeds its fit
 units belongs to the lens; planes are this stack's: `D = d / step`, signed by the fold order.
 
 **Lookup.** Same body, lens and converter; f-number within a third of a stop of a record (f/8 and
-f/5.6 agree within 2 units at 22,600; PENDING-DENSE at 56,500); linear in focus position between the
+f/5.6 agree within 2 units at 22,600 and within 1 unit at 56,600); linear in focus position between the
 two nearest records, refused when the nearest is more than 5,000 units away. Tonight's table leaves
 23,000-56,000 empty: stacks there run with the switch off until one of them has been measured.
 
@@ -493,7 +590,7 @@ b. **Optical restoration** (`optical-restore.rs`): its reference is two folded f
    per in-focus tile (`observe`, `gather_restoration_references`), from which it fits the cutoff per
    channel and the blend transfer. Red in those frames is defocused: today that makes the reference
    and the fused red equally soft, so the blend transfer is right and the cutoff is read from a
-   defocused red (the root's suspicion; PENDING-MASTER has the fitted cutoffs at closest focus). Under
+   defocused red (the root's suspicion; not checked, no default render of a closest-focus stack ran in this lane). Under
    CF1 the fused red is sharper than that reference and the blend transfer would read above one.
    The reference for red and blue must be the frames at focus + D_c. Then the model's premise (each
    colour in focus, softened by diffraction, the photosite and the blend) holds for all three.

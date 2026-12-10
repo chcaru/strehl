@@ -1,0 +1,40 @@
+{
+ "scarab-emul": {
+  "tag": "scarab-emul",
+  "ground_share": 0.4953406115022277,
+  "pedestal": [
+   0.0002455599023960531,
+   0.0004836410516873002,
+   0.0010066158138215542
+  ],
+  "ground_sigma": 0.00013081004726700485,
+  "median_master": 0.00950357411056757,
+  "median_placed_product": 0.007672995523952109,
+  "body_gain_stops": 3.0734579096682237,
+  "stops_from_product_placement": 3.382138181583811,
+  "top_over_target": 3372.1865570536584,
+  "display_median_default": 0.004466246347874403,
+  "display_median_proposed": 0.07046257704496384,
+  "share_over_0.9_default": 0.005427911860503813,
+  "share_over_0.9_proposed": 0.004603588389088329
+ },
+ "m1": {
+  "tag": "m1",
+  "ground_share": 0.00039111655273271436,
+  "pedestal": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "ground_sigma": 0.0,
+  "median_master": 0.007786373142153025,
+  "median_placed_product": 0.02548772057441668,
+  "body_gain_stops": 3.360976611050554,
+  "stops_from_product_placement": 1.6501976444127582,
+  "top_over_target": 129.55271615058547,
+  "display_median_default": 0.016649436205625534,
+  "display_median_proposed": 0.07045276463031769,
+  "share_over_0.9_default": 0.00047527835169880624,
+  "share_over_0.9_proposed": 0.0003300045913682277
+ }
+}

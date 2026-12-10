@@ -310,18 +310,19 @@ signal-to-noise power):
 | --- | --- | --- | --- |
 | election (prototype) | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 |
 | the plane nearest the tile's depth | 2.74 / 2.94 / 3.32 | (not comparable, see 3.1) | 2.12 / 2.02 / 1.92 |
-| plain mean of the 17 planes | 0.55 / 0.73 / 0.57 | 0.33 / 0.38 / 0.51 | 0.62 / 0.83 / 0.93 |
+| plain mean of the 17 planes | 0.55 / 0.73 / 0.57 | 0.34 / 0.39 / 0.51 | 0.62 / 0.83 / 0.92 |
 | election, exponent 2 on the fine levels | 0.82 / 0.83 / 0.71 | 0.48 / 0.59 / 0.64 | 0.92 / 1.03 / 1.13 |
 | election, exponent 1 on the fine levels | 0.80 / 0.88 / 0.71 | 0.36 / 0.50 / 0.58 | 0.94 / 1.18 / 1.35 |
-| **energy-matched (one pass)** | **0.52 / 0.58 / 0.48** | **0.28 / 0.42 / 0.48** | **0.57 / 0.65 / 0.74** |
-| depth-window matched | 0.51 / 0.53 / 0.50 | 0.44 / 0.52 / 0.52 | 0.51 / 0.54 / 0.59 |
-| matched, ring widths, tile depth | 0.49 / 0.55 / 0.46 | 0.25 / 0.41 / 0.47 | 0.51 / 0.55 / 0.60 |
-| matched, band widths, tile depth | 0.49 / 0.54 / 0.47 | 0.23 / 0.39 / 0.47 | 0.52 / 0.55 / 0.58 |
-| placebo: planes shuffled in depth | 0.62 / 1.14 / 0.99 | 1.96 / 4.59 / 2.78 | 0.72 / 1.36 / 2.23 |
+| **energy-matched (one pass)** | **0.52 / 0.58 / 0.48** | **0.29 / 0.43 / 0.48** | **0.57 / 0.64 / 0.73** |
+| the same with the width check (stack reference, ramp 1.3-1.8) | 0.52 / 0.58 / 0.48 | 0.29 / 0.43 / 0.48 | 0.60 / 0.68 / 0.76 |
+| depth-window matched | 0.51 / 0.53 / 0.50 | 0.45 / 0.52 / 0.52 | 0.51 / 0.55 / 0.59 |
+| matched, ring widths, tile depth | 0.49 / 0.55 / 0.46 | 0.26 / 0.41 / 0.47 | 0.51 / 0.55 / 0.60 |
+| matched, band widths, tile depth | 0.49 / 0.54 / 0.47 | 0.24 / 0.39 / 0.47 | 0.52 / 0.55 / 0.58 |
+| placebo: planes shuffled in depth | 0.62 / 1.14 / 0.99 | 1.98 / 4.63 / 2.87 | 0.71 / 1.34 / 2.22 |
 
 - **A matched estimate carries about half the election's noise power at the same delivered
   spectrum, in every band, on both subjects** (0.46-0.60 in B2 and B3 across the two matched forms and
-  both subjects, except the energy-matched one on the scarab's finest band, 0.74).
+  both subjects, except the energy-matched one on the scarab's finest band, 0.73).
 - **Lowering the exponent alone does not do it**: 0.71-0.88 on the butterfly, worse than the election
   on the scarab. The three ingredients of 1.4 are each needed (pooled, noise-corrected energy; the
   matched exponent; the normaliser).
@@ -345,3 +346,148 @@ signal-to-noise power):
   nominal octave, are narrower than the levels' real pass bands, so `sum t L / sum t^2` overshoots:
   fit widths on the level's own products, as the depth guide does); the energy-matched 0.99 / 0.73 /
   0.64 (its weights follow the level's energy, which sits at the low end of the octave).
+
+### 3.5 The engine's own fold against the prototypes on identical inputs (MEASURED)
+
+`python fusion/batch.py bfly <capture> <tiles> 20 52`, then
+`python fusion/run.py eng bfly fusion/results/bfly-eng-asplaced-lag8.json --planes 20:52 --lag 8 --cap 8 --em-smooth 3 --no-register`
+(and without `--no-register`). Engine `3fa3a84c3`, butterfly f/8 (`stack-1796648455445-2293`), GPU
+fold, desktop settings, private cache and map, `render.lock` held for every render. 63 subject tiles
+of the audit's list whose depth lies in planes 28-44. Inputs of the prototypes: the engine's own
+render of each plane 20..52 through the whole stack's geometry (`STREHL_FRAME_PARITY=k-k`,
+restoration off: "folded 1 / 99 frames"). The engine's rows: its fold of the even planes against its
+fold of the odd planes (`STREHL_FRAME_PARITY=even|odd`), fold only and as shipped. The prototypes are
+built from the same even and the same odd planes. So every row is a half-stack at twice the shipping
+step, with independent weights in the two halves.
+
+| Estimator | signal B1 / B2 / B3 (against the engine fold) | noise as delivered | **noise at matched MTF** |
+| --- | --- | --- | --- |
+| engine fold, half-stacks (reference) | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 |
+| engine as shipped (restoration on), half-stacks | 1.26 / 1.35 / 1.36 | 1.27 / 1.40 / 1.42 | 1.00 / 1.03 / 1.05 |
+| prototype election (3.4) | 1.10 / 1.01 / 0.97 | 0.65 / 0.74 / 0.85 | 0.59 / 0.74 / 0.87 |
+| plain mean of the planes within 8 | 0.53 / 0.23 / 0.16 | 0.40 / 0.12 / 0.12 | 0.79 / 0.58 / 0.68 |
+| election law, exponent 2 on the fine levels | 0.94 / 0.73 / 0.64 | 0.34 / 0.33 / 0.35 | 0.37 / 0.47 / 0.54 |
+| election law, exponent 1 on the fine levels | 0.80 / 0.54 / 0.44 | 0.27 / 0.22 / 0.23 | 0.35 / 0.44 / 0.50 |
+| **energy-matched (one pass)** | 1.11 / 0.72 / 0.59 | 0.37 / 0.29 / 0.31 | **0.35 / 0.43 / 0.50** |
+| depth-window matched | 1.49 / 1.30 / 1.20 | 0.58 / 0.59 / 0.66 | 0.39 / 0.46 / 0.55 |
+| matched, ring widths, tile depth | 1.13 / 1.12 / 1.14 | 0.28 / 0.36 / 0.56 | 0.25 / 0.32 / 0.50 |
+| placebo: planes shuffled in depth | 0.87 / 0.42 / 0.30 | 6.1 / 11.0 / 2.6 | 8.2 / 28.9 / 8.5 |
+
+With a local registration of the planes inside each crop first (`bfly-eng-registered-lag8.json`): energy-
+matched 0.43 / 0.44 / 0.50, depth window 0.39 / 0.44 / 0.54, ring matched 0.31 / 0.29 / 0.46. With
+planes 24..44 and a window of 6 planes (51 tiles): 0.70 / 0.60 / 0.52 and 0.56 / 0.53 / 0.55 as placed.
+
+- **On its own inputs the shipping fold carries 2.0 to 2.3 times the noise power of the one-pass
+  matched estimate at the same delivered spectrum in B3 and B2, and 2.9 times in B1** (1.8 to 2.6
+  times for the depth-window form). The plain mean of 17 planes, brought to the same spectrum, is
+  already quieter than the fold in every band.
+- The engine's fold is itself noisier than the prototype election (0.59 / 0.74 / 0.87), so the
+  prototype understates the engine's loss; the tables of 3.4 are conservative by that factor.
+  UNVERIFIED why: candidates are the lifted planes' weights (read from coarser luma levels than the
+  prototype's), pooled evidence, and the exponent ladder.
+- **The restoration does not change the signal-to-noise ratio of a ring** (1.00 / 1.03 / 1.05): it lifts
+  signal and noise together (1.26-1.36 against 1.27-1.42 in power). That is hypothesis 2's
+  comparison at matched delivered MTF. The loss is in the fusion step, and a joint estimator can only
+  recover it there.
+- **Placement, as fusion sees it.** The engine's map leaves planes sliding against each other by
+  0.01-0.04 px per plane inside a crop (0.18-0.28 px rms over 6 planes either side). The coherent
+  widths as placed are 4.79 / 2.81 / 2.31 planes against 4.79 / 2.89 / 2.44 after local registration:
+  3 to 5 % of the planes' worth in B2 and B3. Enough for a matched sum over 4 to 5 planes.
+- In this split, unlike the `sites` split of 3.4, the election law at exponent 1 or 2 does as well as
+  the energy-matched form. The split counts the two halves' disagreement about which plane to take
+  as noise, and any soft weight removes most of that; the `sites` split, which sees sensor noise
+  alone, is where the pooled energy and the normaliser earn their difference (0.52 / 0.58 / 0.48
+  against 0.80 / 0.88 / 0.71). Both are real; the engine arms at the end of this section measure
+  the exponent alone in the engine.
+- How this can be fooled: half-stacks have twice the shipping step, which hurts the election more
+  than the matched forms (3.7: at the full density the prototype ratio is 0.52 / 0.58 / 0.48, at half
+  0.60 / 0.70 / 0.59); the prototypes fuse the rendered green, the engine fuses twelve site planes;
+  the tiles are textured and unclipped. Crops: `C:\strehl-scratch\frontier\shared\fusion\bfly-eng-t*-strip.png`
+  (engine fold, energy-matched, the same with the width check, depth window; 256 px native each,
+  one display transform, level gains matched to the engine fold).
+
+**The exponent alone, in the engine itself** (`python fusion/arms.py bfly <capture> <tiles>
+e1=--pyramid-exponent=1,--pyramid-sharpen=1.0 e2=--pyramid-exponent=2,--pyramid-sharpen=1.0`, then
+`python fusion/enghalves.py bfly fusion/results/bfly-eng-asplaced-lag8.json fold e1 e2 def`). No prototype
+in this table: each row is the engine's fold of the even planes against its fold of the odd planes,
+with one exponent on every level, the same 63 tiles, against the default fold's half-stacks.
+
+| Engine arm (half-stacks) | signal B1 / B2 / B3 | noise as delivered | **noise at matched MTF** | dark pixels (the default's lowest tenth), shift over the tile median: median, worst tile |
+| --- | --- | --- | --- | --- |
+| default fold (exponents 4 ... 8) | 1 / 1 / 1 | 1 / 1 / 1 | 1 / 1 / 1 | 0 |
+| exponent 2 on every level | 0.80 / 0.71 / 0.60 | 0.30 / 0.31 / 0.36 | **0.38 / 0.46 / 0.61** | +3.6 %, +8.3 % |
+| exponent 1 on every level | 0.59 / 0.46 / 0.34 | 0.16 / 0.17 / 0.20 | **0.27 / 0.40 / 0.59** | +9.0 %, +17 % |
+| default with the restoration | 1.26 / 1.35 / 1.36 | 1.27 / 1.40 / 1.42 | 1.00 / 1.03 / 1.05 | -2.2 %, -4.2 % |
+
+- **The engine reaches the prototypes' gain in its own geometry** (twelve site planes, one luma
+  weight map, pooled evidence) when its weights are softened: 0.27-0.61 against 0.35-0.55 for the
+  prototypes on the same split. The size of the loss is therefore not an artefact of the emulation.
+- **It pays with the haze the decision record describes**: dark pixels rise by 9 % of the tile median
+  (17 % in the worst tile) at exponent 1 and 3.6 % at exponent 2, because the coarse levels average
+  defocused planes too, and the delivered fine detail falls to a third of its power. Ground tiles:
+  mean 0.002809 -> 0.002849 of full scale, difference of the halves 0.00036 -> 0.00018 rms.
+- A ladder that falls toward the fine levels (8 on the coarse levels, 1 to 2 on the two finest)
+  would separate the two effects with no new estimator; the CLI refuses it (`--pyramid-sharpen` must
+  be at least 1). It is the cheapest arm of 5.5 and the first falsifier of 5.8.
+- This split cannot say whether a softened election is as good as a matched one on sensor noise:
+  the `sites` split of 3.4 says it is not (0.71-0.88 on the butterfly, above 1 on the scarab).
+
+### 3.6 Controls on real data, glints, two layers (MEASURED)
+
+**Flat ground and the tile from elsewhere** (`python fusion/ground.py bfly <run.json>`,
+`results/bfly-ground.txt`). Six ground tiles of the butterfly frame (9.2 DN), planes 29-44:
+
+| Estimator | cross power over noise, B1 / B2 / B3 (0 expected) | noise against one plane |
+| --- | --- | --- |
+| one plane | +0.18 / +0.02 / -0.06 | 1 / 1 / 1 |
+| plain mean of 16 planes | +0.13 / +0.03 / -0.05 | 0.160 / 0.126 / 0.077 (white noise: 0.0625) |
+| matched, ring widths | +0.13 / +0.02 / -0.06 | 0.300 / 0.344 / 0.257 (white noise: 0.128 / 0.216 / 0.232) |
+| election (prototype, no ensemble gate) | +1.29 / +0.25 / -0.04 | 0.76 / 0.86 / 0.87 |
+| energy-matched (no ensemble gate) | +0.36 / +0.09 / -0.05 | 0.45 / 0.44 / 0.33 |
+
+- Linear estimators read no signal in B2 and B3 and a little in B1 (the ground is not featureless at
+  16 px). Cross power of one subject tile with *another* tile's estimate: -0.010 / -0.014 / +0.002 of
+  the same tile's. Both controls pass.
+- **The ground's noise does not average down as 1/N**: the mean of 16 planes keeps 2.6 / 2.0 / 1.2
+  times the white-noise prediction. A share of what the two site estimates do not have in common is
+  the same in every plane (about 10 % of one plane's noise power in B1, 7 % in B2, 2 % in B3 at this
+  level): photosite fixed pattern and row structure. No fusion of planes removes it. It bounds what
+  any estimator can gain in the deepest shadows and belongs to the dark and flat calibration.
+- Selecting estimators manufacture detail on flat ground that both site estimates share (the
+  election 1.3 times its own noise in B1): the reason the ensemble gate exists, and a reminder that
+  the `sites` split cannot see selection noise. The matched form does it four times less, and the
+  engine's gate would take both to the plain mean there.
+
+**Glints** (`python fusion/glints.py scarab fusion/results/scarab-raw-sites-step1.json`, 16 tiles of the green
+scarab with 0.1-0.9 % of their area clipped near focus; medians over tiles, against the prototype election):
+
+| Estimator | 99th percentile | 99.9th | maximum | median level |
+| --- | --- | --- | --- | --- |
+| energy-matched | 0.93 | 0.99 | 1.02 | 1.00 |
+| depth-window matched | 1.02 | 1.14 | 1.17 | 0.93 |
+| election law, exponent 1 | 0.89 | 0.88 | 0.89 | 1.22 |
+
+- **Depth-held weights concentrate glints** (the beads of `fdepth`: peaks 14-17 % higher, body 7 %
+  lower); **energy-read weights do not** (peaks within 2 %), because each coefficient follows its own
+  focus. A lower exponent alone dims the glints and lifts the body's median by 22 %: haze.
+- A width statistic does not separate glints from body (3.5 % of glint pixels and 4.8 % of body
+  pixels lie above 1.5 times the median width): a glint is as narrow through focus as texture is.
+  Glints are a different depth, not a different width. They need the glint layer's own mask.
+- The prototype election digs holes around glints (2-9 % of pixels under zero without the hull
+  clamp); dark-level comparisons against it are meaningless on glint tiles and are not quoted.
+
+**Two layers** (`python fusion/glints.py bfly2 ... --kind edge --lag 18 --cap 16`; two butterfly tiles
+where hair stands 15-19 planes off the surface behind it; found by a two-peak scan of the tile curves):
+
+- Where the pooled through-focus energy is at least 1.3 times as wide as the tile's median (26-29 %
+  of these tiles), the energy-matched estimate, at the election's band gains, keeps **0.74-0.77** of
+  the election's fine detail (levels 0 + 1, rms), the depth-window form 0.82; outside those zones
+  0.985-0.99 both. By eye the hairs in the zone are veiled. Dark level +1.6 % of the median as
+  delivered, -1.7 % at matched gains.
+- So a matched estimate **must** hand two-layer neighbourhoods back to a selector, and the width
+  statistic finds them. Sloped hair does the same thing on a small scale: pooling energy along a
+  hair that runs through depth widens its weights (crop `bfly-eng-t58-strip.png`: tips of hairs over
+  the ground are fatter in both matched forms). The reference for the width must be the stack's
+  median, not the tile's (a tile that is all hair hides itself).
+- NOT MEASURED: the checked estimate on enough two-layer area to quote a number; layers closer than
+  the width resolves (4-8 planes).

@@ -55,7 +55,7 @@ if want_master:
     cam = master
 while True:
     while QUIET.exists() or RENDER_LOCK.exists():
-        time.sleep(1)      # the lock is contended by several lanes' short renders
+        time.sleep(30)     # the locks' README: poll every 30-60 s when taken
     try:
         fd = os.open(str(RENDER_LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:

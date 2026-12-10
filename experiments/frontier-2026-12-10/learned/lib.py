@@ -13,9 +13,10 @@ Noise map: D = X - Y, high-passed by removing its 9 x 9 box mean (lamp level and
 smooth), squared, box-averaged over 33 x 33 and halved: the variance of one half per channel. It is smooth
 over 1089 pixels, so it tells the network how noisy a neighbourhood is, not what the target pixel is.
 
-The network is bias-free (Mohan et al. 2020): every convolution has no bias, so f(a x, a s) = a f(x, s) for
-a > 0. Exposure, units and the fold's scale therefore cannot matter, and the network has no constant it
-could paint onto an empty input.
+The network is bias-free (Mohan et al. 2020) and works in noise units: z = x + s~ net(x / s~, rho), s~ a
+smooth noise sd map made from the input and the pair's block scale, rho the pixel's own noise sd over s~
+(the reference a bias-free network needs to know where one noise sd is). The whole map is unchanged when
+picture and noise are scaled together, and a change of noise level enters through s~ alone.
 """
 import json
 import math
@@ -144,25 +145,37 @@ def level_floor(d, yl, blk=16):
     return float(min(max(r, 1e-3 * float(med)), float(med)))
 
 
-def noise_map(x, y, floor=None, hp=9, blk=16, d=None, r=None, info=None):
-    """Per-channel noise sd of ONE half from the two halves. Model: variance = k (Yl + r), Yl the luminance
-    of the half-mean (3 x 3 box, so a glint's own shot noise is followed pixel by pixel), r the read-noise
-    level (level_floor), k per channel and per 16 x 16 block: the ROBUST scale of the high-passed
-    half-difference there (median of d^2 / (Yl + r), / 0.4549 / 2), smoothed 3 x 3 over blocks and
-    interpolated. A glint or a different elected plane in up to half of a block does not move k; how many
-    planes the fold averaged there does (that is what k is for). (3, H, W) tensors -> (3, H, W)."""
+def level_of(x):
+    """Luminance of a picture, 3 x 3 box, floored at 0: the level its shot noise follows. (3, H, W) or
+    (B, 3, H, W) -> (H, W) or (B, 1, H, W)."""
+    w3 = torch.tensor(LUMA, device=x.device)
+    if x.dim() == 3:
+        yl = (x * w3[:, None, None]).sum(0)
+        return box(yl[None], 3)[0].clamp_min(0)
+    yl = (x * w3[None, :, None, None]).sum(1, keepdim=True)
+    return box(yl, 3).clamp_min(0)
+
+
+def noise_model(x, y, hp=9, blk=16, d=None, r=None):
+    """The noise of ONE half from the two halves, as a model: variance = k (level + r).
+    level = luminance, r = the read-noise level (level_floor), k per channel and per 16 x 16 block: the
+    ROBUST scale of the high-passed half-difference there (median of d^2 / (level + r), / 0.4549 / 2),
+    smoothed 3 x 3 over blocks and interpolated. A glint or a different elected plane in up to half of a
+    block does not move k; how many planes the fold averaged there does (that is what k is for).
+    k is smooth (a median over 256 pixels, then smoothed): it carries no pixel of either half.
+    -> k (3, H, W), r."""
     if d is None:
         d = highpass_diff(x, y, hp)
     _, H, W = d.shape
-    w3 = torch.tensor(LUMA, device=x.device)
-    yl = torch.zeros(H, W, device=x.device)
-    for c in range(3):
-        yl += w3[c] * 0.5 * (x[c] + y[c])
-    yl = box(yl[None], 3)[0].clamp_min(0)
+    yl = level_of(0.5 * (x + y)) if x.shape[1] * x.shape[2] < 3e7 else None
+    if yl is None:                              # large pictures: by channel, to hold less memory
+        w3 = torch.tensor(LUMA, device=x.device)
+        yl = torch.zeros(H, W, device=x.device)
+        for c in range(3):
+            yl += w3[c] * 0.5 * (x[c] + y[c])
+        yl = box(yl[None], 3)[0].clamp_min(0)
     if r is None:
         r = level_floor(d, yl, blk)
-    if info is not None:
-        info['r'] = r
     yl += r
     h, w = H // blk, W // blk
     k = torch.empty(3, h, w, device=d.device)
@@ -173,16 +186,37 @@ def noise_map(x, y, floor=None, hp=9, blk=16, d=None, r=None, info=None):
     k = F.interpolate(k[None], size=(h * blk, w * blk), mode='bilinear', align_corners=False)[0]
     if (h * blk, w * blk) != (H, W):
         k = F.pad(k[None], (0, W - w * blk, 0, H - h * blk), mode='replicate')[0]
-    s = (k * yl[None]).sqrt()
-    if floor is None:
-        floor = float(s.reshape(3, -1)[:, ::997].median()) * 1e-3
-    return s.clamp_min(floor)
+    return k.clamp_min(float(k.reshape(3, -1)[:, ::997].median()) * 1e-6), r
 
 
-def mismatch(x, y, s, lo=4.0, hi=6.0, hp=9, d=None):
+def sd_from(x, k, r):
+    """Noise sd map for a picture from the model: sqrt(k (level_of(x) + r)). The level is taken from the
+    picture the map is FOR, never from the other half: a map that held the other half's pixels would hand
+    the network its training target (the first version did, through a 3 x 3 box of the half-mean, and the
+    synthetic control caught it: the score from the other half read far below the true error)."""
+    return (k * (level_of(x) + r)).sqrt()
+
+
+def noise_map(x, y, floor=None, hp=9, blk=16, d=None, r=None, info=None):
+    """Symmetric noise sd map of one half, level from the half-mean. For masks and diagnostics only: never
+    a network input (see sd_from)."""
+    k, r = noise_model(x, y, hp, blk, d, r)
+    if info is not None:
+        info['r'] = r
+    w3 = torch.tensor(LUMA, device=x.device)
+    yl = torch.zeros(x.shape[1], x.shape[2], device=x.device)
+    for c in range(3):
+        yl += w3[c] * 0.5 * (x[c] + y[c])
+    yl = box(yl[None], 3)[0].clamp_min(0) + r
+    return (k * yl[None]).sqrt()
+
+
+def mismatch(x, y, s, lo=4.0, hi=6.0, hp=9, d=None, grow=4):
     """Where the halves differ by more than their noise allows (glints that change from plane to plane, a
     different plane elected, hot photosites): 0 = agree, 1 = differ. z = |high-passed x - y| / (sqrt 2 s),
-    largest channel, rms over 3 x 3; ramp from lo to hi; grown by 4 px and feathered. For Gaussian noise the
+    largest channel, rms over 3 x 3; ramp from lo to hi; grown by `grow` px and feathered (4 px to classify
+    pixels; GUARD = 14 px, the receptive field more, where the network is trained and allowed to act: no
+    pixel it changes has a mismatch in view). For Gaussian noise the
     chance of z > 4 over nine pixels is far below 1e-9, so the mask does not select on the noise itself.
     (3, H, W) tensors -> (H, W)."""
     if d is None:
@@ -190,34 +224,54 @@ def mismatch(x, y, s, lo=4.0, hi=6.0, hp=9, d=None):
     z2 = ((d / (math.sqrt(2.0) * s)) ** 2).amax(0)
     z = box(z2[None], 3)[0].sqrt()
     g = ((z - lo) / (hi - lo)).clamp(0, 1)
-    g = F.max_pool2d(g[None, None], 9, stride=1, padding=4)[0, 0]
+    g = F.max_pool2d(g[None, None], 2 * grow + 1, stride=1, padding=grow)[0, 0]
     return box(g[None], 5)[0]
 
 
-# ---------------------------------------------------------------- networks
-class BFNet(nn.Module):
-    """Bias-free residual CNN. Input: picture (3) and noise sd (3). Output: picture + correction."""
+GUARD = 14     # px: the mask grown by the receptive field, for the loss and for the guard in use
 
-    def __init__(self, ch=48, depth=10, cin=6):
+
+# ---------------------------------------------------------------- networks
+def smooth_sd(x, k, r, n=33):
+    """The normaliser: sqrt(k (level + r)) with the level = luminance of x under an n x n box (wider than
+    the network's receptive field). A function of the input picture and of the smooth block scale k only.
+    x: (3, H, W); k: (3, H, W) -> (3, H, W)."""
+    w3 = torch.tensor(LUMA, device=x.device)
+    yl = (x * w3[:, None, None]).sum(0)
+    yl = box(yl[None], n)[0].clamp_min(0) + r
+    return (k * yl[None]).sqrt()
+
+
+def rho_of(x, k, r, st):
+    """The reference channel: the pixel's own noise sd (level under a 3 x 3 box) over the smooth s~. About 1
+    everywhere, above 1 on a bright texel. It is the same for the three channels (k cancels). -> (1, H, W)."""
+    return (sd_from(x, k, r)[1:2] / st[1:2])
+
+
+class BFNet(nn.Module):
+    """Bias-free CNN (Mohan et al. 2020). Input: the picture in noise units, u = x / s~ (3 channels), and
+    the reference channel rho (1 channel, about 1): with no bias anywhere a network cannot know where "one
+    noise sd" is, and rho is what it measures the picture against (its thresholds are weights on rho).
+    Output: the correction in noise units."""
+
+    def __init__(self, ch=48, depth=10):
         super().__init__()
-        layers = [nn.Conv2d(cin, ch, 3, padding=1, bias=False), nn.ReLU(inplace=True)]
+        layers = [nn.Conv2d(4, ch, 3, padding=1, bias=False), nn.ReLU(inplace=True)]
         for _ in range(depth - 2):
             layers += [nn.Conv2d(ch, ch, 3, padding=1, bias=False), nn.ReLU(inplace=True)]
         layers += [nn.Conv2d(ch, 3, 3, padding=1, bias=False)]
         self.net = nn.Sequential(*layers)
-        self.cin = cin
         self.rf = depth                      # receptive-field radius in pixels
-        nn.init.zeros_(self.net[-1].weight)  # starts as the identity
+        nn.init.zeros_(self.net[-1].weight)  # starts as the identity (zero correction)
 
-    def forward(self, x, s):
-        inp = torch.cat([x, s], 1) if self.cin == 6 else x
-        return x + self.net(inp)
+    def forward(self, u):
+        return self.net(u)
 
 
 class BFUNet(nn.Module):
     """Bias-free two-scale U-Net (wider context for the low band). Same contract as BFNet."""
 
-    def __init__(self, ch=32, cin=6):
+    def __init__(self, ch=32):
         super().__init__()
 
         def blk(a, b, n=2):
@@ -225,36 +279,34 @@ class BFUNet(nn.Module):
             for i in range(n):
                 layers += [nn.Conv2d(a if i == 0 else b, b, 3, padding=1, bias=False), nn.ReLU(inplace=True)]
             return nn.Sequential(*layers)
-        self.e0 = blk(cin, ch)
+        self.e0 = blk(4, ch)
         self.e1 = blk(ch, 2 * ch)
         self.e2 = blk(2 * ch, 4 * ch, 3)
         self.d1 = blk(4 * ch + 2 * ch, 2 * ch)
         self.d0 = blk(2 * ch + ch, ch)
         self.out = nn.Conv2d(ch, 3, 3, padding=1, bias=False)
-        self.cin = cin
         self.rf = 40
         nn.init.zeros_(self.out.weight)
 
-    def forward(self, x, s):
-        inp = torch.cat([x, s], 1) if self.cin == 6 else x
-        a = self.e0(inp)
+    def forward(self, u):
+        a = self.e0(u)
         b = self.e1(F.avg_pool2d(a, 2))
         c = self.e2(F.avg_pool2d(b, 2))
         b2 = self.d1(torch.cat([F.interpolate(c, scale_factor=2, mode='bilinear', align_corners=False), b], 1))
         a2 = self.d0(torch.cat([F.interpolate(b2, scale_factor=2, mode='bilinear', align_corners=False), a], 1))
-        return x + self.out(a2)
+        return self.out(a2)
 
 
 def make(kind):
     if kind == 'cnn':
         return BFNet()
-    if kind == 'cnn-blind':
-        return BFNet(cin=3)
     if kind == 'cnn-small':
         return BFNet(ch=32, depth=8)
+    if kind == 'cnn-big':
+        return BFNet(ch=64, depth=14)
     if kind == 'unet':
         return BFUNet()
-    raise SystemExit('kind: cnn | cnn-blind | cnn-small | unet')
+    raise SystemExit('kind: cnn | cnn-small | cnn-big | unet')
 
 
 def save_model(path, model, kind, meta):
@@ -270,29 +322,33 @@ def load_model(path):
 
 
 @torch.no_grad()
-def apply_net(model, x, s, tile=1024, pad=48, half=True):
-    """Tiled inference over a (3, H, W) picture with its noise map; each tile is scaled into noise units by
-    its own median noise sd (exact for a bias-free network) so half precision is safe."""
+def apply_net(model, x, st, rho, tile=1024, pad=48):
+    """z = x + s~ net(x / s~, rho), tiled, float32 (linear masters span six decades between a glint and the
+    noise: half precision overflows in noise units and is too coarse in level units).
+    x, st: (3, H, W); rho: (1, H, W)."""
     _, H, W = x.shape
     out = torch.empty_like(x)
     for y0 in range(0, H, tile):
         for x0 in range(0, W, tile):
             a, b = max(0, y0 - pad), min(H, y0 + tile + pad)
             c, d = max(0, x0 - pad), min(W, x0 + tile + pad)
-            xs, ss = x[:, a:b, c:d], s[:, a:b, c:d]
-            # the U-Net needs sizes divisible by 4
+            xs, ss, rs = x[:, a:b, c:d], st[:, a:b, c:d], rho[:, a:b, c:d]
             hh, ww = xs.shape[1], xs.shape[2]
-            ph, pw = (-hh) % 4, (-ww) % 4
+            ph, pw = (-hh) % 4, (-ww) % 4          # the U-Net needs sizes divisible by 4
             if ph or pw:
-                xs = F.pad(xs[None], (0, pw, 0, ph), mode='reflect')[0]
-                ss = F.pad(ss[None], (0, pw, 0, ph), mode='reflect')[0]
-            scale = ss.median().clamp_min(1e-20)
-            with torch.autocast('cuda', dtype=torch.float16, enabled=half and DEV.type == 'cuda'):
-                z = model((xs / scale)[None], (ss / scale)[None])[0].float() * scale
+                xs, ss, rs = (F.pad(v[None], (0, pw, 0, ph), mode='reflect')[0] for v in (xs, ss, rs))
+            z = xs + ss * model(torch.cat([xs / ss, rs], 0)[None])[0]
             z = z[:, :hh, :ww]
             out[:, y0:min(H, y0 + tile), x0:min(W, x0 + tile)] = z[:, y0 - a:y0 - a + min(tile, H - y0),
                                                                     x0 - c:x0 - c + min(tile, W - x0)]
     return out
+
+
+def denoise(model, x, k, r, scale=1.0):
+    """The whole application for a picture x with the pair's block scale k and floor r (noise sd x scale)."""
+    st = smooth_sd(x, k, r)
+    rho = rho_of(x, k, r, st)
+    return apply_net(model, x, st * scale, rho)
 
 
 # ---------------------------------------------------------------- spectra on test tiles

@@ -9,7 +9,8 @@ for "restore"). Both directions are trained. Crops come only from TRAIN blocks (
 --all-blocks (for a model that is applied to another stack).
 
 Loss: mean over channels and over the pixels where the halves agree (1 - mismatch mask) of
-((f(x, s) - y) / s_T)^2, s_T the target half's robust noise sd. The weight is a smooth map, so the minimiser
+((f(x, s) - y) / s_T)^2, s_T the target half's noise sd with its level taken from the INPUT. The weight is a
+function of the input and of smooth block maps, so the minimiser
 is still the conditional mean of the target given the input: of the clean picture for "denoise", of the
 linearly restored clean picture for "restore" (the target's noise is zero-mean given the input half because
 it comes from other frames). The mask removes the pixels where the halves are different PICTURES (glints, a
@@ -36,23 +37,30 @@ torch.backends.cudnn.benchmark = True
 def prep(a_path, b_path, ta_path=None, tb_path=None):
     a, b = lib.to_t(lib.load(a_path)), lib.to_t(lib.load(b_path))
     d = lib.highpass_diff(a, b)
-    s = lib.noise_map(a, b, d=d)
-    g = lib.mismatch(a, b, s, d=d)
+    k, r = lib.noise_model(a, b, d=d)
+    g = lib.mismatch(a, b, lib.noise_map(a, b, d=d, r=r), d=d, grow=lib.GUARD)
     del d
+    sa, sb = lib.smooth_sd(a, k, r), lib.smooth_sd(b, k, r)      # each from its own half only
+    ra, rb = lib.rho_of(a, k, r, sa), lib.rho_of(b, k, r, sb)
+    kr = None
     if ta_path:
         ta, tb = lib.to_t(lib.load(ta_path)), lib.to_t(lib.load(tb_path))
         d = lib.highpass_diff(ta, tb)
-        st = lib.noise_map(ta, tb, floor=float(s.min()), d=d)
-        g = torch.maximum(g, lib.mismatch(ta, tb, st, d=d))
-        del d
+        kt, _ = lib.noise_model(ta, tb, d=d, r=r)
+        g = torch.maximum(g, lib.mismatch(ta, tb, lib.noise_map(ta, tb, d=d, r=r), d=d, grow=lib.GUARD))
+        kr = (k / kt).sqrt()                                     # input noise sd over target noise sd
+        del d, kt
     else:
-        ta, tb, st = a, b, s
-    print('mismatch share %.2f %% of pixels' % (100 * float((g > 0.5).float().mean())), flush=True)
-    return dict(a=a, b=b, s=s, ta=ta, tb=tb, st=st, g=g[None])
+        ta, tb = a, b
+    del k
+    print('level floor r %.3g; guarded share %.2f %% of pixels' % (r, 100 * float((g > 0.5).float().mean())), flush=True)
+    return dict(a=a, b=b, sa=sa, sb=sb, ra=ra, rb=rb, ta=ta, tb=tb, kr=kr, g=g[None])
 
 
 def sample(sets, blocks_of, n, size, rng):
-    xs, ss, ys, ws = [], [], [], []
+    """-> u (input in noise units and the reference channel), t (target correction in noise units),
+    w (s~ / target sd, 3 channels, then the mismatch mask)."""
+    us, ts, ws = [], [], []
     for _ in range(n):
         k = rng.integers(len(sets))
         d = sets[k]
@@ -61,32 +69,33 @@ def sample(sets, blocks_of, n, size, rng):
         xx = x0 + rng.integers(0, lib.BLOCK - size + 1)
         sl = (slice(None), slice(yy, yy + size), slice(xx, xx + size))
         if rng.random() < 0.5:
-            x, y = d['a'][sl], d['tb'][sl]
+            x, y, st, rho = d['a'][sl], d['tb'][sl], d['sa'][sl], d['ra'][sl]
         else:
-            x, y = d['b'][sl], d['ta'][sl]
-        s, st, g = d['s'][sl], d['st'][sl], d['g'][sl]
-        t = rng.integers(8)
-        if t & 1:
-            x, y, s, st, g = x.flip(1), y.flip(1), s.flip(1), st.flip(1), g.flip(1)
-        if t & 2:
-            x, y, s, st, g = x.flip(2), y.flip(2), s.flip(2), st.flip(2), g.flip(2)
-        if t & 4:
-            x, y, s, st, g = (v.transpose(1, 2) for v in (x, y, s, st, g))
-        c = s.median().clamp_min(1e-20)          # noise units (exact for a bias-free network)
-        xs.append(x / c)
-        ss.append(s / c)
-        ys.append(y / c)
-        ws.append(torch.cat([st / c, g], 0))     # target noise sd (3) and the mismatch mask (1)
-    return torch.stack(xs), torch.stack(ss), torch.stack(ys), torch.stack(ws)
+            x, y, st, rho = d['b'][sl], d['ta'][sl], d['sb'][sl], d['rb'][sl]
+        # the loss weight is s~ over the target half's noise sd with its level taken from the INPUT
+        # (1 / rho, times the input-to-target noise ratio for "restore"): a function of the input and of
+        # smooth block maps only, never of the target's pixels
+        wt = (1.0 / rho).expand(3, -1, -1) if d['kr'] is None else d['kr'][sl] / rho
+        u, t, w = torch.cat([x / st, rho], 0), (y - x) / st, torch.cat([wt, d['g'][sl]], 0)
+        q = rng.integers(8)
+        if q & 1:
+            u, t, w = u.flip(1), t.flip(1), w.flip(1)
+        if q & 2:
+            u, t, w = u.flip(2), t.flip(2), w.flip(2)
+        if q & 4:
+            u, t, w = u.transpose(1, 2), t.transpose(1, 2), w.transpose(1, 2)
+        us.append(u)
+        ts.append(t)
+        ws.append(w)
+    return torch.stack(us), torch.stack(ts), torch.stack(ws)
 
 
-def loss_of(model, x, s, y, w, crop):
-    """Mean of (1 - g) ((f - y) / s_T)^2 over the pixels where the halves agree, in units where a pure-noise
-    pair with the identity reads 2 (x's noise + y's noise) and a perfect estimate reads 1 (y's noise)."""
-    z = model(x, s)
-    st, g = w[:, :3], w[:, 3:]
-    e = ((z - y) / st)[..., crop:-crop, crop:-crop]
-    k = (1 - g)[..., crop:-crop, crop:-crop]
+def loss_of(model, u, t, w, crop):
+    """Mean of (1 - g) ((z - y) / s_T)^2 over the pixels where the halves agree: a pure-noise pair reads 2
+    with no correction (x's noise + y's noise) and 1 with a perfect one (y's noise)."""
+    c = model(u) if model is not None else 0.0
+    e = ((c - t) * w[:, :3])[..., crop:-crop, crop:-crop]
+    k = (1 - w[:, 3:])[..., crop:-crop, crop:-crop]
     return (k * e * e).sum() / (3 * k.sum()).clamp_min(1.0)
 
 
@@ -129,12 +138,11 @@ def main():
     vrng = np.random.default_rng(1234)
     vb = [sample(sets[:1], te_blocks[:1], 32, a.size, vrng) for _ in range(8)]   # fixed held-out crops of set 0
     with torch.no_grad():
-        ident = float(np.mean([loss_of(lambda x, s: x, *v, crop).item() for v in vb]))
+        ident = float(np.mean([loss_of(None, *v, crop).item() for v in vb]))
     t0 = time.time()
     run = 0.0
     for it in range(1, a.iters + 1):
-        x, s, y, st = sample(sets, tr_blocks, a.batch, a.size, rng)
-        loss = loss_of(model, x, s, y, st, crop)
+        loss = loss_of(model, *sample(sets, tr_blocks, a.batch, a.size, rng), crop)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)

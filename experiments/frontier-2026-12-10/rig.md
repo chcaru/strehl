@@ -34,7 +34,10 @@ captures, kind `survey`), to be deleted when the round's numbers are written.
 | 02:30-02:35 | stillness, house asleep, heater off: the same four settings | stillB-* |
 | 02:35-02:39 | ISO 100 bracket at 56500, four-shot, 1/250, 1/60, 1/15, 1/4, 1, 4, 15 s, twice (asked by the veil lane, withdrawn while it ran; kept for the 4 s and 15 s stillness points) | skirt-f8 |
 | 02:39-02:54 | **lost**: the host refused the 121-plane dense run ("Stack needs up to 81.77 GB including headroom; only 59.57 GB is free") without starting it and the driver waited for a sequence that never began. Driver now fails within 25 s on a refusal and captures dense stacks in chunks of about 30 planes, each moved to C: as it ends. | |
-| 02:55- | dense through-focus stacks, step 6, ISO 100, four-shot, no ladder: f/8 1 s, f/5.6 0.5 s, f/7.1 0.8 s, f/8 0.25 s | dense-f8, dense-f56, dense-f71, dense-f8-quarter |
+| 02:55-03:10 | dense through-focus stack, f/8, 1 s, ISO 100, 56140..56860 step 6 (121 planes, four chunks), four-shot, no ladder | dense-f8 |
+| 03:10-03:22 | the same at f/5.6, 0.5 s, 56080..56860 (131 planes) | dense-f56 |
+| 03:22-03:36 | the same at f/7.1, 0.8 s, 56140..56860 | dense-f71 |
+| 03:36-03:46 | f/8 again at a quarter of the shutter time (0.25 s), the same 121 positions | dense-f8-quarter |
 
 (continued below as the night goes)
 
@@ -54,10 +57,15 @@ captures, kind `survey`), to be deleted when the round's numbers are written.
 The measurements made from these captures are in [exposure.md](exposure.md) (sensor model, lamp,
 stillness, the capture plan) and in the lanes' records. Rig-side findings:
 
-- **The host's storage estimate caps a run at about 350 frames on this disk** (about 169 MB a frame
-  against 45-53 MB actually stored by the archive, and D: has 55-60 GB free): a product stack of more
-  than about 85 planes without highlight groups, or 58 with a rung every second plane, is refused. The
-  estimate is three times the real cost. This limits what the owner can shoot today more than any
-  optical factor: this subject needs 340 planes.
+- **Free space on D: caps the depth of a stack, and the admission rule makes the cap about three times
+  tighter than the disk.** The host counts every RAW of a planned run at twice the largest file the
+  receiver has stored in its session, never above the camera's limit of 160 MiB (`capacity.rs`
+  `frame_bound`). Tonight it stood at that limit, 168 MB a frame: one poorly compressible frame anywhere
+  in the receiver's session sets it for everything after (tonight's ISO 3200 archives are 76-77 MB; ISO
+  100 archives of this subject are 44-53 MB, darks 21 MB). So with 55-60 GB free a run of more than about 350 frames is
+  refused: 85 four-shot planes, or 58 with a highlight rung on every second plane. In a session of ISO
+  100 frames only the bound is about 100 MB a frame (about 140 planes). Either way this subject, which
+  is 340 planes deep at a step of 20 (about 65 GB as stored, without highlight groups), cannot be shot
+  whole on this disk today. MEASURED (stored sizes per capture: `caps`; refusal: the host's message).
 - A refused `capture_positions` leaves the sequence id unchanged and the phase `complete`; a scripted
   client must read the message.

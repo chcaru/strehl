@@ -132,9 +132,23 @@ time; `t_o` overhead per shot; `t_m` move and settle per plane; step `dz`; depth
 the election at 0.3-0.5 in the finest band). Blur inside the exposure multiplies signal power by
 `M_s(T)^2`. Read noise `r` electrons.
 
-**Timing (MEASURED tonight, six four-shot groups per setting at one position).** 0.4 s: 6.3 s a group;
-1 s: 8.0 s; 3.2 s: 16.7 s. So a group costs `4 T + 4.0 to 4.7 s`: `t_o` is 1.0-1.2 s a shot, and a
-stack adds about 1 s of move and settle a plane (5.65 s a plane at 1/4 s in product stacks).
+**Timing (MEASURED from the host's journals, `rig/cadence.py`, `rig/results-cadence.json`).** The period
+between consecutive groups, focus move included (the lens moves during the previous group's last
+transfer; the journal's focus, arm and hand-over phases total 0.1 s):
+
+| Shutter | Four-shot group | Overhead (period - 4 T) | Shutter open |
+| --- | --- | --- | --- |
+| 0.1 s | 5.9-6.4 s | 5.5-6.0 s | 0.07 |
+| 0.25 s | 5.65 s (product stacks of earlier rounds) | 4.65 s | 0.18 |
+| 0.4 s | 4.9 s | 3.3 s | 0.32 |
+| 0.5 s | 5.20 s (33 planes, step 6) | 3.20 s | 0.38 |
+| 1 s | 7.13 s (121 planes, step 6); 7.2 s at one position | 3.13 s | 0.56 |
+| 3.2 s | 15.8 s | 3.0 s | 0.81 |
+
+From 0.4 s up a group costs `4 T + 3.1 s` (0.78 s a shot: about the time one 125 MB RAW takes to reach
+the host); below, the camera's own sequence sets a floor near 5 s a group. A single RAW costs `T + 1.6 s`.
+(An earlier draft of this section took the overhead from whole-run wall times, start-up included, as 4.0
+to 4.7 s; the journal's figure replaces it.)
 
 **Signal-to-noise of the stack in band b**, per scene point:
 
@@ -143,6 +157,7 @@ SNR_b = eta_b * 1.06 (W_b / dz) * C_b^2 M_lens^2 M_s(T)^2 * (e T)^2 / (e T + r^2
 time  = (D / dz) * (4 T + 4 t_o + t_m)
 SNR_b / time = [eta_b 1.06 W_b C_b^2 M_lens^2 / (4 D)] * e * M_s(T)^2 * d(T) / (1 + r^2 / (e T))
 d(T) = T / (T + t_o + t_m / 4)        the duty cycle: the share of capture time the shutter is open
+                                      (measured: t_o + t_m / 4 = 0.78 s from 0.4 s up)
 ```
 
 Three consequences:
@@ -151,11 +166,16 @@ Three consequences:
    signal-to-noise: detail per capture minute does not depend on the step, as long as the step still
    samples the finest band's through-focus curve (dz at most about W_B3 / 2) and the fold uses every
    plane (`eta` near 1). Planes are photons (fusion.md 1.2), no more and no less.
-2. **The shutter time does not cancel: the duty cycle decides.** With `t_o + t_m / 4` = 1.35 s:
-   `d` = 0.16 at 1/4 s, 0.23 at 0.4 s, 0.43 at 1 s, 0.65 at 2.5 s, 0.70 at 3.2 s, 0.86 at 8 s. At equal
-   total capture time a 3.2 s stack (with a proportionally coarser step) collects 1.6 times the light
-   of a 1 s stack and 4.4 times that of a 1/4 s stack. Against that stands only `M_s(T)^2`, measured
-   in section 2 in percent.
+2. **The shutter time does not cancel: the duty cycle decides.** From the table: `d` = 0.18 at 1/4 s,
+   0.32 at 0.4 s, 0.56 at 1 s, 0.72 at 2 s, 0.81 at 3.2 s, 0.84 at 4 s. At equal total capture time a
+   3.2 s stack (with a proportionally coarser step) collects 1.45 times the light of a 1 s stack and
+   4.5 times that of a 1/4 s stack. Against that stands only `M_s(T)^2`, measured in section 2 in
+   percent. The same table prices the light: with a lamp eight times brighter the 3.2 s base becomes
+   0.4 s and a fully exposed group takes 4.9 s instead of 15.8 s: 3.2 times faster, not 8. A flash
+   (full exposure at a short sync time, where the camera's sequence floors a group at 5 to 6 s) would
+   be about 2.8 times faster than the 3.2 s base, no faster than the brighter lamp, but free of sway
+   and of the lamp's wander. Past that, only the 0.78 s a shot of overhead is left to win (why a 0.1 s
+   group is slower than a 0.4 s one is not established).
 3. **ISO.** With `e T` far above `r^2` (6.9 e-^2 at ISO 100, 0.9 at ISO 800) the ISO does nothing but
    move the clip. Only tones under about 30 electrons a frame gain from the low-noise range, and only
    when the shutter time is capped; ISO 125-320 are never right on this body (same read noise as ISO
@@ -164,5 +184,5 @@ Three consequences:
 So the plan that maximises detail per minute is: **ISO 100, the longest shutter time the stillness of
 the night allows, the coarsest step that still samples the finest band, highlight rungs for what the
 long base clips, and a fold that uses every plane.** Today's product stacks sit at 1/4 s to 1 s and 5 to
-10 planes per finest-band width: at the same capture time a 2.5-3.2 s base with half the planes holds
-1.5 to 4 times the light.
+10 planes per finest-band width: at the same capture time a 2.5-3.2 s base with a coarser step holds
+1.4 to 4.5 times the light.

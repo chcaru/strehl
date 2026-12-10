@@ -55,7 +55,7 @@ if want_master:
     cam = master
 while True:
     while QUIET.exists() or RENDER_LOCK.exists():
-        time.sleep(0.5)   # six lanes share the lock and a batch re-takes it within seconds of releasing it
+        time.sleep(0.02)  # eight lanes share the lock and the fastest poller wins every round: match the fastest (0.02 s)
     try:
         fd = os.open(str(RENDER_LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:

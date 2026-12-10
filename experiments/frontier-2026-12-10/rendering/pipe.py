@@ -1,5 +1,10 @@
 """The proposed rendering chain as a prototype, stage by stage, beside the product's.
 
+CORRECTED 2026-12-10: `deveil` (the ground's median subtracted from every pixel) is the first version and is
+withdrawn for subject pixels (rendering.md 3j, after veil.md 1.2-1.7). `Scene.body` still applies it so the
+recorded C rows can be reproduced; the proposed chain is black point 0 (`pedestal_ab.py` variant N,
+`final_look.py`).
+
   ground     per-channel pedestal and noise of the keyed-out ground (master units)
   deveil     subtract the pedestal; shrink what is left toward zero below the ground's noise (one gain per pixel)
   body       one exposure gain that puts the subject's median luminance on a target ("Body")
@@ -185,13 +190,13 @@ class Scene:
         if relief and self.lat is not None:
             p = tone.apply(self.lat, p, x0, y0, scale=scale)
         if style_on == 'oklab':
-            d = finish_ok(p, knee, self.top(relief), self.m.contrast)
+            d = finish_ok(p, knee, self.top(relief), self.m.contrast, limit=self.m.limit())
         else:
             d = finish_lum(p, knee, self.top(relief), self.m.limit(), self.m.contrast, shoulder=shoulder, white_mix=white_mix, style_on=style_on)
         return d if matte is None else d * matte[..., None]
 
 
-def finish_ok(p, knee, top, contrast, kappa=1.0, white=1.0):
+def finish_ok(p, knee, top, contrast, kappa=1.0, white=1.0, limit=None):
     """The finish in OKLab: one tone curve on lightness, chroma carried at constant hue, the gamut reached by
     reducing chroma at constant lightness and hue.
 
@@ -203,6 +208,14 @@ def finish_ok(p, knee, top, contrast, kappa=1.0, white=1.0):
     holds part of the chroma back from that reduction by lowering the lightness instead (0 = keep colour, darker).
     """
     p = np.asarray(p, np.float64)
+    # A scene colour outside the gamut first passes the product's knee (the largest channel kept, the others
+    # drawn toward it) and any channel still negative is set to zero. A colour with one positive channel then
+    # has positive luminance: it is toned at its own level and comes out saturated, never black (the product's
+    # placement returns black for non-positive luminance).
+    if limit is not None:
+        p = rl.knee_fn(p, limit)
+    p = np.maximum(p, 0.0)
+    lab = rl.oklab(p)
     Y = np.maximum(rl.luma(p), 1e-12)
     Y1 = log_shoulder(Y, knee, top)
     x = rl.srgb_encode(Y1)
@@ -210,7 +223,6 @@ def finish_ok(p, knee, top, contrast, kappa=1.0, white=1.0):
     dT = 1 + contrast * (6 * x - 6 * x * x - 1)
     gam = 1 + kappa * (x * dT / np.maximum(T, 1e-9) - 1)
     Yd = rl.srgb_decode(T)
-    lab = rl.oklab(p)
     s = np.cbrt(Yd / Y)
     lab_d = lab * s[..., None]
     lab_d[..., 1:] *= gam[..., None]

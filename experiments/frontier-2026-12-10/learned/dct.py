@@ -108,11 +108,15 @@ def main():
     with torch.no_grad():
         A, Bh = lib.to_t(lib.load(a.a)), lib.to_t(lib.load(a.b))
         d = lib.highpass_diff(A, Bh)
-        g = lib.mismatch(A, Bh, lib.noise_map(A, Bh, d=d), d=d)       # the same guard as the network
+        k, r = lib.noise_model(A, Bh, d=d)
+        g = lib.mismatch(A, Bh, lib.noise_map(A, Bh, d=d, r=r), d=d, grow=lib.GUARD)   # the network's guard
         del d
+        srgb = lib.sd_from(A, k, r)                                        # the same map as the network
+        del k
+        s = torch.sqrt(torch.einsum('oc,chw->ohw', OPP.to(A.device) ** 2, srgb * srgb))
+        del srgb
         ao, bo = opp(A), opp(Bh)
         del Bh
-        s = lib.noise_map(ao, bo)
         B = basis(a.patch)
         tr, te = lib.blocks(ao.shape[1:])
         rng = np.random.default_rng(5)
@@ -127,7 +131,7 @@ def main():
             return ((k * ((z - bo[sl]) / s[sl]) ** 2).sum() / (3 * k.sum()).clamp_min(1.0)).item()
         if a.tune:
             best = None
-            for c1, c2 in itertools.product((1.5, 2.0, 2.5, 3.0, 3.5), (0.25, 0.5, 1.0, 2.0)):
+            for c1, c2 in itertools.product((1.5, 2.0, 2.5, 3.0), (0.5, 1.0, 2.0, 4.0)):
                 r = 0.0
                 for y0, x0 in pick:
                     z = run(ao, s, q, B, a.stride, c1, c2, region=(y0, x0, lib.BLOCK))[:, y0:y0 + lib.BLOCK, x0:x0 + lib.BLOCK]

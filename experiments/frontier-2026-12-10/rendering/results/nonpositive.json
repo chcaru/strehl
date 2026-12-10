@@ -1,0 +1,95 @@
+{
+ "scarab": {
+  "subject_px": 18881239,
+  "non_positive_luminance": 0,
+  "of_them_visible_after_body_gain": 0,
+  "black_in_product": 0,
+  "black_in_proposed_finish": 0,
+  "example_master_rgb_product_code_proposed_code": null
+ },
+ "bfly8": {
+  "subject_px": 53651828,
+  "non_positive_luminance": 0,
+  "of_them_visible_after_body_gain": 0,
+  "black_in_product": 0,
+  "black_in_proposed_finish": 0,
+  "example_master_rgb_product_code_proposed_code": null
+ },
+ "synthetic": {
+  "colours": [
+   [
+    -0.30000001192092896,
+    0.05000000074505806,
+    0.30000001192092896
+   ],
+   [
+    0.25,
+    -0.11999999731779099,
+    0.10000000149011612
+   ],
+   [
+    -0.019999999552965164,
+    -0.009999999776482582,
+    0.20000000298023224
+   ]
+  ],
+  "luminance": [
+   -0.006399999838322401,
+   -0.025499999523162842,
+   0.003000000026077032
+  ],
+  "codes": {
+   "0.02": [
+    [
+     0,
+     6,
+     10
+    ],
+    [
+     8,
+     0,
+     5
+    ],
+    [
+     0,
+     1,
+     6
+    ]
+   ],
+   "0.2": [
+    [
+     0,
+     38,
+     52
+    ],
+    [
+     45,
+     0,
+     33
+    ],
+    [
+     4,
+     5,
+     44
+    ]
+   ],
+   "2.0": [
+    [
+     0,
+     166,
+     211
+    ],
+    [
+     180,
+     0,
+     142
+    ],
+    [
+     32,
+     26,
+     171
+    ]
+   ]
+  }
+ }
+}

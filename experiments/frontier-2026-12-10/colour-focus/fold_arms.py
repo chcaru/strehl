@@ -123,6 +123,10 @@ def shift_weights(W, d):
     return out
 
 
+NOISE_SHARE = []
+LAST_SHARES = {}
+
+
 def fold(pyrs, Wsets, levels):
     """pyrs[c][l]: (P, h, w); Wsets[c][l]: (P, h, w). -> (C, H, W)."""
     out = []
@@ -133,6 +137,11 @@ def fold(pyrs, Wsets, levels):
             den = w.sum(0)
             num = (w * pyrs[c][l]).sum(0)
             mean = pyrs[c][l].mean(0)
+            if l < 2:
+                # the share of one frame's noise variance left in the fused coefficient: sum w^2 / (sum w)^2
+                # (1 / frames where the plain mean is taken); its mean over the crop, per colour and level
+                g = np.where(den > 0, (w * w).sum(0) / np.maximum(den, 1e-30) ** 2, 1.0 / w.shape[0])
+                NOISE_SHARE.append((c, l, float(g.mean())))
             merged.append(np.where(den > 0, num / np.maximum(den, 1e-30), mean))
         w = Wsets[c][levels - 1]
         wb = reduce(w.astype(np.float64))
@@ -159,11 +168,19 @@ def run_arms(cube, dr, db, levels, gain, read, comp=None):
             cur = reduce(cur)
         varp.append(lv)
     WG = weights_from(pyrs[1], varp[1], levels)
-    out = {'shared': fold(pyrs, [WG, WG, WG], levels)}
+    shares = {}
+
+    def do(name, pyr_set, wsets):
+        start = len(NOISE_SHARE)
+        img = fold(pyr_set, wsets, levels)
+        shares[name] = {('RGB'[c], l): v for c, l, v in NOISE_SHARE[start:]}
+        return img
+
+    out = {'shared': do('shared', pyrs, [WG, WG, WG])}
     # one arm at a time: the weight sets are the memory
-    out['shifted'] = fold(pyrs, [[shift_weights(w, dr) for w in WG], WG, [shift_weights(w, db) for w in WG]], levels)
-    out['own'] = fold(pyrs, [weights_from(pyrs[0], varp[0], levels), WG, weights_from(pyrs[2], varp[2], levels)], levels)
-    out['placebo'] = fold(pyrs, [[shift_weights(w, -dr) for w in WG], WG, [shift_weights(w, -db) for w in WG]], levels)
+    out['shifted'] = do('shifted', pyrs, [[shift_weights(w, dr) for w in WG], WG, [shift_weights(w, db) for w in WG]])
+    out['own'] = do('own', pyrs, [weights_from(pyrs[0], varp[0], levels), WG, weights_from(pyrs[2], varp[2], levels)])
+    out['placebo'] = do('placebo', pyrs, [[shift_weights(w, -dr) for w in WG], WG, [shift_weights(w, -db) for w in WG]])
     if comp:
         # by component: the own band (c - s G) takes green's weights shifted by the OWN band's offset; the
         # green-band light in the channel (s G) keeps green's weights. Returned as the own bands alone; the
@@ -174,8 +191,10 @@ def run_arms(cube, dr, db, levels, gain, read, comp=None):
         dro, dbo, sr, sb = comp
         pR = [pyrs[0][l] - sr * pyrs[1][l] for l in range(levels + 1)]
         pB = [pyrs[2][l] - sb * pyrs[1][l] for l in range(levels + 1)]
-        out['component0'] = fold([pR, pyrs[1], pB], [WG, WG, WG], levels)
-        out['component'] = fold([pR, pyrs[1], pB], [[shift_weights(w, dro) for w in WG], WG, [shift_weights(w, dbo) for w in WG]], levels)
+        out['component0'] = do('component0', [pR, pyrs[1], pB], [WG, WG, WG])
+        out['component'] = do('component', [pR, pyrs[1], pB], [[shift_weights(w, dro) for w in WG], WG, [shift_weights(w, dbo) for w in WG]])
+    LAST_SHARES.clear()
+    LAST_SHARES.update(shares)
     return out
 
 
@@ -217,6 +236,28 @@ def carry(img, wb, sigma):
     return out
 
 
+def detail_energy(img, cell):
+    """Local energy of an image's detail above about 0.06 cy/px, pooled over a Gaussian cell."""
+    d = img - ndimage.gaussian_filter(img, 4.0)
+    return ndimage.gaussian_filter(d * d, cell)
+
+
+def adaptive(shared, shifted, cell, power):
+    """Per place, a blend of the shared and the shifted fold of red and of blue by which of the two holds
+    more detail energy over a cell (alpha = E_shifted^p / (E_shared^p + E_shifted^p)): the colour's own
+    evidence, but one number per cell and two candidates, not one election per coefficient.
+    -> (image, mean alpha of red, of blue)."""
+    out = np.array(shared, dtype=np.float64)
+    alphas = []
+    for ci in (0, 2):
+        e0 = detail_energy(np.asarray(shared[ci], np.float64), cell)
+        e1 = detail_energy(np.asarray(shifted[ci], np.float64), cell)
+        al = e1 ** power / (e0 ** power + e1 ** power + 1e-300)
+        out[ci] = (1 - al) * shared[ci] + al * shifted[ci]
+        alphas.append(float(al.mean()))
+    return out, alphas[0], alphas[1]
+
+
 def score(even, odd):
     out = {}
     for ci, cn in enumerate('RGB'):
@@ -240,6 +281,8 @@ def main():
     ap.add_argument('--dbo', type=float, default=None)
     ap.add_argument('--share-r', type=float, default=0.18)
     ap.add_argument('--share-b', type=float, default=0.17)
+    ap.add_argument('--cell', type=float, default=16.0, help='adaptive arm: Gaussian sigma of the evidence cell, px')
+    ap.add_argument('--alpha-power', type=float, default=4.0)
     ap.add_argument('--carry-sigma', type=float, default=1.0, help='chroma smoothing of the carried-colour finish, px')
     ap.add_argument('--wb', default='2.134,2.256', help='white-balance gains of red and blue against green')
     a = ap.parse_args()
@@ -250,6 +293,7 @@ def main():
     comp = (a.dro, a.dbo, a.share_r, a.share_b) if a.dro is not None else None
     half = (a.dro / 2, a.dbo / 2, a.share_r, a.share_b) if comp else None
     full = run_arms(cube, a.dr, a.db, a.levels, a.noise_gain, a.noise_read, comp)
+    res['noise_share'] = {name: {'%s L%d' % k: v for k, v in sh.items()} for name, sh in LAST_SHARES.items()}
     ev = run_arms(cube[0::2], a.dr / 2, a.db / 2, a.levels, a.noise_gain, a.noise_read, half)
     od = run_arms(cube[1::2], a.dr / 2, a.db / 2, a.levels, a.noise_gain, a.noise_read, half)
     # lateral colour: each arm's red and blue are placed on its green by one translation + scale + rotation
@@ -273,6 +317,10 @@ def main():
             coords = [(pts[:, 0] - u[:, 0]).reshape(S, S), (pts[:, 1] - u[:, 1]).reshape(S, S)]
             for fold_set in (full, ev, od):
                 fold_set[name][ci] = ndimage.map_coordinates(fold_set[name][ci].astype(np.float64), coords, order=3, mode='reflect')
+    res['adaptive_alpha'] = []
+    for fold_set in (full, ev, od):
+        fold_set['adaptive'], ar, ab = adaptive(fold_set['shared'], fold_set['shifted'], a.cell, a.alpha_power)
+        res['adaptive_alpha'].append([ar, ab])
     if comp:
         for fold_set in (full, ev, od):
             for name in ('component0', 'component'):
@@ -303,6 +351,10 @@ def main():
         print('%-28s | %.3f %.3f %.3f | %.3f %.3f %.3f | %.2f %.2f | %.3f %.3f' % (
             name, amp('R', 'B1'), amp('R', 'B2'), amp('R', 'B3'), amp('B', 'B1'), amp('B', 'B2'), amp('B', 'B3'),
             noise('R', 'B3'), noise('B', 'B3'), amp('R-G', 'edge'), amp('B-G', 'edge')))
+    print('adaptive arm: mean alpha (share taken from the shifted fold) red %.2f blue %.2f (full stack)' % tuple(res['adaptive_alpha'][0]))
+    print('share of one frame noise variance left in the fused coefficient (full stack), red level 0 / 1, blue level 0 / 1:')
+    for name, sh in res['noise_share'].items():
+        print('noise share %-12s R %.4f %.4f | B %.4f %.4f | G %.4f %.4f' % (name, sh['R L0'], sh['R L1'], sh['B L0'], sh['B L1'], sh['G L0'], sh['G L1']))
     cb = res['carried']['shared']
     for name, sc in res['carried'].items():
         def camp(c, b):
@@ -311,7 +363,7 @@ def main():
         print('carried %-20s | %.3f %.3f %.3f | %.3f %.3f %.3f | chroma %.3f %.3f' % (
             name, camp('R', 'B1'), camp('R', 'B2'), camp('R', 'B3'), camp('B', 'B1'), camp('B', 'B2'), camp('B', 'B3'),
             camp('R-G', 'edge'), camp('B-G', 'edge')))
-    for name in full:
+    for name in res['lateral']:
         l = res['lateral'][name]
         print('lateral %-8s R t (%.3f, %.3f) px scale %.0f ppm resid %.3f | B t (%.3f, %.3f) scale %.0f ppm resid %.3f' % (
             name, *l['R']['t'], l['R']['scale_ppm'], l['R']['resid_rms'] or float('nan'), *l['B']['t'], l['B']['scale_ppm'], l['B']['resid_rms'] or float('nan')))
