@@ -25,7 +25,7 @@ then a review with the owner. Section 12 of the plan records what the owner gran
 | `accept` | Integration, off-is-identical, rule 51 timings, install | the plan, section 7.2 | 3 | waiting |
 | `rig` | On-rig acceptance at night (C3, C5, C8, the equal-time pair) | capture.md; rig.md | 3, night | waiting |
 
-Specification files are in `docs/proposals/2026-12-image-quality-frontier/`.
+Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Each lane's brief is in `briefs/`.
 
 ## The contract for every lane
 
@@ -33,10 +33,14 @@ Specification files are in `docs/proposals/2026-12-image-quality-frontier/`.
    open), then your item in its specification file, then the records it cites if you need them. The
    specification is the authority. Where it is wrong or cannot be met, say so in your record and take
    the conservative reading. Do not widen your scope.
-2. **Your tree.** Work only in the worktree you were started in, on a branch named `impl/<lane>`.
-   Commit there with scoped commits (`git commit -F <message file> -- <paths>`; never `git add -A`).
-   Never push, never merge into `main`, never touch another lane's branch or the main checkout. The
-   root merges.
+2. **Your tree.** The root has made you a git worktree at `C:\strehl-scratch\impl\wt\<lane>`, on a
+   branch named `impl/<lane>`. Work only there. Your shell starts in the main checkout
+   (`C:\dev\blog\death-of-software\projects\strehl`) and returns to it between commands, so begin
+   every shell command with `cd /c/strehl-scratch/impl/wt/<lane> &&` (or use `git -C` and absolute
+   paths), and read and edit files only under your worktree's path. Never change a file in the main
+   checkout. Commit with scoped commits (`git commit -F <message file> -- <paths>`; never `git add
+   -A`). Never push, never merge into `main`, never touch another lane's branch. The root merges. Your
+   brief is `experiments/frontier-impl-2026-12-10/briefs/<lane>.md` in your worktree.
 3. **Switches.** Every new behaviour sits behind a switch that is off by default, and off is
    byte-identical to the commit you started from: prove it with the master's SHA-256 on at least one
    stack, GPU fold and CPU fold (`STREHL_GPU_FOLD=off`), wherever your change can reach the engine. The
