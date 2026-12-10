@@ -539,3 +539,217 @@ fn census_offers_body_first_only_with_room() {
     let r = census(&[p], (BLACK, WHITE), LONG, &offered).unwrap();
     assert_eq!(r.advice.body_first, None, "{:?}", r.advice.body_first);
 }
+
+// ----------------------------------------------------- C5 rung rule (2026-12-10)
+
+const S_8: u64 = 0x10008;
+const S_10: u64 = 0x1000a;
+const S_15: u64 = 0x1000f;
+const S_30: u64 = 0x1001e;
+const S_40: u64 = 0x10028;
+const S_50: u64 = 0x10032;
+const S_60: u64 = 0x1003c;
+const S_80: u64 = 0x10050;
+const S_100: u64 = 0x10064;
+const S_125: u64 = 0x1007d;
+const S_160: u64 = 0x100a0;
+const S_200: u64 = 0x100c8;
+const S_250: u64 = 0x100fa;
+const S_320: u64 = 0x10140;
+
+/// The camera's third-stop series from 1/4 s down to 1/320 s.
+const THIRDS: [u64; 14] = [
+    0x10004, 0x10005, 0x10006, S_8, S_10, 0x1000d, S_15, 0x10014, 0x10019, S_30, S_40, S_50, S_60,
+    S_80,
+];
+
+fn offered_thirds() -> Vec<u64> {
+    THIRDS
+        .iter()
+        .copied()
+        .chain([S_100, S_125, S_160, S_200, S_250, S_320])
+        .collect()
+}
+
+/// What each rung keeps of a 120 Hz ripple: the block's DERIVED table
+/// (capture.md, "The 120 Hz ripple and the highlight rungs"), on the
+/// camera's power-of-two times.
+#[test]
+fn ripple_kept_matches_the_derived_table() {
+    let kept = |c: u64| ripple_kept(code_effective(c).unwrap(), 120.0);
+    assert!((kept(S_60) - 0.065).abs() < 0.002, "{}", kept(S_60));
+    assert!((kept(S_15) - 0.042).abs() < 0.002, "{}", kept(S_15));
+    for c in [0x10004u64, 0x10002, S_8, 0x10001] {
+        assert_eq!(kept(c), 0.0, "{}", code_label(c));
+    }
+    assert!((kept(S_100) - 0.15).abs() < 0.01, "{}", kept(S_100));
+    assert!((kept(S_160) - 0.31).abs() < 0.01, "{}", kept(S_160));
+    assert!((kept(S_200) - 0.52).abs() < 0.01, "{}", kept(S_200));
+    assert!((kept(S_250) - 0.68).abs() < 0.01, "{}", kept(S_250));
+    // 1/15 to 1/125 s keep 0.04 to 0.07 of it.
+    for c in [S_15, S_30, S_60, S_125] {
+        assert!(
+            (0.04..=0.07).contains(&kept(c)),
+            "{} {}",
+            code_label(c),
+            kept(c)
+        );
+    }
+}
+
+/// The classes at 120 Hz follow the block's rule; at 100 Hz (50 Hz mains)
+/// other times are the flat ones (the rule is in ripple periods, not a list
+/// of shutters).
+#[test]
+fn ripple_classes_by_frequency() {
+    let r120 = RungRule { ripple_hz: 120.0 };
+    for c in [0x10004u64, S_8, S_10, S_40] {
+        assert_eq!(r120.class(c), 0, "{}", code_label(c));
+    }
+    for c in [S_15, S_30, S_60, S_125] {
+        assert_eq!(r120.class(c), 1, "{}", code_label(c));
+    }
+    for c in [S_50, S_80, S_100, S_160, S_200, S_250] {
+        assert_eq!(r120.class(c), 2, "{}", code_label(c));
+    }
+    assert_eq!(r120.class(0), 2, "untimed");
+    let r100 = RungRule { ripple_hz: 100.0 };
+    assert_eq!(r100.class(S_100), 0, "1/100 s is about one 100 Hz period");
+    assert_eq!(r100.class(S_50), 0);
+    assert_eq!(r100.class(S_60), 2, "1/64 s is 1.56 periods at 100 Hz");
+}
+
+/// The short rung leaves the ripple for the nearest whole stop it can reach
+/// without clipping more (never longer) and within two thirds of a stop;
+/// a glint that needs a banded time keeps it.
+#[test]
+fn the_short_rung_moves_off_the_ripple() {
+    let r = RungRule { ripple_hz: 120.0 };
+    let offered = offered_thirds();
+    // Control: the rule leaves times that are not banded where they are.
+    for c in [S_8, S_15, S_30, S_40, S_60, S_125] {
+        assert_eq!(r.short(&offered, c), c, "{}", code_label(c));
+    }
+    assert_eq!(r.short(&offered, S_100), S_125);
+    assert_eq!(r.short(&offered, S_80), S_125);
+    assert_eq!(r.short(&offered, S_50), S_60);
+    // Nothing flatter within two thirds of a stop below: needed, kept.
+    assert_eq!(r.short(&offered, S_160), S_160);
+    assert_eq!(r.short(&offered, S_200), S_200);
+    assert_eq!(r.short(&offered, S_250), S_250);
+    // A camera that offers no flatter time keeps it too.
+    assert_eq!(r.short(&[S_100, S_160], S_100), S_100);
+}
+
+/// Glints at ten times the long full scale: the highlight pass's short time
+/// is 1/100 s (0.25 s x 0.8 / (10 x 2)). Off, the census keeps 1/100 s and
+/// says nothing of the rule (its JSON has no `rung_rule`); on at 120 Hz the
+/// short group is 1/125 s, the ladder ends there and the JSON says why.
+#[test]
+fn census_with_the_rule_moves_a_third_stop_short_rung() {
+    let glints = [(40, 40), (41, 40), (100, 120), (200, 60), (201, 61)];
+    let ratio = 0.0625;
+    let (long, short) = frames(ratio, &glints, 10.0);
+    let p = pair(25_000, &long, &short, ratio);
+    let offered = offered_thirds();
+    let off = census(std::slice::from_ref(&p), (BLACK, WHITE), LONG, &offered).unwrap();
+    assert_eq!(
+        off.advice.highlight_pass.short_code,
+        Some(S_100),
+        "{:?}",
+        off.advice
+    );
+    assert_eq!(off.advice.rung_rule, None);
+    let json = serde_json::to_value(&off.advice).unwrap();
+    assert!(json.get("rung_rule").is_none(), "{json}");
+    let same = census_with(
+        std::slice::from_ref(&p),
+        (BLACK, WHITE),
+        LONG,
+        &offered,
+        None,
+    )
+    .unwrap();
+    assert_eq!(same, off);
+    let on = census_with(
+        &[p],
+        (BLACK, WHITE),
+        LONG,
+        &offered,
+        Some(RungRule { ripple_hz: 120.0 }),
+    )
+    .unwrap();
+    let a = &on.advice;
+    assert_eq!(a.highlight_pass.short_code, Some(S_125));
+    assert_eq!(*a.ladder.as_ref().unwrap().codes.last().unwrap(), S_125);
+    let rr = a.rung_rule.as_ref().unwrap();
+    assert_eq!(
+        (rr.short_moved_from, rr.short_code),
+        (Some(S_100), Some(S_125))
+    );
+    assert!(rr.ladder_kept.iter().all(|k| *k <= RIPPLE_LOW), "{rr:?}");
+    // Only the rungs change: the body, census and the base exposure do not.
+    assert_eq!(on.body, off.body);
+    assert_eq!(on.census, off.census);
+    assert_eq!(a.accept, off.advice.accept);
+    assert_eq!(
+        a.highlight_pass.base_code,
+        off.advice.highlight_pass.base_code
+    );
+}
+
+/// A band from `lo` to `hi` times the long full scale and three glints at
+/// 80 times it (short frames at 1/160 of the long).
+fn band_pair(lo: f64, hi: f64) -> PairResult {
+    let ratio = 1.0 / 160.0;
+    let mut long = vec![0u16; W * H];
+    let mut short = vec![0u16; W * H];
+    for y in 0..H {
+        for x in 0..W {
+            let band = (60..180).contains(&x) && (50..130).contains(&y);
+            let r = if [(20usize, 20usize), (21, 20), (230, 170)].contains(&(x, y)) {
+                80.0
+            } else if band {
+                lo + (hi - lo) * ((x - 60) as f64 / 120.0)
+            } else {
+                body_share(x, y)
+            };
+            long[y * W + x] = dn(r);
+            short[y * W + x] = dn(r * ratio);
+        }
+    }
+    pair(25_000, &long, &short, ratio)
+}
+
+/// The middle rungs: where the ladder without the rule takes a banded
+/// third-stop time (1/80 s, 1/50 s: the control, the line the rule is
+/// for), the rule takes the nearest time off the ripple that earns its
+/// place. The glints' short rung (1/320 s) is banded and kept: they need
+/// it.
+#[test]
+fn the_rule_keeps_middle_rungs_off_the_ripple() {
+    let rule = RungRule { ripple_hz: 120.0 };
+    let offered = offered_thirds();
+    for (lo, hi, off_mid, on_mid, cost) in [
+        (10.0, 19.0, S_80, S_125, 0.0),
+        (3.0, 9.0, S_50, S_60, 0.0),
+        // Shorter is noisier: 80 band sites a plane fall under the floor,
+        // and the rung still earns its place.
+        (5.0, 19.0, S_80, S_125, 80.0),
+    ] {
+        let p = band_pair(lo, hi);
+        let off = census(std::slice::from_ref(&p), (BLACK, WHITE), LONG, &offered).unwrap();
+        let on = census_with(&[p], (BLACK, WHITE), LONG, &offered, Some(rule)).unwrap();
+        let (lf, ln) = (off.advice.ladder.unwrap(), on.advice.ladder.unwrap());
+        assert_eq!(lf.codes, [off_mid, S_320], "{lo}-{hi} off {lf:?}");
+        assert_eq!(rule.class(off_mid), 2, "the control is banded");
+        assert_eq!(ln.codes, [on_mid, S_320], "{lo}-{hi} on {ln:?}");
+        assert!(rule.class(on_mid) < 2);
+        assert_eq!(rule.short(&offered, S_320), S_320, "the glints need it");
+        assert!(
+            (ln.below_floor - lf.below_floor - cost).abs() < 1e-9,
+            "{ln:?}"
+        );
+        assert!(ln.below_floor <= 0.5 * ln.below_floor_one);
+    }
+}

@@ -70,6 +70,21 @@ pub struct SurveyArgs {
     /// Exposures decoded at once.
     #[arg(long, default_value_t = 4)]
     pub decodes: usize,
+    /// C5 rung rule (off unless given): the lamp's ripple frequency in Hz,
+    /// twice the mains frequency (120 on 60 Hz mains, 100 on 50 Hz). The
+    /// highlight rungs then prefer shutters that hold whole ripple periods
+    /// ([`RungRule`]).
+    #[arg(long, value_parser = parse_ripple_hz)]
+    pub ripple_hz: Option<f64>,
+}
+
+fn parse_ripple_hz(text: &str) -> std::result::Result<f64, String> {
+    let hz: f64 = text.parse().map_err(|e| format!("{e}"))?;
+    if (1.0..=1000.0).contains(&hz) {
+        Ok(hz)
+    } else {
+        Err("a ripple frequency between 1 and 1000 Hz".into())
+    }
 }
 
 /// Subject raster cell, sensor pixels (the subject engine's).
@@ -151,6 +166,99 @@ pub fn longest_within(offered: &[u64], seconds: f64) -> Option<u64> {
         .filter(|(_, s)| *s <= seconds * (1.0 + 1e-9))
         .max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)))
         .map(|(c, _)| c)
+}
+
+// ------------------------------------------------------------- ripple (C5)
+
+/// C5 (frontier 2026-12-10, capture.md, "The 120 Hz ripple and the
+/// highlight rungs"): the lamp ripples at twice the mains frequency and the
+/// electronic shutter reads the frame out over about a tenth of a second,
+/// so an exposure that is not a whole number of ripple periods is banded
+/// down the frame by the ripple's depth times what it keeps of it,
+/// [`ripple_kept`]. The rule orders the highlight ladder's candidate
+/// shutters by that, in ripple periods, with the frequency from the rig's
+/// settings; it is not a measurement.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct RungRule {
+    /// The ripple's frequency, Hz (twice the mains frequency).
+    pub ripple_hz: f64,
+}
+
+/// What an exposure of `seconds` keeps of a ripple at `hz`: |sinc| of the
+/// exposure counted in ripple periods, `|sin(pi n)| / (pi n)` with
+/// `n = seconds * hz`; 1 for no exposure. Whole periods keep nothing.
+pub fn ripple_kept(seconds: f64, hz: f64) -> f64 {
+    let n = seconds * hz;
+    if !(n.is_finite() && n > 0.0) {
+        return 1.0;
+    }
+    let x = std::f64::consts::PI * n;
+    // A whole number of periods keeps nothing (sin of a multiple of pi
+    // is not exactly 0 in floating point).
+    if (n - n.round()).abs() < 1e-9 {
+        return 0.0;
+    }
+    x.sin().abs() / x
+}
+
+/// Rungs that keep at most this much of the ripple are "flat": at 120 Hz
+/// every shutter of 1/8 s and longer (DERIVED: at least 15 periods, at most
+/// 1/(15 pi) = 0.021), and the camera's 1/10, 1/20 and 1/40 s (power-of-two
+/// times within a twelfth of a period of a whole number: 0.008).
+pub const RIPPLE_FLAT: f64 = 0.03;
+/// At most this much is "low": at 120 Hz the whole stops 1/15, 1/30, 1/60
+/// and 1/125 s (0.04 to 0.07, 0.1 to 0.2 % of row banding at a 3 % deep
+/// ripple, MEASURED 0.19 % at 1/15 s). Above it (1/50, 1/80, 1/100, 1/160,
+/// 1/200, 1/250 s at 120 Hz: 0.12 to 0.68) a rung is used only when a glint
+/// needs it.
+pub const RIPPLE_LOW: f64 = 0.08;
+
+impl RungRule {
+    /// 0 flat, 1 low, 2 banded; an untimed code is banded.
+    pub fn class(&self, code: u64) -> u8 {
+        match code_effective(code).map(|t| ripple_kept(t, self.ripple_hz)) {
+            Some(k) if k <= RIPPLE_FLAT => 0,
+            Some(k) if k <= RIPPLE_LOW => 1,
+            _ => 2,
+        }
+    }
+
+    /// The short rung: `nearest` (the offered code nearest the time the
+    /// glints need) unless it is banded; then the least banded offered code
+    /// no longer than it (never more of a glint clipped) and at most two
+    /// thirds of a stop shorter (the noise a shorter rung costs), the
+    /// longest of those. Kept when every one of them is banded: the glint
+    /// needs it.
+    pub fn short(&self, offered: &[u64], nearest: u64) -> u64 {
+        if self.class(nearest) < 2 {
+            return nearest;
+        }
+        let Some(t) = code_effective(nearest) else {
+            return nearest;
+        };
+        offered
+            .iter()
+            .filter_map(|&c| Some((c, code_effective(c)?)))
+            .filter(|&(_, s)| {
+                s <= t * (1.0 + 1e-9) && s >= t * 2f64.powf(-2.0 / 3.0) * (1.0 - 1e-6)
+            })
+            .map(|(c, s)| (self.class(c), c, s))
+            .min_by(|a, b| a.0.cmp(&b.0).then(b.2.total_cmp(&a.2)))
+            .filter(|best| best.0 < 2)
+            .map_or(nearest, |best| best.1)
+    }
+}
+
+/// What the rule did to a survey's advice (absent while it is off).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct RungRuleJson {
+    pub ripple_hz: f64,
+    /// The short rung the rule moved off the ripple, and where to; `None`
+    /// when it kept the nearest one.
+    pub short_moved_from: Option<u64>,
+    pub short_code: Option<u64>,
+    /// What each of the ladder's rungs keeps of the ripple, longest first.
+    pub ladder_kept: Vec<f64>,
 }
 
 /// "1/60" or "1.3" for a code.
@@ -1233,6 +1341,9 @@ pub struct AdviceJson {
     pub suggested: String,
     /// The long shutter the survey measured at (effective seconds).
     pub from_s: f64,
+    /// C5: the rung rule, when it was on (`--ripple-hz`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rung_rule: Option<RungRuleJson>,
 }
 
 /// Everything after the passes: pure arithmetic on histograms.
@@ -1286,6 +1397,18 @@ pub fn census(
     levels: (f32, f32),
     long_code: u64,
     offered: &[u64],
+) -> Result<Census> {
+    census_with(pairs, levels, long_code, offered, None)
+}
+
+/// [`census`], with the C5 rung rule when `rule` is given (off: `None`,
+/// the census as it was).
+pub fn census_with(
+    pairs: &[PairResult],
+    levels: (f32, f32),
+    long_code: u64,
+    offered: &[u64],
+    rule: Option<RungRule>,
 ) -> Result<Census> {
     ensure!(!pairs.is_empty(), "no position was taken at two shutters");
     let (black, white) = levels;
@@ -1437,7 +1560,12 @@ pub fn census(
         t_long
     };
     let (base_code, base_code_s) = with_s(nearest_code(offered, base_s));
-    let (short_code, short_code_s) = with_s(nearest_code(offered, short_s));
+    let nearest_short = nearest_code(offered, short_s);
+    let ruled_short = match (rule, nearest_short) {
+        (Some(r), Some(c)) => Some(r.short(offered, c)),
+        _ => nearest_short,
+    };
+    let (short_code, short_code_s) = with_s(ruled_short);
     let (protect_code, protect_code_s) = with_s(longest_within(offered, protect_s));
     let accept_t = base_code.and_then(code_effective).unwrap_or(base_s);
     let pinned_per_plane = pairs
@@ -1457,6 +1585,7 @@ pub fn census(
                 accept_t,
                 short_t,
                 offered,
+                rule.as_ref(),
             )
         })
         .flatten();
@@ -1490,7 +1619,22 @@ pub fn census(
             suggested_s,
         )
     });
+    let rung_rule = rule.map(|r| RungRuleJson {
+        ripple_hz: r.ripple_hz,
+        short_moved_from: nearest_short.filter(|c| Some(*c) != short_code),
+        short_code,
+        ladder_kept: ladder
+            .as_ref()
+            .map(|l| {
+                l.seconds
+                    .iter()
+                    .map(|&t| ripple_kept(t, r.ripple_hz))
+                    .collect()
+            })
+            .unwrap_or_default(),
+    });
     let advice = AdviceJson {
+        rung_rule,
         body_first,
         ladder,
         highlight_pass: HighlightPass {
@@ -1538,6 +1682,12 @@ pub fn census(
 /// while each brings at least [`LADDER_MIN_SITES`] sites a plane, and half
 /// of those left, over [`LADDER_FLOOR`]; at most two. `None` without
 /// highlight sites over the base's hand-over.
+///
+/// With the C5 rung `rule`, each middle shutter is looked for among the
+/// candidates off the ripple (flat or low) first, the flatter of two that
+/// read the sites equally well; a banded one is tried only when none of
+/// those earns its place by the rule above (a glint needs it).
+#[allow(clippy::too_many_arguments)]
 fn ladder_advice(
     pairs: &[PairResult],
     pooled: &dyn Fn(usize, bool) -> Vec<(f64, u64)>,
@@ -1546,6 +1696,7 @@ fn ladder_advice(
     base_t: f64,
     short_t: f64,
     offered: &[u64],
+    rule: Option<&RungRule>,
 ) -> Option<LadderAdvice> {
     let _ = black;
     let noise = &pairs[0].noise;
@@ -1599,31 +1750,53 @@ fn ladder_advice(
     let one = eval(&[short_t]);
     let mut chosen: Vec<(u64, f64)> = Vec::new();
     let mut best = one;
+    // Without the rule one pass over every middle shutter (as before C5);
+    // with it, a pass over those off the ripple (flat or low) and, only when
+    // none of them earns its place, one over the banded ones.
+    let passes: &[Option<bool>] = match rule {
+        None => &[None],
+        Some(_) => &[Some(false), Some(true)],
+    };
+    let class = |c: u64| rule.map_or(0, |r| r.class(c));
     for _ in 0..2 {
-        let mut pick: Option<((u64, f64), (f64, f64))> = None;
-        for &m in &middles {
-            if chosen.iter().any(|c| c.0 == m.0) {
-                continue;
+        let mut taken = false;
+        for &banded in passes {
+            let mut pick: Option<((u64, f64), (f64, f64))> = None;
+            for &m in &middles {
+                if chosen.iter().any(|c| c.0 == m.0) {
+                    continue;
+                }
+                if banded.is_some_and(|b| b != (class(m.0) == 2)) {
+                    continue;
+                }
+                let mut rungs: Vec<f64> =
+                    chosen.iter().map(|c| c.1).chain([m.1, short_t]).collect();
+                rungs.sort_by(|a, b| b.total_cmp(a));
+                let e = eval(&rungs);
+                let better = match &pick {
+                    None => true,
+                    // Fewer sites under the floor; then (with the rule) the
+                    // flatter shutter; then the longer (cheaper, more light
+                    // for the sites it reads). Without the rule every class
+                    // is 0.
+                    Some((pm, pe)) => {
+                        e.0 < pe.0 || (e.0 == pe.0 && (class(m.0), -m.1) < (class(pm.0), -pm.1))
+                    }
+                };
+                if better {
+                    pick = Some((m, e));
+                }
             }
-            let mut rungs: Vec<f64> = chosen.iter().map(|c| c.1).chain([m.1, short_t]).collect();
-            rungs.sort_by(|a, b| b.total_cmp(a));
-            let e = eval(&rungs);
-            let better = match &pick {
-                None => true,
-                // Fewer sites under the floor; then the longer shutter
-                // (cheaper, more light for the sites it reads).
-                Some((pm, pe)) => e.0 < pe.0 || (e.0 == pe.0 && m.1 > pm.1),
-            };
-            if better {
-                pick = Some((m, e));
+            let Some((m, e)) = pick else { continue };
+            let gain = best.0 - e.0;
+            if gain >= LADDER_MIN_SITES && gain >= 0.5 * best.0 {
+                chosen.push(m);
+                best = e;
+                taken = true;
+                break;
             }
         }
-        let Some((m, e)) = pick else { break };
-        let gain = best.0 - e.0;
-        if gain >= LADDER_MIN_SITES && gain >= 0.5 * best.0 {
-            chosen.push(m);
-            best = e;
-        } else {
+        if !taken {
             break;
         }
     }
@@ -2223,7 +2396,14 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
                     .into(),
             );
         }
-        Some(census(&pair_results, lv, plan.long_code, &offered)?)
+        let rule = args.ripple_hz.map(|ripple_hz| RungRule { ripple_hz });
+        Some(census_with(
+            &pair_results,
+            lv,
+            plan.long_code,
+            &offered,
+            rule,
+        )?)
     };
 
     // Depth: the in-focus range from contrast, the earlier rule beside it.
@@ -2263,11 +2443,16 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
                                     .find(|p| p.focus == l.focus)
                                     .map(|p| p.measured.unwrap_or(p.commanded))
                             })
-                            .or_else(|| Some(code_effective(s.shutter)? / code_effective(l.shutter)?))
+                            .or_else(|| {
+                                Some(code_effective(s.shutter)? / code_effective(l.shutter)?)
+                            })
                             .unwrap_or(1.0);
                         let f = decode(&s.path)?;
                         let top = crate::depth_contrast::tile_levels(&f).1;
-                        Ok(top.into_iter().map(|v| (f64::from(v) / ratio) as f32).collect())
+                        Ok(top
+                            .into_iter()
+                            .map(|v| (f64::from(v) / ratio) as f32)
+                            .collect())
                     })
                     .collect::<Result<_>>()
             })?;
@@ -2563,6 +2748,16 @@ fn summarize(
             "one exposure (accept)"
         }
     ));
+    if let Some(rr) = &a.rung_rule
+        && let (Some(from), Some(to)) = (rr.short_moved_from, rr.short_code)
+    {
+        s.push(format!(
+            "The short group is at {} rather than {}, off the lamp's {:.0} Hz ripple.",
+            code_label(to),
+            code_label(from),
+            rr.ripple_hz
+        ));
+    }
     if r.census.pinned_short_sites > 0 {
         s.push(format!(
             "{} sites were pinned even in the short frames: the census does not see above them.",
