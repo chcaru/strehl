@@ -7,8 +7,9 @@ a switch that is off by default, with off byte-identical to today.
 in theory, on the existing captures and with live experiments on the rig, and produce a detailed plan
 and specification; do not implement.
 **Written against:** the engine at `3fa3a84c3` (the build every render of the round used).
-**Decisions:** the owner answered four of the open decisions on 2026-12-10. They are worked into the
-items and listed in section 10.
+**Decisions:** the owner answered the open decisions on 2026-12-10: four by name, the rest by accepting
+the recommendations. They are worked into the items and listed in section 10. Section 12 has what the
+owner granted for the implementation.
 **Evidence:** [the round's record](../../experiments/frontier-2026-12-10/README.md): one record per line
 of inquiry, with their scripts and results, and
 [the independent review](../../experiments/frontier-2026-12-10/review.md) of the headline claims.
@@ -1019,17 +1020,24 @@ answers.
    the Exposure control. It is reopened only if the owner finds Exposure raised by hand on most dark
    subjects.
 
-Nothing in the plan depends on a further answer before work can start on steps 0 to 2 of section 7.
-Each decision below comes with the recommendation.
+5. **Every other recommendation in this section: accepted** ("yes, go with your reco"). The lists
+   below are therefore decisions, and each says "Accepted" where it said "Recommendation". Some still
+   end in the owner's eye on crops, because the recommendation was to judge there: R3's ring bound, its
+   two pictures, what Natural means and today's grit; the roll-off's knee and cores; F3 on coloured
+   subjects. D4 Relief waits for the owner's wish. P3's cost is accepted or not when its engine numbers
+   exist (rule 51). Two need the owner's hands when their step comes: the transfer ladder's matte
+   target and edge (step 6 of section 7) and the chart frame (D8).
+
+Nothing in the plan waits on a further answer before work can start.
 
 ### Capture, the room and this round
 
 1. **A regulated lamp supply or a flash (C5, C8).** Whether the lamp's long unsettled episode is the
    supply's or the lamp's is not known; C5's forty-minute series says which. A flash removes wander and
    motion inside an exposure together and is worth about a factor three in speed; it does not remove
-   the movement between the shots of a group. Recommendation: the series first; the flash decision
+   the movement between the shots of a group. Accepted: the series first; the flash decision
    stays with the owner's earlier research.
-2. **Disk (C6).** A whole-depth stack of tonight's subject is about 65 GB as stored. Recommendation:
+2. **Disk (C6).** A whole-depth stack of tonight's subject is about 65 GB as stored. Accepted:
    run the calibrated compaction on older stacks before a subject this deep, or capture to another disk.
 3. **Tonight's test captures.** 205 GB were shot. 153 GB are deleted. 52 GB are kept on C: (not on the
    capture disk) because P4's, C1's and F2's first acceptance tests run on them (section 8.6). If the
@@ -1042,69 +1050,69 @@ Each decision below comes with the recommendation.
 
 1. **P2 part 2, the noisy-site map: build it or leave it.** It needs twelve lamp-off RAWs per ISO from
    the Setup page (by hand: a lens cap) and its defect is hidden by the ground key at the default tone.
-   Recommendation: leave it until F2, or the owner's own lifts, show the trails; build part 1 first.
+   Accepted: leave it until F2, or the owner's own lifts, show the trails; build part 1 first.
 2. **P3's cost.** Up to +3 % (GPU) and +5 % (CPU fold) of later-render time and 241 MB more device
    memory, for a gain that measures but does not show at a glance. Rule 51 asks the owner to accept
-   overhead beyond the irreducible work. Recommendation: build it as a default-off arm and decide on arm
+   overhead beyond the irreducible work. Accepted: build it as a default-off arm and decide on arm
    A1's engine numbers.
 3. **P1 on by default once its controls pass.** The lane's plan is `off` until reviewed, then `wander`.
-   Recommendation: yes; it costs nothing at render time and off stays byte-identical.
+   Accepted: yes; it costs nothing at render time and off stays byte-identical.
 
 ### The fold
 
 - **F2 is a quality item, not a capture-time item.** The earlier offer (half the planes for the same
-  noise) rested on noise figures between two estimates and is withdrawn with them. Recommendation:
+  noise) rested on noise figures between two estimates and is withdrawn with them. Accepted:
   judge F2 on the planted-truth acceptance and on native crops, at the same capture.
 - **The depth file's layout.** `.depth.tif` gains five pages (second layer, uncertainties, flags);
-  pages 0 and 1 stay as today. Recommendation: accept.
+  pages 0 and 1 stay as today. Accepted: accept.
 - **F4's kept crops.** F4 wants about 360 MB of unaligned u16 CFA crops of candidate tiles kept
-  through the frame loop, which touches "never materialise an aligned-frame volume". Recommendation:
+  through the frame loop, which touches "never materialise an aligned-frame volume". Accepted:
   allow it (unaligned storage, gathered at the consumer), or have the tile pass decode again and
   accept the time.
 - **F3's capture extension.** 4 to 5 more planes at closest focus (+14 % capture time), 2 near 56,500.
-  Recommendation: on, where the subject and not the ground occupies the near end.
+  Accepted: on, where the subject and not the ground occupies the near end.
 - **F3 at all on coloured subjects.** After the colour finish the green scarab gains 3 to 6 % in one
-  band (emulation). Recommendation: build the plain shift for neutral detail at closest focus and
+  band (emulation). Accepted: build the plain shift for neutral detail at closest focus and
   let the threshold and the owner's eye decide elsewhere.
-- **F5 at all.** Recommendation: do not build until F4 is accepted and a veil is still seen.
+- **F5 at all.** Accepted: do not build until F4 is accepted and a veil is still seen.
 
 ### Restoration
 
 - **The ring bound (R3).** 1.5 % as the lane wrote it gives a softer picture than today's at safe
   (about g 0.85) and makes crisp equal to safe; about 3.5 % admits the predicted designs and a deeper
-  dark ring beside glints. Recommendation: decide on crops from the design check (R3 step 1), not on
+  dark ring beside glints. Accepted: decide on crops from the design check (R3 step 1), not on
   the number.
 - **What "safe" promises (R3).** If the picture keeps gain past the cutoff and the leak cannot be
-  removed, a noise budget of 1.7 cannot be met at closest focus. Recommendation: find the leak's cause
+  removed, a noise budget of 1.7 cannot be met at closest focus. Accepted: find the leak's cause
   first; move the budget only if it cannot be removed.
 - **Natural changes meaning (R3).** From the 0.70 px Gaussian to "what a perfect lens of this aperture
   gives". At mid focus that is softer than today's Natural (0.59 / 0.39 against 0.68 / 0.42 at 0.2 /
-  0.3 cycles/px). Recommendation: accept for the new target only, behind its switch; judge on crops.
+  0.3 cycles/px). Accepted: accept for the new target only, behind its switch; judge on crops.
 - **Losing today's grit (R3).** The design gives up the 0.32-0.36 cycles/px band that today's filter
-  lifts at signal-to-noise 6 to 1. Recommendation: the owner's side-by-side crops at matched noise
+  lifts at signal-to-noise 6 to 1. Accepted: the owner's side-by-side crops at matched noise
   decide; it is the item's stated falsifier.
 - **A transfer ladder session (R1, R2, R4).** A flat matte target without glints (plain paper, unglazed
   ceramic or a toner-printed noise pattern, all UNTESTED), 6-15 minutes per lens state, at closest
   focus and at one mid focus position; a clean slanted edge in the same frame for R3's edge threshold.
-  Recommendation: yes, before any engine work on R1 to R3.
-- **Aperture (C4).** f/8 stays; do not offer f/7.1 to the calibration yet. Recommendation as stated.
+  Accepted: yes, before any engine work on R1 to R3.
+- **Aperture (C4).** f/8 stays; do not offer f/7.1 to the calibration yet. Accepted as stated.
 - **The converter.** One aperture pair with the 2x converter off would show whether the outer-zone loss
   is the converter's. Only if the owner is willing to change the set-up; not needed for R1 to R3.
 
 ### Finish
 
 1. **D1 on an unkeyed ground.** The fix turns a few black noise pixels on a ground without a key into
-   faint colour (about 17 per million over 4 codes, mean unmoved, one picture). Recommendation: accept
+   faint colour (about 17 per million over 4 codes, mean unmoved, one picture). Accepted: accept
    it; the keyed ground is untouched, and a level ramp is specified as an arm if the owner sees them.
 2. **D2's knee and cores going to white.** The roll-off's knee: 0.8 of the headroom (today's, so a
    photograph that is not lifted changes least) or 0.5 (the prototype's, more room for glints under a
-   lift). Recommendation: 0.8 as the default with the Highlights control beside it; judge both on the
+   lift). Accepted: 0.8 as the default with the Highlights control beside it; judge both on the
    glint crops, lifted and not lifted.
 3. **D4 Relief.** Taste; off by default; build only if the owner wants it after seeing the roll-off.
 4. **D8 the chart frame.** One frame by hand with a grey card and a 24-patch chart, with the lamp
-   measured steady first (C5). Recommendation: do it; it also decides whether the blade's blue cast is
+   measured steady first (C5). Accepted: do it; it also decides whether the blade's blue cast is
    real.
-5. **D9.** Nothing to decide now; recommendation is not to build.
+5. **D9.** Nothing to decide now; accepted: not to build.
 
 ## 11. What is open
 
@@ -1153,6 +1161,33 @@ with the places where two records disagree, is in
   desktop.
 - Milestone rows for this round are in `docs/agents/milestone-ledger.md` under "Frontier research of
   2026-12-10". Allocate new rows there before building any item.
+
+### The hand-off for implementation (owner, 2026-12-10)
+
+- **Scope of the first hand-off.** Steps 0 to 2 of section 7, then a review: the three bug fixes (D1,
+  C6, X1); the capture-side items (C3, C5, C8, C2, and C1 behind its switch); the four-shot work (P4,
+  with P6's site map and noise model). This is the round's recommendation; the owner answered "yep" to
+  it and named no other scope. P4 starts by running down its prototype's failure on real groups (its
+  specification, step 8) before any engine work.
+- **Access.** Asked whether the implementer may use the rig, the lamp and the heater at night as the
+  round did, the owner answered "full access". Asked about installing the desktop build and deploying
+  the capture host once acceptance passes: "full permission to update install w/e on the computer and
+  rig". Both were given on 2026-12-10 for this implementation. A later session confirms with the owner
+  that they still stand before acting on them.
+- **What the access does not change.** Capture corpora stay read-only. Nothing is timed while the owner
+  uses the machine. Rig captures run late, when the household is asleep (the owner's standing
+  preference), and the furnace finding of section 8.1 is the reason they are better then. The heater,
+  the camera and the lamp are left as found, and the restore is a script on the machine, not a step
+  the session has to remember: the session that drove this round stopped for two and a half hours on
+  a usage limit, and the camera and lamp stayed on until it resumed. The owner's running Strehl window
+  is never closed. Rule 51 applies before anything becomes a default.
+- **Keep the captures.** `C:\strehl-scratch\frontier\caps` (52 GB) holds the stacks the acceptance
+  tests of P4, C1 and F2 run on. It is not deleted until those are accepted.
+- **The stage.** The green scarab of the round is on the stage at close focus (about 56,500). The
+  owner says when it is swapped. The capture host's marks stand at 55760 and 56780.
+- **Still to come from the owner, later:** crops to judge (the roll-off's knee, R3's two pictures); a
+  sheet of matte paper and a razor edge on the stage for the transfer ladder (step 6); a grey card
+  and a colour chart for one frame (D8, optional).
 
 ## 13. What the independent review changed
 
