@@ -269,6 +269,9 @@ fn plant() -> Result<f64> {
 pub struct CompanionRef {
     /// The base frame's plane.
     pub plane: u64,
+    /// The base frame's index in the stack (frame order of `planes` in
+    /// [`companions`]).
+    pub base_index: usize,
     /// The highlight group's plane (the base plane, or the nearest).
     pub companion_plane: u64,
     /// The highlight group's id.
@@ -489,6 +492,7 @@ fn pair(
             m1.clone(),
             Arc::new(CompanionRef {
                 plane: g.plane,
+                base_index: index[m1.as_path()],
                 companion_plane: q,
                 key: h.key(),
                 paths,
@@ -4682,10 +4686,43 @@ pub(crate) fn fused_ceilings() -> Vec<f32> {
 }
 
 fn ceilings_of(s: &Stats) -> Vec<f32> {
-    let mut steps = vec![1.0f32];
     if !s.refused.is_empty() {
-        return steps;
+        return vec![1.0];
     }
+    steps_of(s)
+}
+
+/// The fused data's ceilings where no plane was left on the base exposure
+/// alone, and the frames whose plane was: [`fused_ceilings`] for the picture
+/// is only the base whenever that list is not empty, but a part of it drawn
+/// from fused planes alone is described by the steps.
+///
+/// Fix round 2 (2026-12-09, afternoon): the optical restoration's clipping
+/// test reads this per tile, so one refused plane does not test every tile
+/// at the base's range. On the 1.6 s overexposed capture five of 16 planes
+/// were refused and all 200 tiles were refused near clipping (MEASURED,
+/// `experiments/fixes2-2026-12-09/overexpose.md`).
+pub(crate) fn fused_ceilings_by_frame() -> (Vec<f32>, Vec<usize>) {
+    let s = stats().lock().unwrap_or_else(|e| e.into_inner());
+    let refs = order().lock().unwrap_or_else(|e| e.into_inner());
+    let blocked = blocked_frames(&s, &refs);
+    (steps_of(&s), blocked)
+}
+
+/// The stack indices of the base frames whose plane was refused, ascending.
+fn blocked_frames(s: &Stats, refs: &[Arc<CompanionRef>]) -> Vec<usize> {
+    let mut out: Vec<usize> = refs
+        .iter()
+        .filter(|r| s.refused.contains_key(&r.plane))
+        .map(|r| r.base_index)
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+fn steps_of(s: &Stats) -> Vec<f32> {
+    let mut steps = vec![1.0f32];
     let chains: Vec<Vec<f64>> = s
         .fused
         .values()

@@ -189,26 +189,79 @@ fn clip_mode() -> Result<ClipMode> {
     }
 }
 
-/// The near-clip level for the merged `planes` (rows of `w`, black-subtracted
-/// DN, base exposure's `range`) and the planned tiles at `origins`
+/// Frames either side of a tile's reference frames whose plane, if refused
+/// by the highlight fusion, keeps the tile at the base's range. ARGUED: the
+/// tile's merged samples come mostly from the frames in focus there; one
+/// frame either way covers the fold's blend across the focus step.
+const BLOCK_RADIUS: usize = 1;
+
+/// A tile for the clipping test: its core's corner, and the stack frames
+/// (inclusive) its merged samples are mostly drawn from.
+type ClipTile = ((usize, usize), (usize, usize));
+
+/// The tile's frames for [`near_clip`]: its reference frames, widened by
+/// [`BLOCK_RADIUS`].
+fn clip_tile(t: &Tile) -> ClipTile {
+    let lo = t.frames[0].min(t.frames[1]);
+    let hi = t.frames[0].max(t.frames[1]);
+    (
+        (t.x0, t.y0),
+        (lo.saturating_sub(BLOCK_RADIUS), hi + BLOCK_RADIUS),
+    )
+}
+
+/// The near-clip level of each tile of `tiles` for the merged `planes`
+/// (rows of `w`, black-subtracted DN, base exposure's `range`)
 /// ([`CLIP_ENV`]). Exactly `CLIP_FRACTION * range` whenever nothing was
 /// fused, and under `step` whenever the base's range leaves [`MIN_TILES`].
-fn near_clip(planes: &[Vec<f32>], w: usize, range: f32, origins: &[(usize, usize)]) -> Result<f32> {
+/// A tile whose frames include one left on the base exposure alone (its
+/// highlight ratio refused) is tested at the base's range: its pinned
+/// samples sit at the base pin, which a raised level would let through.
+/// The others take the fused ceilings (`highlight_fusion::
+/// fused_ceilings_by_frame`); before the afternoon of 2026-12-09 any refused
+/// plane held every tile at the base's range.
+fn near_clip(planes: &[Vec<f32>], w: usize, range: f32, tiles: &[ClipTile]) -> Result<Vec<f32>> {
     let mode = clip_mode()?;
     if mode == ClipMode::Base {
-        return Ok(CLIP_FRACTION * range);
+        return Ok(vec![CLIP_FRACTION * range; tiles.len()]);
     }
-    Ok(clip_level(
-        range,
-        &crate::highlight_fusion::fused_ceilings(),
-        mode,
-        |clip| {
-            origins
-                .iter()
-                .filter(|&&(x0, y0)| !clipped(planes, w, clip, x0, y0))
-                .count()
-        },
+    let (ceilings, blocked) = crate::highlight_fusion::fused_ceilings_by_frame();
+    Ok(tile_levels(
+        planes, w, range, tiles, &ceilings, &blocked, mode,
     ))
+}
+
+/// [`near_clip`] given the fused `ceilings` and the `blocked` frames (whose
+/// plane was left on the base exposure alone).
+fn tile_levels(
+    planes: &[Vec<f32>],
+    w: usize,
+    range: f32,
+    tiles: &[ClipTile],
+    ceilings: &[f32],
+    blocked: &[usize],
+    mode: ClipMode,
+) -> Vec<f32> {
+    let held: Vec<bool> = tiles
+        .iter()
+        .map(|&(_, (lo, hi))| blocked.iter().any(|&f| (lo..=hi).contains(&f)))
+        .collect();
+    let base = CLIP_FRACTION * range;
+    // Each held tile's verdict at the base's range, computed once.
+    let held_cool = tiles
+        .iter()
+        .zip(&held)
+        .filter(|&(&((x0, y0), _), &h)| h && !clipped(planes, w, base, x0, y0))
+        .count();
+    let clip = clip_level(range, ceilings, mode, |clip| {
+        held_cool
+            + tiles
+                .iter()
+                .zip(&held)
+                .filter(|&(&((x0, y0), _), &h)| !h && !clipped(planes, w, clip, x0, y0))
+                .count()
+    });
+    held.iter().map(|&h| if h { base } else { clip }).collect()
 }
 
 /// [`near_clip`] over the fused data's `ceilings` (ascending, the base's 1
@@ -1390,10 +1443,25 @@ pub(super) fn keep_cool_predictions(planes: &[Vec<f32>], w: usize, range: f32) -
         w > 0 && planes.iter().all(|q| q.len() % w == 0),
         "reference crops: the preview's planes do not match its grid"
     );
-    let origins: Vec<(usize, usize)> = p.iter().map(|&(o, _)| o).collect();
-    let clip = near_clip(planes, w, range, &origins)?;
+    // A prediction's frames: its focus to one frame past a planned tile's
+    // reach either side (the preview's focus is good to about a frame).
+    let tiles: Vec<ClipTile> = p
+        .iter()
+        .map(|&(o, focus)| {
+            let f = focus.round().max(0.0) as usize;
+            (
+                o,
+                (f.saturating_sub(BLOCK_RADIUS + 1), f + BLOCK_RADIUS + 1),
+            )
+        })
+        .collect();
+    let clip = near_clip(planes, w, range, &tiles)?;
     let before = p.len();
-    p.retain(|&((x0, y0), _)| !clipped(planes, w, clip, x0, y0));
+    let mut k = 0;
+    p.retain(|&((x0, y0), _)| {
+        k += 1;
+        !clipped(planes, w, clip[k - 1], x0, y0)
+    });
     let cool = p.len();
     p.truncate(MAX_PREDICTED);
     eprintln!(
@@ -1490,17 +1558,27 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
         w > 0 && planes.iter().all(|p| p.len() % w == 0),
         "optical restoration: the merged planes do not match the planned grid"
     );
-    let origins: Vec<(usize, usize)> = st.tiles.iter().map(|t| (t.x0, t.y0)).collect();
-    let clip = near_clip(planes, w, range, &origins)?;
-    for t in &mut st.tiles {
-        t.refused_hot = clipped(planes, w, clip, t.x0, t.y0);
+    let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
+    let clip = near_clip(planes, w, range, &tiles)?;
+    for (t, &c) in st.tiles.iter_mut().zip(&clip) {
+        t.refused_hot = clipped(planes, w, c, t.x0, t.y0);
     }
     let hot = st.tiles.iter().filter(|t| t.refused_hot).count();
-    let raised = clip / (CLIP_FRACTION * range);
+    let base = CLIP_FRACTION * range;
+    let raised = clip.iter().copied().fold(base, f32::max) / base;
     if raised > 1.0 {
+        let held = clip.iter().filter(|&&c| c <= base).count();
         eprintln!(
             "reference tiles : near clipping = over {CLIP_FRACTION} of a fused exposure's ceiling, \
-             x{raised:.2} the base's range ({CLIP_ENV}=base tests the base's)"
+             x{raised:.2} the base's range{} ({CLIP_ENV}=base tests the base's)",
+            if held > 0 {
+                format!(
+                    "; {held} tiles beside a plane left on the base exposure alone tested at the \
+                     base's"
+                )
+            } else {
+                String::new()
+            }
         );
     }
     if hot > 0 {
@@ -1948,9 +2026,8 @@ pub(super) fn restore(
         st.width == gw && merged.iter().all(|p| p.len() == gw * gh),
         "optical restoration: the measured grid does not match the output"
     );
-    let origins: Vec<(usize, usize)> = st.tiles.iter().map(|t| (t.x0, t.y0)).collect();
-    let clip = near_clip(merged, gw, norm.range, &origins)?;
-    let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| clipped(planes, gw, clip, x0, y0);
+    let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
+    let clip_of = near_clip(merged, gw, norm.range, &tiles)?;
     let mut out: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
     let mut refs: [core::SpectrumSum; 3] = std::array::from_fn(|_| core::SpectrumSum::new());
     // Red minus green and blue minus green, for the measured chroma filter.
@@ -1970,7 +2047,8 @@ pub(super) fn restore(
     // reference frames, near clipping or not, measured on its own.
     let dumping = std::env::var_os(DUMP_ENV).is_some();
     let mut per_tile: Vec<(UsableTile<'_>, bool)> = Vec::new();
-    for t in &st.tiles {
+    for (t, &clip) in st.tiles.iter().zip(&clip_of) {
+        let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| clipped(planes, gw, clip, x0, y0);
         // Refused near clipping before the write, on these planes: its
         // references were never gathered, and the test below would refuse it.
         if t.refused_hot {
@@ -3001,6 +3079,72 @@ mod tests {
             clip_level(range, &ladder, ClipMode::Step, all_hot),
             CLIP_FRACTION * (range * 64.0)
         );
+    }
+
+    /// Fix round 2, afternoon (the 1.6 s overexposed capture): a refused
+    /// plane holds only the tiles drawn from its frame (and one either side)
+    /// at the base's range; the rest take the step. With nothing refused the
+    /// levels are `clip_level`'s, bit for bit. Control: under `base` every
+    /// tile is at the base's range.
+    #[test]
+    fn a_refused_plane_holds_only_its_own_tiles_at_the_base() {
+        let (w, h) = (14 * TP, 4 * TP);
+        let range = 1000.0f32;
+        let base = CLIP_FRACTION * range;
+        let mut planes = vec![vec![100.0f32; w * h]; 3];
+        // Twelve tiles, tile i in focus at frames (i, i + 1); each holds a
+        // sample at twice the base's range (the body a shorter rung measured).
+        let tiles: Vec<ClipTile> = (0..12)
+            .map(|i| ((TP + i * TP, TP), (i.saturating_sub(1), i + 2)))
+            .collect();
+        for &((x0, y0), _) in &tiles {
+            planes[1][(y0 + 3) * w + x0 + 5] = 2.0 * range;
+        }
+        let ladder = [1.0f32, 4.0, 64.0];
+        let step = CLIP_FRACTION * (range * 4.0);
+        // Nothing refused: every tile at the step, as `clip_level` alone.
+        let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[], ClipMode::Step);
+        let alone = clip_level(range, &ladder, ClipMode::Step, |c| {
+            tiles
+                .iter()
+                .filter(|&&((x0, y0), _)| !clipped(&planes, w, c, x0, y0))
+                .count()
+        });
+        assert!(levels.iter().all(|l| l.to_bits() == alone.to_bits()));
+        assert_eq!(alone, step);
+        // Frame 3 refused: tiles 1 to 4 (frames 0-3 .. 3-6) are held at the
+        // base and refused; the other eight still measure at the step.
+        let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[3], ClipMode::Step);
+        let held: Vec<usize> = (0..12).filter(|&i| levels[i] == base).collect();
+        assert_eq!(held, vec![1, 2, 3, 4]);
+        assert!(
+            (0..12)
+                .filter(|i| !held.contains(i))
+                .all(|i| levels[i] == step)
+        );
+        let cool = tiles
+            .iter()
+            .zip(&levels)
+            .filter(|&(&((x0, y0), _), &c)| !clipped(&planes, w, c, x0, y0))
+            .count();
+        assert_eq!(cool, 8);
+        // Refused frames everywhere: fewer than MIN_TILES cool at any
+        // ceiling, so the unheld tiles take the last (as `clip_level`).
+        let levels = tile_levels(
+            &planes,
+            w,
+            range,
+            &tiles,
+            &ladder,
+            &[1, 5, 9],
+            ClipMode::Step,
+        );
+        let unheld: Vec<f32> = levels.iter().copied().filter(|&l| l != base).collect();
+        assert!(unheld.len() < MIN_TILES, "{levels:?}");
+        assert!(unheld.iter().all(|&l| l == CLIP_FRACTION * (range * 64.0)));
+        // Control: `base` holds every tile.
+        let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[], ClipMode::Base);
+        assert!(levels.iter().all(|&l| l == base));
     }
 
     /// Perf lane 2026-12-07: a tile is refused near clipping exactly when a

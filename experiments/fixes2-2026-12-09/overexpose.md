@@ -81,3 +81,42 @@ ISO 3200) had no refused plane (hand-over 0.985-1.000), so the fix fired there.
 
 Scratch: the arm A copy and render outputs deleted after the summaries were taken; the capture kept
 on D: for the next step.
+
+## Fix 1: a refused plane holds only its own tiles (evening, owner "yeah, sounds good")
+
+**Change.** `highlight_fusion::fused_ceilings_by_frame` returns the fused ceilings computed as if no
+plane were refused, plus the stack frames whose plane was refused (`CompanionRef::base_index`). The
+restoration's clipping test (`optical-restore.rs` `near_clip` / `tile_levels`) holds a tile at the
+base's range only when a refused frame lies within its two reference frames widened by one frame
+either side (`BLOCK_RADIUS`, ARGUED: the merged samples of an in-focus tile come mostly from the
+frames in focus there). Every other tile takes `step` as before. A held tile still counts towards
+`MIN_TILES` if it is cool at the base's range. Nothing else reads the new function: tone and the
+develop ceiling keep `fused_ceilings` / `ceiling_factor` unchanged.
+
+**Checks (MEASURED).** Release CLI built from f6cdfe02d plus this change, the lane's `render.py`
+with the desktop's settings, `--master`:
+
+| arm | master sha256 | tiles near clipping | restoration |
+| --- | --- | --- | --- |
+| B, 1.6 s base, fixed CLI | `ad7f9171...` | 114/200 (82 held at the base's range beside planes 1, 4, 6, 7, 8) | **applied**, 86 tiles: G MTF at 0.3 cy/px 0.11 -> 0.39 (target 0.42); R 0.06 -> 0.25, B 0.17 -> 0.38 |
+| B, `STREHL_OPTICAL_RESTORE=off`, fixed CLI | `394afd46...` | - | off |
+| B, `STREHL_OPTICAL_RESTORE=off`, installed CLI | `394afd46...` (same) | - | off |
+| E1 (no refused plane), installed CLI | `d53c9a0f...` | 125/200 | applied, 75 tiles |
+| E1, fixed CLI | `d53c9a0f...` (same bytes) | 125/200 | same |
+
+- With no refused plane the change is byte-neutral (E1 master identical; the sRGB results differ only
+  in the TIFF `Software` tag, pixels compared equal with tifffile, also for B off).
+- B's restored G transfer (0.11 -> 0.39) matches arm A's (0.4 s base, 0.12 -> 0.39).
+- Native 400 px crops, off against restored, same transform (`C:/strehl-scratch/sw/rig2-render/crops`,
+  deleted after viewing): detail crop at (5272, 1048) sharper speckle texture and razor edge; the
+  brightest ridge at (3544, 1048) shows no ringing, halo or colour fringe.
+- Unit test `a_refused_plane_holds_only_its_own_tiles_at_the_base` (held tiles exactly those whose
+  window holds the refused frame; nothing refused = `clip_level` bit for bit; all refused = the last
+  ceiling for the rest; `base` holds every tile). `cargo test -p strehl-cli --lib`: 517 passed,
+  8 failed, all 8 private-corpus / experiment-environment tests untouched by this change; clippy's
+  `-D warnings` errors are all in files this change does not touch.
+- Cost (ARGUED, not timed): one extra clipping scan of the held tiles at the base's range, and a
+  look-up of at most 16 frame indices per tile. On a stack with nothing refused the path is the old one.
+
+**Still open.** Why a 1.6 s base disagrees with its 0.4 s group on a third of the planes (candidate 2),
+for a rig night.
