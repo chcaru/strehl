@@ -4436,6 +4436,30 @@ fn stats() -> &'static Mutex<Stats> {
     STATS.get_or_init(Default::default)
 }
 
+/// Append one JSON line to the highlight report. Planes fuse on several
+/// threads at once, and `writeln!` on a `File` issues one write per piece
+/// of the formatted line, so two records written together interleaved
+/// character by character (fix round 2, 2026-12-09: `e1-site` lines 21-22;
+/// the desktop's region provenance reads this file). The line is formatted
+/// whole and written in one call, one writer at a time. A diagnostic: a
+/// failure to write it is ignored, as before.
+fn append_report(path: &Path, line: &serde_json::Value) {
+    static WRITER: Mutex<()> = Mutex::new(());
+    let text = format!(
+        "{line}
+"
+    );
+    let _held = WRITER.lock().unwrap_or_else(|e| e.into_inner());
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        use std::io::Write;
+        let _ = file.write_all(text.as_bytes());
+    }
+}
+
 fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
     if let Ok(path) = std::env::var(REPORT_ENV)
         && !path.trim().is_empty()
@@ -4475,14 +4499,7 @@ fn note_fused(r: &CompanionRef, record: Record, seconds: f64) {
                 "shifts": o.shifts, "refused": o.refused, "replaced": o.replaced,
             })),
         });
-        if let Ok(mut file) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(path.trim())
-        {
-            use std::io::Write;
-            let _ = writeln!(file, "{line}");
-        }
+        append_report(Path::new(path.trim()), &line);
     }
     let mut s = stats().lock().unwrap_or_else(|e| e.into_inner());
     s.seconds += seconds;
@@ -4502,16 +4519,10 @@ fn note_refused(r: &CompanionRef, why: String) {
         );
         if let Ok(path) = std::env::var(REPORT_ENV)
             && !path.trim().is_empty()
-            && let Ok(mut file) = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(path.trim())
         {
-            use std::io::Write;
-            let _ = writeln!(
-                file,
-                "{}",
-                serde_json::json!({"plane": r.plane, "companion_plane": r.companion_plane, "refused": why})
+            append_report(
+                Path::new(path.trim()),
+                &serde_json::json!({"plane": r.plane, "companion_plane": r.companion_plane, "refused": why}),
             );
         }
         s.refused.insert(r.plane, why);
@@ -5088,6 +5099,38 @@ mod tests {
             .map(|&(cx, cy, a)| glint(cx, cy, a))
             .sum::<f32>()
             + body
+    }
+
+    /// Fix round 2, 2026-12-09: report records written by many threads at
+    /// once each land as one whole line. Before the fix (`writeln!` on the
+    /// file, no lock) this test read interleaved lines.
+    #[test]
+    fn report_lines_written_together_stay_whole() {
+        let dir = std::env::temp_dir().join(format!("strehl-report-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("highlight-report.jsonl");
+        let _ = std::fs::remove_file(&path);
+        let (threads, each) = (16usize, 200usize);
+        std::thread::scope(|scope| {
+            for t in 0..threads {
+                let path = &path;
+                scope.spawn(move || {
+                    for i in 0..each {
+                        let filler: Vec<f64> = (0..64).map(|k| (t * 1000 + i + k) as f64).collect();
+                        append_report(path, &serde_json::json!({"t": t, "i": i, "filler": filler}));
+                    }
+                });
+            }
+        });
+        let text = std::fs::read_to_string(&path).unwrap();
+        let mut seen = std::collections::HashSet::new();
+        for (n, line) in text.lines().enumerate() {
+            let v: serde_json::Value = serde_json::from_str(line)
+                .unwrap_or_else(|e| panic!("line {} is not one record ({e}): {line:.120}", n + 1));
+            assert!(seen.insert((v["t"].as_u64().unwrap(), v["i"].as_u64().unwrap())));
+        }
+        assert_eq!(seen.len(), threads * each);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Fix round 2, evening (the rig's long-base test): a companion a third

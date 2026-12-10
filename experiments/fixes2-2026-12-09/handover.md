@@ -88,8 +88,13 @@ best of 3 wall): B `site` 4.9 ms, `window` 5.3 ms; the 99-plane stack 1.4 ms and
 same plane's ratio cells, 238.7 ms and 137.3 ms. The added work is at most about 3 ms a plane on the
 decoder threads, a pure result computed once per plane (and journaled for later renders).
 
-**Side finding.** `STREHL_HIGHLIGHT_REPORT` lines can interleave character by character when two
-threads write at once (VERIFIED in `e1-site`'s report, lines 21-22); the report is a diagnostic and does
-not touch the image. Not fixed.
+**Side finding, fixed (owner: "fix that").** `STREHL_HIGHLIGHT_REPORT` lines interleaved character by
+character when two planes' records were written at once (VERIFIED in `e1-site`'s report, lines 21-22;
+the desktop sets this report for its region provenance). `writeln!` on an unbuffered `File` writes the
+formatted line in pieces. `append_report()` now formats the line whole and writes it in one call under
+a process-wide lock. Test `report_lines_written_together_stay_whole` (16 threads x 200 records): fails
+on the old writer, temporarily restored (`line 1 is not one record ... {{{{{""{""{filler"...`), passes
+on the fix. The plan journal and the group-check journals already write under their own record lock.
+Pixels unaffected (the report is written beside the render).
 
 Scratch `C:/strehl-scratch/sw/ho-render` (renders deleted after the summaries and crops).
