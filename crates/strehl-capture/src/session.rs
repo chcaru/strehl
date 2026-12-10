@@ -106,6 +106,12 @@ impl Session {
         );
         let cycle_estimate = property(&s.status, "ShutterSpeed")
             .and_then(|speed| timing::initial_plane(speed, c.plan.settle_ms, shots));
+        // C8: the holds' settle is waited before the first exposure.
+        let holds = self.worker.holds();
+        let shutter_s = property(&s.status, "ShutterSpeed").and_then(timing::shutter_seconds);
+        let hold_settle = holds
+            .as_ref()
+            .map_or(Duration::ZERO, |h| h.settle_for(shutter_s));
         let initial = planned.and_then(|n| {
             cycle_estimate.map(|cycle| {
                 let warmup = self
@@ -118,6 +124,7 @@ impl Session {
                     + timing::initial_setup(c.plan.settle_ms)
                     + Duration::from_secs(warmup.into()).max(camera_wait)
                     + crate::program::sentinel_visit(cycle).mul_f64(sentinel_groups as f64)
+                    + hold_settle
             })
         });
         let now = Instant::now();
@@ -289,7 +296,24 @@ impl Session {
             // warm-up (`camera_warmth.offered_wait_s`) and the
             // `warm_up_wait` command asks the next stack to take it.
             "warm_up_wait": true,
+            // C8: `holds` in the state; `hold_enable`, `hold_order`,
+            // `hold_test`, `hold_release_now`, `hold_retry`, `hold_dismiss`,
+            // `hold_confirm`, `hold_desktop`, `hold_result`.
+            "holds": holds.is_some(),
         });
+        // C8: the holds (never a program, an argument or a token) and what
+        // they do to the planned stack: settle, caps, ask lines.
+        if let Some(h) = &holds {
+            let mut v = h.public();
+            v["plan"] = h.plan(
+                shutter_s,
+                planned,
+                cycle_estimate,
+                timing::initial_setup(c.plan.settle_ms),
+            );
+            v["schedule_warnings"] = json!(h.schedule_warnings(shutter_s));
+            state["holds"] = v;
+        }
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
         state["retakes"] = json!({
@@ -310,6 +334,47 @@ impl Session {
         }
         Ok(())
     }
+    /// C8: the hold commands, bound to no revision (any client, any time
+    /// the rule allows). `Ok(false)`: not a hold command. None of them names
+    /// a program: holds are defined only in the settings file of the machine
+    /// that runs them.
+    fn dispatch_hold(&self, command: &Command) -> Result<bool> {
+        let holds = || {
+            self.worker
+                .holds()
+                .context("Holds are not available on this host")
+        };
+        match command {
+            Command::HoldEnable { name, enabled } => holds()?.set_enabled(name, *enabled)?,
+            Command::HoldOrder { names } => {
+                ensure!(names.len() <= 16, "At most 16 holds");
+                holds()?.set_order(names)?
+            }
+            Command::HoldTest { name } => {
+                let s = self.worker.snapshot();
+                ensure!(
+                    !s.phase.active() && !s.command_pending,
+                    "Test a hold between captures"
+                );
+                holds()?.test(name)?
+            }
+            Command::HoldReleaseNow { name } => holds()?.release_now(name)?,
+            Command::HoldRetry { name } => holds()?.retry(name)?,
+            Command::HoldDismiss { name } => holds()?.dismiss(name),
+            Command::HoldConfirm { names } => {
+                ensure!(names.len() <= 16, "At most 16 holds can be ticked");
+                holds()?.set_next(names.clone(), false)
+            }
+            Command::HoldDesktop { names } => holds()?.desktop_seen(names.clone())?,
+            Command::HoldResult {
+                request,
+                outcome,
+                detail,
+            } => holds()?.desktop_reply(*request, outcome, detail.clone())?,
+            _ => return Ok(false),
+        }
+        Ok(true)
+    }
     pub fn dispatch(&self, request: CommandRequest) -> Result<()> {
         ensure!(
             (8..=80).contains(&request.id.len())
@@ -319,6 +384,9 @@ impl Session {
                     .all(|b| b.is_ascii_alphanumeric() || b == b'-'),
             "Invalid request identifier"
         );
+        if self.dispatch_hold(&request.command)? {
+            return Ok(());
+        }
         let mut c = self.controls.lock().unwrap();
         let mut recent = self.recent.lock().unwrap();
         ensure!(
@@ -1092,6 +1160,56 @@ pub enum Command {
         /// to a controller whose state has `capabilities.start_keep_power`.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         keep_power_on: bool,
+    },
+    /// C8 step 2: the `ask` holds the user ticked ("Heating off?"), by name,
+    /// for the next capture's start; sent just before `start`. Used up by
+    /// that start, and forgotten after ten minutes. Send only to a
+    /// controller whose state has `capabilities.holds`.
+    HoldConfirm {
+        names: Vec<String>,
+    },
+    /// C8 step 4: enable or disable a hold by name. Holds are defined only
+    /// in a settings file on the machine that runs them; no command can
+    /// create one or change what it runs. Send only to a controller whose
+    /// state has `capabilities.holds`.
+    HoldEnable {
+        name: String,
+        enabled: bool,
+    },
+    /// C8 step 4: the holds' order (every name once).
+    HoldOrder {
+        names: Vec<String>,
+    },
+    /// C8 step 4: apply a hold and release it straight away, between
+    /// captures; the result is in `holds.test`.
+    HoldTest {
+        name: String,
+    },
+    /// C8 step 5: release a held hold now; the capture carries on and the
+    /// stack is marked from the next plane.
+    HoldReleaseNow {
+        name: String,
+    },
+    /// C8 step 5: try a failed release again (the standing alert's Retry).
+    HoldRetry {
+        name: String,
+    },
+    /// C8 step 2: the "You can put it back now" reminder was seen.
+    HoldDismiss {
+        name: String,
+    },
+    /// C8 step 3: a desktop is connected and runs these holds itself.
+    HoldDesktop {
+        names: Vec<String>,
+    },
+    /// C8 step 3: a desktop's answer to `holds.desktop_requests[].id`:
+    /// `held`, `released`, `unknown` or `failed`. Never an argument or a
+    /// token.
+    HoldResult {
+        request: u64,
+        outcome: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
     },
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {

@@ -8,6 +8,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 use strehl_capture::{
+    hold::{self, Holds, HoldsConfig},
     lan::Lan,
     power::{PowerConfig, RigPower},
     remote::WebServer,
@@ -35,8 +36,22 @@ struct Config {
     transfer: TransferConfig,
     #[serde(default)]
     power: Option<PowerConfig>,
+    /// C8: the holds' settings file (commands defined only here, read and
+    /// never written by the service). Absent: `holds.json` beside this
+    /// configuration file.
+    #[serde(default)]
+    holds: Option<PathBuf>,
 }
 fn main() -> Result<()> {
+    // C8: the hold watchdog (a systemd timer runs it with `--once`; a
+    // detached helper runs it until no hold record is left).
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == hold::WATCHDOG_ARG)
+    {
+        let rest: Vec<_> = std::env::args_os().skip(2).collect();
+        std::process::exit(hold::watchdog_main(&rest));
+    }
     let args = Args::parse();
     let config: Config = serde_json::from_slice(
         &std::fs::read(&args.config).context("Read headless configuration")?,
@@ -66,6 +81,17 @@ fn main() -> Result<()> {
         )
     };
     let worker = Arc::new(worker);
+    // C8: the holds; the start releases whatever a previous run left held.
+    let holds_file = config.holds.clone().unwrap_or_else(|| {
+        args.config
+            .parent()
+            .map_or_else(|| PathBuf::from("holds.json"), |d| d.join("holds.json"))
+    });
+    worker.attach_holds(Holds::start(HoldsConfig::host(
+        holds_file,
+        &config.transfer.state_directory,
+        Some(config.transfer.lan.clone()),
+    )));
     // The lens's ends as found, kept across restarts (2026-11-24).
     worker.keep_lens_travel(config.transfer.state_directory.join("lens-travel.json"));
     let mut session = Session::new(
