@@ -23,7 +23,8 @@ then a review with the owner. Section 12 of the plan records what the owner gran
 | `c8b` | C8 steps 6 to 8: "Measure this hold", the stillness trace | capture.md, C8 | 2, after `c3c2`, `p4a` | waiting |
 | `p4b` | P4 steps 3 to 5: the exact assembly | before-the-fold.md, P4 | 2, after `p4-proto`, `p4a` | waiting |
 | `accept` | Integration, off-is-identical, rule 51 timings, install | the plan, section 7.2 | 3 | waiting |
-| `rig` | On-rig acceptance at night (C3, C5, C8, the equal-time pair) | capture.md; rig.md | 3, night | waiting |
+| `rig` | Day session of 2026-12-10 (the owner is away until 19:00): raw frames for C1, C3, C5, C8, P4, P6 with the installed host | briefs/rig.md | 1, day | open |
+| `rig` | On-rig acceptance of the built items (C3, C5, C8, the equal-time pair) | capture.md; rig.md | 3 | waiting |
 
 Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Each lane's brief is in `briefs/`.
 
