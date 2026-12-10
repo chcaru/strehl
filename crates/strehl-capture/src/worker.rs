@@ -1988,6 +1988,7 @@ fn capture_program(
             shots,
             initial: &initial_exposure,
             own_shutters: shutters.is_some(),
+            rig: rig.or(managed.map(|(r, _)| r)),
         };
         // Error correction (2026-11-20): the controller does not hold focus
         // for the PC's check. Groups still being checked are collected
@@ -2571,6 +2572,9 @@ struct Run<'a> {
     /// A positions run with a shutter of its own per position (plan X1):
     /// its groups at those shutters are its base groups, checked and retaken.
     own_shutters: bool,
+    /// The studio outlets, for the lamp's history in each group's event
+    /// (frontier C5 step 3); `None` without them.
+    rig: Option<&'a RigPower>,
 }
 
 /// A group the PC is still checking (error correction), or a plane due to
@@ -2752,13 +2756,19 @@ fn take_group(
             file["tier"] = json!(tier.name);
         }
     }
+    let mut data = json!({"ordinal":ordinal,"target":target,"response":response,"tier":tier.name,"exposure":exposure});
+    // Frontier C5 step 3: the lamp's history and its plug's power, from the
+    // outlets' last readings (no request is sent); absent without outlets.
+    if let Some(rig) = ctx.rig {
+        data["lamp"] = rig.lamp_record();
+    }
     log.record(
         if response["destination"] == "host-pc-queue" {
             "capture_buffered"
         } else {
             "capture_complete"
         },
-        json!({"ordinal":ordinal,"target":target,"response":response,"tier":tier.name,"exposure":exposure}),
+        data,
     )?;
     c.sync_journal(&log.directory)?;
     // Preview failure does not repeat or invalidate a completed exposure.
@@ -3499,6 +3509,7 @@ fn followup(
             shots,
             initial: &record.initial,
             own_shutters: false,
+            rig: managed.map(|(r, _)| r),
         };
         let mut r = Retakes::default();
         let mut next = 0;
@@ -4089,6 +4100,96 @@ mod tests {
         }
         fn repeat_plane(&mut self) {
             self.repeats += 1;
+        }
+    }
+    /// Frontier C5: with managed power the plugs get exactly the requests
+    /// they got before C5 (the base commit sends the same, recorded in the
+    /// lane's record through `STREHL_C5_RPC_LOG`), and without it none;
+    /// each group's event carries the lamp's record, read from what the
+    /// controller already holds.
+    #[test]
+    fn plug_requests_are_unchanged_and_groups_carry_the_lamp() {
+        for managed in [true, false] {
+            let plugs = crate::power::fixture::Plugs::start();
+            let mut camera = Checked::new(vec![], true);
+            let temp = tempfile::tempdir().unwrap();
+            let shared = Arc::new(Mutex::new(Snapshot::default()));
+            let plan = Plan {
+                start: 60000,
+                end: 60002,
+                step: 1,
+                ..Plan::default()
+            };
+            capture_program(
+                &mut camera,
+                &shared,
+                &AtomicU8::new(RUN),
+                plan,
+                temp.path().into(),
+                None,
+                managed.then_some((&plugs.rig, 0)),
+                Some(&plugs.rig),
+                &ProgramSettings::off(),
+            )
+            .unwrap();
+            let requests = plugs.requests();
+            if let Ok(path) = std::env::var("STREHL_C5_RPC_LOG") {
+                use std::io::Write;
+                let mut f = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(path)
+                    .unwrap();
+                writeln!(f, "managed {managed}: {}", requests.join(" | ")).unwrap();
+            }
+            let light = "10.42.17.23";
+            let want: Vec<String> = if managed {
+                [
+                    ("Shelly.GetDeviceInfo", "{}"),
+                    ("Switch.GetStatus", "{\"id\":0}"),
+                    ("Switch.Set", "{\"id\":0,\"on\":true}"),
+                    ("Switch.GetStatus", "{\"id\":0}"),
+                    ("Shelly.GetDeviceInfo", "{}"),
+                    ("Switch.GetStatus", "{\"id\":0}"),
+                ]
+                .iter()
+                .map(|(m, b)| format!("{m} {light} {b}"))
+                .collect()
+            } else {
+                Vec::new()
+            };
+            assert_eq!(requests, want);
+            // C5-LAMP-BEGIN
+            let run = std::fs::read_dir(temp.path())
+                .unwrap()
+                .next()
+                .unwrap()
+                .unwrap()
+                .path();
+            let journal = std::fs::read_to_string(run.join("events.jsonl")).unwrap();
+            let groups: Vec<Value> = journal
+                .lines()
+                .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+                .filter(|e| e["event"] == "capture_buffered")
+                .collect();
+            assert_eq!(groups.len(), 3);
+            for g in &groups {
+                let lamp = &g["data"]["lamp"];
+                if managed {
+                    assert_eq!(lamp["watts"], crate::power::fixture::LIGHT_WATTS);
+                    assert_eq!(lamp["voltage"], crate::power::fixture::VOLTS);
+                    assert!(
+                        lamp["on_for_s"].as_f64().is_some_and(|t| t < 60.0),
+                        "{lamp}"
+                    );
+                } else {
+                    // Outlets but nothing read or switched: the fields are
+                    // there and say they are not known.
+                    assert_eq!(lamp["watts"], Value::Null, "{lamp}");
+                    assert_eq!(lamp["on_for_s"], Value::Null, "{lamp}");
+                }
+            }
+            // C5-LAMP-END
         }
     }
     fn checked_run(camera: &mut Checked, error_correction: bool) -> (Snapshot, String) {
