@@ -45,6 +45,10 @@ mod sharpen;
 mod white_balance;
 mod xmp;
 
+#[cfg(test)]
+#[path = "d1-census-tests.rs"]
+mod d1_census_tests;
+
 pub(crate) use recipe::bounded as recipe_bounded;
 
 pub use adaptive::{
