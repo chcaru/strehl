@@ -1,0 +1,33 @@
+quarter 0.25 s stack       n 121  rms y [0.153, 0.231, 0.246] x [0.063, 0.12, 0.148]  worst median 0.22  >0.25: 0.38  >0.5: 0.05  other offset: 0.05  spread [0.036, 0.029]  level 73 DN
+stillE 1 s repeat, off     n  14  rms y [0.125, 0.194, 0.224] x [0.073, 0.115, 0.142]  worst median 0.20  >0.25: 0.29  >0.5: 0.00  other offset: 0.00  spread [0.02, 0.022]  level 239 DN
+stillE 1 s repeat, on      n  27  rms y [0.191, 0.291, 0.297] x [0.078, 0.205, 0.27]  worst median 0.27  >0.25: 0.56  >0.5: 0.18  other offset: 0.18  spread [0.021, 0.019]  level 238 DN
+dense-f8 1 s stack         n 121  rms y [0.19, 0.301, 0.332] x [0.065, 0.149, 0.145]  worst median 0.31  >0.25: 0.61  >0.5: 0.17  other offset: 0.17  spread [0.029, 0.025]  level 289 DN
+product-f71 1.6 s stack    n  52  rms y [0.237, 0.338, 0.374] x [0.074, 0.146, 0.134]  worst median 0.32  >0.25: 0.60  >0.5: 0.25  other offset: 0.25  spread [0.038, 0.034]  level 470 DN
+product 2 s stack          n  52  rms y [0.298, 0.431, 0.413] x [0.073, 0.148, 0.163]  worst median 0.40  >0.25: 0.83  >0.5: 0.29  other offset: 0.29  spread [0.034, 0.028]  level 483 DN
+stillD 3.2 s repeat, off   n  10  rms y [0.175, 0.315, 0.426] x [0.069, 0.163, 0.177]  worst median 0.30  >0.25: 0.60  >0.5: 0.30  other offset: 0.30  spread [0.105, 0.083]  level 916 DN
+stillD 3.2 s repeat, on    n  20  rms y [0.249, 0.388, 0.378] x [0.09, 0.134, 0.149]  worst median 0.34  >0.25: 0.65  >0.5: 0.15  other offset: 0.15  spread [0.109, 0.078]  level 916 DN
+long 3.2 s stack           n  56  rms y [0.301, 0.405, 0.468] x [0.08, 0.165, 0.184]  worst median 0.41  >0.25: 0.84  >0.5: 0.36  other offset: 0.36  spread [0.034, 0.027]  level 911 DN
+engine against RAW, product {'parity & raw other offset': 11, 'parity & raw nominal': 4, 'not parity & raw other offset': 4, 'not parity & raw nominal': 33} engine refused 22 {'parity': 15, 'local': 2, 'unmeasurable': 1, 'misregistered': 4}
+   frame  0 engine parity        raw worst 0.45  y [-0.06, -0.45, -0.42] x [0.04, 0.14, 0.14]
+   frame  1 engine misregistered raw worst 0.56  y [0.19, 0.56, 0.23] x [-0.04, -0.15, -0.05]
+   frame  2 engine parity        raw worst 0.64  y [-0.42, -0.64, -0.6] x [0.16, 0.28, 0.34]
+   frame  4 engine misregistered raw worst 0.32  y [0.18, -0.32, -0.3] x [-0.06, 0.16, 0.13]
+   frame 20 engine parity        raw worst 0.44  y [0.22, -0.44, -0.26] x [-0.02, 0.0, 0.04]
+   frame 21 engine parity        raw worst 0.48  y [-0.05, -0.48, -0.21] x [0.0, 0.11, 0.13]
+   frame 22 engine parity        raw worst 0.62  y [-0.62, -0.55, -0.3] x [0.2, 0.07, 0.04]
+   frame 23 engine parity        raw worst 0.56  y [-0.38, -0.56, 0.04] x [0.06, 0.12, 0.05]
+   frame 24 engine local         raw worst 0.68  y [0.21, 0.65, 0.68] x [-0.08, -0.33, -0.32]
+   frame 25 engine unmeasurable  raw worst 0.38  y [0.04, 0.04, 0.38] x [0.0, 0.0, -0.07]
+   frame 27 engine parity        raw worst 0.87  y [-0.76, -0.87, -0.44] x [0.1, 0.24, 0.11]
+   frame 28 engine parity        raw worst 0.80  y [-0.8, -0.27, -0.26] x [0.04, 0.09, 0.02]
+   frame 30 engine misregistered raw worst 0.72  y [0.52, 0.72, 0.64] x [0.08, 0.06, 0.04]
+   frame 32 engine misregistered raw worst 0.24  y [0.08, -0.24, -0.15] x [-0.06, 0.04, 0.0]
+   frame 33 engine assembled     raw worst 0.82  y [0.38, 0.82, 0.68] x [0.0, -0.18, -0.08]
+   frame 34 engine parity        raw worst 0.60  y [-0.14, -0.6, -0.36] x [0.02, 0.14, 0.15]
+   frame 35 engine parity        raw worst 0.68  y [-0.68, -0.67, -0.38] x [0.03, 0.04, -0.07]
+   frame 36 engine parity        raw worst 1.06  y [-0.14, 0.53, 1.06] x [0.04, -0.05, -0.09]
+   frame 42 engine parity        raw worst 0.64  y [-0.35, -0.64, 0.02] x [0.07, 0.24, 0.18]
+   frame 43 engine parity        raw worst 0.48  y [-0.2, -0.48, -0.48] x [-0.03, 0.06, -0.02]
+   frame 44 engine local         raw worst 0.49  y [-0.4, -0.07, 0.49] x [0.02, -0.02, 0.0]
+   frame 46 engine parity        raw worst 0.70  y [-0.28, -0.32, -0.7] x [0.06, 0.08, 0.18]
+   frame 49 engine parity        raw worst 1.53  y [-0.58, -1.24, -1.53] x [0.06, 0.15, 0.21]

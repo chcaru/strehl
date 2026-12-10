@@ -1,0 +1,32 @@
+{
+ "product-1s 1 s stack": {
+  "red": {
+   "median": 1.086,
+   "p75": 1.141,
+   "p90": 1.225,
+   "max": 1.38,
+   "share_over_1.25": 0.058,
+   "share_over_2": 0.0,
+   "share_over_4": 0.0
+  },
+  "green": {
+   "median": 1.016,
+   "p75": 1.037,
+   "p90": 1.058,
+   "max": 1.16,
+   "share_over_1.25": 0.0,
+   "share_over_2": 0.0,
+   "share_over_4": 0.0
+  },
+  "blue": {
+   "median": 1.086,
+   "p75": 1.141,
+   "p90": 1.225,
+   "max": 1.38,
+   "share_over_1.25": 0.058,
+   "share_over_2": 0.0,
+   "share_over_4": 0.0
+  },
+  "groups": 52
+ }
+}

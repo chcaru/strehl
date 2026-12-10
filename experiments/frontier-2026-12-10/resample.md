@@ -318,7 +318,7 @@ elects 1.2-1.8 planes per coefficient, reads 0.83-0.85 (E5): the engine mixes mo
 What a mix across phases turns the modulation into is loss (a) of the theory section: a uniform
 attenuation by `E[H]` (which the restoration undoes at its noise price) and a signal-to-noise loss
 of `|E H|^2 / E|H|^2`, 6-10 % of power in B3 for Catmull-Rom. To the eye the residual pattern is
-hidden in ordinary texture: the two crops in `C:\strehl-scratch\frontier\shared\resample\`
+hidden in ordinary texture: the two crops in `experiments/frontier-2026-12-10/pictures/resample/`
 (`bfly-restored-phase0-x3600-y912-192px.png`, `...phase05-x4144-y1136-192px.png`, green, one
 transform) are at predicted phase 0 and 0.5 but show different wing scales, so they are orientation
 only, not a paired comparison.
@@ -697,6 +697,6 @@ frame. UNVERIFIED in the engine; the CPU fold is where it will show.
 
 Scratch `C:\strehl-scratch\frontier\resample\` (decoded groups, gather cache, renders) is deleted at
 the end of the lane; the result files under `resample/results/` and four small images in
-`C:\strehl-scratch\frontier\shared\resample\` remain (two butterfly crops and a block map from
+`experiments/frontier-2026-12-10/pictures/resample/` remain (two butterfly crops and a block map from
 E3, the glint montage from E2). Capture folders were only read. One render was made (`bfly-def`,
 under the render lock); a second was withdrawn while waiting for the lock.

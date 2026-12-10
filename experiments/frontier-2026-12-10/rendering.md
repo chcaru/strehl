@@ -2,7 +2,7 @@
 
 Ledger row `frontier-rendering-2026-12-10`. Status: **complete for this round** (author-run; no
 independent review; nothing built in the product). Scripts in [rendering/](rendering/), numbers in
-`rendering/results/`, pictures in `C:\strehl-scratch\frontier\shared\rendering\` (native px unless the
+`rendering/results/`, pictures in `experiments/frontier-2026-12-10/pictures/rendering/` (native px unless the
 name says `overview-box6`; one display transform per strip; variants left to right as the file name
 lists them).
 
@@ -19,7 +19,7 @@ under white, in the toe of the contrast curve; the HDR
 export, which is what the owner delivers, shows the scarab's body at **0.77 nits** median. Placing the
 *body* on a mid tone (one gain, black point left at zero), rolling the glints off on luminance toward
 white, and doing the contrast and the gamut step at constant hue turns the same master into a lit
-specimen (`scarab-t0.08-P-proposed-overview-box6.png` against `scarab-default-overview-box6.png`):
+specimen (`scarab-t0.08-P-proposed-overview-box6.jpg` against `scarab-default-overview-box6.jpg`):
 a planted fine texture becomes 4.2 times as visible on the dark 56 % of the scarab and 1.7 times on the
 next 35 %, the hue no longer turns with exposure (worst drift 10.4 degrees today, 0 proposed), and the
 HDR body moves to 12 nits with ten times as many pixels using the headroom. All of that is per-pixel
@@ -43,7 +43,7 @@ returns 19 to 59 % more fine contrast in the brightest 9 % at a 5 to 7 % cost el
   "signature" parameters, contrast +5 to +20, highlights +30, vibrance +5 to +50; exports are HDR AVIF
   (Rec.2020 PQ) at full size and at 2546 px (Mitchell, sharpening 0.5 / 0.8 px / 0.016). Developed with
   the product (`strehl develop --recipe`) on the current masters:
-  `scarab-owner-recipe-overview-box6.png` is the same dark beetle as the default.
+  `scarab-owner-recipe-overview-box6.jpg` is the same dark beetle as the default.
 - Python 3.12, numpy 2.4.4, scipy 1.17.1, scikit-image 0.26.0, tifffile. No engine render was run by
   this lane (`strehl develop` only).
 
@@ -173,7 +173,7 @@ the highlights: redder below, greener above); a linear blend toward grey is not 
 (cyan -12.7 degrees at +2 stops). The per-channel curve also sets the picture's saturation: 1.20 to 1.33
 times the scene's in the mid tones. The OKLab finish reproduces that (1.25 to 1.35 at -4 to -2 stops,
 kappa 1) without the turn; with the contrast on luminance alone (kappa 0) the butterfly's orange goes
-pale (`bfly8-t0.08-c0.60-C-overview-box6.png`), which the owner's vibrance +50 habit says they would not
+pale (`bfly8-t0.08-c0.60-C-overview-box6.jpg`), which the owner's vibrance +50 habit says they would not
 accept. In the product chain chroma above white stays at its maximum at any brightness (the plateau).
 
 ### 3d. The band beside the silhouette (`rim.py`)
@@ -215,7 +215,7 @@ gain); six tiles per subject:
 The subtraction bought 6 % in the scarab's dark zone by raising the ratio contrast of what was left
 (log gain 1.255): the black-point shift on the darkest cuticle the veil lane warned of, on light that is
 not there. Everything else is the same to 2 %. The pictures do not change at overview scale
-(`scarab-t0.08-P-proposed-overview-box6.png` is rendered with N). Body gain: C +3.10 stops, N +3.01.
+(`scarab-t0.08-P-proposed-overview-box6.jpg` is rendered with N). Body gain: C +3.10 stops, N +3.01.
 The HDR table (3e), the resize table (3f) and rows G, D, M, E of 3a were run with C; by the table above
 they stand to within these differences.
 
@@ -252,7 +252,7 @@ ways, two 1520 px regions of the scarab:
 | proposed | resize then tone | 0.180 / 0.460 | 3.9 % / 15.0 % |
 
 Tone-then-resize loses 6 to 8 % of mean luminance and a third to two thirds of the bright pixels in glint
-fields (`scarab-resize-order-f4-x6600-y2200-s1520-AD-AS-CD-CS.png`): the reduced picture sparkles less
+fields (`scarab-resize-order-f4-x6600-y2200-s1520-AD-AS-CD-CS.jpg`): the reduced picture sparkles less
 than the full one. A scene-linear resize must use a non-negative kernel: Mitchell's largest negative
 weight is -0.035 of the kernel's scale (DERIVED), which beside a glint 30 times the body and at least an
 output pixel wide is a hole as deep as the body is bright (Lanczos 3: -0.148). Transfer at reduction 4 (DERIVED, cycles per output px 0.125 / 0.25 / 0.375 /
@@ -292,7 +292,7 @@ unsharp 0.6 at 0.8 px gives 1.05 / 1.07 / 0.91 / 0.62 with no negative weight (a
   rig's surroundings or the fixed preset renders neutrals blue by about 0.2 stop in red and 0.4 in blue
   (the lamp cooler than 3400 K). The product's own white-balance pick on the blade would set temperature
   +58, tint -14. Applied to the scarab the gold deepens and the legs lose blue
-  (`scarab-t0.08-P-proposed-blade-neutral-overview-box6.png` beside `scarab-t0.08-P-proposed-overview-box6.png`):
+  (`scarab-t0.08-P-proposed-blade-neutral-overview-box6.jpg` beside `scarab-t0.08-P-proposed-overview-box6.jpg`):
   a visible difference that only a grey card or the owner's eye on the specimen can decide.
 - Share of visible subject samples with a negative channel: scarab 17.7 % in sRGB, 10.7 % in Display P3,
   **9.3 % in Rec.2020**; butterfly 2.5 / 1.0 / 0.8 %; M1 0.1 / 0 / 0 %. The scarab's glint cores read
@@ -311,17 +311,17 @@ live on display codes 2 to 12, where one code is a 10 to 50 % step; after the li
 
 ## 4. How it looks (author's judgement, from the pictures named)
 
-- `scarab-t0.08-P-proposed-overview-box6.png`: a lit specimen. Legs red, violet, blue and green; elytra
+- `scarab-t0.08-P-proposed-overview-box6.jpg`: a lit specimen. Legs red, violet, blue and green; elytra
   gold with green pits; scutellum brown; ground black. It reads as a photograph, not as tone mapping.
-- Glints (`scarab-t0.08-x5888-y3072-s380-BCRO.png`, `...-x7150-y2600-s380-ABCD.png`): with the product
+- Glints (`scarab-t0.08-x5888-y3072-s380-BCRO.jpg`, `...-x7150-y2600-s380-ABCD.png`): with the product
   shoulder, flat yellow slabs; with the luminance shoulder, hot cores inside golden rims, which reads as
   metal. The OKLab finish keeps the cores more golden than the linear one (yellow is light).
-- Local Laplacian (`scarab-t0.08-E-laplacian-overview-box6.png`, `scarab-x7150-y2600-s500-A-P-E0.6.png`):
+- Local Laplacian (`scarab-t0.08-E-laplacian-overview-box6.jpg`, `scarab-x7150-y2600-s500-A-P-E0.6.jpg`):
   a little more form in the elytra and more of the cuticle between the glints; slightly less brilliance.
   A refinement, a matter of taste; beta under about 0.5 starts to look processed.
-- Lattice at c 0.55 with darks lifted too (`scarab-relief-c0.55-t0.10-overview-box6.png`): flat,
+- Lattice at c 0.55 with darks lifted too (`scarab-relief-c0.55-t0.10-overview-box6.jpg`): flat,
   over-saturated, the processed look to avoid.
-- Butterfly (`bfly8-t0.08-P-proposed-overview-box6.png`): brighter and cleaner, hair and abdomen readable,
+- Butterfly (`bfly8-t0.08-P-proposed-overview-box6.jpg`): brighter and cleaner, hair and abdomen readable,
   colours held; the default is heavier and its orange a little deeper.
 - What the lift reveals that the default hid: defocused legs, dust on the specimen, dark rims round some
   glints (restoration), the skirt beside the silhouette. The rendering makes the merge's remaining faults
@@ -478,7 +478,7 @@ gain map (3e).
 - Two more subjects for the automatic Body level (striped scarab, life-size weevil): their renders waited
   20 minutes behind other lanes' render lock and were withdrawn. M1 (no ground) was run from the master
   alone: +1.65 stops from the product's placement, a normally exposed picture
-  (`m1-t0.08-P-proposed-overview-box6.png`, rendered with the first version's finish).
+  (`m1-t0.08-P-proposed-overview-box6.jpg`, rendered with the first version's finish).
 - Cost of R3 and R4 in the product (only numpy prototypes ran; no smoothness measurement).
 - White balance and the matrix (no certain neutral in the corpus; the blade reading is an inference).
 - The new scarab on the rig (its product stack had not appeared when this was written); weevils and the

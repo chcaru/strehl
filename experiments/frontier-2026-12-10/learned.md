@@ -31,7 +31,7 @@ passed), **DERIVED** (follows from measured numbers), **ARGUED**, **UNVERIFIED**
 
 Nothing here changes the engine. Scripts and result files: [`learned/`](learned/). Scratch (masters,
 models, outputs; deleted at the end): `C:\strehl-scratch\frontier\learned\`. Crops kept:
-`C:\strehl-scratch\frontier\shared\learned\`.
+`experiments/frontier-2026-12-10/pictures/learned/`.
 
 ## Setup
 

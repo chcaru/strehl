@@ -259,7 +259,7 @@ arm (1.00 = the model is right for both arms):
   first within 12 %.
 - Not independent of the table (the crops are 12 of its 416 tiles): this tests the path from table
   to pixels and exposes the engine model, not the table.
-- Crops viewed (400 px native, one transform, `C:\strehl-scratch\frontier\shared\optics\r1-pla2-*.png`):
+- Crops viewed (400 px native, one transform, `experiments/frontier-2026-12-10/pictures/optics/r1-pla2-*.png`):
   restored f/8 and f/7.1 look alike; restored f/5.6 shows vertical smears at the print's glints
   (the direction-dependent transfer of section 2, which a radial kernel cannot undo). Every restored
   crop shows dark rings at glints: the glints are 40-50x the mean, so a 2-4 % negative lobe of the
@@ -972,7 +972,7 @@ power gain ring by ring (both renders hold the same noise). Median over tiles, q
   less from 0.35 to 0.39 where there is none; power in 0.30-0.50 on the 40 darkest tiles x3.54
   against x4.23 (16 % less). A small, real step in the predicted direction, MEASURED on masters.
   Crops viewed (400 px native at master (8760, 4408), one transform,
-  `C:\strehl-scratch\frontier\shared\optics\e1-{off,def,fcphys-s085}-x8760-y4408.png`): both
+  `experiments/frontier-2026-12-10/pictures/optics/e1-{off,def,fcphys-s085}-x8760-y4408.png`): both
   restored crops are plainly sharper than the unrestored one, and the arm cannot be told from the
   default by eye, as a 16 % change of the fine noise should not be. The full change (O1-O3) is
   predicted to do more (design x1.6-2.1 in the band against x5.5) because it also takes the
@@ -980,7 +980,7 @@ power gain ring by ring (both renders hold the same noise). Median over tiles, q
 
 - **The razor gives no edge-spread** (`optics/edge_esf.py`, the rig night's `edge1`-`edge5` ROIs on
   the E1 masters): the line fit through the rows fails (rms 70-95 px). The crop shows why
-  (`C:\strehl-scratch\frontier\shared\optics\e1-off-edge3.png`, 256 x 320 native): the blade's
+  (`experiments/frontier-2026-12-10/pictures/optics/e1-off-edge3.png`, 256 x 320 native): the blade's
   edge is a ground bevel covered with bright striations, not a step. So today's overshoot at an
   edge is known from the design only (1.4 %, 4.1), and the edge threshold of the specification
   needs a real knife edge on the rig.
@@ -1388,7 +1388,7 @@ Scripts (`experiments/frontier-2026-12-10/optics/`):
 
 Small results are in `optics/results/` (among them `render-log-extracts.txt`: the restoration's
 lines and the SHA-256 of every render quoted here; `dense-64.json` / `.txt`: the scarab's ring
-fits by aperture; `product-pair.txt` and `product-gate.txt`: 3.6's tables). Crops for the root are in `C:\strehl-scratch\frontier\shared\optics\`.
+fits by aperture; `product-pair.txt` and `product-gate.txt`: 3.6's tables). Crops for the root are in `experiments/frontier-2026-12-10/pictures/optics/`.
 
 ## Cleanup
 

@@ -1,0 +1,167 @@
+== plant 08:33:21
+group 0 pattern [['R', 'G1'], ['G2', 'B']]
+group 1 pattern [['R', 'G1'], ['G2', 'B']]
+group 2 pattern [['R', 'G1'], ['G2', 'B']]
+group 4 pattern [['R', 'G1'], ['G2', 'B']]
+group 5 pattern [['R', 'G1'], ['G2', 'B']]
+group 3 pattern [['R', 'G1'], ['G2', 'B']]
+group 6 pattern [['R', 'G1'], ['G2', 'B']]
+group 7 pattern [['R', 'G1'], ['G2', 'B']]
+group 8 pattern [['R', 'G1'], ['G2', 'B']]
+group 11 pattern [['R', 'G1'], ['G2', 'B']]
+group 10 pattern [['R', 'G1'], ['G2', 'B']]
+group 9 pattern [['R', 'G1'], ['G2', 'B']]
+group 12 pattern [['R', 'G1'], ['G2', 'B']]
+group 13 pattern [['R', 'G1'], ['G2', 'B']]
+group 14 pattern [['R', 'G1'], ['G2', 'B']]
+group 17 pattern [['R', 'G1'], ['G2', 'B']]
+group 15 pattern [['R', 'G1'], ['G2', 'B']]
+group 16 pattern [['R', 'G1'], ['G2', 'B']]
+group 18 pattern [['R', 'G1'], ['G2', 'B']]
+group 19 pattern [['R', 'G1'], ['G2', 'B']]
+group 20 pattern [['R', 'G1'], ['G2', 'B']]
+group 21 pattern [['R', 'G1'], ['G2', 'B']]
+group 23 pattern [['R', 'G1'], ['G2', 'B']]
+group 22 pattern [['R', 'G1'], ['G2', 'B']]
+group 24 pattern [['R', 'G1'], ['G2', 'B']]
+group 25 pattern [['R', 'G1'], ['G2', 'B']]
+group 26 pattern [['R', 'G1'], ['G2', 'B']]
+group 27 pattern [['R', 'G1'], ['G2', 'B']]
+group 28 pattern [['R', 'G1'], ['G2', 'B']]
+group 29 pattern [['R', 'G1'], ['G2', 'B']]
+extract exit=0 08:33:42
+planted group 0
+planted group 1
+planted group 2
+planted group 3
+planted group 4
+planted group 5
+planted group 6
+planted group 7
+planted group 8
+planted group 9
+plant: positions re-measured on the tile, error rms y 0.005 x 0.008 photosite (max 0.020)
+plant: the same group against itself, largest difference power 0.0
+== green
+ (a) nominal                                    flat control 1.01 / 1.01 / 1.01 / 1.00 / 1.00   as placed 54.96 / 83.12 / 67.88 / 32.39 / 11.64   registered 1.08 / 1.52 / 1.64 / 1.45 / 1.24
+ (b) first order (emulated)                     flat control 1.01 / 1.01 / 1.00 / 1.00 / 1.00   as placed 1.14 / 1.90 / 2.08 / 1.69 / 1.34   registered 1.20 / 1.65 / 1.67 / 1.38 / 1.18
+ (c) exact, true positions                      flat control 1.01 / 1.01 / 1.00 / 1.00 / 1.00   as placed 0.91 / 0.92 / 0.91 / 0.93 / 0.93   registered 0.91 / 0.92 / 0.91 / 0.93 / 0.93
+ (e) exact, positions re-measured on the tile   flat control 1.01 / 1.01 / 1.00 / 1.00 / 1.00   as placed 0.92 / 0.93 / 0.92 / 0.93 / 0.93   registered 0.92 / 0.93 / 0.92 / 0.93 / 0.93
+   noise-free plant, error power over signal power, (a): 4.29e-02 / 1.47e-01 / 2.16e-01 / 3.32e-01 / 4.92e-01
+   noise-free plant, error power over signal power, (b): 3.24e-04 / 2.76e-03 / 6.52e-03 / 1.34e-02 / 3.09e-02
+   noise-free plant, error power over signal power, (c): 7.00e-08 / 4.10e-07 / 9.73e-07 / 1.00e-05 / 1.77e-04
+   flat noise (c) over (a): measured 0.998 / 0.994 / 0.997 / 1.002 / 0.993 ; predicted 0.999 / 0.999 / 0.999 / 1.006 / 0.995 ; bound (mean over groups) 1.037
+   delivered signal (c) over (a): 1.007 / 1.027 / 1.037 / 1.052 / 1.067
+== red
+ (a) nominal                                    flat control 1.01 / 0.98 / 1.00 / 1.00 / 1.00   as placed 6.90 / 6.18 / 4.13 / 2.32 / 1.89   registered 0.96 / 1.03 / 1.12 / 1.28 / 1.57
+ (b) first order (emulated)                     flat control 1.01 / 0.98 / 0.99 / 0.99 / 1.00   as placed 1.03 / 1.07 / 1.04 / 0.99 / 0.98   registered 1.03 / 1.05 / 1.02 / 0.98 / 0.97
+ (c) exact, true positions                      flat control 1.01 / 0.98 / 0.99 / 0.99 / 1.00   as placed 0.90 / 0.91 / 0.91 / 0.91 / 0.91   registered 0.90 / 0.91 / 0.91 / 0.91 / 0.91
+ (e) exact, positions re-measured on the tile   flat control 1.01 / 0.98 / 0.99 / 0.99 / 1.00   as placed 0.90 / 0.91 / 0.91 / 0.91 / 0.91   registered 0.90 / 0.91 / 0.91 / 0.91 / 0.91
+   noise-free plant, error power over signal power, (a): 4.16e-02 / 1.71e-01 / 2.81e-01 / 4.38e-01 / 9.01e-01
+   noise-free plant, error power over signal power, (b): 5.08e-04 / 4.37e-03 / 9.67e-03 / 2.55e-02 / 1.26e-01
+   noise-free plant, error power over signal power, (c): 3.64e-06 / 1.38e-05 / 2.72e-05 / 1.53e-04 / 1.53e-03
+   flat noise (c) over (a): measured 1.048 / 1.069 / 1.072 / 1.074 / 1.039 ; predicted 1.048 / 1.068 / 1.072 / 1.073 / 1.038 ; bound (mean over groups) 1.183
+   delivered signal (c) over (a): 1.007 / 1.027 / 1.042 / 1.057 / 1.061
+plant exit=0 08:37:02
+assembled group 4 28 s
+assembled group 1 28 s
+assembled group 3 29 s
+assembled group 0 29 s
+assembled group 2 29 s
+assembled group 5 29 s
+assembled group 9 60 s
+assembled group 8 60 s
+assembled group 7 60 s
+assembled group 10 60 s
+assembled group 11 61 s
+assembled group 6 61 s
+assembled group 12 80 s
+assembled group 16 80 s
+assembled group 13 80 s
+assembled group 14 80 s
+assembled group 15 80 s
+assembled group 17 80 s
+assembled group 19 96 s
+assembled group 18 96 s
+assembled group 22 96 s
+assembled group 20 96 s
+assembled group 21 96 s
+assembled group 23 97 s
+assembled group 24 111 s
+assembled group 26 111 s
+assembled group 25 112 s
+assembled group 27 112 s
+assembled group 28 112 s
+assembled group 29 112 s
+assemble exit=0 08:38:55
+scored c red
+scored b green
+scored b red
+scored a red
+scored c green
+scored a green
+== green  rings [(0.05, 0.15), (0.15, 0.2), (0.2, 0.25), (0.25, 0.3), (0.3, 0.35)]
+ (a) nominal                flat control 1.01 / 1.02 / 1.02 / 1.02 / 1.02; textured level 1421 DN
+     all pairs                                                      n 135  as placed 51.71 / 71.44 / 63.30 / 30.90 / 11.43   registered 4.07 / 5.67 / 5.04 / 3.06 / 1.83   shift 0.441 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 74.47 / 100.50 / 87.85 / 43.50 / 16.47   registered 1.07 / 1.20 / 1.29 / 1.21 / 1.12   shift 0.543 px
+     both between 0.25 and 0.5                                      n  19  as placed 44.71 / 62.83 / 56.06 / 27.35 / 10.13   registered 1.06 / 1.17 / 1.24 / 1.18 / 1.15   shift 0.422 px
+     both under 0.5                                                 n  77  as placed 58.80 / 81.55 / 71.60 / 34.96 / 12.92   registered 6.13 / 8.17 / 6.80 / 3.70 / 1.98   shift 0.462 px
+     at least one group with a member over 0.5                      n  58  as placed 42.30 / 58.02 / 52.26 / 25.51 / 9.47   registered 1.33 / 2.35 / 2.71 / 2.22 / 1.64   shift 0.411 px
+     groups 0-9 (furnace off)                                       n  45  as placed 69.49 / 96.94 / 83.84 / 41.04 / 15.44   registered 9.76 / 13.20 / 10.88 / 5.57 / 2.65   shift 0.491 px
+     groups 10-19 (furnace on)                                      n  45  as placed 35.57 / 48.81 / 46.68 / 22.73 / 8.20   registered 1.29 / 2.24 / 2.55 / 2.10 / 1.54   shift 0.379 px
+     groups 20-29 (furnace on)                                      n  45  as placed 49.95 / 68.47 / 59.31 / 28.88 / 10.64   registered 1.14 / 1.52 / 1.69 / 1.50 / 1.31   shift 0.446 px
+ (b) first order (emulated) flat control 1.01 / 1.02 / 1.02 / 1.02 / 1.02; textured level 1420 DN
+     all pairs                                                      n 135  as placed 76.92 / 107.93 / 90.15 / 40.95 / 13.89   registered 16.38 / 23.06 / 18.62 / 8.77 / 3.49   shift 0.497 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 70.55 / 99.06 / 85.63 / 41.65 / 15.44   registered 20.15 / 28.47 / 23.56 / 11.56 / 4.61   shift 0.456 px
+     both between 0.25 and 0.5                                      n  19  as placed 46.88 / 66.67 / 59.11 / 27.97 / 9.95   registered 1.07 / 1.25 / 1.35 / 1.30 / 1.18   shift 0.434 px
+     both under 0.5                                                 n  77  as placed 59.80 / 85.57 / 74.39 / 35.26 / 12.54   registered 14.50 / 20.73 / 16.97 / 8.19 / 3.33   shift 0.431 px
+     at least one group with a member over 0.5                      n  58  as placed 98.91 / 135.75 / 109.21 / 47.53 / 15.38   registered 18.79 / 25.96 / 20.62 / 9.45 / 3.68   shift 0.573 px
+     groups 0-9 (furnace off)                                       n  45  as placed 111.38 / 157.97 / 131.53 / 60.95 / 21.27   registered 40.32 / 57.03 / 45.84 / 20.68 / 7.27   shift 0.538 px
+     groups 10-19 (furnace on)                                      n  45  as placed 54.73 / 78.01 / 67.10 / 29.80 / 9.56   registered 7.38 / 10.36 / 8.31 / 4.18 / 1.99   shift 0.448 px
+     groups 20-29 (furnace on)                                      n  45  as placed 64.32 / 87.57 / 71.78 / 32.17 / 10.89   registered 1.27 / 1.72 / 1.81 / 1.57 / 1.29   shift 0.502 px
+ (c) exact                  flat control 1.01 / 1.02 / 1.02 / 1.02 / 1.03; textured level 1420 DN
+     all pairs                                                      n 135  as placed 78.54 / 114.30 / 98.48 / 46.67 / 16.43   registered 18.93 / 26.61 / 21.81 / 10.44 / 4.09   shift 0.498 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 70.68 / 99.54 / 86.45 / 42.35 / 15.78   registered 20.19 / 28.62 / 23.79 / 11.71 / 4.68   shift 0.457 px
+     both between 0.25 and 0.5                                      n  19  as placed 47.33 / 68.47 / 61.56 / 29.81 / 10.79   registered 1.04 / 1.09 / 1.13 / 1.09 / 1.06   shift 0.435 px
+     both under 0.5                                                 n  77  as placed 60.17 / 87.03 / 76.38 / 36.77 / 13.23   registered 14.58 / 21.01 / 17.31 / 8.38 / 3.39   shift 0.432 px
+     at least one group with a member over 0.5                      n  58  as placed 102.63 / 150.01 / 127.50 / 59.53 / 20.57   registered 24.63 / 33.95 / 27.73 / 13.12 / 4.98   shift 0.574 px
+     groups 0-9 (furnace off)                                       n  45  as placed 113.19 / 164.76 / 140.83 / 67.61 / 24.42   registered 42.31 / 59.73 / 49.10 / 22.87 / 8.16   shift 0.538 px
+     groups 10-19 (furnace on)                                      n  45  as placed 56.25 / 84.43 / 75.13 / 35.08 / 11.83   registered 7.55 / 11.08 / 9.11 / 4.58 / 2.11   shift 0.455 px
+     groups 20-29 (furnace on)                                      n  45  as placed 65.82 / 93.33 / 79.29 / 37.35 / 13.08   registered 6.70 / 8.78 / 7.14 / 3.90 / 2.01   shift 0.497 px
+  delivered signal (cross power of two groups), (c) over (a): 1.001 / 1.007 / 1.010 / 1.015 / 1.013 ; (b) over (a): 1.004 / 1.015 / 1.019 / 1.018 / 1.024
+  flat-tile noise, (c) over (a): measured 1.006 / 1.006 / 1.007 / 1.018 / 1.012 ; the estimator predicts 0.999 / 0.999 / 0.999 / 1.010 / 1.002 ; memberbound median 1.028
+  flat-tile noise, (b) over (a): measured 1.020 / 1.041 / 1.064 / 1.102 / 1.137
+  signal over one plane noise, all pairs: (a) 2923 / 1085 / 672 / 220 / 52  (c) 2906 / 1085 / 674 / 219 / 52
+== red  rings [(0.05, 0.15), (0.15, 0.2), (0.2, 0.25), (0.25, 0.3), (0.3, 0.35)]
+ (a) nominal                flat control 1.02 / 1.02 / 1.02 / 1.03 / 1.02; textured level 435 DN
+     all pairs                                                      n 135  as placed 8.22 / 6.53 / 4.28 / 2.28 / 1.57   registered 1.43 / 1.38 / 1.28 / 1.24 / 1.31   shift 0.438 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 11.33 / 8.82 / 5.57 / 2.68 / 1.52   registered 1.00 / 1.03 / 1.05 / 1.08 / 1.11   shift 0.541 px
+     both between 0.25 and 0.5                                      n  19  as placed 7.25 / 5.83 / 3.89 / 2.12 / 1.49   registered 1.00 / 1.04 / 1.08 / 1.16 / 1.27   shift 0.420 px
+     both under 0.5                                                 n  77  as placed 9.18 / 7.28 / 4.69 / 2.39 / 1.51   registered 1.73 / 1.58 / 1.36 / 1.23 / 1.23   shift 0.459 px
+     at least one group with a member over 0.5                      n  58  as placed 6.94 / 5.53 / 3.73 / 2.12 / 1.65   registered 1.03 / 1.12 / 1.17 / 1.25 / 1.43   shift 0.410 px
+     groups 0-9 (furnace off)                                       n  45  as placed 10.51 / 8.41 / 5.33 / 2.73 / 1.75   registered 2.25 / 1.97 / 1.60 / 1.38 / 1.40   shift 0.487 px
+     groups 10-19 (furnace on)                                      n  45  as placed 6.18 / 4.86 / 3.41 / 1.92 / 1.45   registered 1.03 / 1.11 / 1.13 / 1.18 / 1.29   shift 0.377 px
+     groups 20-29 (furnace on)                                      n  45  as placed 7.93 / 6.29 / 4.09 / 2.17 / 1.50   registered 1.01 / 1.07 / 1.10 / 1.15 / 1.25   shift 0.444 px
+ (b) first order (emulated) flat control 1.02 / 1.02 / 1.02 / 1.03 / 1.02; textured level 435 DN
+     all pairs                                                      n 135  as placed 11.09 / 8.75 / 5.33 / 2.47 / 1.37   registered 3.02 / 2.62 / 1.88 / 1.32 / 1.10   shift 0.494 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 10.51 / 8.39 / 5.28 / 2.52 / 1.39   registered 3.43 / 2.96 / 2.09 / 1.38 / 1.10   shift 0.454 px
+     both between 0.25 and 0.5                                      n  19  as placed 7.14 / 5.74 / 3.80 / 1.97 / 1.24   registered 1.04 / 1.07 / 1.04 / 1.04 / 1.02   shift 0.432 px
+     both under 0.5                                                 n  77  as placed 8.91 / 7.16 / 4.56 / 2.25 / 1.31   registered 2.75 / 2.40 / 1.76 / 1.27 / 1.07   shift 0.429 px
+     at least one group with a member over 0.5                      n  58  as placed 13.85 / 10.70 / 6.24 / 2.72 / 1.44   registered 3.36 / 2.88 / 2.03 / 1.36 / 1.13   shift 0.569 px
+     groups 0-9 (furnace off)                                       n  45  as placed 15.37 / 12.25 / 7.31 / 3.20 / 1.55   registered 6.07 / 4.97 / 3.16 / 1.75 / 1.19   shift 0.537 px
+     groups 10-19 (furnace on)                                      n  45  as placed 8.41 / 6.66 / 4.21 / 2.07 / 1.28   registered 1.89 / 1.77 / 1.43 / 1.17 / 1.07   shift 0.440 px
+     groups 20-29 (furnace on)                                      n  45  as placed 9.40 / 7.29 / 4.46 / 2.13 / 1.28   registered 1.04 / 1.07 / 1.06 / 1.04 / 1.05   shift 0.501 px
+ (c) exact                  flat control 1.02 / 1.02 / 1.02 / 1.03 / 1.02; textured level 435 DN
+     all pairs                                                      n 135  as placed 11.46 / 9.13 / 5.63 / 2.62 / 1.39   registered 3.29 / 2.79 / 1.97 / 1.33 / 1.07   shift 0.497 px
+     both groups near nominal (worst member under 0.25 photosite)   n  15  as placed 10.61 / 8.43 / 5.30 / 2.53 / 1.39   registered 3.46 / 2.97 / 2.09 / 1.38 / 1.10   shift 0.454 px
+     both between 0.25 and 0.5                                      n  19  as placed 7.34 / 5.86 / 3.86 / 2.01 / 1.24   registered 0.99 / 1.01 / 1.00 / 1.01 / 1.00   shift 0.433 px
+     both under 0.5                                                 n  77  as placed 9.10 / 7.27 / 4.63 / 2.28 / 1.32   registered 2.77 / 2.40 / 1.76 / 1.27 / 1.06   shift 0.429 px
+     at least one group with a member over 0.5                      n  58  as placed 14.52 / 11.53 / 6.92 / 3.06 / 1.50   registered 3.96 / 3.28 / 2.23 / 1.42 / 1.09   shift 0.574 px
+     groups 0-9 (furnace off)                                       n  45  as placed 15.89 / 12.67 / 7.63 / 3.38 / 1.61   registered 6.38 / 5.12 / 3.24 / 1.78 / 1.19   shift 0.535 px
+     groups 10-19 (furnace on)                                      n  45  as placed 8.70 / 7.01 / 4.49 / 2.21 / 1.29   registered 1.85 / 1.70 / 1.37 / 1.14 / 1.03   shift 0.452 px
+     groups 20-29 (furnace on)                                      n  45  as placed 9.71 / 7.64 / 4.76 / 2.28 / 1.29   registered 1.58 / 1.51 / 1.27 / 1.08 / 1.01   shift 0.499 px
+  delivered signal (cross power of two groups), (c) over (a): 1.001 / 1.005 / 1.009 / 1.008 / 0.980 ; (b) over (a): 0.994 / 1.008 / 1.019 / 1.026 / 1.032
+  flat-tile noise, (c) over (a): measured 1.046 / 1.064 / 1.070 / 1.074 / 1.044 ; the estimator predicts 1.044 / 1.062 / 1.066 / 1.071 / 1.042 ; memberbound median 1.133
+  flat-tile noise, (b) over (a): measured 1.071 / 1.089 / 1.109 / 1.146 / 1.180
+  signal over one plane noise, all pairs: (a) 473 / 91 / 36 / 8 / 2  (c) 452 / 86 / 34 / 8 / 1
+score exit=0 08:41:33

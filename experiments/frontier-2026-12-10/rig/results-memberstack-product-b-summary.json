@@ -1,0 +1,303 @@
+{
+ "product-b 2 s stack": {
+  "groups": 52,
+  "rms_y_m2_m3_m4": [
+   0.209,
+   0.285,
+   0.314
+  ],
+  "rms_x_m2_m3_m4": [
+   0.093,
+   0.166,
+   0.171
+  ],
+  "mean_y_m2_m3_m4": [
+   -0.032,
+   -0.038,
+   0.017
+  ],
+  "worst_member_median": 0.265,
+  "share_worst_over_0.25": 0.596,
+  "share_worst_over_0.5": 0.154,
+  "share_a_member_rounds_to_another_offset": 0.154,
+  "spread_over_windows_median_y_x": [
+   0.032,
+   0.028
+  ],
+  "spread_over_windows_p90_y_x": [
+   0.097,
+   0.075
+  ],
+  "window_level_dn_median": 539.6
+ },
+ "engine-against-raw-product-b": {
+  "table": {
+   "parity & raw other offset": 5,
+   "parity & raw nominal": 6,
+   "not parity & raw other offset": 3,
+   "not parity & raw nominal": 38
+  },
+  "engine_refused": 16,
+  "by_kind": {
+   "parity": 11,
+   "misregistered": 5
+  },
+  "detail": [
+   {
+    "frame": 0,
+    "engine": "parity",
+    "raw_worst": 0.36,
+    "raw_res_y": [
+     -0.23,
+     -0.36,
+     -0.17
+    ],
+    "raw_res_x": [
+     0.1,
+     0.07,
+     -0.07
+    ]
+   },
+   {
+    "frame": 2,
+    "engine": "parity",
+    "raw_worst": 0.39,
+    "raw_res_y": [
+     -0.22,
+     -0.39,
+     -0.34
+    ],
+    "raw_res_x": [
+     0.02,
+     0.08,
+     0.07
+    ]
+   },
+   {
+    "frame": 3,
+    "engine": "misregistered",
+    "raw_worst": 0.49,
+    "raw_res_y": [
+     0.06,
+     0.39,
+     0.49
+    ],
+    "raw_res_x": [
+     -0.04,
+     -0.08,
+     0.03
+    ]
+   },
+   {
+    "frame": 6,
+    "engine": "misregistered",
+    "raw_worst": 0.56,
+    "raw_res_y": [
+     0.16,
+     0.33,
+     0.56
+    ],
+    "raw_res_x": [
+     0.0,
+     0.02,
+     -0.02
+    ]
+   },
+   {
+    "frame": 7,
+    "engine": "parity",
+    "raw_worst": 0.49,
+    "raw_res_y": [
+     -0.28,
+     -0.49,
+     -0.46
+    ],
+    "raw_res_x": [
+     -0.01,
+     0.07,
+     -0.03
+    ]
+   },
+   {
+    "frame": 11,
+    "engine": "parity",
+    "raw_worst": 0.46,
+    "raw_res_y": [
+     -0.08,
+     -0.34,
+     -0.42
+    ],
+    "raw_res_x": [
+     -0.02,
+     0.19,
+     0.46
+    ]
+   },
+   {
+    "frame": 14,
+    "engine": "misregistered",
+    "raw_worst": 0.36,
+    "raw_res_y": [
+     0.08,
+     0.21,
+     -0.36
+    ],
+    "raw_res_x": [
+     -0.08,
+     -0.14,
+     0.06
+    ]
+   },
+   {
+    "frame": 15,
+    "engine": "assembled",
+    "raw_worst": 0.57,
+    "raw_res_y": [
+     0.57,
+     0.09,
+     0.49
+    ],
+    "raw_res_x": [
+     -0.02,
+     0.06,
+     0.23
+    ]
+   },
+   {
+    "frame": 24,
+    "engine": "parity",
+    "raw_worst": 0.48,
+    "raw_res_y": [
+     -0.46,
+     -0.48,
+     -0.08
+    ],
+    "raw_res_x": [
+     0.08,
+     0.26,
+     0.3
+    ]
+   },
+   {
+    "frame": 26,
+    "engine": "misregistered",
+    "raw_worst": 0.88,
+    "raw_res_y": [
+     0.38,
+     0.88,
+     0.78
+    ],
+    "raw_res_x": [
+     0.11,
+     0.08,
+     0.17
+    ]
+   },
+   {
+    "frame": 29,
+    "engine": "parity",
+    "raw_worst": 0.59,
+    "raw_res_y": [
+     -0.2,
+     -0.3,
+     -0.12
+    ],
+    "raw_res_x": [
+     0.3,
+     0.59,
+     0.44
+    ]
+   },
+   {
+    "frame": 31,
+    "engine": "misregistered",
+    "raw_worst": 0.3,
+    "raw_res_y": [
+     0.3,
+     -0.1,
+     -0.2
+    ],
+    "raw_res_x": [
+     -0.12,
+     -0.04,
+     -0.04
+    ]
+   },
+   {
+    "frame": 32,
+    "engine": "parity",
+    "raw_worst": 0.44,
+    "raw_res_y": [
+     -0.44,
+     -0.14,
+     0.04
+    ],
+    "raw_res_x": [
+     0.1,
+     0.04,
+     -0.04
+    ]
+   },
+   {
+    "frame": 40,
+    "engine": "parity",
+    "raw_worst": 0.6,
+    "raw_res_y": [
+     -0.41,
+     -0.6,
+     -0.38
+    ],
+    "raw_res_x": [
+     0.06,
+     0.18,
+     0.19
+    ]
+   },
+   {
+    "frame": 42,
+    "engine": "parity",
+    "raw_worst": 0.57,
+    "raw_res_y": [
+     -0.26,
+     -0.57,
+     -0.48
+    ],
+    "raw_res_x": [
+     0.12,
+     0.38,
+     0.17
+    ]
+   },
+   {
+    "frame": 43,
+    "engine": "parity",
+    "raw_worst": 0.77,
+    "raw_res_y": [
+     0.12,
+     0.57,
+     0.77
+    ],
+    "raw_res_x": [
+     0.06,
+     0.18,
+     0.1
+    ]
+   },
+   {
+    "frame": 49,
+    "engine": "parity",
+    "raw_worst": 0.83,
+    "raw_res_y": [
+     0.08,
+     0.27,
+     0.83
+    ],
+    "raw_res_x": [
+     -0.04,
+     0.02,
+     0.11
+    ]
+   }
+  ]
+ }
+}

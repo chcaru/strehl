@@ -2,7 +2,7 @@
 
 Ledger row `frontier-census-2026-12-10`. Engine `C:\strehl-scratch\frontier\bin\strehl.exe` (3fa3a84c3, release),
 desktop settings through `census/render.py` (the protocol's driver with this lane's scratch), 2026-12-10 from 01:35.
-Scripts in `experiments/frontier-2026-12-10/census/`; crops in `C:\strehl-scratch\frontier\shared\census\`
+Scripts in `experiments/frontier-2026-12-10/census/`; crops in `experiments/frontier-2026-12-10/pictures/census/`
 (native pixels, one display transform per picture, nearest-neighbour zoom where the file name says so).
 Labels: MEASURED / VERIFIED / DERIVED / ARGUED / UNVERIFIED. Nothing was implemented in the engine; every
 remedy below is a specification with a Python prototype or an emulation behind it.
@@ -660,7 +660,7 @@ them. The folder itself is left, empty. Also deleted: `census/__pycache__`, and 
 folder was written to. Nothing was committed. Both batch tasks still waiting for the render lock were stopped
 first; no census process was left and the lock was another lane's.
 
-Kept: the 96 files (31 MB) in `C:\strehl-scratch\frontier\shared\census\` (crops, overviews, sheets, the
+Kept: the 96 files (31 MB) in `experiments/frontier-2026-12-10/pictures/census/` (crops, overviews, sheets, the
 `*-tiles.json` nominations), this record, and the scripts in `experiments/frontier-2026-12-10/census/`.
 Every number above can be regenerated from the captures with those scripts; the masters cannot be inspected
 again without rendering.

@@ -1,10 +1,37 @@
 # Frontier 2026-12-10, fusion lane: the optimal estimator of the in-focus picture
 
 Ledger row `frontier-fusion-2026-12-10`. Owned paths: this file and [fusion/](fusion/). Status:
-**in progress** (author-run; not independently reviewed). Scratch `C:\strehl-scratch\frontier\fusion`.
+**lane complete, 2026-12-10 04:40; 3.9 and 5.10 added 05:45** (author-run; not independently
+reviewed; nothing implemented, no source changed, nothing committed by the lane). Scratch `C:\strehl-scratch\frontier\fusion`.
 
 **Question.** What is the optimal estimator of the in-focus picture from a focal stack, how far is the
 shipping pyramid fold from it on real four-shot stacks, and what does a denser stack buy?
+
+**Result in short** (sections in brackets; every number is green, at the same delivered spectrum).
+
+- The best linear estimate of a band is the matched filter over the planes; a stack is worth
+  `1.06 x` its through-focus power width in planes: 8.6 / 5.1 / 4.1 planes on the butterfly at f/8
+  (MEASURED, 3.3).
+- **The shipping fold carries 2.0-2.3 times the noise power of a one-pass matched estimate on the
+  engine's own planes in B2 and B3, 2.9 times in B1** (MEASURED, butterfly, 63 tiles, 3.5); about 2
+  times on sensor noise alone on three subjects (3.4, 3.7). The restoration does not change a
+  ring's signal-to-noise ratio (1.00 / 1.03 / 1.05), so the loss is the fusion's.
+- The engine itself reaches 0.27 / 0.40 / 0.59 of its noise with exponent 1 on every level, and pays
+  9 % of dark lift for it (MEASURED in the engine, 3.5): the gain is real in the engine's geometry
+  and the haze comes from the coarse levels.
+- Depth-held windows make glint beads (+14-17 %) and fail on weak texture unless the depth is a
+  regularised surface; energy-read weights do neither but veil two-layer hair (0.74-0.80 of the
+  detail); a two-layer solve keeps it (1.04) (3.6, 3.7).
+- Planes are photons for both estimators (1.5-1.95 times per halving of the step from 48 to 6
+  units); the matched filter from every second plane equals the election from every plane (3.7).
+- Specification in section 5: matched fusion of the two finest levels from a regularised two-layer
+  depth product with uncertainty, energy-read weights where the depth is not confident, the
+  election elsewhere; arms, acceptance thresholds, cost, falsifiers, capture.
+- In the engine a gate-assembled 3.2 s plane is not photon-limited on lit texture: pairs of planes
+  of a still scene differ by 1.7-2.3 times the sensor noise at 0.20-0.35 cy/px, a fixed share of
+  the signal, so past about 1 s a longer shutter buys nothing there at equal capture time
+  (0.88-1.05); refused groups cost up to 3.3 times; the cause is not shown to be member placement
+  (3.9, 5.10).
 
 ## 1. Theory (DERIVED; `python fusion/theory.py info|mc`)
 
@@ -402,7 +429,7 @@ planes 24..44 and a window of 6 planes (51 tiles): 0.70 / 0.60 / 0.52 and 0.56 /
 - How this can be fooled: half-stacks have twice the shipping step, which hurts the election more
   than the matched forms (3.7: at the full density the prototype ratio is 0.52 / 0.58 / 0.48, at half
   0.60 / 0.70 / 0.59); the prototypes fuse the rendered green, the engine fuses twelve site planes;
-  the tiles are textured and unclipped. Crops: `C:\strehl-scratch\frontier\shared\fusion\bfly-eng-t*-strip.png`
+  the tiles are textured and unclipped. Crops: `experiments/frontier-2026-12-10/pictures/fusion/bfly-eng-t*-strip.png`
   (engine fold, energy-matched, the same with the width check, depth window; 256 px native each,
   one display transform, level gains matched to the engine fold).
 
@@ -491,3 +518,779 @@ where hair stands 15-19 planes off the surface behind it; found by a two-peak sc
   median, not the tile's (a tile that is all hair hides itself).
 - NOT MEASURED: the checked estimate on enough two-layer area to quote a number; layers closer than
   the width resolves (4-8 planes).
+
+### 3.7 What plane density buys (MEASURED)
+
+`python fusion/decim.py <step-1 run> <other runs>` puts every estimator of every run on one scale: its
+noise, ring by ring, at the delivered spectrum of the election at the full density, over that
+election's noise. How it can be fooled: decimated runs pool their phases, so tiles count twice or
+more; the reference is the prototype election (no ensemble gate, no hull); sums are in contrast
+units, so darker tiles weigh more.
+
+**The butterfly at f/8, decimated** (step 8 units = 0.35-0.43 of the fine bands' coherent width;
+`run.py raw bfly ... --step 2 | 4`, 48 tiles, `sites` split):
+
+| Step | election | election law, exponent 1 | energy-matched | depth-window matched | matched, ring widths |
+| --- | --- | --- | --- | --- | --- |
+| 8 units (every plane) | 1 / 1 / 1 | 0.80 / 0.89 / 0.71 | 0.52 / 0.58 / 0.48 | 0.51 / 0.53 / 0.50 | 0.49 / 0.55 / 0.46 |
+| 16 units | 1.36 / 1.53 / 1.78 | 0.98 / 1.24 / 1.22 | 0.81 / 1.06 / 1.04 | 0.87 / 1.02 / 1.13 | 0.79 / 1.05 / 1.00 |
+| 32 units | 1.97 / 2.34 / 2.96 | 1.44 / 2.06 / 2.37 | 1.40 / 2.07 / 2.30 | 1.59 / 2.10 / 2.52 | 1.41 / 2.15 / 2.34 |
+
+**The dense stack of the scarab head at f/8** (tonight: 121 planes, 56140..56860, step 6, 1 s, ISO
+100, four chunks; `python fusion/rawstack.py all "<the four folders>" dense8`, then `python fusion/run.py
+raw dense8 fusion/results/dense8c-sites-stepN.json --chain --lag 28 --cap 24 --em-smooth 3 --tiles
+0,1,2,3,4,5,6,7,8,9,10,12,13,15 --step N`; plane flux wander 1.6 % rms, 4.7 % max, normalised). 14
+tiles of the flatter cuticle, 259-620 DN. At this magnification the optics pass nothing above 0.40
+cy/px (the election's signal over noise falls from 4500 at 0.19 to 130 at 0.29 and 33 at 0.33
+cy/px), so the bands used here are 0.06-0.15 / 0.15-0.23 / 0.23-0.30 cy/px (`DECIM_BANDS`).
+Coherent widths: 11.1 planes at 0.09 cy/px, 7.1-7.5 planes at 0.19-0.25 (43-67 units): **step 6 is
+0.09-0.14 of the coherent width, three to four times denser than today's captures**; every fourth
+plane (24 units) is about today's density.
+
+| Step, `sites` split | election (prototype) | election law, exponent 1 on the fine levels | energy-matched | depth-window matched (raw per-pixel depth) | matched, ring widths, tile depth | one plane |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 units (every plane) | 1 / 1 / 1 | 0.49 / 0.45 / 0.46 | 0.52 / 0.54 / 0.59 | 0.64 / 0.76 / 0.90 | 0.51 / 0.45 / 0.43 | 5.5 / 5.1 / 4.9 |
+| 12 units | 1.51 / 1.74 / 1.85 | 0.71 / 0.80 / 0.85 | 0.75 / 0.96 / 1.12 | 0.94 / 1.34 / 1.67 | 0.75 / 0.82 / 0.84 | 5.4 / 4.8 / 4.5 |
+| 24 units | 2.39 / 2.91 / 3.23 | 1.14 / 1.43 / 1.58 | 1.21 / 1.68 / 2.02 | 1.52 / 2.37 / 3.05 | 1.22 / 1.49 / 1.57 | 5.5 / 5.4 / 5.8 |
+| 48 units | 3.66 / 4.61 / 5.28 | 2.00 / 2.71 / 2.99 | 2.10 / 3.16 / 3.80 | 2.70 / 4.25 / 5.19 | 2.17 / 2.83 / 3.00 | 5.6 / 6.0 / 6.8 |
+
+- **Planes are photons for both estimators.** Each halving of the step buys the election 1.5-1.85
+  times in signal-to-noise power and the matched filter 1.5-1.95 times, from 48 units down to 6,
+  with no sign of saturating. At step 6 the election is worth 5 single planes and the matched
+  filter 11, against a bound of 13-20 (1.77 times the coherent widths).
+- **The matched filter carries half the election's noise at every density**: 0.51 / 0.45 / 0.43 at 6
+  units, 0.50 / 0.47 / 0.45 at 12, 0.51 / 0.51 / 0.49 at 24, 0.59 / 0.61 / 0.57 at 48. The election's
+  loss is a constant factor of about two (DERIVED 2.13 for exponent 8 with noise-free weights), on
+  this subject as on the butterfly (0.46-0.55 at step 8). **The matched estimate from every second
+  plane is better than, or equal to, the election from every plane** (0.75 / 0.82 / 0.84 here, 0.81 /
+  1.06 / 1.04 on the butterfly).
+- **Which matched form wins depends on the texture.** On this weakly textured cuticle the window
+  held at each tile's depth is best, the energy-read form 2-37 % behind it, and the window held at a
+  raw per-pixel depth worst (0.64-0.90): a per-pixel maximum of a noisy energy curve puts the
+  window on the wrong planes. On the butterfly's scales the three agree. A depth product therefore
+  has to be a regularised surface with a stated uncertainty (5.2), not a per-pixel maximum.
+- On this stack the election law at exponent 1 on the fine levels matches the matched filter
+  (0.49 / 0.45 / 0.46). It is the matched exponent here by coincidence of widths (the weight band is
+  1.47 times as wide through focus as the band it weighs, `q = 1.08`, 1.4), and with dozens of planes
+  inside the window the weights' noise averages out. At today's density it gains less (0.71-0.89 on
+  the butterfly) or nothing (the green scarab, 3.4).
+- A first set of runs on this stack included a tile at ground level (5 DN) and was dominated by
+  it, and the first decode of the quarter stack lost eleven planes when the machine ran out of
+  memory; both were caught, the planes decoded again, and those results deleted.
+
+**What the `sites` split calls noise on a four-shot stack is not all sensor noise.** The two green
+samples of a pixel come from different shots of the group. On single planes of the 14 tiles the
+difference of the two has, over the sensor's shot and read noise (0.41 DN per electron, 2.6 e-; the
+root's later read noise, 3.3 e- rms at ISO 100, changes these by 1-3 %):
+
+| Stack | \|f\| 0.05-0.15 | 0.15-0.20 | 0.20-0.25 | 0.25-0.30 | 0.30-0.35 | at (0.5, 0) | at (0, 0.5) | at (0.5, 0.5) cy/px |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 s (`dense-f8`, lamp wander 1.6 % rms) | 1.15-1.21 | 1.61 | 2.59 | 4.59 | 6.26 | 38 | 12 | 1.00 |
+| 0.25 s (`dense-f8-quarter`, lamp wander 0.15 % rms) | 1.05 | 1.13 | 1.36 | 1.84 | 2.21 | 2.7 | 1.6 | 1.01 |
+
+- A row- and column-alternating pattern (none on the diagonal) with skirts reaching down to 0.2
+  cy/px. Scaling each of the four pixel-parity classes of each green to the tile's mean (`python
+  fusion/mesh.py dense8 <run.json>`) removes the spikes at the half-sampling points (38 -> 11, 12 ->
+  3.2: a flux difference of about 0.2 % between the shots of a group) and leaves the skirts as they
+  were (4.59 -> 4.57 in 0.25-0.30 cy/px). **The part inside the bands is placement: the four shots
+  of a group do not land a whole pixel apart.** Relative to the signal it is the same at both
+  shutter times (3.6 and 5.3 units of the 1 s stack's sensor noise in 0.25-0.30 and 0.30-0.35 cy/px
+  against 0.88 x 4.1 and 1.31 x 4.1 for the quarter stack), so it is geometry and does not grow with
+  the exposure.
+- This lane's raw route assembles the four shots on the nominal one-pixel grid and does not
+  register them; the engine registers members (UNVERIFIED here how much of this it removes;
+  measured since in 3.9). So: (a) in
+  the upper bands the `sites` split measures member placement as well as photons, on every stack of
+  3.4; the mismatch is independent from group to group, so averaging planes reduces it like noise
+  and the comparisons between estimators stand; (b) in this route a 1 s plane of this subject is
+  not photon-limited above 0.2 cy/px: a longer shutter cannot improve it there, more planes or
+  better member registration can.
+
+**The plane split on this stack** (even against odd planes, `--split planes`; halves at 12, 24 and
+48 units). At 12 units the matched forms read 0.30 / 0.46 / 0.34 (tile depth), 0.36 / 0.56 / 0.44
+(energy-read, and the same for exponent 1) and 0.39 / 0.71 / 0.62 (raw per-pixel depth) of the
+election. At 24 and 48 units every estimator's figure grows three- to fourfold per doubling: the
+halves are then compared across planes that this route places by a chain of registrations through
+0.2-0.3 px of scale drift per plane, and that placement, not the fusion, is what the split
+measures there. Not used for the density law.
+
+**F1: the same positions at a quarter of the shutter** (`dense-f8-quarter`, 0.25 s, ISO 100, 121
+planes, lamp wander 0.15 % rms; `fusion/results/dense8qf-*.json`; focus drifted 1.3-3.2 planes between
+the stacks, depths fitted per stack). On the scale of the table above (`sites` split):
+
+| Stack | election | election law, exponent 1 | energy-matched | matched, tile depth | one plane | capture time (root's journals) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.25 s, every plane (6 units) | 3.14 / 2.15 / 1.38 | 1.37 / 1.00 / 0.66 | 1.35 / 1.06 / 0.72 | 1.38 / 1.05 / 0.67 | 20.0 / 12.9 / 8.4 | 121 x 4.8 s = 581 s |
+| 1 s, every fourth plane (24 units): the same light | 2.39 / 2.91 / 3.23 | 1.14 / 1.43 / 1.58 | 1.21 / 1.68 / 2.02 | 1.22 / 1.49 / 1.57 | 5.5 / 5.4 / 5.8 | 31 x 7.13 s = 221 s |
+| 1 s, every plane: four times the light | 1 / 1 / 1 | 0.49 / 0.45 / 0.46 | 0.52 / 0.54 / 0.59 | 0.51 / 0.45 / 0.43 | 5.5 / 5.1 / 4.9 | 121 x 7.13 s = 863 s |
+
+- Where photons rule (0.06-0.15 cy/px: one plane at a quarter of the shutter has 3.6 times the
+  noise, 4.1 expected) **equal light gives the matched filter equal noise to within 13 %** (1.38
+  against 1.22) and costs the election 31 % (3.14 against 2.39). Planes are photons; a little less so
+  for the election, whose weights are noisier on quarter-exposed planes.
+- In the upper bands the quarter-shutter stack is *better* at equal light (matched 0.67 against 1.57,
+  election 1.38 against 3.23): what limits a 1 s plane there is member placement, which four times
+  the planes average down and four times the exposure does not touch. In the plane split (weights
+  and plane-to-plane placement included, with this route's chained placement) it is four to six
+  times better (matched 0.69 / 1.24 / 0.97 against 3.9 / 6.8 / 4.3 for the 1 s halves at 48 units).
+- Against the 1 s stack with every plane (four times the light for 1.5 times the time) the quarter
+  stack has 2.7 / 2.3 / 1.6 times the matched filter's noise.
+- How it can be fooled: two stacks taken 50 minutes apart (the lamp ten times steadier in the
+  second); the `sites` split; a raw route without member registration; 14 tiles of one subject.
+
+### 3.8 What could not be settled
+
+- **The estimator in the engine's own geometry.** Every prototype fuses the full-resolution green of
+  a 384 px crop on a plain Laplacian pyramid. The engine fuses twelve site planes at half
+  resolution with one luma weight map. The lifted planes' exponents and widths in 5.2 are DERIVED,
+  not measured. The first build step (F-A behind its switch) is the measurement.
+- **Why the engine's fold is noisier than its emulation** (0.59 / 0.74 / 0.87 on identical planes).
+- **Red and blue.** Everything here is green. Red's focus lies 33-37 units from green's (colour-
+  focus lane), more than the fine bands' coherent width: a matched window per colour needs its own
+  centre (5.2 says how the depth product and CF1 supply it). No red or blue matched estimate was
+  measured.
+- **Two layers at scale**: two tiles, layers 15-19 planes apart. Layers closer than about twice the
+  coherent width (4-8 planes), occluding layers, and the share of a whole subject that the width
+  check hands back to the election are not measured.
+- **With the restoration**: whether the Detail budget then picks a sharper target (criterion 10) was
+  not run: it needs the estimator inside the engine.
+- **Time and memory** of either stage: nothing was built.
+- **The scarab**: 18 tiles, law fit poor (7.7 % rms), the energy-read form weaker there (0.73 in B3)
+  than the depth window (0.59). Whether a darker, glossier subject keeps half the gain in the
+  engine is open.
+- **Half-stack bias**: every plane-split number compares estimators at twice the shipping step.
+- **The `sites` split is not sensor noise alone**: above 0.2 cy/px it also holds the misplacement
+  of the four shots of a group, which this lane's raw route does not register (3.7). How much of
+  the fine-band noise of an engine master is that, and how much photons, was not measured here;
+  3.9 measures it on still series.
+- **Pooling.** Every table is a ratio of sums over tiles in contrast units, so a tile weighs by its
+  relative noise: the darkest butterfly tile (20 DN against a median of 229) holds 14 % of a shot-
+  noise sum, the darkest scarab tile 20 %. No per-tile ratios were kept, so medians over tiles
+  cannot be given. One tile at ground level (5 DN) got into the first runs on the dense stack and
+  dominated them; those runs were discarded and repeated without it (3.7).
+
+### 3.9 Member placement in the engine (MEASURED; `fusion/member.py`, `memberraw.py`, `member_wrap.py`)
+
+Added 2026-12-10 05:45 at the root's request, to close what 3.7 left UNVERIFIED: how much of the
+fine-band error of an **engine** plane is the placement of the four shots, by shutter time, and so
+whether a long shutter is photon-limited in the engine above 0.2 cy/px.
+
+**Data** (capture corpus, read only; one focus position 56500, f/8, a still scene): `stillB-800-0.4`,
+`stillB-320-1`, `stillB-100-3.2` (6 four-shot groups each, about 02:31) and `stillD-100-3.2` (30
+groups, 04:41-04:49; groups 0-9 furnace off, 10-19 furnace running; 20-29 not rendered).
+
+**Method.** Each group is rendered as its own plane by the engine (`strehl.exe` 3fa3a84c3, GPU fold,
+`STREHL_FRAME_PARITY=k-k`, `STREHL_OPTICAL_RESTORE=off`, `STREHL_HIGHLIGHT_PLAN_JOURNAL=off`, private
+cache and map, `--master`, `render.lock` held; 5-10 s a render). 384 px crops of the master
+(BT.709 linear, before tone) are kept on 14 in-focus textured tiles and 36 flat or defocused tiles of
+matched level (0.04-0.29 of white; `results/member-tiles.json`). For a pair of planes of one series
+the reading is the ring power of their difference on the textured tiles over the power the **same
+pair** shows on the flat tiles at the tile's level (a fit `a L + b` per pair with the pair's noise
+spectrum). 1.00 means the two planes differ by sensor noise alone. "As placed" takes the planes as
+the engine's alignment left them; "registered" first removes one gain and one rigid sub-pixel shift
+per tile and pair, which takes out placement between planes. Green of the master; red agrees for
+gate-passed pairs (1.11 / 1.11 / 1.70 / 2.18 / 2.02, furnace-off segment). 73 single-plane renders
+in all (the brief said about 60; the two arms on `stillD` took the last 20).
+
+```
+python fusion/member.py full sB32 <capture>;  python fusion/member.py tiles sB32
+python fusion/member.py render <series> <capture> def [--twice0] [--groups=N --first=K]
+python fusion/member.py render <series> <capture> measured STREHL_PIXEL_SHIFT_ASSEMBLY=measured
+python fusion/member.py render <series> <capture> resoff STREHL_PIXEL_SHIFT_RESIDUAL=off
+python fusion/member.py score  <series> <arm> --iso=N [--groups=10 --first=K --label=-off|-on]
+python fusion/member.py planes <series> <arm> --iso=N [...]     # per plane: built how, noise, transfer
+python fusion/member.py plant sB32 def                          # the placebos
+python fusion/memberraw.py <capture> <group> ...                # member positions from the RAWs alone
+python fusion/member_wrap.py arms | same | verdicts | attribute
+```
+
+**Flat control first.** Half of the flat tiles predict the other half within 0.99-1.03 in every band
+and series (green; red 1.03-1.13). Against the sensor model the control does **not** read 1: a pair
+of gate-assembled planes shows 0.76-0.79 of the two-sample green model (gain 0.00405 DN/e- per ISO
+unit) over 0.15-0.45 cy/px, because the master's green is a matrix mix after white balance and the
+pipeline's noise is not white (power in 0.15-0.35 over power at 0.44-0.50 is 1.7-2.0 on pure
+noise). So "sensor noise" below is the pipeline's noise transfer **calibrated on the flat tiles of
+the same renders**, per pair; nothing is scaled by the model.
+
+**Placebos** (`member.py plant`). The same group rendered twice: largest difference exactly 0. A
+0.25 px shift planted on one plane after the engine: measured over predicted 0.998-1.001 in every
+band, and registration leaves 0.0016 of it. A 0.25 px shift of one member emulated on the crops
+(the sites whose second green sample comes from it): 0.0626-0.0669 of the plane-shift power in the
+bands to 0.35 cy/px (1/16 predicted: the plane moves by a quarter of the member's shift), all but
+0.0004-0.006 removed by registration, and 146 times the plane-shift power at the diagonal
+half-sampling point. So a displaced member is a small plane shift plus a checkerboard image, and
+this instrument sees both. A plant on the RAW before the engine was not made.
+
+**What the gate did** (the engine's log, per group; `results/member-logs/`).
+
+| Series | Shutter | Gate-assembled | Refused, rebuilt from measured positions (members used) | Refused, folded as member 1 alone |
+| --- | --- | --- | --- | --- |
+| stillB | 0.4 s ISO 800 | 0 of 6 | 0 | 6 (4 "whole-photosite slip", 2 "offsets unmeasurable") |
+| stillB | 1 s ISO 320 | 1 of 6 | 2 (2 and 3 of 4) | 3 |
+| stillB | 3.2 s ISO 100 | 1 of 6 | 3 (2 of 4 each) | 2 |
+| stillD, furnace off | 3.2 s ISO 100 | 6 of 10 | 4 (4 of 4; 2 slips, 2 witness pairs 0.25-0.31 photosite off) | 0 |
+| stillD, furnace on | 3.2 s ISO 100 | 9 of 10 | 1 (4 of 4; witness 0.20 photosite off) | 0 |
+
+**The table asked for.** Difference power over the same pairs' sensor noise, green, by ring
+0.05-0.15 / 0.15-0.20 / 0.20-0.25 / 0.25-0.30 / 0.30-0.35 cy/px (pairs in brackets, 14 tiles each).
+
+| Shutter, series | Pairs | As placed | Registered | Plane shift, px rms |
+| --- | --- | --- | --- | --- |
+| 3.2 s, stillD furnace on | both gate-assembled (36) | 1.37 / 2.02 / 2.69 / 2.64 / 2.04 | 1.22 / 1.32 / 1.67 / 1.91 / 1.72 | 0.048 |
+| | one rebuilt (9) | 1.83 / 2.89 / 3.59 / 3.21 / 2.26 | 1.58 / 1.64 / 1.93 / 2.00 / 1.75 | 0.060 |
+| 3.2 s, stillD furnace off | both gate-assembled (15) | 1.45 / 1.77 / 2.58 / 2.84 / 2.42 | 1.36 / 1.40 / 1.96 / 2.33 / 2.16 | 0.038 |
+| | one rebuilt (24) | 2.40 / 4.10 / 6.01 / 5.30 / 3.52 | 2.15 / 3.45 / 5.16 / 4.68 / 3.25 | 0.047 |
+| | both rebuilt (6) | 1.80 / 2.75 / 3.98 / 3.90 / 2.93 | 1.66 / 1.97 / 2.88 / 3.14 / 2.63 | 0.050 |
+| 3.2 s, stillB | the one assembled group with a refused one (5) | 3.34 / 5.74 / 8.28 / 7.19 / 4.43 | 2.33 / 3.81 / 6.20 / 6.07 / 4.16 | 0.108 |
+| | both refused (10) | 1.72 / 3.38 / 5.26 / 5.12 / 4.01 | 1.48 / 2.36 / 3.69 / 3.97 / 3.59 | 0.086 |
+| 1 s, stillB | the one assembled group with a refused one (5) | 1.47 / 2.30 / 3.49 / 3.61 / 2.62 | 1.43 / 2.16 / 3.27 / 3.41 / 2.51 | 0.053 |
+| | both refused (10) | 1.10 / 1.36 / 1.66 / 1.74 / 1.60 | 1.09 / 1.30 / 1.56 / 1.68 / 1.57 | 0.046 |
+| 0.4 s, stillB | all member 1 alone (15) | 1.01 / 1.00 / 1.04 / 1.10 / 1.18 | 1.00 / 0.99 / 1.02 / 1.09 / 1.17 | 0.039 |
+
+Signal over one plane's noise on these tiles: 1858 / 793 / 539 / 183 / 44 at 3.2 s, 252 / 121 / 92 /
+35 / 8 at 1 s, 72 / 36 / 27 / 10 / 2 at 0.4 s. Single gate-assembled pairs at 3.2 s range 1.14-1.77 /
+1.24-2.65 / 1.36-3.08 / 1.28-2.90 over 0.15-0.35 cy/px (registered).
+
+What the table shows:
+
+- **A 3.2 s plane is not photon-limited above 0.2 cy/px on textured, well-lit detail.** Two
+  gate-assembled planes of a still scene differ by 1.7-2.3 times the sensor's noise power at
+  0.20-0.35 cy/px after registration (2.0-2.8 as placed), 1.3-1.4 at 0.15-0.20, 1.2-1.4 below 0.15.
+- **The excess does not depend on the time between the two groups**: neighbours 1.33 / 1.65 / 1.87
+  / 1.65, three or more groups apart 1.38 / 1.75 / 1.97 / 1.77 (furnace-on segment, registered,
+  0.15-0.35). It is not drift. The part registration removes is placement between planes (0.04-0.05
+  px rms on these series).
+- **It is a fixed share of the signal, not of the exposure.** In `stillB`, where the mix of refused
+  groups is alike at both shutters, the excess over 1 is 3.1-3.8 times larger at 3.2 s than at 1 s
+  (all pairs, registered: 1.69 / 2.74 / 4.38 / 4.56 / 3.76 against 1.18 / 1.53 / 2.03 / 2.16 / 1.84),
+  and the sensor noise is 3.2 times smaller: the same absolute error at both. ARGUED from that:
+  where the signal is weak (shadows, low-contrast texture) the plane stays photon-limited at any
+  shutter; no dark textured tile was available to measure it.
+- **The furnace did not worsen it**: the furnace-on segment reads lower than the furnace-off segment
+  and had 1 refusal against 4. The off segment came first, so furnace and order are not separated.
+- **Refused groups cost the most.** Per plane (`member.py planes`; noise from the flat tiles,
+  transfer from the cross spectra, both against the best plane of the series): rebuilt from all
+  four members, noise 1.02-1.19 and amplitude transfer 0.84-0.96 at 0.30-0.35 cy/px, so 1.04-1.75
+  times the noise at equal sharpness (gate-assembled planes themselves 1.00-1.33); rebuilt from two
+  or three members 1.5-2.4 times; member 1 alone 2.3-3.3 times (noise 2.0-2.1, transfer 0.83-0.86). A rebuilt plane's **red** sits 0.3-0.5 px from a
+  gate-assembled plane's red (plane shift 0.47 px rms for mixed pairs against 0.09 for assembled
+  pairs, both `stillB` 3.2 s and `stillD`); its green does not (0.05-0.11).
+
+**Is it member placement?** Not shown, and one test says no for gate-assembled groups.
+
+- Members do sit off the grid. Registering the binned members of each group against member 1 from
+  the RAWs (`memberraw.py`, good to about 0.1 photosite; spread over tiles 0.01-0.04): against the
+  nominal sequence the members are off by 0.16-0.33 photosite rms in y and 0.09-0.15 in x (0.23 /
+  0.16 / 0.31 in y at 0.4 / 1 / 3.2 s in `stillB`, 0.33 in `stillD`). Where the engine prints a
+  member's sub-photosite position the two agree within 0.02-0.07 photosite (three members).
+- Half-sampling points of gate-assembled pairs read 0.78-1.13: no checkerboard signature is left.
+- A plane's share of the pair excess (pair excess = e_i + e_j, 0.20-0.30 cy/px; explains 45-48 % of
+  the variance between pairs) does **not** follow how far its members sat from whole photosites:
+  correlation 0.04 over the 15 gate-assembled groups of `stillD` (permutation p 0.91); 0.35 over
+  all 20 (p 0.11), carried by the rebuilt groups.
+- The planes' different band transfers explain 0.02-0.04 of the reading (furnace on, all pairs)
+  and 0.15-0.38 (furnace off, all pairs); the rest is not a transfer difference.
+- Arms on the same ten groups (`stillD` 10-19, all pairs, registered): default 1.30 / 1.38 / 1.72 /
+  1.93 / 1.72; **every group assembled from measured positions**
+  (`STREHL_PIXEL_SHIFT_ASSEMBLY=measured`) 1.41 / 1.87 / 2.54 / 2.42 / 1.91 (as placed 1.60 / 2.82 /
+  3.87 / 3.34 / 2.30 against 1.47 / 2.19 / 2.87 / 2.75 / 2.08). On the same RAWs that assembly has
+  the same flat-tile noise (0.99-1.01) and 0.97 of the in-focus power. So the measured assembly as
+  built is **worse** than the gate's first-order compensation on groups the gate passes.
+  `STREHL_PIXEL_SHIFT_RESIDUAL=off` is not an arm without compensation: the gate then refuses 9 of
+  the 10 groups on the raw witness (0.20-0.69 photosite) and they are rebuilt, bit for bit as in
+  `measured`; the one group still assembled sits 0.11 px from the others (pairs with it 3.31 / 4.89 / 5.65 / 4.35 / 2.87 as
+  placed, 1.48 / 1.97 / 2.53 / 2.36 / 1.94 registered).
+
+So the excess of gate-assembled pairs is real, independent from group to group and proportional to
+the signal, but what it is made of is UNVERIFIED. Candidates not separated here: shear inside a
+frame from the electronic shutter, blur during the exposure that differs between members, the
+alignment resampler's transfer changing with the fractional shift, the second-order remainder of the
+first-order compensation. It rises faster with frequency than a displacement would (excess over
+signal 0.0004 / 0.0012 / 0.005 / 0.016 over 0.15-0.35 cy/px).
+
+**The gate's refusals on this scene are mostly failed measurements, not slips.** At 0.4 s and 1 s the
+gate refused 11 of 12 groups. The RAW-side registration finds the four CFA parities covered in 10 of
+those 11, with every member within 0.25 photosite of a whole offset in 8. Example: 0.4 s group 1,
+engine offsets `[(0, -1), (1, 0), (1, 0)]`, RAW side (0, -1), (1, -1), (1, 0), the nominal sequence
+with residuals under 0.12. Five were "offsets unmeasurable (too little scene structure)". The scene
+has a small in-focus area, so this may not carry to a product stack (the root counted 22 of 52
+refused on tonight's); which side is right on the four disputed whole offsets is UNVERIFIED
+(`results/member-raw-positions-*.txt`, `member_wrap.py verdicts`).
+
+**What it means at equal capture time** (DERIVED from the gate-assembled pairs at 3.2 s, registered,
+taking the same absolute error at 1 s, which is MEASURED only on the mixed `stillB` groups; a group
+costs 15.8 s at 3.2 s and 7.13 s at 1 s). Information of the 3.2 s capture over the 1 s capture:
+1.44 by light alone; 1.18-1.27 below 0.15 cy/px; 1.16-1.20 at 0.15-0.20; **0.88-1.05 at 0.20-0.35**
+(0.82-0.94 if the planes are averaged as placed). Per plane, a 3.2 s plane keeps 0.43-0.51 of a 1 s
+plane's error there instead of 0.31.
+
+**How this can be fooled.** (1) Anything that differs between two renders of a still scene and is not
+sensor noise reads as excess: lamp change (the gain per tile is fitted), focus creep (would grow
+with separation; it does not), non-rigid motion inside a 384 px tile. (2) Glints: the textured tiles
+have peaks about 5 times their level; a glint that moves between groups reads as excess. (3) The
+flat tiles calibrate the noise at their level by a line in level; a noise transfer that depends on
+texture (the rebuilt planes' robustness weights, the single-member demosaic of the 0.4 s planes)
+is not seen by them, so readings for refused planes mix error with a different noise transfer.
+(4) The 0.4 s row is not a floor for member placement: its planes are single members, its signal
+over noise is 8 times lower, and in absolute terms its excess (0.02-0.17) is as large as the 3.2 s
+planes'. (5) No pair of gate-assembled groups exists at 0.4 s or 1 s, so the shutter comparison for
+gate-assembled planes rests on the scaling above. (6) 14 tiles of one subject at one focus position;
+pooling as in 3.8. (7) The RAW-side positions bin 2 x 2 photosites; colour detail biases them by up
+to about 0.1 photosite.
+
+## 4. Answers to the directive's four hypotheses
+
+1. **The matched filter and the fold.** CONFIRMED in form, corrected in size. The minimum-variance
+   unbiased estimate of a band coefficient is `sum h y / sum h^2`; the stack's worth is
+   `EW = sum h^2 = 1.064 x` the power FWHM in planes (DERIVED, 1.1): 8.6 / 5.1 / 4.1 planes on the
+   butterfly at f/8, step 8; 7.5 / 4.5 / 3.0 on the scarab wide open, step 7 (MEASURED, 3.3). A soft
+   power of exponent 8 with noise-free weights has 2.13 times the bound's noise (DERIVED); with the
+   fold's own noisy weights 2.0 to 2.7 times (Monte Carlo, 1.4). **MEASURED: 2.0 to 2.3 times in
+   B3 and B2 and 2.9 times in B1 against the engine's own fold on identical planes (3.5), 1.7 to 2.2
+   times against its emulation on sensor noise alone (3.4).** What the fold computes per band on a
+   four-shot stack is in 2.1: on the fine levels an election among about two planes at today's
+   step (five at a step four times finer), with weights
+   read from a coarser band's energy at exponent 8, the same weight for the four sites of a colour.
+2. **A joint per-frequency estimator against fold + restoration.** The restoration leaves the
+   signal-to-noise ratio of every ring where the fold put it (1.00 / 1.03 / 1.05 at matched delivered
+   MTF, MEASURED, 3.5). A joint estimator's whole advantage is therefore the fusion's: about half
+   the noise power at the same delivered spectrum. Weights per frequency ring buy nothing over
+   weights per band (0.49 / 0.55 / 0.46 against 0.49 / 0.54 / 0.47, MEASURED): **there is no case for
+   a frequency-domain fusion; a per-band matched fold followed by the existing restoration is the
+   joint estimator** to within these numbers. The Wiener shrink itself is a rendering choice (it
+   trades delivered MTF for noise and is nothing at matched MTF).
+3. **Planes are photons.** CONFIRMED for both estimators, CORRECTED on the aperture. On the dense
+   stack each halving of the step from 48 to 6 units buys the election 1.5-1.85 times and the
+   matched filter 1.5-1.95 times in signal-to-noise power, and the matched filter keeps half the
+   election's noise at every density (3.7). At equal light a quarter-shutter stack with every plane and a 1 s
+   stack with every fourth give the matched filter the same noise within 13 % where photons rule
+   (F1, 3.7). The aperture does not cancel at a fixed
+   frequency (1.2).
+4. **Why `STREHL_FUSION=depth` is off, and what a correct version does differently.** It was
+   switched off for glint beads, haze on legs, a dark lift and its cost. REPRODUCED here in the
+   prototype of its rule (one depth per pixel, a Gaussian window): amplitude 0.81 / 0.78 / 0.77 for
+   its normalised form (its recorded 0.78-0.81), glint peaks up 14-17 %, two-layer detail down to
+   0.82. Its noise gain is real (0.39-0.55 of the fold). A correct version (section 5): only the
+   fine levels (no defocused light is averaged in, so no dark lift); the matched normaliser
+   `sum t^2`; windows widened by the depth's stated uncertainty; a second layer where the stack
+   holds one; glints left to the glint layer; the election wherever the model's width check fails;
+   one pass on the device, or one pass plus a cheap depth preview.
+
+## 5. Specification: matched fusion of the fine bands
+
+Status: **proposal for the root's plan; nothing implemented, no source changed.** Evidence: sections
+1 and 3 (Python prototypes on real four-shot stacks and on the engine's own plane renders). Labels
+say where each number comes from.
+
+### 5.1 The estimator
+
+Scope: `--merge pyramid` on four-shot stacks with site lift (the shipping path). Only the **fine
+levels** change: half-resolution pyramid levels 0 and 1 of every plane (`LL` and the lifted
+`LH, HL, HH`), which hold everything from 0.06 cy/px of the full-resolution picture up. Coarser
+levels, the base, the ensemble gate, the hull clamp, highlight fusion and the glint layer stay as
+they are: averaging planes at coarse scales carries defocused light into dark areas (section 2),
+and a defocused neighbour has no content in the fine levels.
+
+On a fine level every plane of the stack is modelled, per coefficient, as one or two layers seen
+through the band's through-focus transfer:
+
+```text
+L_k = t1_k S1 (+ t2_k S2) + noise,      t_j,k = transfer of plane k for a layer at depth z_j
+one layer :  S = sum_k t1_k L_k / sum_k t1_k^2                         variance sigma^2 / sum t1^2
+two layers:  [G11 G12; G12 G22] [S1; S2] = [A1; A2],  A_j = sum_k t_j,k L_k,  G_ij = sum_k t_i,k t_j,k
+             delivered coefficient = S1 + S2
+```
+
+One layer is the matched filter of 1.1, the minimum-variance unbiased estimate. Two layers are its
+least-squares extension: a hair's edge and the surface behind it, or a glint and the cuticle under
+it, are both in the picture, each at its own focus, and a band coefficient of the in-focus picture
+is their sum. An election keeps the stronger and drops the other; a one-layer average spanning both
+halves each. MEASURED on the two butterfly tiles with hair 15-16 planes off the surface (3.6,
+`fusion/twolayer_ls.py`): inside the two-layer zones the fine detail against the election is 0.80
+for the energy-read one-layer estimate, 0.95-0.97 for a one-layer depth window, and **1.04 for the
+two-layer solve**; outside 0.98-0.99 for all three.
+
+The sum `S1 + S2` is right where the near layer is thinner than the band's kernel (a hair's edge
+over texture) and wrong where it covers: there the picture must show the near layer alone. That
+composition is the census lane's specification D1 ("the front layer first", `census.md` section 5),
+which builds a matte `M` of the near layer. The two fit together: **the matched filter supplies the
+two per-layer estimates, each at its own focus and each with a known variance; D1 composes them**,
+`S_near + (1 - M) S_far` on the fine levels, and where D1 is off or has no matte the fold delivers
+`S1 + S2`. D1 without a two-layer estimate has to take each layer from single frames (the
+election's noise); the two-layer solve without D1 draws the far layer through a thick near one
+(5.8, 4).
+
+The weights `t` come from one of two sources. Both are specified; they share everything else.
+
+**Source A, energy-read (no depth needed).** `t_k = (s_k / P)^q`: the frame's own pooled, noise-
+corrected band energy `s_k` over the coefficient's peak energy `P`, with `q = 1/2` when the band
+weighs itself (1.4). One layer only. In running sums:
+
+```text
+e_k = pool(L_k^2) (reduce twice, expand twice: ~2.5 level px, ~100 samples);  u = beta var (the model)
+s_k = (e_k - u) / u where e_k > gate u, else 0;   w_k = s_k^q
+N_p += w_k L_k,p (12 planes);  S2 += w_k^2;  S4 += w_k^4
+P = sqrt(2) S4 / S2;   M_p = sqrt(P) N_p / S2;   n_eff = S2^2 / S4  (= sqrt(2) x the planes' worth)
+```
+
+**Source B, analytic from the depth product (5.2).** `t_j,k = g exp(-(k - z_j)^2 / 2 (s^2 + u_j^2))`,
+`g = s / sqrt(s^2 + u_j^2)`, zero under 0.3: the band's coherent width `s` widened by the depth's own
+uncertainty `u_j` (the expected transfer under that uncertainty). One or two layers per coefficient.
+`A_j` are accumulated per plane; `G_ij` are sums of known numbers (accumulate them too, so that a
+refused or demoted frame is simply absent).
+
+Which to use where (the rule the fold applies per coefficient, `m` blending over smooth5):
+
+1. Glint mask set (the glint layer's own mask): the election and the glint layer, as today, until
+   the depth product carries the glint's focus as its second layer and criterion 4 of 5.6 passes.
+2. Depth product confident (`u_1 <= 1 plane`): source B, two layers where `z_2` exists and
+   `G11 G22 - G12^2 > 0.05 G11 G22`, else one layer.
+3. No confident depth but energy admitted and `n_eff` within 1.3 times the level's median: source A.
+4. Otherwise (wide `n_eff` without a second layer in the product, nothing admitted): the election,
+   and through it the ensemble gate's plain mean on flat ground.
+
+A level gain `c` (one number per level and plane group, the projection of the election's level on
+the estimate's over confident, high-energy coefficients, held to 0.7-1.5) follows, as the
+calibrated arm does it; with the optical restoration on, its measured blend transfer sees what is
+left.
+
+Stages: **F-A** is source A with rules 1, 3, 4 (no depth product; one pass). **F-B** adds the depth
+product and rule 2. F-A is the cheap proof in the engine's geometry and the fallback inside F-B;
+F-B is the design.
+
+What this is not: `STREHL_FUSION=depth` and `calibrated` hold one surface per 8 px cell with no
+uncertainty and no second layer, on every level of the pyramid (beads, haze, dark lift), in a
+second fold or after a pre-pass on the CPU. A lower exponent in the present weight law is not it
+either: MEASURED on sensor noise alone (3.4) exponents 1 and 2 reach 0.71-0.88 of the election's
+noise on the butterfly and lose to it on the scarab, and they lift the body's median by 22 % on
+glint tiles. Only on a stack three to four times denser than today's does exponent 1 on the fine
+levels equal the matched filter (3.7), because it happens to be the matched exponent there and
+dozens of planes average its weights' noise.
+
+### 5.2 The depth product
+
+What source B needs, per 8 px cell of the plane grid (the grid `STREHL_DEPTH_MAP` already uses), as
+four small planes plus two flags:
+
+| Field | Meaning | How | Accuracy needed |
+| --- | --- | --- | --- |
+| `z1` | focus plane of the strongest layer, fractional plane index | log-parabola through the pooled luma energy (levels 1 + 2) at its maximum and the two samples beside it | 1 plane rms: 0.5 / 1 / 2 planes cost 1.2 / 4.6 / 17 % of B3 amplitude at `s` 2.3 (DERIVED, `exp(-d^2 / 4 s^2)`) |
+| `u1` | its uncertainty, planes | from the fit: `s_E / sqrt(2 x peak energy over noise x samples)`, floored by the scatter of `z1` against the 3 x 3 cells' median | to a factor 1.5 |
+| `z2`, `u2` | a second layer | the largest energy at least `sep` planes from `z1`, a local maximum with a valley between, opened by one cell and dilated by two. One rule shared with the census lane's D1 (its pages 2 and 3: second maximum and its contrast, at least a quarter of the first, `sep` from the calibrated blur law). The prototype (`twolayer_ls.py`) used 6 planes, 0.15 and a valley under 0.6: rerun criterion 3 with D1's rule | as `z1` |
+| `conf` | which rule of 5.1 applies | `u1 <= 1` and peak energy above 16 times the floor | - |
+| glint | the layer is a glint | the glint layer's mask and its measured focus, written as `z2` | - |
+
+**The product must be a regularised surface, not a per-pixel maximum.** MEASURED on the weakly
+textured scarab head (3.7): a window held at the raw per-pixel maximum of the energy curve keeps
+0.64 / 0.76 / 0.90 of the election's noise, the same window held at the tile's depth 0.51 / 0.45 /
+0.43, the energy-read weights 0.52 / 0.54 / 0.59. So `z1` is fitted per cell with its `u1`, smoothed
+over neighbours in proportion to `u1` (a weighted plane fit over 5 x 5 cells, edges kept where two
+confident neighbours disagree by more than their uncertainties), and rule 3 of 5.1 takes over
+wherever `u1` stays above a plane.
+
+Cells with no confident peak take the weighted median of their neighbours with `u` grown by the
+distance (the depth guide's fill); they are then rule 3 or 4 material unless the grown `u` is still
+under a plane. The product is written beside the output (`.depth.tif` gains `u1`, `z2`, `u2`,
+`conf` pages) because the colour-focus, placement and restoration work want the same thing. It is
+**one product with the census lane's two-peak depth map** (D1): that lane needs which layer is in
+front and its matte, this one needs fractional depths and their uncertainty; build it once.
+
+Where it comes from, in order of preference:
+
+1. **A depth preview pass** before the fold: every second plane, member 1 only, the green luma at
+   half resolution through the stack's map, levels 0-2 energies per cell. Every second plane, not
+   every eighth as the lateral-CA preview: the energy curve is 2.0-3.4 planes wide (amplitude
+   width of the weight bands), so two-plane sampling keeps three samples inside it and the
+   parabola holds; MEASURED at tile scale, the depth from every second plane differs from the full
+   stack's by 0.10 planes rms on the butterfly and 0.35 on the dense stack, whose curves are three
+   times wider (run logs). Cost ARGUED: 50 of 396 decodes and one plane instead
+   of twelve through the gather, about a tenth of the fold; it can share its decodes with the CA
+   preview. Cached with the stack's other measurements.
+2. During capture (the desktop folds as frames arrive): the product of a cell is final 3 `s` after
+   its peak has passed; source A serves until then and nothing is re-folded. Not a first step.
+
+**Colour (the colour-focus lane's CF1).** Red focuses 33-37 lens units behind green at 56,600 on
+this lens (that lane, MEASURED): 4 to 6 planes at today's steps, more than the coherent width of
+the fine bands. A matched window centred on green's focus would therefore *miss* red's sharp
+planes almost entirely, where the election merely takes red a little soft; the matched fold cannot
+ship without the offset. The depth product serves it directly: with `D_c(x)` from CF2's fit (four
+coefficients per colour) the window of colour `c` is `exp(-(k - z_j - D_c(x))^2 / 2 (s_c^2 + u_j^2))`
+with that colour's own width `s_c` (10-20 % from green's, that lane). **Under source B no ring of
+weight maps is needed**: the weights are functions of `k - z - D_c`, evaluated per element in `accum`
+as CF1 evaluates `D_c`. CF1's amended form (red accumulated twice, at `D = 0` and at `D_R`, with a
+pooled choice per 16 px cell) carries over as two `A1` sets for red with their own `G` sums: 4 more
+units. Under source A the weights are data and CF1's ring is used unchanged: colour `c` reads the
+energy weight of slot `k - D_c`, and its `S2`, `S4` are green's except at the stack's ends. At the
+ends a window that runs off the stack has a small `G11`; cap the normaliser's gain at 2 (deliver the
+colour attenuated rather than amplify noise) and ask the capture for the missing planes (5.9).
+
+The coherent widths `s` per level and plane group, with the same pass: the lag products of preview
+frames 2, 4, 6 planes apart on a few hundred 64 px tiles (the depth guide's measurement), fitted to
+`EW(f) = C / (nu (1 - nu))` where the fit holds to 5 % (f/8: 1.4 % MEASURED) and taken per level where
+it does not (wide open: 7.7 %). Exponents for source A on the lifted planes follow from `f_c` alone
+(`q = (1/2) (nu_s (1 - nu_s) / (nu_w (1 - nu_w)))^2`, `f_s = 0.5 - f_w`, `f_w = 0.19 x 2^-l` cy/px: about
+0.8 and 2 at levels 0 and 1 for `f_c` 0.67; DERIVED) and are forgiving: a factor 2 costs 6 % in noise
+and 18 % in amplitude, which the level gain removes.
+
+### 5.3 Fit to the streaming device fold
+
+Read against `crates/strehl-gpu/src/fold.wgsl` (`level`, `accum`) and `Layout` in `lib.rs`.
+
+| | today | F-A | F-B |
+| --- | --- | --- | --- |
+| Passes over the frames | 1 (+ CA preview of every 8th) | 1 (+ the same) | 1 + the depth preview of every 2nd plane (one member, luma) |
+| From neighbouring frames | nothing | nothing | nothing (weights are functions of `k - z`) |
+| Per frame, extra | - | pooled energy on 2 levels (luma), one weight and one multiply-add per plane, two moment sums | two exponentials per coefficient from the cell textures (bilinear), one or two multiply-adds per plane, three scalar sums |
+| State per coefficient, levels 0-1 | 12 `num`, 12 `usum`, `den`, 4 ensemble | + 12 `N`, `S2`, `S4` per group: 16 units (+ CF1's ring of K weight maps) | + 12 `A1`, `G11`, `G22`, `G12` per colour: up to 21 units; + 4 for red's second candidate (CF1); + 12 `A2` only in tiles the product marks two-layer; F-A's 16 where rule 3 is kept |
+| Memory at 61 MP (one unit = 75 MB on levels 0-1) | - | 1.2 GB per arena, 2.4 GB with the half-stack arena | 1.6-1.9 GB per arena + the two-layer tiles (11-24 % of lit pixels in hairy regions per the census lane: under 0.3 GB) (+ 1.2 GB if rule 3 is kept) |
+| Collapse | - | level gain (two reductions), `n_eff` histogram | 2 x 2 solve per coefficient, level gain |
+
+All DERIVED from the layout, none measured. The arena already spans two bindings and refuses a
+third: the matched sums need their own arena. If the device cannot hold them, say so in the log and
+fold as today; never drop the election's sums. Frame order does not matter in either stage (running
+sums), so stacking during capture, `STREHL_FRAME_PARITY` and the restoration's two half-stack arenas
+work unchanged, each arena with its own sums. CPU fold: the same sums in `fused_pooled_level` and
+`add_frame_with_gain_impl`, in one expression order with the device (the weight's `exp` through the
+portable math the fold already uses).
+
+### 5.4 Depth edges, glints, model failure
+
+- **Two layers** (hair over wing, leg over body): source B solves for both where the product has
+  `z2`; where it has not, a wide `n_eff` sends the coefficient to the election. MEASURED: the width
+  statistic marks 26-29 % of the two-layer tiles, the two-peak rule 4-8 % (8-14 % with its margin);
+  detail inside as in 5.1. The census lane's count (11-24 % of lit pixels in hairy regions hold two
+  sharp layers) says this is not an edge case on the owner's subjects.
+- **Sloped hair**: pooling energy along a hair that runs through depth widens source A's weights
+  (crop `bfly-eng-t58-strip.png`: fatter tips). The width check catches it only against the stack's
+  median, not the tile's. Source B has the same failure at 8 px cells; it needs `u1` to grow there
+  (scatter of `z1` against its neighbours), which falls back to rule 3 or 4.
+- **Glints**: as narrow through focus as texture, at a different depth. Energy-read weights follow
+  them (peaks within 2 % of the election's, MEASURED); a one-layer depth window makes beads (peaks
+  14-17 % up). In F-B a glint is the second layer of its cell. Until that is shown, glints stay with
+  the election and the glint layer (rule 1).
+- **Weak evidence and flat ground**: the election's sums and the ensemble gate, as today. MEASURED
+  (3.6): on flat ground a selecting estimator without the gate manufactures detail; linear ones do
+  not.
+- **Hull**: neither `M` nor `S1 + S2` is a convex combination; the hull clamp stays on.
+- **Placement**: MEASURED as the engine places the butterfly, planes slide 0.01-0.04 px per plane
+  inside a crop and the coherent widths are 3-5 % under their locally registered values: enough.
+  A map that left 0.15 px rms over five planes would cost 13 % of B3 power (DERIVED) and shows as a
+  narrow measured width.
+- **Plane flux**: the lamp wanders 2 % rms between frames (root, tonight). A coherent sum of five
+  planes with 2 % amplitude errors leaves an error of about `4e-4 / EW` of the signal power: half of
+  B1's own noise floor on the butterfly (SNR 1300 per plane), nothing in B2 and B3 (DERIVED).
+  Normalise each group's flux before the fold; the present election's patchwork wants that too.
+
+### 5.5 Switches and arms
+
+Default off until 5.6 passes; off costs nothing and changes no byte (rule 51).
+
+| Switch | Values | Meaning |
+| --- | --- | --- |
+| `STREHL_FUSION` | adds `matched` | 5.1; refused on single-shot stacks (the weight band is the signal band there and 1.3's first row applies), with `--merge` other than `pyramid`, temporal energy, hard-max and the estimator backend, like the other fusion values |
+| `STREHL_FUSION_SOURCE` | `energy` (F-A), `depth` (F-B), default `energy` until F-B passes | where the weights come from |
+| `STREHL_FUSION_LEVELS` | `2` (default), `1`, `3` | fine levels given to the estimate |
+| `STREHL_FUSION_POOL` | `2` (default: two reduces), `1`, `0` | source A's energy pooling; `0` is smooth5, the control |
+| `STREHL_FUSION_LAYERS` | `2` (default), `1` | the two-layer solve |
+| `STREHL_FUSION_CHECK` | `on` (default), `off` | the width check and the fallback to the election |
+| `STREHL_FUSION_Q`, `STREHL_FUSION_GAIN` | `auto` / numbers; `level` / `off` | exponents and level gains; `8,8,8` with gain off must reproduce the election's bytes on the fine levels |
+| `STREHL_DEPTH_PREVIEW` | `2` (every 2nd plane), `off` | the depth preview pass; `off` leaves F-A |
+
+Arms of the acceptance run: A0 default; A1 F-A; A2 F-A, check off; A3 F-A, pooling off; A4 F-B;
+A5 F-B with one layer; A6 `STREHL_FUSION=calibrated` (the existing two-fold depth-window arm) as
+the yardstick; A7 the present law at `--pyramid-exponent 1 --pyramid-sharpen 1.0` (no new code:
+MEASURED tonight in the engine, 3.5: 0.27 / 0.40 / 0.59 with the dark pixels up 9 %); **A8 the
+present law with the exponent falling toward the fine levels** (8 down to level 2, 2 on level 1, 1
+on level 0, plus the level gain), which needs one table and the gain and should be built first.
+
+### 5.6 Acceptance
+
+Instrument: `STREHL_FRAME_PARITY=even|odd` half-stacks of one build, fold only and with the
+restoration, scored as in 3.1 (cross spectrum = signal, auto - cross = noise per ring, noise at
+matched MTF); `fusion/enghalves.py` does it for any arm. Stacks: butterfly f/8
+(`stack-1796648455445-2293`), green scarab f/5.6 (`stack-1796268703331-23913`), tonight's scarab
+head, the close weevil. Flat-ground tiles first.
+
+| # | Measure | Threshold | Prototype | Must fail on |
+| --- | --- | --- | --- | --- |
+| 1 | Noise at matched MTF, green, B2 and B3, at least 40 textured unclipped tiles, against A0 | at most 0.65 on every stack (0.6 for F-B) | 0.43 / 0.50 (energy) and 0.46 / 0.55 (depth window) against the engine's fold, butterfly half-stacks | A3 above 0.8 |
+| 2 | Delivered signal per ring 0.06-0.40 cy/px against A0 | within 3 % | not tested in the engine's geometry | gain off |
+| 3 | Fine detail (levels 0 + 1, rms) inside the two-layer zones of the two butterfly tiles of 3.6 and of the census lane's hair tiles, against A0 | at least 0.97 (F-A); at least 1.0 (F-B) | 0.80 unchecked energy; 1.04 two-layer solve | A2; A5 |
+| 4 | Glint tiles: 99.9th percentile and maximum against A0; elytra crops by eye | within 3 %; no beads | 0.99 / 1.02 (energy) | A5 without the glint mask reads 1.1 or more |
+| 5 | Dark level: mean of the pixels A0 puts under its 10th percentile, textured tiles | within 1 % of the tile median | +1.6 % as delivered, -1.7 % at matched gains (two tiles) | A7 (+9 % MEASURED); `STREHL_FUSION_LEVELS=4` |
+| 6 | Ground tiles: mean and 99th percentile | A0's to four decimals of full scale | by construction | ensemble gate off |
+| 7 | Wiring: `STREHL_FUSION_Q=8,8,8`, gain off, layers 1 | A0's bytes on the GPU and the CPU fold | - | any other exponent |
+| 8 | Depth product against the full stack's (tile scale and 8 px cells) | `z1` within 1 plane rms on confident cells; `u1` covers the error at 2 sigma on 95 % | 0.10 planes at tile scale from every 2nd plane | every 8th plane |
+| 9 | Time and memory (rule 51): both passes, GPU and CPU fold, a typical and an all-texture stack, same build switched off | off identical; on: stated, expected under 10 % (F-A) and under 25 % with the depth preview (F-B); VRAM peak stated | not measured | - |
+| 10 | With the restoration at the same Detail budget | a sharper chosen target, or B3 noise down at least 30 % at the same target | not measured | - |
+
+### 5.7 Cost against the present fold
+
+F-A: one pass, no extra file read; 16 accumulator units on two levels (2.4 GB at 61 MP with the
+half-stack arena); per frame two luma-only pooled-energy passes and one more multiply-add per plane
+on those levels. F-B: the depth preview (ARGUED a tenth of the fold: 50 single-member decodes and a
+one-plane gather) and 21 to 25 units plus the sparse second layer. Neither is measured. Against the arms
+they replace: `calibrated` is two CPU folds (847 s against 341 s when measured), `depth` a pre-pass
+and the CPU fold (270 s against 34 s).
+
+### 5.8 What would falsify it
+
+1. In the engine's own geometry (weights at the quad centre, lifted planes, pooled evidence) A1
+   and A4 read above 0.8 of A0's noise at matched MTF. The prototypes fuse a full-resolution green;
+   the lifted planes' exponents and widths are DERIVED.
+2. A8 (the exponent lowered on the fine levels only, with the level gain) passes criteria 1 to 6.
+   Then the fix is a table of constants, and neither source is needed. A7, the exponent lowered on
+   every level, already passes criterion 1 in the engine (0.40 / 0.59, MEASURED, 3.5) and fails 5
+   (dark pixels +9 %) and 2 (signal 0.34-0.59). Against A8 passing: on sensor noise alone a
+   softened election gains 0.71-0.88 on the butterfly and nothing on the scarab (3.4), and it dims
+   glints while lifting the body by 22 % (3.6). The half-stack instrument cannot see that
+   difference, so criterion 1 must also be read on a `sites`-type split: fold the two green site
+   planes of the lifted set as separate masters (a debug output of the fold, not a new estimator).
+3. Two-layer and wide-`n_eff` zones cover more than about a fifth of typical subjects and F-B's
+   product cannot resolve them (layers 2-6 planes apart): the gain is confined to plain surfaces.
+   Count the zones on the four stacks before building F-B.
+4. `S1 + S2` is wrong where the near layer occludes rather than adds (a thick leg): the solve then
+   draws the far layer through the near one, and the census lane MEASURED that the present fold
+   already follows the layer behind on 17-20 % of two-layer pixels. Test on the leg-over-body crops
+   of the green scarab against the frame focused on the leg; the cure is D1's matte, the fallback
+   the election inside the near layer's footprint.
+5. The level gains are not constants of a level (they move with depth or field by more than 3 %):
+   criterion 2 fails. So far per-ring weights buy nothing over per-band ones in noise (0.49 / 0.55 /
+   0.46 against 0.49 / 0.54 / 0.47, MEASURED).
+6. The dark areas where noise shows have fixed pattern, not random noise, as their floor: the mean
+   of 16 ground planes keeps 2.6 / 2.0 / 1.2 times the noise `1/N` predicts (3.6). No fusion removes
+   that; the dark and flat calibration must come first there.
+
+### 5.9 What the capture should change
+
+Facts used: a four-shot group costs `4 T + c`, `c` = 3.1-3.8 s from tonight's journals (root: 4.8 s a
+group at 0.25 s, 7.13 s at 1 s, 15.8 s at 3.2 s; `exposure.md` section 3 has 4.0-4.7 s); read
+noise 3.3 e- rms at ISO 100, 3.0 at 320, 1.3 at 800 (the root's corrected values; the 2.6 and
+0.96 e- first written here were a quantised statistic and are withdrawn); the lamp wanders 2 % rms between frames and up
+to 6 % between groups; the coherent width of the finest band is 2.3 planes of 8 units at f/8 (18
+units) and 1.7 planes of 7 units wide open (12 units) (3.3).
+
+1. **As far as photons go, what a stack is worth is its exposure per unit of depth**, `4 T / step`.
+   MEASURED (3.7): each halving of the step buys 1.5-1.95 times in signal-to-noise power, for the
+   election as for the matched filter, and at equal light a quarter-shutter stack with every plane
+   equals a 1 s stack with every fourth within 13 % (matched; 31 % worse for the election). The
+   fixed cost per group makes the shutter the cheaper way to buy photons. Share of the capture
+   time spent collecting light, `4 T / (4 T + c)`:
+
+   | Shutter | 0.25 s | 0.5 s | 1 s | 2 s | 3.2 s |
+   | --- | --- | --- | --- | --- | --- |
+   | Light-collecting share of the time (DERIVED from the journals' group times; 0.5 s and 2 s with `c` = 3.1 s) | 21 % | 39 % | 56 % | 72 % | 81 % |
+
+   **But above 0.2 cy/px a 1 s plane of tonight's subject is not photon-limited in this lane's
+   route**: the four shots of a group do not land a whole pixel apart, and that mismatch is 3.6 to
+   5.3 times the sensor noise in 0.25-0.35 cy/px at 1 s (3.7). A longer shutter does not touch it;
+   more planes average it. So, in order: (a) settle how much of the member mismatch the engine's
+   member registration removes. The quickest test is the root's `dense-f8-long` (3.2 s, step 13)
+   against `dense-f8` (1 s, step 6) in 0.2-0.35 cy/px: equal capture time, so if the long stack is
+   not at least as good there, the mismatch is what limits. (b) If it remains, **buy fine detail
+   with planes, not shutter**: at equal light the quarter-shutter stack beat the 1 s stack 2.3-fold
+   in 0.23-0.30 cy/px, for 2.6 times the time. (c) If it is removed, expose each plane as long as
+   the highlights and the stillness allow and only then add planes: four planes at a quarter of
+   the shutter cost 2.7 times the time of one plane at the full shutter (4 x 4.8 s against 7.13 s).
+2. **The step.** Under the election the step also sets how far the taken plane sits from focus:
+   the worst case, half a step, costs `exp(-(step / 2 s)^2 / 2)` of the finest band's amplitude
+   (DERIVED): 2 % at 0.43 `s` (today's 8 units at f/8), 9 % at 0.87 `s`, 19 % at 1.3 `s`. The
+   election's zones stay in the picture (glints, two layers the product cannot resolve, weak
+   evidence), so keep **step at or under 0.45 of the finest band's coherent width**: 8 units at f/8,
+   5-6 at f/5.6 (today's 7 is 0.6: the wide-open stacks are the ones stepped too coarsely, not the
+   f/8 ones). The width comes from the stack itself (5.2) and belongs in the calibration page's
+   focus-step advice, replacing a depth-of-field formula.
+3. **What matched fusion returns at today's capture**: half the noise power at the same delivered
+   sharpness (3.4, 3.5), which is one stop of exposure for nothing. It can be banked as quality at
+   the same capture, or as time: MEASURED (3.7) the matched estimate from every second plane equals
+   the election from every plane (0.81 / 1.06 / 1.04 on the butterfly, 0.75 / 0.82 / 0.84 on the dense
+   stack), that is half the groups. The first is the
+   recommendation; rule 2 argues against the second.
+4. **ISO stays at 100.** At the butterfly's median (229 DN) the read noise is about 2 % of the
+   variance (DERIVED from the sensor lane's gain, 0.40 DN per electron; not measured here). It reaches a third only in
+   ground-dark areas (9 DN), and there the plane-to-plane fixed pattern is the floor first (3.6).
+   ISO 800's 1.3 e- would buy nothing visible and costs three stops of headroom.
+5. **Normalise the lamp.** Record each group's flux (the mean of an unclipped, in-range region, or
+   the frame mean detrended along the stack as `run.py` does) and scale the group before it is
+   folded. A matched sum of five planes tolerates 2 % (5.4); the election's plane-to-plane patchwork
+   shows it directly, and 6 % steps between groups are visible in flat tone.
+6. **Aperture.** Not settled by this lane. The photon argument does not make the aperture cancel
+   (1.2): at equal shutter the wider aperture holds more below about 0.19 cy/px and less above, and
+   it needs a finer step (rule 2). The rig lanes' f/8 against f/5.6 comparison on detail stands on
+   its own; `dense-f56` and `dense-f71` of tonight are there to repeat 3.7 at other apertures.
+7. **Span.** Red focuses 33-37 units behind green (colour-focus lane). A matched window for red
+   needs the planes around red's own focus, so the stack must run that far past the last surface
+   that matters, plus one coherent width: about 55 units at f/8 beyond the far side (7 planes at
+   step 8). The election's end rule only softens red there; the matched form would lose it.
+8. Nothing else changes in the capture for F-A or F-B: no extra frames, no order constraint, no
+   reference frames. The dark and flat calibration (fixed pattern common to the planes) is the
+   lever for the shadows, ahead of any fusion.
+
+### 5.10 Member assembly and the gate (after 3.9)
+
+The residual is material: on well-lit texture a gate-assembled 3.2 s plane carries 1.7-2.3 times the
+sensor's noise power at 0.20-0.35 cy/px, and a refused group up to 1.75 (four members placed),
+1.5-2.4 (two or three) or 2.3-3.3 (member 1 alone) times an assembled plane's noise at equal
+sharpness (3.9). 3.9 also changes what should be built: **making the present measured
+assembly the rule is refuted as a fix** (it reads 1.87-2.54 where the gate's assembly reads
+1.32-1.91, on the same groups), and the excess of gate-assembled planes is not tied to the members'
+sub-photosite positions. So the order is: attribute first, then the two parts that are measured.
+
+1. **Attribute the excess of gate-assembled pairs before building** (default-off arms, a still series
+   such as `stillD`, the instrument of 3.9; each is a day or less):
+   - the same groups folded as member 1 alone through the route the gate already has: if the pair
+     excess stays, it is not member assembly at all;
+   - the planes without the alignment resampler (a still series needs none): if it falls, it is the
+     resampler's transfer changing with the fractional shift;
+   - one shift per row band instead of one per tile in the registration: if it falls, it is shear
+     from the electronic shutter, and a mechanical or first-curtain capture of the same series is
+     the rig test;
+   - a planted quarter-photosite shift of one member's RAW data before the engine (not made in 3.9),
+     which calibrates what the compensation leaves at a known displacement.
+2. **Measure member offsets where the structure is, jointly.** One fit per group of the three
+   members' offsets against member 1, whole part and sub-photosite residual together, on the
+   tiles of that group with the most in-focus green energy, weighted by gradient energy over noise,
+   with its covariance. Prior: the camera's nominal sequence, with the measured scatter (0.16-0.33
+   photosite rms in y, 0.09-0.15 in x). "Unmeasurable" then means the answer is the prior with the
+   prior's uncertainty, not a group dropped to one member. Check: on `stillB` at 0.4 s and 1 s the
+   refusals must fall from 11 of 12 to the 1 to 3 the RAW side finds.
+3. **One assembly for every group, exact at the measured positions.** Each colour of a group is
+   four interleaved lattices at known offsets (two per green site). Solve per frequency for the
+   band-limited plane and its half-sampling images from the four members' spectra (a 4 x 4 system
+   per colour; in the image domain a short filter bank per group, since the offsets hold to
+   0.01-0.04 photosite across the frame). The present first-order compensation is its linearisation
+   at small residuals and must be reproduced there. Its noise gain is the condition of that system:
+   1 at the nominal offsets, growing as two members approach the same parity; it is the variance
+   scale the fold already takes per plane. Red and blue come from the same solve, which removes
+   the 0.3-0.5 px red offset of today's rebuilt planes.
+4. **What the gate then does.** It no longer passes or refuses on 0.2 photosite. It (a) tests model
+   failure: the members' residual against the reconstruction beyond noise (local motion, a focus
+   slip, a wrong member), and demotes per tile, not per frame; (b) reports the noise gain, and
+   falls back to the best-conditioned subset of members only where the gain passes a set limit
+   (2 as a first value); (c) keeps "member 1 alone" for a group with no second usable member.
+5. **Acceptance** (still series; off bit-identical; rule 51 timings before any default): pairs of
+   assembled planes at 3.2 s read at most 1.2 in every band to 0.35 cy/px, registered (from
+   1.3-2.3); a rebuilt plane within 1.2 times an assembled plane's noise at equal sharpness (from
+   1.04-3.3) and its red within 0.1 px (from 0.47); flat-tile noise unchanged within 2 %; no group
+   folded as member 1 alone when the RAW side finds the four parities covered. Falsifier: item 1
+   shows the excess survives with one member, in which case items 3 and 4 still pay for the refused
+   groups but not for the long shutter.
+
+**Until then, the capture rule of 5.9 item 1 holds only up to where a plane stops being
+photon-limited.** At f/8 on lit texture that is about 1 s at ISO 320 (DERIVED reading 1.1-1.4 for
+assembled planes): past it, at equal capture time, a longer shutter buys 1.2 times below 0.2 cy/px
+and nothing at 0.20-0.35 (0.88-1.05). Shadows and low-contrast texture, where the error is a share
+of a small signal, still gain with the shutter (ARGUED). Planes average this error like noise (it
+is independent from group to group), so past about 1 s the time is better spent on a finer step.
+
+## 6. Rig requests
+
+| # | Request | State |
+| --- | --- | --- |
+| F1 | After `dense-f8` (56140..56860 step 6, 1 s), the same positions at a quarter of the shutter (`dense-f8-quarter`, 0.25 s, ISO 100): its every plane holds the exposure of the 1 s stack's every fourth | captured by the root about 03:40-03:55; analysed in 3.7 |
+| F2 | Keep dense stacks at least 80 focus units beyond the nearest and farthest textured surface of interest, so tiles have whole through-focus windows | free; tonight's span holds a 150-300 px in-focus strip per plane and the pronotum is out of range |
+| F3 (new, for the acceptance run) | One product stack of a hairy subject at the normal step with a second copy at twice the shutter and twice the step, same lamp: rule 1 against rule 2 on real two-layer areas | not asked tonight |
+
+Also in `experiments/frontier-2026-12-10/pictures/requests.txt`. Lane mistake on record: at 01:51 I stopped
+the census lane's `batch.py` orchestrator (PID 65884) because my process match was too wide; its
+running render was untouched; notice left in `shared\NOTICE-census-batch-killed.txt`.

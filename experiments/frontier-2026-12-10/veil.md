@@ -363,7 +363,7 @@ members differ is UNVERIFIED.
 ```text
 S=D:/StrehlCaptures/stack-1796268703331-23913   V=C:/strehl-scratch/frontier/veil   C=C:/strehl-scratch/frontier/caps
 python extract.py $S $V/scarab 11 41 71 91 111 131 151 171 --workers 4
-python look.py $V/scarab 91 C:/strehl-scratch/frontier/shared/veil/scarab-p091
+python look.py $V/scarab 91 experiments/frontier-2026-12-10/pictures/veil/scarab-p091
 python ground_colour.py $V/scarab 11 91 171
 python fullres.py $S $V/scarab-full <plane>            (31 51 71 91 111 131 151; 131 and 151 again with --save-tier)
 python glints.py $V/scarab-full <plane> $V/scarab-full/g<plane>.npz      (131 also with --plant 0.06, --placebo)
@@ -387,10 +387,10 @@ rendering throughout; nothing here is a timing.
 
 ## Kept and deleted
 
-Kept: the scripts in [veil/](veil/); in `C:\strehl-scratch\frontier\shared\veil\`:
+Kept: the scripts in [veil/](veil/); in `experiments/frontier-2026-12-10/pictures/veil/`:
 `scarab-p091-tone.png` and `scarab-p091-ground.png` (block-8 overviews, orientation only),
 `scarab-glint-stack.png`, `scarab-glint-stack-skirt.png`, `scarab-master-ground-trails.png` (native).
 Deleted: every restored RAW, the extracted planes, the render and its cache, the site maps and JSON
 under `C:\strehl-scratch\frontier\veil\`. One shared file changed that this lane did not create:
-`C:\strehl-scratch\frontier\shared\requests.txt` (three requests at 01:55; at 02:30 two withdrawn and
+`experiments/frontier-2026-12-10/pictures/requests.txt` (three requests at 01:55; at 02:30 two withdrawn and
 one optional dark series added).

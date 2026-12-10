@@ -1,0 +1,24 @@
+segment off: pair excess = e_i + e_j explains 45 % of the variance between pairs
+   group  0 passed   share of the excess 0.32   member residual rms 0.21, largest 0.21 photosite
+   group  1 passed   share of the excess 0.66   member residual rms 0.20, largest 0.21 photosite
+   group  2 rebuilt  share of the excess 0.72   member residual rms 0.37, largest 0.44 photosite
+   group  3 passed   share of the excess 1.14   member residual rms 0.21, largest 0.34 photosite
+   group  4 rebuilt  share of the excess 1.05   member residual rms 0.34, largest 0.42 photosite
+   group  5 rebuilt  share of the excess 2.72   member residual rms 0.45, largest 0.40 photosite
+   group  6 passed   share of the excess 1.62   member residual rms 0.20, largest 0.22 photosite
+   group  7 rebuilt  share of the excess 3.51   member residual rms 0.27, largest 0.34 photosite
+   group  8 passed   share of the excess 1.08   member residual rms 0.17, largest 0.28 photosite
+   group  9 passed   share of the excess 0.99   member residual rms 0.16, largest 0.20 photosite
+segment on: pair excess = e_i + e_j explains 48 % of the variance between pairs
+   group 10 passed   share of the excess 0.33   member residual rms 0.15, largest 0.16 photosite
+   group 11 passed   share of the excess 0.20   member residual rms 0.20, largest 0.28 photosite
+   group 12 passed   share of the excess 0.45   member residual rms 0.28, largest 0.28 photosite
+   group 13 rebuilt  share of the excess 0.57   member residual rms 0.36, largest 0.48 photosite
+   group 14 passed   share of the excess 0.12   member residual rms 0.18, largest 0.19 photosite
+   group 15 passed   share of the excess 0.34   member residual rms 0.24, largest 0.32 photosite
+   group 16 passed   share of the excess 0.78   member residual rms 0.42, largest 0.45 photosite
+   group 17 passed   share of the excess 0.45   member residual rms 0.19, largest 0.25 photosite
+   group 18 passed   share of the excess 0.42   member residual rms 0.17, largest 0.17 photosite
+   group 19 passed   share of the excess 0.45   member residual rms 0.27, largest 0.44 photosite
+all 20 groups: correlation of the share with the residual 0.34, with its square 0.35 (permutation p 0.107); share = 0.49 + 5.6 x residual^2
+the 15 gate-passed groups: correlation of the share with the residual 0.02, with its square 0.04 (permutation p 0.911); share = 0.60 + 0.4 x residual^2

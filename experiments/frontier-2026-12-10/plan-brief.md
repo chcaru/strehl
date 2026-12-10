@@ -1,5 +1,12 @@
 # Root's synthesis notes for the plan (written during the night, 2026-12-10)
 
+> **Superseded.** This is the mid-round brief the drafting agents worked from. The plan is
+> `docs/proposals/2026-12-image-quality-frontier.md`. Numbers here that were corrected later, and must
+> not be quoted from this file: read noise (3.3 e- rms at ISO 100, 1.4 e- from ISO 400, not "2.6 e-" and
+> "0.96 e- from ISO 800"); the group overhead (3.1 s, not "4.0 to 4.7 s"); the fold's share of the planes
+> ("1.7 to 2.8 of 5.7 planes' worth" did not survive the review: only about a factor of two in the
+> finest band stands); the furnace (not people) as the disturbance; the lamp. See `review.md`.
+
 Working notes: how the lanes' findings fit together and how the deliverable
 (`docs/proposals/2026-12-image-quality-frontier.md`) is to be organised. Updated as lanes report.
 

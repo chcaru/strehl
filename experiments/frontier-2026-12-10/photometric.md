@@ -2,7 +2,7 @@
 
 Ledger row `frontier-photometric-2026-12-10` (allocated by the root when the lane was added). Owned
 paths: this file and [photometric/](photometric/). Status: **complete for this round** (author-run, no
-independent review). Scratch `C:\strehl-scratch\frontier\photometric\`, crops `C:\strehl-scratch\frontier\shared\photometric\`.
+independent review). Scratch `C:\strehl-scratch\frontier\photometric\`, crops `experiments/frontier-2026-12-10/pictures/photometric/`.
 
 ## Question
 
@@ -280,7 +280,7 @@ named plane's assembled group by a factor, at the two places the members' invers
   sRGB result, green, 8-bit codes per cell): difference 0.11 codes rms, 99 % of cells within +-0.35,
   largest 2.3.
 - Native crops (400 px, one display transform; default, planted, 20 x the ratio):
-  `C:\strehl-scratch\frontier\shared\photometric\bfly-delta-x3280-y1680-default-delta-ratio20.png` and
+  `experiments/frontier-2026-12-10/pictures/photometric/bfly-delta-x3280-y1680-default-delta-ratio20.jpg` and
   `...-x3840-y3120-...`, each with 45-47 % of its cells at planted plane 35: the two masters cannot be
   told apart by eye; the amplified ratio shows the scales' own detail a few percent stronger and no band.
 
@@ -294,7 +294,7 @@ named plane's assembled group by a factor, at the two places the members' invers
   texture (0.53 % rms). In the developed photograph: 0.28 codes rms, 99 % of cells within -0.8..+0.7
   codes, largest 2.3. Crops: `...\shared\photometric\bfly-lamp-x5760-y2160-default-lamp-ratio20.png`
   (native 400 px, the window with the largest broad range, 1.5 %) and
-  `bfly-lamp-x4160-y1280-r4-default-lamp-ratio20.png` (a 1600 px region reduced 4x: orientation only):
+  `bfly-lamp-x4160-y1280-r4-default-lamp-ratio20.jpg` (a 1600 px region reduced 4x: orientation only):
   the masters cannot be told apart by eye; the 20x ratio shows the pattern.
 - The two plants agree on the size: the master moves by **0.33 (delta) to 0.38 (lamp) of the series' rms**
   on this subject. The kernel's mean response (7.7 % at a plane's depth) understates it by a factor of
@@ -510,7 +510,7 @@ Deleted and kept (2026-12-10, about 04:05): everything under `C:\strehl-scratch\
 is deleted (the diagnostic build `eng` with its `target` and `bin\strehl-audit.exe`, the five renders and
 their masters, the decode cache, the factor files, the block-mean `.npz` files of every series; about
 7 GB), and no process of this lane is running. Kept: the eleven crops and ratio maps in
-`C:\strehl-scratch\frontier\shared\photometric\`, and in the repository the scripts, the patch
+`experiments/frontier-2026-12-10/pictures/photometric/`, and in the repository the scripts, the patch
 `photometric/group-gain-diagnostic.patch` (rebuilds the diagnostic engine from 3fa3a84c3) and
 `photometric/results/`. The block means are rebuilt by `flux.py` from the captures, the factor files by
 `mkgains.py` (their series are in `results/gains/`).

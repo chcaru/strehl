@@ -1,0 +1,21 @@
+== stack-1796898667643-8919
+group 0 (ptp-9792-229): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.14, -0.06) +- (0.02, 0.01); m3 (+1.08, -0.82) +- (0.01, 0.02); m4 (+0.08, -0.78) +- (0.02, 0.03)
+group 1 (ptp-9792-230): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.98, -0.04) +- (0.01, 0.01); m3 (+0.88, -0.98) +- (0.01, 0.02); m4 (-0.12, -1.00) +- (0.01, 0.02)
+group 2 (ptp-9792-231): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.96, -0.02) +- (0.01, 0.01); m3 (+0.98, -1.07) +- (0.02, 0.02); m4 (+0.13, -1.13) +- (0.01, 0.02)
+group 3 (ptp-9792-232): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.82, +0.04) +- (0.02, 0.01); m3 (+0.62, -0.94) +- (0.04, 0.03); m4 (-0.11, -0.90) +- (0.03, 0.01)
+group 4 (ptp-9792-233): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.94, -0.06) +- (0.02, 0.02); m3 (+0.80, -0.92) +- (0.03, 0.02); m4 (-0.14, -1.00) +- (0.02, 0.03)
+group 5 (ptp-9792-234): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.72, +0.02) +- (0.02, 0.01); m3 (+0.36, -0.96) +- (0.03, 0.03); m4 (-0.33, -0.90) +- (0.03, 0.02)
+== stack-1796898718874-8919
+group 0 (ptp-9792-235): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.80, +0.10) +- (0.02, 0.01); m3 (+0.60, -0.66) +- (0.04, 0.04); m4 (-0.11, -0.65) +- (0.02, 0.02)
+group 1 (ptp-9792-236): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.02, +0.00) +- (0.01, 0.01); m3 (+1.09, -1.08) +- (0.02, 0.01); m4 (+0.04, -0.99) +- (0.01, 0.01)
+group 2 (ptp-9792-237): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.72, +0.14) +- (0.01, 0.01); m3 (+0.78, -0.83) +- (0.04, 0.04); m4 (+0.04, -0.84) +- (0.02, 0.03)
+group 3 (ptp-9792-238): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.02, -0.13) +- (0.01, 0.01); m3 (+1.06, -1.05) +- (0.02, 0.02); m4 (+0.02, -1.04) +- (0.02, 0.01)
+group 4 (ptp-9792-239): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.98, -0.08) +- (0.01, 0.01); m3 (+1.13, -1.09) +- (0.03, 0.02); m4 (+0.24, -1.08) +- (0.01, 0.01)
+group 5 (ptp-9792-240): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.06, -0.01) +- (0.01, 0.01); m3 (+1.16, -0.98) +- (0.02, 0.02); m4 (+0.00, -1.12) +- (0.01, 0.02)
+== stack-1796898770553-8919
+group 0 (ptp-9792-241): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.89, -0.07) +- (0.01, 0.01); m3 (+0.90, -1.03) +- (0.01, 0.01); m4 (-0.21, -0.95) +- (0.02, 0.01)
+group 1 (ptp-9792-242): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.46, +0.08) +- (0.02, 0.01); m3 (+0.93, -0.95) +- (0.02, 0.02); m4 (-0.18, -0.90) +- (0.01, 0.02)
+group 2 (ptp-9792-243): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.14, +0.04) +- (0.01, 0.01); m3 (+0.80, -0.73) +- (0.04, 0.04); m4 (+0.03, -0.63) +- (0.02, 0.04)
+group 3 (ptp-9792-244): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.15, -0.12) +- (0.02, 0.01); m3 (+1.20, -1.14) +- (0.03, 0.02); m4 (-0.30, -0.82) +- (0.02, 0.02)
+group 4 (ptp-9792-245): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+1.30, -0.08) +- (0.02, 0.01); m3 (+0.57, -0.84) +- (0.04, 0.04); m4 (+0.02, -0.92) +- (0.01, 0.02)
+group 5 (ptp-9792-246): displacement of the scene against member 1, photosites (y, x), median over 10 tiles +- spread: m2 (+0.77, +0.01) +- (0.02, 0.01); m3 (+1.20, -1.04) +- (0.02, 0.02); m4 (+0.84, -0.92) +- (0.02, 0.03)

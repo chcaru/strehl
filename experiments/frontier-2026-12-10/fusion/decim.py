@@ -46,4 +46,4 @@ for path in sys.argv[1:]:
         good = (s > 0) & (S_ref > 0)
         nm = np.where(good, n * S_ref / np.where(good, s, 1), 0.0)
         v = np.array([nm[(RB == b) & good].sum() / N_ref[(RB == b) & good].sum() for b in range(NB)])
-        print('| %d (%s) | %s | %s | %s |' % (R['step'], R['split'], label, ' / '.join('%.3f' % x for x in v), ' / '.join('%.2f' % (1 / x) for x in v)))
+        print('| %s %d (%s) | %s | %s | %s |' % (R.get('name', ''), R['step'], R['split'], label, ' / '.join('%.3f' % x for x in v), ' / '.join('%.2f' % (1 / x) for x in v)))

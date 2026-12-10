@@ -289,7 +289,7 @@ How to read it:
   red's B3 signal over noise is 0.2-0.7 and the estimator books any difference between the two half
   folds as noise (1.3 on two crops, 2.2 on the PLA).
 
-Viewed (native crops, one display transform, `C:\strehl-scratch\frontier\shared\colour-focus\`):
+Viewed (native crops, one display transform, `experiments/frontier-2026-12-10/pictures/colour-focus/`):
 `m1-pla-arms-x3.png` (120 px at 3x, shared | shifted | placebo): the PLA's bright specks are
 cyan-cored with a red haze in shared, neutral in shifted, more cyan and redder in the placebo.
 `coin-dimple-arms-x2.png` (170 px at 2x, shared | component | placebo; f/5.6): the same on the coin's

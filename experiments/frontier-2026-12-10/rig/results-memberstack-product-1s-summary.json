@@ -1,0 +1,289 @@
+{
+ "product-1s 1 s stack": {
+  "groups": 52,
+  "rms_y_m2_m3_m4": [
+   0.134,
+   0.235,
+   0.242
+  ],
+  "rms_x_m2_m3_m4": [
+   0.071,
+   0.152,
+   0.158
+  ],
+  "mean_y_m2_m3_m4": [
+   -0.029,
+   -0.049,
+   0.006
+  ],
+  "worst_member_median": 0.26,
+  "share_worst_over_0.25": 0.538,
+  "share_worst_over_0.5": 0.019,
+  "share_a_member_rounds_to_another_offset": 0.019,
+  "spread_over_windows_median_y_x": [
+   0.03,
+   0.027
+  ],
+  "spread_over_windows_p90_y_x": [
+   0.102,
+   0.069
+  ],
+  "window_level_dn_median": 240.9
+ },
+ "engine-against-raw-product-1s": {
+  "table": {
+   "parity & raw other offset": 0,
+   "parity & raw nominal": 2,
+   "not parity & raw other offset": 1,
+   "not parity & raw nominal": 49
+  },
+  "engine_refused": 15,
+  "by_kind": {
+   "misregistered": 2,
+   "unmeasurable": 11,
+   "parity": 2
+  },
+  "detail": [
+   {
+    "frame": 0,
+    "engine": "unmeasurable",
+    "raw_worst": 0.17,
+    "raw_res_y": [
+     0.08,
+     0.17,
+     0.13
+    ],
+    "raw_res_x": [
+     0.0,
+     0.02,
+     0.1
+    ]
+   },
+   {
+    "frame": 1,
+    "engine": "parity",
+    "raw_worst": 0.37,
+    "raw_res_y": [
+     -0.29,
+     -0.37,
+     -0.26
+    ],
+    "raw_res_x": [
+     0.12,
+     0.25,
+     0.08
+    ]
+   },
+   {
+    "frame": 2,
+    "engine": "parity",
+    "raw_worst": 0.46,
+    "raw_res_y": [
+     -0.25,
+     -0.46,
+     -0.3
+    ],
+    "raw_res_x": [
+     0.14,
+     0.28,
+     0.26
+    ]
+   },
+   {
+    "frame": 3,
+    "engine": "unmeasurable",
+    "raw_worst": 0.34,
+    "raw_res_y": [
+     -0.15,
+     -0.1,
+     0.34
+    ],
+    "raw_res_x": [
+     0.04,
+     0.08,
+     0.07
+    ]
+   },
+   {
+    "frame": 4,
+    "engine": "unmeasurable",
+    "raw_worst": 0.16,
+    "raw_res_y": [
+     -0.08,
+     0.08,
+     -0.1
+    ],
+    "raw_res_x": [
+     0.03,
+     0.04,
+     0.16
+    ]
+   },
+   {
+    "frame": 18,
+    "engine": "unmeasurable",
+    "raw_worst": 0.39,
+    "raw_res_y": [
+     0.24,
+     0.39,
+     0.39
+    ],
+    "raw_res_x": [
+     0.04,
+     -0.02,
+     0.01
+    ]
+   },
+   {
+    "frame": 19,
+    "engine": "unmeasurable",
+    "raw_worst": 0.41,
+    "raw_res_y": [
+     0.14,
+     0.26,
+     0.24
+    ],
+    "raw_res_x": [
+     -0.22,
+     -0.41,
+     -0.3
+    ]
+   },
+   {
+    "frame": 20,
+    "engine": "unmeasurable",
+    "raw_worst": 0.17,
+    "raw_res_y": [
+     0.0,
+     -0.1,
+     -0.17
+    ],
+    "raw_res_x": [
+     0.04,
+     0.07,
+     0.14
+    ]
+   },
+   {
+    "frame": 22,
+    "engine": "unmeasurable",
+    "raw_worst": 0.24,
+    "raw_res_y": [
+     0.07,
+     0.2,
+     0.24
+    ],
+    "raw_res_x": [
+     -0.04,
+     -0.1,
+     -0.04
+    ]
+   },
+   {
+    "frame": 23,
+    "engine": "unmeasurable",
+    "raw_worst": 0.29,
+    "raw_res_y": [
+     -0.12,
+     -0.29,
+     -0.24
+    ],
+    "raw_res_x": [
+     0.08,
+     0.19,
+     0.18
+    ]
+   },
+   {
+    "frame": 24,
+    "engine": "unmeasurable",
+    "raw_worst": 0.24,
+    "raw_res_y": [
+     -0.12,
+     0.06,
+     0.08
+    ],
+    "raw_res_x": [
+     0.08,
+     0.24,
+     0.19
+    ]
+   },
+   {
+    "frame": 26,
+    "engine": "unmeasurable",
+    "raw_worst": 0.34,
+    "raw_res_y": [
+     0.12,
+     0.08,
+     0.34
+    ],
+    "raw_res_x": [
+     -0.04,
+     -0.04,
+     0.0
+    ]
+   },
+   {
+    "frame": 31,
+    "engine": "unmeasurable",
+    "raw_worst": 0.1,
+    "raw_res_y": [
+     -0.1,
+     0.02,
+     0.0
+    ],
+    "raw_res_x": [
+     -0.03,
+     0.06,
+     0.03
+    ]
+   },
+   {
+    "frame": 36,
+    "engine": "assembled",
+    "raw_worst": 0.68,
+    "raw_res_y": [
+     -0.08,
+     -0.68,
+     -0.67
+    ],
+    "raw_res_x": [
+     0.04,
+     0.2,
+     0.16
+    ]
+   },
+   {
+    "frame": 46,
+    "engine": "misregistered",
+    "raw_worst": 0.4,
+    "raw_res_y": [
+     0.04,
+     0.4,
+     0.4
+    ],
+    "raw_res_x": [
+     -0.08,
+     -0.15,
+     -0.05
+    ]
+   },
+   {
+    "frame": 48,
+    "engine": "misregistered",
+    "raw_worst": 0.36,
+    "raw_res_y": [
+     -0.08,
+     -0.1,
+     -0.36
+    ],
+    "raw_res_x": [
+     -0.04,
+     0.03,
+     0.14
+    ]
+   }
+  ]
+ }
+}

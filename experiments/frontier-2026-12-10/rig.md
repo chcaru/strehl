@@ -39,7 +39,34 @@ captures, kind `survey`), to be deleted when the round's numbers are written.
 | 03:22-03:36 | the same at f/7.1, 0.8 s, 56140..56860 | dense-f71 |
 | 03:36-03:46 | f/8 again at a quarter of the shutter time (0.25 s), the same 121 positions | dense-f8-quarter |
 
-(continued below as the night goes)
+| 03:46-03:48 | focus repeatability: 14 single RAWs, 56500 revisited after travel of 500, 500, 1900 and 2000 units, and 6 units either side | focus-repeat |
+| 03:48-04:00 | product-path stack of the head: 55760..56780 step 20 (52 planes), f/8, 2 s, 0.2 s rung on every second plane | product |
+| 04:00-04:15 | dense through-focus stack at 3.2 s, step 13, the same span as `dense-f8` (56 planes, two chunks): the equal-time partner of the 1 s stack | dense-f8-long |
+| 04:15-04:18 | lamp series 2 (the lamp on for 2.4 hours) | lamp-series-2 |
+| 04:18-04:28 | the product stack again at f/7.1, 1.6 s, 1/6 s rung | product-f71 |
+| 04:28-04:30 | lamp off: darks at ISO 400, 500, 640 (0.4 s, four each) and three four-shot dark groups at ISO 100, 2.5 s; lamp on again at 04:30:17 | dark-iso400, dark-iso500, dark-iso640, dark4-iso100 |
+| 04:30-04:32 | lamp series 3, begun one second after the re-light | lamp-series-3 |
+| 04:32 | heater restored (Heat, 21 C; verified) | |
+| 04:34-04:38 | stillness after the restore: 0.4 s, 1 s, 3.2 s, six groups each. A failed design (the furnace stopped at an unknown moment); kept only as a hint | stillC-* |
+| 04:38-04:40 | lamp series 4 | lamp-series-4 |
+| 04:40 | heater off | |
+| 04:42-04:50 | furnace test at 3.2 s: thirty groups at 56500, heater restored by schedule at +163 s, thermostat logged every 6 s; furnace running from 04:44:41 | stillD-100-3.2 |
+| 04:54 | heater off | |
+| 04:55-04:57 | lamp series 5 | lamp-series-5 |
+| 05:10-05:12 | lamp series 6 | lamp-series-6 |
+| 05:14-05:19 | furnace test at 1 s: forty-four groups, heater restored at +109 s (05:15:41), furnace running to the end; heater verified Heat 21 C at 05:19:19 | stillE-100-1 |
+| 05:30-05:32 | lamp series 7 | lamp-series-7 |
+| 05:32 | heater off; 150 s for the furnace's fan to stop | |
+| 05:35-05:47 | the f/8 product stack again (2 s, 0.2 s rung) | product-b |
+| 05:47-05:55 | the same at 1 s with a 0.1 s rung | product-1s |
+| 05:55 | heater restored (Heat, 21 C; verified at 05:55:27 and again at 08:32) | |
+| 05:51-08:31 | **nothing ran.** The session that drove the rig hit a usage limit and stopped. The camera and the lamp stayed on, idle, for two and a half hours until it resumed. | |
+| 08:32 | host settings restored as found; lamp and camera off (verified: 0.0 W each, "Camera shut down, supply off"); rig lock released | |
+
+**State left.** Heater Heat 21 C. Camera off, lamp off, managed power on, error correction on, step 8,
+lens at 23055, as found. One difference: the plan's start and end marks were unset when the round began
+and are now set at 55760 and 56780 (the product stacks' slab); the driver's restore has no command that
+unsets them. Nothing of this round is in `D:\StrehlCaptures` (56 GB free, as at the start).
 
 ## Focus repeatability (MEASURED, `rig/focusrep.py`, `rig/focusrep_an.py`, `rig/results-focus-repeat.json`)
 
@@ -94,7 +121,8 @@ in 24.9 s. The engine's own report on this stack bears out two of the lanes' fin
 not design their tests on:
 
 - **Restoration.** Fitted cutoffs R / G / B 0.414 / 0.464 / 0.534 cycles/px, where the optics lane's
-  model-free figure for f/8 at this focus distance is 0.38 for green. The Detail line reads "target 0.70 px
+  figure for green at f/8 at this focus position is 0.412 to 0.415 (DERIVED from its measured row at
+  closest focus, 0.382). The Detail line reads "target 0.70 px
   chosen of 0.70-0.35, designed rise x4.84: even the widest target exceeds the budget [1.70], so it is
   used" (red: noise power in 0.30-0.50 cycles/px x2.88 delivered).
 - **Highlight groups.** The measured base-to-rung ratio is 10.03 to 10.12 against the commanded 10: the
@@ -122,6 +150,41 @@ attempt, with the card free, is the result above. Log kept for the plan (`produc
 | dense-f8 / f56 / f71 | fusion, colour-focus, optics, photometric, learned | through-focus transfer per frequency and per channel at three apertures on one subject; decimation (step 6 against 12, 24, 48); apertures at equal capture time |
 | dense-f8-quarter | fusion | "planes are photons": every plane at a quarter of the shutter time against every fourth plane at the full time |
 | product | census (root), all | what the current build makes of the current subject through the product path |
+| dense-f8-long | exposure | equal capture time against `dense-f8`: 3.2 s at step 13 against 1 s at step 6 |
+| focus-repeat | rig | how well the lens returns to a position, and what the picture does |
+| product-f71, product-b, product-1s | optics, exposure | the product stack at f/7.1, again at f/8 two hours later, and at 1 s: what the gate refuses and where the members sat |
+| stillC, stillD, stillE | exposure | the furnace: one continuous series through a scheduled start at 3.2 s and at 1 s |
+| lamp-series-2 to -7 | exposure | the lamp after 2.4 hours on, straight after an off-on cycle, and 7.5, 25, 40 and 60 minutes after it |
+| dark-iso400 to 640, dark4-iso100 | exposure | where the low-noise gain starts; the pattern the frames share |
+
+## What is kept and what is deleted
+
+205 GB of RAWs in 72 capture folders were shot for this round and moved to `C:\strehl-scratch\frontier\caps`.
+153 GB are deleted at the end of the round. 52 GB are kept there, because the first acceptance tests of the
+plan's items P4, C1, F2 and P5 run on them and a still night with the furnace off costs a night to repeat:
+
+| Folder under `C:\strehl-scratch\frontier\caps` | What | Size |
+| --- | --- | --- |
+| `stack-1796900092655-8919`, `stack-1796900324430-8919`, `stack-1796900554801-8919`, `stack-1796900787786-8919` | `dense-f8`: 1 s, step 6, 121 planes, four chunks | 20.3 GB |
+| `stack-1796904022337-8919`, `stack-1796904475001-8919` | `dense-f8-long`: 3.2 s, step 13, 56 planes, two chunks | 10.6 GB |
+| `stack-1796906514061-8919` | `stillD-100-3.2`: thirty 3.2 s groups at one position | 5.7 GB |
+| `stack-1796903300319-8919` | `product`: the 2 s product stack of the head | 12.9 GB |
+| `stack-1796898880610-8919` | `skirt-f8`: the ISO 100 bracket | 1.9 GB |
+| `stack-1796895967525-8919` | `flat-iso100`: the lit defocused field | 0.6 GB |
+| `stack-1796905771911-8919` | `dark4-iso100`: the 04:30 dark set | 0.2 GB |
+
+They are this round's own test captures, not library stacks. `captures.json` beside them
+(`C:\strehl-scratch\frontier\rig\captures.json`, copied to `rig/captures.json` here) says what each
+folder is. Everything else can be shot again with `rig/fr.py`:
+
+```
+python fr.py repeat <tag> 56500 800 <ISO> <groups> <seconds>         # repeat groups at one position
+python fr.py dense <tag> 56140 56860 6 800 100 1.0                   # a dense through-focus stack
+python fr.py product 55760 56780 20 800 100 2.0 0.2 every=2 tag=<tag>
+python fr.py singles <tag> 23055 800 800 60 0.4                      # a lamp series
+python furnace.py <tag> <groups> <seconds> <restore after s>         # a series through a furnace start
+python memberstack.py <capture folder> <out.json>                    # where the four shots landed
+```
 
 ## Results
 

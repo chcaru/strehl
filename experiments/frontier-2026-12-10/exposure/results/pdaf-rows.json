@@ -1,0 +1,3587 @@
+{
+ "flat-iso100": {
+  "iso": 100,
+  "exposures": {
+   "0.80": {
+    "R": {
+     "mean level DN": 369.3,
+     "rel by row modulo 6": [
+      1.0025,
+      0.994,
+      1.0021,
+      1.0037,
+      0.9978,
+      1.0014
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9403,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       33.9
+      ],
+      [
+       2.998,
+       21.4
+      ],
+      [
+       3.004,
+       11.0
+      ],
+      [
+       2.291,
+       10.8
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 1022.3,
+     "rel by row modulo 6": [
+      1.002,
+      0.9981,
+      0.9984,
+      1.0023,
+      0.9989,
+      1.0007
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9474,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       2.998,
+       15.8
+      ],
+      [
+       3.001,
+       14.5
+      ],
+      [
+       5.27,
+       13.2
+      ],
+      [
+       14.775,
+       11.1
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 1024.2,
+     "rel by row modulo 6": [
+      1.0017,
+      0.9944,
+      1.0023,
+      1.0015,
+      0.9976,
+      1.0019
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9467,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       64.1
+      ],
+      [
+       2.998,
+       35.8
+      ],
+      [
+       5.252,
+       20.3
+      ],
+      [
+       5.261,
+       12.8
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 231.9,
+     "rel by row modulo 6": [
+      1.0018,
+      0.7215,
+      1.0029,
+      1.0041,
+      0.8409,
+      1.004
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.5292,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3945.0
+      ],
+      [
+       2.998,
+       2529.3
+      ],
+      [
+       2.143,
+       464.7
+      ],
+      [
+       7.495,
+       429.8
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.542,
+      0.5566,
+      0.5715
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.9845,
+      1.0041,
+      1.0291
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9806,
+      1.0019,
+      1.0273
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5483,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5569
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5497,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5561
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5523,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5592
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.55,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5585
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5502,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5565
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5504,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5588
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5534,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5622
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5513,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.56
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.5537,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5614
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5553,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5636
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5569,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.567
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5642,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5741
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5791,
+      "rows low in this block": 512,
+      "of them special by the whole row": 512,
+      "special rows not low in this block": 2,
+      "median rel of the special rows in this block": 0.5942
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.6041,
+      "rows low in this block": 506,
+      "of them special by the whole row": 506,
+      "special rows not low in this block": 8,
+      "median rel of the special rows in this block": 0.6247
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.6657,
+      "rows low in this block": 504,
+      "of them special by the whole row": 497,
+      "special rows not low in this block": 17,
+      "median rel of the special rows in this block": 0.683
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.7069,
+      "rows low in this block": 542,
+      "of them special by the whole row": 462,
+      "special rows not low in this block": 52,
+      "median rel of the special rows in this block": 0.7159
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.1099,
+      "other rows of the same third": 0.0002,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0004
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.1083,
+      "other rows of the same third": 0.0004,
+      "the other two thirds": 0.0005,
+      "the blue row above a special row": 0.0003
+     },
+     "B.G1 above": {
+      "special rows": 0.0873,
+      "other rows of the same third": 0.01,
+      "the other two thirds": 0.0103,
+      "the blue row above a special row": 0.0099
+     },
+     "B.G1 below": {
+      "special rows": 0.0882,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0024
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.1394,
+      "other rows of the same third": 0.0061,
+      "the other two thirds": 0.0066,
+      "the blue row above a special row": 0.0081
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.0968,
+      "other rows of the same third": -0.0007,
+      "the other two thirds": -0.0011,
+      "the blue row above a special row": -0.0013
+     },
+     "B.B two rows down": {
+      "special rows": 0.1553,
+      "other rows of the same third": 0.0046,
+      "the other two thirds": 0.0349,
+      "the blue row above a special row": 0.1535
+     },
+     "B.B two rows up": {
+      "special rows": 0.1535,
+      "other rows of the same third": 0.0053,
+      "the other two thirds": 0.0351,
+      "the blue row above a special row": 0.0065
+     },
+     "B.B four rows down": {
+      "special rows": -0.0011,
+      "other rows of the same third": -0.0013,
+      "the other two thirds": -0.0013,
+      "the blue row above a special row": -0.0023
+     },
+     "B.R diagonal": {
+      "special rows": 0.0008,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0001
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0161,
+      "other rows of the same third": -0.0,
+      "the other two thirds": 0.0002,
+      "the blue row above a special row": -0.0003
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": 0.0004,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0007
+     },
+     "R.G1 beside (right)": {
+      "special rows": 0.0006,
+      "other rows of the same third": -0.0005,
+      "the other two thirds": 0.0
+     },
+     "R.G1 beside (left)": {
+      "special rows": 0.0009,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": 0.0004
+     },
+     "R.G2 below": {
+      "special rows": 0.008,
+      "other rows of the same third": 0.0095,
+      "the other two thirds": 0.0084
+     },
+     "R.G2 above": {
+      "special rows": -0.0005,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0002
+     },
+     "R.R two sites along the row": {
+      "special rows": 0.0033,
+      "other rows of the same third": 0.0034,
+      "the other two thirds": 0.0026
+     },
+     "R.R two rows down": {
+      "special rows": 0.0023,
+      "other rows of the same third": 0.0023,
+      "the other two thirds": 0.0028
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0019,
+      "other rows of the same third": 0.0016,
+      "the other two thirds": 0.0015
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": 0.0013,
+      "other rows of the same third": 0.0009,
+      "the other two thirds": 0.0007
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": 0.0019,
+      "other rows of the same third": 0.001,
+      "the other two thirds": 0.0004
+     },
+     "standard error in the special rows": 0.00037
+    }
+   },
+   "3.20": {
+    "R": {
+     "mean level DN": 1474.2,
+     "rel by row modulo 6": [
+      1.0016,
+      0.9995,
+      1.0007,
+      0.9998,
+      0.9996,
+      1.0004
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9502,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       11.786,
+       12.3
+      ],
+      [
+       3.493,
+       12.2
+      ],
+      [
+       2.642,
+       10.4
+      ],
+      [
+       5.504,
+       10.3
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 4081.4,
+     "rel by row modulo 6": [
+      1.0022,
+      0.997,
+      0.9986,
+      1.0022,
+      1.0007,
+      1.0004
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9428,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       20.4
+      ],
+      [
+       4.997,
+       19.7
+      ],
+      [
+       5.005,
+       19.3
+      ],
+      [
+       10.575,
+       13.3
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 4088.7,
+     "rel by row modulo 6": [
+      1.0013,
+      0.9941,
+      1.0014,
+      1.0014,
+      0.9975,
+      1.0025
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9451,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       58.5
+      ],
+      [
+       2.998,
+       33.6
+      ],
+      [
+       2.143,
+       13.9
+      ],
+      [
+       15.063,
+       13.3
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 928.4,
+     "rel by row modulo 6": [
+      1.0038,
+      0.7355,
+      1.003,
+      1.0036,
+      0.8477,
+      1.0038
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.5409,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3721.1
+      ],
+      [
+       2.998,
+       2364.3
+      ],
+      [
+       2.143,
+       425.9
+      ],
+      [
+       7.495,
+       391.0
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.5632,
+      0.5801,
+      0.5966
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.981,
+      1.0015,
+      1.0275
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9812,
+      1.0027,
+      1.027
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5803,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.586
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.581,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5873
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5784,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5839
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.5803,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5864
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5836,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5888
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5825,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5873
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5828,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5887
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5824,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5863
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.575,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5808
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5729,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5775
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5655,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5733
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5612,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5706
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5614,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5726
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.571,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5876
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5978,
+      "rows low in this block": 507,
+      "of them special by the whole row": 507,
+      "special rows not low in this block": 7,
+      "median rel of the special rows in this block": 0.6174
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.6805,
+      "rows low in this block": 506,
+      "of them special by the whole row": 499,
+      "special rows not low in this block": 15,
+      "median rel of the special rows in this block": 0.6972
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.1232,
+      "other rows of the same third": 0.0009,
+      "the other two thirds": 0.0006,
+      "the blue row above a special row": 0.0018
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.1237,
+      "other rows of the same third": 0.0005,
+      "the other two thirds": 0.0004,
+      "the blue row above a special row": 0.0005
+     },
+     "B.G1 above": {
+      "special rows": 0.0918,
+      "other rows of the same third": 0.0102,
+      "the other two thirds": 0.0107,
+      "the blue row above a special row": 0.01
+     },
+     "B.G1 below": {
+      "special rows": 0.0939,
+      "other rows of the same third": 0.0005,
+      "the other two thirds": 0.0007,
+      "the blue row above a special row": 0.0032
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.13,
+      "other rows of the same third": 0.0015,
+      "the other two thirds": 0.0014,
+      "the blue row above a special row": 0.0005
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.1138,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": -0.0012,
+      "the blue row above a special row": -0.0013
+     },
+     "B.B two rows down": {
+      "special rows": 0.1655,
+      "other rows of the same third": 0.0008,
+      "the other two thirds": 0.034,
+      "the blue row above a special row": 0.1644
+     },
+     "B.B two rows up": {
+      "special rows": 0.1644,
+      "other rows of the same third": 0.0009,
+      "the other two thirds": 0.0342,
+      "the blue row above a special row": 0.0008
+     },
+     "B.B four rows down": {
+      "special rows": -0.0018,
+      "other rows of the same third": -0.0014,
+      "the other two thirds": -0.0009,
+      "the blue row above a special row": -0.0012
+     },
+     "B.R diagonal": {
+      "special rows": 0.0006,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": 0.0004,
+      "the blue row above a special row": 0.0009
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0161,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0,
+      "the blue row above a special row": -0.0005
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": -0.0003,
+      "other rows of the same third": -0.0005,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": -0.0004
+     },
+     "R.G1 beside (right)": {
+      "special rows": -0.0004,
+      "other rows of the same third": 0.0007,
+      "the other two thirds": 0.0005
+     },
+     "R.G1 beside (left)": {
+      "special rows": 0.001,
+      "other rows of the same third": -0.0006,
+      "the other two thirds": 0.0001
+     },
+     "R.G2 below": {
+      "special rows": 0.0085,
+      "other rows of the same third": 0.0089,
+      "the other two thirds": 0.0087
+     },
+     "R.G2 above": {
+      "special rows": 0.0011,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": 0.0001
+     },
+     "R.R two sites along the row": {
+      "special rows": 0.0002,
+      "other rows of the same third": -0.0,
+      "the other two thirds": 0.0005
+     },
+     "R.R two rows down": {
+      "special rows": 0.0,
+      "other rows of the same third": 0.0004,
+      "the other two thirds": 0.0004
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0003,
+      "other rows of the same third": 0.0013,
+      "the other two thirds": 0.0014
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": -0.0011,
+      "other rows of the same third": -0.0009,
+      "the other two thirds": -0.0007
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": 0.0003,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": -0.0004
+     },
+     "standard error in the special rows": 0.00037
+    }
+   }
+  },
+  "slope DN per electron (3.20 s against 0.80 s) by row class; for R, G1 and G2 the class is that of the blue row of the same 2 x 2 cell": {
+   "R": {
+    "special rows": 0.3979,
+    "other rows of the same third": 0.3976,
+    "the other two thirds": 0.3975
+   },
+   "G1": {
+    "special rows": 0.3993,
+    "other rows of the same third": 0.4036,
+    "the other two thirds": 0.4024
+   },
+   "G2": {
+    "special rows": 0.3977,
+    "other rows of the same third": 0.4032,
+    "the other two thirds": 0.4029
+   },
+   "B": {
+    "special rows": 0.2315,
+    "other rows of the same third": 0.3939,
+    "the other two thirds": 0.3946
+   }
+  },
+  "blue slope by row modulo 6 (the reviewer's fold)": [
+   0.395,
+   0.291,
+   0.3943,
+   0.3945,
+   0.334,
+   0.3947
+  ]
+ },
+ "flat-iso320": {
+  "iso": 320,
+  "exposures": {
+   "0.25": {
+    "R": {
+     "mean level DN": 369.9,
+     "rel by row modulo 6": [
+      0.9999,
+      0.9979,
+      1.0013,
+      1.0005,
+      0.9995,
+      1.0021
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9525,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       2.998,
+       13.5
+      ],
+      [
+       4.997,
+       12.6
+      ],
+      [
+       3.485,
+       12.4
+      ],
+      [
+       5.805,
+       11.1
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 1025.0,
+     "rel by row modulo 6": [
+      1.0018,
+      0.9976,
+      0.9977,
+      1.0025,
+      1.0005,
+      1.0007
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9537,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       19.8
+      ],
+      [
+       2.998,
+       14.7
+      ],
+      [
+       5.996,
+       13.2
+      ],
+      [
+       5.279,
+       9.3
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 1026.9,
+     "rel by row modulo 6": [
+      1.0021,
+      0.9956,
+      1.0024,
+      1.002,
+      0.9981,
+      1.0011
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9502,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       41.9
+      ],
+      [
+       2.998,
+       33.8
+      ],
+      [
+       3.386,
+       16.4
+      ],
+      [
+       3.382,
+       11.9
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 232.0,
+     "rel by row modulo 6": [
+      1.0036,
+      0.7118,
+      1.0026,
+      1.0032,
+      0.8341,
+      1.004
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.514,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3786.4
+      ],
+      [
+       2.998,
+       2444.8
+      ],
+      [
+       2.143,
+       446.8
+      ],
+      [
+       7.495,
+       401.8
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.5273,
+      0.5416,
+      0.5543
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.9802,
+      1.0031,
+      1.0298
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9806,
+      1.0023,
+      1.0258
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5359,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5429
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5357,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5454
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5357,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.545
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.5369,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5454
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5369,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5441
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5366,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5455
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5375,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5453
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5391,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.548
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.538,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5455
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5392,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5464
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5399,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5492
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5439,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5544
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5506,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5621
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.5645,
+      "rows low in this block": 516,
+      "of them special by the whole row": 513,
+      "special rows not low in this block": 1,
+      "median rel of the special rows in this block": 0.5782
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5999,
+      "rows low in this block": 548,
+      "of them special by the whole row": 498,
+      "special rows not low in this block": 16,
+      "median rel of the special rows in this block": 0.6132
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.6084,
+      "rows low in this block": 561,
+      "of them special by the whole row": 378,
+      "special rows not low in this block": 136,
+      "median rel of the special rows in this block": 0.6558
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.0992,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0001
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.0997,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0003
+     },
+     "B.G1 above": {
+      "special rows": 0.0783,
+      "other rows of the same third": 0.0094,
+      "the other two thirds": 0.0103,
+      "the blue row above a special row": 0.0103
+     },
+     "B.G1 below": {
+      "special rows": 0.0799,
+      "other rows of the same third": 0.0002,
+      "the other two thirds": 0.0007,
+      "the blue row above a special row": 0.0028
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.1278,
+      "other rows of the same third": 0.0021,
+      "the other two thirds": 0.0015,
+      "the blue row above a special row": 0.0012
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.0958,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": -0.0011,
+      "the blue row above a special row": -0.0011
+     },
+     "B.B two rows down": {
+      "special rows": 0.1768,
+      "other rows of the same third": 0.0011,
+      "the other two thirds": 0.0356,
+      "the blue row above a special row": 0.1763
+     },
+     "B.B two rows up": {
+      "special rows": 0.1763,
+      "other rows of the same third": 0.0011,
+      "the other two thirds": 0.0357,
+      "the blue row above a special row": 0.0019
+     },
+     "B.B four rows down": {
+      "special rows": -0.0019,
+      "other rows of the same third": -0.0017,
+      "the other two thirds": -0.0012,
+      "the blue row above a special row": -0.0017
+     },
+     "B.R diagonal": {
+      "special rows": 0.0006,
+      "other rows of the same third": -0.0,
+      "the other two thirds": 0.0006,
+      "the blue row above a special row": 0.0009
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0172,
+      "other rows of the same third": -0.0009,
+      "the other two thirds": -0.0003,
+      "the blue row above a special row": 0.0002
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": 0.0006,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": -0.0001,
+      "the blue row above a special row": -0.0001
+     },
+     "R.G1 beside (right)": {
+      "special rows": -0.001,
+      "other rows of the same third": -0.0008,
+      "the other two thirds": 0.0007
+     },
+     "R.G1 beside (left)": {
+      "special rows": -0.0,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": 0.0002
+     },
+     "R.G2 below": {
+      "special rows": 0.0092,
+      "other rows of the same third": 0.0088,
+      "the other two thirds": 0.008
+     },
+     "R.G2 above": {
+      "special rows": -0.0004,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": -0.0003
+     },
+     "R.R two sites along the row": {
+      "special rows": 0.0007,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0007
+     },
+     "R.R two rows down": {
+      "special rows": -0.0001,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": 0.0005
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0009,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": 0.0012
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": 0.0004,
+      "other rows of the same third": 0.0,
+      "the other two thirds": -0.0006
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": -0.0004,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": -0.0001
+     },
+     "standard error in the special rows": 0.00037
+    }
+   },
+   "1.00": {
+    "R": {
+     "mean level DN": 1479.0,
+     "rel by row modulo 6": [
+      0.9995,
+      1.0044,
+      0.9992,
+      0.9985,
+      1.0013,
+      0.9982
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9462,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       20.5
+      ],
+      [
+       2.5,
+       16.0
+      ],
+      [
+       2.998,
+       15.4
+      ],
+      [
+       3.076,
+       10.4
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 4104.9,
+     "rel by row modulo 6": [
+      1.0017,
+      0.9978,
+      0.9977,
+      1.0018,
+      1.0002,
+      1.0015
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9501,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       5.996,
+       13.6
+      ],
+      [
+       13.14,
+       12.0
+      ],
+      [
+       13.91,
+       11.8
+      ],
+      [
+       18.058,
+       11.8
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 4112.4,
+     "rel by row modulo 6": [
+      1.0004,
+      0.9945,
+      1.0012,
+      1.0026,
+      0.9984,
+      1.0012
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9498,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       48.6
+      ],
+      [
+       2.998,
+       25.6
+      ],
+      [
+       2.143,
+       14.8
+      ],
+      [
+       2.5,
+       13.8
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 930.9,
+     "rel by row modulo 6": [
+      1.0037,
+      0.7169,
+      1.0033,
+      1.0036,
+      0.8367,
+      1.002
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.5257,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3918.0
+      ],
+      [
+       2.998,
+       2514.1
+      ],
+      [
+       2.143,
+       444.4
+      ],
+      [
+       7.495,
+       416.6
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.5366,
+      0.5502,
+      0.5647
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.9805,
+      1.0023,
+      1.023
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9805,
+      1.0023,
+      1.0261
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5466,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5544
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5478,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5573
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5485,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5559
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.552,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5591
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5496,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5564
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5482,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5551
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5498,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5571
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5499,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5581
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.5497,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5583
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5459,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5535
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5456,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5516
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5432,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5526
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5404,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.549
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.5497,
+      "rows low in this block": 515,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5651
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5619,
+      "rows low in this block": 515,
+      "of them special by the whole row": 513,
+      "special rows not low in this block": 1,
+      "median rel of the special rows in this block": 0.5757
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.5984,
+      "rows low in this block": 524,
+      "of them special by the whole row": 507,
+      "special rows not low in this block": 7,
+      "median rel of the special rows in this block": 0.6128
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.1085,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0006,
+      "the blue row above a special row": 0.0008
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.1087,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0002
+     },
+     "B.G1 above": {
+      "special rows": 0.0822,
+      "other rows of the same third": 0.01,
+      "the other two thirds": 0.0098,
+      "the blue row above a special row": 0.0099
+     },
+     "B.G1 below": {
+      "special rows": 0.0833,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0006,
+      "the blue row above a special row": 0.0028
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.1232,
+      "other rows of the same third": 0.0007,
+      "the other two thirds": 0.0,
+      "the blue row above a special row": -0.0002
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.1059,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": -0.0011,
+      "the blue row above a special row": -0.0017
+     },
+     "B.B two rows down": {
+      "special rows": 0.1818,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": 0.0351,
+      "the blue row above a special row": 0.1803
+     },
+     "B.B two rows up": {
+      "special rows": 0.1803,
+      "other rows of the same third": -0.0008,
+      "the other two thirds": 0.0355,
+      "the blue row above a special row": -0.0004
+     },
+     "B.B four rows down": {
+      "special rows": -0.0028,
+      "other rows of the same third": -0.0013,
+      "the other two thirds": -0.0012,
+      "the blue row above a special row": -0.0015
+     },
+     "B.R diagonal": {
+      "special rows": 0.0015,
+      "other rows of the same third": 0.0012,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0001
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0177,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": -0.0
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": -0.0001,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": -0.0,
+      "the blue row above a special row": 0.0001
+     },
+     "R.G1 beside (right)": {
+      "special rows": 0.0008,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": 0.0004
+     },
+     "R.G1 beside (left)": {
+      "special rows": 0.0003,
+      "other rows of the same third": 0.0007,
+      "the other two thirds": 0.0003
+     },
+     "R.G2 below": {
+      "special rows": 0.0077,
+      "other rows of the same third": 0.0087,
+      "the other two thirds": 0.0087
+     },
+     "R.G2 above": {
+      "special rows": -0.0002,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": 0.0
+     },
+     "R.R two sites along the row": {
+      "special rows": -0.0002,
+      "other rows of the same third": -0.0008,
+      "the other two thirds": -0.0002
+     },
+     "R.R two rows down": {
+      "special rows": -0.0002,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": -0.0005
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0006,
+      "other rows of the same third": 0.0009,
+      "the other two thirds": 0.0014
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": -0.0014,
+      "other rows of the same third": -0.001,
+      "the other two thirds": -0.0009
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": -0.0006,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": -0.0006
+     },
+     "standard error in the special rows": 0.00037
+    }
+   }
+  },
+  "slope DN per electron (1.00 s against 0.25 s) by row class; for R, G1 and G2 the class is that of the blue row of the same 2 x 2 cell": {
+   "R": {
+    "special rows": 1.2676,
+    "other rows of the same third": 1.2516,
+    "the other two thirds": 1.2516
+   },
+   "G1": {
+    "special rows": 1.2777,
+    "other rows of the same third": 1.2887,
+    "the other two thirds": 1.2854
+   },
+   "G2": {
+    "special rows": 1.2722,
+    "other rows of the same third": 1.287,
+    "the other two thirds": 1.2863
+   },
+   "B": {
+    "special rows": 0.6935,
+    "other rows of the same third": 1.2542,
+    "the other two thirds": 1.2565
+   }
+  },
+  "blue slope by row modulo 6 (the reviewer's fold)": [
+   1.2573,
+   0.8988,
+   1.2568,
+   1.2576,
+   1.0473,
+   1.2543
+  ]
+ },
+ "flat-iso800": {
+  "iso": 800,
+  "exposures": {
+   "0.10": {
+    "R": {
+     "mean level DN": 370.4,
+     "rel by row modulo 6": [
+      1.0007,
+      0.9977,
+      1.0012,
+      1.0014,
+      0.9989,
+      1.0008
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9429,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       2.998,
+       32.5
+      ],
+      [
+       3.001,
+       30.3
+      ],
+      [
+       3.004,
+       11.7
+      ],
+      [
+       7.513,
+       10.5
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 1039.1,
+     "rel by row modulo 6": [
+      1.0025,
+      0.9964,
+      1.0001,
+      1.0024,
+      0.9989,
+      1.0009
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9542,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       18.1
+      ],
+      [
+       5.544,
+       12.3
+      ],
+      [
+       2.998,
+       11.5
+      ],
+      [
+       3.317,
+       10.7
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 1040.2,
+     "rel by row modulo 6": [
+      1.0017,
+      0.9939,
+      1.002,
+      1.0024,
+      0.9983,
+      1.002
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9442,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       40.7
+      ],
+      [
+       2.998,
+       37.3
+      ],
+      [
+       10.797,
+       11.5
+      ],
+      [
+       2.379,
+       10.2
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 231.2,
+     "rel by row modulo 6": [
+      1.0024,
+      0.7096,
+      1.0035,
+      1.003,
+      0.8331,
+      1.0032
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.51,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3953.7
+      ],
+      [
+       2.998,
+       2555.9
+      ],
+      [
+       2.143,
+       479.3
+      ],
+      [
+       7.495,
+       421.1
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.5243,
+      0.5373,
+      0.5509
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.9831,
+      1.0034,
+      1.0276
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9803,
+      1.0022,
+      1.0255
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5318,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5376
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5297,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5387
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5307,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.537
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.5326,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5387
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5322,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5388
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5345,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5425
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5349,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5416
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5368,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5437
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.5354,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5446
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5349,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5449
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5377,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5457
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.543,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5556
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5505,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5609
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.5741,
+      "rows low in this block": 515,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5862
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5931,
+      "rows low in this block": 547,
+      "of them special by the whole row": 503,
+      "special rows not low in this block": 11,
+      "median rel of the special rows in this block": 0.6057
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.6122,
+      "rows low in this block": 611,
+      "of them special by the whole row": 402,
+      "special rows not low in this block": 112,
+      "median rel of the special rows in this block": 0.6419
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.0965,
+      "other rows of the same third": 0.0005,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": -0.0003
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.096,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0003
+     },
+     "B.G1 above": {
+      "special rows": 0.0731,
+      "other rows of the same third": 0.0017,
+      "the other two thirds": 0.0014,
+      "the blue row above a special row": 0.0008
+     },
+     "B.G1 below": {
+      "special rows": 0.0734,
+      "other rows of the same third": 0.0,
+      "the other two thirds": 0.0008,
+      "the blue row above a special row": 0.0028
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.1223,
+      "other rows of the same third": 0.0002,
+      "the other two thirds": 0.0,
+      "the blue row above a special row": -0.0
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.0956,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": -0.0017,
+      "the blue row above a special row": -0.002
+     },
+     "B.B two rows down": {
+      "special rows": 0.1854,
+      "other rows of the same third": 0.0008,
+      "the other two thirds": 0.0357,
+      "the blue row above a special row": 0.1843
+     },
+     "B.B two rows up": {
+      "special rows": 0.1843,
+      "other rows of the same third": -0.0005,
+      "the other two thirds": 0.0362,
+      "the blue row above a special row": -0.0006
+     },
+     "B.B four rows down": {
+      "special rows": -0.002,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": -0.001,
+      "the blue row above a special row": -0.0008
+     },
+     "B.R diagonal": {
+      "special rows": -0.0003,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": -0.0002,
+      "the blue row above a special row": -0.0006
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0172,
+      "other rows of the same third": 0.0004,
+      "the other two thirds": 0.0002,
+      "the blue row above a special row": -0.0001
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": 0.0003,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0004,
+      "the blue row above a special row": 0.0003
+     },
+     "R.G1 beside (right)": {
+      "special rows": 0.0,
+      "other rows of the same third": 0.0008,
+      "the other two thirds": 0.0003
+     },
+     "R.G1 beside (left)": {
+      "special rows": -0.0002,
+      "other rows of the same third": 0.0,
+      "the other two thirds": 0.0002
+     },
+     "R.G2 below": {
+      "special rows": 0.0004,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0004
+     },
+     "R.G2 above": {
+      "special rows": -0.0003,
+      "other rows of the same third": 0.0005,
+      "the other two thirds": 0.0004
+     },
+     "R.R two sites along the row": {
+      "special rows": 0.0002,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": -0.0004
+     },
+     "R.R two rows down": {
+      "special rows": -0.0008,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": -0.0006
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0001,
+      "other rows of the same third": 0.0011,
+      "the other two thirds": 0.0005
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": -0.0007,
+      "other rows of the same third": 0.0005,
+      "the other two thirds": -0.0005
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": -0.0003,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": -0.0002
+     },
+     "standard error in the special rows": 0.00037
+    }
+   },
+   "0.40": {
+    "R": {
+     "mean level DN": 1480.9,
+     "rel by row modulo 6": [
+      0.9998,
+      1.0025,
+      0.9977,
+      1.0001,
+      1.0018,
+      0.9986
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9485,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       12.975,
+       16.1
+      ],
+      [
+       3.001,
+       12.8
+      ],
+      [
+       2.807,
+       11.7
+      ],
+      [
+       12.921,
+       11.2
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 4158.8,
+     "rel by row modulo 6": [
+      1.0025,
+      0.9965,
+      0.9983,
+      1.0018,
+      1.0008,
+      0.9999
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9534,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       20.2
+      ],
+      [
+       10.95,
+       9.6
+      ],
+      [
+       4.722,
+       9.0
+      ],
+      [
+       2.998,
+       8.9
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 4162.6,
+     "rel by row modulo 6": [
+      1.0023,
+      0.9937,
+      1.0013,
+      1.0016,
+      0.9987,
+      1.0015
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9478,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       46.7
+      ],
+      [
+       2.998,
+       28.0
+      ],
+      [
+       5.996,
+       20.4
+      ],
+      [
+       6.008,
+       13.7
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 926.7,
+     "rel by row modulo 6": [
+      1.0038,
+      0.7102,
+      1.0038,
+      1.0045,
+      0.8338,
+      1.003
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.5201,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3933.0
+      ],
+      [
+       2.998,
+       2511.8
+      ],
+      [
+       2.143,
+       472.5
+      ],
+      [
+       7.495,
+       424.1
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.5261,
+      0.5391,
+      0.5523
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.983,
+      1.003,
+      1.0267
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9807,
+      1.0025,
+      1.028
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5346,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.542
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5356,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5421
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5366,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5447
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.5356,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5433
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5357,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5412
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.5382,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5463
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5382,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5436
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5372,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5437
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.5386,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5439
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5373,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5475
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5354,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5412
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5368,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5465
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5392,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5496
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.5442,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5547
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5571,
+      "rows low in this block": 513,
+      "of them special by the whole row": 513,
+      "special rows not low in this block": 1,
+      "median rel of the special rows in this block": 0.5696
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.5951,
+      "rows low in this block": 522,
+      "of them special by the whole row": 513,
+      "special rows not low in this block": 1,
+      "median rel of the special rows in this block": 0.6087
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.1008,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": 0.0002,
+      "the blue row above a special row": 0.0005
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.0999,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": -0.0001
+     },
+     "B.G1 above": {
+      "special rows": 0.0764,
+      "other rows of the same third": 0.0012,
+      "the other two thirds": 0.0013,
+      "the blue row above a special row": 0.0009
+     },
+     "B.G1 below": {
+      "special rows": 0.0757,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": 0.0006,
+      "the blue row above a special row": 0.0023
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.1195,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": -0.0006,
+      "the blue row above a special row": -0.0008
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.0996,
+      "other rows of the same third": -0.0013,
+      "the other two thirds": -0.0008,
+      "the blue row above a special row": -0.0009
+     },
+     "B.B two rows down": {
+      "special rows": 0.1863,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": 0.0359,
+      "the blue row above a special row": 0.1868
+     },
+     "B.B two rows up": {
+      "special rows": 0.1868,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": 0.0359,
+      "the blue row above a special row": -0.001
+     },
+     "B.B four rows down": {
+      "special rows": -0.0017,
+      "other rows of the same third": -0.0014,
+      "the other two thirds": -0.0011,
+      "the blue row above a special row": -0.0012
+     },
+     "B.R diagonal": {
+      "special rows": -0.0007,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": 0.0004,
+      "the blue row above a special row": 0.0
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0178,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": -0.0003,
+      "the blue row above a special row": -0.0004
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": -0.0009,
+      "other rows of the same third": -0.0003,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0004
+     },
+     "R.G1 beside (right)": {
+      "special rows": 0.0002,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": -0.0003
+     },
+     "R.G1 beside (left)": {
+      "special rows": 0.0005,
+      "other rows of the same third": -0.0005,
+      "the other two thirds": 0.0002
+     },
+     "R.G2 below": {
+      "special rows": 0.0005,
+      "other rows of the same third": 0.0002,
+      "the other two thirds": 0.0007
+     },
+     "R.G2 above": {
+      "special rows": -0.0006,
+      "other rows of the same third": 0.0004,
+      "the other two thirds": -0.0002
+     },
+     "R.R two sites along the row": {
+      "special rows": -0.0014,
+      "other rows of the same third": -0.0008,
+      "the other two thirds": -0.0003
+     },
+     "R.R two rows down": {
+      "special rows": -0.0006,
+      "other rows of the same third": -0.0009,
+      "the other two thirds": -0.0008
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0001,
+      "other rows of the same third": 0.001,
+      "the other two thirds": 0.0003
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": -0.0003,
+      "other rows of the same third": -0.001,
+      "the other two thirds": -0.0012
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": -0.0007,
+      "other rows of the same third": -0.0013,
+      "the other two thirds": -0.0007
+     },
+     "standard error in the special rows": 0.00037
+    }
+   }
+  },
+  "slope DN per electron (0.40 s against 0.10 s) by row class; for R, G1 and G2 the class is that of the blue row of the same 2 x 2 cell": {
+   "R": {
+    "special rows": 3.2687,
+    "other rows of the same third": 3.2375,
+    "the other two thirds": 3.2363
+   },
+   "G1": {
+    "special rows": 3.2769,
+    "other rows of the same third": 3.3081,
+    "the other two thirds": 3.2975
+   },
+   "G2": {
+    "special rows": 3.2634,
+    "other rows of the same third": 3.2982,
+    "the other two thirds": 3.2995
+   },
+   "B": {
+    "special rows": 1.7516,
+    "other rows of the same third": 3.2555,
+    "the other two thirds": 3.2583
+   }
+  },
+  "blue slope by row modulo 6 (the reviewer's fold)": [
+   3.2594,
+   2.301,
+   3.2573,
+   3.2627,
+   2.7021,
+   3.2538
+  ]
+ },
+ "flat-iso3200": {
+  "iso": 3200,
+  "exposures": {
+   "0.10": {
+    "R": {
+     "mean level DN": 1525.5,
+     "rel by row modulo 6": [
+      1.0005,
+      1.0002,
+      0.9993,
+      1.0013,
+      0.9999,
+      1.0005
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9583,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       4.817,
+       15.1
+      ],
+      [
+       16.339,
+       13.2
+      ],
+      [
+       2.565,
+       12.3
+      ],
+      [
+       13.197,
+       12.1
+      ]
+     ]
+    },
+    "G1": {
+     "mean level DN": 4304.8,
+     "rel by row modulo 6": [
+      1.0022,
+      0.9972,
+      0.9988,
+      1.0027,
+      1.0002,
+      0.9995
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9527,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       14.0
+      ],
+      [
+       5.324,
+       11.5
+      ],
+      [
+       18.165,
+       10.6
+      ],
+      [
+       7.495,
+       10.1
+      ]
+     ]
+    },
+    "G2": {
+     "mean level DN": 4309.9,
+     "rel by row modulo 6": [
+      1.0008,
+      0.9948,
+      1.0019,
+      1.0014,
+      0.9986,
+      1.002
+     ],
+     "rows with rel under 0.93": 0,
+     "lowest rel": 0.9448,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       31.6
+      ],
+      [
+       2.998,
+       23.7
+      ],
+      [
+       14.566,
+       14.0
+      ],
+      [
+       14.635,
+       13.7
+      ]
+     ]
+    },
+    "B": {
+     "mean level DN": 960.1,
+     "rel by row modulo 6": [
+      1.0035,
+      0.7089,
+      1.0024,
+      1.0027,
+      0.8323,
+      1.0036
+     ],
+     "rows with rel under 0.93": 514,
+     "lowest rel": 0.5139,
+     "spectrum lines (period in plane rows, power over median)": [
+      [
+       3.001,
+       3932.2
+      ],
+      [
+       2.998,
+       2510.2
+      ],
+      [
+       2.143,
+       472.6
+      ],
+      [
+       7.495,
+       423.1
+      ]
+     ]
+    },
+    "special blue rows": {
+     "count": 514,
+     "of blue rows": 3088,
+     "share of blue rows": 0.1665,
+     "third they sit in (plane row modulo 3)": 1,
+     "sensor row modulo 6": 3,
+     "special rows outside that third": 0,
+     "share of that third": 0.4995,
+     "by plane row modulo 6": [
+      0,
+      325,
+      0,
+      0,
+      189,
+      0
+     ],
+     "gaps between special rows, plane rows: count": {
+      "3": 151,
+      "6": 226,
+      "9": 122,
+      "12": 14
+     },
+     "rel of special rows, percentiles 5 50 95": [
+      0.523,
+      0.5355,
+      0.5498
+     ],
+     "rel of the other rows of that third, percentiles 5 50 95": [
+      0.9838,
+      1.0041,
+      1.0279
+     ],
+     "rel of all other rows, percentiles 5 50 95": [
+      0.9803,
+      1.0023,
+      1.0261
+     ],
+     "rows with rel between 0.80 and 0.93": 0,
+     "first and last special row": [
+      55,
+      3130
+     ]
+    },
+    "by block of columns (left to right)": [
+     {
+      "block": 0,
+      "special over ordinary (whole-row classes)": 0.5306,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5401
+     },
+     {
+      "block": 1,
+      "special over ordinary (whole-row classes)": 0.5306,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5381
+     },
+     {
+      "block": 2,
+      "special over ordinary (whole-row classes)": 0.5308,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5382
+     },
+     {
+      "block": 3,
+      "special over ordinary (whole-row classes)": 0.5326,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.541
+     },
+     {
+      "block": 4,
+      "special over ordinary (whole-row classes)": 0.5346,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.541
+     },
+     {
+      "block": 5,
+      "special over ordinary (whole-row classes)": 0.532,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5404
+     },
+     {
+      "block": 6,
+      "special over ordinary (whole-row classes)": 0.5334,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5423
+     },
+     {
+      "block": 7,
+      "special over ordinary (whole-row classes)": 0.5352,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5427
+     },
+     {
+      "block": 8,
+      "special over ordinary (whole-row classes)": 0.5342,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5413
+     },
+     {
+      "block": 9,
+      "special over ordinary (whole-row classes)": 0.5354,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5433
+     },
+     {
+      "block": 10,
+      "special over ordinary (whole-row classes)": 0.5353,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5434
+     },
+     {
+      "block": 11,
+      "special over ordinary (whole-row classes)": 0.5355,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5455
+     },
+     {
+      "block": 12,
+      "special over ordinary (whole-row classes)": 0.5411,
+      "rows low in this block": 514,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5511
+     },
+     {
+      "block": 13,
+      "special over ordinary (whole-row classes)": 0.5497,
+      "rows low in this block": 516,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5616
+     },
+     {
+      "block": 14,
+      "special over ordinary (whole-row classes)": 0.5679,
+      "rows low in this block": 524,
+      "of them special by the whole row": 514,
+      "special rows not low in this block": 0,
+      "median rel of the special rows in this block": 0.5805
+     },
+     {
+      "block": 15,
+      "special over ordinary (whole-row classes)": 0.5674,
+      "rows low in this block": 567,
+      "of them special by the whole row": 507,
+      "special rows not low in this block": 7,
+      "median rel of the special rows in this block": 0.5897
+     }
+    ],
+    "correlations": {
+     "B.G2 beside (left)": {
+      "special rows": 0.0967,
+      "other rows of the same third": -0.0012,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": -0.0004
+     },
+     "B.G2 beside (right)": {
+      "special rows": 0.0965,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0007
+     },
+     "B.G1 above": {
+      "special rows": 0.0734,
+      "other rows of the same third": 0.0011,
+      "the other two thirds": 0.0014,
+      "the blue row above a special row": 0.001
+     },
+     "B.G1 below": {
+      "special rows": 0.073,
+      "other rows of the same third": 0.0003,
+      "the other two thirds": 0.0008,
+      "the blue row above a special row": 0.0031
+     },
+     "B.B two sites along the row": {
+      "special rows": 0.117,
+      "other rows of the same third": -0.0011,
+      "the other two thirds": -0.001,
+      "the blue row above a special row": -0.0013
+     },
+     "B.B four sites along the row": {
+      "special rows": 0.0968,
+      "other rows of the same third": -0.0004,
+      "the other two thirds": -0.0016,
+      "the blue row above a special row": -0.0013
+     },
+     "B.B two rows down": {
+      "special rows": 0.1903,
+      "other rows of the same third": -0.0012,
+      "the other two thirds": 0.0365,
+      "the blue row above a special row": 0.1907
+     },
+     "B.B two rows up": {
+      "special rows": 0.1907,
+      "other rows of the same third": 0.0001,
+      "the other two thirds": 0.0361,
+      "the blue row above a special row": -0.0013
+     },
+     "B.B four rows down": {
+      "special rows": -0.0031,
+      "other rows of the same third": -0.0017,
+      "the other two thirds": -0.0015,
+      "the blue row above a special row": -0.0017
+     },
+     "B.R diagonal": {
+      "special rows": -0.0009,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": 0.0003,
+      "the blue row above a special row": 0.0005
+     },
+     "B.G1 two rows further (placebo)": {
+      "special rows": -0.0195,
+      "other rows of the same third": -0.0006,
+      "the other two thirds": -0.0002,
+      "the blue row above a special row": -0.0003
+     },
+     "B.G2 three sites along (placebo)": {
+      "special rows": 0.0007,
+      "other rows of the same third": 0.0006,
+      "the other two thirds": 0.0001,
+      "the blue row above a special row": 0.0006
+     },
+     "R.G1 beside (right)": {
+      "special rows": 0.0007,
+      "other rows of the same third": 0.0008,
+      "the other two thirds": -0.0
+     },
+     "R.G1 beside (left)": {
+      "special rows": 0.0008,
+      "other rows of the same third": 0.0002,
+      "the other two thirds": 0.0001
+     },
+     "R.G2 below": {
+      "special rows": 0.0004,
+      "other rows of the same third": 0.001,
+      "the other two thirds": 0.0007
+     },
+     "R.G2 above": {
+      "special rows": -0.0008,
+      "other rows of the same third": 0.0008,
+      "the other two thirds": -0.0002
+     },
+     "R.R two sites along the row": {
+      "special rows": -0.0004,
+      "other rows of the same third": -0.0008,
+      "the other two thirds": -0.0009
+     },
+     "R.R two rows down": {
+      "special rows": -0.0009,
+      "other rows of the same third": -0.0009,
+      "the other two thirds": -0.0011
+     },
+     "G1.G2 diagonal": {
+      "special rows": 0.0007,
+      "other rows of the same third": 0.0004,
+      "the other two thirds": 0.0004
+     },
+     "G1.G1 two sites along the row": {
+      "special rows": -0.0006,
+      "other rows of the same third": -0.0001,
+      "the other two thirds": -0.0007
+     },
+     "G2.G2 two sites along the row": {
+      "special rows": -0.0011,
+      "other rows of the same third": -0.0002,
+      "the other two thirds": -0.0007
+     },
+     "standard error in the special rows": 0.00037
+    }
+   }
+  }
+ },
+ "the special rows are the same rows": {
+  "flat-iso100 3.20 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  },
+  "flat-iso320 0.25 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  },
+  "flat-iso320 1.00 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  },
+  "flat-iso800 0.10 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  },
+  "flat-iso800 0.40 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  },
+  "flat-iso3200 0.10 s against flat-iso100 0.80 s": {
+   "rows in one set only": 0,
+   "rows in both": 514
+  }
+ },
+ "special plane rows of flat-iso100 0.80 s (sensor row = 2 r + 1)": [
+  55,
+  61,
+  64,
+  70,
+  79,
+  82,
+  91,
+  97,
+  100,
+  106,
+  115,
+  121,
+  127,
+  136,
+  139,
+  145,
+  154,
+  157,
+  160,
+  169,
+  175,
+  181,
+  187,
+  190,
+  199,
+  205,
+  211,
+  217,
+  220,
+  229,
+  232,
+  244,
+  247,
+  250,
+  259,
+  265,
+  271,
+  274,
+  286,
+  289,
+  295,
+  301,
+  307,
+  310,
+  316,
+  325,
+  331,
+  337,
+  346,
+  349,
+  355,
+  364,
+  367,
+  370,
+  379,
+  385,
+  391,
+  394,
+  400,
+  409,
+  415,
+  421,
+  427,
+  430,
+  439,
+  442,
+  451,
+  457,
+  460,
+  469,
+  472,
+  481,
+  484,
+  490,
+  499,
+  505,
+  511,
+  517,
+  520,
+  526,
+  535,
+  541,
+  547,
+  556,
+  559,
+  565,
+  574,
+  577,
+  580,
+  589,
+  595,
+  601,
+  607,
+  610,
+  619,
+  625,
+  637,
+  640,
+  646,
+  649,
+  652,
+  661,
+  667,
+  679,
+  682,
+  685,
+  691,
+  694,
+  700,
+  706,
+  715,
+  721,
+  727,
+  730,
+  736,
+  745,
+  751,
+  757,
+  766,
+  769,
+  775,
+  784,
+  790,
+  796,
+  799,
+  805,
+  811,
+  817,
+  820,
+  829,
+  835,
+  841,
+  847,
+  850,
+  859,
+  862,
+  871,
+  877,
+  880,
+  889,
+  895,
+  901,
+  910,
+  916,
+  919,
+  925,
+  931,
+  937,
+  940,
+  946,
+  955,
+  961,
+  967,
+  976,
+  979,
+  985,
+  994,
+  997,
+  1000,
+  1009,
+  1015,
+  1024,
+  1027,
+  1030,
+  1039,
+  1045,
+  1051,
+  1057,
+  1066,
+  1069,
+  1072,
+  1081,
+  1087,
+  1090,
+  1102,
+  1105,
+  1111,
+  1114,
+  1120,
+  1129,
+  1135,
+  1141,
+  1147,
+  1150,
+  1156,
+  1165,
+  1171,
+  1174,
+  1186,
+  1189,
+  1195,
+  1204,
+  1207,
+  1210,
+  1219,
+  1225,
+  1231,
+  1237,
+  1240,
+  1249,
+  1252,
+  1261,
+  1267,
+  1270,
+  1279,
+  1282,
+  1291,
+  1297,
+  1300,
+  1309,
+  1315,
+  1321,
+  1324,
+  1330,
+  1339,
+  1345,
+  1351,
+  1357,
+  1360,
+  1366,
+  1375,
+  1381,
+  1387,
+  1396,
+  1399,
+  1405,
+  1414,
+  1417,
+  1420,
+  1429,
+  1435,
+  1441,
+  1447,
+  1456,
+  1459,
+  1465,
+  1471,
+  1477,
+  1480,
+  1486,
+  1492,
+  1501,
+  1507,
+  1510,
+  1519,
+  1525,
+  1531,
+  1534,
+  1540,
+  1549,
+  1555,
+  1561,
+  1564,
+  1570,
+  1576,
+  1585,
+  1591,
+  1597,
+  1609,
+  1612,
+  1615,
+  1624,
+  1627,
+  1630,
+  1639,
+  1651,
+  1654,
+  1657,
+  1660,
+  1669,
+  1675,
+  1681,
+  1687,
+  1690,
+  1699,
+  1702,
+  1711,
+  1717,
+  1720,
+  1729,
+  1735,
+  1741,
+  1744,
+  1750,
+  1759,
+  1765,
+  1771,
+  1777,
+  1780,
+  1786,
+  1795,
+  1804,
+  1807,
+  1816,
+  1819,
+  1825,
+  1834,
+  1837,
+  1846,
+  1849,
+  1855,
+  1861,
+  1867,
+  1870,
+  1876,
+  1885,
+  1891,
+  1897,
+  1900,
+  1909,
+  1912,
+  1921,
+  1927,
+  1930,
+  1939,
+  1945,
+  1951,
+  1954,
+  1960,
+  1969,
+  1975,
+  1981,
+  1987,
+  1990,
+  2002,
+  2005,
+  2011,
+  2017,
+  2026,
+  2029,
+  2032,
+  2044,
+  2047,
+  2050,
+  2059,
+  2065,
+  2071,
+  2077,
+  2080,
+  2089,
+  2095,
+  2101,
+  2107,
+  2110,
+  2119,
+  2122,
+  2131,
+  2137,
+  2140,
+  2149,
+  2155,
+  2161,
+  2164,
+  2170,
+  2179,
+  2185,
+  2194,
+  2197,
+  2200,
+  2206,
+  2215,
+  2221,
+  2227,
+  2236,
+  2239,
+  2245,
+  2254,
+  2257,
+  2260,
+  2266,
+  2275,
+  2281,
+  2287,
+  2290,
+  2299,
+  2305,
+  2311,
+  2317,
+  2320,
+  2329,
+  2332,
+  2341,
+  2344,
+  2350,
+  2359,
+  2365,
+  2371,
+  2374,
+  2380,
+  2389,
+  2395,
+  2401,
+  2407,
+  2410,
+  2416,
+  2422,
+  2431,
+  2437,
+  2446,
+  2449,
+  2455,
+  2467,
+  2470,
+  2476,
+  2479,
+  2485,
+  2491,
+  2497,
+  2500,
+  2509,
+  2515,
+  2521,
+  2527,
+  2530,
+  2539,
+  2551,
+  2554,
+  2557,
+  2560,
+  2569,
+  2575,
+  2584,
+  2590,
+  2596,
+  2599,
+  2605,
+  2611,
+  2617,
+  2626,
+  2632,
+  2635,
+  2641,
+  2647,
+  2656,
+  2662,
+  2665,
+  2674,
+  2677,
+  2680,
+  2689,
+  2695,
+  2701,
+  2707,
+  2710,
+  2719,
+  2725,
+  2731,
+  2740,
+  2746,
+  2749,
+  2752,
+  2761,
+  2767,
+  2770,
+  2779,
+  2785,
+  2791,
+  2794,
+  2800,
+  2809,
+  2812,
+  2821,
+  2827,
+  2830,
+  2836,
+  2845,
+  2851,
+  2857,
+  2866,
+  2869,
+  2875,
+  2884,
+  2887,
+  2890,
+  2899,
+  2905,
+  2911,
+  2917,
+  2920,
+  2929,
+  2935,
+  2941,
+  2947,
+  2950,
+  2959,
+  2962,
+  2974,
+  2977,
+  2980,
+  2989,
+  2995,
+  3001,
+  3004,
+  3016,
+  3019,
+  3025,
+  3031,
+  3037,
+  3040,
+  3046,
+  3055,
+  3061,
+  3067,
+  3076,
+  3079,
+  3085,
+  3094,
+  3097,
+  3100,
+  3109,
+  3115,
+  3121,
+  3124,
+  3130
+ ]
+}
