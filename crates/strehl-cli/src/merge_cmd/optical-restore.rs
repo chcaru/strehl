@@ -129,6 +129,17 @@ const SIGMA_T: f64 = core::SIGMA_WIDEST;
 pub(super) const CUTOFF_ENV: &str = "STREHL_OPTICAL_RESTORE_CUTOFF";
 /// A joint green cutoff at or above this is the fit's ceiling: no roll-off.
 const JOINT_CEILING: f64 = 0.88;
+/// A joint fit whose relative residual exceeds this is not this stack's
+/// measurement: the reference spectra do not follow one aperture (fix round
+/// 2, evening of 2026-12-09). Every fit in the records, and every stack
+/// rendered that day but one, read 0.0003 to 0.028; the 1.6 s overexposed
+/// capture of that afternoon read 0.12 to 0.18 in every arm, its red cutoff
+/// fitted above its green in one, and its green cutoff 0.40 or 0.57
+/// depending on which planes fused (E1, the same scene on a quiet night:
+/// 0.428 at 0.016). Such a fit is neither used nor stored, and a stored one
+/// does not stand in: the green channel's own fit is used instead (it read
+/// 0.428 in every arm of that capture), unless it too ran to the ceiling.
+const JOINT_RESIDUAL_LIMIT: f64 = 0.05;
 /// Experiment hook: write the measured spectra here as JSON.
 pub(super) const DUMP_ENV: &str = "STREHL_OPTICAL_RESTORE_DUMP";
 /// `on` puts the gather's interpolation kernel into the system model
@@ -2734,7 +2745,7 @@ fn choose_cutoffs(
             event: format!("state=given cutoff={:.3}", given[1]),
         });
     }
-    if joint < JOINT_CEILING {
+    if joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT {
         let stored = store_fit(source, model, joint, joint_rms, tiles, store);
         return Ok(Choice {
             cutoffs: from_green(joint),
@@ -2745,11 +2756,37 @@ fn choose_cutoffs(
             event: format!("state=measured cutoff={joint:.3}"),
         });
     }
+    // One aperture does not fit the three channels, but green's own fit
+    // stands: the channel with the most signal, and the one that held on
+    // the overexposed capture where red fitted above it (0.428 in its every
+    // arm; E1 and M1, the same lens and framing, 0.404 and 0.408).
+    let green_own = per_channel[1];
+    if joint < JOINT_CEILING && green_own < JOINT_CEILING {
+        return Ok(Choice {
+            cutoffs: from_green(green_own),
+            source: format!(
+                "the green channel's own fit, with diffraction ratios for red and blue, because one \
+                 aperture does not fit the three reference channels (relative residual \
+                 {joint_rms:.4} over {JOINT_RESIDUAL_LIMIT}; joint green {joint:.3}; per channel \
+                 {:.3}/{:.3}/{:.3}); not stored",
+                per_channel[0], per_channel[1], per_channel[2]
+            ),
+            event: format!("state=measured cutoff={green_own:.3} fit=green"),
+        });
+    }
     let unmeasurable = format!(
         "the diffraction cutoff is not measurable on this stack (the one-aperture fit of the \
-         reference frames ran to its ceiling: green {joint:.3} cycles/px; per channel \
-         {:.3}/{:.3}/{:.3})",
-        per_channel[0], per_channel[1], per_channel[2]
+         reference frames {}: green {joint:.3} cycles/px; per channel {:.3}/{:.3}/{:.3})",
+        if joint < JOINT_CEILING {
+            format!(
+                "does not fit them, relative residual {joint_rms:.4} over {JOINT_RESIDUAL_LIMIT}"
+            )
+        } else {
+            "ran to its ceiling".to_string()
+        },
+        per_channel[0],
+        per_channel[1],
+        per_channel[2]
     );
     match stand_in(source, model, store) {
         Ok((fit, focus)) => Ok(Choice {
@@ -2832,7 +2869,11 @@ fn stand_in(
         eprintln!("optical restore : the stored cutoff fits are unreadable ({e:#}); using the built-in ones only");
         Vec::new()
     });
-    let all = cutoffs::candidates(stored);
+    // A fit stored before the residual limit, and over it, does not stand in.
+    let all: Vec<cutoffs::Fit> = cutoffs::candidates(stored)
+        .into_iter()
+        .filter(|f| f.residual <= JOINT_RESIDUAL_LIMIT)
+        .collect();
     cutoffs::nearest(&all, &gear, focus, &source.name)
         .map(|f| (f.clone(), focus))
         .ok_or_else(|| {
@@ -3428,6 +3469,77 @@ mod tests {
         );
         // Nothing was stored for a fit that failed.
         assert!(cutoffs::load(&path).unwrap().is_empty());
+    }
+
+    /// Fix round 2, evening: a joint fit that does not fit its reference
+    /// spectra (the 1.6 s overexposed capture's: green 0.568, red fitted
+    /// above green, relative residual 0.125) is neither used nor stored; the
+    /// green channel's own fit is used, not stored, and the log says why.
+    /// When green's own fit ran to the ceiling too, the stored fit for the
+    /// gear stands in. Control: the same joint fit at E1's residual (0.016)
+    /// is measured and stored.
+    #[test]
+    fn a_joint_fit_that_does_not_fit_is_not_used() {
+        let path = store("residual");
+        let fitted = |residual, green_own| Fitted {
+            green: 0.568,
+            residual,
+            per_channel: [0.548, green_own, 0.548],
+            tiles: 93,
+        };
+        let choice = choose_cutoffs(
+            fitted(0.1247, 0.428),
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+        )
+        .unwrap();
+        assert_eq!(choice.event, "state=measured cutoff=0.428 fit=green");
+        assert!(
+            (choice.cutoffs[1] - 0.428).abs() < 1e-12,
+            "{:?}",
+            choice.cutoffs
+        );
+        assert!(choice.cutoffs[0] < choice.cutoffs[1] && choice.cutoffs[1] < choice.cutoffs[2]);
+        assert!(
+            choice.source.contains("relative residual 0.1247 over 0.05"),
+            "{}",
+            choice.source
+        );
+        assert!(cutoffs::load(&path).unwrap().is_empty(), "nothing stored");
+        let choice = choose_cutoffs(
+            fitted(0.1247, 0.9),
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+        )
+        .unwrap();
+        assert!(
+            choice.source.starts_with("STORED fit of "),
+            "{}",
+            choice.source
+        );
+        assert!(
+            choice
+                .source
+                .contains("does not fit them, relative residual 0.1247 over 0.05"),
+            "{}",
+            choice.source
+        );
+        assert!(cutoffs::load(&path).unwrap().is_empty(), "nothing stored");
+        let choice = choose_cutoffs(
+            fitted(0.0161, 0.428),
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+        )
+        .unwrap();
+        assert_eq!(choice.event, "state=measured cutoff=0.568");
+        assert_eq!(cutoffs::load(&path).unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 
     /// A measured fit is used and stored; a later stack nearer to it in

@@ -3965,6 +3965,27 @@ REGISTRY: dict[str, Declared] = {
             "0.93 -> 0.79) and is an experiment arm."
         ),
     ),
+    "STREHL_HIGHLIGHT_HANDOVER": Declared(
+        kind="quality",
+        default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "highlight-fusion.rs handover_mode(): unset, empty or `window` -> Window; `site` -> "
+            "the per-photosite test as before; anything else refused (checked in pair()). "
+            "handover_samples() compares k*companion/base summed over a window where the base "
+            "is flat (max <= HANDOVER_FLAT 1.5 x min) and its mean lies in the band. "
+            "Author-MEASURED (experiments/fixes2-2026-12-09/handover.md): masters byte-identical "
+            "on E1, M1 and the 99-plane stack; the 1.6 s overexposed capture fuses 16 planes "
+            "(5 refused under `site`) with neutral highlights; unit test reads a 1/3-photosite "
+            "shifted, softer companion at 0.9996 (site 0.862) and a planted 5 % ratio at 1.0496."
+        ),
+        note=(
+            "Fix round 2, evening of 2026-12-09 (owner yes to a hand-over robust to "
+            "registration, experiments/fixes2-2026-12-09/longbase.md item 1). `site` is the "
+            "previous test, kept as an arm."
+        ),
+    ),
     "STREHL_TONE_PIN": Declared(
         kind="control",
         default="base (pinned judged at the base exposure's ceiling); `step` is an experiment arm",

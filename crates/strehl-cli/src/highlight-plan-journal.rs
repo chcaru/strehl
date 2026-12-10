@@ -36,8 +36,10 @@ use std::sync::Mutex;
 pub const ENV: &str = "STREHL_HIGHLIGHT_PLAN_JOURNAL";
 
 /// Raise with any change to what a journaled measurement computes or how a
-/// record is keyed or stored.
-pub const VERSION: u32 = 1;
+/// record is keyed or stored. 2: the exposure ratio fit's hand-over is taken
+/// over flat windows by default (`highlight_fusion::HANDOVER_ENV`, fix round
+/// 2, evening of 2026-12-09).
+pub const VERSION: u32 = 2;
 
 /// `STREHL_*` variables that cannot change a measurement the journal keeps:
 /// where things are written, traces and reports, and scheduling. Every other

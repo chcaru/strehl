@@ -211,6 +211,49 @@ const HALVES_LIMIT: f64 = 0.01;
 const HANDOVER_LIMIT: f64 = 0.03;
 const MIN_HANDOVER: usize = 400;
 
+/// `STREHL_HIGHLIGHT_HANDOVER` (fix round 2, evening of 2026-12-09; default
+/// `window`): how the hand-over sites compare the scaled companion with the
+/// base. `site`, as before: one photosite against the companion interpolated
+/// at its placement. `window`: the sums over a square of
+/// `2 HANDOVER_RADIUS + 1` photosites about the site, only where the base
+/// is flat there (its largest sample at most [`HANDOVER_FLAT`] times its
+/// smallest) and the window's mean lies in the hand-over band.
+///
+/// MEASURED on the rig (`experiments/fixes2-2026-12-09/longbase.md`): two
+/// identical 1.6 s exposures read 0.88 to 1.09 at the per-site hand-over and
+/// two identical 0.4 s ones 0.95 to 0.97, so the per-site test read frame
+/// movement and sharpness at bright edges as an exposure disagreement, and
+/// refused five of 16 planes of the 1.6 s overexposed capture. A flat window
+/// is moved or blurred by a fraction of a photosite without changing its
+/// sum much, while a wrong ratio or a compressed response changes it all.
+pub const HANDOVER_ENV: &str = "STREHL_HIGHLIGHT_HANDOVER";
+/// Photosites either side of a `window` hand-over site.
+const HANDOVER_RADIUS: isize = 3;
+/// A `window` site's base samples span at most this ratio, largest over
+/// smallest.
+const HANDOVER_FLAT: f32 = 1.5;
+/// `window` sites are taken every this many photosites (a window apart, near
+/// enough: the per-site test's 3 would read each sample about five times).
+const HANDOVER_STEP: usize = 6;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HandoverMode {
+    Site,
+    Window,
+}
+
+fn handover_mode() -> Result<HandoverMode> {
+    match std::env::var(HANDOVER_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(HandoverMode::Window),
+        Err(e) => Err(e).context(HANDOVER_ENV),
+        Ok(v) => match v.trim() {
+            "" | "window" => Ok(HandoverMode::Window),
+            "site" => Ok(HandoverMode::Site),
+            other => anyhow::bail!("{HANDOVER_ENV}={other:?} is not window or site"),
+        },
+    }
+}
+
 /// Whether [`HANDOVER_LIMIT`] gates a pair with `cells` ratio cells (0: the
 /// commanded ratio), `sites` hand-over sites and a companion `borrowed` from
 /// the next plane: enough sites, and a companion of its own plane or a ratio
@@ -412,6 +455,7 @@ fn pair(
     }
     // A typo in the scheduling switch is refused before anything is read.
     warm_mode()?;
+    handover_mode()?;
     let plan = crate::pixel_shift_cmd::highlight_plan(dir);
     let every = plan.every.unwrap_or(1).max(1);
     let plant = plant()?;
@@ -2292,7 +2336,8 @@ fn fit_pair(
             100.0 * HALVES_LIMIT
         ));
     }
-    let samples = handover_samples(base, companion, bright, maps, k, black, full);
+    let mode = handover_mode().unwrap_or(HandoverMode::Window);
+    let samples = handover_samples(base, companion, bright, maps, k, black, full, mode);
     let handover = (samples.len() >= 50).then(|| {
         let q = |p| f64::from(percentile(&samples, p));
         (q(0.5), 0.7413 * (q(0.75) - q(0.25)), samples.len())
@@ -2432,7 +2477,10 @@ fn ratio_cells(
 /// The hand-over: where the base is high but below the ramp, the scaled
 /// companion must read what the base reads. `k` x companion / base, green,
 /// over the sites where the base is at 0.50 to 0.75 of the pin and nothing
-/// within four photosites reaches the ramp.
+/// within four photosites reaches the ramp: per photosite under
+/// [`HandoverMode::Site`], over a flat window under
+/// [`HandoverMode::Window`] ([`HANDOVER_ENV`]).
+#[allow(clippy::too_many_arguments)]
 fn handover_samples(
     base: &Assembled<'_>,
     companion: &Assembled<'_>,
@@ -2441,36 +2489,89 @@ fn handover_samples(
     k: f64,
     black: f32,
     full: f32,
+    mode: HandoverMode,
 ) -> Vec<f32> {
     let lo = (black + RAMP_LO * full) as u16;
     let (w, h) = (bright.w, bright.h);
     let (b_lo, b_hi) = (0.50 * full, RAMP_LO * full);
-    let rows: Vec<Vec<f32>> = (8..h.saturating_sub(8))
-        .step_by(3)
+    let (r, step) = match mode {
+        HandoverMode::Site => (0isize, 3usize),
+        HandoverMode::Window => (HANDOVER_RADIUS, HANDOVER_STEP),
+    };
+    let edge = 8 + r as usize;
+    let rows: Vec<Vec<f32>> = (edge..h.saturating_sub(edge))
+        .step_by(step)
         .collect::<Vec<_>>()
         .into_par_iter()
         .map(|y| {
             let mut out = Vec::new();
             let yi = y as isize;
-            for x in (8..w.saturating_sub(8)).step_by(3) {
+            for x in (edge..w.saturating_sub(edge)).step_by(step) {
                 let xi = x as isize;
-                if bright.b[y * w + x] < (black + b_lo) as u16 {
+                // A window site's centre falls on one photosite colour at a
+                // step of six; a lone frame's brightness there is that
+                // colour's, so its 3 x 3 is read.
+                let top = if r == 0 {
+                    bright.b[y * w + x]
+                } else {
+                    bright.max(xi - 1, yi - 1, xi + 1, yi + 1, true)
+                };
+                if top < (black + b_lo) as u16 {
                     continue;
                 }
-                let g = base.sample(1, xi, yi);
-                if !(g >= b_lo && g < b_hi) {
-                    continue;
-                }
-                if bright.max(xi - 4, yi - 4, xi + 4, yi + 4, false) >= lo
-                    && bright.max(xi - 4, yi - 4, xi + 4, yi + 4, true) >= lo
+                let (x0, y0, x1, y1) = (xi - r - 4, yi - r - 4, xi + r + 4, yi + r + 4);
+                if bright.max(x0, y0, x1, y1, false) >= lo && bright.max(x0, y0, x1, y1, true) >= lo
                 {
                     continue;
                 }
-                let (u, v) = maps[1].apply(x as f64, y as f64);
-                if !companion.inside(u, v, 4.0) {
+                if mode == HandoverMode::Site {
+                    let g = base.sample(1, xi, yi);
+                    if !(g >= b_lo && g < b_hi) {
+                        continue;
+                    }
+                    let (u, v) = maps[1].apply(x as f64, y as f64);
+                    if !companion.inside(u, v, 4.0) {
+                        continue;
+                    }
+                    out.push((k * f64::from(companion.interpolate(1, u, v)) / f64::from(g)) as f32);
                     continue;
                 }
-                out.push((k * f64::from(companion.interpolate(1, u, v)) / f64::from(g)) as f32);
+                // The base's window first: flat, and its mean in the band.
+                let (mut sum, mut least, mut most) = (0.0f64, f32::INFINITY, f32::NEG_INFINITY);
+                for wy in yi - r..=yi + r {
+                    for wx in xi - r..=xi + r {
+                        let g = base.sample(1, wx, wy);
+                        sum += f64::from(g);
+                        least = least.min(g);
+                        most = most.max(g);
+                    }
+                }
+                let n = ((2 * r + 1) * (2 * r + 1)) as f64;
+                let mean = (sum / n) as f32;
+                if !(mean >= b_lo && mean < b_hi) || !(least > 0.0 && most <= HANDOVER_FLAT * least)
+                {
+                    continue;
+                }
+                let corners = [
+                    (xi - r, yi - r),
+                    (xi + r, yi - r),
+                    (xi - r, yi + r),
+                    (xi + r, yi + r),
+                ];
+                if !corners.iter().all(|&(cx, cy)| {
+                    let (u, v) = maps[1].apply(cx as f64, cy as f64);
+                    companion.inside(u, v, 4.0)
+                }) {
+                    continue;
+                }
+                let mut short = 0.0f64;
+                for wy in yi - r..=yi + r {
+                    for wx in xi - r..=xi + r {
+                        let (u, v) = maps[1].apply(wx as f64, wy as f64);
+                        short += f64::from(companion.interpolate(1, u, v));
+                    }
+                }
+                out.push((k * short / sum) as f32);
             }
             out
         })
@@ -4911,6 +5012,11 @@ mod tests {
     /// `shift` photosites, the injected model's noise, pinned at the raw
     /// container's maximum.
     fn rung_frame(e: f32, shift: [f32; 2], seed: u64) -> strehl_raw::Frame {
+        scene_frame(e, seed, &|x, y| truth(x - shift[0], y - shift[1]))
+    }
+
+    /// [`rung_frame`]'s mosaic of any `scene` (green units at exposure 1).
+    fn scene_frame(e: f32, seed: u64, scene: &dyn Fn(f32, f32) -> f32) -> strehl_raw::Frame {
         let (aw, ah) = (416usize, 400usize);
         let (ox, oy) = (8usize, 8usize);
         let (stride, bh) = (aw + 2 * ox, ah + 2 * oy);
@@ -4927,7 +5033,7 @@ mod tests {
             for bx in 0..stride {
                 let (ax, ay) = (bx as f32 - ox as f32, by as f32 - oy as f32);
                 let c = strehl_core::pixel_shift::cfa_colour(ax as isize, ay as isize);
-                let v = e * [0.8, 1.0, 0.6][c] * truth(ax - shift[0], ay - shift[1]);
+                let v = e * [0.8, 1.0, 0.6][c] * scene(ax, ay);
                 let sigma = n.variance(CfaPlane::G1, v).sqrt();
                 let g = (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos();
                 data[by * stride + bx] = (512.0 + v + sigma * g as f32)
@@ -4982,6 +5088,87 @@ mod tests {
             .map(|&(cx, cy, a)| glint(cx, cy, a))
             .sum::<f32>()
             + body
+    }
+
+    /// Fix round 2, evening (the rig's long-base test): a companion a third
+    /// of a photosite off and a little softer than its base must not read as
+    /// an exposure disagreement, and a wrong ratio or a compressed base must.
+    /// The scene: a flat plateau at 0.6 of the pin, and dense bright specks
+    /// (sigma 1 px, peaks at 0.73 of the pin) on a darker body. The per-site
+    /// hand-over reads the specks' softened cores as several percent low and
+    /// fails the gate; the windowed one takes only the plateau. Controls: both
+    /// read 1 on a matched pair; the windowed one reads a planted 5 % ratio
+    /// error and a 4 % compression of the base at the plateau.
+    #[test]
+    fn a_soft_or_shifted_companion_is_not_an_exposure_disagreement() {
+        let (black, full) = (512.0f32, f32::from(CONTAINER_MAX_DN) - 512.0);
+        // `blur` widens the specks (a softer frame), `dx` shifts the scene,
+        // `squeeze` scales the plateau (a compressed response).
+        let scene = |blur: f32, dx: f32, squeeze: f32| {
+            move |x: f32, y: f32| {
+                let x = x - dx;
+                let soft = |d: f32| 1.0 / (1.0 + (-d / 0.5).exp());
+                let plateau = soft(x - 40.0) * soft(200.0 - x) * soft(y - 40.0) * soft(160.0 - y);
+                let s2 = 1.0 + blur * blur;
+                let (fx, fy) = ((x / 5.0).round() * 5.0, (y / 5.0).round() * 5.0);
+                let r2 = (x - fx).powi(2) + (y - fy).powi(2);
+                let speck = 1700.0 / s2 * (-r2 / (2.0 * s2)).exp();
+                plateau * 2400.0 * squeeze + (1.0 - plateau) * (1200.0 + speck)
+            }
+        };
+        let identity = Similarity {
+            a: Cx::new(1.0, 0.0),
+            b: Cx::new(0.0, 0.0),
+        };
+        let maps = [0, 1, 2]
+            .map(|_| PointMap::new(identity, identity, (104.0, 100.0)).expect("invertible"));
+        let read = |base: &strehl_raw::Frame, comp: &strehl_raw::Frame, k: f64, mode| {
+            let v = handover_samples(
+                &Assembled::new(base, None),
+                &Assembled::new(comp, None),
+                &Bright::new_rows(base, None, None),
+                &maps,
+                k,
+                black,
+                full,
+                mode,
+            );
+            assert!(v.len() >= 50, "{mode:?}: {} sites", v.len());
+            (f64::from(percentile(&v, 0.5)), v.len())
+        };
+        let base = scene_frame(4.0, 1, &scene(0.0, 0.0, 1.0));
+        let matched = scene_frame(1.0, 2, &scene(0.0, 0.0, 1.0));
+        let soft = scene_frame(1.0, 3, &scene(1.0, 0.33, 1.0));
+        for mode in [HandoverMode::Site, HandoverMode::Window] {
+            let (m, sites) = read(&base, &matched, 4.0, mode);
+            assert!(
+                (m - 1.0).abs() < 0.01,
+                "matched, {mode:?}: {m} ({sites} sites)"
+            );
+        }
+        let (site, n_site) = read(&base, &soft, 4.0, HandoverMode::Site);
+        assert!(
+            site < 1.0 - HANDOVER_LIMIT,
+            "the bug: the per-site test fails a sound pair ({site}, {n_site} sites)"
+        );
+        let (window, n_window) = read(&base, &soft, 4.0, HandoverMode::Window);
+        assert!(
+            (window - 1.0).abs() < 0.01,
+            "windowed: {window} ({n_window} sites)"
+        );
+        assert!(
+            n_window >= MIN_HANDOVER,
+            "enough flat sites to gate: {n_window}"
+        );
+        // A wrong ratio and a compressed base are still read.
+        let (wrong, _) = read(&base, &soft, 4.0 * 1.05, HandoverMode::Window);
+        assert!((wrong - 1.05).abs() < 0.01, "a 5 % ratio error: {wrong}");
+        let squeezed = scene_frame(4.0, 1, &scene(0.0, 0.0, 0.96));
+        let (comp, _) = read(&squeezed, &soft, 4.0, HandoverMode::Window);
+        assert!(comp > 1.0 + HANDOVER_LIMIT, "a 4 % compressed base: {comp}");
+        eprintln!(
+            "hand-over: soft companion per site {site:.4} ({n_site} sites), windowed {window:.4} ({n_window}); planted ratio {wrong:.4}, compressed base {comp:.4}"
+        );
     }
 
     /// Survey N13: a shorter rung fused into the longest restores the sites
@@ -5872,8 +6059,29 @@ mod tests {
         clock("ratio cells", &mut || {
             let _ = ratio_cells(&base, &comp, &bright, &maps, &noise, black, full);
         });
-        clock("hand-over sites", &mut || {
-            let _ = handover_samples(&base, &comp, &bright, &maps, scale, black, full);
+        clock("hand-over sites (site)", &mut || {
+            let _ = handover_samples(
+                &base,
+                &comp,
+                &bright,
+                &maps,
+                scale,
+                black,
+                full,
+                HandoverMode::Site,
+            );
+        });
+        clock("hand-over sites (window)", &mut || {
+            let _ = handover_samples(
+                &base,
+                &comp,
+                &bright,
+                &maps,
+                scale,
+                black,
+                full,
+                HandoverMode::Window,
+            );
         });
         clock("window maxima", &mut || {
             let _ = Dilated::new(&bright, GUARD as usize, 0);
@@ -6033,8 +6241,29 @@ mod tests {
         clock("loader: rung ratio cells", &mut || {
             let _ = ratio_cells(&cview, &sview, &cb, &lmaps, &noise, black, full);
         });
-        clock("loader: rung hand-over", &mut || {
-            let _ = handover_samples(&cview, &sview, &cb, &lmaps, start, black, full);
+        clock("loader: rung hand-over (site)", &mut || {
+            let _ = handover_samples(
+                &cview,
+                &sview,
+                &cb,
+                &lmaps,
+                start,
+                black,
+                full,
+                HandoverMode::Site,
+            );
+        });
+        clock("loader: rung hand-over (window)", &mut || {
+            let _ = handover_samples(
+                &cview,
+                &sview,
+                &cb,
+                &lmaps,
+                start,
+                black,
+                full,
+                HandoverMode::Window,
+            );
         });
         clock("loader: rung bright (unused at 2 rungs)", &mut || {
             let _ = Bright::new_rows(&sm1, sgroup.as_ref(), None);
@@ -6169,8 +6398,29 @@ mod tests {
         clock("decoder: ratio cells", &mut || {
             let _ = ratio_cells(&base, &fview, &bb, &maps, &noise, black, full);
         });
-        clock("decoder: hand-over", &mut || {
-            let _ = handover_samples(&base, &fview, &bb, &maps, bstart, black, full);
+        clock("decoder: hand-over (site)", &mut || {
+            let _ = handover_samples(
+                &base,
+                &fview,
+                &bb,
+                &maps,
+                bstart,
+                black,
+                full,
+                HandoverMode::Site,
+            );
+        });
+        clock("decoder: hand-over (window)", &mut || {
+            let _ = handover_samples(
+                &base,
+                &fview,
+                &bb,
+                &maps,
+                bstart,
+                black,
+                full,
+                HandoverMode::Window,
+            );
         });
         clock("decoder: fit_pair (all of it)", &mut || {
             let _ = fit_pair(

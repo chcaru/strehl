@@ -107,6 +107,11 @@ with the desktop's settings, `--master`:
 - With no refused plane the change is byte-neutral (E1 master identical; the sRGB results differ only
   in the TIFF `Software` tag, pixels compared equal with tifffile, also for B off).
 - B's restored G transfer (0.11 -> 0.39) matches arm A's (0.4 s base, 0.12 -> 0.39).
+- **Caveat (later that evening, `handover.md`):** on this capture the restoration's one-aperture
+  cutoff fit did not fit its reference spectra in any arm (relative residual B 0.119, A 0.176; every
+  other fit on record 0.0003-0.028). The 0.400 green cutoff above was accepted only because the check
+  then ignored the residual; it happened to sit near green's own fit (0.428). Since `handover.md` a
+  fit over 0.05 is not used and green's own fit is.
 - Native 400 px crops, off against restored, same transform (`C:/strehl-scratch/sw/rig2-render/crops`,
   deleted after viewing): detail crop at (5272, 1048) sharper speckle texture and razor edge; the
   brightest ridge at (3544, 1048) shows no ringing, halo or colour fringe.
