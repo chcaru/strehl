@@ -201,3 +201,199 @@ STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.632 tiles=53 pl
 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b
 result 6d3514c8eca7e44498cd1419394e6b8e4750a0a71d08f01025df38e5f4f4d807
 exit 0
+
+==== dn-f8-c2
+capture: C:/strehl-scratch/frontier/caps/stack-1796900324430-8919 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/dn-f8-c2.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:07:11
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 11 / 31 frames in 52.4 s (4.77 s per frame, 31 execution threads)
+averaged        : 93.2% 69.5% 58.3% 13.8% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 85.5% of coefficients averaged, mean selection 0.110, measured noise 0.484 of the model; null measured -- dominance 4.36..5.93, coherence 2.16..2.70, wide 1.252..1.358
+ensemble band 1 : 22.1% of coefficients averaged, mean selection 0.705, measured noise 0.085 of the model; null measured -- dominance 3.46..4.41, coherence 2.24..2.86, wide 1.266..1.405
+ensemble band 2 : 6.5% of coefficients averaged, mean selection 0.917, measured noise 0.014 of the model; null measured -- dominance 3.64..4.65, coherence 2.30..2.95, wide 1.283..1.373
+ensemble band 3 : 3.0% of coefficients averaged, mean selection 0.957, measured noise 0.004 of the model; null measured -- dominance 3.68..4.71, coherence 2.31..2.92, wide 1.289..1.388
+ensemble band 4 : 2.0% of coefficients averaged, mean selection 0.975, measured noise 0.001 of the model; null measured -- dominance 3.74..4.67, coherence 2.33..2.96, wide 1.289..1.378
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 0.999, measured noise 0.001 of the model; null measured -- dominance 3.68..4.45, coherence 2.39..2.96, wide 1.323..1.413
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.51..4.25, coherence 2.15..2.67, wide 1.309..1.398
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 31 / 31 frames in 15.5 s (0.50 s per frame, 31 execution threads)
+averaged        : 90.6% 68.5% 57.2% 8.4% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 78.2% of coefficients averaged, mean selection 0.170, measured noise 0.435 of the model; null measured -- dominance 4.63..6.18, coherence 2.26..2.92, wide 1.263..1.363
+ensemble band 1 : 8.0% of coefficients averaged, mean selection 0.878, measured noise 0.059 of the model; null measured -- dominance 3.65..4.53, coherence 2.32..2.99, wide 1.296..1.434
+ensemble band 2 : 0.2% of coefficients averaged, mean selection 0.994, measured noise 0.013 of the model; null measured -- dominance 3.83..4.77, coherence 2.43..3.17, wide 1.291..1.401
+ensemble band 3 : 0.1% of coefficients averaged, mean selection 0.999, measured noise 0.004 of the model; null measured -- dominance 3.87..4.83, coherence 2.41..3.11, wide 1.299..1.421
+ensemble band 4 : 0.2% of coefficients averaged, mean selection 0.997, measured noise 0.001 of the model; null measured -- dominance 3.82..4.69, coherence 2.42..3.24, wide 1.289..1.415
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.90..4.59, coherence 2.29..2.84, wide 1.247..1.332
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.69..4.34, coherence 2.16..2.68, wide 1.232..1.316
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 1056 samples carried around the development; 0.0 s
+optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (1 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-1-usable-in%2Dfocus-tiles-(1-planned,-0-missing-a-reference-frame,-0-near-clipping)%3B-at-least-8-are-needed-to-measure-the-system
+-- sha256
+e265dd9ce13c627f4793d54a706af8e15cc318b1f43ac76125f7f2bb016701fe
+result bce30d90156a70eb5355d1554f78503b441bb9d266b4d814753ebfb6e60e6562
+exit 0
+
+==== dn-f71-c2
+capture: C:/strehl-scratch/frontier/caps/stack-1796901933796-8919 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/dn-f71-c2.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:09:18
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 11 / 31 frames in 8.5 s (0.77 s per frame, 31 execution threads)
+averaged        : 93.2% 70.2% 59.6% 12.2% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 85.8% of coefficients averaged, mean selection 0.108, measured noise 0.513 of the model; null measured -- dominance 4.35..5.98, coherence 2.16..2.71, wide 1.235..1.315
+ensemble band 1 : 23.7% of coefficients averaged, mean selection 0.690, measured noise 0.119 of the model; null measured -- dominance 3.46..4.42, coherence 2.23..2.86, wide 1.269..1.387
+ensemble band 2 : 5.4% of coefficients averaged, mean selection 0.929, measured noise 0.014 of the model; null measured -- dominance 3.64..4.64, coherence 2.31..2.96, wide 1.284..1.375
+ensemble band 3 : 2.3% of coefficients averaged, mean selection 0.965, measured noise 0.004 of the model; null measured -- dominance 3.68..4.73, coherence 2.31..2.91, wide 1.290..1.394
+ensemble band 4 : 1.8% of coefficients averaged, mean selection 0.977, measured noise 0.001 of the model; null measured -- dominance 3.75..4.66, coherence 2.33..2.97, wide 1.293..1.378
+ensemble band 5 : 0.1% of coefficients averaged, mean selection 0.998, measured noise 0.000 of the model; null measured -- dominance 3.67..4.44, coherence 2.38..2.95, wide 1.322..1.412
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.51..4.25, coherence 2.14..2.66, wide 1.308..1.397
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 31 / 31 frames in 12.4 s (0.40 s per frame, 31 execution threads)
+averaged        : 89.4% 69.1% 58.6% 8.2% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 80.9% of coefficients averaged, mean selection 0.148, measured noise 0.490 of the model; null measured -- dominance 4.66..6.12, coherence 2.25..2.89, wide 1.251..1.353
+ensemble band 1 : 7.6% of coefficients averaged, mean selection 0.876, measured noise 0.065 of the model; null measured -- dominance 3.66..4.55, coherence 2.32..2.98, wide 1.293..1.431
+ensemble band 2 : 0.1% of coefficients averaged, mean selection 0.996, measured noise 0.013 of the model; null measured -- dominance 3.82..4.75, coherence 2.42..3.17, wide 1.290..1.406
+ensemble band 3 : 0.1% of coefficients averaged, mean selection 0.999, measured noise 0.005 of the model; null measured -- dominance 3.86..4.82, coherence 2.40..3.10, wide 1.298..1.422
+ensemble band 4 : 0.2% of coefficients averaged, mean selection 0.997, measured noise 0.001 of the model; null measured -- dominance 3.83..4.70, coherence 2.41..3.22, wide 1.287..1.407
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.91..4.60, coherence 2.30..2.85, wide 1.248..1.333
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.68..4.33, coherence 2.17..2.69, wide 1.234..1.318
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 680 samples carried around the development; 0.0 s
+optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (1 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-1-usable-in%2Dfocus-tiles-(1-planned,-0-missing-a-reference-frame,-0-near-clipping)%3B-at-least-8-are-needed-to-measure-the-system
+-- sha256
+25fb52a38a5a5791e1a677258de299ac73732e8f41b35aeeaeab114e9c01aa2c
+result 9e4ff6e17ed8c5b8697ed1f4db380b44589c51b4e1becd47d1405ac4d905f0ec
+exit 0
+
+==== pf8-def
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/pf8-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:22:41
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 7 / 52 frames in 9.3 s (1.32 s per frame, 32 execution threads)
+averaged        : 91.9% 68.4% 54.5% 25.5% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 89.1% of coefficients averaged, mean selection 0.093, measured noise 0.311 of the model; null measured -- dominance 4.38..6.14, coherence 2.08..2.59, wide 1.228..1.320
+ensemble band 1 : 68.1% of coefficients averaged, mean selection 0.276, measured noise 0.436 of the model; null measured -- dominance 3.47..4.52, coherence 2.15..2.67, wide 1.265..1.355
+ensemble band 2 : 23.1% of coefficients averaged, mean selection 0.730, measured noise 0.016 of the model; null measured -- dominance 3.63..4.82, coherence 2.21..2.72, wide 1.279..1.377
+ensemble band 3 : 8.5% of coefficients averaged, mean selection 0.903, measured noise 0.003 of the model; null measured -- dominance 3.72..4.88, coherence 2.21..2.74, wide 1.292..1.398
+ensemble band 4 : 1.5% of coefficients averaged, mean selection 0.980, measured noise 0.001 of the model; null measured -- dominance 3.74..4.82, coherence 2.16..2.66, wide 1.278..1.370
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.96..4.87, coherence 2.18..2.71, wide 1.282..1.369
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.42..4.21, coherence 2.19..2.72, wide 1.316..1.406
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 52 / 52 frames in 31.4 s (0.60 s per frame, 32 execution threads)
+averaged        : 90.7% 65.7% 52.0% 21.4% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 86.3% of coefficients averaged, mean selection 0.125, measured noise 0.316 of the model; null measured -- dominance 4.98..6.46, coherence 2.27..2.99, wide 1.249..1.330
+ensemble band 1 : 24.1% of coefficients averaged, mean selection 0.707, measured noise 0.064 of the model; null measured -- dominance 3.77..4.58, coherence 2.32..3.02, wide 1.284..1.401
+ensemble band 2 : 10.6% of coefficients averaged, mean selection 0.881, measured noise 0.010 of the model; null measured -- dominance 3.96..4.86, coherence 2.45..3.24, wide 1.324..1.461
+ensemble band 3 : 1.5% of coefficients averaged, mean selection 0.972, measured noise 0.003 of the model; null measured -- dominance 4.00..4.90, coherence 2.45..3.29, wide 1.315..1.424
+ensemble band 4 : 0.0% of coefficients averaged, mean selection 0.999, measured noise 0.001 of the model; null measured -- dominance 3.96..4.81, coherence 2.41..3.21, wide 1.297..1.413
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 4.06..4.68, coherence 2.33..2.89, wide 1.287..1.375
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.91..4.51, coherence 2.33..2.90, wide 1.243..1.328
+reference tiles : 27 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.9 s; 11.7 slot-seconds, 5.0 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 6170 samples carried around the development; 0.0 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.016/0.017/0.015 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.414 cycles/px (fitted 0.424, cube-root 0.419, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.64 (0.68) 0.16->0.35 (0.42) 0.01->0.00 (0.21); kernel radius 31 delivers 1.001 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.019 anywhere)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+                  B: cutoff 0.534 cycles/px (fitted 0.544, cube-root 0.622, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.07; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.66 (0.68) 0.30->0.39 (0.42) 0.12->0.17 (0.21); kernel radius 8 delivers 0.998 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.232 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.414/0.464/0.534: one aperture fitted to all three reference channels (relative residual 0.0042; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796903300319-8919\optical-cutoffs.json); highlight guard covers 0.00% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 3.3 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=33 planned=40 hot=7 glints=carried
+-- sha256
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+result 5e30ce8875ff851047ca9bb56af5177913cd86b2f53b0d92d2a5df2ce9d73aeb
+exit 0
+
+==== pf8-off
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env: STREHL_OPTICAL_RESTORE=off cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:24:16
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 7 / 52 frames in 5.3 s (0.76 s per frame, 32 execution threads)
+averaged        : 91.9% 68.4% 54.5% 25.5% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 89.1% of coefficients averaged, mean selection 0.093, measured noise 0.311 of the model; null measured -- dominance 4.38..6.14, coherence 2.08..2.59, wide 1.228..1.320
+ensemble band 1 : 68.1% of coefficients averaged, mean selection 0.276, measured noise 0.436 of the model; null measured -- dominance 3.47..4.52, coherence 2.15..2.67, wide 1.265..1.355
+ensemble band 2 : 23.1% of coefficients averaged, mean selection 0.730, measured noise 0.016 of the model; null measured -- dominance 3.63..4.82, coherence 2.21..2.72, wide 1.279..1.377
+ensemble band 3 : 8.5% of coefficients averaged, mean selection 0.903, measured noise 0.003 of the model; null measured -- dominance 3.72..4.88, coherence 2.21..2.74, wide 1.292..1.398
+ensemble band 4 : 1.5% of coefficients averaged, mean selection 0.980, measured noise 0.001 of the model; null measured -- dominance 3.74..4.82, coherence 2.16..2.66, wide 1.278..1.370
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.96..4.87, coherence 2.18..2.71, wide 1.282..1.369
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.42..4.21, coherence 2.19..2.72, wide 1.316..1.406
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 52 / 52 frames in 25.6 s (0.49 s per frame, 32 execution threads)
+averaged        : 90.7% 65.7% 52.0% 21.4% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 86.3% of coefficients averaged, mean selection 0.125, measured noise 0.316 of the model; null measured -- dominance 4.98..6.46, coherence 2.27..2.99, wide 1.249..1.330
+ensemble band 1 : 24.1% of coefficients averaged, mean selection 0.707, measured noise 0.064 of the model; null measured -- dominance 3.77..4.58, coherence 2.32..3.02, wide 1.284..1.401
+ensemble band 2 : 10.6% of coefficients averaged, mean selection 0.881, measured noise 0.010 of the model; null measured -- dominance 3.96..4.86, coherence 2.45..3.24, wide 1.324..1.461
+ensemble band 3 : 1.5% of coefficients averaged, mean selection 0.972, measured noise 0.003 of the model; null measured -- dominance 4.00..4.90, coherence 2.45..3.29, wide 1.315..1.424
+ensemble band 4 : 0.0% of coefficients averaged, mean selection 0.999, measured noise 0.001 of the model; null measured -- dominance 3.96..4.81, coherence 2.41..3.21, wide 1.297..1.413
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 4.06..4.68, coherence 2.33..2.89, wide 1.287..1.375
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.91..4.51, coherence 2.33..2.90, wide 1.243..1.328
+-- sha256
+83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91
+result 5308ddcab03744521db0df39008051a2ec61b856115d96dcde23708bfdbf3eda
+exit 0
+
+==== pf71-def
+capture: C:/strehl-scratch/frontier/caps/stack-1796905075009-8919 env: STREHL_OPTICAL_RESTORE_DUMP=C:/strehl-scratch/frontier/optics/dumps/pf71-def.json cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:29:09
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 7 / 52 frames in 10.6 s (1.52 s per frame, 32 execution threads)
+averaged        : 90.3% 66.8% 54.5% 25.4% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 87.3% of coefficients averaged, mean selection 0.101, measured noise 0.461 of the model; null measured -- dominance 4.28..5.84, coherence 2.06..2.53, wide 1.224..1.293
+ensemble band 1 : 66.4% of coefficients averaged, mean selection 0.269, measured noise 0.694 of the model; null measured -- dominance 3.48..4.55, coherence 2.16..2.66, wide 1.258..1.340
+ensemble band 2 : 27.4% of coefficients averaged, mean selection 0.668, measured noise 0.859 of the model; null measured -- dominance 3.64..4.83, coherence 2.21..2.74, wide 1.278..1.376
+ensemble band 3 : 9.4% of coefficients averaged, mean selection 0.896, measured noise 0.004 of the model; null measured -- dominance 3.72..4.95, coherence 2.22..2.74, wide 1.293..1.393
+ensemble band 4 : 3.0% of coefficients averaged, mean selection 0.964, measured noise 0.002 of the model; null measured -- dominance 3.73..4.84, coherence 2.16..2.67, wide 1.279..1.369
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.94..4.85, coherence 2.17..2.69, wide 1.284..1.371
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.43..4.23, coherence 2.18..2.71, wide 1.319..1.408
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 52 / 52 frames in 37.4 s (0.72 s per frame, 32 execution threads)
+averaged        : 85.9% 65.1% 52.3% 21.6% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 82.8% of coefficients averaged, mean selection 0.141, measured noise 0.390 of the model; null measured -- dominance 4.90..6.24, coherence 2.27..2.96, wide 1.254..1.360
+ensemble band 1 : 24.9% of coefficients averaged, mean selection 0.657, measured noise 0.535 of the model; null measured -- dominance 3.79..4.60, coherence 2.33..3.06, wide 1.288..1.399
+ensemble band 2 : 8.7% of coefficients averaged, mean selection 0.896, measured noise 0.014 of the model; null measured -- dominance 3.97..4.87, coherence 2.45..3.25, wide 1.326..1.466
+ensemble band 3 : 3.5% of coefficients averaged, mean selection 0.945, measured noise 0.004 of the model; null measured -- dominance 4.01..4.89, coherence 2.43..3.27, wide 1.315..1.426
+ensemble band 4 : 0.2% of coefficients averaged, mean selection 0.997, measured noise 0.001 of the model; null measured -- dominance 3.98..4.85, coherence 2.42..3.22, wide 1.294..1.409
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 4.07..4.69, coherence 2.33..2.90, wide 1.282..1.369
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.90..4.49, coherence 2.33..2.89, wide 1.243..1.327
+reference tiles : 22 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.7 s; 11.2 slot-seconds, 6.6 of them decoding rows)
+glint layer     : split at 4 x the local body level (RESTORE=split): 5445 samples carried around the development; 0.0 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.014/0.015/0.012 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.460 cycles/px (fitted 0.480, cube-root 0.471, fit rms 0.0014); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.45->0.62 (0.68) 0.21->0.29 (0.42) 0.04->0.04 (0.21); kernel radius 32 delivers 1.002 of the designed gain in 0.25-0.40 cycles/px (worst 0.022 of the peak gain there, 0.022 anywhere)
+                  G: cutoff 0.516 cycles/px (fitted 0.504, cube-root 0.501, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.67 (0.68) 0.30->0.40 (0.42) 0.11->0.18 (0.21); kernel radius 15 delivers 0.996 of the designed gain in 0.25-0.40 cycles/px (worst 0.014 of the peak gain there, 0.065 anywhere)
+                  B: cutoff 0.594 cycles/px (fitted 0.532, cube-root 0.519, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 1.12/1.12/1.12; system -> restored (target) MTF at 0.2/0.3/0.4 0.61->0.64 (0.68) 0.37->0.37 (0.42) 0.18->0.18 (0.21); kernel radius 7 delivers 1.006 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.325 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.93 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  cutoffs R/G/B 0.460/0.516/0.594: one aperture fitted to all three reference channels (relative residual 0.0042; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\frontier\optics\render\cache\stack-1796905075009-8919\optical-cutoffs.json); highlight guard covers 0.00% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.9 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.516 tiles=39 planned=41 hot=2 glints=carried
+-- sha256
+86facf4c61a2a7b871cd0904c7bf02562614857ee768034926c87732b4c195be
+result 5dfeca64ab4857d0ef63071d84f2a8581a21beaac7184ba1137304ef84e1e1f2
+exit 0
+
+==== pf71-off
+capture: C:/strehl-scratch/frontier/caps/stack-1796905075009-8919 env: STREHL_OPTICAL_RESTORE=off cli: C:/strehl-scratch/frontier/bin/strehl.exe start: 2026-12-10 04:30:50
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 7 / 52 frames in 5.1 s (0.73 s per frame, 32 execution threads)
+averaged        : 90.3% 66.8% 54.5% 25.4% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 87.3% of coefficients averaged, mean selection 0.101, measured noise 0.461 of the model; null measured -- dominance 4.28..5.84, coherence 2.06..2.53, wide 1.224..1.293
+ensemble band 1 : 66.4% of coefficients averaged, mean selection 0.269, measured noise 0.694 of the model; null measured -- dominance 3.48..4.55, coherence 2.16..2.66, wide 1.258..1.340
+ensemble band 2 : 27.4% of coefficients averaged, mean selection 0.668, measured noise 0.859 of the model; null measured -- dominance 3.64..4.83, coherence 2.21..2.74, wide 1.278..1.376
+ensemble band 3 : 9.4% of coefficients averaged, mean selection 0.896, measured noise 0.004 of the model; null measured -- dominance 3.72..4.95, coherence 2.22..2.74, wide 1.293..1.393
+ensemble band 4 : 3.0% of coefficients averaged, mean selection 0.964, measured noise 0.002 of the model; null measured -- dominance 3.73..4.84, coherence 2.16..2.67, wide 1.279..1.369
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.94..4.85, coherence 2.17..2.69, wide 1.284..1.371
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.43..4.23, coherence 2.18..2.71, wide 1.319..1.408
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+folded          : 52 / 52 frames in 24.4 s (0.47 s per frame, 32 execution threads)
+averaged        : 85.9% 65.1% 52.3% 21.6% 0.0% 0.0% 0.0% 0.0%
+ensemble band 0 : 82.8% of coefficients averaged, mean selection 0.141, measured noise 0.390 of the model; null measured -- dominance 4.90..6.24, coherence 2.27..2.96, wide 1.254..1.360
+ensemble band 1 : 24.9% of coefficients averaged, mean selection 0.657, measured noise 0.535 of the model; null measured -- dominance 3.79..4.60, coherence 2.33..3.06, wide 1.288..1.399
+ensemble band 2 : 8.7% of coefficients averaged, mean selection 0.896, measured noise 0.014 of the model; null measured -- dominance 3.97..4.87, coherence 2.45..3.25, wide 1.326..1.466
+ensemble band 3 : 3.5% of coefficients averaged, mean selection 0.945, measured noise 0.004 of the model; null measured -- dominance 4.01..4.89, coherence 2.43..3.27, wide 1.315..1.426
+ensemble band 4 : 0.2% of coefficients averaged, mean selection 0.997, measured noise 0.001 of the model; null measured -- dominance 3.98..4.85, coherence 2.42..3.22, wide 1.294..1.409
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 4.07..4.69, coherence 2.33..2.90, wide 1.282..1.369
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.90..4.49, coherence 2.33..2.89, wide 1.243..1.327
+-- sha256
+2db361c233f09876a7249f0a9f9f288725200c24a4573ee06d4e698a37fa2b2c
+result 0235348868cda3afda73701956da9150290423a53d4fb9e223411e31f87d1731
+exit 0

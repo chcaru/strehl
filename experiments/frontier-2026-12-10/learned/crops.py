@@ -13,6 +13,7 @@ import argparse
 import pathlib
 
 import numpy as np
+import tifffile
 from PIL import Image
 
 import lib
@@ -38,7 +39,7 @@ def main():
     pics = {}
     for e in a.pics:
         k, v = e.split('=', 1)
-        pics[k] = np.load(v, mmap_mode='r') if v.endswith('.npy') else lib.load(v)
+        pics[k] = np.load(v, mmap_mode='r') if v.endswith('.npy') else tifffile.memmap(v, mode='r')
     names = list(pics)
     notes = []
     for spec in a.at:

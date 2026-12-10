@@ -50,7 +50,7 @@ if want_master:
     cam = master
 while True:
     while QUIET.exists() or RENDER_LOCK.exists():
-        time.sleep(0.05)
+        time.sleep(30)  # the root's rule of 04:21: poll the lock every 30-60 s, so one lane's batch cannot starve the rest
     try:
         fd = os.open(str(RENDER_LOCK), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:

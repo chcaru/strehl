@@ -67,16 +67,24 @@ def sample(sets, blocks_of, n, size, rng):
         y0, x0 = blocks_of[k][rng.integers(len(blocks_of[k]))]
         yy = y0 + rng.integers(0, lib.BLOCK - size + 1)
         xx = x0 + rng.integers(0, lib.BLOCK - size + 1)
+        H, W = d['a'].shape[1:]
+        ap = lib.MEAN_BOX // 2                     # apron so that the local mean is the picture's, not the crop's
+        yy = min(max(yy, ap), H - size - ap)
+        xx = min(max(xx, ap), W - size - ap)
+        big = (slice(None), slice(yy - ap, yy + size + ap), slice(xx - ap, xx + size + ap))
         sl = (slice(None), slice(yy, yy + size), slice(xx, xx + size))
+        cut = (slice(None), slice(ap, ap + size), slice(ap, ap + size))
         if rng.random() < 0.5:
-            x, y, st, rho = d['a'][sl], d['tb'][sl], d['sa'][sl], d['ra'][sl]
+            xb, y, stb, rho = d['a'][big], d['tb'][sl], d['sa'][big], d['ra'][sl]
         else:
-            x, y, st, rho = d['b'][sl], d['ta'][sl], d['sb'][sl], d['rb'][sl]
+            xb, y, stb, rho = d['b'][big], d['ta'][sl], d['sb'][big], d['rb'][sl]
+        ub = xb / stb
+        x, st = xb[cut], stb[cut]
         # the loss weight is s~ over the target half's noise sd with its level taken from the INPUT
         # (1 / rho, times the input-to-target noise ratio for "restore"): a function of the input and of
         # smooth block maps only, never of the target's pixels
         wt = (1.0 / rho).expand(3, -1, -1) if d['kr'] is None else d['kr'][sl] / rho
-        u, t, w = torch.cat([x / st, rho], 0), (y - x) / st, torch.cat([wt, d['g'][sl]], 0)
+        u, t, w = torch.cat([(ub - lib.box(ub, lib.MEAN_BOX))[cut], rho], 0), (y - x) / st, torch.cat([wt, d['g'][sl]], 0)
         q = rng.integers(8)
         if q & 1:
             u, t, w = u.flip(1), t.flip(1), w.flip(1)

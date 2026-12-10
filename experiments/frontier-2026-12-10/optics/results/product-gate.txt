@@ -1,0 +1,65 @@
+Optics lane, 3.6: the pixel-shift gate on the two product stacks, counted from the render logs (unique groups).
+
+product, f/8: refused 22 of 52; rebuilt from measured positions 22; not rebuilt 0; rebuilt groups green variance against an assembled plane median 1.09 max 1.87
+  not rebuilt (frame index): []
+  frame  0: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame  1: witness pairs misregistered by 0.215 photosite after residual compensation
+  frame  2: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame  4: witness pairs misregistered by 0.208 photosite after residual compensation
+  frame 20: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 21: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 22: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 23: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 24: witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+  frame 25: offsets unmeasurable (too little scene structure)
+  frame 27: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 28: offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 30: witness pairs misregistered by 0.262 photosite after residual compensation
+  frame 32: witness pairs misregistered by 0.226 photosite after residual compensation
+  frame 34: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 35: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 36: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 42: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 43: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 44: witness tiles disagree locally by 0.87 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+  frame 46: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 49: offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+
+product-f71, f/7.1: refused 36 of 52; rebuilt from measured positions 25; not rebuilt 11; rebuilt groups green variance against an assembled plane median 1.31 max 2.01
+  not rebuilt (frame index): [0, 2, 3, 5, 6, 11, 13, 14, 16, 19, 40]
+  frame  0: offsets [(0, 0), (1, 0), (0, 2)] do not cover the four CFA parities
+  frame  1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame  2: offsets unmeasurable (too little scene structure)
+  frame  3: offsets unmeasurable (too little scene structure)
+  frame  4: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame  5: witness tiles disagree locally by 1.26 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+  frame  6: offsets unmeasurable (too little scene structure)
+  frame  7: offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame  8: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 10: offsets unmeasurable (too little scene structure)
+  frame 11: offsets unmeasurable (too little scene structure)
+  frame 12: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 13: offsets unmeasurable (too little scene structure)
+  frame 14: offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities
+  frame 15: offsets unmeasurable (too little scene structure)
+  frame 16: offsets unmeasurable (too little scene structure)
+  frame 17: offsets [(0, -2), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 18: offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 19: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities
+  frame 22: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 23: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 24: offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 26: witness pairs misregistered by 0.273 photosite after residual compensation
+  frame 27: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 29: witness tiles disagree locally by 0.58 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+  frame 31: offsets unmeasurable (too little scene structure)
+  frame 33: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 34: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 37: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 38: offsets unmeasurable (too little scene structure)
+  frame 39: offsets unmeasurable (too little scene structure)
+  frame 40: offsets unmeasurable (too little scene structure)
+  frame 41: offsets unmeasurable (too little scene structure)
+  frame 43: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  frame 46: offsets unmeasurable (too little scene structure)
+  frame 48: witness pairs misregistered by 0.228 photosite after residual compensation

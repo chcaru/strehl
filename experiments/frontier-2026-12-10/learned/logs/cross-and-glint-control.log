@@ -1,0 +1,76 @@
+lock taken after 0 s
+applied cnn to 6.7 MP in 0.23 s (33.8 ms/MP, float32)
+wrote C:/strehl-scratch/frontier/learned/synth3/Z-cnn.npy
+python infer.py C:/strehl-scratch/frontier/learned/models/synth-cnn-v3.pt -> exit 0 in 4 s
+ground    1.1 % of test pixels, level 0.006551 | noise rms contrast B1/B2/B3 241.96 / 49.56 / 3.33 % | SNR 6.8 / 12.4 / 33.6 | linear oracle risk 0.864 / 0.929 / 0.977, per block 0.794 / 0.900 / 0.957
+   cnn          kept 0.998 / 1.003 / 0.978 | risk 1.091 / 1.317 / 1.052 | rho 2.146 / 2.272 / 0.764 | moved 0.002 / 0.018 / 0.165 | colour 0.9158 1.0919 0.9564 | TRUE risk 1.048 / 1.198 / 1.084
+dark     10.4 % of test pixels, level 0.1123 | noise rms contrast B1/B2/B3 147.15 / 21.35 / 2.01 % | SNR 3.42 / 14.2 / 467 | linear oracle risk 0.812 / 0.907 / 0.995, per block 0.777 / 0.885 / 0.976
+   cnn          kept 0.994 / 0.994 / 0.997 | risk 1.061 / 1.384 / 1.252 | rho 1.589 / 1.918 / 1.348 | moved 0.002 / 0.039 / 0.301 | colour 0.9254 1.0554 0.9615 | TRUE risk 1.039 / 1.262 / 1.254
+mid      10.3 % of test pixels, level 0.267 | noise rms contrast B1/B2/B3 81.26 / 13.89 / 1.13 % | SNR 3.35 / 16.7 / 1.04e+03 | linear oracle risk 0.781 / 0.916 / 0.998, per block 0.757 / 0.891 / 0.986
+   cnn          kept 0.995 / 0.982 / 0.994 | risk 1.043 / 1.331 / 2.275 | rho 1.493 / 1.197 / 2.987 | moved 0.003 / 0.064 / 0.879 | colour 0.9373 1.0470 0.9792 | TRUE risk 1.032 / 1.351 / 2.285
+bright   10.3 % of test pixels, level 0.5651 | noise rms contrast B1/B2/B3 78.69 / 9.17 / 0.84 % | SNR 2.85 / 24.8 / 898 | linear oracle risk 0.750 / 0.915 / 0.998, per block 0.640 / 0.831 / 0.988
+   cnn          kept 0.995 / 0.961 / 0.989 | risk 1.075 / 1.618 / 3.986 | rho 1.711 / 2.007 / 4.168 | moved 0.004 / 0.183 / 1.635 | colour 0.9164 1.0491 0.9927 | TRUE risk 1.046 / 1.486 / 3.439
+body     30.9 % of test pixels, level 0.3141 | noise rms contrast B1/B2/B3 107.28 / 15.65 / 1.42 % | SNR 3.3 / 16 / 639 | linear oracle risk 0.800 / 0.910 / 0.996, per block 0.764 / 0.887 / 0.982
+   cnn          kept 0.994 / 0.985 / 0.995 | risk 1.060 / 1.397 / 1.787 | rho 1.593 / 1.751 / 2.029 | moved 0.003 / 0.062 / 0.579 | colour 0.9235 1.0492 0.9852 | TRUE risk 1.039 / 1.304 / 1.785
+mismatch 66.5 % of test pixels, level 0.3533 | noise rms contrast B1/B2/B3 97.35 / 14.24 / 1.11 % | SNR 7.1 / 25.6 / 830 | linear oracle risk 0.870 / 0.947 / 0.997, per block 0.857 / 0.942 / 0.974
+   cnn          kept 0.999 / 0.996 / 0.996 | risk 1.048 / 1.265 / 1.525 | rho 1.229 / 1.245 / 1.628 | moved 0.001 / 0.026 / 0.296 | colour 0.9846 1.0100 0.9940 | TRUE risk 1.039 / 1.230 / 1.583
+python score2.py results-synth-glints.json -> exit 0 in 5 s
+ground    1.1 % of test pixels, level 0.006551 | noise rms contrast B1/B2/B3 732.70 / 199.35 / 8.81 % | SNR 0.296 / 0.3 / 4.39 | linear oracle risk 0.217 / 0.241 / 0.864, per block 0.210 / 0.228 / 0.742
+   cnn          kept 0.994 / 1.003 / 0.971 | risk 1.016 / 1.036 / 1.016 | rho 1.103 / 1.364 / 1.232 | moved 0.000 / 0.002 / 0.026 | colour 0.9158 1.0919 0.9564 | TRUE risk 1.015 / 1.026 / 1.018
+dark     10.4 % of test pixels, level 0.1123 | noise rms contrast B1/B2/B3 306.96 / 67.42 / 3.90 % | SNR 0.401 / 0.968 / 123 | linear oracle risk 0.243 / 0.327 / 0.968, per block 0.232 / 0.284 / 0.876
+   cnn          kept 0.986 / 0.989 / 0.997 | risk 1.020 / 1.052 / 1.073 | rho 1.323 / 1.400 / 1.161 | moved 0.001 / 0.004 / 0.085 | colour 0.9253 1.0554 0.9615 | TRUE risk 1.015 / 1.039 / 1.075
+mid      10.3 % of test pixels, level 0.267 | noise rms contrast B1/B2/B3 137.22 / 29.32 / 1.70 % | SNR 0.85 / 3.37 / 461 | linear oracle risk 0.305 / 0.504 / 0.988, per block 0.295 / 0.465 / 0.942
+   cnn          kept 0.992 / 0.979 / 0.994 | risk 1.017 / 1.082 / 1.583 | rho 1.298 / 1.255 / 1.965 | moved 0.001 / 0.015 / 0.399 | colour 0.9373 1.0471 0.9792 | TRUE risk 1.015 / 1.070 / 1.564
+bright   10.3 % of test pixels, level 0.5651 | noise rms contrast B1/B2/B3 111.40 / 19.34 / 1.04 % | SNR 1.17 / 5.2 / 581 | linear oracle risk 0.383 / 0.574 / 0.993, per block 0.350 / 0.528 / 0.958
+   cnn          kept 0.993 / 0.957 / 0.988 | risk 1.040 / 1.153 / 2.895 | rho 1.432 / 1.527 / 3.192 | moved 0.002 / 0.042 / 1.061 | colour 0.9163 1.0492 0.9927 | TRUE risk 1.030 / 1.122 / 2.414
+body     30.9 % of test pixels, level 0.3141 | noise rms contrast B1/B2/B3 204.84 / 43.97 / 2.53 % | SNR 0.543 / 1.59 / 200 | linear oracle risk 0.267 / 0.384 / 0.976, per block 0.255 / 0.331 / 0.895
+   cnn          kept 0.989 / 0.979 / 0.994 | risk 1.021 / 1.063 / 1.252 | rho 1.326 / 1.404 / 1.400 | moved 0.001 / 0.008 / 0.187 | colour 0.9235 1.0493 0.9852 | TRUE risk 1.017 / 1.048 / 1.249
+mismatch 66.5 % of test pixels, level 0.3533 | noise rms contrast B1/B2/B3 311.16 / 72.52 / 2.63 % | SNR 0.244 / 0.506 / 148 | linear oracle risk 0.216 / 0.287 / 0.977, per block 0.208 / 0.257 / 0.841
+   cnn          kept 0.996 / 0.987 / 0.995 | risk 1.008 / 1.017 / 1.112 | rho 1.123 / 1.231 / 1.377 | moved 0.000 / 0.001 / 0.070 | colour 0.9792 1.0134 0.9923 | TRUE risk 1.007 / 1.014 / 1.090
+python score2.py results-synth-glints-no-neutralise.json -> exit 0 in 5 s
+applied cnn to 60.2 MP in 1.32 s (21.9 ms/MP, float32)
+wrote C:/strehl-scratch/frontier/learned/work/scarab-by-bfly-odd.npy
+python infer.py C:/strehl-scratch/frontier/learned/models/bfly-den-cnn-v3.pt -> exit 0 in 11 s
+ground   13.6 % of test pixels, level 0.0005872 | noise rms contrast B1/B2/B3 1.41 / 1.82 / 2.37 % | SNR 3.32e+04 / 6.66e+03 / 814 | linear oracle risk 1.000 / 1.000 / 1.000, per block 0.999 / 0.998 / 0.987
+   own          kept 1.000 / 1.000 / 0.998 | risk 0.697 / 0.372 / 0.159 | rho -7.538 / -0.700 / -0.220 | moved 0.141 / 0.322 / 0.456 | colour 1.0013 1.0001 1.0002
+   from-butterfly kept 1.000 / 1.000 / 0.997 | risk 0.874 / 0.506 / 0.302 | rho -7.361 / -0.567 / -0.082 | moved 0.109 / 0.273 / 0.486 | colour 1.0349 1.0036 0.9979
+dark      3.7 % of test pixels, level 0.004051 | noise rms contrast B1/B2/B3 1.80 / 2.40 / 2.76 % | SNR 1.54e+04 / 2.91e+03 / 438 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.998 / 0.989
+   own          kept 1.000 / 1.000 / 0.997 | risk 0.915 / 0.776 / 0.584 | rho -6.613 / -0.271 / 0.367 | moved 0.036 / 0.112 / 0.213 | colour 1.0001 1.0001 0.9999
+   from-butterfly kept 1.000 / 0.999 / 0.995 | risk 0.962 / 0.863 / 0.702 | rho -6.566 / -0.184 / 0.480 | moved 0.026 / 0.074 / 0.225 | colour 1.0000 1.0006 0.9993
+mid       3.7 % of test pixels, level 0.01162 | noise rms contrast B1/B2/B3 1.15 / 1.55 / 1.73 % | SNR 1.62e+04 / 2.58e+03 / 280 | linear oracle risk 1.000 / 1.000 / 0.999, per block 0.999 / 0.997 / 0.991
+   own          kept 1.000 / 1.000 / 0.997 | risk 0.969 / 0.905 / 0.784 | rho 2.466 / 1.633 / 0.694 | moved 0.014 / 0.051 / 0.137 | colour 1.0002 1.0002 1.0001
+   from-butterfly kept 1.000 / 1.000 / 0.996 | risk 0.979 / 0.946 / 0.858 | rho 2.475 / 1.675 / 0.769 | moved 0.010 / 0.037 / 0.153 | colour 0.9999 1.0002 1.0000
+bright    3.7 % of test pixels, level 0.05391 | noise rms contrast B1/B2/B3 0.59 / 0.72 / 0.80 % | SNR 1.92e+04 / 3.96e+03 / 490 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 1.000 / 0.998
+   own          kept 1.000 / 1.000 / 0.998 | risk 0.994 / 0.968 / 0.889 | rho -2.785 / 0.394 / 0.829 | moved 0.009 / 0.031 / 0.117 | colour 1.0004 1.0002 0.9999
+   from-butterfly kept 1.000 / 1.000 / 0.996 | risk 1.018 / 1.037 / 1.084 | rho -2.761 / 0.463 / 1.024 | moved 0.026 / 0.067 / 0.247 | colour 1.0005 0.9998 1.0003
+body     11.1 % of test pixels, level 0.02322 | noise rms contrast B1/B2/B3 1.28 / 1.70 / 1.93 % | SNR 1.59e+04 / 2.88e+03 / 399 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.998 / 0.990
+   own          kept 1.000 / 1.000 / 0.997 | risk 0.935 / 0.823 / 0.655 | rho -3.901 / 0.294 / 0.481 | moved 0.028 / 0.090 / 0.188 | colour 1.0003 1.0002 1.0000
+   from-butterfly kept 1.000 / 0.999 / 0.995 | risk 0.971 / 0.897 / 0.765 | rho -3.866 / 0.367 / 0.588 | moved 0.022 / 0.064 / 0.207 | colour 1.0003 0.9999 1.0000
+mismatch 24.6 % of test pixels, level 0.07068 | noise rms contrast B1/B2/B3 0.79 / 0.95 / 1.01 % | SNR 3.02e+04 / 9.11e+03 / 1.76e+03 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.999 / 0.994
+   own          kept 1.000 / 1.000 / 1.000 | risk 0.954 / 0.884 / 0.749 | rho 0.349 / 1.047 / 0.846 | moved 0.011 / 0.038 / 0.086 | colour 1.0000 1.0000 1.0000
+   from-butterfly kept 1.000 / 1.000 / 0.999 | risk 0.978 / 0.924 / 0.795 | rho 0.372 / 1.087 / 0.892 | moved 0.009 / 0.030 / 0.107 | colour 1.0000 1.0000 1.0002
+python score2.py results-scarab-cross.json -> exit 0 in 9 s
+applied cnn to 60.2 MP in 1.29 s (21.5 ms/MP, float32)
+wrote C:/strehl-scratch/frontier/learned/work/bfly-by-scarab-odd.npy
+python infer.py C:/strehl-scratch/frontier/learned/models/scarab-den-cnn-v3.pt -> exit 0 in 11 s
+ground    2.1 % of test pixels, level 0.001249 | noise rms contrast B1/B2/B3 0.92 / 1.15 / 1.24 % | SNR 3.59e+04 / 4.67e+03 / 404 | linear oracle risk 1.000 / 1.000 / 0.998, per block 1.000 / 0.998 / 0.974
+   own          kept 1.000 / 1.000 / 0.999 | risk 0.937 / 0.822 / 0.515 | rho 0.464 / 2.883 / 0.633 | moved 0.029 / 0.085 / 0.218 | colour 1.0002 1.0023 1.0048
+   from-scarab  kept 1.000 / 1.000 / 0.999 | risk 0.936 / 0.840 / 0.631 | rho 0.462 / 2.900 / 0.749 | moved 0.023 / 0.068 / 0.146 | colour 1.0002 0.9999 1.0001
+dark     14.3 % of test pixels, level 0.01267 | noise rms contrast B1/B2/B3 0.94 / 1.54 / 1.82 % | SNR 4.5e+04 / 5.43e+03 / 538 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.999 / 0.983
+   own          kept 1.000 / 1.000 / 0.999 | risk 0.978 / 0.924 / 0.730 | rho -0.673 / 0.167 / 0.545 | moved 0.012 / 0.042 / 0.135 | colour 0.9999 1.0001 0.9999
+   from-scarab  kept 1.000 / 1.000 / 0.999 | risk 0.991 / 0.954 / 0.791 | rho -0.660 / 0.197 / 0.606 | moved 0.019 / 0.052 / 0.096 | colour 1.0001 1.0002 1.0001
+mid      14.3 % of test pixels, level 0.02626 | noise rms contrast B1/B2/B3 0.70 / 1.19 / 1.45 % | SNR 2.25e+04 / 2.29e+03 / 198 | linear oracle risk 1.000 / 1.000 / 0.998, per block 1.000 / 0.998 / 0.973
+   own          kept 1.000 / 1.000 / 0.996 | risk 0.992 / 0.955 / 0.794 | rho -1.776 / -0.260 / 0.501 | moved 0.008 / 0.029 / 0.106 | colour 1.0000 1.0000 1.0000
+   from-scarab  kept 1.000 / 0.999 / 0.997 | risk 0.999 / 0.988 / 0.873 | rho -1.770 / -0.227 / 0.580 | moved 0.010 / 0.028 / 0.059 | colour 1.0001 1.0002 1.0000
+bright   14.3 % of test pixels, level 0.1194 | noise rms contrast B1/B2/B3 0.36 / 0.64 / 0.77 % | SNR 1.5e+04 / 1.41e+03 / 128 | linear oracle risk 1.000 / 1.000 / 0.996, per block 1.000 / 0.998 / 0.977
+   own          kept 1.000 / 1.000 / 0.994 | risk 0.996 / 0.973 / 0.898 | rho -2.702 / -1.432 / 0.275 | moved 0.005 / 0.017 / 0.077 | colour 1.0001 1.0000 1.0000
+   from-scarab  kept 1.000 / 0.999 / 0.994 | risk 0.999 / 1.007 / 0.954 | rho -2.699 / -1.400 / 0.332 | moved 0.006 / 0.015 / 0.044 | colour 1.0000 1.0001 1.0000
+body     42.9 % of test pixels, level 0.05277 | noise rms contrast B1/B2/B3 0.71 / 1.18 / 1.41 % | SNR 3.5e+04 / 3.97e+03 / 379 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.999 / 0.980
+   own          kept 1.000 / 1.000 / 0.998 | risk 0.984 / 0.939 / 0.769 | rho -1.212 / -0.133 / 0.503 | moved 0.010 / 0.035 / 0.119 | colour 1.0000 1.0000 1.0000
+   from-scarab  kept 1.000 / 1.000 / 0.998 | risk 0.994 / 0.971 / 0.836 | rho -1.201 / -0.102 / 0.570 | moved 0.015 / 0.040 / 0.078 | colour 1.0001 1.0001 1.0000
+mismatch 51.1 % of test pixels, level 0.1574 | noise rms contrast B1/B2/B3 0.38 / 0.58 / 0.67 % | SNR 9.62e+04 / 1.85e+04 / 1.99e+03 | linear oracle risk 1.000 / 1.000 / 0.999, per block 1.000 / 0.999 / 0.991
+   own          kept 1.000 / 1.000 / 1.000 | risk 0.997 / 0.953 / 0.818 | rho -9.848 / -3.545 / 0.006 | moved 0.005 / 0.018 / 0.062 | colour 1.0000 1.0000 1.0000
+   from-scarab  kept 1.000 / 1.000 / 1.000 | risk 1.000 / 0.991 / 0.906 | rho -9.845 / -3.507 / 0.095 | moved 0.005 / 0.014 / 0.033 | colour 1.0000 1.0000 1.0000
+python score2.py results-bfly-cross.json -> exit 0 in 9 s
+lock released
+exit 0

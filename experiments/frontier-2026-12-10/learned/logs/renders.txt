@@ -1,0 +1,19 @@
+bfly-def | wall 117.6 s exit 0 | master sha256 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b | env: 
+bfly-def-even | wall 328.2 s exit 0 | master sha256 45db1a278bddd3b26828a7e64583ebc9f79cef5d89ece141172d5575b7d4e79d | env: STREHL_FRAME_PARITY=even
+bfly-def-odd | wall 272.3 s exit 0 | master sha256 5c518f07b13104eac7ec12e844c9f5cc25a34a31128382e703cd267910e8824d | env: STREHL_FRAME_PARITY=odd
+bfly-fold | wall 164.0 s exit 0 | master sha256 eafc98aafa53e4a0e04abbda1547def4e1b87801bd1bf7ceb2fb2736d6185343 | env: STREHL_OPTICAL_RESTORE=off
+bfly-fold-even | wall 57.4 s exit 0 | master sha256 d737a42f71744b242e3318dc5083d10c127f9b8849c49beab04b8b911b6e1fd0 | env: STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off
+bfly-fold-odd | wall 88.0 s exit 0 | master sha256 29f321b830f97722e1b326e8b8ac4cf264afc7646c40ca03c07c7c8aa9442e3b | env: STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off
+dense2-def | wall 24.0 s exit 0 | master sha256 e265dd9ce13c627f4793d54a706af8e15cc318b1f43ac76125f7f2bb016701fe | env: 
+dense2-fold-even | wall 23.3 s exit 0 | master sha256 b75ab51893c8da74c2b342e49e56cea0e6525d51125dcf915d90517579804bbc | env: STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off
+dense2-fold-odd | wall 23.1 s exit 0 | master sha256 517578574633f11383850ffa378fd756cb66264bfc7491093365ff0abff40440 | env: STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off
+dense2-p14 | wall 8.6 s exit 0 | master sha256 d968493f8f0d4447ce7a799a3bee725a86d09d1ac7ef88d3624bacf34796260a | env: STREHL_FRAME_PARITY=14-14 STREHL_OPTICAL_RESTORE=off STREHL_REUSE_CA_FROM=C:\strehl-scratch\frontier\learned\out\dense2-def\log.txt
+dense2-p15 | wall 7.2 s exit 0 | master sha256 17c34f9e885267ab7a4e3e8c397015351c3bff90424c78c0eb4b1c40003f4011 | env: STREHL_FRAME_PARITY=15-15 STREHL_OPTICAL_RESTORE=off STREHL_REUSE_CA_FROM=C:\strehl-scratch\frontier\learned\out\dense2-def\log.txt
+dense2-p16 | wall 8.0 s exit 0 | master sha256 b7ab027281eaccb14ce0122c5991c154e94f2b37b055c78168637265c12e4f82 | env: STREHL_FRAME_PARITY=16-16 STREHL_OPTICAL_RESTORE=off STREHL_REUSE_CA_FROM=C:\strehl-scratch\frontier\learned\out\dense2-def\log.txt
+dense2-p17 | wall 6.1 s exit 0 | master sha256 be1cc117835d81068aa450af4e7afb1c52c3ec4a1ff019208154f89fcb4adee0 | env: STREHL_FRAME_PARITY=17-17 STREHL_OPTICAL_RESTORE=off STREHL_REUSE_CA_FROM=C:\strehl-scratch\frontier\learned\out\dense2-def\log.txt
+scarab-def | wall 99.4 s exit 0 | master sha256 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 | env: 
+scarab-def-even | wall 455.5 s exit 0 | master sha256 8aab91b19d0c4eac43a8e4c562ff56ec6ff1bb7551d2e76bafce058aa83e06ed | env: STREHL_FRAME_PARITY=even
+scarab-def-odd | wall 468.6 s exit 0 | master sha256 9e008ace16bdb92a06b7180f7faf59f238f7b6c9ed1f3d4d5429f74676d9e24a | env: STREHL_FRAME_PARITY=odd
+scarab-fold | wall 396.8 s exit 0 | master sha256 56b094fc58020401cf93ef296e5a8b3c090524788bee4207ec086f02519c31be | env: STREHL_OPTICAL_RESTORE=off
+scarab-fold-even | wall 70.9 s exit 0 | master sha256 784ca0593eb9bda4764a72c5ea7e01a5205c4b1545318eacfe06624c07ee722a | env: STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off
+scarab-fold-odd | wall 122.3 s exit 0 | master sha256 06a30a8bbc4ebe440a7f16b86e5a48db002d290c724f936048a028dc4ceb6167 | env: STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off

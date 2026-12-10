@@ -13,7 +13,15 @@ it counts photons and the blur inside each exposure, and does not depend on the 
 The comparison is `I` per capture second between two stacks over the same depth.
 
 Controls (run on the first tag alone): odd planes against even planes must read 1.00; every second plane
-against all planes must read 0.50.
+against all planes must read 0.50. Both pass for any estimator that adds over planes, so they do not test
+the noise term. The quarter-shutter stack does (the same light in four times the planes must not read
+above 1), and `auto - cross` FAILED it: 1.07 / 1.38 / 1.35. Cause, seen plane by plane: `auto - cross`
+holds signal the two lattices do not share (in B2 it rises 19-fold at the in-focus planes of a tile, in B3
+8-fold, where the sensor noise cannot change), and 40 to 50 % of this stack's planes carry signal, so the
+tile's median over planes is not a noise figure. The comparison that counts therefore takes the noise from
+the sensor model, and checks the model against `auto - cross` on each tile's defocused planes only
+(signal under a tenth of its peak): quarter over full shutter reads 4.15 / 3.87 / 3.85 against the model's
+4.24. B3's signal term is weak for the same reason (most of it lands in `auto - cross`); read B1 and B2.
 
     python planphotons.py reduce <tag> [<tag> ...]
     python planphotons.py compare <out.json> <tag A> <tag B> [kA kB]   B over A, per capture second;
@@ -156,6 +164,49 @@ def compare(out, ta, tb, ka=1, kb=1):
                     ('control: every second plane of A over all of A (expect 0.50)', c2),
                     ('B over A, summed signal-to-noise power', r),
                     ('B over A per capture second', res['b_over_a_per_second'])):
+        print(name)
+        for k, b in enumerate(BANDS):
+            print('   %s  %.3f  [%.3f, %.3f]' % (b, *v[k]))
+    # The same with the noise taken from the sensor model instead of auto - cross. Why: auto - cross of one
+    # member's two green lattices also holds what the two lattices do not share of the scene (they sample
+    # different places), a term proportional to the signal that does not fall with exposure. It puts a floor
+    # under N on a well-exposed stack and biases the comparison toward the darker stack (the quarter-shutter
+    # control reads 1.07 / 1.38 where at most 1 is possible). Model: contrast noise power of a tile is
+    # proportional to (e + r^2) / e^2 with e = level / gain electrons (gain 0.400 DN/e-, r 3.3 e- at ISO 100).
+    GAIN, READ = 0.400, 3.3
+
+    def model_n(L):
+        e = np.maximum(np.nanmedian(L, 0), 1.0) / GAIN
+        return (e + READ ** 2) / e ** 2
+
+    na, nb = model_n(La), model_n(Lb)
+    sa, sb = np.nansum(Sa, 0), np.nansum(Sb, 0)
+    sig, _ = pooled(sa, sb, sel)
+    meas_n = [float(np.nanmedian((np.nanmedian(Nb, 0) / np.nanmedian(Na, 0))[..., k][sel])) for k in range(3)]
+    mod_n = float(np.nanmedian((nb / na)[sel]))
+    im, _ = pooled(sa / na[..., None], sb / nb[..., None], sel)
+    res['signal_power_summed_b_over_a'] = sig
+    res['noise_per_plane_b_over_a_measured'] = meas_n
+    res['noise_per_plane_b_over_a_model'] = mod_n
+    res['b_over_a_model_noise'] = im
+    res['b_over_a_model_noise_per_second'] = [(v[0] * ta_s / tb_s, v[1] * ta_s / tb_s, v[2] * ta_s / tb_s) for v in im]
+    print('signal contrast power summed over planes, B over A (planes ratio %.2f)' % (len(pb) / len(pa)))
+    for k, b in enumerate(BANDS):
+        print('   %s  %.3f  [%.3f, %.3f]' % (b, *sig[k]))
+    print('noise per plane, B over A: measured (auto - cross) %s; model %.2f' % (' / '.join('%.2f' % v for v in meas_n), mod_n))
+
+    def far(S, N, k):
+        v = []
+        for y, x in zip(*np.nonzero(sel)):
+            m = S[:, y, x, k] < 0.1 * np.nanmax(S[:, y, x, k])
+            v.append(np.nanmedian(N[:, y, x, k][m]) if m.sum() >= 4 else np.nan)
+        return np.array(v)
+
+    far_n = [float(np.nanmedian(far(Sb, Nb, k) / far(Sa, Na, k))) for k in range(3)]
+    res['noise_defocused_planes_b_over_a'] = far_n
+    print('check of the model: auto - cross on defocused planes only, B over A: %s (model %.2f)' % (
+        ' / '.join('%.2f' % v for v in far_n), mod_n))
+    for name, v in (('B over A with the model noise', im), ('B over A with the model noise, per capture second', res['b_over_a_model_noise_per_second'])):
         print(name)
         for k, b in enumerate(BANDS):
             print('   %s  %.3f  [%.3f, %.3f]' % (b, *v[k]))

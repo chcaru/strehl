@@ -1,0 +1,13 @@
+Optics lane, control of 3.3: dense-f8-quarter (f/8, 0.25 s) against dense-f8 (f/8, 1 s), per-tile fitted
+B2 (0.15-0.30) and B1 (0.06-0.15) peak power, quarter over full, by fifths of the f/8 tile level.
+dense_analyse.load + r1_transfer.tile_fits on both arms; 460 tiles valid in both. 2026-12-10 04:18.
+
+tiles 460 level ratio f8q/f8 median 0.2441 (nominal 0.25)
+f/8 level   258 DN (n  92): B2 peak ratio median 1.121  B1 1.084   a pedestal of 4 DN would give 1.094, of 2 DN 1.047
+f/8 level   447 DN (n  92): B2 peak ratio median 1.030  B1 1.018   a pedestal of 4 DN would give 1.054, of 2 DN 1.027
+f/8 level   553 DN (n  92): B2 peak ratio median 1.031  B1 1.023   a pedestal of 4 DN would give 1.044, of 2 DN 1.022
+f/8 level   715 DN (n  92): B2 peak ratio median 1.024  B1 1.026   a pedestal of 4 DN would give 1.034, of 2 DN 1.017
+f/8 level   850 DN (n  92): B2 peak ratio median 1.054  B1 1.021   a pedestal of 4 DN would give 1.028, of 2 DN 1.014
+
+"pedestal of d DN" = the ratio a level that is d DN too low in both arms would give:
+(1 + d / (L / 4))^2 / (1 + d / L)^2.

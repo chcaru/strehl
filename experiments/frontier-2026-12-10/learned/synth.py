@@ -2,6 +2,7 @@
 
   python synth.py make <master.tiff>      writes <scratch>/synth/{C,X,Y}.npy
   python synth.py make2 <master.tiff>     the same with the noise sd / sqrt 2, in <scratch>/synth2
+  python synth.py make3                   the first pair plus planted glints that differ between the halves
 
 Clean C: the given master reduced 3x by a box mean (its own noise falls to about a third, and the planted
 noise is set well above it). X = C + n1, Y = C + n2: independent, signal dependent (made in "camera"
@@ -51,6 +52,37 @@ def make(path, scale=1.0, tag='', seed=11):
     print('wrote', out, c.shape)
 
 
+def make3():
+    """The synthetic pair with planted GLINTS that differ between the halves: 3000 Gaussian spots (sd 1.5 to
+    3 px) per half at different places, 50 to 5000 noise sd high, plus 1000 that both halves share. The clean
+    picture holds only the shared ones. In <scratch>/synth3."""
+    src = lib.SCRATCH / 'synth'
+    out = lib.SCRATCH / 'synth3'
+    out.mkdir(parents=True, exist_ok=True)
+    c, x, y, sd = (np.load(src / (n + '.npy')) for n in ('C', 'X', 'Y', 'S'))
+    H, W = c.shape[:2]
+    rng = np.random.default_rng(31)
+
+    def spots(n):
+        img = np.zeros((H, W, 3), np.float32)
+        ys, xs = rng.integers(8, H - 8, n), rng.integers(8, W - 8, n)
+        amp = np.exp(rng.uniform(np.log(50), np.log(5000), n))
+        sig = rng.uniform(1.5, 3.0, n)
+        col = rng.uniform(0.5, 1.0, (n, 3))
+        gy, gx = np.mgrid[-8:9, -8:9]
+        for i in range(n):
+            blob = np.exp(-(gy ** 2 + gx ** 2) / (2 * sig[i] ** 2))
+            a = amp[i] * sd[ys[i], xs[i]].mean()
+            img[ys[i] - 8:ys[i] + 9, xs[i] - 8:xs[i] + 9] += a * blob[..., None] * col[i]
+        return img
+    shared = spots(1000)
+    np.save(out / 'C.npy', c + shared)
+    np.save(out / 'X.npy', x + shared + spots(3000))
+    np.save(out / 'Y.npy', y + shared + spots(3000))
+    np.save(out / 'S.npy', sd)
+    print('wrote', out)
+
+
 def check_map():
     import torch
     out = lib.SCRATCH / 'synth'
@@ -68,6 +100,8 @@ def check_map():
 if __name__ == '__main__':
     if sys.argv[1] == 'make':
         make(sys.argv[2])
+    elif sys.argv[1] == 'make3':
+        make3()
     elif sys.argv[1] == 'make2':
         # the same clean picture with the noise sd divided by sqrt 2 (a full stack against its halves)
         make(sys.argv[2], 2 ** -0.5, '2', 12)

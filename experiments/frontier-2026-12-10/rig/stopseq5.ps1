@@ -1,0 +1,3 @@
+# Stops the root's own seq5.sh shell and its python child (the frontier rig driver), nothing else.
+$mine = Get-CimInstance Win32_Process | Where-Object { ($_.Name -match 'bash' -and $_.CommandLine -match 'seq5\.sh') -or ($_.Name -match 'python' -and $_.CommandLine -match 'fr\.py (dark|dark4|singles|heater|repeat|move) ') -or ($_.Name -match 'python' -and $_.CommandLine -match 'heaterwait\.py') }
+foreach ($q in $mine) { try { Stop-Process -Id $q.ProcessId -Force -Confirm:$false -ErrorAction Stop; "stopped $($q.ProcessId) $($q.Name) " + ($q.CommandLine -replace '(.{90}).*','$1') } catch { "gone $($q.ProcessId)" } }

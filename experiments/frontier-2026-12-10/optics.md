@@ -9,7 +9,7 @@ Question: what transfer do the lens and pipeline really deliver, how does that d
 optical restoration assumes, what restoration would deliver the most real detail, and which aperture
 is best once restoration and capture time are counted.
 
-Written as the work went; sections marked PENDING were not finished when the line was written.
+Written as the work went. Corrections made along the way are marked where they stand.
 
 ## Summary
 
@@ -29,7 +29,9 @@ All at the lens's closest focus, green, one scene and one night, unless said.
    MEASURED: Detail = crisp gives the same bytes as the default; the "safe" budget of 1.7 is
    exceeded three- to fourfold by the widest target, which is then used; the filter's largest
    gain, 2.9, sits at 0.35-0.37 cycles/px where there is no signal. True delivered MTF 0.69 / 0.41 /
-   0.17 at 0.1 / 0.2 / 0.3 cycles/px against a target of 0.91 / 0.68 / 0.42 (DERIVED).
+   0.17 at 0.1 / 0.2 / 0.3 cycles/px against a target of 0.91 / 0.68 / 0.42 (DERIVED). The same on
+   tonight's scarab at f/8 (focus 56,300, MEASURED): largest gain 4.4 at 0.41 cycles/px where the
+   signal-to-noise is 0.5, noise rise x6.5 against the budget of 1.7.
 4. **A truer model alone makes it worse.** MEASURED in the engine: the physical cutoffs with
    today's target double the noise (x11.0 designed against x5.6).
 5. **Proposal (O1-O3, one change):** the cutoff from the lens state, the lens's measured transfer
@@ -38,7 +40,18 @@ All at the lens's closest focus, green, one scene and one night, unless said.
    0.30-0.50 cycles/px instead of x5.5, no step overshoot, a working Detail control. An arm with
    today's switches (physical cutoffs, Gaussian 0.85 px) MEASURED 16 % less power in that band at
    equal or higher gain wherever there is signal.
-6. **Aperture:** see 3.5.
+6. **Aperture: f/8 stays. f/7.1 puts more fine detail on the sensor, and today's pipeline turns
+   it into a softer, noisier picture.** MEASURED on the PLA print (focus 62,700), on tonight's
+   scarab (56,500, 448 tiles) and in the merged product stacks: against f/8 at equal light f/7.1
+   holds 0.81-0.91 of the contrast power below 0.2 cycles/px and 1.15-1.8x from 0.27 to 0.33,
+   reaches 10-12 % further, in 1-13 % less capture time. But on the product stack shot at both
+   apertures (3.6) the restoration reads f/7.1 as a better lens than it is (modelled 1.19x f/8's
+   system at 0.2 cycles/px, measured 0.92x) and the restored f/7.1 picture carries 0.59-0.67 of
+   f/8's signal power up to 0.31; and the pixel-shift gate refused 36 of its 52 groups against 22
+   (11 not rebuilt against 0), leaving 5-7.6x the fine-scale power on the black ground. f/7.1 is
+   the better aperture only with O1-O3 and once those refusals are understood. f/5.6 holds
+   0.44-0.66 below 0.21 on both subjects and about the same at mid focus (the butterfly), its fine
+   detail focused 9-60 units from its mid detail.
 7. **Why the joint fit fails on the overexposed capture** (MEASURED): its reference frames carry a
    pattern past every channel's cutoff, equal in red and green, and disagree with each other in
    the mid band (six times E1's). Not an optical spectrum; the cause is upstream.
@@ -70,11 +83,18 @@ floor, z0 = that ring's best focus against the B2 peak, W = full width at half m
   1.334 DN read, level 230 DN). Passes. Above 0.2 cycles/px auto minus cross is NOT shot noise: it is
   inflated by pixel-shift member misplacement (the zipper), floors go negative. So signal-to-noise
   comparisons below use signal ratios and the white-noise model, never the high-ring "noise".
-- Plant on real pixels (the f/8 best-focus crops, both greens blurred by a Gaussian of 0.6 px, the
-  same cross-spectrum ring estimator): planted power ratio 0.891 / 0.663 / 0.411 / 0.213 at 0.09 /
-  0.17 / 0.25 / 0.33 cycles/px, read 0.895 / 0.674 / 0.432 / 0.245. Right within 2 % to 0.2, and
-  **5 to 15 % too mild in power from 0.25 to 0.33** (window leakage down a steep spectrum). So ratios
-  between apertures at the high rings are compressed toward 1 by up to that much.
+- Plant on real pixels (the f/8 best-focus crops, both greens blurred by a sampled Gaussian of
+  0.6 px, the same cross-spectrum ring estimator): the blur's power transfer is 0.893 / 0.672 /
+  0.429 / 0.241 at 0.09 / 0.17 / 0.25 / 0.33 cycles/px (the transform of the kernel as sampled,
+  averaged over each ring), read 0.895 / 0.674 / 0.432 / 0.245. **Right within 2 % to 0.33.**
+  Repeated on the scarab (one in-focus f/8 group of the dense stack, `optics/dense_plant.py`, 0.6
+  and 0.4 px, 64-px and 256-px tiles; `optics/results/dense-plant.json`): within 2 % to 0.25 and
+  4 % to 0.37.
+  *Corrected 03:53.* This line first compared the reading with the continuous Gaussian's formula
+  (0.411 and 0.213 at 0.25 and 0.33) and reported the estimator "5 to 15 % too mild" from window
+  leakage. That was an error in the planted reference, found when the same plant at 0.4 px read
+  far off at both tile sizes alike: a Gaussian sampled at whole pixels is milder than its formula.
+  The estimator does not compress ratios between apertures.
 - Rings 0.03-0.07 have through-focus curves wider than the sweep (W 200-600 units): amplitudes there
   are not trusted and are not used.
 - A ring is trusted when |z0| < 60, 40 < W < 260 and A > 20x its pooled error.
@@ -166,8 +186,10 @@ Consequences:
   stopped-down focus. One plane is never the best plane for every band at f/5.6. At f/7.1 the spread
   is 8 units, at f/8 none. DERIVED from the fitted curves: a plane chosen for B2 at f/5.6 holds
   0.69 of the 0.37 ring's own peak power and 0.44 of the 0.41 ring's; at f/7.1 it holds 0.99.
-- The through-focus width at f/5.6..f/8 is the same, so a wider aperture needs no more planes at
-  this magnification, and f/8 buys no depth per plane until f/11.
+- The through-focus width at f/5.6..f/8 is the same within 12 % here (92-104 units; on the scarab
+  f/7.1 is 0.89-0.96 and f/5.6 0.80-0.88 of f/8's, 3.3), so a wider aperture needs at most a tenth
+  to a quarter more planes at this magnification, not the 1.4x of diffraction, and f/8 buys
+  little depth per plane until f/11.
 
 ### 1.4 The engine's one-parameter fit on these spectra (MEASURED on an emulation)
 
@@ -227,6 +249,10 @@ arm (1.00 = the model is right for both arms):
   restored power, and the two f/5.6 sweeps, the same lens and scene, differ by up to 2.4x from each
   other (0.57 against 0.24 at 0.31) because their fitted cutoffs differ (0.460, 0.540). f/7.1 runs
   0.86 to 1.5. The rendition depends on aperture and on the fit's luck.
+  *Added 04:36.* The f/7.1 column did not survive a real stack: here the emulated fit put f/7.1
+  and f/8 at nearly one cutoff (0.408 and the grid floor, 0.400); on the scarab's product stacks
+  the engine's joint fit follows the aperture (0.516 and 0.464) and the restored f/7.1 picture
+  comes out at 0.59-0.67 of f/8's, not 0.86 (3.6).
 - **Measured transfer**: every arm lands within 0.98-1.21 of f/8 from 0.09 to 0.31 cycles/px (a
   common +5-15 %: the f/8 table sits slightly low on these three crops). Controls: with no filter
   the ratios are those of 3.2 (0.53-0.57 at f/5.6 below 0.2); the f/5.6 repeat agrees with the
@@ -456,15 +482,16 @@ Errors. Resampling the 416 tiles (`optics/boot_ratio.py`, 100 draws, 16-84 %): f
 0.839 (0.825-0.855) at 0.11, 0.850 (0.847-0.853) at 0.19, 1.052 (1.048-1.055) at 0.25, 1.407
 (1.397-1.417) at 0.29, 1.750 (1.731-1.768) at 0.31 and 1.61 (1.33-2.31) at 0.33: the choice of
 tiles moves the ratios by 1-2 % up to 0.31, and the 0.33 ring is not reliable (f/8's signal is
-ending). The systematic terms are larger: the estimator compresses ratios toward 1 by 5-15 % from
-0.25 to 0.33 (section 0), using every valid tile instead of the PLA class lowers f/7.1's ratio
+ending). The systematic terms are larger (the estimator itself is right within 2 %, section 0):
+using every valid tile instead of the PLA class lowers f/7.1's ratio
 below 0.2 from 0.81-0.87 to 0.77-0.82 (`optics/arm_ratio.py` on the same reductions), and the
 target's glints fall 4 % behind the body at f/7.1 and 26 % at f/5.6 (1.9).
 
 The root's argument (photons in focus per scene point do not depend on aperture under a matched
-fold, so f/8 gets a depth-of-field bonus of N^2) does not hold here: the through-focus width is the
-same at f/5.6..f/8 (1.3), so the wider apertures need the same number of planes and simply collect
-more light per second.
+fold, so f/8 gets a depth-of-field bonus of N^2) does not hold here: the through-focus width is
+nearly the same at f/5.6..f/8 (within 12 % on the print, 1.3; f/7.1 0.89-0.96 and f/5.6 0.80-0.88
+of f/8's on the scarab, 3.3), so the wider apertures need 5-25 % more planes, not twice as many,
+and collect twice the light per second.
 
 Which column applies. MEASURED tonight by the rig lane (root's note of 02:56; `exposure.md` 2c): a
 four-shot group costs 4T + 4.0-4.7 s for a shutter time T, and in a quiet house a single exposure of
@@ -499,9 +526,126 @@ Reading at equal DN:
   a field map and a direction-dependent kernel.
 - f/11 loses everywhere and has no B3 at all at this magnification.
 
-### 3.3 Repeat on the scarab's dense stacks of tonight
+### 3.3 Repeat on the scarab's dense stacks of tonight (MEASURED)
 
-PENDING the dense stacks of tonight.
+**Data.** The rig lane's through-focus stacks of the scarab's head (textured cuticle sloping about
+1.3 focus units per px; under the grain a regular dot pattern of 3-4 px pitch, so real detail at
+0.25-0.33 cycles/px): four-shot groups every 6 units over 56140..56860 (f/5.6 from 56080), ISO 100,
+equal light by shutter, each stack in four chunks (`C:\strehl-scratch\frontier\caps\`, read
+only):
+
+| Stack | Aperture, shutter | Captured | Planes | Level on the common tiles | Plane to plane |
+| --- | --- | --- | --- | --- | --- |
+| dense-f8 | f/8, 1 s | 02:58-03:13 | 121 | 541 DN | 7.13 s |
+| dense-f56 | f/5.6, 0.5 s | 03:12-03:25 | 131 | 492 DN (0.909 of f/8's; nominal 1.00) | 5.20 s |
+| dense-f71 | f/7.1, 0.8 s | 03:25-03:38 | 121 | 536 DN (0.991; nominal 1.008) | 6.28 s |
+| dense-f8-quarter | f/8, 0.25 s | 03:38-03:48 | 121 | 135 DN | 4.64 s |
+
+Plane times are the medians of the capture stamps (4T + 3.1 s: no ladder, 6-unit moves; the
+quarter-exposure stack sits at the camera's floor). Wide open
+the subject returns 9 % less light than the f-number promises; f/7.1 is true within 2 %.
+
+**Reduction.** Every third plane (18 units) of each stack, `optics/dense_reduce.py`: the audit's
+decode, member registration and green assembly, then the cross-spectrum rings of contrast on 64-px
+tiles. Ten of 167 groups failed once and reduced on a second run (host memory was short: 1.0 GB
+free at 03:25 by the photometric lane's note, 4.2 GB at 04:06; the error text was not kept, so the
+cause is UNVERIFIED); none is missing.
+Analysis `optics/dense_analyse.py` = R1's ring method (section 0) on 64-px tiles without a tile
+class: **448 tiles** with a valid B2 peak in all three apertures, a strip about 550 px wide down
+the frame. Tables `optics/results/dense-64.txt`.
+
+**What differs from R1, and how this is fooled.**
+- A 64-px tile spans about 83 units of the slope, as much as the through-focus width, so fitted
+  peaks are lowered and widths lengthened. A narrower curve loses more, so peak ratios lean
+  against the wider apertures here; the area A x W does not change with the slope. Both are given.
+- 256-px tiles (330 units of slope) leave 34 tiles and most ring fits fail: not used.
+- The estimator, planted on one in-focus group of this stack: right within 2-4 % (section 0).
+- The stacks were taken one after another over 50 minutes. Drift moves best focus, not the ratios.
+  The lamp wandered 1-2 % between planes until 03:19 (photometric lane); the rings are of contrast
+  (each group's tile divided by its own mean), so it does not enter.
+- The cuticle shines: what does not fill the wider pupils (1.9) lowers their ratios. These are the
+  ratios the picture gets on such a subject, not the lens's transfer.
+- **Control: the same aperture at a quarter of the exposure** (dense-f8-quarter against dense-f8,
+  460 tiles, `results/dense-64-control.txt`). Ring best focus and widths reproduce within 1-2 units
+  at every ring to 0.35. The peak ratio does NOT read 1.00: 1.03-1.07 from 0.11 to 0.33 (1.09 at
+  0.09 and 0.35, 1.22 at 0.37), flat in frequency. By tile level (`results/dense-control-level.txt`):
+  1.02-1.03 on the tiles from 450 to 715 DN, 1.12 on the darkest fifth (258 DN), 1.05 on the
+  brightest. A term that depends on the level, not on frequency; a level 2-4 DN too low in both
+  arms would give 1.03-1.09 (ARGUED; the level ratio is 0.244 where the shutters say 0.250, which
+  the lamp can also explain). The three apertures were exposed within 10 % of one level, where such
+  a term is under 0.2 %. So between stacks at one level the method reproduces within about 3 %;
+  between levels a factor of four apart it does not, and no such comparison is made here.
+
+**Against f/8** (448 tiles; peak = one plane, area = peak x width; per second = x level ratio x
+f/8's plane time over the arm's; R1 = the PLA print at closest focus, 3.2):
+
+| cycles/px | f/7.1 peak | area | peak /s | area /s | R1 peak | R1 area | f/5.6 peak | area | peak /s | area /s | R1 peak | R1 area |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.09 | 0.91 | 0.85 | 1.02 | 0.96 | 0.87 | 0.81 | 0.60 | 0.55 | 0.75 | 0.69 | 0.55 | 0.53 |
+| 0.13 | 0.89 | 0.85 | 1.00 | 0.96 | 0.82 | 0.76 | 0.59 | 0.54 | 0.73 | 0.67 | 0.46 | 0.45 |
+| 0.17 | 0.88 | 0.86 | 0.99 | 0.96 | 0.82 | 0.75 | 0.60 | 0.54 | 0.74 | 0.67 | 0.45 | 0.43 |
+| 0.19 | 0.90 | 0.86 | 1.01 | 0.97 | 0.85 | 0.77 | 0.62 | 0.55 | 0.78 | 0.69 | 0.47 | 0.44 |
+| 0.21 | 0.93 | 0.88 | 1.05 | 0.99 | 0.89 | 0.80 | 0.66 | 0.57 | 0.82 | 0.71 | 0.51 | 0.46 |
+| 0.23 | 0.98 | 0.91 | 1.11 | 1.02 | 0.96 | 0.83 | 0.72 | 0.60 | 0.90 | 0.75 | 0.57 | 0.49 |
+| 0.25 | 1.06 | 0.94 | 1.19 | 1.06 | 1.05 | 0.88 | 0.81 | 0.65 | 1.01 | 0.81 | 0.66 | 0.54 |
+| 0.27 | 1.16 | 0.99 | 1.30 | 1.12 | 1.19 | 0.97 | 0.92 | 0.71 | 1.14 | 0.88 | 0.82 | 0.62 |
+| 0.29 | 1.28 | 1.06 | 1.44 | 1.19 | 1.41 | 1.10 | 1.06 | 0.77 | 1.32 | 0.96 | 1.09 | 0.75 |
+| 0.31 | 1.48 | 1.15 | 1.67 | 1.30 | 1.75 | 1.28 | 1.31 | 0.89 | 1.63 | 1.11 | 1.58 | 0.96 |
+| 0.33 | 1.80 | 1.31 | 2.03 | 1.47 | (1.61) | | 1.79 | 1.10 | 2.23 | 1.37 | (1.80) | |
+| 0.35 | 2.41 | 1.60 | 2.71 | 1.80 | | | 2.77 | 1.47 | 3.45 | 1.83 | | |
+| 0.39-0.41 | f/8 has none | | | | | | f/8 has none (to 0.45) | | | | | |
+
+"Peak per second" is what one plane gets for its time. "Area per second" is what a stack gets when
+its step follows each aperture's own through-focus width, since a narrower curve needs more planes.
+
+**Each ring's best focus against the same aperture's B2 peak / its width, focus units:**
+
+| cycles/px | f/8 | f/7.1 | f/5.6 | f/5.6 on R1 (1.3) |
+| --- | --- | --- | --- | --- |
+| 0.13 | +3 / 110 | +2 / 105 | 0 / 100 | +2 |
+| 0.21 | 0 / 91 | +1 / 86 | +2 / 79 | +2 |
+| 0.25 | -1 / 92 | -1 / 82 | -2 / 74 | -2 |
+| 0.29 | -5 / 98 | -6 / 81 | -9 / 71 | -7 |
+| 0.33 | -11 / 114 | -12 / 83 | -17 / 70 | -16 |
+| 0.37 | -30 / 166 | -22 / 94 | -28 / 70 | -28 |
+| 0.41 | - | -56 / 90 | -43 / 68 | -50 |
+| 0.45 | - | - | -61 / 64 | |
+
+Median B2 best focus of the common tiles: 56518 at f/8, 56533 at f/7.1 (+15), 56564 at f/5.6 (+46);
+on R1, drift-corrected, +6 and +48 (1.3). Not drift-corrected here. Median tile B2 width 97 / 91 /
+84 units (R1: 104 / 93 / 92).
+
+**The fold delivers the ratio** (`optics/dense_master.py`). Chunk 2 of dense-f8 and of dense-f71
+(the same positions, 56326..56506, 31 planes) rendered with the defaults (masters `e265dd9c...` and
+`25fb52a3...`, deleted). The optical restoration switched itself off in both (1 usable in-focus
+tile of the 8 it needs: no 256-px tile of a 180-unit chunk is in focus), so both are the unrestored
+fold. Green of the linear master, contrast ring power on the 98 tiles in focus inside the chunk in
+both arms, white floor (rings 0.45-0.49) removed, f/7.1 over f/8: **0.87-0.91 from 0.09 to 0.19,
+0.93 / 0.97 / 1.02 / 1.10 / 1.19 / 1.30 / 1.43 / 1.74 at 0.21 / 0.23 / 0.25 / 0.27 / 0.29 / 0.31 /
+0.33 / 0.35.** Below 0.25 that is the single planes' peak ratio; from 0.25 up the fold gets
+0.79-0.96 of it (1.02 against 1.06 at 0.25, 1.43 against 1.80 at 0.33), between the area ratio and
+the peak ratio. A single master has no second copy, so signal and noise are not separated: the
+floor is 6 % of the power at 0.31, 11 % at 0.33 and 18-22 % at 0.35 (above that the ratios are not
+used). Crops `dense-c2-f8-unrestored-x7450-y2650.png` and
+`dense-c2-f71-unrestored-x7450-y2650.png` (400 px, one transform): alike by eye.
+
+**Reading.**
+1. The scarab reproduces the PLA print: the same shape, the same crossings (f/7.1 passes f/8 at
+   0.23-0.24 on both, f/5.6 at 0.28-0.29 on both), the same focus spread wide open (-9 / -17 /
+   -28 / -43 at 0.29 / 0.33 / 0.37 / 0.41 against -7 / -16 / -28 / -50), the same shift of best
+   focus with aperture. The sizes are milder at 56,500 than at 62,700 in both directions: below 0.2
+   f/7.1 holds 0.87-0.91 (0.81-0.87 on the print) and f/5.6 0.58-0.62 (0.44-0.55); at 0.29 / 0.31
+   f/7.1 leads by 1.28 / 1.48 (1.41 / 1.75).
+2. f/8 and f/7.1 also focus their fine detail lower here (-11 and -12 units at 0.33), which the
+   print did not show at f/8. The quarter-exposure stack reproduces it to the unit, so it is not
+   noise. The cuticle's relief (fine and mid detail at different heights) or the lens at this
+   position: not separable on one subject. f/5.6 adds 4-7 units to it.
+3. The through-focus curve narrows as the aperture opens: f/7.1 0.89-0.96 of f/8's width from 0.19
+   to 0.25, f/5.6 0.80-0.88. A step that follows the width means 5-12 % more planes at f/7.1 and
+   15-25 % more at f/5.6. (The print gave equal widths from f/5.6 to f/8; 1.3's "needs no more
+   planes" holds within these figures only.)
+4. The ring of least width is 0.21-0.25 at f/8 and 0.27-0.31 at f/7.1; the slope across a tile
+   flattens the minimum, so no cutoff is read from it here.
 
 ### 3.4 Mid focus: the butterfly at f/5.6 and at f/8 (MEASURED ratio, a weak check)
 
@@ -545,8 +689,163 @@ this large; it cannot rank f/7.1 against f/8.
 
 ### 3.5 Recommendation
 
-PENDING the dense stacks of tonight (repeat on the scarab). Current lead: **f/7.1 with a restoration
-that uses the measured transfer; f/8 remains right for the restoration as it is today.**
+**f/8 stays. f/7.1 puts more fine detail on the sensor (MEASURED three ways on two subjects), but
+today's pipeline turns it into a softer and noisier picture (MEASURED on tonight's product stack
+at both apertures, 3.6). f/7.1 becomes the better aperture at this magnification only with O1-O3
+and once the pixel-shift gate's extra refusals at f/7.1 are understood. f/5.6 and f/6.3 are not
+for stacks.**
+
+What it rests on:
+
+1. MEASURED on two subjects at two lens positions (PLA print at 62,700, 3.2; scarab at 56,500,
+   3.3), the same shape: against f/8 at equal light, f/7.1 holds 0.81-0.91 of the contrast power
+   from 0.09 to 0.19 cycles/px (0.4-0.9 dB less), crosses at 0.23-0.24, holds 1.16-1.8x from 0.27
+   to 0.33, and carries signal 10-12 % further (to 0.37-0.41 against 0.33-0.37).
+2. MEASURED, the fold delivers it: on the unrestored engine masters of one chunk of each dense
+   stack the ratio is 0.87-0.91 below 0.2 and 1.19 / 1.30 / 1.43 at 0.29 / 0.31 / 0.33 (3.3); in
+   the merged product stacks 0.83-0.87 below 0.21 and 1.15 / 1.29 / 1.53 (3.6).
+3. Capture time, MEASURED: at equal light a plane takes 6.28 s at f/7.1 against 7.13 s at f/8
+   (4T + 3.1 s), and f/7.1's through-focus curve is 0.89-0.96 as wide, so a stack whose step
+   follows the width has 5-12 % more planes: 1-8 % less capture time. Per second of
+   capture f/7.1 equals f/8 below 0.2 cycles/px (0.95-1.02) and leads by 6-30 % (whole stack) to
+   20-67 % (single plane) from 0.25 to 0.31. The product stack itself, the same 52 planes and
+   ladder: 625 s at f/7.1 against 721 s at f/8.
+4. The band where f/8 leads has signal-to-noise to spare (100-520 from 0.09 to 0.25 in the merged
+   f/8 product stack); the band where f/7.1 leads is where it runs out (50 / 23 / 7 at 0.29 /
+   0.33 / 0.37) and where the restoration's gain is largest.
+5. **With today's restoration the advantage is not delivered; the reverse is** (3.6). The engine's
+   one-parameter model reads f/7.1 as a better lens than it is (system MTF at 0.2 cycles/px
+   modelled 1.19x f/8's in amplitude, MEASURED 0.92-0.93x), spends less gain on it, and the
+   restored f/7.1 picture carries 0.59-0.67 of the restored f/8 picture's signal power up to 0.31
+   cycles/px and 0.71-0.93 from 0.33 to 0.39. The crops show it: f/8 is the crisper. The
+   thresholds written before the capture (restored signal at least 0.85 of f/8's below 0.21 and
+   at least 1.15x from 0.27 to 0.33) are failed: **f/7.1 with today's restoration is refuted.**
+   The design of 1.6 (0.86 in the mid band, up to 1.5x in the fine band) was wrong: it emulated the
+   engine's fit on the print's spectra, where both apertures sat on the grid floor; on a real
+   stack the fit follows the aperture (green 0.464 at f/8, 0.516 at f/7.1).
+6. **The f/7.1 stack also folded noisier, for a reason that is not the lens** (3.6): the
+   pixel-shift gate refused 36 of its 52 groups (14 as "offsets unmeasurable: too little scene
+   structure") and could not rebuild 11 of them, against 22 refused and all rebuilt at f/8.
+   Fine-scale power on the black ground is 5-7.6x f/8's; the single RAW frames are alike. Whether
+   f/7.1 causes the refusals or the later capture did is not settled.
+7. f/5.6: 0.44-0.66 of f/8's contrast power below 0.21 on both subjects and about the same at mid
+   focus (3.4), ahead only above 0.28, its fine detail focusing 9-60 units from its mid detail, its
+   field uneven by +-12 % (section 2). f/6.3 (PLA only) sits between. Neither without per-band
+   focus and a field map, which nothing here justifies building.
+
+What is not shown:
+
+- **An f/7.1 picture restored with its measured transfer** (O1-O3 are not built). What it should
+  give is DERIVED: both apertures restored to one delivered MTF, f/7.1 then holding the merged
+  signal-to-noise advantage of point 1 above 0.25 cycles/px, if its groups assemble as f/8's do.
+- **Whether f/7.1 itself makes the gate refuse groups.** One pair, about 20 minutes apart. The
+  gate measures member offsets on scene structure, of which f/7.1 has 13-17 % less power below 0.2
+  cycles/px and a narrower in-focus strip: plausible, ARGUED. An A-B-A capture separates it (rig
+  requests).
+- Away from closest focus only f/5.6 against f/8 is known (3.4). The aperture at which the lens
+  stops being diffraction-limited moves with the lens position; everything about f/7.1 here is
+  for focus positions 56,000 to 63,000.
+- Red and blue: green only.
+
+Consequence for the calibration's aperture comparison (`strehl aperture-check`,
+`crates/strehl-cli/src/aperture-check-cmd.rs`): it scores the amplitude in 0.10-0.25 cycles/px,
+read on the two green lattices of single RAWs (whose own limit is 0.25 cycles/px), and compares
+the preferred aperture with its neighbours (f/5.6 and f/11 around f/8 in its tests). In that band
+f/7.1 reads 0.94-0.96 of f/8 in amplitude averaged over the rings (0.90-1.03 by ring, both
+subjects), inside the check's 10 % tie, and of tied apertures the check takes the widest: offered
+f/7.1 as an arm it would choose it. DERIVED from the check's documented rule and the ratios above;
+not run. With today's restoration that choice gives the softer picture (point 5), so **f/7.1 must
+not be offered to the check before O1-O3**. See O4.
+
+### 3.6 The product stack at f/7.1 and at f/8, as finished pictures (MEASURED)
+
+**Data.** The rig lane's product stack of the scarab twice, the same 52 planes (55760..56780, step
+20), path and exposure ladder, ISO 100: `product` at f/8 (2 s base, 0.2 s rung; 721 s, done by
+04:08) and, on this lane's request, `product-f71` at f/7.1 (1.6 s base, 1/6 s rung; 625 s, about
+04:17 to 04:28). Each rendered twice by `optics/render.py` (engine 3fa3a84c3): defaults with the
+restoration's dump, and `STREHL_OPTICAL_RESTORE=off`. Masters f/8 `8a3fde3a...` / off `83d39399...`, f/7.1
+`86facf4c...` / off `2db361c2...` (deleted; the log lines are in `results/render-log-extracts.txt`).
+Reader `optics/product_pair.py`, green, on the **33 in-focus tiles of the same origin usable in
+both renders**: the merged picture's signal and noise from each dump (the engine's own half-stack
+measurement), the gain each restoration applied from its two masters (`delivered.py`'s method).
+Self-test: the f/8 render given as both arms reads 1.00 in every column. Table
+`results/product-pair.txt`.
+
+**What the engine read.**
+
+| | f/8 | f/7.1 | ratio (aperture: 1.12) |
+| --- | --- | --- | --- |
+| Green cutoff, joint fit (used) | 0.464 | 0.516 | 1.11 |
+| Green's own fit / cube root | 0.436 / 0.431 | 0.504 / 0.501 | 1.16 / 1.16 |
+| Physical, r = 2.12 (O1, DERIVED) | 0.414 | 0.465 | 1.12 |
+| Modelled system MTF at 0.2 / 0.3 | 0.47 / 0.22 | 0.56 / 0.30 | 1.19 / 1.36 |
+| Designed noise rise in 0.30-0.50 (budget 1.7) | x4.84 | x1.93 | |
+| Delivered rise on the usable tiles | x6.49 | x1.97 | |
+| In-focus tiles used | 33 of 40 | 39 of 41 | |
+
+**f/7.1 over f/8 by ring** (33 shared tiles):
+
+| cycles/px | merged signal | amplitude gain applied, f/8 | f/7.1 | restored signal | merged S/N, f/8 | f/7.1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.09 | 0.87 | 1.20 | 1.05 | 0.67 | 524 | 172 |
+| 0.13 | 0.84 | 1.29 | 1.11 | 0.63 | 280 | 106 |
+| 0.19 | 0.84 | 1.41 | 1.19 | 0.59 | 188 | 77 |
+| 0.25 | 0.98 | 1.60 | 1.26 | 0.60 | 100 | 46 |
+| 0.29 | 1.15 | 1.79 | 1.32 | 0.62 | 50 | 24 |
+| 0.31 | 1.29 | 1.91 | 1.35 | 0.65 | 35 | 16 |
+| 0.33 | 1.53 | 2.05 | 1.39 | 0.71 | 23 | 11 |
+| 0.35 | 1.95 | 2.23 | 1.43 | 0.80 | 13 | 6.6 |
+| 0.37 | 2.73 | 2.58 | 1.47 | 0.89 | 6.8 | 3.7 |
+| 0.39 | 4.55 | 3.39 | 1.54 | 0.93 | 2.4 | 1.9 |
+| 0.41 | 9.7 | 4.38 | 1.62 | 1.32 | 0.5 | 0.8 |
+
+Reading:
+
+1. **The merged signal repeats 3.2 and 3.3**: 0.83-0.87 below 0.21, level at 0.25, 1.15 / 1.29 /
+   1.53 / 1.95 at 0.29 / 0.31 / 0.33 / 0.35.
+2. **The restoration undoes it and more.** It takes each stack's fitted cutoff as the whole lens.
+   The fit follows the aperture (1.11), so the model says f/7.1's system is 1.19x f/8's in
+   amplitude at 0.2 cycles/px where the merged signal says 0.92-0.93x: wrong between two apertures
+   by 1.29x in amplitude. f/7.1 gets a gain of 1.19 where f/8 gets 1.41, and ends at 0.59-0.67 of
+   f/8's restored signal power up to 0.31 (0.77-0.82 in amplitude). The log reports both pictures
+   at the target (0.67 at 0.2, 0.40-0.41 at 0.3). This is the measured case for O2: one cutoff
+   cannot describe two apertures of this lens. Crops `product-f8-restored-x5944-y824.png` and
+   `product-f71-restored-x5944-y824.png` (400 px, one transform): f/8 is visibly the crisper.
+3. **At f/8 the restoration is what section 4 found on E1, on a second subject**: its largest
+   gain, 4.38, is at 0.41 cycles/px where the signal-to-noise is 0.5; it applies 2.8 at 0.43-0.45,
+   past the physical cutoff (0.414), where the signal-to-noise is under 0.1; the noise rise in
+   0.30-0.50 is x6.5 delivered against a budget of 1.7. At f/7.1 the same control comes within
+   16 % of its budget (x1.97), by accident of the higher fitted cutoff.
+4. **The noise columns do not compare the apertures.** The f/7.1 stack's merged noise is 2 to 5
+   times f/8's on the in-focus tiles (3.9x in 0.30-0.50) and the fine-scale power on the black
+   ground of the masters is 5 to 7.6 times f/8's (0.05-0.49 cycles/px, 40 darkest tiles, restored
+   or not; f/8 ground 3.4-6.1 DN between the 1st and 99th percentile, f/7.1 0.5-8.0, taking the
+   master's 1.0 as the raw pin). The cause is in the fold, not the frames: one base RAW of each
+   stack at three planes has the same ground (green 1.78-1.87 DN rms, 0.3 % of sites beyond five
+   robust sigma, in both). What differs is the pixel-shift gate (render logs, unique groups;
+   `results/product-gate.txt`):
+
+   | | f/8 | f/7.1 |
+   | --- | --- | --- |
+   | Groups refused by the gate, of 52 | 22 | 36 |
+   | of them "offsets unmeasurable (too little scene structure)" | 1 | 14 |
+   | Rebuilt from measured positions | 22 | 25 |
+   | Not rebuilt (folded from one member) | 0 | 11 |
+   | Rebuilt groups' green variance against an assembled plane, median | 1.09 | 1.31 |
+
+   A group folded from one member carries a quarter of the light. That fits the speckle on the
+   f/7.1 ground (`product-f8-unrestored-ground-x8760-y5700.png` and its f/7.1 twin, 400 px, green
+   / 0.006, one transform: isolated single-site outliers, several times denser at f/7.1), and it is
+   why the per-ring signal-to-noise reads 0.33-0.5 of f/8's here, against the 0.83-1.5 the signal
+   alone would give. That the refusals are the whole cause is ARGUED: no render with the gate's
+   decisions held equal was made.
+5. So the pair settles the restoration question (point 2) and leaves the noise question open: with
+   equal folds, f/7.1's merged signal-to-noise would be the merged-signal column.
+
+How this is fooled: one pair, about 20 minutes apart; the dump's noise is the engine's half-stack
+difference, which also holds what differs between alternate planes; the gain is a median over 33
+tiles of a filter the glint carry and the noise gate modify per sample (the self-test and E1's
+agreement with the kernel's log, 4.3, bound that at a few percent).
 
 ## 4. Target and noise
 
@@ -801,8 +1100,9 @@ What remains, from this lane's numbers:
    by up to a quarter. Needs the ladder on a target without glints.
 2. **Everything away from closest focus.** R1 is one lens state. At mid focus f/5.6 shows the same
    deficit against f/8 on the butterfly pair (3.4: 0.6-0.7 of f/8's contrast power where diffraction
-   would give 1.2-2.0), a weak check that cannot say how much of it is the lens. The second anchor
-   of N_eff / N, the transfer tables there, and whether f/7.1 keeps its advantage, are open.
+   would give 1.2-2.0), a weak check that cannot say how much of it is the lens. f/7.1 keeps its
+   advantage at 56,500 (3.3). The second anchor of N_eff / N, the transfer tables at mid focus,
+   and f/7.1 against f/8 there, are open.
 3. **Red and blue.** R1's reductions are green only. E1's dump says red is diffraction-limited at
    f/8 and green and blue are not; no aperture ratios exist for them.
 4. **f/8's own field shape**, and so whether a field map is ever needed at the working aperture
@@ -815,16 +1115,30 @@ What remains, from this lane's numbers:
 7. **Why the picture keeps gain past the cutoff** (4.3): not the square-root domain and not the
    noise gate (both tested); the glint carry's cap and the kernel's truncation remain, untested
    for want of a tile without glints.
-8. **The look.** No rendered picture of the proposal exists (it needs the engine change); every
-   figure for it is a design computed on measured spectra, checked only through the engine arms of
-   4.3. Edge overshoot has no measured baseline (the razor is no edge).
-9. Nothing in this record has had an independent review.
+8. **Why the pixel-shift gate refused 36 of 52 groups on the f/7.1 product stack and 22 at f/8**
+   (3.6), 14 against 1 of them for too little scene structure, and whether the refusals are the
+   whole of that stack's 2-7x noise. One pair. Even 22 of 52 at f/8 is a matter for the fold's
+   owner.
+9. **The control of 3.3 does not read 1.00.** The same aperture at a quarter of the exposure reads
+   1.02-1.03 on most tiles and 1.05-1.12 on the darkest and brightest: a term that depends on the
+   level. A level 2-4 DN too low in the audit's decode would do it (ARGUED). It does not touch the
+   aperture ratios (equal levels); it would touch any comparison between exposures.
+10. **Why fine detail focuses lower than mid detail at f/8 on the scarab** (-11 units at 0.33;
+    3.3) and not on the print: relief or lens, one subject.
+11. **The look.** No rendered picture of the proposal exists (it needs the engine change); every
+    figure for it is a design computed on measured spectra, checked only through the engine arms
+    of 4.3. Edge overshoot has no measured baseline (the razor is no edge).
+12. Nothing in this record has had an independent review.
 
 ## Rig requests
 
 - 01:45, in `requests.txt` (granted: the root's sequence takes dense f/8, f/5.6 with 60 units more
   toward lower positions, and f/7.1, positions 56140..56860 step 6): add f/7.1 to the dense
   through-focus sweeps. The cutoffs quoted in that line were preliminary (see 1.1).
+- 04:13, in `requests.txt` (granted, captured about 04:17-04:28): **product-f71**, tonight's
+  product stack again in every setting (55760..56780 step 20, 52 planes, the same path and
+  ladder) at f/7.1 with every shutter a third of a stop shorter (1.6 s base, 1/6 s rung). Used in
+  3.6.
 - For a later night, not filed tonight (each is a calibration, not a subject capture):
   1. **A transfer ladder on a target that fills the pupil** (plain matte paper, flat, no glints) at
      closest focus: f/5.6, f/7.1, f/8 and f/11, four-shot, equal DN, 40 planes of 8 units centred
@@ -838,6 +1152,9 @@ What remains, from this lane's numbers:
   4. **A clean edge** in the frame of the ladder (a backlit razor blade's cutting edge, or a
      chrome-on-glass edge), slanted about 5 degrees to the sensor rows, for the edge threshold of
      O3 and an absolute transfer that needs no reference aperture.
+  5. **A-B-A for the pixel-shift gate**: the product stack at f/8, at f/7.1, at f/8 again, back
+     to back with nothing between, on a subject with detail across the frame. Whether f/7.1's
+     refusals (36 of 52 against 22, 3.6) follow the aperture or the time.
 
 ## Specification
 
@@ -860,7 +1177,11 @@ on the device).
   and its focus position only. Anchors on the owner's lens with the converter: r = 2.30 at focus
   62,700 (1.1; an independent measurement of November, N_eff 13.1 at f/5.6, gives 2.32); r between
   1.39 and 1.51 at focus 22,660 (the butterfly's f/8 stack: joint fit 0.632, green's own 0.600,
-  cube root 0.582; which of the three is right is UNVERIFIED).
+  cube root 0.582; which of the three is right is UNVERIFIED). A third, DERIVED: about 2.12 at
+  focus 56,300 (tonight's f/8 product stack of the scarab: joint 0.464, green's own 0.436, cube
+  root 0.431; each divided by what the same estimator over-reads at closest focus, 1.12 / 1.06 /
+  1.04, gives 0.412-0.415). It fits the scarab's sweeps: signal ends at 0.37 at f/8 and 0.41 at
+  f/7.1, 0.88 of 0.414 and of 0.465, as on the print (0.86).
 - **Measured** without an object model, on green, from any through-focus sweep of in-focus tiles:
   the cube-root zero of the in-focus spectrum (the engine's `cube_root_cutoff`, within 4-6 % at
   closest focus) and the ring of least through-focus width (half the cutoff, 1.5). A row is stored
@@ -887,6 +1208,9 @@ on the device).
 
 ### O2. The lens's measured transfer in the model
 
+- **Why, in one measurement** (3.6). The same product stack at f/8 and f/7.1: the model's system
+  MTF at 0.2 cycles/px is 0.47 and 0.56, a ratio of 1.19; the merged pictures' ratio is 0.92-0.93.
+  The restoration follows the model and the f/7.1 picture ends at 0.77-0.82 of f/8's amplitude.
 - **Model.** `H = Q(f) x MTF_diff(f / fc) x sinc x sinc x M(f)`, with `Q` a table in 0.02-cycle
   rings to the cutoff, per channel, per lens state (lens, converter, aperture, focus position).
   Measured at closest focus above 0.15 cycles/px (1.2, bounds from 1.9): f/8 0.83-0.87, f/7.1
@@ -970,7 +1294,39 @@ on the device).
 
 ### O4. Aperture
 
-PENDING tonight's dense stacks; see 3.5.
+- **Now.** f/8 is the working aperture; the calibration compares it with its whole-stop
+  neighbours on 0.10-0.25 cycles/px of single RAWs (3.5).
+- **Finding** (3.2, 3.3, 3.5, 3.6). At focus positions 56,000-63,000 f/7.1 puts 0.4-0.9 dB less
+  contrast power on the sensor below 0.2 cycles/px, 0.6-2.5 dB more from 0.27 to 0.33, 10-12 %
+  more reach, in 1-13 % less capture time. Today's restoration turns that into 0.59-0.67 of f/8's
+  restored signal power, and the f/7.1 product stack folded with 36 of 52 groups refused by the
+  pixel-shift gate (22 at f/8). f/5.6 and f/6.3 lose below 0.28 and need per-band focus.
+- **Decision now: f/8 stays the default and the preferred aperture.** Nothing to change.
+- **Steps, in order.**
+  1. Done tonight (3.6): the product stack at both apertures, rendered with the defaults. Result:
+     refuted for today's restoration.
+  2. **Do not offer f/7.1 (third-stop neighbours) to the calibration's comparison yet.** Its tie
+     rule would choose f/7.1 over f/8 (0.94-0.96 in its band, inside the 10 % tie, the wider
+     wins), and with today's restoration that is the softer picture.
+  3. Find out why the gate refuses more groups at f/7.1: an A-B-A capture (rig requests) and the
+     gate's own measurements on both product stacks (the render logs name every refused group and
+     its reason; 14 of f/7.1's 36 are "offsets unmeasurable (too little scene structure)"). If the
+     aperture is the cause, the gate's offset measurement needs a band or a tile set that f/7.1
+     still fills; that belongs to the fold's owner, not to this lane.
+  4. With O1-O3 built, render tonight's pair again (the captures are kept by the rig lane). f/7.1
+     becomes the preferred aperture for this lens with the converter above focus 56,000 when: its
+     restored signal power is within 5 % of f/8's from 0.09 to 0.25 cycles/px (both at one
+     delivered MTF), at least 1.15x from 0.29 to 0.35 where the target allows it, the restored
+     noise in 0.30-0.50 on the usable tiles and on the ground is no more than 1.1x f/8's, and the
+     gate refuses no more groups than at f/8 within 3 of 52. Then step 2's arm is offered, and for
+     four-shot cameras the comparison reads a second band, 0.25-0.40 cycles/px, on the assembled
+     greens of four-shot groups (the audit's `assemble_greens`) and reports both.
+- **Switch.** None in the engine: the aperture is a capture setting, already the owner's to hold.
+- **Cost**: rig time only (9-12 minutes a product stack). **Risks**: a subject whose detail all
+  lies below 0.2 cycles/px loses 0.4-0.9 dB for nothing; f/7.1's fine detail focuses up to 8
+  units from its mid detail (1.3), a third of a 20-unit step; one lens, one range of positions.
+  **Falsified** by step 4's thresholds, or by a third subject on which f/7.1's ratio from 0.27 to
+  0.33 falls under 1.1.
 
 ### O5. Field map: measure before building
 
@@ -1025,7 +1381,22 @@ Scripts (`experiments/frontier-2026-12-10/optics/`):
 | `delivered.py` | the restoration's gain measured on rendered masters |
 | `target_family.py`, `target_e1.py`, `target_opt.py` | target families: model lenses, E1's measured spectra, free-form design |
 | `edge_esf.py` | edge-spread reader (found no usable edge on E1) |
-| `dense_reduce.py`, `dense_watch.py`, `dense_analyse.py` | tonight's dense stacks: reduction at 256- and 64-px tiles, comparison of apertures |
+| `dense_reduce.py`, `dense_watch.py`, `dense_analyse.py`, `dense_table.py` | tonight's dense stacks: reduction at 256- and 64-px tiles, comparison of apertures, tables |
+| `dense_plant.py` | the ring estimator against a planted blur on one in-focus group of the scarab |
+| `dense_master.py` | two engine masters of one chunk at two apertures compared on the in-focus tiles, and their crops |
+| `product_pair.py` | one stack at two apertures as finished pictures: the dumps' merged signal and noise, the gain each restoration applied, the ground |
 
-Small results are in `optics/results/`. Crops for the root are in
-`C:\strehl-scratch\frontier\shared\optics\`.
+Small results are in `optics/results/` (among them `render-log-extracts.txt`: the restoration's
+lines and the SHA-256 of every render quoted here; `dense-64.json` / `.txt`: the scarab's ring
+fits by aperture; `product-pair.txt` and `product-gate.txt`: 3.6's tables). Crops for the root are in `C:\strehl-scratch\frontier\shared\optics\`.
+
+## Cleanup
+
+Deleted: the whole lane scratch `C:\strehl-scratch\frontier\optics\` (16 renders with their
+masters, 0.7-1 GB each; the render caches; 9 restoration dumps; the dense stacks' reductions, 167
+groups, 0.5 GB; logs and patch files), the empty per-worker decode folders this lane's reductions
+left under the rig lane's audit scratch (64, each checked empty), `optics/__pycache__`. Kept: the
+scripts, the small results in `optics/results/` (0.7 MB), the 53 crops in the shared folder
+(6 MB). The captures were only read;
+no rig, camera or install was touched; the only file of others changed is `shared/requests.txt`,
+two lines appended (01:45 and 04:13). Nothing was committed.

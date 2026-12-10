@@ -15,7 +15,8 @@ over 1089 pixels, so it tells the network how noisy a neighbourhood is, not what
 
 The network is bias-free (Mohan et al. 2020) and works in noise units: z = x + s~ net(x / s~, rho), s~ a
 smooth noise sd map made from the input and the pair's block scale, rho the pixel's own noise sd over s~
-(the reference a bias-free network needs to know where one noise sd is). The whole map is unchanged when
+(the reference a bias-free network needs to know where one noise sd is); the network reads x / s~ with its
+local mean removed (net_input). The whole map is unchanged when
 picture and noise are scaled together, and a change of noise level enters through s~ alone.
 """
 import json
@@ -248,6 +249,18 @@ def rho_of(x, k, r, st):
     return (sd_from(x, k, r)[1:2] / st[1:2])
 
 
+MEAN_BOX = 33
+
+
+def net_input(u, rho):
+    """What the network reads: the picture in noise units with its local mean (33 px box) removed, and the
+    reference channel. Still linear in the picture. Without this a smooth, clean region is a constant of
+    several hundred noise units, a bias-free network's features scale with it, and training never leaves the
+    identity (the dense chunk: held-out loss 2.7189 against 2.7189 for no correction after 6000 steps).
+    u: (3, h, w) or (B, 3, h, w); rho likewise with 1 channel."""
+    return torch.cat([u - box(u, MEAN_BOX), rho], -3)
+
+
 class BFNet(nn.Module):
     """Bias-free CNN (Mohan et al. 2020). Input: the picture in noise units, u = x / s~ (3 channels), and
     the reference channel rho (1 channel, about 1): with no bias anywhere a network cannot know where "one
@@ -310,7 +323,7 @@ def make(kind):
 
 
 def save_model(path, model, kind, meta):
-    torch.save({'kind': kind, 'state': model.state_dict(), 'meta': meta}, str(path))
+    torch.save({'kind': kind, 'state': model.state_dict(), 'meta': meta, 'input': 'mean-removed'}, str(path))
 
 
 def load_model(path):
@@ -318,6 +331,8 @@ def load_model(path):
     m = make(d['kind']).to(DEV)
     m.load_state_dict(d['state'])
     m.eval()
+    # models named *-v3.pt were trained before the local mean was removed from the input (butterfly, scarab)
+    m.mean_removed = not str(path).endswith('-v3.pt')
     return m, d
 
 
@@ -337,7 +352,9 @@ def apply_net(model, x, st, rho, tile=1024, pad=48):
             ph, pw = (-hh) % 4, (-ww) % 4          # the U-Net needs sizes divisible by 4
             if ph or pw:
                 xs, ss, rs = (F.pad(v[None], (0, pw, 0, ph), mode='reflect')[0] for v in (xs, ss, rs))
-            z = xs + ss * model(torch.cat([xs / ss, rs], 0)[None])[0]
+            u = xs / ss
+            inp = net_input(u, rs) if getattr(model, 'mean_removed', True) else torch.cat([u, rs], 0)
+            z = xs + ss * model(inp[None])[0]
             z = z[:, :hh, :ww]
             out[:, y0:min(H, y0 + tile), x0:min(W, x0 + tile)] = z[:, y0 - a:y0 - a + min(tile, H - y0),
                                                                     x0 - c:x0 - c + min(tile, W - x0)]

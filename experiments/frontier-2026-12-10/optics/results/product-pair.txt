@@ -1,0 +1,30 @@
+usable tiles: f8 33, f71 39, same origin in both 33 -> the shared tiles
+f8: 33 tiles read, median tile level 0.072401 (linear master), ground level 0.0010482
+f71: 33 tiles read, median tile level 0.072011 (linear master), ground level 0.001039
+--- green, f71 over f8 by ring
+   f    merged signal  ref signal  merged S/N   | amplitude gain f8  f71 |  restored signal  restored noise  ground noise | S/N f8  f71
+  0.09      0.87         0.86        0.33      |      1.20        1.05   |       0.67            2.04           5.53     |   523.8   171.7
+  0.11      0.85         0.84        0.38      |      1.25        1.08   |       0.64            1.68           5.90     |   373.4   142.3
+  0.13      0.84         0.83        0.38      |      1.29        1.11   |       0.63            1.66           6.00     |   280.3   105.6
+  0.15      0.83         0.84        0.40      |      1.33        1.14   |       0.61            1.53           5.69     |   222.8    88.1
+  0.17      0.83         0.84        0.40      |      1.37        1.16   |       0.59            1.47           5.62     |   200.6    81.2
+  0.19      0.84         0.84        0.41      |      1.41        1.19   |       0.59            1.44           5.68     |   188.1    77.4
+  0.21      0.87         0.84        0.41      |      1.46        1.21   |       0.59            1.45           5.75     |   164.5    67.4
+  0.23      0.91         0.84        0.44      |      1.53        1.23   |       0.59            1.37           6.10     |   129.1    56.2
+  0.25      0.98         0.88        0.46      |      1.60        1.26   |       0.60            1.32           5.93     |    99.7    45.7
+  0.27      1.04         0.90        0.47      |      1.69        1.29   |       0.61            1.29           6.10     |    73.2    34.5
+  0.29      1.15         0.92        0.49      |      1.79        1.32   |       0.62            1.28           6.40     |    50.0    24.3
+  0.31      1.29         1.00        0.47      |      1.91        1.35   |       0.65            1.38           6.23     |    34.8    16.4
+  0.33      1.53         1.13        0.47      |      2.05        1.39   |       0.71            1.52           6.39     |    23.5    10.9
+  0.35      1.95         1.38        0.50      |      2.23        1.43   |       0.80            1.62           6.71     |    13.3     6.6
+  0.37      2.73         1.96        0.55      |      2.58        1.47   |       0.89            1.62           6.68     |     6.8     3.7
+  0.39      4.55         3.42        0.78      |      3.39        1.54   |       0.93            1.20           6.29     |     2.4     1.9
+  0.41      9.69         8.45        1.68      |      4.38        1.62   |       1.32            0.79           5.81     |     0.5     0.8
+  0.43     18.13        104.86        3.53      |      2.79        1.59   |       5.92            1.68           5.86     |     0.1     0.3
+  0.45      0.78        -10.51        0.18      |      2.78        1.32   |       0.18            0.97           5.43     |     0.0     0.0
+unrestored (merged) noise in 0.30-0.50, f71 over f8: 3.93
+restored noise in 0.30-0.50, f71 over f8: 1.19
+restored ground noise (master units) in 0.30-0.50, f71 over f8: 6.02
+f8: restored over unrestored noise power in 0.30-0.50 on the usable tiles x6.49
+f71: restored over unrestored noise power in 0.30-0.50 on the usable tiles x1.97
+crops at x 5944 y 824, 400 px, green of the restored linear master / 0.50162, sRGB curve, both alike

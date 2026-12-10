@@ -1,0 +1,4 @@
+level floor r 0.000945; guarded share 25.27 % of pixels
+dense2-den-cnn it   500 train 1.8575 held-out 1.8035 (identity 2.7189) 71 s
+dense2-den-cnn it  1000 train 1.7889 held-out 1.7759 (identity 2.7189) 144 s
+dense2-den-cnn it  1500 train 1.7687 held-out 1.7567 (identity 2.7189) 469 s

@@ -39,10 +39,10 @@ with torch.no_grad():
     mc = model.cpu()
     xc, sc = x[:, :768, :768].cpu(), s[:, :768, :768].cpu()
     t0 = time.time()
-    zc = xc + sc * mc(torch.cat([xc / sc, torch.ones_like(xc[:1])], 0)[None])[0]
+    zc = xc + sc * mc(lib.net_input(xc / sc, torch.ones_like(xc[:1]))[None])[0]
     dt = time.time() - t0
     mpc = 768 * 768 / 1e6
     print('CPU float32, 8 threads: %.0f ms/MP; 61 MP: %.0f s' % (1000 * dt / mpc, dt / mpc * 61))
     xg, sg = x[:, :768, :768], s[:, :768, :768]
-    zg = (xg + sg * lib.load_model(sys.argv[1])[0](torch.cat([xg / sg, torch.ones_like(xg[:1])], 0)[None])[0]).cpu()
+    zg = (xg + sg * lib.load_model(sys.argv[1])[0](lib.net_input(xg / sg, torch.ones_like(xg[:1]))[None])[0]).cpu()
     print('CPU against GPU: largest difference %.2e of the noise sd' % float((zc - zg).abs().max() / 0.02))

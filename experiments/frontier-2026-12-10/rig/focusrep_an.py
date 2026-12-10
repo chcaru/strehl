@@ -1,19 +1,25 @@
-"""Focus repeatability from the subject's own slope.
+"""Focus repeatability from the subject's own slope (second version: the ratio gauge).
 
-The head's surface crosses the plane of focus at an angle (about 1.3 focus units a photosite), so the sharp
-strip of a frame moves sideways when the focus position changes. Tag focus-repeat revisits 56500 from below,
-from above and from far, and holds two frames 6 units either side of it as the calibration.
+The head's surface crosses the plane of focus at an angle, so the sharp strip of a frame moves sideways when
+the focus position changes. Tag focus-repeat revisits 56500 after travelling below, above and far, and holds
+two frames 6 units either side of it as the planted control.
 
-For every frame: fine-detail energy of one green lattice (difference of two box blurs, squared, summed) in
-cells of CELL x CELL photosites. The sharp strip's place along each row band of cells is where the energy
-profile across x peaks. Between a frame and the reference (the first 56500 frame) the profile's shift is read
-by cross-correlating log energy across x per row band. The strip's movement per focus unit is the subject's
-slope in that band and is calibrated per band on the night's fine sweep (56300..56700, step 100); a frame's
-focus error is the slope-weighted mean over bands, in focus units.
+Gauge. Fine-detail energy E(x) of one green lattice in cells of 8 photosites, averaged over a row band (384
+photosites). Between a frame and the reference (the first 56500 frame, same exposure) the log ratio
+R(x) = log E(x) - log E_ref(x) cancels the scene's texture and keeps the difference of the two focus
+envelopes. For a Gaussian envelope of width w whose centre moved by s px, R is a straight line in x with
+slope s / w^2, whatever the size of s. The slope is fitted per row band over cells well above the noise
+floor, weighted by the reference's energy, and converted to lens focus units with a per-band constant from
+the night's fine sweep (56400 and 56600 against 56500, same ISO and shutter).
 
-Controls: (1) the frames commanded 6 units either side must read -6 and +6; (2) image translation does
-not move the reading by more than its own size (a 0.3 px drift is 0.4 units): the frame-to-frame translation
-is measured too (phase correlation of the half-resolution green) and reported beside it.
+The first version cross-correlated the profiles; the scene's own texture pinned its peak, and the planted
++-6 unit frames read +-1 (control failed). It is not used.
+
+A whole-image translation t (px) moves the envelope with the scene and reads as focus. It is measured (phase
+correlation) and removed with a per-band constant found by planting a 2 px translation on the reference.
+
+Controls: (1) the frames commanded 6 units either side must read -6 and +6; (2) the planted translation must
+be read back as 2 px; (3) linearity on the sweep: +-200 against +-100.
 
     python focusrep_an.py [out.json]
 """
@@ -40,40 +46,43 @@ def energy(g):
     return e[:h, :w].reshape(h // CELL, CELL, w // CELL, CELL).mean((1, 3))
 
 
-def shift_1d(a, b, span=40):
-    """Shift of profile b against a (cells; positive: b's structure sits at larger x), parabola at the peak."""
-    a = a - a.mean()
-    b = b - b.mean()
-    best = []
-    for s in range(-span, span + 1):
-        if s >= 0:
-            x, y = a[:len(a) - s], b[s:]
-        else:
-            x, y = a[-s:], b[:len(b) + s]
-        best.append(float((x * y).sum() / np.sqrt((x * x).sum() * (y * y).sum() + 1e-30)))
-    best = np.array(best)
-    i = int(best.argmax())
-    if 0 < i < len(best) - 1:
-        y0, y1, y2 = best[i - 1], best[i], best[i + 1]
-        den = y0 - 2 * y1 + y2
-        frac = 0.5 * (y0 - y2) / den if den != 0 else 0.0
-    else:
-        frac = 0.0
-    return (i - span + frac), float(best.max())
+def profiles(e):
+    nb = e.shape[0] // BAND
+    return np.stack([e[b * BAND:(b + 1) * BAND].mean(0) for b in range(nb)])     # bands, cells
+
+
+def ratio_slopes(p_ref, p):
+    """Per band: slope of log(E / E_ref) against x (per photosite), over cells where both exceed 4x the band's
+    noise floor (its 10th percentile), weighted by the reference energy. -> slopes, cells used."""
+    out, used = [], []
+    x = (np.arange(p_ref.shape[1]) + 0.5) * CELL * 2
+    for a, b in zip(p_ref, p):
+        floor = np.percentile(a, 10)
+        k = (a > 4 * floor) & (b > 4 * floor)
+        if k.sum() < 40:
+            out.append(np.nan)
+            used.append(int(k.sum()))
+            continue
+        r = np.log(b[k] - floor) - np.log(a[k] - floor)
+        w = a[k]
+        xm = (w * x[k]).sum() / w.sum()
+        rm = (w * r).sum() / w.sum()
+        out.append(float((w * (x[k] - xm) * (r - rm)).sum() / (w * (x[k] - xm) ** 2).sum()))
+        used.append(int(k.sum()))
+    return np.array(out), np.array(used)
 
 
 def translation(a, b):
-    """Whole-frame translation of b against a in green-lattice samples (phase correlation, centre crop)."""
+    """Whole-frame translation of b against a in photosites (x, y): phase correlation of a 1024-sample window of
+    the green lattice over the head. Positive x: b's content sits at larger x."""
     n = 1024
     h, w = a.shape
-    ys, xs = (h - n) // 2, int(w * 0.72) - n // 2      # the head: right of centre
-    xs = max(0, min(w - n, xs))
-    wa = a[ys:ys + n, xs:xs + n]
-    wb = b[ys:ys + n, xs:xs + n]
+    ys, xs = (h - n) // 2, max(0, min(w - n, int(w * 0.72) - n // 2))
+    wa, wb = a[ys:ys + n, xs:xs + n], b[ys:ys + n, xs:xs + n]
     win = np.outer(np.hanning(n), np.hanning(n))
     fa = np.fft.rfft2((wa - wa.mean()) * win)
     fb = np.fft.rfft2((wb - wb.mean()) * win)
-    c = fa * np.conj(fb)
+    c = np.conj(fa) * fb
     r = np.fft.irfft2(c / (np.abs(c) + 1e-9), s=(n, n))
     iy, ix = np.unravel_index(int(r.argmax()), r.shape)
 
@@ -87,7 +96,7 @@ def translation(a, b):
         dy -= n
     if dx > n / 2:
         dx -= n
-    return -dx, -dy
+    return 2 * dx, 2 * dy
 
 
 def frames_of(tag):
@@ -108,71 +117,70 @@ def green(folder, name):
     return M.load(folder, name)['cfa'].astype(np.float32)[0::2, 1::2] - 512.0
 
 
-def band_shifts(e_ref, e):
-    nb = e_ref.shape[0] // BAND
-    sh, cc = [], []
-    for b in range(nb):
-        pa = np.log(e_ref[b * BAND:(b + 1) * BAND].mean(0) + 1.0)
-        pb = np.log(e[b * BAND:(b + 1) * BAND].mean(0) + 1.0)
-        s, c = shift_1d(pa, pb)
-        sh.append(s * CELL * 2)     # photosites
-        cc.append(c)
-    return np.array(sh), np.array(cc)
+def planted_translation(g):
+    """What 1 px of translation does to the gauge, per band (R slope per px), and what the phase correlation
+    reads for a planted 2 px."""
+    rolled = np.roll(g, 1, axis=1)                                     # content moves to larger x by 2 px
+    s, _ = ratio_slopes(profiles(energy(g)), profiles(energy(rolled)))
+    return s / 2.0, translation(g, rolled)[0]
 
 
 def calibrate():
-    """px of strip movement per focus unit, per row band, from the night's fine sweep (single RAWs, step 100)
-    around 56500. The slope is the subject's (how steeply the surface crosses the plane of focus in that
-    band), so it holds for later frames of the same framing."""
+    """Per row band: slope of R per focus unit (k), from the fine sweep's +-100 frames about 56500, with each
+    frame's own translation against 56500 removed first; the +-200 frames give the linearity check."""
     fr_ = {q: (f, n) for f, n, q in frames_of('fine')}
     want = [56300, 56400, 56500, 56600, 56700]
-    en = [energy(green(*fr_[p])) for p in want]
-    sh = np.array([band_shifts(en[2], e)[0] for e in en])            # frames x bands
+    gs = [green(*fr_[p]) for p in want]
+    ps = [profiles(energy(g)) for g in gs]
+    per_px, read = planted_translation(gs[2])
+    tx = np.array([translation(gs[2], g)[0] for g in gs])
+    sl = np.array([ratio_slopes(ps[2], p)[0] for p in ps]) - tx[:, None] * per_px[None, :]   # frames, bands
     x = np.array(want, float) - 56500
-    slope = (x[:, None] * sh).sum(0) / (x * x).sum()
-    resid = sh - x[:, None] * slope[None, :]
-    return slope, np.sqrt((resid ** 2).mean(0))
+    k1 = (sl[1] * x[1] + sl[3] * x[3]) / (x[1] ** 2 + x[3] ** 2)
+    lin = (sl[0] / x[0] + sl[4] / x[4]) / 2 / k1
+    return k1, lin, tx, read
 
 
 def main():
-    slope, res = calibrate()
-    print('px a focus unit by row band:', ' '.join('%.3f' % v for v in slope))
-    print('fit residual px by row band:', ' '.join('%.1f' % v for v in res))
-    use = np.abs(slope) > 0.25
-    print('bands used:', int(use.sum()), 'of', len(slope))
+    k, lin, tx_sweep, read = calibrate()
+    print('R slope per focus unit by row band (x1e6):', ' '.join('%.1f' % (v * 1e6) for v in k))
+    print('linearity, +-200 over +-100 (1 = linear):', ' '.join('%.2f' % v for v in lin))
+    print('translation of the sweep frames against 56500, px x:', ' '.join('%.2f' % v for v in tx_sweep))
+    print('control: planted 2 px translation read as %.2f px' % read)
+    use = (np.abs(k) > 0.5 * np.nanmax(np.abs(k))) & (np.abs(lin - 1) < 0.25)
+    print('bands used:', int(use.sum()), 'of', len(k), np.flatnonzero(use).tolist())
     frames = frames_of('focus-repeat')
     positions = [q for _, _, q in frames]
-    greens, en = [], []
-    for folder, nm, q in frames:
-        g = green(folder, nm)
-        greens.append(g)
-        en.append(energy(g))
-        print('read', pathlib.Path(folder).name, nm, q, 'median green %.0f' % float(np.median(g)), flush=True)
-    ref = 0
-    lvl = [float(np.median(g)) for g in greens]
+    gs = [green(f, n) for f, n, _ in frames]
+    ps = [profiles(energy(g)) for g in gs]
+    per_px, read0 = planted_translation(gs[0])
+    print('focus units read per px of translation, by band:', ' '.join('%.2f' % v for v in per_px / k))
     out = []
-    for i, (pos, e) in enumerate(zip(positions, en)):
-        sh, cc = band_shifts(en[ref], e)
-        keep = use & (cc > 0.6)
-        units = sh[keep] / slope[keep]
-        w = slope[keep] ** 2
-        est = float((units * w).sum() / w.sum()) if keep.any() else float('nan')
-        se = float(np.sqrt((w * (units - est) ** 2).sum() / w.sum() / max(1, keep.sum() - 1))) if keep.sum() > 1 else float('nan')
-        tx, ty = translation(greens[ref], greens[i])
-        out.append({'index': i, 'position': pos, 'previous': positions[i - 1] if i else None,
-                    'focus_units': est, 'se_units': se, 'bands_used': int(keep.sum()),
-                    'translation_px': [round(2 * tx, 3), round(2 * ty, 3)], 'level_ratio': round(lvl[i] / lvl[ref], 4)})
-    print('%3s %6s %9s %8s %6s %10s %18s %7s' % ('i', 'pos', 'from', 'units', 'se', 'commanded', 'translation px', 'level'))
+    wts = np.where(use, np.abs(k), 0.0)
+    for i, (pos, p, g) in enumerate(zip(positions, ps, gs)):
+        s, n = ratio_slopes(ps[0], p)
+        tx, ty = translation(gs[0], g)
+        raw = s / k
+        cor = (s - tx * per_px) / k
+        ok = (wts > 0) & np.isfinite(cor)
+        est = float((cor[ok] * wts[ok]).sum() / wts[ok].sum())
+        est_raw = float((raw[ok] * wts[ok]).sum() / wts[ok].sum())
+        se = float(np.sqrt((wts[ok] * (cor[ok] - est) ** 2).sum() / wts[ok].sum() / max(1, ok.sum() - 1)))
+        out.append({'index': i, 'position': pos, 'previous': positions[i - 1] if i else None, 'focus_units': est,
+                    'se_units': se, 'uncorrected_units': est_raw, 'translation_px': [round(tx, 3), round(ty, 3)],
+                    'level_ratio': round(float(np.median(g)) / float(np.median(gs[0])), 4)})
+    print('%3s %6s %9s %10s %8s %6s %12s %18s %7s' % ('i', 'pos', 'from', 'commanded', 'units', 'se', 'uncorrected', 'translation px', 'level'))
     for o in out:
-        print('%3d %6d %9s %8.2f %6.2f %10d %18s %7.4f' % (
-            o['index'], o['position'], o['previous'], o['focus_units'], o['se_units'], o['position'] - 56500,
-            o['translation_px'], o['level_ratio']))
+        print('%3d %6d %9s %10d %8.2f %6.2f %12.2f %18s %7.4f' % (
+            o['index'], o['position'], o['previous'], o['position'] - 56500, o['focus_units'], o['se_units'],
+            o['uncorrected_units'], o['translation_px'], o['level_ratio']))
     rep = [o['focus_units'] for o in out if o['position'] == 56500]
-    print('56500 revisited %d times: rms %.2f units about the first, spread (sd) %.2f, range %.2f..%.2f' % (
-        len(rep), float(np.sqrt(np.mean(np.square(rep)))), float(np.std(rep)), min(rep), max(rep)))
+    print('56500 revisited %d times: sd %.2f units, range %.2f..%.2f' % (len(rep), float(np.std(rep)), min(rep), max(rep)))
     if len(sys.argv) > 1:
         pathlib.Path(sys.argv[1]).write_text(json.dumps(
-            {'px_per_unit_by_band': slope.tolist(), 'fit_residual_px': res.tolist(), 'frames': out}, indent=1) + '\n')
+            {'r_slope_per_unit_by_band': k.tolist(), 'linearity': lin.tolist(), 'bands_used': np.flatnonzero(use).tolist(),
+             'r_slope_per_px_translation': per_px.tolist(), 'planted_translation_read_px': read0, 'frames': out},
+            indent=1) + '\n')
 
 
 if __name__ == '__main__':

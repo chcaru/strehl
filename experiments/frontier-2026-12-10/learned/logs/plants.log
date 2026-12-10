@@ -1,0 +1,42 @@
+lock taken after 60 s
+H0 zero input: rms output / noise sd = 6.28e-03
+H1a ground tiles 15: band power out/in 0.997 / 0.979 / 0.850; shared structure kept 0.999 / 0.991 / 0.962
+H1b pure noise (8 fields at the mid tone): band power out/in 1.034 / 0.876 / 0.655
+H2 flat   own  gain at k=0.5/1/2/4: 0.996 0.997 0.998 0.998 | max 1.000 1.000 1.000 1.000 | U: 0.001 0.000 0.000 0.000
+H2 flat   grid gain at k=0.5/1/2/4: 0.949 0.955 0.955 0.961 | max 0.975 0.974 0.969 0.974 | U: 0.011 0.008 0.006 0.004
+H2 flat   text gain at k=0.5/1/2/4: 0.990 0.991 0.991 0.992 | max 0.997 0.997 0.996 0.995 | U: 0.003 0.002 0.002 0.001
+H2 busy   own  gain at k=0.5/1/2/4: 0.989 0.992 0.994 0.995 | max 1.000 1.000 1.000 1.000 | U: 0.002 0.001 0.001 0.001
+H2 busy   grid gain at k=0.5/1/2/4: 0.857 0.884 0.915 0.940 | max 0.877 0.904 0.927 0.945 | U: 0.037 0.027 0.016 0.008
+H2 busy   text gain at k=0.5/1/2/4: 0.960 0.966 0.972 0.977 | max 0.970 0.975 0.979 0.982 | U: 0.011 0.008 0.005 0.003
+H2 ground own  gain at k=0.5/1/2/4: 0.964 0.983 0.993 0.996 | max 0.984 0.993 0.997 0.999 | U: 0.015 0.007 0.003 0.001
+H2 ground grid gain at k=0.5/1/2/4: 0.448 0.579 0.752 0.887 | max 0.584 0.743 0.843 0.921 | U: 0.163 0.134 0.086 0.035
+H2 ground text gain at k=0.5/1/2/4: 0.789 0.873 0.942 0.971 | max 0.885 0.943 0.977 0.985 | U: 0.095 0.058 0.023 0.009
+python plants.py results-bfly-plants-cnn.json -> exit 0 in 8 s
+H0 zero input: rms output / noise sd = 5.24e-02
+H1a ground tiles 164: band power out/in 0.990 / 0.937 / 0.583; shared structure kept 0.998 / 0.992 / 0.963
+H1b pure noise (8 fields at the mid tone): band power out/in 0.642 / 0.454 / 0.277
+H2 flat   own  gain at k=0.5/1/2/4: 0.961 0.980 0.990 0.994 | max 0.982 0.990 0.995 0.997 | U: 0.020 0.010 0.005 0.002
+H2 flat   grid gain at k=0.5/1/2/4: 0.622 0.766 0.884 0.942 | max 0.863 0.889 0.929 0.957 | U: 0.102 0.074 0.038 0.016
+H2 flat   text gain at k=0.5/1/2/4: 0.880 0.950 0.979 0.990 | max 0.975 0.995 0.998 0.999 | U: 0.054 0.022 0.009 0.003
+H2 busy   own  gain at k=0.5/1/2/4: 0.970 0.982 0.988 0.992 | max 0.998 0.998 0.998 0.998 | U: 0.010 0.005 0.003 0.001
+H2 busy   grid gain at k=0.5/1/2/4: 0.726 0.830 0.910 0.948 | max 0.879 0.900 0.929 0.955 | U: 0.062 0.043 0.020 0.008
+H2 busy   text gain at k=0.5/1/2/4: 0.902 0.945 0.967 0.980 | max 0.937 0.956 0.981 0.989 | U: 0.031 0.016 0.008 0.003
+H2 ground own  gain at k=0.5/1/2/4: 0.909 0.956 0.979 0.991 | max 0.921 0.962 0.982 0.993 | U: 0.053 0.029 0.014 0.006
+H2 ground grid gain at k=0.5/1/2/4: 0.300 0.448 0.824 0.934 | max 0.333 0.485 0.836 0.937 | U: 0.116 0.120 0.076 0.035
+H2 ground text gain at k=0.5/1/2/4: 0.651 0.894 0.976 0.989 | max 0.677 0.908 0.978 0.990 | U: 0.117 0.059 0.030 0.013
+python plants.py results-scarab-plants-cnn.json -> exit 0 in 10 s
+H0 zero input: rms output / noise sd = 0.00e+00
+H1a ground tiles 15: band power out/in 0.998 / 0.989 / 0.916; shared structure kept 0.999 / 0.996 / 0.982
+H1b pure noise (8 fields at the mid tone): band power out/in 0.301 / 0.271 / 0.314
+H2 flat   own  gain at k=0.5/1/2/4: 0.990 0.993 0.996 0.998 | max 0.993 0.995 0.997 0.998 | U: 0.001 0.001 0.000 0.000
+H2 flat   grid gain at k=0.5/1/2/4: 0.940 0.961 0.978 0.989 | max 0.956 0.969 0.982 0.991 | U: 0.011 0.005 0.003 0.001
+H2 flat   text gain at k=0.5/1/2/4: 0.980 0.984 0.988 0.992 | max 0.989 0.990 0.991 0.994 | U: 0.004 0.002 0.001 0.001
+H2 busy   own  gain at k=0.5/1/2/4: 0.989 0.993 0.996 0.998 | max 1.000 1.000 1.000 1.000 | U: 0.001 0.001 0.001 0.000
+H2 busy   grid gain at k=0.5/1/2/4: 0.949 0.967 0.981 0.990 | max 0.973 0.981 0.989 0.994 | U: 0.010 0.006 0.003 0.001
+H2 busy   text gain at k=0.5/1/2/4: 0.972 0.978 0.985 0.991 | max 0.984 0.986 0.990 0.995 | U: 0.005 0.004 0.002 0.001
+H2 ground own  gain at k=0.5/1/2/4: 0.916 0.960 0.982 0.992 | max 0.975 0.994 1.000 1.001 | U: 0.029 0.012 0.005 0.002
+H2 ground grid gain at k=0.5/1/2/4: 0.724 0.861 0.936 0.971 | max 0.887 0.947 0.975 0.989 | U: 0.063 0.035 0.016 0.007
+H2 ground text gain at k=0.5/1/2/4: 0.754 0.868 0.939 0.974 | max 0.910 0.960 0.985 0.995 | U: 0.069 0.037 0.015 0.005
+python plants.py results-bfly-plants-dct.json -> exit 0 in 8 s
+lock released
+exit 0

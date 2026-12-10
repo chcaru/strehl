@@ -171,10 +171,10 @@ def main():
             fx = np.fft.fft2(((xi - xi.mean()).cpu().numpy()) * sset['hann'])
             fy = np.fft.fft2(((yi - yi.mean()).cpu().numpy()) * sset['hann'])
             fz = np.fft.fft2(((z - z.mean()).cpu().numpy()) * sset['hann'])
-            for k in range(3):
-                m = sset['band'] == k
-                cin[k] += (fx * np.conj(fy)).real[m].sum()
-                cout[k] += (fz * np.conj(fy)).real[m].sum()
+            for bi in range(3):
+                m = sset['band'] == bi
+                cin[bi] += (fx * np.conj(fy)).real[m].sum()
+                cout[bi] += (fz * np.conj(fy)).real[m].sum()
         res['H1a_ground'] = {'tiles': int(len(st['ground'])), 'power_out_over_in': (pout / pin).tolist(),
                              'shared_with_other_half_out_over_in': (cout / cin).tolist()}
         print('H1a ground tiles %d: band power out/in %.3f / %.3f / %.3f; shared structure kept %.3f / %.3f / %.3f'
@@ -224,13 +224,13 @@ def main():
         for sname, idxs in sites.items():
             for pname, P in plants.items():
                 Pt = torch.from_numpy(P).to(A.device)
-                for k in (0.5, 1.0, 2.0, 4.0):
+                for kc in (0.5, 1.0, 2.0, 4.0):
                     gains, us = [], []
                     for i in idxs:
                         y, x = tiles[i]
                         sl, off = region(y, x)
                         xa, sa = A[sl].clone(), s[sl]
-                        amp = k * lum(sa)[off[0]:off[0] + SZ, off[1]:off[1] + SZ].mean()
+                        amp = kc * lum(sa)[off[0]:off[0] + SZ, off[1]:off[1] + SZ].mean()
                         # the plant keeps the tile's own colour: every channel moves by the same relative amount
                         colr = inner(xa, off).mean((1, 2))
                         colr = colr / (colr * torch.tensor(lib.LUMA, device=A.device)).sum().clamp_min(1e-12)
@@ -243,9 +243,9 @@ def main():
                         u = float(((dz - g * amp * Pt) ** 2).sum() / ((amp * Pt) ** 2).sum())
                         gains.append(g)
                         us.append(u)
-                        if a.crops and k in (1.0, 4.0) and i == idxs[0]:
-                            crops.append((sname, pname, k, inner(xa, off), inner(xp, off), inner(z0, off), inner(z1, off)))
-                    res['H2'].setdefault(sname, {}).setdefault(pname, {})['%g' % k] = {
+                        if a.crops and kc in (1.0, 4.0) and i == idxs[0]:
+                            crops.append((sname, pname, kc, inner(xa, off), inner(xp, off), inner(z0, off), inner(z1, off)))
+                    res['H2'].setdefault(sname, {}).setdefault(pname, {})['%g' % kc] = {
                         'gain_mean': float(np.mean(gains)), 'gain_max': float(np.max(gains)), 'gain_min': float(np.min(gains)),
                         'U_mean': float(np.mean(us)), 'U_max': float(np.max(us))}
                 r = res['H2'][sname][pname]

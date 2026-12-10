@@ -14,9 +14,11 @@ toward their average reads as a denoiser. Here every sum is over pixels:
   * each 1024 px test block of each picture is band-passed in the Fourier domain (the audit's bands B1
     0.06-0.15, B2 0.15-0.30, B3 0.30-0.50 cy/px and its 0.02 cy/px rings, axis bins out) and returned to
     pixels; a 64 px border of every block is left out (wrap-around);
-  * `body` pixels are at least 16 px from any mismatch (lib.mismatch of the pair); `mismatch` pixels are the
-    rest; ground = local level (65 px box of the half-mean luminance) under 2 % of the 90th percentile;
-    dark / mid / bright = thirds of the body pixels by local level;
+  * `body` pixels are outside the guard (lib.mismatch of the pair grown by the receptive field: where no
+    estimator is allowed to act); `mismatch` pixels are the rest, and are NEUTRALISED before the band-pass
+    (every picture replaced there by the half-mean, feathered) so that a glint's ringing cannot reach the
+    scored pixels; ground = local level (65 px box of the half-mean luminance) under 2 % of the 90th
+    percentile; dark / mid / bright = thirds of the body pixels by local level;
   * every product is divided by the local level squared (contrast units).
 Per stratum and band:
   S = sum Xb Yb (shared signal), N = sum (Xb - Yb)^2 / 2 (one half's noise), snr = S / N
@@ -56,7 +58,23 @@ def filters(n, dev):
     return torch.stack(m)
 
 
+CHAN = 'luma'
+
+
 def lum_t(t):
+    """The scored plane: luminance, one channel, or a chroma difference (R - G, B - G)."""
+    if CHAN == 'luma':
+        return (t * torch.tensor(lib.LUMA, device=t.device)[:, None, None]).sum(0)
+    if CHAN in 'rgb':
+        return t['rgb'.index(CHAN)]
+    if CHAN == 'rg':
+        return t[0] - t[1]
+    if CHAN == 'bg':
+        return t[2] - t[1]
+    raise SystemExit('--chan luma|r|g|b|rg|bg')
+
+
+def lum_level(t):
     return (t * torch.tensor(lib.LUMA, device=t.device)[:, None, None]).sum(0)
 
 
@@ -75,11 +93,15 @@ def main():
     ap.add_argument('--clean')
     ap.add_argument('--mx')
     ap.add_argument('--my')
+    ap.add_argument('--chan', default='luma', help='luma | r | g | b | rg | bg (chroma differences)')
     ap.add_argument('--block', type=int)
+    ap.add_argument('--no-neutralise', action='store_true', help='control: leave the guarded pixels in before the band-pass')
     ap.add_argument('--train', action='store_true', help='read the TRAIN blocks instead (for fitting, never for a score)')
     a = ap.parse_args()
     if a.block:
         lib.BLOCK = a.block
+    global CHAN
+    CHAN = a.chan
     n = lib.BLOCK
     dev = lib.DEV
 
@@ -97,10 +119,13 @@ def main():
             MX, MY = X, Y
         d = lib.highpass_diff(MX, MY)
         s = lib.noise_map(MX, MY, d=d)
-        g = lib.mismatch(MX, MY, s, d=d)
+        g = lib.mismatch(MX, MY, s, d=d, grow=lib.GUARD)      # the guard: where no estimator may act
         del d, s
-        far = torch.nn.functional.max_pool2d((g > 0.02).float()[None, None], 33, stride=1, padding=16)[0, 0] < 0.5
-        L = lib.box(lum_t(0.5 * (MX + MY))[None], 65)[0]
+        far = g < 0.02                                         # scored pixels: wholly outside the guard
+        keep = (1 - g)[None]
+        if a.no_neutralise:
+            keep = torch.ones_like(keep)                       # control: shows what the ringing does
+        L = lib.box(lum_level(0.5 * (MX + MY))[None], 65)[0]
         del MX, MY
         ests = {}
         for e in a.est:
@@ -138,14 +163,21 @@ def main():
                      'bright': inner & (Lb >= q2) & fb,
                      'body': inner & (Lb >= gthr) & fb,
                      'mismatch': inner & (Lb >= gthr) & ~fb}
-            xb3, yb3 = X[:, y0:y0 + n, x0:x0 + n], Y[:, y0:y0 + n, x0:x0 + n]
+            # Neutralise the guarded pixels BEFORE the band-pass: there every picture is replaced by the
+            # half-mean (feathered), so the differences X - Y and Z - Y vanish. A brick-wall band filter
+            # rings, and a glint's half-difference is thousands of noise sd: left in, its ringing is most
+            # of the "noise" of dark pixels 20 px away (it was 99 % of it on the scarab's ground).
+            kb = keep[:, y0:y0 + n, x0:x0 + n]
+            xr, yr = X[:, y0:y0 + n, x0:x0 + n], Y[:, y0:y0 + n, x0:x0 + n]
+            mb = 0.5 * (xr + yr)
+            xb3, yb3 = mb + kb * (xr - mb), mb + kb * (yr - mb)
             FX = torch.fft.fft2(lum_t(xb3).double())
             FY = torch.fft.fft2(lum_t(yb3).double())
             FZ, z3 = {}, {}
             for e in ests:
-                z3[e] = read_block(ests[e], y0, x0, n)
+                z3[e] = mb + kb * (read_block(ests[e], y0, x0, n) - mb)
                 FZ[e] = torch.fft.fft2(lum_t(z3[e]).double())
-            FC = torch.fft.fft2(lum_t(read_block(clean, y0, x0, n)).double()) if clean is not None else None
+            FC = torch.fft.fft2(lum_t(mb + kb * (read_block(clean, y0, x0, n) - mb)).double()) if clean is not None else None
             for s_ in names:
                 m = masks[s_]
                 lev[s_][0] += float(Lb[m].sum())

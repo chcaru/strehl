@@ -80,3 +80,12 @@
          let assembled = measured.is_some();
          let tag = fusion
              .as_ref()
+@@ -7176,7 +7177,7 @@
+                                     gain: align_cmd::wb_gains(&cm1.wb_coeffs),
+                                     pulls: Some(native),
+                                     carried: carried_c,
+-                                    group: cgroup.map(raw_group),
++                                    group: cgroup.map(|m| raw_group(m, audit)),
+                                 },
+                                 key: f.companion_key(),
+                                 active_size: [frame.active.width, frame.active.height],
