@@ -82,8 +82,8 @@ levels. F5 comes last, and only if F4 leaves a veil that can be seen.
 
 ### F1. The depth product
 
-Evidence and the full derivations: [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md), scripts
-in `experiments/frontier-2026-12-10/fusion/`.
+Evidence and the full derivations: [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md),
+scripts in `experiments/frontier-2026-12-10/fusion/`.
 
 **What the owner will see.** Nothing on its own. The depth file written beside a photograph gains pages.
 It is the measurement F2, F3, F4 and F5 all read, built once.
@@ -302,13 +302,14 @@ gain is then confined to plain surfaces.
 
 **Depends on / interacts with.** F2 (reads it; serves without it in its first stage). F3 (window centres
 per colour; no ring needed under the depth-read source). F4 and F5 (one product with their two-peak
-pages; the list above). The glint layer (its mask and measured focus become the glint flag and `z2`).
-R1 to R3 ([restoration.md](restoration.md): the in-focus tiles). The lens profile (the direction of
-lens units; [capture.md](capture.md)). P1 ([before-the-fold.md](before-the-fold.md): the preview's
-energies are read on planes whose levels differ; the fit uses ratios of neighbouring planes' energies,
-so a level step of a few per cent should move `z1` little: ARGUED by this document, not measured).
-[P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly) (the preview reads member 1 only, so the
-placement of a group's four shots does not enter the product: ARGUED from the specification).
+pages; the list above). The glint layer (its mask and measured focus become the glint flag and `z2`). R1
+to R3 ([restoration.md](restoration.md): the in-focus tiles). The lens profile (the direction of lens
+units; [capture.md](capture.md)). P1 ([before-the-fold.md](before-the-fold.md): the preview's energies
+are read on planes whose levels differ; the fit uses ratios of neighbouring planes' energies, so a level
+step of a few per cent should move `z1` little: ARGUED by this document, not measured).
+[P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)
+(the preview reads member 1 only, so the placement of a group's four shots does not enter the product:
+ARGUED from the specification).
 
 ### F2. Matched-filter fusion of the finest band and of noise-limited detail
 
@@ -453,17 +454,17 @@ this block that is not a re-derivation is MEASURED by the reviewer, not independ
   1 % of the signal power in B1 / B2 / B3 and loses below. The noise-limit gate of the specification
   is built on it.
 
-Method of the lane's tables (fusion.md 3.1). Two routes to the planes of one four-shot stack, scored on 256 px tiles in the
-audit's unit. *Raw route*: the stack's RAWs, the audit's decode and assembly, per plane two greens with
-independent sensor noise, planes registered inside each 384 px crop; nothing of the engine. *Engine
-route*: the engine at `3fa3a84c3` renders each plane through the whole stack's own geometry
-(`STREHL_FRAME_PARITY=k-k`, restoration off), so the prototypes get exactly the pixels the fold folds.
-Every estimator is built twice from data with independent noise; signal is the real cross spectrum,
-noise the mean auto spectrum minus it. The figure is **noise at matched MTF**: per ring, the estimator's
-noise scaled to the reference's signal in that ring, summed over the band, over the reference's noise.
-On the `sites` split that is noise at fixed, shared weights. On the `planes` split and on the engine's
-half-stacks it is the disagreement of two half-stack estimates, which is sensor noise in the finest
-band only (the review, above). Every table below is to be read that way.
+Method of the lane's tables (fusion.md 3.1). Two routes to the planes of one four-shot stack, scored on
+256 px tiles in the audit's unit. *Raw route*: the stack's RAWs, the audit's decode and assembly, per
+plane two greens with independent sensor noise, planes registered inside each 384 px crop; nothing of
+the engine. *Engine route*: the engine at `3fa3a84c3` renders each plane through the whole stack's own
+geometry (`STREHL_FRAME_PARITY=k-k`, restoration off), so the prototypes get exactly the pixels the fold
+folds. Every estimator is built twice from data with independent noise; signal is the real cross
+spectrum, noise the mean auto spectrum minus it. The figure is **noise at matched MTF**: per ring, the
+estimator's noise scaled to the reference's signal in that ring, summed over the band, over the
+reference's noise. On the `sites` split that is noise at fixed, shared weights. On the `planes` split
+and on the engine's half-stacks it is the disagreement of two half-stack estimates, which is sensor
+noise in the finest band only (the review, above). Every table below is to be read that way.
 
 Controls on a planted stack, run before any headline (3.2, MEASURED on the plant): placement error 0.011
 px rms within 5 planes of focus; coherent width per ring measured over planted, median 1.002, worst
@@ -654,20 +655,22 @@ difference, over the sensor's shot and read noise:
   (`fusion/mesh.py`) removes the spikes at the half-sampling points (38 to 11, 12 to 3.2: a flux
   difference of about 0.2 % between the shots of a group) and leaves the skirts as they were (4.59 to
   4.57 in 0.25-0.30 cycles/px). **In this route the part inside the bands is placement: the four shots
-  of a group do not land a whole pixel apart** (0.16 to 0.33 photosite rms off the nominal sequence in
-  y and 0.09 to 0.15 in x, MEASURED from the RAWs, fusion.md 3.9). Relative to the signal it is the same at both shutter times (3.6 and
-  5.3 units of the 1 s stack's sensor noise in 0.25-0.30 and 0.30-0.35 cycles/px against 0.88 x 4.1 and
-  1.31 x 4.1 for the quarter-shutter stack), so it is geometry and does not grow with the exposure.
+  of a group do not land a whole pixel apart** (0.16 to 0.33 photosite rms off the nominal sequence in y
+  and 0.09 to 0.15 in x, MEASURED from the RAWs, fusion.md 3.9). Relative to the signal it is the same
+  at both shutter times (3.6 and 5.3 units of the 1 s stack's sensor noise in 0.25-0.30 and 0.30-0.35
+  cycles/px against 0.88 x 4.1 and 1.31 x 4.1 for the quarter-shutter stack), so it is geometry and does
+  not grow with the exposure.
 - The lane's raw route assembles the four shots on the nominal one-pixel grid and does not register
   them. The engine measures the members' offsets and compensates them to first order. What that leaves
-  is now MEASURED in the engine (fusion.md 3.9: repeat groups of a still scene, each rendered as its
-  own plane, placebos run; author-run, not independently reviewed). Gate-assembled pairs show no
+  is now MEASURED in the engine (fusion.md 3.9: repeat groups of a still scene, each rendered as its own
+  plane, placebos run; author-run, not independently reviewed). Gate-assembled pairs show no
   checkerboard signature (0.78 to 1.13 at the half-sampling points). Two gate-assembled 3.2 s planes
   still differ by 1.7 to 2.3 times the pipeline's noise power from 0.20 to 0.35 cycles/px after a
-  per-tile registration, 1.3 to 1.4 from 0.15 to 0.20 and 1.2 to 1.4 below. That excess is a fixed
-  share of the signal, the same in absolute terms at 1 s and 3.2 s, independent from group to group,
-  and it does not follow how far the members sat from whole photosites (correlation 0.04 over 15
-  groups). Its cause is UNVERIFIED (item [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)).
+  per-tile registration, 1.3 to 1.4 from 0.15 to 0.20 and 1.2 to 1.4 below. That excess is a fixed share
+  of the signal, the same in absolute terms at 1 s and 3.2 s, independent from group to group, and it
+  does not follow how far the members sat from whole photosites (correlation 0.04 over 15 groups). Its
+  cause is UNVERIFIED (item
+  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)).
   Assembling every group from measured positions reads worse on the same groups (1.87 to 2.54 against
   1.38 to 1.93 from 0.15 to 0.30 cycles/px).
 - What the gate does to a stack (the engine's logs). On tonight's product stack (f/8, 2 s) it refused
@@ -731,12 +734,12 @@ fitted per stack). On the scale of the dense table above (`sites` split):
   That score is the half-stack one, with the limits the review found for it.
 
 Theory with noisy weights (1.3, 1.4, Monte Carlo of a scalar model): with the fold's own noisy weights
-the election reaches 1.5-2.1 of the 4.2 planes' worth the finest band holds at its coherent width,
-about half. (The lane's first run, "1.7-2.8 of 5.7", used the audit's wider through-focus width and is
-superseded by its own re-run; nothing measured says "a third".) The one-pass matched form reaches
-3.96 to 4.13 of a bound of 4.2 where its weight band is strong (one-plane SNR 10 or more), 2.60 of 4.18
-at weight SNR 3 and 0.76 of 4.22 at weight SNR 1, where a depth carried in from the window's
-energies does better (3.71 and 2.11). Amplitude kept by the one-pass form: 0.99-1.01 (0.97 at weight SNR 3).
+the election reaches 1.5-2.1 of the 4.2 planes' worth the finest band holds at its coherent width, about
+half. (The lane's first run, "1.7-2.8 of 5.7", used the audit's wider through-focus width and is
+superseded by its own re-run; nothing measured says "a third".) The one-pass matched form reaches 3.96
+to 4.13 of a bound of 4.2 where its weight band is strong (one-plane SNR 10 or more), 2.60 of 4.18 at
+weight SNR 3 and 0.76 of 4.22 at weight SNR 1, where a depth carried in from the window's energies does
+better (3.71 and 2.11). Amplitude kept by the one-pass form: 0.99-1.01 (0.97 at weight SNR 3).
 
 How the measurement can be fooled. The review's two points first. Below 0.30 cycles/px every figure
 by the `planes` split or by the engine's half-stacks is disagreement between half-stacks, not noise,
@@ -861,15 +864,16 @@ document from the review.
    the rough-surface plant with its gate widened. F-A is the cheap proof in the engine's geometry and
    the fallback inside F-B; F-B is the design.
 8. *Colour, and the order with F3.* The rule, the same in both items: **F1 first; F2 is prototyped and
-   measured on green; F2 and F3 are accepted together; neither becomes a default alone.** How the
-   depth product serves F3 (fusion.md 5.2; stated, not measured: every prototype is green): under
-   source B the window of colour `c` is `exp(-(k - z_j - D_c(x))^2 / 2 (s_c^2 + u_j^2))`, evaluated per
-   element, with `D_c(x)` from F3's offset record (four coefficients per colour) and that colour's own
-   width `s_c` (10-20 % from green's). **No ring of weight maps is needed.** F3's end rule becomes a
-   rule on the centre. The two candidates of F3's fallback arm (red at `D = 0` and at `D_R`, with a
-   pooled choice per 16 px cell) would be two `A1` sets for red with their own `G` sums, 4 more units. Under source A the weights are data and F3's ring is used
-   unchanged: colour `c` reads the energy weight of slot `k - D_c`, and its `S2`, `S4` are green's
-   except at the stack's ends. At the ends cap the normaliser's gain at 2.
+   measured on green; F2 and F3 are accepted together; neither becomes a default alone.** How the depth
+   product serves F3 (fusion.md 5.2; stated, not measured: every prototype is green): under source B the
+   window of colour `c` is `exp(-(k - z_j - D_c(x))^2 / 2 (s_c^2 + u_j^2))`, evaluated per element, with
+   `D_c(x)` from F3's offset record (four coefficients per colour) and that colour's own width `s_c`
+   (10-20 % from green's). **No ring of weight maps is needed.** F3's end rule becomes a rule on the
+   centre. The two candidates of F3's fallback arm (red at `D = 0` and at `D_R`, with a pooled choice
+   per 16 px cell) would be two `A1` sets for red with their own `G` sums, 4 more units. Under source A
+   the weights are data and F3's ring is used unchanged: colour `c` reads the energy weight of slot
+   `k - D_c`, and its `S2`, `S4` are green's except at the stack's ends. At the ends cap the
+   normaliser's gain at 2.
 
    Why together. The fusion lane's reason: red focuses 33-37 lens units from green at 56,600 on this
    lens (colour-focus lane, MEASURED), "4 to 6 planes at today's steps, more than the coherent width
@@ -1009,25 +1013,25 @@ can be rebuilt; its scripts went with the review's scratch).
 | planes of unequal noise (this document's), both mixes | at most 1.05 of A0's in every band; in B3 below the same arm run with every `v_k` set to 1 | not run | the variance scales inverted (single shots given 0.25) must read above A0 |
 
 *Criterion 0b: fidelity on a real stack* (the review's cheapest experiment). On a dense stack (121
-planes at 6 units: the round's `dense-f8` if it was kept, see the experiment's README, else captured
-again as below): two sub-stacks at today's density (every fourth plane) offset by one dense plane,
-each folded with its own weights; the same at offsets 2 and 3, and the mismatch extrapolated to zero
-offset. That is independent noise and independent weights at the shipping step with a quarter-step
-focus offset instead of a whole one. Per ring,
-`1 - X(arm_A, A0_B)^2 / (X(A0_A, A0_B) X(arm_A, arm_B))`, with `X` the real cross spectrum, is the part
-of the two estimators' difference that is not noise. Required (this document's threshold; the reviewer
-names the statistic and no number): in every band where the arm acts, that part, charged in full to
-the arm, is smaller than the noise power the arm removes. Must fail: A9 in B1 and B2.
+planes at 6 units: the round's `dense-f8`, kept under `C:\strehl-scratch\frontier\caps`; rig.md lists
+the folders): two sub-stacks at today's density (every fourth plane) offset by one dense plane, each
+folded with its own weights; the same at offsets 2 and 3, and the mismatch extrapolated to zero offset.
+That is independent noise and independent weights at the shipping step with a quarter-step focus offset
+instead of a whole one. Per ring, `1 - X(arm_A, A0_B)^2 / (X(A0_A, A0_B) X(arm_A, arm_B))`, with `X` the
+real cross spectrum, is the part of the two estimators' difference that is not noise. Required (this
+document's threshold; the reviewer names the statistic and no number): in every band where the arm acts,
+that part, charged in full to the arm, is smaller than the noise power the arm removes. Must fail: A9 in
+B1 and B2.
 
 Instrument for the rest: `STREHL_FRAME_PARITY=even|odd` half-stacks of one build, fold only and with
 the restoration (`fusion/enghalves.py` does it for any arm), and a `sites`-type split (the two green
 site planes of the lifted set folded as separate masters: a debug output of the fold, not a new
 estimator). Stacks: butterfly f/8 (`stack-1796648455445-2293`), green scarab f/5.6
 (`stack-1796268703331-23913`), the close weevil, a dense stack of a scarab head near focus 56,500, and
-one stack on which the gate refuses many groups. If the round's dense stacks were not kept, capture
-the pair again with `rig/fr.py` (the commands are in rig.md and `rig/seq3.sh`:
-`dense dense-f8 56140 56860 6 800 100 1.0`, that is 121 planes in steps of 6 units at f/8, 1 s, ISO 100,
-four-shot groups, and `dense dense-f8-quarter 56140 56860 6 800 100 0.25` for the equal-light pair).
+one stack on which the gate refuses many groups. The round's 1 s dense stack is kept (`dense-f8`:
+121 planes in steps of 6 units at f/8, 1 s, ISO 100, four-shot groups; rig.md lists the folders). Its
+quarter-exposure partner is not, and is captured again with `rig/fr.py` for the equal-light pair
+(`dense dense-f8-quarter 56140 56860 6 800 100 0.25`; the commands are in rig.md and `rig/seq3.sh`).
 Flat-ground tiles first.
 
 | # | Measure | Threshold | Prototype | Must fail on |
@@ -1147,10 +1151,11 @@ note). The planted-truth harness of criterion 0 is test code, not render cost.
   registered planes includes it. Measure P3 with F2.
 - **P2**: the fixed-pattern floor on the ground (2.6 / 2.0 / 1.2 times the white-noise prediction after
   16 planes) is the noisy-site and row structure of P2 seen from the fold's side.
-- **[P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)**: the gate's refusals
-  decide how many planes of unequal noise a stack holds, and the unexplained excess of an assembled
-  plane sits in the band this item works on. If P4 lowers either, the half-stack instrument has to be
-  read again. Assembling every group from measured positions is not the fix (it reads worse, 3.9).
+- **[P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)**:
+  the gate's refusals decide how many planes of unequal noise a stack holds, and the unexplained excess
+  of an assembled plane sits in the band this item works on. If P4 lowers either, the half-stack
+  instrument has to be read again. Assembling every group from measured positions is not the fix (it
+  reads worse, 3.9).
 - **R1 to R3** ([restoration.md](restoration.md)): the fold's transfer changes (no blend shrink to
   undo, less noise to gate), the level gain and the restoration's measured blend transfer overlap, and
   criterion 10 asks whether the Detail budget then picks a sharper target. The restoration's items are
@@ -1393,8 +1398,8 @@ How the lane reads it, with the review's corrections:
   on), and the blend mixes two candidates whose red sits 0.15-0.5 px apart at closest focus; whether
   that softens B3 where alpha is near one half was not isolated.
 - The offset at 56,500 rests on one coloured subject; no neutral target was shot there.
-- Not measured for time: this round's dense f/7.1 stack (unless it was kept, see the experiment's
-  README, it has to be captured again before `run_dense.py dense-f71 3` can run), and
+- Not measured for time: this round's dense f/7.1 stack (it was not kept and has to be captured
+  again before `run_dense.py dense-f71 3` can run), and
   `stack-1795860804269-14989` (56,870-59,880, f/5.6) and E1, which `run-measure2.sh` does.
 
 **Specification.**
@@ -1486,9 +1491,9 @@ focus, with an end rule.*
       written count as zero.
    4. After the last frame: one small dispatch sums, per element, the ring slots a colour has not
       read, and one more `accum` per colour adds the last frame's planes with that weight.
-   5. Finish with a den per colour (in the fallback arm, then the pooled choice of step 1 for red).
-      Site lift and the green pair lift act inside one colour and are unchanged; the hull bounds are per plane over all frames
-      and still bound any convex combination.
+   5. Finish with a den per colour (in the fallback arm, then the pooled choice of step 1 for red). Site
+      lift and the green pair lift act inside one colour and are unchanged; the hull bounds are per
+      plane over all frames and still bound any convex combination.
 7. *Order.* The ring needs frames in index order inside an accumulator. The frame source "serves each
    planned index once and in order" (`merge_cmd.rs`, `FrameSource::decode_direct` doc; VERIFIED by
    reading). That the device fold consumes strictly in that order is UNVERIFIED and is the first thing
@@ -1695,18 +1700,18 @@ this document follows it.
 6. *Far focus.* A 20,000-23,000 stack: the switch self-disables and the output is byte-identical.
 7. *Coloured subject, and the ends of the stack* (rewritten from the review's cheapest experiment).
    A stack that covers its coloured subject front to back near 56,500 (the green scarab's f/8 product
-   stack, 55760..56780 in steps of 20, if it was kept; else captured again), six crops, and a dense
+   stack, 55760..56780 in steps of 20, which is kept: `stack-1796903300319-8919`), six crops, and a dense
    stack of the head with a region that lies before its first plane (the round's `dense-f8`, crops
    (2560, 7680) and (2560, 7936) of the review's table). Arms `off`, `on`, `noend`, `placebo`, scored
    after the default colour finish from two half-stack renders. Required: red band power with `on`
    not below `off` by more than 2 % in B1 or B2 on any tile, in range or not; above `off` in B1 on
    the in-range tiles (emulation x 1.03 to 1.06 in amplitude); `placebo` below `off` on the in-range
    tiles. Must fail: `noend` loses on the tiles whose green focus sits on the first three planes
-   (emulation: 11 to 38 % by quadrant). If `on` passes, `blend` leaves the first build. If the dense
-   stacks were not kept, capture them again with `rig/fr.py` (the commands are in rig.md and
-   `rig/seq3.sh`: `dense dense-f8 56140 56860 6 800 100 1.0` and
-   `dense dense-f56 56080 56860 6 560 100 0.5`, the green scarab's head in steps of 6 units, ISO 100,
-   four-shot groups, at f/8 and 1 s and at f/5.6 and 0.5 s).
+   (emulation: 11 to 38 % by quadrant). If `on` passes, `blend` leaves the first build. Of the
+   round's dense stacks the f/8 one is kept (rig.md lists the folders) and the f/5.6 one is not; it is
+   captured again with `rig/fr.py` (`dense dense-f56 56080 56860 6 560 100 0.5`: the green scarab's
+   head in steps of 6 units, ISO 100, four-shot groups, f/5.6 and 0.5 s; the commands are in rig.md
+   and `rig/seq3.sh`).
 8. *Glints and highlights.* On the dense stacks and a ladder capture: clipped red samples per plane at
    j + D against the highlight groups that exist; glint cores' red over green against `off`.
 9. *Performance* (rule 51): both passes, device and CPU fold, on a closest-focus stack (triggers
@@ -2013,16 +2018,15 @@ excluded; a whole-frame share of candidate tiles; layers closer than about twice
 
    The composite depends on the fold. *Under the election* (today, and whenever F2 is off): step 5 as
    written, the back layer from a second election of the tile with a plane mask. *Under F2*: on the
-   coefficients F2 covers (after the review, the lifted planes above 0.25 cycles/px in its first
-   stage, and `LL` levels 0 and 1 only where its noise-limit gate admits them) the matched filter's
-   two-layer solve supplies the two per-layer estimates, each at its own focus and with a known
-   variance, and this item's matte composes them, `S_near + (1 - M) S_far`; where this item is off or
-   has no matte the fold delivers `S1 + S2` (fusion.md 5.1). F2 leaves everything else to the
-   election, so the second fold of the tile still runs for the rest (this document's reading: neither
-   lane says so). The fusion
-   lane's reasons for the swap: without a two-layer estimate each layer comes from single frames,
-   with the election's noise; without the matte the far layer is drawn through a thick near one. The
-   acceptance below decides whether the solve replaces the second election on the fine levels.
+   coefficients F2 covers (after the review, the lifted planes above 0.25 cycles/px in its first stage,
+   and `LL` levels 0 and 1 only where its noise-limit gate admits them) the matched filter's two-layer
+   solve supplies the two per-layer estimates, each at its own focus and with a known variance, and this
+   item's matte composes them, `S_near + (1 - M) S_far`; where this item is off or has no matte the fold
+   delivers `S1 + S2` (fusion.md 5.1). F2 leaves everything else to the election, so the second fold of
+   the tile still runs for the rest (this document's reading: neither lane says so). The fusion lane's
+   reasons for the swap: without a two-layer estimate each layer comes from single frames, with the
+   election's noise; without the matte the far layer is drawn through a thick near one. The acceptance
+   below decides whether the solve replaces the second election on the fine levels.
 
 **Acceptance.** Controls first.
 
@@ -2098,11 +2102,11 @@ stacks before building.
 - **F3**: where this item changes which layer is shown, red and blue follow the same layer decision,
   each at its own offset from that layer's depth.
 - **F5**: uses this item's tiles, labels, matte and blur law.
-- **D1 and D2 of [the finish](finish.md)**: the ground key keeps a neighbourhood round fine hair tips, a moat of
-  unkeyed ground about 10 px wide that shows once the shadows are lifted (census 3.7, R4). Hair tips
-  over the ground are also where 81 % of two-layered pixels follow neither plane. A body placement
-  that lifts the darks (D2) shows both; the coverage-aware key and this item's matte describe the same
-  edge and should not disagree about it.
+- **D1 and D2 of [the finish](finish.md)**: the ground key keeps a neighbourhood round fine hair tips, a
+  moat of unkeyed ground about 10 px wide that shows once the shadows are lifted (census 3.7, R4). Hair
+  tips over the ground are also where 81 % of two-layered pixels follow neither plane. A lift of the
+  darks by hand shows both; the coverage-aware key and this item's matte describe the same edge and
+  should not disagree about it.
 - **P3** (the gather): the tile pass gathers planes again and its focus measure works in the 0.8 to
   2 px band, where the gather's transfer depends on phase. The tile pass must use the fold's kernel
   and prefilter (this document's note; neither lane states it).
@@ -2220,15 +2224,16 @@ and with two kinds of evidence.
 | At silhouettes | a lone hair over the ground is not haloed (MEASURED) | the audit measured no added halo at silhouettes under the default |
 | Verdict | specify it, after D1, as modest | not to build: "acts on bands of about 29 px per 2 mm of overlap; the fold already takes the coarse bands there from the sharp-edge frame" |
 
-Where they agree: this is the smaller effect. Nothing here is a veil over the body as a whole ([the plan's](../2026-12-image-quality-frontier.md) list of refuted hypotheses),
-nothing shows at a silhouette over the ground, and the dimming of fine detail by the blocked share of
-the cone is in every frame. Where they differ: the veil lane argues that the fold removes the pedestal
-because it is coarse; the census lane's numbers say that beside hairs, where the blur radius is a few
-pixels and the pedestal sits in the middle bands, the fold keeps about half. The veil lane's case was
-not sized on a real overlap ("not sized on tonight's head and neck subject, which has more overlap; the
-fusion lane owns depth edges"), and the census lane's "half" rests on one crop and on its own model. So
-the disagreement is about a few per cent of local level in a band a few pixels wide, and neither side
-has an engine measurement.
+Where they agree: this is the smaller effect. Nothing here is a veil over the body as a whole ([the
+plan's](../2026-12-image-quality-frontier.md) list of refuted hypotheses), nothing shows at a silhouette
+over the ground, and the dimming of fine detail by the blocked share of the cone is in every frame.
+Where they differ: the veil lane argues that the fold removes the pedestal because it is coarse; the
+census lane's numbers say that beside hairs, where the blur radius is a few pixels and the pedestal sits
+in the middle bands, the fold keeps about half. The veil lane's case was not sized on a real overlap
+("not sized on tonight's head and neck subject, which has more overlap; the fusion lane owns depth
+edges"), and the census lane's "half" rests on one crop and on its own model. So the disagreement is
+about a few per cent of local level in a band a few pixels wide, and neither side has an engine
+measurement.
 
 Not measured: the item through the engine; a second crop or a second stack; a subject with larger
 depth gaps or a wider aperture, where the lane expects the gain to grow; whether the remaining veil is
@@ -2308,8 +2313,8 @@ and the item is not built.
 - **F2** (matched-filter fusion): a matched sum over more planes near the back layer's focus takes in
   frames at more distances from the front layer, each with its own veil. Whether that leaves more or
   less of it than the election does is not measured (step 5).
-- **D1 and D2 of [the finish](finish.md)**: lifting the body's darks (D2) is what would make a veil beside hairs
-  over dark cuticle visible; the ground key's moat round fine hair tips is the same neighbourhood seen
-  from the ground side.
+- **D1 and D2 of [the finish](finish.md)**: lifting the body's darks by hand is what would make a veil
+  beside hairs over dark cuticle visible; the ground key's moat round fine hair tips is the same
+  neighbourhood seen from the ground side.
 - **P3** (the gather): the corrected frames are gathered with the fold's kernel; the disc convolutions
   act on gathered tiles.

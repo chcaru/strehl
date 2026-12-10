@@ -7,6 +7,8 @@ a switch that is off by default, with off byte-identical to today.
 in theory, on the existing captures and with live experiments on the rig, and produce a detailed plan
 and specification; do not implement.
 **Written against:** the engine at `3fa3a84c3` (the build every render of the round used).
+**Decisions:** the owner answered four of the open decisions on 2026-12-10. They are worked into the
+items and listed in section 10.
 **Evidence:** [the round's record](../../experiments/frontier-2026-12-10/README.md): one record per line
 of inquiry, with their scripts and results, and
 [the independent review](../../experiments/frontier-2026-12-10/review.md) of the headline claims.
@@ -24,7 +26,8 @@ what was looked for and is not there. Each item here is a paragraph and a link. 
 the full specification of every item in one template: what the owner will see, mechanism, evidence with
 its label, numbered specification, acceptance, cost, risks, what would falsify it, and what it depends
 on. Evidence labels are the repository's: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED. A prototype on
-crops is not an engine result and is never called one.
+crops is not an engine result and is never called one. "Tonight" and "the night" mean the night of
+2026-12-10, when the captures were made.
 
 ## Summary
 
@@ -38,15 +41,15 @@ What stands, in the order the owner would notice it:
 1. **Black pits inside the brightest coloured lights** of every insect picture counted: 209 to 10,255
    pixels a picture. The cause is verified in source and the fix is four small edits (D1).
 2. **The four shots of a pixel-shift group do not land where pixel shift needs them, and the engine
-   loses much of what they hold when they do not.** Measured from the RAWs of seven captures, the
-   picture moves up and down by 0.15 to 0.47 photosite rms between the shots of a group, more the
-   longer the group lasts. The engine refused 15 to 36 of 52 groups on tonight's four product stacks.
-   On a 1 s stack it refused 107 of 121 and folded 56 as one shot of four, although the RAWs place
-   every one of them to 0.03 photosite. A picture is band-limited, so four shots at known positions
-   determine it exactly wherever they sit; at the measured positions that costs 2 to 4 % of noise in
-   green and 5 to 21 % in red and blue at the median (DERIVED bound). A Python prototype of that assembly recovers a planted
-   scene exactly at the measured positions and reads as predicted on a third of the real pairs; on the
-   rest it fails for a reason not yet found. (P4)
+   loses much of what they hold when they do not.** Measured from the RAWs of nine captures, the second
+   to fourth shots sit 0.12 to 0.47 photosite rms from their places, up and down, further the longer the
+   group lasts. The engine refused 15 to 36 of 52 groups on tonight's four product stacks. On a 1 s
+   stack it refused 107 of 121 and folded 56 as one shot of four, although the RAWs place every one of
+   them to 0.03 photosite. A picture is band-limited, so four shots at known positions determine it
+   exactly wherever they sit; at the measured positions that costs 2 to 4 % of noise in green and 5 to
+   21 % in red and blue at the median (DERIVED bound). A Python prototype of that assembly recovers a
+   planted scene exactly at the measured positions and reads as predicted on a third of the real pairs;
+   on the rest it fails for a reason not yet found. (P4)
 3. **The capture spends its time with the shutter closed.** A four-shot group costs four exposures
    plus 3.1 s, so a 3.2 s group collects 1.4 times the light per capture second of a 1 s group and 3.8
    times that of a 1/4 s group, and the blur inside the longer exposure costs 1 to 2 % below 0.25
@@ -79,8 +82,8 @@ established. The camera's low-noise gain starts at ISO 400, not 320.
 
 And it refuted a list of its own starting hypotheses: a veil of stray light worth subtracting, a step
 between the sensor's halves, tone bands from the lamp's wander, a free stop at ISO 320, a better picture
-at f/7.1 today, placing the body by a default rule (it darkens some pictures and greys the ground beside
-the silhouette: now a control, never a default), and a learned denoiser worth shipping (section 9).
+at f/7.1 today, placing the body by a rule (it darkens some pictures and greys the ground beside the
+silhouette; no Body control is built), and a learned denoiser worth shipping (section 9).
 
 No item was built. Most of the gains rest on prototypes or bounds outside the engine, and the plan says
 for each what must be shown in the engine before it becomes a default (section 7).
@@ -93,20 +96,20 @@ Ranked by what the owner would see, weighted by how sure the evidence is and wha
 | --- | --- | --- | --- | --- | --- |
 | 1 | **D1** Black holes in saturated lights | The black pits inside blue and violet glints go | 209 to 10,255 hole pixels a picture, to 0 (count MEASURED twice; cause VERIFIED in source; the full fix DERIVED, not run) | none; about 17 faint pixels per million on an unkeyed ground | bug, four edits in two crates |
 | 2 | **P4** The four shots of a group: measured, then assembled exactly | Every group used as four shots: less grain and more colour detail, most in dim stacks; no red fringe from rebuilt groups | the engine refused 15 to 36 of 52 groups on four product stacks and 107 of 121 on a 1 s stack, folding 56 as one shot; the RAWs place every group to 0.03 photosite; an exact assembly would carry 1.02 to 1.04 times a perfect group's noise in green and 1.05 to 1.21 in red and blue at the median (positions MEASURED from RAWs; bound DERIVED; prototype passes on planted data, mixed on real groups) | kernel taps for displaced groups only; not measured in the engine | measured from RAWs; bound with controls; Python prototype; two default-off switches |
-| 3 | **C1, C2, C3** Expose by capture time; step from the measured width; stillness from RAWs | Less grain in shadows and smooth tone for the capture time spent | a 3.2 s group collects 1.4 times the light per capture second of a 1 s group and 3.8 times that of a 1/4 s group; contrast per plane kept 0.98 to 0.99 (MEASURED); not a gain on lit fine texture | none at render | planner and profile work |
-| 4 | **C8** The quiet hook | Stacks as sharp by day as at night | about a tenth of mid-band signal at 1 s and at 3.2 s while the furnace runs (MEASURED, two furnace starts) | none | optional equipment hook |
+| 3 | **C1, C2, C3** Expose by capture time; step from the measured width; stillness from RAWs | Less grain in shadows and smooth tone for the capture time spent | a 3.2 s group collects 1.4 times the light per capture second of a 1 s group and 3.8 times that of a 1/4 s group; contrast per plane kept 0.98 to 0.99 (MEASURED); not a gain on lit fine texture | none at render | planner and profile work; C1 becomes the default after P4 and a rendered pair (agreed) |
+| 4 | **C8** Holds: quieting what disturbs the stand during a capture | Stacks as sharp by day as at night; a stillness trace along every stack | about a tenth of mid-band signal at 1 s and at 3.2 s while the furnace runs (MEASURED, two furnace starts, this rig) | the settle time before a capture | wanted by the owner; specified for any set-up (commands, outlets, by hand), measured per rig |
 | 5 | **F1, F2** The depth product; matched fusion of the finest band | Less grain in the finest detail of bright single-surface texture and in dark, noise-limited detail | about half the election's sensor-noise power above 0.30 cycles/px (MEASURED from four directions, Python); nothing claimed below 0.30 | one more pass or a preview, estimated | prototype; accepted against a planted truth |
 | 6 | **R1, R2, R3** Restoration that knows the lens | At close focus a Detail control that works and less fine grain, after one settling experiment | cutoff about 10 % high; designed rise 5.5 against a budget of 1.7; safe and crisp give the same file (MEASURED, VERIFIED); the saving of a new target is not established | none at render; a calibration ladder | measure first: the ring beside glints, then the owner's choice of two pictures |
 | 7 | **F3** Red and blue at their own focus | Sharper red on neutral subjects at closest focus; little on the scarab | the shift with an end rule returns x1.11-1.27 in red amplitude on neutral crops and x1.03-1.06 on the scarab after the finish (MEASURED on emulations; the scarab by the reviewer) | a ring of weight maps, estimated | emulation; with F2 |
 | 8 | **F4** The front layer at depth edges | Hairs over wings drawn whole | 11 to 24 % of lit pixels in hairy regions hold two layers; the master follows the back one on 17 to 20 % of those (MEASURED, no validated control) | a tile pass after the fold | prototype with crude mattes |
 | 9 | **P3** The gather | Fine detail even across the frame | B3 power 14 % lower at half phase in a shipped master (MEASURED); the new gather is predicted to remove two thirds to three quarters of it (not run in the engine) | +3 % GPU, +5 % CPU, 241 MB, estimated | Python on real groups |
-| 10 | **C5** The lamp: left on, steadiness measured, rungs off the ripple | A measured steadiness line before a stack; no faint bands in short rungs | 0.1 to 0.3 % when settled; 1.7 % for minutes after an off-on cycle; 1 to 2.6 % for an hour and a half once, cause open; bands of 0.2 to 1 % in rungs off the ripple's whole periods (MEASURED) | 40 s a calibration | host setting and a report |
+| 10 | **C5** The lamp: steadiness measured, rungs off the ripple | A measured steadiness line before a stack; no faint bands in short rungs | 0.1 to 0.3 % when settled; 1.7 % for minutes after an off-on cycle; 1 to 2.6 % for an hour and a half once, cause open; bands of 0.2 to 1 % in rungs off the ripple's whole periods (MEASURED) | 40 s a calibration | a report and a rule for the ladder; no power mode (decided) |
 | 11 | **C6** Storage admission | Deep stacks accepted that are refused today | bound 168 MB a frame against 44-53 MB stored (MEASURED) | none | accounting bug |
 | 12 | **X1** Survive a lost graphics device | A render that fails says so and retries | one render lost 380 s and its picture tonight (MEASURED) | none | error handling (section 8) |
 | 13 | **P2** Photosite hits; the noisy-site map | No lone coloured pixels on the ground | 9 to 26 specks a picture (MEASURED) | not timed | derived |
 | 14 | **P6** Blue rows the camera fills in | Correct noise and hit detection on blue; perhaps blue detail on one row pair in six | 514 of 3088 blue rows hold computed values with 0.54 to 0.58 of a plain site's noise (MEASURED twice); the effect in a picture is not measured | a list in the camera profile | found by the review, confirmed; measure first |
 | 15 | **P1** One level per plane | Nothing today; needed under F2 and flash | a plane's level reaches the master at 1/3 to 1/30 of its size (MEASURED in the engine) | none | engine diagnostic patch exists |
-| 16 | **D2, D3** A Body control (never a default); hue held | A Body control for dark subjects; glints with cores; one roll-off for SDR and HDR | a placement, as the Exposure control gives (4.2x against 4.30x displayed contrast on the darkest subject; it would darken tonight's scarab by 2.3 stops, so the rule never darkens); roll-off 1.9x in the glint zone (prototype) | per pixel, not timed | blocked on the band beside the silhouette (15.9 codes when lifted); never a default |
+| 16 | **D2, D3** One roll-off for SDR and HDR; a black ground under a lift; hue held | Glints with cores when a picture is lifted; the ground stays black beside the animal; SDR and HDR alike | roll-off 1.9x in the glint zone against today's shoulder at an equal lift (prototype); the band beside the silhouette read 15.9 codes under the prototype's lift against 1.65 | per pixel, not timed | the Body control is not built (decided); the roll-off was never rendered without a lift; the band is measured first |
 | 17 | **D5, D6, D7** Reduced exports in linear light; gain-map export; a noise map | Web copies that sparkle; one file for SDR and HDR | tone-then-resize loses 6 to 8 % of luminance and up to two thirds of glint peaks (MEASURED, prototype) | export time | prototypes |
 | 18 | **F5** The veil behind a defocused foreground | A slightly cleaner layer behind hairs | 6 % of a hair's contrast, the master keeps half (MEASURED, one crop; a second lane reads it as negligible) | per tile | after F4, if at all |
 | 19 | **D4** Relief; **D8** camera colour | More form in the elytra (taste); a measured white balance | +19 to +59 % local contrast (prototype); colour not measured | per pixel; one chart frame | optional |
@@ -131,14 +134,14 @@ purpose. The table is the result. "Loss" is against what the same capture could 
 | --- | --- | --- | --- |
 | Exposure plan | Capture time with the shutter closed. A four-shot group costs 4 T + 3.1 s, so at 1/4 s the shutter is open 22 % of the time, at 1 s 56 %, at 3.2 s 81 %. | A 3.2 s group collects 1.4 times the light per capture second of a 1 s group; contrast per plane is kept at 0.98 to 0.99 below 0.25 cycles/px (MEASURED). The same light cut into 1/4 s planes takes 2.55 times as long (MEASURED). What the finished picture gains is light-limited noise, not lit fine detail | C1, C2, C3, C7 |
 | Lamp | The lamp's level is unsettled at times: 1.7 % rms frame to frame for some minutes after an off-on cycle, 1 to 2.6 % for an hour and a half once for a reason not established, 0.1 to 0.3 % otherwise. The merge applies no gain per plane. The lamp also ripples at 120 Hz by 1.5 to 3 %, which bands short exposures. | A plane's level reaches the master at a third to a thirtieth of its size, under 1 % of tone (MEASURED in the engine); bands of 0.2 to 1 % in highlight rungs that are not whole ripple periods (MEASURED) | C5, P1 |
-| Group assembly | The four shots of a group do not land a whole photosite apart, and land further apart the longer the group lasts. The engine refuses or cannot measure many groups and folds some as one shot of four. | Between the shots of a group the picture moves up and down by 0.15 to 0.47 photosite rms; a shot lands past half a photosite in 5 % of groups at 1/4 s and 15 to 36 % at 2 to 3.2 s (MEASURED from RAWs). The engine refused 15 to 36 of 52 groups on four product stacks and 107 of 121 on a 1 s stack, 56 folded as one shot; a refused group costs 1.04 to 3.3 times the noise. An exact assembly at the measured positions would carry 1.02 to 1.04 (green) and 1.05 to 1.21 (red, blue) at the median (DERIVED bound) | P4 |
+| Group assembly | The four shots of a group do not land a whole photosite apart, and land further apart the longer the group lasts. The engine refuses or cannot measure many groups and folds some as one shot of four. | The second to fourth shots of a group sit 0.12 to 0.47 photosite rms from their places, up and down; a shot lands past half a photosite in 5 % of groups at 1/4 s and 15 to 36 % at 2 to 3.2 s (MEASURED from RAWs). The engine refused 15 to 36 of 52 groups on four product stacks and 107 of 121 on a 1 s stack, 56 folded as one shot; a refused group costs 1.04 to 3.3 times the noise. An exact assembly at the measured positions would carry 1.02 to 1.04 (green) and 1.05 to 1.21 (red, blue) at the median (DERIVED bound) | P4 |
 | Sensor | Single-frame photosite hits survive the fold; 1.1 % of photosites carry 27 % of the read variance and draw dotted trails on the ground. | 9 to 26 lone primary-coloured pixels on a picture's ground (MEASURED); reach onto the subject UNVERIFIED | P2 |
 | Resampling | The Catmull-Rom gather's transfer depends on the sub-pixel phase of each pull, which drifts across the frame. | B3 power 14 % lower at half phase in a shipped master; one plane's B3 amplitude runs 1.00 to 0.69 by phase (MEASURED); 6 to 10 % of B3 signal-to-noise power where planes at unrelated phases are blended (DERIVED) | P3 |
 | The fold | The election weights the planes that hold a detail by a high power of their energy; in the finest band its noise is that of about half the planes' worth it could use. | About twice the sensor-noise power of a matched estimate above 0.30 cycles/px on bright single-surface texture (MEASURED from four directions, Python; the review agrees). Below 0.30 nothing is claimed: the first figures there were not noise | F1, F2 |
 | The fold, colour | Red and blue are taken at green's best plane. At the lens's closest focus red focuses about 50 lens units (six planes at a step of 8) from green. | On neutral targets red keeps 0.77 of its B1 power and 0.65 of B2 at f/8 at closest focus (MEASURED); on the green scarab at 56,500 the loss is 3 to 6 % of red amplitude; nothing at 20,000 to 23,000 | F3 |
 | The fold, depth edges | Where two sharp layers overlap, the fold shows the one with more contrast, not the one in front. | 11 to 24 % of lit pixels in hairy regions hold two sharp layers; the master follows the back one on 17 to 20 % of those (MEASURED, no validated one-layer control) | F4, F5 |
 | Restoration | The model's diffraction cutoff is about 10 % higher than the lens's at closest focus; the filter's largest gain sits where there is no signal, and the Detail control does nothing there. | The designed noise gain in 0.30 to 0.50 cycles/px is 5.5 times against a budget of 1.7 (MEASURED, VERIFIED). What a better target would save is not established | R1, R2, R3 |
-| Develop | Colours with non-positive luminance are drawn black. The default places white on the glints, so a dark glinting body sits stops under it. | 209 to 10,255 black pixels inside the brightest lights of every insect picture counted (MEASURED, cause VERIFIED in source). Body placement is a choice, not a loss: a control, blocked until the ground beside the silhouette stays black when lifted | D1, D2, D3 |
+| Develop | Colours with non-positive luminance are drawn black. The default places white on the glints, so a dark glinting body sits stops under it. | 209 to 10,255 black pixels inside the brightest lights of every insect picture counted (MEASURED, cause VERIFIED in source). Body placement is a choice the Exposure control already gives, not a loss; a lift flattens the glints and is expected to grey the ground beside the silhouette | D1, D2, D3 |
 | Sensor, blue | One blue row in six holds values the camera computed from neighbours before writing the RAW. No stage knows. | 514 of 3088 blue rows, 0.54 to 0.58 of a plain site's noise, shared with eight neighbours (MEASURED twice); effect in a picture not measured | P6 |
 
 ### 1.2 What acts on the grain, and why no product is claimed
@@ -181,8 +184,9 @@ three of this plan's findings on a subject none of the lanes designed their test
 fits cutoffs of 0.414 / 0.464 / 0.534 cycles/px (red / green / blue) where the lens state gives about
 0.41 for green (R1); its designed noise rise is 4.84 against a budget of 1.70, "even the widest target
 exceeds the budget, so it is used" (R3); and the pixel-shift gate refused 22 of the 52 groups, 15 for a
-member more than half a photosite from its place, and rebuilt them from measured positions (P4). The first attempt
-at this render died with a lost graphics device while another job filled the card (section 8).
+member more than half a photosite from its place, and rebuilt them from measured positions (P4). The
+first attempt at this render died with a lost graphics device while another job filled the card
+(section 8).
 
 ## 2. Capture: the items in brief
 
@@ -199,7 +203,8 @@ choose, at base ISO, the shutter that maximises light per capture second times t
 with the highlight ladder taking what the long base clips, and show beside it how many groups it expects
 to have a displaced shot. ISO 125 to 320 are never right on this body (the low-noise gain starts at ISO
 400). The independent review lowered the round's first wording ("holds 1.2 to 1.4 times as much") to
-this.
+this. Agreed by the owner: built behind its switch now, the default only after P4's work on the gate and
+a rendered equal-time pair.
 
 *Needs:* C3, C2, P4. **Could sink it:** a longer group gives the stand more time to move between shots
 (a member past half a photosite in 15 to 36 % of groups at 2 to 3.2 s against 0 to 18 % at 1 s); until
@@ -239,19 +244,20 @@ rebuilt.
 
 *Needs:* R1 to R3, P4. **Could sink it:** the retest's thresholds.
 
-**[C5. The lamp: leave it on, report its steadiness, and keep the short rungs off its ripple](2026-12-image-quality-frontier/capture.md#c5-the-lamp-leave-it-on-report-its-steadiness-and-keep-the-short-rungs-off-its-ripple)**
+**[C5. The lamp: report its steadiness, and keep the short rungs off its ripple](2026-12-image-quality-frontier/capture.md#c5-the-lamp-report-its-steadiness-and-keep-the-short-rungs-off-its-ripple)**
 
 The lamp was unsettled twice on the night of the round: for some minutes straight after an off-on cycle,
 and for an hour and a half for a reason that is not established (it began before any off-on cycle; the
 round's first reading, a warm-up, did not survive the review). Today's fold hides most of it (a plane's
 level reaches the master at a third to a thirtieth of its size), but a fold that sums planes will not.
-Do not switch the lamp inside a session, measure its steadiness from twenty identical frames before a
-stack instead of assuming a warm-up time, and take highlight rungs from shutter times that are whole
-numbers of the lamp's 120 Hz ripple periods. One forty-minute series with the plug's power logged would
-say whether the long episode is the supply's or the lamp's.
+The item measures the lamp's steadiness from twenty identical frames before a stack, instead of assuming
+a warm-up time, and takes highlight rungs from shutter times that are whole numbers of the lamp's 120 Hz
+ripple periods. The round also proposed a power mode that keeps the lamp on for a session. The owner
+decided against it: shooting stack after stack is not a use to design for, and Manage power can already
+be switched off by someone who works that way.
 
-*Needs:* nothing. **Could sink it:** the forty-minute series showing no transient after an off-on cycle
-(then leaving the lamp on buys nothing; the measurement and the rung rule stand).
+*Needs:* nothing. **Could sink it:** stacks whose planes wander after a check that read steady (the
+check then gives false comfort and only the per-stack record is kept).
 
 **[C6. Storage admission that matches what is stored](2026-12-image-quality-frontier/capture.md#c6-storage-admission-that-matches-what-is-stored)**
 
@@ -270,17 +276,22 @@ deferred into the next group's exposures, and build whichever removes more than 
 
 *Needs:* nothing. **Could sink it:** the camera refusing to start a sequence with files pending.
 
-**[C8. More light, the flash, and the furnace](2026-12-image-quality-frontier/capture.md#c8-more-light-the-flash-and-the-furnace)**
+**[C8. More light, the flash, and holds for what disturbs the stand](2026-12-image-quality-frontier/capture.md#c8-more-light-the-flash-and-holds-for-what-disturbs-the-stand)**
 
 With the house asleep, a running furnace costs about a tenth of the mid-band signal at 1 s and at 3.2 s
 alike; with it off the stand is nearly as still at 4 s as at 1 s. So the heating, not the hour and not
-the shutter time, decides how still this stand is, and a stack shot at midday with the heating held off
-should be as still as one shot at night. An optional hook runs the owner's own command before a capture
-and restores it afterwards under a watchdog; without one the Capture step asks. A flash would remove the
-blur inside an exposure at any hour and the lamp's wander with it, and is worth about a factor three in
-speed; it does not stop the stand moving between the shots of a group.
+the shutter time, decides how still this stand is. The owner wants Strehl to hold such a thing off
+during a capture, built for any set-up and not for this house. So the item specifies a hold: something
+the user names, switched to its quiet state before a capture and put back afterwards by a route the user
+supplies (a command, a plug the host already drives, or a line to tick by hand), with a cap, a watchdog
+that releases it if Strehl dies, and no command that can be changed over the network. "Measure this
+hold" says what a hold is worth on the rig in front of it, and every stack gets a stillness trace that
+shows when something disturbed the stand, whatever it was. A flash would remove the blur inside an
+exposure at any hour and the lamp's wander with it, and is worth about a factor three in speed; it does
+not stop the stand moving between the shots of a group.
 
-*Needs:* C3. **Could sink it:** nothing; it is optional equipment.
+*Needs:* C3 (the probe), P4 (the per-group positions behind the trace). **Could sink it:** the hold
+measuring nothing on the owner's rig with the furnace running; the watchdog failing on a platform.
 
 ## 3. Before the fold: the items in brief
 
@@ -301,9 +312,9 @@ it, removes a slow trend and divides the rest out through parameters the gather 
 fold's path gains no work. It is specified at low priority because a matched fold and a flash both want
 planes at one level, and because the level record tells the owner the light moved.
 
-*Needs:* nothing to build. Wanted by F2 and C8 (flash); C5's lamp rules sit beside it. **Could sink
-it:** control A2, if the estimator's own noise moves a constant-light master by more than the lamp moves
-a real one; or C5's rules and a steadier lamp leaving nothing to correct (under 0.05 % rms).
+*Needs:* nothing to build. Wanted by F2 and C8 (flash); C5's steadiness check sits beside it. **Could
+sink it:** control A2, if the estimator's own noise moves a constant-light master by more than the lamp
+moves a real one; or a steadier lamp leaving nothing to correct (under 0.05 % rms).
 
 **[P2. Single-frame photosite hits, and the noisy-site map](2026-12-image-quality-frontier/before-the-fold.md#p2-single-frame-photosite-hits-and-the-noisy-site-map)**
 
@@ -341,7 +352,7 @@ same kernel, as it did for Keys -1; or beta not falling on the butterfly master.
 
 **[P4. The four shots of a group: measure where they landed, and assemble them exactly](2026-12-image-quality-frontier/before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)**
 
-Pixel shift assumes four exposures one photosite apart. Measured from the RAWs of nine series tonight,
+Pixel shift assumes four exposures one photosite apart. Measured from the RAWs of nine captures tonight,
 they are not: the stand moves the picture up and down by a third of a photosite between shots, more the
 longer the group lasts, with no focus move and with the furnace off. The engine corrects small residuals
 to first order, refuses groups it cannot trust and rebuilds them at higher noise with red half a pixel
@@ -352,7 +363,9 @@ known from the positions alone and is small for almost every group measured. The
 report, an offset measurement on windows the group chooses for itself, the exact assembly as a per-group
 kernel, the plane's noise factor handed to the fold, the red fix, and the capture-side tests (settle
 after the focus move, the gap between shots). The existing measured-positions arm is worse than the
-default and is not the estimator meant.
+default and is not the estimator meant. A Python prototype of the exact assembly passes on planted data
+and on a third of the real pairs and fails on the rest for a reason not found; that is run down before
+any engine work.
 
 *Needs:* nothing; R1's cutoff for the kernel's prior when it lands. **Could sink it:** the planted
 control failing, or the exact assembly showing more difference between planes of a still scene than
@@ -368,9 +381,9 @@ fitted scale. It is small on subject tones today, so the item measures first, on
 on a master with F2's arm on, and builds the map (and moves the existing flat field to the device) only
 if the pattern is more than 15 % of the delivered noise there.
 
-*Needs:* F2 and D2 to matter; the Setup page or a lens cap for the frames. **Could sink it:** twelve
-capped darks on another day not matching tonight's pattern; or its own first step reading under 15 % of
-the delivered noise.
+*Needs:* F2 and a picture lifted by hand to matter; the Setup page or a lens cap for the frames. **Could
+sink it:** twelve capped darks on another day not matching tonight's pattern; or its own first step
+reading under 15 % of the delivered noise.
 
 **[P6. Blue rows the camera fills in: a site map, and what each stage does about them](2026-12-image-quality-frontier/before-the-fold.md#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them)**
 
@@ -569,26 +582,24 @@ read exactly 209 each, an equality nobody checked. It ships first and alone.
 *Needs:* nothing. **Could sink it:** any in-gamut pixel changing; a hole surviving with the knee at
 identity or off; the keyed ground's exact-zero count moving.
 
-**[D2. A Body control and one roll-off for SDR and HDR (a control, never a default)](2026-12-image-quality-frontier/finish.md#d2-a-body-control-and-one-roll-off-for-sdr-and-hdr-a-control-never-a-default)**
+**[D2. One roll-off for SDR and HDR, and a ground that stays black under a lift](2026-12-image-quality-frontier/finish.md#d2-one-roll-off-for-sdr-and-hdr-and-a-ground-that-stays-black-under-a-lift)**
 
 The default puts white on the top thousandth of the picture, so on a dark, glinting insect the body's
 median sits five to seven stops under white, and the shoulder flattens two to five stops of glint
-structure into one saturated colour. The proposal multiplies the picture by one gain that puts the
-body's median on a mid tone (0.08 of white), subtracts nothing from the subject, sends the ground to
-exact black with today's key, and rolls the highlights off on luminance with a logarithmic shoulder
-sized by the display's headroom. The review found the first writing overstated it, and the item is
-rewritten. The 4.18x of fine contrast is what any exposure increase of that size gives. The rule's sign
-depends on the subject: it would darken tonight's evenly lit scarab by 2.26 stops, so "never darker than
-today unless asked" is now part of the rule. And the ground is black only outside the key's matte: in
-the margin beside the silhouette the lift raises the velvet and the subject's skirt to 15.9 codes, the
-grey ground the owner refused once. So the control is not offered until that band is no brighter than
-the default renders it, and it is never a default. Two remedies are named (a key that knows coverage,
-and a gain that follows coverage); neither is prototyped.
+structure into one saturated colour. The rendering lane proposed a Body control that places the body's
+median on a mid tone. The review cut it down, and the owner left the choice to the round: it is not
+built. Its lift is what the Exposure control already gives, its suggested level has the wrong sign on
+some subjects (it would darken tonight's evenly lit scarab by 2.26 stops), and lifted, the margin beside
+the silhouette reads 15.9 codes, the grey ground the owner refused once. Two parts are kept, because
+they serve the Exposure control the owner already has. One is the roll-off, a logarithmic shoulder on
+luminance sized by the display's headroom: under a lift it keeps the glints graded where today's
+shoulder flattens them, and it makes the SDR and HDR renditions one function. The other is the band
+beside the silhouette, measured first under a lift by hand and then held at its unlifted level by a key
+that knows coverage or a gain that follows it; neither remedy is prototyped.
 
-*Needs:* D1 first; D3 (same switch); F1 (a "no focus evidence" flag for the key); D7 (noise guard); a
-key or a coverage-following gain that holds the band at the default's level. **Could sink it:** no
-remedy making the band black (the lift is then withdrawn and only the roll-off is left to judge); the
-suggested gain being negative or near zero on most of the owner's library.
+*Needs:* D1 first; D3 (same switch); F1 (a "no focus evidence" flag for the key). **Could sink it:** the
+owner preferring today's shoulder on the glint crops; no remedy holding the band (the roll-off is then
+all that is left).
 
 **[D3. Contrast and gamut at constant hue](2026-12-image-quality-frontier/finish.md#d3-contrast-and-gamut-at-constant-hue)**
 
@@ -604,8 +615,8 @@ the parameter and never uses it.
 
 **[D4. Relief: a local Laplacian step (optional, off by default)](2026-12-image-quality-frontier/finish.md#d4-relief-a-local-laplacian-step-optional-off-by-default)**
 
-A global curve that lifts the body compresses the bright end. A local Laplacian pyramid compresses large
-steps and keeps small ones, and returns part of that contrast. The measurement also closes a door: a
+A lift with a global curve compresses the bright end. A local Laplacian pyramid compresses large steps
+and keeps small ones, and returns part of that contrast. The measurement also closes a door: a
 bilateral lattice, which is how the product's Adaptive treatment is built, behaves like a global curve
 on glint fields, so the owner's Adaptive recipes cannot open these pictures however they are tuned. It
 is a refinement and a matter of taste.
@@ -621,8 +632,8 @@ no negative weight (a tent), then developing at the output size and sharpening, 
 energy. A kernel with negative lobes would dig holes beside glints in linear light, which is why
 Mitchell and Lanczos are not used there.
 
-*Needs:* nothing; larger with D2. **Could sink it:** small glints twinkling (aliasing 0.084 against
-0.045).
+*Needs:* nothing; larger on a lifted picture. **Could sink it:** small glints twinkling (aliasing 0.084
+against 0.045).
 
 **[D6. Gain-map export](2026-12-image-quality-frontier/finish.md#d6-gain-map-export)**
 
@@ -636,8 +647,8 @@ file for both displays. The map must be stored at full size because glints are a
 
 No per-pixel noise figure exists on the default backend. The fold already sums its weights per band;
 summing their squares for the finest band gives, with the injected noise model, a sigma per pixel at no
-extra pass. D2's guard, the restoration's gate, the sharpening threshold and an optional clean-up of
-dark tones on thin stacks would read it.
+extra pass. The restoration's gate, the sharpening threshold and an optional clean-up of dark tones on
+thin stacks would read it.
 
 *Needs:* nearly free once F2 exists (ARGUED). **Could sink it:** the map disagreeing with the half-stack
 sigma (it is a model: swinging sites and rebuilt groups are outside it).
@@ -649,7 +660,7 @@ a grey card and a colour chart under the rig's lamp settles the white and gives 
 The colours outside every real gamut are the camera matrix extrapolating on narrow-band structural
 colour; fixing that needs the sensor's spectral sensitivities and is research of unknown size.
 
-*Needs:* the lamp settled (on 90 minutes or more). **Could sink it:** the grey card reading neutral
+*Needs:* the lamp measured steady (C5). **Could sink it:** the grey card reading neutral
 under the present preset.
 
 **[D9. Learned restoration from the stack's own halves (tried with controls; not proposed)](2026-12-image-quality-frontier/finish.md#d9-learned-restoration-from-the-stacks-own-halves-tried-with-controls-not-proposed)**
@@ -674,14 +685,14 @@ baseline that the earlier steps have already made trustworthy.
 | Step | Items | Why here |
 | --- | --- | --- |
 | 0 | D1 (black holes), C6 (storage admission), X1 (lost graphics device) | Bugs. Independent of everything, small, and visible to the owner today. |
-| 1 | C3 (stillness probe), C5 (lamp), C8 (quiet hook), C2 (step); C1 behind its switch | No engine change. Every later stack is captured with more light and under a known lamp and stand, so every later measurement is easier. C1's default waits for step 2 and for its rendered pair. |
+| 1 | C3 (stillness probe), C5 (lamp), C8 (holds), C2 (step); C1 behind its switch | No engine change. Every later stack is captured with more light and under a known lamp and stand, so every later measurement is easier. C1's default waits for step 2 and for its rendered pair. |
 | 2 | P4 (the four shots of a group): the report line, offsets from the group's own structure, the planted control, then the exact assembly on the kept stacks | It reaches every band and every tone, it decides what a longer or a shorter shutter is worth, and every later fine-band measurement reads through it. P6's map and noise model go with it. |
 | 3 | P1 (per-plane level); P3 (the gather), then P2 (hits) | P1 is free at render time and wanted under any fold that sums planes. A matched filter blends more planes at unrelated sub-pixel phases than the election does, so it pays the gather's loss in full: P3 before F2, or the two measured as one change. |
 | 4 | F1 (the depth product), F2 (matched fusion), prototyped on green | The largest single gain in fine-band noise. F1 is also what F3, F4 and F5 read. The cheapest arm (a softer exponent on the fine levels only, which the command line refuses today) comes first. |
 | 5 | F3 (red and blue at their own focus), accepted together with F2 | A matched window centred on green's depth is off red's focus at close range; neither item becomes a default alone. F3 under the election is still a meaningful arm on its own. |
 | 6 | R1, R2, R3 (restoration), designed against today's fold, accepted again on the new one; then C4's aperture retest | F2 changes the fold's delivered transfer and noise. The restoration leaves per-ring signal-to-noise where the fold put it, so its target and budget are set last. R3's design check on measured spectra comes before any engine work. |
 | 7 | F4 (the front layer); F5 only if a veil is still seen | Need a second depth where two layers overlap. The hardest items; the prototype's mattes are the weak part. |
-| 8 | D2 to D8 (finish), R4, R5, P5 | Per pixel, optional, or measure-first. D2 is the owner's taste and can be shown at any time on existing masters. P5 matters only once F2 has lowered the random noise. |
+| 8 | D2 to D8 (finish), R4, R5, P5 | Per pixel, optional, or measure-first. D2's roll-off can be judged at any time on existing masters. P5 matters only once F2 has lowered the random noise. |
 | 9 | C7 (cadence), D9 (learned restoration, not proposed) | Investigative, or on file. |
 
 Steps 0 and 1 and the D items of step 8 do not depend on the fold and can proceed in parallel with steps
@@ -733,10 +744,10 @@ owner explicitly.
 | C2 | none; the calibration's sweep already has the frames. | no render cost |
 | C3 | eight exposures a calibration. | no render cost |
 | C4 | rig time only. | no render cost |
-| C5 | about 40 s in a calibration; the lamp on for the session. | no render cost |
+| C5 | about 40 s in a calibration. | no render cost |
 | C6 | none. | no render cost |
 | C7 | an hour in the PTP lab. | no render cost |
-| C8 | none in the engine. | no render cost |
+| C8 | none in the engine; the settle time before a capture. | no render cost |
 | P1 | estimated by the lane, not timed: block means once per frame on a decoder thread (first solve at most +1 %, a journalled stack +0), nothing on the fold's path, 3.6 k floats a frame. | 0 % |
 | P2 | not timed (UNVERIFIED). Part 1: a 3 x 3 same-colour comparison per photosite per frame on the decoder threads, which must hold a three-plane window. Part 2: one byte per photosite per ISO on disk (61 MB raw), one lookup per sample, and twelve lamp-off RAWs per ISO from the owner once. | +1 % |
 | P3 | UNVERIFIED in the engine. Two 25-tap passes per channel plane per assembled frame, one 241 MB scratch plane on the device, three mask passes; the gather keeps its 16 taps. Acceptance bound: later render within +3 % (GPU) and +5 % (CPU fold). | +3 % GPU, +5 % CPU |
@@ -754,7 +765,7 @@ owner explicitly.
 | R4 | the measurement rides on R2's ladder; a build would cost at most twice the restoration's convolution in overlap bands (the lane's estimate). | n/a |
 | R5 | none at render. | 0 % |
 | D1 | none measurable (one `max` per pixel, one more in the blend for out-of-range pixels); a bug fix, no switch. On an unkeyed ground about 17 pixels per million rise over 4 codes, mean unmoved (MEASURED by the reviewer on one picture, not independently checked). | 0 % |
-| D2 | none measurable per pixel; one lattice pass when a photograph opens. In the picture: bright tones and glints keep 0.43x and 0.26x of the default's fine contrast on the scarab, and the noise is lifted with the body. | develop and export only |
+| D2 | none measurable per pixel: the shoulder is replaced, not added. Under a lift at knee 0.5 the bright zone kept 0.43x to 0.59x of the default's fine contrast on the two subjects measured. | develop and export only |
 | D3 | UNVERIFIED in the product; an OKLab round trip per pixel and one root for out-of-gamut pixels. | develop and export only |
 | D4 | UNVERIFIED on the device; 8.3 s per megapixel in numpy (about 8 minutes a master on the CPU); interactive only through a cached gain texture. | optional control |
 | D5 | not estimated; ARGUED not slower (the develop runs on fewer pixels). | export only |
@@ -783,9 +794,10 @@ start-up) is not known. That the earlier "house awake" loss was the furnace too 
 that hour was not recorded.
 
 What follows: the hour matters less than the heating, and the shutter time does not matter to it at
-all. A stack shot at midday with the heating held off should be as still as tonight's. [C8](2026-12-image-quality-frontier/capture.md#c8-more-light-the-flash-and-the-furnace)
-specifies an optional capture hook (heating off for the duration, restored by a watchdog) and its
-by-hand equivalent.
+all. A stack shot at midday with the heating held off should be as still as tonight's.
+[C8](2026-12-image-quality-frontier/capture.md#c8-more-light-the-flash-and-holds-for-what-disturbs-the-stand)
+specifies holds for this, built for any set-up: the owner's heating is the first, entered as a command
+of the owner's own, and a line to tick by hand is the route for a rig with no automation.
 
 ### 8.2 The lamp: steady when settled, unsettled twice
 
@@ -796,9 +808,9 @@ of 1.8 minutes. With the lamp then left on it read 0.24, 0.18, 0.13 and 0.12 % a
 minutes. The December stacks, which managed power lit from cold, wander 0.26 to 0.31 %, so lighting
 from cold does not by itself bring an episode like the first. MEASURED; the review marks "the wander
 follows switch-on" as overstated and this plan no longer says it.
-[C5](2026-12-image-quality-frontier/capture.md#c5-the-lamp-leave-it-on-report-its-steadiness-and-keep-the-short-rungs-off-its-ripple)
-keeps the lamp on for the session, measures its steadiness before a stack and names the one series
-that would settle the cause.
+[C5](2026-12-image-quality-frontier/capture.md#c5-the-lamp-report-its-steadiness-and-keep-the-short-rungs-off-its-ripple)
+measures the lamp's steadiness before a stack and names the one series that would settle the cause. It
+sets no rule for how the lamp is powered (the owner's decision).
 
 ### 8.3 Focus returns, the picture does not quite
 
@@ -864,7 +876,7 @@ rule). **Falsified by.** Nothing: it is error handling.
 | P4, C1 | Two series of 3.2 s groups stepping 20 units, the settle time after the focus move as today and 2 s longer, twenty groups each | whether the focus move adds to the first shot's displacement (member 2 sits 0.30 photosite off in focus stacks, 0.17 to 0.25 in repeat series) |
 | C8 | Twenty minutes alternating a 0.4 s ISO 800 group with a 3.2 s ISO 100 group, begun three minutes after any long focus move, the heater scheduled so the furnace starts and stops twice | separates the furnace's state from the passing of time, and gives the shutter dependence in one run |
 | F2, F4 | A product stack of a hairy subject at the normal step, and again at twice the shutter and twice the step | the exposure rule against density on real two-layer areas |
-| C5 | One series of single RAWs of the defocused field, 0.4 s every 2 s for 40 minutes, through three scheduled off-on cycles (off for 10 s, 2 minutes, 20 minutes), the plug's power written beside each frame | the length of the lamp's transient against the off time, and whether the plug's power follows the level (the supply) or not (the lamp) |
+| C5 (optional; for the owner's choice of hardware) | One series of single RAWs of the defocused field, 0.4 s every 2 s for 40 minutes, through three scheduled off-on cycles (off for 10 s, 2 minutes, 20 minutes), the plug's power written beside each frame | the length of the lamp's transient against the off time, and whether the plug's power follows the level (the supply) or not (the lamp) |
 | P5 | Twelve capped darks at ISO 100 on another day, camera cold | whether a stored dark map keeps from day to day (tonight's 04:30 set is kept for the comparison) |
 | veil.md V-1 | The lamp's surround masked against unmasked | the only stray-light question left open |
 | R4 | With the 2x converter off, one aperture pair at one position (only if the owner wants to change the set-up) | whether the outer-zone loss belongs to the converter |
@@ -914,7 +926,7 @@ round does not spend a night on them again.
 | **The gate refuses good groups** on product stacks (the reading of the first repeat series), and **assembling every group from measured positions as the engine does it today** would lift fine detail. | On the 2 s product stack the RAWs agree with the gate: of 15 groups refused for parity, 11 have a member past half a photosite and 4 sit at 0.44 to 0.48. The gate fails on dim groups instead (65 of 121 "unmeasurable" at 1 s, all placed from the RAWs). And the existing measured-positions arm reads worse than the default (1.87 to 2.54 against 1.38 to 1.93 times the noise from 0.15 to 0.30 cycles/px). What P4 proposes is a different estimator. MEASURED. | exposure.md 5; fusion.md 3.9 |
 | **The fold wastes half the planes' worth in every band**, and the three largest gains multiply to five to nine times less noise. | Only the finest band's factor of two stands. In B1 and B2 the half-stack score read the difference between plane sets (sensor noise is 3.5 % and 9 % of it), and a planted stack returns the same ratios with the noise removed. The product is withdrawn. The review's verdict. | review.md claim 1 |
 | **A target tied to the aperture gives the same sharpness at a third of the fine grain.** | Design arithmetic on a deleted dump, scored up to 0.30 cycles/px only, with a ring four times today's; the item's own ring bound rejects the designs. Withdrawn as a claim; R3 measures first. | review.md claim 6 |
-| **Placing the body's median by a default rule** makes a lit specimen on a black ground. | The gain is what the Exposure control gives. The rule would darken tonight's scarab by 2.3 stops, and lifted, the ground beside the silhouette reads 15.9 codes: the grey ground refused before. A control, never a default. | review.md claim 9 |
+| **Placing the body's median by a default rule** makes a lit specimen on a black ground. | The gain is what the Exposure control gives. The rule would darken tonight's scarab by 2.3 stops, and lifted, the ground beside the silhouette reads 15.9 codes: the grey ground refused before. No Body control is built (section 10). | review.md claim 9 |
 | **The group overhead is 4.0 to 4.7 s**, so one second costs 57 % of its time. | From the host's journals a four-shot group costs 4 T + 3.1 s. The first figure came from whole-run wall times, start-up included. MEASURED. | exposure.md 3 |
 | **A through-focus width from 256 px tiles tells the depth of field** on this subject. | The surface slopes 1.3 focus units a photosite; a 256 px tile spans 330 units of depth and the "width" it reads (5482 units) is the tile's, not the optics'. Not used. | rig.md |
 | **`auto - cross` of a member's two green lattices is the noise of a plane.** | It rises 1.9-fold (B1) to 19-fold (B2) at a tile's in-focus planes and made an equal-light control read 1.07 / 1.38 / 1.35. It holds scene content the lattices do not share. Usable on defocused planes only. MEASURED. | exposure.md 4 |
@@ -984,33 +996,45 @@ Noise or chroma noise in dark tones as a visible defect (what reads as noise at 
 on smooth cuticle, softening of a lone hair, banding in the 16-bit file, the four-shot zipper. The
 audit's "ghost layer" at the butterfly's wing tear is real displaced scales. (census.md 3.8)
 
-## 10. Decisions that are the owner's
+## 10. Decisions: made on 2026-12-10, and still the owner's
 
-Each with the recommendation. Nothing in the plan depends on an answer before work can start on steps 0
-to 2 of section 7.
+### Decided on 2026-12-10
+
+The owner answered four of the decisions this plan first listed as open. The items are rewritten to the
+answers.
+
+1. **Lamp on for the session (C5): not built.** Shooting stack after stack is not a use to design for,
+   and a user who does work that way can already switch Manage power off and leave the lamp on. Nothing
+   about how the lamp is powered is codified or enforced. C5 keeps the steadiness check and the rung
+   rule.
+2. **Holding the heating off during a capture (C8): wanted, built generically.** Not for this house but
+   for arbitrary set-ups. C8 now specifies holds: named by the user, reached by a command, by a plug the
+   host already drives or by hand, capped, released by a watchdog, and measured on the rig before they
+   are trusted.
+3. **The exposure rule's default (C1): as recommended.** Built behind its switch now; the default only
+   after P4's work on the gate and a rendered equal-time pair on the owner's rig.
+4. **The Body control (D2): left to the round, and not built.** It gives what the Exposure control
+   already gives, its suggested level has the wrong sign on some subjects, and it greys the ground
+   beside the silhouette. D2 keeps the roll-off and the black ground under a lift, both of which serve
+   the Exposure control. It is reopened only if the owner finds Exposure raised by hand on most dark
+   subjects.
+
+Nothing in the plan depends on a further answer before work can start on steps 0 to 2 of section 7.
+Each decision below comes with the recommendation.
 
 ### Capture, the room and this round
 
-1. **Lamp on for the session (C5).** Today managed power lights the lamp for each capture. One of the
-   night's two unsettled episodes began at a re-light and lasted minutes. Recommendation:
-   `power.light = session`, with the steadiness measured before a stack. The cost is lamp heat on the
-   specimen for the whole session.
-2. **The quiet hook (C8).** Whether the desktop may run the owner's thermostat command before a
-   capture and restore it afterwards under a watchdog. Recommendation: yes, optional and empty by
-   default; the watchdog's cap at 90 minutes.
-3. **The exposure rule's default (C1).** Recommendation: build it behind its switch now; make it the
-   default only after P4's gate work and a rendered equal-time pair on the owner's rig.
-4. **A regulated lamp supply or a flash (C5, C8).** Whether the lamp's long unsettled episode is the
+1. **A regulated lamp supply or a flash (C5, C8).** Whether the lamp's long unsettled episode is the
    supply's or the lamp's is not known; C5's forty-minute series says which. A flash removes wander and
    motion inside an exposure together and is worth about a factor three in speed; it does not remove
    the movement between the shots of a group. Recommendation: the series first; the flash decision
    stays with the owner's earlier research.
-5. **Disk (C6).** A whole-depth stack of tonight's subject is about 65 GB as stored. Recommendation:
+2. **Disk (C6).** A whole-depth stack of tonight's subject is about 65 GB as stored. Recommendation:
    run the calibrated compaction on older stacks before a subject this deep, or capture to another disk.
-6. **Tonight's test captures.** 205 GB were shot. 153 GB are deleted. 52 GB are kept on C: (not on the
+3. **Tonight's test captures.** 205 GB were shot. 153 GB are deleted. 52 GB are kept on C: (not on the
    capture disk) because P4's, C1's and F2's first acceptance tests run on them (section 8.6). If the
    owner would rather have the space, the folder can go; the tests then need a still night to reshoot.
-7. **The plan's marks.** The capture host's start and end marks were unset when the round began and are
+4. **The plan's marks.** The capture host's start and end marks were unset when the round began and are
    now at 55760 and 56780 (the head slab of the product stacks); the driver found no command that
    unsets them. Every other setting was restored as found.
 
@@ -1018,8 +1042,7 @@ to 2 of section 7.
 
 1. **P2 part 2, the noisy-site map: build it or leave it.** It needs twelve lamp-off RAWs per ISO from
    the Setup page (by hand: a lens cap) and its defect is hidden by the ground key at the default tone.
-   Recommendation: leave it until a lifted-shadow default (D2) or F2 shows the trails; build part 1
-   first.
+   Recommendation: leave it until F2, or the owner's own lifts, show the trails; build part 1 first.
 2. **P3's cost.** Up to +3 % (GPU) and +5 % (CPU fold) of later-render time and 241 MB more device
    memory, for a gain that measures but does not show at a glance. Rule 51 asks the owner to accept
    overhead beyond the irreducible work. Recommendation: build it as a default-off arm and decide on arm
@@ -1070,23 +1093,18 @@ to 2 of section 7.
 
 ### Finish
 
-1. **D2 is a control, not a default.** Recommendation: build it behind its switch as a research arm.
-   Do not show the Body control until the band beside the silhouette is no brighter than today's
-   default on the scarab, the moth and one dark subject, the keyed ground is pixel for pixel as black
-   as today, and the suggested level cannot darken a picture. It is not proposed as a default at any
-   point. The owner's decision, when those hold, is whether the control is worth having, judged side by
-   side (default, Q47, D2) on the scarab and the moth.
-2. **D1 on an unkeyed ground.** The fix turns a few black noise pixels on a ground without a key into
+1. **D1 on an unkeyed ground.** The fix turns a few black noise pixels on a ground without a key into
    faint colour (about 17 per million over 4 codes, mean unmoved, one picture). Recommendation: accept
    it; the keyed ground is untouched, and a level ramp is specified as an arm if the owner sees them.
-3. **D2's body level.** 0.08 (the rendering lane: code 69) or 0.10 (the census lane: code 79).
-   Recommendation: decide after the library column (the suggested gain for every picture, no render).
-4. **D2's knee (0.5 of the headroom) and cores going to white.** Recommendation: as the lane has them;
-   judge on the glint crops.
-5. **D4 Relief.** Taste; off by default; build only if the owner wants it after seeing D2.
-6. **D8 the chart frame.** One frame by hand with a grey card and a 24-patch chart, lamp on for 90
-   minutes first. Recommendation: do it; it also decides whether the blade's blue cast is real.
-7. **D9.** Nothing to decide now; recommendation is not to build.
+2. **D2's knee and cores going to white.** The roll-off's knee: 0.8 of the headroom (today's, so a
+   photograph that is not lifted changes least) or 0.5 (the prototype's, more room for glints under a
+   lift). Recommendation: 0.8 as the default with the Highlights control beside it; judge both on the
+   glint crops, lifted and not lifted.
+3. **D4 Relief.** Taste; off by default; build only if the owner wants it after seeing the roll-off.
+4. **D8 the chart frame.** One frame by hand with a grey card and a 24-patch chart, with the lamp
+   measured steady first (C5). Recommendation: do it; it also decides whether the blade's blue cast is
+   real.
+5. **D9.** Nothing to decide now; recommendation is not to build.
 
 ## 11. What is open
 
@@ -1099,7 +1117,13 @@ with the places where two records disagree, is in
    full-resolution green on a plain pyramid, where the engine fuses twelve half-resolution site planes
    with one luma weight. The cheapest engine arm (a softer exponent on the fine levels only) is the
    first thing to build for F2, because it tests the claim with almost no new code.
-2. **The four shots of a group (P4).** The positions and the bound are measured and derived; the estimator is not proven. Its Python prototype passes on planted data and on the 19 real pairs where its inputs were sane, and reads tens of times the noise on the others, where the nominal arm reads 1.1 to 2.7; that failure has to be run down first. The error two well-assembled engine planes still carry above 0.2 cycles/px is ARGUED to be the cubic pull at the assembly (P3 inside the group), from its size, its rise with frequency and a Python assembly that does not show it; not tested in the engine. And nothing here says what the stiffer frame will change.
+2. **The four shots of a group (P4).** The positions and the bound are measured and derived; the
+   estimator is not proven. Its Python prototype passes on planted data and on the 19 real pairs where
+   its inputs were sane, and reads tens of times the noise on the others, where the nominal arm reads
+   1.1 to 2.7; that failure has to be run down first. The error two well-assembled engine planes still
+   carry above 0.2 cycles/px is ARGUED to be the cubic pull at the assembly (P3 inside the group), from
+   its size, its rise with frequency and a Python assembly that does not show it; not tested in the
+   engine. And nothing here says what the stiffer frame will change.
 3. **R3's three aims cannot all hold at close focus:** today's sharpness, the noise budget, and a
    ring that is safe beside glints forty times the body. The item starts with one experiment on an
    unrestored master and then needs the owner's choice between two pictures.
@@ -1111,16 +1135,19 @@ with the places where two records disagree, is in
 6. **One lens, one camera, one stand, one night.** The cutoffs, the lens transfer, the furnace, the
    lamp and the cadence are this rig's. The methods transfer; the numbers go into profiles, and the
    calibration items (C2, C3, C5, R1, R2) exist so that they are measured, not assumed.
-7. **The owner's eye.** D2's body level, knee and cores, R3's "Natural", and whether today's grit above
+7. **The owner's eye.** D2's knee and cores, R3's "Natural", and whether today's grit above
    0.3 cycles/px is missed when it is gone are choices to be made on side-by-side crops, not by a
    number.
 
 ## 12. Carrying on from here
 
-- The record of the round is [experiments/frontier-2026-12-10/](../../experiments/frontier-2026-12-10/README.md):
-  one Markdown file per line of inquiry, each naming its scripts, commands and results.
+- The record of the round is
+  [experiments/frontier-2026-12-10/](../../experiments/frontier-2026-12-10/README.md): one Markdown file
+  per line of inquiry, each naming its scripts, commands and results.
   [rig.md](../../experiments/frontier-2026-12-10/rig.md) has the night's timeline and the command for
   every capture; [review.md](../../experiments/frontier-2026-12-10/review.md) is the independent review.
+- Pictures the specifications cite by name are in `experiments/frontier-2026-12-10/pictures/`, one
+  folder per line of inquiry. The lanes' other pictures were not kept.
 - The rig driver used all night is `experiments/frontier-2026-12-10/rig/fr.py` (survey, repeat, dense,
   product, darks, lamp series, heater, restore, safe). It talks to the capture host and never to the
   desktop.
@@ -1142,11 +1169,11 @@ engine-rendered pair, were made after or beside the review and are not reviewed.
 | 2 | A 3.2 s stack holds 1.2 to 1.4 times a 1 s stack at equal capture time | The cadence and the contrast per plane stand; "1.2 to 1.4" is overstated as a gain in the picture | C1 states light per capture second, where it shows, and that the time comes back only where the step can widen; the alias band is dropped from every triple |
 | 3 | The furnace is the disturbance | Stands with a caveat | 8.1 carries both starts, the choice of reference, and what is not separated; the settling series is owed |
 | 4 | Sensor: gain switch at ISO 400, read noise, dark pattern | Stands; the dark pattern is the same shape but 15 % larger | P5's map takes a fitted scale; the reviewer's finding of filled blue rows became P6 after an independent check |
-| 5 | The lamp's wander follows switch-on | The figures stand; the cause is overstated; "managed power puts every stack inside the unstable period" is not supported | C5 measures steadiness and assumes no warm-up time; the claim is in the refuted list |
+| 5 | The lamp's wander follows switch-on | The figures stand; the cause is overstated; "managed power puts every stack inside the unstable period" is not supported | C5 measures steadiness, assumes no warm-up time and sets no power rule; the claim is in the refuted list |
 | 6 | The same sharpness at a third of the fine grain | The defect stands (cutoff about 10 % high, rise 5.5, inert Detail); the saving is overstated; R3 as specified not supported | R3 rewritten: one settling experiment first, then two pictures for the owner to choose between |
 | 7 | Red at its own focus returns x1.11 to 1.27 | The offset and the loss stand on neutral targets; the gain is overstated on a coloured subject | F3 builds the shift with an end rule first, states x1.03 to 1.06 on the scarab, and drops the fringe measure as an acceptance on coloured subjects |
 | 8 | Black holes, one-line fix | The defect stands; the fix needs more | D1 is four edits, tested with the gamut knee at identity and on an unkeyed ground |
-| 9 | Place the body, not the glints | Overstated | D2 is a control that never darkens and is not offered until the ground beside the silhouette stays black; never a default |
+| 9 | Place the body, not the glints | Overstated | No Body control is built (the owner left the choice to the round); D2 keeps the roll-off and a ground that stays black under a lift |
 | 10 | The gather's 14 % pattern; O-MOMS removes most of it | Stands with a caveat; "four fifths averaged out" is two thirds | P3 states the prediction as a prediction |
 | 11 | No veil; the ground's light is the velvet's own | The size stands; the cause is not supported in general | The refusal of veil work rests on size; the subject's black point is listed as open |
 
@@ -1156,4 +1183,5 @@ the lamp's cause, the body default and the velvet. None of them is asserted in t
 Not reviewed: fusion.md 3.6, 3.9 and 5.10; the engine pair; the member positions and the exact-assembly
 bound and prototype (P4); the depth-edge study (F4); the learned lane; most of rendering.md beyond the
 body rule; the aperture comparison (C4); P6's independent check. No reviewer judged a picture by eye
-beyond one crop.
+beyond one crop. The owner's decisions of 2026-12-10 came after the review: C8's holds and D2 as it now
+stands are written to those decisions and have not been reviewed either.

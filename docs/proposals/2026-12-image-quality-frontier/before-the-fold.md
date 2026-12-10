@@ -90,11 +90,11 @@ between planes, with steps to 5.8 %, until 03:19, then quiet. By dense chunk: f/
 chunk 4 (03:19) 0.21 %; f/7.1 chunks 1 to 4 0.27, 0.21, 0.18, 0.14 %; the quarter-exposure f/8 chunks
 0.11 to 0.14 %. The quiet level is that of the December 2-7 stacks (0.26 to 0.31 % rms).
 
-**The lamp was unsettled twice tonight, and the time since switch-on does not predict it.** The
-figures are the root's series of 60 identical frames over 120 s (exposure.md section 1) and the lane's
-level series; the reading is corrected by
-[the independent review](../../../experiments/frontier-2026-12-10/review.md), claim 5, which re-derived
-the five series figures exactly.
+**The lamp was unsettled twice tonight, and the time since switch-on does not predict it.** The figures
+are the root's series of 60 identical frames over 120 s (exposure.md section 1) and the lane's level
+series; the reading is corrected by [the independent
+review](../../../experiments/frontier-2026-12-10/review.md), claim 5, which re-derived the five series
+figures exactly.
 
 - *The first period* ran at 1 to 2.6 % rms from at least 01:46 to 03:19. It was already present nine
   minutes after the lamp was lit from cold at 01:37 and before any off-on cycle, it read 1.9 % rms 25
@@ -329,14 +329,14 @@ stays off for steady lamps). A regulated lamp arriving and the corpus wander fal
 
 **Depends on / interacts with.**
 
-- [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail) (matched-filter fusion): the reason the item
-  is in the plan, and a smaller reason than first argued. The photometric lane's argument is for a fold
-  that takes its coarse bands from the in-focus planes: a plane's level would then reach its own depth
-  whole (ARGUED). F2 as finally specified changes only the two finest levels and leaves the coarser
-  levels and the base to the election (fusion.md 5.1), so the picture's tone keeps today's broad
-  averaging. In the fine levels a level error is an amplitude error inside a coherent sum: five planes
-  with 2 % errors leave about `4e-4 / EW` of the signal power, half of B1's own noise floor on the
-  butterfly and nothing in B2 and B3 (DERIVED,
+- [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail) (matched-filter
+  fusion): the reason the item is in the plan, and a smaller reason than first argued. The photometric
+  lane's argument is for a fold that takes its coarse bands from the in-focus planes: a plane's level
+  would then reach its own depth whole (ARGUED). F2 as finally specified changes only the two finest
+  levels and leaves the coarser levels and the base to the election (fusion.md 5.1), so the picture's
+  tone keeps today's broad averaging. In the fine levels a level error is an amplitude error inside a
+  coherent sum: five planes with 2 % errors leave about `4e-4 / EW` of the signal power, half of B1's
+  own noise floor on the butterfly and nothing in B2 and B3 (DERIVED,
   [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 5.4). The fusion lane still asks for
   each group's level to be normalised before the fold (5.4; 5.9 rule 5). Its remark there that 6 % steps
   between groups are visible in flat tone is not borne out for the present fold: the 5.8 % step of
@@ -348,12 +348,12 @@ stays off for steady lamps). A regulated lamp arriving and the corpus wander fal
 - Highlight groups: the fusion fits each companion's ratio against its own base, so they do not need
   P1; step 6 keeps them consistent by dividing the companion's ratio and variance ratio by `c_k`. The
   lane does not list them among its reasons.
-- C5 ([capture.md](capture.md), the lamp): the capture-side rules come first and cost nothing. Do not
-  cycle the lamp inside a session (supported by the second period), and report its steadiness from
-  twenty identical frames, since no warm-up time predicts it. P1 removes what is left, and it is the
-  only cover for a period like tonight's first one, whose cause is unknown and which no capture rule
-  would have prevented. The level record is the per-stack measurement behind "lamp steady to x %"; the
-  plug's power log is a diagnostic beside it, not a substitute.
+- C5 ([capture.md](capture.md), the lamp): the capture side measures and does not prescribe. It reports
+  the lamp's steadiness from twenty identical frames, since no warm-up time predicts it, and it sets no
+  rule for how the lamp is powered (the owner's decision of 2026-12-10). P1 removes what is left, and it
+  is the only cover for a period like tonight's first one, whose cause is unknown and which no capture
+  rule would have prevented. The level record is the per-stack measurement behind "lamp steady to x %";
+  the plug's power log is a diagnostic beside it, not a substitute.
 - R1 to R3 ([restoration.md](restoration.md)): its half stacks and reference frames are the scaled
   planes; A5 checks the cutoffs do not move.
 - P3 (the gather): the factor rides in `inv`, which P3 does not change. P4 (member placement): groups
@@ -535,28 +535,29 @@ threads.
 
 **Depends on / interacts with.** The injected noise model (one model for every stage; part 2 extends it
 per site, part 1 marks sites out of it). D-stage ground key: the specks sit inside the key's kept
-neighbourhood, and the moat around them (census R4) shows once shadows are lifted (D2,
-[finish.md](finish.md)). F2: a fold that averages every plane holding a detail dilutes a one-frame
-excursion where the election keeps it whole (ARGUED; not measured), so both parts should be re-measured
-under F2 before either ships. P3: the hit repair runs on the CFA before assembly, so the prefilter never
-sees the hit; a hit left in place would ring through a prefiltered gather. C1: longer exposures at ISO
-100 do not change the tail's size in DN but raise the level it has to compete with. P4: part 2's
-substitution is defined for a group assembled on the nominal grid; in a group rebuilt from measured
-positions a flagged sample would be left out of the rebuild instead (this document's note; neither lane
-states it). A fixed pattern common to the planes is a different term, outside both parts: the fusion
-lane finds that the ground's noise does not average down as 1/N (the mean of 16 planes keeps 2.6 / 2.0 /
-1.2 times the white prediction in B1 / B2 / B3; about 10 / 7 / 2 % of one plane's noise power is the
-same in every plane, [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 3.6) and assigns it
-to dark and flat calibration. Part 2's map is a variance per site and does not remove it, and no item of
-this plan specifies that calibration.
+neighbourhood, and the moat around them (census R4) shows once shadows are lifted by hand
+([finish.md](finish.md), D2 step 3). F2: a fold that averages every plane holding a detail dilutes a
+one-frame excursion where the election keeps it whole (ARGUED; not measured), so both parts should be
+re-measured under F2 before either ships. P3: the hit repair runs on the CFA before assembly, so the
+prefilter never sees the hit; a hit left in place would ring through a prefiltered gather. C1: longer
+exposures at ISO 100 do not change the tail's size in DN but raise the level it has to compete with. P4:
+part 2's substitution is defined for a group assembled on the nominal grid; in a group rebuilt from
+measured positions a flagged sample would be left out of the rebuild instead (this document's note;
+neither lane states it). A fixed pattern common to the planes is a different term, outside both parts:
+the fusion lane finds that the ground's noise does not average down as 1/N (the mean of 16 planes keeps
+2.6 / 2.0 / 1.2 times the white prediction in B1 / B2 / B3; about 10 / 7 / 2 % of one plane's noise
+power is the same in every plane, [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 3.6)
+and assigns it to dark and flat calibration. Part 2's map is a variance per site and does not remove it,
+and no item of this plan specifies that calibration.
 
 ### P3. The gather: cubic O-MOMS on prefiltered planes
 
 Evidence and the full derivations: [resample.md](../../../experiments/frontier-2026-12-10/resample.md).
-The lane's labels S1 to S9 are named once below. The independent review ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 10) let the
-measured pattern stand with a caveat, corrected one side statement, and marked the candidate as a
-prediction: it has run on one real plane and on emulated folds, never in the engine. Its corrections
-are carried below and labelled as the reviewer's.
+The lane's labels S1 to S9 are named once below. The independent review
+([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 10) let the measured pattern
+stand with a caveat, corrected one side statement, and marked the candidate as a prediction: it has run
+on one real plane and on emulated folds, never in the engine. Its corrections are carried below and
+labelled as the reviewer's.
 
 **What the owner will see.** Little at a glance: the pattern this removes is hidden in ordinary
 texture today and has not been seen by eye at 100 %. What is measured is the pattern: in the default
@@ -908,13 +909,14 @@ mask passes per frame. UNVERIFIED in the engine; the CPU fold is where it will s
 - **F3.** Red and blue have their own pulls and phases; a per-colour election reads their fine bands,
   which O-MOMS makes more alike across channels (ARGUED).
 - **P2.** Hit repair runs on the CFA before assembly and the prefilter.
-- **[P4](#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly).** Member placement is the other resampling a plane goes
-  through. Residual compensation (`compensate_rows`) moves the members by parts of a photosite before
-  the prefilter, and a group the gate refuses is rebuilt on member 1's grid from the placed samples
-  (the engine's log). The kernel table above describes the gather alone. What P4 changes in the
-  assembly runs before the prefilter and has to be in place, or held fixed, when P3's acceptance is
-  run; otherwise the B3 figures mix the two (ARGUED; the size of member placement in a route without
-  registration is in [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 3.7).
+- **[P4](#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly).** Member
+  placement is the other resampling a plane goes through. Residual compensation (`compensate_rows`)
+  moves the members by parts of a photosite before the prefilter, and a group the gate refuses is
+  rebuilt on member 1's grid from the placed samples (the engine's log). The kernel table above
+  describes the gather alone. What P4 changes in the assembly runs before the prefilter and has to be in
+  place, or held fixed, when P3's acceptance is run; otherwise the B3 figures mix the two (ARGUED; the
+  size of member placement in a route without registration is in
+  [fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 3.7).
 - **The gate-floor probe and the warp map.** The probe goes through the kernel; a map is pinned to
   its resampler.
 
@@ -928,11 +930,12 @@ and what was done about it.
 **Mechanism.** Pixel shift assumes four exposures one photosite apart. On this stand they are not.
 Between the shots of a group the picture moves up or down by a third of a photosite rms, more the longer
 the group lasts, and one shot lands more than half a photosite from its place in 5 % of the groups at
-1/4 s and in 15 to 36 % at 2 to 3.2 s. The engine deals with this in three tiers. It measures each group's offsets and corrects the
-members' sub-photosite residuals at the assembly to first order (`STREHL_PIXEL_SHIFT_RESIDUAL=compensate`).
-A witness gate judges what is left. A group the gate refuses is rebuilt from measured positions, each
-colour on member 1's grid from every placed sample (`STREHL_PIXEL_SHIFT_ASSEMBLY=refused`, N11); a group
-whose members cannot be placed is folded as member 1 alone, one exposure of four and a demosaiced plane.
+1/4 s and in 15 to 36 % at 2 to 3.2 s. The engine deals with this in three tiers. It measures each
+group's offsets and corrects the members' sub-photosite residuals at the assembly to first order
+(`STREHL_PIXEL_SHIFT_RESIDUAL=compensate`). A witness gate judges what is left. A group the gate refuses
+is rebuilt from measured positions, each colour on member 1's grid from every placed sample
+(`STREHL_PIXEL_SHIFT_ASSEMBLY=refused`, N11); a group whose members cannot be placed is folded as member
+1 alone, one exposure of four and a demosaiced plane.
 
 Three things are lost on the way.
 
@@ -1159,30 +1162,35 @@ displaced group costs its kernel's taps instead of one; how many groups need mor
 not measured, so the render cost is not known and rule 51 decides whether `exact` can be the default.
 Steps 1, 4, 6 cost nothing.
 
-**Risks.** Non-rigid motion inside a group (the witness's local test, 11 of 153 refusals on three stacks tonight, stays as
-a guard and sends such a group to today's path). A position wrong by more than its spread says (the
-binning's colour bias, up to 0.1 photosite): the planted control measures what 0.1 costs before the
-acceptance is run. A subject with no structure at a plane: the group stays one shot, as today, and
-says so.
+**Risks.** Non-rigid motion inside a group (the witness's local test, 11 of 153 refusals on three stacks
+tonight, stays as a guard and sends such a group to today's path). A position wrong by more than its
+spread says (the binning's colour bias, up to 0.1 photosite): the planted control measures what 0.1
+costs before the acceptance is run. A subject with no structure at a plane: the group stays one shot, as
+today, and says so.
 
 **Falsified by.** The planted control failing in the engine; or step 8 finding that the prototype's
 failure on real groups belongs to the estimator and not to its inputs; or the exact assembly on `stillD`
 showing more difference between planes than today's default at equal noise, as the existing measured
 arm does.
 
-**Depends on / interacts with.** [C1](capture.md#c1-expose-by-capture-time-base-iso-and-the-longest-shutter-the-night-allows)
-(what a longer shutter buys, and what it costs in displaced members), [C3](capture.md#c3-stillness-measured-from-raws-per-exposure),
-[C7](capture.md#c7-the-078-seconds-between-shots), [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt)
-(the refusals at f/7.1), [P3](#p3-the-gather-cubic-o-moms-on-prefiltered-planes), [P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them)
-(samples that are not measurements must be left out of the design), [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail)
-(uses step 4's factor; with positions known, displaced members of neighbouring planes fill each other's
-gaps), [F3](fold.md#f3-red-and-blue-at-their-own-focus) (red's placement must be right before red is
-fetched from its own planes), [R1](restoration.md) (the cutoff in the kernel's prior).
+**Depends on / interacts with.**
+[C1](capture.md#c1-expose-by-capture-time-base-iso-and-the-longest-shutter-the-night-allows) (what a
+longer shutter buys, and what it costs in displaced members),
+[C3](capture.md#c3-stillness-measured-from-raws-per-exposure),
+[C7](capture.md#c7-the-078-seconds-between-shots),
+[C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt) (the refusals
+at f/7.1), [P3](#p3-the-gather-cubic-o-moms-on-prefiltered-planes),
+[P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them) (samples that are
+not measurements must be left out of the design),
+[F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail) (uses step 4's
+factor; with positions known, displaced members of neighbouring planes fill each other's gaps),
+[F3](fold.md#f3-red-and-blue-at-their-own-focus) (red's placement must be right before red is fetched
+from its own planes), [R1](restoration.md) (the cutoff in the kernel's prior).
 
 ### P5. The pattern the planes share: a stored dark map with a fitted scale, and the flat field on the device
 
-**What the owner will see.** Nothing at today's default tone. After F2, and with a lifted body (D2), the
-deepest shadows stop at a grain that no amount of stacking removes; this takes that floor away.
+**What the owner will see.** Nothing at today's default tone. After F2, and in a picture lifted by hand,
+the deepest shadows stop at a grain that no amount of stacking removes; this takes that floor away.
 
 **Mechanism.** Noise that differs from frame to frame averages down when planes are combined. A pattern
 fixed to the photosites does not: neighbouring planes are warped by a fraction of a photosite against
@@ -1217,9 +1225,9 @@ averages (F2), the sooner the pattern is the floor.
   which nothing here measured.
 - DERIVED: on subject tones the dark pattern is small beside shot noise (0.12 DN^2 against 20 DN^2 at
   50 DN: 0.6 % of one plane, 6 % of a ten-plane matched average). It is the floor under about 10 DN.
-- Not measured: the gain pattern (pixel response differences), which grows with the level and is what
-  a flat field removes; the pattern at other ISOs; its shape and size over days and at other
-  temperatures; any of it in a master on a subject. The engine has a self-built flat field from the four-shot round of
+- Not measured: the gain pattern (pixel response differences), which grows with the level and is what a
+  flat field removes; the pattern at other ISOs; its shape and size over days and at other temperatures;
+  any of it in a master on a subject. The engine has a self-built flat field from the four-shot round of
   2026-11-17, default off, applied on the CPU fold only (`merge_cmd.rs`, "a self-built flat field is
   applied on the CPU").
 
@@ -1259,8 +1267,9 @@ averages (F2), the sooner the pattern is the floor.
      depends on how concentrated the pattern is, which was not measured; the share kept is part of
      this step's report, and if it is under a half the map needs more frames (64 keep the same gate at
      half the error).
-   - *Rows that are not measurements* ([P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them)). The map is
-     built and applied at those blue sites like any other (their values are still a fixed function of
+   - *Rows that are not measurements*
+     ([P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them)). The map
+     is built and applied at those blue sites like any other (their values are still a fixed function of
      the frame), but the standard error used by the gate is their own, not the model's.
 3. *Flat field on the device.* Only if step 1, run in tiles of 200 to 2000 DN, shows a shared pattern
    that grows with the level: move the existing self-built flat field's multiply to the device gather
@@ -1268,12 +1277,12 @@ averages (F2), the sooner the pattern is the floor.
 4. *Switch.* `STREHL_DARK_MAP = off | profile`, default off; off is byte-identical.
 
 **Acceptance.** Controls first: with a map from another body (or the map shifted by 16 photosites) the
-half-stack measure must not improve, and the fitted `a` must read 0 within 0.1. The scale on known
-data: with the earlier dark set's mean as the map and the later set as the stack, `a` reads 1.13 to
-1.2 (tonight's two sets, if kept; otherwise two sets taken cold and warm in one session). Then step
-1's measure with the map on: the shared share falls by at least half; with `a` forced to 1 it falls by
-no more than with the fitted `a`; the ground's mean stays at black within 0.05 DN; GPU and CPU fold
-agree as they do today; rule 51 timings before any default.
+half-stack measure must not improve, and the fitted `a` must read 0 within 0.1. The scale on known data:
+with the earlier dark set's mean as the map and the later set as the stack, `a` reads 1.13 to 1.2 (of
+tonight's two sets only the later one is kept, so this needs a new cold set against it, or two new sets
+taken cold and warm in one session). Then step 1's measure with the map on: the shared share falls by at
+least half; with `a` forced to 1 it falls by no more than with the fitted `a`; the ground's mean stays
+at black within 0.05 DN; GPU and CPU fold agree as they do today; rule 51 timings before any default.
 
 **Cost.** One byte per photosite on the device per ISO in use (61 MB); one lookup, one multiply and
 one subtraction per sample; the scale fit is one pass over a subsample of ground sites on the decoder
@@ -1289,10 +1298,11 @@ which inside one session cost 2 to 4 % of the pattern's power).
 Step 1 reading under 15 % with F2 on: then the pattern is not what limits any picture and the item is
 closed with that number.
 
-**Depends on / interacts with.** F2 (which is what makes it matter),
-[D2](finish.md#d2-a-body-control-and-one-roll-off-for-sdr-and-hdr-a-control-never-a-default) (which is what would show it), P2 (the swinging
-sites are a different population and a different map), [P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them)
-(blue sites whose values are computed, with their own noise), C5 (no lamp cycling for darks inside a
+**Depends on / interacts with.** F2 (which is what makes it matter), a lift by hand
+([D2](finish.md#d2-one-roll-off-for-sdr-and-hdr-and-a-ground-that-stays-black-under-a-lift)), which is
+what would show it, P2 (the swinging sites are a different population and a different map),
+[P6](#p6-blue-rows-the-camera-fills-in-a-site-map-and-what-each-stage-does-about-them) (blue sites whose
+values are computed, with their own noise), C5 (the steadiness check after darks taken inside a
 session), the Setup page.
 
 ### P6. Blue rows the camera fills in: a site map, and what each stage does about them

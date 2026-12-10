@@ -4,12 +4,45 @@ Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) 
 records leave unsettled, stage by stage, and where two records disagree and which figure the plan
 follows. Written by the passes that turned each record into its specification file.
 
+## Capture
+
+### Open points
+
+- C1: the equal-time pair was rendered once, with the gate as it is; the 3.2 s stack won by more than
+  its light because the dim 1 s groups fail at the gate. The pair has to be rendered again once P4's
+  offset measurement is in, and that render is the default's acceptance (agreed by the owner).
+- C1 and P4: a longer group gives the stand more time to move between shots. What that costs after an
+  exact assembly is bounded, not measured.
+- C3: the probe reads the minute it runs in; a stand whose state changes (a furnace) needs C8's trace
+  beside it.
+- C5: the cause of the lamp's long unsettled episode (at least 01:46 to 03:19) is not established.
+  Whether twenty frames in 40 s predict a stack's steadiness is not tested. No power rule is built
+  (the owner's decision of 2026-12-10).
+- C8: nothing of the holds is built. The furnace finding is one house, one stand, two starts, with
+  no furnace stop inside a series; the mechanism is not known. Whether the member positions P4
+  measures track the blur inside an exposure closely enough for the stillness trace rests on one
+  pair of series (1 s, furnace on against off).
+- C8: the watchdog is specified for three platforms and tried on none.
+- The capture host's start and end marks were left set at 55760 and 56780; the driver has no command
+  that unsets them.
+
 ## Before the fold
 
 ### Open points
 
-- Whether a cold managed start of the lamp is always milder than a warm re-light (corpus stacks 0.26 to
-  0.74 % rms against 1.7 to 1.9 % tonight) was not measured; lamp series 4 to 7 were still running.
+- The lamp after an off-on cycle read 0.24, 0.18, 0.13 and 0.12 % at 7.5, 25, 40 and 60 minutes (lamp
+  series 4 to 7). Whether a cold managed start is always milder than a warm re-light (corpus stacks
+  0.26 to 0.74 % rms against 1.7 % on the night) rests on those stacks and one re-light.
+- P4: the exact assembly's Python prototype passes on planted data and on the 19 real pairs where its
+  inputs were sane, and reads tens of times the noise on the other pairs; the cause was not found and
+  is the first thing to run down. Nothing of P4 has run in the engine.
+- P4: that the error two gate-assembled planes still carry is the cubic pull at the assembly (P3
+  inside the group) is ARGUED from a derivation and a Python assembly; the engine test is P3's kernel
+  through `fusion/member.py`.
+- P4: whether the focus move adds to the first shot's displacement is not separated (member 2 sits
+  0.30 photosite off in focus stacks, 0.17 to 0.25 in repeat series); the settle series is owed.
+- P6: the filled blue rows are measured on flats of one body at two ISOs. What they do in a picture
+  is not measured, and whether other bodies of the model share the rows is not known.
 - P1: the diagnostic hook was rendered on the device fold only; the delta plant on one subject; a smooth
   glossy surface in focus and the colour term in a master were not measured.
 - P1: level changes slower than about 15 planes cannot be split between lamp and through-focus trend
@@ -19,8 +52,8 @@ follows. Written by the passes that turned each record into its specification fi
 - P2: no hit and no trail was found on a subject; one of 26 specks was traced; neither test was run or
   timed; part 1's witness (adjacent planes, or the group's other three members) is undecided.
 - P2: a fixed pattern common to the planes (fusion.md 3.6: about 10 / 7 / 2 % of one plane's noise power
-  on the ground) is a different term. The fusion lane assigns it to dark and flat calibration, and no
-  item of the plan specifies that calibration.
+  on the ground) is a different term. The fusion lane assigns it to dark and flat calibration; P5 now
+  specifies that calibration and measures first.
 - P3: no engine render of the arm; the pattern was measured on the restored butterfly master only; why
   Keys -1 lost 3.7 % of B3 on the scarab is not reproduced; glints were tested on a simulated coarser
   sensor.
@@ -32,9 +65,10 @@ follows. Written by the passes that turned each record into its specification fi
 
 ### Left inconsistent
 
-- **The lamp's cause.** photometric.md (sections 2, 5, 9) still reads tonight's wander as an episode
-  with a disturbance on the supply until 03:19 (ARGUED). exposure.md section 1 (root) reads it as a
-  switch-on effect (MEASURED on two switch-ons). The file follows the root; the record was not edited.
+- **The lamp's cause.** photometric.md (sections 2, 5, 9) reads the long episode as a disturbance on
+  the supply until 03:19 (ARGUED, UNVERIFIED). exposure.md section 1 first read the wander as a
+  switch-on effect and was corrected after the review: one episode began at a re-light, the other
+  before any off-on cycle. The files follow the review and leave the long episode's cause open.
 - **How visible a level step is.** fusion.md 5.9 rule 5: "6 % steps between groups are visible in flat
   tone". photometric.md section 7: a 5.8 % step moved the master by 0.073 % rms under the present fold
   (MEASURED). The file follows the measurement.
@@ -61,8 +95,8 @@ follows. Written by the passes that turned each record into its specification fi
   the reviewer's own measurements are unchecked and its scripts are deleted (the plant is described
   in F2's acceptance so it can be rebuilt).
 - No estimator has been scored against a scene on real data. The review's cheapest experiment
-  (offset sub-stacks of a dense stack, the fidelity statistic) is F2's criterion 0b and needs the
-  dense f/8 stack kept or captured again.
+  (offset sub-stacks of a dense stack, the fidelity statistic) is F2's criterion 0b and runs on
+  the kept dense f/8 stack.
 - How much of a whole subject is bright single-surface texture of the kind every F2 tile was chosen
   for.
 - Why the engine's fold reads noisier than the prototype election on the half-stack split (0.59 /
@@ -142,7 +176,9 @@ follows. Written by the passes that turned each record into its specification fi
   rig request 40 planes of 8 units (320 units).
 - Red and blue: no aperture ratios, no tables, no designs.
 - Edge overshoot has no measured baseline (the razor is no edge).
-- Why the gate refused 36 of 52 groups at f/7.1 and 22 at f/8 (P4).
+- Why the gate refused 36 of 52 groups at f/7.1 and 22 at f/8. At f/8 the RAWs agree with the gate
+  (members more than half a photosite off). At f/7.1, 14 groups were "unmeasurable" and the rest were
+  not tallied by kind before the stack was deleted (P4).
 - The same aperture at a quarter of the exposure reads 1.03-1.07, not 1.00 (a level-dependent term in
   the reduction); it does not touch equal-level aperture ratios.
 - R5's first gauge has no limit for blue and no band at mid focus; its second has no warning limit.
@@ -167,9 +203,9 @@ follows. Written by the passes that turned each record into its specification fi
   4 T + 3.1 s; not carried into C4. The scarab's table (measured plane times) is.
 - **Mid-focus threshold of R1** ("the butterfly's f/8 cutoff moves by under 5 %") presupposes a row at
   22,660, whose three candidates are 0.632, 0.600 and 0.582.
-- **Cross-links.** restoration.md and c4-aperture.md link to anchors of capture.md (C1, C3, C4),
-  before-the-fold.md (P3, P4), fold.md (F2, F3) and finish.md (D5, D7) built from the draft headings;
-  P4 does not exist yet in before-the-fold.md. If a heading changes, the anchor breaks.
+- **Cross-links.** The files link to each other's item headings by anchor. Every link and anchor
+  was checked by script on 2026-12-10, after the headings of C5, C8 and D2 changed with the owner's
+  decisions. If a heading changes again, its anchor breaks.
 
 ## Finish
 
@@ -179,13 +215,15 @@ follows. Written by the passes that turned each record into its specification fi
   emulated; freeze rows holding such pixels will move; the unkeyed ground is measured on one picture
   with the knee active only; the key's feather is not measured.
 - D1: two of the eight pictures read exactly 209 holes each; not checked (masters deleted).
-- D2: the band beside the silhouette has no remedy that reaches the default's level. R1b's best case is
-  8.2 codes; the coverage-following gain is proposed in the plan and not prototyped. Both need a "no
-  confident peak" flag that F1's specification does not list as an output.
-- D2: the suggested level has been measured on three subjects with three different results (+3.4, +1.5,
-  -2.3 stops). The library column (one lattice pass per master, no render) is the cheapest way to learn
-  whether a median target is a usable suggestion.
-- D2: the planted-texture measure sees gain only; the noise the lift raises is not measured by it.
+- D2: the Body control is not built (decided on 2026-12-10). What stays open is whether the band
+  beside the silhouette greys under a lift by the Exposure control as it did under the prototype's
+  lift (15.9 codes); that is measured first.
+- D2: the band has no remedy that reaches its unlifted level. R1b's best case is 8.2 codes; the
+  coverage-following gain is proposed in the plan and not prototyped. Both need a "no confident peak"
+  flag that F1's specification does not list as an output.
+- D2: the roll-off was never rendered without the body lift, and its default knee (0.8 or 0.5) is
+  not chosen.
+- D2: the planted-texture measure sees gain only; the noise a lift raises is not measured by it.
 - D2 and D3: "Glint colour" between 0 and 1 has no formula; the prototype ignores the parameter.
 - D2: nothing was looked at on an HDR display; the HDR and resize tables and the gain-map figures were
   run on the lane's withdrawn black-point variant (within 2 % outside the dark zone, 6 % in it).

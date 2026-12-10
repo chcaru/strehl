@@ -44,9 +44,9 @@ with light. With the engine as it is there is a second gain: a stack whose group
 its four-shot groups at the gate (P4), and a fully exposed one keeps them.
 
 **Mechanism.** A stack is photon-limited, and between exposures the camera collects nothing. A four-shot
-group costs `4 T + 3.1 s`, so the share of capture time with the shutter open is `d(T) = T / (T + 0.78 s)`:
-22 % at 1/4 s, 56 % at 1 s, 81 % at 3.2 s. Per scene point and band, what a stack holds per capture second
-is (DERIVED, exposure.md section 3)
+group costs `4 T + 3.1 s`, so the share of capture time with the shutter open is
+`d(T) = T / (T + 0.78 s)`: 22 % at 1/4 s, 56 % at 1 s, 81 % at 3.2 s. Per scene point and band, what a
+stack holds per capture second is (DERIVED, exposure.md section 3)
 
 ```text
 SNR_b / time  is proportional to   eta_b * e * M_s(T)^2 * d(T) / (1 + r^2 / (e T))
@@ -60,12 +60,13 @@ currency, light per unit of depth, and the shutter is the cheaper of the two bec
 the camera's 3.1 s: 3.2 s instead of 1 s gives 3.2 times the light for 2.2 times the capture time, where
 3.2 times the planes at 1 s costs 3.2 times the time. Whether the time can be had back by a coarser step
 is C2's question: on this subject at this focus the step could go from 6 to 13 units, but a product
-stack is already stepped near the limit (20 units here), and for it the trade is light against time. With the furnace off the measured `M_s^2` is
-nearly flat in shutter time (0.987 at 1 s, 0.982 at 3.2 s, 0.975 at 4 s in B2); a running furnace lowers
-it to about 0.89 to 0.91 at 1 s and at 3.2 s alike (C8), so the shutter time does not choose between the
-stand's two states. Raising the ISO to shorten the exposure throws
-light away: read noise matters only for tones under about 50 electrons a frame, and ISO 125 to 320 have
-ISO 100's read noise with less headroom. The low-noise range starts at ISO 400 (1.4 e- against 3.3).
+stack is already stepped near the limit (20 units here), and for it the trade is light against time.
+With the furnace off the measured `M_s^2` is nearly flat in shutter time (0.987 at 1 s, 0.982 at 3.2 s,
+0.975 at 4 s in B2); a running furnace lowers it to about 0.89 to 0.91 at 1 s and at 3.2 s alike (C8),
+so the shutter time does not choose between the stand's two states. Raising the ISO to shorten the
+exposure throws light away: read noise matters only for tones under about 50 electrons a frame, and ISO
+125 to 320 have ISO 100's read noise with less headroom. The low-noise range starts at ISO 400 (1.4 e-
+against 3.3).
 
 Today the calibration caps its long frame at 1.3 s (`capture-measure.rs`, `LONG_MAX_S`), the planner's
 "Body first" advice and its stillness hold are off by default, and the stillness check reads live view,
@@ -78,15 +79,16 @@ stacks were shot at 1/4 s to 1 s.
   `rig/single.py`, `exposure/ptc.py`). The model: DERIVED.
 - **Equal light, MEASURED** (exposure.md 4a; `rig/planphotons.py compare`, 45 tiles of the scarab's
   head). `dense-f8` at 1 s reduced to every fourth plane (31 planes, 223 s of capture) against
-  `dense-f8-quarter` at 1/4 s on all 121 positions (569 s). The unit is fold-free: per tile and band, the
-  sum over planes of one member's signal contrast power over one plane's noise power, the noise from the
-  sensor model. The quarter-shutter stack reads 0.96 [0.94, 0.98] / 0.97 [0.95, 0.98] of the 1 s stack
-  in B1 / B2 and took 2.55 times as long: 0.38 per capture second. What that measures is narrow: the
-  summed contrast is the same and read noise is small. The unit's signal term reads a few percent high
-  on the darker stack (far from focus the quarter stack reads more in 34 and 37 of 45 tiles; MEASURED by
-  the reviewer, not independently checked, [review](../../../experiments/frontier-2026-12-10/review.md), claim 2), and the sensor model alone gives
-  0.92, so the honest figure is 0.92 to 0.97. The unit works on a half-resolution lattice: it has no
-  band above 0.25 cycles/px, and the third figure the record prints is an alias band and is dropped.
+  `dense-f8-quarter` at 1/4 s on all 121 positions (569 s). The unit is fold-free: per tile and band,
+  the sum over planes of one member's signal contrast power over one plane's noise power, the noise from
+  the sensor model. The quarter-shutter stack reads 0.96 [0.94, 0.98] / 0.97 [0.95, 0.98] of the 1 s
+  stack in B1 / B2 and took 2.55 times as long: 0.38 per capture second. What that measures is narrow:
+  the summed contrast is the same and read noise is small. The unit's signal term reads a few percent
+  high on the darker stack (far from focus the quarter stack reads more in 34 and 37 of 45 tiles;
+  MEASURED by the reviewer, not independently checked,
+  [review](../../../experiments/frontier-2026-12-10/review.md), claim 2), and the sensor model alone
+  gives 0.92, so the honest figure is 0.92 to 0.97. The unit works on a half-resolution lattice: it has
+  no band above 0.25 cycles/px, and the third figure the record prints is an alias band and is dropped.
 - **Equal time, MEASURED** (exposure.md 4b, 29 tiles). `dense-f8` (1 s, step 6, 121 planes, 872 s)
   against `dense-f8-long` (3.2 s, step 13, 56 planes, 890 s). Signal contrast per plane at 3.2 s is 0.99
   / 0.98 of the 1 s stack's in B1 / B2: the blur inside the longer exposure costs 1 to 2 % below 0.25
@@ -109,32 +111,33 @@ stacks were shot at 1/4 s to 1 s.
   below 0.2 cycles/px and by 1.7 to 2.3 times from 0.20 to 0.35: a plane of well-lit texture carries an
   error that is a fixed share of its signal (0.04 to 1.6 % of the signal power from 0.15 to 0.35
   cycles/px; ARGUED to be the cubic pull at the group's assembly, items
-  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly) and P3), and more light does not lower
-  it. DERIVED from that for 3.2 s against 1 s at equal capture time: 1.18 to
-  1.27 below 0.15 cycles/px, 1.16 to 1.20 at 0.15 to 0.20, 0.88 to 1.05 from 0.20 to 0.35, where light
-  alone gives 1.44. That error is 18 to 34 dB under the texture it rides on and is not visible grain;
-  where grain is visible (shadows, smooth cuticle) the signal is weak and the plane stays
+  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)
+  and P3), and more light does not lower it. DERIVED from that for 3.2 s against 1 s at equal capture
+  time: 1.18 to 1.27 below 0.15 cycles/px, 1.16 to 1.20 at 0.15 to 0.20, 0.88 to 1.05 from 0.20 to 0.35,
+  where light alone gives 1.44. That error is 18 to 34 dB under the texture it rides on and is not
+  visible grain; where grain is visible (shadows, smooth cuticle) the signal is weak and the plane stays
   photon-limited (ARGUED: no dark textured tile was in that scene). The fusion lane's raw route, which
   does not register members at all, shows the same thing more strongly (at equal light the 1/4 s stack
   beats the 1 s stack 2.3-fold from 0.23 to 0.30 cycles/px). **So the exposure rule buys what light
   buys: less noise where noise shows. It does not buy finer detail on lit texture.**
-- **The same pair rendered by the engine, MEASURED** ([engine-pair.md](../../../experiments/frontier-2026-12-10/engine-pair.md);
-  `rig/enginepair.py`; 16 renders at the desktop's settings, restoration off unless said; author-run,
-  not reviewed). Each stack folded as its even planes and as its odd planes. Long over dense,
-  signal-to-noise power in B1 / B2 / B3: 2.06 / 1.44 / 2.29 on 11 strictly chosen tiles and 1.45 / 1.20 /
-  2.99 on 99 widely chosen ones; delivered signal amplitude 1.02 / 1.06 / 1.11; as shipped, 2 to 4 times.
-  On blank lit tiles the long stack carries 0.20 / 0.26 / 0.42 of the dense stack's noise power, where
-  the light alone gives 0.68. Most of this is not light. At 1 s the gate refused 107 of 121 groups (65
-  "offsets unmeasurable", 17 read as zeros), rebuilt 51 at 1.51 times an assembled plane's variance and
-  folded 56 as one shot of four. At 3.2 s it refused 24 of 56 and rebuilt all of them at 1.04 times.
-  With every group folded alike (first shots only) the blank-tile noise ratio is 0.75 / 0.72 / 0.74, the
-  light's within the unit (0.68, DERIVED from the open shutter time). The 1 s stack as the engine
-  renders it reads 0.6 to 0.9 of its own first-shots-only render in signal-to-noise on detail, and its
-  blank tiles are noisier than the first-shots render's (1.06 / 1.19 / 1.46). On detail below 0.30
-  cycles/px a split into half-stacks reads the difference between plane sets more than noise (review,
-  claim 1); the blank-tile figures do not have that weakness. **So today the longer shutter wins by more
-  than its light, because dim groups fail at the gate.** With the gate repaired (P4) the expected gain
-  is the light's on smooth and dark tone; on lit fine texture it is UNVERIFIED (DERIVED above: little).
+- **The same pair rendered by the engine, MEASURED**
+  ([engine-pair.md](../../../experiments/frontier-2026-12-10/engine-pair.md); `rig/enginepair.py`; 16
+  renders at the desktop's settings, restoration off unless said; author-run, not reviewed). Each stack
+  folded as its even planes and as its odd planes. Long over dense, signal-to-noise power in B1 / B2 /
+  B3: 2.06 / 1.44 / 2.29 on 11 strictly chosen tiles and 1.45 / 1.20 / 2.99 on 99 widely chosen ones;
+  delivered signal amplitude 1.02 / 1.06 / 1.11; as shipped, 2 to 4 times. On blank lit tiles the long
+  stack carries 0.20 / 0.26 / 0.42 of the dense stack's noise power, where the light alone gives 0.68.
+  Most of this is not light. At 1 s the gate refused 107 of 121 groups (65 "offsets unmeasurable", 17
+  read as zeros), rebuilt 51 at 1.51 times an assembled plane's variance and folded 56 as one shot of
+  four. At 3.2 s it refused 24 of 56 and rebuilt all of them at 1.04 times. With every group folded
+  alike (first shots only) the blank-tile noise ratio is 0.75 / 0.72 / 0.74, the light's within the unit
+  (0.68, DERIVED from the open shutter time). The 1 s stack as the engine renders it reads 0.6 to 0.9 of
+  its own first-shots-only render in signal-to-noise on detail, and its blank tiles are noisier than the
+  first-shots render's (1.06 / 1.19 / 1.46). On detail below 0.30 cycles/px a split into half-stacks
+  reads the difference between plane sets more than noise (review, claim 1); the blank-tile figures do
+  not have that weakness. **So today the longer shutter wins by more than its light, because dim groups
+  fail at the gate.** With the gate repaired (P4) the expected gain is the light's on smooth and dark
+  tone; on lit fine texture it is UNVERIFIED (DERIVED above: little).
 - Not measured: a product stack shot by this rule against the same subject shot as today's planner
   would shoot it, both rendered and looked at in the shadows. That pair is the acceptance.
 
@@ -180,7 +183,9 @@ stacks were shot at 1/4 s to 1 s.
    be rebuilt, and the next-best candidate with its cost in percent. The owner can hold any exposure by
    hand, as today.
 9. *Switch.* `plan.exposure = by-capture-time | as-today` in the desktop's settings, default
-   `as-today` until the acceptance below is met on the owner's rig, then `by-capture-time`.
+   `as-today`. Agreed by the owner on 2026-12-10: it is built behind the switch now and becomes the
+   default only when P4's work on the gate is in and the acceptance below, a rendered equal-time pair
+   on the owner's rig, is met.
 
 **Acceptance.** Controls first: (a) the same stack against itself decimated to every second plane must
 read half, within 5 %; (b) two interleaved halves of one stack must read 1.00 within 3 %; (c) the
@@ -349,11 +354,12 @@ Lane label: optics O4, with the record's sections 3.1 to 3.6
 green only; one lens (the owner's, with the 2x converter) at focus positions 56,000 to 63,000 unless
 said.
 
-**What the owner will see.** Nothing changes now: f/8 stays the working aperture at close focus, and
-the calibration keeps comparing it with its whole-stop neighbours. Later, if the restoration is rebuilt
+**What the owner will see.** Nothing changes now: f/8 stays the working aperture at close focus, and the
+calibration keeps comparing it with its whole-stop neighbours. Later, if the restoration is rebuilt
 ([R1](restoration.md#r1-the-cutoff-from-the-lens-state-the-fit-becomes-a-check) to
-[R3](restoration.md#r3-a-target-tied-to-the-aperture-the-ring-bound-and-the-leak-are-settled-first)) and the test below
-passes, f/7.1 at close focus: detail that reaches 10-12 % finer, in a slightly shorter capture.
+[R3](restoration.md#r3-a-target-tied-to-the-aperture-the-ring-bound-and-the-leak-are-settled-first)) and
+the test below passes, f/7.1 at close focus: detail that reaches 10-12 % finer, in a slightly shorter
+capture.
 
 **Mechanism.**
 
@@ -597,8 +603,8 @@ with this decision. The four steps of the lane's O4, in order:
    and the gate's own account of each (the render log names every refused group and its reason). If
    the refusals follow the aperture, the gate's offset measurement needs a band or a tile set that
    f/7.1 still fills. That work belongs to P4, not to this item.
-4. *With R1 to R3 built, capture the pair again and render it.* The pair of 2026-12-10 is deleted with
-   the round's test captures, so this is a new capture with `rig/fr.py` (commands in
+4. *With R1 to R3 built, capture the pair again and render it.* Of the pair of 2026-12-10 only the
+   f/8 stack is kept, so both arms are captured again in one night with `rig/fr.py` (commands in
    [rig.md](../../../experiments/frontier-2026-12-10/rig.md), `rig/seq5.sh` and `rig/seq6.sh`), on a
    subject at close focus: positions 55760..56780, step 20 (52 planes), ISO 100, heater off, house
    asleep; f/8 at 2 s with a 0.2 s rung on every second plane
@@ -655,11 +661,12 @@ ratio to f/8 from 0.27 to 0.33 cycles/px falls under 1.1.
 
 - [R1](restoration.md#r1-the-cutoff-from-the-lens-state-the-fit-becomes-a-check),
   [R2](restoration.md#r2-the-lenss-measured-transfer-in-the-model) and
-  [R3](restoration.md#r3-a-target-tied-to-the-aperture-the-ring-bound-and-the-leak-are-settled-first): required before step
+  [R3](restoration.md#r3-a-target-tied-to-the-aperture-the-ring-bound-and-the-leak-are-settled-first):
+  required before step
   4. R2's transfer row for f/7.1 (0.65-0.69 at closest focus) is what makes two apertures restore
   alike.
-- [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly): the gate's refusals (22 and 36 of 52)
-  and what member placement leaves in an assembled plane.
+- [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly):
+  the gate's refusals (22 and 36 of 52) and what member placement leaves in an assembled plane.
 - C1 and C2: the shutter and the step at the wider aperture.
 - [F3](fold.md#f3-red-and-blue-at-their-own-focus): everything here is green; red and blue at f/7.1
   are not measured.
@@ -669,7 +676,14 @@ ratio to f/8 from 0.27 to 0.33 cycles/px falls under 1.1.
 - [R4](restoration.md#r4-a-field-map-measure-before-building): f/7.1 and f/8 share one field shape
   (+-1.2 % in amplitude); a field map would matter only at f/5.6 and f/6.3.
 
-### C5. The lamp: leave it on, report its steadiness, and keep the short rungs off its ripple
+### C5. The lamp: report its steadiness, and keep the short rungs off its ripple
+
+**Decided by the owner, 2026-12-10.** The round first proposed a power mode that keeps the lamp on for
+a whole session. It is not built. Shooting stack after stack is not a use Strehl is designed around,
+and someone who does work that way can already set it up: with **Manage power** off the capture host
+leaves the lamp alone, and the warm-up before a managed capture is a setting. Nothing about how the
+lamp is powered is codified or enforced. What is left holds for any lamp and any way of working:
+measure the steadiness, say so when the lamp is not steady, and keep short rungs off the ripple.
 
 **What the owner will see.** A line in the calibration report, "lamp steady to x %", a warning when a
 stack is about to be shot under a lamp that is not steady, and highlight rungs that carry no faint
@@ -701,64 +715,71 @@ not many ripple periods long is banded across the frame.
   then left on it read 0.24, 0.18, 0.13 and 0.12 % at 7.5, 25, 40 and 60 minutes.
 
 - The wander is the same over the whole frame (left against right 0.015 % rms) and nearly colour-free
-  (R/G 0.19 to 0.21 % rms). Consecutive four-shot groups differed by up to 6 % while the lamp was unsettled.
+  (R/G 0.19 to 0.21 % rms). Consecutive four-shot groups differed by up to 6 % while the lamp was
+  unsettled.
 - The product stacks of 2 to 7 December wander 0.26 to 0.31 % rms plane to plane and those of 9
   December 0.5 to 0.7 % (photometric.md 2). Managed power lit the lamp from cold for each of them. So
   lighting the lamp from cold does not by itself bring an episode like tonight's first.
-- What reaches the picture today is small: a plane's level arrives in the master at about a third of
-  its size on a textured subject and a thirtieth on tonight's, and a planted 2 % rms wander gives 0.77 %
-  rms in tone, 0.28 of an 8-bit code, never a step (photometric.md, MEASURED in the engine with planted
+- What reaches the picture today is small: a plane's level arrives in the master at about a third of its
+  size on a textured subject and a thirtieth on tonight's, and a planted 2 % rms wander gives 0.77 % rms
+  in tone, 0.28 of an 8-bit code, never a step (photometric.md, MEASURED in the engine with planted
   levels). The root's first hypothesis, visible brightness bands in masters, is refuted. The wander
-  matters for a fold that sums planes ([F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail)) and
-  for [P1](before-the-fold.md#p1-one-level-per-plane-measured-in-the-alignment-pass-and-divided-out-at-the-gather).
+  matters for a fold that sums planes
+  ([F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail)) and for
+  [P1](before-the-fold.md#p1-one-level-per-plane-measured-in-the-alignment-pass-and-divided-out-at-the-gather).
 - The ripple at 120 Hz, the bands it draws in short exposures and the rule for the highlight rungs are
   in the block that closes this item.
-- Cause. The second episode is tied to a re-light: it began at the instant of it and one event is
-  all there is. The first is not explained. It was already present nine minutes after the cold start,
-  before any off-on cycle, and it ended between two consecutive chunks of a stack. A warm-up from cold
-  does not fit the December stacks. The photometric lane's reading, a disturbance on the lamp's supply
-  that stopped at 03:19, fits the abrupt end and is UNVERIFIED. The review marks "the wander follows
-  switch-on" as overstated ([review](../../../experiments/frontier-2026-12-10/review.md), claim 5); this item no longer rests on it.
+- Cause. The second episode is tied to a re-light: it began at the instant of it and one event is all
+  there is. The first is not explained. It was already present nine minutes after the cold start, before
+  any off-on cycle, and it ended between two consecutive chunks of a stack. A warm-up from cold does not
+  fit the December stacks. The photometric lane's reading, a disturbance on the lamp's supply that
+  stopped at 03:19, fits the abrupt end and is UNVERIFIED. The review marks "the wander follows
+  switch-on" as overstated ([review](../../../experiments/frontier-2026-12-10/review.md), claim 5); this
+  item no longer rests on it.
 
 **Specification.**
 
-1. *Do not cycle the lamp inside a session.* The capture host's managed power keeps the lamp on from
-   the first capture of a session to its end (the camera may still be power-managed). Dark frames, where
-   a procedure needs them, are taken with the shortest shutter at base ISO under the lamp's own light
-   blocked by the cap, or accepted from the profile, never by switching the lamp. Setting:
-   `power.light = session | per-capture`, default `per-capture` (today) until the owner agrees, then
-   `session`. By hand (no managed power): the guidance text says the same.
-2. *Lamp history in the journal.* The host records when the lamp was last switched (it knows, when it
-   manages the power; "unknown" by hand) and the plug's power with each capture. The desktop shows
-   "lamp on for 12 min" beside the plan. This is for diagnosis; the warning comes from step 3, not from
-   the lamp's age.
-3. *Steadiness, measured.* Twenty identical single RAWs of the defocused subject (the flat step's
+1. *Steadiness, measured.* Twenty identical single RAWs of the defocused subject (the flat step's
    frames serve: `T + 1.6 s` each, about 40 s at 0.4 s): the whole-frame mean of each over the series
    median; report the rms, the largest neighbour step and the trend. The calibration runs it, and the
    Capture step has a "Check lamp" action that runs it again. Over 0.5 % rms the report says "the lamp
    is not steady" and offers to wait and measure again. No warm-up time is assumed: the same 25 minutes
-   after a switch-on read 1.9 % once and 0.18 % once tonight.
+   after a switch-on read 1.9 % once and 0.18 % once on the night.
+2. *After Strehl switches the lamp itself, it measures again.* A procedure of Strehl's own that turns
+   the lamp off and on (dark frames from the Setup page under managed power) runs step 1 again before
+   any frame whose level matters: the one re-light of the round cost minutes at 1.7 %. By hand a lens
+   cap gives the same dark frames with the lamp untouched, and the guidance says so.
+3. *Lamp history in the journal.* The host already knows how long the lamp has been on when it
+   switched it (`light_on_for` in `strehl-capture/src/power.rs`; unknown when the lamp was found on or
+   is powered by hand). Write that and the plug's power with each capture; the desktop shows "lamp on
+   for 12 min" beside the plan. This is for diagnosis: the warning comes from step 1, never from the
+   lamp's age.
 4. *Rungs.* The rule for the highlight ladder's shutter times is in the block that closes this item.
-5. *The experiment that settles the cause (rig time, no code beyond a script):* one continuous series
-   of single RAWs of the defocused field, 0.4 s every 2 s for about 40 minutes, the lamp calm at the
-   start, through three scheduled off-on cycles with off times of 10 s, 2 minutes and 20 minutes, the
-   plug's power written beside each frame. It gives the length of the transient against the off time
-   three times over and says whether the plug's power follows the level (then it is the supply) or not
-   (then it is the lamp). If it is the supply, a regulated supply is the cure.
+5. *Not built: a session power mode* (the decision above). No setting, rule or guidance tells the
+   user how to power the lamp.
+6. *The experiment that would settle the cause* (rig time, optional; no code beyond a script): one
+   continuous series of single RAWs of the defocused field, 0.4 s every 2 s for about 40 minutes, the
+   lamp calm at the start, through three scheduled off-on cycles with off times of 10 s, 2 minutes and
+   20 minutes, the plug's power written beside each frame. It gives the length of the transient
+   against the off time three times over and says whether the plug's power follows the level (then it
+   is the supply, and a regulated supply is the cure) or not (then it is the lamp). Nothing in Strehl
+   waits on it: step 1 protects a stack whatever the cause. It informs the owner's own choice of
+   hardware.
 
-**Acceptance.** Step 3's series on a settled lamp reads under 0.3 % rms; on a lamp re-lit a minute ago
-it reads over 1 % (both seen tonight). A planted 2 % step in one frame of a real series is reported as
-the largest step.
+**Acceptance.** Step 1's series on a settled lamp reads under 0.3 % rms; on a lamp re-lit a minute ago
+it reads over 1 % (both seen on the night). A planted 2 % step in one frame of a real series is
+reported as the largest step. The host's power sequence is byte for byte today's with Manage power on
+and with it off.
 
-**Cost.** About 40 s in a calibration. Lamp heat on the specimen for the whole session instead of per
-capture (the owner's call: dead specimens, and the camera's own heat, not the lamp's, drives the drift
-measured on 2026-12-05).
+**Cost.** About 40 s in a calibration. Nothing at render.
 
-**Risks.** A hot lamp near a delicate specimen. A session left running overnight with the lamp on
-(the session's end switches it off, as managed power does today).
+**Risks.** A lamp that reads steady for 40 s and wanders during the stack: the long episode of the
+night ended between two chunks of a stack, and nothing in twenty frames predicts such a thing. P1
+removes what reaches the planes, and the stack's report carries the "light moved x %" line of the
+block below.
 
-**Falsified by.** Step 1 (leave the lamp on) is refuted if step 5's series shows no transient after an
-off-on cycle. Steps 2 to 4 do not depend on the cause.
+**Falsified by.** Stacks whose planes wander by more than 1 % after a check that read steady, more
+than once: the check then gives false comfort and only the per-stack record is worth keeping.
 
 **Depends on / interacts with.** P1, F2, C8 (a flash has neither problem and brings its own
 shot-to-shot spread, which P1 absorbs).
@@ -839,8 +860,8 @@ assembled short group carries the bands as a colour pattern between members.
    the picture indifferent to the first and the rung rule to the second.
 5. *Keep the warm-up wait.* Survey 1's H34 (the lamp falls 8 to 11 % in the first minutes of a
    managed-power capture) is a separate, slow effect. The wait does not cover an unsettled period like
-   tonight's long one; see the rules above in C5 (do not cycle the lamp inside a session; measure its
-   steadiness from twenty identical frames before a stack).
+   tonight's long one; the steadiness check above (twenty identical frames before a stack) is what
+   covers that.
 
 **Acceptance.** The lane gives none for these; the following are this document's. Rung rule: on a
 subject whose glints need a rung at or below 1/100 s, the same stack with the rung moved to the nearest
@@ -928,16 +949,31 @@ refusing to start a sequence with objects pending and the compressed RAW saving 
 0.78 s is the camera's and the lever is C1 alone. **Depends on.** C1 (the profile's cadence model takes
 the new figure).
 
-### C8. More light, the flash, and the furnace
+### C8. More light, the flash, and holds for what disturbs the stand
 
-**What the owner will see.** The price list for light and for stillness, in capture time.
+**Decided by the owner, 2026-12-10.** The hold is wanted, on one condition: it is built for arbitrary
+set-ups, not for this house. So Strehl knows nothing about heating. It knows a **hold**: something the
+user names, which Strehl puts into a quiet state before a capture and puts back afterwards, by a route
+the user supplies. This rig's furnace is the first hold and the evidence that one can be worth a tenth
+of the mid-band signal. A refrigerator's compressor, a ventilation fan, an aquarium pump or the
+compressor of an air table is the same thing to Strehl.
+
+**What the owner will see.** In the rig's settings a list, "Hold during capture", empty by default.
+With the heating entered there: stacks as sharp by day as at night, "Heating held until 03:40" while a
+capture runs, with a button that releases it now, and a line in every stack's report saying whether it
+was shot held. On any rig, with or without holds: a stillness trace along each stack that shows when
+something disturbed the stand. And the price list for light, in capture time.
+
+**Mechanism.** Light is bought with capture time at the camera's cadence. Stillness is bought by
+having whatever shakes the stand quiet while the shutter is open. Strehl cannot know what that is on
+someone else's rig. It can switch what the user points it at, and it can measure whether that helped.
 
 **Evidence and what follows.**
 
 - A fully exposed four-shot group takes 15.8 s under tonight's lamp at f/8 and ISO 100. A lamp eight
   times brighter makes it 4.9 s: 3.2 times faster, not eight, because the camera's overhead stays. A
-  flash makes it 4.6 to 5.6 s (the sequence's floor): about three times faster, no faster than the brighter
-  lamp, but with no motion inside the exposure at any hour, no lamp wander, and no heat on the
+  flash makes it 4.6 to 5.6 s (the sequence's floor): about three times faster, no faster than the
+  brighter lamp, but with no motion inside the exposure at any hour, no lamp wander, and no heat on the
   specimen. DERIVED from the measured cadence.
 - With the heating off the motion a flash would remove costs 1 to 2 % of mid-band power; with the
   furnace running about a tenth (MEASURED). So the flash's value on this rig is speed and indifference
@@ -945,46 +981,138 @@ the new figure).
   drift between a group's members (the group still lasts 4.6 s).
 - The owner's flash research (the Godox AD400Pro II with its mains adapter; remote power unsolved)
   stands; this round adds the size of the gain and one requirement: per-plane level
-  ([P1](before-the-fold.md#p1-one-level-per-plane-measured-in-the-alignment-pass-and-divided-out-at-the-gather)) before any flash stack is folded.
+  ([P1](before-the-fold.md#p1-one-level-per-plane-measured-in-the-alignment-pass-and-divided-out-at-the-gather))
+  before any flash stack is folded.
 
 - **The furnace.** With the heating held off, an exposure of 1 to 4 s keeps 0.98 to 0.99 of its
   mid-band signal against a short one. With the furnace running it keeps 0.89 at 1 s and 0.91 at 3.2 s
   (C3; two furnace starts, MEASURED). A shorter shutter does not escape it, so the planner's choice
   does not change; the sharpest stack is shot with the heating held off, at any hour.
+- The shots of a group feel the furnace as well. With it running, the second, third and fourth shot of
+  a 1 s group sit 0.19 / 0.29 / 0.30 photosite rms from their places in y, against 0.12 / 0.19 / 0.22
+  with it off, and a shot is more than a quarter photosite off in 56 % of the groups against 29 %
+  (27 and 14 groups, MEASURED from the RAWs; exposure.md section 5). So the positions
+  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)
+  measures in every group are a stillness reading that costs no extra frames. Step 7 uses it.
+- One house, one stand, two furnace starts. What disturbs another stand, and by how much, is not known.
+  That is why the specification measures a hold (step 6) and assumes nothing about what it is.
 
-**Specification: the quiet hook (optional equipment; automatic, by hand, or absent).**
+**Specification: holds (optional equipment; automatic, by hand, or absent).**
 
-1. *Settings.* `rig.quiet.before` and `rig.quiet.after`: two commands of the owner's choosing, run on
-   the PC by the desktop (not by the capture host), with `rig.quiet.max_minutes` (default 90). Empty by
-   default. The owner's thermostat script (`off`, `restore`) is the first user.
-2. *Run.* When a capture starts, the desktop runs `before`, waits `rig.quiet.settle_s` (default 150: the
-   furnace's fan runs on after the burner stops), then starts the stack. When the capture ends, fails or
-   is cancelled it runs `after`.
-3. *Watchdog.* The restore must not depend on the desktop staying alive. `before` is started through a
-   small detached helper that runs `after` itself when the desktop's capture ends, when the desktop
-   exits, or when `max_minutes` pass, whichever is first, and writes what it did to the session's log.
-   The desktop shows "heating held off until 03:40" while it is armed, with a button that restores now.
-4. *By hand.* With the settings empty the Capture step's checklist carries one line, "Heating off for
-   the capture? (exposures of a second or more lose about a tenth of their mid detail while a furnace
-   runs)", shown when the plan's shutter is 0.4 s or longer.
-5. *Evidence in the stack.* The helper's log lines (held from, restored at) go into the capture's
-   journal so a stack records whether it was shot quiet.
-6. *C3 reads both states when it can:* with a hook configured, the stillness probe is taken after
-   `before` and its settle; without one, the report says that the figure holds for the minute it was
-   taken in.
+1. *What a hold is.* An entry in the rig's settings, any number of them, empty by default:
 
-**Acceptance.** A capture cancelled half-way restores the heating within a minute; killing the desktop
-process during a capture restores it within a minute; `max_minutes` restores it with the capture still
-running and marks the stack. A stillness probe taken with the hook armed reads within its error of the
-furnace-off figure.
+   | Field | Meaning | Default |
+   | --- | --- | --- |
+   | `name` | the user's own words ("Heating"); shown in the UI, written to the journal | required |
+   | `route` | `command`, `outlet` or `ask` (step 2) | required |
+   | `settle_s` | wait between the hold and the first exposure | 0 |
+   | `max_minutes` | the longest the hold may last; then it is released whatever the capture is doing | 90 |
+   | `when` | `always`, or only for plans whose shutter is at least a given time | `always` |
+   | `on_fail` | `stop`: the capture does not start. `continue`: it starts and the stack is marked | `stop` |
+   | `enabled` | a tick box, so a hold can be skipped for one capture without deleting it | on |
 
-**Cost.** None in the engine. A cooler room for the length of a capture.
+   Holds are applied in list order and released in reverse. The wait before the first exposure is the
+   longest `settle_s` among them, and the planner's time estimate includes it.
+2. *Routes.* Strehl ships no driver for any appliance.
+   - `command`: two programs with their arguments, `hold` and `release`, and where they run
+     (`on = host | desktop`). They are started directly, not through a shell, with a timeout (20 s by
+     default); exit code 0 is success. The first line `hold` prints (up to 256 bytes) is kept as the
+     hold's token and handed to `release` as its last argument and as `STREHL_HOLD_TOKEN`, so a script
+     can put back exactly what it found: a thermostat's mode and set point, a fan's speed. An optional
+     third program, `check` (exit 0 held, 1 released, anything else unknown), lets Strehl confirm both
+     transitions. A web request is a `command` that runs `curl`; a built-in web route is not proposed
+     until someone needs one.
+   - `outlet`: a plug of a kind the capture host already drives (today a Shelly plug bound by its
+     device id, as the lamp's and the camera's are), switched off for the hold and returned to the
+     state it was read in. For things that only need their power cut. The settings text says plainly
+     that it is not for anything that minds losing power.
+   - `ask`: by hand. Before the start the Capture step shows the user's own line with a tick box
+     ("Heating off?"), and at the end "You can put it back now". No driver and no watchdog. A
+     scheduled stack lists the reminder in its summary and proceeds.
+3. *Who runs it.* The capture host sequences every capture, whether it is started from the desktop,
+   from the phone or by a schedule, so the host owns the sequence: hold, settle, stack, release.
+   Routes on the host (`command` with `on = host`, `outlet`) work in every mode. A `command` with
+   `on = desktop` is run by the desktop when the host asks. If no desktop is connected at the start
+   (a scheduled stack, a capture from the phone) that hold fails by its `on_fail`, and the Schedule
+   dialog says so when the stack is scheduled, not when it starts.
+4. *Commands are defined locally.* A `command` is read from a settings file on the machine that runs
+   it and cannot be created or changed over the network. The host's web page and the desktop can
+   enable, disable, test and reorder holds; they cannot change what a hold executes. The host listens
+   on the local network, and a command editable from there would be a remote shell. The journal
+   records a hold's name, times and outcome, never its arguments or its token, which may carry a key.
+5. *Release always happens.*
+   - When the capture completes, fails or is cancelled.
+   - When `max_minutes` pass: the hold is released, the capture carries on, and the stack is marked
+     from that plane. Before the start the planner compares the estimated duration with each cap and
+     says "Heating will be released after plane 212 of 300", so the user can raise the cap or split
+     the stack.
+   - When the process that applied it dies. Before running `hold`, the side that runs it writes a
+     small hold record to disk (name, release program, token, deadline) and removes it after a
+     successful release. A watchdog outside the capture process (a systemd timer on a Linux host; a
+     detached helper on Windows and macOS, started before the hold) releases any record whose deadline
+     has passed or whose owner is gone. The host and the desktop also release every record they find
+     when they start, which covers a power cut.
+   - A release that fails is tried again five times over two minutes. After that it is a standing
+     alert on every connected UI ("Heating could not be released", with Retry) and a line in the
+     stack's report.
+   - What this cannot cover: a machine that never starts again releases nothing. The settings text
+     says that a hold whose loss would matter should be one that ends by itself (a thermostat's own
+     timed hold), with Strehl's release as the early exit.
+6. *Measured, not assumed: "Measure this hold".* An action beside each hold. It runs C3's stillness
+   probe (six groups at the plan's shutter) with the hold released, applies the hold, repeats the
+   probe every 30 s for five minutes, and releases. It reports what the hold is worth on this rig at
+   this shutter ("mid-band signal kept: 0.89 released, 0.98 held") and how long the stand takes to
+   settle, which it offers as `settle_s`. A hold that changes nothing is reported as that ("no
+   difference within 1 %"), which will be the answer in most rooms. The probe reads the minute it runs
+   in, so the first probe has to be taken while the disturbance is present; the action waits for the
+   user to start it and says why.
+7. *A stillness trace for every stack, whatever the cause.* The positions P4 measures in each group,
+   and C3's figure where the plan repeats frames, are kept per plane with the time. The stack's report
+   draws them along the stack, marks the spans a hold covered, and names the planes that were less
+   still ("planes 31 to 58, 02:10 to 02:25"). A user with no holds learns that something disturbed the
+   stand and when. A user with holds sees whether they worked. This is the general form of what the
+   round did by hand to find the furnace.
+8. *Through a calibration and its review.* The calibration's stillness probe is taken with the holds
+   applied and settled, so it reads the state the stack will be shot in. Holds applied for a
+   calibration stay applied through the review that follows, within their caps, and the capture
+   reuses them; the UI shows the time left, and leaving the Capture step releases them.
+9. *In the journal.* For each hold: name, route, held at, settled at, released at, how it ended
+   (capture end, cap, watchdog, by hand) and any failure.
+10. *Absent.* With no holds configured nothing is shown, nothing runs and no line is added to a report
+    except step 7's trace.
 
-**Risks.** A house left unheated: the watchdog and the cap are the guard, and the default is off. A
-thermostat script that fails silently: the helper checks the command's exit code and the desktop shows
-a failure in the session's log before the stack starts.
+**Acceptance.** First on a hold that needs no hardware: `hold` and `release` are a script that writes a
+file, and `check` reads it.
 
-**Specification.** None to build. A rig profile field `stillness_notes` is not proposed; C3 measures
-the stand's state each session, whatever its cause.
+- A capture cancelled half-way releases within a minute. Killing the host process during a capture
+  releases within a minute through the watchdog; so does killing the desktop for a hold with
+  `on = desktop`; so does cutting the host's power and starting it again.
+- `max_minutes` releases with the capture still running and marks the stack from that plane.
+- `hold` exiting non-zero stops the capture before the first exposure (`stop`) or marks it
+  (`continue`). A `check` that reads "released" after `hold` does the same.
+- A `release` that fails five times raises the standing alert, and Retry clears it once it succeeds.
+- `release` receives the line `hold` printed. The journal holds neither arguments nor token.
+- A scheduled stack with an `on = desktop` hold is flagged in the Schedule dialog.
+- Every one of the above on Linux (the Pi), Windows and macOS.
 
-**Depends on / interacts with.** C1, C3, C5, P1, P4.
+Then on the owner's rig, with the owner's thermostat script entered as a `command` hold: "Measure this
+hold", started while the furnace runs, reads within 0.02 of 0.89 released and 0.98 held at 1 s (the
+night's figures), and a stack shot held shows a flat stillness trace where a stack shot through a
+furnace start shows the step (control: the 1 s repeat series of the round, kept as member positions in
+`rig/results-memberstack-stillE.json`, must show it).
+
+**Cost.** None in the engine and none at render. The settle time before a capture, and the room in its
+quiet state for the length of one.
+
+**Risks.** A hold left applied: the cap, the watchdog, the start-up sweep and the alert are the guard,
+and a hold that ends by itself is the advice. A command that carries a key: never journalled, never
+sent over the network. An `outlet` hold on something that minds losing power. A hold that hides a fault
+better fixed at the stand; the stiffer frame the owner is building may make this one unnecessary, and
+step 6 will say so.
+
+**Falsified by.** "Measure this hold" on the owner's rig showing no difference with the furnace
+running: the hold is then not worth having there, and only step 7's trace is left. The watchdog tests
+failing on a platform: the `command` route is then not offered on it.
+
+**Depends on / interacts with.** C3 (the probe), P4 (the per-group positions behind the trace), C1 (the
+planner's time estimate and the shutter rule for `when`), C5, P1.

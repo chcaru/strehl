@@ -8,9 +8,10 @@ here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVER
 The default develop puts white on the top of the picture's distribution. On the dark, glinting subjects
 counted the body then sits in the darkest display codes and the glints are flat; on tonight's evenly lit
 scarab it does not (subject median at code 169). D1 is a bug, small and independent of everything else.
-D2 is a placement control for the body with one roll-off for SDR and HDR. It is not a gain in detail, it
-is not proposed as a default, and it cannot be offered at all until the band beside the silhouette
-renders black. D9 records a stage that was tried with controls and is not proposed.
+D2 began as a placement control for the body. That control is not built (decided on 2026-12-10): on
+the screen it gives what the Exposure control already gives. What D2 keeps is one roll-off for SDR and
+HDR, so that a picture lifted by hand keeps graded glints, and a ground that stays black beside the
+silhouette under a lift. D9 records a stage that was tried with controls and is not proposed.
 
 An independent review of this section's three headline claims was made after the first writing
 ([review.md](../../../experiments/frontier-2026-12-10/review.md), claims 8, 9 and 11). D1 and D2 below
@@ -30,10 +31,10 @@ made on 2026-12-10 while this file was assembled: source lines read again, two c
 product render (engine `3fa3a84c3`, f/8, focus 55760..56780, 52 planes) and one on the rendering lane's
 overview pictures.
 
-Pictures are cited by file name. At the time of writing they are in the round's scratch,
-`experiments/frontier-2026-12-10/pictures/rendering/` and `experiments/frontier-2026-12-10/pictures/census/` (native
-pixels unless the name says `overview`); the ones kept are committed with the record, as the plan's
-evidence section says.
+Pictures are cited by file name. Those cited here are committed with the record, in
+`experiments/frontier-2026-12-10/pictures/rendering/` and `experiments/frontier-2026-12-10/pictures/census/`
+(native pixels unless the name says `overview`; pictures over 1 MB are stored as JPEG). The lanes'
+other pictures were not kept.
 
 ### D1. Black holes in saturated lights (bug)
 
@@ -155,17 +156,17 @@ The owner delivers HDR, so the delivered files hold them.
   gamut, and a red or blue photosite hit has a negative luminance too. On a picture with few holes some
   of them are hits ([P2](before-the-fold.md)), not lights.
 - Where the two lanes agree and differ. They agree on the cause: both cite `image.rs:92-96`. They differ
-  on the count and on the remedy. The rendering record says its two masters "hold no such subject pixel",
-  and its `results/nonpositive.json` reads 0 pixels of non-positive luminance among 18 881 239 (scarab)
-  and 53 651 828 (bfly8) subject pixels. Those are the masters on which the census counted 10 255 and
-  1 875 holes, each with a negative luminance, in two renditions; the same record finds a negative
-  channel on 17.7 % of the scarab's visible subject samples; and two separate counts find such pixels on
-  a third master. The reviewer names the cause of the zero (the reviewer's reading, not independently
-  checked): the rendering lane's matte is the ratio of two exports that are both black at those pixels,
-  so it reads 0 there and classes every hole as ground. The census's count stands and the zero is set
-  aside. Two things follow for D2: its "subject" statistics leave the holes out, and its proposal
-  pictures are multiplied by that matte and keep the holes whatever the chain does. The remedies are
-  compared under Specification.
+  on the count and on the remedy. The rendering record says its two masters "hold no such subject
+  pixel", and its `results/nonpositive.json` reads 0 pixels of non-positive luminance among 18 881 239
+  (scarab) and 53 651 828 (bfly8) subject pixels. Those are the masters on which the census counted
+  10 255 and 1 875 holes, each with a negative luminance, in two renditions; the same record finds a
+  negative channel on 17.7 % of the scarab's visible subject samples; and two separate counts find such
+  pixels on a third master. The reviewer names the cause of the zero (the reviewer's reading, not
+  independently checked): the rendering lane's matte is the ratio of two exports that are both black at
+  those pixels, so it reads 0 there and classes every hole as ground. The census's count stands and the
+  zero is set aside. Two things follow for D2's evidence: its "subject" statistics leave the holes out,
+  and the lane's pictures are multiplied by that matte and keep the holes whatever the chain does. The
+  remedies are compared under Specification.
 - Not measured: the fix in the engine on whole pictures; the third edit (the blend's grey target) in any
   form; the unkeyed ground on a picture whose knee is at identity; the key's feather.
 
@@ -205,8 +206,9 @@ placement rule and the two copies of the blend. It is four small edits in two cr
    ```
 
    `Tone::gain` itself does not change: it stays a function of one number that is positive for any lit
-   colour, and its two other callers, both in tests (lines 3149 and 3295), pass a luminance and hold. The Q47 body curve
-   and the highlight shoulder that follow act on the largest channel and are untouched.
+   colour, and its two other callers, both in tests (lines 3149 and 3295), pass a luminance and hold.
+   The Q47 body curve and the highlight shoulder that follow act on the largest channel and are
+   untouched.
 3. *The blend's grey target takes the same norm, in both copies.* Without this step the holes return
    whenever the knee is the identity or off (802 of them on tonight's picture, MEASURED by the reviewer).
    In `gamut_map` of `crates/strehl-cli/src/image_out.rs:1440`, where `hi` is already the largest
@@ -259,13 +261,12 @@ placement rule and the two copies of the blend. It is four small edits in two cr
 7. Why this fix and not the rendering lane's. The rendering lane's rule (its R1: the gain multiplies the
    three channels whatever their sign, the colour passes the gamut knee, a channel still negative is set
    to zero, and the colour is toned on the luminance it then has) is not a change to this function. It
-   belongs to the Body chain of D2, which replaces `place` only where a photograph carries the Body field,
-   and it was shown on three synthetic colours. Every picture without that field, and the engine's
-   photograph, would keep the holes. The census's norm is one expression, is the identity on every
-   in-gamut colour by the inequality above, was emulated against the engine with the hole count
-   reproduced exactly, and hands the colour to the stage built for it. The rendering lane's rule stays as
-   D2's own handling of these colours and is tested there (D2 acceptance step 5). Its "the colour passes
-   the gamut knee" has the same dependency on an active knee, so it needs step 3 as well.
+   belonged to the lane's body chain, which replaced `place` only where a photograph carried a Body
+   field, and that chain is not built (D2). It was shown on three synthetic colours. The census's norm
+   is one expression, is the identity on every in-gamut colour by the inequality above, was emulated
+   against the engine with the hole count reproduced exactly, and hands the colour to the stage built
+   for it. It is the whole handling of these colours. D2's acceptance step 5 checks that the new
+   shoulder brings no hole back.
 
 **Acceptance.** Controls first: `holes.py` must report `in_gamut = 0` on the baseline build (it does), and
 the emulation's hole counts must equal the engine's (they do). A build with steps 1 and 2 only must
@@ -310,29 +311,38 @@ behind it. The knee limit moving on some picture (step 4).
 **Falsified by.** Any in-gamut pixel changing. A hole surviving with the knee at identity or off. The
 exact-zero count of fully keyed ground moving.
 
-**Depends on / interacts with.** D2: the Body step replaces `place` and has its own rule for these
-colours (above). D1 ships first and alone: it is four small edits, it is independent of taste, and it
-stays the behaviour of every picture that does not carry the Body field. P2: photosite hits are counted
-as holes today and are the brightest of the pixels that leave black on an unkeyed ground. D3: the constant-hue finish gives these
-colours a defined hue. D8: the colours come from the camera matrix extrapolating on narrow-band light.
+**Depends on / interacts with.** D1 ships first and alone: it is four small edits and it is independent
+of taste. D2: the new shoulder acts after `place` and must bring no hole back (D2 acceptance step 5).
+P2: photosite hits are counted as holes today and are the brightest of the pixels that leave black on an
+unkeyed ground. D3: the constant-hue finish gives these colours a defined hue. D8: the colours come from
+the camera matrix extrapolating on narrow-band light.
 
-### D2. A Body control and one roll-off for SDR and HDR (a control, never a default)
+### D2. One roll-off for SDR and HDR, and a ground that stays black under a lift
 
-Lane labels: rendering R1, R1b and R2; census R3 (a) and (b), with the taper of census R4.
+Lane labels: rendering R1b and R2; census R3 (b), with the taper of census R4. The lane's R1 (the body
+lift) and census R3 (a) are not built.
 
-**What the owner will see.** A "Body" control that sets how bright the animal sits, with a suggested
-value. On a dark, glinting subject the suggested value lifts the body by 1.5 to 3.4 stops: legs with
-their colour, cuticle with its texture. On a subject the default already places well it does nothing,
-because the rule never darkens a picture unless the owner asks. Glints get a hot core inside a coloured
-rim instead of flat yellow slabs, and the HDR export shows the same picture as the SDR one with more
-room above white.
+**Decided on 2026-12-10.** The owner left this one to the round ("you would know best"). The Body
+control is not built. Three reasons, all measured below:
 
-What it is not. It is not a gain in detail: the lift is an exposure change on the display side, and
-fine contrast on the screen moves exactly as it does when the Exposure control is raised by the same
-amount. It is not a default, now or later in this plan. And it is not ready to offer: lifted by 3.4
-stops, the band of ground beside the silhouette renders at 15.9 codes on the scarab, which is the grey
-ground the owner refused once. Until that band renders as black as it does today, the control is not
-shown.
+- On the screen it gives what the Exposure control already gives: within 5 % in the dark, mid and
+  bright zones at an equal body level.
+- Its one piece of automation, a suggested level, has the wrong sign on some subjects. It would darken
+  tonight's scarab by 2.3 stops, and with a guard that stops that it suggests nothing there.
+- A lift of 3.4 stops leaves the ground beside the silhouette at 15.9 codes, against 1.65 today. The
+  owner requires a black ground and refused a body lift as a default once.
+
+Two things the work found are worth building without it, and both serve the control the owner already
+has. One is the roll-off: when a picture is lifted, the glints keep their gradation where today they
+go flat (6.5 against 3.4 codes per stop in the glint zone), and one function then serves SDR and HDR.
+The other is the band beside the silhouette, which is expected to grey under any lift, the Exposure
+control's included (ARGUED from the chain; acceptance step 4 measures it first). The evidence for the
+body lift is kept below, because the decision rests on it.
+
+**What the owner will see.** When Exposure is raised on a dark, glinting subject, glints get a hot core
+inside a coloured rim instead of flat yellow slabs, and the ground beside the animal stays black. The
+HDR export shows the same picture as the SDR one with more room above white. A photograph that is not
+lifted changes only in the shape of its shoulder, which is judged on crops before it becomes a default.
 
 **Mechanism.** Three facts of the default develop, each VERIFIED in source (the first two by the census
 lane, all three read again in the finalising pass).
@@ -369,15 +379,17 @@ lane, all three read again in the finalising pass).
    body's median lands at 0.053 when it lies five stops or more under the diffuse top, compresses the
    range above it by a curve on the largest channel, and moves the black point up to the ground's level
    so that the ground develops black. Its first form lifted the ground's light to a banded grey, which
-   is why the owner refused a body lift as a default and requires a pure black ground. What D2 does
-   differently is tabled under Specification. What it does not do differently is the band beside the
-   silhouette, inside the key's matte: any lift raises it (Evidence).
+   is why the owner refused a body lift as a default and requires a pure black ground. The band
+   beside the silhouette, inside the key's matte, is the part of that complaint a new lift brings
+   back: the prototype's lift raises it (Evidence).
 
 The HDR export has no shoulder at all: the same placement, the per-channel contrast curve below white
 and a straight line of slope 0.45 in coded units above it, times 203 nits, blended toward grey into 0 to
 1000 nits. So the format with the headroom shows the body darkest.
 
-**Evidence.**
+**Evidence.** Gathered for the lane's proposal, a body lift to a suggested level. "Proposed" in the
+tables and file names below is that prototype. It is the ground for the decision above, and its
+glint-zone column is the roll-off's measurement.
 
 From the product's own exports (census.md sections 3.3 and 3.4, MEASURED):
 
@@ -478,7 +490,7 @@ masters, VERIFIED):
   0.383 of today's white). The finalising pass derived the same -2.26 stops from the same master. The
   lane's own guard (-1 to +4.5 stops in master units) does not stop it: the move is -0.91 stops in
   master units. An automatic rule that can darken a correctly exposed picture by two stops is not a
-  default, and without the guard of step 3 it is not a suggestion either.
+  default, and without a guard it is not a suggestion either.
 - **What the proposal costs, stated plainly:** the brightest 9 % of the scarab keeps 0.43x (bright zone)
   and 0.26x (glint zone) of the default's fine contrast, because the whole picture moves up under the
   shoulder. Against raising the exposure by hand, which is the fair comparison at an equal body level,
@@ -559,8 +571,8 @@ masters, VERIFIED):
   is -0.91 stops in master units, inside the lane's guard, and -2.26 stops against today's placement:
   the rule would render that picture more than two stops darker than the default does. It is not a
   finished picture, but it is the only frame-filling, evenly lit subject measured, and the lane's rule
-  has no guard that sees it. The reviewer reproduced the figure independently. Specification step 3 now
-  makes "never darker than today unless asked" part of the rule.
+  has no guard that sees it. The reviewer reproduced the figure independently. It is the second
+  reason the control is not built.
 
 Pictures to judge by, default against proposed:
 `scarab-default-overview-box6.jpg` and `scarab-t0.08-P-proposed-overview-box6.jpg` (the root looked at
@@ -588,8 +600,8 @@ Where the two lanes differed, and how each point is settled:
   the rendering lane asks for planted-texture ratios. DERIVED here for a neutral: a target of 0.08 is
   code 80 before the display contrast curve and code 69 after it (sRGB 0.3133, curve 0.2691); the
   census's own target of 0.10 is code 79. So the lane's default target misses the census's band by one
-  code, and the band corresponds to targets of 0.083 and up. Acceptance step 9 is restated on the
-  target. Which target is the owner's choice.
+  code, and the band corresponds to targets of 0.083 and up. With no body rule built, neither
+  acceptance applies.
 - *Negative luminance in these masters.* Settled in D1: the census's count stands, and the rendering
   lane's zero comes from its matte classing every hole as ground. The prototype's rule for those colours
   was exercised on three synthetic colours only, and its pictures cannot show whether it works.
@@ -600,198 +612,139 @@ slice); the automatic level across the owner's library; the band with any remedy
 lift raises, by any measure that sees noise; the roll-off without the lift; the pictures on an HDR
 display; the owner's preference.
 
-**Specification.** Per pixel, in this order. Steps 1 to 3 are rendering R1, step 4 is R1b, step 5 is R2.
-D3 completes the chain; the lane specifies D2 and D3 as one change behind one switch.
+**Specification.** Behind one switch with D3, which completes the chain. Step 1 is rendering R2, step
+3's first arm is R1b, its second arm is this document's.
 
-1. *Black point: zero on the subject.* Nothing is subtracted from subject pixels: no pedestal, no ground
-   level, no black-point shift. The ground goes to black by the key's matte, as today. This rests on the
-   size of the smooth light (0.2 to 0.5 % of the frame's mean; under 1 % of the level on nine tenths of
-   tonight's body), not on its cause, which is open on a frame-filling subject. A diagnostic, no pixel
-   change: when a photograph opens, report the far ground's level over the frame's mean and its colour
-   against the frame's (the reviewer's construction: 16 x 16 block means, rings by distance from the
-   subject). A reading over 1 % of the frame's mean is veil.md's own line for reopening the question.
-2. *Body median.* `body_median: f32`, the matte-weighted median of the master's luminance on the gamut
-   limit's lattice; the whole frame when no ground was keyed. One lattice pass when a photograph opens.
-3. *Body gain.* `p = v * g`, `g = target / body_median`, target 0.08 of display white by default. The
-   gain multiplies the three channels whatever their sign. A colour outside the gamut then passes the
-   knee (largest channel kept), a channel still negative is set to zero, and the colour is toned on the
-   luminance it then has. Only a pixel with no positive channel is black.
-   Guards, the lane's: the automatic gain is limited to -1 to +4.5 stops in master units, and limited
-   further so that the darkest decile's noise stays under 1.5 display codes (from D7's map, or the
-   channel-independence estimate of rendering.md 3g until it exists).
-   *The rule never darkens.* Master units are not display units (the three masters measured have whites
-   of 1.315, 1.845 and 0.392), so a limit in master units does not bound how far a picture moves from
-   what the owner sees today. The suggested level never places a picture darker than today's rule does:
-   `g = max(target / body_median, g_today)`, with `g_today` the gain of the present white rule. On
-   tonight's scarab that is today's placement exactly (the unguarded rule asks for -2.26 stops). Only
-   the owner's hand on the Body control takes a picture down. This is part of the rule, not an option.
-4. *The band beside the silhouette must be black first. A key that knows coverage (R1b; specified, not
-   prototyped, and not enough as it stands).* The requirement: with Body at its suggested value the
-   band 3 to 24 px outside the solid subject is no brighter than the same picture's default renders it
-   (median and share over 4 codes; 1.65 codes and 2.7 % on the scarab, 0.74 and 0.6 % on the moth).
-   Until a build meets that on the scarab, the Body control is not shown in the desktop and the engine
-   switch stays a research switch. The lane's remedy follows; its best case in the prototype is 8.2
-   codes, so it does not meet the requirement alone. Inside the matte, where a pixel has no
-   subject coverage (no focus evidence in the fold's depth pass: velvet never comes into focus), subtract
-   the ground region's per-channel median and shrink what is left below 3 sigma of the ground's noise,
-   before the gain. Where the subject covers, nothing. This is the only subtraction in the chain and it
-   acts on pixels that show the ground, never on the subject, so it does not depend on what the
-   ground's light is made of. Level alone cannot tell the two apart (the darkest cuticle is about twice
-   the velvet). The coverage map is the fold's
-   ([F1](fold.md#f1-the-depth-product)): the depth product fills a cell with no confident peak from its
-   neighbours (fusion.md 5.2), so this step needs the unfilled flag, "no confident peak at any plane",
-   written beside it. That flag is a requirement on F1 that its specification does not yet list as an
-   output. Also from the census (R4): taper the key's kept neighbourhood from the subject's edge to black
-   over its width in place of a hard cut (the moat about 10 px wide round hair tips and specks is one
-   code or less today and visible with the shadows lifted three stops), and let the key's threshold
-   follow the Body gain.
-   A second arm, proposed here, not prototyped: the lift itself follows coverage. The gain is `g` on
-   the solid subject and falls to `g_today` across the matte's margin:
-   `g_px = g_today * (g / g_today)^c`, with `c` the coverage (1 on the subject, 0 where nothing ever
-   comes into focus). The band then keeps today's placement by construction and the requirement is met
-   wherever `c` is right; the price is a gain gradient at the silhouette, which on hairs and defocused
-   edges may read as a dark rim. Which arm, both, or neither is for a prototype on a master to say. If neither meets the
-   requirement, the Body lift is not offered and what is left of D2 is the roll-off of step 5 at today's
-   placement, which lifts nothing and has to be measured on its own.
-5. *Shoulder on luminance, sized by the display's headroom.* `H` = 1 for SDR, peak over reference white
-   for HDR (also the desktop's measured headroom). Knee `k_s` = 0.5 H for SDR, reference white for HDR.
-   `T` = the picture's brightest subject sample after step 3 (floor 1). Identity to the knee, then
+1. *The roll-off: a shoulder on luminance, sized by the display's headroom.* `H` = 1 for SDR, peak over
+   reference white for HDR (also the desktop's measured headroom). Knee `k_s` = `k` H for SDR, with `k`
+   the Highlights control, and reference white for HDR. `T` = the picture's brightest subject sample
+   after today's placement and the owner's Exposure (floor 1). Identity to the knee, then
 
    ```text
    Y' = k_s + (H - k_s) * ln(1 + a (Y - k_s)) / ln(1 + a (T - k_s))
    a solves (H - k_s) a = ln(1 + a (T - k_s))        (slope 1 at the knee)
    ```
 
-   Nothing clips; gradation is kept up the whole glint range. One function of (knee, T, H) replaces
-   `highlight_shoulder` (SDR) and the straight line above white in `developed_sample` (HDR); `avif.rs`
-   and `hdr-display.wgsl` take it with their own H.
-6. *Ground key as today:* exact zero outside the matte.
-7. *Where.* A new optional recipe field `body: { target, median }`, seeded when the photograph opens
-   exactly as `backdrop` is (the `ground_key_seeded` pattern; `uses_finishing` then keeps old builds off
-   the recipe). `LinearImage::display_linear` and `developed_sample` apply it in place of
-   `DisplayBaseline::place` when present. The engine's photograph calls the same function: today that
-   path has its own placement (`develop_pixel` in `image_out.rs`: `Tone::gain`, the Q47 `BodyCurve`,
-   then `strehl_edit::highlight_shoulder`), so it is given the new function too. One uniform and one
-   multiply per pixel in the preview.
-8. *Controls.* "Body": stops about the suggested level, -2 to +3; the existing exposure stays a plain
-   gain after it. "Highlights": the knee, 0.3 to 0.9 of H. "Glint colour": 0 keeps chroma by holding
+   Nothing clips; gradation is kept up the whole glint range, however far the picture is lifted. One
+   function of (knee, T, H) replaces `highlight_shoulder` (SDR) and the straight line above white in
+   `developed_sample` (HDR); `avif.rs` and `hdr-display.wgsl` take it with their own H. The engine's
+   photograph has its own copy of the chain (`develop_pixel` in `image_out.rs`: `Tone::gain`, the Q47
+   `BodyCurve`, then `strehl_edit::highlight_shoulder`) and is given the same function.
+   The default knee is open. The prototype used 0.5, under a lift; today's shoulder starts at 0.8.
+   Proposed here: 0.8, so that a photograph that is not lifted changes least, with 0.5 judged beside
+   it on the glint crops. Neither was measured without a lift.
+2. *Black point: zero on the subject.* Nothing is subtracted from subject pixels: no pedestal, no ground
+   level, no black-point shift. The ground goes to black by the key's matte, as today. This rests on the
+   size of the smooth light (0.2 to 0.5 % of the frame's mean; under 1 % of the level on nine tenths of
+   tonight's body), not on its cause, which is open on a frame-filling subject. A diagnostic, no pixel
+   change: when a photograph opens, report the far ground's level over the frame's mean and its colour
+   against the frame's (the reviewer's construction: 16 x 16 block means, rings by distance from the
+   subject). A reading over 1 % of the frame's mean is veil.md's own line for reopening the question.
+3. *The ground stays black under a lift.* The requirement: with Exposure raised by 3.4 stops on the
+   scarab, the band 3 to 24 px outside the solid subject is no brighter than the same picture renders
+   it at Exposure 0 (median and share over 4 codes: 1.65 codes and 2.7 % on the scarab, 0.74 and 0.6 %
+   on the moth). Today's build is measured first (acceptance step 4); the prototype's lift read 15.9
+   codes there. Two arms, neither prototyped to the requirement:
+   - *A key that knows coverage* (R1b; its best case in the prototype is 8.2 codes, so it does not
+     meet the requirement alone). Inside the matte, where a pixel has no subject coverage (no focus
+     evidence in the fold's depth pass: velvet never comes into focus), subtract the ground region's
+     per-channel median and shrink what is left below 3 sigma of the ground's noise, before the gain.
+     Where the subject covers, nothing. This is the only subtraction in the chain and it acts on
+     pixels that show the ground, never on the subject, so it does not depend on what the ground's
+     light is made of. Level alone cannot tell the two apart (the darkest cuticle is about twice the
+     velvet). The coverage map is the fold's ([F1](fold.md#f1-the-depth-product)): the depth product
+     fills a cell with no confident peak from its neighbours (fusion.md 5.2), so this arm needs the
+     unfilled flag, "no confident peak at any plane", written beside it. That flag is a requirement on
+     F1 that its specification does not yet list as an output. Also from the census (R4): taper the
+     key's kept neighbourhood from the subject's edge to black over its width in place of a hard cut
+     (the moat about 10 px wide round hair tips and specks is one code or less today and visible with
+     the shadows lifted three stops), and let the key's threshold follow the Exposure gain.
+   - *The lift follows coverage* (proposed here). The Exposure gain `g` applies in full on the solid
+     subject and falls to 1 across the matte's margin: `g_px = g^c`, with `c` the coverage (1 on the
+     subject, 0 where nothing ever comes into focus). The band then keeps its unlifted level by
+     construction wherever `c` is right. The price is a gain gradient at the silhouette, which on
+     hairs and defocused edges may read as a dark rim.
+
+   Which arm, both, or neither is for a prototype on a master to say. If neither meets the
+   requirement, the band stays as it is today and the item is the roll-off alone.
+4. *Ground key as today:* exact zero outside the matte.
+5. *Where and switch.* A new optional recipe field `rolloff: { knee }`, written when the owner turns it
+   on and, once it is accepted, seeded for new photographs as `backdrop` is (the `ground_key_seeded`
+   pattern; `uses_finishing` then keeps old builds off the recipe). With the field absent the bytes
+   are today's. For the engine's photograph: `STREHL_TONE_SHOULDER = today | log`, default `today`.
+   `STREHL_TONE_BODY` is untouched: off by default, and `on` is Q47 as it is.
+6. *Controls.* "Highlights": the knee, 0.3 to 0.9 of H. "Glint colour": 0 keeps chroma by holding
    lightness down, 1 lets cores go white; default 1. Only the value 1 exists: the prototype's OKLab
    finish accepts the parameter (`white` of `finish_ok` in `rendering/pipe.py`) and never uses it
    (VERIFIED by reading, finalising pass), and the record gives no formula for other values. The control
-   is specified by intent and must be designed with D3 before it is offered. On a transparent subject
-   (the clear wing: 63 % of the kept pixels of c14989a sit at ground level, and 4 883 and 2 171 visibly
-   lit pixels are cut on the two wing pictures) the key is offered as off and the median is the frame's.
-9. *Switch and default.* With the Body field absent the bytes are today's. For the engine's photograph,
-   proposed here: the existing `STREHL_TONE_BODY` keeps `off` (default) and `on` (Q47 as it is) and gains
-   `median` for this chain, so the refused form and the new one can be rendered side by side from one
-   build. The lane proposed Body on by default for new photographs. **That is not proposed here.** Body
-   is an explicit control: a photograph carries the field only after the owner sets it, and no step of
-   this plan turns it on by default. The reasons are the three subjects above (the rule's sign depends
-   on the subject), the band, and the owner's earlier refusal of a body lift as a default.
+   is specified by intent and must be designed with D3 before it is offered. There is no Body control.
+   On a transparent subject (the clear wing: 63 % of the kept pixels of c14989a sit at ground level,
+   and 4 883 and 2 171 visibly lit pixels are cut on the two wing pictures) the key is offered as off.
+7. *Not built* (the decision above): the body median as a placement, the body gain and its guards,
+   the Body control, the recipe field `body`, a suggested level, and Body on by default, which the
+   lane proposed. What would reopen it: the owner finding that Exposure is raised by hand on most dark
+   subjects. The first step then is the review's cheapest experiment, one lattice pass per master
+   over the library, printing the gain a median target would ask for against today's placement. And
+   "never darker than today unless asked" (`g = max(target / body_median, g_today)`) is part of any
+   such rule, because master units are not display units: the three masters measured have whites of
+   1.315, 1.845 and 0.392.
 
-What is different from the body lift the owner refused (source read in the finalising pass; the right
-column is the prototype):
+Q47 (`STREHL_TONE_BODY=on`), the body lift the owner refused as a default, is not changed. ARGUED: its
+ground black is the same kind of operation as the lane's withdrawn variant C, a level taken off every
+pixel, which on the scarab's dark cuticle raised the ratio contrast by a quarter (log gain 1.255). The
+arms of step 3 act only where the ground shows.
 
-| | Q47, `STREHL_TONE_BODY=on` (exists, default off) | D2 |
-| --- | --- | --- |
-| When it acts | only when the body's median lies 5 stops or more under the diffuse top | always, within the guards |
-| Body level | 0.053 of white (0.85 / 16) | 0.08 by default, a control |
-| Black point | moved up to just over the ground's level (the ground's 99.5th percentile plus three toe widths), for every pixel, the subject included | zero; nothing is subtracted from the subject |
-| How the ground goes black | by that black point; before it existed, the lift raised the ground to a banded grey | outside the key's matte: exact zero, the same area as today (68.0 % against 68.2 to 68.6 % on the scarab). Inside the matte's margin: not black (15.9 codes median on the scarab against 1.65 today) until step 4's requirement is met |
-| Can it darken a picture | no: it acts only on a dark body | not unless asked (step 3); the lane's rule would, by 2.26 stops on tonight's scarab |
-| Default | off; refused by the owner as a default | never a default; an explicit control, not offered until the band is black |
-| Above the body | a curve on the largest channel with the hue kept, then the 0.8 shoulder: plateaus stay | one logarithmic shoulder on luminance up to the brightest sample; colour handled by D3 |
-| HDR | no part of it | the same function at the display's headroom |
-| Where | the engine's photograph at render time | a recipe field in develop; the engine's photograph calls the same function |
+**Acceptance.** Controls first: the planted texture's identity control reads 1.000, and the Python
+twin matches the product to 1 code. The planted texture measures gain only.
 
-ARGUED: Q47's ground black is the same kind of operation as the lane's withdrawn variant C, a level taken
-off every pixel, which on the scarab's dark cuticle raised the ratio contrast by a quarter (log gain
-1.255). Whether the light it took off lies over the body is known for the old scarab (it does not) and
-open for a subject that fills the frame. What remains of the old complaint under D2 is the band inside
-the matte beside the silhouette (15.9 codes median on the scarab, 1.65 today). Step 4 is not an answer
-to it yet: its best measured case is 8.2 codes.
-
-**Acceptance.** Controls first: the planted texture's identity control reads 1.000; the Python twin
-matches the product to 1 code; a subject meant to be dark must be recoverable with Body at -2. The
-planted texture measures gain only, so it is used below against the Exposure control at an equal body
-level, never against the default.
-
-1. *The chain adds nothing but the roll-off.* Planted texture in the dark, mid and bright zones within
-   5 % of what the Exposure control gives at the same body level (measured on the scarab: 29.7 against
-   30.4, 42.3 against 43.8, 18.6 against 17.8 codes per stop). In the glint zone at least 1.5x the
-   Exposure control's (measured 6.5 against 3.4, 1.9x; the lane's R2 text quotes 6.3, the withdrawn
-   black-point variant's figure). No sample at the display maximum except T's neighbourhood (count under
-   0.01 %).
-2. Operator log gain 1.000 +- 0.01 on subject pixels (no black-point shift).
-3. **The ground.** Ground samples outside the matte exactly 0, and the exact-zero share of each test
-   picture equal with Body on and off. **The band** 3 to 24 px outside the solid subject, with Body at
-   its suggested value: median and share over 4 codes no higher than the same picture's default (1.65
-   codes and 2.7 % on the scarab, 0.74 and 0.6 % on the moth), on the scarab, the moth and one dark
-   subject, and no step over 1 code across the key's contour. The owner then judges the native crop
-   (`scarab-t0.08-c0.60-x2900-y1050-s380-ABCD.png` is the prototype of that place without any remedy).
-   Failing input, run first: the prototype without step 4 must fail this test (it reads 15.9 codes).
-4. *Never darker.* On tonight's product master, and on any picture whose median already sits above the
-   target under today's rule, the suggested level equals today's placement to the bit. The butterfly's
-   suggested gain stays under 1 stop in master units (0.62).
-5. A planted colour of negative luminance and one positive channel renders above code 8 at white, and
-   `holes.py` (D1) reads 0 on the eight pictures with the Body chain on, on outputs that are not
+1. *Under a lift, the roll-off against today's shoulder.* The scarab with Exposure raised by 3.4 stops
+   (the prototype's body level): in the glint zone at least 1.5 times today's codes per stop at the
+   same Exposure (measured on the prototype at knee 0.5: 6.5 against 3.4, 1.9x; the lane's R2 text
+   quotes 6.3, the withdrawn black-point variant's figure). The dark, mid and bright zones within 5 %
+   of today's at the same Exposure (prototype: 29.7 against 30.4, 42.3 against 43.8, 18.6 against
+   17.8). No sample at the display maximum except T's neighbourhood (count under 0.01 %).
+2. *Without a lift.* At Exposure 0 on the scarab, the moth and tonight's scarab: codes per stop in the
+   four zones against today's, at knee 0.8 and at 0.5, reported before the default knee is chosen. At
+   0.8 the dark and mid zones are within 2 % of today's. Not measured in the round.
+3. Operator log gain 1.000 +- 0.01 on subject pixels (no black-point shift).
+4. *The ground.* Ground samples outside the matte exactly 0, and the exact-zero share of each test
+   picture equal with the switch on and off. *The band* 3 to 24 px outside the solid subject. Failing
+   input, run first: today's build at Exposure +3.4 on the scarab must read well above the unlifted
+   band (the prototype's lift read 15.9 codes; if today's build does not, there is nothing to fix and
+   step 3 is dropped). Then, with step 3 built: median and share over 4 codes no higher than at
+   Exposure 0 (1.65 codes and 2.7 % on the scarab, 0.74 and 0.6 % on the moth), on the scarab, the
+   moth and one dark subject, and no step over 1 code across the key's contour. The owner then judges
+   the native crop (`scarab-t0.08-c0.60-x2900-y1050-s380-ABCD.png` is the prototype of that place
+   without any remedy).
+5. `holes.py` (D1) reads 0 on the eight pictures with the switch on, on outputs that are not
    multiplied by the rendering lane's matte.
-6. *The library column* (the review's cheapest experiment; no render): one lattice pass per master over
-   the owner's library, printing the suggested Body gain against today's placement for every picture,
-   with and without the guard. The sign and spread of that column say whether a median target is a
-   usable suggestion at all. Reported before anything is built.
-7. *Noise.* The darkest decile's noise after the lift, in display codes, by a measure that sees noise
-   (D7's map, or the channel-independence estimate of rendering.md 3g), reported beside each lifted
-   picture; the guard of step 3 holds it under 1.5 codes.
-8. HDR export of the scarab: subject median at least 8 nits and at least 5 % over 203 nits (measured 12.0
-   and 10.2 % on variant C). SDR and HDR renditions equal to 1 code below the SDR knee. The lane writes
-   "below the HDR knee"; with the SDR knee at 0.5 and the HDR knee at reference white the two renditions
-   differ between the knees by construction, so the test is taken below the lower one.
-9. From the census, where the rule lifts: the subject's median display code within 3 codes of the code
-   the target implies (69 at 0.08, 79 at 0.10; the census's band of 70 to 110 is met from a target of
-   0.083 up); the sd of the largest channel inside what is plateau today above 8 codes; hue of in-gamut
-   mid-tones unchanged (D3 measures it). Where the guard holds, the median stays where today's rule
-   puts it (169 on tonight's scarab).
-10. Desktop: preview drag p95 within 1.2 ms of today's.
+6. HDR export of the scarab under the same lift: subject median at least 8 nits and at least 5 % over
+   203 nits (measured 12.0 and 10.2 % on variant C). SDR and HDR renditions equal to 1 code below the
+   lower of the two knees.
+7. Desktop: preview drag p95 within 1.2 ms of today's.
 
-**What must hold before the control is offered.** Build D2 behind its switch as a research arm. Show
-the Body control in the desktop only when all of these hold:
+**Order.** D1 is in the build first. The roll-off is built behind its switch and judged on the glint
+crops, lifted and not lifted, before it is seeded for new photographs. Step 3 starts with its failing
+input.
 
-- acceptance step 3 in full: the keyed ground exactly as black as today, pixel for pixel, no contour
-  where the matte ends, and the band no brighter than the default's on the scarab, the moth and one dark
-  subject, with the owner judging the native crop and not only the number;
-- acceptance step 4: the suggested level never darkens a picture;
-- acceptance step 6 is in hand and the owner has seen it;
-- D1 is in the build.
+**Cost.** None measurable per pixel: the shoulder is replaced, not added. The first arm of step 3
+reads a flag the fold already has to compute (F1); its cost there is not estimated.
 
-It is never a default. Once it is offered, the owner's choices are the target (0.08 or 0.10), the knee
-(0.5), cores to white, and whether to use it on a given picture. The pairs named under Evidence are
-what there is to judge the look by today; they are not a promise about the band.
+**Risks.** No remedy makes the band black; it then stays as it is and a lift by hand greys it as it
+does now. The roll-off changes the shoulder of every photograph that carries it, lifted or not, and
+it was never rendered without the lift. A lower knee puts more of the picture under compression (at
+0.5, under the lift, the butterfly's bright zone kept 0.59x of its default fine contrast), which the
+Highlights control is for. A lift by hand shows what the merge left in the darks (ringing round
+glints, the skirt, defocused parts, dust) and raises the noise by the same factor.
 
-**Cost.** None measurable per pixel; one lattice pass when a photograph opens. Step 4 reads a flag the
-fold already has to compute (F1); its cost there is not estimated. The cost in the picture is stated
-under Evidence: bright tones and glints lose (0.43x and 0.26x on the scarab), and noise rises with the
-lift.
+**Falsified by.** The owner preferring today's shoulder on the glint crops, lifted and not lifted. The
+band staying above its unlifted level with both arms of step 3 built (the roll-off is then all that
+is left). Cores going white reading as clipping (Glint colour then defaults lower, once it exists).
 
-**Risks.** No remedy makes the band black, and the Body lift is then never offered. The lift shows what
-the merge left in the darks (ringing round glints, the skirt, defocused parts, dust) and raises the
-noise by the same factor, so faults of sections 3 to 5 matter more after it. A black beetle's median may
-sit in the noise (the guards). A subject meant to be dark (Body down). More of the picture is under
-compression than today (knee 0.5 against 0.8): the butterfly's bright zone keeps 0.59x of its default
-fine contrast, which the Highlights control is for. A median target has the wrong sign on some subjects;
-the guard turns that into "no change", which on such a subject makes the control's suggestion empty.
-
-**Falsified by.** The band staying above the default's with both arms of step 4 built (the lift is then
-withdrawn and only the roll-off is left to judge). The library column showing the suggested gain
-negative or near zero on most of the owner's pictures. The owner preferring the present default, side by
-side on the scarab and the moth with Q47 as the third panel. Cores going white reading as clipping
-(Glint colour then defaults lower, once it exists).
-
-**Depends on / interacts with.** D1 (ships first; D2's own rule for colours of negative luminance needs
-D1's step 3 too). D3 (same switch; the roll-off's colour behaviour is D3's). [F1](fold.md#f1-the-depth-product)
-(the coverage flag for step 4, for either arm). D7 (the noise guard). D4 (returns part of the
-bright-zone contrast). [P2](before-the-fold.md) and sections 3 to 5: every fault they remove in the
-darks is one a lift would otherwise show.
+**Depends on / interacts with.** D1 (ships first). D3 (same switch; the roll-off's colour behaviour is
+D3's). [F1](fold.md#f1-the-depth-product) (the coverage flag for step 3, for either arm). D4 (returns
+part of the bright-zone contrast under a lift). [P2](before-the-fold.md) and sections 3 to 5: every
+fault they remove in the darks is one a lift by hand would otherwise show.
 
 ### D3. Contrast and gamut at constant hue
 
@@ -861,11 +814,11 @@ locus (D8) get a defined hue, not a correct one.
 
 **Falsified by.** Side-by-side crops of blues looking more purple than today's.
 
-**Depends on / interacts with.** D2 (one change; the "Glint colour" control is defined here or not at
-all). D2's lift waits on the band beside the silhouette; this item lifts nothing and does not wait on
-it, but it has only been rendered together with the lift, so on its own it has to be measured again at
-today's placement. D1 (the same colours). D8 (9.3 % of the scarab is outside Rec.2020 through the matrix; this item
-only decides how such a colour is brought in).
+**Depends on / interacts with.** D2 (one change behind one switch; the "Glint colour" control is defined
+here or not at all). This item lifts nothing. It has only been rendered together with the prototype's
+body lift, so it has to be measured again at today's placement, with and without a lift by the Exposure
+control. D1 (the same colours). D8 (9.3 % of the scarab is outside Rec.2020 through the matrix; this
+item only decides how such a colour is brought in).
 
 ### D4. Relief: a local Laplacian step (optional, off by default)
 
@@ -874,7 +827,7 @@ Lane label: rendering R4.
 **What the owner will see.** A little more form in the elytra and more of the cuticle between the glints,
 at slightly less brilliance. A refinement and a matter of taste.
 
-**Mechanism.** D2 lifts the body with a global curve, which compresses the bright end. A local operator
+**Mechanism.** A lift with a global curve compresses the bright end. A local operator
 can compress large steps and keep small ones. The kind matters. A bilateral lattice over position and
 level, which is how the product's Adaptive treatment is built (20 x 13 x 33 nodes, at most 1 stop), is
 not detail-preserving on these subjects: where glints and body interleave at a few pixels its base
@@ -903,9 +856,11 @@ does not have that failure.
 **Specification.**
 
 1. `rendering/llf.py` is the reference: log2 luminance; sigma 1 stop; alpha 1; beta the control (1 off,
-   0.6 the look tested); levels to the coarsest; the residual follows the same law about the Body level;
-   pyramids normalised by the matte so the ground carries no weight. No level is subtracted anywhere:
-   the operator works on ratios about the Body level.
+   0.6 the look tested); levels to the coarsest; the residual follows the same law about the subject's
+   median level (the matte-weighted median of the master's luminance, one lattice pass when a
+   photograph opens: a reference for the operator, not a placement); pyramids normalised by the matte
+   so the ground carries no weight. No level is subtracted anywhere: the operator works on ratios
+   about that level.
 2. It is a neighbourhood operation: run once per (master, beta) on the GPU into a gain texture at native
    size (about 35 pyramid builds over the level samples), cached; the preview multiplies by it. While
    the control is dragged, a half-size gain texture upsampled is the stand-in.
@@ -914,7 +869,7 @@ does not have that failure.
 
 **Acceptance.** Synthetic step control: profile flat to 0.1 stop. Planted texture log gain at least 0.85
 in the mid zone and 0.75 in the bright and glint zones at beta 0.6 (measured 0.88 / 0.78 / 0.76). The
-band beside the silhouette not above D2's. Ground exactly 0.
+band beside the silhouette not above the same picture's without Relief. Ground exactly 0.
 
 **Cost.** UNVERIFIED on the device. The numpy prototype takes 8.3 s per megapixel (39 level samples), so
 about 8 minutes for a master on the CPU as written. Interactive only through the cached gain texture.
@@ -922,10 +877,11 @@ about 8 minutes for a master on the CPU as written. Interactive only through the
 **Risks.** The processed look below beta 0.5. A cost that keeps it from being interactive.
 
 **Falsified by.** Proposed here (the lane names none): the device version not reaching an interactive
-preview through the cache, or the owner seeing no gain over D2 alone at beta 0.6.
+preview through the cache, or the owner seeing no gain over the roll-off alone at beta 0.6.
 
-**Depends on / interacts with.** D2 (it acts about the Body level). The owner's existing Adaptive
-recipes: the finding says they cannot open these pictures however they are tuned.
+**Depends on / interacts with.** D2 (the roll-off it works beside; it was only rendered on the lifted
+prototype). The owner's existing Adaptive recipes: the finding says they cannot open these pictures
+however they are tuned.
 
 ### D5. Reduced exports: resize in scene-linear light, then tone, then sharpen
 
@@ -942,15 +898,15 @@ kernel with no negative weight: Mitchell's largest negative weight is -0.035 of 
 the body is bright (Lanczos 3: -0.148).
 
 **Evidence.** MEASURED on a prototype (`resize_order.py`, factor 4, the same box filter both ways, two
-1520 px regions of the scarab; the "proposed" rows were run on the withdrawn black-point variant C,
-which stands to within 2 % outside the dark zone by rendering.md 3j):
+1520 px regions of the scarab; the "lifted" rows are the body-lift prototype on its withdrawn
+black-point variant C, which stands to within 2 % outside the dark zone by rendering.md 3j):
 
 | Chain | Order | Mean display luminance | Pixels over display 0.8 |
 | --- | --- | --- | --- |
 | default | tone then resize | 0.0321 / 0.114 | 0.24 % / 2.4 % |
 | default | resize then tone | 0.0345 / 0.123 | 0.83 % / 4.9 % |
-| proposed (D2) | tone then resize | 0.166 / 0.434 | 2.7 % / 11.6 % |
-| proposed (D2) | resize then tone | 0.180 / 0.460 | 3.9 % / 15.0 % |
+| lifted prototype | tone then resize | 0.166 / 0.434 | 2.7 % / 11.6 % |
+| lifted prototype | resize then tone | 0.180 / 0.460 | 3.9 % / 15.0 % |
 
 Tone-then-resize loses 6 to 8 % of mean luminance and a third to two thirds of the bright pixels in
 glint fields (`scarab-resize-order-f4-x6600-y2200-s1520-AD-AS-CD-CS.jpg`). Transfer at reduction 4
@@ -982,8 +938,8 @@ the export should not get slower.
 **Falsified by.** Proposed here (the lane names none): visible aliasing on glint fields in the owner's
 2546 px exports that Mitchell did not show.
 
-**Depends on / interacts with.** D2 (the gain in bright pixels is larger with it). Not proposed: Lanczos
-or Mitchell in scene-linear light.
+**Depends on / interacts with.** D2 (the gain in bright pixels is larger on a lifted picture). Not
+proposed: Lanczos or Mitchell in scene-linear light.
 
 ### D6. Gain-map export
 
@@ -1023,7 +979,7 @@ field.
 Lane label: rendering R7.
 
 **What the owner will see.** Nothing directly. Guards and thresholds that follow the picture's real
-noise: the Body level on a thin stack, the sharpening threshold, an optional clean-up of dark tones.
+noise: the sharpening threshold, the restoration's gate, an optional clean-up of dark tones.
 
 **Mechanism.** No per-pixel noise figure exists on the default backend (`--n-eff-map` is estimator-only;
 `--confidence-map` is rank balance at the cost of a second pass). The fold accumulates sum(w) per band
@@ -1047,7 +1003,7 @@ model, sigma per pixel at no extra pass.
 
 1. In the fold, beside sum(w) of the finest band, accumulate sum(w^2). With the injected model this is a
    sigma per pixel: a plane the size of the half-resolution luma, written beside the master.
-2. Readers: D2's guard, the restoration's gate, the output sharpening's threshold, and an optional
+2. Readers: the restoration's gate, the output sharpening's threshold, and an optional
    dark-tone denoise (non-local means on log luminance, strength from the map) for thin stacks, off by
    default.
 3. Switch: default off; off writes no map and the master is byte-identical.
@@ -1064,17 +1020,18 @@ model on a synthetic stack; a map that passes neither is not read by anything.
 from this round. The swinging sites of [P2](before-the-fold.md) are outside the model. A group the
 engine rebuilds from measured positions carries 0.91 to 1.87 times (median 1.07) the variance of an
 assembled plane, as the engine's own log states for 22 of 52 groups of tonight's product stack
-([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)); the accumulator must take that stated
-figure per group or the map reads low there (ARGUED).
+([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly));
+the accumulator must take that stated figure per group or the map reads low there (ARGUED).
 
 **Falsified by.** Proposed here: the map disagreeing with the half-stack sigma by more than the model's
 own error.
 
-**Depends on / interacts with.** [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail). The root's
-note, ARGUED: a matched filter's weights are analytic, so the output variance per pixel falls out of the
-same sums and this item is nearly free once F2 exists; under today's election the map must be accumulated
-as specified. [R3](restoration.md) (the restoration's gate reads it). D2 (the guard). D9 (the learned
-lane asks for the same accumulator, weighted by the model's variance, in place of its robust estimate).
+**Depends on / interacts with.**
+[F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail). The root's note,
+ARGUED: a matched filter's weights are analytic, so the output variance per pixel falls out of the same
+sums and this item is nearly free once F2 exists; under today's election the map must be accumulated as
+specified. [R3](restoration.md) (the restoration's gate reads it). D9 (the learned lane asks for the
+same accumulator, weighted by the model's variance, in place of its robust estimate).
 
 ### D8. Camera colour: a chart frame, and the matrix on narrow-band colour
 
@@ -1173,9 +1130,10 @@ The three reasons it is not proposed:
    bright third.
 2. *The noise it works on is already small.* 1.0 to 1.4 % rms contrast in the full stack; at native
    scale its picture cannot be told from its input.
-3. *The matched fold takes most of it first.* After [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail)
-   an estimated 0.6 to 1.5 dB remains for it, on top of that fold's 3.0 to 3.6 dB (DERIVED, UNVERIFIED).
-   F2 is worth two to three times as much, in every band, on every pixel, with no training.
+3. *The matched fold takes most of it first.* After
+   [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail) an estimated
+   0.6 to 1.5 dB remains for it, on top of that fold's 3.0 to 3.6 dB (DERIVED, UNVERIFIED). F2 is worth
+   two to three times as much, in every band, on every pixel, with no training.
 
 Against the gain stand a training run per stack on the card the fold also needs, and two ways for the
 training to cheat that only a planted control catches. Not measured: the gain on the full-stack fold (no
@@ -1219,18 +1177,18 @@ removed on a sharper target within its budget).
 ### Smaller items, and what is not proposed
 
 - *The clear wing.* On a membrane the ground shows through, the ground key is the wrong idea (census
-  3.7); D2 step 8 offers it as off. The wing pictures' median is membrane over velvet, not a body, so a
-  median target asks for more than +5 stops there, past D2's +4.5 guard: they are a case the suggested
-  level does not cover.
+  3.7); D2 step 6 offers the key as off there. The wing pictures' median is membrane over velvet, not
+  a body: a median target would ask for more than +5 stops there, one more subject on which a
+  suggested level fails.
 - *Field softness* (census R4): no finish item; it is the restoration's field map
   ([R4](restoration.md)).
 - *Gather phase* (census R4): no finish action; [P3](before-the-fold.md).
 - *A darker band hugging the silhouette with the key off* at +3.7 stops (census 3.7): cause UNVERIFIED
   there; rendering.md 3d's reading (velvet inside the matte plus the subject's skirt, on the old scarab)
   is the candidate.
-- Not proposed (rendering.md): dither (smooth areas already carry 0.2 to 0.5 code of noise, and D2
-  removes the worst 8-bit case); a larger Adaptive lattice; Lanczos or Mitchell in scene-linear light; a
-  reduced gain map.
+- Not proposed (rendering.md): dither (smooth areas already carry 0.2 to 0.5 code of noise, and the
+  worst 8-bit case, a body in the darkest codes, is the owner's to lift); a larger Adaptive lattice;
+  Lanczos or Mitchell in scene-linear light; a reduced gain map.
 - Not proposed: any subtraction of a veil, a pedestal or a glint skirt from subject pixels. The reason
   is size, not cause. The lens's tail beside a sharp edge is at or under diffraction from 5 px out (one
   subject, f/5.6; veil.md, and the review lets it stand). A smooth light of 0.2 to 0.3 % of the frame's
@@ -1241,7 +1199,7 @@ removed on a sharper target within its budget).
   It does not hold in general: on tonight's frame-filling scarab most of the ground's light has the
   scene's colour, and whether it is lens veil, defocused subject or scene-lit ground is not separated.
   So the black point of the subject is open. It can be read per picture from the ground's colour
-  against the frame's (D2 step 1), and the cheapest experiment that settles the cause is the
+  against the frame's (D2 step 2), and the cheapest experiment that settles the cause is the
   reviewer's: a black trap in the frame beside a frame-filling subject, one four-shot group. veil.md's
   own line for reopening (over 1 % of the frame's mean) stays.
 - Review. Claims 8, 9 and 11 of

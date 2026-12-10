@@ -5,21 +5,21 @@ here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVER
 
 ## 5. Restoration
 
-This section covers the optical restoration: the stage that runs once on the folded master and lifts
-the fine bands toward a target, inside a noise budget the owner sets with Detail. Its source is the
-optics lane's record ([optics.md](../../../experiments/frontier-2026-12-10/optics.md)), which is
-author-run and measured green at one lens state (the lens's closest focus) on one night unless said.
-An independent review ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6) read the record's sections 1.1, 1.4, 1.7 and 4.1 to
-4.3 and its items O1 to O3, and re-ran what the surviving result files allow. It changed three things
-here. The engine's cutoff at closest focus is about 10 % high, not 12 to 14 %. "The same sharpness
-at a fraction of the noise" is design arithmetic that was never rendered, on a measure that cannot
-see what is given up. And R3 is not ready to build as the lane specified it: it now begins with an
-experiment, and its build is conditional on the result. The aperture comparison, the field map and
-the gauges were not reviewed. R1, R2 and R3 are one change: each alone makes the picture worse or
-does nothing, so they are built behind separate switches and accepted together, and none of the three
-is built before R3's experiment (R3 step 1) is done. R4 and R5 are
-measurements and log lines that cost nothing at render. The aperture question the same record answers
-(its O4: f/8 stays) is the capture stage's item [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt).
+This section covers the optical restoration: the stage that runs once on the folded master and lifts the
+fine bands toward a target, inside a noise budget the owner sets with Detail. Its source is the optics
+lane's record ([optics.md](../../../experiments/frontier-2026-12-10/optics.md)), which is author-run and
+measured green at one lens state (the lens's closest focus) on one night unless said. An independent
+review ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6) read the record's
+sections 1.1, 1.4, 1.7 and 4.1 to 4.3 and its items O1 to O3, and re-ran what the surviving result files
+allow. It changed three things here. The engine's cutoff at closest focus is about 10 % high, not 12 to
+14 %. "The same sharpness at a fraction of the noise" is design arithmetic that was never rendered, on a
+measure that cannot see what is given up. And R3 is not ready to build as the lane specified it: it now
+begins with an experiment, and its build is conditional on the result. The aperture comparison, the
+field map and the gauges were not reviewed. R1, R2 and R3 are one change: each alone makes the picture
+worse or does nothing, so they are built behind separate switches and accepted together, and none of the
+three is built before R3's experiment (R3 step 1) is done. R4 and R5 are measurements and log lines that
+cost nothing at render. The aperture question the same record answers (its O4: f/8 stays) is the capture
+stage's item [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt).
 
 **Names, data and controls shared by R1 to R5** (optics.md sections 0 and 1.7).
 
@@ -43,12 +43,14 @@ measurements and log lines that cost nothing at render. The aperture question th
   - Repeat, MEASURED: the two f/5.6 sweeps (first and last of the night) agree in ring power within
     2 % from 0.21 cycles/px up, 4-9 % from 0.13 to 0.19 and 12-16 % at 0.09-0.11, and in ring best
     focus within 2.5 units.
-  - White-noise check, MEASURED: ring 0.03 noise 5.56e-6 against 5.0e-6 from the injected model
-    (0.404 DN/e, 1.334 DN read, level 230 DN; 1.334 DN is 3.3 e-, the rms read noise that
-    [exposure.md](../../../experiments/frontier-2026-12-10/exposure.md) section 1 measures at ISO 100). Above 0.2 cycles/px auto
-    minus cross is not shot noise: it is inflated by pixel-shift member misplacement
-    ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)), and floors go negative. So comparisons use signal ratios and the white-noise
-    model, never the high-ring "noise".
+  - White-noise check, MEASURED: ring 0.03 noise 5.56e-6 against 5.0e-6 from the injected model (0.404
+    DN/e, 1.334 DN read, level 230 DN; 1.334 DN is 3.3 e-, the rms read noise that
+    [exposure.md](../../../experiments/frontier-2026-12-10/exposure.md) section 1 measures at ISO 100).
+    Above 0.2 cycles/px auto minus cross is not shot noise: it is inflated by pixel-shift member
+    misplacement
+    ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)),
+    and floors go negative. So comparisons use signal ratios and the white-noise model, never the
+    high-ring "noise".
   - The same aperture at a quarter of the exposure, MEASURED on the scarab's dense stacks (3.3; 460
     tiles): ring best focus and widths reproduce within 1-2 units, but the peak ratio does NOT read
     1.00. It reads 1.03-1.07 from 0.11 to 0.33 cycles/px, flat in frequency: 1.02-1.03 on the tiles
@@ -57,12 +59,12 @@ measurements and log lines that cost nothing at render. The aperture question th
     within about 3 %; between levels a factor of four apart it does not, and no such comparison is
     used in this section.
   - Plant on real pixels, MEASURED: the f/8 best-focus crops with both greens blurred by a sampled
-    Gaussian of 0.6 px. The blur's power transfer is 0.893 / 0.672 / 0.429 / 0.241 at 0.09 / 0.17 /
-    0.25 / 0.33 cycles/px and reads 0.895 / 0.674 / 0.432 / 0.245: right within 2 % to 0.33. Repeated
-    on one in-focus f/8 group of the scarab's dense stack (`optics/dense_plant.py`, 0.6 and 0.4 px, 64 px and
+    Gaussian of 0.6 px. The blur's power transfer is 0.893 / 0.672 / 0.429 / 0.241 at 0.09 / 0.17 / 0.25
+    / 0.33 cycles/px and reads 0.895 / 0.674 / 0.432 / 0.245: right within 2 % to 0.33. Repeated on one
+    in-focus f/8 group of the scarab's dense stack (`optics/dense_plant.py`, 0.6 and 0.4 px, 64 px and
     256 px tiles): within 2 % to 0.25 and 4 % to 0.37. An earlier line of the record called the
-    estimator "5 to 15 % too mild"; that was an error in the planted reference and is corrected in
-    the record (03:53).
+    estimator "5 to 15 % too mild"; that was an error in the planted reference and is corrected in the
+    record (03:53).
   - Rings 0.03-0.07 have through-focus curves wider than the sweep (W 200-600 units). Their
     amplitudes are not used.
   - The object cancels only in ratios between apertures. Absolute transfers need an object spectrum.
@@ -81,33 +83,33 @@ measurements and log lines that cost nothing at render. The aperture question th
   deleted; the restoration's log lines and the SHA-256 of each render are kept in
   `optics/results/render-log-extracts.txt`.
 - *The product pair* (optics.md 3.6). The rig record's product stack of the scarab's head, captured
-  twice on 2026-12-10: the same 52 planes (55760..56780, step 20), path and exposure ladder, ISO 100,
-  at f/8 (`stack-1796903300319-8919`, 2 s base, a 0.2 s rung on every second plane, 721 s) and at
-  f/7.1 (1.6 s base, 1/6 s rung, 625 s, about 20 minutes later). Each rendered twice: defaults with
-  the restoration's dump, and `STREHL_OPTICAL_RESTORE=off`. Masters f/8 `8a3fde3a...` / off
-  `83d39399...`, f/7.1 `86facf4c...` / off `2db361c2...`. The f/8 stack was also rendered for the rig
-  record ([rig.md](../../../experiments/frontier-2026-12-10/rig.md), "The product-path stack of the head"), with the same
-  master hash. Reader `optics/product_pair.py`, green, on the 33 in-focus tiles of the same origin
-  usable in both renders. Self-test: the f/8 render given as both arms reads 1.00 in every column. A
-  subject the lane did not design its tests on.
-- *The pair is not kept.* The round's test captures are deleted for disk space, so no step below may
-  render the pair of 2026-12-10 again. Where an arm or an acceptance step names **the product pair
-  protocol**, it means a new capture at close focus with `rig/fr.py` (commands in rig.md, `rig/seq5.sh`
-  and `rig/seq6.sh`): positions 55760..56780, step 20 (52 planes), ISO 100, heater off, house asleep;
-  `python fr.py product 55760 56780 20 800 100 2.0 0.2 every=2 tag=product` (f/8, 2 s, a 0.2 s rung
-  on every second plane) and `python fr.py product 55760 56780 20 710 100 1.6 0.1667 every=2
-  tag=product-f71` (f/7.1, 1.6 s, a 1/6 s rung). The numbers quoted from the pair of 2026-12-10 stand
-  as measured; they cannot be read again from the files. One exception may exist: the review asks that
-  the f/8 stack of the pair (`stack-1796903300319-8919`) be kept for R3's experiment. R3 step 1 names
-  both cases, kept and not kept.
+  twice on 2026-12-10: the same 52 planes (55760..56780, step 20), path and exposure ladder, ISO 100, at
+  f/8 (`stack-1796903300319-8919`, 2 s base, a 0.2 s rung on every second plane, 721 s) and at f/7.1
+  (1.6 s base, 1/6 s rung, 625 s, about 20 minutes later). Each rendered twice: defaults with the
+  restoration's dump, and `STREHL_OPTICAL_RESTORE=off`. Masters f/8 `8a3fde3a...` / off `83d39399...`,
+  f/7.1 `86facf4c...` / off `2db361c2...`. The f/8 stack was also rendered for the rig record
+  ([rig.md](../../../experiments/frontier-2026-12-10/rig.md), "The product-path stack of the head"),
+  with the same master hash. Reader `optics/product_pair.py`, green, on the 33 in-focus tiles of the
+  same origin usable in both renders. Self-test: the f/8 render given as both arms reads 1.00 in every
+  column. A subject the lane did not design its tests on.
+- *The pair is not kept whole.* Of the product pair of 2026-12-10 the f/8 stack is kept
+  (`stack-1796903300319-8919` under `C:\strehl-scratch\frontier\caps`; rig.md) and the f/7.1 stack was
+  deleted for disk space, so no step below may render the pair again. Where an arm or an acceptance step
+  names **the product pair protocol**, it means a new capture at close focus with `rig/fr.py` (commands
+  in rig.md, `rig/seq5.sh` and `rig/seq6.sh`): positions 55760..56780, step 20 (52 planes), ISO 100,
+  heater off, house asleep; `python fr.py product 55760 56780 20 800 100 2.0 0.2 every=2 tag=product`
+  (f/8, 2 s, a 0.2 s rung on every second plane) and `python fr.py product 55760 56780 20 710 100 1.6
+  0.1667 every=2 tag=product-f71` (f/7.1, 1.6 s, a 1/6 s rung). The numbers quoted from the pair of
+  2026-12-10 stand as measured; those of the f/7.1 arm cannot be read again from the files. The f/8
+  stack was kept at the review's request, for R3's experiment (R3 step 1).
 - *The review's own numbers.* A figure the reviewer computed is marked "MEASURED by the reviewer, not
-  independently checked" and comes from [review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6. The reviewer's script read
-  `optics/results/r1-transfer.json`, `r1-model.json` and `delivered-e1.json` and imported the lane's
-  `r1_model.py` and `target_e1.py`; it is deleted with the review's scratch, and the review says what
-  it did. The restoration dumps were gone before the review began. The reviewer re-made the designs
-  on a dump synthesised from the record's printed signal-to-noise: the MTF, the ring and the
-  line-spread width reproduce, the absolute noise rises do not (today's design reads x2.66 there
-  against the render log's x5.57).
+  independently checked" and comes from [review.md](../../../experiments/frontier-2026-12-10/review.md),
+  claim 6. The reviewer's script read `optics/results/r1-transfer.json`, `r1-model.json` and
+  `delivered-e1.json` and imported the lane's `r1_model.py` and `target_e1.py`; it is deleted with the
+  review's scratch, and the review says what it did. The restoration dumps were gone before the review
+  began. The reviewer re-made the designs on a dump synthesised from the record's printed
+  signal-to-noise: the MTF, the ring and the line-spread width reproduce, the absolute noise rises do
+  not (today's design reads x2.66 there against the render log's x5.57).
 - *Labels.* An emulation of the engine's fit is not an engine result. A design computed on measured
   spectra is DERIVED. No rendered picture of the proposed restoration exists.
 - *Record state.* optics.md in its final state (2026-12-10, 1403 lines). Its Summary, sections 3.3,
@@ -118,12 +120,11 @@ measurements and log lines that cost nothing at render. The aperture question th
 
 Lane label: optics O1.
 
-**What the owner will see.** Nothing alone: R1 must not ship without R3. With R2 and R3, at close
-focus the restoration stops spending its largest gain where the lens passes nothing. How much grain
-that saves, and at what sharpness, is R3's open question. Stacks that cannot measure themselves today
-(every f/5.6 stack, and
-a stack whose frames disagree) are restored with the right curve, and the log warns when a stack
-disagrees with the lens's stored row.
+**What the owner will see.** Nothing alone: R1 must not ship without R3. With R2 and R3, at close focus
+the restoration stops spending its largest gain where the lens passes nothing. How much grain that
+saves, and at what sharpness, is R3's open question. Stacks that cannot measure themselves today (every
+f/5.6 stack, and a stack whose frames disagree) are restored with the right curve, and the log warns
+when a stack disagrees with the lens's stored row.
 
 **Mechanism.**
 
@@ -183,8 +184,9 @@ The cutoff, without a model (optics.md 1.1, 1.5; the print sweeps):
 - Superseded: the lane's request line of 01:45 quoted preliminary cutoffs (f/11 0.285, f/8 0.39); the
   rig lane's DERIVED N_eff of about 24 at f/8 was too pessimistic. It is about 18.
 
-What the review found in that measurement ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6, reasons 1 to 4; MEASURED by the
-reviewer, not independently checked, unless said):
+What the review found in that measurement
+([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6, reasons 1 to 4; MEASURED by
+the reviewer, not independently checked, unless said):
 
 - The two zeros reproduce (0.2712, 0.2689). The method had no plant. Planted with a perfect lens at
   0.270 through the same rings and the same line, it reads 0.2656 and 0.2639: 1.6 to 2.3 % low. So a
@@ -236,14 +238,13 @@ The engine itself on real stacks (1.7; MEASURED, render logs):
 
 - MEASURED: at closest focus the engine's cutoffs are high. Against the lane's 0.382 the joint fit
   (0.428, 0.436) is 12-14 % high. Against the review's 0.38 to 0.40 it is **about 10 % high (7 to
-  14 %)**. E1's dump shows where each
-  channel's reference signal ends: red is zero from 0.35 (2.9e-5 at 0.33 against 0.099 at 0.11), green
-  from 0.39-0.41, blue keeps a small tail to 0.49 (the blue filter's short wavelengths). Red's own fit
-  sits on the grid floor (0.400; the reviewer verified in source, lines 396 and 447, that it cannot
-  go under). The joint fit lands at green 0.428, between red (which cannot go
-  under the floor) and blue (own fit 0.548, pulled up by the tail). Green's own fit in the same logs
-  is 0.404 and 0.408: the error is in the joint constraint and the grid floor, not in green. Lowering
-  the floor may remove most of it. That arm was not run; it is the first arm of step 9.
+  14 %)**. E1's dump shows where each channel's reference signal ends: red is zero from 0.35 (2.9e-5 at
+  0.33 against 0.099 at 0.11), green from 0.39-0.41, blue keeps a small tail to 0.49 (the blue filter's
+  short wavelengths). Red's own fit sits on the grid floor (0.400; the reviewer verified in source,
+  lines 396 and 447, that it cannot go under). The joint fit lands at green 0.428, between red (which
+  cannot go under the floor) and blue (own fit 0.548, pulled up by the tail). Green's own fit in the
+  same logs is 0.404 and 0.408: the error is in the joint constraint and the grid floor, not in green.
+  Lowering the floor may remove most of it. That arm was not run; it is the first arm of step 9.
 - MEASURED: the engine's model-free estimate for green (`cube_root_cutoff`: 0.397, 0.404) is 4-6 %
   above the lane's 0.382 and at the top of the review's span. It is the better number, and today it
   is only printed.
@@ -303,22 +304,21 @@ dumps):
 - Reading. The joint fit stands 8 % above the stack's own cube-root estimate on all three f/8 stacks
   (0.464 / 0.431, 0.428 / 0.397, 0.436 / 0.404; this document's arithmetic on the logs). So the lane's
   finding 1 (the cutoff is taken too high) and finding 3 (the widest target is over the budget and is
-  used; the largest gain sits past the signal) repeat on a subject the lane did not design its tests
-  on. The size of the excess at 56,300 (12 % with the lane's cutoff, 7 to 10 % with the review's) is
-  by construction of the DERIVED cutoff; the
-  disagreement of the three estimators and the gain past the signal are measured.
+  used; the largest gain sits past the signal) repeat on a subject the lane did not design its tests on.
+  The size of the excess at 56,300 (12 % with the lane's cutoff, 7 to 10 % with the review's) is by
+  construction of the DERIVED cutoff; the disagreement of the three estimators and the gain past the
+  signal are measured.
 - The like figure. rig.md sets the fitted 0.464 beside "0.38", which is the cutoff at closest focus
   (62,700). The product stack sits 6 000 to 7 000 units from there. The figure to compare with at
   56,300 is 0.41 to 0.43, and it is DERIVED, not measured. Where this section writes 0.414 or 0.465
   it is the lane's value.
 
-Not measured: r by a sweep anywhere but 62,700, and that one row is good to about 4 %. The second
-anchor is UNVERIFIED: at focus 22,660 the
-butterfly's f/8 stack gives r between 1.39 and 1.51 (joint fit 0.632, green's own 0.600, cube root
-0.582; which of the three is right is not known). Red and blue cutoffs by sweep (the reductions are
-green only). r with the converter off, or for any other lens. Whether r is the same at every
-aperture: the arms' own cube-root zeros agree with the scaled value within 1 % at f/8, 2 % at f/7.1,
-4 % at f/6.3 and 9 % either way at f/5.6 (this document's arithmetic on 1.1).
+Not measured: r by a sweep anywhere but 62,700, and that one row is good to about 4 %. The second anchor
+is UNVERIFIED: at focus 22,660 the butterfly's f/8 stack gives r between 1.39 and 1.51 (joint fit 0.632,
+green's own 0.600, cube root 0.582; which of the three is right is not known). Red and blue cutoffs by
+sweep (the reductions are green only). r with the converter off, or for any other lens. Whether r is the
+same at every aperture: the arms' own cube-root zeros agree with the scaled value within 1 % at f/8, 2 %
+at f/7.1, 4 % at f/6.3 and 9 % either way at f/5.6 (this document's arithmetic on 1.1).
 
 **Specification.**
 
@@ -390,9 +390,9 @@ aperture: the arms' own cube-root zeros agree with the scaled value within 1 % a
     - The fallback of step 5 is this document's reading. Today's joint fit reads 7 to 14 % high at close
       focus, so off the table the item changes nothing and repairs nothing. The lane names the
       cube-root estimate as the better number and does not say which one the fallback takes.
-    - Step 3 says "any through-focus sweep". On the sloped scarab of 2026-12-10 the ring of least width could
-      not be read (3.3: the slope across a tile flattens the minimum; 0.27-0.31 at f/7.1 where half
-      the cutoff is 0.23). On this evidence a row comes from a flat target (the ladder of R2), not
+    - Step 3 says "any through-focus sweep". On the sloped scarab of 2026-12-10 the ring of least width
+      could not be read (3.3: the slope across a tile flattens the minimum; 0.27-0.31 at f/7.1 where
+      half the cutoff is 0.23). On this evidence a row comes from a flat target (the ladder of R2), not
       from an ordinary stack.
     - The fit's window still starts at 0.20 cycles/px. With the floor at 0.15, a cutoff near 0.27
       (f/11 at closest focus) leaves a few bins; the lane does not move the window's start.
@@ -432,8 +432,8 @@ on the device and with `STREHL_RESTORE_DEVICE=off`. Rule 51 timings are taken wi
   darkest tiles x8.2 against x4.2, on tiles that are not flat, so signal is counted there). The table
   is in R3. The same holds for `fit-low-floor`: any lower cutoff under today's target raises the gain.
 - r changes fast with focus position near the close end: about 2.3 to about 2.1 over 6 400 units (the
-  second figure DERIVED from the first). A row used too
-  far away is wrong by several percent; step 5's limit is the guard.
+  second figure DERIVED from the first). A row used too far away is wrong by several percent; step 5's
+  limit is the guard.
 - The one measured row is good to about 4 %, and a hard zero at the centre wavelength's cutoff would
   remove a small real tail (green's signal ends about 7 % higher). Step 1's band-end rule and R3's
   taper on signal-to-noise are the guard.
@@ -443,23 +443,24 @@ on the device and with `STREHL_RESTORE_DEVICE=off`. Rule 51 timings are taken wi
 **Depends on / interacts with.**
 
 - R3: required. R2: the same lens-state row carries both.
-- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the fit's model has a gather term (`STREHL_OPTICAL_RESTORE_GATHER`, default
-  off). Today a gather
-  loss is partly absorbed by the fitted cutoff. With cubic O-MOMS the kernel's mean transfer is 1.000 /
-  1.000 / 0.927-0.97 in B1 / B2 / B3 and the fitted cutoff stops absorbing a gather loss
+- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the fit's model has a
+  gather term (`STREHL_OPTICAL_RESTORE_GATHER`, default off). Today a gather loss is partly absorbed by
+  the fitted cutoff. With cubic O-MOMS the kernel's mean transfer is 1.000 / 1.000 / 0.927-0.97 in B1 /
+  B2 / B3 and the fitted cutoff stops absorbing a gather loss
   ([resample.md](../../../experiments/frontier-2026-12-10/resample.md), S4). A stored r is a property of
   the lens and must not carry a gather loss: measure rows on spectra the gather has not touched (the
   ladder's assembled greens are not gathered).
-- [F3](fold.md#f3-red-and-blue-at-their-own-focus): red's reference frames sit at green's focus, so red's spectrum is defocused at
-  close focus (red
-  focuses +33 to +51 lens units from green; red at 0.75 / 0.68 of green's delivery in B1 / B2 on M1's
-  fold-only master, [colour-focus.md](../../../experiments/frontier-2026-12-10/colour-focus.md)). A red
-  cutoff fitted there may partly be defocus. Taking red's cutoff from r and its wavelength removes
-  that confusion from the cutoff; the lost transfer is F3's to recover, and after F3 the reference for
-  red and blue must be the frames at their own focus.
+- [F3](fold.md#f3-red-and-blue-at-their-own-focus): red's reference frames sit at green's focus, so
+  red's spectrum is defocused at close focus (red focuses +33 to +51 lens units from green; red at 0.75
+  / 0.68 of green's delivery in B1 / B2 on M1's fold-only master,
+  [colour-focus.md](../../../experiments/frontier-2026-12-10/colour-focus.md)). A red cutoff fitted
+  there may partly be defocus. Taking red's cutoff from r and its wavelength removes that confusion from
+  the cutoff; the lost transfer is F3's to recover, and after F3 the reference for red and blue must be
+  the frames at their own focus.
 - R5: the coherent-power gauge needs the physical cutoff.
-- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the row is keyed by lens and focus position, the aperture
-  enters through N, so an f/7.1 stack needs no new cutoff row.
+- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the row is
+  keyed by lens and focus position, the aperture enters through N, so an f/7.1 stack needs no new cutoff
+  row.
 
 ### R2. The lens's measured transfer in the model
 
@@ -505,12 +506,12 @@ aperture's cutoff:
 - Measured over diffraction: **f/8 0.83-0.93, f/7.1 0.65-0.83, f/6.3 0.45-0.69, f/5.6 0.32-0.62**. At
   closest focus the lens is close to diffraction-limited at f/8 and loses transfer fast as it opens.
 - These ratios are tied to the cutoff each column was divided by. MEASURED by the reviewer, not
-  independently checked ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6): with 0.382 the f/8 column reads 0.83-0.93 and then
-  1.17 at 0.33 cycles/px, which no lens does; with 0.400 it reads 0.69-0.91 and 0.81. So "close to
-  diffraction-limited at f/8" holds with the lane's cutoff and is a loss of up to three tenths with
-  the review's. The lens transfer itself (the first number in each cell) does not move with that
-  choice. It leans on f/11 being diffraction-limited at its own cutoff, which the reviewer's plant
-  puts 2 % higher (0.277 for 0.270). The table was not derived again.
+  independently checked ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6): with
+  0.382 the f/8 column reads 0.83-0.93 and then 1.17 at 0.33 cycles/px, which no lens does; with 0.400
+  it reads 0.69-0.91 and 0.81. So "close to diffraction-limited at f/8" holds with the lane's cutoff and
+  is a loss of up to three tenths with the review's. The lens transfer itself (the first number in each
+  cell) does not move with that choice. It leans on f/11 being diffraction-limited at its own cutoff,
+  which the reviewer's plant puts 2 % higher (0.277 for 0.270). The table was not derived again.
 
 Best focus depends on frequency and on aperture (1.3, MEASURED). Each ring's best focus against the
 same aperture's B2 peak, focus units:
@@ -536,8 +537,8 @@ same aperture's B2 peak, focus units:
   step. At f/7.1 the spread is 8 units, at f/8 none on the print.
 - DERIVED from the fitted curves: a plane chosen for B2 at f/5.6 holds 0.69 of the 0.37 ring's own
   peak power and 0.44 of the 0.41 ring's; at f/7.1 it holds 0.99.
-- MEASURED on the scarab's dense stacks (3.3, focus 56,500): the same spread wide open (-9 / -17 / -28 / -43
-  at 0.29 / 0.33 / 0.37 / 0.41 against -7 / -16 / -28 / -50 on the print). f/8 and f/7.1 also focus
+- MEASURED on the scarab's dense stacks (3.3, focus 56,500): the same spread wide open (-9 / -17 / -28 /
+  -43 at 0.29 / 0.33 / 0.37 / 0.41 against -7 / -16 / -28 / -50 on the print). f/8 and f/7.1 also focus
   their fine detail lower there (-11 and -12 units at 0.33), which the print did not show at f/8. The
   quarter-exposure stack reproduces it to the unit. Relief or lens: not separable on one subject.
 
@@ -602,12 +603,14 @@ tiles:
 - Crops viewed by the lane (`product-f8-restored-x5944-y824.png` and its f/7.1 twin, 400 px, one
   transform): f/8 is visibly the crisper.
 - The lane calls this the measured case for O2: one cutoff cannot describe two apertures of this lens.
-- The noise columns do not compare the apertures. The f/7.1 stack's merged noise is 2 to 5 times
-  f/8's on the in-focus tiles (3.9x in 0.30-0.50 cycles/px), and the fine-scale power on the black
-  ground of the masters is 5 to 7.6 times f/8's. The cause is in the fold, not the frames: one base
-  RAW of each stack has the same ground. The pixel-shift gate refused 36 of the f/7.1 stack's 52
-  groups against 22 at f/8, and 11 were folded from one member against 0. That the refusals are the
-  whole cause is ARGUED. It is [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt)'s and [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)'s matter, not this item's.
+- The noise columns do not compare the apertures. The f/7.1 stack's merged noise is 2 to 5 times f/8's
+  on the in-focus tiles (3.9x in 0.30-0.50 cycles/px), and the fine-scale power on the black ground of
+  the masters is 5 to 7.6 times f/8's. The cause is in the fold, not the frames: one base RAW of each
+  stack has the same ground. The pixel-shift gate refused 36 of the f/7.1 stack's 52 groups against 22
+  at f/8, and 11 were folded from one member against 0. That the refusals are the whole cause is ARGUED.
+  It is [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt)'s and
+  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)'s
+  matter, not this item's.
 - How this is fooled: one pair, about 20 minutes apart. The dump's noise is the engine's half-stack
   difference, which also holds what differs between alternate planes. The gain is a median over 33
   tiles of a filter the glint carry and the noise gate modify per sample; the self-test and E1's
@@ -733,14 +736,15 @@ Then the lane's thresholds:
   engine model read 0.24 to 1.5.
 - (b) On a rendered stack at a measured lens state, measured gain (`optics/delivered.py`) x table
   equals the design's delivered MTF within 10 % at 0.1, 0.2 and 0.3 cycles/px.
-- (c) Proposed here from the lane's 3.6: a pair captured again by the product pair protocol (the pair
-  of 2026-12-10 is deleted), at a focus position for which both apertures have rows, rendered with
-  those rows and ONE target for both arms, restores f/7.1 to within +-10 % of f/8's signal power from
-  0.09 to 0.31 cycles/px (0.59-0.67 on 2026-12-10 with today's model; reader
+- (c) Proposed here from the lane's 3.6: a pair captured again by the product pair protocol (of the pair
+  of 2026-12-10 only the f/8 stack is kept), at a focus position for which both apertures have rows,
+  rendered with those rows and ONE target for both arms, restores f/7.1 to within +-10 % of f/8's signal
+  power from 0.09 to 0.31 cycles/px (0.59-0.67 on 2026-12-10 with today's model; reader
   `optics/product_pair.py`, whose self-test must read 1.00). The common target matters: R3's target
   follows the aperture, so under R3's own family two apertures are meant to differ. It needs a pair
   whose folds are alike: the f/7.1 stack of 2026-12-10 had 36 of 52 groups refused by the pixel-shift
-  gate against 22 ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)).
+  gate against 22
+  ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)).
 
 GPU fold and CPU fold, device and CPU convolution, as R1. Timings with R3.
 
@@ -760,16 +764,18 @@ GPU fold and CPU fold, device and CPU convolution, as R1. Timings with R3.
 - R1 (the cutoff the table is measured against) and R3 (required: a truer model under today's target
   doubles the noise).
 - R4: the same ladder reports Q by zone and by direction.
-- [F3](fold.md#f3-red-and-blue-at-their-own-focus): per-channel tables need red and blue measured at their own focus. Until F3, red's reference is
-  defocused at close focus and its measured blend transfer and Q would mix lens and defocus.
-- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the model's gather term changes with the kernel; a Q
-  measured on ungathered assembled greens stays valid under either kernel.
-- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): f/7.1 needs its own row (0.65-0.69 at closest focus). MEASURED on the product pair: with
-  today's model the restored f/7.1 picture carries 0.59-0.67 of f/8's signal power up to 0.31
-  cycles/px, so f/7.1 with today's restoration is refuted by the lane's own thresholds. With the
-  table the prototype on the print's crops lands at 0.98-1.21; that is not an engine result. f/7.1
-  becomes a candidate only after R1 to R3, and the lane asks that it not be offered to the
-  calibration's aperture comparison before then.
+- [F3](fold.md#f3-red-and-blue-at-their-own-focus): per-channel tables need red and blue measured at
+  their own focus. Until F3, red's reference is defocused at close focus and its measured blend transfer
+  and Q would mix lens and defocus.
+- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the model's gather term
+  changes with the kernel; a Q measured on ungathered assembled greens stays valid under either kernel.
+- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): f/7.1 needs
+  its own row (0.65-0.69 at closest focus). MEASURED on the product pair: with today's model the
+  restored f/7.1 picture carries 0.59-0.67 of f/8's signal power up to 0.31 cycles/px, so f/7.1 with
+  today's restoration is refuted by the lane's own thresholds. With the table the prototype on the
+  print's crops lands at 0.98-1.21; that is not an engine result. f/7.1 becomes a candidate only after
+  R1 to R3, and the lane asks that it not be offered to the calibration's aperture comparison before
+  then.
 
 ### R3. A target tied to the aperture: the ring bound and the leak are settled first
 
@@ -808,17 +814,18 @@ design arithmetic, and the review could not reproduce the absolute noise figures
    largest gain there.
 4. *Why R1 and R2 alone make it worse.* With the true transfer and the same Gaussian target the gains
    rise 1.4-1.8x and the noise doubles. The model and the target must change together.
-5. *Past the cutoff nothing is picture* (DERIVED; this document's addition to the lane's record). The area of the frequency square
-   outside a disc of radius 0.382 cycles/px is 54 % (1 - pi x 0.382^2; 50 % for 0.40). At f/8 and
-   closest focus about half of a white noise floor lies where the optics pass nothing; for red (0.341) it is 63 %,
-   for blue (0.440) 39 %. A response that is zero from the cutoff removes it at no cost in signal.
-   **Checked against O3:** its target `MTF_diff(f / fc)^g` is zero at and past the cutoff for every g,
-   and its taper ends at zero at the cutoff, so the proposed design does this. Today's design does it
-   too on paper (`gain_at` returns zero from the cutoff). Two things stand between the paper and the
-   picture. Today's cutoff is about 10 % high, so the zero starts late (0.428, 42 % of the square). And the
-   picture does not receive the zero: MEASURED on E1's masters, the gain at 0.41-0.49 is 0.9-1.4 where
-   the design is zero (evidence below; cause not settled). The share of noise power is smaller than
-   the share of area, because the master's noise is not white (E1's ring noise falls with frequency).
+5. *Past the cutoff nothing is picture* (DERIVED; this document's addition to the lane's record). The
+   area of the frequency square outside a disc of radius 0.382 cycles/px is 54 % (1 - pi x 0.382^2; 50 %
+   for 0.40). At f/8 and closest focus about half of a white noise floor lies where the optics pass
+   nothing; for red (0.341) it is 63 %, for blue (0.440) 39 %. A response that is zero from the cutoff
+   removes it at no cost in signal. **Checked against O3:** its target `MTF_diff(f / fc)^g` is zero at
+   and past the cutoff for every g, and its taper ends at zero at the cutoff, so the proposed design
+   does this. Today's design does it too on paper (`gain_at` returns zero from the cutoff). Two things
+   stand between the paper and the picture. Today's cutoff is about 10 % high, so the zero starts late
+   (0.428, 42 % of the square). And the picture does not receive the zero: MEASURED on E1's masters, the
+   gain at 0.41-0.49 is 0.9-1.4 where the design is zero (evidence below; cause not settled). The share
+   of noise power is smaller than the share of area, because the master's noise is not white (E1's ring
+   noise falls with frequency).
 6. *Three aims that cannot all hold* (the review's finding; the numbers are the lane's own table).
    The lane's item asks for today's sharpness, a negative ring of at most 1.5 % of the point
    spread's peak, and Detail words that give different pictures. In the aperture family the ring
@@ -862,16 +869,17 @@ a perfect lens of this aperture would deliver with the photosite aperture remove
   x3.4 overall, and no step overshoot (today 1.4 %). It gives up the 0.32-0.36 band (today 0.18-0.09
   delivered there at S/N 6 to 1; g 0.72 delivers 0.15-0.02). Its point spread has a 2.7 % negative
   ring at 3 px where today's deepest is 0.6 %. NOT VIEWED on a render.
-- By the budget alone, with no ring bound and no leak counted, Detail would choose different designs
-  at closest focus: budget 1.0 -> g 0.87
-  (FWHM 2.57), 1.7 -> g 0.77 (2.47, MTF 0.73 / 0.47 / 0.19, noise x1.64 / x2.41), 3.3 -> g 0.64 (2.34),
-  5.6 -> g 0.53 (2.22). With the lane's ring bound, or with the leak counted, it does not (below).
+- By the budget alone, with no ring bound and no leak counted, Detail would choose different designs at
+  closest focus: budget 1.0 -> g 0.87 (FWHM 2.57), 1.7 -> g 0.77 (2.47, MTF 0.73 / 0.47 / 0.19, noise
+  x1.64 / x2.41), 3.3 -> g 0.64 (2.34), 5.6 -> g 0.53 (2.22). With the lane's ring bound, or with the
+  leak counted, it does not (below).
 - Reading the two together: the summary's "today's sharpness with x1.6-2.1" spans two designs. Equal
   line-spread width is g 0.72 at x2.11, which is over the safe budget. At safe the design is g 0.77
   at x1.64, with a line spread 2 % wider than today's and 0.19 against 0.21 at 0.3 cycles/px.
 
-What the review found in the design ([review.md](../../../experiments/frontier-2026-12-10/review.md), claim 6, reasons 5 to 7; MEASURED by the
-reviewer on the surviving result files, not independently checked, unless said):
+What the review found in the design ([review.md](../../../experiments/frontier-2026-12-10/review.md),
+claim 6, reasons 5 to 7; MEASURED by the reviewer on the surviving result files, not independently
+checked, unless said):
 
 - *The sharpness measure cannot see what is given up.* It is the designed MTF at 0.1 / 0.2 / 0.3
   cycles/px and the line-spread width, scored on the same lens table the design was made with.
@@ -1019,11 +1027,11 @@ engine's log says x4.13 (x3.51 delivered; today x5.57 / x4.79).
   review could not reproduce the absolute figures behind it, and the one arm run so far fell short
   of its own.
 
-On a noisy stack the restoration read as a loss of signal-to-noise ([engine-pair.md](../../../experiments/frontier-2026-12-10/engine-pair.md) section
-5; MEASURED in the engine, author-run, not reviewed; the cause ARGUED there). Two stacks of the scarab
-at equal capture time, each rendered as two half-stack masters, fold only and as shipped. Signal is
-what the two halves share, noise what they do not; B1 / B2 / B3 are 0.06-0.15 / 0.15-0.30 / 0.30-0.50
-cycles/px.
+On a noisy stack the restoration read as a loss of signal-to-noise
+([engine-pair.md](../../../experiments/frontier-2026-12-10/engine-pair.md) section 5; MEASURED in the
+engine, author-run, not reviewed; the cause ARGUED there). Two stacks of the scarab at equal capture
+time, each rendered as two half-stack masters, fold only and as shipped. Signal is what the two halves
+share, noise what they do not; B1 / B2 / B3 are 0.06-0.15 / 0.15-0.30 / 0.30-0.50 cycles/px.
 
 - As shipped over fold only, signal-to-noise power: 0.49 / 0.37 / 0.86 on the 1 s stack and 0.79 /
   0.93 / 0.98 on the 3.2 s stack. The 1 s stack is the noisy one: the pixel-shift gate refused 107 of
@@ -1097,8 +1105,8 @@ own numbers.
 1. *The settling experiment* (the review's; it replaces the paper check this document had here,
    whose first failure case the reviewer has since shown on paper).
    - *Input.* One f/8 stack at close focus with black ground and real glints in the frame: the
-     scarab's product stack of 2026-12-10 (`stack-1796903300319-8919`) if it was kept, else one
-     captured again by the product pair protocol. Two renders with the engine as it is: the default
+     scarab's product stack of 2026-12-10 (`stack-1796903300319-8919`, kept; were it gone, one
+     captured again by the product pair protocol). Two renders with the engine as it is: the default
      with `STREHL_OPTICAL_RESTORE_DUMP`, and `STREHL_OPTICAL_RESTORE=off` (the lane's two renders of
      that stack gave masters `8a3fde3a...` and `83d39399...`). E1 the same way, for the one lens
      state where the transfer table is measured. E1 has glints 40 to 50 times its mean and no
@@ -1271,12 +1279,12 @@ Folds and timings. All of it on the GPU fold and with `STREHL_GPU_FOLD=off`, dev
 convolution. To ship: rule 51 timings of both render passes, before and after, on a typical stack and
 on a closest-focus stack, with `STREHL_FOLD_TRACE=1` and the host load.
 
-**Cost.** Step 1: two renders each of two stacks with the engine as it is, and one Python pass on
-one channel; no rig time if the f/8 product stack was kept, else one product stack by the protocol.
-A build: design time only (the lane's statement; not timed). This document's estimate: 96 candidates
-of g in place of 36 of sigma, each with one 128 x 128 transform for the two bounds. A 48 px kernel is
-2.2x the convolution's work for the stacks that need it; the restoration is 4-6 s of a render today,
-so that is at most about 5-7 s more if all of it were convolution. UNVERIFIED.
+**Cost.** Step 1: two renders each of two stacks with the engine as it is, and one Python pass on one
+channel; no rig time, since the f/8 product stack is kept. A build: design time only (the lane's
+statement; not timed). This document's estimate: 96 candidates of g in place of 36 of sigma, each with
+one 128 x 128 transform for the two bounds. A 48 px kernel is 2.2x the convolution's work for the stacks
+that need it; the restoration is 4-6 s of a render today, so that is at most about 5-7 s more if all of
+it were convolution. UNVERIFIED.
 
 **Risks.**
 
@@ -1311,29 +1319,30 @@ today's.
 **Depends on / interacts with.**
 
 - R1 and R2: required together.
-- [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail): the fusion lane MEASURED that the restoration leaves the signal-to-noise ratio of
-  every ring where the fold put it: 1.00 / 1.03 / 1.05 at matched delivered MTF
+- [F2](fold.md#f2-matched-filter-fusion-of-the-finest-band-and-of-noise-limited-detail): the fusion lane
+  MEASURED that the restoration leaves the signal-to-noise ratio of every ring where the fold put it:
+  1.00 / 1.03 / 1.05 at matched delivered MTF
   ([fusion.md](../../../experiments/frontier-2026-12-10/fusion.md) 3.5). So R1 to R3 are a rendering
   choice, a trade of delivered MTF against noise, and recover nothing the fold lost. On a noisy stack
   the engine pair read otherwise (0.49 / 0.37 / 0.86 as shipped over fold only; evidence above, the
-  cause ARGUED), so that statement is known for a clean stack only. A matched fold
-  changes the blend transfer M and the noise spectrum the budget is computed on. **R1 to R3 must be
-  accepted again after F2.**
-- [F3](fold.md#f3-red-and-blue-at-their-own-focus): red's and blue's models assume each colour in focus. Until F3 their designs rest on a defocused
-  reference at close focus.
-- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the model's gather term follows the kernel. With O-MOMS the mean transfer is 1.000 / 1.000 /
-  0.927-0.97 in B1 / B2 / B3, so less of the fine band is left for the restoration to lift, and the
-  noise spectrum in 0.30-0.50 changes. Run R3's acceptance on the gather that ships.
-- [D7](finish.md#d7-a-noise-map-from-the-fold-and-what-reads-it): the restoration's noise gate would read the fold's noise map in place of one
-  injected figure.
-  The budget itself is measured on the half-stacks and does not need the map.
-- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): f/7.1 moves the cutoff to 0.429 at closest focus (0.465 at 56,300, DERIVED; the lane's values, R1), so the
-  target
-  family reaches further at the same g. On the product pair today's budget nearly binds at f/7.1
-  (x1.97 against 1.7) only because its fitted cutoff is higher; the f/7.1 picture is the softer one
-  (R2).
-- [D5](finish.md#d5-reduced-exports-resize-in-scene-linear-light-then-tone-then-sharpen) (reduced exports): output sharpening sits on top of this response; set it after
-  R3.
+  cause ARGUED), so that statement is known for a clean stack only. A matched fold changes the blend
+  transfer M and the noise spectrum the budget is computed on. **R1 to R3 must be accepted again after
+  F2.**
+- [F3](fold.md#f3-red-and-blue-at-their-own-focus): red's and blue's models assume each colour in focus.
+  Until F3 their designs rest on a defocused reference at close focus.
+- [P3](before-the-fold.md#p3-the-gather-cubic-o-moms-on-prefiltered-planes): the model's gather term
+  follows the kernel. With O-MOMS the mean transfer is 1.000 / 1.000 / 0.927-0.97 in B1 / B2 / B3, so
+  less of the fine band is left for the restoration to lift, and the noise spectrum in 0.30-0.50
+  changes. Run R3's acceptance on the gather that ships.
+- [D7](finish.md#d7-a-noise-map-from-the-fold-and-what-reads-it): the restoration's noise gate would
+  read the fold's noise map in place of one injected figure. The budget itself is measured on the
+  half-stacks and does not need the map.
+- [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): f/7.1 moves
+  the cutoff to 0.429 at closest focus (0.465 at 56,300, DERIVED; the lane's values, R1), so the target
+  family reaches further at the same g. On the product pair today's budget nearly binds at f/7.1 (x1.97
+  against 1.7) only because its fitted cutoff is higher; the f/7.1 picture is the softer one (R2).
+- [D5](finish.md#d5-reduced-exports-resize-in-scene-linear-light-then-tone-then-sharpen) (reduced
+  exports): output sharpening sits on top of this response; set it after R3.
 
 ### R4. A field map: measure before building
 
@@ -1439,8 +1448,9 @@ map keyed to the wrong lens state. Seams between zones.
 **Falsified by.** The zones agreeing within 5 % at the working aperture on a pupil-filling target:
 then nothing is built.
 
-**Depends on / interacts with.** R2 (the same captures and row). [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the case for a map
-exists only at f/5.6 and f/6.3, which C4 does not recommend for stacks. F1 to F4 are untouched.
+**Depends on / interacts with.** R2 (the same captures and row).
+[C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the case for
+a map exists only at f/5.6 and f/6.3, which C4 does not recommend for stacks. F1 to F4 are untouched.
 
 ### R5. Two gauges: coherent power past the cutoff, and an aberration gauge for the aperture comparison
 
@@ -1483,10 +1493,10 @@ optical spectrum:
   (3.4e-5 to 3.3e-4). It goes with the tile's mid-band frame disagreement (rank correlation +0.45),
   less with brightness (+0.20).
 - ARGUED cause: four-shot members displaced in a way that repeats from group to group
-  ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)), so each assembled frame carries the same site-parity pattern on the scene's
-  gradients. The exposure ladder's
-  site-by-site hand-over is the other candidate; E1 has a ladder too, so the ladder alone is not it.
-  NOT SETTLED.
+  ([P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)),
+  so each assembled frame carries the same site-parity pattern on the scene's gradients. The exposure
+  ladder's site-by-site hand-over is the other candidate; E1 has a ladder too, so the ladder alone is
+  not it. NOT SETTLED.
 - MEASURED: the fold keeps 12-30 % of its power (merged over reference 0.12-0.29 at 0.41-0.49), so
   some of it is in the picture. Red has the least optical signal and is bent most: hence red fitted
   above green (0.548) and no cube-root estimate for red or blue.
@@ -1576,8 +1586,8 @@ a subject with relief.
      construction. The lane gives no limit at which the gauge warns.
    - The calibration's aperture arms are 9 single RAWs in its tests. Whether they span a through-focus
      width (about 100 units at f/8) is not said.
-   - Relief lengthens the width: on the sloped scarab of 2026-12-10 64 px tiles span about 83 units of slope
-     and the widths read longer. The gauge wants a flat target or a slope correction.
+   - Relief lengthens the width: on the sloped scarab of 2026-12-10 64 px tiles span about 83 units of
+     slope and the widths read longer. The gauge wants a flat target or a slope correction.
 
 **Acceptance.** Controls first.
 
@@ -1601,9 +1611,13 @@ or stacks whose fit fails reading below it. For step 2: two sweeps of one lens s
 more than the gap between f/8 and f/7.1 (1.05 against 1.2).
 
 **Depends on / interacts with.** R1 (the physical cutoff; with step 7 of R1 the pattern can no longer
-bend the fit). [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly), [C1](capture.md#c1-expose-by-capture-time-base-iso-and-the-longest-shutter-the-night-allows) and [C3](capture.md#c3-stillness-measured-from-raws-per-exposure): the site-scale pattern sits in
-long-exposure reference frames, reaches the picture at 12-30 % of its power and is brightest where
-there are bright samples. Its cause is theirs to find: member placement inside a group, which P4
-measures, or the exposure ladder's hand-over. [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the aperture comparison is where the
-aberration gauge is read. R2: the transfer itself is not identified by a sweep and still needs the
-ladder.
+bend the fit).
+[P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly),
+[C1](capture.md#c1-expose-by-capture-time-base-iso-and-the-longest-shutter-the-night-allows) and
+[C3](capture.md#c3-stillness-measured-from-raws-per-exposure): the site-scale pattern sits in
+long-exposure reference frames, reaches the picture at 12-30 % of its power and is brightest where there
+are bright samples. Its cause is theirs to find: member placement inside a group, which P4 measures, or
+the exposure ladder's hand-over.
+[C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the aperture
+comparison is where the aberration gauge is read. R2: the transfer itself is not identified by a sweep
+and still needs the ladder.
