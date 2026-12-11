@@ -312,19 +312,68 @@ const MAX_TILES: usize = 200;
 const MIN_TILES: usize = 8;
 
 /// `STREHL_RESTORE_REPLAN` (lane restore-bright, 2026-12-11; default `off`):
-/// what happens when fewer than [`MIN_TILES`] planned tiles are clear of
-/// clipping in the final merged planes. `off`: the restoration is refused,
-/// as before. `on`: before it is refused, the plan is widened to the spare
-/// tiles ([`plan_tiles`]: two folded frames at the focus plane, as for a
-/// planned tile, but with at least [`SPARE_SHARE`] of their cells confident
-/// instead of half), best first, and every one clear of clipping is added
-/// (at most [`MAX_TILES`] in all). The clipping test is unchanged, so a stack
-/// whose in-focus subject clips is still refused. A stack whose first plan
-/// leaves [`MIN_TILES`] clear tiles is not touched. `spares` (experiment
-/// control): on every stack, the first plan is set aside and the spares
-/// clear of clipping alone measure the system, to compare with the first
-/// plan's measurement where that one stands.
+/// how much in-focus evidence the restoration needs. `off`: at least
+/// [`MIN_TILES`] planned tiles clear of clipping, as before. `on`: the gate
+/// is the confident mass instead ([`clear_mass`]: the sum over the tiles
+/// clear of clipping of each one's share of cells with a confident focus
+/// peak), at least [`MIN_MASS`], whatever made the plan short (glints that
+/// clip, or a stack with little in focus). When the first plan's clear mass
+/// is under it, the plan is widened to the spare tiles ([`plan_tiles`]: two
+/// folded frames at the focus plane, as for a planned tile, but with at least
+/// [`SPARE_SHARE`] of their cells confident instead of half), best first,
+/// every one clear of clipping added (at most [`MAX_TILES`] in all); if the
+/// mass is still short, the restoration is refused and the log states the
+/// mass. The clipping test is unchanged, so a stack whose in-focus subject
+/// clips is still refused. A first plan whose clear mass reaches
+/// [`MIN_MASS`] is not touched. `spares` (experiment control): on every
+/// stack, the first plan is set aside and the spares clear of clipping alone
+/// measure the system (under the same mass gate).
 pub(super) const REPLAN_ENV: &str = "STREHL_RESTORE_REPLAN";
+/// The least confident mass of the tiles clear of clipping under
+/// [`REPLAN_ENV`]. Set by a thinning control ([`THIN_ENV`]) before any
+/// switch-on render of the pair was looked at: on two rich stacks (the
+/// butterfly, 53 tiles, mass 53.0; the product stack, 33 tiles, mass 27.9)
+/// random subsets were thinned to a ladder of masses, and the designed green
+/// gain at 0.3 cycles/px compared with the full set's. The lowest mass from
+/// which every level's thinned estimate departs from the full one by no more
+/// than its own bootstrap uncertainty (median over 40 subsets) is 8 on the
+/// butterfly and 12 on the product stack; the larger is taken. Between 2 and
+/// 10 the median departure is 1.0 to 1.4 times its own uncertainty on both.
+/// MEASURED (lane restore-bright, round 2). The shipped rule's least plan,
+/// eight tiles at one half, carries 4.0.
+const MIN_MASS: f64 = 12.0;
+/// `STREHL_RESTORE_MIN_MASS=<mass>` (experiment knob, 0.5 to 50): replaces
+/// [`MIN_MASS`]. Read only under [`REPLAN_ENV`] `on` or `spares`.
+pub(super) const MIN_MASS_ENV: &str = "STREHL_RESTORE_MIN_MASS";
+
+fn min_mass() -> Result<f64> {
+    match std::env::var(MIN_MASS_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(MIN_MASS),
+        Err(e) => Err(e).context(MIN_MASS_ENV),
+        Ok(v) => {
+            let s: f64 = v
+                .trim()
+                .parse()
+                .with_context(|| format!("{MIN_MASS_ENV}={v:?}"))?;
+            ensure!(
+                s.is_finite() && (0.5..=50.0).contains(&s),
+                "{MIN_MASS_ENV} must lie in 0.5-50"
+            );
+            Ok(s)
+        }
+    }
+}
+
+/// The confident mass of `tiles` clear of clipping (not `refused_hot`): the
+/// sum of their shares of cells with a confident focus peak. Eight tiles at
+/// the plan's least share (one half) carry 4.0.
+fn clear_mass(tiles: &[Tile]) -> f64 {
+    tiles
+        .iter()
+        .filter(|t| !t.refused_hot)
+        .map(|t| t.share)
+        .sum()
+}
 /// The least share of a spare tile's cells with a confident focus peak.
 /// First set at 0.25, which left the pair's 3.2 s stack one tile short (7
 /// clear). On the three 1 s stacks of the pair, the spares alone at 0.25 and
@@ -1093,6 +1142,9 @@ struct Tile {
     /// Near clipping in the final merged planes ([`refuse_hot_tiles`]): the
     /// restoration refuses it, so its reference frames are not gathered.
     refused_hot: bool,
+    /// Share of its cells with a confident focus peak ([`plan_tiles`]): its
+    /// weight in the confident mass ([`REPLAN_ENV`]).
+    share: f64,
 }
 
 #[derive(Default)]
@@ -1360,6 +1412,7 @@ pub(super) fn plan_tiles(
                     frames: [a, b],
                     reference: [None, None],
                     refused_hot: false,
+                    share: good as f64 / (per * per) as f64,
                 },
             ));
         }
@@ -1462,6 +1515,7 @@ fn spares_of(grid: &[GridTile], planned: &[Tile], floor: f64) -> Vec<Tile> {
                     frames: g.frames?,
                     reference: [None, None],
                     refused_hot: false,
+                    share: g.share,
                 },
             ))
         })
@@ -1749,6 +1803,7 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
     let wide = replan()?;
     if wide != Replan::Off {
         spare_share()?;
+        min_mass()?;
     }
     plan_report(planes, range)?;
     if tiles_capped()? || std::env::var_os(DUMP_ENV).is_some() || capture_check() {
@@ -1777,7 +1832,7 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
         t.refused_hot = clipped(planes, w, c, t.x0, t.y0);
     }
     let mut hot = st.tiles.iter().filter(|t| t.refused_hot).count();
-    if wide == Replan::Spares || (wide == Replan::On && st.tiles.len() - hot < MIN_TILES) {
+    if wide == Replan::Spares || (wide == Replan::On && clear_mass(&st.tiles) < min_mass()?) {
         clip = widen_plan(st, planes, range, hot)?;
         hot = st.tiles.iter().filter(|t| t.refused_hot).count();
     }
@@ -1808,8 +1863,8 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
     Ok(())
 }
 
-/// [`REPLAN_ENV`] `on`, when the first plan leaves fewer than [`MIN_TILES`]
-/// tiles clear of clipping (`hot` of them near clipping): add every spare
+/// [`REPLAN_ENV`] `on`, when the first plan's tiles clear of clipping carry
+/// less than [`MIN_MASS`] (`hot` of them near clipping): add every spare
 /// tile clear of clipping, best first, up to [`MAX_TILES`] in all. The near-
 /// clip levels are found over the first plan and every spare together, as
 /// [`restore`] will find them again over the tiles kept (a spare dropped is
@@ -1830,6 +1885,7 @@ fn widen_with(
 ) -> Result<Vec<f32>> {
     let w = st.width;
     let first = st.tiles.len();
+    let first_mass = clear_mass(&st.tiles);
     let spares = std::mem::take(&mut st.spares);
     let offered = spares.len();
     let all: Vec<ClipTile> = st.tiles.iter().chain(&spares).map(clip_tile).collect();
@@ -1849,11 +1905,19 @@ fn widen_with(
     }
     let cool = st.tiles.iter().filter(|t| !t.refused_hot).count();
     eprintln!(
-        "reference tiles : {} of {first} planned tiles clear of clipping (fewer than {MIN_TILES}); \
-         {added} of {offered} spare tiles (at least {:.0} % of cells confident, two folded frames \
-         at focus) added clear of clipping, {cool} clear in all ({REPLAN_ENV}=on)",
+        "reference tiles : {} of {first} planned tiles clear of clipping, confident mass {first_mass:.2} \
+         (under {:.2}); {added} of {offered} spare tiles (at least {:.0} % of cells confident, two \
+         folded frames at focus) added clear of clipping: {cool} clear tiles, confident mass {:.2} \
+         ({REPLAN_ENV}={})",
         first - hot,
-        100.0 * spare_share().unwrap_or(SPARE_SHARE)
+        min_mass().unwrap_or(MIN_MASS),
+        100.0 * spare_share().unwrap_or(SPARE_SHARE),
+        clear_mass(&st.tiles),
+        if replan().unwrap_or(Replan::On) == Replan::Spares {
+            "spares"
+        } else {
+            "on"
+        }
     );
     let kept: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
     levels_of(&kept)
@@ -2345,6 +2409,8 @@ pub(super) fn restore(
     let gather =
         gather_in_model()?.then(|| core::gather_table(strehl_core::align::Resampler::CatmullRom));
     let chroma = chroma_measured()? && merged.len() == colour_carry::PLANES;
+    let wide = replan()?;
+    let thin = std::env::var_os(THIN_ENV);
     let st = state()
         .take()
         .context("optical restoration has no measurement")?;
@@ -2435,6 +2501,7 @@ pub(super) fn restore(
     } else {
         Vec::new()
     };
+    let mut tile_spectra: Vec<[(core::Spectrum, core::Spectrum); 3]> = Vec::new();
     const BATCH: usize = 32;
     for (batch, batch_masks) in usable.chunks(BATCH).zip(masks.chunks(BATCH)) {
         let terms: Vec<_> = batch
@@ -2465,6 +2532,15 @@ pub(super) fn restore(
             })
             .collect();
         for (own, reference, chroma_terms) in &terms {
+            // `STREHL_RESTORE_THIN`: each tile's own radial spectra.
+            if thin.is_some() {
+                tile_spectra.push(std::array::from_fn(|c| {
+                    (
+                        out[c].radial_terms(&own[c]),
+                        refs[c].radial_terms(&reference[c]),
+                    )
+                }));
+            }
             for c in 0..3 {
                 out[c].add_terms(&own[c]);
                 refs[c].add_terms(&reference[c]);
@@ -2475,12 +2551,32 @@ pub(super) fn restore(
         }
     }
     phase("tile spectra");
-    ensure!(
-        used >= MIN_TILES,
-        "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
-         {hot} near clipping); at least {MIN_TILES} are needed to measure the system",
-        st.tiles.len()
-    );
+    let mass: f64 = usable.iter().map(|(t, _, _)| t.share).sum();
+    if let Some(path) = &thin {
+        let shares: Vec<f64> = usable.iter().map(|(t, _, _)| t.share).collect();
+        thin_experiment(path, &tile_spectra, &shares, detail, given_sigma)?;
+    }
+    if wide == Replan::Off {
+        ensure!(
+            used >= MIN_TILES,
+            "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
+             {hot} near clipping); at least {MIN_TILES} are needed to measure the system",
+            st.tiles.len()
+        );
+    } else {
+        let need = min_mass()?;
+        ensure!(
+            mass >= need,
+            "optical restoration: confident mass {mass:.2} in {used} usable in-focus tiles ({} \
+             planned, {no_ref} missing a reference frame, {hot} near clipping); at least {need:.2} is \
+             needed to measure the system ({REPLAN_ENV})",
+            st.tiles.len()
+        );
+        eprintln!(
+            "optical restore : measured on {used} tiles, confident mass {mass:.2} (at least {need:.2}; \
+             {REPLAN_ENV})"
+        );
+    }
     let centres = core::centres();
     let at = |v: &[f64], f: f64| v[((f / core::BIN_WIDTH) as usize).min(v.len() - 1)];
     let mut kernels = Vec::new();
@@ -2489,6 +2585,23 @@ pub(super) fn restore(
     let spectra: Vec<(core::Spectrum, core::Spectrum)> = (0..3)
         .map(|c| (out[c].radial(), refs[c].radial()))
         .collect();
+    if wide != Replan::Off {
+        // The blend transfer before its fit and its 1.15 ceiling, for the
+        // record: above 1, the reference frames do not stand for the merge.
+        let (so, sr) = &spectra[1];
+        let raw = |f: f64| {
+            (at(&so.signal, f) / at(&sr.signal, f).max(1e-30))
+                .max(0.0)
+                .sqrt()
+        };
+        eprintln!(
+            "optical restore : green blend ratio before its fit at 0.2/0.3/0.4 {:.2}/{:.2}/{:.2} \
+             ({REPLAN_ENV})",
+            raw(0.2),
+            raw(0.3),
+            raw(0.4)
+        );
+    }
     // The reference frames' signal as the cutoff fit sees it: with the
     // gather in the model, its power divided out first.
     let ref_signal: Vec<Vec<f64>> = spectra
@@ -3018,6 +3131,178 @@ pub(super) fn restore(
     Ok(chroma_line.is_some())
 }
 
+/// `STREHL_RESTORE_THIN=<path>` (experiment hook, lane restore-bright): on
+/// the usable tiles, the restoration's green estimate from the full set, from
+/// bootstrap resamples of it, and from random subsets thinned to a ladder of
+/// confident masses, each subset with its own bootstrap; written as JSON.
+/// Changes no pixel.
+pub(super) const THIN_ENV: &str = "STREHL_RESTORE_THIN";
+
+/// The green estimate the restoration designs from summed spectra: the
+/// cutoff as [`choose_cutoffs`] takes it without a stored or given one
+/// (`None` when this stack's fits cannot stand), the blend transfer, the
+/// target and the designed gain and restored MTF at 0.3 cycles/px.
+fn thin_estimate(
+    sp: &[(core::Spectrum, core::Spectrum)],
+    detail: Detail,
+    given_sigma: Option<f64>,
+) -> Option<[f64; 6]> {
+    let centres = core::centres();
+    let at = |v: &[f64], f: f64| v[((f / core::BIN_WIDTH) as usize).min(v.len() - 1)];
+    let refs: Vec<&[f64]> = sp.iter().map(|(_, r)| r.signal.as_slice()).collect();
+    let (joint, rms) = core::fit_cutoff_joint(&centres, [refs[0], refs[1], refs[2]]);
+    let green = if joint < JOINT_CEILING && rms <= JOINT_RESIDUAL_LIMIT {
+        joint
+    } else {
+        let own = core::fit_cutoff(&centres, refs[1]).0;
+        if joint < JOINT_CEILING && own < JOINT_CEILING {
+            own
+        } else {
+            return None;
+        }
+    };
+    let (so, sr) = &sp[1];
+    let m = core::blend_transfer(&centres, so, sr);
+    let noise: Vec<f64> = so.noise.iter().map(|n| n / 2.0).collect();
+    let model =
+        core::ChannelModel::new_with_gather(&centres, &so.signal, noise, green, m.clone(), None)?;
+    let sigma = match (given_sigma, detail) {
+        (Some(s), _) => s,
+        (None, Detail::Natural) => SIGMA_T,
+        (None, Detail::Budget { budget, .. }) => {
+            core::choose_sigma(&model, 128, budget, MAX_GAIN).sigma
+        }
+    };
+    let gain = core::gain_at(&model, 0.3, 0.0, sigma, MAX_GAIN);
+    let restored = gain * core::system_mtf(&model, 0.3, 0.0);
+    Some([green, rms, at(&m, 0.3), sigma, gain, restored])
+}
+
+/// The mean of the tiles `pick`'s spectra (what [`core::SpectrumSum::radial`]
+/// gives for their sum).
+fn thin_mean(
+    tiles: &[[(core::Spectrum, core::Spectrum); 3]],
+    pick: &[usize],
+) -> Vec<(core::Spectrum, core::Spectrum)> {
+    let k = pick.len() as f64;
+    let zero = |like: &core::Spectrum| core::Spectrum {
+        signal: vec![0.0; like.signal.len()],
+        noise: vec![0.0; like.noise.len()],
+        count: like.count.clone(),
+        tiles: pick.len(),
+    };
+    let add = |acc: &mut core::Spectrum, t: &core::Spectrum| {
+        for (a, b) in acc.signal.iter_mut().zip(&t.signal) {
+            *a += b / k;
+        }
+        for (a, b) in acc.noise.iter_mut().zip(&t.noise) {
+            *a += b / k;
+        }
+    };
+    (0..3)
+        .map(|c| {
+            let (mut o, mut r) = (zero(&tiles[pick[0]][c].0), zero(&tiles[pick[0]][c].1));
+            for &i in pick {
+                add(&mut o, &tiles[i][c].0);
+                add(&mut r, &tiles[i][c].1);
+            }
+            (o, r)
+        })
+        .collect()
+}
+
+/// A small deterministic generator for the experiment's draws.
+struct Draws(u64);
+
+impl Draws {
+    fn next(&mut self) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+    fn below(&mut self, n: usize) -> usize {
+        (self.next() % n as u64) as usize
+    }
+}
+
+fn thin_experiment(
+    path: &std::ffi::OsStr,
+    tiles: &[[(core::Spectrum, core::Spectrum); 3]],
+    shares: &[f64],
+    detail: Detail,
+    given_sigma: Option<f64>,
+) -> Result<()> {
+    const BOOT: usize = 40;
+    const DRAWS: usize = 40;
+    let n = tiles.len();
+    ensure!(n >= 2, "{THIN_ENV}: {n} usable tiles");
+    let total: f64 = shares.iter().sum();
+    let est = |pick: &[usize]| thin_estimate(&thin_mean(tiles, pick), detail, given_sigma);
+    let boot = |pick: &[usize], seed: u64| -> Vec<Option<[f64; 6]>> {
+        (0..BOOT)
+            .into_par_iter()
+            .map(|b| {
+                let mut r = Draws(seed ^ (0x9e37_79b9_7f4a_7c15u64.wrapping_mul(b as u64 + 1)));
+                let p: Vec<usize> = (0..pick.len()).map(|_| pick[r.below(pick.len())]).collect();
+                est(&p)
+            })
+            .collect()
+    };
+    let all: Vec<usize> = (0..n).collect();
+    let full = est(&all);
+    let full_boot = boot(&all, 1);
+    let levels: Vec<f64> = [
+        0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0, 25.0, 30.0,
+    ]
+    .into_iter()
+    .filter(|&m| m < 0.8 * total)
+    .collect();
+    let mut rows = Vec::new();
+    for (li, &level) in levels.iter().enumerate() {
+        let draws: Vec<serde_json::Value> = (0..DRAWS)
+            .into_par_iter()
+            .map(|d| {
+                let mut r = Draws(0x2545_f491_4f6c_dd1d ^ ((li as u64 + 1) << 32) ^ (d as u64 + 1));
+                let mut order: Vec<usize> = (0..n).collect();
+                for i in (1..n).rev() {
+                    order.swap(i, r.below(i + 1));
+                }
+                let (mut pick, mut mass) = (Vec::new(), 0.0);
+                for &i in &order {
+                    if mass >= level {
+                        break;
+                    }
+                    pick.push(i);
+                    mass += shares[i];
+                }
+                serde_json::json!({
+                    "tiles": pick.len(), "mass": mass, "estimate": est(&pick),
+                    "boot": boot(&pick, r.next()),
+                })
+            })
+            .collect();
+        rows.push(serde_json::json!({ "level": level, "draws": draws }));
+    }
+    std::fs::write(
+        path,
+        serde_json::to_string(&serde_json::json!({
+            "fields": ["green_cutoff", "joint_rms", "blend_0.3", "sigma", "gain_0.3", "restored_0.3"],
+            "tiles": n, "mass": total, "shares": shares, "full": full, "full_boot": full_boot,
+            "levels": rows,
+            "per_tile_green": tiles.iter().map(|t| serde_json::json!({
+                "out_signal": t[1].0.signal, "ref_signal": t[1].1.signal,
+            })).collect::<Vec<_>>(),
+        }))?,
+    )
+    .with_context(|| format!("{THIN_ENV}: writing {}", path.to_string_lossy()))?;
+    eprintln!(
+        "optical restore : {THIN_ENV}: {n} tiles, confident mass {total:.2}, {} mass levels written",
+        levels.len()
+    );
+    Ok(())
+}
+
 /// This stack's one-aperture fit, as [`choose_cutoffs`] weighs it.
 struct Fitted {
     green: f64,
@@ -3541,6 +3826,7 @@ mod tests {
             frames,
             reference: [None, None],
             refused_hot: false,
+            share: 1.0,
         };
         *state() = Some(State {
             width: w,
@@ -3991,6 +4277,7 @@ mod tests {
                 frames: [5, 4],
                 reference: [None, None],
                 refused_hot: false,
+                share: 0.5,
             })
             .collect();
         let spares: Vec<(usize, usize)> = spares_of(&grid, &tiles, 0.25)
@@ -4037,6 +4324,7 @@ mod tests {
             frames: [i % 5, i % 5 + 1],
             reference: [None, None],
             refused_hot: false,
+            share: 0.5,
         };
         let state_of = |planned: std::ops::Range<usize>, spares: std::ops::Range<usize>| State {
             width: w,
@@ -4100,6 +4388,32 @@ mod tests {
         widen_with(&mut st, &planes, 195, levels_of).unwrap();
         assert_eq!(st.tiles.len(), MAX_TILES);
         assert_eq!(st.tiles.iter().filter(|t| !t.refused_hot).count(), 5);
+    }
+
+    /// The confident mass counts only tiles clear of clipping, each by its
+    /// share; the shipped least plan (eight tiles at one half) carries 4.0,
+    /// under the switch's [`MIN_MASS`].
+    #[test]
+    fn the_confident_mass_counts_clear_tiles_by_share() {
+        let tile = |share: f64, hot: bool| Tile {
+            x0: TP,
+            y0: TP,
+            frames: [0, 1],
+            reference: [None, None],
+            refused_hot: hot,
+            share,
+        };
+        let least: Vec<Tile> = (0..8).map(|_| tile(0.5, false)).collect();
+        assert_eq!(clear_mass(&least), 4.0);
+        assert!(clear_mass(&least) < MIN_MASS);
+        let mixed = vec![
+            tile(1.0, false),
+            tile(0.25, false),
+            tile(0.9, true),
+            tile(0.1, false),
+        ];
+        assert!((clear_mass(&mixed) - 1.35).abs() < 1e-12);
+        assert_eq!(clear_mass(&[]), 0.0);
     }
 
     /// The switch reads `off` (unset, empty, `off`, `0`) and `on`; anything

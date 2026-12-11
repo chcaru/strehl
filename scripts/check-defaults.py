@@ -3967,23 +3967,48 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_RESTORE_REPLAN": Declared(
         kind="control",
-        default="off (fewer than MIN_TILES planned tiles clear of clipping refuse the restoration, as before)",
+        default="off (at least MIN_TILES planned tiles clear of clipping, as before)",
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd/optical-restore.rs replan()/replan_from(): unset, empty, `off` or `0` -> false; "
+            "merge_cmd/optical-restore.rs replan()/replan_from(): unset, empty, `off` or `0` -> Off; "
             "`on` or `1` -> On; `spares` -> Spares (an experiment control: the first plan set aside "
-            "on every stack); anything else refused. Off: plan_tiles() keeps no spares and "
-            "refuse_hot_tiles() never calls widen_plan(), so the plan and the test are as before. "
-            "On: only when fewer than MIN_TILES (8) planned tiles are clear of clipping, the spare "
-            "tiles (at least SPARE_SHARE = 0.10 of cells confident, two folded frames at focus) "
-            "clear of clipping are added, best first, up to MAX_TILES."
+            "on every stack); anything else refused. Off: plan_tiles() keeps no spares, "
+            "refuse_hot_tiles() never widens and restore() keeps the MIN_TILES gate, so the plan and "
+            "the test are as before. On: the gate is the confident mass of the tiles clear of "
+            "clipping (sum of their shares of confident cells), at least MIN_MASS = 12.0; when the "
+            "first plan's clear mass is under it, the spare tiles (at least SPARE_SHARE = 0.10 of "
+            "cells confident, two folded frames at focus) clear of clipping are added, best first, up "
+            "to MAX_TILES; if still under, the restoration is refused with the mass in the log."
         ),
         note=(
-            "Lane restore-bright (experiments/frontier-impl-2026-12-10/restore-bright.md): the "
-            "restoration was refused on every 3.2 s render of the equal-time pair. Off by the lane "
-            "contract until reviewed and owner-accepted; rule 51 timing owed."
+            "Lane restore-bright (experiments/frontier-impl-2026-12-10/restore-bright.md), round 2 "
+            "after review: MIN_MASS set by a thinning control on two rich stacks. Off by the lane "
+            "contract; rule 51 timing owed."
         ),
+    ),
+    "STREHL_RESTORE_MIN_MASS": Declared(
+        kind="control",
+        default="12.0 (MIN_MASS; read only under STREHL_RESTORE_REPLAN on or spares)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs min_mass(): unset -> MIN_MASS (12.0); a number in 0.5-50 "
+            "replaces it; anything else refused."
+        ),
+        note="Lane restore-bright experiment knob for the confident-mass gate.",
+    ),
+    "STREHL_RESTORE_THIN": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs thin_experiment(): when set, writes the green estimate of the "
+            "full tile set, its bootstrap, and random subsets thinned to a ladder of confident masses "
+            "with their own bootstraps, as JSON; changes no render."
+        ),
+        note="Lane restore-bright thinning control that set MIN_MASS.",
     ),
     "STREHL_RESTORE_SPARE_SHARE": Declared(
         kind="control",
