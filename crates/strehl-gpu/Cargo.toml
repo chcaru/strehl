@@ -16,4 +16,10 @@ naga = { version = "=30.0.1", features = ["wgsl-in", "spv-out"] }
 spirv = "=0.4.0"
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "0.4"
+# X1: the device memory budget (VK_EXT_memory_budget), read through wgpu-hal;
+# the version wgpu-hal itself links.
+ash = "0.38"
+# X1: NVIDIA's management library (the card's free memory over every
+# process), loaded at run time when the driver has it; the version ash uses.
+libloading = "0.8"
 rayon.workspace = true

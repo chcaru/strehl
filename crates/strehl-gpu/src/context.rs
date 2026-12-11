@@ -30,6 +30,11 @@ pub(crate) struct Context {
     /// Adapter, driver and shader, as a file-name-safe key
     /// ([`self_test_key`]).
     pub key: String,
+    /// Which device of this process (a fresh one after a loss is the next).
+    pub generation: u64,
+    /// The adapter's PCI address as the backend reports it
+    /// (`domain:bus:device.function`, hexadecimal), or empty.
+    pub pci_bus: String,
 }
 
 /// A key naming this process's adapter, its driver and the shader's words,
@@ -52,11 +57,31 @@ pub fn set_pipeline_cache_dir(dir: PathBuf) {
 pub(crate) fn shared() -> Result<Context, String> {
     let mut slot = SHARED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(ctx) = slot.as_ref() {
+        // X1: a lost device is refused here, before anything is created on
+        // it (wgpu panics inside `create_buffer_init` on a lost device);
+        // `reset_after_loss` lets it go for a fresh one.
+        crate::lost::check("the shared device")?;
         return Ok(ctx.clone());
     }
     let ctx = build()?;
     *slot = Some(ctx.clone());
     Ok(ctx)
+}
+
+/// X1: after a lost device, let it go so the next fold builds a fresh one
+/// (and with it a clear lost flag). The group checks' slots, made on the
+/// lost device, are let go first. Nothing happens while the device is well.
+pub fn reset_after_loss() {
+    if crate::lost::device_lost().is_none() {
+        return;
+    }
+    crate::group_check::release_slots();
+    let old = SHARED.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let retired = old.as_ref().map(|c| c.generation);
+    drop(old);
+    // The next pass starts well: the old device's loss is not counted again
+    // before the fresh device is built, and its late callbacks change nothing.
+    crate::lost::forget_loss(retired);
 }
 
 /// Remove the files beside `kept` that share its name up to the last `-`
@@ -143,6 +168,9 @@ fn build() -> Result<Context, String> {
         trace: wgpu::Trace::Off,
     }))
     .map_err(|e| e.to_string())?;
+    // X1: the lost callback and the uncaptured-error handler, before any
+    // other use of the device.
+    let generation = crate::lost::register(&device);
     let limits = device.limits();
     let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
         binding,
@@ -251,9 +279,11 @@ fn build() -> Result<Context, String> {
         bgl,
         pipelines,
         limits,
+        pci_bus: info.device_pci_bus_id.clone(),
         adapter: info.name,
         decorated_results,
         profiling,
         key,
+        generation,
     })
 }

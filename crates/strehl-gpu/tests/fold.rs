@@ -102,7 +102,8 @@ fn the_gpu_fold_is_bit_identical_to_the_cpu_fold() {
                 cpu.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
                 gpu.add_frame(&mut gpu_merge, &refs, &var, Some(&beta));
             }
-            gpu.finish_chunk(&mut gpu_merge);
+            gpu.finish_chunk(&mut gpu_merge)
+                .expect("read the chunk back");
             assert_eq!(cpu.frames(), gpu_merge.frames());
             let (a, b) = (snapshot(&mut cpu), snapshot(&mut gpu_merge));
             let names = [
@@ -178,12 +179,12 @@ fn absorbing_device_chunks_is_the_cpu_absorb() {
         match device.as_mut() {
             None => {
                 let mut total = BandMerge::new(w, h, 4, cfg);
-                gpu.finish_chunk(&mut total);
+                gpu.finish_chunk(&mut total).expect("read the chunk back");
                 total.absorb_external_remainder(&counter, &gpu.null_levels(), true);
                 device = Some(total);
             }
             Some(total) => {
-                gpu.absorb_chunk(total);
+                gpu.absorb_chunk(total).expect("read the chunk back");
                 total.absorb_external_remainder(&counter, &gpu.null_levels(), false);
             }
         }
@@ -278,7 +279,8 @@ fn twelve_planes(planes: usize, bank_limit: Option<u64>, lift: bool) {
         cpu.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
         gpu.add_frame(&mut gpu_merge, &refs, &var, Some(&beta));
     }
-    gpu.finish_chunk(&mut gpu_merge);
+    gpu.finish_chunk(&mut gpu_merge)
+        .expect("read the chunk back");
     assert_same(
         &mut cpu,
         &mut gpu_merge,
@@ -350,7 +352,7 @@ fn two_half_stacks(planes: usize, lift: bool) {
         for half in 0..2 {
             let mut total = new();
             gpu.select_accumulator(half);
-            gpu.finish_chunk(&mut total);
+            gpu.finish_chunk(&mut total).expect("read the chunk back");
             total.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
             assert_same(
                 &mut cpu[half],
@@ -431,7 +433,8 @@ fn device_finish(planes: usize, lift: bool, hull: bool) {
     for half in 0..2 {
         let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true).with_site_lift(lift);
         gpu.select_accumulator(half);
-        gpu.finish_chunk_partial(&mut m);
+        gpu.finish_chunk_partial(&mut m)
+            .expect("read the chunk back");
         m.absorb_external_remainder(&counter[half], &gpu.null_levels(), true);
         // The green view's totals read back are the CPU merge's.
         let view = m.green_view_planes();

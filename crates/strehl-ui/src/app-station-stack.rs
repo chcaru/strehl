@@ -918,6 +918,7 @@ impl StrehlApp {
     /// report taken once from the log; nothing here touches a file.
     fn stack_failure_sheet(&mut self, ui: &mut egui::Ui) {
         enum Act {
+            Retry,
             Cpu,
             Copy,
             Dismiss,
@@ -1015,9 +1016,28 @@ impl StrehlApp {
                 hrule(ui, &t);
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
+                    // X1: a lost device is usually passing (a driver reset,
+                    // memory another program took): the same render again.
+                    // Any other device failure is likely to repeat, so the
+                    // CPU stays the first offer there.
+                    if report.lost
+                        && ui
+                            .add(w::Button::primary("Retry").enabled(can_render))
+                            .on_hover_text(blocker.unwrap_or(
+                                "Stack this again with the same recipe on the graphics card",
+                            ))
+                            .clicked()
+                    {
+                        act = Some(Act::Retry);
+                    }
+                    let cpu = if report.lost {
+                        w::Button::new("Render again on the CPU")
+                    } else {
+                        w::Button::primary("Render again on the CPU")
+                    };
                     if report.device
                         && ui
-                            .add(w::Button::primary("Render again on the CPU").enabled(can_render))
+                            .add(cpu.enabled(can_render))
                             .on_hover_text(blocker.unwrap_or(
                                 "Stack this again with the same recipe, folded on the CPU \
                                  (STREHL_GPU_FOLD=off); identical pixels",
@@ -1043,6 +1063,10 @@ impl StrehlApp {
                 });
             });
         match act {
+            Some(Act::Retry) => {
+                self.start_render();
+                ui.ctx().request_repaint();
+            }
             Some(Act::Cpu) => {
                 self.stack_station.cpu_fold_next = true;
                 self.start_render();

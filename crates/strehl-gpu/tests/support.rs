@@ -199,7 +199,8 @@ fn gpu_admission_maps_are_the_cpu_weights_above_zero() {
             "{w}x{h}: a one-coefficient sampling shift must be detectable"
         );
         // The maps are reads: the fold's totals are still the CPU's.
-        gpu.finish_chunk(&mut gpu_merge);
+        gpu.finish_chunk(&mut gpu_merge)
+            .expect("read the chunk back");
         let (a, b) = (
             cpu.totals_mut().den.to_vec(),
             gpu_merge.totals_mut().den.to_vec(),
