@@ -257,3 +257,7 @@ strehl-capture` exit 0, **205 passed** (MEASURED), including my stale-record cas
    which needs the plugs configured. With managed power never switched on, or no plug, there is no file, no
    record, no plug switch: today's behaviour except item 4's words. VERIFIED by reading `keep_managed_power`
    and `PowerPlan`.
+
+**Third pass (545366094): one case.**
+- **The case:** Recover/Reconnect opens the camera through `factory()` directly (worker.rs ~1585), not through `connect_camera`. A camera connected that way, including a hand-powered one after a fault (the usual d2 recovery), is never marked `engaged`. If the host then dies, systemd's restart (5 s) reaches the start sweep before the timer's pass (up to 20 s). The sweep reads `engaged: false` and removes the record without a cut, so the camera is left on. ARGUED by reading.
+- **Fix:** mark engaged where the host connects or powers on, before the act. `supply_on` and `connect_camera` mark it after (a millisecond-to-seconds crash window). The clean-stop marker cannot be forged: the record is removed only after a successful power-off, and its writes are atomic. VERIFIED by reading.
