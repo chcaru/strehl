@@ -146,6 +146,12 @@ struct Held {
     retry_at: Option<Instant>,
     /// The host's `boot` changed since it asked: it restarted.
     host_restarted: bool,
+    /// The host's state shows this hold applied by another desktop now
+    /// (review of hold-state: a desktop that hung, was released by hand
+    /// through another desktop, and woke during the next capture undid that
+    /// capture's hold). Its record is dropped, its release not run: what
+    /// it would put back is no longer what the appliance should be.
+    superseded: bool,
 }
 
 struct Shared {
@@ -288,8 +294,23 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
     // The last contact with the host: a state read or a call it answered.
     let mut contact = Instant::now();
     let mut watchdog_checked = Instant::now() - Duration::from_secs(3600);
+    let mut last_turn = Instant::now();
+    // Set after a gap this process slept through: nothing is released until
+    // a fresh reading of the host's state, or `lost_after` without one.
+    let mut woke: Option<Instant> = None;
     loop {
+        // Review of hold-state: a turn of this loop takes about a quarter of
+        // a second. A much longer gap is time this process did not run (it
+        // hung, or the machine slept): the host was not unreachable, this
+        // desktop was. Read the host before releasing anything for it (MEASURED:
+        // a desktop that hung and woke during the next capture undid the hold
+        // another desktop had applied for it).
+        if last_turn.elapsed() >= Duration::from_secs(10) {
+            woke = Some(Instant::now());
+            contact = Instant::now();
+        }
         let mut fresh = false;
+        last_turn = Instant::now();
         match rx.recv_timeout(Duration::from_millis(250)) {
             Ok(seen) => {
                 latest = Some(seen);
@@ -304,11 +325,17 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
         }
         if fresh {
             contact = Instant::now();
+            woke = None;
             if let Some(seen) = &latest {
                 note_wanted(&shared, &seen.state);
             }
         }
-        release_unwanted(&shared, contact);
+        if woke.is_some_and(|t| t.elapsed() >= shared.config.lost_after) {
+            woke = None;
+        }
+        if woke.is_none() {
+            release_unwanted(&shared, contact);
+        }
         if watchdog_checked.elapsed() >= Duration::from_secs(5) {
             watchdog_checked = Instant::now();
             keep_watchdog(&shared);
@@ -408,8 +435,24 @@ fn note_wanted(shared: &Shared, state: &Value) {
         }
         if wanted(state, &shared.id, name) {
             h.wanted = now;
+        } else if held_elsewhere(state, &shared.id, name) {
+            h.superseded = true;
         }
     }
+}
+
+/// Whether the host's state shows `name` applied by a desktop other than
+/// this one.
+fn held_elsewhere(state: &Value, id: &str, name: &str) -> bool {
+    state["holds"]["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|a| {
+            a["name"] == name
+                && a["desktop"].as_str().is_some_and(|d| d != id)
+                && matches!(a["state"].as_str(), Some("held" | "releasing" | "unknown"))
+        })
 }
 
 /// R2 (review of c8a: a killed host left a desktop's hold applied for 94
@@ -426,7 +469,9 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
         held.iter()
             .filter(|(_, h)| h.retry_at.is_none_or(|t| t <= now))
             .filter_map(|(name, h)| {
-                let why = if h.host_restarted {
+                let why = if h.superseded {
+                    "another desktop holds it now"
+                } else if h.host_restarted {
                     "the host restarted"
                 } else if contact.elapsed() >= shared.config.lost_after {
                     "the host could not be reached"
@@ -445,7 +490,7 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
         let Some(h) = shared.held.lock().unwrap().remove(&name) else {
             continue;
         };
-        let result = if h.lease.present() {
+        let result = if h.lease.present() && !h.superseded {
             undo(&h.lease.record)
         } else {
             Ok(())
@@ -559,6 +604,7 @@ fn handle(
                     wanted: Instant::now(),
                     retry_at: None,
                     host_restarted: false,
+                    superseded: false,
                 },
             );
             result
