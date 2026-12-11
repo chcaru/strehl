@@ -295,6 +295,14 @@ eighth of it, read by `strehl stillness probe` and then deleted; with
 `capture-plan.json`'s `plan.stillness_probe` on, a finished pass takes one after its
 proof plane. `capture.tools.calibration.stillness` reports `running`, `wanted`,
 `error`, the `probe` JSON when measured since the pass began, and its readout `row`.
+With `capture-plan.json`'s `plan.exposure` set to `by-capture-time` (capture item C1;
+default `as-today`), a finished pass fills the shutter and ISO by the light a capture
+collects per second of capture time; `capture.tools.calibration.exposure_rule` reports the
+`choice` (chosen and next candidate, the stillness used, the expected displaced groups,
+the profile) and its readout `rows`, or an `error` saying why there is none, and is null
+with the switch off. `capture.tools.calibration.plan_settings` is the file as read. A
+camera's exposure profile is `crates/strehl-ui/profiles/<model>.json`, or the user's own
+`capture-camera.json` beside `capture.json` (same `exposure` section, with its `model`).
 A finished pass keeps its survey's RAWs until Start, New capture or the next
 calibration (`survey_kept`); `pin_core_sample` with a `column` and `row` of the
 survey's 64 px tile grid reads that tile's core sample from them

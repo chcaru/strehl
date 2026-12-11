@@ -28,6 +28,8 @@ pub(crate) mod aperture;
 pub(crate) mod auto_subject;
 #[path = "capture-core.rs"]
 pub(crate) mod core_sample;
+#[path = "capture-exposure-rule.rs"]
+pub(crate) mod exposure_rule;
 #[path = "capture-fixture.rs"]
 pub(crate) mod fixture;
 #[path = "capture-flight.rs"]
@@ -613,6 +615,12 @@ impl CaptureWorkspace {
         );
         v.proving = self.proof.running();
         v.held = self.held;
+        // C2 under ruling 2: with its switch off the plan does not use the
+        // coherent width, so the readout does not show it (a survey run
+        // with the switch on may still carry it).
+        if !self.plan_settings.coherent_step() {
+            v.rows.retain(|r| r[0] != "Coherent width");
+        }
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
@@ -625,6 +633,20 @@ impl CaptureWorkspace {
                 && v.values.step.is_some()
             {
                 v.values.step = Some(step);
+            }
+            // C1, behind its switch: the exposure marker is the rule's
+            // choice (not with Body first, the owner's choice for the
+            // session).
+            if self.plan_settings.by_capture_time()
+                && !self.body_first_on
+                && let Some(Ok(choice)) = &self.pass.facts.exposure_rule
+                && v.values.shutter.is_some()
+            {
+                v.values.shutter = Some(choice.chosen.shutter);
+                v.values.iso = Some(choice.chosen.iso);
+            }
+            if self.plan_settings.by_capture_time() {
+                v.exposure_rule = self.pass.facts.exposure_rule.clone();
             }
             let outline = format!(
                 "{:?}",
@@ -1776,8 +1798,13 @@ impl CaptureWorkspace {
                         .as_ref()
                         .map(|e| e.shutter_options.clone())
                         .unwrap_or_default();
-                    let pair =
-                        measure::survey_shutters(&options, shutters.0, top).unwrap_or(shutters);
+                    let pair = measure::survey_shutters_within(
+                        &options,
+                        shutters.0,
+                        top,
+                        self.long_max_s(s),
+                    )
+                    .unwrap_or(shutters);
                     self.start_survey(s, position, pair, now)
                 }
                 C::Failed(why) => P::Failed(format!("The test pair: {why}")),
@@ -1887,15 +1914,21 @@ impl CaptureWorkspace {
                     // Rule 2: the calibration's values fill what the owner
                     // has not set.
                     self.pass.aperture_left = f_now;
+                    // C1, behind its switch: the rule's choice (nothing off).
+                    self.refresh_exposure_rule(s);
                     if let Some(survey) = &self.pass.facts.survey {
                         let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                         let body = self.body_first_fill(s);
-                        let (mut intents, mut set, mut kept) =
-                            measure::fill_with(survey, self.held, marks, body);
-                        // C2, behind its switch (off: unchanged).
-                        if self.plan_settings.coherent_step() {
-                            measure::coherent_step(survey, self.held, &mut intents, &mut set);
-                        }
+                        // With every switch off exactly `fill_with`; C2's step
+                        // and C1's exposure behind theirs.
+                        let (intents, mut set, mut kept) = measure::plan_fill(
+                            survey,
+                            self.held,
+                            marks,
+                            body,
+                            &self.plan_settings,
+                            self.pass.facts.exposure_rule.as_ref(),
+                        );
                         // C3, behind its switch: the stillness probe follows
                         // the proof plane.
                         if self.plan_settings.plan.stillness_probe {
@@ -1972,6 +2005,12 @@ impl CaptureWorkspace {
             &options,
             s.host.lens_travel.range(),
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
+            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
+            if self.plan_settings.by_capture_time() {
+                measure::ARM_LONG_MAX_S.max(self.long_max_s(s))
+            } else {
+                measure::ARM_LONG_MAX_S
+            },
         );
         if arms.is_empty() {
             return fail(&mut self.pass, "no shutter for the other apertures");
@@ -2434,6 +2473,94 @@ impl CaptureWorkspace {
             self.proof_base_shutter = None;
         }
     }
+    /// C1 spec 5: the calibration's long shutter at most: the camera
+    /// profile's `shutter_max_s` with the rule on, else 1.3 s as before.
+    fn long_max_s(&self, s: &Snapshot) -> f64 {
+        if !self.plan_settings.by_capture_time() {
+            return measure::LONG_MAX_S;
+        }
+        exposure_rule::profile_for(s.host.camera_model.as_deref(), &self.path)
+            .0
+            .exposure
+            .shutter_max_s
+    }
+    /// C1: the exposure rule's choice from the pass's survey, the camera's
+    /// shutters, ISOs and shots a plane, its data profile, and the
+    /// stillness probe measured since the pass began (an older one is
+    /// absent: C3 spec 5). Nothing with the switch off.
+    pub(crate) fn refresh_exposure_rule(&mut self, s: &Snapshot) {
+        if !self.plan_settings.by_capture_time() {
+            self.pass.facts.exposure_rule = None;
+            return;
+        }
+        let Some(survey) = &self.pass.facts.survey else {
+            self.pass.facts.exposure_rule = None;
+            return;
+        };
+        let (profile, error) =
+            exposure_rule::profile_for(s.host.camera_model.as_deref(), &self.path);
+        let e = s.host.exposure.as_ref();
+        let shutters = e.map(|e| e.shutter_options.clone()).unwrap_or_default();
+        let isos = e.map(|e| e.iso_options.clone()).unwrap_or_default();
+        let since = self
+            .pass
+            .started
+            .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()));
+        let probe = since.and_then(|t| self.pass.facts.stillness_since(t));
+        // The pass takes single RAWs; the stack takes what the camera took
+        // before it.
+        let shots = if self.pass.four_before || s.host.shots_per_plane == Some(4) {
+            4
+        } else {
+            s.host.shots()
+        };
+        let mut result = exposure_rule::decide(&exposure_rule::Inputs {
+            survey,
+            shutters: &shutters,
+            isos: &isos,
+            iso_now: e.and_then(|e| e.iso),
+            shots,
+            profile: &profile,
+            probe,
+        });
+        if let (Ok(choice), Some(error)) = (&mut result, error) {
+            choice.notes.push(error);
+        }
+        self.pass.facts.exposure_rule = Some(result);
+        self.pass.facts.revision += 1;
+    }
+    /// C1: the rule again once the stillness probe is in (the stillness
+    /// limit holds it). A changed choice is applied unless the owner holds
+    /// the exposure or has "Body first" on.
+    fn rule_after_probe(&mut self, s: &Snapshot) {
+        if !self.plan_settings.by_capture_time() {
+            return;
+        }
+        let chosen = |r: &Option<Result<exposure_rule::Choice, String>>| match r {
+            Some(Ok(c)) => Some((c.chosen.shutter, c.chosen.iso)),
+            _ => None,
+        };
+        let before = chosen(&self.pass.facts.exposure_rule);
+        self.refresh_exposure_rule(s);
+        let Some(Ok(choice)) = &self.pass.facts.exposure_rule else {
+            return;
+        };
+        if self.held.exposure
+            || self.body_first_on
+            || self.pass.finished.is_none()
+            || before == chosen(&self.pass.facts.exposure_rule)
+        {
+            return;
+        }
+        let (intent, words) = (choice.intent(), choice.words());
+        self.fill_queue.push_back(intent);
+        if let Some((set, _)) = &mut self.pass.applied {
+            match set.iter_mut().find(|w| w.starts_with("the exposure")) {
+                Some(w) => *w = words,
+                None => set.push(words),
+            }
+        }
+    }
     /// Asks for the stillness probe (C3) at the busiest position
     /// once the camera is ready: the next lanes' "Measure this hold" and the
     /// calibration (behind `capture-plan.json`'s `plan.stillness_probe`).
@@ -2558,6 +2685,8 @@ impl CaptureWorkspace {
                         Ok(v) if v["probe"].is_object() => {
                             self.pass.facts.stillness = Some(v);
                             self.pass.facts.revision += 1;
+                            // C1: the stillness limit holds the rule.
+                            self.rule_after_probe(s);
                             P::Idle
                         }
                         Ok(_) => P::Failed("The stillness probe could not be read".into()),
@@ -2593,7 +2722,7 @@ impl CaptureWorkspace {
         };
         let Some(pair) = e
             .shutter
-            .and_then(|c| measure::test_shutters(&e.shutter_options, c))
+            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s(s)))
         else {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };
@@ -2760,6 +2889,13 @@ impl CaptureWorkspace {
                         .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()))
                         .and_then(|t| self.pass.facts.stillness_since(t)).cloned(),
                     "row":self.pass.facts.stillness.as_ref().and_then(measure::stillness_row)},
+                // C1: the exposure rule's choice or why none (null with the
+                // switch off), and the planner's switches.
+                "exposure_rule":match &self.pass.facts.exposure_rule {
+                    Some(Ok(c)) => json!({"choice":c,"rows":c.rows()}),
+                    Some(Err(e)) => json!({"error":e}),
+                    None => Value::Null},
+                "plan_settings":self.plan_settings,
                 "light_on_seconds":self.light_on_for(now).map(|d| d.as_secs_f64())},
             "focus_step":self.step_report.public(),
             "compact_estimate":self.compact_estimate.public(),

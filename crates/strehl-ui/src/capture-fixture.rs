@@ -167,6 +167,7 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
                 "long_placement":{"drift_rms":[0.06,0.15],"past_half":[]}})
         }),
         stillness_wanted: false,
+        exposure_rule: None,
     }
 }
 

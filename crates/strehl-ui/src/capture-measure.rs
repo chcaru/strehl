@@ -171,9 +171,11 @@ pub(crate) fn cluster_window(busiest: f64, w0: f64) -> (f64, f64) {
 /// The arms against the survey at `reference`: for each aperture the
 /// camera offers, nine positions around the busiest moved by the lens's
 /// focus offset (`offset(f)`, lens units from the reference to `f`), at the
-/// survey's long shutter scaled by the light (at most
-/// [`ARM_LONG_MAX_S`]). `at` is the busiest position and the sharp depth
-/// the survey's cluster was spaced for.
+/// survey's long shutter scaled by the light (at most `max` seconds:
+/// [`ARM_LONG_MAX_S`], or C1's shutter cap when longer). `at` is the
+/// busiest position and the sharp depth the survey's cluster was spaced
+/// for.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn arms(
     reference: u64,
     compare: &[u64],
@@ -182,6 +184,7 @@ pub(crate) fn arms(
     options: &[u64],
     reach: (u16, u16),
     offset: impl Fn(u64) -> f64,
+    max: f64,
 ) -> Vec<Arm> {
     let (near, far) = (f64::from(reach.0), f64::from(reach.1.max(reach.0)));
     let spacing = ARM_SPACING_CLUSTERS * cluster_spacing(w0);
@@ -193,7 +196,7 @@ pub(crate) fn arms(
         .filter(|f| **f != reference && **f > 0)
         .filter_map(|&f| {
             let k = (f as f64 / reference as f64).powi(2);
-            let shutter = nearest(options, t * k, ARM_LONG_MAX_S)?;
+            let shutter = nearest(options, t * k, max)?;
             let centre = busiest + offset(f);
             let positions: Vec<u16> = (0..ARM_POSITIONS)
                 .map(|i| {
@@ -375,6 +378,9 @@ pub(crate) struct Facts {
     /// `measured_unix_ms` says when), and whether one is asked for.
     pub stillness: Option<Value>,
     pub stillness_wanted: bool,
+    /// C1, behind `plan.exposure`: the exposure rule's choice, or why there
+    /// is none (absent with the switch off).
+    pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
 }
 
 impl Facts {
@@ -837,6 +843,8 @@ pub(crate) struct Calibrated {
     pub bounds: Option<(u16, u16)>,
     pub step: Option<u16>,
     pub shutter: Option<u64>,
+    /// C1: the ISO the exposure rule chose (absent as today: the camera's).
+    pub iso: Option<u64>,
 }
 
 /// The bounds a calibration gives against the marks the host holds (low,
@@ -871,6 +879,7 @@ pub(crate) fn calibrated(survey: &Value, marks: Option<(u16, u16)>) -> Calibrate
             Some(k @ ("protect" | "accept")) => advice[k]["code"].as_u64(),
             _ => None,
         },
+        iso: None,
     }
 }
 
@@ -1096,6 +1105,38 @@ pub(crate) fn fill_with(
         }
     }
     set.extend(note);
+    (intents, set, kept)
+}
+
+/// A pass's fill under the planner's switches (`capture-plan.json`): with
+/// every switch off exactly [`fill_with`]. C2 (`plan.step`) puts the
+/// coherent width's step in; C1 (`plan.exposure`) puts the exposure rule's
+/// choice (`rule`, computed by the workspace) in place of the survey's
+/// advice, unless the owner holds the exposure or "Body first" is on (the
+/// owner's own choice for the session), and says why when it has none.
+pub(crate) fn plan_fill(
+    survey: &Value,
+    held: Held,
+    marks: Option<(u16, u16)>,
+    body: Option<BodyFirstFill>,
+    switches: &super::plan_settings::PlanSettings,
+    rule: Option<&Result<super::exposure_rule::Choice, String>>,
+) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
+    let body_on = body.is_some();
+    let (mut intents, mut set, kept) = fill_with(survey, held, marks, body);
+    if switches.coherent_step() {
+        coherent_step(survey, held, &mut intents, &mut set);
+    }
+    if switches.by_capture_time() && !held.exposure {
+        match rule {
+            _ if body_on => set.push("not by capture time: Body first is on".into()),
+            Some(Ok(choice)) => {
+                super::exposure_rule::apply(choice, &mut intents, &mut set);
+            }
+            Some(Err(why)) => set.push(format!("not by capture time: {why}")),
+            None => {}
+        }
+    }
     (intents, set, kept)
 }
 
@@ -1444,6 +1485,16 @@ impl Pass {
         if let Some(row) = self.facts.stillness.as_ref().and_then(stillness_row) {
             rows.push(row);
         }
+        // C1, behind its switch: the exposure rule's choice, or why none.
+        match &self.facts.exposure_rule {
+            Some(Ok(choice)) => rows.extend(choice.rows()),
+            Some(Err(why)) => rows.push([
+                "By capture time".into(),
+                "not used".into(),
+                format!("{why}: the exposure as today"),
+            ]),
+            None => {}
+        }
         let top = v["body"]["top"].as_f64().filter(|t| *t > 0.0);
         let long = v["shutters"]["long_effective_s"].as_f64();
         if let (Some(top), Some(long)) = (top, long) {
@@ -1613,10 +1664,18 @@ pub(crate) fn nearest(options: &[u64], want: f64, max: f64) -> Option<u64> {
 
 /// The test pair's shutters: the camera's, at most 1.3 s, and five stops
 /// under it.
+#[cfg(test)]
 pub(crate) fn test_shutters(options: &[u64], current: u64) -> Option<(u64, u64)> {
-    let t = seconds(current)?.min(LONG_MAX_S);
-    let long = nearest(options, t, LONG_MAX_S)?;
-    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), LONG_MAX_S)?;
+    test_shutters_within(options, current, LONG_MAX_S)
+}
+
+/// [`test_shutters`] with the long shutter at most `max` seconds (C1 spec
+/// 5: the profile's `shutter_max_s` with the rule on, else
+/// [`LONG_MAX_S`]).
+pub(crate) fn test_shutters_within(options: &[u64], current: u64, max: f64) -> Option<(u64, u64)> {
+    let t = seconds(current)?.min(max);
+    let long = nearest(options, t, max)?;
+    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), max)?;
     Some((long, short))
 }
 
@@ -1624,15 +1683,26 @@ pub(crate) fn test_shutters(options: &[u64], current: u64) -> Option<(u64, u64)>
 /// (spec 4.2): the long puts the top nearest [`BODY_TARGET`], at most
 /// 1.3 s; the short is five stops under it. A top that is not measured, or
 /// at the pin, keeps the test's long shutter (`None`: keep the test's pair).
+#[cfg(test)]
 pub(crate) fn survey_shutters(
     options: &[u64],
     test_long: u64,
     top: Option<f64>,
 ) -> Option<(u64, u64)> {
+    survey_shutters_within(options, test_long, top, LONG_MAX_S)
+}
+
+/// [`survey_shutters`] with the long shutter at most `max` seconds.
+pub(crate) fn survey_shutters_within(
+    options: &[u64],
+    test_long: u64,
+    top: Option<f64>,
+    max: f64,
+) -> Option<(u64, u64)> {
     let t = seconds(test_long)?;
     let top = top.filter(|v| v.is_finite() && *v > 0.0 && *v < 0.98)?;
-    let long = nearest(options, t * BODY_TARGET / top, LONG_MAX_S)?;
-    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), LONG_MAX_S)?;
+    let long = nearest(options, t * BODY_TARGET / top, max)?;
+    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), max)?;
     Some((long, short))
 }
 

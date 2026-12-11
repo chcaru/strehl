@@ -937,6 +937,9 @@ pub struct PairResult {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
 pub struct Level {
+    /// The lower quartile (capture item C1: the electrons a second of the
+    /// body's darker tones; additive).
+    pub p25: f64,
     pub p50: f64,
     pub p99: f64,
     pub p999: f64,
@@ -1303,6 +1306,7 @@ pub fn census(
     let levels_c = PerColour::from_fn(|c| {
         let v = as_values(&body_hist[c], black, range, 1.0);
         Level {
+            p25: weighted_percentile(&v, 0.25).unwrap_or(0.0),
             p50: weighted_percentile(&v, 0.5).unwrap_or(0.0),
             p99: weighted_percentile(&v, 0.99).unwrap_or(0.0),
             p999: weighted_percentile(&v, 0.999).unwrap_or(0.0),
