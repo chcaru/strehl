@@ -9,9 +9,10 @@ is recorded before anything reads its output.
 1. Calibrate (`calibrate`) until the pass has its busiest position, then
    `stop_calibration`: "Measure this hold" and the probe are taken there.
 2. `hold-measure state` (offered), `hold-measure open Fan`, `state`
-   (explain), `start`, followed with `state` until its first probe's run is
-   on the host, `stop`, `state`, `close`; then `start_capture`, which must
-   begin a run on the host.
+   (explain), `start` (held first since `impl/c8c`: the `ask` hold is asked
+   for by hand, so `state` reads `by_hand` and `done` begins the held phase),
+   followed with `state` until its first probe's run is on the host, `stop`,
+   `state`, `close`; then `start_capture`, which must begin a run on the host.
 3. `measure_stillness`, followed until its run is on the host, then
    `cancel-stillness-probe` (and a second one, refused).
 4. `check_lamp`, followed until its frames are being taken, then
@@ -156,11 +157,18 @@ def main():
         checks['explain'] = code == 0 and (r['data']['hold_measure'] or {}).get('stage') == 'explain'
         code, r = d.run('hold-measure', 'start')
         checks['start'] = code == 0
+        # Held first (impl/c8c): the `ask` hold is asked for by hand before any
+        # probe; Done is the button's own code.
+        m = wait('the hold asked for by hand', lambda: (lambda st: st if st.get('stage') == 'by_hand' else None)(
+            d.run('hold-measure', 'state')[1]['data']['hold_measure'] or {}), 30)
+        checks['held first: asked by hand'] = m.get('stage') == 'by_hand'
+        code, r = d.run('hold-measure', 'done')
+        checks['done'] = code == 0
         m = wait('its probe on the host', lambda: (lambda st: st if st.get('probe_waiting') and
                  host.state()['phase'] == 'capturing' else None)(d.run('hold-measure', 'state')[1]['data']['hold_measure'] or {}), 60)
         facts['while_running'] = {k: m.get(k) for k in ('stage', 'phase', 'probes_asked', 'probes_read',
                                                         'left_seconds', 'status', 'lines', 'error')}
-        checks['followed'] = m.get('stage') == 'measuring' and (m.get('phase') or {}).get('kind') == 'released'
+        checks['followed'] = m.get('stage') == 'measuring' and (m.get('phase') or {}).get('kind') == 'held'
         code, r = d.run('hold-measure', 'close')
         checks['close while running refused (control)'] = code == 1
         code, r = d.run('hold-measure', 'stop')

@@ -140,3 +140,19 @@ fn the_form_makes_ask_and_outlet_holds_and_says_what_is_wrong() {
     }
     assert!(command(&view, HoldIntent::Measure("Fan".into())).is_none());
 }
+
+/// Acceptance lane: the screen never asks for two opposite things: no "put
+/// it back now" for a hold that is held (an older host may still list it).
+#[test]
+fn a_held_hold_shows_no_reminder_to_put_it_back() {
+    let holds = |state: &str| {
+        json!({"entries":[{"name":"Fan","route":"ask","line":"Fan off?","enabled":true}],
+            "active":[{"name":"Fan","route":"ask","state":state,"test":false}],
+            "reminders":["Fan"]})
+    };
+    // Control: released, the reminder shows.
+    let v = View::read(&snapshot(holds("released"), true)).unwrap();
+    assert_eq!(v.reminders, vec!["Fan".to_owned()]);
+    let v = View::read(&snapshot(holds("held"), true)).unwrap();
+    assert!(v.reminders.is_empty(), "{:?}", v.reminders);
+}

@@ -88,8 +88,19 @@ fn a_hold_measure_is_started_followed_and_stopped_through_the_interface() {
     .unwrap_err();
     assert!(e.contains("measure is open"), "a second is refused: {e}");
 
-    // Start, and follow it until its first probe's run is on the host.
+    // Start: held first (c8c), so an `ask` hold is asked for by hand
+    // before any probe; Done (the button's own code) begins the held phase.
     call(&mut app, json!({"operation":"hold_measure_start"})).unwrap();
+    let refused = sim::pump(&session, root.path(), &mut app.capture, &inbox, &mut sent);
+    assert!(refused.is_empty(), "{refused:?}");
+    let m = tools(&mut app)["hold_measure"].clone();
+    assert_eq!(m["stage"], "by_hand", "{m}");
+    assert!(
+        !app.capture.still_probe.running(),
+        "no probe before the hold"
+    );
+    call(&mut app, json!({"operation":"hold_measure_done"})).unwrap();
+    // Follow it until its first probe's run is on the host.
     let refused = sim::pump_until(
         &session,
         root.path(),
@@ -109,7 +120,7 @@ fn a_hold_measure_is_started_followed_and_stopped_through_the_interface() {
     assert_eq!(m["running"], true, "{m}");
     assert_eq!(m["phase"]["index"], 1, "{m}");
     assert_eq!(m["phase"]["of"], 3, "{m}");
-    assert_eq!(m["phase"]["kind"], "released", "{m}");
+    assert_eq!(m["phase"]["kind"], "held", "{m}");
     assert_eq!(m["probes_asked"], 1, "{m}");
     assert_eq!(m["probe_waiting"], true, "{m}");
     let left = m["left_seconds"].as_u64().unwrap();
@@ -117,7 +128,7 @@ fn a_hold_measure_is_started_followed_and_stopped_through_the_interface() {
     assert!(
         m["status"]
             .as_str()
-            .is_some_and(|s| s.starts_with("Measuring Fan released (phase 1 of 3)")),
+            .is_some_and(|s| s.starts_with("Measuring Fan held (phase 1 of 3)")),
         "{m}"
     );
     let e = call(&mut app, json!({"operation":"hold_measure_close"})).unwrap_err();

@@ -1,0 +1,71 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.00598746683449098,
+        0.019738106256733015
+      ],
+      "groups_used": [
+        6,
+        6
+      ],
+      "kept": [
+        0.9646726707474487,
+        0.8954654574882469
+      ],
+      "loss": 0.10453454251175309,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 3.2,
+      "smallest": 0.0,
+      "tiles": 35,
+      "two_sigma": 0.03947621251346603,
+      "unsettled": 6,
+      "unsettled_at_least_s": 325,
+      "verdict": "helps"
+    },
+    {
+      "alternated": false,
+      "err": [
+        0.008394220198946449,
+        0.029895939502159546
+      ],
+      "groups_used": [
+        6,
+        6
+      ],
+      "kept": [
+        0.9684580617008631,
+        0.8810096701016248
+      ],
+      "loss": 0.11899032989837521,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 0.4,
+      "smallest": 0.0,
+      "tiles": 17,
+      "two_sigma": 0.05979187900431909,
+      "unsettled": 6,
+      "unsettled_at_least_s": 338,
+      "verdict": "helps"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 3.2 s, 0.90 +- 0.02 of the held detail kept with it released (a loss of 10 %).",
+    "The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.",
+    "The short exposure loses as much (0.88 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.",
+    "The stand had not settled 5 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered."
+  ],
+  "settle_s": null,
+  "speed": "fast",
+  "verdict": "helps"
+}

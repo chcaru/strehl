@@ -257,7 +257,7 @@ impl View {
                 })
             })
             .collect();
-        let active = h["active"]
+        let active: Vec<Active> = h["active"]
             .as_array()
             .into_iter()
             .flatten()
@@ -283,13 +283,23 @@ impl View {
             .flatten()
             .filter_map(|a| Some((text(&a["name"])?, text(&a["message"]).unwrap_or_default())))
             .collect();
+        // Never "put it back" for a hold that is held now: the screen does
+        // not ask for two opposite things (acceptance lane).
+        let reminders: Vec<String> = strings(&h["reminders"])
+            .into_iter()
+            .filter(|n| {
+                !active.iter().any(|a: &Active| {
+                    a.name == *n && matches!(a.state.as_str(), "held" | "releasing")
+                })
+            })
+            .collect();
         Some(Self {
             entries,
             error: text(&h["error"]),
             settings_file: text(&h["settings_file"]),
             active,
             alerts,
-            reminders: strings(&h["reminders"]),
+            reminders,
             confirmed: strings(&h["confirmed"]),
             caps: h["plan"]["caps"]
                 .as_array()
@@ -690,7 +700,7 @@ fn measure_rows(
         wrapped(
             ui,
             &format!(
-                "Measure {name}: frames at the plan's shutter for five minutes with {name} released, five with it applied and five released again, as often as a probe allows (each takes about half a minute); the detail kept is compared between the phases. A frame reads only the minute it is taken in, so start while whatever {name} quiets is running. Strehl waits for you to start.",
+                "Measure {name}: {name} is applied and, after its settle wait, frames are taken at the plan's shutter for five minutes; then it is released for five minutes (whatever {name} quiets should be running then), then applied again for five. About fifteen minutes and two settle waits. The detail kept is compared between the phases.",
                 name = m.name
             ),
             11.5,

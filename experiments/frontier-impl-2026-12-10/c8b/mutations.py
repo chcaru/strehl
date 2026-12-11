@@ -62,6 +62,23 @@ M = [
      'crates/strehl-ui/src/capture-hold-measure.rs',
      '(3.., _) => self.finish(),', '(2.., _) => self.finish(),',
      UI + ['hold_measure::tests']),
+    ('fixes', 'the group record keeps its partial name (acceptance lane, defect 1)',
+     'crates/strehl-ui/src/jobs.rs',
+     '    publish_group_record(partial, output, cancelled)\n', '    Ok::<(), anyhow::Error>(())\n',
+     UI + ['group_record']),
+    ('fixes', 'a stack with no record shows nothing',
+     'crates/strehl-ui/src/app-station-stack-capture.rs',
+     'self.trace_missing = matches!(key, Some((_, None)));', 'self.trace_missing = false;',
+     UI + ['a_stack_without_a_record']),
+    ('fixes', 'a hold applied again keeps its reminder (host)',
+     'crates/strehl-capture/src/hold.rs',
+     '    fn forget_reminder(&self, name: &str) {\n        self.inner.lock().unwrap().reminders.retain(|n| n != name);',
+     '    fn forget_reminder(&self, name: &str) {\n        let _ = name;',
+     HOST + ['hold::tests::a_reminder_to_put']),
+    ('fixes', 'the desktop shows a reminder for a held hold',
+     'crates/strehl-ui/src/capture-holds.rs',
+     'a.name == *n && matches!(a.state.as_str(), "held" | "releasing")', 'a.name == *n && false',
+     UI + ['a_held_hold_shows_no_reminder']),
 ]
 
 failed = False

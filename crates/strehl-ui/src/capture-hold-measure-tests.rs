@@ -35,13 +35,30 @@ fn group(shutter: f64, at_ms: u64, detail: f64, k: u64) -> GroupPowers {
 /// Runs a measure, probes every 33 s: the released phases' detail is
 /// `released` (long, short) of the held one's. Every action it asked.
 fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
+    run_model(route, Phase::Held, &|held, _| {
+        if held { (1.0, 1.0) } else { released }
+    })
+}
+
+/// [`run`] with the detail from `model(held, seconds since the last
+/// release ended)`, starting with `first`.
+fn run_model(
+    route: &str,
+    first: Phase,
+    model: &dyn Fn(bool, Option<f64>) -> (f64, f64),
+) -> (HoldMeasure, Vec<Do>) {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!(
         "strehl-hold-measure-test-{}-{}-{route}-{}",
         std::process::id(),
         unix_ms(),
-        (released.0 * 1000.0) as u32
+        N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     let mut m = HoldMeasure::in_dir(&entry(route), dir);
+    if first == Phase::Released {
+        m = m.released_first();
+    }
+    let mut release_ended: Option<Duration> = None;
     let t0 = Instant::now();
     let ms0 = 1_000_000u64;
     let mut last: Option<Value> = None;
@@ -71,9 +88,9 @@ fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
                 Do::Probe(path) => {
                     t += Duration::from_secs(33);
                     k += 1;
-                    let held = hold.as_ref().is_some_and(|h| h.held)
-                        || (route == "ask" && m.phases.len() == 2);
-                    let (l, s) = if held { (1.0, 1.0) } else { released };
+                    let held = m.phases.last().is_some_and(|p| p.kind == Phase::Held);
+                    let since = release_ended.map(|e| t.saturating_sub(e).as_secs_f64());
+                    let (l, s) = model(held, since);
                     let at = ms0 + t.as_millis() as u64;
                     let groups = vec![group(3.2, at, l, k), group(0.4, at + 15_000, s, k + 1000)];
                     std::fs::write(path, serde_json::to_vec(&groups).unwrap()).unwrap();
@@ -98,6 +115,12 @@ fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
         if m.stage == Stage::ByHand {
             m.done_by_hand(t0 + t, ms0 + t.as_millis() as u64);
         }
+        // A released phase ends when the held one after it begins.
+        let n = m.phases.len();
+        if n >= 2 && m.phases[n - 1].kind == Phase::Held && m.phases[n - 2].kind == Phase::Released
+        {
+            release_ended = Some(Duration::from_millis(m.phases[n - 1].start_ms - ms0));
+        }
         if !m.running() {
             break;
         }
@@ -110,15 +133,19 @@ fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
 /// the short exposure share. The probe's own pairing reads no difference
 /// (it is the second line, never the verdict); the phases find it.
 #[test]
-fn a_measure_runs_released_held_released_and_finds_a_shared_loss() {
+fn a_measure_runs_held_released_held_and_finds_a_shared_loss() {
     let (m, all) = run("command", (0.89, 0.88));
     assert_eq!(m.stage, Stage::Done, "{:?}", m.error);
-    assert_eq!(m.phases.len(), 3);
+    let kinds: Vec<Phase> = m.phases.iter().map(|p| p.kind).collect();
+    assert_eq!(kinds, [Phase::Held, Phase::Released, Phase::Held]);
     for p in &m.phases {
         assert!((9..=10).contains(&p.probes.len()), "{}", p.probes.len());
     }
-    assert_eq!(all.iter().filter(|d| **d == Do::Stand).count(), 1);
-    assert_eq!(all.iter().filter(|d| **d == Do::Release).count(), 1);
+    // Applied for each held phase, released for the released one and at
+    // the end.
+    assert_eq!(all.iter().filter(|d| **d == Do::Stand).count(), 2);
+    assert_eq!(all.iter().filter(|d| **d == Do::Release).count(), 2);
+    assert_eq!(all.last(), Some(&Do::Release));
     let c = m.comparison.as_ref().unwrap();
     assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
     assert_eq!(c.speed.as_deref(), Some("fast"));
@@ -169,21 +196,30 @@ fn a_hold_that_cannot_be_applied_fails_the_measure_and_is_released() {
         probe_failed: Some("the frames did not arrive"),
         hold,
     };
+    // Held first: the hold is applied, then probes.
+    assert_eq!(m.step(&seen(0, None, true)), vec![Do::Stand]);
+    let held = || {
+        Some(HoldSeen {
+            held: true,
+            held_at_ms: Some(1_000_000),
+            lost: None,
+        })
+    };
+    assert!(m.step(&seen(0, held(), true)).is_empty());
     // Three probes that never read end it (control: each is counted).
     assert!(matches!(
-        m.step(&seen(1, None, true)).as_slice(),
+        m.step(&seen(1, held(), true)).as_slice(),
         [Do::Probe(_)]
     ));
-    let _ = m.step(&seen(2, None, true));
-    let _ = m.step(&seen(3, None, true));
+    let _ = m.step(&seen(2, held(), true));
+    let _ = m.step(&seen(3, held(), true));
     assert_eq!(m.stage, Stage::Measuring, "two failures do not end it");
-    let _ = m.step(&seen(4, None, true));
+    assert_eq!(m.step(&seen(4, held(), true)), vec![Do::Release]);
     assert_eq!(m.stage, Stage::Failed);
     // The host could not apply it: released, failed.
     let dir = std::env::temp_dir().join(format!("strehl-hold-measure-test-fail2-{}", unix_ms()));
     let mut m = HoldMeasure::in_dir(&entry("command"), dir);
     m.start(t0, 1_000_000);
-    m.phases[0].since = t0 - PHASE;
     assert_eq!(m.step(&seen(1, None, true)), vec![Do::Stand]);
     let lost = HoldSeen {
         held: false,
@@ -232,6 +268,10 @@ fn stopping_cancels_the_probe_it_asked_for() {
         probe_failed: None,
         hold: None,
     };
+    // Held first (c8c): an `ask` hold is put in its quiet state by hand
+    // before the first probe.
+    assert!(m.step(&seen).is_empty(), "waits for the hold by hand");
+    m.done_by_hand(t0, 2);
     assert!(matches!(m.step(&seen).as_slice(), [Do::Probe(_)]));
     assert_eq!(m.stop(), vec![Do::CancelProbe]);
     assert!(m.stop().is_empty(), "once");
@@ -295,4 +335,30 @@ fn a_measure_takes_its_frames_through_the_probes_one_path() {
         other => panic!("{other:?}"),
     }
     assert!(ws.still_probe.running());
+}
+
+/// Root's ruling on the order: a stand that settles slowly after a release
+/// (the furnace night: more than fourteen minutes). Measured released
+/// first, the only held phase follows a release and is still rising: no
+/// baseline, "inconclusive" (failing first: the order as first built).
+/// Measured held first, the first held phase is the baseline and the loss
+/// is read.
+#[test]
+fn held_first_reads_the_loss_where_released_first_has_no_baseline() {
+    let model = |held: bool, since: Option<f64>| {
+        if !held {
+            (0.93, 0.95)
+        } else {
+            let v = since.map_or(1.0, |s| 1.0 - 0.1 * (-s / 300.0).exp());
+            (v, v)
+        }
+    };
+    let (old, _) = run_model("command", Phase::Released, &model);
+    let c = old.comparison.as_ref().unwrap();
+    assert_eq!(c.verdict, Verdict::Inconclusive, "{:?}", c.lines);
+    let (new, _) = run_model("command", Phase::Held, &model);
+    let c = new.comparison.as_ref().unwrap();
+    assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
+    assert!((c.arms[0].kept[1] - 0.93).abs() < 0.02, "{:?}", c.arms[0]);
+    assert_eq!(c.speed.as_deref(), Some("fast"), "{:?}", c.lines);
 }
