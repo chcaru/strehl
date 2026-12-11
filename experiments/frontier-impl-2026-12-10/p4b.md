@@ -290,3 +290,168 @@ measurement alone (independent of the rework):
 2. **The gain limit for a lost parity**: 4 (the specification's) rather than the prototype record's 2, which traded
    g29's red error (7e-4 to 1.3e-2) for noise.
 3. **The fallback for refused groups** is today's `refused` path; a second value (fallback to `measured`) was not made.
+
+## After the offsets rework
+
+The root resumed the lane after the independent review of bars 1 to 5 (`reviews/p4b.md`, accept with fixes) and the
+rework of lane p4a. Where this section and the sections above differ, this one holds. Commits: merges 31edb259d
+(`impl/p4a` 94bdcf456) and 6bb6bb58f (396df021d); 207959fb4 (positions from the windows, the per-place gate, noise per
+colour); 310017849 (`exact-unscaled`, scripts); 74fc43fb5 (few windows); 606d35fac (lints). Final build `strehl.exe`
+SHA-256 `f9acf690...` from 74fc43fb5 (606d35fac changes a test loop, a `contains` and a script only).
+
+### What changed
+
+- **Positions from the windows, never the witness** (the root's ruling). Under `exact` every four-shot group is
+  measured by `pixel_shift_windows::measure` with the plan's settings (reused where `STREHL_PIXEL_SHIFT_OFFSETS=windows`
+  already measured it), on the decoder thread, once a process; its members' positions and gains come from there. A
+  member the windows do not accept sends the group to today's path with the windows' reason. **Cost, counted in groups
+  measured:** every four-shot group of every stack below (52 + 52 + 121 + 32 + 32 + 15), recorded per group
+  (`exact.windows_measured`) and on the four-shot line ("N groups measured from their windows for the exact
+  assembly"). The default path and its gate are unchanged.
+- **Gate reasons.** Before measuring, only reasons that positions do not answer send a group back: levels that
+  disagree, a comparison arm, another. Slips, misregistration, unmeasurable fits, the buffer's edge and **the
+  witness's local test** are now taken: the local test reads at the witness's inflated scale (2 pi f / sin 2 pi f), and
+  the guard measures the same motion from honest positions. A design choice for the root to see.
+- **The position gate reads the error at a place** (review finding 1). `PlaceFit` per member: the used windows' fits
+  across the field; their rms scatter about the placement used, less the mean of their own squared standard errors,
+  combined with the measurement's `sigma`. Where an affine field across the windows lowers that excess by 0.01
+  photosite or more (at least six windows) it is kept, drives the per-block designs and is held constant past the
+  windows' box. Gate: `POSITION_ERROR` 0.05 at a place. Record: `position_error`, `position_sigma`,
+  `position_scatter`, `field_px`, `error_from` = `windows`. Test `the_position_gate_reads_the_error_at_each_place`:
+  0.042 photosite of scatter over ten windows is 0.042 at a place (the mean's error would be 0.013); 0.057 is refused;
+  a gradient of 0.1 photosite across the windows is a field, not an error.
+- **Noise per colour** (finding 3). `NoiseModel::with_plane_variance_scales` (core, additive); the exact assembly
+  records `[r, g, b]` noise factors (`measured_assembly::record_colour_scales`); `demoted_noise::frame_model` builds
+  the frame's model plane by plane from them, before N11's single scale. With no colour scale recorded nothing changes
+  (an atomic flag, no lock). A diagnostic value `STREHL_PIXEL_SHIFT_ASSEMBLY=exact-unscaled` assembles as `exact` but
+  gates every plane at the stack's model.
+- **Nearly coincident members through the stack** (finding 5). `nearly_coincident_members_through_the_stack`: member 2
+  0.02 photosite from member 1's parity, measured from its windows and assembled through `assemble_measured`: red's
+  `s2` raised (`filled`), the group assembled, and the frame model the fold reads carries each colour's factor (red,
+  green, blue checked against the recorded scales); with a ladder that cannot reach the limit
+  (`Plan::build_with`) the same group falls back as "members nearly coincident".
+- **Few windows** (the root's second item; `impl/p4a` finished, so the change is this lane's). Iterated positions are
+  accepted from `MIN_FEW_WINDOWS` = 2 windows when, on each axis, the squared deviations of the used windows from the
+  combined position in units of their own errors sum to no more than the chi-squared 95th percentile with n - 1
+  degrees (`AGREE_CHI2`); the sigma is then widened by `sqrt(5 / n)`. Windows that disagree are refused ("fewer than
+  five windows registered, and they disagree"). The test `a_dark_subject_with_few_windows_is_placed_when_they_agree`
+  failed first (the review's dark-subject plant at 160 DN: 4 windows, every member refused) and passes now; its
+  control, one half of member 3 moved 0.3 photosite, is refused; the dark-ground control still refuses. The review's
+  sweep (`review2_controls`, release, `results2/review2-sweep-few-windows.txt`): dark-80 and dark-160 **34 of 36 values
+  accepted each** (0 before), worst error 0.0057 and 0.0033, **all within two sigmas**; dark-40 still refused by level;
+  blurred step edges still all refused; the other contents as the review found them (226 of 360 accepted, 222 within
+  two sigmas, worst 0.016).
+- **The two slots** (finding 2). The exact assembly takes one of two process-wide slots (`Slot`, a mutex and a
+  condition variable) to bound memory: each group holds four output buffers (four copies of 122 MB) beside its four
+  decoded members. N11 has the same kind of limit (`ASSEMBLY_SLOTS`, two). With more decoder threads than slots, a
+  third decoder thread that reaches its assembly blocks until a slot frees; under decode-ahead the fold can wait behind
+  it. Removing the stall cheaply is not possible here: dropping the limit trades it for memory (sixteen decoders
+  would hold about 16 GB), and writing the virtual group in place needs N11's delayed band write-back. Left for the
+  timing lane: measure whether the fold waits on it (`STREHL_FOLD_TRACE`), and if so either raise the limit with the
+  machine's memory or write in place.
+
+### Bar 6
+
+Every render: lane p4a's desktop settings (`render.py`), its own fresh cache, GPU fold, through the GPU queue, exit
+0; masters kept only for the analysis. Measures (`masters2.py`): noise first, the flat tiles' ring power, exact over
+default; then detail, each textured tile's ring power **less the noise fitted on the flat tiles at its level**, exact
+over default. Controls (on the product master): the master against itself 1.000 everywhere; against itself plus
+noise hundreds of times its own, detail 0.996 to 1.006 (noise does not inflate it); against a [1 2 1] blur of
+itself, detail 0.84 / 0.43 / 0.17 / 0.03. Tiles ranked on both masters (a ranking on one arm favours that arm's
+noise). Rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px.
+
+**What happened to every group** (`groups.py`; records in `results2/`):
+
+| Stack | Groups | Today: assembled / rebuilt / one shot | Exact | Fell back | Error at a place, median / largest | Noise factor r / g / b, median (largest) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 s product (frontier) | 52 | 30 / 22 / 0 | 52 | 0 | 0.0060 / 0.0140 | 1.03 / 1.05 / 1.03 (1.80 / 1.34 / 1.80) |
+| D, today's product | 52 | 26 / 23 / 3 | 52 | 0 | 0.0056 / 0.0143 | 1.07 / 1.05 / 1.07 (1.98 / 1.58 / 1.98) |
+| 1 s dense, four chunks | 121 | 14 / 51 / 56 | **121** | 0 | 0.0065-0.0075 / 0.0176 | 1.02 / 1.05 / 1.02 (1.66 / 1.29 / 1.66) |
+| B5, 1 s | 32 | 4 / 18 / 10 | 31 | 1 (member 4's windows: uncertainty over the limit) | 0.0076 / 0.0205 | 1.03 / 1.06 / 1.03 |
+| B6, 1 s | 32 | 5 / 20 / 7 | 32 | 0 | 0.0079 / 0.0214 | 1.03 / 1.05 / 1.03 |
+| B7, 3.2 s | 15 | 10 / 5 / 0 | 15 | 0 | 0.0055 / 0.0120 | 1.04 / 1.06 / 1.04 |
+
+The dense stack's line (at least 115 of 121 from four shots; today 14): **121**. The guard refused none.
+
+**Masters, exact over default** (median over tiles):
+
+| Stack | Flat-tile noise R / G / B (rings) | Detail, restored masters | Detail, `STREHL_OPTICAL_RESTORE=off` |
+| --- | --- | --- | --- |
+| 2 s product | R 1.07 / 1.09 / 1.05 / 0.99; G 0.98 / 0.99 / 1.01 / 0.99; B 1.08 / 1.06 / 0.98 / 0.97 | R 1.01-1.45, G 1.07-1.46, B 1.05-1.44 | R 0.99 / 0.95 / 1.04 / 1.02; G 1.02 / 1.05 / 1.10 / 1.04; B 0.97 / 0.96 / 1.03 / 1.02 |
+| D | R 0.85 / 0.73 / 0.63 / 0.80; G 0.64 / 0.58 / 0.67 / 0.83; B 0.86 / 0.68 / 0.60 / 0.80 | **R 0.86 / 0.72 / 0.71 / 0.70; G 0.96 / 0.93 / 0.85 / 0.71; B 0.88-0.71** | R 0.97 / 0.87 / 0.96 / 0.93; G 1.02 / 1.07 / 1.14 / 1.02; B 0.96 / 0.96 / 1.05 / 0.98 |
+| 1 s dense, chunk 1 (chunks 2-4 alike) | R 0.46 / 0.46 / 0.41 / 0.66; G 0.47 / 0.52 / 0.57 / 0.73; B 0.50 / 0.44 / 0.39 / 0.65 | R 1.02 / 0.67 / 0.92 / 0.56; G 1.07 / 1.33 / 1.66 / 0.69; B 0.93 / 0.98 / 1.29 / 0.61 | the same within 0.01 |
+
+Reading:
+- **Noise.** The dense stack's master carries about half the default's flat-tile noise power in every band (the
+  default folds 56 of 121 groups as one shot); D 0.58 to 0.86; the 2 s product stack about level in green, 5 to 9 %
+  more in red and blue (52 groups at their kernels' noise where the default had 22 rebuilt).
+- **Detail without the restoration**, the assembly's own: green 1.02 to 1.14 on every stack; red and blue within 5 %
+  but in 0.15-0.25 cycles/px, where they read 0.87 to 0.96 on the product stacks and 0.67 to 0.87 on the dense stack.
+  ARGUED, not shown: a plane rebuilt by N11 or folded as one shot fills red and blue from green (colour differences,
+  demosaic), so its "red detail" at those frequencies is partly green's; the exact assembly's red is red's own
+  samples. One-group renders below agree (formerly rebuilt planes lose red at 0.15-0.25, formerly assembled ones do
+  not). Above 0.35 the dense stack's default reads more: one-shot planes' aliasing (ARGUED).
+- **The restoration changes the picture on D.** Restored, D's exact master reads 0.70 to 0.96 of the default's detail
+  (visible in native crops, `D-master-*`: softer grain). Without the restoration it reads 0.87 to 1.14. The
+  restoration measures the stack's own MTF and restores to a fixed target: on D's exact planes it measured the system
+  higher (red cutoff 0.414 against 0.392, MTF at 0.2 0.44 against 0.39) and applied less gain. Diagnostics that ruled
+  other causes out: `exact-unscaled` (no colour scales) gives the same (0.86-0.97 / 0.72-0.94); the default's cache
+  (its warp map and journal) gives the same master bytes as a fresh one (`5e850f36...` both); one-group renders of D
+  at native size are level (frame 11, formerly assembled: noise 0.95-1.01, detail 0.96-1.01) or noisier in red and
+  blue as their design says and no softer (frame 0, formerly a rebuilt slip: noise 1.08-1.64 against design factors
+  1.70 / 1.16 / 1.70, detail 0.93-1.29).
+  On the product stack the restoration moves the other way (exact 1.01-1.46 restored, 0.95-1.10 not). So what a
+  restored master shows depends on the restoration's measurement on each arm. A decision for the root (below).
+- **One-group renders** (`STREHL_FRAME_PARITY=k-k`, `STREHL_REFINE_CA=off`, product stack): frame 3 (assembled today):
+  noise R / B +4 to +14 %, G level; detail +0 to +4 %. Frame 24 (rebuilt from two shots today): noise 0.54 to 0.70;
+  detail G +4 to +21 %, R and B 0.72 to 0.90 at 0.15-0.25. Frame 36 (a rebuilt slip): noise R +7 to +26 %, G -7 to +6 %;
+  detail 0.89 to 1.07. Native crops of 384 px, no resampling, one transform (`crops.py`; origins in the crops' JSON):
+  `results2/crops/`.
+
+**The equal-time pair** (B7 at 3.2 s against B6 at 1 s; null B5 against B6, both 1 s). Flat tiles of the first
+master, the same places in the second, relative noise power (ring power over level squared), second over first:
+
+| Arm | B7 over B6 | Null: B6 over B5 |
+| --- | --- | --- |
+| default | R 0.42 / 0.36 / 0.31 / 0.44; G 0.40 / 0.36 / 0.39 / 0.47; B 0.43 / 0.36 / 0.32 / 0.44 | R 1.00 / 1.13 / 1.18 / 1.22; G 1.07 / 1.21 / 1.24 / 1.22; B 1.02-1.22 |
+| exact | **R 0.79 / 0.74 / 0.72 / 0.72; G 0.78 / 0.72 / 0.72 / 0.72; B 0.76 / 0.74 / 0.71 / 0.70** | R 0.91 / 0.94 / 0.99 / 1.01; G 0.99 / 0.99 / 0.99 / 1.02; B 0.94-1.02 |
+
+P4's line (within 15 % of the light's 0.68 in every band, 0.58 to 0.78; today 0.20 to 0.42): exact holds in every
+band but red and green at 0.05-0.15 (0.786 and 0.784, just over 0.78). The null says how far to trust the default's
+reading: two 1 s stacks of the same scene differ by up to 24 % under the default (a different mix of one-shot and
+rebuilt groups), by at most 9 % under exact. The same pair without the restoration reads the same to three
+figures (the restoration leaves these flat tiles alone).
+
+### Off is identical
+
+VERIFIED on the final build (`f9acf690...`, from 74fc43fb5): the 2 s product stack, every switch at its default,
+each fold with its own fresh cache, through the GPU queue: master `8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78`
+on the GPU fold and on the CPU fold (`STREHL_GPU_FOLD=off`), exit 0 both: the base's bytes.
+
+### Tests, lint, format (after the rework)
+
+- `cargo test --locked -p strehl-cli --lib -- pixel_shift measured_assembly demoted_noise exact` (debug): 81 passed, 5
+  ignored, exit 0. `cargo test --locked -p strehl-core --lib -- exact_assembly noise pixel_shift`: 93 passed, 6
+  ignored, exit 0. `cargo test --locked --release -p strehl-core --lib pixel_shift_windows`: 11 passed, 5 ignored, exit
+  0, among them the new test. The review's sweep `review2_controls --ignored` (release): exit 0.
+- Clippy `-D warnings`, `strehl-core --all-targets` and `strehl-cli --lib --tests --example p4b-exact-probe`: no lint
+  in this lane's files after 606d35fac (the others' are the base's). `rustfmt --edition 2024 --check` on every file
+  changed: exit 0 (`noise.rs` keeps base diffs outside this lane's hunk).
+
+### Item 3 of the root's message
+
+| Item | State |
+| --- | --- |
+| Position gate: the error at a place, with the measurement's sigma, reaching `Plan::build` | Done (`PlaceFit`) |
+| Noise per colour into the injected model | Done (`with_plane_variance_scales`, `record_colour_scales`, `frame_model`) |
+| Nearly coincident members through the fold path | Done (`nearly_coincident_members_through_the_stack`) |
+| The two slots | Described; not removed (memory); for the timing lane |
+
+### Decisions for the root (after the rework)
+
+1. **The restoration and the exact assembly.** On D the restored master is softer under `exact` (0.70-0.96 of the
+   default's detail) though the assembled planes are not; the restoration's MTF measurement sees the exact planes as
+   sharper and restores them less. Whether the restoration should be told the planes' assembly (or measure on a fixed
+   arm) is the restoration's lane's question; until then `exact` should not be a default.
+2. **The witness's local test** is no longer a fallback under `exact`; the guard decides.
+3. Rule 51 as before: the kernel and now the windows measurement of every group run on the decoder threads.

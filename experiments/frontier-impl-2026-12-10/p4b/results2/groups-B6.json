@@ -1,0 +1,781 @@
+{
+ "today": {
+  "one shot": 7,
+  "rebuilt": 20,
+  "assembled": 5
+ },
+ "counts": {
+  "exact": 32
+ },
+ "windows_measured": 32,
+ "groups": [
+  {
+   "frame": 0,
+   "plane": 1,
+   "today": "one shot",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007992736561719045,
+    0.006628056747637966,
+    0.0025759168523712753
+   ],
+   "noise_factor": [
+    0.9987515399076474,
+    1.0207929127748636,
+    0.9987515399076474
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.020567576610939987
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 1,
+   "plane": 2,
+   "today": "one shot",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008770091186558205,
+    0.011274267154948402,
+    0.003833968849960753
+   ],
+   "noise_factor": [
+    0.9690847908572425,
+    1.0181108571026576,
+    0.9690847908572872
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 2,
+   "plane": 3,
+   "today": "one shot",
+   "today_reason": "offsets [(0, -1), (0, 0), (0, 1)] do not cover the four CFA parities",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0051932688158305125,
+    0.0062503043673433935,
+    0.02144858846663684
+   ],
+   "noise_factor": [
+    1.3845952611872847,
+    1.040014963825185,
+    1.3845952611873031
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 3,
+   "plane": 4,
+   "today": "one shot",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00950563738775126,
+    0.012429697918439939,
+    0.007860063865595493
+   ],
+   "noise_factor": [
+    1.0769612737185936,
+    1.0609536589369406,
+    1.0769612737185994
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 4,
+   "plane": 5,
+   "today": "one shot",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007520050169822257,
+    0.009743039463733614,
+    0.012364470504267961
+   ],
+   "noise_factor": [
+    1.28043151842672,
+    1.1937170852343524,
+    1.2804315184267518
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 5,
+   "plane": 6,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.012679238141466554,
+    0.009861120551196173,
+    0.004982455636306007
+   ],
+   "noise_factor": [
+    0.9492172687943651,
+    1.048580592264774,
+    0.9492172687943651
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.03696461050945825
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 6,
+   "plane": 7,
+   "today": "one shot",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.017623167278375505,
+    0.014888448179623006,
+    0.003935653346381881
+   ],
+   "noise_factor": [
+    0.9955677848507104,
+    1.0481649026972653,
+    0.9955677848507246
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 7,
+   "plane": 8,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.010089861549845957,
+    0.009354029911881423,
+    0.009149281820397016
+   ],
+   "noise_factor": [
+    1.025106953312428,
+    1.0493044121475206,
+    1.0251069533124264
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 8,
+   "plane": 9,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.012485705140792999,
+    0.011421152655470656,
+    0.006494064112744195
+   ],
+   "noise_factor": [
+    1.0767818668180114,
+    1.0401092489108388,
+    1.0767818668180114
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.02612161070208168
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 9,
+   "plane": 10,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006409914069857788,
+    0.001258562920424658,
+    0.00674500065501025
+   ],
+   "noise_factor": [
+    1.0044207641230385,
+    1.0272556216538873,
+    1.0044207641230205
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 10,
+   "plane": 11,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006751816871409959,
+    0.010861592153284211,
+    0.004027160164598039
+   ],
+   "noise_factor": [
+    1.0622899269137627,
+    1.18164115522699,
+    1.0622899269137582
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 11,
+   "plane": 12,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008583303900085704,
+    0.0065764603520949575,
+    0.011261721985811216
+   ],
+   "noise_factor": [
+    0.9827765562964921,
+    1.035003703598582,
+    0.9827765562964741
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 12,
+   "plane": 13,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007786395138962646,
+    0.008098877233434823,
+    0.0034548577563735697
+   ],
+   "noise_factor": [
+    1.107045642078285,
+    1.1154140184563277,
+    1.1070456420782848
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 13,
+   "plane": 14,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008027106748299805,
+    0.008169118041966952,
+    0.007259306195351864
+   ],
+   "noise_factor": [
+    0.9936685818756907,
+    1.0025039767585182,
+    0.993668581875718
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 14,
+   "plane": 15,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007119964512598687,
+    0.007407254928983551,
+    0.005103390279413692
+   ],
+   "noise_factor": [
+    1.0233955584417405,
+    1.100749058586754,
+    1.0233955584417407
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.04128218772837434
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 15,
+   "plane": 16,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007672857879998143,
+    0.009218736427201673,
+    0.008325937185593175
+   ],
+   "noise_factor": [
+    0.9528579360629154,
+    1.0404442748629537,
+    0.9528579360629046
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 16,
+   "plane": 17,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0024153493309608696,
+    0.009105789551339746,
+    0.0037823226935821915
+   ],
+   "noise_factor": [
+    1.0448455760888675,
+    1.0518130104413386,
+    1.044845576088885
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 17,
+   "plane": 18,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.009064769302861621,
+    0.007865869841979662,
+    0.012860643942930062
+   ],
+   "noise_factor": [
+    1.0299875009731252,
+    1.0564808355265594,
+    1.0299875009731208
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 18,
+   "plane": 19,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.210 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.01555265853209821,
+    0.006312786293450654,
+    0.005223496905042297
+   ],
+   "noise_factor": [
+    0.9419157486297575,
+    1.037184086866436,
+    0.9419157486297489
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 19,
+   "plane": 20,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00800262541130043,
+    0.008756958118525839,
+    0.005679571107053396
+   ],
+   "noise_factor": [
+    1.015502943510748,
+    1.016905220509289,
+    1.0155029435107616
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 20,
+   "plane": 21,
+   "today": "one shot",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.005388175933360447,
+    0.0029265716137093396,
+    0.005470053458781848
+   ],
+   "noise_factor": [
+    1.0720812787580958,
+    1.121577259127641,
+    1.072081278758096
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.048883912963507054
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 21,
+   "plane": 22,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.251 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00544500967842273,
+    0.005296145588981232,
+    0.00820620594061908
+   ],
+   "noise_factor": [
+    1.2226049938438297,
+    1.2081018590176273,
+    1.2226049938438297
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 22,
+   "plane": 23,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.010004094672771444,
+    0.010699401975094846,
+    0.011545942611836295
+   ],
+   "noise_factor": [
+    1.0884737523075219,
+    1.064120754914915,
+    1.0884737523075219
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 23,
+   "plane": 24,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.009379602349339666,
+    0.004096249120309292,
+    0.014220423235813521
+   ],
+   "noise_factor": [
+    1.0132805863831045,
+    1.0312147391707973,
+    1.0132805863831047
+   ],
+   "field_px": [
+    0.0,
+    0.0308129744926883,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 24,
+   "plane": 25,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.016793158039112736,
+    0.012056162008329476,
+    0.014385585929201002
+   ],
+   "noise_factor": [
+    1.270995094947157,
+    1.1663610468171246,
+    1.2709950949471571
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 25,
+   "plane": 26,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0033413010285193753,
+    0.003697331947028006,
+    0.008430440327791142
+   ],
+   "noise_factor": [
+    0.9752428043312402,
+    1.0659902979827311,
+    0.9752428043312402
+   ],
+   "field_px": [
+    0.023404166300820595,
+    0.028706956088832607,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 26,
+   "plane": 27,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006159438377113968,
+    0.005288661554173314,
+    0.007403197688508194
+   ],
+   "noise_factor": [
+    0.9911869152577383,
+    1.0173098462889203,
+    0.9911869152577623
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 27,
+   "plane": 28,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.003656720261216034,
+    0.00827212133044403,
+    0.0078057448309469665
+   ],
+   "noise_factor": [
+    1.4483993588839286,
+    1.475732182455369,
+    1.4483993588839283
+   ],
+   "field_px": [
+    0.02962811326447047,
+    0.03466309858162329,
+    0.048004505239535596
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 28,
+   "plane": 29,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004295209326363075,
+    0.009757093016905772,
+    0.008714947249842718
+   ],
+   "noise_factor": [
+    1.0601112485277457,
+    1.1272114341291313,
+    1.0601112485277429
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 29,
+   "plane": 30,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0046967862932022425,
+    0.005845575986331771,
+    0.007364618321108698
+   ],
+   "noise_factor": [
+    0.9678327691710528,
+    1.0038381830619032,
+    0.9678327691710311
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 30,
+   "plane": 31,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, 0), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0042311989408773416,
+    0.00426543224518507,
+    0.010627186446269525
+   ],
+   "noise_factor": [
+    1.099565797818337,
+    1.0788426512524,
+    1.0995657978183766
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 31,
+   "plane": 32,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.012910280150971095,
+    0.011203805357136012,
+    0.009019342703794847
+   ],
+   "noise_factor": [
+    1.0308268008683061,
+    1.1073845980127968,
+    1.0308268008682968
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  }
+ ]
+}
