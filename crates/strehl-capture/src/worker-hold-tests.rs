@@ -52,6 +52,8 @@ impl Bench {
             retries: 5,
             retry_every: Duration::from_millis(60),
             desktop_fresh: Duration::from_secs(15),
+            // Lane linux: the timer's checks have their own tests.
+            timer_checks: false,
         });
         Self {
             shared: Arc::new(Mutex::new(Snapshot {

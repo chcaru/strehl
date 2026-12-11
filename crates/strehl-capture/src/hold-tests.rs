@@ -66,6 +66,8 @@ impl Rig {
             retries: 5,
             retry_every: Duration::from_millis(60),
             desktop_fresh: Duration::from_secs(15),
+            // Lane linux: the timer's checks have their own tests.
+            timer_checks: false,
         }
     }
     fn holds(&self) -> Arc<Holds> {
@@ -1828,4 +1830,136 @@ fn the_planner_counts_a_standing_holds_cap_from_when_it_was_applied() {
     assert!((74..=75).contains(&after), "{caps}");
     holds.release_standing().unwrap();
     wait_for("released", || rig.read("heating") == "released");
+}
+
+/// Lane linux: with the timer as its watchdog, a host refuses a `command`
+/// hold whose programs or files are where the timer's service cannot see
+/// them, naming the folder to use and never the argument (it may carry a
+/// secret).
+#[test]
+fn a_command_hold_the_timer_cannot_reach_is_refused_with_the_folder_to_use() {
+    let file = |watchdog: &str, release: &[&str]| -> HoldFile {
+        serde_json::from_value(json!({"watchdog": watchdog, "holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [format!("{HOLD_PROGRAMS_DIR}/heating"), "hold"],
+            "release": release}]}))
+        .unwrap()
+    };
+    for (release, folder) in [
+        (&["/home/someone/heating", "release"][..], "/home"),
+        (&["python3", "/root/heating.py"][..], "/root"),
+        (
+            &["/usr/bin/heating", "--state=/tmp/heating-SECRET"][..],
+            "/tmp",
+        ),
+        (
+            &["/usr/local/lib/strehl-capture/holds/../../../../../var/tmp/x"][..],
+            "/var/tmp",
+        ),
+    ] {
+        let e = format!(
+            "{:#}",
+            file("timer", release).check_timer_reach().unwrap_err()
+        );
+        assert!(e.contains(&format!("under {folder},")), "{e}");
+        assert!(e.contains(HOLD_PROGRAMS_DIR), "{e}");
+        assert!(
+            !e.contains("SECRET") && !e.contains("heating.py") && !e.contains("someone"),
+            "{e}"
+        );
+        // Control: the same programs with a helper as the watchdog.
+        assert!(file("helper", release).check_timer_reach().is_ok());
+    }
+    // Control: places the timer's service reaches are accepted.
+    let ours = format!("{HOLD_PROGRAMS_DIR}/heating");
+    for release in [
+        &[ours.as_str(), "release"][..],
+        &["curl", "-d", "x"][..],
+        &["/homework/x"][..],
+        &[
+            "/usr/bin/heating",
+            "--state=/var/lib/strehl-capture/heating",
+        ][..],
+    ] {
+        assert!(
+            file("timer", release).check_timer_reach().is_ok(),
+            "{release:?}"
+        );
+    }
+    // The host reading such a file: its error, and no hold.
+    let rig = Rig::new(vec![
+        json!({"name": "Heating", "route": "command", "on": "host",
+        "hold": [ours, "hold"], "release": ["/home/someone/heating", "release"]}),
+    ]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    let p = Holds::open_for_test(config).public();
+    assert!(
+        p["error"].as_str().unwrap().contains(HOLD_PROGRAMS_DIR),
+        "{p}"
+    );
+    assert!(p["entries"].as_array().unwrap().is_empty());
+    // Control: without the timer's checks the same file loads.
+    let p = Holds::open_for_test(rig.config()).public();
+    assert!(p["error"].is_null(), "{p}");
+    assert_eq!(p["entries"].as_array().unwrap().len(), 1);
+}
+
+/// Lane linux: with the timer as its watchdog, the host's standing notice
+/// says when no pass of the timer has been seen, at start-up and before a
+/// hold is applied, and clears once one has: true both ways.
+#[test]
+fn the_host_says_when_its_timer_watchdog_has_not_run() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    let records = config.records.clone();
+    // Start-up, no pass yet: the notice.
+    let holds = Arc::new(Holds::open_for_test(config.clone()));
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    // One pass of what the timer runs: no notice at the next look.
+    assert_eq!(
+        watchdog_main(&[records.clone().into_os_string(), "--once".into()]),
+        0
+    );
+    assert!(heartbeat_fresh(&records));
+    holds.note_timer();
+    assert!(holds.public()["watchdog_warning"].is_null());
+    // A stale heartbeat, or one from before a restart: the notice again.
+    let beat = |at: u64| {
+        std::fs::write(records.join(HEARTBEAT), json!({"boot_ms": at}).to_string()).unwrap();
+    };
+    beat(sys::boot_ms().saturating_sub(HEARTBEAT_FRESH_MS + 5_000));
+    holds.note_timer();
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    beat(sys::boot_ms() + 3_600_000);
+    holds.note_timer();
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    // Before a hold is applied it looks again (this instance has no clock).
+    beat(sys::boot_ms());
+    holds.test("Heating").unwrap();
+    wait_for("the test", || holds.public()["test"]["state"] == "done");
+    assert!(holds.public()["watchdog_warning"].is_null());
+    // A start-up that finds a recent pass: no notice.
+    assert!(Holds::open_for_test(config.clone()).public()["watchdog_warning"].is_null());
+    // Only while a hold of this host needs the watchdog: an `ask` hold has
+    // nothing to release.
+    let ask = Rig::new(vec![
+        json!({"name":"Fridge","route":"ask","line":"Fridge off?"}),
+    ]);
+    let mut config = ask.config();
+    config.timer_checks = true;
+    assert!(Holds::open_for_test(config).public()["watchdog_warning"].is_null());
+    // Control: a helper as the watchdog never gives this notice.
+    let helper = Rig::new(vec![]);
+    std::fs::write(
+        &helper.settings,
+        serde_json::to_vec(&json!({"watchdog": "helper", "holds": [
+            command_entry("Heating", &helper.state("heating"), json!({}))]}))
+        .unwrap(),
+    )
+    .unwrap();
+    let mut config = helper.config();
+    config.timer_checks = true;
+    assert!(Holds::open_for_test(config).public()["watchdog_warning"].is_null());
 }

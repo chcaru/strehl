@@ -221,6 +221,90 @@ impl WatchdogMode {
         }
     }
 }
+/// Where a host whose watchdog is the systemd timer keeps its `command`
+/// hold programs and the files they read (lane linux): a folder both the
+/// host's service and the watchdog's service can read. The deploy creates
+/// it owned by root, mode 0755. What the programs write goes in the host's
+/// state folder, the only place those services may write.
+pub const HOLD_PROGRAMS_DIR: &str = "/usr/local/lib/strehl-capture/holds";
+/// Folders the host's and the watchdog's systemd services do not show their
+/// programs: `ProtectHome=yes` hides the first three, and each service has a
+/// private `/tmp` and `/var/tmp`.
+const TIMER_UNREACHABLE: [&str; 5] = ["/home", "/root", "/run/user", "/tmp", "/var/tmp"];
+/// The watchdog's heartbeat in the records folder, written by every
+/// `--hold-watchdog <dir> --once` pass (lane linux): its boot-clock time.
+const HEARTBEAT: &str = "watchdog.heartbeat";
+/// A heartbeat older than this says the timer's passes have stopped: three
+/// missed passes of its 20 s period, and a margin.
+const HEARTBEAT_FRESH_MS: u64 = 65_000;
+/// The words of the standing notice when the host's watchdog is the timer
+/// and no pass of it has been seen (lane linux; the same notice as
+/// [`WATCHDOG_IN_JOB`], for the timer).
+pub const WATCHDOG_TIMER_ABSENT: &str = "The hold watchdog has not run recently on this machine (its timer, strehl-hold-watchdog.timer, is missing or stopped): if this program stops unexpectedly while a hold is applied, the hold is not released until this program starts again. Release holds by hand after a crash.";
+
+/// A path with `.` and `..` worked out from the text alone.
+fn lexical(path: &str) -> PathBuf {
+    let mut out = PathBuf::from("/");
+    for c in Path::new(path).components() {
+        match c {
+            std::path::Component::Normal(n) => out.push(n),
+            std::path::Component::ParentDir => {
+                out.pop();
+            }
+            _ => {}
+        }
+    }
+    out
+}
+/// The folder the timer watchdog's service cannot see under which an
+/// argument of `argv` (or the value of a `name=/path` argument) names a
+/// path, read as written and, where it exists, with its links resolved.
+/// Only the folder is returned: an argument may carry a secret.
+fn timer_unreachable(argv: &[String]) -> Option<&'static str> {
+    argv.iter()
+        .flat_map(|a| [Some(a.as_str()), a.split_once('=').map(|(_, v)| v)])
+        .flatten()
+        .filter(|p| p.starts_with('/'))
+        .find_map(|p| {
+            // Links are resolved only where the path is one of this
+            // machine's (a Unix host).
+            let real = if cfg!(unix) {
+                std::fs::canonicalize(p).ok()
+            } else {
+                None
+            };
+            let forms = [Some(lexical(p)), real];
+            TIMER_UNREACHABLE
+                .into_iter()
+                .find(|d| forms.iter().flatten().any(|f| f.starts_with(d)))
+        })
+}
+/// Whether a watchdog pass left its heartbeat in `records` recently, on
+/// this boot.
+pub fn heartbeat_fresh(records: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(records.join(HEARTBEAT)) else {
+        return false;
+    };
+    let now = sys::boot_ms();
+    serde_json::from_str::<Value>(&text)
+        .ok()
+        .and_then(|v| v["boot_ms"].as_u64())
+        .is_some_and(|at| at <= now && now - at <= HEARTBEAT_FRESH_MS)
+}
+fn write_heartbeat(records: &Path) -> Result<()> {
+    let tmp = records.join(format!("{HEARTBEAT}.tmp"));
+    {
+        let mut f = private_file(&tmp)?;
+        serde_json::to_writer(
+            &mut f,
+            &json!({"boot_ms": sys::boot_ms(), "unix_ms": unix_ms()}),
+        )?;
+        f.write_all(b"\n")?;
+    }
+    std::fs::rename(&tmp, records.join(HEARTBEAT)).context("Keep the watchdog's heartbeat")?;
+    Ok(())
+}
+
 /// The host's settings file (`holds.json`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -381,6 +465,32 @@ impl HoldFile {
         file.validate()
             .with_context(|| format!("Holds in {}", path.display()))?;
         Ok(file)
+    }
+    /// With the timer as its watchdog, a host refuses a `command` hold whose
+    /// programs or files the watchdog's service cannot reach (lane linux):
+    /// it could apply the hold and never release it after a crash.
+    pub fn check_timer_reach(&self) -> Result<()> {
+        if self.watchdog.unwrap_or_else(WatchdogMode::platform_default) != WatchdogMode::Timer {
+            return Ok(());
+        }
+        for h in &self.holds {
+            if h.route != RouteKind::Command || h.on != Side::Host {
+                continue;
+            }
+            for (what, argv) in [
+                ("hold", &h.hold),
+                ("release", &h.release),
+                ("check", &h.check),
+            ] {
+                if let Some(folder) = timer_unreachable(argv) {
+                    anyhow::bail!(
+                        "{}: `{what}` uses a file under {folder}, which the hold watchdog cannot reach (its service does not see /home, /root, /run/user or this host's /tmp). Put hold programs and the files they read in {HOLD_PROGRAMS_DIR}, and keep what they write in the host's state folder.",
+                        h.name
+                    );
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -1176,6 +1286,12 @@ pub fn watchdog_main(args: &[OsString]) -> i32 {
     };
     if once {
         report(sweep(&dir));
+        // Lane linux: the host reads this to know its timer's passes run
+        // (and that they sweep its records folder).
+        if let Err(e) = records_dir(&dir).and_then(|()| write_heartbeat(&dir)) {
+            eprintln!("hold watchdog: {e:#}");
+            return 1;
+        }
         return 0;
     }
     if records_dir(&dir).is_err() {
@@ -1401,6 +1517,11 @@ pub struct HoldsConfig {
     pub retry_every: Duration,
     /// How long a desktop's last call keeps it "connected".
     pub desktop_fresh: Duration,
+    /// When the watchdog is the timer, check what it needs (lane linux):
+    /// its heartbeat (a standing notice without it) and that the `command`
+    /// holds' programs are where its service can reach them. The host's
+    /// own configuration does; tests about other things do not.
+    pub timer_checks: bool,
 }
 impl HoldsConfig {
     /// The host's: `settings` beside its configuration, the rest in its state
@@ -1417,6 +1538,7 @@ impl HoldsConfig {
             retries: 5,
             retry_every: Duration::from_secs(24),
             desktop_fresh: Duration::from_secs(15),
+            timer_checks: true,
         }
     }
 }
@@ -1592,6 +1714,10 @@ struct Inner {
     /// job ([`WatchdogStart::InJob`]): a standing notice until one starts
     /// outside.
     watchdog_in_job: bool,
+    /// Lane linux: [`HoldsConfig::timer_checks`], and whether the timer is
+    /// the watchdog and no recent pass of it was seen (a standing notice).
+    timer_checks: bool,
+    timer_missing: bool,
     /// Lane c8b: the holds made in the UI (`holds-ui.json`), and why that
     /// file could not be read.
     ui: UiFile,
@@ -1645,8 +1771,17 @@ fn stamp(path: &Path) -> Option<(SystemTime, u64)> {
     let m = std::fs::metadata(path).ok()?;
     Some((m.modified().ok()?, m.len()))
 }
-fn load(path: &Path) -> Loaded {
-    match HoldFile::load(path) {
+/// Reads the host's holds file; `timer_checks`: also
+/// [`HoldFile::check_timer_reach`].
+fn load(path: &Path, timer_checks: bool) -> Loaded {
+    let file = HoldFile::load(path).and_then(|f| {
+        if timer_checks {
+            f.check_timer_reach()
+                .with_context(|| format!("Holds in {}", path.display()))?;
+        }
+        Ok(f)
+    });
+    match file {
         Ok(file) => Loaded {
             file,
             error: None,
@@ -1678,7 +1813,8 @@ impl Holds {
         holds
     }
     fn open(config: HoldsConfig) -> Self {
-        let loaded = load(&config.settings);
+        let loaded = load(&config.settings, config.timer_checks);
+        let timer_missing = Self::timer_missing_now(&config, &loaded.file);
         let overrides: Overrides = std::fs::read(&config.state)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
@@ -1725,6 +1861,8 @@ impl Holds {
                 watchdog_checked: None,
                 run: 0,
                 watchdog_in_job: false,
+                timer_checks: config.timer_checks,
+                timer_missing,
                 ui,
                 ui_error,
                 reserved_plugs: Vec::new(),
@@ -1749,8 +1887,22 @@ impl Holds {
     }
     fn reload(inner: &mut Inner, path: &Path) {
         if stamp(path) != inner.loaded.stamp {
-            inner.loaded = load(path);
+            inner.loaded = load(path, inner.timer_checks);
         }
+    }
+    /// Whether the timer is the watchdog and no recent pass of it left its
+    /// heartbeat in the records folder (lane linux).
+    fn timer_missing_now(config: &HoldsConfig, file: &HoldFile) -> bool {
+        config.timer_checks
+            && file.watchdog.unwrap_or_else(WatchdogMode::platform_default) == WatchdogMode::Timer
+            && !heartbeat_fresh(&config.records)
+    }
+    /// Looks for the timer's heartbeat again: at start-up, every few
+    /// seconds, and before a hold is applied.
+    fn note_timer(&self) {
+        let mut inner = self.inner.lock().unwrap();
+        Self::reload(&mut inner, &self.config.settings);
+        inner.timer_missing = Self::timer_missing_now(&self.config, &inner.loaded.file);
     }
     /// The holds in their effective order with their effective ticks, and
     /// the settings file's error, if any.
@@ -2060,6 +2212,7 @@ impl Holds {
                     Ok(l) => l,
                     Err(e) => return Applied::failed(format!("{e:#}")),
                 };
+                self.note_timer();
                 if self.watchdog_mode() == WatchdogMode::Helper
                     && let Err(e) = self.ensure_watchdog_noting()
                 {
@@ -2117,6 +2270,7 @@ impl Holds {
                         Err(e) => return Applied::failed(format!("{e:#}")),
                     };
                 let _ = lease.set_token(if was_on { "on" } else { "off" });
+                self.note_timer();
                 if self.watchdog_mode() == WatchdogMode::Helper
                     && let Err(e) = self.ensure_watchdog_noting()
                 {
@@ -2359,6 +2513,7 @@ impl Holds {
         if self.watchdog_mode() == WatchdogMode::Helper && !self.config.watchdog.is_empty() {
             let _ = self.ensure_watchdog_noting();
         }
+        self.note_timer();
     }
     /// Takes the due retries (`force`: those of `name`, now, as Retry asks).
     fn take_retries(&self, force: bool, name: Option<&str>) -> Vec<Work> {
@@ -3402,6 +3557,13 @@ impl Holds {
                 v
             })
             .collect();
+        // Lane linux: a hold this host's watchdog would release (a host
+        // command or an outlet), ticked or applied.
+        let needs_release = |h: &HoldEntry| {
+            h.route == RouteKind::Outlet || (h.route == RouteKind::Command && h.on == Side::Host)
+        };
+        let timer_needed = list.iter().any(|(h, on)| *on && needs_release(h))
+            || inner.active.iter().any(|a| needs_release(&a.entry));
         let active: Vec<Value> = inner
             .active
             .iter()
@@ -3433,7 +3595,13 @@ impl Holds {
             "watchdog": inner.loaded.file.watchdog.unwrap_or_else(WatchdogMode::platform_default),
             // Lane c8b: the helper runs inside this host's job; release
             // after a crash is not guaranteed (a standing notice).
-            "watchdog_warning": inner.watchdog_in_job.then_some(WATCHDOG_IN_JOB),
+            // Lane linux: the same notice when the watchdog is the timer and
+            // no pass of it was seen, while a hold of this host needs it.
+            "watchdog_warning": if inner.watchdog_in_job {
+                Some(WATCHDOG_IN_JOB)
+            } else {
+                (inner.timer_missing && timer_needed).then_some(WATCHDOG_TIMER_ABSENT)
+            },
             "active": active,
             "alerts": inner.alerts,
             "reminders": inner.reminders,
