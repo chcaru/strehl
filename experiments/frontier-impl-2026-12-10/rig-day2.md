@@ -234,3 +234,10 @@ four-shot, no ladder, 80 RAWs each. **No desktop was connected, so both ran with
 
 The two are back to back, 12 s apart. The set point was not raised: the owner's thermostat script has no target
 command, and releasing the heater with the room under its 21 C target made the furnace run, as the log shows.
+
+### a. Series 2: the set-up changed to start on a settled stand
+
+The chain first planned a 12 min wait after the pair's furnace run (stopped 12:43:46). By series 1 the stand is
+then still 2 to 3 % down, so series 2's "still" frames would not have been still. I stopped my chain at 12:44
+(only its wait was running) and started another: wait to 13:03, then 5 min of still frames, about 24 min after
+that stop, then release for 5 min, then 30 min after.
