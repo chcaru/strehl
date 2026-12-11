@@ -113,3 +113,35 @@ fn names_sort_as_numbers() {
     v.sort_by_key(|a| natural_key(a));
     assert_eq!(v, ["b-1.ARW", "b-2.ARW", "b-10.ARW", "DSC00003.ARW"]);
 }
+
+/// Review follow-up: frames whose headers state different exposures are
+/// reported as such, never judged as a lamp. Control first: one exposure
+/// (and frames whose header says nothing) gives no objection.
+#[test]
+fn mixed_exposures_are_said_not_judged() {
+    let e = |shutter_s: f32, iso: u32, f_number: f32| {
+        Some(Exposure {
+            shutter_s: Some(shutter_s),
+            iso: Some(iso),
+            f_number: Some(f_number),
+        })
+    };
+    let one = e(0.125, 100, 8.0);
+    assert_eq!(mixed_exposures(&[one, one, None, one]), None);
+    // A field one header leaves out is not a difference.
+    let no_iso = Some(Exposure {
+        iso: None,
+        ..one.unwrap()
+    });
+    assert_eq!(mixed_exposures(&[one, no_iso]), None);
+    let ladder = [one, one, e(0.25, 100, 8.0), one];
+    let why = mixed_exposures(&ladder).unwrap();
+    assert!(why.starts_with("The frames are not one exposure"), "{why}");
+    assert!(why.contains("3 at 1/8 s ISO 100 f/8.0"), "{why}");
+    assert!(why.contains("1 at 1/4 s ISO 100 f/8.0"), "{why}");
+    assert!(mixed_exposures(&[one, e(0.125, 200, 8.0)]).is_some(), "ISO");
+    assert!(
+        mixed_exposures(&[one, e(0.125, 100, 11.0)]).is_some(),
+        "aperture"
+    );
+}

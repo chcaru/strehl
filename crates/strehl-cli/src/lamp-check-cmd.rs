@@ -13,8 +13,9 @@
 //! The frames come from a capture's journal (`events.jsonl`: member 1 of
 //! each group, in recording order, at the exposure most of them share), or,
 //! for frames taken by hand into a folder with no journal, from every RAW
-//! file in it in name order (the files must be identical exposures; the
-//! folder cannot say so). Read-only over the folder.
+//! file in it in name order. Frames whose headers state different shutters,
+//! ISOs or apertures are reported as such and the lamp is not judged.
+//! Read-only over the folder.
 
 use anyhow::{Context, Result, bail, ensure};
 use rayon::prelude::*;
@@ -183,6 +184,79 @@ pub fn frame_level(f: &strehl_raw::Frame) -> f64 {
     sum as f64 / f.active.pixels().max(1) as f64 - black
 }
 
+/// A frame's exposure as its EXIF header writes it (shutter seconds, ISO,
+/// f-number); `None` where it does not say.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Exposure {
+    pub shutter_s: Option<f32>,
+    pub iso: Option<u32>,
+    pub f_number: Option<f32>,
+}
+
+impl Exposure {
+    /// The header's exposure of `path` (any TIFF-based RAW, also inside an
+    /// archive); `None` when it cannot be read or says nothing.
+    pub fn of(path: &Path) -> Option<Self> {
+        let id = strehl_raw::identity::identity(path);
+        let e = Self {
+            shutter_s: id.exposure_time_s,
+            iso: id.iso,
+            f_number: id.f_number,
+        };
+        (e.shutter_s.is_some() || e.iso.is_some() || e.f_number.is_some()).then_some(e)
+    }
+    /// The two differ in a field both state.
+    fn differs(&self, o: &Self) -> bool {
+        let close = |a: Option<f32>, b: Option<f32>| match (a, b) {
+            (Some(x), Some(y)) => (x - y).abs() <= 1e-4 * x.abs().max(y.abs()),
+            _ => true,
+        };
+        !close(self.shutter_s, o.shutter_s)
+            || !close(self.f_number, o.f_number)
+            || matches!((self.iso, o.iso), (Some(a), Some(b)) if a != b)
+    }
+    fn label(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(t) = self.shutter_s {
+            parts.push(if t < 1.0 {
+                format!("1/{:.0} s", 1.0 / t)
+            } else {
+                format!("{t} s")
+            });
+        }
+        if let Some(iso) = self.iso {
+            parts.push(format!("ISO {iso}"));
+        }
+        if let Some(f) = self.f_number {
+            parts.push(format!("f/{f:.1}"));
+        }
+        parts.join(" ")
+    }
+}
+
+/// When the frames' headers say they are not one exposure, the sentence
+/// that says so (the check then judges nothing); `None` when every frame
+/// that states its exposure states the same one.
+pub fn mixed_exposures(exposures: &[Option<Exposure>]) -> Option<String> {
+    let mut groups: Vec<(Exposure, usize)> = Vec::new();
+    for e in exposures.iter().flatten() {
+        match groups.iter_mut().find(|g| !g.0.differs(e)) {
+            Some(g) => g.1 += 1,
+            None => groups.push((*e, 1)),
+        }
+    }
+    (groups.len() > 1).then(|| {
+        let list: Vec<String> = groups
+            .iter()
+            .map(|(e, n)| format!("{n} at {}", e.label()))
+            .collect();
+        format!(
+            "The frames are not one exposure ({}): the lamp check compares identical frames. Take them at one shutter, ISO and aperture",
+            list.join(", ")
+        )
+    })
+}
+
 /// A name's sort key: runs of digits compare as numbers ("b-2" before
 /// "b-10").
 fn natural_key(name: &str) -> Vec<(String, u64)> {
@@ -275,6 +349,13 @@ pub fn measure_folder(dir: &Path, limit: Option<usize>, decodes: usize) -> Resul
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(decodes.max(1))
         .build()?;
+    // Frames that are not one exposure say nothing about the lamp: their
+    // headers are read first, and a mix is reported instead of a judgement.
+    let exposures: Vec<Option<Exposure>> =
+        pool.install(|| frames.par_iter().map(|(_, p)| Exposure::of(p)).collect());
+    if let Some(why) = mixed_exposures(&exposures) {
+        bail!("{why} ({})", dir.display());
+    }
     let levels: Vec<f64> = pool.install(|| {
         frames
             .par_iter()
