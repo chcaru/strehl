@@ -752,3 +752,45 @@ What still does not fit:
   simulation), a dead hold owner (killed processes).
 - **Not run at all:** C6's headers and history file with the real camera and Pi; Measure this hold on the rig;
   the stillness probe's frames from the real camera; any desktop smoothness timing (the `accept` lane's).
+
+## Round 3, after acceptance: the member offsets settled with truth in hand
+
+The root asked which estimator is right on stillD's own frames. Planted groups built as the second review of p4a
+built them (`review2`'s `scene` and resampler in `pixel-shift-offsets.rs`): stillD's real member 1 (frames 1, 41
+and 81 of `stack-1796906514061-8919`), demosaiced, softened by 0.7 photosite, its real content, level and
+lateral colour kept, resampled through the CFA at known positions with the noise model's noise, and a grey
+control with the colour removed. Three position sets: stillD's own (the median of its 30 groups: members at
+(0.011, -0.959), (1.092, -0.840), (1.162, 0.215)) and the review's two. 54 member placements. Ignored test
+`review2::integ_stilld_plant` (needs the RAWs; the command is in its comment), release, exit 0. Lines in
+`integration/round-3/plant-lines.txt`, summary in `plant-summary.txt` (MEASURED):
+
+| Plant | Member, axis | Engine (`pixel_shift_windows::measure`): mean error, largest, within 2 sigma | Calibration before (`group_placement_in`): mean error, largest, within 2 stated |
+| --- | --- | --- | --- |
+| colour | 2 x / y | +0.0003, 0.0012, 9 of 9 / -0.0004, 0.0023, 6 of 9 | -0.0033, 0.0043, 2 of 9 / +0.0050, 0.0114, 3 of 9 |
+| colour | 3 x / y | +0.0005, 0.0009, 9 of 9 / -0.0001, 0.0006, 9 of 9 | **-0.0112, 0.0152, 0 of 9** / -0.0048, 0.0120, 5 of 9 |
+| colour | 4 x / y | -0.0002, 0.0010, 9 of 9 / -0.0000, 0.0005, 9 of 9 | **-0.0071, 0.0091, 0 of 9** / -0.0021, 0.0045, 6 of 9 |
+| grey | 2 x / y | +0.0001, 0.0004, 9 of 9 / -0.0004, 0.0015, 9 of 9 | -0.0000, 0.0009, 9 of 9 / +0.0011, 0.0053, 6 of 9 |
+| grey | 3 x / y | -0.0006, 0.0008, 9 of 9 / -0.0002, 0.0021, 6 of 9 | -0.0011, 0.0049, 3 of 9 / -0.0029, 0.0075, 3 of 9 |
+| grey | 4 x / y | -0.0001, 0.0014, 7 of 9 / -0.0002, 0.0014, 9 of 9 | +0.0017, 0.0040, 5 of 9 / +0.0011, 0.0042, 0 of 9 |
+
+- **The engine returns the truth within its stated error**: largest error 0.0023 photosite on every plant, 101 of
+  108 axis values within two sigmas, all within three (VERIFIED, asserted).
+- **The calibration's fit is biased by lateral colour on the members displaced by an odd number of photosites
+  in x**: with the frame's colour, members 3 and 4 read low across by 0.007 to 0.015 (0.009 at stillD's own
+  positions), outside twice its stated error on 18 of 18; with the colour removed that bias goes (members 3, 4 x
+  within 0.005). The direction is the real disagreement's (the calibration read lower than the engine on stillD,
+  by 0.02). The size is about half of it: the plant's colour detail is softer than the real frame's (bilinear
+  demosaic and a 0.7 photosite blur), the same shortfall the p4a review reported for its plants (up to 0.015 of
+  the 0.01 to 0.055 seen on real groups).
+- **The calibration's stated errors were statistical only** (the spread over its windows over the square root of
+  their count, 0.001 to 0.004): they did not cover this bias, which is several times larger.
+
+So the patch is committed: `stillness::group_placement` calls the engine's `pixel_shift_windows::measure` for a
+four-shot group (the plan's settings; level floor from the camera profile's noise model, else 40 DN); a
+member's position is reported whether or not the engine accepts it for the exact assembly (`MemberPlacement`
+gains `sigma`, `accepted`, `reason`); the old fit stays for other member counts and as the test's control
+(`group_placement_in`). The plant is the test (`integ_stilld_plant`, ignored: it needs the RAWs): the engine
+within three sigmas (or 0.003), the calibration's placement equal to the engine's, and the control that the
+old fit reads member 3 low with colour and not without. On stillD itself (above, part 1): member offsets move
+by up to 0.03 photosite; the readings built on them barely (past a quarter 60 % -> 57 %, past half 7 % -> 7 %).
+`strehl stillness` tests: 38 passed; clippy and fmt of the CLI unchanged from the base line.
