@@ -1189,6 +1189,24 @@ fn run(
                     let _ = reply.send(properties.map_err(|e| format!("{e:#}")));
                     continue;
                 }
+                // Camera-safe (review finding 1): a request that switches the
+                // camera on or connects it pauses the cut a dead run is owed,
+                // and drops it once the camera is taken back.
+                let claims = matches!(
+                    envelope.action,
+                    Action::Connect
+                        | Action::Recover { .. }
+                        | Action::Scheduled { .. }
+                        | Action::Followup { .. }
+                        | Action::Power {
+                            device: Outlet::Camera,
+                            on: true
+                        }
+                );
+                let claim = claims.then(|| s.lock().unwrap().holds.clone()).flatten();
+                if let Some(h) = &claim {
+                    h.camera_claim();
+                }
                 let scheduled_reply = if let Action::Scheduled { reply, .. } = &envelope.action {
                     Some(reply.clone())
                 } else {
@@ -1212,6 +1230,11 @@ fn run(
                                 holds.guard_power(enabled).context(
                                     "Managed power needs its record that switches the plugs off if this host stops",
                                 )?;
+                                // Review finding 1: switched on by a request, it
+                                // replaces a dead run's unpaid cut.
+                                if enabled {
+                                    holds.drop_power_debt();
+                                }
                             }
                             update(&s, |v| v.manage_power = enabled);
                         }
@@ -1719,6 +1742,9 @@ fn run(
                         v.message = format!("{error:#}");
                     });
                     camera_safe(power.as_deref(), &mut camera, &s, failed, error);
+                }
+                if let Some(h) = claim {
+                    h.camera_claim_end(s.lock().unwrap().connected);
                 }
                 update(&s, |v| {
                     v.command_pending = false;

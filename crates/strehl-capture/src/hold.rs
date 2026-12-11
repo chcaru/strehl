@@ -1914,6 +1914,75 @@ pub struct Holds {
     /// Chosen at each start: a desktop that sees it change knows the host
     /// restarted and releases what it held for the old one (R2).
     boot: String,
+    /// Camera-safe, review finding 1: a dead run's managed-power record this
+    /// start could not undo, adopted ([`PowerDebt`]).
+    debt: Mutex<PowerDebt>,
+}
+
+/// Camera-safe (review of camera-safe, finding 1; the root's ruling): a
+/// managed-power record a dead run left and this start's sweep could not
+/// undo (the plug did not answer). This process adopts it, holding its lock,
+/// so a watchdog leaves it alone while this process lives; and if this
+/// process dies too, the record is a dead owner's again and is undone. While
+/// nobody has taken the camera back this process retries the cut it owes;
+/// the debt is dropped when a connect request switches the camera on or
+/// connects it, or managed power is switched on. No retry runs while such a
+/// request is under way.
+#[derive(Default)]
+struct PowerDebt {
+    lease: Option<Lease>,
+    /// A connect or power-on request is under way.
+    claimed: bool,
+    /// When the next retry is due.
+    next: Option<Instant>,
+}
+
+/// Adopts the managed-power records in `dir` whose owner is gone (left after
+/// the start-up sweep: their plugs did not answer). The first is kept;
+/// any other is removed (they undo the same plugs).
+fn adopt_power_records(dir: &Path) -> Option<Lease> {
+    let mut adopted: Option<Lease> = None;
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .collect();
+    paths.sort();
+    for path in paths {
+        let Some(id) = path.file_stem().and_then(|s| s.to_str()).map(str::to_owned) else {
+            continue;
+        };
+        let Ok(lock) = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(dir.join(format!("{id}.lock")))
+        else {
+            continue;
+        };
+        if lock.try_lock().is_err() {
+            continue;
+        }
+        let Ok(record) = read_record(&path) else {
+            continue;
+        };
+        if !matches!(record.undo, Undo::PowerOff { .. }) {
+            continue;
+        }
+        let lease = Lease {
+            dir: dir.to_owned(),
+            record,
+            lock: Some(lock),
+        };
+        if adopted.is_none() {
+            adopted = Some(lease);
+        } else {
+            lease.remove();
+        }
+    }
+    adopted
 }
 
 /// What [`Holds::begin`] came to.
@@ -1987,6 +2056,8 @@ impl Holds {
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
         let swept = sweep_with(&config.records, switch.as_ref());
+        // Review finding 1: what the sweep could not undo is this run's debt.
+        let debt = adopt_power_records(&config.records);
         let (ui, ui_error) = UiFile::load(&ui_path(&config));
         let mut alerts = Vec::new();
         let mut power_at_start = None;
@@ -2049,6 +2120,11 @@ impl Holds {
             config,
             boot: crate::lan::new_key()
                 .unwrap_or_else(|_| format!("{}-{}", std::process::id(), unix_ms())),
+            debt: Mutex::new(PowerDebt {
+                lease: debt,
+                claimed: false,
+                next: None,
+            }),
         }
     }
     #[cfg(test)]
@@ -2627,6 +2703,11 @@ impl Holds {
         }
         self.desktops_lost();
         self.keep_watchdog();
+        if self.power_debt_due() {
+            self.in_background("capture-power-debt", |h| {
+                h.pay_power_debt();
+            });
+        }
         // Desktop requests nobody answered are dropped by their caller.
     }
     /// A capture's `on: desktop` hold whose desktop stopped calling: that
@@ -3382,6 +3463,87 @@ impl Holds {
     /// run left, in words (`None`: there was none).
     pub fn power_at_start(&self) -> Option<String> {
         self.inner.lock().unwrap().power_at_start.clone()
+    }
+    /// Camera-safe (review finding 1): this run owes a dead run's cut.
+    pub fn power_debt(&self) -> bool {
+        self.debt.lock().unwrap().lease.is_some()
+    }
+    /// Whether a retry of the debt is due (and marks the next one).
+    fn power_debt_due(&self) -> bool {
+        let Ok(mut d) = self.debt.try_lock() else {
+            return false;
+        };
+        if d.lease.is_none() || d.claimed || d.next.is_some_and(|t| Instant::now() < t) {
+            return false;
+        }
+        d.next = Some(Instant::now() + self.config.retry_every);
+        true
+    }
+    /// Retries the cut this run owes, unless a connect request is under way
+    /// (it waits for none: a request that starts meanwhile waits for this).
+    /// `true` when it was paid.
+    pub fn pay_power_debt(&self) -> bool {
+        let mut d = self.debt.lock().unwrap();
+        if d.claimed {
+            return false;
+        }
+        let Some(lease) = d.lease.as_ref() else {
+            return false;
+        };
+        let result = undo_with(&lease.record, self.plugs.as_ref());
+        match result {
+            Ok(()) => {
+                d.lease.take().unwrap().remove();
+                drop(d);
+                let mut inner = self.inner.lock().unwrap();
+                inner.alerts.retain(|a| a.name != POWER_RECORD);
+                eprintln!("{POWER_RECORD}: the dead run's cut was paid");
+                true
+            }
+            Err(why) => {
+                drop(d);
+                if let Some(al) = self
+                    .inner
+                    .lock()
+                    .unwrap()
+                    .alerts
+                    .iter_mut()
+                    .find(|a| a.name == POWER_RECORD)
+                {
+                    al.message = restart_alert(POWER_RECORD, Some(&why));
+                }
+                false
+            }
+        }
+    }
+    /// A connect or power-on request begins: no retry of the debt runs until
+    /// it ends (one in flight is waited for).
+    pub fn camera_claim(&self) {
+        self.debt.lock().unwrap().claimed = true;
+    }
+    /// The request ended; `taken_back`: it switched the camera on or
+    /// connected it, and the debt is dropped.
+    pub fn camera_claim_end(&self, taken_back: bool) {
+        let mut d = self.debt.lock().unwrap();
+        d.claimed = false;
+        if taken_back {
+            Self::drop_debt(&mut d, &self.inner);
+        }
+    }
+    /// Managed power switched on by a request: the debt is dropped.
+    pub fn drop_power_debt(&self) {
+        let mut d = self.debt.lock().unwrap();
+        Self::drop_debt(&mut d, &self.inner);
+    }
+    fn drop_debt(d: &mut PowerDebt, inner: &Mutex<Inner>) {
+        if let Some(lease) = d.lease.take() {
+            lease.remove();
+            inner
+                .lock()
+                .unwrap()
+                .alerts
+                .retain(|a| a.name != POWER_RECORD);
+        }
     }
     /// Adds or changes (`previous`: its name before) a hold made in the UI.
     /// Never a `command`; never a hold of the settings file; not while it
