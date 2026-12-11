@@ -1,0 +1,32 @@
+wrote C:/strehl-scratch/impl/p4b-review/rust-design-flat.json
+bar 2b: 30 groups x 20 tiles x 3 colours: largest |plane_rust - plane_python| 5.305e-03 DN, 5.80e-06 of the mean signal
+exit 0
+bar 3 red   measured over predicted: median 1.0004 (5th-95th pct 0.986-1.019 over pair-tiles); pooled per pair 0.9743-1.0418 over 435 pairs
+bar 3 green measured over predicted: median 1.0067 (5th-95th pct 0.955-1.113 over pair-tiles); pooled per pair 0.9209-1.2744 over 435 pairs
+bar 3 blue  measured over predicted: median 0.9944 (5th-95th pct 0.983-1.008 over pair-tiles); pooled per pair 0.9736-1.0315 over 435 pairs
+exit 0
+planted group 0
+planted group 2
+planted group 5
+planted group 10
+planted group 12
+planted group 16
+planted group 21
+planted group 25
+planted group 27
+planted group 29
+== green
+  a              registered 1.40 / 3.03 / 3.37 / 2.72 / 1.93 | flat noise over nominal 1.000 / 1.000 / 1.000 / 1.000 / 1.000 | noise-free error/signal max 5.9e-02 / 2.4e-01 / 3.1e-01 / 4.2e-01 / 6.2e-01
+  c              registered 0.91 / 0.92 / 0.91 / 0.92 / 0.93 | flat noise over nominal 0.996 / 0.996 / 1.000 / 1.018 / 1.018 | noise-free error/signal max 7.1e-08 / 4.1e-07 / 9.9e-07 / 1.2e-05 / 2.1e-04
+  rust           registered 0.92 / 0.92 / 0.91 / 0.92 / 0.93 | flat noise over nominal 1.021 / 1.041 / 1.062 / 1.085 / 1.106 | noise-free error/signal max 4.5e-07 / 5.7e-07 / 1.5e-06 / 2.7e-06 / 2.5e-05
+  rust-swapped   registered 5.35 / 8.70 / 12.66 / 9.48 / 5.65 | flat noise over nominal 1.022 / 1.041 / 1.060 / 1.085 / 1.106 | noise-free error/signal max 8.1e-03 / 2.6e-02 / 1.0e-01 / 2.8e-01 / 4.8e-01
+  rust-flat      registered 0.93 / 0.93 / 0.91 / 0.92 / 0.92 | flat noise over nominal 1.103 / 1.128 / 1.169 / 1.194 / 1.235 | noise-free error/signal max 1.3e-05 / 8.9e-06 / 1.1e-05 / 6.6e-06 / 1.7e-05
+  g29, member 3 told 0.1 off: noise-free error/signal 1.9e-04 / 1.1e-03 / 1.6e-03 / 2.7e-03 / 5.8e-03 against 3.8e-07 / 5.7e-07 / 1.5e-06 / 2.7e-06 / 2.5e-05 told right
+== red
+  a              registered 0.99 / 1.11 / 1.22 / 1.42 / 1.76 | flat noise over nominal 1.000 / 1.000 / 1.000 / 1.000 / 1.000 | noise-free error/signal max 5.7e-02 / 2.6e-01 / 3.8e-01 / 5.7e-01 / 1.3e+00
+  c              registered 0.91 / 0.91 / 0.91 / 0.91 / 0.92 | flat noise over nominal 1.066 / 1.093 / 1.101 / 1.113 / 1.086 | noise-free error/signal max 4.7e-06 / 1.9e-05 / 4.7e-05 / 4.4e-04 / 4.0e-03
+  rust           registered 0.91 / 0.91 / 0.91 / 0.91 / 0.92 | flat noise over nominal 1.094 / 1.145 / 1.198 / 1.244 / 1.255 | noise-free error/signal max 2.6e-05 / 5.3e-05 / 8.6e-05 / 1.7e-04 / 1.3e-03
+  rust-swapped   registered 1.16 / 1.41 / 1.55 / 1.59 / 1.89 | flat noise over nominal 1.094 / 1.145 / 1.199 / 1.241 / 1.253 | noise-free error/signal max 6.1e-03 / 3.7e-02 / 1.4e-01 / 4.3e-01 / 2.3e+00
+  rust-flat      registered 1.02 / 0.97 / 1.02 / 0.98 / 0.95 | flat noise over nominal 1.107 / 1.162 / 1.246 / 1.345 / 1.416 | noise-free error/signal max 1.7e-03 / 2.4e-03 / 2.3e-03 / 3.6e-03 / 1.0e-02
+  g29, member 3 told 0.1 off: noise-free error/signal 3.4e-05 / 4.6e-04 / 1.2e-03 / 3.8e-03 / 2.3e-02 against 8.8e-06 / 1.6e-05 / 4.1e-05 / 1.2e-04 / 9.3e-04 told right
+exit 0
