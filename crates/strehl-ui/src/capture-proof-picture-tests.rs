@@ -62,7 +62,7 @@ fn each_step_waits_for_the_last_and_the_camera_is_put_back() {
     let step = |proof: &mut ProofPicture, state: &Snapshot, sent: &mut Vec<Command>| {
         proof.poll(state, now, &mut |c| {
             sent.push(c);
-            Ok(())
+            Ok(String::new())
         })
     };
     step(&mut proof, &state, &mut sent);
@@ -159,7 +159,7 @@ fn a_refused_step_still_puts_the_camera_back() {
                 anyhow::bail!("The camera does not offer that aperture")
             }
             last = Some(c);
-            Ok(())
+            Ok(String::new())
         });
         if let Some(c) = last {
             state = apply(&state, &c);
@@ -232,7 +232,7 @@ fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
     let t0 = Instant::now();
     // The proof's capture was sent and is waiting for sequence `q`.
     let step = Step::Capture(37556);
-    let run = OwnRun::sent(&s, step.asked().unwrap(), t0);
+    let run = OwnRun::sent(&s, step.asked().unwrap(), "proof-request".into(), t0);
     assert_eq!(run.sequence(), Some(q));
     let mut proof = ProofPicture::Running {
         steps: VecDeque::from([step]),
@@ -253,7 +253,7 @@ fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
         idle: Duration::ZERO,
         test: false,
     });
-    let mut send = |_c: Command| -> anyhow::Result<()> { Ok(()) };
+    let mut send = |_c: Command| -> anyhow::Result<String> { Ok(String::new()) };
     let mut marked = Vec::new();
     for seconds in [1u64, 121, 122, 123] {
         marked.extend(proof.poll(&capturing, t0 + Duration::from_secs(seconds), &mut send));

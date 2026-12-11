@@ -336,7 +336,7 @@ impl LampCheck {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
     ) -> Option<PathBuf> {
         let mut mark = None;
         let stage = std::mem::take(&mut self.stage);
@@ -425,10 +425,10 @@ impl LampCheck {
                         } else if !s.host.busy && !s.pending && s.host.editable && s.fresh() {
                             let asked = step.asked(s).filter(|_| !in_restore);
                             match send(step.command(s)) {
-                                Ok(()) => {
+                                Ok(request) => {
                                     sent = Some(now);
                                     if let Some(asked) = asked {
-                                        run = Some(OwnRun::sent(s, asked, now));
+                                        run = Some(OwnRun::sent(s, asked, request, now));
                                     }
                                 }
                                 Err(e) if in_restore => {

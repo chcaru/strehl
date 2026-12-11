@@ -281,7 +281,7 @@ impl Sweep {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
         mark: &mut Option<PathBuf>,
     ) -> SweepPoll {
         // The run's folder, as soon as it is written and known to be the
@@ -358,12 +358,12 @@ impl Sweep {
             && (s.host.editable || matches!(step, Step::Power(..)))
         {
             match send(step.command()) {
-                Ok(()) => {
+                Ok(request) => {
                     self.sent = Some(now);
                     if let (true, Step::Sweep(positions)) = (sweep, &step) {
                         let asked =
                             Asked::new(own_run::SURVEY, Some(positions.clone()), Some(self.shots));
-                        self.run = Some(OwnRun::sent(s, asked, now));
+                        self.run = Some(OwnRun::sent(s, asked, request, now));
                     }
                 }
                 Err(e) if in_restore => {
@@ -464,7 +464,7 @@ impl GuideFrames {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
     ) -> Option<PathBuf> {
         let mut mark = None;
         let state = std::mem::take(self);
@@ -546,7 +546,7 @@ impl GuideFrames {
     fn poll_stack(
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
         plan: GuidePlan,
         before: PathBuf,
         mut run: Option<OwnRun>,
@@ -561,11 +561,11 @@ impl GuideFrames {
                     match send(Command::Start {
                         keep_power_on: plan.power_down,
                     }) {
-                        Ok(()) => {
+                        Ok(request) => {
                             // Lane g1: the guide frames go only into the
                             // stack this Start began.
                             let asked = Asked::new(own_run::STACK, None, None);
-                            run = Some(OwnRun::sent(s, asked, now));
+                            run = Some(OwnRun::sent(s, asked, request, now));
                             sent = Some(now);
                         }
                         Err(e) => {

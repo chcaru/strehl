@@ -280,7 +280,7 @@ impl ProofPicture {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
     ) -> Option<PathBuf> {
         let mut mark = None;
         let state = std::mem::take(self);
@@ -373,10 +373,10 @@ impl ProofPicture {
                             }
                         } else if !s.host.busy && !s.pending && s.host.editable && s.fresh() {
                             match send(step.command()) {
-                                Ok(()) => {
+                                Ok(request) => {
                                     sent = Some(now);
                                     if let Some(asked) = step.asked().filter(|_| capture) {
-                                        run = Some(OwnRun::sent(s, asked, now));
+                                        run = Some(OwnRun::sent(s, asked, request, now));
                                     }
                                 }
                                 Err(e) if in_restore => {

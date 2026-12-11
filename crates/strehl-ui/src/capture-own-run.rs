@@ -155,32 +155,52 @@ pub(crate) enum Sight {
 }
 
 /// A run a caller started: what it asked and how it finds the run.
+///
+/// With a host that names its runs (`capabilities.run_request`, lane g1)
+/// the run is the one the state's `capture_requests` lists under the
+/// request's id: its sequence and folder name, or why none was started.
+/// With an older host, the guessed sequence is believed only together with
+/// a manifest that matches what was asked ([`Asked::judge`]); nothing is
+/// read or removed on the guess alone.
 #[derive(Clone, Debug)]
 pub(crate) struct OwnRun {
     pub asked: Asked,
+    /// The request's id, by which a host that names its runs lists it.
+    request: String,
+    /// When it was sent (to tell a request the host refused from one not
+    /// yet answered).
+    sent_at: Instant,
     /// The host's sequence when it was sent, plus one: a guess, used only
-    /// together with the manifest check.
+    /// with an older host and only together with the manifest check.
     predicted: u64,
+    /// The sequence the host named for it.
+    named: Option<u64>,
     /// The run's folder on this PC, once seen and judged the caller's.
     folder: Option<PathBuf>,
 }
 
 impl OwnRun {
-    /// A capture just sent from state `s`.
-    pub fn sent(s: &Snapshot, asked: Asked, _now: Instant) -> Self {
+    /// A capture just sent from state `s` as request `request`.
+    pub fn sent(s: &Snapshot, asked: Asked, request: String, now: Instant) -> Self {
         Self {
             asked,
+            request,
+            sent_at: now,
             predicted: s.host.sequence_id.unwrap_or(0) + 1,
+            named: None,
             folder: None,
         }
     }
 
-    /// A run sent now and taken as `sequence` (for tests).
+    /// A run sent now and taken as `sequence` by an older host (for tests).
     #[cfg(test)]
     pub fn at(sequence: u64, asked: Asked) -> Self {
         Self {
             asked,
+            request: String::new(),
+            sent_at: Instant::now(),
             predicted: sequence,
+            named: None,
             folder: None,
         }
     }
@@ -190,14 +210,85 @@ impl OwnRun {
         self.folder.as_deref()
     }
 
-    /// The sequence the host is taking (or took) it as, when that is known.
+    /// The sequence the host took it as: as the host named it, else the
+    /// guess (which the callers check against the manifest before use).
     pub fn sequence(&self) -> Option<u64> {
-        Some(self.predicted)
+        Some(self.named.unwrap_or(self.predicted))
     }
 
     /// Reads the host's state; a folder found and judged the caller's is
     /// kept ([`Self::folder`]).
     pub fn observe(&mut self, s: &Snapshot) -> Sight {
+        if s.host.capabilities.run_request && !self.request.is_empty() {
+            self.observe_named(s)
+        } else {
+            self.observe_guessed(s)
+        }
+    }
+
+    /// A host that lists capture requests: the run named for this one.
+    fn observe_named(&mut self, s: &Snapshot) -> Sight {
+        let host = &s.host;
+        let Some(r) = host
+            .capture_requests
+            .iter()
+            .rev()
+            .find(|r| r.id == self.request)
+        else {
+            // Answered (no request in flight, a state read since the send)
+            // and not listed: the host refused it.
+            let answered = !s.pending && s.observed.is_some_and(|t| t > self.sent_at);
+            return if answered {
+                Sight::Lost(match &s.command_error {
+                    Some(e) => format!("the camera host did not take the capture ({e})"),
+                    None => "the camera host did not take the capture".into(),
+                })
+            } else {
+                Sight::Waiting
+            };
+        };
+        if let Some(e) = &r.error {
+            return Sight::Lost(format!("the camera host started no run ({e})"));
+        }
+        let Some(q) = r.sequence_id else {
+            return Sight::Waiting;
+        };
+        self.named = Some(q);
+        if self.folder.is_none()
+            && let Some(name) = r.run.as_deref()
+        {
+            let candidates = [
+                s.in_progress.as_ref().map(|r| r.folder.clone()),
+                host.last_receipt_run(),
+            ];
+            for run in candidates.into_iter().flatten() {
+                if run.file_name().and_then(|n| n.to_str()) != Some(name) {
+                    continue;
+                }
+                match self.asked.judge(&run) {
+                    Judgement::Mine => {
+                        self.folder = Some(run);
+                        break;
+                    }
+                    Judgement::NotMine(why) => {
+                        return Sight::Lost(format!(
+                            "its run does not match what was asked ({why}); it was left alone"
+                        ));
+                    }
+                    Judgement::Unknown => {}
+                }
+            }
+        }
+        match r.ended.as_deref() {
+            None => Sight::Running,
+            Some("complete") => Sight::Complete,
+            Some(phase) => Sight::Ended(format!("it ended {phase}")),
+        }
+    }
+
+    /// An older host: the guessed sequence, believed only with a manifest
+    /// that matches.
+    fn observe_guessed(&mut self, s: &Snapshot) -> Sight {
         let host = &s.host;
         let q = self.predicted;
         match host.sequence_id {

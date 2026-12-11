@@ -289,7 +289,12 @@ impl Session {
             // warm-up (`camera_warmth.offered_wait_s`) and the
             // `warm_up_wait` command asks the next stack to take it.
             "warm_up_wait": true,
+            // Lane g1: `capture_requests` names the run each `start` or
+            // `capture_positions` started, by the request's `id`, or why it
+            // started none.
+            "run_request": true,
         });
+        state["capture_requests"] = json!(s.capture_requests);
         // Retakes (h-retake): the setting, the planes asked for during the
         // capture and not yet taken, and the retakes after it while they run.
         state["retakes"] = json!({
@@ -573,7 +578,7 @@ impl Session {
                     .context("Scheduling unavailable")?
                     .lock()
                     .unwrap()
-                    .arm(request.id, start_at, recipe, schedule::now())?;
+                    .arm(request.id.clone(), start_at, recipe, schedule::now())?;
             }
             Command::Power { device, on } => {
                 if device == Outlet::Camera && on {
@@ -907,7 +912,11 @@ impl Session {
             }
         }
         if let Some(action) = action {
-            self.worker.send(s.revision, action)?;
+            // Lane g1: a capture is listed under its request's id, so the
+            // client finds the run it started without guessing.
+            let capture = matches!(action, Action::Capture { .. });
+            self.worker
+                .send_request(s.revision, action, capture.then(|| request.id.clone()))?;
         }
         c.revision += 1;
         Ok(())
@@ -1387,6 +1396,110 @@ mod tests {
         assert_eq!(manifest["capture_kind"], "test");
         assert_eq!(manifest["focus_positions"], json!([60600]));
         assert!(manifest["plan"].get("subject").is_none(), "none given");
+    }
+    /// Lane g1: each capture a client asks for is listed under its request's
+    /// id with the run it started, or why it started none. A capture that
+    /// fails before the host counts it leaves the host ready and the
+    /// sequence to the next run anyone starts; the list tells the two runs
+    /// apart. The fields an older client reads (`sequence_id`, `phase`) are
+    /// as before.
+    #[test]
+    fn each_capture_request_names_its_run_or_why_it_started_none() {
+        let temp = tempfile::tempdir().unwrap();
+        // A file where the runs would go: the journal cannot be created,
+        // one of the failures before the host counts a run.
+        let blocked = temp.path().join("not-a-folder");
+        std::fs::write(&blocked, b"a file").unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(blocked))),
+            true,
+        );
+        session
+            .dispatch(request(&session, "connect-request-g1", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(session.state()["capabilities"]["run_request"], true);
+        let before = session.worker.snapshot().sequence_id;
+        let one = |kind| Command::CapturePositions {
+            positions: vec![60600],
+            keep_power_on: true,
+            kind,
+            shutters: None,
+        };
+        session
+            .dispatch(request(
+                &session,
+                "proof-request-1",
+                one(PositionsKind::Test),
+            ))
+            .unwrap();
+        // Listed from the reply on (the reply carries this state).
+        assert!(
+            session.state()["capture_requests"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["id"] == "proof-request-1")
+        );
+        let failed = until(&session, |s| {
+            !s.command_pending
+                && s.capture_requests
+                    .back()
+                    .is_some_and(|r| r.id == "proof-request-1" && !r.open())
+        });
+        assert_eq!(failed.sequence_id, before, "not counted");
+        assert_eq!(failed.phase, Phase::Ready, "ready again, not a fault");
+        let r = failed.capture_requests.back().unwrap();
+        assert_eq!((r.sequence_id, r.run.as_deref()), (None, None));
+        assert!(
+            r.error.as_deref().unwrap().contains("capture-journal"),
+            "{r:?}"
+        );
+        // The next run anyone starts takes the number.
+        session.controls.lock().unwrap().root = temp.path().join("runs");
+        session
+            .dispatch(request(
+                &session,
+                "other-run-1",
+                one(PositionsKind::Positions),
+            ))
+            .unwrap();
+        let done = until(&session, |s| {
+            s.phase == Phase::Complete && !s.command_pending
+        });
+        assert_eq!(done.sequence_id, before + 1);
+        let state = session.state();
+        let listed = state["capture_requests"].as_array().unwrap();
+        assert_eq!(listed.len(), 2);
+        assert_eq!(listed[0]["id"], "proof-request-1");
+        assert_eq!(listed[0]["sequence_id"], Value::Null, "never the other run");
+        assert!(listed[0]["error"].is_string());
+        assert_eq!(listed[1]["id"], "other-run-1");
+        assert_eq!(listed[1]["sequence_id"], before + 1);
+        let folder = done.journal.unwrap();
+        assert_eq!(
+            listed[1]["run"],
+            folder.file_name().unwrap().to_str().unwrap()
+        );
+        assert_eq!(listed[1]["ended"], "complete");
+        assert_eq!(listed[1]["error"], Value::Null);
+        // A command that is not a capture lists nothing.
+        session
+            .dispatch(request(
+                &session,
+                "jog-request-g1",
+                Command::Jog { delta: 1 },
+            ))
+            .unwrap();
+        until(&session, |s| !s.command_pending);
+        assert_eq!(
+            session.state()["capture_requests"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
     }
     /// Plan X3: highlight groups at every second plane are taken after the
     /// base group at the same plane number and focus, at their own shutter,

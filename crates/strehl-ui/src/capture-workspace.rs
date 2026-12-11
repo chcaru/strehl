@@ -794,7 +794,14 @@ impl CaptureWorkspace {
         if let Some(run) = self.test_shot.poll(&s, now) {
             connection.mark_test_run(run);
         }
-        let mut send = |command| -> anyhow::Result<()> { connection.command(s.request(command)?) };
+        // Lane g1: the request's id comes back, so a caller finds the run
+        // the host started for it.
+        let mut send = |command| -> anyhow::Result<String> {
+            let request = s.request(command)?;
+            let id = request.id.clone();
+            connection.command(request)?;
+            Ok(id)
+        };
         if let Some(run) = self.proof_picture.poll(&s, now, &mut send) {
             connection.mark_test_run(run);
         }
@@ -1060,11 +1067,11 @@ impl CaptureWorkspace {
                         kind,
                         shutters,
                     })
-                    .and_then(|r| self.submit(r))
+                    .and_then(|r| self.submit_capture(r))
                 {
-                    Ok(()) => C::Capturing {
+                    Ok(request) => C::Capturing {
                         restore_four,
-                        run: own_run::OwnRun::sent(&s, asked, now),
+                        run: own_run::OwnRun::sent(&s, asked, request, now),
                         round,
                         spacing,
                         survey,
@@ -2335,11 +2342,14 @@ impl CaptureWorkspace {
                 if self.proof_retry.is_some_and(|t| now < t) {
                     Q::Idle
                 } else {
-                    match s.request(test(None, at)).and_then(|r| self.submit(r)) {
-                        Ok(()) => {
+                    match s
+                        .request(test(None, at))
+                        .and_then(|r| self.submit_capture(r))
+                    {
+                        Ok(request) => {
                             self.proof_retry = None;
                             Q::Base {
-                                run: own_run::OwnRun::sent(s, asked(at), now),
+                                run: own_run::OwnRun::sent(s, asked(at), request, now),
                                 since: now,
                             }
                         }
@@ -2376,10 +2386,10 @@ impl CaptureWorkspace {
                                     let at = self.pass.facts.busiest.unwrap_or(0);
                                     match s
                                         .request(test(Some(vec![h]), at))
-                                        .and_then(|r| self.submit(r))
+                                        .and_then(|r| self.submit_capture(r))
                                     {
-                                        Ok(()) => Q::Highlight {
-                                            run: own_run::OwnRun::sent(s, asked(at), now),
+                                        Ok(request) => Q::Highlight {
+                                            run: own_run::OwnRun::sent(s, asked(at), request, now),
                                             base,
                                             since: now,
                                             base_seconds,
@@ -2850,6 +2860,13 @@ impl CaptureWorkspace {
         // The background thread may publish new status halfway through paint.
         // A screenshot must wait for the state that was actually drawn.
         self.painted_ready
+    }
+    /// [`Self::submit`] for a capture: the request's id, by which the host
+    /// names the run it starts (lane g1).
+    fn submit_capture(&mut self, request: CommandRequest) -> anyhow::Result<String> {
+        let id = request.id.clone();
+        self.submit(request)?;
+        Ok(id)
     }
     pub fn submit(&mut self, request: CommandRequest) -> anyhow::Result<()> {
         self.connection
@@ -3697,12 +3714,12 @@ impl CaptureWorkspace {
             Some(vec![position]),
             Some(s.host.shots()),
         );
-        self.submit(request)?;
+        let request = self.submit_capture(request)?;
         self.test_shot_exposure = s.host.exposure.as_ref().and_then(|e| e.iso.zip(e.shutter));
         self.test_shot_f_number = s.host.exposure.as_ref().and_then(|e| e.f_number);
         let now = Instant::now();
         self.test_shot = test_shot::TestShot::Capturing {
-            run: own_run::OwnRun::sent(&s, asked, now),
+            run: own_run::OwnRun::sent(&s, asked, request, now),
             deadline: now + test_shot::TEST_SHOT_TIMEOUT + Self::warmup(&s),
         };
         Ok(())

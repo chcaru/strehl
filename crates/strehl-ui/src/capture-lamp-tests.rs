@@ -111,7 +111,7 @@ fn the_check_takes_twenty_single_frames_and_puts_the_shots_back() {
     let mut sent = Vec::new();
     lamp.poll(&one, Instant::now(), &mut |c| {
         sent.push(c);
-        Ok(())
+        Ok(String::new())
     });
     assert_eq!(sent.len(), 1);
     assert!(matches!(sent[0], Command::CapturePositions { .. }));

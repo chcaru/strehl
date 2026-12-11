@@ -490,7 +490,7 @@ mod tests {
         let sent = |at: u16| {
             let s = snapshot(json!({"camera_revision":1,"plan_revision":1,"sequence_id":4}));
             let asked = Asked::new(own_run::TEST, Some(vec![at]), Some(1));
-            OwnRun::sent(&s, asked, now)
+            OwnRun::sent(&s, asked, "test-shot-request".into(), now)
         };
         let mut shot = TestShot::Capturing {
             run: sent(37556),

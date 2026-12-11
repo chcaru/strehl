@@ -87,6 +87,7 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             camera_warm_up: true,
             sentinels: true,
             warm_up_wait: true,
+            run_request: true,
         }
     );
     // C1: the program's settings, both options off; no warmth before a
@@ -176,6 +177,20 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
     let (_, host) = until(&session, |h| h.phase == HostPhase::Complete && !h.busy);
     assert_eq!(host.completed, 4);
     assert!(!host.phase.active());
+    // Lane g1: the Start is listed by its id with the run it began.
+    let request = host
+        .capture_requests
+        .iter()
+        .find(|r| r.id == "start-typed")
+        .unwrap();
+    assert_eq!(request.sequence_id, host.sequence_id);
+    assert_eq!(request.ended.as_deref(), Some("complete"));
+    assert_eq!(request.error, None);
+    let run = request.run.as_deref().unwrap();
+    assert!(
+        temp.path().join(run).join("manifest.json").is_file(),
+        "{run}"
+    );
 }
 
 /// An older host lacks the newer fields: it reads as "not supported", never
@@ -205,6 +220,8 @@ fn an_older_hosts_state_reads_with_its_newer_fields_absent() {
     assert!(!host.takes_manual_retakes() && host.retakes_in_hand().is_empty());
     assert!(host.pixel_shift_options.is_empty() && !host.offers_four_shot());
     assert!(host.schedule.is_none() && host.usb_speed_mbps.is_none());
+    // Lane g1: no run names; a caller falls back to the checked guess.
+    assert!(host.capture_requests.is_empty() && !host.capabilities.run_request);
     assert_eq!(host.shots(), 1);
     assert_eq!(
         HostState::parse(&Value::Null).unwrap(),

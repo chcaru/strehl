@@ -435,6 +435,22 @@ pub(crate) struct Capabilities {
     /// `warm_up_wait`, and `camera_warmth.offered_wait_s`: a lower-bound age
     /// offers the warm-up rather than imposing it (review 2026-12-07).
     pub warm_up_wait: bool,
+    /// `capture_requests`: the run each capture request started (lane g1).
+    pub run_request: bool,
+}
+
+/// `capture_requests` (lane g1): a capture a client asked for, by its
+/// request's `id`, and the run it started or why it started none.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub(crate) struct CaptureRequest {
+    pub id: String,
+    pub sequence_id: Option<u64>,
+    /// The run's folder name.
+    pub run: Option<String>,
+    pub error: Option<String>,
+    /// The phase it ended in (`complete`, `stopped`, `fault`, ...).
+    pub ended: Option<String>,
 }
 
 /// `lens_restored` (H10): where the lens woke and where the host put it at
@@ -573,6 +589,10 @@ pub(crate) struct HostState {
     /// is on, and from older hosts.
     #[serde(deserialize_with = "lenient")]
     pub camera_warmth: Option<CameraWarmth>,
+    /// Lane g1: the last capture requests and their runs; empty from older
+    /// hosts.
+    #[serde(deserialize_with = "lenient")]
+    pub capture_requests: Vec<CaptureRequest>,
 }
 
 /// The top-level keys [`HostState`] reads. A test holds this against the
@@ -628,6 +648,7 @@ pub(crate) const KNOWN_KEYS: &[&str] = &[
     "lens_restored",
     "program",
     "camera_warmth",
+    "capture_requests",
 ];
 
 impl HostState {

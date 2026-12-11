@@ -153,7 +153,7 @@ impl Host {
             let mut out = None;
             guide.poll(&self.state, now, &mut |c| {
                 out = Some(c);
-                Ok(())
+                Ok(String::new())
             });
             if let Some(c) = out {
                 self.apply(&c);
@@ -375,7 +375,7 @@ fn a_failed_first_sweep_starts_no_stack() {
                 anyhow::bail!("The camera is busy")
             }
             out = Some(c);
-            Ok(())
+            Ok(String::new())
         });
         if let Some(c) = out {
             h.apply(&c);
