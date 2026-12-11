@@ -1,0 +1,2 @@
+default  red-green coherence (median over tiles) 0.062 / 0.826 / 0.974 / 0.996 | blue-green 0.545 / 0.910 / 0.969 / 0.992
+exact    red-green coherence (median over tiles) 0.026 / 0.735 / 0.969 / 0.996 | blue-green 0.527 / 0.902 / 0.974 / 0.989

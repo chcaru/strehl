@@ -253,3 +253,206 @@ Nothing in the lane's code is in the way of either.
 Lane commits scoped to its files and its records. Scratch `C:\strehl-scratch\impl\p4b\` is gone. No
 lane process found running. My GPU use went through the queue (tickets `...-p4b-review.txt`), holding
 the lock for one render at a time.
+
+## Bar 6 (second review, lane head a5ec97652)
+
+Reviewer's scratch `C:\strehl-scratch\impl\p4b-review2\` (deleted at the end). Kept: `p4b/` (scripts, outputs,
+`restoration-lines.txt`, `renders2.txt`) and `p4b/crops/` (native crops, 384 px, no resampling, one display
+transform per pair, origins in each `*-crops.json`). Binary built from a5ec97652 ("Compiling strehl-core /
+strehl-cli" seen). Seventeen renders through the GPU queue (tickets `...-p4b-review2.txt`), each with its own
+fresh cache, exit 0 each.
+
+### Verdict on bar 6: ACCEPT, with three findings for the root
+
+`exact` does what the record says on the masters, and every master byte the lane cites that I re-rendered
+reproduces (`renders2.txt`: D, B5, B6, the dense chunk 1, restored and not; the product stack off).
+
+The worrying result, D softer after the restoration, is not a defect of the assembly. With the restoration
+off, `exact` carries as much detail that repeats between captures as the default, or more, in green and
+blue, and far less that does not repeat. Its red at 0.15-0.25 cycles/px is lower because the default's
+red there is green's detail carried into red. The restoration then treats the two arms differently, for
+reasons that are the restoration's own (finding B1).
+
+Findings:
+
+- **B1. The restoration decides per arm, and can switch itself off.** It fits the system's cutoff on each
+  render, and its noise gate keys on one frame's modelled noise, not on the master's. Under `exact`:
+  - D's cutoff fits higher (red 0.414 against 0.392, green 0.464 against 0.440). The designed lift is
+    smaller: red x1.29 / 1.78 against x1.40 / 1.89 at 0.1-0.2 / 0.2-0.3 cycles/px; green x1.31 / 1.61 / 2.32
+    against x1.37 / 1.76 / 2.80.
+  - The gate opens less: red's mean weight is 0.032 against 0.046, samples over 0.9 are 0.4 % against
+    2.4 %; green 0.052 against 0.055. The gate compares the increment with one frame's noise, so a master
+    that is quieter than that (exact) is left alone more often.
+  - **B5 under `exact` plans 7 in-focus tiles against the default's 8, and the restoration is NOT
+    APPLIED** ("at least 8 are needed"). A stored fit (B6's, given through the cache) does not change that
+    (bytes `25f17ea1...` again).
+
+  So whether, and how hard, a stack is restored flips with the assembly for reasons unrelated to the
+  picture's real sharpness.
+- **B2. The guard cannot catch motion confined to the subject.** With the witness's local test no longer a
+  fallback, the guard is the only check on motion inside a group. It falls back when more than 2 % of
+  *judged* tiles disagree, and every tile of the frame is judged: 3,750 of 128 px, so 75 tiles. On every
+  real group of the lane's records it read 0 disagreeing tiles (295 groups), 1 (7) or 10 (1). That
+  includes the eleven groups the local test refuses today (0.56 to 0.92 px at p99), all assembled.
+
+  A focus-stack plane's in-focus region is often under 2 % of the frame, and defocused ground cannot show
+  a misplacement. So motion confined to the subject is accepted by construction. ARGUED from the code
+  (`exact_assembly::GuardSummary`, `GUARD_SHARE`) and the records; I did not plant it in the stack. Fix:
+  count the share over tiles whose leave-one-out prediction carries detail above the noise, or fall back
+  on any tile over a higher level inside the subject.
+- **B3. The two slots are documented, not fixed** (as the lane says). Now the windows measurement also runs
+  on every group, on the decoder threads. For the `accept` lane.
+
+### Question 1: the headline numbers, reproduced
+
+| Stack | Measure (`masters2.py`), exact over default, median over tiles | Lane | Mine |
+| --- | --- | --- | --- |
+| D | flat-tile noise R / G / B | 0.85-0.63 / 0.64-0.83 / 0.86-0.60 | R 0.854 / 0.726 / 0.628 / 0.805; G 0.644 / 0.585 / 0.674 / 0.831; B 0.862 / 0.675 / 0.596 / 0.796 |
+| D | detail, restored | R 0.86 / 0.72 / 0.71 / 0.70; G 0.96 / 0.93 / 0.85 / 0.71 | R 0.857 / 0.715 / 0.713 / 0.704; G 0.957 / 0.930 / 0.850 / 0.711; B 0.883 / 0.855 / 0.813 / 0.712 |
+| D | detail, restoration off | R 0.97 / 0.87 / 0.96 / 0.93; G 1.02 / 1.07 / 1.14 / 1.02 | R 0.969 / 0.869 / 0.963 / 0.930; G 1.018 / 1.072 / 1.138 / 1.019; B 0.965 / 0.963 / 1.052 / 0.980 |
+| dense chunk 1 | flat-tile noise | 0.39-0.73 | R 0.454 / 0.459 / 0.403 / 0.650; G 0.463 / 0.512 / 0.557 / 0.724; B 0.487 / 0.423 / 0.383 / 0.641 |
+| dense chunk 1 | detail, restored | R 1.02 / 0.67 / 0.92 / 0.56; G 1.07 / 1.33 / 1.66 / 0.69 | R 1.024 / 0.668 / 0.912 / 0.568; G 1.067 / 1.326 / 1.659 / 0.696; B 0.932 / 0.976 / 1.291 / 0.606 |
+| B6 over B5 (null), restoration off | relative flat noise | default up to 1.24, exact within 9 % | default 1.00-1.24; exact 0.91-1.02 |
+
+Rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px. The measures, each in a sentence:
+
+- **Flat-tile noise.** The ring power of the 60 flattest tiles (ranked on both masters), exact over
+  default. It is read first. It can be fooled by structure left in a "flat" tile, which reads as noise in
+  both arms, and by the restoration's gate, which leaves flat tiles alone, so it says nothing of restored
+  noise on detail.
+- **Detail** (`masters2.py`). A textured tile's ring power less a noise fitted on the flat tiles at its
+  level. It counts any power: aliasing, colour borrowed from green, the restoration's lift, and noise the
+  restoration amplifies on detail (the flat fit does not see that noise, because the gate is shut on flat
+  tiles). It therefore reads in favour of the arm with more artefacts and more restored noise.
+- **Repeating detail** (`repeat.py`, mine). The cross power of two captures of the same plan (B5, B6),
+  each B6 tile registered to B5's per arm. Only what both captures carry counts. Controls (`repeat_ctl.txt`,
+  on B5's master): added noise leaves it at 1.000; a [1 2 1] blur reads 0.85 / 0.43 / 0.18 / 0.03, the
+  blur's squared transfer. It can be fooled by anything the pipeline makes deterministically from the
+  scene, such as a demosaic's colour borrowing or a restoration halo: those repeat. So it is paired with
+  the coherence test below.
+
+### Question 2: red and blue at 0.15-0.25, with the truth in hand
+
+Planted (`redplant.py`; a field with the prior's spectrum, noise-free, at stillD's g10 and g29 positions and
+the nominal places; red either sharing green's detail or with its own). Red at 0.15-0.25 cycles/px:
+
+| Arm | Output power over truth | Transfer (cross with truth) | Error over signal |
+| --- | --- | --- | --- |
+| exact kernel (prior, s2 0.03, R 2.5) | 1.000-1.002 | 1.000-1.001 | under 1e-3 |
+| nominal places, displaced group (g10 / g29) | 0.82 / 0.92 | 0.83 / 0.84 | 0.16 / 0.24 |
+| first-order compensation (the default for passing groups) | 1.12-1.15 | 1.06 | 0.01-0.02 |
+| one shot, colour-difference demosaic (emulated), shared detail | 1.72 | 1.31 | 0.10 |
+| one shot, red with its own detail | 0.89 | 0.67 | 0.55 |
+
+Real data, restoration off:
+- B5/B6 repeating detail, exact over default (`rep-nr.txt`): red 1.02 / **0.80** / 1.01 / 1.39, green
+  1.07 / 1.22 / 1.39 / 1.59, blue 0.96 / 0.97 / 1.17 / 1.45. Not repeating: 0.29 to 0.79 of the default's
+  in every ring and colour.
+- Red-green coherence at 0.15-0.25 (`coherence.py`): default 0.826, exact 0.735 on B6; 0.843 against
+  0.803 on D.
+
+The default's extra red power at 0.15-0.25 repeats, so it is not noise. But it is entirely the part
+coherent with green: scaling by coherence, the default's green-coherent red is about 1.03 of exact's total
+red power against exact's 0.735, and its red independent of green is about 0.22 against exact's 0.27.
+**So the 0.67-0.96 is not a loss from the kernel.** The default fills red from green (one-shot and
+rebuilt planes) and overshoots it (first-order compensation, 1.12-1.15 on the plant). The exact kernel
+returns what the red samples carry, within 0.2 % on the plant. Whether a picture wants green's detail lent
+to red is a demosaic's choice, but it is not red's measurement. MEASURED (plant and real data); the
+one-shot demosaic is an emulation (DERIVED).
+
+### Question 3: softer after the restoration
+
+The mechanism is finding B1, with the numbers from the restoration's own report (`restoration-lines.txt`).
+Both arms restore towards the same target MTF (0.68 / 0.42 at 0.2 / 0.3 cycles/px). But the gate applies
+the lift to about 3 to 5 % of samples, and fewer under `exact`. Where the gate is shut, each arm keeps its
+own planes, and those are sharper under `exact`. Where it opens, the default gets a larger lift on planes
+that carry more borrowed and non-repeating content.
+
+Which arm is right, by detail that repeats? With the restoration on, B5 and B6 are not comparable under
+`exact`: B5 is not restored at all (finding B1). The restored cross power (`rep-restored.txt`, red 0.60 at
+0.15-0.25) therefore compares an unrestored capture with a restored one, and I do not use it. With the
+restoration off, the planes the restoration works from keep as much repeating detail or more under
+`exact`, and much less that does not repeat (question 2). D's restored master, which reads 0.70-0.96, takes
+less lift for the restoration's reasons, not the assembly's.
+
+What a viewer sees (`crops/D-restored-*`, `D-unrestored-1-*`, `B6-unrestored-0-*`; origins in the JSON;
+default left, exact right when viewed as pairs):
+- Restored D. The beads' outlines are the same. The default is crunchier: more single-pixel colour grain,
+  darker rims between beads, and red, green and blue specks. `exact` is cleaner and very slightly softer
+  at the bead edges.
+- Unrestored. The default shows dark single-pixel specks inside the blue beads (`D-unrestored-1`, at about
+  (60-130, 180-250) of the crop) that `exact` does not have.
+- Dark ground (`B6-unrestored-0`, `D-corner-3` at 8x gain). The default carries coloured speckle that
+  `exact` mostly does not.
+- **Both: cleaner, and a little softer after the restoration.** Softer is not visible without the
+  restoration.
+
+### Question 4: the smallest correct change
+
+Not inside P4: it belongs to the restoration items. In order of size:
+
+1. Key the noise gate's threshold on the noise the master actually carries. The restoration already
+   measures it on the half-stacks. Today it uses one frame's modelled noise (`optical-restore.rs`
+   `gate_weights`, `set_noise`). That alone puts a quiet master's lift through where the detail exceeds
+   its own noise.
+2. Fit the cutoff once per gear (the cutoff store exists for that), not per arm. Then the target and lift
+   do not move with the assembly.
+3. Make the "at least 8 in-focus tiles" rule fall back to a stored fit, not to no restoration.
+
+Item 1 is the one that makes `exact` read as sharp after the restoration as before it. None of them
+changes the assembly. P4 has nothing to change for this, beyond not being made a default before them.
+ARGUED from the report lines and the code; not built.
+
+### Question 5: the witness's local test, and few windows
+
+- Dropping the local test under `exact` is right in principle. The test reads motion at the witness's
+  inflated scale, and the positions now come from the windows. But it leaves the guard as the only check,
+  and the guard is diluted (finding B2). Until B2 is fixed, I would keep the local test as a fallback when
+  the guard has fewer than about 20 detailed tiles to judge.
+- The few-windows rule (2-4 windows accepted when their chi-square about the combined position is under
+  the 95th percentile for n-1 degrees of freedom, sigma widened by sqrt(5/n)) is coded as the record
+  describes (`pixel-shift-windows.rs:1241-1290`). The chosen windows never overlap (module doc, step 3),
+  so the agreement test is between independent windows. A false accept I could construct: two windows on
+  one small subject that agree while a member slipped non-rigidly elsewhere. The guard should then catch
+  it, but it is diluted (B2).
+- Off is unchanged: the rule runs only under `STREHL_PIXEL_SHIFT_OFFSETS=windows` or `exact`. The default
+  (witness) master is byte-identical (question 6). Under `windows`, outputs change for groups with 2 to 4
+  windows; that mode is opt-in.
+
+### Question 6: folds
+
+| Render | GPU fold | CPU fold |
+| --- | --- | --- |
+| 2 s product stack, every switch at its default | `8a3fde3a...` | `8a3fde3a...` (the base's bytes) |
+| D, `exact` | `5e850f36...` | `5e850f36...` |
+
+Both arms used a fresh cache each. As before, the exact-on agreement is the folds agreeing on one CPU
+assembly's samples.
+
+### Question 7: artefacts
+
+- No zipper or colour fringe at the subject's edge or along hairs (`B6-unrestored-0` at the edge and hair).
+- Flat areas (`nyquist.py`, the 60 flattest tiles of D). Power at the Nyquist corners over the
+  surrounding ring: default (0.5, 0) 10.6, (0, 0.5) 12.1, (0.5, 0.5) 1.45; exact 9.7, 9.6, 0.59. Both arms
+  carry a strong period-two row and column pattern of about equal size, so it is not the kernel's (P6's
+  filled rows or the sensor's pattern are the candidates; not run down here). `exact` adds nothing at
+  Nyquist and has less on the diagonal. The parities' level spread is the same in both (8.5 of the
+  parity mean's noise, median).
+- Corners (`D-corner-*`). The bright defocused corner is smooth in both. The dark corners are cleaner
+  under `exact` at 8x gain. No field was kept on these stacks (the lane's field is held constant past the
+  windows' box), so nothing is extrapolated there to look at.
+
+### Evidence labels for bar 6
+
+| Claim | Label |
+| --- | --- |
+| Assembled counts (dense 121, D 52, B6 32, B5 31) | VERIFIED for the renders I repeated (same master bytes) |
+| Noise lower under `exact` (dense 0.4-0.7, D 0.58-0.86) | VERIFIED |
+| Red and blue at 0.15-0.25 lower | VERIFIED; it is borrowed green, not a loss (MEASURED on plant and real data) |
+| D softer after the restoration | VERIFIED as a reading; the mechanism is the restoration's per-arm cutoff and gate (B1) |
+| Equal-time null within 9 % under `exact` | VERIFIED (0.91-1.02) |
+| The guard replaces the local test | not shown; diluted by construction (B2, ARGUED) |
+| Off identical, folds equal with `exact` on | VERIFIED |
+
+Not re-run: the equal-time pair proper (B7), the product stack's masters, the one-group renders, the
+few-windows sweep (`review2_controls`).
