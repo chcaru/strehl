@@ -154,3 +154,6 @@ Controls: with the old release rule the test fails (exit 101); with the old labe
 - Every host and agent I started was stopped by its own harness. Nothing from this review's binaries is running at hand-back (checked
   with `tasklist`).
 - The rig lane's desktop and receiver were not touched.
+
+Third reading (8d5305280, read only): agree. Dismiss marks only holds the host has already ended `desktop_lost`, so a capture's live hold (Held, `lost`, no notice yet) is never touched and its returning desktop keeps it; after Dismiss the desktop lets go of a hold the host no longer needs.
+What it cannot cover remains as before: a desktop hung (alive, silent) holds until its own deadline, now listed "dismissed" rather than "unknown"; the test checks the listing, not the desktop's release (ARGUED from `wanted`).
