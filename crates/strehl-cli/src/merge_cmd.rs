@@ -5141,6 +5141,8 @@ enum GpuStarted {
         probe: Option<(strehl_gpu::PendingProbe, Vec<[usize; 5]>)>,
         /// Its gather assembled a four-shot group (`STREHL_DEMOTED_NOISE`).
         assembled: bool,
+        /// That group's colours' noise (P4's exact assembly).
+        noise_scales: Option<[f32; 3]>,
     },
 }
 
@@ -7116,6 +7118,7 @@ impl BandWorker {
         }
         let group = measured.as_ref().map(raw_group);
         let assembled = measured.is_some();
+        let noise_scales = measured.as_ref().and_then(|m| m.noise_scales);
         let tag = fusion
             .as_ref()
             .map(|_| crate::highlight_fusion::next_tag(strehl_gpu::FUSION_TAGS));
@@ -7227,6 +7230,7 @@ impl BandWorker {
             staged,
             probe,
             assembled,
+            noise_scales,
         })
     }
 
@@ -7248,6 +7252,7 @@ impl BandWorker {
             staged,
             probe,
             assembled,
+            noise_scales,
         } = started
         else {
             return Ok(false);
@@ -7277,7 +7282,7 @@ impl BandWorker {
         }
         // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model):
         // this plane's own noise in the one injected model, as the CPU fold.
-        let frame_noise = crate::demoted_noise::frame_model(noise, index, assembled);
+        let frame_noise = crate::demoted_noise::frame_model(noise, index, assembled, noise_scales);
         let noise = frame_noise.as_ref().unwrap_or(noise);
         let (g1, g2) = (noise.plane(CfaPlane::G1), noise.plane(CfaPlane::G2));
         let green = strehl_gpu::GreenNoise {
@@ -7978,7 +7983,8 @@ fn prepare_frame_into(
     let variance_phase = native_pyramid_profile::start(native_pyramid_profile::VARIANCE);
     // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model): this
     // plane's own noise in the one injected model.
-    let frame_noise = crate::demoted_noise::frame_model(noise, index, warp.assembled);
+    let frame_noise =
+        crate::demoted_noise::frame_model(noise, index, warp.assembled, warp.noise_scales);
     let noise = frame_noise.as_ref().unwrap_or(noise);
     luma_variance(luma, noise, var);
     // Plan X4: replaced greens carry the companion's noise times the ratio.
@@ -8613,6 +8619,7 @@ fn load_frame_impl_observed(
             .with_context(|| format!("frame {index}"))?;
         scratch.measured = source.take_measured(index);
         scratch.assembled = scratch.measured.is_some();
+        scratch.noise_scales = scratch.measured.as_ref().and_then(|m| m.noise_scales);
         scratch.fusion = None;
         // After a row-range decode, the rows that hold samples: the gather
         // refuses to read any other.

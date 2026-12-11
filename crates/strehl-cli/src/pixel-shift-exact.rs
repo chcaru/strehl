@@ -410,12 +410,9 @@ pub(crate) struct Plan {
     pub grid: Option<ea::KernelGrid>,
 }
 
-/// Plans by the group's files.
-type Plans = std::sync::Mutex<HashMap<Vec<PathBuf>, std::sync::Arc<Plan>>>;
-fn plans() -> &'static Plans {
-    static P: std::sync::OnceLock<Plans> = std::sync::OnceLock::new();
-    P.get_or_init(Default::default)
-}
+/// Plans by the group's files, for one run ([`StackGroups::exact_plans`]):
+/// built by that run, dropped with it.
+pub(crate) type Plans = std::sync::Mutex<HashMap<Vec<PathBuf>, std::sync::Arc<Plan>>>;
 
 /// Groups assembled at once in the process: each holds four output buffers
 /// beside its four members.
@@ -837,7 +834,7 @@ impl StackGroups {
         let key: Vec<PathBuf> = std::iter::once(frame.path.clone())
             .chain(members.iter().map(|f| f.path.clone()))
             .collect();
-        let known = plans().lock().unwrap().get(&key).cloned();
+        let known = self.exact_plans.lock().unwrap().get(&key).cloned();
         let plan = match known {
             Some(p) => p,
             None => {
@@ -848,7 +845,7 @@ impl StackGroups {
                     windows.as_deref(),
                     noise,
                 ));
-                plans()
+                self.exact_plans
                     .lock()
                     .unwrap()
                     .insert(key, std::sync::Arc::clone(&p));
@@ -877,12 +874,10 @@ impl StackGroups {
         rec.nearest_sites = nearest;
         rec.pinned_sites = pinned;
         let scale = rec.noise_factor[1] as f32;
-        if self.assembly != crate::measured_assembly::Mode::ExactUnscaled {
-            crate::measured_assembly::record_colour_scales(
-                index,
-                rec.noise_factor.map(|v| v as f32),
-            );
-        }
+        // The plane's colours' noise travels with its group to the fold
+        // (not in state that outlives this run).
+        let noise_scales = (self.assembly != crate::measured_assembly::Mode::ExactUnscaled)
+            .then(|| rec.noise_factor.map(|v| v as f32));
         if report {
             eprintln!("{}", line(index, &rec));
         }
@@ -901,6 +896,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
+                noise_scales,
             },
         );
         Ok(())
@@ -932,6 +928,7 @@ impl StackGroups {
                         gains: c.gains,
                         residuals: self.residual.sign().map(|s| (c.residual, s)),
                         keep: false,
+                        noise_scales: None,
                     },
                 );
                 Ok(())
@@ -1147,6 +1144,7 @@ mod tests {
             extra: HashMap::new(),
             measured_members: Default::default(),
             exact_members: Default::default(),
+            exact_plans: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),
@@ -1456,6 +1454,7 @@ mod tests {
             placement: p,
             witness_reason: String::new(),
             used: true,
+            replacement: None,
         };
         let bad = Plan::build(
             &fr[0],
@@ -1495,10 +1494,13 @@ mod tests {
         let e = groups.records()[0].exact.clone().unwrap();
         assert!(e.used, "{:?}", e.fallback);
         assert!(e.filled, "{e:?}");
-        let scales = crate::measured_assembly::recorded_colour_scales(index).expect("recorded");
-        assert_eq!(scales, e.noise_factor.map(|v| v as f32));
         let noise = super::super::tests::synthetic_noise();
-        let model = crate::demoted_noise::frame_model(&noise, index, true).expect("a frame model");
+        // The scales travel with the parked group to the fold.
+        let parked = groups.take(index).and_then(|g| g.noise_scales);
+        assert_eq!(parked, Some(e.noise_factor.map(|v| v as f32)));
+        let scales = parked.expect("scales");
+        let model =
+            crate::demoted_noise::frame_model(&noise, index, true, parked).expect("a frame model");
         for (p, c) in [
             (strehl_core::CfaPlane::R, 0),
             (strehl_core::CfaPlane::G1, 1),
@@ -1521,5 +1523,108 @@ mod tests {
         let p = Plan::build_with(&fr[0], &members, None, None, &noise, &strict);
         let why = p.record.fallback.unwrap();
         assert_eq!(fallback_kind(&why), "members nearly coincident", "{why}");
+    }
+
+    /// The noise model the fold gates frame `index` of a run with, as the
+    /// fold builds it.
+    fn fold_model(
+        groups: &StackGroups,
+        index: usize,
+        noise: &strehl_core::noise::NoiseModel,
+    ) -> Option<strehl_core::noise::NoiseModel> {
+        let parked = groups.take(index);
+        let scales = parked.as_ref().and_then(|g| g.noise_scales);
+        crate::demoted_noise::frame_model(noise, index, true, scales)
+    }
+
+    /// State that outlived a run: two runs in one process (as two renders,
+    /// or the tests of this file), stack A assembling its frame 5 exactly
+    /// with its colours' noise factors, then stack B whose frame 5 is a
+    /// group at its places (today's assembly, the stack's model). B's fold
+    /// must gate its frame 5 at the stack's model, not at A's factors.
+    #[test]
+    fn a_run_does_not_take_another_runs_noise_scales() {
+        let noise = super::super::tests::synthetic_noise();
+        // Stack A: a group near a lost red parity (green's factor 1.25).
+        let pos = [[0.0, 0.0], [0.02, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let (a, _, _) = run_at("leak-a", 5, pos, [1.0; 4], None, None);
+        let e = a.records()[0].exact.clone().unwrap();
+        assert!(e.used && e.noise_factor[1] > 1.2, "{e:?}");
+        assert!(fold_model(&a, 5, &noise).is_some());
+        // Stack B, the same frame index: a group at its places.
+        let near = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let (b, _, _) = run_at("leak-b", 5, near, [1.0; 4], None, None);
+        let e = b.records()[0].exact.clone().unwrap();
+        assert!(!e.used, "{e:?}");
+        let model = fold_model(&b, 5, &noise);
+        assert!(
+            model.is_none(),
+            "stack B's frame 5 gated at stack A's noise: green {:.3} of the model",
+            model.map_or(1.0, |m| m.variance(strehl_core::CfaPlane::G1, 1000.0)
+                / noise.variance(strehl_core::CfaPlane::G1, 1000.0))
+        );
+    }
+
+    /// State that outlived a run, the offsets lane's: a group a run under
+    /// `STREHL_PIXEL_SHIFT_OFFSETS=windows` measured from its windows used
+    /// to replace the witness's measurement in the process's cache, so a
+    /// later run under `witness` judged the group by the windows. The
+    /// replacement now stays beside the windows, read by `windows` runs only.
+    #[test]
+    fn a_witness_run_reads_the_witness_after_a_windows_run() {
+        let fr = frames(
+            [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]],
+            [1.0; 4],
+            None,
+        );
+        let mut first = fr[0].clone();
+        first.path = PathBuf::from("exact-offsets-run-1");
+        let witness = measurement([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], [1.0; 4]);
+        let replaced = measurement([[0.0, 0.0], [1.3, 0.0], [1.0, 1.0], [0.0, 1.0]], [1.0; 4]);
+        let mut groups = stack("offsets-run", &first);
+        let noise = groups.noise.get().unwrap().clone();
+        let others = groups.members[&first.path].clone();
+        let key = MeasurementKey {
+            members: [
+                first.path.clone(),
+                others[0].clone(),
+                others[1].clone(),
+                others[2].clone(),
+            ],
+            noise: format!("{noise:?}"),
+        };
+        measured_groups()
+            .lock()
+            .unwrap()
+            .insert(key.clone(), std::sync::Arc::new(witness));
+        let placement = strehl_core::pixel_shift_windows::Placement {
+            members: std::array::from_fn(|_| strehl_core::pixel_shift_windows::MemberPosition {
+                position: [0.0; 2],
+                spread: [0.0; 2],
+                binned: [0.0; 2],
+                gain: 1.0,
+                accepted: true,
+                reason: None,
+                sigma: [0.001; 2],
+                windows_used: 10,
+            }),
+            windows: Vec::new(),
+            level_dn: 100.0,
+            fits: Vec::new(),
+        };
+        offsets::windowed().lock().unwrap().insert(
+            key.clone(),
+            std::sync::Arc::new(WindowRemeasure {
+                placement,
+                witness_reason: String::new(),
+                used: true,
+                replacement: Some(std::sync::Arc::new(replaced)),
+            }),
+        );
+        groups.offsets = OffsetsMode::Windows;
+        let r = groups.measurement(&key).unwrap().check.residual[1][0];
+        assert!((r - 0.3).abs() < 1e-9, "{r}");
+        groups.offsets = OffsetsMode::Witness;
+        assert_eq!(groups.measurement(&key).unwrap().check.residual[1][0], 0.0);
     }
 }

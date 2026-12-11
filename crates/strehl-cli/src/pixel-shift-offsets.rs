@@ -89,6 +89,12 @@ pub struct WindowRemeasure {
     pub witness_reason: String,
     /// Whether the windowed measurement replaced the witness's.
     pub used: bool,
+    /// The measurement that replaces the witness's when `used`: kept here,
+    /// beside what the windows measured, and read only by a run whose
+    /// `STREHL_PIXEL_SHIFT_OFFSETS` is `windows`
+    /// ([`StackGroups::measurement`]), never in the witness's own cache,
+    /// which a run under `witness` reads.
+    pub replacement: Option<std::sync::Arc<GroupMeasurement>>,
 }
 
 type Windowed = std::sync::Mutex<HashMap<MeasurementKey, std::sync::Arc<WindowRemeasure>>>;
@@ -125,6 +131,7 @@ pub fn measure_windows(
                 placement,
                 witness_reason,
                 used: false,
+                replacement: None,
             },
         );
     }
@@ -155,12 +162,14 @@ pub fn measure_windows(
         )
     });
     let (measured, _) = finish_measurement(frames, c, w);
+    let measured = std::sync::Arc::new(measured);
     (
-        Some(measured),
+        Some(measured.as_ref().clone()),
         WindowRemeasure {
             placement,
             witness_reason,
             used: true,
+            replacement: Some(measured),
         },
     )
 }

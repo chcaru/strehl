@@ -989,6 +989,7 @@ fn decode_group(
         gains: c.gains,
         residuals: residual.sign().map(|s| (c.residual, s)),
         keep: true,
+        noise_scales: None,
     };
     // A demoted group is used as its member 1 alone, as the stack folds a
     // demoted base group; or, as the stack does with a refused base group
@@ -1013,6 +1014,7 @@ fn decode_group(
                             gains,
                             residuals,
                             keep: true,
+                            noise_scales: None,
                         }),
                         None,
                         None,
@@ -1649,6 +1651,7 @@ fn rebuild_companion(
                     gains: [1.0; 4],
                     residuals: None,
                     keep: true,
+                    noise_scales: None,
                 },
                 weight,
             ))
@@ -5667,6 +5670,7 @@ mod tests {
                 gains: [1.0, 1.01, 0.99, 1.02],
                 residuals: None,
                 keep: true,
+                noise_scales: None,
             };
             for g in [Some(&group), None] {
                 let a = Assembled::new(&f, g);
@@ -6043,6 +6047,7 @@ mod tests {
             gains: m.check.gains,
             residuals: None,
             keep: true,
+            noise_scales: None,
         };
         let mut loaded = None;
         clock("companion decode (journaled check)", &mut || {
@@ -6231,6 +6236,7 @@ mod tests {
             gains: m.check.gains,
             residuals: None,
             keep: true,
+            noise_scales: None,
         };
         // The loader's steps.
         let journal = r.journal.as_deref();
@@ -6380,6 +6386,7 @@ mod tests {
                     gains: m.check.gains,
                     residuals: None,
                     keep: true,
+                    noise_scales: None,
                 };
                 let b = Bright::new(&b1, Some(&g));
                 for ty in 0..th as isize {

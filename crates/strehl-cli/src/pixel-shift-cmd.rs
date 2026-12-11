@@ -1431,6 +1431,10 @@ pub struct StackGroups {
     /// members and measurement between [`Self::prepare_with`] and
     /// [`Self::assemble_measured`] ([`exact`]). Empty in every other mode.
     exact_members: std::sync::Mutex<HashMap<usize, exact::Kept>>,
+    /// P4: the exact assembly's decision and kernels for each group of this
+    /// run, made once (a pure function of the group's files, its gate
+    /// verdict and the model) and dropped with the run.
+    exact_plans: exact::Plans,
     /// P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS`): where a group's offsets
     /// come from when the witness cannot place its members.
     offsets: OffsetsMode,
@@ -2154,6 +2158,7 @@ impl StackGroups {
             extra,
             measured_members: Default::default(),
             exact_members: Default::default(),
+            exact_plans: Default::default(),
             offsets,
             records: Default::default(),
             info,
@@ -2525,6 +2530,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(())
@@ -2556,7 +2562,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        let m = self.measurement(&key);
         m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
     }
 
@@ -2591,7 +2597,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let Some(m) = measured_groups().lock().unwrap().get(&key).cloned() else {
+        let Some(m) = self.measurement(&key) else {
             return Ok(None);
         };
         let reason = self.gate(index, &m, false);
@@ -2677,6 +2683,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(Some((first, valid)))
@@ -2743,7 +2750,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let mut known = measured_groups().lock().unwrap().get(&key).cloned();
+        let mut known = self.measurement(&key);
         // Then the journal: measured by an earlier render or `strehl follow`.
         let journal_key = self
             .journal
@@ -2948,6 +2955,7 @@ impl StackGroups {
                         gains: c.gains,
                         residuals: self.residual.sign().map(|s| (c.residual, s)),
                         keep: false,
+                        noise_scales: None,
                     },
                 );
             }
@@ -3005,7 +3013,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        let m = self.measurement(&key);
         m.is_some_and(|m| self.gate(index, &m, false).is_some())
     }
 
@@ -3051,11 +3059,8 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups()
-            .lock()
-            .unwrap()
-            .get(&key)
-            .cloned()
+        let m = self
+            .measurement(&key)
             .with_context(|| format!("frame {index}: group not measured in this process"))?;
         if let Some(reason) = self.gate(index, &m, false) {
             self.demoted.lock().unwrap().push((index, reason));
@@ -3091,6 +3096,7 @@ impl StackGroups {
                 gains: c.gains,
                 residuals: self.residual.sign().map(|s| (c.residual, s)),
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(valid)
@@ -3118,16 +3124,32 @@ impl StackGroups {
             "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}=windows): {}",
             offsets::windows_note(&w)
         );
+        let replacement = w.replacement.clone();
         offsets::windowed()
             .lock()
             .unwrap()
             .insert(key.clone(), std::sync::Arc::new(w));
-        let m = std::sync::Arc::new(m?);
-        measured_groups()
-            .lock()
-            .unwrap()
-            .insert(key.clone(), std::sync::Arc::clone(&m));
-        Some(m)
+        // Not into the witness's cache: a run under `witness` in this
+        // process must still read the witness's measurement.
+        let _ = m?;
+        replacement
+    }
+
+    /// The measurement this run judges group `key` by: under
+    /// `STREHL_PIXEL_SHIFT_OFFSETS=windows`, the one its windows replaced
+    /// the witness's with, where they did; otherwise the witness's, as the
+    /// process measured it.
+    fn measurement(&self, key: &MeasurementKey) -> Option<std::sync::Arc<GroupMeasurement>> {
+        if self.offsets == OffsetsMode::Windows
+            && let Some(r) = offsets::windowed()
+                .lock()
+                .unwrap()
+                .get(key)
+                .and_then(|w| w.replacement.clone())
+        {
+            return Some(r);
+        }
+        measured_groups().lock().unwrap().get(key).cloned()
     }
 
     /// P4 step 1: frame `index`'s measurement and the gate's verdict on it.
@@ -4289,6 +4311,7 @@ pub(crate) mod tests {
             extra: HashMap::new(),
             measured_members: Default::default(),
             exact_members: Default::default(),
+            exact_plans: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),
