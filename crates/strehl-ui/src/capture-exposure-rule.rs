@@ -918,7 +918,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                     String::new()
                 } else {
                     format!(
-                        "; the probe's loss, {:.3} of B2, is within {PROBE_SIGMAS:.0} of its sigmas ({:.3}): no loss assumed",
+                        "; its loss {:.3} is within {PROBE_SIGMAS:.0} errors ({:.3}): none assumed",
                         1.0 - kept,
                         PROBE_SIGMAS * err
                     )

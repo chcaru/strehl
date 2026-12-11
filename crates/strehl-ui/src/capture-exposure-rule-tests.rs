@@ -342,7 +342,9 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     let noisy = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.25)), 4, 100).unwrap();
     assert_eq!(noisy.chosen.shutter, code(4, 1));
     assert!(
-        noisy.stillness.contains("within 2 of its sigmas (0.500)"),
+        noisy
+            .stillness
+            .contains("loss 0.400 is within 2 errors (0.500)"),
         "{}",
         noisy.stillness
     );
@@ -403,7 +405,7 @@ fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
     let c = decide_on(&stand, &s, &p, Some(&v), 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
     assert!(
-        c.stillness.contains("within 2 of its sigmas (0.089)"),
+        c.stillness.contains("within 2 errors (0.089)"),
         "{}",
         c.stillness
     );
