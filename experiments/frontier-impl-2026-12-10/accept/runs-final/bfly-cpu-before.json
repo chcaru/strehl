@@ -1,0 +1,73 @@
+{
+ "arm": "bfly-cpu-before",
+ "cli": "C:/strehl-scratch/impl/accept/bin/before/strehl.exe",
+ "capture": "D:/StrehlCaptures/stack-1796648455445-2293",
+ "four_shot": true,
+ "extra": [
+  "STREHL_GPU_FOLD=off"
+ ],
+ "env": {
+  "STREHL_UI_PROGRESS": "1",
+  "STREHL_GPU_FOLD": "off",
+  "STREHL_TEMPORAL_ENERGY": "off",
+  "STREHL_TIFF_COMPRESS": "deflate",
+  "STREHL_DEPTH_MAP": "on",
+  "STREHL_HIGHLIGHT_REPORT": "C:\\strehl-scratch\\impl\\accept\\render\\bfly-cpu-before\\highlight-report.jsonl",
+  "STREHL_ALIGN_TILES": "infocus",
+  "STREHL_HIGHLIGHT_SHIFT": "fallback",
+  "STREHL_TONE_GROUND": "key",
+  "STREHL_GROUND_REGION": "robust",
+  "STREHL_CACHE_DIR": "C:\\strehl-scratch\\impl\\accept\\render\\bfly-cpu-before.cache",
+  "STREHL_PIXEL_SHIFT": "remosaic",
+  "STREHL_PIXEL_SHIFT_ASSEMBLY": "refused",
+  "STREHL_RESTORE_GLINTS": "carry"
+ },
+ "cmd": [
+  "C:/strehl-scratch/impl/accept/bin/before/strehl.exe",
+  "stack",
+  "D:/StrehlCaptures/stack-1796648455445-2293",
+  "--merge",
+  "pyramid",
+  "--srgb",
+  "--out",
+  "C:\\strehl-scratch\\impl\\accept\\render\\bfly-cpu-before\\result.tiff",
+  "--linear-master",
+  "C:\\strehl-scratch\\impl\\accept\\render\\bfly-cpu-before\\master.tiff"
+ ],
+ "wall_s": 212.4,
+ "exit": 0,
+ "io_last_seen": {
+  "read_count": 22478,
+  "write_count": 21178,
+  "read_bytes": 112178616863,
+  "write_bytes": 1028225106,
+  "other_count": 88490,
+  "other_bytes": 1853952
+ },
+ "progress_lines": 4882,
+ "largest_progress_gap_s": 9.1,
+ "largest_gap_ended_by": "STREHL_UI_PROGRESS event=alignment-census span4=0.092 ordinary_span4=0.123 score=0.246 ordinary_score=0.270 chosen=infocus",
+ "tail_after_last_progress_s": 0.8,
+ "outputs": {
+  "evidence.strehl": 15161644,
+  "highlight-report.jsonl": 144725,
+  "listing-after.txt": 42360,
+  "listing-before.txt": 42360,
+  "live.strehl": 129094,
+  "log.txt": 487420,
+  "master.tiff": 722614993,
+  "result.depth.json": 3387,
+  "result.depth.tif": 1882182,
+  "result.tiff": 280955316
+ },
+ "cache": {
+  "edges/stack-1796648455445-2293-0f9469f5383ddaa7.jsonl": 222479,
+  "groups/stack-1796648455445-2293-0f9469f5383ddaa7.fields.jsonl": 23079,
+  "groups/stack-1796648455445-2293-0f9469f5383ddaa7.jsonl": 206479,
+  "highlight-plans/stack-1796648455445-2293-0f9469f5383ddaa7.jsonl": 45775,
+  "optical-cutoffs.json": 516,
+  "stack-1796648455445-2293-7a9599f12d94f52c.warpmap.txt": 13813,
+  "stack-1796648455445-2293-ba3ef572f28fe4b1.warpmap.txt": 13798
+ },
+ "capture_unchanged": true
+}

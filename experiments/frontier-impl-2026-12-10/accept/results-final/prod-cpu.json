@@ -1,0 +1,86 @@
+{
+ "before": "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-before",
+ "after": "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-after",
+ "master": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "float32",
+  "pixels_equal": true,
+  "sha_before": "8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78",
+  "sha_after": "8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78"
+ },
+ "result": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "changed": 1096,
+  "pixels": 60217344,
+  "master_negative_channel": 1701223,
+  "d1_eligible": 12279,
+  "changed_outside_d1_eligible": 0,
+  "changed_without_negative_channel": 0,
+  "largest_channel_change": 63978,
+  "median_channel_change": 21332,
+  "changed_luma_le_0": 921,
+  "changed_luma_gt_0": 175,
+  "changed_positive_max_channel": 1096,
+  "changed_black_before": 921,
+  "changed_black_after": 0,
+  "black_before_total": 9847017,
+  "black_after_total": 9846096,
+  "changed_brighter_after": 925,
+  "changed_darker_after": 171,
+  "kind_luma_le_0": {
+   "count": 921,
+   "max_change": 63978,
+   "median_change": 22985,
+   "p99_change": 44984,
+   "over_4_codes": 911,
+   "over_256_codes": 891,
+   "brighter": 921,
+   "darker": 0,
+   "black_before": 921,
+   "black_after": 0
+  },
+  "kind_luma_gt_0": {
+   "count": 175,
+   "max_change": 83,
+   "median_change": 26,
+   "p99_change": 83,
+   "over_4_codes": 154,
+   "over_256_codes": 0,
+   "brighter": 4,
+   "darker": 171,
+   "black_before": 0,
+   "black_after": 0
+  },
+  "changed_box": [
+   5886,
+   9224,
+   774,
+   6081
+  ],
+  "eligible_unchanged": 11183,
+  "eligible_unchanged_black_both": 9722,
+  "eligible_unchanged_no_positive_channel": 154
+ },
+ "files_common": {
+  "evidence.strehl": "equal",
+  "highlight-report.jsonl": "differs",
+  "live.strehl": "equal",
+  "master.tiff": "equal",
+  "result.depth.json": "equal",
+  "result.depth.tif": "equal",
+  "result.tiff": "differs"
+ },
+ "only_before": {},
+ "only_after": {
+  "result.four-shot-groups.json": 134152
+ }
+}

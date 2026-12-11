@@ -320,6 +320,56 @@ change by exactly 1 (the review's number exactly), and 260 on the butterfly (the
 desktop's export with the key off, mine the engine's photograph with the key on, so the sets differ a little).
 "At most one code" is true in 8 bits and not in 16 bits; both measurements are right.
 
+## The final head (80907831b)
+
+**Merge.** `impl/integration` at 80907831b (code 951ef6072) merged into `impl/accept` (no fast-forward: this branch
+has its own record commits): 653a267d6. `git diff --stat 80907831b -- crates scripts tools Cargo.lock Cargo.toml`:
+empty (VERIFIED).
+
+**The install payload** (staged first, for the rig lane): `C:\strehl-scratch\impl\accept\payload`, made by
+`scripts/package-desktop.ps1 -Destination <payload>` (the install notes' route; pwsh 7, rustc 1.98.0, NASM,
+`CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`), exit 0, "Compiling" strehl-capture, strehl-cli, strehl-ui; the
+script's own `--version` probes passed. **Build identity `desktop-cf60f1419c3aadf9`** (`strehl-cli.exe --version`:
+`strehl 0.1.0-alpha.6 (desktop-cf60f1419c3aadf9)`). Plus `strehl-raw-archive.exe` for the receiver folder (not
+in the package script; built from the same tree). Hashes and notes: `accept/payload-identity.txt` (also beside the
+payload). The "after" binaries of the comparison below are the payload's own `strehl-cli.exe` and `Strehl.exe`.
+
+**Default pixels, before (fa2262834) against the payload.** The same method, stacks and folds as section 2.
+MEASURED, every render exit 0, every capture listing unchanged (12 of 12):
+
+| Stack | Fold | Master | Photograph changed | Outside D1-eligible | Holes (black after) | Floor |
+| --- | --- | --- | --- | --- | --- | --- |
+| product | GPU, CPU | equal, `8a3fde3a...` | 1,096 | 0 | 921 (0) | 175 |
+| butterfly | GPU, CPU | equal, `3b5c42fe...` | 5,704 | 0 | 2,085 (0) | 3,619 |
+| scarab | GPU, CPU | equal, `7b7dcaf4...` | 67,128 | 0 | 67,128 (0) | 0 |
+
+The counts are exactly those of 71a2ada52. GPU fold = CPU fold (masters equal, photographs byte-identical) in both
+builds. Highlight reports equal without timings on all six pairs; the only new file is still
+`result.four-shot-groups.json` (same sizes). **The refused-group rebuild's state moved** from a process-wide map
+keyed by frame index to the run (7d72cc605): the product stack (22 rebuilt) and the butterfly (35 rebuilt) exercise
+that path, and their masters are unchanged on both folds, so on these stacks the old map never leaked between the
+lateral-colour preview pass and the render (the same frames, or the same scales, in both). The log differences are
+the build line, the four-shot lines and record path, `gpu memory`, heartbeats, and one more per-frame "assembled
+from measured positions" / "demoted" line for a few frames (each pass now reports its own refused groups).
+Comparisons: `accept/results-final/`, `accept/runs-final/`.
+
+**The three findings, on the payload's desktop** (VERIFIED):
+
+- **Record name:** a desktop render of the product stack now leaves `result.four-shot-groups.json` beside
+  `result.tiff` (no `.partial.` record; the depth files keep theirs, pre-existing), which is the path the trace
+  reads. The engine still writes `result.partial.four-shot-groups.json` and the desktop renames it.
+- **Checks against the line:** Checks "30 of 52 planes assembled from four shots - 22 rebuilt from where their shots
+  landed (18 from 4 shots, 3 from 3 shots, 1 from 2 shots)"; the line "52 groups: 30 assembled ..., 22 rebuilt
+  ... (18 from 4 shots, 3 from 3 shots, 1 from 2 shots)". They agree. The desktop's master is `8a3fde3a...` again.
+- **Stale reminder:** two demo flights in a row with the same ask hold (final host and desktop): after flight 1
+  `reminders: [Fan]`; during flight 2 `active: [(Fan, held)]`, `reminders: []`; after flight 2 `[Fan]` again.
+  Gone while the hold is applied again.
+- **Owner's folders:** that instance ran with the real `LOCALAPPDATA` (`--capture-settings`, catalog and output in
+  scratch); `%LOCALAPPDATA%\Strehl` (976 entries) and `%LOCALAPPDATA%\StrehlCaptureReceiver` (25) unchanged, no
+  entry added, removed or changed.
+
+No process of mine left running (demo host stopped by PID; instances shut down through the helper).
+
 ## Part B (timed)
 
 Not started: waiting for the root's word that the machine is quiet. The smoothness method to use is U63's

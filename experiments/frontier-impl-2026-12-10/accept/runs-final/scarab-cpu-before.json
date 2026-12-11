@@ -1,0 +1,71 @@
+{
+ "arm": "scarab-cpu-before",
+ "cli": "C:/strehl-scratch/impl/accept/bin/before/strehl.exe",
+ "capture": "D:/StrehlCaptures/stack-1796268703331-23913",
+ "four_shot": true,
+ "extra": [
+  "STREHL_GPU_FOLD=off"
+ ],
+ "env": {
+  "STREHL_UI_PROGRESS": "1",
+  "STREHL_GPU_FOLD": "off",
+  "STREHL_TEMPORAL_ENERGY": "off",
+  "STREHL_TIFF_COMPRESS": "deflate",
+  "STREHL_DEPTH_MAP": "on",
+  "STREHL_HIGHLIGHT_REPORT": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-cpu-before\\highlight-report.jsonl",
+  "STREHL_ALIGN_TILES": "infocus",
+  "STREHL_HIGHLIGHT_SHIFT": "fallback",
+  "STREHL_TONE_GROUND": "key",
+  "STREHL_GROUND_REGION": "robust",
+  "STREHL_CACHE_DIR": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-cpu-before.cache",
+  "STREHL_PIXEL_SHIFT": "remosaic",
+  "STREHL_PIXEL_SHIFT_ASSEMBLY": "refused",
+  "STREHL_RESTORE_GLINTS": "carry"
+ },
+ "cmd": [
+  "C:/strehl-scratch/impl/accept/bin/before/strehl.exe",
+  "stack",
+  "D:/StrehlCaptures/stack-1796268703331-23913",
+  "--merge",
+  "pyramid",
+  "--srgb",
+  "--out",
+  "C:\\strehl-scratch\\impl\\accept\\render\\scarab-cpu-before\\result.tiff",
+  "--linear-master",
+  "C:\\strehl-scratch\\impl\\accept\\render\\scarab-cpu-before\\master.tiff"
+ ],
+ "wall_s": 269.1,
+ "exit": 0,
+ "io_last_seen": {
+  "read_count": 22510,
+  "write_count": 35237,
+  "read_bytes": 98871343488,
+  "write_bytes": 863110452,
+  "other_count": 123392,
+  "other_bytes": 2509666
+ },
+ "progress_lines": 8759,
+ "largest_progress_gap_s": 13.4,
+ "largest_gap_ended_by": "STREHL_UI_PROGRESS event=alignment-census span4=0.285 ordinary_span4=0.453 score=0.523 ordinary_score=0.686 chosen=infocus",
+ "tail_after_last_progress_s": 0.9,
+ "outputs": {
+  "evidence.strehl": 27862132,
+  "highlight-report.jsonl": 188613,
+  "listing-after.txt": 59744,
+  "listing-before.txt": 59744,
+  "live.strehl": 129094,
+  "log.txt": 825935,
+  "master.tiff": 722614993,
+  "result.depth.json": 5878,
+  "result.depth.tif": 1882182,
+  "result.tiff": 97130343
+ },
+ "cache": {
+  "edges/stack-1796268703331-23913-dc58c24f46a9dd12.jsonl": 458641,
+  "groups/stack-1796268703331-23913-dc58c24f46a9dd12.jsonl": 278353,
+  "highlight-plans/stack-1796268703331-23913-dc58c24f46a9dd12.jsonl": 74883,
+  "stack-1796268703331-23913-61270763f2a1c311.warpmap.txt": 24923,
+  "stack-1796268703331-23913-8a5aaeddca36db32.warpmap.txt": 25071
+ },
+ "capture_unchanged": true
+}

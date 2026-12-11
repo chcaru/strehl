@@ -1,0 +1,10 @@
+only before:
+     1  build           : strehl 0.1.0-alpha.6 (fa2262834756)
+only after:
+     6  STREHL_UI_PROGRESS event=heartbeat cpu_s=200.3
+     1  build           : strehl 0.1.0-alpha.6 (desktop-cf60f1419c3aadf9)
+     2  four-shot groups: 23 groups: 23 assembled from four shots (23 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.160 / 0.076 photosite rms down / across over 23 groups
+     1  four-shot record: C:\strehl-scratch\impl\accept\render\scarab-gpu-after\result.four-shot-groups.json
+     2  gpu memory      : 31216 MB free (31216 MB left of this process's budget; 31227 MB free on the 32187 MB card over every process); the fold needs about 2364 MB (+1024 MB margin)
+same kind, count differs:
+   461 ->  460  STREHL_UI_PROGRESS event=align-pair i=0 j=1 completed=1 accepted=1 total=1287 frames=182

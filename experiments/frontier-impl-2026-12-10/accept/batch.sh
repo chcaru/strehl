@@ -5,7 +5,7 @@ HERE=/c/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accep
 S=/c/strehl-scratch/impl/accept
 R=$S/render
 BEFORE=$S/bin/before/strehl.exe
-AFTER=$S/bin/after/strehl.exe
+AFTER=${AFTER:-$S/bin/after/strehl.exe}
 mkdir -p $S/results
 for spec in "$@"; do
   tag=${spec%%=*}; cap=${spec#*=}
