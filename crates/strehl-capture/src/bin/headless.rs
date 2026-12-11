@@ -66,7 +66,7 @@ fn main() -> Result<()> {
         .map(|p| vec![p.light.id.clone(), p.camera.id.clone()])
         .unwrap_or_default();
     let worker = if args.demo {
-        Worker::new(PathBuf::new(), true)
+        demo_worker(&config)?
     } else {
         let bridge = config.bridge;
         let transfer = config.transfer.clone();
@@ -99,7 +99,23 @@ fn main() -> Result<()> {
         Some(config.transfer.lan.clone()),
     ));
     holds.reserve_plugs(reserved_plugs);
+    // Camera-safe: while "manage power" is on, a record has these plugs
+    // switched off if this host dies.
+    if let Some(rig) = &worker.power {
+        holds.manage_power_plugs(
+            rig.plugs()
+                .iter()
+                .map(|p| hold::Plug {
+                    id: p.id.clone(),
+                    ip: p.ip,
+                })
+                .collect(),
+            config.transfer.lan.clone(),
+        );
+    }
     worker.attach_holds(holds);
+    // Camera-safe (the root's addition): "manage power" survives a restart.
+    worker.keep_managed_power(config.transfer.state_directory.join("managed-power.json"));
     // The lens's ends as found, kept across restarts (2026-11-24).
     worker.keep_lens_travel(config.transfer.state_directory.join("lens-travel.json"));
     let mut session = Session::new(
@@ -139,4 +155,26 @@ fn main() -> Result<()> {
     worker.request_stop();
     drop(server);
     Ok(())
+}
+/// The demo host's worker. Debug builds only: with a plug fixture
+/// ([`strehl_capture::power::TEST_PLUG_PROXY_ENV`]), the demo rig's camera,
+/// and simulated plugs when the configuration has a `power` section
+/// (camera-safe checks).
+#[cfg(debug_assertions)]
+fn demo_worker(config: &Config) -> Result<Worker> {
+    use strehl_capture::demo_rig;
+    if demo_rig::enabled() {
+        let (factory, usb) = demo_rig::parts();
+        let rig = config
+            .power
+            .clone()
+            .map(|p| RigPower::with_usb(p, Lan::parse(&config.transfer.lan)?, usb))
+            .transpose()?;
+        return Ok(Worker::with_power(factory, rig));
+    }
+    Ok(Worker::new(PathBuf::new(), true))
+}
+#[cfg(not(debug_assertions))]
+fn demo_worker(_config: &Config) -> Result<Worker> {
+    Ok(Worker::new(PathBuf::new(), true))
 }

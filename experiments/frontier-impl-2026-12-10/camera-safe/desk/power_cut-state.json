@@ -1,0 +1,11 @@
+{
+ "phase": "disconnected",
+ "connected": false,
+ "failure": {
+  "can_reconnect": true,
+  "exposure_uncertain": false,
+  "message": "The camera is not answering, so Strehl switched its power off. Reconnect to switch it on and connect afresh. USB write failed: -7, 0 bytes (simulated: the camera stopped answering)",
+  "not_answering": "power_cut"
+ },
+ "message": "The camera is not answering, so Strehl switched its power off. Reconnect to switch it on and connect afresh. USB write failed: -7, 0 bytes (simulated: the camera stopped answering)"
+}

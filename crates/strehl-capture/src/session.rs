@@ -210,6 +210,12 @@ impl Session {
                     || s.standby_at
                         .is_some_and(|t| t.elapsed() < Duration::from_secs(90))
                         && p["camera"]["on"] != false)
+                    // Camera-safe: a camera that does not answer can always
+                    // be shut down (its plug is cut without standby).
+                    || !s.phase.active()
+                        && !s.command_pending
+                        && crate::worker::silent_state(&s)
+                        && p["camera"]["on"] != false
             );
             p["can_manage"] = json!(editable && s.identity["hello"]["power_off_protocol"] == 1);
             p["manage_stack"] = json!(s.manage_power);
@@ -236,6 +242,11 @@ impl Session {
         } else {
             Value::Null
         };
+        // Camera-safe: the camera stopped answering, and what was done about
+        // its power (`power_cut`, `cut_failed` or `by_hand`).
+        if let (Some(kind), Some(failure)) = (s.not_answering, state["failure"].as_object_mut()) {
+            failure.insert("not_answering".into(), json!(kind));
+        }
         state["schedule"] = json!(schedule);
         // C6: what one RAW of the plan is counted at, and from what
         // (`iso_history`, `any_iso` or `limit`; see `capacity::FrameBound`).
@@ -775,11 +786,15 @@ impl Session {
                 if device == Outlet::Camera && on {
                     ensure!(!s.connected, "Camera is already connected");
                 }
+                // Camera-safe (the root's ruling): a camera that does not
+                // answer is shut down by cutting its plug, uncertain
+                // exposure or not.
+                let silent = device == Outlet::Camera && !on && crate::worker::silent_state(&s);
                 ensure!(
-                    !s.exposure_uncertain,
+                    !s.exposure_uncertain || silent,
                     "Recover the uncertain exposure first"
                 );
-                if device == Outlet::Camera && !on && s.connected {
+                if device == Outlet::Camera && !on && s.connected && !silent {
                     ensure!(
                         s.phase.can_edit() && s.identity["hello"]["power_off_protocol"] == 1,
                         "Reconnect a ready A7CR before shutting it down"

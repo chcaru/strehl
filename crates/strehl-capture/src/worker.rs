@@ -79,6 +79,9 @@ pub struct Snapshot {
     pub manage_power: bool,
     pub power_error: Option<String>,
     pub standby_at: Option<Instant>,
+    /// Camera-safe: the camera stopped answering, and what was done about
+    /// its power; cleared by the next connect.
+    pub not_answering: Option<NotAnswering>,
     /// Hold focus after each group until the PC's check arrives, and take a
     /// group that failed for a fault of its exposures again in place.
     pub error_correction: bool,
@@ -101,6 +104,9 @@ pub struct Snapshot {
     /// the file they are kept in.
     pub lens_travel: LensTravel,
     pub lens_file: Option<PathBuf>,
+    /// Camera-safe (the root's addition): where "manage power" is kept
+    /// across restarts ([`Worker::keep_managed_power`]).
+    pub managed_power_file: Option<PathBuf>,
     /// H29: the lens the kept travel ends and position belong to (the
     /// camera's `LensName`); `None` for files written before it was kept.
     pub travel_lens: Option<String>,
@@ -118,6 +124,168 @@ pub struct Snapshot {
 }
 /// How many [`CaptureRequest`]s the state keeps.
 pub const CAPTURE_REQUESTS_KEPT: usize = 16;
+/// Camera-safe (2026-12-11): the camera stopped answering (a connect failed,
+/// or it gave no status after a fault), and what the host did about its
+/// power. In the state as `failure.not_answering`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NotAnswering {
+    /// Managed power: the host switched the camera's plug off; the next
+    /// connect switches it on.
+    PowerCut,
+    /// Managed power: the host could not switch the plug off.
+    CutFailed,
+    /// No managed plug (none configured, or managed power off): the camera
+    /// must be switched off and on by hand.
+    ByHand,
+    /// The camera's plug read off while the host held a faulted camera (cut
+    /// by hand, say): the host let go of it; the next connect switches it on.
+    PlugOff,
+    /// "Shut down camera" on a camera that did not answer: its plug was cut
+    /// without standby (the root's ruling, 2026-12-11).
+    CutWithoutStandby,
+}
+impl NotAnswering {
+    /// The failure in plain words, before the error itself (words an earlier
+    /// failure already put before it are not repeated).
+    pub fn words(self, error: &str, cut_error: Option<&str>) -> String {
+        let error = Self::bare(error);
+        match self {
+            Self::CutWithoutStandby => format!(
+                "The camera did not answer, so Strehl cut its power without standby. \
+                 Reconnect to switch it on and connect afresh. {error}"
+            ),
+            Self::PlugOff => format!(
+                "The camera's plug reads off, so Strehl let go of the camera. \
+                 Reconnect to switch it on and connect afresh. {error}"
+            ),
+            Self::PowerCut => format!(
+                "The camera is not answering, so Strehl switched its power off. \
+                 Reconnect to switch it on and connect afresh. {error}"
+            ),
+            Self::CutFailed => format!(
+                "The camera is not answering, and Strehl could not switch its power off ({}). \
+                 Switch the camera off and on by hand, then reconnect. {error}",
+                cut_error.unwrap_or("no reason given")
+            ),
+            Self::ByHand => format!(
+                "The camera is not answering. Switch it off and on by hand, then reconnect. {error}"
+            ),
+        }
+    }
+    /// The error without the words [`NotAnswering::words`] put before it.
+    fn bare(text: &str) -> &str {
+        const AFTER: [&str; 3] = [
+            "Reconnect to switch it on and connect afresh. ",
+            "Switch the camera off and on by hand, then reconnect. ",
+            "Switch it off and on by hand, then reconnect. ",
+        ];
+        if !(text.starts_with("The camera is not answering")
+            || text.starts_with("The camera's plug reads off")
+            || text.starts_with("The camera did not answer"))
+        {
+            return text;
+        }
+        AFTER
+            .iter()
+            .find_map(|m| text.split_once(m).map(|(_, rest)| rest))
+            .unwrap_or(text)
+    }
+}
+/// The ruling: the camera is known not to answer (a fault, or words that say
+/// so, or a failure left with no connection).
+pub(crate) fn silent_state(v: &Snapshot) -> bool {
+    v.phase == Phase::Fault || v.not_answering.is_some() || (!v.connected && v.failure.is_some())
+}
+/// "Shut down camera" (the root's ruling, 2026-12-11: never leave the camera
+/// on like that). A camera that answers is put in standby and its plug cut,
+/// as before. One that does not (asked once when the state says it faulted,
+/// or after its standby failed; or no connection left after a failure) has
+/// its plug cut without standby, and the state says so. `Ok(true)`: cut
+/// without standby.
+fn shut_down_camera(
+    rig: &RigPower,
+    camera: &mut Option<Box<dyn Camera>>,
+    s: &Shared,
+) -> Result<bool> {
+    let suspect = silent_state(&s.lock().unwrap());
+    let silent = match camera.as_mut() {
+        Some(c) if suspect => c.status().is_err(),
+        Some(_) => false,
+        None => suspect,
+    };
+    if !silent {
+        match switch_camera_off(rig, camera, s) {
+            Ok(()) => return Ok(false),
+            // Its standby failed: cut only if it does not answer either.
+            Err(e) if camera.as_mut().is_none_or(|c| c.status().is_ok()) => return Err(e),
+            Err(_) => {}
+        }
+    }
+    rig.set(Outlet::Camera, false)?;
+    if let Some(c) = camera.as_mut() {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
+    update(s, |v| {
+        let kind = NotAnswering::CutWithoutStandby;
+        let words = match v.failure.clone() {
+            Some(error) => kind.words(&error, None),
+            None => kind.words("", None).trim_end().to_owned(),
+        };
+        v.not_answering = Some(kind);
+        v.connected = false;
+        v.phase = Phase::Disconnected;
+        v.preview = None;
+        v.preview_at = None;
+        v.preview_error = None;
+        v.position = None;
+        v.status = Value::Null;
+        v.connection_generation += 1;
+        v.failure = Some(words.clone());
+        v.message = words;
+    });
+    Ok(true)
+}
+/// Camera-safe: how long a bridge whose camera lost power is waited for
+/// before it is ended.
+pub const BRIDGE_AFTER_CUT: Duration = Duration::from_secs(10);
+/// Camera-safe: lets go of a faulted camera whose plug reads off (cut by
+/// hand, or by the host before it lost managed power at a restart). Rig day
+/// 2, case d2: the host kept such a connection, refused Connect and Power on
+/// ("Camera is already connected") and needed a restart. Nothing is
+/// switched: the plug's reading is the one the status thread keeps.
+fn let_go_unpowered(camera: &mut Option<Box<dyn Camera>>, s: &Shared) {
+    if let Some(c) = camera.as_mut() {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
+    update(s, |v| {
+        let error = v.failure.clone().unwrap_or_else(|| v.message.clone());
+        let words = NotAnswering::PlugOff.words(&error, None);
+        v.not_answering = Some(NotAnswering::PlugOff);
+        v.connected = false;
+        v.phase = Phase::Disconnected;
+        v.preview = None;
+        v.preview_at = None;
+        v.preview_error = None;
+        v.position = None;
+        v.status = Value::Null;
+        v.connection_generation += 1;
+        v.failure = Some(words.clone());
+        v.message = words;
+    });
+}
+/// Camera-safe: how a command failed, for [`camera_safe`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Failed {
+    /// While connecting or reconnecting: the camera never answered.
+    Connect,
+    /// The idle status read failed.
+    Status,
+    /// Any other command or capture ended in a fault with the camera held.
+    Fault,
+}
 /// A capture a client asked for and what became of it (lane g1). A client
 /// finds its own run by its request's `id` instead of guessing the next
 /// sequence: a capture that fails before the host counts it leaves that
@@ -225,6 +393,7 @@ impl Default for Snapshot {
             manage_power: false,
             power_error: None,
             standby_at: None,
+            not_answering: None,
             error_correction: false,
             max_retakes: MAX_RETAKES,
             retakes_accepted: false,
@@ -233,6 +402,7 @@ impl Default for Snapshot {
             starting: None,
             lens_travel: LensTravel::default(),
             lens_file: None,
+            managed_power_file: None,
             travel_lens: None,
             lens_restored: None,
             holds: None,
@@ -420,10 +590,24 @@ impl Worker {
             !state.command_pending,
             "A camera command is already pending"
         );
+        let shut_down = matches!(
+            action,
+            Action::Power {
+                device: Outlet::Camera,
+                on: false
+            }
+        );
         if matches!(action, Action::Power { .. } | Action::PowerPlan(_)) {
-            ensure!(self.power.is_some(), "Studio outlets are not configured");
             ensure!(
-                !state.phase.active() && !state.exposure_uncertain,
+                self.power.is_some() || !shut_down,
+                "No camera plug is configured: switch the camera off by hand"
+            );
+            ensure!(self.power.is_some(), "Studio outlets are not configured");
+            // The ruling: a camera that does not answer is shut down even
+            // with its last exposure uncertain (there is nothing to finish).
+            ensure!(
+                !state.phase.active()
+                    && (!state.exposure_uncertain || shut_down && silent_state(&state)),
                 "Finish or recover the current exposure before switching power"
             );
         }
@@ -517,10 +701,47 @@ impl Worker {
         v.lens_file = Some(path);
         v.travel_lens = lens;
     }
+    /// Camera-safe (the root's addition): keeps "manage power" in `path`
+    /// (`managed-power.json` in the host's state folder) and restores it now:
+    /// on, with its record, when the file says so and the plugs are
+    /// configured. Call after [`Worker::attach_holds`]. A restore is not a
+    /// request: a dead run's unpaid cut stays owed.
+    pub fn keep_managed_power(&self, path: PathBuf) {
+        let on = std::fs::read(&path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .and_then(|v| v["manage_power"].as_bool())
+            .unwrap_or(false);
+        let holds = {
+            let mut v = self.state.lock().unwrap();
+            v.managed_power_file = Some(path);
+            v.holds.clone()
+        };
+        if !on || self.power.is_none() {
+            return;
+        }
+        let guarded = holds.map_or(Ok(()), |h| h.guard_power(true));
+        let mut v = self.state.lock().unwrap();
+        match guarded {
+            Ok(()) => v.manage_power = true,
+            Err(e) => {
+                v.power_error = Some(format!(
+                    "Managed power was not restored: its record could not be kept ({e:#})"
+                ))
+            }
+        }
+        v.revision += 1;
+    }
     /// C8: the holds every stack applies before its first exposure and
     /// releases at its end.
     pub fn attach_holds(&self, holds: Arc<crate::hold::Holds>) {
         let mut v = self.state.lock().unwrap();
+        // Camera-safe: a previous run that died while it managed the
+        // camera's power left a record; this start's sweep switched the
+        // plugs off. Said once, until the first command's message.
+        if let Some(words) = holds.power_at_start() {
+            v.message = words;
+        }
         v.holds = Some(holds);
         v.revision += 1;
     }
@@ -716,6 +937,7 @@ fn connect_camera(
         v.connection_generation += 1;
         v.standby_at = None;
         v.failure = None;
+        v.not_answering = None;
         v.exposure_uncertain = false;
         v.identity = identity;
         v.lens_restored = None;
@@ -799,6 +1021,11 @@ fn wake_camera(
     s: &Shared,
 ) -> Result<()> {
     ensure!(camera.is_none(), "Camera is already connected");
+    supply_on(rig, s)?;
+    connect_camera(factory, camera, s)
+}
+/// Switches the camera's plug on and waits up to 30 s for the camera on USB.
+fn supply_on(rig: &RigPower, s: &Shared) -> Result<()> {
     rig.set(Outlet::Camera, true)?;
     phase(
         s,
@@ -806,14 +1033,97 @@ fn wake_camera(
         "Camera supply on · waiting for the A7CR over USB…",
     );
     let end = Instant::now() + Duration::from_secs(30);
-    while crate::ptp::a7cr_usb_count()? != 1 {
+    while rig.camera_usb_count()? != 1 {
         ensure!(
             Instant::now() < end,
             "Camera supply is on but the A7CR did not appear over USB. Check its physical switch and USB Remote Shoot mode"
         );
         thread::sleep(Duration::from_millis(200));
     }
-    connect_camera(factory, camera, s)
+    Ok(())
+}
+/// Camera-safe (2026-12-11; brief `camera-safe`): after a command failed.
+/// With managed power (plugs configured and "manage power" on), a camera
+/// that is not answering is let go and its plug switched off: a connect that
+/// failed, or a fault after which the camera gives no status when asked once.
+/// The next connect request switches it on and connects afresh; nothing here
+/// switches it on, so a request costs at most one power cycle. Without
+/// managed power nothing changes but the words: a failed connect or status
+/// read says the camera must be switched off and on by hand. RAWs already
+/// in the host's memory are not touched.
+fn camera_safe(
+    rig: Option<&RigPower>,
+    camera: &mut Option<Box<dyn Camera>>,
+    s: &Shared,
+    failed: Failed,
+    error: &anyhow::Error,
+) {
+    let managed = rig.filter(|_| s.lock().unwrap().manage_power);
+    // A RAW left in the host's memory refuses the connect before the camera
+    // is touched: that says nothing about the camera.
+    let refused_before = error
+        .chain()
+        .any(|e| e.is::<crate::transfer::UnboundRaw>() || e.is::<crate::transfer::BeforeCamera>());
+    let silent = match (failed, managed) {
+        (Failed::Connect, _) => !refused_before,
+        (Failed::Status, None) => true,
+        (Failed::Fault, None) => false,
+        // Asked once: a camera that answers is left as the fault left it.
+        (Failed::Status | Failed::Fault, Some(_)) => {
+            s.lock().unwrap().phase == Phase::Fault
+                && camera.as_mut().is_some_and(|c| c.status().is_err())
+        }
+    };
+    if !silent {
+        return;
+    }
+    let Some(rig) = managed else {
+        update(s, |v| {
+            let error = v.failure.clone().unwrap_or_else(|| v.message.clone());
+            let words = NotAnswering::ByHand.words(&error, None);
+            v.not_answering = Some(NotAnswering::ByHand);
+            v.failure = Some(words.clone());
+            v.message = words;
+        });
+        return;
+    };
+    // The plug first; then the connection, so the next connect cannot meet
+    // the old bridge (rig day 2, case d2: a faulted connection outlived the
+    // cut and only a restart cleared it). If the plug could not be switched,
+    // the camera may still be busy: the bridge is let go and never ended.
+    let cut = rig
+        .set(Outlet::Camera, false)
+        .err()
+        .map(|e| format!("{e:#}"));
+    if cut.is_none()
+        && let Some(c) = camera.as_mut()
+    {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
+    update(s, |v| {
+        let error = v.failure.clone().unwrap_or_else(|| v.message.clone());
+        let kind = if cut.is_none() {
+            NotAnswering::PowerCut
+        } else {
+            NotAnswering::CutFailed
+        };
+        let words = kind.words(&error, cut.as_deref());
+        v.not_answering = Some(kind);
+        if cut.is_some() {
+            v.power_error = cut.clone();
+        }
+        v.connected = false;
+        v.phase = Phase::Disconnected;
+        v.preview = None;
+        v.preview_at = None;
+        v.preview_error = None;
+        v.position = None;
+        v.status = Value::Null;
+        v.connection_generation += 1;
+        v.failure = Some(words.clone());
+        v.message = words;
+    });
 }
 fn switch_camera_off(
     rig: &RigPower,
@@ -849,7 +1159,7 @@ fn switch_camera_off(
             .unwrap()
             .standby_at
             .is_some_and(|t| t.elapsed() < Duration::from_secs(90))
-            && crate::ptp::a7cr_usb_count()? == 0,
+            && rig.camera_usb_count()? == 0,
         "Connect the camera first so Strehl can confirm standby before cutting power"
     );
     rig.set(Outlet::Camera, false)?;
@@ -914,6 +1224,24 @@ fn run(
                     let _ = reply.send(properties.map_err(|e| format!("{e:#}")));
                     continue;
                 }
+                // Camera-safe (review finding 1): a request that switches the
+                // camera on or connects it pauses the cut a dead run is owed,
+                // and drops it once the camera is taken back.
+                let claims = matches!(
+                    envelope.action,
+                    Action::Connect
+                        | Action::Recover { .. }
+                        | Action::Scheduled { .. }
+                        | Action::Followup { .. }
+                        | Action::Power {
+                            device: Outlet::Camera,
+                            on: true
+                        }
+                );
+                let claim = claims.then(|| s.lock().unwrap().holds.clone()).flatten();
+                if let Some(h) = &claim {
+                    h.camera_claim();
+                }
                 let scheduled_reply = if let Action::Scheduled { reply, .. } = &envelope.action {
                     Some(reply.clone())
                 } else {
@@ -930,7 +1258,35 @@ fn run(
                         }
                         Action::PowerPlan(enabled) => {
                             ensure!(power.is_some(), "Studio outlets are not configured");
+                            // Camera-safe: while managed power is on, a record
+                            // has the plugs switched off if this host dies.
+                            let holds = s.lock().unwrap().holds.clone();
+                            if let Some(holds) = holds {
+                                holds.guard_power(enabled).context(
+                                    "Managed power needs its record that switches the plugs off if this host stops",
+                                )?;
+                                // Review finding 1: switched on by a request, it
+                                // replaces a dead run's unpaid cut.
+                                if enabled {
+                                    holds.drop_power_debt();
+                                }
+                            }
                             update(&s, |v| v.manage_power = enabled);
+                            // The root's addition: kept across restarts.
+                            let file = s.lock().unwrap().managed_power_file.clone();
+                            if let Some(file) = file
+                                && let Err(e) = crate::receiver::save_json(
+                                    &file,
+                                    &json!({"manage_power": enabled}),
+                                )
+                            {
+                                update(&s, |v| {
+                                    v.power_error = Some(format!(
+                                        "Managed power is {} but was not kept for the next start: {e:#}",
+                                        if enabled { "on" } else { "off" }
+                                    ))
+                                });
+                            }
                         }
                         Action::ErrorCorrection {
                             enabled,
@@ -988,7 +1344,8 @@ fn run(
                             let rig = power
                                 .as_deref()
                                 .context("Studio outlets are not configured")?;
-                            let result = (|| -> Result<()> {
+                            // `Ok(true)`: the camera was cut without standby.
+                            let result = (|| -> Result<bool> {
                                 match device {
                                     Outlet::Light => {
                                         rig.set(device, on)?;
@@ -1000,14 +1357,20 @@ fn run(
                                         }
                                     }
                                     Outlet::Camera => {
-                                        switch_camera_off(rig, &mut camera, &s)?;
+                                        return shut_down_camera(rig, &mut camera, &s);
                                     }
                                 }
-                                Ok(())
+                                Ok(false)
                             })();
+                            let cut_without_standby = matches!(result, Ok(true));
+                            let result = result.map(|_| ());
                             update(&s, |v| {
                                 v.power_error = result.as_ref().err().map(|e| format!("{e:#}"));
-                                if result.is_ok() && device == Outlet::Camera && !on {
+                                if result.is_ok()
+                                    && device == Outlet::Camera
+                                    && !on
+                                    && !cut_without_standby
+                                {
                                     v.message = "Camera shut down · supply off".into();
                                 }
                             });
@@ -1028,6 +1391,16 @@ fn run(
                                     format!("{error:#}"),
                                 );
                                 update(&s, |v| v.connected = camera.is_some());
+                                // Camera-safe: switched on, it did not connect.
+                                if on && connecting {
+                                    camera_safe(
+                                        Some(rig),
+                                        &mut camera,
+                                        &s,
+                                        Failed::Connect,
+                                        &error,
+                                    );
+                                }
                             }
                         }
                         Action::Disconnect => {
@@ -1065,6 +1438,7 @@ fn run(
                                 v.message = "Disconnected".into();
                                 if !v.exposure_uncertain {
                                     v.failure = None;
+                                    v.not_answering = None;
                                 }
                             });
                         }
@@ -1085,6 +1459,20 @@ fn run(
                                 opened.disconnect()?;
                                 camera = None;
                             }
+                            // Camera-safe: managed power switched a camera that
+                            // stopped answering off; this request switches it
+                            // on again (as Connect does) and connects afresh.
+                            if let Some(rig) = power.as_deref().filter(|r| {
+                                (before.manage_power || before.not_answering.is_some())
+                                    && r.status()["camera"]["on"] == false
+                            }) {
+                                supply_on(rig, &s)?;
+                                phase(
+                                    &s,
+                                    Phase::Recovering,
+                                    "Reconnecting camera · releasing the previous connection…",
+                                );
+                            }
                             camera = Some(factory()?);
                             let opened = camera.as_mut().unwrap();
                             opened.configure()?;
@@ -1098,10 +1486,13 @@ fn run(
                                 v.connected = true;
                                 v.capture_run = false;
                                 v.phase = Phase::Ready;
-                                if v.power_error == before.failure {
+                                if v.power_error == before.failure
+                                    || before.not_answering == Some(NotAnswering::CutFailed)
+                                {
                                     v.power_error = None;
                                 }
                                 v.failure = None;
+                                v.not_answering = None;
                                 v.exposure_uncertain = false;
                                 v.preview = None;
                                 v.preview_at = None;
@@ -1375,6 +1766,14 @@ fn run(
                     Ok(())
                 })();
                 if let Err(ref error) = result {
+                    let failed = if matches!(
+                        s.lock().unwrap().phase,
+                        Phase::Connecting | Phase::Recovering
+                    ) {
+                        Failed::Connect
+                    } else {
+                        Failed::Fault
+                    };
                     update(&s, |v| {
                         if camera.is_none() {
                             v.phase = Phase::Disconnected;
@@ -1392,6 +1791,10 @@ fn run(
                         v.connected = camera.is_some();
                         v.message = format!("{error:#}");
                     });
+                    camera_safe(power.as_deref(), &mut camera, &s, failed, error);
+                }
+                if let Some(h) = claim {
+                    h.camera_claim_end(s.lock().unwrap().connected);
                 }
                 update(&s, |v| {
                     v.command_pending = false;
@@ -1410,6 +1813,14 @@ fn run(
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 if let Some(c) = camera.as_mut() {
                     if s.lock().unwrap().phase == Phase::Fault {
+                        // Camera-safe: a faulted camera whose plug now reads
+                        // off is let go, so Connect can switch it on afresh.
+                        if power
+                            .as_deref()
+                            .is_some_and(|rig| rig.status()["camera"]["on"] == false)
+                        {
+                            let_go_unpowered(&mut camera, &s);
+                        }
                         continue;
                     }
                     if let Err(e) = preview(c.as_mut(), &s) {
@@ -1419,6 +1830,7 @@ fn run(
                     if last_status.elapsed() > Duration::from_secs(2) {
                         if let Err(e) = refresh(c.as_mut(), &s) {
                             phase(&s, Phase::Fault, format!("Camera status failed: {e}"));
+                            camera_safe(power.as_deref(), &mut camera, &s, Failed::Status, &e);
                         }
                         last_status = Instant::now();
                     }
@@ -4172,6 +4584,9 @@ fn scan(
 }
 
 #[cfg(test)]
+#[path = "worker-camera-safe-tests.rs"]
+mod camera_safe_tests;
+#[cfg(test)]
 #[path = "worker-focus-tests.rs"]
 mod focus_tests;
 #[cfg(test)]
@@ -4364,8 +4779,8 @@ mod tests {
                 plan,
                 temp.path().into(),
                 None,
-                managed.then_some((&plugs.rig, 0)),
-                Some(&plugs.rig),
+                managed.then_some((&*plugs.rig, 0)),
+                Some(&*plugs.rig),
                 &ProgramSettings::off(),
             )
             .unwrap();
