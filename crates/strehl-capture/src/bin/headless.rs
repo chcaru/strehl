@@ -151,7 +151,27 @@ fn main() -> Result<()> {
     );
     println!("Open the saved pairing link; credentials are not written to service logs.");
     // The runtime is used only for shutdown; camera calls remain on their owner thread.
-    tokio::runtime::Runtime::new()?.block_on(async { tokio::signal::ctrl_c().await })?;
+    // A clean stop: Ctrl-C, or the service stopped (SIGTERM, as `systemctl
+    // stop` and the deploy send it; before the ruling of the second review
+    // it ended the process at once).
+    tokio::runtime::Runtime::new()?.block_on(async {
+        #[cfg(unix)]
+        {
+            let mut term =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+            tokio::select! {
+                r = tokio::signal::ctrl_c() => r?,
+                _ = term.recv() => {}
+            }
+        }
+        #[cfg(not(unix))]
+        tokio::signal::ctrl_c().await?;
+        anyhow::Ok(())
+    })?;
+    // Camera-safe (the ruling of the second review): with managed power on,
+    // nothing running and the camera powered by this host, the camera is
+    // powered off and the record released; during a capture, left as it is.
+    eprintln!("Strehl Capture stopping: {}", worker.clean_stop());
     worker.request_stop();
     drop(server);
     Ok(())
