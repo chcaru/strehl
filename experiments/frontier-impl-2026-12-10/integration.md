@@ -603,3 +603,152 @@ folder's listing was the same before and after each render.
 - `c8b/e2e-measure.py`: exit 1, as its header expects before `impl/rr-lanes`: the host refuses
   `capture_positions {positions: [at, at], kind: test}` ("A test shot is one focus position").
 - No process of mine left afterwards (checked).
+
+## Round 3, part 2 (2026-12-11, night)
+
+### Merges
+
+| Merge commit | Branch, head | Conflicts | Tests after the merge |
+| --- | --- | --- | --- |
+| 2212fef81 | `impl/rr-lanes` d8f9d4dfb | `capture-workspace.rs`, the probe's engine arguments: rr-lanes' two runs (`probe_pair_args`) with c8b's `--powers` for Measure this hold | capture 178 + nd 178; cli the base line's 13; ui 1792 passed, 1 failed: `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`, three runs alone passed (exit 0): load-sensitive (named by c6's record in round 1 already) |
+| 8f6cede72 | `impl/linux` 9c3b6fc84 (contains `impl/c8b` at an earlier head) | none | capture 180 + nd 180; ui 1794 |
+| f7775a67f | `impl/rr-lanes` again at 86eb3f406 (a probe cancelled before its run starts leaves nothing) | none | ui 1796 |
+| b296feb0f | (this lane) Measure this hold and the probe on one path; `e2e-measure.py` on the fixed request | | in the round's checks |
+
+The root asked that one rr-lanes wall-clock test that failed once under load be named here: the one that failed
+in this lane's runs is `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once` (above);
+rr-lanes' own record names theirs.
+
+### "Measure this hold" and the probe: one path
+
+Measure this hold asks the workspace for a probe (`hold_measure_do`, `Do::Probe`), which goes through
+`measure_stillness` and the probe's own poll and `send_probe_run`: there was no second copy to remove. Test
+`a_measure_takes_its_frames_through_the_probes_one_path` pins it: the measure's probe sends a test run of one focus
+position at one shutter (the long first), with its `--powers` file. rr-lanes' test
+`the_stillness_probe_runs_against_the_hosts_own_simulator` runs the probe against the host's own simulator in
+four-shot: two runs, each judged the desktop's own, `capture_kind: test`, four shots.
+
+### `c8b/e2e-measure.py` with the probe's request fixed
+
+The script sent the old request (one run of two positions); it now sends the probe's fixed requests and keeps the
+old one as a control. `e2e-measure.py --bin target/debug`, against the real `strehl-capture-headless --demo`:
+**exit 0, passed** (`integration/round-3/e2e-measure.txt`). How far it gets (MEASURED): the control is refused ("A
+test shot is one focus position"); each of the two runs (`capture_positions {positions: [at], kind: test,
+shutters: [s]}`, the plan's shutter then a shorter one) is accepted, completes, writes one journal with
+`capture_kind: test`, `focus_positions: [at]` and one group. What it does not reach: the demo host takes single
+shots (`pixel_shift_shots: 1`) onto its simulated card (`raw_destination: camera-sd-card`, no file in the events),
+so no RAW reaches a PC and nothing is read. **Only a rig run can show:** four-shot groups arriving on the PC, the
+desktop judging both runs its own on real files, `strehl stillness probe --long --short` on them, and a hold
+measured end to end.
+
+### The Linux cross-build of the host
+
+The deploy's command (`impl/linux`'s `linux/cross-build.sh`: WSL Debian as root, the toolchain already there,
+`cargo build --locked -p strehl-capture --no-default-features --release --bin strehl-capture-headless --bin
+strehl-sony-ptp --target aarch64-unknown-linux-gnu`, target folder `target/wsl-cross`), on b296feb0f: **exit 0,
+"Compiling strehl-capture", no warning, no error**. `strehl-capture-headless` `d92cbfd0...`, `strehl-sony-ptp`
+`cdafa908...`. Nothing deployed, nothing installed.
+
+### The round's checks (head b296feb0f), against the base line
+
+Lists in `integration/round-3-part2-lists/`. MEASURED. **Nothing fails outside the base line.**
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test core / raw / edit / gpu | 0 | 1116 / 56 / 222 / 7 passed |
+| test strehl-capture, and `--no-default-features` | 0, 0 | 180 passed each |
+| test strehl-ui (the desktop's full suite) | 0 | 1797 passed, 57 ignored |
+| test strehl-cli `--lib --bins --tests` | 101 | 600 passed, **the base line's 13 failed, no other**; byte-freeze 5 passed (412 s) |
+| strehl-cli `--doc`, every target | 101 | the base line's doc failure and example compile error |
+| build strehl-capture `--no-default-features --bins` (Windows) | 0 | |
+| the Linux cross-build of the host (the deploy's command, above) | 0 | |
+| clippy raw, edit, gpu, capture (both feature sets), ui | 0 | clean |
+| clippy core, cli | 101 | the base line's 44 and 32 distinct findings |
+| fmt capture, ui, edit, gpu | 0 | clean |
+| fmt core, raw, cli | 1 | the base line's files (less `survey-cmd.rs`) |
+
+### Renders (release build of b296feb0f, `strehl-r5.exe` sha256 `9e2388f9...`)
+
+| Arm | Fold | Exit | master.tiff |
+| --- | --- | --- | --- |
+| every switch off | GPU | 0 | `8a3fde3a...` |
+| every switch off | CPU | 0 | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | GPU | 0 | `1d26361e...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | CPU | 0 | `1d26361e...` |
+
+Off is identical on both folds; `exact` agrees between folds and with p4b's own master (VERIFIED). The capture
+folder's listing was unchanged by every render.
+
+## Settings, switches and files: the whole table (rounds 1 to 3)
+
+| Name | Kind | Default | Lane | Where it is stored / read |
+| --- | --- | --- | --- | --- |
+| `receiver.stored-sizes.json` (`cameras`, `uncompressed`) | receiver file | absent = no history | c6 | PC, beside `receiver.json` |
+| `x-strehl-camera-model`, `x-strehl-iso` | request headers, host to receiver | | c6 | wire |
+| `camera_model`, `iso` in each queued RAW's intent | host queue fields | | c6 | Pi transfer queue |
+| `stored_sizes`, `stored_sizes_uncompressed`, `compress_raw`; `storage_frame_bytes`, `storage_frame_basis` | API fields | | c6 | receiver / host state |
+| `capture-lamp.json`: `check_in_calibration`, `rung_rule`, `ripple_hz` | desktop settings | false, false, 120 | c5 | beside `capture.json` |
+| `strehl survey --ripple-hz`; `strehl lamp-check` | CLI | flag absent = off | c5 | |
+| `data.lamp`, `power.light.on_for_s`, `voltage` | journal / state fields | | c5 | |
+| `STREHL_C5_RPC_LOG` | env | unset | c5 | test code only |
+| `holds.json` (`watchdog`, `holds`), `holds` path in `headless.json` | host settings, read only | absent = no holds | c8a | beside `headless.json` (Pi `/etc/strehl-capture/`) |
+| `holds-state.json` (`order`, `enabled`) | host state set over the network | | c8a | `<state_directory>` |
+| `holds-ui.json` (`ask` and `outlet` holds made in the UI; never a program) | host state set over the network | absent | c8b | `<state_directory>` |
+| `holds/<id>.json` + `.lock`, `watchdog.heartbeat` | hold records; the watchdog's heartbeat | | c8a, linux | `<state_directory>/holds` (Pi `/var/lib/strehl-capture/holds`) |
+| `/usr/local/lib/strehl-capture/holds` (`hold::HOLD_PROGRAMS_DIR`) | the only folder a Linux host runs `command` hold programs from (root-owned) | | linux | Pi |
+| desktop `holds.json` and `holds\` | desktop settings and records | absent | c8a; moved in round 2 | the Capture settings' folder (`%LOCALAPPDATA%\Strehl\` without `--capture-settings`) |
+| commands `hold_enable`, `hold_order`, `hold_test`, `hold_release_now`, `hold_retry`, `hold_dismiss`, `hold_confirm`, `hold_desktop`, `hold_result`; `hold_define`, `hold_remove`, `hold_stand`, `hold_release_standing` | host commands | | c8a; c8b | API |
+| `holds`, `capabilities.holds`, `holds.watchdog_warning` | host state fields | | c8a, c8b, linux | API |
+| `--hold-watchdog <dir> [--once]` | flag of the host and of the desktop exe | | c8a | |
+| `strehl-hold-watchdog.service` + `.timer` | systemd units (installed by `deploy-pi.py`, backup and rollback) | every 20 s | c8a, linux | Pi |
+| `STREHL_HOLD_TOKEN` | env given to a hold's `release` | | c8a | |
+| `STREHL_HOLD_WATCHDOG_EVERY_MS` | env | 5000 | c8a | read by the shipped watchdog (a test hook) |
+| `STREHL_HOLD_TEST_REFUSE_WMI` | env | unset | c8b | read by the shipped host on Windows (a test hook) |
+| `capture_requests`, `capabilities.run_request` | host state fields | | g1 | API |
+| `capture-plan.json`: `plan.step`, `plan.exposure`, `plan.stillness_probe` | desktop settings | all off | c1 (replaces c3c2's `capture-frontier.json`) | beside `capture.json` |
+| `capture-camera.toml` | the user's own camera data profile | absent | c1; TOML since round 2 | beside `capture.json` |
+| `stand` in `capture-lens-memory.json` | the stand's stillness record (valid only for its lens, aperture and focus position since rr-lanes) | | c1, rr-lanes | beside `capture.json` |
+| `crates/strehl-core/profiles/<model>.toml` (`model`, `filled_sites`, `filled_sites.by_iso`, `exposure`) | camera data profile, compiled in | | p6, c1; merged in round 2 | crate |
+| `STREHL_FILLED_SITES` = `off` / `noise` (`assemble` refused) | engine env | off | p6 | |
+| `STREHL_GPU_LOST` = `retry` / `cpu` / `fail` | engine env | retry | x1 | |
+| `STREHL_GPU_ROOM_WAIT` | engine env, seconds | 30 | x1 | |
+| `STREHL_GPU_LOSE_AT` | engine env | unset | x1 | read by the shipped engine (a test hook) |
+| `STREHL_PIXEL_SHIFT_OFFSETS` = `witness` / `windows` | engine env | witness | p4a | |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY` = `refused` / `gated` / `measured` / `negate` / `measured-unscaled` / `exact` / `exact-unscaled` | engine env (`exact`, `exact-unscaled` new) | refused | p4b | |
+| `*.four-shot-groups.json` record, version 2 (`groups[].exact`, member `sigma`, member times) | render output | | p4a, p4b | beside the render's output |
+| `strehl stillness probe/series/compare/powers/hold/trace`, `strehl coherent-width`, `strehl survey --coherent-width` | CLI | | c3c2, c8b | |
+| `STREHL_D1_MASTER`, `STREHL_D1_OUT` | env | unset | d1 | an ignored by-hand test only |
+| `event=gpu-lost ...` | `STREHL_UI_PROGRESS` line | | x1 | |
+
+What still does not fit:
+
+1. Three test hooks are read by shipped code: `STREHL_HOLD_WATCHDOG_EVERY_MS`, `STREHL_HOLD_TEST_REFUSE_WMI`,
+   `STREHL_GPU_LOSE_AT`. Harmless unset; undocumented for users.
+2. Holds keep three files on the host by design (commands `holds.json`, network-set `holds-state.json`, UI-made
+   `holds-ui.json`: the c8a review's ruling), plus the desktop's own `holds.json`.
+3. "frontier" in no user-visible string (comments, developer docs and the profile's provenance text only).
+4. The receiver's own settings (`receiver_config`) stay where the receiver keeps them, by design.
+5. p6's scripts read the removed `ilce-7cr.json` (records of a finished lane).
+6. The exact assembly's colour scales are process-wide and never cleared (part 1, for the root).
+
+## What is proven where
+
+- **Only on Windows:** the whole desktop (strehl-ui); the engine's renders and every master hash here; the hold
+  process tests that kill hosts and desktops (`c8a/e2e-holds.py`, `c8b/e2e-c8b.py`: Windows jobs, the WMI route);
+  the desktop's hold agent and its watchdog helper; every screenshot.
+- **On Linux:** the host's cross-build (here, round 3) and its test binary on the Pi itself, 179 of 179 (the
+  linux lane, aarch64); clippy for aarch64 and x86_64 Linux; the deploy's install, backup and rollback in a fake
+  root under WSL (no systemd there). Not yet: the units running under systemd on the Pi, a real `command` hold
+  (thermostat) through the timer watchdog, a service killed mid-stack or mid-`hold`, a reboot sweep.
+- **Only against the demo host or the host's simulator:** holds end to end (apply, settle, release, watchdog,
+  standing holds), the probe's two runs (`e2e-measure.py`, single shots; rr-lanes' simulator test, four-shot),
+  g1's run naming and refusals, C6's refusal at dispatch (unit tests over HTTP), the lamp check's capture. The
+  demo host saves nothing to a PC.
+- **Only on kept frames (no new capture):** C5's steadiness readings (the rig's lamp series), C3's stillness
+  probe and series (stillD and the round's captures), C1's exposure rule (kept surveys and synthetic probes), P6's
+  filled rows (kept flats), P4's offsets and exact assembly (kept stacks), D1 (kept masters), the stillness trace
+  (kept records), the member-offsets comparison above.
+- **Injected, never real:** a lost graphics device (`STREHL_GPU_LOSE_AT`), storage running out mid-run (C6's
+  simulation), a dead hold owner (killed processes).
+- **Not run at all:** C6's headers and history file with the real camera and Pi; Measure this hold on the rig;
+  the stillness probe's frames from the real camera; any desktop smoothness timing (the `accept` lane's).
