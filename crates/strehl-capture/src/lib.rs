@@ -2,6 +2,9 @@
 pub mod backend;
 pub mod bounds;
 pub mod capacity;
+#[cfg(debug_assertions)]
+#[path = "demo-rig.rs"]
+pub mod demo_rig;
 pub mod focus_offset;
 pub mod hold;
 pub mod journal;

@@ -390,7 +390,9 @@ python @ctl cancel-stillness-probe
 A hold's other buttons are one operation, `capture_hold`, with a `button` naming the
 `action` and the hold by `name` as `capture.state.holds.entries` lists it: `enable`
 (with `enabled`), `earlier`, `test`, `release_now`, `retry`, `dismiss` (Done on "you can
-put it back now"), `tick` (with `ticked`), `remove`, `use_settle` (with the `settle_s` a
+put it back now", or Dismiss on a hold whose desktop was lost: nothing is run and its real
+state stays unknown), `release_lost` (Release now on a hold whose desktop was lost: a
+connected desktop that runs it runs its release program), `tick` (with `ticked`), `remove`, `use_settle` (with the `settle_s` a
 finished measure offered), `release_standing` (no name), and `define`, the form's Save:
 `hold` with `name`, `route` (`ask` or `outlet`), `line`, `outlet`, `settle_s` (default
 0), `max_minutes` (90), `shutter_at_least_s`, `on_fail_continue`, `enabled` (true), and

@@ -147,3 +147,151 @@ The process logs are kept in [hold-state/](hold-state/) (`e2e-d3-base.txt`, `e2e
   behaviour, now reached sooner.
 - **A second PC whose holds file defines the same name** would answer "released" for a hold it never held. The
   notice would then clear without the first desktop's word. The host cannot tell the two apart (ARGUED).
+
+## Third reading: the review's fix 76ed45c4a (2026-12-11)
+
+`impl/review-day2` was merged into this branch (plain merge, 9a237d621). I read the fix as a critic.
+
+### Questions and answers
+
+- **How does the host know "the desktop that applied it"?**
+  - By the id the desktop's agent gives itself, which is random at the agent's start (`Agent::start`). The host
+    keeps it on the hold (`Active.desktop`) when that desktop answers "held".
+  - The desktop starts the agent once, in its capture client's thread (`capture-client.rs`), and that thread
+    lives as long as the Capture workspace's connection. Nothing drops or restarts the connection; there is no
+    `connection = None`. ARGUED by reading.
+  - So the id **survives** a network break and a host or receiver restart: the receiver is another program and
+    does not carry the agent.
+  - It **does not survive** a relaunch of the desktop, or a second instance (each has its own agent).
+  - So a normal capture cannot end with a false `unknown` from a changed id. It ends `unknown` only when the
+    desktop that applied the hold is not calling at the end. MEASURED in the plain case below: no notice.
+- **Can a desktop keep a hold the host has given up on?**
+  - The agent now keeps a hold while the host lists it as `unknown` for that desktop.
+  - **During a capture:** a lost hold is listed until the capture ends. At the end, a desktop that is calling
+    again is asked and releases it. If it is still away, the end records `desktop_lost`, drops the hold from the
+    list, and the desktop releases it within 10 s of coming back (the hold is no longer wanted). The notice
+    stays, and it asks that desktop again when it calls.
+  - **A standing hold:**
+    - Its `desktop_lost` entry stays listed until the next stand or start.
+    - Without a dismiss, the host asks the returning desktop within 10 s and it releases.
+    - **With the notice dismissed:** nothing asks that desktop any more. But the host still listed the hold as
+      `unknown` for it, so a desktop that came back took it as wanted and kept the appliance in its quiet state
+      until its own record deadline, the cap plus four minutes (up to 94 min by default).
+    - **That is a defect (found here).**
+  - Past the cap: a lost hold's cap gives `Freed::Unknown`, as at the end. The same reasoning holds.
+- **A capture with no holds.** Every change is inside the `on: desktop` branches and in the published state of
+  active holds, and with no holds there are none. ARGUED by reading the diff. The review's own `nohold.py`
+  covers it with the base.
+
+### The defect and its fix (own commit)
+
+- **Failing case** (`hold::tests::a_dismissed_unknown_hold_is_not_listed_as_wanted_by_its_desktop`, MEASURED):
+  - stand a desktop hold;
+  - the desktop dies;
+  - leaving Capture: notice;
+  - Dismiss.
+  - On 9a237d621 the host still published Heating `state: "unknown"` for `desktop-one`: exit 101.
+- **Fix (`hold.rs`).**
+  - Dismiss marks such a hold `dismissed`, meaning ended `desktop_lost`, unconfirmed and dismissed.
+  - Its published state is then `"dismissed"`: not `unknown`, which a returning desktop takes as wanted, and not
+    `released`, which nothing confirmed.
+  - The desktop shows "Heating: state unknown, dismissed".
+  - The test passes.
+
+### Runs (MEASURED, this branch after the merge and the fix)
+
+- **The plain case** (`hold-state/plain.py`, demo host): a desktop hold through the agent example and a host
+  command hold. Each capture ran 20 planes to `complete`. The hold was released with `ended: capture_end`,
+  `holds.held: true`, no alert, no `hold_marked`, the appliance `released`, no `unknown`. Exit 0.
+- **d3** (`e2e-d3.py`, as amended by the review): standing and capture both pass. The notice stays when the
+  relaunched desktop calls, and clears on Dismiss. Exit 0.
+- Tests: `cargo test --locked -p strehl-capture` 187 passed and `--no-default-features` 187 passed, exit 0 each
+  ("Compiling" seen). `cargo test --locked -p strehl-ui`: 1814 passed, 1 failed, exit 101. The failure is
+  `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`, the same timing test as
+  before, which passed alone 3 of 3. `cargo test ... -p strehl-ui --bin strehl-ui -- hold`: 55 passed. Clippy
+  `-D warnings` on strehl-capture (both feature sets) and strehl-ui: exit 0. `cargo fmt --check` on both: exit
+  0.
+
+## Rig re-test: the owner could not clear a desktop-lost hold (2026-12-11)
+
+`impl/integration` 696f7c774 was merged first. It already held this branch and the camera-safe lane, so the
+merge was a fast-forward.
+
+### What the rig saw (build 696f7c774)
+
+- The heating hold stood (a standing desktop-side hold) and the desktop was killed.
+- Its watchdog restored the heater after 7 s, and the host read "unknown" within about 12 s.
+- A relaunched desktop did not clear it, as designed.
+- From that desktop, Dismiss was refused ("That hold has no reminder to put it back") and Release standing was
+  refused ("No hold is kept standing").
+
+### Failing first (MEASURED on 696f7c774, the fix stashed, probes added)
+
+- Host probe: stand, kill the desktop, `dismiss` → the hold still read `"state":"unknown"`, so `dismiss` cleared
+  only reminders and notices (exit 101).
+- Desktop probe: `shown(Dismiss)` for a standing hold shown "unknown" →
+  `Err("That hold has no reminder to put it back")`, the rig's words (exit 101).
+- There was no release to offer at all.
+
+### The ruling, as built
+
+- **Release now** (`hold_release_lost`, the control interface's `release_lost`, the phone page's button).
+  - The host asks a connected desktop that runs the hold: the relaunched one, or a second instance beside a
+    hung one. That desktop runs the hold's release program itself (new agent action `restore`): with its own
+    record's token if it holds the hold, else with none. A release is a restore and is safe to run twice.
+  - On success the hold reads `released` with `ended: by_hand` and a release time, because that desktop did
+    release it. This is not a confirmation of another desktop's release, so the reviewer's rule stands.
+  - On failure the notice says the desktop could not run its release and the state is still unknown.
+  - With no such desktop connected, the action is refused and not offered.
+- **Dismiss** (`hold_dismiss`, now also for a hold whose desktop was lost). It clears the notice and runs
+  nothing.
+  - A standing hold ends `desktop_lost` and reads `dismissed`: not held, not released.
+  - A capture's hold stays the capture's. It reads `unknown` with `dismissed: true`; a desktop that comes back
+    still keeps it; and the capture's end does not raise the notice again. So a living capture is not stripped
+    of its hold.
+  - The words in the hover and the notice say that its real state is not known.
+- **What is shown.**
+  - The inspector (plan rows when idle, flight rows during a capture) and the phone page list each lost hold
+    once: the notice line, then Release now (only when a desktop that runs it is connected) and Dismiss.
+  - A dismissed capture hold reads "…state unknown (dismissed)".
+  - Buttons are drawn only where `shown`/`refusal` would take them, and the control interface reads the same
+    test.
+- **Interfaces (additive):**
+  - command `hold_release_lost {name}`;
+  - capability `hold_release_lost`;
+  - state `active[].dismissed`;
+  - agent request action `restore`;
+  - control button `release_lost`;
+  - helper `hold release-lost`.
+
+### Evidence (MEASURED)
+
+- **The rig's sequence with the real desktop** (`hold-state/rig-retest.py`):
+  - demo host with a standing `on: desktop` Heating;
+  - the agent example killed, and its watchdog restored the fixture;
+  - the host read `unknown`;
+  - the real desktop (`strehl-ui` headless, `--capture`, Capture settings and holds file in scratch) was launched
+    and driven by `scripts/strehl-control.py hold dismiss|release-lost --name Heating`.
+
+  | Case | Control exit | Host after | Release program runs by the desktop | Alerts |
+  | --- | --- | --- | --- | --- |
+  | dismiss | 0 (applied) | `dismissed`, ended `desktop_lost` | 0 | none |
+  | release now | 0 (applied) | `released`, ended `by_hand` | 1 | none |
+
+- **Host tests.**
+  - `a_lost_standing_hold_is_released_or_dismissed_from_a_desktop`: both actions, the refusal with no desktop,
+    then a new stand applies again.
+  - `dismissing_a_lost_hold_during_a_capture_keeps_it_the_captures`: the hold stays the capture's, with no second
+    notice; the control raises one.
+- **Desktop test** `holds::tests::a_lost_hold_offers_release_now_and_dismiss`: offered when a desktop that runs it
+  is connected; Release now not offered without one; neither offered for a held hold.
+- **Neighbours.**
+  - The plain case (`plain.py`): desktop and host holds released at the capture's end, no notice. Exit 0.
+  - d3 (`e2e-d3.py`): exit 0.
+  - A second instance beside a hung first: from the host's side this is the relaunched case (another id runs
+    the restore). ARGUED, not run with a hung process. If the hung first desktop wakes, it sees the hold no
+    longer wanted and releases it again, which is safe by the release's contract.
+- **Checks:** `cargo test --locked -p strehl-capture` 213 passed, `--no-default-features` 213 passed (exit 0 each,
+  "Compiling" seen); `cargo test --locked -p strehl-ui` 1817 passed, 58 ignored, exit 0; clippy `-D warnings` on
+  strehl-capture (both feature sets) and strehl-ui: exit 0; `cargo fmt --check` on both: exit 0; `node --check`
+  on the phone page: exit 0.

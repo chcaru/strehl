@@ -2243,6 +2243,10 @@ fn fake_desktop(
                     let (outcome, detail) = if r["action"] == "hold" {
                         holding = true;
                         ("held", None)
+                    } else if r["action"] == "restore" {
+                        // Runs its release program whatever it holds.
+                        holding = false;
+                        ("released", None)
                     } else if std::mem::take(&mut holding) {
                         ("released", None)
                     } else {
@@ -2413,5 +2417,162 @@ fn a_desktop_killed_during_a_capture_ends_its_hold_as_desktop_lost() {
             alive.store(false, Ordering::SeqCst);
             d1.take().unwrap().join().unwrap();
         }
+    }
+}
+
+/// Third reading of hold-state (after the review's fix): once a desktop
+/// hold has ended `desktop_lost` and its notice is dismissed, nothing asks
+/// that desktop any more, but the host kept listing the hold as `unknown`
+/// for it, which a desktop that comes back takes as wanted and keeps
+/// applied until its own record deadline (the cap plus four minutes).
+/// Dismissed, it is listed so that the desktop lets it go. Failed first on
+/// impl/review-day2 9a237d621: still `unknown` for desktop-one.
+#[test]
+fn a_dismissed_unknown_hold_is_not_listed_as_wanted_by_its_desktop() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+    });
+    let mut config = rig.config();
+    config.desktop_fresh = Duration::from_millis(300);
+    let holds = Holds::start(config);
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("the desktop", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    wait_for("unknown", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+    });
+    holds.release_standing().unwrap();
+    wait_for("the notice", || {
+        holds.public()["alerts"].as_array().unwrap().len() == 1
+    });
+    // Control: before the dismiss the desktop would rightly keep it (the
+    // host still asks it when it comes back).
+    assert_eq!(standing(&holds, "Heating").unwrap()["state"], "unknown");
+    holds.dismiss("Heating");
+    assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
+    let wanted = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|a| {
+            a["name"] == "Heating"
+                && a["desktop"] == "desktop-one"
+                && matches!(a["state"].as_str(), Some("held" | "releasing" | "unknown"))
+        });
+    assert!(!wanted, "{}", holds.public());
+}
+
+/// Rig re-test of hold-state: a standing desktop hold, its desktop killed,
+/// a relaunched desktop running. The owner must be able to clear it from a
+/// desktop: Release now (a connected desktop that runs the hold runs its
+/// release program; then it reads released, ended by hand) or Dismiss
+/// (nothing run; it reads dismissed, not held, not released). Failed first
+/// on 696f7c774: `dismiss` left it `unknown` (it only cleared reminders and
+/// notices), and there was no release.
+#[test]
+fn a_lost_standing_hold_is_released_or_dismissed_from_a_desktop() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for action in ["dismiss", "release now"] {
+        let rig = rig_with(|_| {
+            vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("the desktop", || holds.desktop_connected("Heating"));
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        wait_for("unknown", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+        });
+        // With no desktop that runs it, Release now is refused (nothing can
+        // run its release).
+        assert!(holds.release_lost("Heating").is_err());
+        // The desktop is relaunched (a new id).
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+        wait_for("the relaunched desktop", || {
+            holds.desktop_connected("Heating")
+        });
+        if action == "dismiss" {
+            holds.dismiss("Heating");
+            let a = standing(&holds, "Heating").unwrap();
+            assert_eq!(a["state"], "dismissed", "{a}");
+            assert_eq!(a["ended"], "desktop_lost", "{a}");
+        } else {
+            holds.release_lost("Heating").unwrap();
+            wait_for("released", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+            });
+            let a = standing(&holds, "Heating").unwrap();
+            assert_eq!(a["ended"], "by_hand", "{a}");
+            assert!(a["released_at_unix_ms"].is_u64(), "{a}");
+        }
+        assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
+        // Nothing is left for the desktops to keep: a stand applies again.
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held again", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        holds.release_standing().unwrap();
+        alive2.store(false, Ordering::SeqCst);
+        d2.join().unwrap();
+    }
+}
+
+/// Rig re-test, the neighbour: Dismiss while a capture that uses the hold
+/// is running does not strip the capture of its hold (it stays the
+/// capture's, shown unknown and dismissed), and the capture's end raises no
+/// notice again. Control: without the dismiss the end raises the notice.
+#[test]
+fn dismissing_a_lost_hold_during_a_capture_keeps_it_the_captures() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for dismiss in [false, true] {
+        let rig = rig_with(|_| {
+            vec![json!({"name":"Heating","route":"command","on":"desktop","on_fail":"continue"})]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("the desktop", || holds.desktop_connected("Heating"));
+        let mut log = journal(&rig, "j");
+        holds.begin(None, &mut log).unwrap();
+        holds.settled(&mut log).unwrap();
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        wait_for("unknown", || {
+            holds.public()["active"][0]["state"] == "unknown"
+        });
+        if dismiss {
+            holds.dismiss("Heating");
+            let a = holds.public()["active"][0].clone();
+            assert_eq!(a["state"], "unknown", "still the capture's: {a}");
+            assert_eq!(a["dismissed"], true, "{a}");
+        }
+        holds.journal_marks(2, &mut log).unwrap();
+        holds.end(&mut log).unwrap();
+        let text = journal_text(&log);
+        assert!(text.contains("\"ended\":\"desktop_lost\""), "{text}");
+        assert_eq!(
+            holds.public()["alerts"].as_array().unwrap().len(),
+            usize::from(!dismiss),
+            "{}",
+            holds.public()
+        );
     }
 }

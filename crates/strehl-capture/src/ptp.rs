@@ -1369,6 +1369,18 @@ mod usb {
     }
 }
 
+/// The bridge's own check of the RAM folder (tmpfs, no swap), run by the host
+/// before it starts the bridge: a bridge that fails it exits without a word,
+/// which the host would take for a camera that does not answer (camera-safe,
+/// second reading of the review's fix). Linux only; elsewhere nothing.
+#[cfg(target_os = "linux")]
+pub(crate) fn check_host_ram(path: &Path) -> Result<()> {
+    usb::check_ram(path).map(|_| ())
+}
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn check_host_ram(_path: &Path) -> Result<()> {
+    Ok(())
+}
 #[cfg(target_os = "linux")]
 pub(crate) fn a7cr_usb_count() -> Result<usize> {
     usb::count_a7cr()
