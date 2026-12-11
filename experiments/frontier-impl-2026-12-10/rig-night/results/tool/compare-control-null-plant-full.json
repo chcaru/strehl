@@ -1,0 +1,60 @@
+{
+  "arms": [
+    {
+      "alternated": true,
+      "err": [
+        0.013490642449352781,
+        0.026822153157982188
+      ],
+      "groups_used": [
+        5,
+        25
+      ],
+      "kept": [
+        0.9232824725920082,
+        0.9417968384885904
+      ],
+      "loss": 0.058203161511409585,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 1.0,
+      "smallest": 0.0,
+      "tiles": 26,
+      "two_sigma": 0.053644306315964375,
+      "verdict": "helps"
+    },
+    {
+      "alternated": true,
+      "err": [
+        0.035773514752283464,
+        0.10735242130952877
+      ],
+      "groups_used": [
+        5,
+        25
+      ],
+      "kept": [
+        0.9376108984209626,
+        0.9874741196825054
+      ],
+      "loss": 0.012525880317494575,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 0.125,
+      "smallest": 0.20217896230156296,
+      "tiles": 12,
+      "two_sigma": 0.21470484261905753,
+      "verdict": "no_difference"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 1 s, 0.94 +- 0.03 of the held detail kept with it released (a loss of 6 %).",
+    "Only the long exposure loses (0.99 kept at 0.125 s): the disturbance is slow; a shorter shutter escapes it.",
+    "The stand settles in about 260 s after the hold; offered as its settle time."
+  ],
+  "settle_s": 260,
+  "speed": "slow",
+  "verdict": "helps"
+}

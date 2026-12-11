@@ -1,0 +1,679 @@
+00:30:59 EVENT wait {"minutes": 23.5}
+00:31:01 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:31:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:31:43 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:32:03 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:32:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:32:43 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:33:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:33:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:33:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:34:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:34:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:34:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:35:06 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 22, 'target_c': 21, 'display_unit': 1}
+00:35:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:35:45 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:36:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:36:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:36:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:37:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:37:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:37:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:38:06 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:38:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:38:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:39:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:39:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:39:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:40:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:40:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:40:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:41:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:41:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:41:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:42:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:42:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:42:50 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:43:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:43:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:43:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:44:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:44:31 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:44:52 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:45:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:45:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:45:52 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:46:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:46:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:46:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:47:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:47:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:47:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:48:15 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:48:35 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:48:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:49:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:49:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:49:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:50:17 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:50:38 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:50:59 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:51:19 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:51:39 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:51:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:52:19 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:52:39 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:52:59 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+00:53:20 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:53:40 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:54:01 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:54:21 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:54:31 EVENT series-begin {"series": "control", "tag": "N-control", "codes": [655370, 65544], "phases": [["held", "off", 1800]]}
+00:54:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:54:32 EVENT phase {"series": "control", "phase": "held", "index": 0, "heater": "off", "planned_s": 1800}
+00:54:41 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:54:45 N-control done D:\StrehlCaptures\stack-1796979273734-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979273734-8919", "wall_seconds": 12.18, "local": "2026-12-11 00:54:45", "host_load_pct": 8.8}
+00:54:57 N-control done D:\StrehlCaptures\stack-1796979287394-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979287394-8919", "wall_seconds": 10.49, "local": "2026-12-11 00:54:57", "host_load_pct": 5.3}
+00:54:57 moved D:\StrehlCaptures\stack-1796979273734-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979273734-8919
+00:54:58 moved D:\StrehlCaptures\stack-1796979287394-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979287394-8919
+00:55:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:55:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:55:42 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:55:44 N-control done D:\StrehlCaptures\stack-1796979332548-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979332548-8919", "wall_seconds": 11.77, "local": "2026-12-11 00:55:44", "host_load_pct": 8.5}
+00:55:57 N-control done D:\StrehlCaptures\stack-1796979345793-8919 12 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979345793-8919", "wall_seconds": 11.79, "local": "2026-12-11 00:55:57", "host_load_pct": 9.5}
+00:55:57 moved D:\StrehlCaptures\stack-1796979332548-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979332548-8919
+00:55:57 moved D:\StrehlCaptures\stack-1796979345793-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979345793-8919
+00:56:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:56:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:56:43 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:56:44 N-control done D:\StrehlCaptures\stack-1796979392650-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979392650-8919", "wall_seconds": 11.79, "local": "2026-12-11 00:56:44", "host_load_pct": 5.2}
+00:56:57 N-control done D:\StrehlCaptures\stack-1796979405918-8919 12 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979405918-8919", "wall_seconds": 11.92, "local": "2026-12-11 00:56:57", "host_load_pct": 7.1}
+00:56:57 moved D:\StrehlCaptures\stack-1796979392650-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979392650-8919
+00:56:57 moved D:\StrehlCaptures\stack-1796979405918-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979405918-8919
+00:57:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:57:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:57:44 N-control done D:\StrehlCaptures\stack-1796979452516-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979452516-8919", "wall_seconds": 11.66, "local": "2026-12-11 00:57:44", "host_load_pct": 11.0}
+00:57:45 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:57:56 N-control done D:\StrehlCaptures\stack-1796979465882-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979465882-8919", "wall_seconds": 10.81, "local": "2026-12-11 00:57:56", "host_load_pct": 12.7}
+00:57:56 moved D:\StrehlCaptures\stack-1796979452516-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979452516-8919
+00:57:56 moved D:\StrehlCaptures\stack-1796979465882-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979465882-8919
+00:58:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:58:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:58:44 N-control done D:\StrehlCaptures\stack-1796979512565-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979512565-8919", "wall_seconds": 11.67, "local": "2026-12-11 00:58:44", "host_load_pct": 39.8}
+00:58:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:58:57 N-control done D:\StrehlCaptures\stack-1796979525716-8919 12 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979525716-8919", "wall_seconds": 11.66, "local": "2026-12-11 00:58:57", "host_load_pct": 27.7}
+00:58:57 moved D:\StrehlCaptures\stack-1796979512565-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979512565-8919
+00:58:57 moved D:\StrehlCaptures\stack-1796979525716-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979525716-8919
+00:59:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:59:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:59:45 N-control done D:\StrehlCaptures\stack-1796979573047-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979573047-8919", "wall_seconds": 12.08, "local": "2026-12-11 00:59:45", "host_load_pct": 100.0}
+00:59:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:59:57 N-control done D:\StrehlCaptures\stack-1796979586605-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979586605-8919", "wall_seconds": 10.65, "local": "2026-12-11 00:59:57", "host_load_pct": 100.0}
+00:59:57 moved D:\StrehlCaptures\stack-1796979573047-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979573047-8919
+00:59:57 moved D:\StrehlCaptures\stack-1796979586605-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979586605-8919
+01:00:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:00:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:00:44 N-control done D:\StrehlCaptures\stack-1796979632813-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979632813-8919", "wall_seconds": 11.91, "local": "2026-12-11 01:00:44", "host_load_pct": 99.6}
+01:00:50 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:00:56 N-control done D:\StrehlCaptures\stack-1796979646400-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979646400-8919", "wall_seconds": 10.38, "local": "2026-12-11 01:00:56", "host_load_pct": 100.0}
+01:00:56 moved D:\StrehlCaptures\stack-1796979632813-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979632813-8919
+01:00:56 moved D:\StrehlCaptures\stack-1796979646400-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979646400-8919
+01:01:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:01:31 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:01:45 N-control done D:\StrehlCaptures\stack-1796979693006-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979693006-8919", "wall_seconds": 12.02, "local": "2026-12-11 01:01:45", "host_load_pct": 96.3}
+01:01:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:01:57 N-control done D:\StrehlCaptures\stack-1796979706738-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979706738-8919", "wall_seconds": 11.2, "local": "2026-12-11 01:01:57", "host_load_pct": 36.5}
+01:01:58 moved D:\StrehlCaptures\stack-1796979693006-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979693006-8919
+01:01:58 moved D:\StrehlCaptures\stack-1796979706738-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979706738-8919
+01:02:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:02:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:02:44 N-control done D:\StrehlCaptures\stack-1796979752783-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979752783-8919", "wall_seconds": 11.67, "local": "2026-12-11 01:02:44", "host_load_pct": 50.4}
+01:02:51 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:02:57 N-control done D:\StrehlCaptures\stack-1796979766160-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979766160-8919", "wall_seconds": 11.14, "local": "2026-12-11 01:02:57", "host_load_pct": 71.5}
+01:02:57 moved D:\StrehlCaptures\stack-1796979752783-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979752783-8919
+01:02:57 moved D:\StrehlCaptures\stack-1796979766160-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979766160-8919
+01:03:09 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:03:31 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:03:44 N-control done D:\StrehlCaptures\stack-1796979812654-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979812654-8919", "wall_seconds": 12.1, "local": "2026-12-11 01:03:44", "host_load_pct": 96.6}
+01:03:52 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:03:57 N-control done D:\StrehlCaptures\stack-1796979826251-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979826251-8919", "wall_seconds": 10.89, "local": "2026-12-11 01:03:57", "host_load_pct": 95.4}
+01:03:57 moved D:\StrehlCaptures\stack-1796979812654-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979812654-8919
+01:03:57 moved D:\StrehlCaptures\stack-1796979826251-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979826251-8919
+01:04:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:04:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:04:44 N-control done D:\StrehlCaptures\stack-1796979872794-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979872794-8919", "wall_seconds": 11.64, "local": "2026-12-11 01:04:44", "host_load_pct": 96.0}
+01:04:51 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:04:56 N-control done D:\StrehlCaptures\stack-1796979885909-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979885909-8919", "wall_seconds": 10.63, "local": "2026-12-11 01:04:56", "host_load_pct": 62.0}
+01:04:56 moved D:\StrehlCaptures\stack-1796979872794-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979872794-8919
+01:04:56 moved D:\StrehlCaptures\stack-1796979885909-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979885909-8919
+01:05:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:05:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:05:45 N-control done D:\StrehlCaptures\stack-1796979932993-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979932993-8919", "wall_seconds": 12.0, "local": "2026-12-11 01:05:45", "host_load_pct": 95.5}
+01:05:52 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:05:57 N-control done D:\StrehlCaptures\stack-1796979946503-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979946503-8919", "wall_seconds": 10.58, "local": "2026-12-11 01:05:57", "host_load_pct": 90.7}
+01:05:57 moved D:\StrehlCaptures\stack-1796979932993-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979932993-8919
+01:05:57 moved D:\StrehlCaptures\stack-1796979946503-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979946503-8919
+01:06:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:06:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:06:44 N-control done D:\StrehlCaptures\stack-1796979992727-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796979992727-8919", "wall_seconds": 12.17, "local": "2026-12-11 01:06:44", "host_load_pct": 99.1}
+01:06:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:06:58 N-control done D:\StrehlCaptures\stack-1796980006378-8919 12 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980006378-8919", "wall_seconds": 12.1, "local": "2026-12-11 01:06:58", "host_load_pct": 95.2}
+01:06:58 moved D:\StrehlCaptures\stack-1796979992727-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796979992727-8919
+01:06:58 moved D:\StrehlCaptures\stack-1796980006378-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980006378-8919
+01:07:15 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:07:35 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:07:44 N-control done D:\StrehlCaptures\stack-1796980053067-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980053067-8919", "wall_seconds": 11.91, "local": "2026-12-11 01:07:44", "host_load_pct": 97.7}
+01:07:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:07:57 N-control done D:\StrehlCaptures\stack-1796980066686-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980066686-8919", "wall_seconds": 10.44, "local": "2026-12-11 01:07:57", "host_load_pct": 98.6}
+01:07:57 moved D:\StrehlCaptures\stack-1796980053067-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980053067-8919
+01:07:57 moved D:\StrehlCaptures\stack-1796980066686-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980066686-8919
+01:08:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:08:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:08:44 N-control done D:\StrehlCaptures\stack-1796980112531-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980112531-8919", "wall_seconds": 11.98, "local": "2026-12-11 01:08:44", "host_load_pct": 43.1}
+01:08:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:08:56 N-control done D:\StrehlCaptures\stack-1796980125994-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980125994-8919", "wall_seconds": 10.55, "local": "2026-12-11 01:08:56", "host_load_pct": 100.0}
+01:08:56 moved D:\StrehlCaptures\stack-1796980112531-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980112531-8919
+01:08:56 moved D:\StrehlCaptures\stack-1796980125994-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980125994-8919
+01:09:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:09:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:09:44 N-control done D:\StrehlCaptures\stack-1796980172580-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980172580-8919", "wall_seconds": 11.66, "local": "2026-12-11 01:09:44", "host_load_pct": 28.6}
+01:09:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:09:55 N-control done D:\StrehlCaptures\stack-1796980185715-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980185715-8919", "wall_seconds": 10.08, "local": "2026-12-11 01:09:55", "host_load_pct": 8.6}
+01:09:55 moved D:\StrehlCaptures\stack-1796980172580-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980172580-8919
+01:09:55 moved D:\StrehlCaptures\stack-1796980185715-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980185715-8919
+01:10:15 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:10:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:10:44 N-control done D:\StrehlCaptures\stack-1796980232728-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980232728-8919", "wall_seconds": 11.53, "local": "2026-12-11 01:10:44", "host_load_pct": 9.4}
+01:10:55 N-control done D:\StrehlCaptures\stack-1796980245720-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980245720-8919", "wall_seconds": 10.11, "local": "2026-12-11 01:10:55", "host_load_pct": 37.1}
+01:10:55 moved D:\StrehlCaptures\stack-1796980232728-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980232728-8919
+01:10:55 moved D:\StrehlCaptures\stack-1796980245720-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980245720-8919
+01:10:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:11:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:11:39 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:11:44 N-control done D:\StrehlCaptures\stack-1796980292748-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980292748-8919", "wall_seconds": 11.88, "local": "2026-12-11 01:11:44", "host_load_pct": 43.8}
+01:11:56 N-control done D:\StrehlCaptures\stack-1796980306103-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980306103-8919", "wall_seconds": 10.53, "local": "2026-12-11 01:11:56", "host_load_pct": 100.0}
+01:11:56 moved D:\StrehlCaptures\stack-1796980292748-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980292748-8919
+01:11:56 moved D:\StrehlCaptures\stack-1796980306103-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980306103-8919
+01:11:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:12:20 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:12:39 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:12:44 N-control done D:\StrehlCaptures\stack-1796980352736-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980352736-8919", "wall_seconds": 11.71, "local": "2026-12-11 01:12:44", "host_load_pct": 12.4}
+01:12:56 N-control done D:\StrehlCaptures\stack-1796980365928-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980365928-8919", "wall_seconds": 10.3, "local": "2026-12-11 01:12:56", "host_load_pct": 100.0}
+01:12:56 moved D:\StrehlCaptures\stack-1796980352736-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980352736-8919
+01:12:56 moved D:\StrehlCaptures\stack-1796980365928-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980365928-8919
+01:12:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:13:18 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:13:38 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:13:44 N-control done D:\StrehlCaptures\stack-1796980412648-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980412648-8919", "wall_seconds": 11.73, "local": "2026-12-11 01:13:44", "host_load_pct": 13.6}
+01:13:56 N-control done D:\StrehlCaptures\stack-1796980425836-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980425836-8919", "wall_seconds": 10.29, "local": "2026-12-11 01:13:56", "host_load_pct": 31.6}
+01:13:56 moved D:\StrehlCaptures\stack-1796980412648-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980412648-8919
+01:13:56 moved D:\StrehlCaptures\stack-1796980425836-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980425836-8919
+01:14:01 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:14:21 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:14:40 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:14:44 N-control done D:\StrehlCaptures\stack-1796980472900-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980472900-8919", "wall_seconds": 11.9, "local": "2026-12-11 01:14:44", "host_load_pct": 100.0}
+01:14:56 N-control done D:\StrehlCaptures\stack-1796980486503-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980486503-8919", "wall_seconds": 10.29, "local": "2026-12-11 01:14:56", "host_load_pct": 100.0}
+01:14:56 moved D:\StrehlCaptures\stack-1796980472900-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980472900-8919
+01:14:56 moved D:\StrehlCaptures\stack-1796980486503-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980486503-8919
+01:15:00 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:15:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:15:42 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:15:44 N-control done D:\StrehlCaptures\stack-1796980532564-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980532564-8919", "wall_seconds": 11.9, "local": "2026-12-11 01:15:44", "host_load_pct": 8.8}
+01:15:56 N-control done D:\StrehlCaptures\stack-1796980546167-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980546167-8919", "wall_seconds": 10.24, "local": "2026-12-11 01:15:56", "host_load_pct": 65.6}
+01:15:56 moved D:\StrehlCaptures\stack-1796980532564-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980532564-8919
+01:15:56 moved D:\StrehlCaptures\stack-1796980546167-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980546167-8919
+01:16:01 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:16:21 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:16:41 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:16:44 N-control done D:\StrehlCaptures\stack-1796980592731-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980592731-8919", "wall_seconds": 11.98, "local": "2026-12-11 01:16:44", "host_load_pct": 5.7}
+01:16:56 N-control done D:\StrehlCaptures\stack-1796980606410-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980606410-8919", "wall_seconds": 10.2, "local": "2026-12-11 01:16:56", "host_load_pct": 10.9}
+01:16:56 moved D:\StrehlCaptures\stack-1796980592731-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980592731-8919
+01:16:56 moved D:\StrehlCaptures\stack-1796980606410-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980606410-8919
+01:17:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:17:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:17:43 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:17:44 N-control done D:\StrehlCaptures\stack-1796980652722-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980652722-8919", "wall_seconds": 11.69, "local": "2026-12-11 01:17:44", "host_load_pct": 4.7}
+01:17:56 N-control done D:\StrehlCaptures\stack-1796980665883-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980665883-8919", "wall_seconds": 10.34, "local": "2026-12-11 01:17:56", "host_load_pct": 3.9}
+01:17:56 moved D:\StrehlCaptures\stack-1796980652722-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980652722-8919
+01:17:56 moved D:\StrehlCaptures\stack-1796980665883-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980665883-8919
+01:18:03 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:18:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:18:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:18:44 N-control done D:\StrehlCaptures\stack-1796980712727-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980712727-8919", "wall_seconds": 11.69, "local": "2026-12-11 01:18:44", "host_load_pct": 4.0}
+01:18:56 N-control done D:\StrehlCaptures\stack-1796980726120-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980726120-8919", "wall_seconds": 10.42, "local": "2026-12-11 01:18:56", "host_load_pct": 4.1}
+01:18:56 moved D:\StrehlCaptures\stack-1796980712727-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980712727-8919
+01:18:56 moved D:\StrehlCaptures\stack-1796980726120-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980726120-8919
+01:19:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:19:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:19:44 N-control done D:\StrehlCaptures\stack-1796980772626-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980772626-8919", "wall_seconds": 11.74, "local": "2026-12-11 01:19:44", "host_load_pct": 9.2}
+01:19:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:19:55 N-control done D:\StrehlCaptures\stack-1796980785846-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980785846-8919", "wall_seconds": 10.14, "local": "2026-12-11 01:19:55", "host_load_pct": 12.0}
+01:19:56 moved D:\StrehlCaptures\stack-1796980772626-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980772626-8919
+01:19:56 moved D:\StrehlCaptures\stack-1796980785846-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980785846-8919
+01:20:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:20:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:20:44 N-control done D:\StrehlCaptures\stack-1796980832704-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980832704-8919", "wall_seconds": 11.74, "local": "2026-12-11 01:20:44", "host_load_pct": 7.4}
+01:20:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:20:56 N-control done D:\StrehlCaptures\stack-1796980845884-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980845884-8919", "wall_seconds": 10.31, "local": "2026-12-11 01:20:56", "host_load_pct": 10.0}
+01:20:56 moved D:\StrehlCaptures\stack-1796980832704-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980832704-8919
+01:20:56 moved D:\StrehlCaptures\stack-1796980845884-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980845884-8919
+01:21:06 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:21:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:21:44 N-control done D:\StrehlCaptures\stack-1796980892899-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980892899-8919", "wall_seconds": 11.7, "local": "2026-12-11 01:21:44", "host_load_pct": 6.3}
+01:21:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:21:56 N-control done D:\StrehlCaptures\stack-1796980906299-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980906299-8919", "wall_seconds": 10.32, "local": "2026-12-11 01:21:56", "host_load_pct": 4.3}
+01:21:56 moved D:\StrehlCaptures\stack-1796980892899-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980892899-8919
+01:21:56 moved D:\StrehlCaptures\stack-1796980906299-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980906299-8919
+01:22:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:22:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:22:44 N-control done D:\StrehlCaptures\stack-1796980952724-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980952724-8919", "wall_seconds": 11.58, "local": "2026-12-11 01:22:44", "host_load_pct": 65.9}
+01:22:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:22:56 N-control done D:\StrehlCaptures\stack-1796980965778-8919 11 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796980965778-8919", "wall_seconds": 10.56, "local": "2026-12-11 01:22:56", "host_load_pct": 64.3}
+01:22:56 moved D:\StrehlCaptures\stack-1796980952724-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980952724-8919
+01:22:56 moved D:\StrehlCaptures\stack-1796980965778-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796980965778-8919
+01:23:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:23:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:23:44 N-control done D:\StrehlCaptures\stack-1796981012734-8919 12 s D: free 55.3 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796981012734-8919", "wall_seconds": 11.6, "local": "2026-12-11 01:23:44", "host_load_pct": 21.9}
+01:23:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:23:56 N-control done D:\StrehlCaptures\stack-1796981026035-8919 10 s D: free 55.1 GB
+{"tag": "N-control", "folder": "D:\\StrehlCaptures\\stack-1796981026035-8919", "wall_seconds": 10.09, "local": "2026-12-11 01:23:56", "host_load_pct": 26.8}
+01:23:56 moved D:\StrehlCaptures\stack-1796981012734-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981012734-8919
+01:23:56 moved D:\StrehlCaptures\stack-1796981026035-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981026035-8919
+01:23:56 EVENT series-end {"series": "control", "probes": 30}
+01:23:56 EVENT series-begin {"series": "furnace", "tag": "N-furnace", "codes": [655370, 65544], "phases": [["H1", "off", 600, 900], ["R", "found", 300], ["H2", "off", 900]]}
+01:23:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:24:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:24:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:24:31 EVENT phase {"series": "furnace", "phase": "H1", "index": 0, "heater": "off", "planned_s": 600}
+01:24:44 N-furnace done D:\StrehlCaptures\stack-1796981072596-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981072596-8919", "wall_seconds": 11.68, "local": "2026-12-11 01:24:44", "host_load_pct": 52.2}
+01:24:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:24:56 N-furnace done D:\StrehlCaptures\stack-1796981085754-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981085754-8919", "wall_seconds": 10.28, "local": "2026-12-11 01:24:56", "host_load_pct": 47.0}
+01:24:56 moved D:\StrehlCaptures\stack-1796981072596-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981072596-8919
+01:24:56 moved D:\StrehlCaptures\stack-1796981085754-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981085754-8919
+01:25:09 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:25:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:25:44 N-furnace done D:\StrehlCaptures\stack-1796981132706-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981132706-8919", "wall_seconds": 11.94, "local": "2026-12-11 01:25:44", "host_load_pct": 64.2}
+01:25:50 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:25:56 N-furnace done D:\StrehlCaptures\stack-1796981146108-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981146108-8919", "wall_seconds": 10.36, "local": "2026-12-11 01:25:56", "host_load_pct": 68.8}
+01:25:56 moved D:\StrehlCaptures\stack-1796981132706-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981132706-8919
+01:25:56 moved D:\StrehlCaptures\stack-1796981146108-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981146108-8919
+01:26:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:26:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:26:44 N-furnace done D:\StrehlCaptures\stack-1796981192821-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981192821-8919", "wall_seconds": 11.76, "local": "2026-12-11 01:26:44", "host_load_pct": 74.7}
+01:26:51 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:26:56 N-furnace done D:\StrehlCaptures\stack-1796981206066-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981206066-8919", "wall_seconds": 10.26, "local": "2026-12-11 01:26:56", "host_load_pct": 57.6}
+01:26:56 moved D:\StrehlCaptures\stack-1796981192821-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981192821-8919
+01:26:56 moved D:\StrehlCaptures\stack-1796981206066-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981206066-8919
+01:27:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:27:31 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:27:44 N-furnace done D:\StrehlCaptures\stack-1796981252728-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981252728-8919", "wall_seconds": 11.69, "local": "2026-12-11 01:27:44", "host_load_pct": 79.6}
+01:27:52 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:27:56 N-furnace done D:\StrehlCaptures\stack-1796981265895-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981265895-8919", "wall_seconds": 10.73, "local": "2026-12-11 01:27:56", "host_load_pct": 68.6}
+01:27:56 moved D:\StrehlCaptures\stack-1796981252728-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981252728-8919
+01:27:56 moved D:\StrehlCaptures\stack-1796981265895-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981265895-8919
+01:28:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:28:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:28:44 N-furnace done D:\StrehlCaptures\stack-1796981312721-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981312721-8919", "wall_seconds": 11.52, "local": "2026-12-11 01:28:44", "host_load_pct": 49.4}
+01:28:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:28:58 N-furnace done D:\StrehlCaptures\stack-1796981325720-8919 12 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981325720-8919", "wall_seconds": 12.36, "local": "2026-12-11 01:28:58", "host_load_pct": 49.6}
+01:28:58 moved D:\StrehlCaptures\stack-1796981312721-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981312721-8919
+01:28:58 moved D:\StrehlCaptures\stack-1796981325720-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981325720-8919
+01:29:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:29:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:29:44 N-furnace done D:\StrehlCaptures\stack-1796981372731-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981372731-8919", "wall_seconds": 11.83, "local": "2026-12-11 01:29:44", "host_load_pct": 99.8}
+01:29:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:29:56 N-furnace done D:\StrehlCaptures\stack-1796981386047-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981386047-8919", "wall_seconds": 10.58, "local": "2026-12-11 01:29:56", "host_load_pct": 43.1}
+01:29:56 moved D:\StrehlCaptures\stack-1796981372731-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981372731-8919
+01:29:56 moved D:\StrehlCaptures\stack-1796981386047-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981386047-8919
+01:30:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:30:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:30:44 N-furnace done D:\StrehlCaptures\stack-1796981432849-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981432849-8919", "wall_seconds": 12.09, "local": "2026-12-11 01:30:44", "host_load_pct": 96.6}
+01:30:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:30:58 N-furnace done D:\StrehlCaptures\stack-1796981446659-8919 12 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981446659-8919", "wall_seconds": 11.87, "local": "2026-12-11 01:30:58", "host_load_pct": 99.9}
+01:30:58 moved D:\StrehlCaptures\stack-1796981432849-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981432849-8919
+01:30:58 moved D:\StrehlCaptures\stack-1796981446659-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981446659-8919
+01:31:15 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:31:35 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:31:44 N-furnace done D:\StrehlCaptures\stack-1796981492894-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981492894-8919", "wall_seconds": 12.04, "local": "2026-12-11 01:31:44", "host_load_pct": 100.0}
+01:31:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:31:57 N-furnace done D:\StrehlCaptures\stack-1796981506437-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981506437-8919", "wall_seconds": 10.92, "local": "2026-12-11 01:31:57", "host_load_pct": 98.8}
+01:31:57 moved D:\StrehlCaptures\stack-1796981492894-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981492894-8919
+01:31:57 moved D:\StrehlCaptures\stack-1796981506437-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981506437-8919
+01:32:21 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:32:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:32:44 N-furnace done D:\StrehlCaptures\stack-1796981552730-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981552730-8919", "wall_seconds": 11.83, "local": "2026-12-11 01:32:44", "host_load_pct": 100.0}
+01:32:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:32:56 N-furnace done D:\StrehlCaptures\stack-1796981566042-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981566042-8919", "wall_seconds": 10.81, "local": "2026-12-11 01:32:56", "host_load_pct": 99.8}
+01:32:57 moved D:\StrehlCaptures\stack-1796981552730-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981552730-8919
+01:32:57 moved D:\StrehlCaptures\stack-1796981566042-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981566042-8919
+01:33:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:33:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:33:44 N-furnace done D:\StrehlCaptures\stack-1796981612543-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981612543-8919", "wall_seconds": 12.05, "local": "2026-12-11 01:33:44", "host_load_pct": 100.0}
+01:33:56 N-furnace done D:\StrehlCaptures\stack-1796981626086-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981626086-8919", "wall_seconds": 10.64, "local": "2026-12-11 01:33:56", "host_load_pct": 80.3}
+01:33:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:33:56 moved D:\StrehlCaptures\stack-1796981612543-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981612543-8919
+01:33:57 moved D:\StrehlCaptures\stack-1796981626086-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981626086-8919
+01:34:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:34:33 thermostat heat exit 0 ['Verified mode: HEAT']
+01:34:35 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:34:35 heater restore to heat exit 0 read back {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1} OK
+01:34:35 EVENT heater {"to": "found", "command_unix_ms": 1796981671116, "exit": 0, "mode": 1, "equipment_state": 1, "target_c": 21, "indoor_c": 21, "verified": true}
+01:34:35 EVENT phase {"series": "furnace", "phase": "R", "index": 1, "heater": "found", "planned_s": 300}
+01:34:38 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:34:49 N-furnace done D:\StrehlCaptures\stack-1796981677373-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981677373-8919", "wall_seconds": 12.0, "local": "2026-12-11 01:34:49", "host_load_pct": 94.1}
+01:34:57 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:35:01 N-furnace done D:\StrehlCaptures\stack-1796981690885-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981690885-8919", "wall_seconds": 10.44, "local": "2026-12-11 01:35:01", "host_load_pct": 93.6}
+01:35:01 moved D:\StrehlCaptures\stack-1796981677373-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981677373-8919
+01:35:01 moved D:\StrehlCaptures\stack-1796981690885-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981690885-8919
+01:35:17 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:35:37 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:35:44 N-furnace done D:\StrehlCaptures\stack-1796981732572-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981732572-8919", "wall_seconds": 11.8, "local": "2026-12-11 01:35:44", "host_load_pct": 86.3}
+01:35:56 N-furnace done D:\StrehlCaptures\stack-1796981745861-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981745861-8919", "wall_seconds": 10.7, "local": "2026-12-11 01:35:56", "host_load_pct": 58.3}
+01:35:56 moved D:\StrehlCaptures\stack-1796981732572-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981732572-8919
+01:35:56 moved D:\StrehlCaptures\stack-1796981745861-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981745861-8919
+01:35:58 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:36:19 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:36:45 N-furnace done D:\StrehlCaptures\stack-1796981792991-8919 13 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981792991-8919", "wall_seconds": 12.93, "local": "2026-12-11 01:36:45", "host_load_pct": 96.3}
+01:36:47 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:36:58 N-furnace done D:\StrehlCaptures\stack-1796981807416-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981807416-8919", "wall_seconds": 11.3, "local": "2026-12-11 01:36:58", "host_load_pct": 100.0}
+01:36:58 moved D:\StrehlCaptures\stack-1796981792991-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981792991-8919
+01:36:59 moved D:\StrehlCaptures\stack-1796981807416-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981807416-8919
+01:37:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:37:18 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:37:39 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:37:44 N-furnace done D:\StrehlCaptures\stack-1796981852619-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981852619-8919", "wall_seconds": 11.6, "local": "2026-12-11 01:37:44", "host_load_pct": 96.7}
+01:37:56 N-furnace done D:\StrehlCaptures\stack-1796981865697-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981865697-8919", "wall_seconds": 10.37, "local": "2026-12-11 01:37:56", "host_load_pct": 25.3}
+01:37:56 moved D:\StrehlCaptures\stack-1796981852619-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981852619-8919
+01:37:56 moved D:\StrehlCaptures\stack-1796981865697-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981865697-8919
+01:38:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:38:22 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:38:43 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:38:44 N-furnace done D:\StrehlCaptures\stack-1796981912727-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981912727-8919", "wall_seconds": 11.83, "local": "2026-12-11 01:38:44", "host_load_pct": 87.6}
+01:38:56 N-furnace done D:\StrehlCaptures\stack-1796981926040-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981926040-8919", "wall_seconds": 10.59, "local": "2026-12-11 01:38:56", "host_load_pct": 44.3}
+01:38:56 moved D:\StrehlCaptures\stack-1796981912727-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981912727-8919
+01:38:56 moved D:\StrehlCaptures\stack-1796981926040-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981926040-8919
+01:39:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:39:20 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:39:32 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:39:35 thermostat off exit 0 ['Verified mode: OFF']
+01:39:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:39:37 heater off: exit 0 read back mode 0
+01:39:37 EVENT heater {"to": "off", "command_unix_ms": 1796981971159, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+01:39:37 EVENT phase {"series": "furnace", "phase": "H2", "index": 2, "heater": "off", "planned_s": 900}
+01:39:41 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:39:51 N-furnace done D:\StrehlCaptures\stack-1796981979248-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981979248-8919", "wall_seconds": 12.03, "local": "2026-12-11 01:39:51", "host_load_pct": 93.2}
+01:40:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:40:03 N-furnace done D:\StrehlCaptures\stack-1796981992752-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796981992752-8919", "wall_seconds": 10.8, "local": "2026-12-11 01:40:03", "host_load_pct": 98.9}
+01:40:03 moved D:\StrehlCaptures\stack-1796981979248-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981979248-8919
+01:40:03 moved D:\StrehlCaptures\stack-1796981992752-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796981992752-8919
+01:40:21 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:40:41 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:40:44 N-furnace done D:\StrehlCaptures\stack-1796982032779-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982032779-8919", "wall_seconds": 11.72, "local": "2026-12-11 01:40:44", "host_load_pct": 35.8}
+01:40:57 N-furnace done D:\StrehlCaptures\stack-1796982045938-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982045938-8919", "wall_seconds": 11.09, "local": "2026-12-11 01:40:57", "host_load_pct": 85.4}
+01:40:57 moved D:\StrehlCaptures\stack-1796982032779-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982032779-8919
+01:40:57 moved D:\StrehlCaptures\stack-1796982045938-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982045938-8919
+01:41:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:41:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:41:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:41:45 N-furnace done D:\StrehlCaptures\stack-1796982092901-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982092901-8919", "wall_seconds": 12.18, "local": "2026-12-11 01:41:45", "host_load_pct": 98.8}
+01:41:58 N-furnace done D:\StrehlCaptures\stack-1796982106566-8919 12 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982106566-8919", "wall_seconds": 11.84, "local": "2026-12-11 01:41:58", "host_load_pct": 100.0}
+01:41:58 moved D:\StrehlCaptures\stack-1796982092901-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982092901-8919
+01:41:59 moved D:\StrehlCaptures\stack-1796982106566-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982106566-8919
+01:42:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:42:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:42:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:42:44 N-furnace done D:\StrehlCaptures\stack-1796982152832-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982152832-8919", "wall_seconds": 12.14, "local": "2026-12-11 01:42:44", "host_load_pct": 100.0}
+01:42:57 N-furnace done D:\StrehlCaptures\stack-1796982166457-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982166457-8919", "wall_seconds": 10.75, "local": "2026-12-11 01:42:57", "host_load_pct": 68.6}
+01:42:57 moved D:\StrehlCaptures\stack-1796982152832-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982152832-8919
+01:42:57 moved D:\StrehlCaptures\stack-1796982166457-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982166457-8919
+01:43:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:43:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:43:44 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:43:45 N-furnace done D:\StrehlCaptures\stack-1796982212728-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982212728-8919", "wall_seconds": 12.29, "local": "2026-12-11 01:43:45", "host_load_pct": 20.7}
+01:43:57 N-furnace done D:\StrehlCaptures\stack-1796982226506-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982226506-8919", "wall_seconds": 10.9, "local": "2026-12-11 01:43:57", "host_load_pct": 88.1}
+01:43:57 moved D:\StrehlCaptures\stack-1796982212728-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982212728-8919
+01:43:57 moved D:\StrehlCaptures\stack-1796982226506-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982226506-8919
+01:44:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:44:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:44:44 N-furnace done D:\StrehlCaptures\stack-1796982272731-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982272731-8919", "wall_seconds": 12.07, "local": "2026-12-11 01:44:44", "host_load_pct": 94.9}
+01:44:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:44:57 N-furnace done D:\StrehlCaptures\stack-1796982286323-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982286323-8919", "wall_seconds": 11.11, "local": "2026-12-11 01:44:57", "host_load_pct": 93.2}
+01:44:57 moved D:\StrehlCaptures\stack-1796982272731-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982272731-8919
+01:44:58 moved D:\StrehlCaptures\stack-1796982286323-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982286323-8919
+01:45:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:45:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:45:44 N-furnace done D:\StrehlCaptures\stack-1796982332718-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982332718-8919", "wall_seconds": 11.9, "local": "2026-12-11 01:45:44", "host_load_pct": 97.1}
+01:45:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:45:57 N-furnace done D:\StrehlCaptures\stack-1796982346086-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982346086-8919", "wall_seconds": 11.07, "local": "2026-12-11 01:45:57", "host_load_pct": 95.0}
+01:45:57 moved D:\StrehlCaptures\stack-1796982332718-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982332718-8919
+01:45:57 moved D:\StrehlCaptures\stack-1796982346086-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982346086-8919
+01:46:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:46:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:46:44 N-furnace done D:\StrehlCaptures\stack-1796982392743-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982392743-8919", "wall_seconds": 11.86, "local": "2026-12-11 01:46:44", "host_load_pct": 73.2}
+01:46:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:46:57 N-furnace done D:\StrehlCaptures\stack-1796982406097-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982406097-8919", "wall_seconds": 11.26, "local": "2026-12-11 01:46:57", "host_load_pct": 81.2}
+01:46:57 moved D:\StrehlCaptures\stack-1796982392743-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982392743-8919
+01:46:57 moved D:\StrehlCaptures\stack-1796982406097-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982406097-8919
+01:47:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:47:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:47:45 N-furnace done D:\StrehlCaptures\stack-1796982452841-8919 13 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982452841-8919", "wall_seconds": 12.51, "local": "2026-12-11 01:47:45", "host_load_pct": 99.4}
+01:47:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:47:59 N-furnace done D:\StrehlCaptures\stack-1796982467091-8919 12 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982467091-8919", "wall_seconds": 12.21, "local": "2026-12-11 01:47:59", "host_load_pct": 100.0}
+01:47:59 moved D:\StrehlCaptures\stack-1796982452841-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982452841-8919
+01:47:59 moved D:\StrehlCaptures\stack-1796982467091-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982467091-8919
+01:48:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:48:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:48:44 N-furnace done D:\StrehlCaptures\stack-1796982512964-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982512964-8919", "wall_seconds": 11.98, "local": "2026-12-11 01:48:44", "host_load_pct": 92.6}
+01:48:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:48:57 N-furnace done D:\StrehlCaptures\stack-1796982526430-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982526430-8919", "wall_seconds": 10.65, "local": "2026-12-11 01:48:57", "host_load_pct": 63.2}
+01:48:57 moved D:\StrehlCaptures\stack-1796982512964-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982512964-8919
+01:48:57 moved D:\StrehlCaptures\stack-1796982526430-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982526430-8919
+01:49:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:49:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:49:44 N-furnace done D:\StrehlCaptures\stack-1796982572624-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982572624-8919", "wall_seconds": 11.85, "local": "2026-12-11 01:49:44", "host_load_pct": 95.3}
+01:49:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:49:57 N-furnace done D:\StrehlCaptures\stack-1796982586197-8919 11 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982586197-8919", "wall_seconds": 10.84, "local": "2026-12-11 01:49:57", "host_load_pct": 66.2}
+01:49:57 moved D:\StrehlCaptures\stack-1796982572624-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982572624-8919
+01:49:57 moved D:\StrehlCaptures\stack-1796982586197-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982586197-8919
+01:50:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:50:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:50:44 N-furnace done D:\StrehlCaptures\stack-1796982633020-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982633020-8919", "wall_seconds": 11.96, "local": "2026-12-11 01:50:44", "host_load_pct": 99.3}
+01:50:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:50:56 N-furnace done D:\StrehlCaptures\stack-1796982646460-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982646460-8919", "wall_seconds": 10.42, "local": "2026-12-11 01:50:56", "host_load_pct": 88.9}
+01:50:57 moved D:\StrehlCaptures\stack-1796982633020-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982633020-8919
+01:50:57 moved D:\StrehlCaptures\stack-1796982646460-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982646460-8919
+01:51:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:51:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:51:44 N-furnace done D:\StrehlCaptures\stack-1796982692730-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982692730-8919", "wall_seconds": 11.84, "local": "2026-12-11 01:51:44", "host_load_pct": 92.9}
+01:51:51 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:51:56 N-furnace done D:\StrehlCaptures\stack-1796982706047-8919 10 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982706047-8919", "wall_seconds": 10.48, "local": "2026-12-11 01:51:56", "host_load_pct": 85.0}
+01:51:56 moved D:\StrehlCaptures\stack-1796982692730-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982692730-8919
+01:51:56 moved D:\StrehlCaptures\stack-1796982706047-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982706047-8919
+01:52:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:52:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:52:46 N-furnace done D:\StrehlCaptures\stack-1796982754151-8919 12 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982754151-8919", "wall_seconds": 12.25, "local": "2026-12-11 01:52:46", "host_load_pct": 95.0}
+01:52:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:53:00 N-furnace done D:\StrehlCaptures\stack-1796982767928-8919 12 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982767928-8919", "wall_seconds": 12.29, "local": "2026-12-11 01:53:00", "host_load_pct": 80.1}
+01:53:00 moved D:\StrehlCaptures\stack-1796982754151-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982754151-8919
+01:53:00 moved D:\StrehlCaptures\stack-1796982767928-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982767928-8919
+01:53:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:53:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:53:45 N-furnace done D:\StrehlCaptures\stack-1796982812982-8919 13 s D: free 55.3 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982812982-8919", "wall_seconds": 12.83, "local": "2026-12-11 01:53:45", "host_load_pct": 100.0}
+01:53:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:54:00 N-furnace done D:\StrehlCaptures\stack-1796982827293-8919 14 s D: free 55.1 GB
+{"tag": "N-furnace", "folder": "D:\\StrehlCaptures\\stack-1796982827293-8919", "wall_seconds": 13.68, "local": "2026-12-11 01:54:00", "host_load_pct": 91.8}
+01:54:01 moved D:\StrehlCaptures\stack-1796982812982-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982812982-8919
+01:54:01 moved D:\StrehlCaptures\stack-1796982827293-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982827293-8919
+01:54:01 EVENT series-end {"series": "furnace", "probes": 30}
+01:54:01 EVENT quiet {"last_running_read_unix_ms": 1796981960882, "quiet_s": 730}
+01:54:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:54:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:54:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:55:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:55:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:55:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:55:56 EVENT room {"indoor_c": 20.5, "target_c": 21, "waited_s": 115}
+01:55:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:56:00 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:56:00 EVENT stack-start {"shutter_code": 655370, "shots": 4, "iso": 100, "shutter": 655370, "f": 800, "start": 55760, "end": 56780, "step": 23}
+01:56:03 thermostat heat exit 0 ['Verified mode: HEAT']
+01:56:06 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:56:06 heater restore to heat exit 0 read back {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1} OK
+01:56:06 EVENT heater {"to": "found", "command_unix_ms": 1796982961931, "exit": 0, "mode": 1, "equipment_state": 1, "target_c": 21, "indoor_c": 20.5, "verified": true}
+01:56:06 EVENT stack-release {"completed": 1, "total": 1}
+01:56:08 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+01:56:19 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:56:29 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:56:40 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:56:50 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:10 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:21 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:31 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:41 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:57:54 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:58:03 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:58:13 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:58:24 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:58:34 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:58:44 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:58:55 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:59:04 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+01:59:15 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:59:25 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:59:35 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:59:45 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+01:59:56 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:00:07 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:00:18 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:00:28 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:00:37 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:00:49 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:00:58 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:08 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:18 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:28 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:36 EVENT stack-end {"phase": "complete", "message": "Complete \u00b7 46 planes / 184 RAWs on PC; metadata saved", "completed": 46, "total": 46, "released_s": 329.5}
+02:01:40 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:48 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:01:49 moved D:\StrehlCaptures\stack-1796982961906-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796982961906-8919
+02:01:50 EVENT done {"stack_phase": "complete", "deviations": []}

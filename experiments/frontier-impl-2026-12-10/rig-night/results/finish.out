@@ -1,0 +1,107 @@
+02:28:46 thermostat heat exit 0 ['Verified mode: HEAT']
+02:28:49 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:49 heater restore to heat exit 0 read back {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1} OK
+02:28:49 EVENT heater {"to": "found (finish)", "exit": 0, "mode": 1, "target_c": 21}
+step OK 
+settle_ms OK 
+approach OK 
+capture_timeout_s OK 
+highlight OK 
+subject OK 
+roi OK 
+error_correction OK 
+manage_stack OK 
+f OK 
+iso OK 
+shutter OK 
+shots OK 
+position OK 
+start_set DIFFERS (True, False)
+end_set DIFFERS (True, False)
+02:28:55 SAFE: camera on False 0.0 W; light on False 0.0 W; Camera shut down · supply off
+02:28:55 EVENT safe {"lamp": false, "camera": false}
+02:29:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+CHECK lamp off OK
+CHECK camera off OK
+CHECK managed power OK
+CHECK start OK
+CHECK end OK
+CHECK step OK
+CHECK settle/approach/timeout OK
+CHECK highlight OK
+CHECK error correction OK
+CHECK retakes max OK
+CHECK roi OK
+CHECK subject OK
+CHECK schedule stage OK
+CHECK warm-up settings OK
+CHECK heater mode OK
+CHECK heater target OK
+{
+ "local": "2026-12-11 02:29:00",
+ "host": {
+  "phase": "disconnected",
+  "connected": false,
+  "busy": false,
+  "position": null,
+  "shots": 1,
+  "iso": null,
+  "shutter": null,
+  "f": null,
+  "ec": true,
+  "start": 55760,
+  "end": 56780,
+  "step": 8,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "usb": null,
+  "preview_generation": 154808,
+  "preview_age_s": null,
+  "sequence_id": 273,
+  "message": "Camera shut down \u00b7 supply off",
+  "camera_on": false,
+  "camera_w": 0.0,
+  "on_for_s": null,
+  "on_for_known": null,
+  "light_on": false,
+  "light_w": 0.0,
+  "manage": true
+ },
+ "thermostat": {
+  "equipment_state": 1,
+  "selected_mode": 1,
+  "indoor_c": 21,
+  "target_c": 21,
+  "display_unit": 1
+ },
+ "camera_settings_before_power_off": {
+  "f_number": 800,
+  "iso": 100,
+  "shutter": 2097162
+ },
+ "checks": {
+  "lamp off": true,
+  "camera off": true,
+  "managed power": true,
+  "start": true,
+  "end": true,
+  "step": true,
+  "settle/approach/timeout": true,
+  "highlight": true,
+  "error correction": true,
+  "retakes max": true,
+  "roi": true,
+  "subject": true,
+  "schedule stage": true,
+  "warm-up settings": true,
+  "heater mode": true,
+  "heater target": true
+ }
+}
