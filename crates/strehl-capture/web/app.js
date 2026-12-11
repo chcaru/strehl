@@ -96,7 +96,7 @@ function holdClock(ms){return new Date(ms).toLocaleTimeString([],{hour:'2-digit'
 // C8: holds (names only; their programs never reach this page).
 function renderHolds(s){
  const h=s.holds,section=$('holds'),entries=h?.entries||[];
- section.hidden=!h||!s.capabilities?.holds||(!entries.length&&!(h.alerts||[]).length&&!(h.reminders||[]).length&&!h.watchdog_warning);
+ section.hidden=!h||!s.capabilities?.holds||(!entries.length&&!(h.alerts||[]).length&&!(h.reminders||[]).length&&!h.watchdog_warning&&!(h.active||[]).some(a=>a.state==='unknown'));
  if(section.hidden)return;
  const idle=online&&!sending&&!['capturing','scanning','paused'].includes(s.phase),live=online&&!sending,rows=[],names=entries.map(e=>e.name);
  entries.forEach((e,i)=>{const row=document.createElement('div');row.className='jogs';const label=document.createElement('label');const box=document.createElement('input');box.type='checkbox';box.checked=e.enabled;box.disabled=!idle;box.addEventListener('change',()=>command({op:'hold_enable',name:e.name,enabled:box.checked}));label.append(box,document.createTextNode(e.name));row.append(label);
@@ -106,8 +106,13 @@ function renderHolds(s){
  const confirmed=h.confirmed||[];
  entries.filter(e=>e.enabled&&e.route==='ask').forEach(e=>{const label=document.createElement('label');const box=document.createElement('input');box.type='checkbox';box.checked=confirmed.includes(e.name);box.disabled=!idle;box.addEventListener('change',()=>command({op:'hold_confirm',names:confirmed.filter(n=>n!==e.name).concat(box.checked?[e.name]:[])}));label.append(box,document.createTextNode((e.line||e.name)+' (before Start)'));rows.push(label);});
  (h.plan?.caps||[]).forEach(c=>rows.push(holdText(c.message+': raise its cap or split the stack','accent')));
- (h.active||[]).filter(a=>!a.test&&a.route!=='ask').forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.state==='held'?a.name+(a.until_unix_ms?' held until '+holdClock(a.until_unix_ms):' held')+(a.standing?' (for the calibration)':''):a.name+': '+a.state));if(a.state==='held')row.append(holdButton('Release now',{op:'hold_release_now',name:a.name},!live));rows.push(row);});
- (h.alerts||[]).forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.message,'accent'),holdButton('Retry',{op:'hold_retry',name:a.name},!live));rows.push(row);});
+ // Lane hold-state: a hold whose desktop was lost (state unknown): Release now (a connected desktop that runs it
+ // runs its release) and Dismiss (nothing run), the desktop's two actions; a button only where it is taken.
+ const lostAlert=n=>(h.alerts||[]).some(a=>a.unknown&&a.name===n);
+ const lost=[...new Set([...(h.active||[]).filter(a=>a.state==='unknown'&&!a.dismissed).map(a=>a.name),...(h.alerts||[]).filter(a=>a.unknown).map(a=>a.name)])];
+ lost.forEach(n=>{const row=document.createElement('div');row.className='jogs';const al=(h.alerts||[]).find(a=>a.unknown&&a.name===n);row.append(holdText(al?al.message:n+': the desktop that applied it was lost, so its state is unknown; check it by hand.','accent'));if(entries.some(e=>e.name===n&&e.desktop_connected))row.append(holdButton('Release now',{op:'hold_release_lost',name:n},!live));row.append(holdButton('Dismiss',{op:'hold_dismiss',name:n},!live));rows.push(row);});
+ (h.active||[]).filter(a=>!a.test&&a.route!=='ask'&&!lost.includes(a.name)).forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.state==='held'?a.name+(a.until_unix_ms?' held until '+holdClock(a.until_unix_ms):' held')+(a.standing?' (for the calibration)':''):a.state==='unknown'?a.name+': its desktop was lost, state unknown (dismissed)':a.name+': '+a.state));if(a.state==='held')row.append(holdButton('Release now',{op:'hold_release_now',name:a.name},!live));rows.push(row);});
+ (h.alerts||[]).filter(a=>!lostAlert(a.name)).forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.message,'accent'),holdButton('Retry',{op:'hold_retry',name:a.name},!live));rows.push(row);});
  (h.reminders||[]).forEach(n=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(n+': you can put it back now'),holdButton('Done',{op:'hold_dismiss',name:n},!live));rows.push(row);});
  if(h.test)rows.push(holdText(h.test.state==='testing'?'Testing '+h.test.name+'…':'Test of '+h.test.name+': '+(h.test.hold==='held'?'held':'the hold failed')+'; '+(h.test.released?'released':'not released'),'muted'));
  if(h.error)rows.push(holdText(h.error,'accent'));

@@ -449,8 +449,12 @@ pub(crate) enum HoldButton {
     ReleaseNow { name: String },
     /// Retry a release that failed through its retries.
     Retry { name: String },
-    /// Done on "you can put it back now".
+    /// Done on "you can put it back now"; or Dismiss on a hold whose
+    /// desktop was lost (nothing run; its real state stays unknown).
     Dismiss { name: String },
+    /// Release now on a hold whose desktop was lost: a connected desktop
+    /// that runs it runs its release program.
+    ReleaseLost { name: String },
     /// A by-hand hold's tick box before Start.
     Tick { name: String, ticked: bool },
     /// Add a hold made here (`previous` absent), or change one made here
@@ -513,6 +517,7 @@ impl HoldButton {
             | ReleaseNow { name }
             | Retry { name }
             | Dismiss { name }
+            | ReleaseLost { name }
             | Tick { name, .. }
             | Remove { name }
             | UseSettle { name, .. } => text_bound(name, 160, false),

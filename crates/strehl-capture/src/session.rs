@@ -342,6 +342,9 @@ impl Session {
             // review, and "Measure this hold").
             "hold_define": holds.is_some(),
             "hold_stand": holds.is_some(),
+            // Lane hold-state: `hold_release_lost`, and `hold_dismiss` for a
+            // hold whose desktop was lost.
+            "hold_release_lost": holds.is_some(),
             // Lane g1: `capture_requests` names the run each `start` or
             // `capture_positions` started, by the request's `id`, or why it
             // started none.
@@ -457,6 +460,7 @@ impl Session {
                 holds()?.stand(names)?
             }
             Command::HoldReleaseStanding {} => holds()?.release_standing()?,
+            Command::HoldReleaseLost { name } => holds()?.release_lost(name)?,
             Command::HoldResult {
                 request,
                 outcome,
@@ -489,6 +493,7 @@ impl Session {
                 | Command::HoldRemove { .. }
                 | Command::HoldStand { .. }
                 | Command::HoldReleaseStanding {}
+                | Command::HoldReleaseLost { .. }
         )
     }
     /// Refuses a request id seen recently (a replayed request repeats no
@@ -1409,6 +1414,12 @@ pub enum Command {
     /// C8 steps 6 and 8, lane c8b: release every standing hold (leaving the
     /// Capture step, the end of a measure).
     HoldReleaseStanding {},
+    /// Lane hold-state (rig re-test): a desktop hold whose desktop was lost
+    /// (its state unknown): a connected desktop that runs it runs its
+    /// release program itself.
+    HoldReleaseLost {
+        name: String,
+    },
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {
         positions: Vec<u16>,
