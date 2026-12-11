@@ -81,7 +81,27 @@ fn pipeline(device: &wgpu::Device, generation: u64) -> Result<&'static Pipeline,
 /// (`taps`, row-major `(2 radius + 1)^2`, zero taps skipped) mirror-reflected
 /// at the borders: `strehl_core::optical_restore::convolve`, bit for bit, on
 /// the device. `Err` when there is no device or the image does not fit it.
+///
+/// X1 review: a device that becomes invalid after `context::shared`'s check
+/// makes wgpu panic inside `create_buffer_init`; that panic is contained and
+/// returned as an error (the restoration then convolves on the CPU).
 pub fn convolve(
+    src: &[f32],
+    w: usize,
+    h: usize,
+    radius: usize,
+    taps: &[f32],
+) -> Result<Vec<f32>, String> {
+    match crate::lost::contain(|| convolve_on_device(src, w, h, radius, taps)) {
+        Ok(out) => out,
+        Err(panic) => {
+            crate::lost::check("device convolution")?;
+            Err(format!("device convolution: wgpu panicked: {panic}"))
+        }
+    }
+}
+
+fn convolve_on_device(
     src: &[f32],
     w: usize,
     h: usize,
