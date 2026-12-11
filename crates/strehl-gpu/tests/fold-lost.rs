@@ -153,6 +153,9 @@ fn a_device_lost_mid_fold_ends_it_within_five_seconds_and_a_fresh_device_folds_a
     );
     let lost = strehl_gpu::device_lost().expect("the flag is set");
     eprintln!("reason: {}", lost.reason);
+    // A destroyed device's invalid buffers report validation errors; after
+    // the loss they are the loss, not a graphics (programming) error.
+    assert!(!lost.graphics_error, "{lost:?}");
     drop(gpu);
 
     // Every later wait on the lost device returns the loss, never a panic.

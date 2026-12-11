@@ -1205,6 +1205,11 @@ where
     // Archives verified in full are recorded beside the warp maps, so later
     // processes may skip their hash (`strehl_raw::trust`). Never in a capture.
     strehl_raw::trust::set_store(align_cmd::cache_root().join("verified"));
+    // X1 review: the desktop's stall report rests on progress events and on
+    // this heartbeat, which beats while the process does work.
+    if matches!(&command, Command::Stack { .. }) {
+        ui_progress::start_heartbeat();
+    }
     let result = match command {
         #[cfg(feature = "multi-stack")]
         Command::Session { action } => session_cmd::run(action),

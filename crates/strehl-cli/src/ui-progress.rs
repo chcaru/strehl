@@ -90,6 +90,136 @@ pub(crate) fn fringe_preview(state: &str, completed: usize, total: usize) {
     }
 }
 
+/// X1: the graphics device was lost, or made a graphics error, during a
+/// pass: the `count`-th of this render, what the render does about it
+/// (`action=retry|cpu|fail|stop`), the `cause` (`lost|graphics-error`) and
+/// the reason's words. Not silenced by the lateral-CA preview's mute: the
+/// desktop says it at once, whichever pass it happened in.
+pub(crate) fn gpu_lost(count: usize, action: &str, cause: &str, reason: &str) {
+    if enabled_value(std::env::var(ENV).ok().as_deref()) {
+        eprintln!("{}", gpu_lost_line(count, action, cause, reason));
+    }
+}
+
+fn gpu_lost_line(count: usize, action: &str, cause: &str, reason: &str) -> String {
+    format!(
+        "STREHL_UI_PROGRESS event=gpu-lost count={count} action={action} cause={cause} reason={}",
+        long_reason_token(reason)
+    )
+}
+
+/// X1 step 4: no room on the device for a fold (`state=waiting`, then
+/// `refused` when the GPU is refused for it, or `room` when room came).
+pub(crate) fn gpu_room(state: &str, free_mb: u64, need_mb: u64, wait_s: u64) {
+    if enabled_value(std::env::var(ENV).ok().as_deref()) {
+        eprintln!(
+            "STREHL_UI_PROGRESS event=gpu-room state={state} free_mb={free_mb} need_mb={need_mb} \
+             wait_s={wait_s}"
+        );
+    }
+}
+
+/// X1 review: a heartbeat for the desktop's stall report, while the
+/// process does work. Every [`HEARTBEAT_EVERY`] the process's CPU time is
+/// read; a beat is printed only when it rose by at least [`HEARTBEAT_CPU`]
+/// and no device wait has lasted [`HEARTBEAT_DEVICE_WAIT`] or more. A
+/// process blocked on a lock, a channel or a hung device call uses no CPU and
+/// stops beating, so the desktop's 60 s stall report still sees it; a long
+/// encode, fusion or CPU fold keeps beating.
+pub(crate) const HEARTBEAT_EVERY: std::time::Duration = std::time::Duration::from_secs(10);
+/// CPU seconds a beat needs over [`HEARTBEAT_EVERY`] (a tenth of one core).
+pub(crate) const HEARTBEAT_CPU: f64 = 1.0;
+/// A device wait this long stops the beat, even if a driver spins the CPU
+/// while it waits.
+pub(crate) const HEARTBEAT_DEVICE_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Start the heartbeat thread once, when progress lines are on.
+pub(crate) fn start_heartbeat() {
+    static STARTED: std::sync::Once = std::sync::Once::new();
+    if !enabled_value(std::env::var(ENV).ok().as_deref()) {
+        return;
+    }
+    STARTED.call_once(|| {
+        let _ = std::thread::Builder::new()
+            .name("strehl-heartbeat".into())
+            .spawn(|| {
+                let mut last = process_cpu_seconds();
+                loop {
+                    std::thread::sleep(HEARTBEAT_EVERY);
+                    let now = process_cpu_seconds();
+                    if let Some(line) = heartbeat_line(last, now, device_wait()) {
+                        eprintln!("{line}");
+                    }
+                    last = now;
+                }
+            });
+    });
+}
+
+#[cfg(feature = "gpu")]
+fn device_wait() -> Option<std::time::Duration> {
+    strehl_gpu::longest_device_wait()
+}
+
+#[cfg(not(feature = "gpu"))]
+fn device_wait() -> Option<std::time::Duration> {
+    None
+}
+
+/// The beat for CPU time going from `last` to `now`, or `None`.
+fn heartbeat_line(
+    last: Option<f64>,
+    now: Option<f64>,
+    device_wait: Option<std::time::Duration>,
+) -> Option<String> {
+    let busy = now? - last?;
+    if busy < HEARTBEAT_CPU || device_wait.is_some_and(|w| w >= HEARTBEAT_DEVICE_WAIT) {
+        return None;
+    }
+    Some(format!(
+        "STREHL_UI_PROGRESS event=heartbeat cpu_s={busy:.1}"
+    ))
+}
+
+/// This process's CPU time (user and kernel, every thread) in seconds, or
+/// `None` where it cannot be read.
+#[cfg(windows)]
+fn process_cpu_seconds() -> Option<f64> {
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, GetProcessTimes};
+    let zero = FILETIME {
+        dwLowDateTime: 0,
+        dwHighDateTime: 0,
+    };
+    let (mut created, mut exited, mut kernel, mut user) = (zero, zero, zero, zero);
+    // SAFETY: the pseudo-handle of this process and four out-parameters
+    // owned here.
+    let ok = unsafe {
+        GetProcessTimes(
+            GetCurrentProcess(),
+            &mut created,
+            &mut exited,
+            &mut kernel,
+            &mut user,
+        )
+    };
+    let ticks =
+        |t: FILETIME| ((u64::from(t.dwHighDateTime) << 32) | u64::from(t.dwLowDateTime)) as f64;
+    (ok != 0).then(|| (ticks(kernel) + ticks(user)) * 1e-7)
+}
+
+/// This process's CPU time from `/proc/self/stat` (fields 14 and 15, in the
+/// kernel's user ticks of 1/100 s), or `None`.
+#[cfg(not(windows))]
+fn process_cpu_seconds() -> Option<f64> {
+    let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
+    let rest = &stat[stat.rfind(')')? + 2..];
+    let fields: Vec<&str> = rest.split_whitespace().collect();
+    let user: f64 = fields.get(11)?.parse().ok()?;
+    let system: f64 = fields.get(12)?.parse().ok()?;
+    Some((user + system) / 100.0)
+}
+
 /// What the optical restoration did with this render
 /// (`merge_cmd/optical-restore.rs`), for the Stack station's checks:
 /// `state=measured|stored|given|off`, the green cutoff used, and for `stored`
@@ -502,6 +632,12 @@ fn enabled_value(value: Option<&str>) -> bool {
     value == Some("1")
 }
 
+/// [`reason_token`] for a graphics device's error, whose words run long:
+/// at most 1000 characters (the log has them all).
+fn long_reason_token(reason: &str) -> String {
+    reason_token_of(reason, 1000)
+}
+
 /// A refusal reason as one `key=value` token, at most 160 characters of it:
 /// whitespace becomes `-`; a `-` of its own and every character outside a
 /// plain set are percent-encoded (UTF-8 bytes as `%2D`), so the desktop
@@ -509,8 +645,12 @@ fn enabled_value(value: Option<&str>) -> bool {
 /// "remainder _ 1.81, 4.47_ px"). Older tokens had no `%`: `-` for both,
 /// `_` for the rest.
 fn reason_token(reason: &str) -> String {
+    reason_token_of(reason, 160)
+}
+
+fn reason_token_of(reason: &str, limit: usize) -> String {
     let mut token = String::new();
-    for c in reason.trim().chars().take(160) {
+    for c in reason.trim().chars().take(limit) {
         match c {
             c if c.is_ascii_alphanumeric() => token.push(c),
             '_' | '.' | ',' | ':' | '(' | ')' | '/' | '+' => token.push(c),
@@ -538,6 +678,48 @@ fn snapshot(completed: usize, total: usize) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_heartbeat_needs_cpu_work_and_no_long_device_wait() {
+        use std::time::Duration;
+        // Busy: a beat.
+        assert_eq!(
+            heartbeat_line(Some(10.0), Some(14.5), None).as_deref(),
+            Some("STREHL_UI_PROGRESS event=heartbeat cpu_s=4.5")
+        );
+        // Blocked (a deadlock, a hung call that sleeps): no beat.
+        assert_eq!(heartbeat_line(Some(10.0), Some(10.2), None), None);
+        // Busy, but a device wait has lasted 30 s (a driver that spins while
+        // it hangs): no beat.
+        assert_eq!(
+            heartbeat_line(Some(10.0), Some(20.0), Some(Duration::from_secs(31))),
+            None
+        );
+        assert!(heartbeat_line(Some(10.0), Some(20.0), Some(Duration::from_secs(2))).is_some());
+        // No reading: no beat (the desktop then judges by progress alone).
+        assert_eq!(heartbeat_line(None, Some(20.0), None), None);
+        // The reading moves with work done in this process.
+        let before = process_cpu_seconds().expect("a CPU time");
+        let mut x = 0u64;
+        let t = std::time::Instant::now();
+        while t.elapsed() < Duration::from_millis(300) {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1);
+        }
+        std::hint::black_box(x);
+        let after = process_cpu_seconds().expect("a CPU time");
+        assert!(after - before >= 0.2, "{before} -> {after}");
+    }
+
+    #[test]
+    fn a_lost_device_line_keeps_the_whole_reason() {
+        let reason = "a device error nobody captured: Validation Error / Caused by: / In \
+                      Buffer::map_async / Buffer with 'fold-readback' label is invalid";
+        let line = gpu_lost_line(1, "cpu", "graphics-error", reason);
+        assert!(line.starts_with(
+            "STREHL_UI_PROGRESS event=gpu-lost count=1 action=cpu cause=graphics-error reason="
+        ));
+        assert!(line.contains("label-is-invalid"), "{line}");
+    }
+
     use super::*;
     use std::sync::Barrier;
     use std::sync::atomic::{AtomicUsize, Ordering};

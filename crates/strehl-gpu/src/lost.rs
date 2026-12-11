@@ -37,6 +37,11 @@ pub(crate) const SLICE: Duration = Duration::from_millis(250);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GpuLost {
     pub reason: String,
+    /// A validation error nobody captured, with no loss seen before it: a
+    /// programming error in this program's use of the device, which would
+    /// happen again on a fresh device (X1 review). A render does not retry
+    /// it on the device.
+    pub graphics_error: bool,
 }
 
 impl std::fmt::Display for GpuLost {
@@ -51,7 +56,8 @@ static LOST: AtomicBool = AtomicBool::new(false);
 /// The device whose handlers may set [`LOST`]: a callback of an older device
 /// (dropped after a loss) changes nothing.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
-static REASON: Mutex<Option<String>> = Mutex::new(None);
+/// The first reason, and whether it is a graphics (programming) error.
+static REASON: Mutex<Option<(String, bool)>> = Mutex::new(None);
 /// When the loss was first seen: the flag set, or the test hook's destroy
 /// ([`after_frame`]), whichever came first.
 static LOST_AT: Mutex<Option<Instant>> = Mutex::new(None);
@@ -81,6 +87,7 @@ pub(crate) fn register(device: &wgpu::Device) -> u64 {
             } else {
                 format!("{why} ({})", message.trim())
             },
+            false,
         );
     });
     device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
@@ -89,7 +96,20 @@ pub(crate) fn register(device: &wgpu::Device) -> u64 {
             wgpu::Error::Validation { .. } => "a device error nobody captured",
             wgpu::Error::Internal { .. } => "an internal device error",
         };
-        mark(generation, uncaptured_reason(kind, &error.to_string()));
+        let text = error.to_string();
+        // A validation error before any loss was seen is this program's
+        // own mistake; after a loss (or the test hook's destroy) it is what
+        // the lost device's invalid resources report.
+        let graphics = matches!(error, wgpu::Error::Validation { .. })
+            && LOST_AT.lock().unwrap_or_else(|e| e.into_inner()).is_none();
+        if graphics && generation == GENERATION.load(Ordering::Acquire) {
+            eprintln!(
+                "gpu device      : GRAPHICS ERROR, a mistake in this program's use of the device \
+                 (not a lost device):\n{}",
+                text.trim_end()
+            );
+        }
+        mark(generation, uncaptured_reason(kind, &text), graphics);
     }));
     generation
 }
@@ -106,13 +126,13 @@ fn uncaptured_reason(kind: &str, text: &str) -> String {
     }
 }
 
-fn mark(generation: u64, reason: String) {
+fn mark(generation: u64, reason: String, graphics: bool) {
     if generation != GENERATION.load(Ordering::Acquire) {
         return;
     }
     let mut slot = REASON.lock().unwrap_or_else(|e| e.into_inner());
     if slot.is_none() {
-        *slot = Some(reason);
+        *slot = Some((reason, graphics));
     }
     drop(slot);
     LOST_AT
@@ -133,8 +153,9 @@ pub fn lost_since() -> Option<Duration> {
 
 /// `STREHL_GPU_LOSE_AT=N[,M...]`, a test hook: destroy the process's device
 /// when a fold has folded its `N`-th frame (counted per fold from 1), then
-/// at the next listed count in a later fold, and so on. Each listed count is
-/// used once. Unset, nothing is destroyed; the per-frame cost is one atomic
+/// at the next listed count in a later fold, and so on; `0` destroys it as a
+/// fold is created, before its first frame (a loss between two passes). Each
+/// listed count is used once. Unset, nothing is destroyed; the per-frame cost is one atomic
 /// load.
 #[doc(hidden)]
 pub const LOSE_AT_ENV: &str = "STREHL_GPU_LOSE_AT";
@@ -149,7 +170,6 @@ fn lose_plan() -> &'static Mutex<std::collections::VecDeque<usize>> {
             .map(|v| {
                 v.split(',')
                     .filter_map(|s| s.trim().parse::<usize>().ok())
-                    .filter(|&n| n > 0)
                     .collect()
             })
             .unwrap_or_default();
@@ -161,6 +181,34 @@ fn lose_plan() -> &'static Mutex<std::collections::VecDeque<usize>> {
 /// Read the hook's plan (once per process); called at fold creation.
 pub(crate) fn arm_test_hook() {
     let _ = lose_plan();
+}
+
+/// As a fold is created: the test hook's destroy for a listed `0`. wgpu
+/// reports a destroyed device at its next maintenance; it is asked for at
+/// once, as a driver's loss is reported when it is found.
+pub(crate) fn at_fold_creation(device: &wgpu::Device) {
+    if !LOSE_ARMED.load(Ordering::Relaxed) {
+        return;
+    }
+    let mut plan = lose_plan().lock().unwrap_or_else(|e| e.into_inner());
+    if plan.front() != Some(&0) {
+        return;
+    }
+    plan.pop_front();
+    if plan.is_empty() {
+        LOSE_ARMED.store(false, Ordering::Release);
+    }
+    drop(plan);
+    eprintln!(
+        "gpu test        : destroying the device as a fold is created, before its first frame \
+         ({LOSE_AT_ENV}=0)"
+    );
+    LOST_AT
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_or_insert_with(Instant::now);
+    device.destroy();
+    let _ = contain(|| device.poll(wgpu::PollType::Poll));
 }
 
 /// After a fold has folded its `folded`-th frame: the test hook's destroy.
@@ -200,9 +248,25 @@ pub fn lose_device_for_test() {
     }
 }
 
+/// Make a validation error on the process's current, well device (a write at
+/// an offset that is not a multiple of four), as a bug in this program would
+/// (for tests).
+#[doc(hidden)]
+pub fn provoke_validation_error_for_test() {
+    if let Ok(ctx) = crate::context::shared() {
+        let buffer = ctx.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("validation-error-test"),
+            size: 16,
+            usage: wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        ctx.queue.write_buffer(&buffer, 3, &[0u8; 4]);
+    }
+}
+
 /// Mark the current device lost (a contained wgpu panic, a test).
 pub(crate) fn mark_current(reason: String) {
-    mark(GENERATION.load(Ordering::Acquire), reason);
+    mark(GENERATION.load(Ordering::Acquire), reason, false);
 }
 
 /// Why the process's current device is lost, or `None` while it is well.
@@ -210,12 +274,15 @@ pub fn device_lost() -> Option<GpuLost> {
     if !LOST.load(Ordering::Acquire) {
         return None;
     }
-    let reason = REASON
+    let (reason, graphics_error) = REASON
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .clone()
-        .unwrap_or_else(|| "no reason recorded".to_owned());
-    Some(GpuLost { reason })
+        .unwrap_or_else(|| ("no reason recorded".to_owned(), false));
+    Some(GpuLost {
+        reason,
+        graphics_error,
+    })
 }
 
 /// `Err` with the lost device's message (naming `what` was waiting).
@@ -271,6 +338,45 @@ fn install_panic_filter() {
     });
 }
 
+/// Device waits in progress, by when each began: a wait that has lasted
+/// long is a device (or driver) that stopped answering, which the render's
+/// heartbeat must not cover (X1 review).
+static WAITS: Mutex<Vec<(u64, Instant)>> = Mutex::new(Vec::new());
+static WAIT_ID: AtomicU64 = AtomicU64::new(0);
+
+struct WaitGuard(u64);
+
+impl WaitGuard {
+    fn new() -> Self {
+        let id = WAIT_ID.fetch_add(1, Ordering::Relaxed);
+        WAITS
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push((id, Instant::now()));
+        Self(id)
+    }
+}
+
+impl Drop for WaitGuard {
+    fn drop(&mut self) {
+        let mut waits = WAITS.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(i) = waits.iter().position(|w| w.0 == self.0) {
+            waits.swap_remove(i);
+        }
+    }
+}
+
+/// How long the oldest device wait still in progress has lasted, or `None`
+/// when no thread waits on the device.
+pub fn longest_device_wait() -> Option<Duration> {
+    WAITS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .map(|w| w.1.elapsed())
+        .max()
+}
+
 /// Wait for `index` (or everything submitted) to finish, in slices of
 /// [`SLICE`], checking the lost flag between them. A lost device, an error
 /// nobody captured, or a wgpu panic inside the poll is `Err`; so is any
@@ -280,6 +386,7 @@ pub(crate) fn wait(
     index: Option<wgpu::SubmissionIndex>,
     what: &str,
 ) -> Result<(), String> {
+    let _waiting = WaitGuard::new();
     loop {
         check(what)?;
         let polled = contain(|| {
@@ -369,13 +476,17 @@ mod tests {
         let generation = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
         *REASON.lock().unwrap() = None;
         LOST.store(false, Ordering::Release);
-        mark(generation - 1, "an older device".into());
+        mark(generation - 1, "an older device".into(), false);
         assert!(device_lost().is_none());
         assert!(check("a wait").is_ok());
-        mark(generation, "the driver lost the device".into());
-        mark(generation, "a second reason is not kept".into());
+        mark(generation, "the driver lost the device".into(), false);
+        mark(generation, "a second reason is not kept".into(), true);
         let lost = device_lost().expect("marked");
         assert_eq!(lost.reason, "the driver lost the device");
+        assert!(
+            !lost.graphics_error,
+            "the first reason's kind is kept with it"
+        );
         let e = check("the probe read-back").unwrap_err();
         assert_eq!(
             e,

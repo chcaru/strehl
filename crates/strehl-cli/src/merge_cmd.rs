@@ -6882,6 +6882,16 @@ impl BandWorker {
         } else {
             self.try_gpu(prep)
         };
+        // X1 review: a device lost before this fold could start (between two
+        // passes, or while it was being built) fails the pass, so
+        // `STREHL_GPU_LOST` decides as for a loss inside one, instead of
+        // `auto` folding quietly on the CPU.
+        #[cfg(feature = "gpu")]
+        if let Err(why) = &outcome
+            && let Some(lost) = strehl_gpu::device_lost()
+        {
+            anyhow::bail!("the GPU fold could not start ({lost}): {why}");
+        }
         match (outcome, request) {
             (Ok(line), _) => Ok(line),
             (Err(why), GpuFoldRequest::Auto) => Ok(format!("off (auto: {why}); CPU fold")),

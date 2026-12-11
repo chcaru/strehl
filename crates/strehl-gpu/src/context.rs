@@ -32,6 +32,9 @@ pub(crate) struct Context {
     pub key: String,
     /// Which device of this process (a fresh one after a loss is the next).
     pub generation: u64,
+    /// The adapter's PCI address as the backend reports it
+    /// (`domain:bus:device.function`, hexadecimal), or empty.
+    pub pci_bus: String,
 }
 
 /// A key naming this process's adapter, its driver and the shader's words,
@@ -272,6 +275,7 @@ fn build() -> Result<Context, String> {
         bgl,
         pipelines,
         limits,
+        pci_bus: info.device_pci_bus_id.clone(),
         adapter: info.name,
         decorated_results,
         profiling,

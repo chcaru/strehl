@@ -46,8 +46,11 @@ mod selftest;
 pub mod strict;
 pub use context::{reset_after_loss, set_pipeline_cache_dir};
 pub use convolve::convolve;
-pub use lost::{GpuLost, LOST_PREFIX, device_lost, lose_device_for_test, lost_since};
-pub use room::{Room, memory_room};
+pub use lost::{
+    GpuLost, LOST_PREFIX, device_lost, longest_device_wait, lose_device_for_test, lost_since,
+    provoke_validation_error_for_test,
+};
+pub use room::{CardMatch, Room, memory_room};
 pub use selftest::self_test;
 
 const SHADER: &str = include_str!("fold.wgsl");
@@ -1530,8 +1533,10 @@ impl GpuFold {
             profiling,
             key: _,
             generation: _,
+            pci_bus: _,
         } = ctx;
         lost::arm_test_hook();
+        lost::at_fold_creation(&device);
 
         let ensemble = cfg.ensemble;
         let hull = cfg.hull.bounds();
