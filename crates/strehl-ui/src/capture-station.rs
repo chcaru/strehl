@@ -597,7 +597,12 @@ impl CaptureWorkspace {
         let open = if open == "program" { "rig" } else { open };
         // C8: `plan+holds` (the rig settings open), `plan+holds-schedule`,
         // `flight+holds`.
-        if open == "holds-c8b" {
+        // `plan+holds-c8b-form` / `-form-ask`: the form of the outlet or the
+        // by-hand hold made here, open (review of c8b: it opens on a click).
+        if let Some(rest) = open.strip_prefix("holds-c8b-form") {
+            fixture::add_holds_c8b(&mut snapshot, which != Fixture::Plan);
+            self.hold_form_fixture = Some(if rest == "-ask" { "Fridge" } else { "Pump" }.into());
+        } else if open == "holds-c8b" {
             fixture::add_holds_c8b(&mut snapshot, which != Fixture::Plan);
             if which == Fixture::Plan {
                 self.hold_measure = Some(super::hold_measure::HoldMeasure::fixture("Heating"));
@@ -612,7 +617,11 @@ impl CaptureWorkspace {
             fixture::add_crowd(&mut snapshot, which != Fixture::Plan);
         }
         let open = match open {
-            "holds" | "holds-c8b" if which == Fixture::Plan => "rig",
+            "holds" | "holds-c8b" | "holds-c8b-form" | "holds-c8b-form-ask"
+                if which == Fixture::Plan =>
+            {
+                "rig"
+            }
             "holds-schedule" => "schedule",
             other => other,
         };

@@ -134,6 +134,9 @@ pub(crate) struct Local {
     /// Why a measure cannot start now, or `None` when it can.
     pub measure_blocked: Option<String>,
     pub measure: Option<MeasureView>,
+    /// Fixtures only (`plan+holds-c8b-form`, review of c8b): the hold whose
+    /// form is shown open, so the form can be rendered without a click.
+    pub form_fixture: Option<String>,
 }
 /// A measure as the rig rows show it.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -599,16 +602,17 @@ fn form_rows(ui: &mut Ui, form: &mut Form, palette: &CapturePalette, out: &mut V
     );
     let width = (ui.available_width() - 126.0).clamp(80.0, 320.0);
     entry(ui, "Name", &mut form.name, width, palette);
-    ui.horizontal(|ui| {
-        ui.set_min_height(24.0);
-        ui.add_space(126.0);
-        if style::option(ui, form.route == "ask", "By hand", None, true, palette) {
-            form.route = "ask".into();
-        }
-        if style::option(ui, form.route == "outlet", "Outlet", None, true, palette) {
-            form.route = "outlet".into();
-        }
-    });
+    // One route a line: side by side, "Outlet" broke over two lines in the
+    // rig settings' column at 1440 and 1060 px (review of c8b).
+    for (route, label) in [("ask", "By hand"), ("outlet", "Outlet")] {
+        ui.horizontal(|ui| {
+            ui.set_min_height(24.0);
+            ui.add_space(126.0);
+            if style::option(ui, form.route == route, label, None, true, palette) {
+                form.route = route.into();
+            }
+        });
+    }
     if form.route == "outlet" {
         entry(ui, "Outlet's device id", &mut form.outlet, width, palette);
         wrapped(
@@ -802,6 +806,12 @@ pub(crate) fn rig_rows(
     let between = s.fresh() && !s.pending && !s.host.phase.active();
     let form_id = ui.id().with("c8b-hold-form");
     let mut form: Form = ui.data_mut(|d| d.get_temp::<Form>(form_id).unwrap_or_default());
+    if let Some(name) = &local.form_fixture
+        && !form.open
+        && let Some(e) = view.entries.iter().find(|e| e.name == *name)
+    {
+        form = Form::of(e);
+    }
     rule(ui, palette);
     ui.horizontal(|ui| {
         ui.set_min_height(22.0);

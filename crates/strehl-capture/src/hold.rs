@@ -1337,10 +1337,16 @@ pub fn start_watchdog(watchdog: &[OsString], dir: &Path) -> Result<WatchdogStart
 /// Lane c8b: the process-level test of the in-job notice cannot make
 /// Windows' own process service refuse; this variable stands in for that
 /// refusal. Read only on Windows when breaking away was already refused.
+/// Debug builds only (review of c8b): a release build has no switch that
+/// makes the watchdog fail, and never reads the variable.
 mod test_hooks {
-    #[cfg(windows)]
+    #[cfg(all(windows, debug_assertions))]
     pub fn wmi_refused() -> bool {
         std::env::var_os("STREHL_HOLD_TEST_REFUSE_WMI").is_some_and(|v| v == "1")
+    }
+    #[cfg(all(windows, not(debug_assertions)))]
+    pub fn wmi_refused() -> bool {
+        false
     }
 }
 
@@ -3319,7 +3325,15 @@ impl Holds {
                 .iter()
                 .filter(|h| h.route != RouteKind::Ask)
                 .filter_map(|h| {
-                    let cap = Duration::from_secs(u64::from(h.max_minutes) * 60);
+                    // A hold standing since a calibration is taken over with
+                    // the cap it has left, not a fresh one (review of c8b).
+                    let left = inner
+                        .active
+                        .iter()
+                        .find(|a| a.standing && a.phase == Phase::Held && a.entry.name == h.name)
+                        .map(|a| a.cap_at.saturating_duration_since(Instant::now()));
+                    let cap = left
+                        .unwrap_or_else(|| Duration::from_secs(u64::from(h.max_minutes) * 60));
                     let room = cap
                         .checked_sub(Duration::from_secs(u64::from(settle)) + setup)
                         .unwrap_or_default();
@@ -3441,6 +3455,13 @@ impl Holds {
             // what it held for the host's previous run.
             "boot": self.boot,
         })
+    }
+    #[cfg(test)]
+    pub(crate) fn _cap_in(&self, name: &str, left: Duration) {
+        let mut inner = self.inner.lock().unwrap();
+        for a in inner.active.iter_mut().filter(|a| a.entry.name == name) {
+            a.cap_at = Instant::now() + left;
+        }
     }
     #[cfg(test)]
     pub(crate) fn _cap_now(&self, name: &str) {

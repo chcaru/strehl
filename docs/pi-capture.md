@@ -199,8 +199,9 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   so an install in place waits until they are released. When neither works the
   helper stays inside the job and dies with it: the host's state, the desktop
   and the phone page then show a standing notice that release after a crash is
-  not guaranteed (`STREHL_HOLD_TEST_REFUSE_WMI=1` makes the process service
-  refuse, for that notice's test only).
+  not guaranteed (in debug builds only, `STREHL_HOLD_TEST_REFUSE_WMI=1` makes
+  the process service refuse, for that notice's test; a release build ignores
+  it).
 - By-hand (`ask`) and `outlet` holds can also be made, changed and removed from
   the desktop's rig settings. The host keeps them in `holds-ui.json` in its
   state folder, apart from `holds.json`, which it never writes; nothing made

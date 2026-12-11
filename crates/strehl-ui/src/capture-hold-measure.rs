@@ -414,6 +414,7 @@ impl super::CaptureWorkspace {
         super::holds::Local {
             measure_blocked: self.hold_measure_blocked(s),
             measure: self.hold_measure.as_ref().map(|m| m.view(Instant::now())),
+            form_fixture: self.hold_form_fixture.clone(),
         }
     }
     /// "Measure this hold"'s own intents; `false` for the others.

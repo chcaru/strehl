@@ -1794,3 +1794,38 @@ fn standing_holds_are_kept_taken_over_by_the_capture_and_released_on_leaving() {
     assert!(!text.contains("hold_marked"), "{text}");
     assert!(!text.contains("\"adopted\""), "applied afresh: {text}");
 }
+
+/// Review of c8b: a hold standing since a calibration is taken over with
+/// the cap it has left, so the planner's warning counts from its hold, not
+/// from the capture's start.
+#[test]
+fn the_planner_counts_a_standing_holds_cap_from_when_it_was_applied() {
+    let rig = rig_with(|d| {
+        vec![command_entry(
+            "Heating",
+            &d.join("heating"),
+            json!({"max_minutes": 30}),
+        )]
+    });
+    let holds = rig.holds();
+    let at = |holds: &Holds| {
+        holds.plan(
+            Some(1.0),
+            Some(200),
+            Some(Duration::from_secs(8)),
+            Duration::ZERO,
+        )["caps"]
+            .clone()
+    };
+    // A fresh hold: 1800 / 8 = 225 planes of room, more than 200.
+    assert!(at(&holds).as_array().unwrap().is_empty());
+    holds.stand(&[]).unwrap();
+    wait_for("standing", || standing(&holds, "Heating").is_some());
+    // The calibration and its review used 20 of its 30 minutes.
+    holds._cap_in("Heating", Duration::from_secs(600));
+    let caps = at(&holds);
+    let after = caps[0]["after_plane"].as_u64().unwrap();
+    assert!((74..=75).contains(&after), "{caps}");
+    holds.release_standing().unwrap();
+    wait_for("released", || rig.read("heating") == "released");
+}

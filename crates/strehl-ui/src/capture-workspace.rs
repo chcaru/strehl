@@ -270,6 +270,8 @@ pub(crate) struct CaptureWorkspace {
     pub(crate) still_probe: measure::StillProbe,
     /// C8 step 6, lane c8b: "Measure this hold", while open.
     pub(crate) hold_measure: Option<hold_measure::HoldMeasure>,
+    /// Fixtures only: a hold form shown open (`plan+holds-c8b-form`).
+    pub(crate) hold_form_fixture: Option<String>,
     /// C8 step 8, lane c8b: the Capture station was left since the last
     /// poll: the holds kept standing are released.
     leaving_capture: bool,
@@ -315,6 +317,7 @@ impl CaptureWorkspace {
             plan_settings,
             still_probe: measure::StillProbe::Idle,
             hold_measure: None,
+            hold_form_fixture: None,
             leaving_capture: false,
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
