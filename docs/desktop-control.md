@@ -352,7 +352,8 @@ the host has ended that run. Both Cancels are refused, with the reason, when not
 "Measure this hold" (frontier C8 step 6) is driven by the hold row's buttons, one
 operation each: `hold_measure_open` with the hold's `name` (as `capture.state.holds.entries`
 lists it) opens its explanation and takes nothing; `hold_measure_start` starts it (probes
-with the hold released, applied, released again, five minutes each; it takes RAWs);
+with the hold applied, released, applied again, five minutes each, a held phase after its
+settle wait; it takes RAWs);
 `hold_measure_done` is Done after an `ask` hold was set, or put back, by hand;
 `hold_measure_stop` stops it (whatever it applied is released and a probe it asked for
 is cancelled); `hold_measure_close` is Cancel on the explanation or Close on a finished

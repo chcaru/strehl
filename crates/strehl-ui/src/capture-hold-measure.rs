@@ -609,13 +609,15 @@ impl HoldMeasure {
     /// result and errors the rig rows show.
     pub fn public(&self, now: Instant) -> Value {
         let phase = self.phases.last().map(|p| {
-            let elapsed = now.saturating_duration_since(p.since).min(PHASE);
+            // A held phase runs its settle wait and five minutes.
+            let length = self.phase_length(p.kind);
+            let elapsed = now.saturating_duration_since(p.since).min(length);
             serde_json::json!({
                 "index": self.phases.len(),
                 "of": 3,
                 "kind": if p.kind == Phase::Held { "held" } else { "released" },
                 "elapsed_seconds": elapsed.as_secs_f64(),
-                "left_seconds": (PHASE - elapsed).as_secs_f64(),
+                "left_seconds": (length - elapsed).as_secs_f64(),
                 "probes_read": p.probes.len(),
             })
         });
@@ -629,18 +631,30 @@ impl HoldMeasure {
         // What is left of the phase being measured, and the phases not yet
         // begun at their full length (the host's apply and release waits,
         // a by-hand wait and the last probe's reading not counted).
+        // The phases alternate from `first`; each at its own length.
+        let not_begun = |begun: usize| -> u64 {
+            (begun.min(3)..3)
+                .map(|i| {
+                    let kind = match (i % 2 == 0, self.first) {
+                        (true, k) => k,
+                        (false, Phase::Held) => Phase::Released,
+                        (false, Phase::Released) => Phase::Held,
+                    };
+                    self.phase_length(kind).as_secs()
+                })
+                .sum()
+        };
         let left_seconds = match self.stage {
-            Stage::Explain => Some(3 * PHASE.as_secs()),
+            Stage::Explain => Some(not_begun(0)),
             Stage::Done | Stage::Failed => Some(0),
             _ => {
-                let begun = self.phases.len() as u64;
                 let current = phase.as_ref().and_then(|p| p["left_seconds"].as_f64());
                 let in_phase = if self.stage == Stage::Measuring {
                     current.unwrap_or(0.0) as u64
                 } else {
                     0
                 };
-                Some(in_phase + (3 - begun.min(3)) * PHASE.as_secs())
+                Some(in_phase + not_begun(self.phases.len()))
             }
         };
         let view = self.view(now);

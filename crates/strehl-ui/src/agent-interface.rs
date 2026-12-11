@@ -172,8 +172,9 @@ pub(crate) enum AgentCommand {
     HoldMeasureOpen {
         name: String,
     },
-    /// The measure's Start: probes with the hold released, then held, then
-    /// released, five minutes each (`capture.tools.hold_measure`). Takes RAWs.
+    /// The measure's Start: probes with the hold held, then released, then
+    /// held again, five minutes each, a held phase after its settle wait
+    /// (`capture.tools.hold_measure`). Takes RAWs.
     HoldMeasureStart {},
     /// The measure's Done: an `ask` hold was set in its quiet state, or put
     /// back, by hand (`capture.tools.hold_measure.by_hand`).
