@@ -895,3 +895,29 @@ two crates, plus one render tying the engine to this head.
 | the Pi configuration (`--no-default-features --bins`, Windows) | 0 | no warning |
 | the Linux cross-build (the deploy's command) | 0 | no warning; `strehl-capture-headless` `bf3c2fb1...`, `strehl-sony-ptp` `cdafa908...` |
 | the product stack at defaults, GPU fold, fresh cache (release `strehl.exe` `7ebdb51c...`) | 0 | master **`8a3fde3a...`**; "gpu fold : ON"; the capture folder's listing unchanged |
+
+## Day 2: the two rig fixes (2026-12-11, afternoon)
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 7786a6ac9 | `impl/hold-state` 8f697ba89 (rig failure d3; with the review's fix 76ed45c4a) | none |
+| 625fc01b4 | `impl/camera-safe` 29246395d (rig failure d2; with `impl/review-camera` to its first review) | `hold.rs`, two hunks: the start-up alert takes hold-state's structure (`Alert::failed`) with camera-safe's words (`restart_alert`); the hold tick runs both hold-state's `confirm_unknown` and camera-safe's power debt. The rest of `hold.rs` merged without conflict; every test function of both lanes is present (`#[test]` names in `strehl-capture`: hold-state 180, camera-safe 198, their union 201, the merge 201, none missing) |
+
+Checks (MEASURED; lean env, `--locked`, exit codes before filters, "Compiling"/"Checking" seen):
+
+| Check | After hold-state (7786a6ac9) | After camera-safe (625fc01b4) |
+| --- | --- | --- |
+| host tests, default features | 187 passed (lane 187) | **208 passed**: base 184 + hold-state 3 + camera-safe 21, the union |
+| host tests, `--no-default-features` | 187 | **208** |
+| desktop tests | 1815 passed | **1816 passed**, 58 ignored (the `frame_trace` timing test passed in the run) |
+| clippy `-D warnings` host (both), desktop; fmt both | clean | clean |
+| the Pi configuration (`--no-default-features --bins`, Windows) | | exit 0, no warning |
+| the Linux cross-build (the deploy's command) | | exit 0, no warning |
+| the product stack, defaults, GPU fold (release `strehl.exe` `9e6a268c...`, GPU lock) | | master **`8a3fde3a...`**, "gpu fold : ON", the capture folder unchanged |
+
+**Which Pi binaries changed from e74f4a401's** (the closing build: `strehl-capture-headless` `bf3c2fb1...`,
+`strehl-sony-ptp` `cdafa908...`): **both**. `strehl-capture-headless` `e75b3918...`: the host's code changed in
+both lanes. `strehl-sony-ptp` `fa00af42...`: the bridge is `strehl_capture::ptp::serve()` from the same library,
+and camera-safe changed `ptp.rs` (`check_host_ram`, the bridge's own check of its RAM folder, now also run by the
+host before it starts the bridge, b0fddeab8). Whether the bridge's own path changed or only the library it links
+is not separated here (ARGUED from the diff).
