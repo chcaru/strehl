@@ -1,4 +1,4 @@
-# Lane matched-fusion: F2's cheapest arm (A8) in the engine; P1 not built
+# Lane matched-fusion: A8 (dropped), P1, the repaired planted-truth harness, F-A's first verdict
 
 Brief: [briefs/matched-fusion.md](briefs/matched-fusion.md). Worktree `C:\strehl-scratch\impl\wt\matched-fusion`, branch
 `impl/matched-fusion`, from 696f7c774. Scripts and results beside this file in
@@ -6,6 +6,19 @@ Brief: [briefs/matched-fusion.md](briefs/matched-fusion.md). Worktree `C:\strehl
 the desktop's at every default ([matched-fusion/render.py](matched-fusion/render.py)), a fresh cache and warp map
 per arm, the GPU lock taken through the queue for every render, the capture folders' listings unchanged after
 every render (VERIFIED by `run.json`, `capture_unchanged`).
+
+**Round 1 below, corrected after the review** ([reviews/matched-fusion.md](reviews/matched-fusion.md), at
+01b930ef4). Round 2 (P1, F-A, the repaired harness) is in [Round 2](#round-2-p1-the-repaired-harness-and-f-a).
+Withdrawn from round 1: every criterion-0 figure of A8 read with the stand-in score ("0.65 to 0.82 of the
+election's error in B3", "0.75 to 0.82 with its gain", the table's B3 column and the bias row's magnitudes).
+That score took one gain per wide, overlapping band and credits a blur: the election blurred by 0.5 px read
+0.48 in B3 on it, and the matched filter with the true transfer 0.97 (MEASURED by the reviewer). Scored per
+ring, as fold.md says, A8 gains nothing in B3 at the plant's noise (1.03 to 1.04) and reads 4.7 to 5.2 times
+the election's B3 error on the bias row (the reviewer's figures). The plant's noise was also matched in the
+stand-in bands: in the protocol's crisp B3 its "butterfly-like" row carried 7.1 noise over signal per plane,
+not 0.33. Criterion 10's "fail" is struck: the Detail budget is a ratio, so a quieter fold cannot meet its
+first clause (the review, section 5). Criterion 0b's fail of A8 on the dense run stands as a measurement but
+not as a gate (round 2). The decision to drop A8 stands, on the reviewer's per-ring figures and round 2's.
 
 ## Summary
 
@@ -131,6 +144,10 @@ Not run: the scarab `7b7dcaf4` (the protocol's third stack) and the butterfly on
   election's bytes; only the exponent moves the picture.
 
 ## Criterion 0: error against a planted truth, in the engine's geometry
+
+**Superseded (2026-12-11, after the review).** This section's score (stand-in bands, one gain per band) and
+calibration are wrong for criterion 0; its numbers are withdrawn as evidence for any arm. It is kept as the
+record of what was run. The repaired harness and its verdicts are in Round 2.
 
 MEASURED, `planted_truth` (`pyramid-lifted-arm-plant.rs`; `results/plant-2.log`, `plant-3.log`). The plant is
 described in the file: a grey scene of 360 sinusoids (`f^-1.5` with a lens roll-off, texture rms 0.3 of 229 DN),
@@ -305,6 +322,217 @@ log lines).
 - The level gain's 0.7-1.5 bounds bind on the butterfly half-stacks; what it does at the shipping step is not
   measured.
 
+## Round 2: P1, the repaired harness and F-A
+
+On the root's word after round 1 (P1 first; then F1 as far as F-A needs it and F-A on green), changed by the
+review of 01b930ef4 (repair the harness first). Branch `impl/matched-fusion`; the review branch is merged
+(d72e95c9a). Binaries: `strehl-fa1.exe` (P1 renders, sha256 `71461dfc...`), `strehl-fa2.exe` (`bf41167c...`),
+`strehl-fa3.exe` (the F-A judged here, `67a1ab21...`). Off is today with the round's binaries: product
+`8a3fde3a...` on the GPU and the CPU fold (`strehl-fa1.exe`), butterfly `3b5c42fe...` (`strehl-fa2.exe`);
+`strehl-fa3.exe` changes only F-A's code against `fa2`, not the off path (ARGUED from the diff; not rendered
+off). F1 was not built: F-A (source A) reads no depth
+product (fold.md F2 item 7), so nothing of F1 was needed.
+
+### P1: one level per plane
+
+**Built** (`crates/strehl-cli/src/plane-level.rs`): `STREHL_PLANE_LEVEL=off|wander|flat|placebo`, and
+`STREHL_PLANE_LEVEL_PLANT=<file>` (lines `<plane index> <p>`: control A1). With either set, every stacked
+frame's member 1 is decoded once before the fold and reduced to green block means (128 x 128 photosites,
+clipped flags); the series, the robust trend (sigma 8 planes, three reweightings) and the factors are
+before-the-fold.md P1 steps 4 and 5; a banner line gives the wander, the largest step, the unmeasured steps
+and the divisors. `STREHL_PLANE_LEVEL_DUMP=1` prints the series.
+
+**Where it acts, and the asymmetry fixed.** The level divides a four-shot group's member inverse gains, on the
+CPU (`align_cmd` `measured_rows`) and the device (`RawGroup::inv`) through one function keyed by the member-1
+path; groups rebuilt from measured positions pass through the same gains. The highlight companion is looked up
+by its own path on both folds, so it stays at 1 on both: its ratio to the base is fitted per plane from the
+data. The photometric lane's diagnostic patch divided the companion on the device only. A first attempt scaled
+the white-balance gains instead and did nothing at all: the gather divides the white balance back out
+(`strehl-gpu` `lib.rs` `inv = 1.0 / frame.gain[ci]`, `align_cmd` `inv = 1.0 / gain[s.ci]`; VERIFIED by reading;
+MEASURED: a plane doubled by the plant left the master's bytes unchanged). Not covered: single frames and groups
+demoted to one shot (no inverse gains; they stay at 1), the noise model's per-frame terms (an error of about
+`|1 - c|` in the gate floor, under 1 % here), the ceilings, the journal.
+
+**Measured** on the product stack (MEASURED; `p1.py compare`, green on 16 px cells over lit cells; renders in
+`results/render-log-lines.txt`):
+
+| Check | Result |
+| --- | --- |
+| Off, GPU and CPU fold | `8a3fde3a...` both (the protocol's master) |
+| `wander`, GPU against CPU fold (restoration on) | identical, `db3c3ba1...`: the two folds agree with P1 on |
+| A plane doubled by the plant (causal check that it acts) | the master moves 20 % rms over lit cells |
+| The stack's own light | wander 0.144 % rms, largest step 0.51 %; the master moves 0.018 % rms (restoration off) |
+| A1, planted AR(1) series of 2.0 % rms: the plant alone against the unplanted `wander` master (must fail first) | 0.41 % rms |
+| A1 with `wander` | **0.196 % rms: fails** the 0.05 % bar |
+| A1 with `flat` (against `flat` unplanted) | **0.0097 % rms** (pass); largest 0.44 % (the bar's 0.3 % missed) |
+| A4, placebo `1 / c` | 0.78 % rms: about double the plant alone, as required |
+
+A1's bar cannot be met by `wander` as specified: step 5's local line (sigma 8 planes) keeps the slow part of an
+AR(1) series by design, so it is left in the planes (ARGUED from the specification; the measured divisors span
+0.983..1.008 against the plant's 0.957..1.038). With `flat` the measurement and the division are exact to
+0.01 % rms. The specification has to choose: test A1 with `flat`, or plant only fast wander for `wander`.
+
+### The repaired harness (criterion 0), after the review
+
+`matched-fusion/plant2.py` (generation and scores) and the ignored test `plant_fold` in
+`pyramid-lifted-arm-plant.rs` (the fold). What changed against round 1, item by item of the review's list:
+
+1. **Score per tile and ring**: 16 tiles of 128 px, 0.03 cycles/photosite rings, crisp bands B1 0.06-0.15, B2
+   0.15-0.30, B3 0.30-0.50, the best gain per tile and ring.
+2. **Calibrated in the protocol's bands**: the scene is a periodic Gaussian random field whose spectrum is
+   fitted so that one in-focus plane carries **8.08e-4 / 1.01e-2 / 0.330** noise over signal (the butterfly:
+   8.1e-4 / 1.0e-2 / 0.33). Rows at 1/100 of the noise power ("bright") and 10 times ("dim"). The dense run
+   was not used for calibration: its per-plane figure is not measured (owed).
+3. **Three controls**: the oracle (the matched filter with the true transfer, by FFT on the periodic planes:
+   exact), a 0.5 px Gaussian blur of A0, the near-mean (lifted planes at exponent 0.05).
+4. **Realism**: 0.03 px placement error and 0.4 % flux wander per plane; every plane displaced by its own
+   sub-pixel phase, noise added, and pulled back with the Catmull-Rom kernel (so the noise is resampled too);
+   the butterfly's measured width law; a variant with the 1 s dense stack's unequal planes (46 % at 4 times
+   the variance and softened, 42 % at 1.5 times, given the nominal variance as today); a rough surface (2.5
+   planes rms); a dense variant (four interleaved sub-stacks at a quarter plane) for 0b.
+5. A **noise-only** variant: the noise unit's control (below).
+
+**The bars, re-derived where the oracle could not meet them** (fold.md's 0.70 in B3 sits on the oracle, 0.70
+and 0.70; its dark row's 0.50 is below the oracle's 0.67): B1 and B2 at most 1.05 (stage 1 acts above 0.25
+cycles/px only), B3 at most `1 - (1 - oracle) / 2` of the row: half the ideal estimator's gain. Bright row: at
+most 1.05 everywhere (fold.md's).
+
+**The controls land** (MEASURED, `results/plant2-scores.txt`; error over A0, B1 / B2 / B3):
+
+| Row (one plane's B3 noise/signal) | Oracle (must pass) | Blur 0.5 px (must fail) | Near-mean (must fail) | B3 bar |
+| --- | --- | --- | --- | --- |
+| butterfly, flat (0.33) | 0.40 / 0.58 / **0.70** pass | 1.38 / 1.14 / 1.01 fail | 1.42 / 6.81 / 6.28 fail | 0.85 |
+| bright, flat (0.0033) | 0.06 / 0.34 / 0.60 pass | 2.38 / 1.58 / 1.11 fail | 3.63 / 26.0 / 32.5 fail | 1.05 |
+| dim, flat (3.3) | 0.30 / 0.44 / **0.67** pass | 1.02 / 1.01 / 1.00 fail | 1.00 / 1.11 / 1.06 fail | 0.83 |
+| unequal planes, flat (0.33) | 0.38 / 0.64 / 0.89 (it does not know the variances) | 1.17 / 1.06 / 1.00 fail | 1.16 / 4.11 / 3.95 fail | 0.85 (the butterfly row's) |
+
+The oracle passes every bar it can be held to, the blur and the near-mean fail every row. Rough rows have no
+oracle (the transfer varies in space) and use the flat rows' bars.
+
+**The noise unit** (MEASURED on the noise-only variant, the fold's mean `e / u` over every frame and
+coefficient): 0.94 at level 0, 0.89 at level 1 with the unit F-A now uses (white noise through the
+Catmull-Rom pull at four phases, lifted and decomposed on the merge's own pyramid). With the luma's `beta` it
+read 1.02 and 0.38 on round 1's plant; with a white unit and no gather, 1.40 and 0.73 where signal was present.
+The same noise-only run shows a weakness: at level 1 the admission (`e > 1.5 u`) let noise through at 100 % of
+coefficients and the estimate took 75 % of them on a scene-free field.
+
+### F-A, the first verdict
+
+**Built** (`crates/strehl-core/src/pyramid-matched-fine.rs`), `STREHL_FUSION=matched`, default off, CPU fold
+only (the device is refused, as for A8): fold.md F2 items 1, 3, 5 (rules 0 and 3; rule 1, the glint mask, not
+built), 6, 7 (F-A, stage 1: the lifted planes of levels 0 and 1). Switches `STREHL_FUSION_GATE`, `_GATE_P`
+(default 30,120), `_LEVELS`, `_POOL`, `_CHECK`, `_GAIN`, `_Q`, `_BANDS` (only `fine`), `_ADMIT` (default
+1.5). Differences from the specification, each found on the plant and recorded in the module: the noise unit
+(above; not the luma's `beta`); `P` read at the peak weight (`W^2`) instead of `sqrt(2) S4 / S2`, which reads
+1.41 times high where one plane holds the detail (MEASURED: the known-truth unit test read 5.2 times the
+election's error with the moment form and the gain off); admission at 1.5 noise units instead of the election's
+gate of 2, which admitted 8 % of coefficients and one plane each; `n_eff` under 2 sent to the election. Planes'
+variance scales (item 2) are not used. Unit tests: switches, a closed gate gives the election's bits, a known
+truth (the lifted planes' error falls, the quad means stay).
+
+**Criterion 0 on the repaired plant** (MEASURED; error over A0, B1 / B2 / B3; F-A with gate, check and gain at
+their defaults; the gate-off arm is fold.md's must-fail on bright texture):
+
+| Row | F-A | F-A, gate off | A8 (dropped) | Bars | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| butterfly, flat | 0.96 / 0.88 / 0.95 | the same | 1.03 / 1.22 / 1.10 | 1.05 / 1.05 / 0.85 | **fail** (B3) |
+| butterfly, rough | 1.07 / **1.47** / **1.34** | the same | 1.03 / 1.16 / 1.05 | 1.05 / 1.05 / 0.85 | **fail** |
+| bright, flat | 1.00 / 1.00 / 1.00 | 0.92 / 0.94 / **1.40** | 1.11 / 2.02 / 2.72 | 1.05 everywhere | pass; the gate is what passes it |
+| bright, rough | 1.00 / 1.00 / 1.00 | 1.07 / 1.58 / 2.06 | 1.04 / 1.56 / 1.89 | 1.05 everywhere | pass |
+| dim, flat | 1.00 / 1.08 / 1.09 | the same | 0.98 / 0.88 / 0.81 | 1.05 / 1.05 / 0.83 | **fail** |
+| unequal planes, flat | 1.10 / **2.78** / **3.11** | the same | 1.01 / 1.14 / 1.07 | 1.05 / 1.05 / 0.85 | **fail** |
+| dense (a quarter of the step), flat | 0.96 / 0.87 / 0.93 | the same | 1.02 / 1.14 / 1.04 | 1.05 / 1.05 / 0.85 | fail (B3) |
+
+- **No B3 gain at the butterfly's noise** (0.95 against a bar of 0.85, where the oracle reaches 0.70); a gain
+  in B2 (0.87 to 0.88) on flat texture, from the lifted planes' share of 0.25-0.30 cycles/px.
+- **Harm where its model is wrong**: on a rough surface (B2 +47 %, B3 +34 %); on the dim row (+8 to 9 %),
+  where the gate opens on noise; with unequal planes (2.8 to 3.1 times: single-shot planes are weighted by
+  their own noise energy, since item 2's variance scales are not built).
+- **The gate does its job on bright texture**: closed, F-A equals the election to three decimals; opened, the
+  bright rows lose 1.40 and 2.06 in B3. How much of the picture F-A still acts on (the estimate's share of
+  the coefficients, levels 0 / 1, `results/plant2-fold-log.txt`): butterfly flat 100 / 99 %, rough 95 / 99 %,
+  dim 82 / 83 %, both bright rows 0 / 0 %. So the gate takes everything back on bright texture and nothing at
+  the butterfly's noise, and where it is open the estimate does not beat the bar.
+- The `ideal-flat` row (no placement error, no resampling) is not used for the verdict: the noise unit now
+  assumes the gather's resampling, which that row lacks (F-A 1.06 / 1.72 / 1.41 there; with the white unit it
+  read 0.98 / 0.90 / 0.89).
+
+**Verdict: F-A as built fails criterion 0.** It removes less error than half the ideal estimator's gain in B3
+on flat texture at the butterfly's noise, and adds error on a rough surface, on dim detail and with unequal
+planes. The gap to the oracle (0.95 against 0.70 in B3) says the loss is in the estimator, not in the plant:
+candidates, ARGUED and not separated: the energy weights read from a ~9 x 9 pool mix depths on relief; the
+admission lets noise in (the noise-only run); single-shot planes need item 2's variance scales; `P` from one
+peak weight is noisy.
+
+### Criterion 0b on the plant
+
+MEASURED (`plant2.py`, dense variant, the lane's statistic on 128 px tiles, offsets 1 to 3 quarter planes,
+B3: noise removed / not-noise part, against each arm's true error):
+
+| Arm | 0b | Truth, B3 over A0 | 0b right? |
+| --- | --- | --- | --- |
+| F-A | 0.27-0.34 / 0.15-0.27: fail at offset 2 | **0.93** (better) | no |
+| A8 | 0.33-0.36 / 0.27-0.39: fail | 1.04 (worse) | yes |
+| near-mean | 0.50-0.52 / 4.4-4.8: fail | 5.83 (worse) | yes |
+| blur 0.5 px | 0.02 / 0.01: pass | 1.00 (neutral in B3; 1.26 worse in B1) | yes in B3 |
+
+0b fails the one arm the truth says is better, by a margin smaller than its own scatter across offsets. It
+cannot separate a 4 % gain from a 4 % loss here. **Recommendation: stop using 0b as a gate.** It catches gross
+errors (the near-mean) and nothing finer; the planted truth is the gate, and real-data figures are read as
+supporting evidence only.
+
+### Criterion 10, restated
+
+The review showed the first clause ("a sharper chosen target") cannot be met by a fold that only lowers noise,
+because the Detail budget is a ratio of restored to unrestored noise. Proposed wording for fold.md F2
+criterion 10: *with the restoration on, at one fixed target (`STREHL_OPTICAL_RESTORE_SIGMA`) and one
+restoration fit (the cutoffs and blend transfer measured on A0 and given to the arm and to both halves of
+both arms), the arm's B3 noise at matched transfer is at least 30 % below A0's, its delivered signal per ring
+up to 0.40 cycles/px within 3 % of A0's, and criterion 0 holds for the restored outputs (the planted stacks
+restored by the same filter).* The first and third conditions can fail; the second guards against buying the
+first with softness. Not run here (the restoration's fit is not yet injectable from a file).
+
+### Pictures (F-A)
+
+Places chosen by rule on today's master alone, before the F-A render existed (`places_rule.py`, 400 px grid
+of the butterfly's green): **bright texture** 1600, 6000 (top quarter of means, most fine detail); **dark,
+noise-limited** 2400, 1200 (bottom quarter of subject means, median fine detail); **edge** 2000, 4800 (ground
+and bright subject in one cell, largest step; the bright cell excluded). "A" today (`fa-bfly-off`, master
+`3b5c42fe...`, the protocol's), "B" F-A (`strehl-fa3.exe`, `STREHL_FUSION=matched`, CPU fold, master
+`e0568d15...`), restoration on, one display transform (A's 99.9th percentile of green as white, the sRGB
+curve), native 400 px: `pictures/bfly-fa-y1600-x6000.png`, `pictures/bfly-fa-y2400-x1200.png`,
+`pictures/bfly-fa-y2000-x4800.png`. They show the arm the plant failed; they are for the owner's eye, not
+evidence of a gain.
+
+On the butterfly the F-A log reads the estimate's share at 43 % of level 0 and 52 % of level 1, and a mean
+`e / u` of 69 to 73 at level 0 and 45 at level 1 (MEASURED, render log), where the noise-only plant reads
+0.94 and 0.89. The lifted planes of a real four-shot stack hold far more than sensor noise; the members'
+mismatch (fusion.md 3.9: two assembled planes differ by 1.7 to 2.3 times the pipeline's noise above 0.2
+cycles/px) is the likely content (ARGUED, not separated). The plant has no member mismatch, so it cannot
+represent this; it is the next thing the plant needs.
+
+### Builds and tests (round 2)
+
+Same environment as round 1. `cargo build --locked --release -p strehl-cli --bin strehl` three times (fa1, fa2,
+fa3), exit 0, "Compiling strehl-core ... strehl-cli", no warnings. `cargo test --locked -p strehl-core`: exit 0,
+905 passed, 16 ignored in the library (the lane's 7 unit tests and 3 ignored harnesses among them), every other
+target passed; after the clippy fixes the lane's tests again (7 passed). `cargo test --locked -p strehl-cli
+--lib -- plane_level frame_parity`: exit 0, 3 passed. `cargo clippy ... -D warnings` on strehl-core
+(`--all-targets`) and strehl-cli (`--lib`): exit 101 on the base line's errors; none in the lane's files or
+hunks after the fixes (VERIFIED by location). `rustfmt --edition 2024 --check` on the lane's five new files:
+exit 0. `cargo test --release --locked -p strehl-core --lib plant_fold -- --ignored --nocapture` with
+`PLANT2_DIR`, `PLANT2_VARIANTS`: exit 0, every variant folded; `python -I plant2.py gen|score`: exit 0.
+
+### What this round recommends
+
+1. **Do not build F-A further in this form**, and do not make it the device's job. Before another estimator
+   arm: build item 2 (planes' variance scales, the unequal row is the largest failure) and a depth-aware source
+   (F-B with F1's regularised depth, or a narrower pool) for the rough row, then judge on this harness. The
+   oracle's 0.70 in B3 at the butterfly's noise says there is a real gain to find; neither cheap arm finds it.
+2. **Fix the specification**: criterion 0's B3 bars (0.85 at the butterfly's noise, 0.83 dim, from the oracle),
+   criterion 10's wording (above), 0b out of the gates, P1's A1 tested with `flat`.
+3. **P1** can be reviewed as built; it changes no byte when off and the two folds agree when on.
+
 ## Disk
 
 The worktree's `target` holds 4.6 GB (release CLI, debug and release test builds of strehl-core, the debug test
@@ -312,4 +540,5 @@ build of strehl-cli). Scratch under `C:\strehl-scratch\impl\matched-fusion\` is 
 record cites is in `matched-fusion/results/` (scores, plant tables, the election's participation, every
 render's exit, master SHA-256 and key log lines in `render-log-lines.txt`) and `matched-fusion/pictures/`. C:
 fell to 108 to 119 GB free during the lane while other lanes rendered and built (this lane's scratch peaked
-near 6 GB); 162 GB at the end of the renders.
+near 6 GB); 162 GB at the end of the renders. Round 2: `target` holds 4.7 GB (`dir /s`, 7,353 files); the
+plant's stacks (about 0.6 GB) and every render are deleted at hand-back; C: 134 GB free then.

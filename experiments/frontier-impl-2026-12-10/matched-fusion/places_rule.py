@@ -8,7 +8,7 @@ On a 400 px grid of A's green (one cell = one crop): subject cells have a mean a
 - dark, noise-limited: among subject cells in the bottom quarter of means, the cell at the median of fine
   detail (texture, but dim);
 - edge: the cell whose 100 px sub-blocks hold both ground (mean under 2 % of the 99.9th percentile) and
-  bright subject (over 30 %), with the largest difference between them.
+  bright subject (over 30 %), with the largest difference between them, other than the two cells above.
 Prints "y,x" for each with its figures.
 """
 import sys
@@ -35,7 +35,7 @@ q1, q3 = np.percentile([c['mean'] for c in subj], [25, 75])
 bright = max((c for c in subj if c['mean'] >= q3), key=lambda c: c['detail'])
 dark = sorted((c for c in subj if c['mean'] <= q1), key=lambda c: c['detail'])
 dark = dark[len(dark) // 2]
-edges = [c for c in cells if c['lo'] < 0.02 * top and c['hi'] > 0.30 * top]
+edges = [c for c in cells if c['lo'] < 0.02 * top and c['hi'] > 0.30 * top and c is not bright and c is not dark]
 edge = max(edges, key=lambda c: c['hi'] - c['lo']) if edges else None
 for name, c in (('bright', bright), ('dark', dark), ('edge', edge)):
     if c is None:

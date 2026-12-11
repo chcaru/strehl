@@ -1,0 +1,3 @@
+bright 1600,6000 mean 0.253 (of top 0.433) detail 1.292
+dark 2400,1200 mean 0.02447 (of top 0.433) detail 0.2969
+edge 2000,4800 mean 0.1566 (of top 0.433) detail 1.299

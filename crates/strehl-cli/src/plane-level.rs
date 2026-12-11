@@ -119,6 +119,7 @@ fn trend(y: &[f64]) -> Vec<f64> {
     let mut rw = vec![1.0; n];
     let mut t = vec![0.0; n];
     for _ in 0..4 {
+        #[allow(clippy::needless_range_loop)]
         for i in 0..n {
             let (mut sw, mut sx, mut sy, mut sxx, mut sxy) = (0.0, 0.0, 0.0, 0.0, 0.0);
             for k in 0..n {

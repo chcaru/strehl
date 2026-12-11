@@ -28,7 +28,7 @@
 use rayon::prelude::*;
 
 use super::lifted_arm::{LIFTED_GAIN_RANGE, LIFTED_SLOTS};
-use super::{LevelSize, Pyramid, SITE_LIFT_SLOTS, Workspace, level_sizes};
+use super::{LevelSize, Pyramid, SITE_LIFT_SLOTS, Workspace, level_sizes, site_lift_forward};
 
 pub const FUSION_ENV: &str = "STREHL_FUSION";
 pub const GATE_ENV: &str = "STREHL_FUSION_GATE";
@@ -50,12 +50,114 @@ const GREEN: [usize; 3] = [
 ];
 /// A detail's noise variance over the luma variance the fold is given (a quad's detail carries a quarter
 /// of a site's variance, the luma of two sites a half), times three details.
+#[allow(dead_code)]
 const NOISE_UNITS: f32 = 1.5;
+
+/// The noise energy of the three lifted details at each of the finest `levels` levels, per unit variance of
+/// the photosite noise, as the fold sees it: unit white noise on a 512 x 512 photosite grid, pulled by the
+/// gather's Catmull-Rom kernel at the sub-pixel phases 0, 1/4, 1/2 and 3/4 (both axes; the gather resamples
+/// the noise with the scene), cut into the four sites, lifted (with the prediction) and decomposed on the
+/// merge's own pyramid; mean square inside a margin, summed over the three details, averaged over phases.
+/// `u = units * 2 var` (the luma's variance is half a photosite's). MEASURED on the repaired plant: the
+/// white-noise unit read `e / u` 0.73 at level 1 where the scene's signal is present, the gather's smoothing.
+fn detail_noise_units(levels: usize) -> Vec<f32> {
+    let n = 512usize;
+    let w = n / 2;
+    let sizes = level_sizes(w, w, levels + 1);
+    let nl = levels.min(sizes.len() - 1);
+    let mut s = 0x9e37_79b9_7f4a_7c15u64;
+    let mut uniform = || {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    };
+    let src: Vec<f32> = (0..n * n)
+        .map(|_| {
+            ((-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos()) as f32
+        })
+        .collect();
+    let cr = |t: f32| {
+        let (t2, t3) = (t * t, t * t * t);
+        [
+            -0.5 * t3 + t2 - 0.5 * t,
+            1.5 * t3 - 2.5 * t2 + 1.0,
+            -1.5 * t3 + 2.0 * t2 + 0.5 * t,
+            0.5 * t3 - 0.5 * t2,
+        ]
+    };
+    let mut acc = vec![0f64; nl];
+    let phases = [0.0f32, 0.25, 0.5, 0.75];
+    for &t in &phases {
+        let k = cr(t);
+        let mut rows = vec![0f32; n * n];
+        for y in 0..n {
+            for x in 0..n {
+                rows[y * n + x] = (0..4)
+                    .map(|j| k[j] * src[y * n + (x + n + j - 1) % n])
+                    .sum();
+            }
+        }
+        let mut img = vec![0f32; n * n];
+        for y in 0..n {
+            for x in 0..n {
+                img[y * n + x] = (0..4)
+                    .map(|j| k[j] * rows[((y + n + j - 1) % n) * n + x])
+                    .sum();
+            }
+        }
+        let site = |dx: usize, dy: usize| -> Vec<f32> {
+            (0..w * w)
+                .map(|q| img[(2 * (q / w) + dy) * n + 2 * (q % w) + dx])
+                .collect()
+        };
+        let src4 = [site(0, 0), site(1, 0), site(0, 1), site(1, 1)];
+        let mut dst = [
+            vec![0f32; w * w],
+            vec![0f32; w * w],
+            vec![0f32; w * w],
+            vec![0f32; w * w],
+        ];
+        {
+            let [a, b, c, d] = &mut dst;
+            site_lift_forward(
+                [&src4[0], &src4[1], &src4[2], &src4[3]],
+                [
+                    a.as_mut_slice(),
+                    b.as_mut_slice(),
+                    c.as_mut_slice(),
+                    d.as_mut_slice(),
+                ],
+                w,
+                w,
+            );
+        }
+        for detail in &dst[1..] {
+            let mut pyr = Pyramid::zeros(&sizes);
+            pyr.build(detail, &mut Workspace::new(&sizes));
+            for (k, a) in acc.iter_mut().enumerate() {
+                let (lw, lh) = (sizes[k].width, sizes[k].height);
+                let m = 16 >> k;
+                let lv = pyr.level(k);
+                let (mut e, mut c) = (0f64, 0usize);
+                for y in m..lh - m {
+                    for x in m..lw - m {
+                        e += f64::from(lv[y * lw + x]).powi(2);
+                        c += 1;
+                    }
+                }
+                *a += e / c as f64 / phases.len() as f64;
+            }
+        }
+    }
+    acc.into_iter().map(|v| v as f32).collect()
+}
 
 /// The mean square of each of the finest `levels` Laplacian levels of unit white noise: the band gain of a
 /// lifted plane's noise, measured once on the merge's own pyramid (512 x 512, a fixed seed, 24 px margin).
 /// The election's `beta` is the luma's and is not used here: on lifted planes it read the noise 2.6 times
 /// high at level 1 (MEASURED on the plant's flat field: mean `e / u` 1.02 at level 0, 0.38 at level 1).
+#[allow(dead_code)]
 fn white_band_gains(levels: usize) -> Vec<f32> {
     let n = 512usize;
     let sizes = level_sizes(n, n, levels + 1);
@@ -245,7 +347,7 @@ impl MatchedSums {
             s4: (0..levels).map(per).collect(),
             wmax: (0..levels).map(per).collect(),
             e: vec![0.0; n0],
-            band: white_band_gains(levels),
+            band: detail_noise_units(levels),
             eu: vec![(0.0, 0); levels],
             w: vec![0.0; n0],
             scratch: vec![0.0; n0 + sizes[0].width],
@@ -278,7 +380,7 @@ impl MatchedSums {
         let eu: f64 = self.e[..px]
             .par_iter()
             .zip(vv[..px].par_iter())
-            .map(|(&e, &v)| f64::from(e / (NOISE_UNITS * beta * v.max(0.0)).max(unit_min)))
+            .map(|(&e, &v)| f64::from(e / (2.0 * beta * v.max(0.0)).max(unit_min)))
             .sum();
         self.eu[k].0 += eu;
         self.eu[k].1 += px as u64;
@@ -288,7 +390,7 @@ impl MatchedSums {
             .zip(e.par_iter())
             .zip(vv[..px].par_iter())
             .for_each(|((w, &e), &v)| {
-                let u = (NOISE_UNITS * beta * v.max(0.0)).max(unit_min);
+                let u = (2.0 * beta * v.max(0.0)).max(unit_min);
                 *w = if e > admit * u {
                     ((e - u) / u).powf(q)
                 } else {
@@ -362,9 +464,7 @@ impl MatchedSums {
                 if self.cfg.check && (neff > CHECK_RATIO * median_neff || neff < MIN_NEFF) {
                     return (0.0, p, false);
                 }
-                let m = if !self.cfg.gate {
-                    1.0
-                } else if p <= lo {
+                let m = if !self.cfg.gate || p <= lo {
                     1.0
                 } else if p >= hi {
                     0.0

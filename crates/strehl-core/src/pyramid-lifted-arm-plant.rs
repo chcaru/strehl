@@ -264,14 +264,14 @@ fn plant_tables(arms: &[Arm<'_>], variants: &[Variant<'_>]) {
         let mut rng = Rng(1234567);
         let frames: Vec<Vec<Vec<f32>>> = (0..PLANES)
             .step_by(step)
-            .map(|k| plane(&tex, &dep, w, h, k, nm, &mut rng))
+            .map(|k| plane(tex, &dep, w, h, k, nm, &mut rng))
             .collect();
         // One plane's noise over signal per band, at its own best focus
         // (plane 20 against the scene, noise only from a second draw).
         let one = {
             let mut r2 = Rng(99);
-            let a = plane(&tex, &dep, w, h, 20, nm, &mut r2);
-            let s = plane(&tex, &dep, w, h, 20, 0.0, &mut r2);
+            let a = plane(tex, &dep, w, h, 20, nm, &mut r2);
+            let s = plane(tex, &dep, w, h, 20, 0.0, &mut r2);
             let (ga, gs) = (green_full(&a, w, h), green_full(&s, w, h));
             let noise: Vec<f64> = ga.iter().zip(&gs).map(|(x, y)| x - y).collect();
             let (nb3, tb3) = (bands3(&noise, fw, fh), bands3(&truth, fw, fh));
@@ -450,4 +450,97 @@ fn planted_truth_fa() {
         ],
         &variants,
     );
+}
+
+/// The repaired harness's fold (`experiments/frontier-impl-2026-12-10/matched-fusion/plant2.py`): reads each
+/// variant's planted green photosite images (`planes-s<r>.f32`, `PLANT2_DIR/<variant>`), cuts every plane
+/// into the twelve site planes (one grey scene for every colour), folds it with each arm and writes the green
+/// at every photosite (`out-s<r>-<arm>.f32`). The fold is given the variant's nominal luma variance.
+#[test]
+#[ignore = "a measurement: folds the repaired plant's stacks for plant2.py to score"]
+fn plant_fold() {
+    let dir = std::path::PathBuf::from(std::env::var("PLANT2_DIR").expect("PLANT2_DIR"));
+    let variants = std::env::var("PLANT2_VARIANTS").expect("PLANT2_VARIANTS");
+    let fa = |f: &dyn Fn(&mut MatchedFine)| {
+        let mut c = MatchedFine::default();
+        f(&mut c);
+        Some(c)
+    };
+    let a8 = |p: f32| {
+        Some(LiftedExponent {
+            p,
+            levels: 2,
+            gain: true,
+        })
+    };
+    let arms: [Arm<'_>; 6] = [
+        ("a0", None, None),
+        ("mean", a8(0.05), None),
+        ("a8", a8(1.0), None),
+        ("fa", None, fa(&|_| {})),
+        ("fa-gateoff", None, fa(&|c| c.gate = false)),
+        ("fa-nocheck", None, fa(&|c| c.check = false)),
+    ];
+    let n = 512usize;
+    let (w, h) = (n / 2, n / 2);
+    for v in variants.split(',') {
+        let vd = dir.join(v);
+        let meta = std::fs::read_to_string(vd.join("meta.json")).unwrap();
+        let key = "\"var_luma\": ";
+        let at = meta.find(key).unwrap() + key.len();
+        let var_luma: f32 = meta[at..]
+            .split([',', '}'])
+            .next()
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap();
+        for r in 0..4 {
+            let path = vd.join(format!("planes-s{r}.f32"));
+            let Ok(bytes) = std::fs::read(&path) else {
+                break;
+            };
+            let all: Vec<f32> = bytes
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|b| f32::from_le_bytes(*b))
+                .collect();
+            let count = all.len() / (n * n);
+            let frames: Vec<Vec<Vec<f32>>> = (0..count)
+                .map(|j| {
+                    let img = &all[j * n * n..(j + 1) * n * n];
+                    (0..12)
+                        .map(|slot| {
+                            let (dx, dy) = site_of(slot);
+                            (0..w * h)
+                                .map(|q| img[(2 * (q / w) + dy) * n + 2 * (q % w) + dx])
+                                .collect()
+                        })
+                        .collect()
+                })
+                .collect();
+            for &(name, a, mf) in &arms {
+                let mut m = BandMerge::new(w, h, 12, MergeConfig::default())
+                    .with_site_lift(true)
+                    .with_lifted_arm(a)
+                    .with_matched_fine(mf);
+                let sizes = m.sizes().to_vec();
+                let var = vec![var_luma; sizes[0].pixels()];
+                let mut fws = FrameWorkspace::new(&sizes, 12);
+                for f in &frames {
+                    let refs: Vec<&[f32]> = f.iter().map(|v| v.as_slice()).collect();
+                    let luma: Vec<f32> =
+                        f[1].iter().zip(&f[2]).map(|(a, b)| 0.5 * (a + b)).collect();
+                    fws.next_frame();
+                    m.add_frame_with_gain(&refs, &luma, &var, None, &mut fws);
+                }
+                let out = m.finish(&mut Workspace::new(m.sizes()));
+                let g = green_full(&out, w, h);
+                let bytes: Vec<u8> = g.iter().flat_map(|x| (*x as f32).to_le_bytes()).collect();
+                std::fs::write(vd.join(format!("out-s{r}-{name}.f32")), bytes).unwrap();
+                println!("{v} sub {r} {name}: {count} planes folded");
+            }
+        }
+    }
 }
