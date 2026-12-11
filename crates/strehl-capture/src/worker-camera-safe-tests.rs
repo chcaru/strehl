@@ -88,6 +88,9 @@ struct Script {
     goes_silent: bool,
     /// The connect fails as the host's refusal of a RAW left in memory.
     unbound_raw: bool,
+    /// The connect fails before the camera is asked (the PC unreachable
+    /// while queued transfers are delivered, say).
+    before_camera: bool,
     /// Notes `release_after_cut` here.
     log: Option<Arc<Mutex<Vec<String>>>>,
 }
@@ -112,6 +115,12 @@ impl Bench {
                 let n = op.fetch_add(1, Ordering::SeqCst) + 1;
                 if script.unbound_raw {
                     return Err(crate::transfer::UnboundRaw.into());
+                }
+                if script.before_camera {
+                    return Err(crate::transfer::BeforeCamera(
+                        "Receiver unreachable: error sending request".into(),
+                    )
+                    .into());
                 }
                 ensure!(
                     !script.fail_open.contains(&n),
@@ -192,6 +201,7 @@ fn script() -> Script {
         fail_capture_at: None,
         goes_silent: false,
         unbound_raw: false,
+        before_camera: false,
         log: None,
     }
 }
@@ -418,6 +428,36 @@ fn a_raw_left_in_memory_is_not_a_silent_camera() {
     assert_eq!(
         s.failure.as_deref(),
         Some(crate::transfer::UnboundRaw.to_string().as_str())
+    );
+}
+
+/// Review of camera-safe: a connect that fails before the camera is asked
+/// (queued transfers not delivered to an unreachable PC, the host's own
+/// folders) says nothing about the camera: no cut and no "not answering"
+/// words, as for a RAW left in memory. Before the fix the camera's plug was
+/// cut and the words blamed the camera.
+#[test]
+fn a_connect_refused_before_the_camera_is_asked_cuts_nothing() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs.clear();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            before_camera: true,
+            ..script()
+        },
+    );
+    let s = bench.run(Action::Connect);
+    assert!(plugs.requests().is_empty(), "{:?}", plugs.requests());
+    assert_eq!(s.not_answering, None);
+    assert!(
+        s.failure
+            .as_deref()
+            .is_some_and(|f| f.starts_with("Receiver unreachable")),
+        "{:?}",
+        s.failure
     );
 }
 

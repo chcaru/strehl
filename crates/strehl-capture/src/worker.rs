@@ -1026,7 +1026,9 @@ fn camera_safe(
     let managed = rig.filter(|_| s.lock().unwrap().manage_power);
     // A RAW left in the host's memory refuses the connect before the camera
     // is touched: that says nothing about the camera.
-    let refused_before = error.chain().any(|e| e.is::<crate::transfer::UnboundRaw>());
+    let refused_before = error
+        .chain()
+        .any(|e| e.is::<crate::transfer::UnboundRaw>() || e.is::<crate::transfer::BeforeCamera>());
     let silent = match (failed, managed) {
         (Failed::Connect, _) => !refused_before,
         (Failed::Status, None) => true,

@@ -1029,8 +1029,21 @@ impl std::fmt::Display for UnboundRaw {
     }
 }
 impl std::error::Error for UnboundRaw {}
+/// A connect that failed before the camera was asked (the host's folders,
+/// queued transfers to the PC, the recovery journal): it says nothing about
+/// whether the camera answers (review of camera-safe). The words are the
+/// failure's own.
+#[derive(Debug)]
+pub struct BeforeCamera(pub String);
+impl std::fmt::Display for BeforeCamera {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for BeforeCamera {}
 impl PcCamera {
-    pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
+    /// Everything a connect does before it asks the camera.
+    fn before_camera(config: &TransferConfig, report: TransferReport) -> Result<Sink> {
         std::fs::create_dir_all(&config.ram_directory)?;
         std::fs::create_dir_all(&config.state_directory)?;
         let sink = Sink::new(config.clone(), report)?;
@@ -1050,6 +1063,11 @@ impl PcCamera {
             }
         }
         recover_journal(&sink, &config.state_directory)?;
+        Ok(sink)
+    }
+    pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
+        let sink = Self::before_camera(&config, report)
+            .map_err(|e| anyhow::Error::new(BeforeCamera(format!("{e:#}"))))?;
         ensure!(
             std::fs::read_dir(&config.ram_directory)?.next().is_none(),
             UnboundRaw
