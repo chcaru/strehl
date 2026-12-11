@@ -257,7 +257,7 @@ impl View {
                 })
             })
             .collect();
-        let active = h["active"]
+        let active: Vec<Active> = h["active"]
             .as_array()
             .into_iter()
             .flatten()
@@ -283,13 +283,23 @@ impl View {
             .flatten()
             .filter_map(|a| Some((text(&a["name"])?, text(&a["message"]).unwrap_or_default())))
             .collect();
+        // Never "put it back" for a hold that is held now: the screen does
+        // not ask for two opposite things (acceptance lane).
+        let reminders: Vec<String> = strings(&h["reminders"])
+            .into_iter()
+            .filter(|n| {
+                !active.iter().any(|a: &Active| {
+                    a.name == *n && matches!(a.state.as_str(), "held" | "releasing")
+                })
+            })
+            .collect();
         Some(Self {
             entries,
             error: text(&h["error"]),
             settings_file: text(&h["settings_file"]),
             active,
             alerts,
-            reminders: strings(&h["reminders"]),
+            reminders,
             confirmed: strings(&h["confirmed"]),
             caps: h["plan"]["caps"]
                 .as_array()

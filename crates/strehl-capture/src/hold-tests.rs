@@ -2064,3 +2064,39 @@ fn a_command_hold_runs_only_a_program_from_the_holds_folder_the_host_cannot_chan
     // Leave the folders removable.
     mode(&programs, 0o755);
 }
+
+/// Acceptance lane: "Fan: you can put it back now" stood through the next
+/// capture, which held Fan again. Applying a hold again clears its
+/// reminder; releasing it raises one again. Failed first: the reminder was
+/// still in the state while the hold was held.
+#[test]
+fn a_reminder_to_put_a_hold_back_goes_when_it_is_applied_again() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    let mut log = journal(&rig, "j1");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    holds.end(&mut log).unwrap();
+    assert_eq!(holds.public()["reminders"], json!(["Fan"]));
+    // The next capture holds Fan again (ticked, reminder not dismissed).
+    holds.set_next(vec!["Fan".into()], false);
+    let mut log = journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert_eq!(begun.names, vec!["Fan".to_owned()]);
+    assert!(
+        holds.public()["reminders"].as_array().unwrap().is_empty(),
+        "no 'put it back' while it is held: {}",
+        holds.public()["reminders"]
+    );
+    holds.end(&mut log).unwrap();
+    assert_eq!(
+        holds.public()["reminders"],
+        json!(["Fan"]),
+        "and again at its release"
+    );
+    // A hold kept standing for a calibration clears it too.
+    holds.set_next(vec!["Fan".into()], false);
+    holds.stand(&[]).unwrap();
+    wait_for("Fan standing", || standing(&holds, "Fan").is_some());
+    assert!(holds.public()["reminders"].as_array().unwrap().is_empty());
+}
