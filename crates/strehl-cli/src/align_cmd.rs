@@ -4556,7 +4556,10 @@ where
             &m.members[1].data,
             &m.members[2].data,
         ];
-        let inv: [f32; 4] = m.gains.map(|g| (1.0 / g) as f32);
+        // P1 (`STREHL_PLANE_LEVEL`): the plane's level divides every member's
+        // samples with its exposure gain; 1 (the same bits) when off.
+        let level = crate::plane_level::divisor(&frame.path);
+        let inv: [f32; 4] = m.gains.map(|g| (1.0 / (g * level)) as f32);
         let sample = |y: isize, x: usize| -> [f32; 3] {
             let xi = x as isize;
             let sm = strehl_core::pixel_shift::site_members(&m.offsets, xi, y);

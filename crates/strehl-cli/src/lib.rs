@@ -81,6 +81,8 @@ mod demoted_noise;
 mod guide_tone;
 #[path = "measured-assembly.rs"]
 pub mod measured_assembly;
+#[path = "plane-level.rs"]
+mod plane_level;
 #[path = "pixel-shift-cmd.rs"]
 pub mod pixel_shift_cmd;
 #[path = "sony-focus-cmd.rs"]

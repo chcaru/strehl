@@ -228,9 +228,12 @@ fn score(est: &[f64], truth: &[f64], w: usize, h: usize) -> [(f64, f64, f64); 3]
     out
 }
 
-#[test]
-#[ignore = "a measurement: prints criterion 0's table for arm A8"]
-fn planted_truth() {
+type Arm<'a> = (&'a str, Option<LiftedExponent>, Option<MatchedFine>);
+type Variant<'a> = (&'a str, f64, bool, usize, bool);
+
+/// Criterion 0's table for `arms` (the first must be the election) over `variants`
+/// (name, noise multiplier, rough surface, plane step, flat field).
+fn plant_tables(arms: &[Arm<'_>], variants: &[Variant<'_>]) {
     let (w, h) = (256usize, 256usize);
     let (fw, fh) = (2 * w, 2 * h);
     let tex = texture(fw, fh, 7);
@@ -255,81 +258,8 @@ fn planted_truth() {
         cfg.exponent_at(0, nb),
         cfg.exponent_at(1, nb)
     );
-    let a8 = |p: f32, gain: bool| Some(LiftedExponent { p, levels: 2, gain });
-    let arms: [(&str, Option<LiftedExponent>); 7] = [
-        ("A0 election", None),
-        ("A8 p=2, no gain", a8(2.0, false)),
-        ("A8 p=4, no gain", a8(4.0, false)),
-        (
-            "A8 p=1, gain",
-            Some(LiftedExponent {
-                p: 1.0,
-                levels: 2,
-                gain: true,
-            }),
-        ),
-        (
-            "A8 p=1, no gain",
-            Some(LiftedExponent {
-                p: 1.0,
-                levels: 2,
-                gain: false,
-            }),
-        ),
-        (
-            "A8 p=2, gain",
-            Some(LiftedExponent {
-                p: 2.0,
-                levels: 2,
-                gain: true,
-            }),
-        ),
-        (
-            "p=0.05 (a mean: must fail)",
-            Some(LiftedExponent {
-                p: 0.05,
-                levels: 2,
-                gain: true,
-            }),
-        ),
-    ];
-    // (name, noise multiplier, rough surface, plane step: 2 keeps every
-    // second plane, twice the step at the same relief and widths)
-    for (variant, nm, rough, step) in [
-        ("butterfly-like noise, rough surface", 0.1f64, true, 1usize),
-        ("butterfly-like noise, 2-plane tilt", 0.1, false, 1),
-        (
-            "bias alone (noise a hundredth of that), rough surface",
-            0.001,
-            true,
-            1,
-        ),
-        (
-            "ten times the noise (a dimmer subject), rough surface",
-            1.0,
-            true,
-            1,
-        ),
-        (
-            "two hundred times the noise (a dark subject), rough surface",
-            20.0,
-            true,
-            1,
-        ),
-        (
-            "butterfly-like noise, rough surface, twice the step",
-            0.1,
-            true,
-            2,
-        ),
-        ("bias alone, rough surface, twice the step", 0.001, true, 2),
-        (
-            "butterfly-like noise, rough surface, four times the step",
-            0.1,
-            true,
-            4,
-        ),
-    ] {
+    for &(variant, nm, rough, step, flat) in variants {
+        let tex: &[(f64, Vec<f32>)] = if flat { &[] } else { &tex };
         let dep = depth(fw, fh, rough, 11);
         let mut rng = Rng(1234567);
         let frames: Vec<Vec<Vec<f32>>> = (0..PLANES)
@@ -357,10 +287,11 @@ fn planted_truth() {
         );
         println!("| --- | --- | --- | --- |");
         let mut base = [0f64; 3];
-        for (name, a) in arms {
+        for &(name, a, mf) in arms {
             let mut m = BandMerge::new(w, h, 12, cfg)
                 .with_site_lift(true)
-                .with_lifted_arm(a);
+                .with_lifted_arm(a)
+                .with_matched_fine(mf);
             let sizes = m.sizes().to_vec();
             let n = sizes[0].pixels();
             let var = vec![(0.5 * nm * (0.404 * f64::from(MEAN) + 1.78)) as f32; n];
@@ -372,8 +303,12 @@ fn planted_truth() {
                 m.add_frame_with_gain(&refs, &luma, &var, None, &mut fws);
             }
             let out = m.finish(&mut Workspace::new(m.sizes()));
-            let s = score(&green_full(&out, w, h), &truth, fw, fh);
-            if a.is_none() {
+            let s = if flat {
+                flat_score(&green_full(&out, w, h), fw, fh)
+            } else {
+                score(&green_full(&out, w, h), &truth, fw, fh)
+            };
+            if a.is_none() && mf.is_none() {
                 for b in 0..3 {
                     base[b] = s[b].0;
                 }
@@ -393,4 +328,126 @@ fn planted_truth() {
             );
         }
     }
+}
+
+/// On a flat field: the noise power per band inside the margin, as (power, 1, 1).
+fn flat_score(est: &[f64], w: usize, h: usize) -> [(f64, f64, f64); 3] {
+    let mean = est.iter().sum::<f64>() / est.len() as f64;
+    let d: Vec<f64> = est.iter().map(|v| v - mean).collect();
+    let b = bands3(&d, w, h);
+    let m = 24;
+    let mut out = [(0.0, 1.0, 1.0); 3];
+    for k in 0..3 {
+        let mut s = 0.0;
+        for y in m..h - m {
+            for x in m..w - m {
+                s += b[k][y * w + x] * b[k][y * w + x];
+            }
+        }
+        out[k].0 = s;
+    }
+    out
+}
+
+const A8_VARIANTS: [Variant<'static>; 8] = [
+    ("butterfly-like noise, rough surface", 0.1, true, 1, false),
+    ("butterfly-like noise, 2-plane tilt", 0.1, false, 1, false),
+    (
+        "bias alone (noise a hundredth of that), rough surface",
+        0.001,
+        true,
+        1,
+        false,
+    ),
+    (
+        "ten times the noise (a dimmer subject), rough surface",
+        1.0,
+        true,
+        1,
+        false,
+    ),
+    (
+        "two hundred times the noise (a dark subject), rough surface",
+        20.0,
+        true,
+        1,
+        false,
+    ),
+    (
+        "butterfly-like noise, rough surface, twice the step",
+        0.1,
+        true,
+        2,
+        false,
+    ),
+    (
+        "bias alone, rough surface, twice the step",
+        0.001,
+        true,
+        2,
+        false,
+    ),
+    (
+        "butterfly-like noise, rough surface, four times the step",
+        0.1,
+        true,
+        4,
+        false,
+    ),
+];
+
+#[test]
+#[ignore = "a measurement: prints criterion 0's table for arm A8"]
+fn planted_truth() {
+    let a8 = |p: f32, gain: bool| Some(LiftedExponent { p, levels: 2, gain });
+    plant_tables(
+        &[
+            ("A0 election", None, None),
+            ("A8 p=2, no gain", a8(2.0, false), None),
+            ("A8 p=4, no gain", a8(4.0, false), None),
+            ("A8 p=1, gain", a8(1.0, true), None),
+            ("A8 p=1, no gain", a8(1.0, false), None),
+            ("A8 p=2, gain", a8(2.0, true), None),
+            ("p=0.05 (a mean: must fail)", a8(0.05, true), None),
+        ],
+        &A8_VARIANTS,
+    );
+}
+
+#[test]
+#[ignore = "a measurement: prints criterion 0's table for F-A"]
+fn planted_truth_fa() {
+    let fa = |f: &dyn Fn(&mut MatchedFine)| {
+        let mut c = MatchedFine::default();
+        f(&mut c);
+        Some(c)
+    };
+    let mut variants = A8_VARIANTS.to_vec();
+    variants.push((
+        "flat field, noise only (the noise unit's control; columns: noise power over A0's)",
+        0.1,
+        true,
+        1,
+        true,
+    ));
+    plant_tables(
+        &[
+            ("A0 election", None, None),
+            ("F-A (gate 30..120, check, gain)", None, fa(&|_| {})),
+            ("F-A, gain off", None, fa(&|c| c.gain = false)),
+            ("F-A, check off", None, fa(&|c| c.check = false)),
+            ("F-A, gate 10..40", None, fa(&|c| c.gate_p = (10.0, 40.0))),
+            (
+                "F-A, pool 0 (smooth5: the control)",
+                None,
+                fa(&|c| c.pool = 0),
+            ),
+            (
+                "F-A, gate off (must fail on bright texture)",
+                None,
+                fa(&|c| c.gate = false),
+            ),
+        ],
+        &variants,
+    );
 }

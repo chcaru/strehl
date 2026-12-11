@@ -218,3 +218,131 @@ fn a_lower_exponent_lowers_the_lifted_planes_error_against_the_scene() {
         "quad means moved: exponent 1 {m1}, election {m8}"
     );
 }
+
+#[test]
+fn the_matched_switches_read_their_values_and_refuse_others() {
+    use super::matched_fine::matched_fine_from;
+    let env = |pairs: &'static [(&'static str, &'static str)]| {
+        move |n: &str| {
+            pairs
+                .iter()
+                .find(|(k, _)| *k == n)
+                .map(|(_, v)| v.to_string())
+        }
+    };
+    assert_eq!(matched_fine_from(&env(&[])), Ok(None));
+    assert_eq!(
+        matched_fine_from(&env(&[("STREHL_FUSION", "depth")])),
+        Ok(None)
+    );
+    assert_eq!(
+        matched_fine_from(&env(&[("STREHL_FUSION", "matched")])),
+        Ok(Some(MatchedFine::default()))
+    );
+    let c = matched_fine_from(&env(&[
+        ("STREHL_FUSION", "matched"),
+        ("STREHL_FUSION_GATE", "off"),
+        ("STREHL_FUSION_GATE_P", "10,40"),
+        ("STREHL_FUSION_POOL", "0"),
+    ]))
+    .unwrap()
+    .unwrap();
+    assert!(!c.gate && c.gate_p == (10.0, 40.0) && c.pool == 0);
+    for bad in [
+        &[
+            ("STREHL_FUSION", "matched"),
+            ("STREHL_FUSION_GATE_P", "40,10"),
+        ][..],
+        &[("STREHL_FUSION", "matched"), ("STREHL_FUSION_BANDS", "all")][..],
+        &[("STREHL_FUSION", "matched"), ("STREHL_FUSION_POOL", "3")][..],
+    ] {
+        let owned: Vec<(String, String)> = bad
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        let var = |n: &str| owned.iter().find(|(k, _)| k == n).map(|(_, v)| v.clone());
+        assert!(matched_fine_from(&var).is_err(), "{bad:?}");
+    }
+}
+
+/// F-A's wiring: with the gate closed everywhere (every admitted coefficient
+/// above `hi`) the lifted slots keep the election's bits; open, it changes them.
+#[test]
+fn a_closed_gate_gives_the_elections_bits() {
+    let (w, h) = (96usize, 72usize);
+    let frames: Vec<_> = (0..5).map(|f| frame(&scene, w, h, 40 + f, 30.0)).collect();
+    let cfg = MergeConfig::default();
+    let run = |mf: Option<MatchedFine>| {
+        let mut m = BandMerge::new(w, h, 12, cfg)
+            .with_site_lift(true)
+            .with_matched_fine(mf);
+        assert_eq!(m.matched.is_some(), mf.is_some());
+        fold(&mut m, &frames);
+        m.finish(&mut Workspace::new(m.sizes()))
+    };
+    let election = run(None);
+    let closed = run(Some(MatchedFine {
+        gate_p: (1e-6, 2e-6),
+        ..MatchedFine::default()
+    }));
+    assert_eq!(bits(&election), bits(&closed));
+    let open = run(Some(MatchedFine {
+        gate: false,
+        ..MatchedFine::default()
+    }));
+    assert_ne!(bits(&election), bits(&open));
+    assert!(open.iter().flatten().all(|v| v.is_finite()));
+}
+
+/// Known truth for F-A, as for A8: frames of one scene with independent
+/// noise; with the gate open the lifted planes' error against the scene falls
+/// and the quad means stay. The level gain is on: with every frame equally sharp
+/// the profile is flat, not Gaussian, and `sqrt(2) S4 / S2` reads `P` 1.41 times
+/// high, so the raw estimate is 1.19 times the scene (MEASURED: with the gain off
+/// this test reads 5.2 times the election's error).
+#[test]
+fn the_matched_estimate_lowers_the_lifted_planes_error() {
+    let (w, h) = (96usize, 72usize);
+    let frames: Vec<_> = (0..9).map(|f| frame(&scene, w, h, 100 + f, 60.0)).collect();
+    let truth = frame(&scene, w, h, 0, 0.0);
+    let cfg = MergeConfig {
+        hull: Hull::Unclamped,
+        ..Default::default()
+    };
+    let run = |mf: Option<MatchedFine>| {
+        let mut m = BandMerge::new(w, h, 12, cfg)
+            .with_site_lift(true)
+            .with_matched_fine(mf);
+        fold(&mut m, &frames);
+        m.finish(&mut Workspace::new(m.sizes()))
+    };
+    let errors = |out: &[Vec<f32>]| {
+        let (mut mean_err, mut diff_err) = (0f64, 0f64);
+        for colour in SITE_LIFT_SLOTS {
+            for i in 0..w * h {
+                let e: Vec<f64> = colour
+                    .iter()
+                    .map(|&s| f64::from(out[s][i] - truth[s][i]))
+                    .collect();
+                let m = e.iter().sum::<f64>() / 4.0;
+                mean_err += m * m;
+                diff_err += e.iter().map(|x| (x - m).powi(2)).sum::<f64>();
+            }
+        }
+        (mean_err, diff_err)
+    };
+    let (m0, d0) = errors(&run(None));
+    let (m1, d1) = errors(&run(Some(MatchedFine {
+        gate: false,
+        check: false,
+        ..MatchedFine::default()
+    })));
+    assert!(
+        d1 < 0.8 * d0,
+        "site differences: matched {d1}, election {d0}"
+    );
+    assert!(
+        (m1 - m0).abs() < 0.05 * m0,
+        "quad means moved: {m1} against {m0}"
+    );
+}

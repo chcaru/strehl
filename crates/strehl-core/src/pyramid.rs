@@ -2342,6 +2342,9 @@ pub struct BandMerge {
     /// slots' fine levels folded again at their own exponent. `None` unless
     /// the switch is set on a lifted twelve-plane CPU merge.
     lifted: Option<lifted_arm::LiftedArm>,
+    /// F2's F-A ([MATCHED_FUSION_ENV]): the lifted slots' fine levels as an energy-read matched estimate
+    /// under the noise-limit gate. None unless STREHL_FUSION=matched on a lifted twelve-plane CPU merge.
+    matched: Option<matched_fine::MatchedSums>,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2656,9 +2659,63 @@ impl BandMerge {
             guide: None,
             site_lift: Self::site_lift_for(planes, cfg),
             lifted: None,
+            matched: None,
             sizes,
         }
         .with_lifted_arm(lifted_exponent_default())
+        .with_matched_fine(matched_fine_default())
+    }
+
+    /// This merge with F-A ([`MATCHED_FUSION_ENV`]) set as given, before the
+    /// first frame; the conditions of [`Self::with_lifted_arm`], and not
+    /// with arm A8 at once.
+    #[must_use]
+    pub fn with_matched_fine(mut self, cfg: Option<MatchedFine>) -> Self {
+        assert_eq!(
+            self.frames, 0,
+            "the matched arm is set before the first frame"
+        );
+        self.matched = None;
+        let Some(cfg) = cfg else {
+            return self;
+        };
+        assert!(
+            self.lifted.is_none(),
+            "STREHL_FUSION=matched and STREHL_FUSION_LIFTED_EXPONENT are two arms of one item: set one"
+        );
+        let why = if self.planes != SITE_LIFT_PLANES || self.site_lift != Lift::On {
+            Some("the merge does not lift twelve site planes")
+        } else if self.released || self.device_finish {
+            Some("the merge's totals live on a device")
+        } else if self.cfg.select != SelectMode::SoftPower {
+            Some("selection is not soft-power")
+        } else {
+            None
+        };
+        match why {
+            None => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| {
+                    eprintln!(
+                        "matched fine    : F-A on the lifted planes' {} finest levels: q {}, pool {}, gate {} (P {} .. {}), width check {}, level gain {} (STREHL_FUSION=matched; CPU fold only)",
+                        cfg.levels,
+                        cfg.q,
+                        cfg.pool,
+                        if cfg.gate { "on" } else { "off" },
+                        cfg.gate_p.0,
+                        cfg.gate_p.1,
+                        if cfg.check { "on" } else { "off" },
+                        if cfg.gain { "on" } else { "off" }
+                    );
+                });
+                self.matched = Some(matched_fine::MatchedSums::new(cfg, &self.sizes));
+            }
+            Some(why) => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| eprintln!("matched fine    : off for a merge ({why})"));
+            }
+        }
+        self
     }
 
     /// This merge with arm A8 ([`LIFTED_EXPONENT_ENV`]) set as given, before
@@ -2770,8 +2827,9 @@ impl BandMerge {
         let before = self.green_view_planes();
         self.site_lift = if on { Lift::On } else { Lift::Off };
         if !on {
-            // The lifted arm folds lifted slots; there are none now.
+            // The lifted arms fold lifted slots; there are none now.
             self.lifted = None;
+            self.matched = None;
         }
         let after = self.green_view_planes();
         if self.device_finish && before != after {
@@ -3095,6 +3153,9 @@ impl BandMerge {
         if self.lifted.is_some() {
             return Some("STREHL_FUSION_LIFTED_EXPONENT has no device implementation");
         }
+        if self.matched.is_some() {
+            return Some("STREHL_FUSION=matched has no device implementation");
+        }
         Self::config_refusal(self.cfg)
     }
 
@@ -3107,6 +3168,9 @@ impl BandMerge {
         }
         if lifted_exponent_default().is_some() {
             return Some("STREHL_FUSION_LIFTED_EXPONENT has no device implementation");
+        }
+        if matched_fine_default().is_some() {
+            return Some("STREHL_FUSION=matched has no device implementation");
         }
         Self::config_refusal(cfg)
     }
@@ -4196,6 +4260,15 @@ impl BandMerge {
                 );
                 arm.accumulate(k, &ws.plane.pyramids);
             }
+            if let Some(mf) = self.matched.as_mut()
+                && mf.acts_on(k)
+            {
+                assert!(
+                    !averaged && self.guide.is_none(),
+                    "the matched arm runs beside the election's own weights"
+                );
+                mf.accumulate(k, sz, &ws.plane.pyramids, ws.var.level(k));
+            }
             if let Some(observer) = observer {
                 observer.phase(FoldPhase::FoldFinished(k));
             }
@@ -4654,6 +4727,11 @@ impl BandMerge {
                     (None, None) => {}
                     _ => panic!("cannot absorb a merge with a different lifted arm"),
                 }
+                match (self.matched.as_mut(), other.matched.as_ref()) {
+                    (Some(a), Some(b)) => a.absorb(b),
+                    (None, None) => {}
+                    _ => panic!("cannot absorb a merge with a different matched arm"),
+                }
             }
             SelectMode::HardMax => {
                 for k in 0..self.sizes.len() {
@@ -4999,6 +5077,17 @@ impl BandMerge {
                         eprintln!(
                             "lifted arm      : level {k} slot {c}: exponent {}, level gain {gain:.4} over {n} coefficients",
                             arm.cfg.p
+                        );
+                    }
+                    // F-A: the lifted slots' fine levels from the matched sums, under the gate.
+                    if let Some(mf) = self.matched.as_ref()
+                        && mf.acts_on(k)
+                        && lifted_arm::LiftedArm::index(c).is_some()
+                    {
+                        let r = mf.resolve(k, c, out);
+                        eprintln!(
+                            "matched fine    : level {k} slot {c}: admitted {}, estimate in {} ({} in full), mean share {:.3}, median n_eff {:.2}, level gain {:.4} over {}, mean e/u {:.3}",
+                            r.admitted, r.estimate_any, r.estimate_full, r.mean_share, r.median_neff, r.gain, r.fitted, r.mean_e_over_u
                         );
                     }
                     if self.cfg.admission == AdmissionMode::FloorPedestalV1 {
@@ -6491,6 +6580,9 @@ mod site_lift_tests;
 
 #[path = "pyramid-lifted-arm.rs"]
 mod lifted_arm;
+#[path = "pyramid-matched-fine.rs"]
+mod matched_fine;
+pub use matched_fine::{FUSION_ENV as MATCHED_FUSION_ENV, MatchedFine, matched_fine_default};
 pub use lifted_arm::{
     LIFTED_EXPONENT_ENV, LIFTED_GAIN_ENV, LIFTED_LEVELS_ENV, LIFTED_SLOTS, LiftedExponent,
     lifted_exponent_default,

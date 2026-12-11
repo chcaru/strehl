@@ -92,8 +92,13 @@ fn requested_mode() -> Result<bool> {
             // Calibrated fusion (`fusion_calibrated`): its first pass is the
             // plain election, its second the fusion.
             "calibrated" => Ok(!fusion_calibrated::election_pass()),
+            // F2's F-A, folded by `strehl_core::pyramid` beside the election
+            // (`MATCHED_FUSION_ENV`): no depth guide.
+            "matched" => Ok(false),
             other => {
-                anyhow::bail!("{ENV}={other:?} is not off, depth, prior, surface or calibrated")
+                anyhow::bail!(
+                    "{ENV}={other:?} is not off, depth, prior, surface, calibrated or matched"
+                )
             }
         },
     }

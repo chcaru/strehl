@@ -7252,7 +7252,7 @@ impl BandWorker {
         if let Some(progress) = progress {
             progress.merge_step(index, "gather", None, "started");
         }
-        fn raw_group(m: &align_cmd::MeasuredGroup) -> strehl_gpu::RawGroup<'_> {
+        fn raw_group(m: &align_cmd::MeasuredGroup, level: f64) -> strehl_gpu::RawGroup<'_> {
             strehl_gpu::RawGroup {
                 members: [
                     &m.members[0].data[..],
@@ -7261,13 +7261,16 @@ impl BandWorker {
                 ],
                 offsets: m.offsets,
                 // `measured_rows`' inverse gains and `compensate_rows`' residuals.
-                inv: m.gains.map(|g| (1.0 / g) as f32),
+                // P1: the plane's level, as `measured_rows`.
+                inv: m.gains.map(|g| (1.0 / (g * level)) as f32),
                 residuals: m
                     .residuals
                     .map(|(r, sign)| r.map(|v| [sign * v[0] as f32, sign * v[1] as f32])),
             }
         }
-        let group = measured.as_ref().map(raw_group);
+        let group = measured
+            .as_ref()
+            .map(|m| raw_group(m, crate::plane_level::divisor(&frame.path)));
         let assembled = measured.is_some();
         let noise_scales = measured.as_ref().and_then(|m| m.noise_scales);
         let tag = fusion
@@ -7330,7 +7333,11 @@ impl BandWorker {
                                     gain: align_cmd::wb_gains(&cm1.wb_coeffs),
                                     pulls: Some(native),
                                     carried: carried_c,
-                                    group: cgroup.map(raw_group),
+                                    // The companion at its own path's level (1: the
+                                    // levels are keyed by the stacked frames), as on the CPU.
+                                    group: cgroup.map(|m| {
+                                        raw_group(m, crate::plane_level::divisor(&cm1.path))
+                                    }),
                                 },
                                 key: f.companion_key(),
                                 active_size: [frame.active.width, frame.active.height],
@@ -10094,6 +10101,9 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
         sizes: sizes.clone(),
         noise: noise.clone(),
     });
+    // P1 (`STREHL_PLANE_LEVEL`, off by default): one level per stacked frame,
+    // measured before the fold and divided out at the gather.
+    crate::plane_level::prepare(&paths)?;
     let source = RawPyramidSource {
         paths: &paths,
         #[cfg(feature = "research-lens-warp")]
