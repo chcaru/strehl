@@ -115,3 +115,142 @@ fn figures_are_read_from_the_summary_and_absent_when_not_reported() {
     progress.alignment_error = Some("NOT MEASURED".to_owned());
     assert_eq!(figures_of(&progress).held_out_px, None);
 }
+
+/// Lane p4c: the frontier product stack's render log, in the order the
+/// engine wrote it before 2026-12-11. The lateral-colour preview took every
+/// 8th plane and reported the demotion and rebuild of its 3 refused groups
+/// (frames 0, 24, 32); the engine then said each group once per process, so
+/// the render pass was silent about those 3 and the desktop, which skips the
+/// preview's lines, counted 19 rebuilt where the render rebuilt 22.
+fn product_stack_log(render_repeats_preview_groups: bool) -> String {
+    const SLIP: &str = "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite";
+    let banner = "pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 52 focal planes: 52 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame).\n";
+    let refused = |frames: &[usize]| -> String {
+        frames
+            .iter()
+            .map(|f| {
+                format!(
+                    "pixel shift     : frame {f} demoted to member 1: {SLIP}\n\
+                     pixel shift     : frame {f} assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.02, -0.98)\n"
+                )
+            })
+            .collect()
+    };
+    let preview = [0, 24, 32];
+    let render = [
+        1, 2, 4, 20, 21, 22, 23, 25, 27, 28, 30, 34, 35, 36, 42, 43, 44, 46, 49,
+    ];
+    let mut log = String::new();
+    log.push_str("CA refinement   : PREVIEW pass over every 8th of 312 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)\n");
+    log.push_str(banner);
+    log.push_str(&refused(&preview));
+    log.push_str("four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups\n");
+    log.push_str("CA refinement   : measured red t (-0.127, -0.179) px, scale +112.6 ppm (166 of 166 tiles, rms 1.197 px)\n");
+    log.push_str(banner);
+    if render_repeats_preview_groups {
+        log.push_str(&refused(&preview));
+    }
+    log.push_str(&refused(&render));
+    log.push_str("four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups\n");
+    log
+}
+
+fn four_shot_row(log: &str) -> StackCheck {
+    let mut p = PipelineProgress::default();
+    p.ingest(log);
+    checks_of(&p, 52, &DepthRail::default())
+        .into_iter()
+        .find(|c| c.title == "Four-shot planes")
+        .expect("a four-shot row")
+}
+
+/// Lane p4c: the Checks tab's four-shot row counts what the render did,
+/// from the engine's per-group record (its four-shot line), and says what a
+/// rebuilt plane carries. Before, it counted the per-plane lines: "52 of 52
+/// planes from four shots · 19 of them rebuilt" on the product stack,
+/// where the render assembled 30, rebuilt 22 and 4 of those from fewer than
+/// four shots.
+#[test]
+fn the_four_shot_row_counts_every_group_the_render_did() {
+    const WANT: &str = "30 of 52 planes assembled from four shots \u{b7} 22 rebuilt from where their \
+                        shots landed (18 from 4 shots, 3 from 3 shots, 1 from 2 shots)";
+    for repeats in [false, true] {
+        let row = four_shot_row(&product_stack_log(repeats));
+        assert_eq!(
+            row.fact, WANT,
+            "render repeats the preview's groups: {repeats}"
+        );
+        assert_eq!(row.mark, Some(w::Mark::Fine));
+    }
+    // The failing input: the row the desktop built until 2026-12-11 (from
+    // the per-plane lines, as `checks_of` called it) on the log as the
+    // engine wrote it then.
+    let mut old = PipelineProgress::default();
+    old.ingest(&product_stack_log(false));
+    assert_eq!(
+        four_shot_check(52, &old.demoted, &old.rebuilt).fact,
+        "52 of 52 planes from four shots \u{b7} 19 of them rebuilt from where their shots landed"
+    );
+    // The per-plane lines alone (a render before the four-shot line): the
+    // engine now says each group in the render pass, so they count 22 too.
+    let mut p = PipelineProgress::default();
+    p.ingest(&product_stack_log(true));
+    assert_eq!(p.rebuilt.len(), 22);
+    assert_eq!(p.demoted.len(), 22);
+}
+
+#[test]
+fn the_four_shot_line_is_read_or_left_alone() {
+    let c = four_shot_counts("52 groups: 31 assembled from four shots (31 with residuals compensated to first order), 21 rebuilt from measured positions (17 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities; 1 of 1 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows)").unwrap();
+    assert_eq!(
+        c,
+        FourShotCounts {
+            groups: 52,
+            assembled: 31,
+            rebuilt: 21,
+            rebuilt_by_shots: vec![(4, 17), (3, 3), (2, 1)],
+            one_shot: 0
+        }
+    );
+    let c = four_shot_counts("10 groups: 7 assembled from four shots, 0 rebuilt from measured positions, 3 folded as one shot; refused: 3 witness tiles disagree locally").unwrap();
+    assert_eq!((c.assembled, c.rebuilt, c.one_shot), (7, 0, 3));
+    let mut demoted = std::collections::BTreeMap::new();
+    demoted.insert(4, "witness tiles disagree locally by 0.87 px".to_owned());
+    let row = four_shot_check_counted(&c, &demoted, &Default::default());
+    assert_eq!(
+        row.fact,
+        "7 of 10 planes assembled from four shots \u{b7} 3 from one shot: plane 5: witness tiles \
+         disagree locally by 0.87 px"
+    );
+    assert_eq!(row.mark, Some(w::Mark::Look));
+    // Counts that do not add up, or words moved: not read (the per-plane
+    // lines are counted instead).
+    assert_eq!(
+        four_shot_counts(
+            "52 groups: 30 assembled from four shots, 21 rebuilt from measured positions, 0 folded as one shot"
+        ),
+        None
+    );
+    assert_eq!(
+        four_shot_counts("52 groups: 30 assembled, 22 rebuilt, 0 folded"),
+        None
+    );
+}
+
+/// Lane p4c, by hand: the four-shot row a real render log gives
+/// (`P4C_LOG=<log.txt>`).
+#[test]
+#[ignore = "reads a render log named by P4C_LOG"]
+fn the_four_shot_row_of_a_render_log() {
+    let log = std::fs::read_to_string(std::env::var("P4C_LOG").expect("P4C_LOG")).unwrap();
+    let mut p = PipelineProgress::default();
+    p.ingest(&log);
+    let row = four_shot_row(&log);
+    eprintln!(
+        "per-plane lines: {} demoted, {} rebuilt; row: {}\nthe row before lane p4c: {}",
+        p.demoted.len(),
+        p.rebuilt.len(),
+        row.fact,
+        four_shot_check(p.four_shot_groups.unwrap_or(0), &p.demoted, &p.rebuilt).fact
+    );
+}
