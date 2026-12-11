@@ -62,9 +62,11 @@
 //!    uncertainty [`MemberPosition::sigma`]; for the others, the median
 //!    over the windows. Its spread is the robust standard deviation over the
 //!    windows (1.4826 times the median absolute deviation), per axis. A
-//!    position is accepted when at least [`MIN_WINDOWS`] windows are used,
-//!    the larger spread is under [`Settings::accept_spread`] and (iterated)
-//!    the larger sigma under [`Settings::accept_sigma`]; otherwise
+//!    position is accepted when at least [`MIN_WINDOWS`] windows are used
+//!    (iterated: at least [`MIN_FEW_WINDOWS`] when they agree within their
+//!    own errors, [`AGREE_CHI2`], its sigma then widened for how few), the
+//!    larger spread is under [`Settings::accept_spread`] and (iterated) the
+//!    larger sigma under [`Settings::accept_sigma`]; otherwise
 //!    [`MemberPosition::reason`] says which failed.
 //!
 //! The failing input, met by the round's first version: windows scored by
@@ -87,6 +89,18 @@ pub const WINDOW_STEP: usize = 128;
 pub const WINDOW_INSET: usize = 64;
 /// Fewest windows an accepted position needs.
 pub const MIN_WINDOWS: usize = 5;
+/// Fewest windows an iterated position is accepted from when they agree
+/// within their own errors ([`AGREE_CHI2`]); below [`MIN_WINDOWS`] its
+/// sigma is widened by `sqrt(MIN_WINDOWS / n)`. A small dark subject on a
+/// black ground leaves only two to four windows of 512 photosites inside it
+/// with every quarter lit (lane p4a's second review: members good to 0.003
+/// photosite were refused for fewer than five).
+pub const MIN_FEW_WINDOWS: usize = 2;
+/// The 95th percentile of chi-squared with 1, 2 and 3 degrees of freedom:
+/// fewer than [`MIN_WINDOWS`] windows are accepted only when, on each axis,
+/// their squared deviations from the combined position in units of their
+/// own standard errors sum to no more than this (n windows, n - 1 degrees).
+pub const AGREE_CHI2: [f64; 3] = [3.841, 5.991, 7.815];
 /// [`Settings::accept_sigma`] of the plan's settings, photosites.
 pub const ACCEPT_SIGMA: f64 = 0.008;
 /// The stated uncertainty is `sqrt((SIGMA_SCALE s)^2 + SIGMA_FLOOR^2)`,
@@ -1175,6 +1189,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         let mut spread = [0f64; 2];
         let mut binned = [0f64; 2];
         let mut sigma = [f64::NAN; 2];
+        let mut chi2 = [f64::NAN; 2];
         for a in 0..2 {
             let mut v: Vec<f64> = mine.iter().filter_map(|s| s.0.map(|p| p[a])).collect();
             let med = median(&mut v);
@@ -1223,6 +1238,14 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
                 let (mean, err) = combine_kept(&v, &mut all);
                 position[a] = mean;
                 sigma[a] = ((SIGMA_SCALE * err).powi(2) + SIGMA_FLOOR * SIGMA_FLOOR).sqrt();
+                chi2[a] = v
+                    .iter()
+                    .map(|(x, se)| ((x - mean) / se.max(1e-6)).powi(2))
+                    .sum();
+                // Fewer windows than the rule wants: a wider sigma.
+                if v.len() < MIN_WINDOWS {
+                    sigma[a] *= (MIN_WINDOWS as f64 / v.len() as f64).sqrt();
+                }
             }
             for (&w, k) in idx.iter().zip(&keep) {
                 if let Some(f) = fits[w][i].as_mut() {
@@ -1235,7 +1258,18 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
             .iter()
             .fold((0f64, 0f64), |(a, b), s| (a + s.2, b + s.3));
         let gain = fk / f1;
-        let reason = if placed < MIN_WINDOWS || windows_used < MIN_WINDOWS {
+        // Iterated: from MIN_FEW_WINDOWS when the windows agree.
+        let few = iterated
+            && windows_used >= MIN_FEW_WINDOWS
+            && windows_used < MIN_WINDOWS
+            && placed >= windows_used;
+        let agree = few
+            && chi2
+                .iter()
+                .all(|c| *c <= AGREE_CHI2[(windows_used - 2).min(AGREE_CHI2.len() - 1)]);
+        let reason = if few && !agree {
+            Some("fewer than five windows registered, and they disagree")
+        } else if !few && (placed < MIN_WINDOWS || windows_used < MIN_WINDOWS) {
             Some("fewer than five windows registered")
         } else if !spread.iter().all(|v| *v < s.accept_spread) {
             Some("spread over the windows above the limit")

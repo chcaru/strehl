@@ -1420,3 +1420,90 @@ fn review2_witness_scale_by_frequency() {
         );
     }
 }
+
+/// Lane p4b, after the second review of lane p4a: this owner's normal
+/// picture, a small dark subject on a black ground with a fixed pattern
+/// (the review's `dark-80` / `dark-160` plant, one group each), leaves
+/// only a few windows inside the subject. When those windows agree within
+/// their own errors the members are placed, with a sigma widened for how
+/// few there were; when one part of the subject moved, so that the windows
+/// disagree, they are refused. The review measured these members good to
+/// 0.003 photosite and refused for "fewer than five windows".
+fn dark_subject_group(level: f64, moved: f64, seed: u64) -> (Vec<Vec<u16>>, [[f64; 2]; 3]) {
+    let size = SIZE;
+    let (w, h) = (size.0 as f64, size.1 as f64);
+    let n = (size.0 + 2 * PAD) * (size.1 + 2 * PAD);
+    let mut frng = Rng(4242);
+    let fixed: Vec<f32> = (0..n).map(|_| (1.5 * frng.normal()) as f32).collect();
+    let mid = Texture::band(seed + 2, 0.2);
+    let rgb = [0.6, 1.0, 0.4];
+    let subject = move |x: f64, y: f64| {
+        let d = ((x - w / 2.0).powi(2) + (y - h / 2.0).powi(2)).sqrt();
+        review2_phi((650.0 - d) / 3.0)
+    };
+    let scene = move |c: usize, x: f64, y: f64| {
+        2.0 + subject(x, y) * rgb[c] * level * (1.0 + 2.0 * review2_tex(&mid, x, y) / 1500.0)
+    };
+    let r = 0.3;
+    let shifts = [[r, -0.8], [1.0 - r, -1.0 - r / 2.0], [1.0 + r / 2.0, -r]];
+    let g = std::iter::once([0.0, 0.0])
+        .chain(shifts)
+        .enumerate()
+        .map(|(k, sh)| {
+            // `moved`: member 3's left half of the subject a further
+            // `moved` photosite down (motion that is not one shift).
+            let f = move |x: f64, _y: f64| {
+                if k == 2 && x < w / 2.0 {
+                    [sh[0], sh[1] + moved]
+                } else {
+                    sh
+                }
+            };
+            review2_member(
+                &scene,
+                &f,
+                size,
+                Some(fixed.as_slice()),
+                seed * 11 + k as u64,
+            )
+        })
+        .collect();
+    (g, shifts)
+}
+
+#[test]
+fn a_dark_subject_with_few_windows_is_placed_when_they_agree() {
+    for (level, seed) in [(160.0, 3u64), (80.0, 5)] {
+        let (g, shifts) = dark_subject_group(level, 0.0, seed);
+        let p = measure(&views(&g, SIZE), &SETTINGS);
+        eprintln!("dark {level}: {} windows; {:?}", p.windows.len(), p.members);
+        assert!(
+            p.windows.len() < MIN_WINDOWS,
+            "the plant must give few windows"
+        );
+        for (k, m) in p.members.iter().enumerate() {
+            assert!(m.accepted, "level {level} member {}: {m:?}", k + 2);
+            assert!(m.windows_used >= MIN_FEW_WINDOWS && m.windows_used < MIN_WINDOWS);
+            for a in 0..2 {
+                let e = (m.position[a] - shifts[k][a]).abs();
+                assert!(
+                    e < 0.016 && e <= 3.0 * m.sigma[a],
+                    "member {}: {e} sigma {:?}",
+                    k + 2,
+                    m.sigma
+                );
+            }
+        }
+    }
+    // Member 3's left half moved 0.3 photosite: its windows disagree and it
+    // is refused; the others are still placed.
+    let (g, _) = dark_subject_group(160.0, 0.3, 3);
+    let p = measure(&views(&g, SIZE), &SETTINGS);
+    eprintln!("dark 160, member 3 moved in part: {:?}", p.members);
+    assert!(!p.members[1].accepted, "{:?}", p.members[1]);
+    assert!(
+        p.members[0].accepted && p.members[2].accepted,
+        "{:?}",
+        p.members
+    );
+}
