@@ -702,7 +702,7 @@ fn measure_rows(
         wrapped(
             ui,
             &format!(
-                "Measure {name}: frames at the plan's shutter for five minutes with {name} released, five with it applied and five released again, as often as a probe allows (each takes about half a minute); the detail kept is compared between the phases. A frame reads only the minute it is taken in, so start while whatever {name} quiets is running. Strehl waits for you to start.",
+                "Measure {name}: {name} is applied and, after its settle wait, frames are taken at the plan's shutter for five minutes; then it is released for five minutes (whatever {name} quiets should be running then), then applied again for five. About fifteen minutes and two settle waits. The detail kept is compared between the phases.",
                 name = m.name
             ),
             11.5,

@@ -586,3 +586,52 @@ restored byte for byte):
 - After both fixes: `cargo test --locked -p strehl-capture` 181 passed; `cargo test --locked -p strehl-ui` 1800
   passed, 57 ignored; clippy `-D warnings` on both crates exit 0; `cargo fmt -p strehl-ui -p strehl-capture --
   --check` exit 0 ("Compiling" seen for both crates).
+
+## The measure runs held first (root's ruling, `impl/c8c`)
+
+- **The order.** The desktop's "Measure this hold" now runs **held, released, held**.
+  - The first phase is the baseline. It is taken after the hold's settle wait: a held phase lasts the settle wait
+    plus five minutes, and the comparison leaves out the frames taken during the settle wait.
+  - In `capture-hold-measure.rs` the stage machine alternates from `first: Phase::Held`:
+    - `start` applies the hold, or asks for it by hand for an `ask` hold;
+    - each phase change applies the hold, or releases it;
+    - the end releases it.
+  - The words before Start say what the measure does and that it takes about fifteen minutes plus two settle
+    waits.
+- **A first held phase still drifting.** If its two halves differ beyond their errors, the result says: "The
+  stand was not settled when the measurement began: the first held phase was still changing. Give the hold a
+  longer settle wait and measure again." It invents no number. (`ArmReading.first_unsettled`, in
+  `stillness-phases.rs`.)
+- **Tests.**
+  - `hold_measure::tests::held_first_reads_the_loss_where_released_first_has_no_baseline` uses a stand that
+    settles slowly after each release.
+  - In the old order (released first, kept behind the test-only `released_first`) it reads "inconclusive": the
+    failing input.
+  - Held first, it reads "helps" near the planted 0.93, and "fast".
+  - `a_measure_runs_held_released_held_and_finds_a_shared_loss` (renamed): the hold is applied twice and
+    released twice, the last action being a release.
+  - The failure test now passes through the first apply.
+  - `stillness_phases::tests::a_first_held_phase_still_changing_says_the_stand_was_not_settled`, with a steady
+    control.
+- **Control operations.** `hold_measure_open`, `_start`, `_done`, `_stop` and `_close` are not in this tree; they
+  are on the integration branch. The integration branch must make these adjustments:
+  - **`_start`.** It now leaves the measure in `Applying` with the hold to be applied, not in a released phase.
+    The first `Do` is `Stand`, or `ByHand` for an `ask` hold. A caller that waits for "Measuring released" must
+    wait for "Measuring held" first.
+  - **`_done`.** It is now asked for three times for an `ask` hold:
+    - before the first held phase;
+    - after it ("put it back");
+    - before the third phase.
+
+    At the end there is no press: the line "You can put X back now" is shown instead. The operation itself is
+    unchanged: `done_by_hand` takes the next phase from the last one.
+  - **`_stop` and `_close`.** Unchanged. They release only what the measure applied, which is now the case in
+    phases 1 and 3.
+  - **Snapshot.** The status words still read "(phase n of 3)". A snapshot that reported the phase kind by
+    index must read it from the phase instead.
+- **Checks.**
+  - `cargo test --locked -p strehl-ui`: 1801 passed, 57 ignored, exit 0.
+  - `cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_hold stillness_trace`: 30 passed, exit
+    0.
+  - Clippy `-D warnings` on strehl-ui: exit 0. Clippy on strehl-cli: no finding in the lane's files.
+  - `cargo fmt -p strehl-ui -- --check` and `rustfmt --check` on the CLI files: exit 0.

@@ -178,6 +178,11 @@ pub struct ArmReading {
     /// hold, s.
     #[serde(default)]
     pub settled_after_s: Option<u64>,
+    /// The first held phase, the baseline, was itself still changing (its
+    /// halves differ beyond their errors): the stand was not settled when
+    /// the measurement began (root's ruling on the measure's order).
+    #[serde(default)]
+    pub first_unsettled: bool,
     pub reasons: Vec<String>,
 }
 
@@ -344,6 +349,11 @@ pub fn compare(phases: &[PhaseGroups], settle_s: u32, plant_loss: f64) -> Compar
             _ => {}
         }
     }
+    if arms.first().is_some_and(|a| a.first_unsettled) {
+        lines.push(
+            "The stand was not settled when the measurement began: the first held phase was still changing. Give the hold a longer settle wait and measure again.".into(),
+        );
+    }
     let settle = match (verdict == Verdict::Helps && unsettled.is_none())
         .then(|| settle_after(phases, shutters.first().copied().flatten()))
         .flatten()
@@ -429,6 +439,7 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
         unsettled: 0,
         unsettled_at_least_s: None,
         settled_after_s: None,
+        first_unsettled: false,
         reasons: Vec::new(),
     };
     let n = all.iter().map(|g| g.level.len()).min().unwrap_or(0);
@@ -621,6 +632,18 @@ fn unsettled_baseline(phases: &[PhaseGroups], blocks: &mut Vec<Block>, r: &mut A
         .flat_map(|k| k.values[1].iter().copied())
         .collect();
     let reference = (before.len() >= 2).then(|| (mean(&before), var_of_mean(&before)));
+    // The first held phase itself still changing: its blocks differ beyond
+    // their own errors.
+    if let Some(p0) = blocks
+        .iter()
+        .find(|k| k.kind == Phase::Held && k.phase < first_release)
+        .map(|k| k.phase)
+    {
+        let own: Vec<&Block> = blocks.iter().filter(|k| k.phase == p0).collect();
+        if let [a, b] = own.as_slice() {
+            r.first_unsettled = (a.mean() - b.mean()).abs() > 2.0 * (a.se2() + b.se2()).sqrt();
+        }
+    }
     let after: Vec<usize> = {
         let mut v: Vec<usize> = blocks
             .iter()

@@ -346,3 +346,25 @@ fn an_unsettled_held_phase_after_the_release_is_not_a_baseline() {
         c.lines
     );
 }
+
+/// Root's ruling on the measure's order: a first held phase still changing
+/// says the stand was not settled when the measurement began. Control: a
+/// steady first held phase says nothing of the kind.
+#[test]
+fn a_first_held_phase_still_changing_says_the_stand_was_not_settled() {
+    let rising: Vec<(f64, f64)> = (0..10)
+        .map(|k| (0.94 + 0.006 * k as f64, 0.94 + 0.006 * k as f64))
+        .collect();
+    let r = vec![(0.9, 0.9); 5];
+    let c = compare(&series(&[(H, rising), (R, r.clone())], 0.004), 0, 0.0);
+    assert!(c.arms[0].first_unsettled, "{:?}", c.arms[0]);
+    assert!(
+        c.lines
+            .iter()
+            .any(|l| l.contains("not settled when the measurement began")),
+        "{:?}",
+        c.lines
+    );
+    let c = compare(&series(&[(H, vec![(1.0, 1.0); 10]), (R, r)], 0.004), 0, 0.0);
+    assert!(!c.arms[0].first_unsettled, "{:?}", c.arms[0]);
+}
