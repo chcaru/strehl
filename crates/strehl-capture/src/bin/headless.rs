@@ -154,16 +154,21 @@ fn main() -> Result<()> {
     drop(server);
     Ok(())
 }
-/// The demo host's worker. Debug builds only: with a `power` section and a
-/// plug fixture ([`strehl_capture::power::TEST_PLUG_PROXY_ENV`]), simulated
-/// plugs and a camera that powers with them (camera-safe checks).
+/// The demo host's worker. Debug builds only: with a plug fixture
+/// ([`strehl_capture::power::TEST_PLUG_PROXY_ENV`]), the demo rig's camera,
+/// and simulated plugs when the configuration has a `power` section
+/// (camera-safe checks).
 #[cfg(debug_assertions)]
 fn demo_worker(config: &Config) -> Result<Worker> {
     use strehl_capture::demo_rig;
-    if let (Some(power), true) = (&config.power, demo_rig::enabled()) {
+    if demo_rig::enabled() {
         let (factory, usb) = demo_rig::parts();
-        let rig = RigPower::with_usb(power.clone(), Lan::parse(&config.transfer.lan)?, usb)?;
-        return Ok(Worker::with_power(factory, Some(rig)));
+        let rig = config
+            .power
+            .clone()
+            .map(|p| RigPower::with_usb(p, Lan::parse(&config.transfer.lan)?, usb))
+            .transpose()?;
+        return Ok(Worker::with_power(factory, rig));
     }
     Ok(Worker::new(PathBuf::new(), true))
 }

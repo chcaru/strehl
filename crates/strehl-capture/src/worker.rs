@@ -142,7 +142,7 @@ impl NotAnswering {
         match self {
             Self::PowerCut => format!(
                 "The camera is not answering, so Strehl switched its power off. \
-                 Connect again to switch it on and connect afresh. {error}"
+                 Reconnect to switch it on and connect afresh. {error}"
             ),
             Self::CutFailed => format!(
                 "The camera is not answering, and Strehl could not switch its power off ({}). \
@@ -1066,7 +1066,8 @@ fn run(
                             ensure!(power.is_some(), "Studio outlets are not configured");
                             // Camera-safe: while managed power is on, a record
                             // has the plugs switched off if this host dies.
-                            if let Some(holds) = s.lock().unwrap().holds.clone() {
+                            let holds = s.lock().unwrap().holds.clone();
+                            if let Some(holds) = holds {
                                 holds.guard_power(enabled).context(
                                     "Managed power needs its record that switches the plugs off if this host stops",
                                 )?;
