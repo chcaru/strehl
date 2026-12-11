@@ -826,3 +826,213 @@ fn the_stillness_probe_runs_against_the_hosts_own_simulator() {
     let state = demo_until(&session, |s| s["busy"] == false);
     assert_eq!(state["exposure"]["shutter"], 393226, "{state}");
 }
+
+/// A snapshot of `state` last heard from `ago` back (a host that has
+/// stopped answering).
+fn stale(ws: &CaptureWorkspace, state: Value, ago: Duration) {
+    let mut s = snapshot(state, None);
+    s.observed = Some(Instant::now() - ago);
+    ws.connection.as_ref().unwrap().replace(s);
+}
+
+/// C1 second rework, point 6 (from the integration's review): a probe
+/// whose host stops answering mid-run ends at the run's own limit (its
+/// group by the host's timing, the warm-up and a minute) and frees Start;
+/// the plan's shutter goes back once the host answers.
+#[test]
+fn a_probe_whose_host_stops_answering_ends_at_its_limit() {
+    let (_dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(sent(&inbox).iter().any(is_probe));
+    // The limit of a 1/8 s group: 4 x 0.83 + 1 + 1.5 + 60 s.
+    let limit = match &ws.still_probe {
+        measure::StillProbe::Capturing {
+            deadline, since, ..
+        } => deadline.duration_since(*since),
+        other => panic!("{other:?}"),
+    };
+    assert!((limit.as_secs_f64() - 65.82).abs() < 0.01, "{limit:?}");
+    // The host stops answering. Control: before the limit, the probe waits.
+    let mut capturing = probe_ready(true);
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    capturing["exposure"]["shutter"] = json!(65596);
+    stale(&ws, capturing.clone(), Duration::from_secs(30));
+    ws.poll_tools();
+    assert!(ws.still_probe.running(), "waits within its limit");
+    // Past it: the probe ends, and Start is not held for it.
+    if let measure::StillProbe::Capturing { deadline, .. } = &mut ws.still_probe {
+        *deadline = Instant::now() - Duration::from_secs(1);
+    }
+    ws.poll_tools();
+    let failure = match &ws.still_probe {
+        measure::StillProbe::Failed(w) => w.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert!(failure.contains("stopped answering"), "{failure}");
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+    }
+    // (A Start drops what the probe owed; a fresh start here keeps it.)
+    ws.probe_put_back = Some(65544);
+    // It answers again, idle at the probe's shutter: the plan's goes back.
+    let mut back = probe_ready(true);
+    back["exposure"]["shutter"] = json!(65596);
+    host(&ws, back, None);
+    ws.poll_tools();
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::Exposure { shutter: 65544, .. })),
+        "the plan's shutter goes back"
+    );
+}
+
+/// C1 second rework, point 6: Cancel mid-probe. While a run is taken the
+/// host is told to stop, the probe ends at once (Start is free), and the
+/// plan's shutter goes back once the host is idle; while the frames are
+/// read the reading stops, and a reading past its limit is stopped too.
+/// The probe's runs are removed.
+#[test]
+fn a_probe_cancelled_mid_run_frees_start_at_once() {
+    let (dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(sent(&inbox).iter().any(is_probe));
+    let mut capturing = probe_ready(true);
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    host(&ws, capturing, None);
+    ws.cancel_still_probe().unwrap();
+    assert!(!ws.still_probe.running());
+    assert!(
+        sent(&inbox).iter().any(|c| matches!(c, Command::Stop {})),
+        "the host is told to stop"
+    );
+    assert_eq!(ws.probe_put_back, Some(65544));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+    }
+    assert!(ws.cancel_still_probe().is_err(), "nothing to cancel");
+
+    // Reading: cancelled, and past its limit.
+    for cancel in [true, false] {
+        let long = write_run(dir.path(), "stack-5-long", "test", &[37556], 4);
+        let short = write_run(dir.path(), "stack-6-short", "test", &[37556], 4);
+        let job = super::super::tools::EngineJob::start(
+            Path::new(r"C:\Windows\System32\where.exe"),
+            vec!["nothing-here".into()],
+        )
+        .unwrap();
+        ws.still_probe = measure::StillProbe::Measuring {
+            runs: vec![long.clone(), short.clone()],
+            job: Box::new(job),
+            deadline: if cancel {
+                Instant::now() + Duration::from_secs(600)
+            } else {
+                Instant::now() - Duration::from_secs(1)
+            },
+        };
+        assert!(ws.still_probe.running());
+        if cancel {
+            ws.cancel_still_probe().unwrap();
+        } else {
+            host(&ws, probe_ready(true), None);
+            ws.poll_tools();
+        }
+        let failure = match &ws.still_probe {
+            measure::StillProbe::Failed(w) => w.clone(),
+            other => panic!("{other:?}"),
+        };
+        assert!(
+            failure.contains(if cancel {
+                "cancelled"
+            } else {
+                "took longer than 180 s"
+            }),
+            "{failure}"
+        );
+        assert!(!long.exists() && !short.exists());
+    }
+}
+
+/// C1 second rework, point 6: the lamp check's reading has a limit and a
+/// Cancel; while its frames are taken, Cancel stops the host and the
+/// camera's shots are put back.
+#[test]
+fn the_lamp_check_can_be_cancelled_and_its_reading_ends_at_a_limit() {
+    use super::super::lamp;
+    for cancel in [true, false] {
+        let (dir, mut ws, _inbox) = workspace(ready(4, true));
+        let folder = write_run(dir.path(), "stack-7-lamp", "survey", &[37556; 20], 1);
+        let task = crate::jobs::spawn_task("test-lamp-reading", |stop| {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            anyhow::bail!("stopped")
+        });
+        ws.lamp.stage = lamp::Stage::Measuring {
+            folder: folder.clone(),
+            asked: Asked::new(own_run::SURVEY, Some(vec![37556; 20]), Some(1)),
+            task,
+            light_since: None,
+            deadline: if cancel {
+                Instant::now() + Duration::from_secs(600)
+            } else {
+                Instant::now() - Duration::from_secs(1)
+            },
+        };
+        assert!(ws.lamp.running());
+        if cancel {
+            ws.cancel_lamp_check().unwrap();
+        } else {
+            ws.poll_tools();
+        }
+        assert!(!ws.lamp.running(), "cancel {cancel}");
+        assert!(!folder.exists());
+        let s = ws.connection.as_ref().unwrap().snapshot();
+        if let Err(e) = ws.start_capture(&s) {
+            assert!(!format!("{e:#}").contains("lamp"), "{e:#}");
+        }
+    }
+    // While its frames are taken: the host is told to stop, and the shots
+    // are put back before Start is free.
+    let (_dir, mut ws, inbox) = workspace(ready(4, true));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    ws.lamp.start(&s, None).unwrap();
+    ws.poll_tools(); // one RAW a plane
+    let mut one = ready(1, true);
+    one["capture_requests"] = json!([]);
+    host(&ws, one.clone(), None);
+    ws.poll_tools(); // the shots taken
+    ws.poll_tools(); // the frames
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::CapturePositions { .. })),
+        "the frames are asked for"
+    );
+    let mut capturing = one.clone();
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    host(&ws, capturing, None);
+    ws.cancel_lamp_check().unwrap();
+    let commands = sent(&inbox);
+    assert!(
+        commands.iter().any(|c| matches!(c, Command::Stop {})),
+        "{commands:?}"
+    );
+    host(&ws, one, None);
+    ws.poll_tools();
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::PixelShift { shots: 4 })),
+        "the shots go back"
+    );
+}

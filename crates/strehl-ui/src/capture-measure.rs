@@ -428,11 +428,16 @@ pub(crate) enum StillProbe {
         /// The plan's shutter, put back after the short group.
         long: u64,
         since: Instant,
+        /// This run's time limit ([`probe_run_limit`]); it holds also when
+        /// the host stops answering (C1 second rework, point 6).
+        deadline: Instant,
     },
     Measuring {
         /// The long run's folder and the short run's.
         runs: Vec<std::path::PathBuf>,
         job: Box<super::tools::EngineJob>,
+        /// The reading's time limit ([`reading_limit`]).
+        deadline: Instant,
     },
     Failed(String),
 }
@@ -456,6 +461,22 @@ pub(crate) fn probe_shutters(offered: &[u64], long: u64) -> Option<(u64, u64)> {
     (shutter_seconds(short)? < shutter_seconds(long)? * 0.75).then_some((long, short))
 }
 
+/// One probe run's time limit: its four-shot group at `shutter_s` by the
+/// host's timing, the run's setup, the light's warm-up when the host
+/// manages power, and a minute for the host and the transfer (C1 second
+/// rework, point 6).
+pub(crate) fn probe_run_limit(shutter_s: f64, settle_ms: u32, warmup: Duration) -> Duration {
+    let settle = f64::from(settle_ms) / 1000.0;
+    let group = (shutter_s + 0.55).max(0.83) * 4.0 + 1.0 + (settle - 0.55).max(0.0);
+    Duration::from_secs_f64(group + settle + 1.0 + 60.0) + warmup
+}
+
+/// A reading's time limit: the engine decodes `raws` RAWs (about 2 s each
+/// on this PC's CPU), with a minute to start and room for a loaded host.
+pub(crate) fn reading_limit(raws: usize) -> Duration {
+    Duration::from_secs(60 + 15 * raws as u64)
+}
+
 /// `strehl stillness probe`'s arguments for a probe taken as two runs:
 /// the long group's run and the short group's.
 pub(crate) fn probe_pair_args(
@@ -472,7 +493,9 @@ pub(crate) fn probe_pair_args(
     ]
 }
 
-/// `strehl stillness probe`'s arguments for a probe run.
+/// `strehl stillness probe`'s arguments for a probe run of both groups (a
+/// run taken by hand; the desktop takes two runs: [`probe_pair_args`]).
+#[cfg(test)]
 pub(crate) fn probe_args(run: &std::path::Path) -> Vec<std::ffi::OsString> {
     vec![
         "stillness".into(),

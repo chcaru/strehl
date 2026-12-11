@@ -199,6 +199,8 @@ pub(crate) enum Stage {
         asked: Asked,
         task: crate::jobs::Task<LampReport>,
         light_since: Option<Instant>,
+        /// The reading's time limit (C1 second rework, point 6).
+        deadline: Instant,
     },
     Failed(String),
 }
@@ -384,6 +386,7 @@ impl LampCheck {
                                     measure(&worker, &check, &stop)
                                 }),
                                 light_since,
+                                deadline: now + super::measure::reading_limit(FRAMES),
                             }
                         }
                         (None, _, _) => {
@@ -457,7 +460,22 @@ impl LampCheck {
                 folder,
                 asked,
                 task,
+                deadline,
+                ..
+            } if now > deadline => {
+                task.cancel();
+                own_run::remove(&folder, Some(&asked));
+                Stage::Failed(format!(
+                    "The lamp check's reading took longer than {} s and was stopped",
+                    super::measure::reading_limit(FRAMES).as_secs()
+                ))
+            }
+            Stage::Measuring {
+                folder,
+                asked,
+                task,
                 light_since,
+                deadline,
             } => match task.receiver.try_recv() {
                 Ok(result) => {
                     own_run::remove(&folder, Some(&asked));
@@ -481,6 +499,7 @@ impl LampCheck {
                     asked,
                     task,
                     light_since,
+                    deadline,
                 },
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     own_run::remove(&folder, Some(&asked));
@@ -490,6 +509,50 @@ impl LampCheck {
             other => other,
         };
         mark
+    }
+
+    /// Cancel (C1 second rework, point 6). While the frames are taken the
+    /// host is told to stop and the camera's shots are put back (the steps
+    /// that do so run as after any failure); while they are read, the
+    /// reading stops and the check ends at once.
+    pub fn cancel(
+        &mut self,
+        s: &Snapshot,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
+    ) -> anyhow::Result<()> {
+        match &mut self.stage {
+            Stage::Running {
+                steps,
+                sent,
+                failure,
+                ..
+            } => {
+                let capturing = sent.is_some()
+                    && failure.is_none()
+                    && matches!(steps.front(), Some(Step::Capture(_)));
+                if capturing && s.host.phase.active() {
+                    send(Command::Stop {})?;
+                }
+                failure.get_or_insert_with(|| "The lamp check was cancelled".into());
+                *sent = None;
+                Ok(())
+            }
+            Stage::Measuring { .. } => {
+                if let Stage::Measuring {
+                    folder,
+                    asked,
+                    task,
+                    ..
+                } = std::mem::take(&mut self.stage)
+                {
+                    task.cancel();
+                    own_run::remove(&folder, Some(&asked));
+                }
+                self.stage = Stage::Failed("The lamp check was cancelled".into());
+                Ok(())
+            }
+            _ => anyhow::bail!("The lamp is not being checked"),
+        }
     }
 
     /// The plan column's line.
