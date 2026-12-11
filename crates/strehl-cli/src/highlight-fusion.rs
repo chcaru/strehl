@@ -692,10 +692,27 @@ const SHIFT_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
 /// as the fold would find it.
 fn await_shift(key: &str) -> Option<Measured<[f64; 2]>> {
     let deadline = std::time::Instant::now() + SHIFT_WAIT;
+    // X1: a pass that ends (a failed fold, a lost device) wakes its waiting
+    // decoders at once instead of after SHIFT_WAIT; their frames are not
+    // folded.
+    let pass_gen = PASS_GEN.load(std::sync::atomic::Ordering::SeqCst);
     let mut known = shifts().lock().unwrap_or_else(|e| e.into_inner());
     loop {
         if let Some(s) = known.get(key) {
             return Some(s.clone());
+        }
+        if PASS_GEN.load(std::sync::atomic::Ordering::SeqCst) != pass_gen {
+            return None;
+        }
+        // X1 second review: a decoder that began planning while the pass ran
+        // ([`warm`]) can reach this wait after the fold failed and
+        // [`end_pass`] ran; the generation it read above is then the ended
+        // pass's, so only this sees it (MEASURED: a 20 s stop after a lost
+        // device, one in seven). Checked under the shifts' lock, which
+        // `end_pass` takes after clearing the pass, so no wake-up is lost.
+        // Only `end_pass` clears a pass while its decoders run.
+        if pass().read().unwrap_or_else(|e| e.into_inner()).is_none() {
+            return None;
         }
         if abandoned()
             .lock()
@@ -991,6 +1008,7 @@ fn decode_group(
         gains: c.gains,
         residuals: residual.sign().map(|s| (c.residual, s)),
         keep: true,
+        noise_scales: None,
     };
     // A demoted group is used as its member 1 alone, as the stack folds a
     // demoted base group; or, as the stack does with a refused base group
@@ -1015,6 +1033,7 @@ fn decode_group(
                             gains,
                             residuals,
                             keep: true,
+                            noise_scales: None,
                         }),
                         None,
                         None,
@@ -1651,6 +1670,7 @@ fn rebuild_companion(
                     gains: [1.0; 4],
                     residuals: None,
                     keep: true,
+                    noise_scales: None,
                 },
                 weight,
             ))
@@ -4294,6 +4314,9 @@ static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize
 pub(crate) fn end_pass() {
     PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     *pass().write().unwrap_or_else(|e| e.into_inner()) = None;
+    // Under the shifts' lock, so a decoder about to wait sees the new pass.
+    drop(shifts().lock().unwrap_or_else(|e| e.into_inner()));
+    shift_published().notify_all();
 }
 
 /// Is `frame` its pass's first frame of companion `r`?
@@ -5015,6 +5038,70 @@ mod tests {
         ]
     }
 
+    /// A pass whose companions are only named (for the shift-wait tests).
+    fn a_pass() -> Arc<Pass> {
+        Arc::new(Pass {
+            paths: Vec::new(),
+            placements: Vec::new(),
+            first: HashMap::new(),
+            uses: HashMap::new(),
+            position: HashMap::new(),
+            cap: LOADED_KEPT,
+            full: PlaneGeometry {
+                width: 8,
+                height: 8,
+            },
+            rect: [0, 0, 8, 8],
+            carry: false,
+        })
+    }
+
+    /// `await_shift` on another thread: how long it took, or `None` past
+    /// `limit` (the waiting thread is then left to its own deadline).
+    fn timed_wait(key: &'static str, limit: std::time::Duration) -> Option<std::time::Duration> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let t = std::time::Instant::now();
+            assert!(await_shift(key).is_none());
+            let _ = tx.send(t.elapsed());
+        });
+        rx.recv_timeout(limit).ok()
+    }
+
+    /// X1 second review, the 20 s stop after a lost device (one in seven
+    /// in-pass losses): a decoder planning a frame's fusion (`warm`, begun
+    /// while the pass ran) reaches the shift wait only after the fold failed
+    /// and `end_pass` ran. It took the ended pass's new generation as its
+    /// own and waited out `SHIFT_WAIT` (20 s), and the pass could not stop
+    /// until it did. Both orders must end at once: the wait held open and
+    /// then the pass ended, and the pass ended before the wait began.
+    #[test]
+    fn a_shift_wait_ends_at_once_with_its_pass_whichever_comes_first() {
+        let limit = std::time::Duration::from_secs(3);
+        // Held open, then the fold fails.
+        *pass().write().unwrap() = Some(a_pass());
+        let open = {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let t = std::time::Instant::now();
+                assert!(await_shift("x1-review-held-open").is_none());
+                let _ = tx.send(t.elapsed());
+            });
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            end_pass();
+            rx.recv_timeout(limit).ok()
+        };
+        assert!(open.is_some(), "a wait held open outlived its pass");
+        // The fold failed and the pass ended first; the decoder arrives late.
+        *pass().write().unwrap() = Some(a_pass());
+        end_pass();
+        let late = timed_wait("x1-review-late", limit);
+        assert!(
+            late.is_some(),
+            "a wait begun after its pass ended ran to SHIFT_WAIT"
+        );
+    }
+
     /// An unweighted pixel keeps the injected model's variance; a fully
     /// replaced one is the model on the companion's sample times the ratio
     /// squared (one model, no private estimate).
@@ -5689,6 +5776,7 @@ mod tests {
                 gains: [1.0, 1.01, 0.99, 1.02],
                 residuals: None,
                 keep: true,
+                noise_scales: None,
             };
             for g in [Some(&group), None] {
                 let a = Assembled::new(&f, g);
@@ -6065,6 +6153,7 @@ mod tests {
             gains: m.check.gains,
             residuals: None,
             keep: true,
+            noise_scales: None,
         };
         let mut loaded = None;
         clock("companion decode (journaled check)", &mut || {
@@ -6253,6 +6342,7 @@ mod tests {
             gains: m.check.gains,
             residuals: None,
             keep: true,
+            noise_scales: None,
         };
         // The loader's steps.
         let journal = r.journal.as_deref();
@@ -6402,6 +6492,7 @@ mod tests {
                     gains: m.check.gains,
                     residuals: None,
                     keep: true,
+                    noise_scales: None,
                 };
                 let b = Bright::new(&b1, Some(&g));
                 for ty in 0..th as isize {

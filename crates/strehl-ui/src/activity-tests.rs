@@ -303,6 +303,154 @@ fn a_render_reports_its_stage_frames_and_time_left() {
     assert!(metadata_status(&crate::camera_metadata::CameraMetadata::default()).is_none());
 }
 
+/// X1: a render with no progress event for a minute says it has stalled
+/// instead of showing a bar that stopped; events, the end of the render,
+/// or Cancel clear it.
+#[test]
+fn a_render_without_progress_for_a_minute_is_reported_stalled() {
+    use crate::pipeline::{STALL_AFTER, Stage};
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.frames_total = Some(52);
+    progress.frames_processed = Some(23);
+    let now = Instant::now();
+    let Some(long_ago) = now.checked_sub(STALL_AFTER + Duration::from_secs(15)) else {
+        return; // a clock too young to go back 75 s
+    };
+    // Control first: events within the minute are not a stall.
+    progress.last_progress = Some(now - Duration::from_secs(59));
+    assert_eq!(progress.stalled(now, Some(long_ago)), None);
+    let status = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        false,
+        Some(long_ago),
+        Some(Duration::from_secs(30)),
+        None,
+    );
+    assert_eq!(status.phase, progress.stage.title());
+    assert_eq!(status.eta, Some(Duration::from_secs(30)));
+    // A minute and more without one.
+    progress.last_progress = Some(long_ago);
+    let quiet = progress.stalled(now, None).expect("stalled");
+    assert!(quiet >= STALL_AFTER);
+    let status = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        false,
+        Some(long_ago),
+        Some(Duration::from_secs(30)),
+        None,
+    );
+    assert!(
+        status.phase.starts_with("Stalled: no progress for 7"),
+        "{}",
+        status.phase
+    );
+    assert_eq!(status.eta, None, "no estimate for a stalled render");
+    // Before the first event, the start stands in.
+    progress.last_progress = None;
+    assert!(progress.stalled(now, Some(long_ago)).is_some());
+    assert_eq!(progress.stalled(now, None), None);
+    // Cancelling says Stopping, not stalled.
+    let stopping = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        true,
+        Some(long_ago),
+        None,
+        None,
+    );
+    assert_eq!(stopping.phase, "Stopping");
+    // An ended render is never stalled.
+    progress.last_progress = Some(long_ago);
+    progress.stage = Stage::Failed;
+    assert_eq!(progress.stalled(now, Some(long_ago)), None);
+}
+
+/// X1 review: the desktop says at once when the graphics card was lost, made
+/// a graphics error or had no room, and that the render moved to the CPU.
+#[test]
+fn graphics_card_events_become_words_at_once() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.ingest(
+        "STREHL_UI_PROGRESS event=gpu-lost count=1 action=retry cause=lost \
+         reason=the-device-was-destroyed\n\
+         STREHL_UI_PROGRESS event=gpu-lost count=2 action=cpu cause=lost \
+         reason=the-driver-lost-the-device\n\
+         STREHL_UI_PROGRESS event=gpu-lost count=1 action=cpu cause=graphics-error \
+         reason=a-device-error-nobody-captured:-Validation-Error-/-Caused-by:-/-In-Buffer::map_async\n\
+         STREHL_UI_PROGRESS event=gpu-room state=waiting free_mb=2220 need_mb=3388 wait_s=30\n\
+         STREHL_UI_PROGRESS event=gpu-room state=room free_mb=9000 need_mb=3388 wait_s=30\n\
+         STREHL_UI_PROGRESS event=gpu-room state=refused free_mb=2220 need_mb=3388 wait_s=30\n",
+    );
+    let notes = &progress.gpu_notes;
+    assert_eq!(notes.len(), 5, "{notes:#?}");
+    assert!(
+        notes[0].starts_with("The graphics card was lost; this pass renders again"),
+        "{}",
+        notes[0]
+    );
+    assert!(
+        notes[0].ends_with(": the device was destroyed"),
+        "{}",
+        notes[0]
+    );
+    assert!(
+        notes[1].contains("lost a second time; finishing on the CPU"),
+        "{}",
+        notes[1]
+    );
+    assert!(
+        notes[2].starts_with("Graphics error, finished on the CPU"),
+        "{}",
+        notes[2]
+    );
+    assert!(
+        notes[2].contains("Buffer::map_async"),
+        "the full reason: {}",
+        notes[2]
+    );
+    assert!(
+        notes[3].contains("2220 MB free, 3388 MB needed): waiting up to 30 s"),
+        "{}",
+        notes[3]
+    );
+    assert!(
+        notes[4].contains("this pass folds on the CPU"),
+        "{}",
+        notes[4]
+    );
+    // They are progress events: the stall clock moves with them.
+    assert!(progress.last_progress.is_some());
+}
+
+#[test]
+fn a_heartbeat_resets_the_stall_clock_and_says_nothing() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.ingest("STREHL_UI_PROGRESS event=heartbeat cpu_s=9.7\n");
+    assert!(progress.last_progress.is_some());
+    assert!(progress.gpu_notes.is_empty());
+}
+
+#[test]
+fn the_engine_progress_line_resets_the_stall_clock() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    assert!(progress.last_progress.is_none());
+    progress.ingest("strehl stack -- an ordinary line\n");
+    assert!(
+        progress.last_progress.is_none(),
+        "only progress events count"
+    );
+    progress.ingest("STREHL_UI_PROGRESS event=stage name=alignment total=52\n");
+    assert!(progress.last_progress.is_some());
+}
+
 #[test]
 fn a_frame_costs_the_same_with_a_full_history() {
     let frame = |activities: &mut Activities| {

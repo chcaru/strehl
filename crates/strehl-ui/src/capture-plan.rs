@@ -77,6 +77,9 @@ pub(crate) struct PassView {
     /// C1 rework 5, behind `plan.exposure`: what the rule adds to a
     /// calibration, said before it starts.
     pub calibration_cost: Option<String>,
+    /// The stillness probe while it runs (C1 second rework, point 6): what
+    /// it is doing, beside its Cancel.
+    pub probe_line: Option<String>,
 }
 
 /// The test shot as the plan shows it.
@@ -170,6 +173,12 @@ pub(crate) enum PlanIntent {
     MarkEnd,
     /// The calibration pass (spec 4).
     Calibrate,
+    /// C1, second rework: the stillness probe at the busiest position, when
+    /// nothing measured holds for this lens, aperture and focus.
+    MeasureStillness,
+    /// Cancel the running stillness probe, or the lamp check (point 6).
+    CancelStillnessProbe,
+    CancelLampCheck,
     StopCalibration,
     /// Take this many proof planes (spec 5.8).
     Prove(usize),
@@ -1063,6 +1072,18 @@ fn calibrate_step(
                 if let Some(cost) = &p.calibration_cost {
                     note(ui, cost, palette);
                 }
+                if let Some(line) = &p.probe_line {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing.x = 12.0;
+                        style::text(ui, line, 12.0, palette.ink2);
+                        if style::link(ui, "Cancel", true, palette)
+                            .on_hover_text("Stops the probe; the plan's shutter goes back and its frames are removed")
+                            .clicked()
+                        {
+                            out.push(PlanIntent::CancelStillnessProbe);
+                        }
+                    });
+                }
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     search_link(ui, editable && inputs.engine && p.available, palette, out);
@@ -1419,6 +1440,13 @@ fn lamp_rows(
         ui.spacing_mut().item_spacing.x = 12.0;
         if let Some(h) = &lamp.history {
             style::text(ui, h, 11.5, palette.ink3);
+        }
+        if lamp.running
+            && style::link(ui, "Cancel", true, palette)
+                .on_hover_text("Stops the check; the camera's shots are put back and its frames removed")
+                .clicked()
+        {
+            out.push(PlanIntent::CancelLampCheck);
         }
         let label = if lamp.again { "Measure again" } else { "Check lamp" };
         if style::link(ui, label, can, palette)
@@ -2446,6 +2474,14 @@ fn rule_row(
         ui.vertical(|ui| {
             ui.set_max_width(ui.available_width());
             ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
+            // Second rework, point 4: nothing measured holds here.
+            if choice.measure_offer
+                && style::link(ui, "Measure stillness", editable, palette)
+                    .on_hover_text("Two four-shot groups at the busiest position, the plan's shutter and an eighth of it, read on this PC and deleted")
+                    .clicked()
+            {
+                out.push(PlanIntent::MeasureStillness);
+            }
         });
     });
 }

@@ -406,3 +406,391 @@ Unchanged from round 1's list: g1, d1 and c1 add no platform-gated host code.
 
 No process from my builds or scratch is running (checked). My scratch keeps the round's logs and copied
 binaries; the render outputs are deleted after this record.
+
+## Round 3, first part (2026-12-10, night): `impl/x1`
+
+### Merge
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 056d6cf9f | `impl/x1` 1bff45d3c | none. `studio-shell.rs` auto-merged beside round 2's strip height (checked: `station_strip_height` still asked for the Capture strip) |
+
+### The round's checks (head 056d6cf9f)
+
+Lists in `integration/round-3-lists/`. MEASURED. Against the base line and round 2:
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test strehl-core / raw / edit | 0 / 0 / 0 | 1091 / 56 / 222 passed |
+| test strehl-gpu (first touched this round; no base line recorded) | 0 | 7 passed, 28 ignored (GPU tests are opt-in) |
+| test strehl-gpu `-- --ignored` (GPU lock held) | 101 | 26 passed, 2 failed: `group-check-faults`'s `idle_slots_are_released_and_rebuilt` and `released_slots_are_rebuilt_with_the_same_result`. With that file's three tests run one at a time (`--test-threads=1`) they pass, three runs of three (exit 0 each): the parallel failure is the tests sharing one process's slot counters and idle-release setting. **Not x1's: a base-line item** (below) |
+| test strehl-capture and `--no-default-features` | 0 | 172 passed each |
+| test strehl-ui | 0 | 1765 passed |
+| test strehl-cli `--lib --bins --tests` | 101 | 562 passed, **the same 13 failed**; byte-freeze 5 passed (508 s) |
+| strehl-cli `--doc`, every target | 101 | as the base line |
+| build strehl-capture `--no-default-features --bins` | 0 | |
+| clippy raw, edit, gpu, capture (both), ui | 0 | clean |
+| clippy core, cli | 101 | the same 44 and 32 distinct findings |
+| fmt capture, ui, edit, gpu | 0 | clean |
+| fmt core, raw, cli | 1 | the same files as round 2 |
+
+### Renders (release build of 056d6cf9f, `strehl-r3.exe` sha256 `c35b168e...`; `render.py`, GPU lock)
+
+| Arm | Input | Fold | Exit | master.tiff | result.tiff |
+| --- | --- | --- | --- | --- | --- |
+| r3-gpu | `stack-1796903300319-8919` | GPU | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-cpu | the same | CPU (`STREHL_GPU_FOLD=off`) | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-lose20 | the same, `STREHL_GPU_LOSE_AT=20` | GPU | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-one-gpu | a genuine one-plane capture | GPU | 0 | `2082ade8...` | `f5edd6b9...` |
+| r3-one-cpu | the same | CPU | 0 | `2082ade8...` | `f5edd6b9...` |
+
+- **Off is identical (VERIFIED):** the master equals `main`'s `8a3fde3a...` on both folds. The result's hash
+  differs from round 2's only by the build stamp in the TIFF `Software` tag (round 2's D1 pixels stand; not
+  compared pixel by pixel this round).
+- **An in-pass loss with the retry (VERIFIED):** the log reads `gpu test : destroying the device after the
+  fold's frame 20`, then `gpu lost : ... the pass stopped 2.1 s after the loss (16.6 s into it); loss 1 of this
+  render, STREHL_GPU_LOST=retry` and `waiting 10 s, then a fresh device and this pass again from its start`;
+  the progress line `event=gpu-lost count=1 action=retry`. Its master equals the undisturbed one.
+- **A genuine one-plane render on the GPU fold completes (VERIFIED):** exit 0, its log reads `gpu fold : ON`.
+  The capture was made in scratch by `integration/make_one_plane.py` (the x1 review's construction; its own
+  script was not committed): ordinal 26's base and highlight frames (157 to 164), the run's own events and that
+  ordinal's, a manifest naming plane 56280, receipts re-hashed for the two edited files. Its master equals the
+  CPU fold's and the x1 review's one-plane master (`2082ade8...`). The capture folder's listing was the same
+  before and after every render. `render.py` now kills a render after `RENDER_TIMEOUT_S` (300 s for this arm),
+  so a hang could not hold the GPU lock; none was needed.
+
+### Settings table, additions
+
+| Name | Kind | Default | Lane | Where |
+| --- | --- | --- | --- | --- |
+| `STREHL_GPU_LOST` = `retry` / `cpu` / `fail` | engine env | `retry` (a bug fix, on) | x1 | |
+| `STREHL_GPU_ROOM_WAIT` | engine env, seconds to wait for device memory | 30 | x1 | |
+| `STREHL_GPU_LOSE_AT=N[,M...]` | engine env, test hook (destroys the device after a fold's N-th frame) | unset | x1 | read by the shipped engine, like `STREHL_HOLD_WATCHDOG_EVERY_MS` |
+| `event=gpu-lost count action cause reason` | `STREHL_UI_PROGRESS` line | | x1 | |
+
+### Base-line item: `group-check-faults` run together (the root's follow-up)
+
+The two failures are not new with x1. `integration/gfaults2.sh` checked out 59527213e (the head before x1)
+detached in this worktree, built the test ("Compiling" seen), and under the GPU lock ran the file's three
+ignored tests together (`cargo test --locked -p strehl-gpu --test group-check-faults -- --ignored`) three
+times, then returned to `impl/integration` (63fe3ed41). MEASURED: exit 101 each run, the same two failing,
+the same lines as on 63fe3ed41:
+
+```
+released_slots_are_rebuilt_with_the_same_result ... FAILED
+  panicked at crates\strehl-gpu\tests\group-check-faults.rs:57:5: assertion `left == right` failed  left: 1  right: 0
+idle_slots_are_released_and_rebuilt ... FAILED
+  panicked at crates\strehl-gpu\tests\group-check-faults.rs:77:9: the idle slots were never released
+an_injected_device_fault_is_an_error_and_the_next_check_recovers ... ok
+```
+
+Why (ARGUED from the test file): the three tests share the process's group-check slots and its idle-release
+time (`set_idle_release` is process-wide), and two of them count slots (`slots_held`, `release_slots`) while
+another test's checks take and free slots beside them. The file says to run them one at a time: its header
+gives the command with `--test-threads 1`, and run that way they pass (three runs of three on 63fe3ed41,
+above). Nothing here bears on a render: a render runs one stack's checks in one process and never calls the
+test-only counters. From now on these tests are run as the file says.
+
+## Round 3, part 1 (2026-12-11, night)
+
+### Merges
+
+| Merge commit | Branch, head | Conflicts | Tests after the merge |
+| --- | --- | --- | --- |
+| 50fb6853d | `impl/rr-integ` abdaaba94 (the independent review of this lane's own code) | none | ui 1769 passed |
+| 7f619b5dd | `impl/c8b` 2787e6e41 | `capture-workspace.rs`, the stillness probe's start condition: both kept (not while guide frames run, from the review; not while standing holds settle, from c8b) | capture 178 + nd 178; ui 1776; cli `--lib --bins` 584 passed, the same 13 failed |
+| c2dd82664 | `impl/p4b` 73ff187f5 (with `impl/p4a`, `impl/p4-proto`) | none | core 1115; ui 1778; cli: **16 failed** (below) |
+| a6fb69c7e | (this lane) the exact assembly's tests at an index no other test renders | | cli `--lib --bins`, three full runs under the GPU lock: 595 passed, the base line's 13 failed, no other |
+| ac05c99cb | `impl/p4b` again at d6945b5d5 (the guard's re-check, one commit) | none | in the round's checks |
+| c34e22053 | (this lane) Tab focus in the flight inspector | | in the round's checks |
+
+**Three failures after the p4b merge, and their cause.** In the full CLI lib suite (one process, tests in
+parallel) `m194c ... independent_actual_writer_layout_and_power`, `m194d ...
+independent_candidate_layout_and_source_power` and `placement_check::tests::placement_check_through_the_render`
+failed ("equivalent active layout changes candidate TIFF", "a plant in the check's gather changed the render");
+alone they passed (two runs, exit 0). The exact assembly records each frame's colour scales in a process-wide
+map (`measured_assembly::record_colour_scales`), read by frame index when the fold builds a frame's noise model
+(`demoted_noise::frame_model`); p4b's tests assembled at frame index 0, so another test's render of frame 0 in
+the same process took that noise model. Fixed in the tests (a6fb69c7e: they assemble at `TEST_INDEX = 1 << 20`):
+three full runs afterwards show the base line's 13 and no other (MEASURED). **For the root (not fixed: p4b's
+design):** in a real process the map is never cleared between renders. With `exact` off nothing is recorded
+(nothing can leak). With `exact` on, a process that renders more than once (`strehl follow`, a session) keeps the
+previous render's scales for a frame index whose group falls back in the next render; ARGUED from the code, not
+reproduced. A render-scoped map (or clearing it when a stack's groups are discovered) would close it.
+
+**p4b, a sentence corrected at the root's request:** for B6 plane 7, today's default path folds the group as one
+shot; it is not "rebuilt".
+
+### The calibration's member offsets on the engine's measurement: stopped, for the root
+
+The root's rule: show what changes; if the stillness readings move beyond their stated errors, stop. They do, so
+the change is **not committed**. Built and measured (the patch is `integration/round-3/group-placement-engine.patch`):
+`stillness::group_placement` calls `strehl_core::pixel_shift_windows::measure` with the plan's settings (green
+only, iterated, a stated sigma, every quarter of a window lit: c3c2's rule is already the engine's
+`quarters_lit`), the level floor from the camera profile's noise model, else c3c2's 40 DN; a member's position is
+reported whether or not the engine accepts it for the exact assembly (new fields `sigma`, `accepted`, `reason`);
+`finish_placement` shared. `strehl stillness` tests passed with it (38, exit 0).
+
+Before and after on stillD (`stack-1796906514061-8919`, 30 four-shot groups at 3.2 s, the frames the c3c2 review
+names), `strehl stillness series`, `integration/round-3/compare.txt` (MEASURED):
+
+| Member, axis | Offset difference, after minus before: rms / largest / mean | Stated error, before (spread over sqrt windows) / after (sigma), medians | Groups whose difference is over twice the combined error |
+| --- | --- | --- | --- |
+| 2 x | 0.0045 / 0.0090 / +0.0037 | 0.0013 / 0.0010 | 15 of 30 |
+| 2 y | 0.0093 / 0.0191 / +0.0058 | 0.0025 / 0.0013 | 18 of 30 |
+| 3 x | 0.0204 / 0.0275 / **+0.0202** | 0.0018 / 0.0014 | **30 of 30** |
+| 3 y | 0.0105 / 0.0236 / +0.0060 | 0.0037 / 0.0014 | 16 of 30 |
+| 4 x | 0.0188 / 0.0279 / **+0.0185** | 0.0016 / 0.0019 | **30 of 30** |
+| 4 y | 0.0111 / 0.0213 / +0.0029 | 0.0021 / 0.0018 | 17 of 30 |
+
+- **The member offsets move beyond their stated errors**: members 3 and 4 by a steady +0.02 photosite in x (the
+  members whose nominal place is odd in x), 30 groups of 30 beyond twice the combined error; the rest by about
+  0.01. Both estimators state errors of 0.001 to 0.004, so each claims a precision the other contradicts by 5 to
+  10 times. Which is right is not settled here (the p4a review measured the old one-step block estimator
+  over-reading sub-photosite positions on fine detail; the engine's iterated one was calibrated on planted
+  groups), but one of the two stated errors is wrong by that much.
+- The stillness readings built on them barely move: groups with a member past a quarter photosite 18 -> 17 of 30
+  (60 % -> 57 %; group 12's worst 0.275 -> 0.247), past half 2 -> 2 (7 %), median worst 0.317 -> 0.308, median
+  drift rms x 0.062 -> 0.058, y 0.133 -> 0.132; the engine accepts all 90 members. These readings carry no stated
+  error of their own.
+
+Question for the root: take the engine's measurement anyway (the offsets the stillness reports then agree with
+what the exact assembly uses, and move by up to 0.03 photosite), or first settle which estimator's error is
+honest on these frames.
+
+### Tab focus in the flight inspector (c34e22053)
+
+`style::keep_focus_in_view`: when keyboard focus moves onto a control drawn in the flight body's scroll content
+(Release now, Retry, Done, the switches), the scroll area brings it into view; egui 0.33 does not. Called once,
+after the content; it acts only when the focused control changes, so it does not fight the wheel. Test
+`a_focused_control_below_the_fold_is_scrolled_into_view` (and its control in the same test: without the call the
+control stays out of sight): passes. The plan column has the same egui behaviour and was not changed (the root
+named the flight inspector).
+
+### The round's checks (head c34e22053, then a commit of format and one lint), against the base line
+
+Lists in `integration/round-3-part1-lists/`. MEASURED.
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test core / raw / edit / gpu | 0 | 1116 / 56 / 222 / 7 passed |
+| test strehl-capture | 101 | 177 passed, 1 failed: `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.34 s" against a 4 s wall-clock limit). Alone, three runs: passed each (exit 0, 10.7 s). A load-sensitive timing test (c8a's), not a failure of the merged code |
+| test strehl-capture `--no-default-features` | 0 | 178 passed (the same test passed there in the same round) |
+| test strehl-ui | 0 | 1779 passed |
+| test strehl-cli `--lib --bins --tests` | 101 | 600 passed, **the base line's 13 failed, no other**; byte-freeze 5 passed |
+| clippy core | 101 | 45 distinct: the base line's 44 and one in p4a's `pixel-shift-windows-tests.rs`; fixed (needless range loop), then the base line's 44 again |
+| clippy others | as before | |
+| fmt cli | 1 | three files beyond the base line: this lane's TEST_INDEX line, one c8b statement in `stillness-cmd.rs`, p4a's `red-probe.rs`; formatted, then the base line's list (less `survey-cmd.rs`) |
+
+### Renders (release build of c34e22053, `strehl-r4.exe` sha256 `82e9dbe3...`, the round's `render.py`)
+
+| Arm | Fold | Exit | master.tiff |
+| --- | --- | --- | --- |
+| every switch off | GPU | 0 | `8a3fde3a...` |
+| every switch off | CPU | 0 | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | GPU | 0 | `1d26361e...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | CPU | 0 | `1d26361e...` |
+
+Off is identical on both folds (VERIFIED). With `exact` the GPU and CPU folds agree to the byte, and equal the
+p4b lane's own master for this stack (`1d26361e...`, its record's "The stacks again"; VERIFIED). The capture
+folder's listing was the same before and after each render.
+
+### c8b's process tests
+
+- `c8b/e2e-c8b.py --bin target/debug` (the demo host, the hold fixture, Windows jobs): exit 0, four scenarios
+  passed (a host killed while `hold` runs: released 4.4 s after; the watchdog-in-a-job notice; holds made over the
+  network, never a program; standing holds kept, taken over, released, and released 0.6 s after a kill).
+- `c8b/e2e-measure.py`: exit 1, as its header expects before `impl/rr-lanes`: the host refuses
+  `capture_positions {positions: [at, at], kind: test}` ("A test shot is one focus position").
+- No process of mine left afterwards (checked).
+
+## Round 3, part 2 (2026-12-11, night)
+
+### Merges
+
+| Merge commit | Branch, head | Conflicts | Tests after the merge |
+| --- | --- | --- | --- |
+| 2212fef81 | `impl/rr-lanes` d8f9d4dfb | `capture-workspace.rs`, the probe's engine arguments: rr-lanes' two runs (`probe_pair_args`) with c8b's `--powers` for Measure this hold | capture 178 + nd 178; cli the base line's 13; ui 1792 passed, 1 failed: `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`, three runs alone passed (exit 0): load-sensitive (named by c6's record in round 1 already) |
+| 8f6cede72 | `impl/linux` 9c3b6fc84 (contains `impl/c8b` at an earlier head) | none | capture 180 + nd 180; ui 1794 |
+| f7775a67f | `impl/rr-lanes` again at 86eb3f406 (a probe cancelled before its run starts leaves nothing) | none | ui 1796 |
+| b296feb0f | (this lane) Measure this hold and the probe on one path; `e2e-measure.py` on the fixed request | | in the round's checks |
+
+The root asked that one rr-lanes wall-clock test that failed once under load be named here: the one that failed
+in this lane's runs is `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once` (above);
+rr-lanes' own record names theirs.
+
+### "Measure this hold" and the probe: one path
+
+Measure this hold asks the workspace for a probe (`hold_measure_do`, `Do::Probe`), which goes through
+`measure_stillness` and the probe's own poll and `send_probe_run`: there was no second copy to remove. Test
+`a_measure_takes_its_frames_through_the_probes_one_path` pins it: the measure's probe sends a test run of one focus
+position at one shutter (the long first), with its `--powers` file. rr-lanes' test
+`the_stillness_probe_runs_against_the_hosts_own_simulator` runs the probe against the host's own simulator in
+four-shot: two runs, each judged the desktop's own, `capture_kind: test`, four shots.
+
+### `c8b/e2e-measure.py` with the probe's request fixed
+
+The script sent the old request (one run of two positions); it now sends the probe's fixed requests and keeps the
+old one as a control. `e2e-measure.py --bin target/debug`, against the real `strehl-capture-headless --demo`:
+**exit 0, passed** (`integration/round-3/e2e-measure.txt`). How far it gets (MEASURED): the control is refused ("A
+test shot is one focus position"); each of the two runs (`capture_positions {positions: [at], kind: test,
+shutters: [s]}`, the plan's shutter then a shorter one) is accepted, completes, writes one journal with
+`capture_kind: test`, `focus_positions: [at]` and one group. What it does not reach: the demo host takes single
+shots (`pixel_shift_shots: 1`) onto its simulated card (`raw_destination: camera-sd-card`, no file in the events),
+so no RAW reaches a PC and nothing is read. **Only a rig run can show:** four-shot groups arriving on the PC, the
+desktop judging both runs its own on real files, `strehl stillness probe --long --short` on them, and a hold
+measured end to end.
+
+### The Linux cross-build of the host
+
+The deploy's command (`impl/linux`'s `linux/cross-build.sh`: WSL Debian as root, the toolchain already there,
+`cargo build --locked -p strehl-capture --no-default-features --release --bin strehl-capture-headless --bin
+strehl-sony-ptp --target aarch64-unknown-linux-gnu`, target folder `target/wsl-cross`), on b296feb0f: **exit 0,
+"Compiling strehl-capture", no warning, no error**. `strehl-capture-headless` `d92cbfd0...`, `strehl-sony-ptp`
+`cdafa908...`. Nothing deployed, nothing installed.
+
+### The round's checks (head b296feb0f), against the base line
+
+Lists in `integration/round-3-part2-lists/`. MEASURED. **Nothing fails outside the base line.**
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test core / raw / edit / gpu | 0 | 1116 / 56 / 222 / 7 passed |
+| test strehl-capture, and `--no-default-features` | 0, 0 | 180 passed each |
+| test strehl-ui (the desktop's full suite) | 0 | 1797 passed, 57 ignored |
+| test strehl-cli `--lib --bins --tests` | 101 | 600 passed, **the base line's 13 failed, no other**; byte-freeze 5 passed (412 s) |
+| strehl-cli `--doc`, every target | 101 | the base line's doc failure and example compile error |
+| build strehl-capture `--no-default-features --bins` (Windows) | 0 | |
+| the Linux cross-build of the host (the deploy's command, above) | 0 | |
+| clippy raw, edit, gpu, capture (both feature sets), ui | 0 | clean |
+| clippy core, cli | 101 | the base line's 44 and 32 distinct findings |
+| fmt capture, ui, edit, gpu | 0 | clean |
+| fmt core, raw, cli | 1 | the base line's files (less `survey-cmd.rs`) |
+
+### Renders (release build of b296feb0f, `strehl-r5.exe` sha256 `9e2388f9...`)
+
+| Arm | Fold | Exit | master.tiff |
+| --- | --- | --- | --- |
+| every switch off | GPU | 0 | `8a3fde3a...` |
+| every switch off | CPU | 0 | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | GPU | 0 | `1d26361e...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | CPU | 0 | `1d26361e...` |
+
+Off is identical on both folds; `exact` agrees between folds and with p4b's own master (VERIFIED). The capture
+folder's listing was unchanged by every render.
+
+## Settings, switches and files: the whole table (rounds 1 to 3)
+
+| Name | Kind | Default | Lane | Where it is stored / read |
+| --- | --- | --- | --- | --- |
+| `receiver.stored-sizes.json` (`cameras`, `uncompressed`) | receiver file | absent = no history | c6 | PC, beside `receiver.json` |
+| `x-strehl-camera-model`, `x-strehl-iso` | request headers, host to receiver | | c6 | wire |
+| `camera_model`, `iso` in each queued RAW's intent | host queue fields | | c6 | Pi transfer queue |
+| `stored_sizes`, `stored_sizes_uncompressed`, `compress_raw`; `storage_frame_bytes`, `storage_frame_basis` | API fields | | c6 | receiver / host state |
+| `capture-lamp.json`: `check_in_calibration`, `rung_rule`, `ripple_hz` | desktop settings | false, false, 120 | c5 | beside `capture.json` |
+| `strehl survey --ripple-hz`; `strehl lamp-check` | CLI | flag absent = off | c5 | |
+| `data.lamp`, `power.light.on_for_s`, `voltage` | journal / state fields | | c5 | |
+| `STREHL_C5_RPC_LOG` | env | unset | c5 | test code only |
+| `holds.json` (`watchdog`, `holds`), `holds` path in `headless.json` | host settings, read only | absent = no holds | c8a | beside `headless.json` (Pi `/etc/strehl-capture/`) |
+| `holds-state.json` (`order`, `enabled`) | host state set over the network | | c8a | `<state_directory>` |
+| `holds-ui.json` (`ask` and `outlet` holds made in the UI; never a program) | host state set over the network | absent | c8b | `<state_directory>` |
+| `holds/<id>.json` + `.lock`, `watchdog.heartbeat` | hold records; the watchdog's heartbeat | | c8a, linux | `<state_directory>/holds` (Pi `/var/lib/strehl-capture/holds`) |
+| `/usr/local/lib/strehl-capture/holds` (`hold::HOLD_PROGRAMS_DIR`) | the only folder a Linux host runs `command` hold programs from (root-owned) | | linux | Pi |
+| desktop `holds.json` and `holds\` | desktop settings and records | absent | c8a; moved in round 2 | the Capture settings' folder (`%LOCALAPPDATA%\Strehl\` without `--capture-settings`) |
+| commands `hold_enable`, `hold_order`, `hold_test`, `hold_release_now`, `hold_retry`, `hold_dismiss`, `hold_confirm`, `hold_desktop`, `hold_result`; `hold_define`, `hold_remove`, `hold_stand`, `hold_release_standing` | host commands | | c8a; c8b | API |
+| `holds`, `capabilities.holds`, `holds.watchdog_warning` | host state fields | | c8a, c8b, linux | API |
+| `--hold-watchdog <dir> [--once]` | flag of the host and of the desktop exe | | c8a | |
+| `strehl-hold-watchdog.service` + `.timer` | systemd units (installed by `deploy-pi.py`, backup and rollback) | every 20 s | c8a, linux | Pi |
+| `STREHL_HOLD_TOKEN` | env given to a hold's `release` | | c8a | |
+| `STREHL_HOLD_WATCHDOG_EVERY_MS` | env | 5000 | c8a | read by the shipped watchdog (a test hook) |
+| `STREHL_HOLD_TEST_REFUSE_WMI` | env | unset | c8b | read by the shipped host on Windows (a test hook) |
+| `capture_requests`, `capabilities.run_request` | host state fields | | g1 | API |
+| `capture-plan.json`: `plan.step`, `plan.exposure`, `plan.stillness_probe` | desktop settings | all off | c1 (replaces c3c2's `capture-frontier.json`) | beside `capture.json` |
+| `capture-camera.toml` | the user's own camera data profile | absent | c1; TOML since round 2 | beside `capture.json` |
+| `stand` in `capture-lens-memory.json` | the stand's stillness record (valid only for its lens, aperture and focus position since rr-lanes) | | c1, rr-lanes | beside `capture.json` |
+| `crates/strehl-core/profiles/<model>.toml` (`model`, `filled_sites`, `filled_sites.by_iso`, `exposure`) | camera data profile, compiled in | | p6, c1; merged in round 2 | crate |
+| `STREHL_FILLED_SITES` = `off` / `noise` (`assemble` refused) | engine env | off | p6 | |
+| `STREHL_GPU_LOST` = `retry` / `cpu` / `fail` | engine env | retry | x1 | |
+| `STREHL_GPU_ROOM_WAIT` | engine env, seconds | 30 | x1 | |
+| `STREHL_GPU_LOSE_AT` | engine env | unset | x1 | read by the shipped engine (a test hook) |
+| `STREHL_PIXEL_SHIFT_OFFSETS` = `witness` / `windows` | engine env | witness | p4a | |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY` = `refused` / `gated` / `measured` / `negate` / `measured-unscaled` / `exact` / `exact-unscaled` | engine env (`exact`, `exact-unscaled` new) | refused | p4b | |
+| `*.four-shot-groups.json` record, version 2 (`groups[].exact`, member `sigma`, member times) | render output | | p4a, p4b | beside the render's output |
+| `strehl stillness probe/series/compare/powers/hold/trace`, `strehl coherent-width`, `strehl survey --coherent-width` | CLI | | c3c2, c8b | |
+| `STREHL_D1_MASTER`, `STREHL_D1_OUT` | env | unset | d1 | an ignored by-hand test only |
+| `event=gpu-lost ...` | `STREHL_UI_PROGRESS` line | | x1 | |
+
+What still does not fit:
+
+1. Three test hooks are read by shipped code: `STREHL_HOLD_WATCHDOG_EVERY_MS`, `STREHL_HOLD_TEST_REFUSE_WMI`,
+   `STREHL_GPU_LOSE_AT`. Harmless unset; undocumented for users.
+2. Holds keep three files on the host by design (commands `holds.json`, network-set `holds-state.json`, UI-made
+   `holds-ui.json`: the c8a review's ruling), plus the desktop's own `holds.json`.
+3. "frontier" in no user-visible string (comments, developer docs and the profile's provenance text only).
+4. The receiver's own settings (`receiver_config`) stay where the receiver keeps them, by design.
+5. p6's scripts read the removed `ilce-7cr.json` (records of a finished lane).
+6. The exact assembly's colour scales are process-wide and never cleared (part 1, for the root).
+
+## What is proven where
+
+- **Only on Windows:** the whole desktop (strehl-ui); the engine's renders and every master hash here; the hold
+  process tests that kill hosts and desktops (`c8a/e2e-holds.py`, `c8b/e2e-c8b.py`: Windows jobs, the WMI route);
+  the desktop's hold agent and its watchdog helper; every screenshot.
+- **On Linux:** the host's cross-build (here, round 3) and its test binary on the Pi itself, 179 of 179 (the
+  linux lane, aarch64); clippy for aarch64 and x86_64 Linux; the deploy's install, backup and rollback in a fake
+  root under WSL (no systemd there). Not yet: the units running under systemd on the Pi, a real `command` hold
+  (thermostat) through the timer watchdog, a service killed mid-stack or mid-`hold`, a reboot sweep.
+- **Only against the demo host or the host's simulator:** holds end to end (apply, settle, release, watchdog,
+  standing holds), the probe's two runs (`e2e-measure.py`, single shots; rr-lanes' simulator test, four-shot),
+  g1's run naming and refusals, C6's refusal at dispatch (unit tests over HTTP), the lamp check's capture. The
+  demo host saves nothing to a PC.
+- **Only on kept frames (no new capture):** C5's steadiness readings (the rig's lamp series), C3's stillness
+  probe and series (stillD and the round's captures), C1's exposure rule (kept surveys and synthetic probes), P6's
+  filled rows (kept flats), P4's offsets and exact assembly (kept stacks), D1 (kept masters), the stillness trace
+  (kept records), the member-offsets comparison above.
+- **Injected, never real:** a lost graphics device (`STREHL_GPU_LOSE_AT`), storage running out mid-run (C6's
+  simulation), a dead hold owner (killed processes).
+- **Not run at all:** C6's headers and history file with the real camera and Pi; Measure this hold on the rig;
+  the stillness probe's frames from the real camera; any desktop smoothness timing (the `accept` lane's).
+
+## Round 3, after acceptance: the member offsets settled with truth in hand
+
+The root asked which estimator is right on stillD's own frames. Planted groups built as the second review of p4a
+built them (`review2`'s `scene` and resampler in `pixel-shift-offsets.rs`): stillD's real member 1 (frames 1, 41
+and 81 of `stack-1796906514061-8919`), demosaiced, softened by 0.7 photosite, its real content, level and
+lateral colour kept, resampled through the CFA at known positions with the noise model's noise, and a grey
+control with the colour removed. Three position sets: stillD's own (the median of its 30 groups: members at
+(0.011, -0.959), (1.092, -0.840), (1.162, 0.215)) and the review's two. 54 member placements. Ignored test
+`review2::integ_stilld_plant` (needs the RAWs; the command is in its comment), release, exit 0. Lines in
+`integration/round-3/plant-lines.txt`, summary in `plant-summary.txt` (MEASURED):
+
+| Plant | Member, axis | Engine (`pixel_shift_windows::measure`): mean error, largest, within 2 sigma | Calibration before (`group_placement_in`): mean error, largest, within 2 stated |
+| --- | --- | --- | --- |
+| colour | 2 x / y | +0.0003, 0.0012, 9 of 9 / -0.0004, 0.0023, 6 of 9 | -0.0033, 0.0043, 2 of 9 / +0.0050, 0.0114, 3 of 9 |
+| colour | 3 x / y | +0.0005, 0.0009, 9 of 9 / -0.0001, 0.0006, 9 of 9 | **-0.0112, 0.0152, 0 of 9** / -0.0048, 0.0120, 5 of 9 |
+| colour | 4 x / y | -0.0002, 0.0010, 9 of 9 / -0.0000, 0.0005, 9 of 9 | **-0.0071, 0.0091, 0 of 9** / -0.0021, 0.0045, 6 of 9 |
+| grey | 2 x / y | +0.0001, 0.0004, 9 of 9 / -0.0004, 0.0015, 9 of 9 | -0.0000, 0.0009, 9 of 9 / +0.0011, 0.0053, 6 of 9 |
+| grey | 3 x / y | -0.0006, 0.0008, 9 of 9 / -0.0002, 0.0021, 6 of 9 | -0.0011, 0.0049, 3 of 9 / -0.0029, 0.0075, 3 of 9 |
+| grey | 4 x / y | -0.0001, 0.0014, 7 of 9 / -0.0002, 0.0014, 9 of 9 | +0.0017, 0.0040, 5 of 9 / +0.0011, 0.0042, 0 of 9 |
+
+- **The engine returns the truth within its stated error**: largest error 0.0023 photosite on every plant, 101 of
+  108 axis values within two sigmas, all within three (VERIFIED, asserted).
+- **The calibration's fit is biased by lateral colour on the members displaced by an odd number of photosites
+  in x**: with the frame's colour, members 3 and 4 read low across by 0.007 to 0.015 (0.009 at stillD's own
+  positions), outside twice its stated error on 18 of 18; with the colour removed that bias goes (members 3, 4 x
+  within 0.005). The direction is the real disagreement's (the calibration read lower than the engine on stillD,
+  by 0.02). The size is about half of it: the plant's colour detail is softer than the real frame's (bilinear
+  demosaic and a 0.7 photosite blur), the same shortfall the p4a review reported for its plants (up to 0.015 of
+  the 0.01 to 0.055 seen on real groups).
+- **The calibration's stated errors were statistical only** (the spread over its windows over the square root of
+  their count, 0.001 to 0.004): they did not cover this bias, which is several times larger.
+
+So the patch is committed: `stillness::group_placement` calls the engine's `pixel_shift_windows::measure` for a
+four-shot group (the plan's settings; level floor from the camera profile's noise model, else 40 DN); a
+member's position is reported whether or not the engine accepts it for the exact assembly (`MemberPlacement`
+gains `sigma`, `accepted`, `reason`); the old fit stays for other member counts and as the test's control
+(`group_placement_in`). The plant is the test (`integ_stilld_plant`, ignored: it needs the RAWs): the engine
+within three sigmas (or 0.003), the calibration's placement equal to the engine's, and the control that the
+old fit reads member 3 low with colour and not without. On stillD itself (above, part 1): member offsets move
+by up to 0.03 photosite; the readings built on them barely (past a quarter 60 % -> 57 %, past half 7 % -> 7 %).
+`strehl stillness` tests: 38 passed; clippy and fmt of the CLI unchanged from the base line.

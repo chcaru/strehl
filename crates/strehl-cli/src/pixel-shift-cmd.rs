@@ -16,6 +16,18 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use strehl_core::pixel_shift::{self, MemberView};
 
+#[path = "pixel-shift-offsets.rs"]
+mod offsets;
+pub use offsets::{
+    OFFSETS_ENV, OffsetsMode, WindowRemeasure, measure_windows, window_settings, witness_failed,
+};
+#[path = "pixel-shift-exact.rs"]
+mod exact;
+#[path = "pixel-shift-report.rs"]
+mod report;
+pub use exact::{ExactRecord, GUARD_SHARE, POSITION_ERROR, PlaceFit, decide_exact, place_fit};
+pub use report::{GroupRecord, MemberRecord, RECORD_VERSION, Verdict, record_path};
+
 #[derive(clap::Args, Debug)]
 pub struct PixelShiftArgs {
     /// Capture run folder (with manifest.json, events.jsonl and receipts).
@@ -457,6 +469,7 @@ pub fn run(args: &PixelShiftArgs) -> Result<()> {
         );
     }
     let residual = ResidualMode::from_env()?;
+    let offsets_mode = OffsetsMode::from_env()?;
     // Pass 1: geometry, gains and photon-transfer bins under the injected model.
     let mut reports = Vec::new();
     let mut ptc = Vec::new();
@@ -485,6 +498,40 @@ pub fn run(args: &PixelShiftArgs) -> Result<()> {
         });
         // The stack's own measurement and gate, under the injected model.
         let (gm, w) = measure_with_witness([&frames[0], &frames[1], &frames[2], &frames[3]], noise);
+        // P4 step 2: a group the witness could not place, measured from its
+        // own windows as the stack would (`STREHL_PIXEL_SHIFT_OFFSETS`).
+        if offsets_mode == OffsetsMode::Windows && witness_failed(&gm, residual) {
+            let (m2, rec) = measure_windows(
+                [&frames[0], &frames[1], &frames[2], &frames[3]],
+                noise,
+                residual,
+                &gm,
+            );
+            let m = m2.as_ref().unwrap_or(&gm);
+            let gate = judge(m, residual);
+            let c = &m.check;
+            println!(
+                "plane {:>4}      : windows {} | offsets {:?} residual {:?} | gate: {}",
+                g.plane,
+                offsets::windows_note(&rec),
+                &c.offsets[1..],
+                &c.residual[1..],
+                gate.as_deref().unwrap_or("pass")
+            );
+            reports.push(json!({"plane":g.plane,"group_id":g.group_id,
+                "verdict":gate.as_deref().unwrap_or("pass"),
+                "gate":{"reason":gate,"witness_reason":rec.witness_reason},
+                "measured_by": if rec.used { "windows" } else { "witness" },
+                "windows":{"used":rec.used,"level_dn":rec.placement.level_dn,
+                    "windows":rec.placement.windows,
+                    "members":rec.placement.members.iter().map(|p| json!({
+                        "position":p.position,"spread":p.spread,"gain":p.gain,"accepted":p.accepted
+                    })).collect::<Vec<_>>()},
+                "offsets":c.offsets,"structure":&c.precision[1..],"residual_px":c.residual,"gains":c.gains,
+                "witness_pair_shift_px":m.witness.as_ref().map(|w| w.pair_shift),
+                "local_px":m.witness.as_ref().map(|w| w.local_px)}));
+            continue;
+        }
         let gate = judge(&gm, residual);
         let mut gate_json = json!({"reason":gate,"retake":retake_helps(&gm, residual),
             "local_px":gm.witness.as_ref().map(|s| s.local_px),"local_tolerance_px":LOCAL_TOLERANCE_PX,
@@ -1380,6 +1427,23 @@ pub struct StackGroups {
     /// N11: a group's decoded members, their fits and why it is assembled
     /// here, between [`Self::prepare_with`] and [`Self::assemble_measured`].
     measured_members: std::sync::Mutex<HashMap<usize, MeasuredMembers>>,
+    /// P4 steps 3-5 (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): a group's decoded
+    /// members and measurement between [`Self::prepare_with`] and
+    /// [`Self::assemble_measured`] ([`exact`]). Empty in every other mode.
+    exact_members: std::sync::Mutex<HashMap<usize, exact::Kept>>,
+    /// P4: the exact assembly's decision and kernels for each group of this
+    /// run, made once (a pure function of the group's files, its gate
+    /// verdict and the model) and dropped with the run.
+    exact_plans: exact::Plans,
+    /// P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS`): where a group's offsets
+    /// come from when the witness cannot place its members.
+    offsets: OffsetsMode,
+    /// P4 step 1: what was done with each group, by frame
+    /// ([`report`]).
+    records: std::sync::Mutex<BTreeMap<usize, GroupRecord>>,
+    /// Each base group's plane, id, target and capture time, by the path
+    /// the stack folds it as.
+    info: HashMap<PathBuf, report::GroupInfo>,
 }
 
 /// N11: a group's decoded members (the stacked frame excluded), each one's
@@ -2058,6 +2122,12 @@ impl StackGroups {
         } else {
             HashMap::new()
         };
+        // P4 step 2: likewise ignored by the member-1 comparison arm.
+        let offsets = match mode {
+            GroupMode::Member1 => OffsetsMode::Witness,
+            _ => OffsetsMode::from_env()?,
+        };
+        let info = report::group_info(dir, &base);
         // Plan X4: each base plane's highlight companion, installed for the
         // render by member-1 path (none in the member-1 comparison arm).
         let companion_line = match mode {
@@ -2087,6 +2157,11 @@ impl StackGroups {
             assembly,
             extra,
             measured_members: Default::default(),
+            exact_members: Default::default(),
+            exact_plans: Default::default(),
+            offsets,
+            records: Default::default(),
+            info,
         })
     }
 
@@ -2186,7 +2261,11 @@ impl StackGroups {
                   a demoted group's members 2-4 FOLDED into member 1 as single-shot light at their measured offsets plus residuals, noise-gated against member 1 (STREHL_DEMOTED_MEMBERS=fold)",
             crate::demoted_members::Mode::Negate => "
                   a demoted group's members 2-4 folded with their residuals REVERSED: placebo arm (STREHL_DEMOTED_MEMBERS=negate)",
-        } + &self.assembly_line() + &self
+        } + &self.assembly_line() + match self.offsets {
+            OffsetsMode::Witness => "",
+            OffsetsMode::Windows => "
+                  P4: a group whose offsets the witness cannot measure is MEASURED FROM ITS OWN WINDOWS before the gate judges it (STREHL_PIXEL_SHIFT_OFFSETS=windows)",
+        } + &self
             .companion_line
             .as_ref()
             .map(|l| format!("\n{l}"))
@@ -2205,6 +2284,18 @@ impl StackGroups {
             Mode::Negate => "every group of two or more members, residuals REVERSED: placebo arm",
             Mode::Unscaled => {
                 "every group of two or more members, every plane gated at the stack's model (diagnostic arm)"
+            }
+            Mode::Exact | Mode::ExactUnscaled => {
+                return format!(
+                    "\n                  P4: every four-shot group ASSEMBLED EXACTLY from where its shots landed, measured from its own windows ({ENV}={}): one kernel a group, colour and parity from the members' positions; a group at its places, not placed by its windows, with a position not known well enough at a place, nearly coincident members or members that disagree after assembly goes as {ENV}=refused sends it; N11 rebuilds the refused ones, {} incomplete or other-sized groups among them{}",
+                    self.assembly.name(),
+                    self.extra.len(),
+                    if self.assembly == Mode::ExactUnscaled {
+                        "; every plane gated at the stack's model (diagnostic arm)"
+                    } else {
+                        "; each plane's colours gated at their own noise"
+                    }
+                );
             }
         };
         format!(
@@ -2285,6 +2376,10 @@ impl StackGroups {
         } else {
             "a group of more than four members"
         };
+        self.record(index, path, |r| {
+            r.verdict = Verdict::Pending;
+            r.reason = Some(why.into());
+        });
         self.keep_for_assembly(index, members, fits, why);
         Ok(())
     }
@@ -2304,10 +2399,30 @@ impl StackGroups {
         if !self.assembly.active() {
             return Ok(());
         }
+        let _ = serial;
+        // P4: a group kept for the exact assembly (none in other modes).
+        if self.assembly.exact() {
+            let kept = self.exact_members.lock().unwrap().remove(&index);
+            if let Some(kept) = kept {
+                return self.assemble_exact(index, frame, kept);
+            }
+        }
         let Some((members, fits, why)) = self.measured_members.lock().unwrap().remove(&index)
         else {
             return Ok(());
         };
+        self.assemble_n11(index, frame, members, fits, why)
+    }
+
+    /// N11's rebuild of frame `index` from `members` placed by `fits`.
+    fn assemble_n11(
+        &self,
+        index: usize,
+        frame: &mut strehl_raw::Frame,
+        members: Vec<strehl_raw::Frame>,
+        fits: Vec<crate::measured_assembly::MemberFit>,
+        why: &'static str,
+    ) -> Result<()> {
         let noise = self
             .noise
             .get()
@@ -2319,8 +2434,25 @@ impl StackGroups {
             .chain(members.iter().map(|m| m.path.clone()))
             .collect();
         let known = measured_fields().lock().unwrap().get(&key).cloned();
+        // P4 step 2: a group placed from its windows has other fits than
+        // the journal's, so its fields are neither read nor kept there.
+        let windowed = members.len() == 3
+            && offsets::windowed()
+                .lock()
+                .unwrap()
+                .get(&MeasurementKey {
+                    members: [
+                        frame.path.clone(),
+                        members[0].path.clone(),
+                        members[1].path.clone(),
+                        members[2].path.clone(),
+                    ],
+                    noise: format!("{noise:?}"),
+                })
+                .is_some_and(|w| w.used);
         // Then the journal (a four-shot group): measured by an earlier render.
         let journal_key = match (self.journal.as_ref(), members.len()) {
+            _ if windowed => None,
             (Some(_), 3) => GroupJournal::key(
                 [
                     frame.path.as_path(),
@@ -2363,7 +2495,6 @@ impl StackGroups {
         };
         // The shared pool, as the fields above (each decoder on its own
         // thread was no faster: 71 s against 68 s on the 2026-11-29 wing).
-        let _ = serial;
         let done = run();
         let (outcome, three, _rest) = match done {
             Ok(v) => v,
@@ -2375,10 +2506,19 @@ impl StackGroups {
                     );
                 }
                 drop(members);
+                self.record(index, &frame.path, |r| {
+                    r.verdict = Verdict::OneShot;
+                    r.members_used = 1;
+                });
                 return Ok(());
             }
         };
         crate::measured_assembly::record_scale(index, outcome.variance_scale());
+        self.record(index, &frame.path, |r| {
+            r.verdict = Verdict::Rebuilt;
+            r.members_used = outcome.placed;
+            r.variance_scale = Some(outcome.variance_scale());
+        });
         if first_assembly_report(&frame.path) {
             eprintln!("{}", outcome.report(index, why));
         }
@@ -2390,6 +2530,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(())
@@ -2400,6 +2541,11 @@ impl StackGroups {
     pub fn assembles_measured(&self, index: usize, path: &Path) -> bool {
         if !self.assembly.active() {
             return false;
+        }
+        // P4: under the exact assembly every four-shot group is decoded
+        // whole (its assembly is not built over rows).
+        if self.assembly.exact() && self.members.contains_key(path) {
+            return true;
         }
         if self.extra.contains_key(path) {
             return true;
@@ -2416,7 +2562,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        let m = self.measurement(&key);
         m.is_some_and(|m| self.assembly.takes_passing() || self.gate(index, &m, false).is_some())
     }
 
@@ -2436,7 +2582,7 @@ impl StackGroups {
         path: &Path,
         rows: &[bool],
     ) -> Result<Option<(strehl_raw::Frame, Vec<bool>)>> {
-        if !self.assembly.active() || self.extra.contains_key(path) {
+        if !self.assembly.active() || self.assembly.exact() || self.extra.contains_key(path) {
             return Ok(None);
         }
         let (Some(others), Some(noise)) = (self.members.get(path), self.noise.get()) else {
@@ -2451,7 +2597,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let Some(m) = measured_groups().lock().unwrap().get(&key).cloned() else {
+        let Some(m) = self.measurement(&key) else {
             return Ok(None);
         };
         let reason = self.gate(index, &m, false);
@@ -2537,6 +2683,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(Some((first, valid)))
@@ -2575,6 +2722,10 @@ impl StackGroups {
                 .lock()
                 .unwrap()
                 .push((index, "member1 comparison arm".into()));
+            self.record(index, path, |r| {
+                r.verdict = Verdict::OneShot;
+                r.reason = Some("member1 comparison arm".into());
+            });
             return Ok(());
         }
         let noise = self.noise.get_or_init(|| {
@@ -2599,7 +2750,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let mut known = measured_groups().lock().unwrap().get(&key).cloned();
+        let mut known = self.measurement(&key);
         // Then the journal: measured by an earlier render or `strehl follow`.
         let journal_key = self
             .journal
@@ -2616,6 +2767,29 @@ impl StackGroups {
                 .insert(key.clone(), std::sync::Arc::clone(&m));
             known = Some(m);
         }
+        // P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS=windows`): a measurement
+        // that could not place the members, measured again from the
+        // group's windows, once per process.
+        let mut early: Option<[strehl_raw::Frame; 3]> = None;
+        let mut replaced = None;
+        if self.offsets == OffsetsMode::Windows
+            && let Some(m) = &known
+            && witness_failed(m, self.residual)
+            && !offsets::windowed().lock().unwrap().contains_key(&key)
+        {
+            let members = decode_members(others, serial)?;
+            replaced = self.remeasure(
+                index,
+                &key,
+                [first, &members[0], &members[1], &members[2]],
+                m,
+                serial,
+            );
+            early = Some(members);
+        }
+        if replaced.is_some() {
+            known = replaced;
+        }
         let report = first_report(&key);
         if let Some(m) = &known
             && let Some(reason) = self.gate(index, m, report)
@@ -2623,9 +2797,36 @@ impl StackGroups {
             // Demoted: the other members are not needed at all, unless
             // N11 assembles the group from measured positions or
             // `STREHL_DEMOTED_MEMBERS` folds them into member 1.
+            self.record_measured(index, path, &key, m, Some(&reason));
+            // P4: the exact assembly takes what positions answer.
+            if self.assembly.exact() {
+                match exact::not_taken(Some(&reason)) {
+                    None => {
+                        let members = match early.take() {
+                            Some(members) => members,
+                            None => decode_members(others, serial)?,
+                        };
+                        let windows = offsets::windowed().lock().unwrap().get(&key).cloned();
+                        self.keep_for_exact(
+                            index,
+                            exact::Kept {
+                                members,
+                                m: std::sync::Arc::clone(m),
+                                reason: Some(reason),
+                                windows,
+                            },
+                        );
+                        return Ok(());
+                    }
+                    Some(why) => self.record_not_exact(index, path, why),
+                }
+            }
             self.demoted.lock().unwrap().push((index, reason));
             if self.assembly.active() {
-                let members = decode_members(others, serial)?;
+                let members = match early.take() {
+                    Some(members) => members,
+                    None => decode_members(others, serial)?,
+                };
                 self.keep_for_assembly(
                     index,
                     members.into(),
@@ -2635,15 +2836,23 @@ impl StackGroups {
                 return Ok(());
             }
             if self.fold_demoted.folds() {
-                let members = decode_members(others, serial)?;
+                let members = match early.take() {
+                    Some(members) => members,
+                    None => decode_members(others, serial)?,
+                };
                 self.demoted_members
                     .lock()
                     .unwrap()
                     .insert(index, (members, m.check.clone()));
+            } else if let Some(members) = early.take() {
+                recycle_members(members);
             }
             return Ok(());
         }
-        let members = decode_members(others, serial)?;
+        let members = match early.take() {
+            Some(members) => members,
+            None => decode_members(others, serial)?,
+        };
         let (m, reason) = match known {
             // Judged above: it passes.
             Some(m) => (m, None),
@@ -2672,11 +2881,41 @@ impl StackGroups {
                 measured_groups()
                     .lock()
                     .unwrap()
-                    .insert(key, std::sync::Arc::clone(&m));
+                    .insert(key.clone(), std::sync::Arc::clone(&m));
+                // P4 step 2, for a group measured here.
+                let m = if self.offsets == OffsetsMode::Windows
+                    && witness_failed(&m, self.residual)
+                    && !offsets::windowed().lock().unwrap().contains_key(&key)
+                {
+                    self.remeasure(index, &key, frames, &m, serial).unwrap_or(m)
+                } else {
+                    m
+                };
                 let reason = self.gate(index, &m, report);
                 (m, reason)
             }
         };
+        self.record_measured(index, path, &key, &m, reason.as_deref());
+        // P4: the exact assembly takes every group whose positions it can
+        // use; the others go on as `refused` sends them.
+        if self.assembly.exact() {
+            match exact::not_taken(reason.as_deref()) {
+                None => {
+                    let windows = offsets::windowed().lock().unwrap().get(&key).cloned();
+                    self.keep_for_exact(
+                        index,
+                        exact::Kept {
+                            members,
+                            m: std::sync::Arc::clone(&m),
+                            reason,
+                            windows,
+                        },
+                    );
+                    return Ok(());
+                }
+                Some(why) => self.record_not_exact(index, path, why),
+            }
+        }
         match reason {
             Some(reason) if self.assembly.active() => {
                 self.keep_for_assembly(
@@ -2716,6 +2955,7 @@ impl StackGroups {
                         gains: c.gains,
                         residuals: self.residual.sign().map(|s| (c.residual, s)),
                         keep: false,
+                        noise_scales: None,
                     },
                 );
             }
@@ -2773,7 +3013,7 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups().lock().unwrap().get(&key).cloned();
+        let m = self.measurement(&key);
         m.is_some_and(|m| self.gate(index, &m, false).is_some())
     }
 
@@ -2819,11 +3059,8 @@ impl StackGroups {
             ],
             noise: format!("{noise:?}"),
         };
-        let m = measured_groups()
-            .lock()
-            .unwrap()
-            .get(&key)
-            .cloned()
+        let m = self
+            .measurement(&key)
             .with_context(|| format!("frame {index}: group not measured in this process"))?;
         if let Some(reason) = self.gate(index, &m, false) {
             self.demoted.lock().unwrap().push((index, reason));
@@ -2859,9 +3096,91 @@ impl StackGroups {
                 gains: c.gains,
                 residuals: self.residual.sign().map(|s| (c.residual, s)),
                 keep: false,
+                noise_scales: None,
             },
         );
         Ok(valid)
+    }
+
+    /// P4 step 2: measure the group `key` again from its windows (see
+    /// [`offsets`]), keep what they said, and with every member placed
+    /// return the measurement that replaces the witness's in this process.
+    fn remeasure(
+        &self,
+        index: usize,
+        key: &MeasurementKey,
+        frames: [&strehl_raw::Frame; 4],
+        witness: &GroupMeasurement,
+        serial: bool,
+    ) -> Option<std::sync::Arc<GroupMeasurement>> {
+        let noise = self.noise.get()?;
+        let residual = self.residual;
+        let run = || measure_windows(frames, noise, residual, witness);
+        let (m, w) = crate::merge_cmd::fold_trace::time(
+            crate::merge_cmd::fold_trace::Step::GroupCheck,
+            || if serial { on_one_thread(run) } else { run() },
+        );
+        eprintln!(
+            "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}=windows): {}",
+            offsets::windows_note(&w)
+        );
+        let replacement = w.replacement.clone();
+        offsets::windowed()
+            .lock()
+            .unwrap()
+            .insert(key.clone(), std::sync::Arc::new(w));
+        // Not into the witness's cache: a run under `witness` in this
+        // process must still read the witness's measurement.
+        let _ = m?;
+        replacement
+    }
+
+    /// The measurement this run judges group `key` by: under
+    /// `STREHL_PIXEL_SHIFT_OFFSETS=windows`, the one its windows replaced
+    /// the witness's with, where they did; otherwise the witness's, as the
+    /// process measured it.
+    fn measurement(&self, key: &MeasurementKey) -> Option<std::sync::Arc<GroupMeasurement>> {
+        if self.offsets == OffsetsMode::Windows
+            && let Some(r) = offsets::windowed()
+                .lock()
+                .unwrap()
+                .get(key)
+                .and_then(|w| w.replacement.clone())
+        {
+            return Some(r);
+        }
+        measured_groups().lock().unwrap().get(key).cloned()
+    }
+
+    /// P4 step 1: frame `index`'s measurement and the gate's verdict on it.
+    fn record_measured(
+        &self,
+        index: usize,
+        path: &Path,
+        key: &MeasurementKey,
+        m: &GroupMeasurement,
+        reason: Option<&str>,
+    ) {
+        let windows = offsets::windowed().lock().unwrap().get(key).cloned();
+        let (active, passing) = (self.assembly.active(), self.assembly.takes_passing());
+        let compensated = self.residual.sign().is_some();
+        self.record(index, path, |r| {
+            r.measured(m, windows);
+            r.reason = reason.map(str::to_owned);
+            match reason {
+                None if passing => r.verdict = Verdict::Pending,
+                None => {
+                    r.verdict = Verdict::Assembled;
+                    r.compensated = compensated;
+                    r.members_used = 4;
+                }
+                Some(_) if active => r.verdict = Verdict::Pending,
+                Some(_) => {
+                    r.verdict = Verdict::OneShot;
+                    r.members_used = 1;
+                }
+            }
+        });
     }
 
     /// The verdict this stack's mode gives frame `index`'s measured group,
@@ -3991,6 +4310,11 @@ pub(crate) mod tests {
             assembly: crate::measured_assembly::Mode::Gated,
             extra: HashMap::new(),
             measured_members: Default::default(),
+            exact_members: Default::default(),
+            exact_plans: Default::default(),
+            offsets: OffsetsMode::Witness,
+            records: Default::default(),
+            info: HashMap::new(),
         }
     }
 

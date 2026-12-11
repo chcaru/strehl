@@ -771,9 +771,89 @@ where
         .to_string()
 }
 
+/// Inside a scroll area's content: when keyboard focus has just moved onto
+/// a control drawn in `ui` (Tab), scroll it into view. egui 0.33 does not,
+/// so a control below the fold could take focus out of sight (integration,
+/// round 3; the review of the integration's own code). Call it after the
+/// content; `key` names this scroll area's memory of the last focus.
+pub(crate) fn keep_focus_in_view(ui: &Ui, key: &str) {
+    let ctx = ui.ctx();
+    let Some(id) = ctx.memory(|m| m.focused()) else {
+        return;
+    };
+    let seen = egui::Id::new(("capture-focus-in-view", key));
+    if ctx.data(|d| d.get_temp::<egui::Id>(seen)) == Some(id) {
+        return;
+    }
+    let Some(r) = ctx.read_response(id) else {
+        return;
+    };
+    // Only a control of this content: same layer, inside its extent.
+    if r.layer_id != ui.layer_id() || !ui.min_rect().intersects(r.rect) {
+        return;
+    }
+    ctx.data_mut(|d| d.insert_temp(seen, id));
+    ui.scroll_to_rect(r.rect, None);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A control below the fold of a scroll area takes keyboard focus: it
+    /// is scrolled into view. Control: without the call it stays out of
+    /// sight.
+    #[test]
+    fn a_focused_control_below_the_fold_is_scrolled_into_view() {
+        for keep in [false, true] {
+            let ctx = egui::Context::default();
+            let mut last = None;
+            let mut clip = Rect::NOTHING;
+            let mut time = 0.0;
+            let mut frame = |focus: bool| {
+                // The scroll animates over time: each frame a tenth of a second.
+                time += 0.1;
+                let input = egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(300.0, 200.0))),
+                    time: Some(time),
+                    ..Default::default()
+                };
+                let _ = ctx.run(input, |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        egui::ScrollArea::vertical()
+                            .id_salt("test-scroll")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                clip = ui.clip_rect();
+                                for k in 0..40 {
+                                    let r = ui.button(format!("row {k}"));
+                                    if k == 39 {
+                                        if focus {
+                                            r.request_focus();
+                                        }
+                                        last = Some(r.rect);
+                                    }
+                                }
+                                if keep {
+                                    keep_focus_in_view(ui, "test-scroll");
+                                }
+                            });
+                    });
+                });
+            };
+            frame(false);
+            frame(true);
+            for _ in 0..10 {
+                frame(false);
+            }
+            let r = last.expect("drawn");
+            assert_eq!(
+                clip.contains_rect(r),
+                keep,
+                "keep {keep}: {r:?} in {clip:?}"
+            );
+        }
+    }
 
     #[test]
     fn sony_codes_read_as_the_camera_shows_them() {

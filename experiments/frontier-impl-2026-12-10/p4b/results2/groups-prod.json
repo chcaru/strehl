@@ -1,0 +1,1260 @@
+{
+ "today": {
+  "rebuilt": 22,
+  "assembled": 30
+ },
+ "counts": {
+  "exact": 52
+ },
+ "windows_measured": 52,
+ "groups": [
+  {
+   "frame": 0,
+   "plane": 1,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00555908370374819,
+    0.0029755497138320344,
+    0.004574455530037741
+   ],
+   "noise_factor": [
+    0.9569578131957462,
+    1.0429198591460849,
+    0.9569578131957456
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 1,
+   "plane": 2,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.215 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0010939595734567754,
+    0.004587989139815837,
+    0.005029099414938344
+   ],
+   "noise_factor": [
+    1.0660877640091726,
+    1.0879070004909115,
+    1.066087764009183
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 2,
+   "plane": 3,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006784420912046816,
+    0.004304461063690034,
+    0.003579681966113593
+   ],
+   "noise_factor": [
+    1.1211106068677812,
+    1.1455071031080937,
+    1.1211106068677792
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 3,
+   "plane": 4,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0033320896870170703,
+    0.00222571889922601,
+    0.005276004293668269
+   ],
+   "noise_factor": [
+    1.166118701626732,
+    1.0393921692145658,
+    1.1661187016267922
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 4,
+   "plane": 5,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.208 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006185012143255684,
+    0.0050312768666046425,
+    0.004550811239993793
+   ],
+   "noise_factor": [
+    0.9918090209073955,
+    1.0311346443990532,
+    0.9918090209073953
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 5,
+   "plane": 6,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0012713930559567924,
+    0.010071902480387295,
+    0.007272407921939231
+   ],
+   "noise_factor": [
+    1.1445068107748353,
+    1.0374408066595104,
+    1.1445068107748402
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 6,
+   "plane": 7,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.003906825872118749,
+    0.011254271576169067,
+    0.0051150398472323165
+   ],
+   "noise_factor": [
+    1.0250443934961584,
+    1.058968429531682,
+    1.0250443934961584
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.024430820585793392
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 7,
+   "plane": 8,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.002021502199132099,
+    0.007168777237859806,
+    0.009590109377684456
+   ],
+   "noise_factor": [
+    0.9479524271099968,
+    1.023827664558052,
+    0.9479524271099925
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 8,
+   "plane": 9,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0017042202909157214,
+    0.005376161523916157,
+    0.007309055745073629
+   ],
+   "noise_factor": [
+    1.027626073451847,
+    1.0289717333207762,
+    1.0276260734518472
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 9,
+   "plane": 10,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004158474948975965,
+    0.006173168531600641,
+    0.006054847279929667
+   ],
+   "noise_factor": [
+    1.0278783274107348,
+    1.0769310093916968,
+    1.0278783274107692
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 10,
+   "plane": 11,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004301817210990781,
+    0.01003591111596425,
+    0.009591542196929247
+   ],
+   "noise_factor": [
+    1.0166565917689931,
+    1.0366854824412366,
+    1.0166565917689927
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 11,
+   "plane": 12,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004142499744294235,
+    0.00112843853288805,
+    0.0062675583973980055
+   ],
+   "noise_factor": [
+    1.0617393034871836,
+    1.0286292462681212,
+    1.0617393034871818
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 12,
+   "plane": 13,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007070705771889371,
+    0.004509452146004483,
+    0.005347010703621003
+   ],
+   "noise_factor": [
+    1.066524996931949,
+    1.0181674923962003,
+    1.06652499693197
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 13,
+   "plane": 14,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.003304332486229753,
+    0.010170938508425244,
+    0.008130750707212734
+   ],
+   "noise_factor": [
+    1.0268409869462876,
+    1.0410563207467889,
+    1.0268409869462876
+   ],
+   "field_px": [
+    0.01992197867018486,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 14,
+   "plane": 15,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004102857194563536,
+    0.0027009805037916785,
+    0.0035025873482952613
+   ],
+   "noise_factor": [
+    0.9579925975162972,
+    1.0312152316141745,
+    0.9579925975162872
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 15,
+   "plane": 16,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00635312258527399,
+    0.013538601803891893,
+    0.00815370800151855
+   ],
+   "noise_factor": [
+    0.9700350145729391,
+    1.0383163907200395,
+    0.9700350145729644
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 16,
+   "plane": 17,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0009246279590115665,
+    0.0037801229567738315,
+    0.0025012792072733013
+   ],
+   "noise_factor": [
+    1.1276471251965725,
+    1.2791652646265137,
+    1.127647125196575
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 17,
+   "plane": 18,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0050938437257607525,
+    0.005916524824592518,
+    0.010810438079621378
+   ],
+   "noise_factor": [
+    0.9906385395628015,
+    1.0750330344033012,
+    0.9906385395627966
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 18,
+   "plane": 19,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0034724902251214726,
+    0.0029796035128798284,
+    0.006850362048924661
+   ],
+   "noise_factor": [
+    1.0578394029194589,
+    1.0403742819304784,
+    1.0578394029194567
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 19,
+   "plane": 20,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004028036817566723,
+    0.009125060670528116,
+    0.008453354890069906
+   ],
+   "noise_factor": [
+    1.02266225176081,
+    1.0520850479884285,
+    1.0226622517608068
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 20,
+   "plane": 21,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0049997962042358434,
+    0.0019298114770350868,
+    0.004538102374840277
+   ],
+   "noise_factor": [
+    0.983970056895302,
+    1.0527218380252172,
+    0.9839700568953169
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 21,
+   "plane": 22,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.005212207693150362,
+    0.004676634426450413,
+    0.01082630505498342
+   ],
+   "noise_factor": [
+    0.9810763304541279,
+    1.0400140618625806,
+    0.9810763304541184
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 22,
+   "plane": 23,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008700124268462638,
+    0.013084255305686968,
+    0.01027934379153961
+   ],
+   "noise_factor": [
+    1.5688195681143586,
+    1.1351659389035094,
+    1.5688195681143466
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 23,
+   "plane": 24,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00415859145632621,
+    0.010768185571821855,
+    0.006940218350805969
+   ],
+   "noise_factor": [
+    1.4947498810984632,
+    1.0462411639624136,
+    1.4947498810984634
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.03528904477534452
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 24,
+   "plane": 25,
+   "today": "rebuilt (2 shots)",
+   "today_reason": "witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0053774034986436535,
+    0.009204800992632219,
+    0.012915087331261994
+   ],
+   "noise_factor": [
+    1.0319709331254046,
+    1.0590723022433266,
+    1.0319709331254145
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 25,
+   "plane": 26,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets unmeasurable (too little scene structure)",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0049673042892752735,
+    0.00731197194263758,
+    0.01367942055575047
+   ],
+   "noise_factor": [
+    1.0879593534155936,
+    1.0991996455543374,
+    1.0879593534156025
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 26,
+   "plane": 27,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.001049907783482494,
+    0.009137590476064722,
+    0.010025352815855676
+   ],
+   "noise_factor": [
+    0.9883423900115406,
+    1.0139521622534584,
+    0.988342390011528
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 27,
+   "plane": 28,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006883372355958374,
+    0.008693552847518186,
+    0.014031089683178018
+   ],
+   "noise_factor": [
+    1.8020446970813084,
+    1.1953661592651064,
+    1.8020446970811783
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 28,
+   "plane": 29,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.00515233387816259,
+    0.0039043280702544003,
+    0.006108887717941009
+   ],
+   "noise_factor": [
+    1.2215090665845612,
+    1.3427436338675593,
+    1.2215090665845612
+   ],
+   "field_px": [
+    0.0,
+    0.021170610601264735,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 29,
+   "plane": 30,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.009002766707730325,
+    0.0011369425714166472,
+    0.0009838024586431217
+   ],
+   "noise_factor": [
+    1.032152065408559,
+    1.0518147288997641,
+    1.0321520654085725
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 30,
+   "plane": 31,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.262 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.002566546234027287,
+    0.006759826668081336,
+    0.006058161644569723
+   ],
+   "noise_factor": [
+    1.223071912735489,
+    1.159195216557968,
+    1.2230719127354874
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 31,
+   "plane": 32,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0011114828505576332,
+    0.0026845055280568715,
+    0.008961657800745228
+   ],
+   "noise_factor": [
+    1.0144315580691203,
+    1.0103755849307252,
+    1.0144315580691203
+   ],
+   "field_px": [
+    0.0,
+    0.019712252397328836,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 32,
+   "plane": 33,
+   "today": "rebuilt",
+   "today_reason": "witness pairs misregistered by 0.226 photosite after residual compensation",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0025311814685521836,
+    0.0034719253219259133,
+    0.00456124437768636
+   ],
+   "noise_factor": [
+    0.9538851999845472,
+    1.0168024000730125,
+    0.9538851999845472
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.02537254494823097
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 33,
+   "plane": 34,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008528853060170847,
+    0.011373946610413882,
+    0.009549091290747632
+   ],
+   "noise_factor": [
+    1.0853929243062719,
+    1.1016722423430882,
+    1.085392924306303
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 34,
+   "plane": 35,
+   "today": "rebuilt (3 shots)",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0027793854049041338,
+    0.004273748624423076,
+    0.003096813634592786
+   ],
+   "noise_factor": [
+    0.9918465704840196,
+    1.0495790415824933,
+    0.9918465704840195
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.019698968252867453
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 35,
+   "plane": 36,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.005518588738257726,
+    0.012337185621128273,
+    0.007809599607326656
+   ],
+   "noise_factor": [
+    1.5936045216638985,
+    1.1369342701552143,
+    1.5936045216639394
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 36,
+   "plane": 37,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006074605216415639,
+    0.004728075915581026,
+    0.009167469005504206
+   ],
+   "noise_factor": [
+    1.45471164586246,
+    1.2540560524505513,
+    1.45471164586246
+   ],
+   "field_px": [
+    0.0,
+    0.04112478804025767,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 37,
+   "plane": 38,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0008179516679709525,
+    0.008295739088446778,
+    0.005100263355107286
+   ],
+   "noise_factor": [
+    1.0618995859333664,
+    1.1028392401484912,
+    1.0618995859333664
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.023278435223923366
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 38,
+   "plane": 39,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006817901083665399,
+    0.005733835001064805,
+    0.010049855233865923
+   ],
+   "noise_factor": [
+    1.020784900801241,
+    1.0557062473501275,
+    1.0207849008012384
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 39,
+   "plane": 40,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0011803885106159819,
+    0.004820062596463957,
+    0.007523836466671534
+   ],
+   "noise_factor": [
+    0.9859541855349212,
+    1.0183574328026552,
+    0.9859541855349375
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 40,
+   "plane": 41,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.004534054473674083,
+    0.00485702759941858,
+    0.003895670406085121
+   ],
+   "noise_factor": [
+    1.1519895153001163,
+    1.0768329149460412,
+    1.151989515300031
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 41,
+   "plane": 42,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.003237223795609458,
+    0.00393469229328235,
+    0.0040549469962156606
+   ],
+   "noise_factor": [
+    0.9849311783607735,
+    1.0710200613925513,
+    0.9849311783607735
+   ],
+   "field_px": [
+    0.03987885895912634,
+    0.02096400336764836,
+    0.024612413564292435
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 42,
+   "plane": 43,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006653144382644281,
+    0.0027684385178575886,
+    0.007953365912351433
+   ],
+   "noise_factor": [
+    1.7551906877868337,
+    1.110688081682273,
+    1.7551906877868337
+   ],
+   "field_px": [
+    0.0,
+    0.026359627069671786,
+    0.04244824425570241
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 43,
+   "plane": 44,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.007309796966516687,
+    0.008730084753296142,
+    0.00626393491225565
+   ],
+   "noise_factor": [
+    0.9834541364344921,
+    1.0655469403178222,
+    0.9834541364344904
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 44,
+   "plane": 45,
+   "today": "rebuilt",
+   "today_reason": "witness tiles disagree locally by 0.87 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.01096768727037697,
+    0.0045975736649989055,
+    0.012666280375207542
+   ],
+   "noise_factor": [
+    1.5572463065520081,
+    1.2129288193833752,
+    1.557246306552008
+   ],
+   "field_px": [
+    0.0,
+    0.022308201690375534,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 45,
+   "plane": 46,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.0070531354012353204,
+    0.00635806801338375,
+    0.007859997829738235
+   ],
+   "noise_factor": [
+    1.005108654566545,
+    1.0442626724433401,
+    1.005108654566531
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 46,
+   "plane": 47,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.010881626035294089,
+    0.0039031372891649542,
+    0.006689072666459177
+   ],
+   "noise_factor": [
+    1.1764641694077658,
+    1.2126320530683805,
+    1.1764641694077622
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 47,
+   "plane": 48,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.009901279219570978,
+    0.010135796546238245,
+    0.008621049242467971
+   ],
+   "noise_factor": [
+    0.9808853071915399,
+    1.0540890343682774,
+    0.9808853071915521
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 48,
+   "plane": 49,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.011743262115037574,
+    0.001252226889536962,
+    0.004213779426913876
+   ],
+   "noise_factor": [
+    1.0417099787400979,
+    1.0392738925956753,
+    1.041709978740107
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 49,
+   "plane": 50,
+   "today": "rebuilt",
+   "today_reason": "offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.008316118136763558,
+    0.0078069797195794875,
+    0.010166543162925895
+   ],
+   "noise_factor": [
+    1.613406053993714,
+    1.1139675173925494,
+    1.613406053993676
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 50,
+   "plane": 51,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.006085617261230489,
+    0.00674037449894194,
+    0.01035908726353008
+   ],
+   "noise_factor": [
+    1.0067026018272824,
+    1.052672413824002,
+    1.0067026018272824
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  },
+  {
+   "frame": 51,
+   "plane": 52,
+   "today": "assembled",
+   "today_reason": null,
+   "exact": true,
+   "fallback": null,
+   "position_error": [
+    0.005565741215994847,
+    0.008882119428309515,
+    0.009836281310179535
+   ],
+   "noise_factor": [
+    1.1253531689494949,
+    1.0578161061777536,
+    1.1253531689495047
+   ],
+   "field_px": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "verdict_exact_render": "assembled"
+  }
+ ]
+}

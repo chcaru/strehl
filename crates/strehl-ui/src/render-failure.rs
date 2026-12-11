@@ -22,6 +22,9 @@ pub(crate) struct FailureReport {
     pub lines: Vec<String>,
     /// The graphics card failed: offer the CPU fold.
     pub device: bool,
+    /// X1: the graphics device was lost (a driver reset, or its memory
+    /// taken by another program): offer Retry first.
+    pub lost: bool,
     pub log: Option<PathBuf>,
     /// The desktop's own message (the engine's exit status), when known.
     pub message: Option<String>,
@@ -126,6 +129,18 @@ fn device_line(line: &str) -> bool {
     .any(|needle| l.contains(needle))
 }
 
+/// A lost graphics device, as the engine (X1) or wgpu reports it.
+fn lost_line(line: &str) -> bool {
+    let l = line.to_ascii_lowercase();
+    [
+        "gpu device lost",
+        "graphics device was lost",
+        "parent device is lost",
+    ]
+    .iter()
+    .any(|needle| l.contains(needle))
+}
+
 /// The report from the end of a log (`text`) and the desktop's message.
 pub(crate) fn from_text(text: &str, message: Option<&str>) -> FailureReport {
     let all: Vec<String> = text.lines().map(plain).collect();
@@ -197,6 +212,12 @@ pub(crate) fn from_text(text: &str, message: Option<&str>) -> FailureReport {
         lines.drain(..lines.len() - MAX_LINES);
     }
     let device = lines.iter().any(|l| device_line(l));
+    // A graphics error is this program's mistake, not a lost device: a
+    // Retry would repeat it (X1 review).
+    let lost = lines.iter().any(|l| lost_line(l))
+        && !lines
+            .iter()
+            .any(|l| l.to_ascii_lowercase().contains("graphics error"));
     let detail = match statement {
         Some((m, Some(c))) if !m.is_empty() => format!("{m}: {c}"),
         Some((_, Some(c))) => c,
@@ -204,6 +225,12 @@ pub(crate) fn from_text(text: &str, message: Option<&str>) -> FailureReport {
         None => String::new(),
     };
     let words = match (device, detail.is_empty()) {
+        _ if lost => format!(
+            "The graphics card (GPU) was lost during the render: its driver reset it, or another \
+             program took its memory. Retry renders it again. {detail}"
+        )
+        .trim_end()
+        .to_owned(),
         (true, false) => format!("The graphics card (GPU) stopped the render. {detail}"),
         (true, true) => "The graphics card (GPU) stopped the render.".to_owned(),
         (false, false) => format!("The engine stopped the render. {detail}"),
@@ -216,7 +243,8 @@ pub(crate) fn from_text(text: &str, message: Option<&str>) -> FailureReport {
     FailureReport {
         words,
         lines,
-        device,
+        device: device || lost,
+        lost,
         log: None,
         message: message.map(str::to_owned),
     }
@@ -280,6 +308,41 @@ stack backtrace:\n\
         );
         let text = r.text();
         assert!(text.contains("exit code: 101"), "{text}");
+    }
+
+    /// X1: the engine's own stop under `STREHL_GPU_LOST=fail`, and wgpu's
+    /// panic of 2026-12-10, are a lost device: Retry is offered.
+    #[test]
+    fn a_lost_device_is_reported_as_lost() {
+        let r = from_text(
+            "gpu lost        : the driver lost the device; the pass stopped 0.4 s after the loss\n\
+             Error: the graphics device was lost during the render (the driver lost the device); \
+             STREHL_GPU_LOST=fail stops here\n",
+            Some("The engine exited with exit code: 1."),
+        );
+        assert!(r.lost && r.device, "{r:?}");
+        assert!(
+            r.words.starts_with("The graphics card (GPU) was lost"),
+            "{}",
+            r.words
+        );
+        let r = from_text(
+            "thread '<unnamed>' (18876) panicked at C:\\wgpu-30.0.1\\src\\backend\\wgpu_core.rs:1924:30:\n\
+             Error in Device::poll: Validation Error\n\nCaused by:\n  Parent device is lost\n",
+            None,
+        );
+        assert!(r.lost, "{r:?}");
+        // An ordinary device failure is not a loss.
+        assert!(!from_text(SLIDE, None).lost);
+        // Nor is a graphics error (a debug build's stop): no Retry.
+        let r = from_text(
+            "gpu error       : GRAPHICS ERROR (a mistake in this program's use of the device, \
+             not a lost device): a device error nobody captured: Validation Error\n\
+             Error: graphics error (a mistake in this program's use of the device; a debug build \
+             stops here, a release build finishes on the CPU): GPU device lost: ...\n",
+            None,
+        );
+        assert!(!r.lost && r.device, "{r:?}");
     }
 
     #[test]

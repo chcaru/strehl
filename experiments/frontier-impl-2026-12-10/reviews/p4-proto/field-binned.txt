@@ -1,0 +1,19 @@
+tile centroid [2304. 6912.] tile span y 320.0 4928.0 x 5184.0 8512.0
+per member-group fits: 90
+gradient terms, photosite per 1000 photosites: median |J| [[dy/dy, dy/dx],[dx/dy, dx/dx]] [[0.0036, 0.0049], [0.0037, 0.0056]]  90th pct [[0.0102, 0.0135], [0.0085, 0.0121]]
+rotation (antisym), per 1000: median 0.0009, rms 0.0051, max |.| 0.0139
+scale (sym trace/2), per 1000: median 0.0006, rms 0.0045, max |.| 0.0138
+residual about the affine fit, rms (y, x): median [0.0044, 0.0045]  max [0.0081, 0.0081]
+range over the 14 tiles (y, x): median [0.02, 0.02], max [0.05, 0.04]
+extrapolated largest change at a frame corner from the tile centroid: median 0.069, 90th 0.142, max 0.253 photosite
+  g17 m4 corner change 0.253  J [[0.0214, -0.024], [-0.0083, 0.0063]]  resid [0.0048, 0.004]
+  g20 m2 corner change 0.180  J [[-0.0151, 0.0172], [-0.001, 0.0015]]  resid [0.0031, 0.0046]
+  g23 m4 corner change 0.180  J [[0.0157, -0.0169], [-0.0039, 0.0003]]  resid [0.0056, 0.0042]
+  g05 m4 corner change 0.173  J [[-0.0111, 0.0185], [-0.0093, 0.0091]]  resid [0.0045, 0.0041]
+  g27 m4 corner change 0.172  J [[0.0149, -0.0162], [0.0014, -0.0095]]  resid [0.0037, 0.0044]
+  g02 m4 corner change 0.169  J [[0.0136, -0.0165], [0.0072, -0.0105]]  resid [0.0052, 0.0058]
+  g15 m4 corner change 0.165  J [[-0.0012, 0.0094], [-0.0129, 0.0163]]  resid [0.0041, 0.0022]
+  g01 m2 corner change 0.145  J [[0.0026, -0.0015], [-0.0088, 0.0159]]  resid [0.0038, 0.0039]
+member 2: mean J over groups [[0.0004, 0.0008], [-0.0014, 0.0028]], sd [[0.0055, 0.0064], [0.004, 0.0063]]
+member 3: mean J over groups [[0.0017, 0.0011], [-0.0018, -0.0005]], sd [[0.0053, 0.0069], [0.005, 0.0075]]
+member 4: mean J over groups [[0.0027, 0.0], [-0.0026, -0.0013]], sd [[0.0073, 0.0095], [0.0051, 0.0073]]

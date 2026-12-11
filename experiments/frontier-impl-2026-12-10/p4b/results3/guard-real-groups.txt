@@ -1,0 +1,54 @@
+groups with a guard map: 182
+  g-D.json g011: disagreeing (any detail) 1; measurable 39, disagreeing 0, cluster 0 -> assembled; chi max 11.80
+  g-prod.json g030: disagreeing (any detail) 1; measurable 52, disagreeing 1, cluster 1 -> assembled; chi max 3.01
+  g-B6.json g000: disagreeing (any detail) 1; measurable 27, disagreeing 0, cluster 0 -> assembled; chi max 3.07
+  g-B6.json g003: disagreeing (any detail) 1; measurable 28, disagreeing 0, cluster 0 -> assembled; chi max 3.20
+  g-B6.json g006: disagreeing (any detail) 10; measurable 23, disagreeing 10, cluster 4 -> BACK; chi max 5.30
+  g-B7.json g004: disagreeing (any detail) 1; measurable 58, disagreeing 0, cluster 0 -> assembled; chi max 3.58
+measurable tiles per group (detail >= 1): median 38, 10th pct 26, largest 73
+trial thresholds: groups sent back (of 182)
+  chi 1.6 detail 0.2 cluster 2: 8
+  chi 1.6 detail 0.2 cluster 3: 7
+  chi 1.6 detail 0.2 cluster 4: 4
+  chi 1.6 detail 0.5 cluster 2: 12
+  chi 1.6 detail 0.5 cluster 3: 7
+  chi 1.6 detail 0.5 cluster 4: 4
+  chi 1.6 detail 1.0 cluster 2: 12
+  chi 1.6 detail 1.0 cluster 3: 7
+  chi 1.6 detail 1.0 cluster 4: 4
+  chi 1.8 detail 0.2 cluster 2: 4
+  chi 1.8 detail 0.2 cluster 3: 3
+  chi 1.8 detail 0.2 cluster 4: 2
+  chi 1.8 detail 0.5 cluster 2: 6
+  chi 1.8 detail 0.5 cluster 3: 3
+  chi 1.8 detail 0.5 cluster 4: 2
+  chi 1.8 detail 1.0 cluster 2: 6
+  chi 1.8 detail 1.0 cluster 3: 3
+  chi 1.8 detail 1.0 cluster 4: 2
+  chi 2.0 detail 0.2 cluster 2: 2
+  chi 2.0 detail 0.2 cluster 3: 2
+  chi 2.0 detail 0.2 cluster 4: 2
+  chi 2.0 detail 0.5 cluster 2: 3
+  chi 2.0 detail 0.5 cluster 3: 2
+  chi 2.0 detail 0.5 cluster 4: 2
+  chi 2.0 detail 1.0 cluster 2: 3
+  chi 2.0 detail 1.0 cluster 3: 2
+  chi 2.0 detail 1.0 cluster 4: 2
+  chi 2.5 detail 0.2 cluster 2: 1
+  chi 2.5 detail 0.2 cluster 3: 1
+  chi 2.5 detail 0.2 cluster 4: 1
+  chi 2.5 detail 0.5 cluster 2: 1
+  chi 2.5 detail 0.5 cluster 3: 1
+  chi 2.5 detail 0.5 cluster 4: 1
+  chi 2.5 detail 1.0 cluster 2: 1
+  chi 2.5 detail 1.0 cluster 3: 1
+  chi 2.5 detail 1.0 cluster 4: 1
+  chi 3.0 detail 0.2 cluster 2: 1
+  chi 3.0 detail 0.2 cluster 3: 1
+  chi 3.0 detail 0.2 cluster 4: 1
+  chi 3.0 detail 0.5 cluster 2: 1
+  chi 3.0 detail 0.5 cluster 3: 1
+  chi 3.0 detail 0.5 cluster 4: 1
+  chi 3.0 detail 1.0 cluster 2: 1
+  chi 3.0 detail 1.0 cluster 3: 1
+  chi 3.0 detail 1.0 cluster 4: 1

@@ -456,8 +456,77 @@ impl HighlightUse {
     }
 }
 
+/// The most graphics-card notes one render keeps ([`PipelineProgress::gpu_notes`]).
+pub(crate) const MAX_GPU_NOTES: usize = 16;
+
+/// X1: the words for an engine's `gpu-lost` or `gpu-room` event, or `None`
+/// for a state that needs none (room came after a wait).
+pub(crate) fn gpu_note<'a>(field: &impl Fn(&str) -> Option<&'a str>) -> Option<String> {
+    let reason = || {
+        field("reason")
+            .map(reason_words)
+            .filter(|w| !w.is_empty())
+            .map(|w| format!(": {w}"))
+            .unwrap_or_default()
+    };
+    match field("event")? {
+        "gpu-lost" => {
+            let second = field("count").and_then(|c| c.parse::<usize>().ok()) >= Some(2);
+            Some(match (field("cause")?, field("action")?) {
+                ("graphics-error", "cpu") => format!(
+                    "Graphics error, finished on the CPU (the same pixels, more slowly){}",
+                    reason()
+                ),
+                ("graphics-error", _) => format!("Graphics error: the render stopped{}", reason()),
+                (_, "retry") => format!(
+                    "The graphics card was lost; this pass renders again on a fresh device in 10 s{}",
+                    reason()
+                ),
+                (_, "cpu") if second => format!(
+                    "The graphics card was lost a second time; finishing on the CPU (the same \
+                     pixels, more slowly){}",
+                    reason()
+                ),
+                (_, "cpu") => format!(
+                    "The graphics card was lost; finishing on the CPU (the same pixels, more \
+                     slowly){}",
+                    reason()
+                ),
+                _ => format!("The graphics card was lost; the render stopped{}", reason()),
+            })
+        }
+        "gpu-room" => {
+            let (free, need) = (field("free_mb")?, field("need_mb")?);
+            match field("state")? {
+                "waiting" => Some(format!(
+                    "Not enough graphics memory ({free} MB free, {need} MB needed): waiting up to \
+                     {} s for another program to free some",
+                    field("wait_s").unwrap_or("30")
+                )),
+                "refused" => Some(format!(
+                    "Not enough graphics memory ({free} MB free, {need} MB needed): this pass \
+                     folds on the CPU (the same pixels, more slowly)"
+                )),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+/// X1 (frontier plan 2026-12-10, section 8.5): a running render with no
+/// progress event for this long is reported as stalled, never shown as a
+/// progress bar that merely stopped.
+pub const STALL_AFTER: std::time::Duration = std::time::Duration::from_secs(60);
+
 #[derive(Debug, Default)]
 pub struct PipelineProgress {
+    /// When the engine's last progress event (`STREHL_UI_PROGRESS`) arrived.
+    pub(crate) last_progress: Option<std::time::Instant>,
+    /// X1: what the engine said about the graphics card during this render
+    /// (a lost device, a graphics error, no room for a fold), in order, as
+    /// the words the desktop shows at once (at most [`MAX_GPU_NOTES`]).
+    pub(crate) gpu_notes: Vec<String>,
     pub(crate) view: Option<ViewProgress>,
     pub(crate) view_observations_missing: bool,
     /// Inside the engine's lateral-CA preview pass (`--refine-ca`): a partial
@@ -656,6 +725,21 @@ impl PipelineProgress {
         self.discarding_line = false;
     }
 
+    /// How long a running render has gone without a progress event, once
+    /// that is [`STALL_AFTER`] or more; `None` while events arrive or after
+    /// the render ended. `started` stands in until the first event.
+    pub fn stalled(
+        &self,
+        now: std::time::Instant,
+        started: Option<std::time::Instant>,
+    ) -> Option<std::time::Duration> {
+        if self.stage > Stage::Rendering {
+            return None;
+        }
+        let since = now.saturating_duration_since(self.last_progress.or(started)?);
+        (since >= STALL_AFTER).then_some(since)
+    }
+
     pub fn mark_complete(&mut self) {
         self.finish();
         self.stage = Stage::Complete;
@@ -692,7 +776,12 @@ impl PipelineProgress {
         if key == "highlights" && !value.contains(" planes fused") {
             return;
         }
-        let value: String = value.chars().take(400).collect();
+        // The four-shot line (frontier P4 step 1) runs past 400 characters
+        // on a stack with several kinds of refusal (416 on the frontier
+        // product stack, 519 with its windows clause), and its residuals
+        // come last.
+        let cap = if key == "four-shot groups" { 800 } else { 400 };
+        let value: String = value.chars().take(cap).collect();
         match self.summary.iter_mut().find(|(l, _)| *l == label) {
             Some(entry) => entry.1 = value,
             None => {
@@ -776,6 +865,7 @@ impl PipelineProgress {
             return;
         }
         if let Some(fields) = line.strip_prefix("STREHL_UI_PROGRESS ") {
+            self.last_progress = Some(std::time::Instant::now());
             self.progress_event(fields);
             return;
         }
@@ -1176,6 +1266,14 @@ impl PipelineProgress {
                 } else {
                     self.live_file = named;
                 }
+            }
+            return;
+        }
+        if matches!(field("event"), Some("gpu-lost" | "gpu-room")) {
+            if let Some(words) = gpu_note(&field)
+                && self.gpu_notes.len() < MAX_GPU_NOTES
+            {
+                self.gpu_notes.push(words);
             }
             return;
         }
@@ -1664,6 +1762,8 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     ("highlights", "Highlights"),
     // I6: the members' stillness, kept for the rig log (X17).
     ("stillness", "Stillness"),
+    // Frontier P4 step 1: what was done with each four-shot group.
+    ("four-shot groups", "Four-shot groups"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),
@@ -2008,6 +2108,38 @@ mod tests {
                 .summary_text()
                 .starts_with("Build: strehl 0.1.0-alpha.6")
         );
+    }
+
+    /// Frontier P4 step 1: the engine's four-shot line reaches the stack
+    /// report's summary, after the stillness line.
+    #[test]
+    fn the_four_shot_line_is_a_summary_line() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "stillness       : base members 0.051 / 0.083 px rms across / down over 30 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)\n\
+             four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (22 from 4 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.310 / 0.120 photosite rms down / across over 48 groups\n\
+             total           : 27.7 s\n",
+        );
+        let order: Vec<&str> = progress.summary.iter().map(|(l, _)| *l).collect();
+        assert_eq!(order, ["Stillness", "Four-shot groups", "Total"]);
+        assert!(
+            progress.summary[1]
+                .1
+                .starts_with("52 groups: 30 assembled from four shots")
+        );
+    }
+
+    /// Review of lane p4a: the four-shot line is kept whole, its residuals
+    /// last (the line of the frontier product stack with the windows
+    /// clause, 519 characters).
+    #[test]
+    fn the_four_shot_line_is_kept_whole() {
+        let line = "four-shot groups: 52 groups: 31 assembled from four shots (31 with residuals compensated to first order), 21 rebuilt from measured positions (17 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally; 1 of 1 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.268 / 0.120 photosite rms down / across over 49 groups";
+        let mut progress = PipelineProgress::default();
+        progress.ingest(&format!("{line}\n"));
+        let value = &progress.summary[0].1;
+        assert!(value.ends_with("over 49 groups"), "{value}");
+        assert_eq!(value.len(), line.len() - "four-shot groups: ".len());
     }
 
     /// Q29: the four-shot banner and the per-plane demotions of a render log

@@ -2393,6 +2393,9 @@ pub(crate) fn inspector(
         );
         job.wrap.max_width = ui.available_width();
         ui.label(job);
+        // Integration (round 3): Tab onto a row below the fold scrolls it
+        // into view (Release now, Retry, Done, the switches).
+        style::keep_focus_in_view(ui, "capture-flight-body");
         });
     });
     style::hairline(

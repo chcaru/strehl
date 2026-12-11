@@ -66,6 +66,9 @@ impl Rig {
             retries: 5,
             retry_every: Duration::from_millis(60),
             desktop_fresh: Duration::from_secs(15),
+            // Lane linux: the timer's checks have their own tests.
+            timer_checks: false,
+            programs: PathBuf::from(HOLD_PROGRAMS_DIR),
         }
     }
     fn holds(&self) -> Arc<Holds> {
@@ -1828,4 +1831,236 @@ fn the_planner_counts_a_standing_holds_cap_from_when_it_was_applied() {
     assert!((74..=75).contains(&after), "{caps}");
     holds.release_standing().unwrap();
     wait_for("released", || rig.read("heating") == "released");
+}
+
+/// Lane linux: with the timer as its watchdog, a host refuses a `command`
+/// hold whose programs or files are where the timer's service cannot see
+/// them, naming the folder to use and never the argument (it may carry a
+/// secret).
+#[test]
+fn a_command_hold_the_timer_cannot_reach_is_refused_with_the_folder_to_use() {
+    let file = |watchdog: &str, release: &[&str]| -> HoldFile {
+        serde_json::from_value(json!({"watchdog": watchdog, "holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [format!("{HOLD_PROGRAMS_DIR}/heating"), "hold"],
+            "release": release}]}))
+        .unwrap()
+    };
+    for (release, folder) in [
+        (&["/home/someone/heating", "release"][..], "/home"),
+        (&["python3", "/root/heating.py"][..], "/root"),
+        (
+            &["/usr/bin/heating", "--state=/tmp/heating-SECRET"][..],
+            "/tmp",
+        ),
+        (
+            &["/usr/local/lib/strehl-capture/holds/../../../../../var/tmp/x"][..],
+            "/var/tmp",
+        ),
+    ] {
+        let e = format!(
+            "{:#}",
+            file("timer", release).check_timer_reach().unwrap_err()
+        );
+        assert!(e.contains(&format!("under {folder},")), "{e}");
+        assert!(e.contains(HOLD_PROGRAMS_DIR), "{e}");
+        assert!(
+            !e.contains("SECRET") && !e.contains("heating.py") && !e.contains("someone"),
+            "{e}"
+        );
+        // Control: the same programs with a helper as the watchdog.
+        assert!(file("helper", release).check_timer_reach().is_ok());
+    }
+    // Control: places the timer's service reaches are accepted.
+    let ours = format!("{HOLD_PROGRAMS_DIR}/heating");
+    for release in [
+        &[ours.as_str(), "release"][..],
+        &["curl", "-d", "x"][..],
+        &["/homework/x"][..],
+        &[
+            "/usr/bin/heating",
+            "--state=/var/lib/strehl-capture/heating",
+        ][..],
+    ] {
+        assert!(
+            file("timer", release).check_timer_reach().is_ok(),
+            "{release:?}"
+        );
+    }
+    // The host reading such a file: its error, and no hold.
+    let rig = Rig::new(vec![
+        json!({"name": "Heating", "route": "command", "on": "host",
+        "hold": [ours, "hold"], "release": ["/home/someone/heating", "release"]}),
+    ]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    let p = Holds::open_for_test(config).public();
+    assert!(
+        p["error"].as_str().unwrap().contains(HOLD_PROGRAMS_DIR),
+        "{p}"
+    );
+    assert!(p["entries"].as_array().unwrap().is_empty());
+    // Control: without the timer's checks the same file loads.
+    let p = Holds::open_for_test(rig.config()).public();
+    assert!(p["error"].is_null(), "{p}");
+    assert_eq!(p["entries"].as_array().unwrap().len(), 1);
+}
+
+/// Lane linux: with the timer as its watchdog, the host's standing notice
+/// says when no pass of the timer has been seen, at start-up and before a
+/// hold is applied, and clears once one has: true both ways.
+#[test]
+fn the_host_says_when_its_timer_watchdog_has_not_run() {
+    // An outlet hold: no program paths, so the same on every system (a
+    // command hold's fixture lives under /tmp or /home on Linux, which the
+    // timer's checks refuse).
+    let pump = json!({"name": "Pump", "route": "outlet",
+        "outlet": {"id": "shellyplugusg4-001122334455"}});
+    let rig = Rig::new(vec![pump.clone()]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    let records = config.records.clone();
+    // Start-up, no pass yet: the notice.
+    let holds = Arc::new(Holds::open_for_test(config.clone()));
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    // One pass of what the timer runs: no notice at the next look.
+    assert_eq!(
+        watchdog_main(&[records.clone().into_os_string(), "--once".into()]),
+        0
+    );
+    assert!(heartbeat_fresh(&records));
+    holds.note_timer();
+    assert!(holds.public()["watchdog_warning"].is_null());
+    // A stale heartbeat, or one from before a restart: the notice again.
+    let beat = |at: u64| {
+        std::fs::write(records.join(HEARTBEAT), json!({"boot_ms": at}).to_string()).unwrap();
+    };
+    beat(sys::boot_ms().saturating_sub(HEARTBEAT_FRESH_MS + 5_000));
+    holds.note_timer();
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    beat(sys::boot_ms() + 3_600_000);
+    holds.note_timer();
+    assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
+    // Before a hold is applied it looks again (this instance has no clock;
+    // the outlet's apply then fails here, with no capture LAN).
+    beat(sys::boot_ms());
+    holds.test("Pump").unwrap();
+    wait_for("the test", || holds.public()["test"]["state"] == "done");
+    assert!(holds.public()["watchdog_warning"].is_null());
+    // A start-up that finds a recent pass: no notice.
+    assert!(Holds::open_for_test(config.clone()).public()["watchdog_warning"].is_null());
+    // Only while a hold of this host needs the watchdog: an `ask` hold has
+    // nothing to release.
+    let ask = Rig::new(vec![
+        json!({"name":"Fridge","route":"ask","line":"Fridge off?"}),
+    ]);
+    let mut config = ask.config();
+    config.timer_checks = true;
+    assert!(Holds::open_for_test(config).public()["watchdog_warning"].is_null());
+    // Control: a helper as the watchdog never gives this notice.
+    let helper = Rig::new(vec![]);
+    std::fs::write(
+        &helper.settings,
+        serde_json::to_vec(&json!({"watchdog": "helper", "holds": [pump]})).unwrap(),
+    )
+    .unwrap();
+    let mut config = helper.config();
+    config.timer_checks = true;
+    assert!(Holds::open_for_test(config).public()["watchdog_warning"].is_null());
+}
+
+/// The root's ruling on the review of lane linux: on a Linux host a
+/// `command` hold runs a program only from the holds folder, by its real
+/// path, and only one the host's own user cannot change. Refused: a program
+/// in the host's state folder; a link from outside into the holds folder; a
+/// `..` out of it; a system program; the folder's own program when the
+/// folder, or the file, is writable by this user. The sentence names the
+/// folder, never the argument. Control: a read-only program in a read-only
+/// folder is accepted; as root, the deploy's form (another owner, 0755) too.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_command_hold_runs_only_a_program_from_the_holds_folder_the_host_cannot_change() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let mode = |p: &Path, m: u32| {
+        std::fs::set_permissions(p, std::fs::Permissions::from_mode(m)).unwrap();
+    };
+    let base = tempfile::tempdir().unwrap();
+    let programs = base.path().join("holds");
+    let state = base.path().join("state");
+    std::fs::create_dir_all(&programs).unwrap();
+    std::fs::create_dir_all(&state).unwrap();
+    let ours = programs.join("heating");
+    let in_state = state.join("heating");
+    for p in [&ours, &in_state] {
+        std::fs::write(p, "#!/bin/sh\n").unwrap();
+        mode(p, 0o555);
+    }
+    let link = state.join("heating-link");
+    symlink(&ours, &link).unwrap();
+    let dotdot = programs.join("../state/heating");
+    let file = |program: &Path| -> HoldFile {
+        serde_json::from_value(json!({"holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [ours, "hold"], "release": [program, "release", "SECRET"]}]}))
+        .unwrap()
+    };
+    let refused = |program: &Path, why: &str| {
+        let e = match file(program).check_programs(&programs) {
+            Ok(()) => panic!("{why}: accepted"),
+            Err(e) => format!("{e:#}"),
+        };
+        // (`hold` too names the folder's own program: refused first when
+        // that is the one at fault.)
+        assert!(e.contains("runs a program from outside"), "{why}: {e}");
+        assert!(e.contains(&programs.display().to_string()), "{why}: {e}");
+        assert!(!e.contains("SECRET"), "{why}: {e}");
+    };
+    // A holds folder this user can write: even its own program is refused.
+    mode(&programs, 0o755);
+    refused(&ours, "a writable holds folder");
+    // Control first: the folder and the program read-only to this user.
+    mode(&programs, 0o555);
+    file(&ours).check_programs(&programs).unwrap();
+    refused(&in_state, "the state folder");
+    refused(&link, "a link from outside into the holds folder");
+    refused(&dotdot, "a `..` out of the holds folder");
+    refused(Path::new("/bin/sh"), "a system program");
+    // The program file writable by this user.
+    mode(&ours, 0o755);
+    refused(&ours, "a writable program");
+    mode(&ours, 0o555);
+    // The host loading such a file: the sentence, and no hold.
+    let rig = Rig::new(vec![
+        json!({"name": "Heating", "route": "command", "on": "host",
+        "hold": [ours, "hold"], "release": [in_state, "release"]}),
+    ]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    config.programs = programs.clone();
+    let p = Holds::open_for_test(config).public();
+    let error = p["error"].as_str().unwrap_or_default().to_owned();
+    assert!(error.contains("runs a program from outside"), "{p}");
+    assert!(p["entries"].as_array().unwrap().is_empty(), "{p}");
+    // As root: the deploy's form (owned by another user, 0755) is accepted
+    // and the same with world write refused.
+    if sys::user_and_groups().0 == 0 {
+        let deployed = base.path().join("deployed");
+        std::fs::create_dir_all(&deployed).unwrap();
+        let program = deployed.join("heating");
+        std::fs::write(&program, "#!/bin/sh\n").unwrap();
+        for p in [&deployed, &program] {
+            std::os::unix::fs::chown(p, Some(65534), Some(65534)).unwrap();
+            mode(p, 0o755);
+        }
+        let deployed_file: HoldFile = serde_json::from_value(json!({"holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [program, "hold"], "release": [program, "release"]}]}))
+        .unwrap();
+        deployed_file.check_programs(&deployed).unwrap();
+        mode(&deployed, 0o757);
+        assert!(deployed_file.check_programs(&deployed).is_err());
+        mode(&deployed, 0o755);
+    }
+    // Leave the folders removable.
+    mode(&programs, 0o755);
 }

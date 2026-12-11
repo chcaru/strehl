@@ -1,0 +1,10 @@
+exit 0
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff
+54d26ab4c2db737f7054c8ae5ac87733602cb2ae45e4bac81beba4d8ef0cc5df result.tiff
+capture listing unchanged: True
+files in the arm cache: ['edges\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl', 'gpu\\selftest2-0eb9df3ff5500b5f-bd6c66bcaeef1a66.ok', 'gpu\\wgpu_pipeline_cache_vulkan_4318_11141-bd6c66bcaeef1a66', 'groups\\stack-1796903300319-8919-1c1e5e47160fefe4.fields.jsonl', 'groups\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl', 'highlight-plans\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl']
+exit 0
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff
+54d26ab4c2db737f7054c8ae5ac87733602cb2ae45e4bac81beba4d8ef0cc5df result.tiff
+capture listing unchanged: True
+files in the arm cache: ['edges\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl', 'groups\\stack-1796903300319-8919-1c1e5e47160fefe4.fields.jsonl', 'groups\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl', 'highlight-plans\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl', 'optical-cutoffs.json', 'stack-1796903300319-8919-39dfd1e69a20e2cd.warpmap.txt']

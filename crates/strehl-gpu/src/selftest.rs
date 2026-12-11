@@ -109,7 +109,7 @@ fn compare(planes: usize, w: usize, h: usize, bands: usize, frames: usize) -> Re
             cpu.add_frame_with_gain(&refs, &luma, &var, Some(&beta), &mut fws);
             gpu.add_frame(&mut gpu_merge, &refs, &var, Some(&beta));
         }
-        gpu.finish_chunk(&mut gpu_merge);
+        gpu.finish_chunk(&mut gpu_merge)?;
         if cpu.frames() != gpu_merge.frames() {
             return Err("frame counts differ".into());
         }
@@ -175,7 +175,7 @@ fn compare_finish(
         gpu.add_frame(&mut counter, &refs, &var, Some(&beta));
     }
     let mut m = BandMerge::new_device_finish(w, h, planes, cfg, true);
-    gpu.finish_chunk_partial(&mut m);
+    gpu.finish_chunk_partial(&mut m)?;
     m.absorb_external_remainder(&counter, &gpu.null_levels(), true);
     let plan = m.finish_plan();
     let device = gpu

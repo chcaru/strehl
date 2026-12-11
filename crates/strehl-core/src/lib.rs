@@ -25,6 +25,10 @@ pub mod demosaic;
 #[path = "portable-math.rs"]
 pub mod portable_math;
 pub mod edgeaware;
+// Frontier plan P4 steps 3-5 (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): a
+// four-shot group assembled from where its shots landed.
+#[path = "exact-assembly.rs"]
+pub mod exact_assembly;
 pub mod election_coherence;
 #[path = "filled-sites.rs"]
 pub mod filled_sites;
@@ -47,6 +51,8 @@ pub mod outlier;
 pub mod photometric;
 #[path = "pixel-shift.rs"]
 pub mod pixel_shift;
+#[path = "pixel-shift-windows.rs"]
+pub mod pixel_shift_windows;
 pub mod plane;
 #[path = "precision-mean.rs"]
 pub mod precision_mean;

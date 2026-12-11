@@ -1,0 +1,50 @@
+all accepted               n 1060  rms 0.0298  worst 0.4707  scale bias +0.032 (error per unit residual)  rms after scale 0.0288  | within 2 spreads  62 %  within 2 median errors  39 %  (bias removed:  72 % /  48 %)
+coarse                     n 192  rms 0.0043  worst 0.0103  scale bias +0.016 (error per unit residual)  rms after scale 0.0019  | within 2 spreads  72 %  within 2 median errors  45 %  (bias removed:  91 % /  71 %)
+colour-fine                n 192  rms 0.0185  worst 0.0909  scale bias +0.033 (error per unit residual)  rms after scale 0.0168  | within 2 spreads  60 %  within 2 median errors  44 %  (bias removed:  65 % /  42 %)
+colour-mid                 n 192  rms 0.0105  worst 0.0292  scale bias +0.037 (error per unit residual)  rms after scale 0.0057  | within 2 spreads  59 %  within 2 median errors  35 %  (bias removed:  77 % /  52 %)
+fine                       n 190  rms 0.0269  worst 0.2460  scale bias +0.059 (error per unit residual)  rms after scale 0.0230  | within 2 spreads  54 %  within 2 median errors  36 %  (bias removed:  67 % /  49 %)
+lowc-fine                  n 102  rms 0.0821  worst 0.4707  scale bias -0.019 (error per unit residual)  rms after scale 0.0820  | within 2 spreads  82 %  within 2 median errors  47 %  (bias removed:  79 % /  44 %)
+mid                        n 192  rms 0.0116  worst 0.0310  scale bias +0.044 (error per unit residual)  rms after scale 0.0054  | within 2 spreads  54 %  within 2 median errors  33 %  (bias removed:  78 % /  58 %)
+L80 n1                     n 250  rms 0.0514  worst 0.4707  scale bias +0.017 (error per unit residual)  rms after scale 0.0512  | within 2 spreads  72 %  within 2 median errors  43 %  (bias removed:  83 % /  54 %)
+L300 n1                    n 284  rms 0.0182  worst 0.1037  scale bias +0.037 (error per unit residual)  rms after scale 0.0159  | within 2 spreads  55 %  within 2 median errors  33 %  (bias removed:  66 % /  39 %)
+L300 n3                    n 238  rms 0.0215  worst 0.2460  scale bias +0.018 (error per unit residual)  rms after scale 0.0210  | within 2 spreads  84 %  within 2 median errors  58 %  (bias removed:  88 % /  66 %)
+L1500 n1                   n 288  rms 0.0165  worst 0.0668  scale bias +0.052 (error per unit residual)  rms after scale 0.0109  | within 2 spreads  42 %  within 2 median errors  27 %  (bias removed:  50 % /  34 %)
+fine L80 n1                n  48  rms 0.0144  worst 0.0299  scale bias +0.040 (error per unit residual)  rms after scale 0.0109  | within 2 spreads  69 %  within 2 median errors  40 %  (bias removed:  81 % /  52 %)
+fine L300 n1               n  48  rms 0.0196  worst 0.0451  scale bias +0.071 (error per unit residual)  rms after scale 0.0102  | within 2 spreads  44 %  within 2 median errors  31 %  (bias removed:  65 % /  40 %)
+fine L300 n3               n  46  rms 0.0420  worst 0.2460  scale bias +0.027 (error per unit residual)  rms after scale 0.0415  | within 2 spreads  78 %  within 2 median errors  52 %  (bias removed:  83 % /  57 %)
+fine L1500 n1              n  48  rms 0.0242  worst 0.0569  scale bias +0.099 (error per unit residual)  rms after scale 0.0063  | within 2 spreads  27 %  within 2 median errors  21 %  (bias removed:  54 % /  38 %)
+colour-fine L80 n1         n  48  rms 0.0130  worst 0.0332  scale bias +0.025 (error per unit residual)  rms after scale 0.0117  | within 2 spreads  79 %  within 2 median errors  50 %  (bias removed:  81 % /  48 %)
+colour-fine L300 n1        n  48  rms 0.0165  worst 0.0676  scale bias +0.039 (error per unit residual)  rms after scale 0.0137  | within 2 spreads  52 %  within 2 median errors  40 %  (bias removed:  54 % /  33 %)
+colour-fine L300 n3        n  48  rms 0.0203  worst 0.0909  scale bias -0.002 (error per unit residual)  rms after scale 0.0203  | within 2 spreads  79 %  within 2 median errors  65 %  (bias removed:  81 % /  65 %)
+colour-fine L1500 n1       n  48  rms 0.0227  worst 0.0668  scale bias +0.069 (error per unit residual)  rms after scale 0.0159  | within 2 spreads  29 %  within 2 median errors  21 %  (bias removed:  33 % /  23 %)
+mid L80 n1                 n  48  rms 0.0107  worst 0.0252  scale bias +0.043 (error per unit residual)  rms after scale 0.0035  | within 2 spreads  69 %  within 2 median errors  40 %  (bias removed:  94 % /  81 %)
+mid L300 n1                n  48  rms 0.0131  worst 0.0263  scale bias +0.054 (error per unit residual)  rms after scale 0.0026  | within 2 spreads  33 %  within 2 median errors  19 %  (bias removed:  88 % /  69 %)
+mid L300 n3                n  48  rms 0.0085  worst 0.0173  scale bias +0.024 (error per unit residual)  rms after scale 0.0064  | within 2 spreads  83 %  within 2 median errors  50 %  (bias removed:  94 % /  77 %)
+mid L1500 n1               n  48  rms 0.0136  worst 0.0310  scale bias +0.054 (error per unit residual)  rms after scale 0.0048  | within 2 spreads  31 %  within 2 median errors  25 %  (bias removed:  46 % /  29 %)
+
+accepted but off by more than 0.05:
+   {'name': 'fine', 'level': 1500.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.4), 'e': 0.0524, 's': 0.0013, 'nw': 9}
+   {'name': 'fine', 'level': 1500.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(-0.5), 'e': -0.054, 's': 0.0008, 'nw': 10}
+   {'name': 'fine', 'level': 1500.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(0.5), 'e': 0.0569, 's': 0.0023, 'nw': 10}
+   {'name': 'fine', 'level': 300.0, 'noise': 3.0, 'r': 0.25, 'acc': True, 'res': np.float64(-0.07499999999999996), 'e': -0.246, 's': 0.0273, 'nw': 10}
+   {'name': 'fine', 'level': 300.0, 'noise': 3.0, 'r': 0.25, 'acc': True, 'res': np.float64(-0.25), 'e': -0.1034, 's': 0.025, 'nw': 10}
+   {'name': 'lowc-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.25, 'acc': True, 'res': np.float64(-0.25), 'e': 0.0651, 's': 0.033, 'nw': 7}
+   {'name': 'lowc-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.25, 'acc': True, 'res': np.float64(0.25), 'e': 0.1037, 's': 0.0448, 'nw': 9}
+   {'name': 'lowc-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.4), 'e': 0.0532, 's': 0.0199, 'nw': 8}
+   {'name': 'lowc-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(0.03), 'e': 0.0563, 's': 0.0396, 'nw': 8}
+   {'name': 'lowc-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(-0.15000000000000002), 'e': 0.0646, 's': 0.036, 'nw': 8}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.0, 'acc': True, 'res': np.float64(0.0), 'e': 0.2551, 's': 0.0367, 'nw': 9}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.0, 'acc': True, 'res': np.float64(0.10000000000000009), 'e': -0.4277, 's': 0.0292, 'nw': 9}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.0, 'acc': True, 'res': np.float64(0.0), 'e': -0.052, 's': 0.0407, 'nw': 9}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(-0.5), 'e': 0.117, 's': 0.0178, 'nw': 7}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(-0.15000000000000002), 'e': -0.2898, 's': 0.0363, 'nw': 7}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(0.5), 'e': 0.0749, 's': 0.0238, 'nw': 7}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(0.10000000000000009), 'e': -0.4707, 's': 0.0199, 'nw': 7}
+   {'name': 'lowc-fine', 'level': 80.0, 'noise': 1.0, 'r': 0.5, 'acc': True, 'res': np.float64(0.4), 'e': -0.2378, 's': 0.025, 'nw': 7}
+   {'name': 'colour-fine', 'level': 1500.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.4), 'e': 0.0668, 's': 0.0017, 'nw': 9}
+   {'name': 'colour-fine', 'level': 1500.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(-0.3999999999999999), 'e': -0.0596, 's': 0.0013, 'nw': 9}
+   {'name': 'colour-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.4), 'e': 0.0511, 's': 0.0071, 'nw': 9}
+   {'name': 'colour-fine', 'level': 300.0, 'noise': 1.0, 'r': 0.4, 'acc': True, 'res': np.float64(-0.3999999999999999), 'e': -0.0676, 's': 0.0087, 'nw': 9}
+   {'name': 'colour-fine', 'level': 300.0, 'noise': 3.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.4), 'e': 0.0909, 's': 0.0291, 'nw': 8}
+   {'name': 'colour-fine', 'level': 300.0, 'noise': 3.0, 'r': 0.4, 'acc': True, 'res': np.float64(0.32000000000000006), 'e': -0.0672, 's': 0.0119, 'nw': 8}
+not accepted: 92 values; of them off by more than 0.05: 17

@@ -92,6 +92,8 @@ mod fusion_calibrated;
 pub(crate) mod gatefloor;
 #[path = "merge_cmd/glint-layer.rs"]
 mod glint_layer;
+#[path = "merge_cmd/gpu-lost.rs"]
+pub(crate) mod gpu_lost;
 pub(crate) mod halo;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
@@ -5143,6 +5145,8 @@ enum GpuStarted {
         probe: Option<(strehl_gpu::PendingProbe, Vec<[usize; 5]>)>,
         /// Its gather assembled a four-shot group (`STREHL_DEMOTED_NOISE`).
         assembled: bool,
+        /// That group's colours' noise (P4's exact assembly).
+        noise_scales: Option<[f32; 3]>,
     },
 }
 
@@ -5222,6 +5226,140 @@ struct BandWorker {
 /// frame's level-0 luma, copied on the device before the fold decomposes it,
 /// is read back a frame or two later (never stalling the device) and handed
 /// to `depth_guide::record` on the execution pool, a few frames at a time.
+/// Wait until `done` holds for the count of records running (`busy`).
+///
+/// X1 review, the one-plane hang: the records are queued with `rayon::spawn`
+/// from the fold's own thread, which puts them on the fold's pool. A pool of
+/// one thread (a stack of one focal plane: the execution threads are bounded
+/// by the frames) has no other thread to run them, and a plain wait on the
+/// signal never ended. On a pool thread the wait runs this thread's own
+/// queued work first (`rayon::yield_local`), so a record queued here is run
+/// here; only with nothing of its own left does it sleep on the signal, and
+/// then the records it waits for are running on other threads, which
+/// signal. Off a pool it is the plain wait. The records are the same either
+/// way (each reads its own frame and records by index).
+#[cfg(any(feature = "gpu", test))]
+fn wait_for_records(
+    busy: &(std::sync::Mutex<usize>, std::sync::Condvar),
+    done: impl Fn(usize) -> bool,
+) {
+    let (count, signal) = busy;
+    loop {
+        let n = count.lock().unwrap_or_else(|e| e.into_inner());
+        if done(*n) {
+            return;
+        }
+        if rayon::current_thread_index().is_none() {
+            drop(signal.wait(n).unwrap_or_else(|e| e.into_inner()));
+            continue;
+        }
+        drop(n);
+        if matches!(rayon::yield_local(), Some(rayon::Yield::Executed)) {
+            continue;
+        }
+        let n = count.lock().unwrap_or_else(|e| e.into_inner());
+        if !done(*n) {
+            // Bounded: a record queued here after the check runs at the
+            // next turn of the loop.
+            drop(
+                signal
+                    .wait_timeout(n, std::time::Duration::from_millis(20))
+                    .unwrap_or_else(|e| e.into_inner()),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod record_wait_tests {
+    /// X1 review, the one-plane hang: a fold pool of one thread (a stack of
+    /// one focal plane) queues a record on its own pool (`rayon::spawn` from
+    /// a pool thread) and then waits for it. The wait must let the record
+    /// run.
+    #[test]
+    fn a_one_thread_pool_waiting_for_its_own_record_finishes() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(1)
+                .build()
+                .expect("a pool");
+            pool.install(|| {
+                let busy =
+                    std::sync::Arc::new((std::sync::Mutex::new(1usize), std::sync::Condvar::new()));
+                let record = std::sync::Arc::clone(&busy);
+                rayon::spawn(move || {
+                    *record.0.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                    record.1.notify_all();
+                });
+                super::wait_for_records(&busy, |n| n == 0);
+            });
+            let _ = tx.send(());
+        });
+        assert!(
+            rx.recv_timeout(std::time::Duration::from_secs(10)).is_ok(),
+            "the record never ran: the pool's only thread waits for it"
+        );
+    }
+
+    /// X1 second review: the wait as `LumaTap` uses it (a bound on records
+    /// in flight while queuing, then a wait for none) at pool widths one,
+    /// two and many. Every record runs exactly once and the bound holds,
+    /// also when the records use the pool themselves (`par_iter`, as
+    /// `LumaReadback::read` does).
+    #[test]
+    fn records_run_once_within_the_bound_at_every_pool_width() {
+        use rayon::prelude::*;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Condvar, Mutex};
+        const RECORDS: usize = 40;
+        const BOUND: usize = 6;
+        for width in [1usize, 2, 8] {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let pool = rayon::ThreadPoolBuilder::new()
+                    .num_threads(width)
+                    .build()
+                    .expect("a pool");
+                let runs: Arc<Vec<AtomicUsize>> =
+                    Arc::new((0..RECORDS).map(|_| AtomicUsize::new(0)).collect());
+                let most = pool.install(|| {
+                    let busy = Arc::new((Mutex::new(0usize), Condvar::new()));
+                    let mut most = 0;
+                    for i in 0..RECORDS {
+                        super::wait_for_records(&busy, |n| n < BOUND);
+                        let mut n = busy.0.lock().unwrap_or_else(|e| e.into_inner());
+                        *n += 1;
+                        most = most.max(*n);
+                        drop(n);
+                        let (busy, runs) = (Arc::clone(&busy), Arc::clone(&runs));
+                        rayon::spawn(move || {
+                            let s: u64 =
+                                (0..1u64 << 14).into_par_iter().map(|x| x ^ i as u64).sum();
+                            std::hint::black_box(s);
+                            runs[i].fetch_add(1, Ordering::Relaxed);
+                            *busy.0.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                            busy.1.notify_all();
+                        });
+                    }
+                    super::wait_for_records(&busy, |n| n == 0);
+                    most
+                });
+                let counts: Vec<usize> = runs.iter().map(|r| r.load(Ordering::Relaxed)).collect();
+                let _ = tx.send((counts, most));
+            });
+            let (counts, most) = rx
+                .recv_timeout(std::time::Duration::from_secs(20))
+                .unwrap_or_else(|_| panic!("a pool of {width}: the wait never ended"));
+            assert!(
+                counts.iter().all(|&c| c == 1),
+                "a pool of {width}: {counts:?}"
+            );
+            assert!(most <= BOUND, "a pool of {width}: {most} records at once");
+        }
+    }
+}
+
 #[cfg(feature = "gpu")]
 #[derive(Default)]
 struct LumaTap {
@@ -5265,14 +5403,8 @@ impl LumaTap {
         while self.pending.len() > keep {
             let (index, pending, tiles) = self.pending.pop_front().expect("pending luma");
             let readback = gpu.luma_handoff(pending);
-            {
-                let (count, signal) = &*self.busy;
-                let mut n = count.lock().unwrap_or_else(|e| e.into_inner());
-                while *n >= Self::RECORDING {
-                    n = signal.wait(n).unwrap_or_else(|e| e.into_inner());
-                }
-                *n += 1;
-            }
+            wait_for_records(&self.busy, |n| n < Self::RECORDING);
+            *self.busy.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
             let busy = std::sync::Arc::clone(&self.busy);
             let failed = std::sync::Arc::clone(&self.failed);
             let checked = std::sync::Arc::clone(&self.checked);
@@ -5338,13 +5470,7 @@ impl LumaTap {
     /// Record every frame still pending and wait for all records.
     fn finish(&mut self, gpu: &mut strehl_gpu::GpuFold) -> Result<()> {
         self.collect(gpu, 0)?;
-        {
-            let (count, signal) = &*self.busy;
-            let mut n = count.lock().unwrap_or_else(|e| e.into_inner());
-            while *n > 0 {
-                n = signal.wait(n).unwrap_or_else(|e| e.into_inner());
-            }
-        }
+        wait_for_records(&self.busy, |n| n == 0);
         if let Some(e) = self.failed.lock().unwrap_or_else(|e| e.into_inner()).take() {
             anyhow::bail!(e);
         }
@@ -5392,12 +5518,12 @@ fn finish_device_chunk(
     counter: &BandMerge,
     merged: &mut Option<BandMerge>,
     g: PlaneGeometry,
-) {
+) -> Result<()> {
     let device_null = gpu.null_levels();
     let first = merged.is_none();
     let total = match merged.as_mut() {
         Some(total) => {
-            gpu.absorb_chunk(total);
+            gpu.absorb_chunk(total).map_err(anyhow::Error::msg)?;
             total
         }
         None => {
@@ -5407,11 +5533,12 @@ fn finish_device_chunk(
                 colour_carry::band_planes(),
                 counter.config(),
             );
-            gpu.finish_chunk(&mut total);
+            gpu.finish_chunk(&mut total).map_err(anyhow::Error::msg)?;
             merged.insert(total)
         }
     };
     total.absorb_external_remainder(counter, &device_null, first);
+    Ok(())
 }
 
 /// `STREHL_DEVICE_FINISH=off`: read every total of a GPU fold back and
@@ -5520,7 +5647,7 @@ fn host_merge(
     acc: usize,
     partial: &BandMerge,
     g: PlaneGeometry,
-) -> BandMerge {
+) -> Result<BandMerge> {
     #[cfg(feature = "gpu")]
     {
         let mut full = BandMerge::new(
@@ -5530,9 +5657,9 @@ fn host_merge(
             partial.config(),
         );
         device.select_accumulator(acc);
-        device.finish_chunk(&mut full);
+        device.finish_chunk(&mut full).map_err(anyhow::Error::msg)?;
         full.absorb_external_remainder(partial, &device.null_levels(), true);
-        full
+        Ok(full)
     }
     #[cfg(not(feature = "gpu"))]
     {
@@ -5576,7 +5703,7 @@ fn finish_device_chunk_partial(
     merged: &mut Option<BandMerge>,
     g: PlaneGeometry,
     green_view: bool,
-) {
+) -> Result<()> {
     assert!(merged.is_none(), "a chunk is read into a new merge");
     let mut total = BandMerge::new_device_finish(
         g.width,
@@ -5585,9 +5712,11 @@ fn finish_device_chunk_partial(
         counter.config(),
         green_view,
     );
-    gpu.finish_chunk_partial(&mut total);
+    gpu.finish_chunk_partial(&mut total)
+        .map_err(anyhow::Error::msg)?;
     total.absorb_external_remainder(counter, &gpu.null_levels(), true);
     *merged = Some(total);
+    Ok(())
 }
 
 /// Why the GPU cannot also prepare frames for this render, or `None`.
@@ -6832,6 +6961,7 @@ impl BandWorker {
         let request = gpu_fold_requested()?;
         let may_attach = cfg!(feature = "gpu")
             && request != GpuFoldRequest::Off
+            && gpu_lost::forced_cpu().is_none()
             && !temporal_active
             && depth_guide::active().is_none()
             && BandMerge::new_released_refusal(cfg).is_none();
@@ -6859,6 +6989,11 @@ impl BandWorker {
         if request == GpuFoldRequest::Off {
             return Ok("off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)".into());
         }
+        // X1: after a lost device (twice, or once under STREHL_GPU_LOST=cpu)
+        // the rest of the render folds on the CPU, whatever was asked.
+        if let Some(why) = gpu_lost::forced_cpu() {
+            return Ok(format!("off ({why}); CPU fold, identical pixels"));
+        }
         let outcome = if temporal_active {
             Err("the temporal-energy fold has no GPU implementation".to_string())
         } else if depth_guide::active().is_some() {
@@ -6873,6 +7008,16 @@ impl BandWorker {
         } else {
             self.try_gpu(prep)
         };
+        // X1 review: a device lost before this fold could start (between two
+        // passes, or while it was being built) fails the pass, so
+        // `STREHL_GPU_LOST` decides as for a loss inside one, instead of
+        // `auto` folding quietly on the CPU.
+        #[cfg(feature = "gpu")]
+        if let Err(why) = &outcome
+            && let Some(lost) = strehl_gpu::device_lost()
+        {
+            anyhow::bail!("the GPU fold could not start ({lost}): {why}");
+        }
         match (outcome, request) {
             (Ok(line), _) => Ok(line),
             (Err(why), GpuFoldRequest::Auto) => Ok(format!("off (auto: {why}); CPU fold")),
@@ -6888,6 +7033,12 @@ impl BandWorker {
     ) -> std::result::Result<String, String> {
         let full = self.domain.full;
         let r = self.domain.rect;
+        // X1 step 4: room on the device for this fold, before it allocates.
+        let estimate = strehl_gpu::GpuFold::estimate_bytes(
+            &self.merge,
+            prep_refusal.is_none().then_some((full.width, full.height)),
+        )?;
+        gpu_lost::room_refusal(estimate)?;
         let gpu = match prep_refusal {
             None => strehl_gpu::GpuFold::with_preparation(
                 &self.merge,
@@ -7118,6 +7269,7 @@ impl BandWorker {
         }
         let group = measured.as_ref().map(raw_group);
         let assembled = measured.is_some();
+        let noise_scales = measured.as_ref().and_then(|m| m.noise_scales);
         let tag = fusion
             .as_ref()
             .map(|_| crate::highlight_fusion::next_tag(strehl_gpu::FUSION_TAGS));
@@ -7229,6 +7381,7 @@ impl BandWorker {
             staged,
             probe,
             assembled,
+            noise_scales,
         })
     }
 
@@ -7250,6 +7403,7 @@ impl BandWorker {
             staged,
             probe,
             assembled,
+            noise_scales,
         } = started
         else {
             return Ok(false);
@@ -7279,7 +7433,7 @@ impl BandWorker {
         }
         // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model):
         // this plane's own noise in the one injected model, as the CPU fold.
-        let frame_noise = crate::demoted_noise::frame_model(noise, index, assembled);
+        let frame_noise = crate::demoted_noise::frame_model(noise, index, assembled, noise_scales);
         let noise = frame_noise.as_ref().unwrap_or(noise);
         let (g1, g2) = (noise.plane(CfaPlane::G1), noise.plane(CfaPlane::G2));
         let green = strehl_gpu::GreenNoise {
@@ -7427,7 +7581,11 @@ impl BandWorker {
     /// read into a new merge, later ones are absorbed as they are read
     /// (`absorb_chunk`, the same arithmetic as `absorb`), so the chunk never
     /// needs host totals of its own.
-    fn finish_chunk(&mut self, merged: &mut Option<BandMerge>, merged_alt: &mut Option<BandMerge>) {
+    fn finish_chunk(
+        &mut self,
+        merged: &mut Option<BandMerge>,
+        merged_alt: &mut Option<BandMerge>,
+    ) -> Result<()> {
         let g = self.domain.analysis();
         // Plan X4: the fused frames' counts, before anything reports them.
         #[cfg(feature = "gpu")]
@@ -7447,12 +7605,11 @@ impl BandWorker {
             // accumulator; `alt` only counts its frames.
             gpu.select_accumulator(1);
             match self.device_finish {
-                Some(view) => finish_device_chunk_partial(gpu, alt, merged_alt, g, view),
-                None => finish_device_chunk(gpu, alt, merged_alt, g),
+                Some(view) => finish_device_chunk_partial(gpu, alt, merged_alt, g, view)?,
+                None => finish_device_chunk(gpu, alt, merged_alt, g)?,
             }
             gpu.select_accumulator(0);
-            self.finish_chunk_main(merged);
-            return;
+            return self.finish_chunk_main(merged);
         }
         if let Some(alt) = self.alt.as_mut() {
             match merged_alt.as_mut() {
@@ -7468,10 +7625,10 @@ impl BandWorker {
                 }
             }
         }
-        self.finish_chunk_main(merged);
+        self.finish_chunk_main(merged)
     }
 
-    fn finish_chunk_main(&mut self, merged: &mut Option<BandMerge>) {
+    fn finish_chunk_main(&mut self, merged: &mut Option<BandMerge>) -> Result<()> {
         let g = self.domain.analysis();
         #[cfg(feature = "gpu")]
         if let Some(gpu) = self.gpu.as_mut() {
@@ -7479,12 +7636,12 @@ impl BandWorker {
             if self.device_finish.is_some() && self.alt.is_none() && self.finish_check {
                 // The chunk read whole before the device combines it.
                 gpu.select_accumulator(self.chunk_acc);
-                finish_device_chunk(gpu, &self.merge, &mut self.check_merged, g);
+                finish_device_chunk(gpu, &self.merge, &mut self.check_merged, g)?;
                 gpu.select_accumulator(0);
             }
             match self.device_finish {
                 Some(view) if merged.is_none() => {
-                    finish_device_chunk_partial(gpu, &self.merge, merged, g, view);
+                    finish_device_chunk_partial(gpu, &self.merge, merged, g, view)?;
                     // Later chunks fold into the second accumulator.
                     self.chunk_acc = 1;
                 }
@@ -7494,18 +7651,18 @@ impl BandWorker {
                     // into the first accumulator with the same operations.
                     gpu.select_accumulator(1);
                     let mut chunk = None;
-                    finish_device_chunk_partial(gpu, &self.merge, &mut chunk, g, view);
+                    finish_device_chunk_partial(gpu, &self.merge, &mut chunk, g, view)?;
                     let chunk = chunk.expect("read above");
                     merged
                         .as_mut()
                         .expect("matched above")
                         .absorb_device_finish(&chunk);
                     gpu.absorb_second_accumulator()
-                        .expect("the device absorbs a chunk");
+                        .map_err(anyhow::Error::msg)?;
                 }
-                None => finish_device_chunk(gpu, &self.merge, merged, g),
+                None => finish_device_chunk(gpu, &self.merge, merged, g)?,
             }
-            return;
+            return Ok(());
         }
         match merged.as_mut() {
             Some(total) => total.absorb(&self.merge),
@@ -7519,6 +7676,7 @@ impl BandWorker {
                 *merged = Some(std::mem::replace(&mut self.merge, fresh));
             }
         }
+        Ok(())
     }
 
     /// `STREHL_OPTICAL_RESTORE`: put this frame's half-stack in `merge`
@@ -7980,7 +8138,8 @@ fn prepare_frame_into(
     let variance_phase = native_pyramid_profile::start(native_pyramid_profile::VARIANCE);
     // `STREHL_DEMOTED_NOISE` (default off: `None`, the stack's model): this
     // plane's own noise in the one injected model.
-    let frame_noise = crate::demoted_noise::frame_model(noise, index, warp.assembled);
+    let frame_noise =
+        crate::demoted_noise::frame_model(noise, index, warp.assembled, warp.noise_scales);
     let noise = frame_noise.as_ref().unwrap_or(noise);
     luma_variance(luma, noise, var);
     // Plan X4: replaced greens carry the companion's noise times the ratio.
@@ -8615,6 +8774,7 @@ fn load_frame_impl_observed(
             .with_context(|| format!("frame {index}"))?;
         scratch.measured = source.take_measured(index);
         scratch.assembled = scratch.measured.is_some();
+        scratch.noise_scales = scratch.measured.as_ref().and_then(|m| m.noise_scales);
         scratch.fusion = None;
         // After a row-range decode, the rows that hold samples: the gather
         // refuses to read any other.
@@ -9732,14 +9892,17 @@ fn run_pyramid_final(opts: &MergeOptions) -> Result<()> {
 /// render would have had from the start (its fold has no half-stacks and its
 /// own canonical chunks). One extra fold on a stack with no usable depth.
 fn run_pyramid_once(opts: &MergeOptions) -> Result<()> {
-    match run_pyramid_attempt(opts) {
+    // X1: a pass interrupted by a lost graphics device runs again as
+    // `STREHL_GPU_LOST` says (`gpu_lost::surviving`).
+    let attempt = || gpu_lost::surviving(|| run_pyramid_attempt(opts));
+    match attempt() {
         Err(e) if e.downcast_ref::<depth_guide::Unmeasured>().is_some() => {
             eprintln!(
                 "optical restore : the depth measured during the fold is unusable; rendering \
                  again without the restoration"
             );
             let _without = optical_restore::Without::new(format!("{e:#}"));
-            run_pyramid_attempt(opts)
+            attempt()
         }
         other => other,
     }
@@ -9939,6 +10102,21 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     }
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {
         eprintln!("{line}");
+    }
+    // Frontier P4 step 1: what was done with each four-shot group, said and
+    // kept beside the render's output (not for the lateral-colour preview).
+    if let Some(g) = stack_groups.as_ref() {
+        if let Some(line) = g.groups_line() {
+            eprintln!("{line}");
+        }
+        if !ca_refine::preview_active()
+            && let Some(out) = opts.out.as_ref().or(opts.linear_master.as_ref())
+        {
+            match g.write_records(&opts.dir, out) {
+                Ok(path) => eprintln!("four-shot record: {}", path.display()),
+                Err(e) => eprintln!("four-shot record: not written ({e:#})"),
+            }
+        }
     }
     if let Some(line) = crate::highlight_fusion::summary() {
         eprintln!("{line}");
@@ -11264,7 +11442,7 @@ fn run_pyramid_prepared_with_sensor(
                     }
                     fold_trace::time(fold_trace::Step::Finish, || {
                         worker.finish_chunk(&mut merged, &mut merged_alt)
-                    });
+                    })?;
                 }
                 if let Some(acc) = merged.as_ref() {
                     progress.accumulator(
@@ -11411,8 +11589,8 @@ fn run_pyramid_prepared_with_sensor(
     {
         // A half-stack folded nothing: finish on the CPU as before.
         let odd = merged_alt.take().expect("checked above");
-        let host_odd = host_merge(dev, 1, &odd, g);
-        merge = host_merge(dev, 0, &merge, g);
+        let host_odd = host_merge(dev, 1, &odd, g)?;
+        merge = host_merge(dev, 0, &merge, g)?;
         merged_alt = Some(host_odd);
         drop_later(device.take());
     }
@@ -11449,8 +11627,8 @@ fn run_pyramid_prepared_with_sensor(
                 let even_planes = device_finish(dev, 0, &even_plan)?;
                 let odd_planes = device_finish(dev, 1, &odd_plan)?;
                 if finish_checked {
-                    let mut host_even = host_merge(dev, 0, &merge, g);
-                    let host_odd = host_merge(dev, 1, &odd, g);
+                    let mut host_even = host_merge(dev, 0, &merge, g)?;
+                    let host_odd = host_merge(dev, 1, &odd, g)?;
                     same_planes(
                         &host_even.finish(&mut ws),
                         &even_planes,

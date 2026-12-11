@@ -1,0 +1,62 @@
+== D-off
+                  R: cutoff 0.392 cycles/px (fitted 0.400, cube-root 0.394, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 1.11/1.11/1.11; system -> restored (target) MTF at 0.2/0.3/0.4 0.39->0.65 (0.68) 0.13->0.33 (0.42) 0.00->0.00 (0.21); kernel radius 32 de
+                  G: cutoff 0.440 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 1.06/1.06/1.06; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.68 (0.68) 0.19->0.41 (0.42) 0.03->0.10 (0.21); kernel radius 28 de
+                  B: cutoff 0.506 cycles/px (fitted 0.516, cube-root 0.526, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 1.03/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.66 (0.68) 0.26->0.39 (0.42) 0.09->0.15 (0.21); kernel radius 14 de
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.02 -- even the widest target exceeds the budget,
+                  R: mean weight 0.046; under 0.1 on 94.1 %, over 0.9 on 2.4 % of the samples
+                  G: mean weight 0.055; under 0.1 on 93.4 %, over 0.9 on 4.3 % of the samples
+                  B: mean weight 0.047; under 0.1 on 94.2 %, over 0.9 on 3.0 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x3.76 designed, x3.74 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.40/x1.89/x2.87/x1.00
+                  G: noise power in 0.30-0.50 cycles/px x6.02 designed, x6.12 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.37/x1.76/x2.80/x2.95
+                  B: noise power in 0.30-0.50 cycles/px x1.95 designed, x1.90 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.25/x1.38/x1.58/x1.55
+                  cutoffs R/G/B 0.392/0.440/0.506: one aperture fitted to all three reference channels (relative residual 0.0018; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\p4b-
+== D-exact
+                  R: cutoff 0.414 cycles/px (fitted 0.424, cube-root 0.417, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.67 (0.68) 0.16->0.40 (0.42) 0.01->0.00 (0.21); kernel radius 32 de
+                  G: cutoff 0.464 cycles/px (fitted 0.440, cube-root 0.435, fit rms 0.0014); blend transfer at 0.2/0.3/0.4 1.06/1.06/1.06; system -> restored (target) MTF at 0.2/0.3/0.4 0.46->0.68 (0.68) 0.22->0.41 (0.42) 0.05->0.20 (0.21); kernel radius 24 de
+                  B: cutoff 0.534 cycles/px (fitted 0.576, cube-root 0.667, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.07; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.67 (0.68) 0.30->0.40 (0.42) 0.12->0.18 (0.21); kernel radius 14 de
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.30 -- even the widest target exceeds the budget,
+                  R: mean weight 0.032; under 0.1 on 94.9 %, over 0.9 on 0.4 % of the samples
+                  G: mean weight 0.052; under 0.1 on 93.9 %, over 0.9 on 4.0 % of the samples
+                  B: mean weight 0.044; under 0.1 on 94.5 %, over 0.9 on 2.5 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x5.33 designed, x5.32 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.29/x1.78/x2.98/x0.15
+                  G: noise power in 0.30-0.50 cycles/px x6.30 designed, x6.40 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.31/x1.61/x2.32/x4.18
+                  B: noise power in 0.30-0.50 cycles/px x1.85 designed, x1.89 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.20/x1.31/x1.42/x1.49
+                  cutoffs R/G/B 0.414/0.464/0.534: one aperture fitted to all three reference channels (relative residual 0.0042; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\p4b-
+== B5-off
+                  R: cutoff 0.510 cycles/px (fitted 0.612, cube-root -, fit rms 0.0020); blend transfer at 0.2/0.3/0.4 1.04/1.03/1.03; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.66 (0.71) 0.26->0.33 (0.46) 0.09->0.09 (0.25); kernel radius 26 delive
+                  G: cutoff 0.572 cycles/px (fitted 0.472, cube-root 0.504, fit rms 0.0036); blend transfer at 0.2/0.3/0.4 1.08/1.08/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.57->0.70 (0.71) 0.34->0.45 (0.46) 0.15->0.22 (0.25); kernel radius 16 de
+                  B: cutoff 0.658 cycles/px (fitted 0.544, cube-root -, fit rms 0.0027); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.07; system -> restored (target) MTF at 0.2/0.3/0.4 0.62->0.68 (0.71) 0.40->0.40 (0.46) 0.22->0.22 (0.25); kernel radius 11 delive
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.66 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.66
+                  R: mean weight 0.016; under 0.1 on 97.8 %, over 0.9 on 0.7 % of the samples
+                  G: mean weight 0.021; under 0.1 on 97.2 %, over 0.9 on 1.5 % of the samples
+                  B: mean weight 0.017; under 0.1 on 97.8 %, over 0.9 on 0.7 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x1.05 designed, x1.07 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.27/x1.36/x1.18/x1.00
+                  G: noise power in 0.30-0.50 cycles/px x1.66 designed, x1.69 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.17/x1.27/x1.38/x1.35
+                  B: noise power in 0.30-0.50 cycles/px x1.00 designed, x1.02 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.11/x1.08/x1.01/x1.01
+                  cutoffs R/G/B 0.510/0.572/0.658: one aperture fitted to all three reference channels (relative residual 0.0239; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\p4b-
+== B5-exact
+optical restore : NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+== B6-off
+                  R: cutoff 0.428 cycles/px (fitted 0.452, cube-root 0.442, fit rms 0.0014); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.41->0.65 (0.68) 0.16->0.38 (0.42) 0.02->0.01 (0.21); kernel radius 29 de
+                  G: cutoff 0.480 cycles/px (fitted 0.436, cube-root 0.426, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 1.10/1.10/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.68 (0.68) 0.24->0.41 (0.42) 0.06->0.19 (0.21); kernel radius 25 de
+                  B: cutoff 0.552 cycles/px (fitted 0.456, cube-root 0.452, fit rms 0.0014); blend transfer at 0.2/0.3/0.4 1.08/1.08/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.65 (0.68) 0.32->0.39 (0.42) 0.13->0.17 (0.21); kernel radius 16 de
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.10 -- even the widest target exceeds the budget,
+                  R: mean weight 0.017; under 0.1 on 97.6 %, over 0.9 on 0.6 % of the samples
+                  G: mean weight 0.018; under 0.1 on 97.6 %, over 0.9 on 1.0 % of the samples
+                  B: mean weight 0.013; under 0.1 on 98.2 %, over 0.9 on 0.3 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x3.64 designed, x3.63 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.42/x1.81/x2.67/x0.65
+                  G: noise power in 0.30-0.50 cycles/px x4.10 designed, x4.08 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.23/x1.46/x2.00/x3.06
+                  B: noise power in 0.30-0.50 cycles/px x1.30 designed, x1.31 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.15/x1.20/x1.26/x1.13
+                  cutoffs R/G/B 0.428/0.480/0.552: one aperture fitted to all three reference channels (relative residual 0.0177; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\p4b-
+== B6-exact
+                  R: cutoff 0.428 cycles/px (fitted 0.416, cube-root 0.407, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 1.05/1.05/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.42->0.68 (0.68) 0.17->0.41 (0.42) 0.02->0.02 (0.21); kernel radius 31 de
+                  G: cutoff 0.480 cycles/px (fitted 0.452, cube-root 0.439, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 1.10/1.10/0.98; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.68 (0.68) 0.25->0.42 (0.42) 0.06->0.20 (0.21); kernel radius 21 de
+                  B: cutoff 0.552 cycles/px (fitted 0.568, cube-root 0.782, fit rms 0.0013); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.08; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.67 (0.68) 0.32->0.41 (0.42) 0.14->0.19 (0.21); kernel radius 13 de
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.55 -- even the widest target exceeds the budget,
+                  R: mean weight 0.008; under 0.1 on 98.4 %, over 0.9 on 0.1 % of the samples
+                  G: mean weight 0.016; under 0.1 on 97.9 %, over 0.9 on 0.8 % of the samples
+                  B: mean weight 0.013; under 0.1 on 98.2 %, over 0.9 on 0.2 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x5.34 designed, x5.37 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.38/x1.84/x2.87/x0.79
+                  G: noise power in 0.30-0.50 cycles/px x5.55 designed, x5.54 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.23/x1.47/x1.99/x3.86
+                  B: noise power in 0.30-0.50 cycles/px x1.70 designed, x1.74 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.17/x1.26/x1.33/x1.40
+                  cutoffs R/G/B 0.428/0.480/0.552: one aperture fitted to all three reference channels (relative residual 0.0043; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\p4b-

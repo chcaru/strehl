@@ -281,6 +281,37 @@ pub(crate) struct CaptureWorkspace {
     /// C1 rework 5: what the exposure rule adds to a calibration (with its
     /// switch on), kept until the stand's record changes.
     calibration_cost: Option<String>,
+    /// C1 second rework, point 6: the plan's shutter, owed to the camera by
+    /// a probe that ended while the host could not be told (it stopped
+    /// answering, or the probe was cancelled mid-run); sent once the host is
+    /// idle, dropped by a Start.
+    pub(crate) probe_put_back: Option<u64>,
+    /// C1 second rework, point 7: the light was off when the probe began
+    /// and the host manages power (it switches the light on for the
+    /// probe's runs); once the probe is over the light is owed off again.
+    probe_found_light_off: bool,
+    pub(crate) probe_light_owed: bool,
+    /// The folder of a probe run cancelled while it was taken: removed once
+    /// the host is idle, not under it while it still sends its RAWs (the
+    /// receiver refuses a run whose folder is gone, and a failed upload
+    /// stops the host's transfer queue).
+    probe_remove_owed: Vec<PathBuf>,
+    /// The probe run a Cancel left on the host: its request may not have
+    /// reached the host, or the host may not have started it, so no Stop
+    /// could be sent. It stays the desktop's own: stopped when the host
+    /// starts it, its folder removed once the host is idle, and Start waits
+    /// for it (said plainly) until then or its limit.
+    probe_cancelled: Option<CancelledProbe>,
+}
+
+/// A cancelled probe run still to settle on the host.
+#[derive(Debug)]
+struct CancelledProbe {
+    run: own_run::OwnRun,
+    /// A Stop was sent for it.
+    stopped: bool,
+    /// Past this the run is let go (a host that never answers).
+    deadline: Instant,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -306,12 +337,17 @@ impl CaptureWorkspace {
                     measure::LensMemory::load(&path.with_file_name("capture-lens-memory.json"))
                         .stand;
                 exposure_rule::calibration_cost(
-                    stand.longest_s(),
+                    stand.longest_s(None),
                     plan_settings.plan.stillness_probe,
                 )
             })
             .flatten();
         Self {
+            probe_put_back: None,
+            probe_found_light_off: false,
+            probe_light_owed: false,
+            probe_remove_owed: Vec::new(),
+            probe_cancelled: None,
             lamp: lamp::LampCheck {
                 setting: lamp_setting,
                 ..Default::default()
@@ -678,6 +714,19 @@ impl CaptureWorkspace {
         if self.plan_settings.by_capture_time() {
             v.calibration_cost = self.calibration_cost.clone();
         }
+        // C1 second rework, point 6: the probe's stage, beside its Cancel.
+        v.probe_line = match &self.still_probe {
+            measure::StillProbe::Capturing { long_dir: None, .. } => {
+                Some("Stillness probe: the long group…".into())
+            }
+            measure::StillProbe::Capturing { .. } => {
+                Some("Stillness probe: the short group…".into())
+            }
+            measure::StillProbe::Measuring { .. } => {
+                Some("Stillness probe: reading its frames…".into())
+            }
+            _ => None,
+        };
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
@@ -1030,9 +1079,12 @@ impl CaptureWorkspace {
         }
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
+        // Not while guide frames run: they send the stack's Start from their
+        // own poll once their sweep is done (review of the integration).
         if self.lamp.wanted
             && !self.lamp.running()
             && !self.still_probe.running()
+            && !self.guide_frames.running()
             && !self.calibrating()
             && !self.proof.running()
             && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
@@ -1935,7 +1987,7 @@ impl CaptureWorkspace {
                         &options,
                         shutters.0,
                         top,
-                        self.long_max_s(),
+                        self.long_max_s(s),
                     )
                     .unwrap_or(shutters);
                     self.start_survey(s, position, pair, now)
@@ -2138,9 +2190,16 @@ impl CaptureWorkspace {
             &options,
             s.host.lens_travel.range(),
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
-            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
+            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s),
+            // within what fits the run's limit (second rework, point 1).
             if self.plan_settings.by_capture_time() {
-                measure::ARM_LONG_MAX_S.max(self.long_max_s())
+                measure::ARM_LONG_MAX_S
+                    .max(self.long_max_s(s))
+                    .min(measure::longest_fitting_s(
+                        measure::ARM_POSITIONS,
+                        s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                        tools::SURVEY_TIMEOUT.as_secs_f64(),
+                    ))
             } else {
                 measure::ARM_LONG_MAX_S
             },
@@ -2625,13 +2684,22 @@ impl CaptureWorkspace {
     /// C1 spec 5: the calibration's long shutter at most: with the rule on,
     /// the longest shutter this rig measured its stand's stillness at (not
     /// under 1.3 s); else, and on a rig that measured none, 1.3 s as before.
-    fn long_max_s(&self) -> f64 {
+    fn long_max_s(&self, s: &Snapshot) -> f64 {
         if !self.plan_settings.by_capture_time() {
             return measure::LONG_MAX_S;
         }
         self.stand()
-            .longest_s()
+            .longest_s(Some(&self.plan_conditions(s)))
             .map_or(measure::LONG_MAX_S, |l| l.max(measure::LONG_MAX_S))
+    }
+    /// The lens, aperture and focus (the busiest position) the plan and its
+    /// probe are made in (C1 second rework, point 4).
+    pub(crate) fn plan_conditions(&self, s: &Snapshot) -> stand::Conditions {
+        stand::Conditions {
+            lens: s.host.lens_travel.lens.clone(),
+            focus: self.pass.facts.busiest,
+            f_number: s.host.exposure.as_ref().and_then(|e| e.f_number),
+        }
     }
     /// This rig's record of its stand (the lens memory's `stand`).
     pub(crate) fn stand(&self) -> stand::StandData {
@@ -2677,6 +2745,10 @@ impl CaptureWorkspace {
             profile: &profile,
             probe,
             stand: &stand,
+            conditions: self.plan_conditions(s),
+            now_unix_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis() as u64),
             depth: exposure_rule::depth_for(
                 survey,
                 s.host.bounds_set().then(|| s.host.plan_bounds()),
@@ -2737,14 +2809,45 @@ impl CaptureWorkspace {
         Ok(())
     }
     /// Advances the stillness probe (C3 spec 1): after the proof
-    /// plane, a test run of two four-shot groups at the busiest position, the
-    /// plan's shutter and the offered one nearest an eighth of it (ISO as
-    /// set: the host takes one ISO a run), read by `strehl stillness probe`;
-    /// the plan's shutter put back and the run deleted once read.
+    /// plane, two test runs of one four-shot group each at the busiest
+    /// position (`send_probe_run`), the plan's shutter and then the offered
+    /// one nearest an eighth of it (ISO as set), read by `strehl stillness
+    /// probe --long --short`; the plan's shutter put back and the runs
+    /// deleted once read. "Measure this hold" takes its frames through here
+    /// too (`hold_measure_do`, `Do::Probe`).
     fn poll_still_probe(&mut self, s: &Snapshot, now: Instant) {
         use measure::StillProbe as P;
-        if self.connection.as_ref().is_some_and(Connection::is_fixture) || !s.fresh() {
+        if self.connection.as_ref().is_some_and(Connection::is_fixture) {
             return;
+        }
+        if !s.fresh() {
+            // C1 second rework, point 6: a host that stops answering does not
+            // hold the probe (and with it Start) past the run's limit; the
+            // plan's shutter goes back once it answers.
+            if let P::Capturing {
+                deadline,
+                long,
+                long_dir,
+                ..
+            } = &self.still_probe
+                && now > *deadline
+            {
+                if let Some(dir) = long_dir {
+                    measure::remove_run(dir);
+                }
+                self.probe_put_back = Some(*long);
+                self.probe_light_owed = self.probe_found_light_off;
+                self.still_probe = P::Failed(
+                    "The camera host stopped answering during the stillness probe; the plan's shutter goes back when it answers".into(),
+                );
+            }
+            // The reading needs no host.
+            if !matches!(self.still_probe, P::Measuring { .. }) {
+                return;
+            }
+        } else {
+            self.poll_probe_cancelled(s, now);
+            self.poll_probe_put_back(s);
         }
         let host = &s.host;
         let idle = !host.busy && host.editable && !s.pending && !host.phase.capturing();
@@ -2767,6 +2870,7 @@ impl CaptureWorkspace {
                     && self.station.mark_queue.is_empty()
                     && self.pending_highlight.is_none()
                     && !self.lamp.running()
+                    && !self.guide_frames.running()
                     && !settling
                     && host.shots_per_plane == Some(4) =>
             {
@@ -2779,11 +2883,18 @@ impl CaptureWorkspace {
                     Some(Ok(c)) if self.plan_settings.by_capture_time() => Some(c),
                     _ => None,
                 };
-                let cap = self.long_max_s();
+                let cap = self.long_max_s(s);
                 let pair = host.exposure.as_ref().and_then(|e| {
                     let plan = e.shutter?;
                     let long = rule.map_or(plan, |c| {
-                        exposure_rule::probe_long(c, &e.shutter_options, e.iso, cap, plan)
+                        exposure_rule::probe_long(
+                            c,
+                            &e.shutter_options,
+                            e.iso,
+                            cap,
+                            plan,
+                            host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                        )
                     });
                     let (long, short) = measure::probe_shutters(&e.shutter_options, long)?;
                     Some((plan, long, short))
@@ -2793,23 +2904,26 @@ impl CaptureWorkspace {
                         "The camera's shutters do not allow an eighth of the plan's".into(),
                     ),
                     Some((plan, long, short)) => {
-                        // Lane g1: the run is the one this request started,
-                        // judged by its manifest (two four-shot test groups
-                        // at the busiest position) before it is read.
-                        let asked = own_run::Asked::new(own_run::TEST, Some(vec![at, at]), Some(4));
-                        match s
-                            .request(Command::CapturePositions {
-                                positions: vec![at, at],
-                                keep_power_on: true,
-                                kind: PositionsKind::Test,
-                                shutters: Some(vec![long, short]),
-                            })
-                            .and_then(|r| self.submit_capture(r))
-                        {
-                            Ok(request) => P::Capturing {
-                                run: own_run::OwnRun::sent(s, asked, request, now),
+                        // C1 second rework, point 7: the power as found. With
+                        // "manage power" on the host lights the lamp for each run and,
+                        // asked to keep the power on between them, leaves it on; a
+                        // lamp found off is switched off again at the end.
+                        self.probe_found_light_off = host.power.as_ref().is_some_and(|p| {
+                            p.available && p.manage_stack && p.light.on == Some(false)
+                        });
+                        self.probe_light_owed = false;
+                        // C1 second rework, point 5: the long group first,
+                        // as a run of its own (a test shot is one focus
+                        // position on every host).
+                        match self.send_probe_run(s, at, long, now) {
+                            Ok(run) => P::Capturing {
+                                run,
+                                long_dir: None,
+                                at,
+                                short,
                                 long: plan,
                                 since: now,
+                                deadline: now + self.probe_run_limit(s, long),
                             },
                             Err(e) => P::Failed(format!("{e:#}")),
                         }
@@ -2818,8 +2932,12 @@ impl CaptureWorkspace {
             }
             P::Capturing {
                 mut run,
+                long_dir,
+                at,
+                short,
                 long,
                 since,
+                deadline,
             } => {
                 let sight = run.observe(s);
                 // The camera keeps the short group's shutter: the plan's goes
@@ -2828,66 +2946,162 @@ impl CaptureWorkspace {
                     if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
                         ws.command(s, Command::Exposure { iso, shutter: long });
                     }
+                    // And the light, once that is done (point 7).
+                    ws.probe_light_owed = ws.probe_found_light_off;
+                };
+                // The long run's folder goes with a probe that fails.
+                let drop_long = |dir: &Option<PathBuf>| {
+                    if let Some(d) = dir {
+                        measure::remove_run(d);
+                    }
                 };
                 match sight {
+                    // The long group's run is in: the short group's next.
+                    Sight::Complete if !host.busy && long_dir.is_none() => {
+                        match run.folder().map(Path::to_owned) {
+                            None => {
+                                put_back(self);
+                                P::Failed("The probe's folder was not reported".into())
+                            }
+                            Some(dir) => {
+                                if let Some(c) = &self.connection {
+                                    c.mark_test_run(dir.clone());
+                                }
+                                match self.send_probe_run(s, at, short, now) {
+                                    Ok(run) => P::Capturing {
+                                        run,
+                                        long_dir: Some(dir),
+                                        at,
+                                        short,
+                                        long,
+                                        since: now,
+                                        deadline: now + self.probe_run_limit(s, short),
+                                    },
+                                    Err(e) => {
+                                        put_back(self);
+                                        measure::remove_run(&dir);
+                                        P::Failed(format!("{e:#}"))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Sight::Complete if !host.busy => {
                         put_back(self);
-                        match (run.folder().map(Path::to_owned), &self.engine) {
-                            (None, _) => P::Failed("The probe's folder was not reported".into()),
-                            (_, None) => P::Failed("The Strehl engine was not found".into()),
-                            (Some(run), Some(engine)) => {
+                        match (
+                            long_dir.clone(),
+                            run.folder().map(Path::to_owned),
+                            &self.engine,
+                        ) {
+                            (_, None, _) => {
+                                drop_long(&long_dir);
+                                P::Failed("The probe's folder was not reported".into())
+                            }
+                            (_, Some(short_dir), None) => {
+                                drop_long(&long_dir);
+                                measure::remove_run(&short_dir);
+                                P::Failed("The Strehl engine was not found".into())
+                            }
+                            (Some(long_dir), Some(short_dir), Some(engine)) => {
                                 if let Some(c) = &self.connection {
-                                    c.mark_test_run(run.clone());
+                                    c.mark_test_run(short_dir.clone());
                                 }
-                                let mut args = measure::probe_args(&run);
+                                // The two runs (rr-lanes), and with "Measure
+                                // this hold" the groups' detail per tile beside
+                                // (c8b's `--powers`).
+                                let mut args = measure::probe_pair_args(&long_dir, &short_dir);
                                 if let Some(p) = self.still_probe_powers.take() {
                                     args.push("--powers".into());
                                     args.push(p.into_os_string());
                                 }
                                 match tools::EngineJob::start(engine, args) {
                                     Ok(job) => P::Measuring {
-                                        run,
+                                        runs: vec![long_dir, short_dir],
                                         job: Box::new(job),
+                                        deadline: now + measure::reading_limit(8),
                                     },
-                                    Err(e) => P::Failed(format!("{e:#}")),
+                                    Err(e) => {
+                                        measure::remove_run(&long_dir);
+                                        measure::remove_run(&short_dir);
+                                        P::Failed(format!("{e:#}"))
+                                    }
                                 }
+                            }
+                            (None, Some(_), Some(_)) => {
+                                unreachable!("the long run's folder is kept before the short run")
                             }
                         }
                     }
                     Sight::Ended(_) if !host.busy => {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed("The stillness probe did not finish".into())
                     }
                     // Nothing at its place is read or removed.
                     Sight::Lost(why) => {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed(format!(
                             "The stillness probe's frames did not arrive: {why}"
                         ))
                     }
-                    // Eight exposures of at most a few seconds: five minutes is lost.
-                    _ if now.duration_since(since) > Duration::from_secs(300) => {
+                    // Past the run's limit (its group by the host's timing,
+                    // the warm-up and a minute): lost.
+                    _ if now > deadline => {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed("The stillness probe took too long".into())
                     }
-                    _ => P::Capturing { run, long, since },
+                    _ => P::Capturing {
+                        run,
+                        long_dir,
+                        at,
+                        short,
+                        long,
+                        since,
+                        deadline,
+                    },
                 }
             }
-            P::Measuring { run, mut job } => match job.poll() {
-                None => P::Measuring { run, job },
+            P::Measuring {
+                runs,
+                job,
+                deadline,
+            } if now > deadline => {
+                job.cancel();
+                for run in &runs {
+                    measure::remove_run(run);
+                }
+                P::Failed(format!(
+                    "The stillness probe's reading took longer than {} s and was stopped",
+                    measure::reading_limit(8).as_secs()
+                ))
+            }
+            P::Measuring {
+                runs,
+                mut job,
+                deadline,
+            } => match job.poll() {
+                None => P::Measuring {
+                    runs,
+                    job,
+                    deadline,
+                },
                 Some(result) => {
-                    measure::remove_run(&run);
+                    for run in &runs {
+                        measure::remove_run(run);
+                    }
                     match result {
                         Ok(v) if v["probe"].is_object() => {
                             // The stand's record keeps a conclusive probe
                             // (C1 rework 4: the stand's facts are measured).
                             let path = self.lens_memory_path();
                             let mut memory = measure::LensMemory::load(&path);
-                            if memory.stand.record(&v) {
+                            if memory.stand.record(&v, &self.plan_conditions(s)) {
                                 let _ = memory.save(&path);
                                 if self.plan_settings.by_capture_time() {
                                     self.calibration_cost = exposure_rule::calibration_cost(
-                                        memory.stand.longest_s(),
+                                        memory.stand.longest_s(None),
                                         self.plan_settings.plan.stillness_probe,
                                     );
                                 }
@@ -2905,6 +3119,184 @@ impl CaptureWorkspace {
             },
             other => other,
         };
+    }
+    /// One probe run's limit at the camera's `shutter` (point 6).
+    fn probe_run_limit(&self, s: &Snapshot, shutter: u64) -> Duration {
+        measure::probe_run_limit(
+            strehl_capture::timing::shutter_seconds(shutter).unwrap_or(30.0),
+            s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+            Self::warmup(s),
+        )
+    }
+    /// The plan's shutter owed by a probe that could not put it back, sent
+    /// once the host is idle (point 6).
+    /// Then the light, switched off again when the probe found it off and
+    /// the host manages power (point 7). One command a poll, each once the
+    /// last is answered.
+    fn poll_probe_put_back(&mut self, s: &Snapshot) {
+        // The plan's shutter and the light go back after a cancelled run
+        // has settled, not before the host takes it.
+        if self.probe_cancelled.is_some() {
+            return;
+        }
+        if self.probe_put_back.is_none()
+            && !self.probe_light_owed
+            && self.probe_remove_owed.is_empty()
+        {
+            return;
+        }
+        let host = &s.host;
+        if host.busy || s.pending || !host.editable || host.phase.active() {
+            return;
+        }
+        for dir in std::mem::take(&mut self.probe_remove_owed) {
+            measure::remove_run(&dir);
+        }
+        if let Some(shutter) = self.probe_put_back {
+            match host
+                .exposure
+                .as_ref()
+                .and_then(|e| Some((e.iso?, e.shutter?)))
+            {
+                Some((_, now)) if now == shutter => self.probe_put_back = None,
+                Some((iso, _)) => return self.command(s, Command::Exposure { iso, shutter }),
+                None => self.probe_put_back = None,
+            }
+        }
+        if self.probe_light_owed {
+            let power = host
+                .power
+                .as_ref()
+                .filter(|p| p.available && p.manage_stack);
+            match power.map(|p| p.light.on) {
+                Some(Some(true)) => self.command(
+                    s,
+                    Command::Power {
+                        device: strehl_capture::power::Outlet::Light,
+                        on: false,
+                    },
+                ),
+                _ => self.probe_light_owed = false,
+            }
+        }
+    }
+    /// A run a Cancel left on the host: stopped once the host has started
+    /// it, its folder removed once the host is idle (judged the desktop's
+    /// own, as any probe run); let go when the host took nothing for it or
+    /// past its limit.
+    fn poll_probe_cancelled(&mut self, s: &Snapshot, now: Instant) {
+        let Some(mut c) = self.probe_cancelled.take() else {
+            return;
+        };
+        let host = &s.host;
+        let idle = !host.busy && !s.pending && !host.phase.active();
+        match c.run.observe(s) {
+            Sight::Lost(_) => {}
+            Sight::Complete | Sight::Ended(_) if idle => {
+                if let Some(dir) = c.run.folder() {
+                    measure::remove_run(dir);
+                }
+            }
+            _ if now > c.deadline => {}
+            Sight::Running if !c.stopped && host.phase.active() => {
+                self.command(s, Command::Stop {});
+                c.stopped = true;
+                self.probe_cancelled = Some(c);
+            }
+            _ => self.probe_cancelled = Some(c),
+        }
+    }
+    /// Cancel the stillness probe (C1 second rework, point 6): while a run
+    /// is taken the host is told to stop and the plan's shutter goes back
+    /// once it is idle; while the frames are read the reading stops. Either
+    /// way the probe's runs are removed and the desktop can start a capture
+    /// at once.
+    pub fn cancel_still_probe(&mut self) -> anyhow::Result<()> {
+        use measure::StillProbe as P;
+        match std::mem::take(&mut self.still_probe) {
+            P::Capturing {
+                run,
+                long_dir,
+                long,
+                deadline,
+                ..
+            } => {
+                let mut stopped = false;
+                if let Some(s) = self.connection.as_ref().map(Connection::snapshot)
+                    && s.fresh()
+                    && s.host.phase.active()
+                {
+                    self.command(&s, Command::Stop {});
+                    stopped = true;
+                }
+                // The run may not have started yet (its request in flight, or
+                // not yet taken by the host): it is followed until it settles.
+                self.probe_cancelled = Some(CancelledProbe {
+                    run: run.clone(),
+                    stopped,
+                    deadline,
+                });
+                // The long group's run is complete: it goes now. The run being
+                // taken goes once the host is idle (its RAWs may still be on
+                // their way to its folder).
+                if let Some(dir) = &long_dir {
+                    measure::remove_run(dir);
+                }
+                self.probe_remove_owed
+                    .extend(run.folder().map(Path::to_owned));
+                self.probe_put_back = Some(long);
+                self.probe_light_owed = self.probe_found_light_off;
+            }
+            P::Measuring { runs, job, .. } => {
+                job.cancel();
+                for run in &runs {
+                    measure::remove_run(run);
+                }
+            }
+            other => {
+                self.still_probe = other;
+                anyhow::bail!("No stillness probe is running");
+            }
+        }
+        self.pass.facts.stillness_wanted = false;
+        self.still_probe = P::Failed("The stillness probe was cancelled".into());
+        Ok(())
+    }
+    /// Cancel the lamp check (C1 second rework, point 6).
+    pub fn cancel_lamp_check(&mut self) -> anyhow::Result<()> {
+        let connection = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?;
+        let s = connection.snapshot();
+        let mut send = |command| -> anyhow::Result<String> {
+            let request = s.request(command)?;
+            let id = request.id.clone();
+            connection.command(request)?;
+            Ok(id)
+        };
+        self.lamp.cancel(&s, &mut send)
+    }
+    /// One of the probe's runs: one four-shot group at `at` and `shutter`,
+    /// a test shot of one focus position (C1 second rework, point 5),
+    /// tracked as the desktop's own (lane g1).
+    fn send_probe_run(
+        &mut self,
+        s: &Snapshot,
+        at: u16,
+        shutter: u64,
+        now: Instant,
+    ) -> anyhow::Result<own_run::OwnRun> {
+        let asked = own_run::Asked::new(own_run::TEST, Some(vec![at]), Some(4));
+        let request = s
+            .request(Command::CapturePositions {
+                positions: vec![at],
+                keep_power_on: true,
+                kind: PositionsKind::Test,
+                shutters: Some(vec![shutter]),
+            })
+            .and_then(|r| self.submit_capture(r))?;
+        Ok(own_run::OwnRun::sent(s, asked, request, now))
     }
     fn check_proof(&mut self, base: PathBuf, others: Vec<PathBuf>, seconds: f64) -> measure::Proof {
         let Some(engine) = &self.engine else {
@@ -2931,7 +3323,7 @@ impl CaptureWorkspace {
         };
         let Some(pair) = e
             .shutter
-            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s()))
+            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s(s)))
         else {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };
@@ -2970,13 +3362,37 @@ impl CaptureWorkspace {
             return measure::Stage::Failed("The sweep found no range".into());
         };
         let w0 = self.pass.w0;
-        let (positions, codes) = measure::survey_grid(
-            (lo, hi),
-            f64::from(busiest),
-            w0,
-            shutters,
-            s.host.lens_travel.range(),
-        );
+        // C1 second rework, point 1, behind the rule's switch: the survey's
+        // shutters planned to fit its limit (off: the grid as before).
+        let (positions, codes, shutters) = if self.plan_settings.by_capture_time() {
+            let options = s
+                .host
+                .exposure
+                .as_ref()
+                .map(|e| e.shutter_options.clone())
+                .unwrap_or_default();
+            let plan = measure::plan_survey(
+                (lo, hi),
+                f64::from(busiest),
+                w0,
+                shutters,
+                s.host.lens_travel.range(),
+                &options,
+                s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                tools::SURVEY_TIMEOUT.as_secs_f64(),
+            );
+            self.pass.facts.survey_left_out = plan.left_out;
+            (plan.positions, plan.codes, plan.shutters)
+        } else {
+            let (positions, codes) = measure::survey_grid(
+                (lo, hi),
+                f64::from(busiest),
+                w0,
+                shutters,
+                s.host.lens_travel.range(),
+            );
+            (positions, codes, shutters)
+        };
         self.pass.facts.shutters = Some(shutters);
         let n = positions.len();
         // The test pair's end cleared the restore (it set four-shot itself
@@ -4182,6 +4598,10 @@ impl CaptureWorkspace {
             !self.still_probe.running(),
             "The stillness probe is running"
         );
+        anyhow::ensure!(
+            !self.guide_frames.running(),
+            "Guide frames are being taken; the stack follows them"
+        );
         let since = self.light_on_since;
         self.lamp.start(&s, since)
     }
@@ -4241,6 +4661,16 @@ impl CaptureWorkspace {
             !self.still_probe.running(),
             "The stillness probe is running"
         );
+        // A cancelled probe's run may still start or end on the host: Start
+        // waits for it, and says so.
+        anyhow::ensure!(
+            self.probe_cancelled.is_none(),
+            "Waiting for the cancelled stillness probe's run to stop on the camera host; press Start again in a few seconds"
+        );
+        // A Start takes the camera as it stands: a shutter a cancelled
+        // probe still owed is not put back over it.
+        self.probe_put_back = None;
+        self.probe_light_owed = false;
         if self.guide_frames_on {
             // V5: the frames at their planes' focus for their aperture.
             let plan = guide_frames::plan(s)?

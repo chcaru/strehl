@@ -1,0 +1,4 @@
+plant [(0, -1), (1, -1), (1, 0)]: measured [[NaN, NaN], [0.735733672325467, -1.0274783965754781], [NaN, NaN]]; error [[NaN, NaN], [-0.26426632767453295, -0.027478396575478126], [NaN, NaN]]; worst 0.2643 photosite; accepted false; 10 windows at 420 DN
+plant [(1, 0), (1, 1), (0, 1)]: measured [[NaN, NaN], [0.735733672325467, 0.972521603424522], [NaN, NaN]]; error [[NaN, NaN], [-0.26426632767453295, -0.027478396575478015], [NaN, NaN]]; worst 0.2643 photosite; accepted false; 10 windows at 420 DN
+plant [(2, 0), (0, 2), (-2, -2)]: measured [[2.0, 0.0], [0.0, 2.0], [-2.0, -2.0]]; error [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]; worst 0.0000 photosite; accepted true; 10 windows at 420 DN
+wrote v4/plant-product.json

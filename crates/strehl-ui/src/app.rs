@@ -1158,6 +1158,15 @@ impl StrehlApp {
                 }
             }
         }
+        // X1: a render with no progress event for a minute says so.
+        if self.job.is_some() {
+            match self.progress.stalled(Instant::now(), self.started) {
+                Some(quiet) => self.status = crate::activity::stalled_phase(quiet),
+                // Progress came back: the stall's words do not stay behind.
+                None if self.status.starts_with("Stalled:") => self.status = "Stacking".into(),
+                None => {}
+            }
+        }
         self.sync_workbench_phase();
         self.activities_frame(ctx);
         // Completion can queue the TIFF while removing the last active job.

@@ -40,10 +40,17 @@ mod context;
 mod convolve;
 #[path = "group-check.rs"]
 pub mod group_check;
+mod lost;
+mod room;
 mod selftest;
 pub mod strict;
-pub use context::set_pipeline_cache_dir;
+pub use context::{reset_after_loss, set_pipeline_cache_dir};
 pub use convolve::convolve;
+pub use lost::{
+    GpuLost, LOST_PREFIX, device_lost, longest_device_wait, lose_device_for_test, lost_since,
+    provoke_validation_error_for_test,
+};
+pub use room::{CardMatch, Room, memory_room};
 pub use selftest::self_test;
 
 const SHADER: &str = include_str!("fold.wgsl");
@@ -655,6 +662,8 @@ pub struct GpuFold {
     /// The merge folds its site planes lifted ([`BandMerge::site_lift`]).
     site_lift: bool,
     frame: usize,
+    /// Frames folded (X1's test hook counts them).
+    folded_frames: usize,
     /// Per accumulator: reset before its next fold (lazy, so a finished
     /// chunk can be read before it is cleared).
     pending_reset: Vec<bool>,
@@ -1202,12 +1211,7 @@ fn upload_frames(
     at: u64,
 ) -> Result<(), String> {
     if let Some(index) = up.copy.take() {
-        device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(index),
-                timeout: None,
-            })
-            .map_err(|e| format!("GPU upload wait: {e:?}"))?;
+        lost::wait(device, Some(index), "GPU upload wait")?;
     }
     if !up.mapped.load(std::sync::atomic::Ordering::Acquire) {
         return Err("GPU upload buffer was not re-mapped".into());
@@ -1223,19 +1227,22 @@ fn upload_frames(
         })
         .collect();
     let buffer = &up.buffer;
-    jobs.into_par_iter().for_each(|(j, at, end)| {
+    jobs.into_par_iter().try_for_each(|(j, at, end)| {
         let bytes = sources[j];
         let data = &bytes[at.min(bytes.len())..end.min(bytes.len())];
+        // A device lost since the mapping: an error, not a panic (X1).
         let mut view = buffer
             .slice((j * per + at) as u64..(j * per + end) as u64)
             .get_mapped_range_mut()
-            .expect("mapped upload buffer");
+            .map_err(|e| format!("mapped upload buffer: {e:?}"))?;
         view.slice(..data.len()).copy_from_slice(data);
         if data.len() < end - at {
             view.slice(data.len()..)
                 .copy_from_slice(&vec![0u8; end - at - data.len()]);
         }
-    });
+        Ok::<(), String>(())
+    })?;
+    lost::check("GPU upload")?;
     let size = (sources.len() * per) as u64;
     up.mapped.store(false, std::sync::atomic::Ordering::Release);
     up.buffer.unmap();
@@ -1248,8 +1255,11 @@ fn upload_frames(
     up.buffer
         .slice(..)
         .map_async(wgpu::MapMode::Write, move |r| {
-            r.expect("re-map upload buffer");
-            mapped.store(true, std::sync::atomic::Ordering::Release);
+            // A failed re-map (a lost device) leaves `mapped` false: the
+            // next upload returns an error instead of writing.
+            if r.is_ok() {
+                mapped.store(true, std::sync::atomic::Ordering::Release);
+            }
         });
     up.copy = Some(index);
     Ok(())
@@ -1349,12 +1359,7 @@ impl LumaReadback {
             pending,
             pool,
         } = self;
-        device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(pending.index),
-                timeout: None,
-            })
-            .map_err(|e| format!("GPU luma wait: {e:?}"))?;
+        lost::wait(&device, Some(pending.index), "GPU luma wait")?;
         let out = {
             let view = pending
                 .readback
@@ -1409,14 +1414,14 @@ fn site_channel(dx: usize, dy: usize) -> usize {
 impl GpuFold {
     /// A fold for `merge`'s geometry and configuration, or why there is none.
     pub fn new(merge: &BandMerge) -> Result<Self, String> {
-        Self::build(merge, None, None)
+        Self::build_contained(merge, None, None)
     }
 
     /// [`Self::new`] with accumulator banks of at most `bank_elems` f32s, so
     /// a test can put small totals in both banks (`fold.wgsl`'s `acc_hi`).
     #[doc(hidden)]
     pub fn with_bank_limit(merge: &BandMerge, bank_elems: u64) -> Result<Self, String> {
-        Self::build(merge, None, Some(bank_elems))
+        Self::build_contained(merge, None, Some(bank_elems))
     }
 
     /// A fold that also prepares frames on the device: `full` is the frame's
@@ -1434,39 +1439,33 @@ impl GpuFold {
         {
             return Err("GPU preparation: analysis rectangle does not fit the frame".into());
         }
-        let mut fold = Self::build(merge, Some(full), None)?;
+        let mut fold = Self::build_contained(merge, Some(full), None)?;
         fold.rect = rect;
         Ok(fold)
     }
 
-    fn build(
-        merge: &BandMerge,
-        full: Option<(usize, usize)>,
-        bank_limit: Option<u64>,
-    ) -> Result<Self, String> {
+    /// The device memory a fold for `merge` would hold (its workspace and
+    /// accumulators, as [`Self::device_bytes`] reports after it is built),
+    /// computed without allocating: X1's room check before a fold starts.
+    /// `full` as [`Self::with_preparation`]'s, or `None`.
+    pub fn estimate_bytes(merge: &BandMerge, full: Option<(usize, usize)>) -> Result<u64, String> {
         if let Some(why) = merge.external_fold_refusal() {
             return Err(format!("GPU fold unavailable: {why}"));
         }
-        let cfg = merge.config();
-        let planes = merge.planes();
-        // Any plane count (colour carry folds twelve): `accum` adds them four
-        // per dispatch, and the arenas' size check below refuses a geometry
-        // whose accumulators do not fit one binding.
         let ctx = context::shared()?;
-        let context::Context {
-            device,
-            queue,
-            bgl,
-            pipelines,
-            limits,
-            adapter: adapter_name,
-            decorated_results,
-            profiling,
-            key: _,
-        } = ctx;
+        let (layout, _) = Self::layout_for(merge, full, None, &ctx.limits);
+        Ok((layout.work_len + layout.acc_len.iter().sum::<u64>()) * 4)
+    }
 
-        let ensemble = cfg.ensemble;
-        let hull = cfg.hull.bounds();
+    /// The fold's arena layout on a device with `limits`, and that device's
+    /// largest storage binding in bytes.
+    fn layout_for(
+        merge: &BandMerge,
+        full: Option<(usize, usize)>,
+        bank_limit: Option<u64>,
+        limits: &wgpu::Limits,
+    ) -> (Layout, u64) {
+        let cfg = merge.config();
         // The null's windows without the smoothing reach: the device smooths
         // whole levels, so it needs only the windows themselves.
         let null_rects: Vec<Option<[usize; 4]>> = merge
@@ -1484,13 +1483,64 @@ impl GpuFold {
             .min(bank_limit.unwrap_or(u64::MAX));
         let layout = Layout::new(
             merge.sizes(),
-            planes,
-            ensemble,
-            hull,
+            merge.planes(),
+            cfg.ensemble,
+            cfg.hull.bounds(),
             full,
             &null_rects,
             bank_elems,
         );
+        (layout, binding)
+    }
+
+    /// [`Self::build`], a panic inside wgpu (a device lost while the fold
+    /// is created) returned as an error (X1).
+    fn build_contained(
+        merge: &BandMerge,
+        full: Option<(usize, usize)>,
+        bank_limit: Option<u64>,
+    ) -> Result<Self, String> {
+        match lost::contain(|| Self::build(merge, full, bank_limit)) {
+            Ok(built) => built,
+            Err(panic) => {
+                lost::check("GPU fold creation")?;
+                Err(format!("GPU fold creation panicked: {panic}"))
+            }
+        }
+    }
+
+    fn build(
+        merge: &BandMerge,
+        full: Option<(usize, usize)>,
+        bank_limit: Option<u64>,
+    ) -> Result<Self, String> {
+        if let Some(why) = merge.external_fold_refusal() {
+            return Err(format!("GPU fold unavailable: {why}"));
+        }
+        let cfg = merge.config();
+        // Any plane count (colour carry folds twelve): `accum` adds them four
+        // per dispatch, and the arenas' size check below refuses a geometry
+        // whose accumulators do not fit one binding.
+        let ctx = context::shared()?;
+        let context::Context {
+            device,
+            queue,
+            bgl,
+            pipelines,
+            limits,
+            adapter: adapter_name,
+            decorated_results,
+            profiling,
+            key: _,
+            generation: _,
+            pci_bus: _,
+        } = ctx;
+        lost::arm_test_hook();
+        lost::at_fold_creation(&device);
+
+        let ensemble = cfg.ensemble;
+        let hull = cfg.hull.bounds();
+        let (layout, binding) = Self::layout_for(merge, full, bank_limit, &limits);
         let work_bytes = layout.work_len * 4;
         if work_bytes > binding {
             return Err(format!(
@@ -1688,6 +1738,7 @@ impl GpuFold {
             hull,
             site_lift: merge.site_lift(),
             frame: 0,
+            folded_frames: 0,
             pending_reset: vec![true],
             depth: None,
             crop_half: 0,
@@ -2037,12 +2088,13 @@ impl GpuFold {
         {
             let q = 2 * rec.calls.len();
             let slice = prof.readback.slice(..q as u64 * 8);
-            slice.map_async(wgpu::MapMode::Read, |r| r.expect("map profile"));
-            self.device
-                .poll(wgpu::PollType::wait_indefinitely())
-                .expect("GPU profile wait");
-            {
-                let view = slice.get_mapped_range().expect("mapped profile");
+            slice.map_async(wgpu::MapMode::Read, |_| ());
+            // A lost device ends profiling, never the fold: the waits that
+            // follow return the loss.
+            let view = lost::wait(&self.device, Some(index.clone()), "GPU profile wait")
+                .ok()
+                .and_then(|()| slice.get_mapped_range().ok());
+            if let Some(view) = view {
                 let stamps: &[u64] = bytemuck::cast_slice(&view[..]);
                 prof.span_ns += stamps[q - 1].wrapping_sub(stamps[0]) as f64 * prof.period_ns;
                 for (i, (k, _, _)) in rec.calls.iter().enumerate() {
@@ -2059,9 +2111,8 @@ impl GpuFold {
             prof.readback.unmap();
         }
         if std::env::var_os("STREHL_GPU_SYNC").is_some() {
-            self.device
-                .poll(wgpu::PollType::wait_indefinitely())
-                .expect("GPU fold wait");
+            // Errors (a lost device) surface at the fold's next wait.
+            let _ = lost::wait(&self.device, None, "GPU fold wait");
         }
         self.frame += 1;
         index
@@ -2094,11 +2145,15 @@ impl GpuFold {
     fn upload(&self, at: u32, data: &[f32]) {
         let bytes: &[u8] = bytemuck::cast_slice(data);
         let size = wgpu::BufferSize::new(bytes.len() as u64).expect("non-empty upload");
-        let mut view = self
+        // No staging on a lost device (wgpu reported why to the lost
+        // handler): nothing is written, and the fold's next wait returns
+        // the loss.
+        if let Some(mut view) = self
             .queue
             .write_buffer_with(&self.work, u64::from(at) * 4, size)
-            .expect("upload staging");
-        view.copy_from_slice(bytes);
+        {
+            view.copy_from_slice(bytes);
+        }
     }
 
     /// Fold one frame: `planes` black-subtracted at level 0, `variance` the
@@ -2135,6 +2190,8 @@ impl GpuFold {
         self.record_fold(&mut rec, &scalars, None, false, None);
         self.submit(rec);
         merge.note_external_frame();
+        self.folded_frames += 1;
+        lost::after_frame(&self.device, self.folded_frames);
     }
 
     /// The fold's dispatches for planes already at `plane_lv[c][0]`; with
@@ -2391,21 +2448,19 @@ impl GpuFold {
                 .checked_sub(SUPPORT_RING + 1)
                 .and_then(|oldest| support.pending.get(oldest))
         };
-        let polled = match target {
-            Some(target) => self.device.poll(wgpu::PollType::Wait {
-                submission_index: Some(target.index.clone()),
-                timeout: None,
-            }),
-            None => self.device.poll(wgpu::PollType::Poll),
-        };
-        polled.map_err(|e| format!("GPU admission maps: {e:?}"))?;
+        match target {
+            Some(target) => lost::wait(
+                &self.device,
+                Some(target.index.clone()),
+                "GPU admission maps",
+            )?,
+            None => lost::poll_now(&self.device, "GPU admission maps")?,
+        }
         let mut out = Vec::new();
         Self::drain_support(support, &mut out)?;
         if wait && !support.pending.is_empty() {
             // Every copy is done; their mapping callbacks run on this poll.
-            self.device
-                .poll(wgpu::PollType::wait_indefinitely())
-                .map_err(|e| format!("GPU admission maps: {e:?}"))?;
+            lost::wait(&self.device, None, "GPU admission maps")?;
             Self::drain_support(support, &mut out)?;
             if !support.pending.is_empty() {
                 return Err("GPU admission maps: a copy did not finish".into());
@@ -3023,15 +3078,8 @@ impl GpuFold {
             });
         encoder.copy_buffer_to_buffer(&self.stats, 0, &readback, 0, bytes);
         let index = self.queue.submit([encoder.finish()]);
-        readback
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, |r| r.expect("map fusion counts"));
-        self.device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(index),
-                timeout: None,
-            })
-            .map_err(|e| format!("GPU fusion counts: {e:?}"))?;
+        readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
+        lost::wait(&self.device, Some(index), "GPU fusion counts")?;
         let view = readback
             .slice(..)
             .get_mapped_range()
@@ -3202,9 +3250,7 @@ impl GpuFold {
                 encoder.copy_buffer_to_buffer(&fold.red, u64::from(total) * 8, &readback, 0, bytes);
             }
         });
-        readback
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, |r| r.expect("map probe readback"));
+        readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
         Ok(PendingProbe {
             readback,
             index,
@@ -3214,12 +3260,7 @@ impl GpuFold {
 
     /// Wait for one submitted probe (not for later work) and read it.
     pub fn probe_collect(&self, pending: PendingProbe) -> Result<ProbeOutput, String> {
-        self.device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(pending.index),
-                timeout: None,
-            })
-            .map_err(|e| format!("GPU probe wait: {e:?}"))?;
+        lost::wait(&self.device, Some(pending.index), "GPU probe wait")?;
         let out = {
             let view = pending
                 .readback
@@ -3335,12 +3376,8 @@ impl GpuFold {
         let from = u64::from(self.raw_base(PROBE_SLOT)) * 2;
         encoder.copy_buffer_to_buffer(&self.raw, from, &readback, 0, bytes);
         self.queue.submit([encoder.finish()]);
-        readback
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, |r| r.expect("map raw readback"));
-        self.device
-            .poll(wgpu::PollType::wait_indefinitely())
-            .map_err(|e| format!("GPU wait: {e:?}"))?;
+        readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
+        lost::wait(&self.device, None, "GPU wait")?;
         let mut out = {
             let view = readback
                 .slice(..)
@@ -3395,15 +3432,8 @@ impl GpuFold {
         let index = self.submit_with(rec, |encoder, fold| {
             encoder.copy_buffer_to_buffer(&fold.red, 0, &readback, 0, len * 8);
         });
-        readback
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, |r| r.expect("map probe sums"));
-        self.device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(index),
-                timeout: None,
-            })
-            .map_err(|e| format!("GPU wait: {e:?}"))?;
+        readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
+        lost::wait(&self.device, Some(index), "GPU wait")?;
         let view = readback
             .slice(..)
             .get_mapped_range()
@@ -3693,9 +3723,7 @@ impl GpuFold {
                     encoder.copy_buffer_to_buffer(&fold.rgbw, from, &readback, to, len);
                 }
             });
-            readback
-                .slice(..)
-                .map_async(wgpu::MapMode::Read, |r| r.expect("map luma readback"));
+            readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
             Some(PendingLuma { readback, index, n })
         } else {
             self.submit(rec);
@@ -3707,6 +3735,8 @@ impl GpuFold {
             "the merge's site lift changed"
         );
         merge.note_external_frame();
+        self.folded_frames += 1;
+        lost::after_frame(&self.device, self.folded_frames);
         Ok(pending)
     }
 
@@ -3870,13 +3900,8 @@ impl GpuFold {
             );
             self.queue.submit([encoder.finish()]);
             let slice = staging.slice(..(len * 4) as u64);
-            slice.map_async(wgpu::MapMode::Read, |r| r.expect("map the glint read-back"));
-            self.device
-                .poll(wgpu::PollType::Wait {
-                    submission_index: None,
-                    timeout: None,
-                })
-                .map_err(|e| e.to_string())?;
+            slice.map_async(wgpu::MapMode::Read, |_| ());
+            lost::wait(&self.device, None, "GPU glint read-back")?;
             {
                 let view = slice.get_mapped_range().map_err(|e| e.to_string())?;
                 all[at..at + len].copy_from_slice(bytemuck::cast_slice(&view));
@@ -3971,22 +3996,21 @@ impl GpuFold {
     /// Wait until the device has run everything submitted so far (for
     /// timing: the readback waits for it anyway).
     pub fn wait_idle(&self) {
-        let _ = self.device.poll(wgpu::PollType::Wait {
-            submission_index: None,
-            timeout: None,
-        });
+        let _ = lost::wait(&self.device, None, "GPU idle wait");
     }
 
-    pub fn finish_chunk(&mut self, merge: &mut BandMerge) {
-        self.read_chunk(merge, None);
+    /// `Err` when the device was lost before every total was read (X1):
+    /// `merge` is then incomplete and must not be used.
+    pub fn finish_chunk(&mut self, merge: &mut BandMerge) -> Result<(), String> {
+        self.read_chunk(merge, None)
     }
 
     /// [`Self::finish_chunk`] into a [`BandMerge::new_device_finish`] merge:
     /// only the totals it holds are read back (`den`, the ensemble sums and
     /// null windows, and the green view's `num` and `usum` when asked for).
     /// The others stay on the device for [`Self::finish_planes`].
-    pub fn finish_chunk_partial(&mut self, merge: &mut BandMerge) {
-        self.read_chunk_into(merge, None, true);
+    pub fn finish_chunk_partial(&mut self, merge: &mut BandMerge) -> Result<(), String> {
+        self.read_chunk_into(merge, None, true)
     }
 
     /// `BandMerge::finish_with_report`'s planes for the selected
@@ -4078,7 +4102,7 @@ impl GpuFold {
             .map(|c| (l.plane_lv[c][0], l.sizes[0].pixels()))
             .collect();
         self.submit(rec);
-        Ok(self.read_work(&regions))
+        self.read_work(&regions)
     }
 
     /// `merge.absorb(&other)` for the totals the device holds: the second
@@ -4153,7 +4177,7 @@ impl GpuFold {
 
     /// Read `regions` of the work arena (offset, length in floats) back to
     /// the host, pieces in flight as `read_chunk` reads totals.
-    fn read_work(&self, regions: &[(u32, usize)]) -> Vec<Vec<f32>> {
+    fn read_work(&self, regions: &[(u32, usize)]) -> Result<Vec<Vec<f32>>, String> {
         const PIECE: usize = 16 << 20;
         const IN_FLIGHT: usize = 4;
         let mut out: Vec<Vec<f32>> = regions
@@ -4172,7 +4196,7 @@ impl GpuFold {
             })
             .collect();
         if pieces.is_empty() {
-            return out;
+            return Ok(out);
         }
         let buffers: Vec<wgpu::Buffer> = (0..IN_FLIGHT.min(pieces.len()))
             .map(|_| {
@@ -4202,7 +4226,7 @@ impl GpuFold {
             let index = self.queue.submit([encoder.finish()]);
             readback
                 .slice(..n as u64 * 4)
-                .map_async(wgpu::MapMode::Read, |r| r.expect("map finish readback"));
+                .map_async(wgpu::MapMode::Read, |_| ());
             index
         };
         let mut queued: std::collections::VecDeque<wgpu::SubmissionIndex> =
@@ -4210,18 +4234,13 @@ impl GpuFold {
         for k in 0..pieces.len() {
             let (r, start, n) = pieces[k];
             let index = queued.pop_front().expect("a queued readback piece");
-            self.device
-                .poll(wgpu::PollType::Wait {
-                    submission_index: Some(index),
-                    timeout: None,
-                })
-                .expect("GPU finish wait");
+            lost::wait(&self.device, Some(index), "GPU finish wait")?;
             let readback = &buffers[k % buffers.len()];
             {
                 let view = readback
                     .slice(..n as u64 * 4)
                     .get_mapped_range()
-                    .expect("mapped finish readback");
+                    .map_err(|e| format!("mapped finish readback: {e:?}"))?;
                 let src: &[f32] = bytemuck::cast_slice(&view[..]);
                 const RUN: usize = 1 << 18;
                 out[r][start..start + n]
@@ -4234,7 +4253,7 @@ impl GpuFold {
                 queued.push_back(submit(k + buffers.len()));
             }
         }
-        out
+        Ok(out)
     }
 
     /// Absorb the chunk's accumulators into `merge`, which holds earlier
@@ -4243,8 +4262,8 @@ impl GpuFold {
     /// second host merge is needed for the chunk; the caller moves its frame
     /// counts, and the null windows the device does not hold
     /// ([`Self::null_levels`]), with [`BandMerge::absorb_external_remainder`].
-    pub fn absorb_chunk(&mut self, merge: &mut BandMerge) {
-        self.read_chunk(merge, Some(BandMerge::EXTERNAL_ABSORB));
+    pub fn absorb_chunk(&mut self, merge: &mut BandMerge) -> Result<(), String> {
+        self.read_chunk(merge, Some(BandMerge::EXTERNAL_ABSORB))
     }
 
     /// Per level, whether the device accumulates the ensemble null's window.
@@ -4255,13 +4274,22 @@ impl GpuFold {
     }
 
     /// Read the accumulators back into `merge`: copied, or combined by `ops`.
-    fn read_chunk(&mut self, merge: &mut BandMerge, ops: Option<FoldCombine>) {
-        self.read_chunk_into(merge, ops, false);
+    fn read_chunk(
+        &mut self,
+        merge: &mut BandMerge,
+        ops: Option<FoldCombine>,
+    ) -> Result<(), String> {
+        self.read_chunk_into(merge, ops, false)
     }
 
     /// `read_chunk`; with `partial`, totals the merge does not hold (empty,
     /// [`BandMerge::new_device_finish`]) are left on the device.
-    fn read_chunk_into(&mut self, merge: &mut BandMerge, ops: Option<FoldCombine>, partial: bool) {
+    fn read_chunk_into(
+        &mut self,
+        merge: &mut BandMerge,
+        ops: Option<FoldCombine>,
+        partial: bool,
+    ) -> Result<(), String> {
         assert_eq!(
             merge.site_lift(),
             self.site_lift,
@@ -4361,7 +4389,7 @@ impl GpuFold {
             let index = self.queue.submit([encoder.finish()]);
             readback
                 .slice(..n as u64 * 4)
-                .map_async(wgpu::MapMode::Read, |r| r.expect("map fold readback"));
+                .map_async(wgpu::MapMode::Read, |_| ());
             index
         };
         let mut queued: std::collections::VecDeque<wgpu::SubmissionIndex> =
@@ -4369,16 +4397,13 @@ impl GpuFold {
         for k in 0..pieces.len() {
             let (bank, start, n) = pieces[k];
             let index = queued.pop_front().expect("a queued readback piece");
-            self.device
-                .poll(wgpu::PollType::Wait {
-                    submission_index: Some(index),
-                    timeout: None,
-                })
-                .expect("GPU fold wait");
+            lost::wait(&self.device, Some(index), "GPU fold wait")?;
             let readback = &buffers[k % buffers.len()];
             let slice = readback.slice(..n as u64 * 4);
             {
-                let view = slice.get_mapped_range().expect("mapped readback");
+                let view = slice
+                    .get_mapped_range()
+                    .map_err(|e| format!("mapped readback: {e:?}"))?;
                 let all: &[f32] = bytemuck::cast_slice(&view[..]);
                 let end = start + n;
                 // A piece usually lies in one or two destinations: split each
@@ -4409,5 +4434,6 @@ impl GpuFold {
             }
         }
         self.pending_reset[self.target] = true;
+        Ok(())
     }
 }

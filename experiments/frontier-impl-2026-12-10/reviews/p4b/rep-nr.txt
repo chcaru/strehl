@@ -1,0 +1,5 @@
+textured tiles 60; median |shift| B6 to B5: default [0.8200000000000001, 1.24], exact [0.8300000000000001, 1.24]
+R  repeating detail exact/default 1.022 / 0.800 / 1.011 / 1.386 | own power 1.015 / 0.781 / 0.964 / 0.804 | not repeating 0.451 / 0.293 / 0.288 / 0.276 | share repeating: default 0.989 / 0.978 / 0.957 / 0.466, exact 0.995 / 0.994 / 0.985 / 0.759
+G  repeating detail exact/default 1.066 / 1.217 / 1.387 / 1.591 | own power 1.065 / 1.192 / 1.325 / 0.946 | not repeating 0.400 / 0.418 / 0.409 / 0.329 | share repeating: default 0.996 / 0.989 / 0.968 / 0.479, exact 0.998 / 0.997 / 0.988 / 0.778
+B  repeating detail exact/default 0.960 / 0.971 / 1.167 / 1.449 | own power 0.954 / 0.952 / 1.119 / 0.875 | not repeating 0.791 / 0.573 / 0.391 / 0.281 | share repeating: default 0.972 / 0.978 / 0.965 / 0.481, exact 0.978 / 0.988 / 0.987 / 0.778
+exit 0

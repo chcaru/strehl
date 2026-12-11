@@ -1,0 +1,40 @@
+g-B6.json group 0 used True fallback  | measurable 40 disagree 0 cluster 0
+g-B6.json group 1 used True fallback  | measurable 40 disagree 0 cluster 0
+g-B6.json group 2 used True fallback  | measurable 41 disagree 0 cluster 0
+g-B6.json group 3 used True fallback  | measurable 44 disagree 0 cluster 0
+g-B6.json group 4 used True fallback  | measurable 45 disagree 0 cluster 0
+g-B6.json group 5 used True fallback  | measurable 45 disagree 0 cluster 0
+g-B6.json group 6 used False fallback members disagree after assembly in 19 of 42 tiles with detail, a cluster of 11 (member 2 most): motion that is | measurable 42 disagree 19 cluster 11
+g-B6.json group 7 used True fallback  | measurable 48 disagree 0 cluster 0
+g-B6.json group 8 used True fallback  | measurable 52 disagree 0 cluster 0
+g-B6.json group 9 used True fallback  | measurable 51 disagree 0 cluster 0
+g-B6.json group 10 used True fallback  | measurable 54 disagree 0 cluster 0
+g-B6.json group 11 used True fallback  | measurable 53 disagree 0 cluster 0
+g-B6.json group 12 used True fallback  | measurable 55 disagree 0 cluster 0
+g-B6.json group 13 used True fallback  | measurable 54 disagree 0 cluster 0
+g-B6.json group 14 used True fallback  | measurable 55 disagree 0 cluster 0
+g-B6.json group 15 used True fallback  | measurable 56 disagree 0 cluster 0
+g-B6.json group 16 used True fallback  | measurable 58 disagree 0 cluster 0
+g-B6.json group 17 used True fallback  | measurable 61 disagree 0 cluster 0
+g-B6.json group 18 used True fallback  | measurable 61 disagree 0 cluster 0
+g-B6.json group 19 used True fallback  | measurable 63 disagree 0 cluster 0
+g-B6.json group 20 used True fallback  | measurable 58 disagree 0 cluster 0
+g-B6.json group 21 used True fallback  | measurable 58 disagree 0 cluster 0
+g-B6.json group 22 used True fallback  | measurable 56 disagree 0 cluster 0
+g-B6.json group 23 used True fallback  | measurable 57 disagree 0 cluster 0
+g-B6.json group 24 used True fallback  | measurable 58 disagree 0 cluster 0
+g-B6.json group 25 used True fallback  | measurable 54 disagree 0 cluster 0
+g-B6.json group 26 used True fallback  | measurable 54 disagree 0 cluster 0
+g-B6.json group 27 used True fallback  | measurable 55 disagree 0 cluster 0
+g-B6.json group 28 used True fallback  | measurable 55 disagree 0 cluster 0
+g-B6.json group 29 used True fallback  | measurable 59 disagree 0 cluster 0
+g-B6.json group 30 used True fallback  | measurable 60 disagree 0 cluster 0
+g-B6.json group 31 used True fallback  | measurable 57 disagree 0 cluster 0
+g-C800a.json group 0 used True fallback  | measurable 30 disagree 0 cluster 0
+g-C800b.json group 0 used False fallback member 2 not placed by its windows: uncertainty above the limit | measurable None disagree None cluster None
+g-C800c.json group 0 used True fallback  | measurable 31 disagree 0 cluster 0
+g-dark4.json group 0 used False fallback member 2 not placed by its windows: no window above the level floor and unclipped in every member | measurable None disagree None cluster None
+g-dark4.json group 1 used False fallback member 2 not placed by its windows: no window above the level floor and unclipped in every member | measurable None disagree None cluster None
+g-dark4.json group 2 used False fallback member 2 not placed by its windows: no window above the level floor and unclipped in every member | measurable None disagree None cluster None
+g-flat4-1600.json group 0 used False fallback member 2 not placed by its windows: fewer than five windows registered | measurable None disagree None cluster None
+g-flat4-6400.json group 0 used False fallback member 2 not placed by its windows: fewer than five windows registered | measurable None disagree None cluster None

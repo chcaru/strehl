@@ -151,7 +151,33 @@ pub fn record_folded(index: usize, samples: f32) {
 
 /// The model frame `index` is gated with, if not the stack's: `assembled` is
 /// whether its gather assembled a four-shot group.
-pub fn frame_model(noise: &NoiseModel, index: usize, assembled: bool) -> Option<NoiseModel> {
+pub fn frame_model(
+    noise: &NoiseModel,
+    index: usize,
+    assembled: bool,
+    colour_scales: Option<[f32; 3]>,
+) -> Option<NoiseModel> {
+    // P4's exact assembly: each colour at its own kernel's noise (red,
+    // green and blue differ: one `stillD` group read 1.56 / 1.27 / 1.56).
+    // They come with the frame's group (`MeasuredGroup::noise_scales`), so
+    // they are this run's. `None` in every other mode, so nothing below
+    // changes there.
+    if let Some(c) = colour_scales {
+        let k = if *mode() == Mode::Model {
+            ASSEMBLED_VARIANCE
+        } else {
+            1.0
+        };
+        let c = c.map(|v| v * k);
+        if c.iter().all(|v| v.is_finite() && *v > 0.0) && c.iter().any(|v| *v != 1.0) {
+            return Some(noise.with_plane_variance_scales(|p| match p {
+                strehl_core::CfaPlane::R => c[0],
+                strehl_core::CfaPlane::B => c[2],
+                _ => c[1],
+            }));
+        }
+        return None;
+    }
     // Survey N11: a plane assembled from measured positions is gated at the
     // noise its stencils give it, relative to an assembled plane (`model`
     // puts assembled planes at ASSEMBLED_VARIANCE of the model). `None` under

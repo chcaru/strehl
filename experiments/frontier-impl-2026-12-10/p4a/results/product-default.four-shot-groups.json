@@ -1,0 +1,4197 @@
+{
+  "assembly_mode": "refused",
+  "capture": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919",
+  "groups": [
+    {
+      "captured_unix_ms": 1796903314806,
+      "compensated": false,
+      "frame": 0,
+      "group_id": "ptp-9792-769",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000001.ARW.straw",
+      "members": [
+        {
+          "gain": 1.000738997541465,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.04073377678796271,
+            -0.9491483779726545
+          ],
+          "residual": [
+            -0.04073377678796271,
+            0.05085162202734549
+          ],
+          "spread": null,
+          "structure": 0.8082923877422293
+        },
+        {
+          "gain": 1.0011173849683048,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8707665213620936,
+            -0.5879458744292044
+          ],
+          "residual": [
+            -0.1292334786379063,
+            -0.5879458744292044
+          ],
+          "spread": null,
+          "structure": 0.7987512463771318
+        },
+        {
+          "gain": 1.00093999146555,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8546939486812093,
+            0.3519272265330251
+          ],
+          "residual": [
+            -0.1453060513187907,
+            0.3519272265330251
+          ],
+          "spread": null,
+          "structure": 0.8017956747964987
+        }
+      ],
+      "members_used": 3,
+      "plane": 1,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 55760,
+      "variance_scale": 1.4464080333709717,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903331084,
+      "compensated": false,
+      "frame": 1,
+      "group_id": "ptp-9792-771",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000009.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9991662016117159,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.02980408896161208,
+            -1.0893467444700125
+          ],
+          "residual": [
+            0.02980408896161208,
+            -0.08934674447001252
+          ],
+          "spread": null,
+          "structure": 0.8205481283057936
+        },
+        {
+          "gain": 1.0007599295757732,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.1189033085171232,
+            -1.5055943304756698
+          ],
+          "residual": [
+            0.11890330851712319,
+            -0.5055943304756698
+          ],
+          "spread": null,
+          "structure": 0.8211257838117476
+        },
+        {
+          "gain": 1.0001234036202449,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0693063292179772,
+            -0.2349875873837293
+          ],
+          "residual": [
+            0.06930632921797716,
+            -0.2349875873837293
+          ],
+          "spread": null,
+          "structure": 0.8306117860863468
+        }
+      ],
+      "members_used": 4,
+      "plane": 2,
+      "reason": "witness pairs misregistered by 0.215 photosite after residual compensation",
+      "target": 55780,
+      "variance_scale": 1.1313737630844116,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.44230079650878906,
+        "pair_shift": [
+          [
+            0.04536925012374284,
+            -0.08392549024612585
+          ],
+          [
+            0.16152497914054487,
+            -0.7167088304678324
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903342437,
+      "compensated": false,
+      "frame": 2,
+      "group_id": "ptp-9792-772",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000013.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0006077567822194,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.13727661272082764,
+            -0.5753848084748185
+          ],
+          "residual": [
+            -0.13727661272082764,
+            -0.5753848084748185
+          ],
+          "spread": null,
+          "structure": 0.8390839769990257
+        },
+        {
+          "gain": 1.0005026512153141,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7519254654470585,
+            -0.3782981532917287
+          ],
+          "residual": [
+            -0.2480745345529415,
+            -0.3782981532917287
+          ],
+          "spread": null,
+          "structure": 0.8421167033881056
+        },
+        {
+          "gain": 1.000217294404539,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.6800223622067881,
+            0.5543959676479656
+          ],
+          "residual": [
+            -0.31997763779321187,
+            0.5543959676479656
+          ],
+          "spread": null,
+          "structure": 0.8419595347441748
+        }
+      ],
+      "members_used": 4,
+      "plane": 3,
+      "reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 55800,
+      "variance_scale": 0.9763782620429993,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903358744,
+      "compensated": true,
+      "frame": 3,
+      "group_id": "ptp-9792-774",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000021.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002754262360998,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.01775037439929244,
+            -1.3277930569059726
+          ],
+          "residual": [
+            -0.01775037439929244,
+            -0.3277930569059727
+          ],
+          "spread": null,
+          "structure": 0.8582121999518424
+        },
+        {
+          "gain": 1.0001202912930391,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9443358947598619,
+            -1.2963691753080786
+          ],
+          "residual": [
+            -0.05566410524013815,
+            -0.29636917530807855
+          ],
+          "spread": null,
+          "structure": 0.8588134759324231
+        },
+        {
+          "gain": 0.9994877450026889,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9025257646990947,
+            -0.07560984940778873
+          ],
+          "residual": [
+            -0.09747423530090528,
+            -0.07560984940778873
+          ],
+          "spread": null,
+          "structure": 0.8574755501902251
+        }
+      ],
+      "members_used": 4,
+      "plane": 4,
+      "reason": null,
+      "target": 55820,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2642153203487396,
+        "pair_shift": [
+          [
+            -0.06851323690765011,
+            0.37256678202412563
+          ],
+          [
+            -0.0436180402993529,
+            -0.4911612840361761
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903370048,
+      "compensated": false,
+      "frame": 4,
+      "group_id": "ptp-9792-775",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000025.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9997756743198141,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.043518838953163684,
+            -1.1175878420287053
+          ],
+          "residual": [
+            0.043518838953163684,
+            -0.1175878420287053
+          ],
+          "spread": null,
+          "structure": 0.8720899507041395
+        },
+        {
+          "gain": 1.0002481367505769,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8535445370005905,
+            -0.7162890964749602
+          ],
+          "residual": [
+            -0.14645546299940945,
+            0.28371090352503975
+          ],
+          "spread": null,
+          "structure": 0.8727378097217295
+        },
+        {
+          "gain": 0.9993939265688602,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8563075199159604,
+            0.3426150202035056
+          ],
+          "residual": [
+            -0.14369248008403962,
+            0.3426150202035056
+          ],
+          "spread": null,
+          "structure": 0.869898505877476
+        }
+      ],
+      "members_used": 4,
+      "plane": 5,
+      "reason": "witness pairs misregistered by 0.208 photosite after residual compensation",
+      "target": 55840,
+      "variance_scale": 1.0330840349197388,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.40193113684654236,
+        "pair_shift": [
+          [
+            -0.2147976658623307,
+            0.6660390834884193
+          ],
+          [
+            -0.16401819918597385,
+            0.3671824268293423
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903386342,
+      "compensated": true,
+      "frame": 5,
+      "group_id": "ptp-9792-777",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000033.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0010947833710988,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.05566357376736219,
+            -1.1172666768597768
+          ],
+          "residual": [
+            -0.05566357376736219,
+            -0.11726667685977668
+          ],
+          "spread": null,
+          "structure": 0.8748972242535925
+        },
+        {
+          "gain": 1.0007556147782175,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.1611940985660019,
+            -1.3617164399856696
+          ],
+          "residual": [
+            0.16119409856600186,
+            -0.3617164399856697
+          ],
+          "spread": null,
+          "structure": 0.8801892736744827
+        },
+        {
+          "gain": 1.0010315299909593,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.3380369933282448,
+            -0.21714374067456071
+          ],
+          "residual": [
+            0.3380369933282449,
+            -0.21714374067456071
+          ],
+          "spread": null,
+          "structure": 0.8763806438678883
+        }
+      ],
+      "members_used": 4,
+      "plane": 6,
+      "reason": null,
+      "target": 55860,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.31692174077033997,
+        "pair_shift": [
+          [
+            0.5479933215373113,
+            -0.1012226882035302
+          ],
+          [
+            0.2456766516889067,
+            -0.5228952991841511
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903397669,
+      "compensated": true,
+      "frame": 6,
+      "group_id": "ptp-9792-778",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000037.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9998472038346672,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.18977014121103045,
+            -0.9445119240173724
+          ],
+          "residual": [
+            -0.18977014121103045,
+            0.055488075982627616
+          ],
+          "spread": null,
+          "structure": 0.8969352531305814
+        },
+        {
+          "gain": 0.9997508101535569,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.7356826361523017,
+            -0.8922362674336254
+          ],
+          "residual": [
+            -0.2643173638476984,
+            0.10776373256637457
+          ],
+          "spread": null,
+          "structure": 0.8962868302403714
+        },
+        {
+          "gain": 1.000365655673436,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9870629032194247,
+            -0.23483902183727645
+          ],
+          "residual": [
+            -0.012937096780575301,
+            -0.23483902183727645
+          ],
+          "spread": null,
+          "structure": 0.8957959726009226
+        }
+      ],
+      "members_used": 4,
+      "plane": 7,
+      "reason": null,
+      "target": 55880,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.26157450675964355,
+        "pair_shift": [
+          [
+            0.25391075352232145,
+            -0.37495611274609253
+          ],
+          [
+            -0.3219993986300808,
+            0.08063551446142918
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903413671,
+      "compensated": true,
+      "frame": 7,
+      "group_id": "ptp-9792-780",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000045.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9986767495119641,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.04024665845111773,
+            -0.947520890751887
+          ],
+          "residual": [
+            0.04024665845111773,
+            0.052479109248113026
+          ],
+          "spread": null,
+          "structure": 0.89198125870194
+        },
+        {
+          "gain": 0.9999899206333855,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.081027920208956,
+            -1.2408992553418288
+          ],
+          "residual": [
+            0.08102792020895601,
+            -0.24089925534182882
+          ],
+          "spread": null,
+          "structure": 0.9042771720622087
+        },
+        {
+          "gain": 1.0007464239907542,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0299695066130818,
+            -0.23007264787086512
+          ],
+          "residual": [
+            0.02996950661308176,
+            -0.23007264787086512
+          ],
+          "spread": null,
+          "structure": 0.9015031256775259
+        }
+      ],
+      "members_used": 4,
+      "plane": 8,
+      "reason": null,
+      "target": 55900,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.24169977009296417,
+        "pair_shift": [
+          [
+            -0.0038557538356323857,
+            -0.3029078724953916
+          ],
+          [
+            0.13517927945098662,
+            -0.4073996458555197
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903424979,
+      "compensated": true,
+      "frame": 8,
+      "group_id": "ptp-9792-781",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000049.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9979951057061152,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.041256968063874855,
+            -0.9950834514218987
+          ],
+          "residual": [
+            0.041256968063874855,
+            0.004916548578101297
+          ],
+          "spread": null,
+          "structure": 0.8825312782984411
+        },
+        {
+          "gain": 1.0016492538943609,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.185056679463116,
+            -1.246096882946621
+          ],
+          "residual": [
+            0.18505667946311605,
+            -0.24609688294662097
+          ],
+          "spread": null,
+          "structure": 0.8914494535276997
+        },
+        {
+          "gain": 0.9998074117977107,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.2421253908375376,
+            -0.22298743024404075
+          ],
+          "residual": [
+            0.24212539083753767,
+            -0.22298743024404075
+          ],
+          "spread": null,
+          "structure": 0.9103125672135927
+        }
+      ],
+      "members_used": 4,
+      "plane": 9,
+      "reason": null,
+      "target": 55920,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.25657418370246887,
+        "pair_shift": [
+          [
+            0.28713360955793993,
+            -0.21424148627977366
+          ],
+          [
+            0.25704174786777295,
+            -0.33435726486556233
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903440928,
+      "compensated": true,
+      "frame": 9,
+      "group_id": "ptp-9792-783",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000057.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9996359191693424,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.04527556738162268,
+            -1.0373348312241413
+          ],
+          "residual": [
+            0.04527556738162268,
+            -0.03733483122414124
+          ],
+          "spread": null,
+          "structure": 0.912496979421575
+        },
+        {
+          "gain": 1.0006341706002788,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.054612366560176,
+            -0.9695795637395938
+          ],
+          "residual": [
+            0.05461236656017601,
+            0.03042043626040624
+          ],
+          "spread": null,
+          "structure": 0.9109305908318714
+        },
+        {
+          "gain": 1.0008803885528212,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0668813743367618,
+            -0.2101758679860444
+          ],
+          "residual": [
+            0.0668813743367618,
+            -0.2101758679860444
+          ],
+          "spread": null,
+          "structure": 0.9087249114951389
+        }
+      ],
+      "members_used": 4,
+      "plane": 10,
+      "reason": null,
+      "target": 55940,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.19846145808696747,
+        "pair_shift": [
+          [
+            0.04696579303295192,
+            -0.16325508189444116
+          ],
+          [
+            0.09666814888152261,
+            0.008538504959849464
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903452218,
+      "compensated": true,
+      "frame": 10,
+      "group_id": "ptp-9792-784",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000061.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0009515415067969,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.020736899221352727,
+            -0.8242054087508127
+          ],
+          "residual": [
+            -0.020736899221352727,
+            0.17579459124918725
+          ],
+          "spread": null,
+          "structure": 0.9074547177531677
+        },
+        {
+          "gain": 1.0011691437581478,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.01014380489049,
+            -0.8851307443805847
+          ],
+          "residual": [
+            0.010143804890490079,
+            0.11486925561941527
+          ],
+          "spread": null,
+          "structure": 0.9041870196845417
+        },
+        {
+          "gain": 1.0010700564337476,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0752363802321439,
+            0.06805648034938667
+          ],
+          "residual": [
+            0.07523638023214387,
+            0.06805648034938667
+          ],
+          "spread": null,
+          "structure": 0.9061546857021923
+        }
+      ],
+      "members_used": 4,
+      "plane": 11,
+      "reason": null,
+      "target": 55960,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.175453782081604,
+        "pair_shift": [
+          [
+            0.1554788400359451,
+            -0.11106434968033092
+          ],
+          [
+            0.045539630709525616,
+            0.14028791144766115
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903468386,
+      "compensated": true,
+      "frame": 11,
+      "group_id": "ptp-9792-786",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000069.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002557880051917,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.00177191139397812,
+            -1.00716563282743
+          ],
+          "residual": [
+            -0.00177191139397812,
+            -0.007165632827430019
+          ],
+          "spread": null,
+          "structure": 0.9112293508105634
+        },
+        {
+          "gain": 0.9999384115781572,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.7928840590843915,
+            -0.8245356460485149
+          ],
+          "residual": [
+            -0.20711594091560845,
+            0.17546435395148505
+          ],
+          "spread": null,
+          "structure": 0.9117129797835765
+        },
+        {
+          "gain": 1.0009807650254854,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.6406264093575226,
+            0.16744504957072145
+          ],
+          "residual": [
+            -0.3593735906424774,
+            0.16744504957072145
+          ],
+          "spread": null,
+          "structure": 0.9046833914280373
+        }
+      ],
+      "members_used": 4,
+      "plane": 12,
+      "reason": null,
+      "target": 55980,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2710201144218445,
+        "pair_shift": [
+          [
+            -0.4425156505619984,
+            0.28609525809404673
+          ],
+          [
+            -0.24308918390403242,
+            0.17614067774687103
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903479619,
+      "compensated": true,
+      "frame": 12,
+      "group_id": "ptp-9792-787",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000073.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9995168855822414,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.013434012895113421,
+            -0.7855102522816394
+          ],
+          "residual": [
+            -0.013434012895113421,
+            0.2144897477183606
+          ],
+          "spread": null,
+          "structure": 0.9070921120689949
+        },
+        {
+          "gain": 0.9988946368405642,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8260705719630779,
+            -0.7706206501582586
+          ],
+          "residual": [
+            -0.17392942803692216,
+            0.22937934984174135
+          ],
+          "spread": null,
+          "structure": 0.8999624255317734
+        },
+        {
+          "gain": 0.9985229289912038,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8593528509962323,
+            0.016741003786482998
+          ],
+          "residual": [
+            -0.1406471490037678,
+            0.016741003786482998
+          ],
+          "spread": null,
+          "structure": 0.8937713077290966
+        }
+      ],
+      "members_used": 4,
+      "plane": 13,
+      "reason": null,
+      "target": 56000,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.23436586558818817,
+        "pair_shift": [
+          [
+            -0.16074971155898102,
+            -0.3057079300779526
+          ],
+          [
+            -0.2012906588122055,
+            0.2192167960874501
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903495798,
+      "compensated": true,
+      "frame": 13,
+      "group_id": "ptp-9792-789",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000081.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0004008724061935,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.018875202478510586,
+            -0.8792861923845702
+          ],
+          "residual": [
+            -0.018875202478510586,
+            0.1207138076154298
+          ],
+          "spread": null,
+          "structure": 0.9028358780557569
+        },
+        {
+          "gain": 1.0001946107551944,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8865410922861344,
+            -1.0314333579003094
+          ],
+          "residual": [
+            -0.11345890771386562,
+            -0.03143335790030945
+          ],
+          "spread": null,
+          "structure": 0.9036306902426512
+        },
+        {
+          "gain": 1.0003986670945275,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7724841563131555,
+            -0.0006964102689611102
+          ],
+          "residual": [
+            -0.22751584368684452,
+            -0.0006964102689611102
+          ],
+          "spread": null,
+          "structure": 0.9034947704617036
+        }
+      ],
+      "members_used": 4,
+      "plane": 14,
+      "reason": null,
+      "target": 56020,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.21487228572368622,
+        "pair_shift": [
+          [
+            -0.2838922715942719,
+            -0.1449023437164072
+          ],
+          [
+            -0.13535062423925104,
+            -0.10835388636383358
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903507117,
+      "compensated": true,
+      "frame": 14,
+      "group_id": "ptp-9792-790",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000085.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9996550907692396,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.06415281890483569,
+            -0.9549895564444283
+          ],
+          "residual": [
+            0.06415281890483569,
+            0.04501044355557166
+          ],
+          "spread": null,
+          "structure": 0.8988153079650989
+        },
+        {
+          "gain": 0.9997200809560799,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0026209331131113,
+            -1.1478307410881134
+          ],
+          "residual": [
+            0.002620933113111287,
+            -0.14783074108811345
+          ],
+          "spread": null,
+          "structure": 0.8986271855154664
+        },
+        {
+          "gain": 0.9996190130981054,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.1084661673773089,
+            -0.2035117676626282
+          ],
+          "residual": [
+            0.10846616737730894,
+            -0.2035117676626282
+          ],
+          "spread": null,
+          "structure": 0.898259583506448
+        }
+      ],
+      "members_used": 4,
+      "plane": 15,
+      "reason": null,
+      "target": 56040,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.22575972974300385,
+        "pair_shift": [
+          [
+            0.06503453122547365,
+            -0.3404863557038363
+          ],
+          [
+            -0.001300132060587509,
+            -0.27759102996651835
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903523232,
+      "compensated": true,
+      "frame": 15,
+      "group_id": "ptp-9792-792",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000093.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0010973339953935,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.021178035336172806,
+            -1.1017079753436534
+          ],
+          "residual": [
+            0.021178035336172806,
+            -0.10170797534365329
+          ],
+          "spread": null,
+          "structure": 0.8862193991135621
+        },
+        {
+          "gain": 1.0013612702897008,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0085315032262372,
+            -1.4472619992727327
+          ],
+          "residual": [
+            0.00853150322623717,
+            -0.4472619992727328
+          ],
+          "spread": null,
+          "structure": 0.8809591103878184
+        },
+        {
+          "gain": 1.001053219004449,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0119683055908846,
+            -0.32778304271522746
+          ],
+          "residual": [
+            0.011968305590884631,
+            -0.32778304271522746
+          ],
+          "spread": null,
+          "structure": 0.8876465019074227
+        }
+      ],
+      "members_used": 4,
+      "plane": 16,
+      "reason": null,
+      "target": 56060,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.3553817868232727,
+        "pair_shift": [
+          [
+            -0.019944717070999988,
+            -0.295936065601552
+          ],
+          [
+            -0.022199439305996257,
+            -0.6255489834061857
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903534571,
+      "compensated": true,
+      "frame": 16,
+      "group_id": "ptp-9792-793",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000097.ARW.straw",
+      "members": [
+        {
+          "gain": 1.000645456680502,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.17329792825698276,
+            -0.6702384774397536
+          ],
+          "residual": [
+            -0.17329792825698276,
+            0.3297615225602463
+          ],
+          "spread": null,
+          "structure": 0.8899062868553259
+        },
+        {
+          "gain": 1.0009900797663063,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8404590715571961,
+            -0.7370481466661538
+          ],
+          "residual": [
+            -0.15954092844280388,
+            0.2629518533338462
+          ],
+          "spread": null,
+          "structure": 0.8851279889564208
+        },
+        {
+          "gain": 1.0007253534204912,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7710731249464743,
+            0.41956901343993175
+          ],
+          "residual": [
+            -0.22892687505352574,
+            0.41956901343993175
+          ],
+          "spread": null,
+          "structure": 0.8882265010700722
+        }
+      ],
+      "members_used": 4,
+      "plane": 17,
+      "reason": null,
+      "target": 56080,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.24949033558368683,
+        "pair_shift": [
+          [
+            -0.03549583256621494,
+            0.17582065156983512
+          ],
+          [
+            -0.1869574096007299,
+            0.36150229255496236
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903550847,
+      "compensated": true,
+      "frame": 17,
+      "group_id": "ptp-9792-795",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000105.ARW.straw",
+      "members": [
+        {
+          "gain": 0.999620384498359,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.09508746170890005,
+            -1.088087415462171
+          ],
+          "residual": [
+            0.09508746170890005,
+            -0.0880874154621709
+          ],
+          "spread": null,
+          "structure": 0.8903412279188101
+        },
+        {
+          "gain": 0.9994060823775841,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0040812221806168,
+            -1.2216856204592903
+          ],
+          "residual": [
+            0.004081222180616902,
+            -0.22168562045929022
+          ],
+          "spread": null,
+          "structure": 0.8885158616755022
+        },
+        {
+          "gain": 0.9992707479458769,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0631197788964077,
+            -0.37283717592376814
+          ],
+          "residual": [
+            0.06311977889640769,
+            -0.37283717592376814
+          ],
+          "spread": null,
+          "structure": 0.8861772953967137
+        }
+      ],
+      "members_used": 4,
+      "plane": 18,
+      "reason": null,
+      "target": 56100,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.24795043468475342,
+        "pair_shift": [
+          [
+            -0.05970578069181687,
+            -0.3998624841560921
+          ],
+          [
+            -0.009822580493993914,
+            -0.40004254494430197
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903562156,
+      "compensated": true,
+      "frame": 18,
+      "group_id": "ptp-9792-796",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000109.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9996256612052433,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.07897730034261159,
+            -1.0670224683915224
+          ],
+          "residual": [
+            0.07897730034261159,
+            -0.06702246839152243
+          ],
+          "spread": null,
+          "structure": 0.8890082177368445
+        },
+        {
+          "gain": 0.9996328140529435,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.008485480448573,
+            -0.9563707160096333
+          ],
+          "residual": [
+            0.008485480448573016,
+            0.043629283990366724
+          ],
+          "spread": null,
+          "structure": 0.8890717569866898
+        },
+        {
+          "gain": 0.9995067798332758,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9287117604560763,
+            0.34236304367390435
+          ],
+          "residual": [
+            -0.07128823954392367,
+            0.34236304367390435
+          ],
+          "spread": null,
+          "structure": 0.8882625563538287
+        }
+      ],
+      "members_used": 4,
+      "plane": 19,
+      "reason": null,
+      "target": 56120,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.34144818782806396,
+        "pair_shift": [
+          [
+            -0.15295717450852428,
+            0.6006142276035794
+          ],
+          [
+            0.01883712458131768,
+            0.006129355256535279
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903578329,
+      "compensated": true,
+      "frame": 19,
+      "group_id": "ptp-9792-798",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000117.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9997307836823931,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.058701106721556436,
+            -0.8138884382693929
+          ],
+          "residual": [
+            -0.058701106721556436,
+            0.1861115617306071
+          ],
+          "spread": null,
+          "structure": 0.8894918857856827
+        },
+        {
+          "gain": 0.9992987178288733,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.853846218099972,
+            -0.6112469570909503
+          ],
+          "residual": [
+            -0.14615378190002798,
+            0.38875304290904966
+          ],
+          "spread": null,
+          "structure": 0.8859213986987273
+        },
+        {
+          "gain": 0.9996934045447828,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8416438555805007,
+            0.18483131882901924
+          ],
+          "residual": [
+            -0.15835614441949927,
+            0.18483131882901924
+          ],
+          "spread": null,
+          "structure": 0.8891441998629429
+        }
+      ],
+      "members_used": 4,
+      "plane": 20,
+      "reason": null,
+      "target": 56140,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.26254212856292725,
+        "pair_shift": [
+          [
+            -0.12341271563483022,
+            0.013390641149835883
+          ],
+          [
+            -0.15435374646252925,
+            0.47912156730028205
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903589608,
+      "compensated": false,
+      "frame": 20,
+      "group_id": "ptp-9792-799",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000121.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0000562280276057,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.021995855914588577,
+            -1.168398441273391
+          ],
+          "residual": [
+            0.021995855914588577,
+            -0.168398441273391
+          ],
+          "spread": null,
+          "structure": 0.8875213495170492
+        },
+        {
+          "gain": 0.9994364914087424,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0327897413766571,
+            -0.538966214616772
+          ],
+          "residual": [
+            0.03278974137665717,
+            -0.538966214616772
+          ],
+          "spread": null,
+          "structure": 0.8839197846684391
+        },
+        {
+          "gain": 1.0001294447096742,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9400208528290732,
+            0.2776051503062292
+          ],
+          "residual": [
+            -0.05997914717092677,
+            0.2776051503062292
+          ],
+          "spread": null,
+          "structure": 0.8880660600791748
+        }
+      ],
+      "members_used": 4,
+      "plane": 21,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56160,
+      "variance_scale": 1.0397270917892456,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903605805,
+      "compensated": false,
+      "frame": 21,
+      "group_id": "ptp-9792-801",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000129.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9987635733428266,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.00019115989065612122,
+            -0.9094039597506096
+          ],
+          "residual": [
+            0.00019115989065612122,
+            0.09059604024939041
+          ],
+          "spread": null,
+          "structure": 0.8753765348219145
+        },
+        {
+          "gain": 1.0002198438277747,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9375251657127117,
+            -0.5329661239007251
+          ],
+          "residual": [
+            -0.06247483428728827,
+            -0.5329661239007251
+          ],
+          "spread": null,
+          "structure": 0.88725575937901
+        },
+        {
+          "gain": 0.9988570909068554,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8689962402618664,
+            0.25208514897362444
+          ],
+          "residual": [
+            -0.13100375973813363,
+            0.25208514897362444
+          ],
+          "spread": null,
+          "structure": 0.8777708119872975
+        }
+      ],
+      "members_used": 4,
+      "plane": 22,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56180,
+      "variance_scale": 1.0948666334152222,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903617115,
+      "compensated": false,
+      "frame": 22,
+      "group_id": "ptp-9792-802",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000133.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9987907108192565,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.17843043946557216,
+            -0.3160031046307834
+          ],
+          "residual": [
+            -0.17843043946557216,
+            -0.3160031046307834
+          ],
+          "spread": null,
+          "structure": 0.873320447010992
+        },
+        {
+          "gain": 0.9981149207540039,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9853974002926829,
+            -0.3963340538227605
+          ],
+          "residual": [
+            -0.014602599707317166,
+            -0.3963340538227605
+          ],
+          "spread": null,
+          "structure": 0.8547931541518501
+        },
+        {
+          "gain": 0.9989682704567961,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9300535459785164,
+            0.3608521266978853
+          ],
+          "residual": [
+            -0.06994645402148356,
+            0.3608521266978853
+          ],
+          "spread": null,
+          "structure": 0.8791854776629756
+        }
+      ],
+      "members_used": 4,
+      "plane": 23,
+      "reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56200,
+      "variance_scale": 0.9334359765052795,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903633321,
+      "compensated": false,
+      "frame": 23,
+      "group_id": "ptp-9792-804",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000141.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9997925647913569,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.06037000789907684,
+            -0.630346528872429
+          ],
+          "residual": [
+            -0.06037000789907684,
+            0.3696534711275709
+          ],
+          "spread": null,
+          "structure": 0.887351453408254
+        },
+        {
+          "gain": 1.0005353078221917,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9365939582770083,
+            -0.4585028437319669
+          ],
+          "residual": [
+            -0.06340604172299173,
+            -0.4585028437319669
+          ],
+          "spread": null,
+          "structure": 0.8856043934219319
+        },
+        {
+          "gain": 0.9994682957537284,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9614114656962583,
+            -0.009519642407255188
+          ],
+          "residual": [
+            -0.03858853430374165,
+            -0.009519642407255188
+          ],
+          "spread": null,
+          "structure": 0.8859919675013079
+        }
+      ],
+      "members_used": 4,
+      "plane": 24,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56220,
+      "variance_scale": 1.0733683109283447,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903644597,
+      "compensated": false,
+      "frame": 24,
+      "group_id": "ptp-9792-805",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000145.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0037781377302908,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.10897290529780768,
+            -1.3375216107079573
+          ],
+          "residual": [
+            0.10897290529780768,
+            -0.3375216107079573
+          ],
+          "spread": null,
+          "structure": 0.7657467427466598
+        },
+        {
+          "gain": 1.0027554895333246,
+          "member": 3,
+          "offset": [
+            1,
+            -2
+          ],
+          "position": [
+            1.2623949368549927,
+            -1.6592163358927068
+          ],
+          "residual": [
+            0.26239493685499266,
+            0.34078366410729327
+          ],
+          "spread": null,
+          "structure": 0.8176631223319833
+        },
+        {
+          "gain": 1.0033663813969023,
+          "member": 4,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.2887338225403362,
+            -0.7905940241583544
+          ],
+          "residual": [
+            0.28873382254033625,
+            0.2094059758416456
+          ],
+          "spread": null,
+          "structure": 0.7874387005919843
+        }
+      ],
+      "members_used": 2,
+      "plane": 25,
+      "reason": "witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+      "target": 56240,
+      "variance_scale": 1.868917465209961,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.5584713816642761,
+        "pair_shift": [
+          [
+            0.2763677440538418,
+            0.7625145258477397
+          ],
+          [
+            0.41325276360479535,
+            0.4255339655820823
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903660786,
+      "compensated": false,
+      "frame": 25,
+      "group_id": "ptp-9792-807",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000153.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9991687685376137,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.019184709120460344,
+            -0.976491880924051
+          ],
+          "residual": [
+            0.019184709120460344,
+            0.023508119075948963
+          ],
+          "spread": null,
+          "structure": 0.8831059133922837
+        },
+        {
+          "gain": 0.9982577938455223,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9853458383793553,
+            -0.9471434125979192
+          ],
+          "residual": [
+            -0.014654161620644694,
+            0.05285658740208081
+          ],
+          "spread": null,
+          "structure": 0.8631387741243008
+        },
+        {
+          "gain": 0.9967328458878875,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.1127439448588334,
+            -0.29897695840690064
+          ],
+          "residual": [
+            0.11274394485883348,
+            -0.29897695840690064
+          ],
+          "spread": null,
+          "structure": 0.7944244181890998
+        }
+      ],
+      "members_used": 3,
+      "plane": 26,
+      "reason": "offsets unmeasurable (too little scene structure)",
+      "target": 56260,
+      "variance_scale": 1.4929786920547485,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2728891670703888,
+        "pair_shift": [
+          [
+            0.08792689271105675,
+            -0.5013730263147814
+          ],
+          [
+            -0.022452314288991214,
+            -0.05414069705869644
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903672019,
+      "compensated": true,
+      "frame": 26,
+      "group_id": "ptp-9792-808",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000157.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9999691292784302,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.08417986373677035,
+            -0.8486390453212078
+          ],
+          "residual": [
+            -0.08417986373677035,
+            0.1513609546787922
+          ],
+          "spread": null,
+          "structure": 0.8899397592491305
+        },
+        {
+          "gain": 0.9993537944949882,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9319319762654115,
+            -0.7873311543360205
+          ],
+          "residual": [
+            -0.06806802373458856,
+            0.2126688456639795
+          ],
+          "spread": null,
+          "structure": 0.8868126367612239
+        },
+        {
+          "gain": 0.9997222427989847,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.015939056179583,
+            0.08300938620210285
+          ],
+          "residual": [
+            0.0159390561795829,
+            0.08300938620210285
+          ],
+          "spread": null,
+          "structure": 0.889924630449132
+        }
+      ],
+      "members_used": 4,
+      "plane": 27,
+      "reason": null,
+      "target": 56280,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.22735784947872162,
+        "pair_shift": [
+          [
+            0.16345222175323887,
+            -0.06123190832746585
+          ],
+          [
+            -0.06793838749972395,
+            0.22874645870799032
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903688247,
+      "compensated": false,
+      "frame": 27,
+      "group_id": "ptp-9792-810",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000165.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002183670270899,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.07186261177841309,
+            -0.2497613064125573
+          ],
+          "residual": [
+            -0.07186261177841309,
+            -0.2497613064125573
+          ],
+          "spread": null,
+          "structure": 0.8904108674432127
+        },
+        {
+          "gain": 0.9997575123826195,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8214736201490771,
+            -0.13254155267958453
+          ],
+          "residual": [
+            -0.17852637985092285,
+            -0.13254155267958453
+          ],
+          "spread": null,
+          "structure": 0.8913826900216593
+        },
+        {
+          "gain": 0.9976187738105359,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.852408780302147,
+            0.5584029971853784
+          ],
+          "residual": [
+            -0.14759121969785305,
+            0.5584029971853784
+          ],
+          "spread": null,
+          "structure": 0.8445773813321149
+        }
+      ],
+      "members_used": 4,
+      "plane": 28,
+      "reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56300,
+      "variance_scale": 1.1441693305969238,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903699551,
+      "compensated": false,
+      "frame": 28,
+      "group_id": "ptp-9792-811",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000169.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9989441318185746,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.010845410171442934,
+            -0.1619330687008091
+          ],
+          "residual": [
+            -0.010845410171442934,
+            -0.1619330687008091
+          ],
+          "spread": null,
+          "structure": 0.882479548011603
+        },
+        {
+          "gain": 0.9991207176901605,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9305857136599072,
+            -0.7206688353018834
+          ],
+          "residual": [
+            -0.06941428634009279,
+            0.2793311646981166
+          ],
+          "spread": null,
+          "structure": 0.8864124709659148
+        },
+        {
+          "gain": 0.9998167347155803,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9601703283071238,
+            0.2748192277872125
+          ],
+          "residual": [
+            -0.03982967169287619,
+            0.2748192277872125
+          ],
+          "spread": null,
+          "structure": 0.8922371320998915
+        }
+      ],
+      "members_used": 4,
+      "plane": 29,
+      "reason": "offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56320,
+      "variance_scale": 1.202839732170105,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903715829,
+      "compensated": true,
+      "frame": 29,
+      "group_id": "ptp-9792-813",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000177.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9982126581653231,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.09599121967234829,
+            -1.1780162786375492
+          ],
+          "residual": [
+            0.09599121967234829,
+            -0.17801627863754915
+          ],
+          "spread": null,
+          "structure": 0.8666755969843971
+        },
+        {
+          "gain": 0.9982949920672529,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9925452226876027,
+            -0.8734157240945212
+          ],
+          "residual": [
+            -0.007454777312397323,
+            0.1265842759054788
+          ],
+          "spread": null,
+          "structure": 0.8708905107320095
+        },
+        {
+          "gain": 0.998159405299797,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.046231878050545,
+            0.08191685949324005
+          ],
+          "residual": [
+            0.04623187805054498,
+            0.08191685949324005
+          ],
+          "spread": null,
+          "structure": 0.8673914863361131
+        }
+      ],
+      "members_used": 4,
+      "plane": 30,
+      "reason": null,
+      "target": 56340,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.23235905170440674,
+        "pair_shift": [
+          [
+            -0.017274829010429472,
+            0.40897747400822604
+          ],
+          [
+            -0.0014645854122109303,
+            0.050352472720292786
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903727157,
+      "compensated": false,
+      "frame": 30,
+      "group_id": "ptp-9792-814",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000181.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9987489373069292,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.08472646608026443,
+            -1.3975434217215055
+          ],
+          "residual": [
+            -0.08472646608026443,
+            -0.3975434217215056
+          ],
+          "spread": null,
+          "structure": 0.8800648749297979
+        },
+        {
+          "gain": 0.998995021320069,
+          "member": 3,
+          "offset": [
+            1,
+            -2
+          ],
+          "position": [
+            0.920375092165059,
+            -1.6572662042390913
+          ],
+          "residual": [
+            -0.079624907834941,
+            0.3427337957609086
+          ],
+          "spread": null,
+          "structure": 0.886153651016781
+        },
+        {
+          "gain": 1.001475964590401,
+          "member": 4,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9510438281653764,
+            -0.7192274495733003
+          ],
+          "residual": [
+            -0.048956171834623634,
+            0.2807725504266997
+          ],
+          "spread": null,
+          "structure": 0.8770601517668938
+        }
+      ],
+      "members_used": 4,
+      "plane": 31,
+      "reason": "witness pairs misregistered by 0.262 photosite after residual compensation",
+      "target": 56360,
+      "variance_scale": 0.923896312713623,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.7144327163696289,
+        "pair_shift": [
+          [
+            0.10062160345985982,
+            0.9844169715177138
+          ],
+          [
+            -0.009724494289349133,
+            0.44705133639280203
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903743278,
+      "compensated": true,
+      "frame": 31,
+      "group_id": "ptp-9792-816",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000189.ARW.straw",
+      "members": [
+        {
+          "gain": 1.001248620148574,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.006971446446770718,
+            -0.9248278190835654
+          ],
+          "residual": [
+            0.006971446446770718,
+            0.07517218091643461
+          ],
+          "spread": null,
+          "structure": 0.8851622090899752
+        },
+        {
+          "gain": 0.9991635833330308,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9490483726902552,
+            -0.8961189060539532
+          ],
+          "residual": [
+            -0.05095162730974473,
+            0.10388109394604682
+          ],
+          "spread": null,
+          "structure": 0.8926499126788708
+        },
+        {
+          "gain": 0.9991374778892435,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0340276685834395,
+            -0.05637982455415743
+          ],
+          "residual": [
+            0.034027668583439544,
+            -0.05637982455415743
+          ],
+          "spread": null,
+          "structure": 0.8921335578096998
+        }
+      ],
+      "members_used": 4,
+      "plane": 32,
+      "reason": null,
+      "target": 56380,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.20930327475070953,
+        "pair_shift": [
+          [
+            0.03299053338241419,
+            -0.2524690674622394
+          ],
+          [
+            -0.05373020727985611,
+            0.062340075815336245
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903754605,
+      "compensated": false,
+      "frame": 32,
+      "group_id": "ptp-9792-817",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000193.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9964837310378729,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.07575821604152515,
+            -0.9299772789499339
+          ],
+          "residual": [
+            0.07575821604152515,
+            0.07002272105006617
+          ],
+          "spread": null,
+          "structure": 0.8022372368818401
+        },
+        {
+          "gain": 1.0010388687874927,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9471738091042631,
+            -0.7922971918751568
+          ],
+          "residual": [
+            -0.052826190895736966,
+            0.20770280812484324
+          ],
+          "spread": null,
+          "structure": 0.8905613355880287
+        },
+        {
+          "gain": 0.9994171930245759,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.964660909182676,
+            0.1837770791567316
+          ],
+          "residual": [
+            -0.03533909081732397,
+            0.1837770791567316
+          ],
+          "spread": null,
+          "structure": 0.896766601190581
+        }
+      ],
+      "members_used": 4,
+      "plane": 33,
+      "reason": "witness pairs misregistered by 0.226 photosite after residual compensation",
+      "target": 56400,
+      "variance_scale": 1.011074423789978,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.21672877669334412,
+        "pair_shift": [
+          [
+            -0.09393637055144469,
+            0.3387285091572299
+          ],
+          [
+            -0.030233681554660365,
+            0.30319083516957557
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903770941,
+      "compensated": true,
+      "frame": 33,
+      "group_id": "ptp-9792-819",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000201.ARW.straw",
+      "members": [
+        {
+          "gain": 1.001106194363864,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.0024338209817156204,
+            -1.3426979271914619
+          ],
+          "residual": [
+            0.0024338209817156204,
+            -0.3426979271914618
+          ],
+          "spread": null,
+          "structure": 0.8905600122755493
+        },
+        {
+          "gain": 0.9989819407666343,
+          "member": 3,
+          "offset": [
+            1,
+            -2
+          ],
+          "position": [
+            1.1290094893299825,
+            -1.7585444521105822
+          ],
+          "residual": [
+            0.12900948932998252,
+            0.24145554788941775
+          ],
+          "spread": null,
+          "structure": 0.8908991853716322
+        },
+        {
+          "gain": 0.9999349307627297,
+          "member": 4,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0704201173863643,
+            -0.695783164641087
+          ],
+          "residual": [
+            0.07042011738636442,
+            0.304216835358913
+          ],
+          "spread": null,
+          "structure": 0.9005690033120689
+        }
+      ],
+      "members_used": 4,
+      "plane": 34,
+      "reason": null,
+      "target": 56420,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.4597632884979248,
+        "pair_shift": [
+          [
+            0.22178029671119565,
+            0.7527117394217013
+          ],
+          [
+            0.14357545965514362,
+            0.40951380824769645
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903782265,
+      "compensated": false,
+      "frame": 34,
+      "group_id": "ptp-9792-820",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000205.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0033647599778273,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.02454131810034985,
+            -0.9421340258116815
+          ],
+          "residual": [
+            -0.02454131810034985,
+            0.057865974188318556
+          ],
+          "spread": null,
+          "structure": 0.8137841811257382
+        },
+        {
+          "gain": 1.0038989625169554,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8926657605403406,
+            -0.5974621223526546
+          ],
+          "residual": [
+            -0.10733423945965939,
+            -0.5974621223526546
+          ],
+          "spread": null,
+          "structure": 0.7866158190409055
+        },
+        {
+          "gain": 1.002959997928267,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8240412974956228,
+            0.3197485319087189
+          ],
+          "residual": [
+            -0.17595870250437715,
+            0.3197485319087189
+          ],
+          "spread": null,
+          "structure": 0.8316922436048713
+        }
+      ],
+      "members_used": 3,
+      "plane": 35,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56440,
+      "variance_scale": 1.469677209854126,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903798504,
+      "compensated": false,
+      "frame": 35,
+      "group_id": "ptp-9792-822",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000213.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9996759925833936,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.0031593867666637053,
+            -0.3351590228802615
+          ],
+          "residual": [
+            -0.0031593867666637053,
+            -0.3351590228802615
+          ],
+          "spread": null,
+          "structure": 0.9000447298083253
+        },
+        {
+          "gain": 1.000131087459473,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9915043542939284,
+            -0.3439556550853477
+          ],
+          "residual": [
+            -0.00849564570607169,
+            -0.3439556550853477
+          ],
+          "spread": null,
+          "structure": 0.9010167143264544
+        },
+        {
+          "gain": 1.0005115317114561,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0193189474695852,
+            0.38600315188890766
+          ],
+          "residual": [
+            0.019318947469585093,
+            0.38600315188890766
+          ],
+          "spread": null,
+          "structure": 0.8983086206144564
+        }
+      ],
+      "members_used": 4,
+      "plane": 36,
+      "reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56460,
+      "variance_scale": 0.9101999402046204,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903809883,
+      "compensated": false,
+      "frame": 36,
+      "group_id": "ptp-9792-823",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000217.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9994089805002074,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.036314495680490104,
+            -0.8515680495910924
+          ],
+          "residual": [
+            -0.036314495680490104,
+            0.14843195040890755
+          ],
+          "spread": null,
+          "structure": 0.899449355269657
+        },
+        {
+          "gain": 0.9977577249644183,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.022247746003621,
+            -1.3748554428110944
+          ],
+          "residual": [
+            0.022247746003620953,
+            -0.37485544281109434
+          ],
+          "spread": null,
+          "structure": 0.8608871770589026
+        },
+        {
+          "gain": 0.9967870413536899,
+          "member": 4,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0695803570616604,
+            -0.9216143184673563
+          ],
+          "residual": [
+            0.06958035706166045,
+            0.07838568153264372
+          ],
+          "spread": null,
+          "structure": 0.8235949123937114
+        }
+      ],
+      "members_used": 4,
+      "plane": 37,
+      "reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56480,
+      "variance_scale": 1.171586275100708,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903826139,
+      "compensated": true,
+      "frame": 37,
+      "group_id": "ptp-9792-825",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000225.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9987880788427361,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.11662833370125456,
+            -0.7121365701053614
+          ],
+          "residual": [
+            -0.11662833370125456,
+            0.28786342989463864
+          ],
+          "spread": null,
+          "structure": 0.8906139819976016
+        },
+        {
+          "gain": 0.9986332762589606,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.7986791818929215,
+            -0.711251069798368
+          ],
+          "residual": [
+            -0.20132081810707841,
+            0.288748930201632
+          ],
+          "spread": null,
+          "structure": 0.8885842686379902
+        },
+        {
+          "gain": 0.9979652702660792,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7322897100383223,
+            0.23727351583508183
+          ],
+          "residual": [
+            -0.26771028996167767,
+            0.23727351583508183
+          ],
+          "spread": null,
+          "structure": 0.8712787637680868
+        }
+      ],
+      "members_used": 4,
+      "plane": 38,
+      "reason": null,
+      "target": 56500,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.21745185554027557,
+        "pair_shift": [
+          [
+            -0.19373010663892443,
+            -0.10102516518933974
+          ],
+          [
+            -0.25067237610207954,
+            0.29720584520152193
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903837418,
+      "compensated": true,
+      "frame": 38,
+      "group_id": "ptp-9792-826",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000229.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0005220831171682,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.028209027403876194,
+            -0.8991776595980708
+          ],
+          "residual": [
+            0.028209027403876194,
+            0.10082234040192913
+          ],
+          "spread": null,
+          "structure": 0.8993252756564244
+        },
+        {
+          "gain": 1.0001983234747858,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9722255394535144,
+            -0.8473758883009935
+          ],
+          "residual": [
+            -0.027774460546485538,
+            0.15262411169900644
+          ],
+          "spread": null,
+          "structure": 0.901387645560408
+        },
+        {
+          "gain": 1.0003901166121414,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7394737529731925,
+            0.19754156888407925
+          ],
+          "residual": [
+            -0.2605262470268075,
+            0.19754156888407925
+          ],
+          "spread": null,
+          "structure": 0.8999608018354225
+        }
+      ],
+      "members_used": 4,
+      "plane": 39,
+      "reason": null,
+      "target": 56520,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.23584817349910736,
+        "pair_shift": [
+          [
+            -0.3687556462095885,
+            0.15288178239573882
+          ],
+          [
+            -0.01967177349781272,
+            0.17909392095052298
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903853605,
+      "compensated": true,
+      "frame": 39,
+      "group_id": "ptp-9792-828",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000237.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9992194397400992,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.02533490944375484,
+            -0.8605067803964652
+          ],
+          "residual": [
+            0.02533490944375484,
+            0.13949321960353472
+          ],
+          "spread": null,
+          "structure": 0.8965593535633608
+        },
+        {
+          "gain": 1.00246752312032,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9273302399614877,
+            -0.8104721043344898
+          ],
+          "residual": [
+            -0.07266976003851232,
+            0.18952789566551018
+          ],
+          "spread": null,
+          "structure": 0.8532941182839837
+        },
+        {
+          "gain": 1.0008483908176709,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9453615475097366,
+            0.12822333706281652
+          ],
+          "residual": [
+            -0.05463845249026339,
+            0.12822333706281652
+          ],
+          "spread": null,
+          "structure": 0.8957975017868928
+        }
+      ],
+      "members_used": 4,
+      "plane": 40,
+      "reason": null,
+      "target": 56540,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.19208858907222748,
+        "pair_shift": [
+          [
+            -0.09455288897655097,
+            0.07350750574429038
+          ],
+          [
+            -0.07308284793781478,
+            0.30927903191340483
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903864882,
+      "compensated": true,
+      "frame": 40,
+      "group_id": "ptp-9792-829",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000241.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002566220500235,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.0264219812413139,
+            -0.9882552143543879
+          ],
+          "residual": [
+            0.0264219812413139,
+            0.011744785645612087
+          ],
+          "spread": null,
+          "structure": 0.9007548997462764
+        },
+        {
+          "gain": 1.0006866194326176,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0405869026127645,
+            -1.0924253835281197
+          ],
+          "residual": [
+            0.040586902612764625,
+            -0.0924253835281197
+          ],
+          "spread": null,
+          "structure": 0.8976124038703431
+        },
+        {
+          "gain": 0.998559326751144,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9428614293665339,
+            0.3437333493190967
+          ],
+          "residual": [
+            -0.057138570633466015,
+            0.3437333493190967
+          ],
+          "spread": null,
+          "structure": 0.8866212623423468
+        }
+      ],
+      "members_used": 4,
+      "plane": 41,
+      "reason": null,
+      "target": 56560,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2566566467285156,
+        "pair_shift": [
+          [
+            -0.07502508936733897,
+            0.4325685840347112
+          ],
+          [
+            0.07255358737406012,
+            -0.15128128664105983
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903880957,
+      "compensated": true,
+      "frame": 41,
+      "group_id": "ptp-9792-831",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000249.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0010979881273119,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.03190412225524383,
+            -1.094963308659751
+          ],
+          "residual": [
+            -0.03190412225524383,
+            -0.09496330865975097
+          ],
+          "spread": null,
+          "structure": 0.8923167605354594
+        },
+        {
+          "gain": 1.0020210539468026,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0440588202320233,
+            -1.3696363320220555
+          ],
+          "residual": [
+            0.044058820232023364,
+            -0.3696363320220554
+          ],
+          "spread": null,
+          "structure": 0.8704220063997208
+        },
+        {
+          "gain": 1.0016022281405823,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9927543169920684,
+            -0.5037931288524122
+          ],
+          "residual": [
+            -0.007245683007931604,
+            -0.5037931288524122
+          ],
+          "spread": null,
+          "structure": 0.8824406393877852
+        }
+      ],
+      "members_used": 4,
+      "plane": 42,
+      "reason": null,
+      "target": 56580,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.3070019483566284,
+        "pair_shift": [
+          [
+            0.03214591135576695,
+            -0.5303378390032336
+          ],
+          [
+            0.06814098565209505,
+            -0.4888786719004273
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903892206,
+      "compensated": false,
+      "frame": 42,
+      "group_id": "ptp-9792-832",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000253.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0017050650961208,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.0662615260298583,
+            -0.7179591364691771
+          ],
+          "residual": [
+            -0.0662615260298583,
+            0.28204086353082297
+          ],
+          "spread": null,
+          "structure": 0.8790110695898327
+        },
+        {
+          "gain": 1.0020144449824877,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8019123023390781,
+            -0.4421382546163513
+          ],
+          "residual": [
+            -0.19808769766092196,
+            -0.4421382546163513
+          ],
+          "spread": null,
+          "structure": 0.8722360958355284
+        },
+        {
+          "gain": 1.002678256299303,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8341863212869929,
+            -0.1047178099152972
+          ],
+          "residual": [
+            -0.16581367871300706,
+            -0.1047178099152972
+          ],
+          "spread": null,
+          "structure": 0.8487058714436263
+        }
+      ],
+      "members_used": 4,
+      "plane": 43,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56600,
+      "variance_scale": 1.1245555877685547,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903908459,
+      "compensated": false,
+      "frame": 43,
+      "group_id": "ptp-9792-834",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000261.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002769970998375,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.04759329736868009,
+            -0.8206301621144303
+          ],
+          "residual": [
+            0.04759329736868009,
+            0.17936983788556973
+          ],
+          "spread": null,
+          "structure": 0.9025381658789887
+        },
+        {
+          "gain": 1.0003276772023237,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9636205843998223,
+            -0.5329885845306603
+          ],
+          "residual": [
+            -0.03637941560017761,
+            -0.5329885845306603
+          ],
+          "spread": null,
+          "structure": 0.9011700737914208
+        },
+        {
+          "gain": 1.00025980916353,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.97545692197809,
+            0.5072898897966971
+          ],
+          "residual": [
+            -0.024543078021910008,
+            0.5072898897966971
+          ],
+          "spread": null,
+          "structure": 0.901417431143396
+        }
+      ],
+      "members_used": 4,
+      "plane": 44,
+      "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56620,
+      "variance_scale": 0.9967945218086243,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903919837,
+      "compensated": false,
+      "frame": 44,
+      "group_id": "ptp-9792-835",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000265.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9992455846248597,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.0020486510271573947,
+            -0.5952921896594461
+          ],
+          "residual": [
+            0.0020486510271573947,
+            0.4047078103405539
+          ],
+          "spread": null,
+          "structure": 0.9004053234862471
+        },
+        {
+          "gain": 0.9996682822602503,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0198575561603866,
+            -0.902406690573455
+          ],
+          "residual": [
+            0.019857556160386633,
+            0.09759330942654501
+          ],
+          "spread": null,
+          "structure": 0.9034521229462061
+        },
+        {
+          "gain": 1.0000908194401477,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.0293420301075855,
+            -0.4952805722642781
+          ],
+          "residual": [
+            0.029342030107585522,
+            -0.4952805722642781
+          ],
+          "spread": null,
+          "structure": 0.9033232066806042
+        }
+      ],
+      "members_used": 4,
+      "plane": 45,
+      "reason": "witness tiles disagree locally by 0.87 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+      "target": 56640,
+      "variance_scale": 0.9393784403800964,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": {
+        "local_px": 0.8710925579071045,
+        "pair_shift": [
+          [
+            0.04240817658605649,
+            -1.074918402682751
+          ],
+          [
+            0.05456221006277416,
+            0.05591648733794485
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903936061,
+      "compensated": true,
+      "frame": 45,
+      "group_id": "ptp-9792-837",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000273.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0004650692420873,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.028724005976559785,
+            -0.9320889239165707
+          ],
+          "residual": [
+            -0.028724005976559785,
+            0.06791107608342929
+          ],
+          "spread": null,
+          "structure": 0.9033558274604672
+        },
+        {
+          "gain": 0.9983989565600446,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8927051172850471,
+            -0.8397801685048979
+          ],
+          "residual": [
+            -0.10729488271495295,
+            0.16021983149510208
+          ],
+          "spread": null,
+          "structure": 0.8867709995731803
+        },
+        {
+          "gain": 0.9991042703897997,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.832413858018558,
+            0.27344726795229596
+          ],
+          "residual": [
+            -0.16758614198144195,
+            0.27344726795229596
+          ],
+          "spread": null,
+          "structure": 0.8998861341979837
+        }
+      ],
+      "members_used": 4,
+      "plane": 46,
+      "reason": null,
+      "target": 56660,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.20538721978664398,
+        "pair_shift": [
+          [
+            -0.16895555012196184,
+            0.2652961557731811
+          ],
+          [
+            -0.13056198438158342,
+            0.12933224102030016
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903947381,
+      "compensated": false,
+      "frame": 46,
+      "group_id": "ptp-9792-838",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000277.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0002903136883439,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.04438176751105726,
+            -0.7515064418871454
+          ],
+          "residual": [
+            -0.04438176751105726,
+            0.24849355811285453
+          ],
+          "spread": null,
+          "structure": 0.9049956831012508
+        },
+        {
+          "gain": 1.0004347267069007,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9393040863175892,
+            -0.7199946125228556
+          ],
+          "residual": [
+            -0.060695913682410806,
+            0.2800053874771444
+          ],
+          "spread": null,
+          "structure": 0.904633035591459
+        },
+        {
+          "gain": 0.9996503450853791,
+          "member": 4,
+          "offset": [
+            1,
+            1
+          ],
+          "position": [
+            0.8163010251975429,
+            0.7408362037590588
+          ],
+          "residual": [
+            -0.1836989748024571,
+            -0.25916379624094127
+          ],
+          "spread": null,
+          "structure": 0.9052980935334702
+        }
+      ],
+      "members_used": 4,
+      "plane": 47,
+      "reason": "offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56680,
+      "variance_scale": 1.2401655912399292,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796903963712,
+      "compensated": true,
+      "frame": 47,
+      "group_id": "ptp-9792-840",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000285.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9988627415457155,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.05742096138584546,
+            -0.9718202805806297
+          ],
+          "residual": [
+            0.05742096138584546,
+            0.028179719419370242
+          ],
+          "spread": null,
+          "structure": 0.8984072344554729
+        },
+        {
+          "gain": 0.9996517033297613,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.1230539903185401,
+            -1.1858137855622826
+          ],
+          "residual": [
+            0.12305399031854006,
+            -0.18581378556228254
+          ],
+          "spread": null,
+          "structure": 0.9060855798968012
+        },
+        {
+          "gain": 0.9989291892079604,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.1288716770233247,
+            -0.37076406046550464
+          ],
+          "residual": [
+            0.12887167702332472,
+            -0.37076406046550464
+          ],
+          "spread": null,
+          "structure": 0.8987558970472049
+        }
+      ],
+      "members_used": 4,
+      "plane": 48,
+      "reason": null,
+      "target": 56700,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.32160684466362,
+        "pair_shift": [
+          [
+            0.11957047696021049,
+            -0.5251302588457961
+          ],
+          [
+            0.1902564158336185,
+            -0.32755832721387007
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903974995,
+      "compensated": true,
+      "frame": 48,
+      "group_id": "ptp-9792-841",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000289.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0010686142716039,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.0389539211177946,
+            -1.0022939635039407
+          ],
+          "residual": [
+            -0.0389539211177946,
+            -0.002293963503940821
+          ],
+          "spread": null,
+          "structure": 0.8999908149767785
+        },
+        {
+          "gain": 1.0024903912481204,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.821034328029125,
+            -0.9438331019600706
+          ],
+          "residual": [
+            -0.178965671970875,
+            0.05616689803992937
+          ],
+          "spread": null,
+          "structure": 0.8645968687767951
+        },
+        {
+          "gain": 1.0008405552185387,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7072290927642955,
+            0.2110730689773229
+          ],
+          "residual": [
+            -0.2927709072357045,
+            0.2110730689773229
+          ],
+          "spread": null,
+          "structure": 0.903421708912306
+        }
+      ],
+      "members_used": 4,
+      "plane": 49,
+      "reason": null,
+      "target": 56720,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.24907158315181732,
+        "pair_shift": [
+          [
+            -0.31984867243397097,
+            0.31150134019449194
+          ],
+          [
+            -0.2227019366263384,
+            0.12827094301995304
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796903991095,
+      "compensated": false,
+      "frame": 49,
+      "group_id": "ptp-9792-843",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000297.ARW.straw",
+      "members": [
+        {
+          "gain": 1.0007801645942505,
+          "member": 2,
+          "offset": [
+            0,
+            0
+          ],
+          "position": [
+            -0.03932231532963315,
+            -0.45007262515165597
+          ],
+          "residual": [
+            -0.03932231532963315,
+            -0.45007262515165597
+          ],
+          "spread": null,
+          "structure": 0.9056336763294388
+        },
+        {
+          "gain": 1.0000014668277009,
+          "member": 3,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.8617971742333841,
+            0.24647954927571608
+          ],
+          "residual": [
+            -0.13820282576661594,
+            0.24647954927571608
+          ],
+          "spread": null,
+          "structure": 0.9101748807400251
+        },
+        {
+          "gain": 0.9986022557064486,
+          "member": 4,
+          "offset": [
+            1,
+            1
+          ],
+          "position": [
+            0.8435225298678312,
+            1.5045003645453776
+          ],
+          "residual": [
+            -0.15647747013216884,
+            0.5045003645453775
+          ],
+          "spread": null,
+          "structure": 0.8958994757363576
+        }
+      ],
+      "members_used": 4,
+      "plane": 50,
+      "reason": "offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 56740,
+      "variance_scale": 0.9800318479537964,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1796904002380,
+      "compensated": true,
+      "frame": 50,
+      "group_id": "ptp-9792-844",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000301.ARW.straw",
+      "members": [
+        {
+          "gain": 0.9999047731665552,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.12718426555824583,
+            -1.2529906009740948
+          ],
+          "residual": [
+            0.12718426555824583,
+            -0.2529906009740947
+          ],
+          "spread": null,
+          "structure": 0.9097518922771118
+        },
+        {
+          "gain": 0.9995033487179417,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0746151893307847,
+            -0.8428652231177605
+          ],
+          "residual": [
+            0.07461518933078476,
+            0.15713477688223956
+          ],
+          "spread": null,
+          "structure": 0.9096134476222197
+        },
+        {
+          "gain": 0.9995234479583575,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9714298307547611,
+            0.15536413186742326
+          ],
+          "residual": [
+            -0.02857016924523887,
+            0.15536413186742326
+          ],
+          "spread": null,
+          "structure": 0.9099755188521221
+        }
+      ],
+      "members_used": 4,
+      "plane": 51,
+      "reason": null,
+      "target": 56760,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.3532128632068634,
+        "pair_shift": [
+          [
+            -0.17730189515402786,
+            0.5688622616156966
+          ],
+          [
+            0.11977404852837413,
+            0.18704826484103249
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1796904018639,
+      "compensated": true,
+      "frame": 51,
+      "group_id": "ptp-9792-846",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919\\frame-000309.ARW.straw",
+      "members": [
+        {
+          "gain": 1.001208283295505,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.15188049969403994,
+            -0.8224948696212379
+          ],
+          "residual": [
+            -0.15188049969403994,
+            0.17750513037876212
+          ],
+          "spread": null,
+          "structure": 0.9020182133856831
+        },
+        {
+          "gain": 1.001044337436618,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.6947848647597336,
+            -0.7994697287481201
+          ],
+          "residual": [
+            -0.30521513524026644,
+            0.2005302712518799
+          ],
+          "spread": null,
+          "structure": 0.9040565053282027
+        },
+        {
+          "gain": 1.0012371725067712,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7086702675839767,
+            -0.05215803111292162
+          ],
+          "residual": [
+            -0.2913297324160233,
+            -0.05215803111292162
+          ],
+          "spread": null,
+          "structure": 0.9022301533062174
+        }
+      ],
+      "members_used": 4,
+      "plane": 52,
+      "reason": null,
+      "target": 56780,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.26593130826950073,
+        "pair_shift": [
+          [
+            -0.1794241379132565,
+            -0.3085549638526822
+          ],
+          [
+            -0.38971963097304785,
+            0.2631136133517832
+          ]
+        ]
+      }
+    }
+  ],
+  "offsets_mode": "witness",
+  "residual_mode": "Compensate",
+  "version": 1
+}

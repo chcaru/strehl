@@ -1,0 +1,46 @@
+== A. the disk fills during the binary swap: the old host must be back, nothing half-written left
+exit 2
+keep the previous binaries and units in /tmp/strehl-rr-linux/fs/root/root/strehl-before-deploy-1796976355
+replace /opt/strehl-capture/strehl-capture-headless (7bcf29418f52 -> 41cf6a62be67)
+replace /opt/strehl-capture/strehl-sony-ptp (4a12b1810a13 -> fa42889c98a4)
+a step failed: putting back what was there
+put back /opt/strehl-capture/strehl-capture-headless from /tmp/strehl-rr-linux/fs/root/root/strehl-before-deploy-1796976355
+"failed": "OSError: [Errno 28] No space left on device: '/tmp/strehl-rr-linux/buildA/strehl-sony-ptp' -> '/tmp/strehl-rr-linux/fs/root/opt/strehl-capture/strehl-sony-ptp.strehl-new'"
+total 8
+drwxr-xr-x 2 root root   80 Dec 11 00:05 .
+drwxr-xr-x 3 root root   60 Dec 11 00:05 ..
+-rwxr-xr-x 1 root root 4096 Dec 11 00:05 strehl-capture-headless
+-rwxr-xr-x 1 root root 4096 Dec 11 00:05 strehl-sony-ptp
+PASS A: both old binaries in place after the failed swap
+PASS A: no half-written .strehl-new left in /opt/strehl-capture
+== B. the disk fills while the backup is made; then rollback --latest
+install exit 2
+"failed": "OSError: [Errno 28] No space left on device: '/tmp/strehl-rr-linux/fs/root/opt/strehl-capture/strehl-capture-headless' -> '/tmp/strehl-rr-linux/fs/root/root/strehl-before-deploy-1796976355.partial/strehl-capture-headless'"
+rollback exit 2
+"refused": "no complete strehl-before-deploy-* folder in /root"
+PASS B: rollback --latest after a failed backup leaves the working binaries intact
+== C. the SSH session ends mid-install (SIGHUP, output closed): the install finishes or puts back
+ACTION verify units with systemd-analyze: passed
+ACTION keep the previous binaries and units in /tmp/strehl-rr-linux/rootC/root/strehl-before-deploy-1800000000
+ACTION install /etc/systemd/system/strehl-hold-watchdog.service
+ACTION install /etc/systemd/system/strehl-hold-watchdog.timer
+ACTION systemctl daemon-reload
+ACTION create /usr/local/lib/strehl-capture/holds (root:root, 0755)
+ACTION replace /opt/strehl-capture/strehl-capture-headless (7bcf29418f52 -> f7526e173828)
+installer exit 0
+strehl-capture-headless
+strehl-sony-ptp
+strehl-before-deploy-1800000000
+strehl-deploy-1800000000.log
+PASS C: after a hang-up the root is wholly the new deploy or wholly the old host
+PASS C: no half-written .strehl-new left
+== D. two deploys at once: the second is refused while the first runs
+exit 2
+"refused": "another deploy or rollback is running on this machine"
+PASS D: refused while another deploy holds the lock
+PASS D: control, the lock free: the install runs (exit 0)
+== E. RAWs waiting in the RAM folder: refused, and nothing on disk changed
+exit 2
+PASS E: refused with RAWs waiting, the root unchanged
+passed 8, failed 0
+C, the hung-up run's own log: "ok": true

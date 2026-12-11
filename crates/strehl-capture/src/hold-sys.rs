@@ -296,6 +296,31 @@ mod linux {
     unsafe extern "C" {
         pub fn prctl(option: c_int, arg2: c_ulong, ...) -> c_int;
         pub fn getppid() -> c_int;
+        pub fn geteuid() -> u32;
+        pub fn getegid() -> u32;
+        pub fn getgroups(size: c_int, list: *mut u32) -> c_int;
+    }
+}
+
+/// This process's effective user and its groups (lane linux, the root's
+/// ruling on hold programs: what this user could write).
+#[cfg(target_os = "linux")]
+pub fn user_and_groups() -> (u32, Vec<u32>) {
+    // SAFETY: plain libc calls; `getgroups` writes at most `n` ids into a
+    // buffer of that length.
+    unsafe {
+        let uid = linux::geteuid();
+        let mut groups = vec![linux::getegid()];
+        let n = linux::getgroups(0, std::ptr::null_mut());
+        if n > 0 {
+            let mut list = vec![0u32; n as usize];
+            let got = linux::getgroups(n, list.as_mut_ptr());
+            if got > 0 {
+                list.truncate(got as usize);
+                groups.extend(list);
+            }
+        }
+        (uid, groups)
     }
 }
 
@@ -515,6 +540,35 @@ mod tests {
         assert_eq!(quote_windows(r#"say "hi""#), r#""say \"hi\"""#);
         assert_eq!(quote_windows(""), r#""""#);
     }
+    /// Linux (review of c8a, R1): a contained program is killed when the
+    /// thread that started it ends (`PR_SET_PDEATHSIG` set between fork and
+    /// exec). The process lives on here, so this is the mechanism without
+    /// the owner's death; the owner dying ends every thread.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_contained_program_dies_with_the_thread_that_started_it() {
+        use std::os::unix::process::ExitStatusExt;
+        let mut child = std::thread::spawn(|| {
+            let started = spawn_contained(Command::new("sleep").arg("30")).unwrap();
+            assert!(started.contained());
+            started.child
+        })
+        .join()
+        .unwrap();
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let status = loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                break status;
+            }
+            if std::time::Instant::now() >= end {
+                let _ = child.kill();
+                let _ = child.wait();
+                panic!("the program outlived the thread that started it");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        };
+        assert_eq!(status.signal(), Some(9), "{status:?}");
+    }
     /// Lane c8b: a program that ended is gone; one still running (this
     /// test's own process) is not.
     #[test]
@@ -532,8 +586,20 @@ mod tests {
         let pid = proc.child.id();
         let contained = proc.contained();
         // Control first: while it may still run, and for a live process,
-        // nothing reads gone.
+        // nothing reads gone. On Unix the id must lead a process group
+        // (`program_gone` asks about the group); this test's own process
+        // leads none (lane linux: the control failed on Linux), so the live
+        // program is one started as the watchdog sees them, killed after.
+        #[cfg(windows)]
         assert!(!program_gone(std::process::id(), true));
+        #[cfg(unix)]
+        {
+            let mut live = spawn_contained(Command::new("sleep").arg("30")).unwrap();
+            let live_pid = live.child.id();
+            assert!(!program_gone(live_pid, live.contained()));
+            live.kill();
+            assert!(program_gone(live_pid, live.contained()));
+        }
         let _ = proc.child.wait();
         proc.finished();
         drop(proc);
@@ -544,8 +610,10 @@ mod tests {
     }
     #[test]
     fn the_boot_clock_moves_forward() {
+        // Lane linux: GetTickCount64 steps by 10 to 16 ms, so 30 ms could
+        // read as 15 (seen once on Windows); /proc/uptime by 10 ms.
         let a = boot_ms();
-        std::thread::sleep(std::time::Duration::from_millis(30));
-        assert!(boot_ms() >= a + 20);
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        assert!(boot_ms() >= a + 40);
     }
 }

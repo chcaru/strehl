@@ -524,6 +524,29 @@ fn fftfreq(k: usize, d: f64) -> f64 {
     signed / (n as f64 * d)
 }
 
+/// Side of the square tiles [`tile_spectrum`] takes.
+pub const SHIFT_TILE: usize = TILE;
+
+/// A tile's spectrum as [`spectrum_shift`] registers it (mean removed, Hann
+/// window).
+pub struct TileSpectrum(Vec<Cx>);
+
+/// The spectrum of a [`SHIFT_TILE`] x [`SHIFT_TILE`] row-major tile, for
+/// [`spectrum_shift`]: the transform this module registers its own tiles
+/// with. Used by the four-shot window registration
+/// (`pixel_shift_windows`, frontier plan P4 step 2).
+pub fn tile_spectrum(tile: &[f32]) -> TileSpectrum {
+    assert_eq!(tile.len(), TILE * TILE, "a tile is SHIFT_TILE squared");
+    TileSpectrum(fft2(tile))
+}
+
+/// The (row, column) shift that registers the tile of `moving` onto the
+/// tile of `reference` ([`cross_correlation_shift`]: the cross-correlation
+/// peak, refined to 1/400 px within 0.75 px of it).
+pub fn spectrum_shift(reference: &TileSpectrum, moving: &TileSpectrum) -> (f64, f64) {
+    cross_correlation_shift(&reference.0, &moving.0)
+}
+
 /// The (row, column) shift that registers `moving` onto `reference`, from
 /// their spectra: cross-correlation peak, then two upsampled-DFT refinements.
 fn cross_correlation_shift(reference: &[Cx], moving: &[Cx]) -> (f64, f64) {

@@ -1,0 +1,30 @@
+verify units with systemd-analyze: passed
+keep the previous binaries and units in /tmp/strehl-lane-linux/altroot-fail/root/strehl-before-deploy-1796974253
+install /etc/systemd/system/strehl-hold-watchdog.service
+install /etc/systemd/system/strehl-hold-watchdog.timer
+systemctl daemon-reload
+create /usr/local/lib/strehl-capture/holds (root:root, 0755)
+replace /opt/strehl-capture/strehl-capture-headless (e11cadca8162 -> 2cad41d631ed)
+a step failed: putting back what was there
+systemctl disable --now strehl-hold-watchdog.timer (it was not running before)
+remove /etc/systemd/system/strehl-hold-watchdog.service (it was not there before)
+remove /etc/systemd/system/strehl-hold-watchdog.timer (it was not there before)
+systemctl daemon-reload
+leave /usr/local/lib/strehl-capture/holds in place (empty folders are harmless; remove by hand if wanted)
+{
+  "ok": false,
+  "failed": "PermissionError: [Errno 1] Operation not permitted: '/tmp/strehl-lane-linux/altroot-fail/opt/strehl-capture/strehl-capture-headless.strehl-new'",
+  "dry": false
+}
+exit 2
+after:
+old headless
+old ptp
+/tmp/strehl-lane-linux/altroot-fail/etc/systemd
+/tmp/strehl-lane-linux/altroot-fail/etc/systemd/system
+/tmp/strehl-lane-linux/altroot-fail/usr
+/tmp/strehl-lane-linux/altroot-fail/usr/local
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib/strehl-capture
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib/strehl-capture/holds
+strehl-before-deploy-1796974253

@@ -1,0 +1,12 @@
+crates/strehl-cli/src/guide-tone.rs
+crates/strehl-cli/src/image_out.rs
+crates/strehl-cli/src/lib.rs
+crates/strehl-cli/src/merge-ui-observer-tests.rs
+crates/strehl-cli/src/merge_cmd.rs
+crates/strehl-cli/src/pixel-shift-exact.rs
+crates/strehl-cli/src/session-align.rs
+crates/strehl-cli/src/session-alpha-output.rs
+crates/strehl-cli/src/session-consumer.rs
+crates/strehl-cli/src/session-sampling.rs
+crates/strehl-cli/src/stillness-cmd.rs
+experiments/frontier-impl-2026-12-10/p4a/red-probe.rs

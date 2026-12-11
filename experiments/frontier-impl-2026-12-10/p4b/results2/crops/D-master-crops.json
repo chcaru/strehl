@@ -1,0 +1,15 @@
+{
+ "size": 256,
+ "origins_xy": [
+  [
+   8128,
+   4800
+  ],
+  [
+   7488,
+   2112
+  ]
+ ],
+ "gain": 5.159133434295654,
+ "transform": "linear x gain, clip 0-1, sRGB curve, 8 bit; no resampling"
+}

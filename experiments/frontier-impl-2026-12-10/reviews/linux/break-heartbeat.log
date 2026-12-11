@@ -1,0 +1,4 @@
+test hold::tests::the_host_says_when_its_timer_watchdog_has_not_run ... FAILED
+thread 'hold::tests::the_host_says_when_its_timer_watchdog_has_not_run' (75060) panicked at crates\strehl-capture\src\hold-tests.rs:1939:5:
+  left: Null
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 179 filtered out; finished in 0.02s

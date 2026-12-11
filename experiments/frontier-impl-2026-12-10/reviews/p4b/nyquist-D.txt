@@ -1,0 +1,2 @@
+default  Nyquist-spot power over the 0.40-0.48 ring, median (95th pct): (0.5,0) 10.62 (80.47)  (0,0.5) 12.05 (77.88)  (0.5,0.5) 1.45 (12.92) | parity level spread over its noise: median 8.49, 95th 17.48
+exact    Nyquist-spot power over the 0.40-0.48 ring, median (95th pct): (0.5,0) 9.71 (44.67)  (0,0.5) 9.61 (68.75)  (0.5,0.5) 0.59 (2.58) | parity level spread over its noise: median 8.48, 95th 18.51

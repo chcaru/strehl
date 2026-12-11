@@ -702,8 +702,9 @@ pub(crate) fn strip_ui(
                 if r == 0 {
                     style::caps(ui, "Pre-flight", palette);
                 } else {
-                    // Under the first chip: the label's column stays empty.
-                    ui.add_space(label_w);
+                    // Under the first chip: the label's column and the gap
+                    // after it stay empty (`add_space` adds no item spacing).
+                    ui.add_space(label_w + CHIP_GAP);
                 }
                 for &i in row {
                     let chip = &chips[i];

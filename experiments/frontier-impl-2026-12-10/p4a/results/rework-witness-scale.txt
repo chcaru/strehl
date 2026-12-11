@@ -1,0 +1,40 @@
+product: 37 groups with a witness; 148 pair-axis values from 37 groups whose windows were accepted
+  witness pair shift over the windows' difference: scale 1.320 +- 0.006 (rms left 0.0169)
+  whole-frame residual difference over the windows' difference: scale 0.978
+  refused as misregistered by the gate: 4
+    plane   2 (ptp-9792-771): gate 0.215; witness de-scaled 0.082 PASSES; de-scaled against the windows 0.035 PASSES; windows accepted True; reason: witness pairs misregistered by 0.215 photosite after residual compensation
+    plane   5 (ptp-9792-775): gate 0.208; witness de-scaled 0.051 PASSES; de-scaled against the windows 0.014 PASSES; windows accepted True; reason: witness pairs misregistered by 0.208 photosite after residual compensation
+    plane  31 (ptp-9792-814): gate 0.262; witness de-scaled 0.071 PASSES; de-scaled against the windows 0.053 PASSES; windows accepted True; reason: witness pairs misregistered by 0.262 photosite after residual compensation
+    plane  33 (ptp-9792-817): gate 0.226; witness de-scaled 0.148 PASSES; de-scaled against the windows 0.012 PASSES; windows accepted True; reason: witness pairs misregistered by 0.226 photosite after residual compensation
+  of them pass once the witness's scale is taken out: 4
+  groups the gate passes on this test that de-scaling would refuse: 0
+  largest gate statistics:
+    plane  31: gate 0.262, de-scaled 0.071, against windows 0.053; verdict witness pairs misregistered by 0.262 photosite after residual compensation
+    plane  25: gate 0.249, de-scaled 0.115, against windows 0.028; verdict witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+    plane  33: gate 0.226, de-scaled 0.148, against windows 0.012; verdict witness pairs misregistered by 0.226 photosite after residual compensation
+    plane   2: gate 0.215, de-scaled 0.082, against windows 0.035; verdict witness pairs misregistered by 0.215 photosite after residual compensation
+    plane   5: gate 0.208, de-scaled 0.051, against windows 0.014; verdict witness pairs misregistered by 0.208 photosite after residual compensation
+    plane   4: gate 0.195, de-scaled 0.079, against windows 0.019; verdict pass
+    plane  34: gate 0.194, de-scaled 0.044, against windows 0.023; verdict pass
+    plane  19: gate 0.191, de-scaled 0.057, against windows 0.014; verdict pass
+  witness failures: 1; placed by the windows and judged: 1: {'pass': 1}
+
+dense: 90 groups with a witness; 360 pair-axis values from 90 groups whose windows were accepted
+  witness pair shift over the windows' difference: scale 1.283 +- 0.005 (rms left 0.0237)
+  whole-frame residual difference over the windows' difference: scale 1.163
+  refused as misregistered by the gate: 3
+    plane  10 (ptp-9792-301): gate 0.236; witness de-scaled 0.086 PASSES; de-scaled against the windows 0.022 PASSES; windows accepted True; reason: witness pairs misregistered by 0.236 photosite after residual compensation
+    plane   8 (ptp-9792-330): gate 0.260; witness de-scaled 0.121 PASSES; de-scaled against the windows 0.024 PASSES; windows accepted True; reason: witness pairs misregistered by 0.260 photosite after residual compensation
+    plane  26 (ptp-9792-379): gate 0.255; witness de-scaled 0.165 PASSES; de-scaled against the windows 0.024 PASSES; windows accepted True; reason: witness pairs misregistered by 0.255 photosite after residual compensation
+  of them pass once the witness's scale is taken out: 3
+  groups the gate passes on this test that de-scaling would refuse: 0
+  largest gate statistics:
+    plane   4: gate 8.633, de-scaled 8.664, against windows 0.027; verdict offsets unmeasurable (too little scene structure)
+    plane  30: gate 8.558, de-scaled 8.318, against windows 0.112; verdict witness tiles disagree locally by 0.92 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+    plane   5: gate 7.947, de-scaled 7.980, against windows 0.021; verdict offsets unmeasurable (too little scene structure)
+    plane   1: gate 7.552, de-scaled 7.573, against windows 0.029; verdict offsets unmeasurable (too little scene structure)
+    plane  27: gate 7.236, de-scaled 7.346, against windows 0.021; verdict offsets unmeasurable (too little scene structure)
+    plane   5: gate 6.995, de-scaled 7.008, against windows 0.016; verdict offsets unmeasurable (too little scene structure)
+    plane  14: gate 6.887, de-scaled 7.060, against windows 0.017; verdict offsets unmeasurable (too little scene structure)
+    plane   2: gate 6.253, de-scaled 6.185, against windows 0.042; verdict offsets unmeasurable (too little scene structure)
+  witness failures: 82; placed by the windows and judged: 82: {'pass': 74, 'offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA': 2, 'offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CF': 6}

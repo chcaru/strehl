@@ -52,6 +52,9 @@ impl Bench {
             retries: 5,
             retry_every: Duration::from_millis(60),
             desktop_fresh: Duration::from_secs(15),
+            // Lane linux: the timer's checks have their own tests.
+            timer_checks: false,
+            programs: PathBuf::from(crate::hold::HOLD_PROGRAMS_DIR),
         });
         Self {
             shared: Arc::new(Mutex::new(Snapshot {

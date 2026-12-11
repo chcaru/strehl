@@ -53,6 +53,29 @@ fn the_view_reads_the_hosts_holds() {
     assert_eq!(schedule_warnings(&snapshot(holds(), true)).len(), 1);
 }
 
+/// Lane linux: the host's notice that its timer watchdog has not run is
+/// shown as the in-job notice is, also with no hold listed; none without it.
+#[test]
+fn the_hosts_timer_watchdog_notice_is_shown() {
+    let text = strehl_capture::hold::WATCHDOG_TIMER_ABSENT;
+    let mut h = holds();
+    h["watchdog_warning"] = json!(text);
+    assert_eq!(View::read(&snapshot(h, true)).unwrap().notices(), [text]);
+    let only = View::read(&snapshot(
+        json!({"entries": [], "watchdog_warning": text}),
+        true,
+    ))
+    .unwrap();
+    assert!(only.shown());
+    // Control: without the field, no notice.
+    assert!(
+        View::read(&snapshot(holds(), true))
+            .unwrap()
+            .notices()
+            .is_empty()
+    );
+}
+
 #[test]
 fn intents_become_hold_commands_by_name_only() {
     let v = View::read(&snapshot(holds(), true)).unwrap();

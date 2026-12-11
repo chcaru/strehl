@@ -3222,6 +3222,8 @@ pub struct WarpScratch {
     /// its decode handed it over (it is taken by the warp): survey Q26's
     /// `STREHL_DEMOTED_NOISE` gates an assembled plane at its own noise.
     pub(crate) assembled: bool,
+    /// The taken group's [`MeasuredGroup::noise_scales`].
+    pub(crate) noise_scales: Option<[f32; 3]>,
     /// `STREHL_CARRY_RGB`: also gather each site's two non-native channels
     /// (measured for a pixel-shift group, Malvar otherwise) into
     /// [`Self::carried`], in [`CARRIED_SITES`] order. Banded gather only.
@@ -3324,6 +3326,12 @@ pub(crate) struct MeasuredGroup {
     /// instead of recycling their buffers (a companion gathered for more
     /// than one base frame).
     pub keep: bool,
+    /// P4's exact assembly (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): the
+    /// assembled plane's variance per colour `[red, green, blue]` over an
+    /// assembled four-shot plane's, for the fold's noise model of this frame
+    /// (`demoted_noise::frame_model`). It travels with the group, so it is
+    /// this run's and is dropped with it. `None` for every other group.
+    pub noise_scales: Option<[f32; 3]>,
 }
 
 /// Sample buffers of pixel-shift members the gather has finished with, for
@@ -3368,6 +3376,7 @@ impl WarpScratch {
             site_cover: Vec::new(),
             measured: None,
             assembled: false,
+            noise_scales: None,
             carry_rgb: false,
             carried: Vec::new(),
             carried_fresh: false,

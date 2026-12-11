@@ -214,3 +214,63 @@ fn stopping_releases_only_what_it_applied_and_the_detail_files_go_with_it() {
     drop(m);
     assert!(!dir.exists());
 }
+
+/// Integration (round 3): "Measure this hold" takes its frames through the
+/// stillness probe's own path (one function, `send_probe_run`): its probe
+/// is a test run of one focus position at one shutter (the long first), the
+/// request every host accepts, with the groups' detail asked for beside.
+#[test]
+fn a_measure_takes_its_frames_through_the_probes_one_path() {
+    use crate::capture_client::{Connection, Snapshot};
+    use crate::capture_workspace::CaptureWorkspace;
+    use strehl_capture::session::{Command, PositionsKind};
+    let state = json!({"camera_revision":4,"plan_revision":3,"sequence_id":2,"phase":"ready",
+        "connected":true,"busy":false,"editable":true,"position":37556,
+        "plan":{"start":37100,"end":37764,"step":7,"settle_ms":500,"approach":128,"capture_timeout_s":120},
+        "start_set":true,"end_set":true,"planned":96,"shots_per_plane":4,"pixel_shift_options":[1,4],
+        "raw_max_bytes":80000000,"storage":{"mode":"host-pc"},
+        "exposure":{"iso":100,"shutter":65544,"f_number":560,"f_number_options":[560],
+            "mode":"M","writable":true,"iso_options":[100],"shutter_options":[65544,65596]},
+        "capabilities":{"test_shot":true,"exposure_check":true,"survey_kind":true,
+            "start_keep_power":true,"run_request":true},
+        "capture_requests":[]});
+    let mut s = Snapshot {
+        online: true,
+        observed: Some(Instant::now()),
+        receiver: json!({"ok":true,"free_bytes":1_000_000_000_000u64}),
+        ..Default::default()
+    };
+    s.set_state(state);
+    let dir = tempfile::tempdir().unwrap();
+    let mut ws = CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    let (connection, inbox) = Connection::detached(s.clone());
+    ws.connection = Some(connection);
+    ws.engine = Some(dir.path().join("strehl.exe"));
+    ws.pass.facts.busiest = Some(37556);
+    let powers = dir.path().join("probe-powers.json");
+    ws.hold_measure_do(&s, vec![Do::Probe(powers.clone())]);
+    assert!(
+        ws.pass.facts.stillness_wanted,
+        "the measure asked for the probe"
+    );
+    assert_eq!(ws.still_probe_powers.as_ref(), Some(&powers));
+    ws.poll_tools();
+    let request = inbox.command().expect("the probe's first run is sent");
+    match request.command {
+        Command::CapturePositions {
+            kind: PositionsKind::Test,
+            positions,
+            shutters: Some(shutters),
+            ..
+        } => {
+            assert_eq!(positions, vec![37556], "one focus position");
+            assert_eq!(
+                shutters,
+                vec![65544],
+                "the long exposure first, one shutter"
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(ws.still_probe.running());
+}
