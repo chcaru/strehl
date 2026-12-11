@@ -236,6 +236,11 @@ impl Session {
         } else {
             Value::Null
         };
+        // Camera-safe: the camera stopped answering, and what was done about
+        // its power (`power_cut`, `cut_failed` or `by_hand`).
+        if let (Some(kind), Some(failure)) = (s.not_answering, state["failure"].as_object_mut()) {
+            failure.insert("not_answering".into(), json!(kind));
+        }
         state["schedule"] = json!(schedule);
         // C6: what one RAW of the plan is counted at, and from what
         // (`iso_history`, `any_iso` or `limit`; see `capacity::FrameBound`).

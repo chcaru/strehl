@@ -1016,6 +1016,19 @@ pub struct PcCamera {
     /// stored since.
     run_free: Option<Reading>,
 }
+/// A connect refused because a RAW from an interrupted download is still in
+/// the host's memory: refused before the camera is touched, so it says
+/// nothing about whether the camera answers (camera-safe).
+#[derive(Debug)]
+pub struct UnboundRaw;
+impl std::fmt::Display for UnboundRaw {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(
+            "Unbound RAW remains in RAM from an interrupted camera download. Preserve it before reconnecting; no new exposure was taken",
+        )
+    }
+}
+impl std::error::Error for UnboundRaw {}
 impl PcCamera {
     pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
         std::fs::create_dir_all(&config.ram_directory)?;
@@ -1039,7 +1052,7 @@ impl PcCamera {
         recover_journal(&sink, &config.state_directory)?;
         ensure!(
             std::fs::read_dir(&config.ram_directory)?.next().is_none(),
-            "Unbound RAW remains in RAM from an interrupted camera download. Preserve it before reconnecting; no new exposure was taken"
+            UnboundRaw
         );
         let inner = Native::connect_host(bridge, &config.ram_directory)?;
         let uploads = UploadQueue::new(sink.clone())?;

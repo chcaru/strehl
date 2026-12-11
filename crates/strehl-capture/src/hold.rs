@@ -19,7 +19,7 @@ use crate::{
     lan::Lan,
 };
 use anyhow::{Context, Result, bail, ensure};
-use reqwest::{blocking::Client, redirect::Policy};
+use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -868,12 +868,7 @@ impl PlugSwitch {
     pub fn new(lan: Lan) -> Result<Self> {
         Ok(Self {
             lan,
-            client: Client::builder()
-                .no_proxy()
-                .redirect(Policy::none())
-                .retry(reqwest::retry::never())
-                .timeout(Duration::from_secs(3))
-                .build()?,
+            client: crate::power::plug_client()?,
         })
     }
     #[cfg(test)]
@@ -973,7 +968,13 @@ pub enum Undo {
         /// The plug's state when it was read, before the hold.
         restore_on: bool,
     },
+    /// Camera-safe: the plugs the host manages (the camera's, then the
+    /// light's), switched off by whoever finds the record of a host that
+    /// died. Written while managed power is on ([`Holds::guard_power`]).
+    PowerOff { plugs: Vec<Plug>, lan: String },
 }
+/// The name of the managed-power record ([`Undo::PowerOff`]).
+pub const POWER_RECORD: &str = "Managed power";
 /// A hold's record (step 5): written before `hold` runs, removed after a
 /// successful release. Private to the machine that runs the hold.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1084,6 +1085,12 @@ impl Lease {
     pub fn create(dir: &Path, name: &str, undo: Undo, deadline: Duration) -> Result<Self> {
         Self::create_applying(dir, name, undo, deadline, None)
     }
+    /// Camera-safe: a record with no deadline, undone only once its owner
+    /// is gone (the managed-power record lives as long as managed power is
+    /// on).
+    pub fn create_standing(dir: &Path, name: &str, undo: Undo) -> Result<Self> {
+        Self::create_with(dir, name, undo, None, None)
+    }
     /// [`Lease::create`] before a `hold` program that may run for up to
     /// `program_timeout`: a watchdog that finds the owner gone waits that
     /// long (and a margin) before it releases. [`Lease::set_token`] ends
@@ -1093,6 +1100,17 @@ impl Lease {
         name: &str,
         undo: Undo,
         deadline: Duration,
+        program_timeout: Option<Duration>,
+    ) -> Result<Self> {
+        Self::create_with(dir, name, undo, Some(deadline), program_timeout)
+    }
+    /// The record, written once: `deadline` `None` has none (both deadline
+    /// fields 0).
+    fn create_with(
+        dir: &Path,
+        name: &str,
+        undo: Undo,
+        deadline: Option<Duration>,
         program_timeout: Option<Duration>,
     ) -> Result<Self> {
         records_dir(dir)?;
@@ -1116,10 +1134,10 @@ impl Lease {
             undo,
             token: String::new(),
             created_unix_ms: now,
-            deadline_unix_ms: now + deadline.as_millis() as u64,
+            deadline_unix_ms: deadline.map_or(0, |d| now + d.as_millis() as u64),
             owner_pid: std::process::id(),
             created_boot_ms: boot,
-            deadline_boot_ms: boot + deadline.as_millis() as u64,
+            deadline_boot_ms: deadline.map_or(0, |d| boot + d.as_millis() as u64),
             applying_until_boot_ms: program_timeout
                 .map(|t| boot + (t + APPLY_MARGIN).as_millis() as u64),
             program: None,
@@ -1207,6 +1225,33 @@ pub fn undo_with(record: &Record, switch: Option<&PlugSwitch>) -> std::result::R
             let switch = PlugSwitch::new(lan).map_err(|e| format!("{e:#}"))?;
             switch.set(plug, true).map_err(|e| format!("{e:#}"))
         }
+        Undo::PowerOff { plugs, lan } => {
+            let own;
+            let switch = match switch {
+                Some(s) => s,
+                None => {
+                    let lan = Lan::parse(lan).map_err(|e| format!("{e:#}"))?;
+                    own = PlugSwitch::new(lan).map_err(|e| format!("{e:#}"))?;
+                    &own
+                }
+            };
+            // Every plug is tried, the camera's first, whatever the one
+            // before it answered.
+            let failed: Vec<String> = plugs
+                .iter()
+                .filter_map(|p| {
+                    switch
+                        .set(p, false)
+                        .err()
+                        .map(|e| format!("{}: {e:#}", p.id))
+                })
+                .collect();
+            if failed.is_empty() {
+                Ok(())
+            } else {
+                Err(failed.join("; "))
+            }
+        }
     }
 }
 
@@ -1222,6 +1267,11 @@ pub struct Swept {
 /// Releases every record in `dir` whose owner is gone (its lock is free)
 /// or whose deadline has passed; the watchdog's pass and every start-up's.
 pub fn sweep(dir: &Path) -> Vec<Swept> {
+    sweep_with(dir, None)
+}
+/// [`sweep`], plugs switched through `switch` when given (the host's own;
+/// otherwise one made for each record's LAN).
+pub fn sweep_with(dir: &Path, switch: Option<&PlugSwitch>) -> Vec<Swept> {
     let mut done = Vec::new();
     let Ok(entries) = std::fs::read_dir(dir) else {
         return done;
@@ -1276,7 +1326,7 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         } else {
             continue;
         };
-        let result = undo(&record);
+        let result = undo_with(&record, switch);
         if result.is_ok() {
             let _ = std::fs::remove_file(path);
             if owner_gone {
@@ -1303,6 +1353,30 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         }
     }
     done
+}
+/// The start-up alert for a record a previous run left that could not be
+/// undone.
+fn restart_alert(name: &str, failure: Option<&str>) -> String {
+    let failure = failure.unwrap_or_default();
+    if name == POWER_RECORD {
+        format!(
+            "Strehl could not switch the camera's power off after a restart ({failure}). \
+             Switch the camera off and on by hand."
+        )
+    } else {
+        format!("{name} could not be released after a restart: {failure}")
+    }
+}
+/// Camera-safe: what the start-up sweep did with a managed-power record, in
+/// words.
+fn power_swept_words(s: &Swept) -> String {
+    if s.released {
+        "Strehl stopped while it managed the camera's power: at this start it \
+         switched the camera and the light off. Connect to switch the camera on."
+            .into()
+    } else {
+        restart_alert(&s.name, s.failure.as_deref())
+    }
 }
 /// The names of the holds whose records are in `dir`.
 fn record_names(dir: &Path) -> Vec<String> {
@@ -1805,6 +1879,14 @@ struct Inner {
     reserved_plugs: Vec<String>,
     /// Standing holds are being applied ([`Holds::stand`]).
     standing_applying: bool,
+    /// Camera-safe: the plugs the host manages and their LAN
+    /// ([`Holds::manage_power_plugs`]), and the record kept while managed
+    /// power is on ([`Holds::guard_power`]).
+    power_plugs: Option<(Vec<Plug>, String)>,
+    power_lease: Option<Lease>,
+    /// What the start-up sweep did with a managed-power record a previous
+    /// run left, in words.
+    power_at_start: Option<String>,
 }
 impl Inner {
     fn testing(&self) -> bool {
@@ -1893,36 +1975,45 @@ impl Holds {
         holds
     }
     fn open(config: HoldsConfig) -> Self {
+        Self::open_switching(config, None)
+    }
+    /// [`Holds::open`]; the start-up sweep switches plugs through `switch`
+    /// when given (tests), else through one made for each record's LAN.
+    fn open_switching(config: HoldsConfig, switch: Option<PlugSwitch>) -> Self {
         let loaded = load(&config.settings, config.timer_checks, &config.programs);
         let timer_missing = Self::timer_missing_now(&config, &loaded.file);
         let overrides: Overrides = std::fs::read(&config.state)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        let swept = sweep(&config.records);
+        let swept = sweep_with(&config.records, switch.as_ref());
         let (ui, ui_error) = UiFile::load(&ui_path(&config));
         let mut alerts = Vec::new();
+        let mut power_at_start = None;
         let startup = swept
             .iter()
             .map(|s| {
+                if s.name == POWER_RECORD {
+                    // Camera-safe: the previous run of this host ended while
+                    // it managed the camera's power.
+                    power_at_start = Some(power_swept_words(s));
+                }
                 if !s.released {
                     alerts.push(Alert {
                         name: s.name.clone(),
-                        message: format!(
-                            "{} could not be released after a restart: {}",
-                            s.name,
-                            s.failure.clone().unwrap_or_default()
-                        ),
+                        message: restart_alert(&s.name, s.failure.as_deref()),
                     });
                 }
                 json!({"name":s.name,"released":s.released,"failure":s.failure})
             })
             .collect();
-        let plugs = config
-            .lan
-            .as_deref()
-            .and_then(|l| Lan::parse(l).ok())
-            .and_then(|lan| PlugSwitch::new(lan).ok());
+        let plugs = switch.or_else(|| {
+            config
+                .lan
+                .as_deref()
+                .and_then(|l| Lan::parse(l).ok())
+                .and_then(|lan| PlugSwitch::new(lan).ok())
+        });
         Self {
             inner: Mutex::new(Inner {
                 loaded,
@@ -1948,6 +2039,9 @@ impl Holds {
                 ui_error,
                 reserved_plugs: Vec::new(),
                 standing_applying: false,
+                power_plugs: None,
+                power_lease: None,
+                power_at_start,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
@@ -1960,6 +2054,12 @@ impl Holds {
     #[cfg(test)]
     pub(crate) fn set_plugs(&mut self, plugs: PlugSwitch) {
         self.plugs = Some(plugs);
+    }
+    /// A test instance without the clock thread whose start-up sweep and
+    /// outlets go through `plugs`.
+    #[cfg(test)]
+    pub(crate) fn open_for_test_with(config: HoldsConfig, plugs: PlugSwitch) -> Self {
+        Self::open_switching(config, Some(plugs))
     }
     /// Starts a test instance without the clock thread.
     #[cfg(test)]
@@ -3225,6 +3325,64 @@ impl Holds {
     pub fn reserve_plugs(&self, ids: Vec<String>) {
         self.inner.lock().unwrap().reserved_plugs = ids;
     }
+    /// Camera-safe: the plugs this host manages (the camera's, then the
+    /// light's) and their LAN, switched off by a watchdog or the next start
+    /// if this host dies while managed power is on ([`Holds::guard_power`]).
+    pub fn manage_power_plugs(&self, plugs: Vec<Plug>, lan: String) {
+        self.inner.lock().unwrap().power_plugs = Some((plugs, lan));
+    }
+    /// Camera-safe: with `on`, keeps a record ([`POWER_RECORD`]) that
+    /// switches the managed plugs off once this process is gone (the
+    /// watchdog helper or timer, and the next start's sweep); without, removes
+    /// it. Nothing to do when no plugs are managed. A record already kept is
+    /// kept.
+    pub fn guard_power(&self, on: bool) -> Result<()> {
+        let mut inner = self.inner.lock().unwrap();
+        if !on {
+            if let Some(lease) = inner.power_lease.take() {
+                lease.remove();
+            }
+            return Ok(());
+        }
+        let Some((plugs, lan)) = inner.power_plugs.clone() else {
+            return Ok(());
+        };
+        if inner.power_lease.as_ref().is_some_and(Lease::present) {
+            return Ok(());
+        }
+        // A record a watchdog removed (it cannot while this process lives)
+        // is written again.
+        if let Some(stale) = inner.power_lease.take() {
+            stale.remove();
+        }
+        inner.power_lease = Some(Lease::create_standing(
+            &self.config.records,
+            POWER_RECORD,
+            Undo::PowerOff { plugs, lan },
+        )?);
+        drop(inner);
+        if self.watchdog_mode() == WatchdogMode::Helper
+            && !self.config.watchdog.is_empty()
+            && let Err(e) = self.ensure_watchdog_noting()
+        {
+            // No record without the helper that would act on it: managed
+            // power stays as it was.
+            if let Some(lease) = self.inner.lock().unwrap().power_lease.take() {
+                lease.remove();
+            }
+            return Err(e);
+        }
+        Ok(())
+    }
+    /// Whether the managed-power record is kept now.
+    pub fn power_guarded(&self) -> bool {
+        self.inner.lock().unwrap().power_lease.is_some()
+    }
+    /// What this start's sweep did with a managed-power record the previous
+    /// run left, in words (`None`: there was none).
+    pub fn power_at_start(&self) -> Option<String> {
+        self.inner.lock().unwrap().power_at_start.clone()
+    }
     /// Adds or changes (`previous`: its name before) a hold made in the UI.
     /// Never a `command`; never a hold of the settings file; not while it
     /// is applied. An outlet must answer as itself on the capture LAN, and
@@ -3422,11 +3580,7 @@ impl Holds {
                 s.released,
                 inner.alerts.iter_mut().find(|a| a.name == s.name),
             ) {
-                al.message = format!(
-                    "{} could not be released after a restart: {}",
-                    s.name,
-                    s.failure.unwrap_or_default()
-                );
+                al.message = restart_alert(&s.name, s.failure.as_deref());
             }
         }
         // A record a watchdog released meanwhile is gone: its alert too
@@ -3740,6 +3894,9 @@ impl Holds {
     }
 }
 
+#[cfg(test)]
+#[path = "hold-power-tests.rs"]
+mod power_tests;
 #[cfg(test)]
 #[path = "hold-tests.rs"]
 mod tests;

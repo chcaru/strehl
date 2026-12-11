@@ -1,0 +1,470 @@
+//! Camera-safe (brief `camera-safe`, 2026-12-11): a camera that stops
+//! answering while the host lives. With managed power its plug is switched
+//! off and the next connect request switches it on; without, only the words
+//! change. On the loopback plug fixture (`power-fixture.rs`): no real plug.
+use super::*;
+use crate::power::fixture::{CAMERA_IP, LIGHT_IP, Plugs};
+use std::{
+    net::Ipv4Addr,
+    sync::atomic::{AtomicBool, AtomicUsize},
+};
+
+/// A camera that stops answering: once `silent` is set, every call fails as
+/// the rig's did on 2026-12-11. `fail_capture_at`: that capture (from 1)
+/// fails, and sets `silent` when `goes_silent`.
+struct Silent {
+    demo: Demo,
+    silent: Arc<AtomicBool>,
+    status_calls: Arc<AtomicUsize>,
+    captures: usize,
+    fail_capture_at: Option<usize>,
+    goes_silent: bool,
+}
+impl Silent {
+    fn answer(&self) -> Result<()> {
+        ensure!(
+            !self.silent.load(Ordering::SeqCst),
+            "USB write failed: -7, 0 bytes"
+        );
+        Ok(())
+    }
+}
+impl Camera for Silent {
+    fn identity(&self) -> Value {
+        self.demo.identity()
+    }
+    fn status(&mut self) -> Result<Value> {
+        self.status_calls.fetch_add(1, Ordering::SeqCst);
+        self.answer()?;
+        self.demo.status()
+    }
+    fn configure(&mut self) -> Result<()> {
+        self.answer()
+    }
+    fn focus(&mut self, target: u16, settle_ms: u32) -> Result<Value> {
+        self.answer()?;
+        self.demo.focus(target, settle_ms)
+    }
+    fn capture(&mut self, timeout_s: u32) -> Result<Value> {
+        self.answer()?;
+        self.captures += 1;
+        if self.fail_capture_at == Some(self.captures) {
+            if self.goes_silent {
+                self.silent.store(true, Ordering::SeqCst);
+            }
+            bail!("Capture group did not complete; no shutter retry");
+        }
+        self.demo.capture(timeout_s)
+    }
+    fn preview(&mut self) -> Result<Preview> {
+        self.answer()?;
+        self.demo.preview()
+    }
+    fn magnify(&mut self, _: u32, _: u16, _: u16) -> Result<()> {
+        self.answer()
+    }
+    fn disconnect(&mut self) -> Result<Value> {
+        self.demo.disconnect()
+    }
+}
+
+/// The camera's behaviour for a bench: what each opening does.
+#[derive(Clone)]
+struct Script {
+    /// Openings (from 1) whose connect fails.
+    fail_open: Vec<usize>,
+    fail_capture_at: Option<usize>,
+    goes_silent: bool,
+    /// The connect fails as the host's refusal of a RAW left in memory.
+    unbound_raw: bool,
+}
+
+struct Bench {
+    worker: Worker,
+    silent: Arc<AtomicBool>,
+    status_calls: Arc<AtomicUsize>,
+    openings: Arc<AtomicUsize>,
+    temp: tempfile::TempDir,
+}
+impl Bench {
+    /// A worker on `rig` (none: no plug configured), "manage power" as
+    /// given.
+    fn new(rig: Option<Arc<RigPower>>, manage: bool, script: Script) -> Self {
+        let silent = Arc::new(AtomicBool::new(false));
+        let status_calls = Arc::new(AtomicUsize::new(0));
+        let openings = Arc::new(AtomicUsize::new(0));
+        let (sl, st, op) = (silent.clone(), status_calls.clone(), openings.clone());
+        let worker = Worker::with_power(
+            Box::new(move || {
+                let n = op.fetch_add(1, Ordering::SeqCst) + 1;
+                if script.unbound_raw {
+                    return Err(crate::transfer::UnboundRaw.into());
+                }
+                ensure!(
+                    !script.fail_open.contains(&n),
+                    "USB write failed: -7, 0 bytes"
+                );
+                Ok(Box::new(Silent {
+                    demo: Demo {
+                        delay_ms: 0,
+                        ..Demo::default()
+                    },
+                    silent: sl.clone(),
+                    status_calls: st.clone(),
+                    captures: 0,
+                    fail_capture_at: script.fail_capture_at,
+                    goes_silent: script.goes_silent,
+                }))
+            }),
+            rig,
+        );
+        worker.state.lock().unwrap().manage_power = manage;
+        Self {
+            worker,
+            silent,
+            status_calls,
+            openings,
+            temp: tempfile::tempdir().unwrap(),
+        }
+    }
+    fn until(&self, what: &str, predicate: impl Fn(&Snapshot) -> bool) -> Snapshot {
+        let end = Instant::now() + Duration::from_secs(10);
+        loop {
+            let s = self.worker.snapshot();
+            if predicate(&s) {
+                return s;
+            }
+            assert!(
+                Instant::now() < end,
+                "Timeout ({what}): {:?} {}",
+                s.phase,
+                s.message
+            );
+            thread::sleep(Duration::from_millis(5));
+        }
+    }
+    /// Sends `action` and waits until the worker is done with it.
+    fn run(&self, action: Action) -> Snapshot {
+        let revision = self.worker.snapshot().revision;
+        self.worker.send(revision, action).unwrap();
+        self.until("the command", |s| !s.command_pending)
+    }
+    fn connect(&self) -> Snapshot {
+        let s = self.run(Action::Connect);
+        assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+        s
+    }
+    fn capture(&self) -> Snapshot {
+        self.run(Action::Capture {
+            plan: Plan {
+                start: 60600,
+                end: 60603,
+                ..Plan::default()
+            },
+            root: self.temp.path().into(),
+            positions: None,
+            // The light is switched on (warm-up 0) but nothing is switched
+            // off at the end: the test watches the camera's plug.
+            keep_power_on: true,
+            kind: PositionsKind::Positions,
+            shutters: None,
+        })
+    }
+}
+
+fn script() -> Script {
+    Script {
+        fail_open: Vec::new(),
+        fail_capture_at: None,
+        goes_silent: false,
+        unbound_raw: false,
+    }
+}
+
+/// The switch requests to one plug, as `on`/`off`.
+fn switched(plugs: &Plugs, ip: Ipv4Addr) -> Vec<&'static str> {
+    plugs
+        .requests()
+        .iter()
+        .filter(|r| r.starts_with(&format!("Switch.Set {ip} ")))
+        .map(|r| if r.ends_with("true}") { "on" } else { "off" })
+        .collect()
+}
+
+/// Item 2, a connect: with managed power a connect that fails switches the
+/// camera's plug off, once, and the state says so; the next connect request
+/// (Connect sends `Power` while the plug reads off, or Reconnect) switches
+/// it on and connects afresh. A request that fails again costs one cycle
+/// and nothing is retried after it.
+#[test]
+fn a_connect_that_fails_with_managed_power_cuts_the_camera_once() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs.clear();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            fail_open: vec![1, 3],
+            ..script()
+        },
+    );
+    let failed = bench.run(Action::Connect);
+    assert!(
+        !plugs.is_on(CAMERA_IP),
+        "the camera's plug was switched off"
+    );
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off"]);
+    assert!(switched(&plugs, LIGHT_IP).is_empty(), "the light is left");
+    assert_eq!(failed.not_answering, Some(NotAnswering::PowerCut));
+    assert_eq!(failed.phase, Phase::Disconnected);
+    assert!(!failed.connected);
+    let words = failed.failure.clone().unwrap();
+    assert!(
+        words.starts_with("The camera is not answering, so Strehl switched its power off.")
+            && words.ends_with("USB write failed: -7, 0 bytes"),
+        "{words}"
+    );
+    assert_eq!(failed.message, words);
+    // The next connect request: Power on (as Connect sends while the plug
+    // reads off), and it connects.
+    plugs.clear();
+    let s = bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert_eq!(switched(&plugs, CAMERA_IP), ["on"]);
+    assert_eq!(s.not_answering, None);
+    assert_eq!(s.failure, None);
+    // A camera that stops answering at the next connect: one cycle, on
+    // then off, in that request; nothing after it.
+    bench.run(Action::Disconnect);
+    plugs.rig.set(Outlet::Camera, false).unwrap();
+    plugs.clear();
+    let again = bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    assert_eq!(again.not_answering, Some(NotAnswering::PowerCut));
+    thread::sleep(Duration::from_millis(600));
+    assert_eq!(switched(&plugs, CAMERA_IP), ["on", "off"], "never loops");
+    assert_eq!(bench.openings.load(Ordering::SeqCst), 3);
+    assert!(!plugs.is_on(CAMERA_IP));
+    // Reconnect is a connect request too: the plug is switched on first.
+    plugs.clear();
+    let s = bench.run(Action::Recover {
+        acknowledge_uncertain: false,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert_eq!(switched(&plugs, CAMERA_IP), ["on"]);
+    assert_eq!(s.not_answering, None);
+}
+
+/// Item 2, a transfer: a capture fault after which the camera gives no
+/// status when asked once has its plug switched off; one after which it
+/// still answers is left as today (control first).
+#[test]
+fn a_fault_after_which_the_camera_does_not_answer_cuts_its_power() {
+    for goes_silent in [false, true] {
+        let plugs = Plugs::start();
+        let bench = Bench::new(
+            Some(plugs.rig.clone()),
+            true,
+            Script {
+                fail_capture_at: Some(2),
+                goes_silent,
+                ..script()
+            },
+        );
+        plugs.rig.set(Outlet::Camera, true).unwrap();
+        bench.connect();
+        plugs.clear();
+        let s = bench.capture();
+        if goes_silent {
+            assert!(bench.silent.load(Ordering::SeqCst));
+            assert_eq!(switched(&plugs, CAMERA_IP), ["off"]);
+            assert_eq!(s.not_answering, Some(NotAnswering::PowerCut));
+            assert_eq!(s.phase, Phase::Disconnected);
+            assert!(!s.connected);
+            let words = s.failure.clone().unwrap();
+            assert!(
+                words.starts_with("The camera is not answering, so Strehl")
+                    && words.ends_with("Capture group did not complete; no shutter retry"),
+                "{words}"
+            );
+            // The run's journal and its count are kept.
+            assert!(s.journal.is_some());
+            assert_eq!(s.completed, 1);
+        } else {
+            assert!(switched(&plugs, CAMERA_IP).is_empty(), "answers: left on");
+            assert_eq!(s.not_answering, None);
+            assert_eq!(s.phase, Phase::Fault);
+            assert_eq!(
+                s.failure.as_deref(),
+                Some("Capture group did not complete; no shutter retry")
+            );
+        }
+    }
+}
+
+/// The brief's control: with managed power off, or no plug configured, the
+/// same failures send no plug request and ask the camera nothing more; only
+/// the failed connect's words change (item 4). The fault leaves its words as
+/// they were.
+#[test]
+fn without_managed_power_no_plug_is_called_and_only_words_change() {
+    for configured in [true, false] {
+        let plugs = Plugs::start();
+        let rig = configured.then(|| plugs.rig.clone());
+        // A failed connect.
+        let bench = Bench::new(
+            rig.clone(),
+            false,
+            Script {
+                fail_open: vec![1],
+                ..script()
+            },
+        );
+        let s = bench.run(Action::Connect);
+        assert_eq!(s.phase, Phase::Disconnected);
+        assert_eq!(s.not_answering, Some(NotAnswering::ByHand));
+        assert_eq!(
+            s.failure.as_deref(),
+            Some(
+                "The camera is not answering. Switch it off and on by hand, then reconnect. \
+                 USB write failed: -7, 0 bytes"
+            )
+        );
+        // A capture fault after which the camera is silent: as today.
+        let bench = Bench::new(
+            rig,
+            false,
+            Script {
+                fail_capture_at: Some(2),
+                goes_silent: true,
+                ..script()
+            },
+        );
+        bench.connect();
+        let asked = bench.status_calls.load(Ordering::SeqCst);
+        let s = bench.capture();
+        assert_eq!(s.phase, Phase::Fault);
+        assert!(s.connected);
+        assert_eq!(s.not_answering, None);
+        assert_eq!(
+            s.failure.as_deref(),
+            Some("Capture group did not complete; no shutter retry")
+        );
+        // The capture's own status reads only: no probe was added.
+        let during = bench.status_calls.load(Ordering::SeqCst) - asked;
+        let control = {
+            let b = Bench::new(
+                None,
+                false,
+                Script {
+                    fail_capture_at: Some(2),
+                    ..script()
+                },
+            );
+            b.connect();
+            let a = b.status_calls.load(Ordering::SeqCst);
+            b.capture();
+            b.status_calls.load(Ordering::SeqCst) - a
+        };
+        assert_eq!(during, control, "no extra status read");
+        assert!(
+            plugs.requests().is_empty(),
+            "no plug request at all: {:?}",
+            plugs.requests()
+        );
+    }
+}
+
+/// A connect refused because a RAW from an interrupted download is still in
+/// the host's memory touches no camera: no cut, and the refusal's words are
+/// as today (the RAW is kept as today).
+#[test]
+fn a_raw_left_in_memory_is_not_a_silent_camera() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs.clear();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            unbound_raw: true,
+            ..script()
+        },
+    );
+    let s = bench.run(Action::Connect);
+    assert!(plugs.requests().is_empty(), "{:?}", plugs.requests());
+    assert_eq!(s.not_answering, None);
+    assert_eq!(
+        s.failure.as_deref(),
+        Some(crate::transfer::UnboundRaw.to_string().as_str())
+    );
+}
+
+/// Item 2 when the plug does not answer either: the words say to switch the
+/// camera off and on by hand, and why the cut failed.
+#[test]
+fn a_cut_that_fails_says_so_and_asks_for_the_hand() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs
+        .camera_unreachable
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            fail_open: vec![1],
+            ..script()
+        },
+    );
+    let s = bench.run(Action::Connect);
+    assert_eq!(s.not_answering, Some(NotAnswering::CutFailed));
+    let words = s.failure.clone().unwrap();
+    assert!(
+        words.starts_with(
+            "The camera is not answering, and Strehl could not switch its power off ("
+        ) && words.contains("Switch the camera off and on by hand, then reconnect."),
+        "{words}"
+    );
+    assert!(s.power_error.is_some());
+    assert!(plugs.is_on(CAMERA_IP));
+}
+
+/// The state carries `failure.not_answering`.
+#[test]
+fn the_state_says_what_was_done_with_the_power() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            fail_open: vec![1],
+            ..script()
+        },
+    );
+    bench.run(Action::Connect);
+    let temp = tempfile::tempdir().unwrap();
+    let session = crate::session::Session::new(
+        Arc::new(bench.worker),
+        Arc::new(Mutex::new(crate::session::Controls::new(
+            temp.path().into(),
+        ))),
+        false,
+    );
+    let state = session.state();
+    assert_eq!(state["failure"]["not_answering"], "power_cut");
+    assert!(
+        state["failure"]["message"]
+            .as_str()
+            .unwrap()
+            .starts_with("The camera is not answering, so Strehl switched its power off.")
+    );
+    assert_eq!(state["failure"]["can_reconnect"], true);
+}
