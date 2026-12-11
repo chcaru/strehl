@@ -202,6 +202,9 @@ pub(crate) struct View {
     pub active: Vec<Active>,
     /// (name, message): releases that failed through their retries.
     pub alerts: Vec<(String, String)>,
+    /// Lane hold-state: the names among `alerts` whose state is unknown (a
+    /// desktop hold whose desktop was lost): dismissed, not retried.
+    pub unknown: Vec<String>,
     pub reminders: Vec<String>,
     pub confirmed: Vec<String>,
     /// "Heating will be released after plane 212 of 300".
@@ -277,6 +280,13 @@ impl View {
                 })
             })
             .collect();
+        let unknown: Vec<String> = h["alerts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|a| a["unknown"] == true)
+            .filter_map(|a| text(&a["name"]))
+            .collect();
         let alerts = h["alerts"]
             .as_array()
             .into_iter()
@@ -299,6 +309,7 @@ impl View {
             settings_file: text(&h["settings_file"]),
             active,
             alerts,
+            unknown,
             reminders,
             confirmed: strings(&h["confirmed"]),
             caps: h["plan"]["caps"]
@@ -456,6 +467,8 @@ pub(crate) fn held_line(a: &Active) -> String {
         ("releasing", _) => format!("{}: releasing", a.name),
         ("released", _) => format!("{} released", a.name),
         ("failing", _) => format!("{}: release failed, retrying", a.name),
+        // Lane hold-state: the desktop that applied it was lost.
+        ("unknown", _) => format!("{}: its desktop was lost, state unknown", a.name),
         _ => a.name.clone(),
     }
 }
@@ -1383,23 +1396,43 @@ pub(crate) fn flight_rows(
     for (name, message) in &view.alerts {
         gap(ui);
         // The message wraps on its own line; Retry under it, at the right.
-        wrapped(ui, message, 12.5, palette.bad);
+        // Lane hold-state: a state unknown (its desktop lost) is dismissed,
+        // not retried: there is nothing here to run again.
+        let unknown = view.unknown.contains(name);
+        wrapped(
+            ui,
+            message,
+            12.5,
+            if unknown { palette.warn } else { palette.bad },
+        );
         ui.horizontal(|ui| {
             ui.set_min_height(26.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let retry = HoldIntent::Retry(name.clone());
+                let (label, intent, hover) = if unknown {
+                    (
+                        "Dismiss",
+                        HoldIntent::Dismiss(name.clone()),
+                        "You have checked it by hand",
+                    )
+                } else {
+                    (
+                        "Retry",
+                        HoldIntent::Retry(name.clone()),
+                        "Run its release again now",
+                    )
+                };
                 if style::button(
                     ui,
-                    "Retry",
+                    label,
                     ButtonKind::Plain,
                     22.0,
-                    offered(&retry),
+                    offered(&intent),
                     palette,
                 )
-                .on_hover_text("Run its release again now")
+                .on_hover_text(hover)
                 .clicked()
                 {
-                    out.push(retry);
+                    out.push(intent);
                 }
             });
         });
