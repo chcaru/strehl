@@ -1,0 +1,22 @@
+{
+  "difference": -0.004999623732988012,
+  "difference_err": 0.019995554279629506,
+  "held": {
+    "err": 0.014964793632557982,
+    "kept": 0.9783216719852762,
+    "probes": 6,
+    "used": 6
+  },
+  "lines": [
+    "Mid-band signal kept: 0.98 +- 0.01 released, 0.98 +- 0.01 held (6 and 6 probes): no measurable difference: within +-0.04"
+  ],
+  "reasons": [],
+  "released": {
+    "err": 0.013261867986243943,
+    "kept": 0.9833212957182642,
+    "probes": 6,
+    "used": 6
+  },
+  "settle_s": null,
+  "verdict": "no_difference"
+}

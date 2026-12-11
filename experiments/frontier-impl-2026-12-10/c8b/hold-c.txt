@@ -1,0 +1,2 @@
+# control: released = phase 3 (Heat, furnace idle), held = phase 2 (off)
+Mid-band signal kept: 0.98 +- 0.01 released, 0.98 +- 0.01 held (6 and 6 probes): no measurable difference: within +-0.04

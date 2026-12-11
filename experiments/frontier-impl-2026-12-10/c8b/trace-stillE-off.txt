@@ -1,0 +1,4 @@
+# stillE-off: <scratch>\stillE-record-off.json
+record version 1, 16 groups, 16 measured; baseline 0.208, spread 0.098, single-group limit 0.501
+line: Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.23 photosite rms from their usual places over 16 groups
+scores: 0.18 0.04 0.08 0.49 0.23 0.14 0.21 0.15 0.23 0.11 0.21 0.09 0.30 0.24 0.27 0.31

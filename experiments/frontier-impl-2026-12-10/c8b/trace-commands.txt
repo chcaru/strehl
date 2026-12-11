@@ -1,0 +1,18 @@
+exit 0: python memberstack_record.py stillE <scratch>
+  member 2 median position (x, y) = (-0.00, -0.96)
+  member 3 median position (x, y) = (+0.96, -0.97)
+  member 4 median position (x, y) = (+0.99, -0.04)
+  stillE: 44 groups, period 7.12 s, furnace running in frames 16..43 (planes 17..44); 16 off groups in the off record
+exit 0: python memberstack_record.py stillD <scratch>
+  member 2 median position (x, y) = (+0.02, -1.02)
+  member 3 median position (x, y) = (+0.97, -0.95)
+  member 4 median position (x, y) = (+0.92, +0.06)
+  stillD: 30 groups, period 15.80 s, furnace running in frames 11..29 (planes 12..30); 11 off groups in the off record
+exit 0: strehl stillness trace <scratch>\stillE-record.json --utc-offset-minutes -480 --json <scratch>\trace-stillE.json
+exit 0: strehl stillness trace <scratch>\stillE-record-off.json --utc-offset-minutes -480 --json <scratch>\trace-stillE-off.json
+exit 0: strehl stillness trace <scratch>\stillD-record.json --utc-offset-minutes -480 --json <scratch>\trace-stillD.json
+exit 0: strehl stillness trace <scratch>\stillD-record-off.json --utc-offset-minutes -480 --json <scratch>\trace-stillD-off.json
+exit 0: strehl stillness trace C:\strehl-scratch\impl\wt\p4a\experiments\frontier-impl-2026-12-10\p4a\results\product-default.four-shot-groups.json --utc-offset-minutes -480 --json <scratch>\trace-p4a-product-v1.json
+exit 0: strehl stillness trace C:\strehl-scratch\impl\p4b\out\D-off\result.four-shot-groups.json --utc-offset-minutes -480 --json <scratch>\trace-p4b-D-off-v2.json
+exit 0: strehl stillness trace C:\strehl-scratch\impl\p4b\out\prod-off\result.four-shot-groups.json --utc-offset-minutes -480 --json <scratch>\trace-p4b-prod-off-v2.json
+exit 0: strehl stillness trace C:\strehl-scratch\impl\p4b\out\dense1796900092655-off\result.four-shot-groups.json --utc-offset-minutes -480 --json <scratch>\trace-p4b-dense92655-off-v2.json
