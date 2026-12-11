@@ -33,7 +33,7 @@ import sys
 import numpy as np
 
 CAPS = pathlib.Path('C:/strehl-scratch/impl/rig/caps/captures.json')
-SCR = pathlib.Path('C:/strehl-scratch/impl/rig-night')
+SCR = pathlib.Path(os.environ.get('STREHL_AN_LOGS') or 'C:/strehl-scratch/impl/rig-night')  # thermostat.jsonl, switches.jsonl
 THERMO = SCR / 'thermostat.jsonl'
 SWITCHES = SCR / 'switches.jsonl'
 ARCHIVE = pathlib.Path(os.environ['LOCALAPPDATA']) / 'StrehlCaptureReceiver' / 'strehl-raw-archive.exe'

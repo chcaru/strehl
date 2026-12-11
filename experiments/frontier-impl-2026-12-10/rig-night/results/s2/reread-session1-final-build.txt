@@ -1,0 +1,82 @@
+# control-null (settle 0 s)
+No measurable difference: at 1 s, 1.03 +- 0.03 of the held detail kept with it released. On these frames a loss of 9 % more would have read as one (two errors are 5 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 1 s: B1 1.0116 +- 0.0135, B2 1.0319 +- 0.0269, NoDifference, 4 pairs, 26 tiles, groups [5, 25], settling 0, smallest 0.0856
+arm 0.125 s: B1 1.0053 +- 0.0103, B2 1.0180 +- 0.0075, Worse, 3 pairs, 12 tiles, groups [5, 25], settling 0, smallest 0.0331
+
+# control-R-vs-H1 (settle 0 s)
+No measurable difference: at 1 s, 1.01 +- 0.01 of the held detail kept with it released. On these frames a loss of 3 % more would have read as one (two errors are 2 %). What the hold stops may not have been active while it was released: measure again while it is.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 1 s: B1 0.9940 +- 0.0031, B2 1.0139 +- 0.0094, NoDifference, 2 pairs, 28 tiles, groups [5, 10], settling 0, smallest 0.0328 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9965 +- 0.0028, B2 1.0123 +- 0.0084, NoDifference, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0291 (one phase of each kind: a slow drift between them is not in this error)
+
+# control-null-plant-full (settle 0 s, planted loss 0.0873)
+The hold helps: at 1 s, 0.94 +- 0.03 of the held detail kept with it released (a loss of 6 %).
+The short exposure loses as much (0.93 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand settles in about 260 s after the hold; offered as its settle time.
+arm 1 s: B1 0.9233 +- 0.0135, B2 0.9418 +- 0.0268, Helps, 4 pairs, 26 tiles, groups [5, 25], settling 0, smallest 0.0000
+arm 0.125 s: B1 0.9176 +- 0.0102, B2 0.9292 +- 0.0075, Helps, 3 pairs, 12 tiles, groups [5, 25], settling 0, smallest 0.0000
+
+# control-null-plant-half (settle 0 s, planted loss 0.0428)
+No measurable difference: at 1 s, 0.99 +- 0.03 of the held detail kept with it released. On these frames a loss of 4 % more would have read as one (two errors are 5 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 1 s: B1 0.9683 +- 0.0135, B2 0.9877 +- 0.0268, NoDifference, 4 pairs, 26 tiles, groups [5, 25], settling 0, smallest 0.0414
+arm 0.125 s: B1 0.9623 +- 0.0102, B2 0.9745 +- 0.0075, Helps, 3 pairs, 12 tiles, groups [5, 25], settling 0, smallest 0.0000
+
+# control-R-vs-H1-plant-full (settle 0 s, planted loss 0.0334)
+The hold helps: at 1 s, 0.98 +- 0.01 of the held detail kept with it released (a loss of 2 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+The short exposure loses as much (0.98 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+arm 1 s: B1 0.9608 +- 0.0030, B2 0.9800 +- 0.0094, Helps, 2 pairs, 28 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9632 +- 0.0028, B2 0.9784 +- 0.0084, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# control-R-vs-H1-plant-half (settle 0 s, planted loss 0.0164)
+No measurable difference: at 1 s, 1.00 +- 0.01 of the held detail kept with it released. On these frames a loss of 2 % more would have read as one (two errors are 2 %). What the hold stops may not have been active while it was released: measure again while it is.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 1 s: B1 0.9777 +- 0.0031, B2 0.9973 +- 0.0094, NoDifference, 2 pairs, 28 tiles, groups [5, 10], settling 0, smallest 0.0162 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9802 +- 0.0028, B2 0.9957 +- 0.0084, NoDifference, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0125 (one phase of each kind: a slow drift between them is not in this error)
+
+# control-clean (settle 0 s)
+No measurable difference: at 1 s, 1.02 +- 0.01 of the held detail kept with it released. On these frames a loss of 3 % more would have read as one (two errors are 2 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 1 s: B1 1.0063 +- 0.0062, B2 1.0163 +- 0.0090, NoDifference, 4 pairs, 26 tiles, groups [5, 20], settling 0, smallest 0.0343
+arm 0.125 s: B1 0.9965 +- 0.0028, B2 1.0123 +- 0.0084, NoDifference, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0291 (one phase of each kind: a slow drift between them is not in this error)
+
+# control-clean-plant-full (settle 0 s, planted loss 0.0350)
+The hold helps: at 1 s, 0.98 +- 0.01 of the held detail kept with it released (a loss of 2 %).
+The short exposure loses as much (0.98 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand settles in about 260 s after the hold; offered as its settle time.
+arm 1 s: B1 0.9710 +- 0.0062, B2 0.9807 +- 0.0090, Helps, 4 pairs, 26 tiles, groups [5, 20], settling 0, smallest 0.0000
+arm 0.125 s: B1 0.9616 +- 0.0028, B2 0.9768 +- 0.0084, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# control-clean-plant-half (settle 0 s, planted loss 0.0172)
+No measurable difference: at 1 s, 1.00 +- 0.01 of the held detail kept with it released. On these frames a loss of 2 % more would have read as one (two errors are 2 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 1 s: B1 0.9890 +- 0.0062, B2 0.9988 +- 0.0090, NoDifference, 4 pairs, 26 tiles, groups [5, 20], settling 0, smallest 0.0169
+arm 0.125 s: B1 0.9794 +- 0.0028, B2 0.9949 +- 0.0084, NoDifference, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0117 (one phase of each kind: a slow drift between them is not in this error)
+
+# furnace-measure (settle 0 s)
+The hold helps: at 1 s, 0.94 +- 0.00 of the held detail kept with it released (a loss of 6 %).
+The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.
+The short exposure loses as much (0.95 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand had not settled 14 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered.
+arm 1 s: B1 0.9787 +- 0.0028, B2 0.9351 +- 0.0037, Helps, 2 pairs, 27 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9803 +- 0.0046, B2 0.9526 +- 0.0093, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# furnace-R-vs-H1 (settle 0 s)
+The hold helps: at 1 s, 0.94 +- 0.00 of the held detail kept with it released (a loss of 6 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+The short exposure loses as much (0.95 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+arm 1 s: B1 0.9787 +- 0.0028, B2 0.9351 +- 0.0037, Helps, 2 pairs, 27 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9803 +- 0.0046, B2 0.9526 +- 0.0093, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# furnace-R-vs-H1-H2late (settle 0 s)
+The hold helps: at 1 s, 0.94 +- 0.00 of the held detail kept with it released (a loss of 6 %).
+The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.
+The short exposure loses as much (0.95 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand had not settled 6 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered.
+arm 1 s: B1 0.9787 +- 0.0028, B2 0.9351 +- 0.0037, Helps, 2 pairs, 27 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9803 +- 0.0046, B2 0.9526 +- 0.0093, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# furnace-H2late-vs-H1 (settle 0 s)
+The hold helps: at 1 s, 0.96 +- 0.01 of the held detail kept with it released (a loss of 4 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+The short exposure loses as much (0.96 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+arm 1 s: B1 0.9762 +- 0.0035, B2 0.9637 +- 0.0093, Helps, 2 pairs, 27 tiles, groups [7, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9715 +- 0.0027, B2 0.9634 +- 0.0103, Helps, 2 pairs, 16 tiles, groups [7, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)

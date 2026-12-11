@@ -1,0 +1,99 @@
+{
+ "host": {
+  "phase": "disconnected",
+  "connected": false,
+  "busy": false,
+  "position": null,
+  "shots": 1,
+  "iso": null,
+  "shutter": null,
+  "f": null,
+  "ec": true,
+  "start": 55760,
+  "end": 56780,
+  "step": 8,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "usb": null,
+  "preview_generation": 154808,
+  "preview_age_s": null,
+  "sequence_id": 273,
+  "message": "Camera shut down \u00b7 supply off",
+  "camera_on": false,
+  "camera_w": 0.0,
+  "on_for_s": null,
+  "on_for_known": null,
+  "light_on": false,
+  "light_w": 0.0,
+  "manage": true
+ },
+ "schedule_stage": "complete",
+ "program": {
+  "sentinel_groups": 0,
+  "sentinel_seconds": null,
+  "settings": {
+   "sentinels": {
+    "enabled": false
+   },
+   "warm_up": {
+    "law": {
+     "amplitude_px": 10.4,
+     "clock": "power_on",
+     "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+     "tau_min": 6.7
+    },
+    "max_rate_px_min": 0.2,
+    "max_wait_min": 20.0,
+    "minutes": 15.0,
+    "mode": "rate"
+   }
+  },
+  "warm_up_wait_s": 0.0
+ },
+ "start_set": false,
+ "end_set": false,
+ "plan": {
+  "start": 55760,
+  "end": 56780,
+  "step": 8,
+  "settle_ms": 500,
+  "approach": 128,
+  "capture_timeout_s": 120,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  }
+ },
+ "subject_reference_focus": 22642,
+ "roi": {
+  "height": 0.800000011920929,
+  "width": 0.800000011920929,
+  "x": 0.10000000149011612,
+  "y": 0.10000000149011612
+ },
+ "error_correction": true,
+ "retakes_max": 2,
+ "thermostat": {
+  "selected_mode": 1,
+  "target_c": 21,
+  "equipment_state": 0,
+  "indoor_c": 21,
+  "heat_threshold_c": null,
+  "cool_threshold_c": null,
+  "display_unit": 1
+ },
+ "d_free_gb": 55.48,
+ "local": "2026-12-11 04:36:52"
+}

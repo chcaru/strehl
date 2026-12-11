@@ -1,0 +1,3 @@
+{"unix_ms": 1796992840474, "local": "2026-12-11 04:40:40", "event": "lamp", "on": true, "note": "session 2 c1: lamp lit for the cold check"}
+{"unix_ms": 1796994025219, "local": "2026-12-11 05:00:25", "event": "lamp", "on": true, "note": "after managed power switched the rig down at the two-plane stack end"}
+{"unix_ms": 1796996331165, "local": "2026-12-11 05:38:51", "event": "lamp", "on": false, "note": "session stopped: camera wedged after the host kill"}
