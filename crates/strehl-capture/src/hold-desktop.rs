@@ -429,14 +429,20 @@ fn note_wanted(shared: &Shared, state: &Value) {
     let now = Instant::now();
     let mut held = shared.held.lock().unwrap();
     for (name, h) in held.iter_mut() {
+        // Before the restart test: a host that restarted while this desktop
+        // hung may have had another desktop apply the hold since (third
+        // reading of a6453a463, MEASURED: the restart was noticed first and
+        // the old release undid the other desktop's hold).
+        if held_elsewhere(state, &shared.id, name) {
+            h.superseded = true;
+            continue;
+        }
         if boot.is_some() && h.boot.is_some() && boot != h.boot.as_deref() {
             h.host_restarted = true;
             continue;
         }
         if wanted(state, &shared.id, name) {
             h.wanted = now;
-        } else if held_elsewhere(state, &shared.id, name) {
-            h.superseded = true;
         }
     }
 }

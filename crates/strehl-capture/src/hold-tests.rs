@@ -1466,6 +1466,92 @@ fn the_desktop_releases_a_hold_its_host_no_longer_asks_for() {
     }
 }
 
+/// Third reading of a6453a463: a desktop whose hold another desktop now
+/// applies drops its record without running its release, also when the
+/// host restarted meanwhile (the hold taken over under the new boot).
+/// Before, the restart was noticed first and the old release ran, undoing
+/// the other desktop's hold mid-capture.
+#[test]
+fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for restarted in [false, true] {
+        let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(600);
+        let holds = Holds::start(config);
+        let desk = rig.dir.path().join("desktop");
+        std::fs::create_dir_all(&desk).unwrap();
+        let st = desk.join("fan");
+        let fx = fixture();
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Fan".into(),
+                hold: vec![fx.clone(), "hold".into(), st.to_string_lossy().into()],
+                release: vec![fx, "release".into(), st.to_string_lossy().into()],
+                check: vec![],
+                timeout_s: 10,
+            }],
+        };
+        std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        let taken = Arc::new(AtomicBool::new(false));
+        let mut ac = AgentConfig::in_folder(&desk);
+        ac.heartbeat = Duration::from_millis(100);
+        ac.unwanted_after = Duration::from_secs(3);
+        ac.lost_after = Duration::from_secs(2);
+        let agent = Arc::new(Agent::start(ac, desktop_poster(&holds)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let feeder = {
+            let (h, a, stop, taken) = (holds.clone(), agent.clone(), stop.clone(), taken.clone());
+            thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    let mut state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                    if taken.load(Ordering::SeqCst) {
+                        // Another desktop applies it now, for this host or
+                        // for the host after a restart.
+                        state["holds"]["active"] =
+                            json!([{"name":"Fan","desktop":"another-desktop","state":"held"}]);
+                        if restarted {
+                            state["holds"]["boot"] = json!("another-boot");
+                        }
+                    }
+                    a.observe(&state, "", "");
+                    thread::sleep(Duration::from_millis(30));
+                }
+            })
+        };
+        wait_for("the desktop", || holds.desktop_connected("Fan"));
+        let plan = Plan {
+            start: 500,
+            end: 501,
+            ..Plan::default()
+        };
+        let mut log = Journal::create(
+            &rig.dir.path().join("j"),
+            &plan,
+            &plan.positions().unwrap(),
+            "plan",
+            json!({}),
+            json!({}),
+        )
+        .unwrap();
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{begun:?}");
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
+        taken.store(true, Ordering::SeqCst);
+        wait_for("the record dropped", || agent.status()["held"] == json!([]));
+        thread::sleep(Duration::from_millis(500));
+        assert_eq!(
+            std::fs::read_to_string(&st).unwrap(),
+            "held",
+            "restarted {restarted}: the other desktop's hold was undone"
+        );
+        stop.store(true, Ordering::Relaxed);
+        feeder.join().unwrap();
+    }
+}
+
 /// Second review of c8a: a refused start ends its holds inside `begin`, and
 /// the capture ends them again; a release still failing is journalled once.
 #[test]
