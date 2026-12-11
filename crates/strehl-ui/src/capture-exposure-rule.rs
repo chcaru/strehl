@@ -1012,6 +1012,39 @@ pub(crate) fn probe_long(
         .map_or(plan, |(c, _)| c)
 }
 
+/// Rework 5: what the rule adds to a calibration, said before it starts.
+/// With the rule on the survey's long frames may run to the longest
+/// shutter this stand was measured at (`longest`, not under the
+/// calibration's 1.3 s), and with the probe on it may run at up to twice
+/// that. Upper bounds: a bright subject's survey stays short. `None` when
+/// it adds nothing.
+pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<String> {
+    let base = super::measure::LONG_MAX_S;
+    let cap = longest.map_or(base, |l| l.max(base));
+    let frames = super::tools::SURVEY_PLANES + super::tools::SPREAD_PLANES;
+    let survey = frames as f64 * (cap - base);
+    let mut parts = Vec::new();
+    if survey >= 1.0 {
+        parts.push(format!(
+            "on a dim subject the survey's {frames} long frames may run to {} instead of {}: up to about {survey:.0} s more",
+            seconds_words(cap),
+            seconds_words(base)
+        ));
+    }
+    if probe {
+        // Two four-shot groups, at most twice the longest measured and an
+        // eighth of it, by the conservative cadence (4 T + 4 s).
+        let cadence = ExposureProfile::conservative().cadence;
+        let t = 2.0 * cap;
+        let secs = cadence.seconds(t, 4) + cadence.seconds(t / 8.0, 4);
+        parts.push(format!(
+            "the stillness probe may run at up to {} to measure the stand further: up to about {secs:.0} s",
+            seconds_words(t)
+        ));
+    }
+    (!parts.is_empty()).then(|| format!("Exposure by capture time: {}.", parts.join("; ")))
+}
+
 /// "3.2 s" or "1/4 s".
 pub(crate) fn seconds_words(s: f64) -> String {
     if s >= 0.3 {

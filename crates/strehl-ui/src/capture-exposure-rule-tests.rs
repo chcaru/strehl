@@ -1165,3 +1165,49 @@ fn the_plan_says_what_the_choice_costs_in_time() {
     let d = depth_for(&wide, None, held, Some((100, 400, 7)), true).unwrap();
     assert_eq!((d.bounds, d.step, d.today_step), ((100, 400), 7, 7));
 }
+
+/// Rework 5: with the rule on, what it adds to a calibration is shown
+/// before the calibration starts. On a stand measured to 4 s the survey's
+/// 37 long frames may each run 2.7 s longer: about 100 s.
+#[test]
+fn the_calibrations_added_time_is_shown_before_it_starts() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("capture-plan.json"),
+        r#"{"plan":{"exposure":"by-capture-time"}}"#,
+    )
+    .unwrap();
+    let memory = measure::LensMemory {
+        stand: still_stand(),
+        ..Default::default()
+    };
+    memory
+        .save(&dir.path().join("capture-lens-memory.json"))
+        .unwrap();
+    let ws = crate::capture_workspace::CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, std::time::Instant::now());
+    let cost = v.calibration_cost.expect("shown");
+    assert!(cost.contains("up to about 100 s more"), "{cost}");
+    assert!(cost.contains("to 4.0 s instead of 1.3 s"), "{cost}");
+    // The arithmetic: 37 frames x (4 - 1.3) s; with the probe on, two groups
+    // at up to 8 s and 1 s by 4 T + 4 s (36 + 8 s).
+    let c = calibration_cost(Some(4.0), true).unwrap();
+    assert!(
+        c.contains("about 100 s more") && c.contains("up to 8.0 s") && c.contains("about 44 s"),
+        "{c}"
+    );
+    // A rig that has measured nothing adds no survey time; nothing at all
+    // without the probe.
+    assert_eq!(calibration_cost(None, false), None);
+    assert_eq!(calibration_cost(Some(1.0), false), None);
+    assert!(!calibration_cost(None, true).unwrap().contains("survey"));
+    // The switch off: nothing shown.
+    std::fs::remove_file(dir.path().join("capture-plan.json")).unwrap();
+    let ws = crate::capture_workspace::CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    let s = ws.snapshot_typed();
+    assert_eq!(
+        ws.pass_view(&s, std::time::Instant::now()).calibration_cost,
+        None
+    );
+}

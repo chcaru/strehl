@@ -251,6 +251,9 @@ pub(crate) struct CaptureWorkspace {
     /// stillness probe (C3).
     pub(crate) plan_settings: plan_settings::PlanSettings,
     pub(crate) still_probe: measure::StillProbe,
+    /// C1 rework 5: what the exposure rule adds to a calibration (with its
+    /// switch on), kept until the stand's record changes.
+    calibration_cost: Option<String>,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -267,7 +270,20 @@ impl CaptureWorkspace {
             .map(|e| format!("{e:#}"))
             .or(offsets_error)
             .or(plan_settings_error);
+        let calibration_cost = plan_settings
+            .by_capture_time()
+            .then(|| {
+                let stand =
+                    measure::LensMemory::load(&path.with_file_name("capture-lens-memory.json"))
+                        .stand;
+                exposure_rule::calibration_cost(
+                    stand.longest_s(),
+                    plan_settings.plan.stillness_probe,
+                )
+            })
+            .flatten();
         Self {
+            calibration_cost,
             plan_settings,
             still_probe: measure::StillProbe::Idle,
             focus_offsets: offsets,
@@ -622,6 +638,11 @@ impl CaptureWorkspace {
         // with the switch on may still carry it).
         if !self.plan_settings.coherent_step() {
             v.rows.retain(|r| r[0] != "Coherent width");
+        }
+        // C1 rework 5: what the rule adds to a calibration (computed when
+        // the workspace opens and when the stand's record changes).
+        if self.plan_settings.by_capture_time() {
+            v.calibration_cost = self.calibration_cost.clone();
         }
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
@@ -2716,6 +2737,12 @@ impl CaptureWorkspace {
                             let mut memory = measure::LensMemory::load(&path);
                             if memory.stand.record(&v) {
                                 let _ = memory.save(&path);
+                                if self.plan_settings.by_capture_time() {
+                                    self.calibration_cost = exposure_rule::calibration_cost(
+                                        memory.stand.longest_s(),
+                                        self.plan_settings.plan.stillness_probe,
+                                    );
+                                }
                             }
                             self.pass.facts.stillness = Some(v);
                             self.pass.facts.revision += 1;

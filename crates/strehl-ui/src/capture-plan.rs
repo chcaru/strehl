@@ -74,6 +74,9 @@ pub(crate) struct PassView {
     /// C1, behind `plan.exposure`: the exposure rule's choice or why none
     /// (absent with the switch off).
     pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
+    /// C1 rework 5, behind `plan.exposure`: what the rule adds to a
+    /// calibration, said before it starts.
+    pub calibration_cost: Option<String>,
 }
 
 /// The test shot as the plan shows it.
@@ -968,6 +971,10 @@ fn calibrate_step(
                     "Measures the range, the sharp depth and the light: about 8 to 10 minutes on a deep subject, single RAWs not kept as a stack.",
                     palette,
                 );
+                // C1 rework 5: what the exposure rule adds, before it is spent.
+                if let Some(cost) = &p.calibration_cost {
+                    note(ui, cost, palette);
+                }
                 if let Some(last) = &p.last {
                     style::text(ui, last, 11.5, palette.ink3);
                 }
@@ -989,6 +996,9 @@ fn calibrate_step(
                 });
             }
             "done" => {
+                if let Some(cost) = &p.calibration_cost {
+                    note(ui, cost, palette);
+                }
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     search_link(ui, editable && inputs.engine && p.available, palette, out);
