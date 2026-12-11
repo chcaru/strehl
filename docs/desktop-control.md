@@ -305,6 +305,17 @@ shutter back even after a failure, develops the frame for the canvas and deletes
 RAW; `capture.tools.proof_picture` reports its `stage` and `line`. It needs a host
 with `capabilities.aperture`.
 
+`check_lamp` (frontier C5) takes twenty identical single RAWs where the lens stands
+(a four-shot camera is set to one shot and put back), reads each frame's whole-frame
+level on this PC and deletes the RAWs. `capture.tools.lamp_check` reports its `stage`
+(`idle`, `running`, `measuring`, `failed`), the lamp's `state` (`unchecked`, `steady`,
+`not_steady`, or `switched`: the desktop saw the lamp switched since the check), the
+plan column's `line`, the `result` (`steadiness`: `rms`, `largest_step`,
+`largest_step_at`, `trend`, `steady` against `threshold` 0.005, and its `unix` time) and
+the lamp `setting` (`check_in_calibration`, `rung_rule`, `ripple_hz`). Frames taken by
+hand are read by the engine alone: `strehl lamp-check <folder> --json <file>` reads a
+capture folder's journal or every RAW of a folder in name order.
+
 `start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`;
 `"subject"` names the plan's subject as the owner would type it, which the preflight
 requires); with

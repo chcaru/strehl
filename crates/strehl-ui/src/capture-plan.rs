@@ -136,6 +136,8 @@ pub(crate) struct PlanInputs<'a> {
     /// V5: positions follow the aperture, and the setting's line; `None`
     /// hides the setting.
     pub focus_offsets: Option<(bool, String)>,
+    /// Frontier C5: the lamp's check, history and settings.
+    pub lamp: super::lamp::LampView,
 }
 
 /// What the user asked of the plan.
@@ -233,6 +235,11 @@ pub(crate) enum PlanIntent {
     SetSentinels(bool),
     /// V5: positions follow the aperture by the focus offsets, or not.
     SetFocusOffsets(bool),
+    /// Frontier C5: twenty identical frames for the lamp's steadiness.
+    CheckLamp,
+    /// Frontier C5: the lamp check in each calibration, the rung rule and
+    /// the lamp's ripple frequency (this desktop's settings).
+    SetLampSetting(super::lamp::LampSetting),
     Start,
     Schedule,
     /// The connection, storage and past captures window.
@@ -993,6 +1000,7 @@ fn calibrate_step(
                 stage_names(ui, p.passed, palette);
             }
         }
+        lamp_rows(ui, inputs, editable, palette, out);
         if let Some(why) = &p.stale {
             ui.add_space(3.0);
             let mut job = style::job(
@@ -1306,6 +1314,53 @@ fn proof_link(
     }
 }
 
+/// Frontier C5: the lamp beside the plan: its time on, "Check lamp" (or
+/// "Measure again"), and the last check's line.
+fn lamp_rows(
+    ui: &mut Ui,
+    inputs: &PlanInputs<'_>,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    let lamp = &inputs.lamp;
+    let s = inputs.s;
+    let can = editable
+        && inputs.engine
+        && !lamp.running
+        && !inputs.proof_picture.0
+        && matches!(inputs.pass.stage, "idle" | "done" | "failed")
+        && !matches!(inputs.test_shot.stage, "capturing" | "reading")
+        && !s.host.phase.active();
+    ui.add_space(4.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 12.0;
+        if let Some(h) = &lamp.history {
+            style::text(ui, h, 11.5, palette.ink3);
+        }
+        let label = if lamp.again { "Measure again" } else { "Check lamp" };
+        if style::link(ui, label, can, palette)
+            .on_hover_text(format!(
+                "{} identical single RAWs where the lens stands, about 40 s: the lamp's level frame to frame. Over 0.5 % rms the lamp is not steady. The camera's shots are put back after; the RAWs are not kept",
+                super::lamp::FRAMES
+            ))
+            .clicked()
+        {
+            out.push(PlanIntent::CheckLamp);
+        }
+    });
+    if let Some(line) = &lamp.line {
+        let colour = if lamp.again {
+            palette.warn
+        } else {
+            palette.ink2
+        };
+        let mut job = style::job(&guide::unbreak(line), 12.0, colour, 0.0);
+        job.wrap.max_width = ui.available_width();
+        ui.label(job);
+    }
+}
+
 /// "Search the whole travel" (W13): a calibration that looks over the lens's
 /// whole travel before its sweep, for a subject moved or re-staged since the
 /// marks (about a minute more).
@@ -1524,6 +1579,7 @@ fn rig_step(
     let s = inputs.s;
     let mut values = RigValues::read(s, inputs.settle_ms, inputs.switches.check);
     values.focus_offsets = inputs.focus_offsets.clone();
+    values.lamp = inputs.lamp.setting.clone();
     step(ui, 1, ready, palette, |ui| {
         title(ui, "Rig", palette, |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
