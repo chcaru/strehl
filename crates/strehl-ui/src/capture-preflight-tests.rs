@@ -397,6 +397,30 @@ fn blockers_come_in_the_order_to_resolve_them() {
     );
 }
 
+/// Camera-safe: a camera the host switched off after it stopped answering
+/// is disconnected with a failure; the failure's words are the first
+/// blocker (the one the strip and the Rig step show), with Recover, and
+/// "Connect the camera" follows. Without a failure the order is as before.
+#[test]
+fn a_failure_is_said_before_connect_the_camera() {
+    let (_dir, ui) = workspace();
+    let words = "The camera is not answering, so Strehl switched its power off. \
+                 Reconnect to switch it on and connect afresh. USB write failed: -7, 0 bytes";
+    let mut state = ready_state();
+    state["connected"] = json!(false);
+    state["editable"] = json!(false);
+    state["phase"] = json!("disconnected");
+    state["failure"] = json!({"message":words,"exposure_uncertain":true,"can_reconnect":true,
+        "not_answering":"power_cut"});
+    let blockers = start_blockers(&snapshot(state), &ui);
+    assert_eq!(
+        blockers.iter().map(|b| b.check).collect::<Vec<_>>(),
+        [Check::Failure, Check::Camera]
+    );
+    assert_eq!(blockers[0].sentence, words);
+    assert_eq!(blockers[0].fix, Some(Fix::RecoverCamera));
+}
+
 /// Owner feedback, 2026-11-22: with nothing named, the subject is the one
 /// blocker, the strip's Subject chip says so and its fix puts the cursor in
 /// the field; named, the chip is met.

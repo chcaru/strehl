@@ -895,3 +895,53 @@ two crates, plus one render tying the engine to this head.
 | the Pi configuration (`--no-default-features --bins`, Windows) | 0 | no warning |
 | the Linux cross-build (the deploy's command) | 0 | no warning; `strehl-capture-headless` `bf3c2fb1...`, `strehl-sony-ptp` `cdafa908...` |
 | the product stack at defaults, GPU fold, fresh cache (release `strehl.exe` `7ebdb51c...`) | 0 | master **`8a3fde3a...`**; "gpu fold : ON"; the capture folder's listing unchanged |
+
+## Day 2: the two rig fixes (2026-12-11, afternoon)
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 7786a6ac9 | `impl/hold-state` 8f697ba89 (rig failure d3; with the review's fix 76ed45c4a) | none |
+| 625fc01b4 | `impl/camera-safe` 29246395d (rig failure d2; with `impl/review-camera` to its first review) | `hold.rs`, two hunks: the start-up alert takes hold-state's structure (`Alert::failed`) with camera-safe's words (`restart_alert`); the hold tick runs both hold-state's `confirm_unknown` and camera-safe's power debt. The rest of `hold.rs` merged without conflict; every test function of both lanes is present (`#[test]` names in `strehl-capture`: hold-state 180, camera-safe 198, their union 201, the merge 201, none missing) |
+
+Checks (MEASURED; lean env, `--locked`, exit codes before filters, "Compiling"/"Checking" seen):
+
+| Check | After hold-state (7786a6ac9) | After camera-safe (625fc01b4) |
+| --- | --- | --- |
+| host tests, default features | 187 passed (lane 187) | **208 passed**: base 184 + hold-state 3 + camera-safe 21, the union |
+| host tests, `--no-default-features` | 187 | **208** |
+| desktop tests | 1815 passed | **1816 passed**, 58 ignored (the `frame_trace` timing test passed in the run) |
+| clippy `-D warnings` host (both), desktop; fmt both | clean | clean |
+| the Pi configuration (`--no-default-features --bins`, Windows) | | exit 0, no warning |
+| the Linux cross-build (the deploy's command) | | exit 0, no warning |
+| the product stack, defaults, GPU fold (release `strehl.exe` `9e6a268c...`, GPU lock) | | master **`8a3fde3a...`**, "gpu fold : ON", the capture folder unchanged |
+
+**Which Pi binaries changed from e74f4a401's** (the closing build: `strehl-capture-headless` `bf3c2fb1...`,
+`strehl-sony-ptp` `cdafa908...`): **both**. `strehl-capture-headless` `e75b3918...`: the host's code changed in
+both lanes. `strehl-sony-ptp` `fa00af42...`: the bridge is `strehl_capture::ptp::serve()` from the same library,
+and camera-safe changed `ptp.rs` (`check_host_ram`, the bridge's own check of its RAM folder, now also run by the
+host before it starts the bridge, b0fddeab8). Whether the bridge's own path changed or only the library it links
+is not separated here (ARGUED from the diff).
+
+### Camera-safe's last commit (13d818396) and the second review (c93b80307)
+
+Merged: f87ba127e (`impl/camera-safe` at 13d818396: 545366094, the host cuts only what it is answerable for, and
+its record), 36fbde28a (`impl/review-camera` at c93b80307, the review's second pass). No conflicts. `git diff
+--stat 850be425b..36fbde28a -- crates tools scripts`: `strehl-capture` only (`headless.rs`, `hold.rs`,
+`worker.rs`, `power-fixture.rs`, two test files); the desktop and the engine unchanged, so the desktop suite
+(1816) and the render (`8a3fde3a...`) of 625fc01b4 stand (VERIFIED by the diff stat). At 36fbde28a (MEASURED):
+
+| Check | Result |
+| --- | --- |
+| host tests, default features / `--no-default-features` | **210 / 210 passed** (camera-safe alone 207, hold-state alone 187, base 184: the union is 184 + 3 + 23 = 210); `#[test]` names: the union of both lanes 203, the merge 203, none missing |
+| clippy `-D warnings` host, both feature sets; fmt | clean |
+| the Pi configuration (Windows) | exit 0, no warning |
+| the Linux cross-build | exit 0, no warning; `strehl-capture-headless` `27de0035...` (changed again: 545366094 is host code), `strehl-sony-ptp` `fa00af42...` (unchanged from 625fc01b4; changed from e74f4a401's `cdafa908...` by `ptp.rs`'s `check_host_ram`, above) |
+
+### Camera-safe b383f1604 (d52aa046d) and the review's third pass (d0878d38d)
+
+Merged 04a9dd9ae and e75a0adfb, no conflicts; `git diff --stat a25d194d0..e75a0adfb -- crates tools scripts`:
+`strehl-capture/src/worker.rs` and its camera-safe tests only. MEASURED at e75a0adfb: host tests **211 / 211**
+(default / `--no-default-features`; the lane alone 208, plus hold-state's 3), clippy (both) and fmt clean, the Pi
+configuration exit 0 with no warning, the Linux cross-build exit 0 with no warning: `strehl-capture-headless`
+`9521f8a7...`, `strehl-sony-ptp` `fa00af42...` (unchanged), in
+`target/wsl-cross/aarch64-unknown-linux-gnu/release/` of this worktree.

@@ -91,6 +91,13 @@ pub trait Camera: Send {
     fn standby(&mut self) -> Result<()> {
         bail!("This camera backend does not support verified standby")
     }
+    /// Camera-safe: the camera's power has been cut. Lets go of the
+    /// connection so a new one cannot meet it: a bridge process is told to
+    /// stop and waited for up to `wait`, then ended (with no power there is
+    /// no exposure left to protect). `true` when it had to be ended.
+    fn release_after_cut(&mut self, _wait: Duration) -> bool {
+        false
+    }
     fn sync_journal(&mut self, _directory: &Path) -> Result<()> {
         Ok(())
     }
@@ -248,14 +255,20 @@ impl Native {
         Self::connect_mode(executable, Some(ram_directory))
     }
     fn connect_mode(executable: &Path, ram_directory: Option<&Path>) -> Result<Self> {
-        ensure!(
-            executable.is_file(),
-            "Sony bridge is missing: {}. Extract the complete portable ZIP.",
-            executable.display()
-        );
+        // Camera-safe (second reading of the review's fix): the bridge not
+        // found or not started says nothing about the camera.
+        let before =
+            |e: anyhow::Error| anyhow::Error::new(crate::transfer::BeforeCamera(format!("{e:#}")));
+        if !executable.is_file() {
+            return Err(before(anyhow::anyhow!(
+                "Sony bridge is missing: {}. Extract the complete portable ZIP.",
+                executable.display()
+            )));
+        }
         let executable = executable
             .canonicalize()
-            .context("Resolve Sony bridge path")?;
+            .context("Resolve Sony bridge path")
+            .map_err(before)?;
         let mut cmd = Command::new(&executable);
         if let Some(directory) = ram_directory {
             cmd.arg("serve-host").arg(directory);
@@ -271,7 +284,10 @@ impl Native {
             use std::os::windows::process::CommandExt;
             cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
-        let mut child = cmd.spawn().context("Launch Sony SDK bridge")?;
+        let mut child = cmd
+            .spawn()
+            .context("Launch Sony SDK bridge")
+            .map_err(before)?;
         let input = child.stdin.take();
         let output = child.stdout.take().context("Bridge stdout unavailable")?;
         let (tx, replies) = mpsc::sync_channel(2);
@@ -385,11 +401,16 @@ impl Camera for Native {
         }
         ensure!(
             self.hello["capture_protocol"] == 2 && self.hello["live_view_protocol"] == 1,
-            "This bridge predates the live-view capture app. Extract the entire new ZIP."
+            crate::transfer::BeforeCamera(
+                "This bridge predates the live-view capture app. Extract the entire new ZIP."
+                    .into()
+            )
         );
         ensure!(
             !self.host_mode || self.hello["host_pipeline_protocol"] == 1,
-            "This Sony bridge does not support the bounded RAW queue. Install the matching Pi bridge and controller together."
+            crate::transfer::BeforeCamera(
+                "This Sony bridge does not support the bounded RAW queue. Install the matching Pi bridge and controller together.".into()
+            )
         );
         if self.group_stream() {
             ensure!(
@@ -591,6 +612,25 @@ impl Camera for Native {
         self.release_reply = Some(reply);
         self.disconnect()?;
         Ok(())
+    }
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        // EOF first: a bridge whose camera lost power fails its USB calls and
+        // leaves by itself.
+        self.input.take();
+        self.poisoned = true;
+        let Some(mut child) = self.child.take() else {
+            return false;
+        };
+        let end = Instant::now() + wait;
+        while matches!(child.try_wait(), Ok(None)) && Instant::now() < end {
+            thread::sleep(Duration::from_millis(50));
+        }
+        let ended = matches!(child.try_wait(), Ok(None));
+        if ended {
+            let _ = child.kill();
+        }
+        let _ = child.wait();
+        ended
     }
 }
 
@@ -1055,6 +1095,106 @@ pub(crate) mod sim {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// A bridge stand-in: a process that runs `seconds` and ignores its
+    /// standard input.
+    fn sleeper(seconds: u32) -> std::process::Child {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            Command::new("powershell.exe")
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    &format!("Start-Sleep -Seconds {seconds}"),
+                ])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(0x0800_0000)
+                .spawn()
+                .unwrap()
+        }
+        #[cfg(unix)]
+        {
+            Command::new("sleep")
+                .arg(seconds.to_string())
+                .stdin(Stdio::null())
+                .spawn()
+                .unwrap()
+        }
+    }
+    fn native(child: std::process::Child) -> Native {
+        let (_, replies) = mpsc::sync_channel(1);
+        Native {
+            host_mode: true,
+            child: Some(child),
+            input: None,
+            replies,
+            hello: Value::Null,
+            poisoned: false,
+            executable: PathBuf::new(),
+            release_reply: None,
+            next_focus: None,
+            connect_settings: Value::Null,
+        }
+    }
+    /// Camera-safe, second reading of the review's fix: a bridge that is not
+    /// there was never started, so the camera was never asked; the failure
+    /// says so to the worker (no cut, no "not answering"), its words as before.
+    #[test]
+    fn a_missing_bridge_is_a_failure_before_the_camera() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("no-bridge.exe");
+        let e = match Native::connect_host(&missing, dir.path()) {
+            Err(e) => e,
+            Ok(_) => panic!("a missing bridge connected"),
+        };
+        assert!(
+            e.chain().any(|c| c.is::<crate::transfer::BeforeCamera>()),
+            "{e:#}"
+        );
+        assert!(
+            format!("{e:#}").starts_with("Sony bridge is missing: "),
+            "{e:#}"
+        );
+    }
+    /// Camera-safe (rig day 2, d2): after the camera's power is cut the old
+    /// bridge is waited for and, if it does not leave, ended, so no new
+    /// connect meets it. One that leaves by itself is not ended (control).
+    #[test]
+    fn after_a_cut_the_bridge_is_waited_for_then_ended() {
+        fn alive(pid: u32) -> bool {
+            #[cfg(windows)]
+            {
+                !crate::hold::sys::program_gone(pid, true)
+            }
+            #[cfg(unix)]
+            {
+                Command::new("kill")
+                    .args(["-0", &pid.to_string()])
+                    .stderr(Stdio::null())
+                    .status()
+                    .is_ok_and(|s| s.success())
+            }
+        }
+        let child = sleeper(60);
+        let pid = child.id();
+        assert!(alive(pid), "control: the stand-in runs");
+        let mut stuck = native(child);
+        let start = Instant::now();
+        assert!(stuck.release_after_cut(Duration::from_millis(800)));
+        assert!(stuck.child.is_none() && stuck.poisoned);
+        assert!(!alive(pid), "the stuck bridge was ended");
+        assert!(
+            start.elapsed() < Duration::from_secs(20),
+            "{:?}",
+            start.elapsed()
+        );
+        let mut leaving = native(sleeper(1));
+        assert!(!leaving.release_after_cut(Duration::from_secs(30)));
+        assert!(leaving.child.is_none());
+    }
     #[cfg(windows)]
     #[test]
     fn disconnect_waits_for_owned_bridge_exit_and_can_be_retried() {

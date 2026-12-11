@@ -269,7 +269,12 @@ fn wanted(state: &Value, id: &str, name: &str) -> bool {
     holds["active"].as_array().into_iter().flatten().any(|a| {
         a["name"] == name
             && a["desktop"] == id
-            && matches!(a["state"].as_str(), Some("held" | "releasing"))
+            // "unknown": the host lost this desktop for a while and has not
+            // released the hold; a desktop that comes back keeps it rather
+            // than drop it mid-capture (review of hold-state, MEASURED: after
+            // a 20 s stall the desktop released the heater within 6 s of
+            // coming back, for the rest of the stack).
+            && matches!(a["state"].as_str(), Some("held" | "releasing" | "unknown"))
     }) || holds["desktop_requests"]
         .as_array()
         .into_iter()
