@@ -332,7 +332,7 @@ Sources:
 on the run when the run was created at 14:15:39 ("following D:\StrehlCaptures\stack-1797027339439-3769 …
 0 planes already checked"). That was 15 min before the first exposure: the stack waited out the camera's warm-up
 and the holds' settle first. Its journal holds verdicts for all eleven groups, and it relayed them
-(`relaying_verdicts: true`).
+(`relaying_verdicts: true`). Its lock file is dated 14:15:41.7, 2 s after the run was created.
 
 **It missed on speed, by about one to two seconds.**
 - The host gave up on group `ptp-4257-4`, the second plane's base group (buffered 14:31:55.4), at 14:32:11.5:
