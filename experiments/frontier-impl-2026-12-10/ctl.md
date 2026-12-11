@@ -202,10 +202,15 @@ rows).
 - Enable, Earlier and Test of a `command` hold are offered, as the rig rows offer them ("ticked, ordered,
   tested and measured, nothing else"): they change no program or argument.
 - Nothing is bound wider: no new listener, no new transport, the same mailbox and revision check.
-- Question for the root, not acted on: the raw `capture_command` also passes `hold_desktop` and
-  `hold_result`, the desktop hold agent's own messages; a caller could report a desktop `command` hold's
-  outcome that never ran. Narrowing `capture_command` to refuse the `hold_*` commands now that
-  `capture_hold` exists would change an existing operation, so it is your decision.
+- The raw `capture_command` passed `hold_desktop` and `hold_result`, the desktop hold runner's own reports;
+  a caller could make the host believe a desktop `command` hold was applied or released when it was not.
+  The root ruled (after step 2) that it refuses them, with a sentence pointing to `capture_hold`
+  (`AgentCommand::validate`, so the bridge refuses before the pump). The other host commands were checked
+  for the same kind (a report of a state rather than a request for an action): `hold_confirm` and
+  `hold_dismiss` are the owner's own ticks and Done, `queue_retakes` asks for retakes; none else reports.
+  Test `the_raw_capture_command_does_not_pass_the_hold_runners_reports`: failed first (exit 101, the report
+  accepted), then `cargo test --locked -p strehl-ui -- capture_command_tests agent` exit 0, 85 passed;
+  `-- capture hold` exit 0; clippy and fmt exit 0. VERIFIED.
 
 ### Step 2: evidence
 

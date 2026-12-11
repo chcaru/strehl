@@ -685,6 +685,18 @@ impl AgentCommand {
             }
             | Self::HoldMeasureOpen { name } => text_bound(name, 160, false),
             Self::CaptureHold { button } => button.validate(),
+            // The desktop hold runner's own reports to the host, never a
+            // request for an action: a caller could make the host believe a
+            // hold was applied or released when it was not (root's ruling on
+            // lane ctl's audit).
+            Self::CaptureCommand { request } => ensure(
+                !matches!(
+                    request.command,
+                    strehl_capture::session::Command::HoldDesktop { .. }
+                        | strehl_capture::session::Command::HoldResult { .. }
+                ),
+                "hold_desktop and hold_result are the desktop hold runner's reports to the host and are not sent through the control interface; press a hold's buttons with capture_hold",
+            ),
             Self::SetLampSetting { ripple_hz, .. } => ensure(
                 ripple_hz.is_none_or(f64::is_finite),
                 "ripple_hz must be a number",

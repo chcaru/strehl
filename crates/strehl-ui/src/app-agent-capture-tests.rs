@@ -645,3 +645,58 @@ fn the_exposure_rule_and_the_lamp_settings_through_the_interface() {
     assert_eq!(setting["rung_rule"], true, "{setting}");
     assert_eq!(setting["check_in_calibration"], false, "{setting}");
 }
+
+/// Root's ruling on lane ctl's question: the raw `capture_command` does not
+/// pass the desktop hold runner's own reports to the host (`hold_desktop`,
+/// `hold_result`): a script could make the host believe a hold was applied
+/// or released when it was not. Refused before anything is sent, with the
+/// way to the buttons; a request for an action still passes (control).
+#[test]
+fn the_raw_capture_command_does_not_pass_the_hold_runners_reports() {
+    let root = tempfile::tempdir().unwrap();
+    let session = sim::simulator(root.path(), Some(FILE_HOLDS));
+    sim::ready(&session);
+    let (mut app, inbox) = app(root.path(), &session);
+    sim::pump(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+    );
+    let request = |id: &str, command: Value| {
+        let st = session.state();
+        json!({"id":id,"camera_revision":st["camera_revision"],"plan_revision":st["plan_revision"],
+            "sequence_id":st["sequence_id"],"command":command})
+    };
+    for (id, command) in [
+        (
+            "ctl-report-1",
+            json!({"op":"hold_desktop","names":["Heater"],"desktop":"x"}),
+        ),
+        (
+            "ctl-report-2",
+            json!({"op":"hold_result","request":1,"outcome":"held","desktop":"x"}),
+        ),
+    ] {
+        let e = call(
+            &mut app,
+            json!({"operation":"capture_command","request":request(id, command.clone())}),
+        )
+        .unwrap_err();
+        assert!(e.contains("capture_hold"), "{command}: {e}");
+        let mut sent = Vec::new();
+        sim::deliver(&session, &inbox, &mut sent);
+        assert!(sent.is_empty(), "nothing reaches the host: {sent:?}");
+    }
+    // Control: an action still passes.
+    call(
+        &mut app,
+        json!({"operation":"capture_command","request":request("ctl-action",
+            json!({"op":"hold_enable","name":"Fan","enabled":false}))}),
+    )
+    .unwrap();
+    let mut sent = Vec::new();
+    assert!(sim::deliver(&session, &inbox, &mut sent).is_empty());
+    assert_eq!(sent.len(), 1, "{sent:?}");
+}
