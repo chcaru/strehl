@@ -957,3 +957,68 @@ fn nothing_of_one_stand_without_its_measurement() {
     assert_eq!(probe_long(&c, &s, Some(400), 4.0, code(1, 1)), code(25, 10));
     assert_eq!(probe_long(&c, &s, Some(100), 0.2, code(1, 1)), code(1, 1));
 }
+
+/// Rework 1: a floor on detail. The rule never chooses a shutter whose
+/// measured kept detail (B2 amplitude) is under 0.97 of the as-today
+/// choice's, the item's lit-texture line. The lane's case: 0.6 kept at 4 s
+/// gave 1.6 s, 0.96 of a 1 s plan's amplitude.
+#[test]
+fn the_rule_keeps_the_items_detail_line() {
+    let p = a7cr();
+    let mut s = survey(10.0, 50_000.0);
+    // Today's plan: 1 s.
+    s["advice"]["accept"]["code"] = json!(code(1, 1));
+    let shaky = probe(4.0, 0.5, 0.6);
+    let c = decide_with(&s, &p, Some(&shaky), 4, 100).unwrap();
+    let kept_today = 0.6f64.powf(1.0 / 3.5);
+    let amplitude = (c.chosen.kept / kept_today).sqrt();
+    assert!(amplitude >= 0.97, "{:?}: {amplitude}", c.chosen);
+    assert!(
+        c.chosen.seconds > 1.0,
+        "still more light than today: {:?}",
+        c.chosen
+    );
+    // 1.3 s (1.26 s effective) keeps 0.981 of 1 s's amplitude; 1.6 s
+    // (0.958) and longer are excluded, and the readout says so.
+    assert_eq!(c.chosen.shutter, code(13, 10));
+    assert!((c.detail - amplitude).abs() < 1e-12);
+    assert!(c.excluded_by_detail > 0);
+    let row = c.rows().into_iter().find(|r| r[0] == "Detail").unwrap();
+    assert!(
+        row[1].starts_with("0.981 of the B2 amplitude at today's 1.0 s"),
+        "{row:?}"
+    );
+    // Control: a still stand excludes nothing and takes the cap.
+    let c = decide_with(&s, &p, None, 4, 100).unwrap();
+    assert_eq!((c.chosen.shutter, c.excluded_by_detail), (code(4, 1), 0));
+    // When no offered shutter keeps the line: no choice, the reason, and
+    // the plan keeps today's exposure and says why.
+    let only_long = [code(4, 1)];
+    let e = decide(&Inputs {
+        survey: &s,
+        shutters: &only_long,
+        isos: &ISOS,
+        iso_now: Some(100),
+        shots: 4,
+        profile: &p,
+        probe: Some(&shaky),
+        stand: &still_stand(),
+    })
+    .unwrap_err();
+    assert!(
+        e.contains("no shutter keeps 0.97 of the detail at today's 1.0 s"),
+        "{e}"
+    );
+    let mut on = crate::capture_workspace::plan_settings::PlanSettings::default();
+    on.plan.exposure = crate::capture_workspace::plan_settings::ExposureRule::ByCaptureTime;
+    let rule = Err(e);
+    let (intents, set, _) = measure::plan_fill(&s, Held::default(), None, None, &on, Some(&rule));
+    assert_eq!(
+        intents,
+        measure::fill_with(&s, Held::default(), None, None).0
+    );
+    assert!(
+        set.iter()
+            .any(|w| w.starts_with("not by capture time: no shutter keeps"))
+    );
+}

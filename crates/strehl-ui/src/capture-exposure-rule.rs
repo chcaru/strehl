@@ -47,6 +47,12 @@ const SHIPPED: [(&str, &str); 1] = [("ILCE-7CR", include_str!("../profiles/ilce-
 /// group's members).
 pub(crate) const TIE: f64 = 0.03;
 
+/// The item's line on lit texture (C1 acceptance): signal amplitude not
+/// below 0.97 of the as-today plan's. The rule never chooses a shutter whose
+/// measured kept detail (B2 amplitude, `sqrt(M_s^2)`) is under this share of
+/// the as-today shutter's on the same stand (rework 1).
+pub(crate) const DETAIL_LINE: f64 = 0.97;
+
 /// One ISO's measured gain and read noise.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -497,6 +503,12 @@ pub(crate) struct Choice {
     pub ladder: Vec<u64>,
     pub every: u16,
     pub notes: Vec<String>,
+    /// The chosen shutter's kept B2 amplitude against `detail_against` (the
+    /// as-today shutter) on this stand, and how many candidates the detail
+    /// line excluded (rework 1).
+    pub detail: f64,
+    pub detail_against: String,
+    pub excluded_by_detail: usize,
 }
 
 /// What the rule reads.
@@ -667,6 +679,31 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             shutter_max_s
         ));
     }
+    // Rework 1: the detail line against the as-today shutter on this stand
+    // (else against the shortest candidate, the most detail on offer).
+    let today_s = super::measure::calibrated(survey, None)
+        .shutter
+        .and_then(effective);
+    let (reference, detail_against) = match today_s {
+        Some(t) => (stillness.kept(t), format!("today's {}", seconds_words(t))),
+        None => (
+            candidates.iter().map(|c| c.kept).fold(0.0, f64::max),
+            "the shortest shutter".to_string(),
+        ),
+    };
+    let detail_of = |c: &Candidate| (c.kept / reference).sqrt();
+    let total = candidates.len();
+    candidates.retain(|c| detail_of(c) >= DETAIL_LINE - 1e-9);
+    let excluded_by_detail = total - candidates.len();
+    if candidates.is_empty() {
+        return Err(format!(
+            "no shutter keeps {DETAIL_LINE} of the detail at {detail_against} on this stand"
+        ));
+    }
+    let best = candidates
+        .iter()
+        .map(|c| c.q)
+        .fold(f64::NEG_INFINITY, f64::max);
     let chosen = candidates
         .iter()
         .filter(|c| c.q >= best * (1.0 - TIE))
@@ -685,6 +722,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .max_by(|a, b| a.q.total_cmp(&b.q).then(b.seconds.total_cmp(&a.seconds)))
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
+    let detail = detail_of(&chosen);
     let (stillness_words, stillness_unix_ms) = match &stillness {
         Stillness::NotMeasured => (
             format!(
@@ -806,6 +844,9 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         ladder,
         every: 2,
         notes,
+        detail,
+        detail_against,
+        excluded_by_detail,
     })
 }
 
@@ -904,7 +945,7 @@ impl Choice {
         };
         format!(
             "{} at {}: the shutter open {:.0} % of the capture time. Stillness {:.3} of B2 kept \
-             ({}{when}{}).{shares}{next}{assumed}",
+             ({}{when}{}); detail {:.3} of that at {}.{shares}{next}{assumed}",
             super::style::shutter_label(c.shutter),
             super::style::iso_label(c.iso),
             100.0 * c.duty,
@@ -915,6 +956,8 @@ impl Choice {
             } else {
                 ""
             },
+            self.detail,
+            self.detail_against,
         )
     }
     /// The readout's rows (`measure::Pass::rows`).
@@ -957,6 +1000,22 @@ impl Choice {
                     self.shares_from
                 ),
                 None => self.stillness.clone(),
+            },
+        ]);
+        // The detail line (rework 1).
+        rows.push([
+            "Detail".into(),
+            format!(
+                "{:.3} of the B2 amplitude at {}",
+                self.detail, self.detail_against
+            ),
+            if self.excluded_by_detail > 0 {
+                format!(
+                    "at least {DETAIL_LINE}: {} longer exposures excluded",
+                    self.excluded_by_detail
+                )
+            } else {
+                format!("at least {DETAIL_LINE}: nothing excluded")
             },
         ]);
         // What the rule had to assume, said (rework 4).
