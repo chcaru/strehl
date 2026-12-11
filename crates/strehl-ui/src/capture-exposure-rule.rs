@@ -344,47 +344,19 @@ pub(crate) enum Stillness {
 /// (`probe.kept_err`, B2: one probe's error) before the rule acts on it.
 pub(crate) const PROBE_SIGMAS: f64 = 2.0;
 
-/// Why a probe says nothing about motion: "inconclusive" when its bands do
-/// not fit motion (a focus change or a level offset between the
-/// exposures). Read from `inconclusive` (true, a reason, or an object with
-/// `reason`) or a `verdict` / `status` of "inconclusive", at the top level
-/// or under `probe`, the reason from `reason` / `inconclusive_reason`.
+/// Why a probe says nothing about motion: `strehl stillness probe` sets
+/// `probe.inconclusive` when its bands do not fit motion (a flat loss: a
+/// focus change or a level offset between the exposures; tiles that
+/// disagree; a blurred short group), with the reasons in `probe.reasons`.
+/// The first reason is given, as the Stillness row gives it.
 pub(crate) fn inconclusive(v: &Value) -> Option<String> {
-    let reason = || {
-        [
-            &v["reason"],
-            &v["inconclusive_reason"],
-            &v["probe"]["reason"],
-            &v["probe"]["inconclusive_reason"],
-        ]
-        .iter()
-        .find_map(|r| r.as_str().filter(|s| !s.is_empty()))
-        .unwrap_or("its bands do not fit motion")
-        .to_string()
-    };
-    for x in [&v["inconclusive"], &v["probe"]["inconclusive"]] {
-        match x {
-            Value::Bool(true) => return Some(reason()),
-            Value::String(s) if !s.is_empty() => return Some(s.clone()),
-            Value::Object(o) => {
-                return Some(
-                    o.get("reason")
-                        .and_then(Value::as_str)
-                        .map_or_else(reason, str::to_string),
-                );
-            }
-            _ => {}
-        }
-    }
-    [
-        &v["verdict"],
-        &v["status"],
-        &v["probe"]["verdict"],
-        &v["probe"]["status"],
-    ]
-    .iter()
-    .any(|s| s.as_str() == Some("inconclusive"))
-    .then(reason)
+    (v["probe"]["inconclusive"].as_bool() == Some(true)).then(|| {
+        v["probe"]["reasons"][0]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .unwrap_or("its bands do not fit motion")
+            .to_string()
+    })
 }
 
 impl Stillness {

@@ -275,32 +275,39 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     // Control: a loss of 0.4 with a sigma of 0.01 is acted on.
     let acted = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.01)), 4, 100).unwrap();
     assert_eq!(acted.chosen.shutter, code(16, 10));
-    // The same probe marked inconclusive, in each way the field may come.
-    for mark in [
-        json!({"inconclusive": true, "reason": "a level offset between the exposures"}),
-        json!({"probe": {"inconclusive": "a focus change"}}),
-        json!({"probe": {"verdict": "inconclusive"}}),
-        json!({"inconclusive": {"reason": "a level offset"}}),
+    // The same probe marked inconclusive as `strehl stillness probe` marks
+    // it (`probe.inconclusive`, the reasons in `probe.reasons`), with and
+    // without a reason.
+    for reasons in [
+        json!(["a flat loss of 4.1 % in both bands (a focus change or a level offset)"]),
+        json!([]),
     ] {
         let mut v = probe_se(4.0, 0.5, 0.6, 0.01);
-        for (k, x) in mark.as_object().unwrap() {
-            if k == "probe" {
-                for (k2, x2) in x.as_object().unwrap() {
-                    v["probe"][k2] = x2.clone();
-                }
-            } else {
-                v[k] = x.clone();
-            }
-        }
-        assert!(inconclusive(&v).is_some(), "{mark}");
+        v["probe"]["inconclusive"] = json!(true);
+        v["probe"]["reasons"] = reasons.clone();
+        assert!(inconclusive(&v).is_some(), "{reasons}");
         let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
-        assert_eq!(c.chosen.shutter, code(4, 1), "the fallback: {mark}");
+        assert_eq!(c.chosen.shutter, code(4, 1), "the fallback: {reasons}");
         assert!(
             c.stillness.contains("the probe was inconclusive ("),
             "{}",
             c.stillness
         );
     }
+    // Shapes the probe does not write are not read: a top-level flag, a
+    // string, a verdict (the lane's guesses before the field existed).
+    for mark in [
+        json!({"inconclusive": true}),
+        json!({"verdict": "inconclusive"}),
+    ] {
+        let mut v = probe_se(4.0, 0.5, 0.6, 0.01);
+        for (k, x) in mark.as_object().unwrap() {
+            v[k] = x.clone();
+        }
+        assert_eq!(inconclusive(&v), None, "{mark}");
+    }
+    // `probe.inconclusive: false` is a conclusive probe (the helper's).
+    assert_eq!(inconclusive(&probe_se(4.0, 0.5, 0.6, 0.01)), None);
     assert!(c_reason_shown(&s, &p));
     // A loss of 0.4 with a stated sigma of 0.25 (two sigmas 0.5) is not
     // acted on; the same loss with sigma 0.15 (0.3) is.
@@ -356,7 +363,8 @@ fn the_sigma_is_one_probes_error_not_the_tile_bootstrap() {
 /// The fallback's words name the reason in the readout's rows too.
 fn c_reason_shown(s: &Value, p: &Profile) -> bool {
     let mut v = probe(4.0, 0.5, 0.6);
-    v["inconclusive"] = json!("a level offset");
+    v["probe"]["inconclusive"] = json!(true);
+    v["probe"]["reasons"] = json!(["a level offset", "tiles disagree"]);
     let c = decide_with(s, p, Some(&v), 4, 100).unwrap();
     c.rows()
         .iter()
