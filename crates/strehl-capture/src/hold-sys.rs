@@ -561,8 +561,20 @@ mod tests {
         let pid = proc.child.id();
         let contained = proc.contained();
         // Control first: while it may still run, and for a live process,
-        // nothing reads gone.
+        // nothing reads gone. On Unix the id must lead a process group
+        // (`program_gone` asks about the group); this test's own process
+        // leads none (lane linux: the control failed on Linux), so the live
+        // program is one started as the watchdog sees them, killed after.
+        #[cfg(windows)]
         assert!(!program_gone(std::process::id(), true));
+        #[cfg(unix)]
+        {
+            let mut live = spawn_contained(Command::new("sleep").arg("30")).unwrap();
+            let live_pid = live.child.id();
+            assert!(!program_gone(live_pid, live.contained()));
+            live.kill();
+            assert!(program_gone(live_pid, live.contained()));
+        }
         let _ = proc.child.wait();
         proc.finished();
         drop(proc);
