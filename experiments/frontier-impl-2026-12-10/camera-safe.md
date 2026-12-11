@@ -363,6 +363,43 @@ The camera's own settings (exposure, aperture, pixel shift) stay in the camera.
 | demo `kill`, `d2`, `handcut`, `restart`, `unmanaged` (debug host of the head) | 0 each | kill: both plugs off +0.30 s (the helper's 5 s pass); d2: off at +4.89 s, one Connect after the restart; handcut: let go 1.9 s after the cut, one Connect; restart: start-up sweep +0.01 s, and the restarted host's own record stands (managed power restored); unmanaged: no switch request |
 | failing first, by test or mutation on the committed tree | 101 each | the reviewer's case (cut seen); restore disabled ("restored"); bridge error not marked (`BeforeCamera` missing) |
 
+## The ruling of the second review: the host cuts only what it is answerable for (545366094)
+
+The second review accepted 29246395d and raised one point: with managed power restored at start, every
+restart, deploy or outage cut the camera on the record alone, even one the owner had switched on by hand
+(a firmware update is the harmful case). The ruling, as built:
+
+- **The record says whether the host is answerable.** `Undo::PowerOff` gained `engaged` (default false): set
+  when this host switches the camera's plug on or connects it, cleared when it powers it off (standby and
+  cut, any of its cuts) or lets go of a camera whose plug was cut by someone else.
+- **At start**, a dead run's record is undone only when `engaged`; otherwise it is removed and nothing is
+  switched. **The watchdog's cut at death is unchanged**: its passes undo the record either way.
+- **A clean stop** (Ctrl-C, and now SIGTERM, which `systemctl stop` and the deploy send; before, SIGTERM ended
+  the process at once): with managed power on, nothing running and the camera powered or connected by this
+  host, the camera is put in standby (when connected) and its plug switched off, and the record is released.
+  The lamp is left as it is. A power-off that fails leaves the record for the watchdog.
+- **A clean stop during a capture** (or any command): nothing is done; the process ends at once (the worker
+  is told to stop but not waited for), the capture is cut short with its RAWs and journal as after any
+  interruption, and the record stays, so the watchdog cuts the camera and the lamp after the host has gone
+  (about 5 s on the Pi by the restarted host only after a crash; after a stop, the timer's pass, up to about
+  21 s). That is today's behaviour: before, SIGTERM ended the process at once with the same result.
+- **A plug found on at a start** with managed power restored, which no dead run was answerable for, is left on,
+  and the state says: "The camera's plug is on and was not switched on by Strehl: it is left on."
+
+Tests (MEASURED): `a_clean_stop_powers_the_camera_off_and_a_later_hand_on_is_not_cut` (off at the stop, in
+standby first, record released; then on by hand, restart: no switch, the words) and
+`an_unclean_death_then_a_start_cuts_only_what_the_host_powered` (died having powered the camera: cut at the
+start; control: died having powered nothing, plug on by hand: left on, the words). Failing first by mutation
+on the committed tree: the clean stop doing nothing (the first test fails: no `off`); the start cutting
+regardless (the control fails: the hand-on plug cut); no words (both fail). The start-sweep tests now mark
+their dead run answerable.
+
+Checks at that commit (MEASURED): `cargo test -p strehl-capture` and `--no-default-features`: **207 passed**
+each, exit 0; clippy `-D warnings` both configurations and fmt: clean; the Pi build and `cargo check -p
+strehl-ui --all-targets`: no warning; in WSL the deploy's cross-build (`strehl-capture-headless` `e427124d...`,
+`strehl-sony-ptp` `fa00af42...`), clippy aarch64 and x86_64: exit 0, no warning; the units as before. The desktop
+suite was not rerun (no desktop file changed; 1814 at 29246395d).
+
 ## The root's ruling: "Shut down camera" on a camera that does not answer
 
 My question (should "Shut down camera" cut a camera that is not answering without standby?) was answered yes.
