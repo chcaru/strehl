@@ -936,3 +936,12 @@ its record), 36fbde28a (`impl/review-camera` at c93b80307, the review's second p
 | clippy `-D warnings` host, both feature sets; fmt | clean |
 | the Pi configuration (Windows) | exit 0, no warning |
 | the Linux cross-build | exit 0, no warning; `strehl-capture-headless` `27de0035...` (changed again: 545366094 is host code), `strehl-sony-ptp` `fa00af42...` (unchanged from 625fc01b4; changed from e74f4a401's `cdafa908...` by `ptp.rs`'s `check_host_ram`, above) |
+
+### Camera-safe b383f1604 (d52aa046d) and the review's third pass (d0878d38d)
+
+Merged 04a9dd9ae and e75a0adfb, no conflicts; `git diff --stat a25d194d0..e75a0adfb -- crates tools scripts`:
+`strehl-capture/src/worker.rs` and its camera-safe tests only. MEASURED at e75a0adfb: host tests **211 / 211**
+(default / `--no-default-features`; the lane alone 208, plus hold-state's 3), clippy (both) and fmt clean, the Pi
+configuration exit 0 with no warning, the Linux cross-build exit 0 with no warning: `strehl-capture-headless`
+`9521f8a7...`, `strehl-sony-ptp` `fa00af42...` (unchanged), in
+`target/wsl-cross/aarch64-unknown-linux-gnu/release/` of this worktree.
