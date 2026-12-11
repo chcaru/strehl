@@ -947,7 +947,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         _ if step_ratio < DETAIL_LINE => Some(format!(
             "the step from the measured width alone keeps {step_ratio:.3} of the detail at today's step, under {DETAIL_LINE}"
         )),
-        Some((t, r)) if !candidates.iter().any(|c| longer(c)) => Some(format!(
+        Some((t, r)) if !candidates.iter().any(&longer) => Some(format!(
             "the stillness measurement (+- {err:.3}) is not precise enough to justify a shutter longer than {}: at {} the estimate keeps {r:.3} of its detail, and could keep as little as {:.3}",
             seconds_words(today_t),
             seconds_words(t),
