@@ -692,7 +692,7 @@ fn measure_rows(
         wrapped(
             ui,
             &format!(
-                "Measure {name}: stillness probes for five minutes with {name} released, then five minutes with it applied, as often as a probe allows (each takes about half a minute), then it is released. A probe reads only the minute it runs in, so start while whatever {name} quiets is running. Strehl waits for you to start.",
+                "Measure {name}: frames at the plan's shutter for five minutes with {name} released, five with it applied and five released again, as often as a probe allows (each takes about half a minute); the detail kept is compared between the phases. A frame reads only the minute it is taken in, so start while whatever {name} quiets is running. Strehl waits for you to start.",
                 name = m.name
             ),
             11.5,
@@ -702,15 +702,7 @@ fn measure_rows(
         wrapped(ui, &m.status, 11.5, palette.ink2);
     }
     if let Some(line) = &m.by_hand {
-        wrapped(
-            ui,
-            &format!(
-                "Put {} in its quiet state now (\u{201c}{line}\u{201d}), then press Done.",
-                m.name
-            ),
-            12.0,
-            palette.ink,
-        );
+        wrapped(ui, line, 12.0, palette.ink);
     }
     for line in &m.lines {
         wrapped(

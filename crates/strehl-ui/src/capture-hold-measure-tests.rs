@@ -1,6 +1,9 @@
-//! Lane c8b: "Measure this hold"'s stages on what the workspace sees.
+//! Lane c8b: "Measure this hold"'s stages on what the workspace sees, the
+//! rework's phases at one shutter (released, held, released).
 use super::*;
 use serde_json::json;
+use strehl_cli::stillness_hold::Verdict;
+use strehl_cli::stillness_phases::GroupPowers;
 
 fn entry(route: &str) -> Entry {
     Entry {
@@ -10,158 +13,183 @@ fn entry(route: &str) -> Entry {
         ..Entry::default()
     }
 }
-fn probe(at_ms: u64, b2: f64) -> Value {
-    json!({"kind":"stillness-probe","measured_unix_ms":at_ms,"captured_unix_ms":at_ms,
-        "probe":{"kept":[0.99,b2],"kept_err":[0.007,0.01],"inconclusive":false,"blur_px":0.1}})
-}
-struct World {
-    t0: Instant,
-    ms0: u64,
-    last: Option<Value>,
-    hold: Option<HoldSeen>,
-}
-impl World {
-    fn seen(&self, at: Duration, probe_free: bool) -> Seen<'_> {
-        Seen {
-            now: self.t0 + at,
-            now_ms: self.ms0 + at.as_millis() as u64,
-            probe_free,
-            probe: self.last.as_ref(),
-            probe_failed: None,
-            hold: self.hold.clone(),
-        }
+
+/// A group's detail file entry: `detail` of the quiet stand's, a small
+/// deterministic scatter.
+fn group(shutter: f64, at_ms: u64, detail: f64, k: u64) -> GroupPowers {
+    let wobble = 1.0 + 0.01 * (((k * 7919) % 13) as f64 / 6.0 - 1.0);
+    let d = (detail * wobble) as f32;
+    GroupPowers {
+        group_id: format!("g{k}"),
+        shutter_s: Some(shutter),
+        iso: Some(100.0),
+        captured_unix_ms: Some(at_ms),
+        members: 4,
+        level: vec![1000.0; 16],
+        clipped: vec![false; 16],
+        snr_b1: vec![100.0; 16],
+        cross: vec![[2e-4 * d, 1e-4 * d]; 16],
     }
 }
-/// Runs a measure with probes every 33 s: released reads `released`, held
-/// reads `held`. Returns the measure and every action asked.
-fn run(route: &str, released: f64, held: f64) -> (HoldMeasure, Vec<Do>) {
-    let mut m = HoldMeasure::new(&entry(route));
-    let mut w = World {
-        t0: Instant::now(),
-        ms0: 1_000_000,
-        last: None,
-        hold: None,
-    };
+
+/// Runs a measure, probes every 33 s: the released phases' detail is
+/// `released` (long, short) of the held one's. Every action it asked.
+fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
+    let dir = std::env::temp_dir().join(format!(
+        "strehl-hold-measure-test-{}-{}-{route}-{}",
+        std::process::id(),
+        unix_ms(),
+        (released.0 * 1000.0) as u32
+    ));
+    let mut m = HoldMeasure::in_dir(&entry(route), dir);
+    let t0 = Instant::now();
+    let ms0 = 1_000_000u64;
+    let mut last: Option<Value> = None;
+    let mut hold: Option<HoldSeen> = None;
     let mut all = Vec::new();
-    // Nothing happens before Start (the first phase must see the
-    // disturbance; the user starts it).
-    assert!(m.step(&w.seen(Duration::ZERO, true)).is_empty());
-    m.start(w.t0);
+    let seen = |t: Duration, last: &Option<Value>, hold: &Option<HoldSeen>| -> Seen<'static> {
+        // Leaked for the test's lifetime: the stage machine borrows it.
+        let probe: Option<&'static Value> = last.clone().map(|v| &*Box::leak(Box::new(v)));
+        Seen {
+            now: t0 + t,
+            now_ms: ms0 + t.as_millis() as u64,
+            probe_free: true,
+            probe,
+            probe_failed: None,
+            hold: hold.clone(),
+        }
+    };
+    // Nothing happens before Start.
+    assert!(m.step(&seen(Duration::ZERO, &last, &hold)).is_empty());
+    m.start(t0, ms0);
     let mut t = Duration::ZERO;
-    let step = Duration::from_secs(33);
-    for _ in 0..200 {
-        let todo = m.step(&w.seen(t, true));
+    let mut k = 0u64;
+    for _ in 0..400 {
+        let todo = m.step(&seen(t, &last, &hold));
         for d in &todo {
             match d {
-                Do::Probe => {
-                    // The probe runs for 33 s, then its reading lands.
-                    t += step;
-                    let held_now = matches!(m.stage, Stage::Held);
-                    w.last = Some(probe(
-                        w.ms0 + t.as_millis() as u64,
-                        if held_now { held } else { released },
-                    ));
+                Do::Probe(path) => {
+                    t += Duration::from_secs(33);
+                    k += 1;
+                    let held = hold.as_ref().is_some_and(|h| h.held)
+                        || (route == "ask" && m.phases.len() == 2);
+                    let (l, s) = if held { (1.0, 1.0) } else { released };
+                    let at = ms0 + t.as_millis() as u64;
+                    let groups = vec![group(3.2, at, l, k), group(0.4, at + 15_000, s, k + 1000)];
+                    std::fs::write(path, serde_json::to_vec(&groups).unwrap()).unwrap();
+                    // The probe's own ratio: long over short of the same minute.
+                    let ratio = l / s;
+                    last = Some(json!({"kind":"stillness-probe","measured_unix_ms": at,
+                        "captured_unix_ms": at,
+                        "probe":{"kept":[ratio, ratio],"kept_err":[0.007,0.024],"inconclusive":false}}));
                 }
                 Do::Stand => {
-                    w.hold = Some(HoldSeen {
+                    hold = Some(HoldSeen {
                         held: true,
-                        held_at_ms: Some(w.ms0 + t.as_millis() as u64),
+                        held_at_ms: Some(ms0 + t.as_millis() as u64),
                         lost: None,
                     })
                 }
-                Do::Release => w.hold = None,
+                Do::Release => hold = None,
             }
         }
         all.extend(todo);
         if m.stage == Stage::ByHand {
-            m.held_by_hand(w.t0 + t, w.ms0 + t.as_millis() as u64);
+            m.done_by_hand(t0 + t, ms0 + t.as_millis() as u64);
         }
         if !m.running() {
             break;
         }
-        t += Duration::from_millis(200);
+        t += Duration::from_millis(500);
     }
     (m, all)
 }
 
+/// The reason for the rework, on the measure itself: a loss the long and
+/// the short exposure share. The probe's own pairing reads no difference
+/// (it is the second line, never the verdict); the phases find it.
 #[test]
-fn a_measure_runs_released_then_held_and_releases_what_it_applied() {
-    let (m, all) = run("command", 0.89, 0.98);
-    assert_eq!(m.stage, Stage::Done);
-    let released = m
-        .probes
-        .iter()
-        .filter(|p| p.phase == Phase::Released)
-        .count();
-    let held = m.probes.len() - released;
-    // Five minutes at 33 s a probe: back to back, 9 or 10 a phase.
-    assert!((9..=10).contains(&released), "{released}");
-    assert!((9..=10).contains(&held), "{held}");
+fn a_measure_runs_released_held_released_and_finds_a_shared_loss() {
+    let (m, all) = run("command", (0.89, 0.88));
+    assert_eq!(m.stage, Stage::Done, "{:?}", m.error);
+    assert_eq!(m.phases.len(), 3);
+    for p in &m.phases {
+        assert!((9..=10).contains(&p.probes.len()), "{}", p.probes.len());
+    }
     assert_eq!(all.iter().filter(|d| **d == Do::Stand).count(), 1);
     assert_eq!(all.iter().filter(|d| **d == Do::Release).count(), 1);
-    assert_eq!(all.last(), Some(&Do::Release), "released at the end");
-    let r = m.result.as_ref().unwrap();
-    assert_eq!(r.verdict, stillness_hold::Verdict::Helps);
-    let v = m.view(Instant::now());
-    assert!(!v.running && !v.failed && !v.lines.is_empty());
-}
-
-#[test]
-fn a_hold_that_changes_nothing_reads_no_measurable_difference() {
-    let (m, _) = run("outlet", 0.98, 0.98);
+    let c = m.comparison.as_ref().unwrap();
+    assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
+    assert_eq!(c.speed.as_deref(), Some("fast"));
     assert_eq!(
-        m.result.unwrap().verdict,
-        stillness_hold::Verdict::NoDifference
+        m.ratio.as_ref().unwrap().verdict,
+        Verdict::NoDifference,
+        "the old pairing misses it"
+    );
+    let v = m.view(Instant::now());
+    assert!(v.lines[0].starts_with("The hold helps"), "{:?}", v.lines);
+    assert!(
+        v.lines
+            .iter()
+            .any(|l| l.starts_with("The probe's own long-against-short reading")),
+        "{:?}",
+        v.lines
     );
 }
 
 #[test]
-fn an_ask_hold_is_applied_by_hand_and_nothing_is_sent_to_the_host() {
-    let (m, all) = run("ask", 0.9, 0.98);
+fn a_hold_that_changes_nothing_reads_no_measurable_difference_and_says_why() {
+    let (m, _) = run("outlet", (1.0, 1.0));
+    let c = m.comparison.as_ref().unwrap();
+    assert_eq!(c.verdict, Verdict::NoDifference, "{:?}", c.lines);
+    assert!(c.lines[0].contains("may not have been active"));
+}
+
+#[test]
+fn an_ask_hold_is_applied_and_put_back_by_hand_and_nothing_is_sent_to_the_host() {
+    let (m, all) = run("ask", (0.9, 0.9));
     assert_eq!(m.stage, Stage::Done);
+    assert_eq!(m.phases.len(), 3);
     assert!(!all.iter().any(|d| matches!(d, Do::Stand | Do::Release)));
-    assert!(
-        m.view(Instant::now())
-            .lines
-            .iter()
-            .any(|l| l.contains("put Heating back"))
-    );
+    assert_eq!(m.comparison.as_ref().unwrap().verdict, Verdict::Helps);
 }
 
 #[test]
 fn a_hold_that_cannot_be_applied_fails_the_measure_and_is_released() {
-    let mut m = HoldMeasure::new(&entry("command"));
+    let dir = std::env::temp_dir().join(format!("strehl-hold-measure-test-fail-{}", unix_ms()));
+    let mut m = HoldMeasure::in_dir(&entry("command"), dir);
     let t0 = Instant::now();
-    m.start(t0);
-    let seen = |at: u64, hold: Option<HoldSeen>| Seen {
+    m.start(t0, 1_000_000);
+    let seen = |at: u64, hold: Option<HoldSeen>, free: bool| Seen {
         now: t0 + Duration::from_secs(at),
         now_ms: 1_000_000 + at * 1000,
-        probe_free: true,
+        probe_free: free,
         probe: None,
-        probe_failed: None,
+        probe_failed: Some("the frames did not arrive"),
         hold,
     };
-    // Past the released phase with no reading at all: three failed probes
-    // in a row end it first (control: the failure is counted).
-    assert_eq!(m.step(&seen(1, None)), vec![Do::Probe]);
-    let _ = m.step(&seen(2, None));
-    let _ = m.step(&seen(3, None));
-    let todo = m.step(&seen(4, None));
-    assert_eq!(m.stage, Stage::Failed, "{todo:?}");
-    // A hold the host could not apply.
-    let mut m = HoldMeasure::new(&entry("command"));
-    m.start(t0);
-    m.stage = Stage::Released;
-    m.phase_since = Some(t0);
-    let todo = m.step(&seen(301, None));
-    assert_eq!(todo, vec![Do::Stand]);
+    // Three probes that never read end it (control: each is counted).
+    assert!(matches!(
+        m.step(&seen(1, None, true)).as_slice(),
+        [Do::Probe(_)]
+    ));
+    let _ = m.step(&seen(2, None, true));
+    let _ = m.step(&seen(3, None, true));
+    assert_eq!(m.stage, Stage::Measuring, "two failures do not end it");
+    let _ = m.step(&seen(4, None, true));
+    assert_eq!(m.stage, Stage::Failed);
+    // The host could not apply it: released, failed.
+    let dir = std::env::temp_dir().join(format!("strehl-hold-measure-test-fail2-{}", unix_ms()));
+    let mut m = HoldMeasure::in_dir(&entry("command"), dir);
+    m.start(t0, 1_000_000);
+    m.phases[0].since = t0 - PHASE;
+    assert_eq!(m.step(&seen(1, None, true)), vec![Do::Stand]);
     let lost = HoldSeen {
         held: false,
         held_at_ms: None,
         lost: Some("Heating could not be applied: `hold` exited with 3".into()),
     };
-    let todo = m.step(&seen(302, Some(lost)));
-    assert_eq!(todo, vec![Do::Release]);
+    assert_eq!(m.step(&seen(2, Some(lost), true)), vec![Do::Release]);
     assert_eq!(m.stage, Stage::Failed);
     assert!(
         m.view(Instant::now())
@@ -172,10 +200,17 @@ fn a_hold_that_cannot_be_applied_fails_the_measure_and_is_released() {
 }
 
 #[test]
-fn stopping_a_measure_releases_only_what_it_applied() {
-    let mut m = HoldMeasure::new(&entry("command"));
-    m.start(Instant::now());
+fn stopping_releases_only_what_it_applied_and_the_detail_files_go_with_it() {
+    let dir = std::env::temp_dir().join(format!("strehl-hold-measure-test-stop-{}", unix_ms()));
+    let mut m = HoldMeasure::in_dir(&entry("command"), dir.clone());
+    m.start(Instant::now(), 1);
     assert!(m.stop().is_empty(), "nothing applied yet");
-    let (mut m, _) = run("command", 0.9, 0.98);
-    assert!(m.stop().is_empty(), "already released at its end");
+    assert!(dir.is_dir());
+    drop(m);
+    assert!(!dir.exists(), "its detail files are removed with it");
+    let (mut m, _) = run("command", (0.9, 0.9));
+    assert!(m.stop().is_empty(), "already released for the last phase");
+    let dir = m.dir().to_owned();
+    drop(m);
+    assert!(!dir.exists());
 }

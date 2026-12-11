@@ -660,6 +660,20 @@ pub fn trace_at_offset(
             None => format!("{}: marked after the last shot ({})", m.name, m.reason),
         });
     }
+    // Lane c8b rework (review of c8b): what the trace can and cannot see,
+    // and which record it read.
+    lines.push(
+        "The trace shows how far the shots of a group moved between exposures, not blur within one exposure: a fast disturbance (vibration, moving air) blurs every shot alike and does not show here at any shutter; \"Measure this hold\" measures that.".into(),
+    );
+    lines.push(if version >= 2 {
+        format!(
+            "Read from the per-group record, version {version}: members whose position the group check could not measure (no stated uncertainty) are left out."
+        )
+    } else {
+        format!(
+            "Read from the per-group record, version {version}: every member with a position is used (version 1 states no uncertainty)."
+        )
+    });
 
     Ok(Trace {
         record_version: u32::try_from(version).unwrap_or(u32::MAX),

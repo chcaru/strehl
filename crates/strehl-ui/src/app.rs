@@ -569,6 +569,14 @@ impl StrehlApp {
         {
             app.capture.error = Some(format!("{error:#}"));
         }
+        // C8 step 7, lane c8b: the Stack station's Capture tab with a trace.
+        if launch
+            .capture_fixture
+            .as_deref()
+            .is_some_and(|n| n.ends_with("+stack-trace"))
+        {
+            app.load_stack_trace_fixture();
+        }
         if let Some((lo, hi)) = launch.capture_rail_view {
             app.capture.set_rail_view(lo, hi);
         }

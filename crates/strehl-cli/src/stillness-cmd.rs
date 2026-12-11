@@ -1906,6 +1906,12 @@ pub enum StillnessAction {
     /// Every group of a run at one position: per group the signal over the
     /// series' mean and the members' offsets (the stillness trace of a hold).
     Series(SeriesArgs),
+    /// C8 step 6: phases held against released at the same shutter
+    /// ("Measure this hold"; lane c8b rework).
+    Compare(crate::stillness_phases::CompareArgs),
+    /// The detail per tile of a run's groups (members averaged), for
+    /// `compare` without decoding again.
+    Powers(PowersArgs),
     /// "Measure this hold": probes with a hold released against probes with
     /// it applied (capture item C8 step 6).
     Hold(crate::stillness_hold::HoldArgs),
@@ -1956,6 +1962,21 @@ pub struct ProbeArgs {
     #[arg(long, hide = true)]
     pub window: Option<String>,
     /// Write the JSON here.
+    #[arg(long, visible_alias = "out")]
+    pub json: Option<PathBuf>,
+    /// C8 step 6 (lane c8b rework): also write the two groups' detail per
+    /// tile here (`stillness_phases::GroupPowers`, long then short), for a
+    /// comparison of phases after the RAWs are gone.
+    #[arg(long)]
+    pub powers: Option<PathBuf>,
+}
+
+#[derive(clap::Args, Debug)]
+pub struct PowersArgs {
+    pub dir: PathBuf,
+    /// `a-b`: only these complete groups (0-based, inclusive).
+    #[arg(long)]
+    pub groups: Option<String>,
     #[arg(long, visible_alias = "out")]
     pub json: Option<PathBuf>,
 }
@@ -2015,7 +2036,7 @@ fn now_ms() -> u64 {
 }
 
 /// The latest modification time of `files` (Unix ms).
-fn files_written_ms(files: &[PathBuf]) -> Option<u64> {
+pub(crate) fn files_written_ms(files: &[PathBuf]) -> Option<u64> {
     files
         .iter()
         .filter_map(|p| std::fs::metadata(p).ok()?.modified().ok())
@@ -2263,6 +2284,26 @@ fn finish_probe(
     }
     let l = read_group(&long, &[], args.plant_blur)?;
     let s = read_group(&short, &[], 0.0)?;
+    if let Some(path) = &args.powers {
+        let groups = [
+            crate::stillness_phases::GroupPowers::of(
+                "long",
+                long_s,
+                l.iso,
+                files_written_ms(&long),
+                &l.powers,
+            ),
+            crate::stillness_phases::GroupPowers::of(
+                "short",
+                short_s,
+                s.iso,
+                files_written_ms(&short),
+                &s.powers,
+            ),
+        ];
+        std::fs::write(path, serde_json::to_vec(&groups)?)
+            .with_context(|| format!("write {}", path.display()))?;
+    }
     let probe = probe(&l.powers, &s.powers, args.level_min)?;
     let by_hand_window = match &args.window {
         None => None,
@@ -2361,6 +2402,31 @@ pub fn run(args: &StillnessArgs) -> Result<()> {
                 eprintln!("{l}");
             }
             (serde_json::to_value(&m)?, a.json.clone())
+        }
+        StillnessAction::Powers(a) => {
+            let g = crate::stillness_phases::read_source(&crate::stillness_phases::Source {
+                run: Some(a.dir.clone()),
+                groups: a.groups.clone(),
+                powers: None,
+            })?;
+            eprintln!("{} groups", g.len());
+            (serde_json::to_value(&g)?, a.json.clone())
+        }
+        StillnessAction::Compare(a) => {
+            let c = crate::stillness_phases::run_compare(a)?;
+            for l in &c.lines {
+                eprintln!("{l}");
+            }
+            for a in &c.arms {
+                eprintln!(
+                    "arm {} s: B1 {:.4} +- {:.4}, B2 {:.4} +- {:.4}, {:?}, {} pairs, {} tiles, groups {:?}, settling {}, smallest {:.4}{}",
+                    a.shutter_s.map_or("-".into(), |s| s.to_string()),
+                    a.kept[0], a.err[0], a.kept[1], a.err[1], a.verdict, a.pairs, a.tiles,
+                    a.groups_used, a.settling, a.smallest,
+                    if a.reasons.is_empty() { String::new() } else { format!(" ({})", a.reasons.join("; ")) }
+                );
+            }
+            (serde_json::to_value(&c)?, a.json.clone())
         }
         StillnessAction::Trace(a) => {
             let t = crate::stillness_trace::run_trace(a)?;

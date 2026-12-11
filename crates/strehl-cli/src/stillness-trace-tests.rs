@@ -84,7 +84,10 @@ fn a_planted_step_is_named_and_a_flat_series_is_not() {
     // Failing input first: the same stack with no step names nothing.
     let flat = run(&record(40, 7, |_| 0.08), None);
     assert!(flat.less_still.is_empty(), "{:?}", flat.lines);
-    assert_eq!(flat.lines.len(), 1);
+    // The finding, then what the trace cannot see and the record read.
+    assert_eq!(flat.lines.len(), 3);
+    assert!(flat.lines[1].contains("not blur within one exposure"));
+    assert!(flat.lines[2].starts_with("Read from the per-group record, version"));
     assert!(
         flat.lines[0].starts_with("Stillness trace: nothing disturbed the stand"),
         "{}",
@@ -296,10 +299,11 @@ fn journal_spans_and_marks() {
         "{:?}",
         t.lines
     );
-    // Without the journal: no spans, no marks, one line.
+    // Without the journal: no spans, no marks, one finding line (and the
+    // two standing ones).
     let n = run(&r, None);
     assert!(n.spans.is_empty() && n.marks.is_empty());
-    assert_eq!(n.lines.len(), 1);
+    assert_eq!(n.lines.len(), 3);
 }
 
 #[test]

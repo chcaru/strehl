@@ -1165,6 +1165,8 @@ pub mod stillness;
 // Capture item C8 step 6 (2026-12-10): "Measure this hold".
 #[path = "stillness-hold.rs"]
 pub mod stillness_hold;
+#[path = "stillness-phases.rs"]
+pub mod stillness_phases;
 // Capture item C8 step 7 (2026-12-10): the stillness trace of a stack.
 #[path = "stillness-trace.rs"]
 pub mod stillness_trace;

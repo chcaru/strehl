@@ -270,6 +270,9 @@ pub(crate) struct CaptureWorkspace {
     pub(crate) still_probe: measure::StillProbe,
     /// C8 step 6, lane c8b: "Measure this hold", while open.
     pub(crate) hold_measure: Option<hold_measure::HoldMeasure>,
+    /// Lane c8b rework: the next stillness probe also writes its groups'
+    /// detail here (`--powers`), for "Measure this hold".
+    pub(crate) still_probe_powers: Option<PathBuf>,
     /// Fixtures only: a hold form shown open (`plan+holds-c8b-form`).
     pub(crate) hold_form_fixture: Option<String>,
     /// C8 step 8, lane c8b: the Capture station was left since the last
@@ -317,6 +320,7 @@ impl CaptureWorkspace {
             plan_settings,
             still_probe: measure::StillProbe::Idle,
             hold_measure: None,
+            still_probe_powers: None,
             hold_form_fixture: None,
             leaving_capture: false,
             focus_offsets: offsets,
@@ -2835,7 +2839,12 @@ impl CaptureWorkspace {
                                 if let Some(c) = &self.connection {
                                     c.mark_test_run(run.clone());
                                 }
-                                match tools::EngineJob::start(engine, measure::probe_args(&run)) {
+                                let mut args = measure::probe_args(&run);
+                                if let Some(p) = self.still_probe_powers.take() {
+                                    args.push("--powers".into());
+                                    args.push(p.into_os_string());
+                                }
+                                match tools::EngineJob::start(engine, args) {
                                     Ok(job) => P::Measuring {
                                         run,
                                         job: Box::new(job),

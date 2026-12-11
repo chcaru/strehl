@@ -27,6 +27,66 @@ pub(crate) struct CaptureEvents {
     trace_task: Option<Task<Option<strehl_cli::stillness_trace::Trace>>>,
     pub(crate) trace: Option<Arc<strehl_cli::stillness_trace::Trace>>,
     pub(crate) trace_error: Option<String>,
+    /// Fixtures only (`--capture-fixture plan+stack-trace`): the tab is drawn
+    /// from a fabricated journal and record without a stack open.
+    pub(crate) fixture: bool,
+}
+
+/// The fixture behind `plan+stack-trace` (review of c8b: the tab opens only
+/// on a click with a stack open): a 60-group four-shot stack, 20 s a group,
+/// held by "Heating" with its cap releasing it from plane 41; planes 26 to
+/// 37 shaken. A version-2 record with member times and sigmas.
+pub(crate) fn trace_fixture() -> (CaptureRecord, strehl_cli::stillness_trace::Trace) {
+    use serde_json::json;
+    let t0: u64 = 1_796_900_000_000;
+    let at = |plane: u64| t0 + 60_000 + plane * 20_000;
+    let mut groups = Vec::new();
+    for p in 1..=60u64 {
+        let shake = if (26..=37).contains(&p) { 0.35 } else { 0.08 };
+        let w = |k: u64| ((p * 37 + k * 11) % 17) as f64 / 8.0 - 1.0;
+        let members: Vec<serde_json::Value> = (2..=4u64)
+            .map(|m| {
+                let base = [[0.0, -1.0], [1.0, -1.0], [1.0, 0.0]][(m - 2) as usize];
+                let pos = [base[0] + shake * w(m), base[1] + shake * w(m + 5)];
+                json!({"member": m, "offset": [base[0] as i64, base[1] as i64],
+                    "residual": [pos[0] - base[0], pos[1] - base[1]], "position": pos,
+                    "structure": 1.0, "gain": 1.0, "sigma": [0.01, 0.01],
+                    "captured_unix_ms": at(p) + (m - 1) * 2500})
+            })
+            .collect();
+        groups.push(
+            json!({"frame": p - 1, "plane": p, "group_id": format!("g{p}"),
+            "captured_unix_ms": at(p) + 7500, "member1_captured_unix_ms": at(p),
+            "measured_by": "windows", "members": members, "verdict": "assembled",
+            "members_used": 4}),
+        );
+    }
+    let record = json!({"version": 2, "groups": groups});
+    let events = [
+        json!({"event":"created","unix_ms":t0,"data":{}}),
+        json!({"event":"hold_applied","unix_ms":t0 + 1000,"data":{"name":"Heating","route":"command","on":"host","held_at_unix_ms":t0 + 1000,"outcome":"held","on_fail":"stop"}}),
+        json!({"event":"holds_settled","unix_ms":t0 + 31_000,"data":{"settled_at_unix_ms":t0 + 31_000,"holds":["Heating"]}}),
+        json!({"event":"hold_marked","unix_ms":at(41),"data":{"name":"Heating","from_plane":41,"reason":"cap"}}),
+        json!({"event":"hold_released","unix_ms":at(60) + 30_000,"data":{"name":"Heating","route":"command","held_at_unix_ms":t0 + 1000,"settled_at_unix_ms":t0 + 31_000,"released_at_unix_ms":at(41),"ended":"cap","outcome":"held"}}),
+        json!({"event":"holds","unix_ms":at(60) + 30_001,"data":{"held":false,"holds":[{"name":"Heating","route":"command","ended":"cap","outcome":"held"}]}}),
+    ];
+    let journal: String = events.iter().map(|e| e.to_string() + "\n").collect();
+    let trace = strehl_cli::stillness_trace::trace(&record, Some(&journal))
+        .expect("the fixture's record reads");
+    (crate::run_events::read(&journal), trace)
+}
+
+impl StrehlApp {
+    /// `--capture-fixture plan+stack-trace`: the Stack station's Capture tab
+    /// from [`trace_fixture`].
+    pub(crate) fn load_stack_trace_fixture(&mut self) {
+        let (record, trace) = trace_fixture();
+        let c = &mut self.stack_station.capture;
+        c.record = Some(Arc::new(record));
+        c.trace = Some(Arc::new(trace));
+        c.fixture = true;
+        self.stack_station.tab = super::station_stack::StationTab::Capture;
+    }
 }
 
 /// Reads a render's per-group record and the capture's journal into the
