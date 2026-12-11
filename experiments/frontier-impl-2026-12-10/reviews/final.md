@@ -201,7 +201,7 @@ it off and `holds.json` was rewritten without it; the mark still read `held` two
 | --- | --- |
 | The capture ends (13 planes) | released; journal `hold_released`, `ended: capture_end`; no record left |
 | The capture is cancelled (`stop`) | released; `ended: capture_end`; no record left |
-| The host process is stopped (killed by its id mid-capture) | released about 5 s later by the host's detached watchdog helper, from its record |
+| The host process is stopped (killed by its id mid-capture) | released about 2 s after the kill by the host's detached watchdog helper, from its record |
 | "Measure this hold" (`hold_stand`, then `hold_release_standing`) | released |
 
 The host releases from the record it wrote when it applied the hold (its release program and token, the
