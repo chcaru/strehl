@@ -59,6 +59,24 @@ fn local_data() -> PathBuf {
 pub(crate) fn default_path() -> PathBuf {
     local_data().join("Strehl/capture.json")
 }
+/// C8: the holds this desktop runs (`holds.json`) and their records, in
+/// the Capture settings' folder ([`settings_folder`]).
+pub(crate) fn holds_agent_config(
+    capture_json: &Path,
+) -> strehl_capture::hold::desktop::AgentConfig {
+    strehl_capture::hold::desktop::AgentConfig::in_folder(&settings_folder(capture_json))
+}
+/// The folder this desktop's Capture settings live in: the folder of
+/// `capture.json` (`--capture-settings` moves it). Every settings file the
+/// Capture step keeps (`capture-*.json`, the holds' `holds.json` and their
+/// records) is in it, so an instance started with `--capture-settings`
+/// reads and writes nothing in the default folder.
+pub(crate) fn settings_folder(capture_json: &Path) -> PathBuf {
+    match capture_json.parent() {
+        Some(folder) if !folder.as_os_str().is_empty() => folder.to_owned(),
+        _ => PathBuf::from("."),
+    }
+}
 impl Config {
     pub fn load(path: &Path) -> Result<Self> {
         if !path.exists() {
@@ -755,7 +773,7 @@ fn run(
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.
     let holds = strehl_capture::hold::desktop::Agent::start(
-        strehl_capture::hold::desktop::AgentConfig::in_folder(&local_data().join("Strehl")),
+        holds_agent_config(&path),
         strehl_capture::hold::desktop::http_poster(),
     );
     let mut holds_due = Instant::now();

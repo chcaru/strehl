@@ -671,8 +671,16 @@ impl StrehlApp {
                 .frame(egui::Frame::new().fill(t.surround))
                 .show(ctx, |ui| {
                     if layout.control_strip && !focus {
+                        // Capture's pre-flight strip wraps onto more ruled
+                        // rows at narrow widths; every other strip is one.
+                        let strip_h = match station {
+                            Station::Capture => {
+                                self.capture.station_strip_height(ui, ui.available_width())
+                            }
+                            _ => CONTROL_STRIP,
+                        };
                         egui::TopBottomPanel::top("studio-control-strip")
-                            .exact_height(CONTROL_STRIP)
+                            .exact_height(strip_h)
                             .resizable(false)
                             .show_separator_line(false)
                             .frame(egui::Frame::new().fill(t.panel))

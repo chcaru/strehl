@@ -328,3 +328,43 @@ fn the_surveys_outline_becomes_the_subject() {
     assert!(survey_subject(&json!({"rings":[]})).is_none());
     assert!(survey_subject(&Value::Null).is_none());
 }
+
+/// Integration (round 2): with `--capture-settings`, every Capture settings
+/// file and record lives in that file's folder, none in the default one:
+/// the focus offsets, the lamp (C5), the planner's switches and the user's
+/// camera profile (C1), the holds and their records (C8), and the lens
+/// memory, where the light's switch-on time is written the first time this
+/// desktop sees the light on.
+#[test]
+fn every_capture_settings_file_follows_the_capture_settings_path() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("elsewhere");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("capture.json");
+    let default_folder = crate::capture_client::default_path()
+        .parent()
+        .unwrap()
+        .to_owned();
+    let holds = crate::capture_client::holds_agent_config(&path);
+    let mut ws = CaptureWorkspace::new(Some(path.clone()));
+    let files = [
+        focus_offsets::FocusOffsetSetting::path(&path),
+        lamp::LampSetting::path(&path),
+        plan_settings::PlanSettings::path(&path),
+        path.with_file_name(exposure_rule::PROFILE_FILE),
+        holds.settings.clone(),
+        holds.records.clone(),
+        ws.lens_memory_path(),
+    ];
+    for file in &files {
+        assert!(file.starts_with(&folder), "{}", file.display());
+        assert!(!file.starts_with(&default_folder), "{}", file.display());
+    }
+    // The light seen on: its switch-on time goes to the lens memory there.
+    assert!(!ws.lens_memory_path().exists());
+    let (connection, _inbox) = Connection::detached(snapshot(ready()));
+    ws.connection = Some(connection);
+    ws.poll_tools();
+    assert!(ws.lens_memory_path().is_file());
+    assert!(ws.light_on_since.is_some());
+}

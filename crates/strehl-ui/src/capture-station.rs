@@ -1144,7 +1144,16 @@ impl CaptureWorkspace {
     }
 
     /// The pre-flight strip, in the control strip's slot.
-    pub fn station_strip(&mut self, ui: &mut Ui) {
+    /// The strip's pieces: the state, the chips (the lamp's among them),
+    /// the blockers and the plan's summary.
+    fn strip_parts(
+        &self,
+    ) -> (
+        Snapshot,
+        Vec<preflight::StripChip>,
+        Vec<preflight::Blocker>,
+        String,
+    ) {
         let s = self.station_snapshot();
         let blockers = preflight::start_blockers(&s, self);
         let mut chips = preflight::strip_chips(&s, &blockers);
@@ -1164,6 +1173,25 @@ impl CaptureWorkspace {
             &self.calibration_result(),
         );
         let summary = super::plan::strip_summary(&s, &rows);
+        (s, chips, blockers, summary)
+    }
+
+    /// The pre-flight strip's height at `width`: one 36 px row, or more
+    /// where the chips do not fit in one (they wrap rather than run off).
+    pub fn station_strip_height(&self, ui: &Ui, width: f32) -> f32 {
+        let (_, chips, blockers, summary) = self.strip_parts();
+        preflight::strip_height(
+            ui,
+            &chips,
+            &blockers,
+            &summary,
+            width,
+            &self.station.palette,
+        )
+    }
+
+    pub fn station_strip(&mut self, ui: &mut Ui) {
+        let (s, chips, blockers, summary) = self.strip_parts();
         let palette = self.station.palette;
         if let Some(fix) = preflight::strip_ui(ui, &chips, &blockers, &summary, &palette) {
             self.apply_fix(&s, fix);
@@ -2325,7 +2353,11 @@ impl CaptureWorkspace {
                     Rect::from_min_max(egui::pos2(full.right() - 348.0, full.top()), full.max);
                 let main = Rect::from_min_max(full.min, egui::pos2(insp.left(), full.bottom()));
                 let flight_mode = self.station_mode() == StationMode::Flight;
-                let strip_h = if flight_mode { 0.0 } else { 36.0 };
+                let strip_h = if flight_mode {
+                    0.0
+                } else {
+                    self.station_strip_height(ui, main.width())
+                };
                 let rail_h = if flight_mode { 127.0 } else { 135.0 };
                 let strip = Rect::from_min_size(main.min, egui::vec2(main.width(), strip_h));
                 let rail =

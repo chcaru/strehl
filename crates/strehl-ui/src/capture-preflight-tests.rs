@@ -525,3 +525,46 @@ fn a_long_blocker_keeps_off_the_chips() {
     let subject = texts.iter().find(|(t, _)| t == "Subject").unwrap();
     assert!(subject.1.right() < shown.1.left(), "{subject:?} {shown:?}");
 }
+
+/// Integration (round 2): the strip is one row while everything fits;
+/// narrower, the chips wrap onto further rows under the first chip and the
+/// summary or blocker takes the end of the last row, or a row of its own.
+/// No row is wider than the strip.
+#[test]
+fn the_strip_wraps_rather_than_run_off() {
+    let chips = [30.0, 70.0, 110.0, 50.0, 70.0, 60.0, 40.0, 45.0, 70.0, 65.0];
+    let label = 70.0;
+    let width = |rows: &[Vec<usize>], r: usize| {
+        label + 14.0 + rows[r].iter().map(|&i| chips[i] + 14.0).sum::<f32>() - 14.0
+    };
+    // Wide: one row, the summary at its end (as before the wrap).
+    let wide = strip_layout(label, &chips, 260.0, 260.0, 1300.0);
+    assert_eq!(wide.rows.len(), 1);
+    assert_eq!(wide.tail_row, 0);
+    assert_eq!(wide.height(), STRIP_ROW);
+    // Every chip fits, the summary does not: it takes a row of its own.
+    let tight = strip_layout(label, &chips, 260.0, 260.0, 900.0);
+    assert_eq!(tight.rows.len(), 2);
+    assert_eq!(tight.rows[0].len(), chips.len());
+    assert!(tight.rows[1].is_empty());
+    assert_eq!(tight.tail_row, 1);
+    // A blocker is cut to fit where at least its least width is left.
+    let cut = strip_layout(label, &chips, 600.0, 200.0, 1100.0);
+    assert_eq!((cut.rows.len(), cut.tail_row), (1, 0));
+    // Narrow (the window's least width less the inspector): the chips wrap.
+    for avail in [500.0, 684.0, 760.0] {
+        let narrow = strip_layout(label, &chips, 260.0, 260.0, avail);
+        assert!(narrow.rows.len() >= 2, "{avail}");
+        let all: Vec<usize> = narrow.rows.concat();
+        assert_eq!(
+            all,
+            (0..chips.len()).collect::<Vec<_>>(),
+            "every chip, in order"
+        );
+        for r in 0..narrow.rows.len() {
+            assert!(width(&narrow.rows, r) <= avail, "{avail}: row {r}");
+        }
+        assert_eq!(narrow.tail_row, narrow.rows.len() - 1);
+        assert_eq!(narrow.height(), narrow.rows.len() as f32 * STRIP_ROW);
+    }
+}

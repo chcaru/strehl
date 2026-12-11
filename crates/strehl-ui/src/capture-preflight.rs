@@ -542,8 +542,119 @@ pub(crate) fn camera_chip(s: &Snapshot) -> Option<StripChip> {
     ))
 }
 
-/// Draws the pre-flight strip (`.cstrip`, 36 px): the chips, and at the
-/// right "Ready" with the plan's `summary`, or the first blocker. Returns
+/// One row of the pre-flight strip (`.cstrip`).
+pub(crate) const STRIP_ROW: f32 = 36.0;
+/// The space between chips.
+const CHIP_GAP: f32 = 14.0;
+/// The least space between the last chip and the summary or blocker.
+const TAIL_GAP: f32 = 20.0;
+/// The narrowest a blocker's sentence is cut to before it takes a row of
+/// its own.
+const BLOCKER_MIN: f32 = 200.0;
+/// The strip's inner margin at each side.
+const STRIP_MARGIN: f32 = 14.0;
+
+/// Where the strip's pieces go at a width: the chips (by index) row by row,
+/// and the row whose right end holds the summary or the first blocker.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct StripLayout {
+    pub rows: Vec<Vec<usize>>,
+    pub tail_row: usize,
+}
+
+impl StripLayout {
+    /// The strip's height: a ruled row of [`STRIP_ROW`] each.
+    pub fn height(&self) -> f32 {
+        self.rows.len() as f32 * STRIP_ROW
+    }
+}
+
+/// Lays the strip out in `avail` px (integration, round 2: at narrow widths
+/// the strip wraps onto another ruled row instead of running off its
+/// panel). "Pre-flight" (`label` px) then the chips (`chips` px each),
+/// 14 px apart; a chip that does not fit starts a row, aligned under the
+/// first chip. The summary or blocker (`tail` px, which may be cut to
+/// `tail_min`) goes at the right of the last row when that much is left
+/// there, else on a row of its own. One row when everything fits, as
+/// before.
+pub(crate) fn strip_layout(
+    label: f32,
+    chips: &[f32],
+    tail: f32,
+    tail_min: f32,
+    avail: f32,
+) -> StripLayout {
+    let indent = label + CHIP_GAP;
+    let mut rows: Vec<Vec<usize>> = vec![Vec::new()];
+    // Where the next chip would start on the current row.
+    let mut x = indent;
+    for (i, &w) in chips.iter().enumerate() {
+        if rows.last().is_some_and(|r| !r.is_empty()) && x + w > avail {
+            rows.push(Vec::new());
+            x = indent;
+        }
+        if let Some(row) = rows.last_mut() {
+            row.push(i);
+        }
+        x += w + CHIP_GAP;
+    }
+    let room = avail - (x - CHIP_GAP) - TAIL_GAP;
+    let need = tail.min(tail_min);
+    if need > 0.0 && room < need {
+        rows.push(Vec::new());
+    }
+    let tail_row = rows.len() - 1;
+    StripLayout { rows, tail_row }
+}
+
+/// Measures the strip's pieces as [`strip_ui`] draws them and lays them
+/// out in `width` (the strip's whole width).
+pub(crate) fn strip_layout_for(
+    ui: &egui::Ui,
+    chips: &[StripChip],
+    blockers: &[Blocker],
+    summary: &str,
+    width: f32,
+    palette: &CapturePalette,
+) -> StripLayout {
+    let size = |job: egui::text::LayoutJob| ui.painter().layout_job(job).size().x;
+    let label = size(style::caps_job("Pre-flight", 10.5, palette.ink3));
+    let chip = |t: &str| size(style::job(t, 12.0, palette.ink, 0.0)) + 13.0;
+    let widths: Vec<f32> = chips.iter().map(|c| chip(c.label)).collect();
+    let (tail, tail_min) = match blockers.first() {
+        None if summary.is_empty() => {
+            let w = chip("Ready");
+            (w, w)
+        }
+        None => {
+            let w = size(style::job(summary, 12.5, palette.ink2, 0.0)) + 10.0 + chip("Ready");
+            (w, w)
+        }
+        Some(b) => {
+            let w = chip(&b.sentence);
+            (w, w.min(BLOCKER_MIN))
+        }
+    };
+    strip_layout(label, &widths, tail, tail_min, width - 2.0 * STRIP_MARGIN)
+}
+
+/// The strip's height at `width`: one ruled row, or more where the chips
+/// and the summary do not fit in one.
+pub(crate) fn strip_height(
+    ui: &egui::Ui,
+    chips: &[StripChip],
+    blockers: &[Blocker],
+    summary: &str,
+    width: f32,
+    palette: &CapturePalette,
+) -> f32 {
+    strip_layout_for(ui, chips, blockers, summary, width, palette).height()
+}
+
+/// Draws the pre-flight strip (`.cstrip`, 36 px a row): the chips, and at
+/// the right "Ready" with the plan's `summary`, or the first blocker. At a
+/// width they do not fit in, the chips wrap onto further ruled rows
+/// ([`strip_layout`]); the caller gives the strip [`strip_height`]. Returns
 /// the fix of an unmet chip that was clicked.
 pub(crate) fn strip_ui(
     ui: &mut egui::Ui,
@@ -553,6 +664,7 @@ pub(crate) fn strip_ui(
     palette: &CapturePalette,
 ) -> Option<Fix> {
     let rect = ui.max_rect();
+    let layout = strip_layout_for(ui, chips, blockers, summary, rect.width(), palette);
     ui.painter().rect_filled(rect, 0.0, palette.panel);
     style::hairline(
         ui.painter(),
@@ -560,54 +672,84 @@ pub(crate) fn strip_ui(
         rect.right_bottom() - egui::vec2(0.0, 0.5),
         palette.line,
     );
+    let label_w = ui
+        .painter()
+        .layout_job(style::caps_job("Pre-flight", 10.5, palette.ink3))
+        .size()
+        .x;
     let mut fix = None;
-    ui.scope_builder(
-        egui::UiBuilder::new()
-            .max_rect(rect.shrink2(egui::vec2(14.0, 0.0)))
-            .layout(egui::Layout::left_to_right(egui::Align::Center)),
-        |ui| {
-            ui.spacing_mut().item_spacing.x = 14.0;
-            style::caps(ui, "Pre-flight", palette);
-            for chip in chips {
-                let color = if chip.sentence.is_some() && chip.mark != Mark::Idle {
-                    palette.ink
+    for (r, row) in layout.rows.iter().enumerate() {
+        let top = rect.top() + r as f32 * STRIP_ROW;
+        let row_rect = egui::Rect::from_min_max(
+            egui::pos2(rect.left(), top),
+            egui::pos2(rect.right(), top + STRIP_ROW),
+        );
+        if r > 0 {
+            // Ruled rows: a hairline between each, as under the strip.
+            style::hairline(
+                ui.painter(),
+                row_rect.left_top() + egui::vec2(0.0, 0.5),
+                row_rect.right_top() + egui::vec2(0.0, 0.5),
+                palette.line,
+            );
+        }
+        ui.scope_builder(
+            egui::UiBuilder::new()
+                .max_rect(row_rect.shrink2(egui::vec2(STRIP_MARGIN, 0.0)))
+                .layout(egui::Layout::left_to_right(egui::Align::Center)),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = CHIP_GAP;
+                if r == 0 {
+                    style::caps(ui, "Pre-flight", palette);
                 } else {
-                    palette.ink2
-                };
-                let r = style::chip(ui, chip.mark, chip.label, color, palette);
-                let r = match &chip.sentence {
-                    Some(sentence) => r.on_hover_text(sentence),
-                    None => r,
-                };
-                if r.clicked() && chip.fix.is_some() {
-                    fix = chip.fix;
+                    // Under the first chip: the label's column stays empty.
+                    ui.add_space(label_w);
                 }
-            }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                match blockers.first() {
-                    None => {
-                        style::text(ui, summary, 12.5, palette.ink2);
-                        style::chip(ui, Mark::Ok, "Ready", palette.ink, palette);
+                for &i in row {
+                    let chip = &chips[i];
+                    let color = if chip.sentence.is_some() && chip.mark != Mark::Idle {
+                        palette.ink
+                    } else {
+                        palette.ink2
+                    };
+                    let r = style::chip(ui, chip.mark, chip.label, color, palette);
+                    let r = match &chip.sentence {
+                        Some(sentence) => r.on_hover_text(sentence),
+                        None => r,
+                    };
+                    if r.clicked() && chip.fix.is_some() {
+                        fix = chip.fix;
                     }
-                    Some(b) => {
-                        // Within the space the chips leave (it ran over
-                        // them), the whole sentence on hover.
-                        let shown = fit_words(ui, &b.sentence, ui.available_width());
-                        let r = style::chip(ui, Mark::Warn, &shown, palette.ink, palette);
-                        let r = if shown == b.sentence {
-                            r
-                        } else {
-                            r.on_hover_text(&b.sentence)
-                        };
-                        if r.clicked() && b.fix.is_some() {
-                            fix = b.fix;
+                }
+                if r != layout.tail_row {
+                    return;
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 10.0;
+                    match blockers.first() {
+                        None => {
+                            style::text(ui, summary, 12.5, palette.ink2);
+                            style::chip(ui, Mark::Ok, "Ready", palette.ink, palette);
+                        }
+                        Some(b) => {
+                            // Within the space the chips leave (it ran over
+                            // them), the whole sentence on hover.
+                            let shown = fit_words(ui, &b.sentence, ui.available_width());
+                            let r = style::chip(ui, Mark::Warn, &shown, palette.ink, palette);
+                            let r = if shown == b.sentence {
+                                r
+                            } else {
+                                r.on_hover_text(&b.sentence)
+                            };
+                            if r.clicked() && b.fix.is_some() {
+                                fix = b.fix;
+                            }
                         }
                     }
-                }
-            });
-        },
-    );
+                });
+            },
+        );
+    }
     fix
 }
 

@@ -2321,7 +2321,14 @@ pub(crate) fn inspector(
     let body = Rect::from_min_max(full.min, egui::pos2(full.right(), foot.top()));
     let lines = health(inputs.s, inputs.progress, inputs.checking);
     let (state_mark, state) = needs_you(inputs.s, &lines);
+    // Integration (round 2): the rows scroll, so holds, alerts and
+    // reminders never draw over Pause and Stop, which stay pinned in
+    // the foot.
     ui.scope_builder(egui::UiBuilder::new().max_rect(body.shrink2(egui::vec2(16.0, 14.0))), |ui| {
+        egui::ScrollArea::vertical()
+            .id_salt("capture-flight-body")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         section(ui, if inputs.ended { "Captured" } else { "In flight" }, Some((state_mark, state)), palette);
         for line in &lines {
@@ -2386,6 +2393,7 @@ pub(crate) fn inspector(
         );
         job.wrap.max_width = ui.available_width();
         ui.label(job);
+        });
     });
     style::hairline(
         ui.painter(),
