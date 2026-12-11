@@ -205,3 +205,60 @@ fn a_real_raw_develops_for_the_canvas() {
     assert!(w <= PREVIEW_WIDTH && w > 1000, "{w}");
     image::save_buffer(&png, &rgb, w as u32, h as u32, image::ColorType::Rgb8).unwrap();
 }
+
+/// Lane c5 review follow-up (2026-12-10): the proof waits for the sequence
+/// it predicted when it sent its capture (`sequence_id + 1`). If its own run
+/// never starts on the host (it fails before the host counts the sequence),
+/// the next run anyone starts takes that number. Here that run is a stack
+/// in a temporary library. At base e7b7bd752 the proof takes the stack's
+/// folder from `in_progress`, times out after `STEP_TIMEOUT`, and deletes
+/// the folder while the stack is still being captured. Ignored until the
+/// run identity is fixed; run it with `--ignored` to see it fail.
+#[test]
+#[ignore = "documents a defect at base e7b7bd752 (review of lane c5): fails until the proof reads only the run it started"]
+fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let stack = dir.path().join("library").join("stack-1796999999999-1");
+    std::fs::create_dir_all(&stack).unwrap();
+    std::fs::write(
+        stack.join("manifest.json"),
+        json!({"capture_kind":"plan","planned_raws":384,"pixel_shift_shots":4}).to_string(),
+    )
+    .unwrap();
+    std::fs::write(stack.join("events.jsonl"), "").unwrap();
+    std::fs::write(stack.join("frame-000001.ARW"), b"the owner's frame").unwrap();
+    let s = camera();
+    let q = s.host.sequence_id.unwrap_or(0) + 1;
+    let t0 = Instant::now();
+    // The proof's capture was sent and is waiting for sequence `q`.
+    let mut proof = ProofPicture::Running {
+        steps: VecDeque::from([Step::Capture(37556)]),
+        restore: VecDeque::new(),
+        sent: Some(t0),
+        sequence: Some(q),
+        folder: None,
+        failure: None,
+        line: String::new(),
+    };
+    // The owner's stack is sequence `q`, being captured into the library.
+    let mut capturing = with(&s, |v| {
+        v["sequence_id"] = json!(q);
+        v["phase"] = json!("capturing");
+        v["busy"] = json!(true);
+    });
+    capturing.in_progress = Some(crate::capture_client::InProgress {
+        folder: stack.clone(),
+        idle: Duration::ZERO,
+        test: false,
+    });
+    let mut send = |_c: Command| -> anyhow::Result<()> { Ok(()) };
+    for seconds in [1u64, 121, 122, 123] {
+        proof.poll(&capturing, t0 + Duration::from_secs(seconds), &mut send);
+    }
+    assert!(
+        stack.join("frame-000001.ARW").is_file(),
+        "the stack was deleted; the proof is {} ({:?})",
+        proof.stage(),
+        proof.line()
+    );
+}

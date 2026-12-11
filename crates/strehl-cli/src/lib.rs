@@ -224,6 +224,12 @@ enum Command {
     /// highlight census and the exposure advice's numbers (plan X1/X2).
     Survey(survey_cmd::SurveyArgs),
 
+    /// The lamp's steadiness from identical frames (frontier C5): each
+    /// frame's whole-frame level over the series median, the rms, the
+    /// largest neighbour step and the trend; over 0.5 % rms the lamp is not
+    /// steady. A capture folder or a folder of frames taken by hand.
+    LampCheck(lamp_check_cmd::LampCheckArgs),
+
     /// Compare apertures from short through-focus sweeps of one subject:
     /// the fine detail each gives at its own best focus, the focus shift
     /// between them and the aperture to use (the owner's decision 2 of
@@ -1133,6 +1139,9 @@ pub mod subject_use;
 // Plan X1 (2026-11-24): one Calibrate survey feeds every calibration.
 #[path = "survey-cmd.rs"]
 pub mod survey_cmd;
+// Frontier C5 (2026-12-10): the lamp's steadiness from identical frames.
+#[path = "lamp-check-cmd.rs"]
+pub mod lamp_check_cmd;
 // The owner's decision 2 of 2026-12-07: calibration compares apertures.
 #[path = "aperture-check-cmd.rs"]
 pub mod aperture_check_cmd;
@@ -1221,6 +1230,7 @@ where
         Command::FocusStep(args) => focus_step_cmd::run(&args),
         Command::Subject(args) => subject_cmd::run(&args),
         Command::Survey(args) => survey_cmd::run(&args),
+        Command::LampCheck(args) => lamp_check_cmd::run(&args),
         Command::ApertureCheck(args) => aperture_check_cmd::run(&args),
         Command::RunReport(args) => run_report_cmd::run(&args),
         Command::Compact(args) => compact_cmd::run(&args),

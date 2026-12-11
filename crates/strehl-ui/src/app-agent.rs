@@ -445,6 +445,9 @@ impl StrehlApp {
             ProofPicture {} => {
                 self.capture.proof_picture()?;
             }
+            CheckLamp {} => {
+                self.capture.check_lamp()?;
+            }
             StartCapture {
                 guide_frames,
                 subject,

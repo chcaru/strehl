@@ -1,0 +1,2 @@
+managed true: Shelly.GetDeviceInfo 10.42.17.23 {} | Switch.GetStatus 10.42.17.23 {"id":0} | Switch.Set 10.42.17.23 {"id":0,"on":true} | Switch.GetStatus 10.42.17.23 {"id":0} | Shelly.GetDeviceInfo 10.42.17.23 {} | Switch.GetStatus 10.42.17.23 {"id":0}
+managed false: 

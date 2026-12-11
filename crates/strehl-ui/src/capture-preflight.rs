@@ -80,6 +80,8 @@ pub(crate) enum Fix {
     /// Ask the next stack to wait out the warm-up the host offers for a
     /// camera whose time on is a lower bound (`true`), or withdraw the ask.
     WarmUpWait(bool),
+    /// Frontier C5: check the lamp (again).
+    CheckLamp,
 }
 
 /// One reason Start is not available.

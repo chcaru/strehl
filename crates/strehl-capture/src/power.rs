@@ -154,6 +154,25 @@ impl RigPower {
         let c = *self.camera_on.lock().unwrap();
         c.since.map(|t| (t.elapsed(), c.known))
     }
+    /// Frontier C5 step 3: the lamp's history for the journal, from what
+    /// this controller already holds (no request to a plug): how long the
+    /// light has been on since this controller switched it on (`null` when
+    /// it was found on, is powered by hand, or reads off), its plug's last
+    /// power and voltage readings (`null` when the plug does not report
+    /// them), and how old that reading is. For diagnosis only: the plug is
+    /// read about every four seconds, so a reading is not synchronous with
+    /// an exposure.
+    pub fn lamp_record(&self) -> Value {
+        let on_for = self.light_on_for().map(|d| d.as_secs_f64());
+        let guard = self.readings.lock().unwrap();
+        let (age, reading) = match &guard[Outlet::Light as usize] {
+            Some((when, value)) => (Some(when.elapsed().as_secs_f64()), Some(value)),
+            None => (None, None),
+        };
+        let field = |key: &str| reading.and_then(|r| r[key].as_f64());
+        json!({"on_for_s":on_for,"watts":field("watts"),"voltage":field("voltage"),
+            "reading_age_s":age})
+    }
     pub fn warmup_seconds(&self) -> u32 {
         self.warmup.load(Ordering::Relaxed)
     }
@@ -171,7 +190,14 @@ impl RigPower {
             c.insert("on_for_s".into(), json!(age.as_secs()));
             c.insert("on_for_known".into(), json!(known));
         }
-        json!({"light":sample(0),"camera":camera,"warmup_seconds":self.warmup_seconds()})
+        let mut light = sample(0);
+        drop(guard);
+        // C5 step 3: the light's time on, when this controller switched it
+        // on (absent otherwise: found on, or powered by hand).
+        if let (Some(age), Some(l)) = (self.light_on_for(), light.as_object_mut()) {
+            l.insert("on_for_s".into(), json!(age.as_secs()));
+        }
+        json!({"light":light,"camera":camera,"warmup_seconds":self.warmup_seconds()})
     }
     fn rpc(&self, ip: Ipv4Addr, method: &str, params: Value) -> Result<Value> {
         let response = self
@@ -235,7 +261,12 @@ impl RigPower {
             value["id"] == 0 && watts.is_finite(),
             "Invalid switch status"
         );
-        Ok(json!({"on":on,"watts":watts,"errors":value["errors"]}))
+        let mut reading = json!({"on":on,"watts":watts,"errors":value["errors"]});
+        // C5 step 3: the voltage, where the plug reports it (an added field).
+        if let Some(volts) = value["voltage"].as_f64().filter(|v| v.is_finite()) {
+            reading["voltage"] = json!(volts);
+        }
+        Ok(reading)
     }
     fn publish(&self, device: Outlet, result: &Result<Value>) {
         let value = match result {
@@ -293,8 +324,53 @@ impl RigPower {
 }
 
 #[cfg(test)]
+#[path = "power-fixture.rs"]
+pub(crate) mod fixture;
+
+#[cfg(test)]
 mod tests {
     use super::*;
+
+    /// C5 step 3: the lamp's record is read from what the controller holds
+    /// and sends no request; the light's time on and the plug's voltage
+    /// are added to the status. Control first: before any reading the
+    /// record has no power and no time on.
+    #[test]
+    fn the_lamp_record_reads_no_plug() {
+        let plugs = fixture::Plugs::start();
+        let rig = &plugs.rig;
+        let none = rig.lamp_record();
+        assert_eq!(none["watts"], Value::Null);
+        assert_eq!(none["on_for_s"], Value::Null);
+        assert!(plugs.requests().is_empty(), "{:?}", plugs.requests());
+        rig.set(Outlet::Light, true).unwrap();
+        let sent = plugs.requests();
+        assert_eq!(
+            sent.iter()
+                .map(|r| r.split(' ').next().unwrap())
+                .collect::<Vec<_>>(),
+            [
+                "Shelly.GetDeviceInfo",
+                "Switch.GetStatus",
+                "Switch.Set",
+                "Switch.GetStatus"
+            ]
+        );
+        let record = rig.lamp_record();
+        let status = rig.status();
+        assert_eq!(plugs.requests(), sent, "no request for the record");
+        assert_eq!(record["watts"], fixture::LIGHT_WATTS);
+        assert_eq!(record["voltage"], fixture::VOLTS);
+        assert!(record["on_for_s"].as_f64().is_some_and(|s| s < 5.0));
+        assert!(record["reading_age_s"].as_f64().is_some_and(|s| s < 5.0));
+        assert_eq!(status["light"]["on_for_s"], 0);
+        assert_eq!(status["light"]["voltage"], fixture::VOLTS);
+        // Switched off: no time on, in the record or the status.
+        rig.set(Outlet::Light, false).unwrap();
+        assert_eq!(rig.lamp_record()["on_for_s"], Value::Null);
+        assert!(rig.status()["light"].get("on_for_s").is_none());
+        assert_eq!(rig.lamp_record()["watts"], 0.0);
+    }
 
     /// Survey 2026-12-05 B1: the camera's age runs from the first on reading,
     /// is known only after an off reading, and survives readings that fail.

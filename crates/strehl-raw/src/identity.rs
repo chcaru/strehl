@@ -128,6 +128,11 @@ pub struct CaptureIdentity {
     /// `f_number == 5.6` is wide open with the teleconverter fitted
     /// (SYNTHESIS fact 1147).
     pub max_aperture_f: Option<f32>,
+    /// EXIF `ExposureTime`, tag `0x829a`, in seconds as the header writes
+    /// it. A per-shot quantity (the lamp check compares it across frames).
+    pub exposure_time_s: Option<f32>,
+    /// EXIF `ISOSpeedRatings`, tag `0x8827`, its first value. Per shot.
+    pub iso: Option<u32>,
 }
 
 impl CaptureIdentity {
@@ -141,6 +146,8 @@ impl CaptureIdentity {
         focal_len_mm: None,
         f_number: None,
         max_aperture_f: None,
+        exposure_time_s: None,
+        iso: None,
     };
 
     /// True when the file supplied no identity at all.
@@ -292,6 +299,8 @@ const T_MAKE: u16 = 0x010f;
 const T_MODEL: u16 = 0x0110;
 const T_EXIF_IFD: u16 = 0x8769;
 const T_FNUMBER: u16 = 0x829d;
+const T_EXPOSURE_TIME: u16 = 0x829a;
+const T_ISO: u16 = 0x8827;
 const T_MAX_APERTURE: u16 = 0x9205;
 const T_FOCAL_LEN: u16 = 0x920a;
 const T_MAKER_NOTE: u16 = 0x927c;
@@ -466,6 +475,15 @@ impl<R: Read + Seek> Reader<'_, R> {
             match en.tag {
                 T_LENS_MODEL => id.lens_model = self.ascii(&en),
                 T_FNUMBER => id.f_number = self.rational(e, &en),
+                T_EXPOSURE_TIME => {
+                    id.exposure_time_s = self.rational(e, &en).filter(|v| v.is_finite() && *v > 0.0)
+                }
+                T_ISO if en.kind == 3 && en.count >= 1 => {
+                    id.iso = self
+                        .take(en.value_at, 2)
+                        .map(|v| u32::from(e.u16([v[0], v[1]])))
+                        .filter(|v| *v > 0)
+                }
                 T_FOCAL_LEN => id.focal_len_mm = self.rational(e, &en),
                 // APEX. `2^(v/2)` is the f-number it denotes; carried as an
                 // f-number because that is what every other number here is.
@@ -665,6 +683,8 @@ mod tests {
                 rat(T_FNUMBER, 56, 10, &mut exif, &mut heap);
                 rat(T_FOCAL_LEN, 2000, 10, &mut exif, &mut heap);
                 rat(T_MAX_APERTURE, 1272, 256, &mut exif, &mut heap);
+                rat(T_EXPOSURE_TIME, 1, 8, &mut exif, &mut heap);
+                exif.push((T_ISO, 3, 1, [100, 0, 0, 0]));
 
                 let mut info = Vec::new();
                 for (n, d) in [(2000u32, 10u32), (2000, 10), (56, 10), (56, 10)] {
@@ -742,6 +762,8 @@ mod tests {
         assert_eq!(id.lens_info, Some([200.0, 200.0, 5.6, 5.6]));
         assert_eq!(id.focal_len_mm, Some(200.0));
         assert_eq!(id.f_number, Some(5.6));
+        assert_eq!(id.exposure_time_s, Some(0.125));
+        assert_eq!(id.iso, Some(100));
         // exiftool prints 5.59591869015324 for this APEX value on the real
         // files; the conversion is checked against that, not against itself.
         let max = id.max_aperture_f.unwrap();

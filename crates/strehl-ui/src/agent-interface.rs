@@ -127,6 +127,10 @@ pub(crate) enum AgentCommand {
     /// developed for the canvas; the camera's shots, aperture and shutter are
     /// put back and the RAW is deleted (`capture.tools.proof_picture`).
     ProofPicture {},
+    /// Frontier C5: twenty identical single RAWs where the lens stands,
+    /// read for the lamp's steadiness; the camera's shots are put back and
+    /// the RAWs deleted (`capture.tools.lamp_check`).
+    CheckLamp {},
     /// The capture's Start, as the owner's button (its preflight); with
     /// `guide_frames`, single f/22 frames across the range are taken before
     /// the stack and after it, kept in the stack's `guide/` folder

@@ -42,6 +42,8 @@ pub(crate) mod glance;
 pub(crate) mod guide;
 #[path = "capture-guide-frames.rs"]
 pub(crate) mod guide_frames;
+#[path = "capture-lamp.rs"]
+pub(crate) mod lamp;
 #[path = "capture-live.rs"]
 pub(crate) mod live;
 #[path = "capture-measure.rs"]
@@ -241,6 +243,8 @@ pub(crate) struct CaptureWorkspace {
     proof_tries: u32,
     /// V5: the owner's focus offsets by aperture (on, the measured table).
     pub(crate) focus_offsets: focus_offsets::FocusOffsetSetting,
+    /// Frontier C5: the lamp check, its last result and the lamp settings.
+    pub(crate) lamp: lamp::LampCheck,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -249,12 +253,18 @@ impl CaptureWorkspace {
         let (offsets, offsets_error) = focus_offsets::FocusOffsetSetting::load(
             &focus_offsets::FocusOffsetSetting::path(&path),
         );
+        let (lamp_setting, lamp_error) = lamp::LampSetting::load(&lamp::LampSetting::path(&path));
         let error = loaded
             .as_ref()
             .err()
             .map(|e| format!("{e:#}"))
-            .or(offsets_error);
+            .or(offsets_error)
+            .or(lamp_error);
         Self {
+            lamp: lamp::LampCheck {
+                setting: lamp_setting,
+                ..Default::default()
+            },
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
             path,
@@ -693,6 +703,7 @@ impl CaptureWorkspace {
     pub(super) fn not_a_stack(&self, s: &Snapshot) -> bool {
         s.in_progress.as_ref().is_some_and(|r| r.test)
             || self.test_shot.running()
+            || self.lamp.running()
             || self.calibrating()
             || (self.unfollowed_sequence.is_some()
                 && self.unfollowed_sequence == s.host.sequence_id
@@ -779,6 +790,16 @@ impl CaptureWorkspace {
         }
         if let Some(run) = self.guide_frames.poll(&s, now, &mut send) {
             connection.mark_test_run(run);
+        }
+        // Frontier C5: the lamp check; one at the end of each calibration
+        // when the owner asked for it, once the camera is free.
+        if let Some(run) = self.lamp.poll(&s, now, &mut send) {
+            connection.mark_test_run(run);
+        }
+        if self.lamp.pass_seen != self.pass.finished {
+            self.lamp.pass_seen = self.pass.finished;
+            self.lamp.wanted |=
+                self.lamp.setting.check_in_calibration && self.pass.finished.is_some();
         }
         // The light's time on, and the lens where the camera connected.
         // A switch seen here is remembered (lens memory), so a desktop
@@ -899,6 +920,24 @@ impl CaptureWorkspace {
         }
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
+        if self.lamp.wanted
+            && !self.lamp.running()
+            && !self.calibrating()
+            && !self.proof.running()
+            && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
+            && !self.test_shot.running()
+            && !self.proof_picture.running()
+            && self.fill_queue.is_empty()
+            && self.station.mark_at.is_none()
+            && self.station.mark_queue.is_empty()
+            && self.pending_highlight.is_none()
+            && !s.host.phase.active()
+        {
+            let since = self.light_on_since;
+            if self.lamp.start(&s, since).is_ok() {
+                self.lamp.wanted = false;
+            }
+        }
         self.poll_core();
         // One filled value a frame, each once the camera is ready for it,
         // and not in a poll that already sent something (the outline or a
@@ -1057,7 +1096,11 @@ impl CaptureWorkspace {
                     let run = host.last_receipt_run();
                     match (run, &self.engine) {
                         (Some(run), Some(engine)) => {
-                            let args = tools::measure_args(survey, &run);
+                            let mut args = tools::measure_args(survey, &run);
+                            // Frontier C5: the rung rule, when the owner set it.
+                            if survey {
+                                args.extend(self.lamp.setting.survey_args());
+                            }
                             match tools::EngineJob::start(engine, args) {
                                 Ok(job) => C::Measuring {
                                     restore_four,
@@ -2604,6 +2647,7 @@ impl CaptureWorkspace {
             "compact_estimate":self.compact_estimate.public(),
             "compact":self.compact_apply.public(),
             "test_shot":self.test_shot.public(now),"proof_picture":{"stage":self.proof_picture.stage(),"line":self.proof_picture.line()},
+            "lamp_check":self.lamp.public(now, self.lamp_state(now)),
             "guide_frames":{"on":self.guide_frames_on,"stage":self.guide_frames.stage(),"line":self.guide_frames.line()},
             "connect_wait":self.connect_wait.as_ref().map(|w| json!({"gives_up_seconds":w.gives_up_in(now).as_secs_f64()})),
             "connect_note":self.connect_note})
@@ -3634,6 +3678,41 @@ impl CaptureWorkspace {
             folder: None,
         };
         Ok(())
+    }
+    /// Frontier C5: "Check lamp", twenty identical single RAWs where the
+    /// lens stands, read here for the lamp's steadiness
+    /// (`capture.tools.lamp_check`).
+    pub fn check_lamp(&mut self) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        anyhow::ensure!(!self.calibrating(), "A calibration is running");
+        anyhow::ensure!(!self.test_shot.running(), "A test shot is running");
+        anyhow::ensure!(
+            !self.proof_picture.running() && !self.proof.running(),
+            "A proof is being taken"
+        );
+        anyhow::ensure!(!s.host.phase.active(), "A capture is running");
+        let since = self.light_on_since;
+        self.lamp.start(&s, since)
+    }
+    /// Frontier C5: the last lamp check against the lamp now.
+    /// The lamp as this desktop last saw its outlet (`light_seen`).
+    pub(crate) fn lamp_state(&self, _now: Instant) -> lamp::State {
+        self.lamp.state(self.light_on_since, self.light_seen)
+    }
+    /// Frontier C5: what the plan column shows of the lamp.
+    pub(crate) fn lamp_view(&self, s: &Snapshot, now: Instant) -> lamp::LampView {
+        let state = self.lamp_state(now);
+        lamp::LampView {
+            running: self.lamp.running(),
+            line: self.lamp.line(now, state),
+            history: lamp::history(s, self.light_on_for(now)),
+            again: matches!(state, lamp::State::NotSteady | lamp::State::Switched),
+            setting: Some(self.lamp.setting.clone()),
+        }
     }
     /// N1: a proof picture where the lens stands, stopped down to f/22 at
     /// one shot, the camera's settings put back after (capture.tools.proof_picture).

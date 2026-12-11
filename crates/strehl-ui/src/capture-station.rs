@@ -643,6 +643,23 @@ impl CaptureWorkspace {
                 shown: false,
             };
         }
+        // `plan+lamp`, `plan+lamp-unsteady` (frontier C5): a lamp check made.
+        if which == Fixture::Plan && open.starts_with("lamp") {
+            let rms = if open == "lamp-unsteady" {
+                0.017
+            } else {
+                0.0004
+            };
+            // The check was taken under the lamp as it is now (the fixture's
+            // outlet reads on): no switch since. Setting the switch-on time
+            // here also keeps the fixture from writing the lens memory.
+            let now = Instant::now();
+            self.light_on_since = Some(now);
+            self.light_seen = Some(true);
+            let mut result = super::lamp::fixture_result(rms);
+            result.light_since = Some(now);
+            self.lamp.last = Some(result);
+        }
         // `plan+calibrated`: the pass done, its readout and the Depth lens
         // from RAW; `plan+calibrating`: the survey part-way, the lens from
         // the live sweep (spec 9, S2).
@@ -1097,7 +1114,16 @@ impl CaptureWorkspace {
     pub fn station_strip(&mut self, ui: &mut Ui) {
         let s = self.station_snapshot();
         let blockers = preflight::start_blockers(&s, self);
-        let chips = preflight::strip_chips(&s, &blockers);
+        let mut chips = preflight::strip_chips(&s, &blockers);
+        // Frontier C5: the lamp's chip in the Rig group, once checked.
+        let now = Instant::now();
+        if let Some(chip) = self.lamp.chip(now, self.lamp_state(now)) {
+            let at = chips
+                .iter()
+                .position(|c| c.label == "Exposure")
+                .unwrap_or(chips.len());
+            chips.insert(at, chip);
+        }
         let rows = super::plan::step_rows(
             &s,
             s.host.plan.as_ref().map_or(1, |p| p.step),
@@ -1446,6 +1472,7 @@ impl CaptureWorkspace {
                         .capabilities
                         .aperture
                         .then(|| (self.focus_offsets.on, self.focus_offsets.help())),
+                    lamp: self.lamp_view(&s, Instant::now()),
                 };
                 let mut intents = self.station.plan.show(ui, &inputs, &palette);
                 // The comparison panel ("What changes"), left of the inspector.
@@ -1657,6 +1684,10 @@ impl CaptureWorkspace {
                     self.command(s, Command::WarmUpWait { wait })
                 }
             }
+            Fix::CheckLamp => {
+                let result = self.check_lamp();
+                self.record(result);
+            }
         }
     }
 
@@ -1845,6 +1876,16 @@ impl CaptureWorkspace {
             PlanIntent::StopTestShot => self.stop_test_shot(),
             PlanIntent::ProofPicture => {
                 let result = self.proof_picture();
+                self.record(result);
+            }
+            PlanIntent::CheckLamp => {
+                let result = self.check_lamp();
+                self.record(result);
+            }
+            PlanIntent::SetLampSetting(setting) => {
+                self.lamp.setting = setting;
+                let path = super::lamp::LampSetting::path(&self.path);
+                let result = self.lamp.setting.save(&path);
                 self.record(result);
             }
             PlanIntent::MarkStart => {

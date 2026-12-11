@@ -191,6 +191,8 @@ pub(crate) struct RigValues {
     /// V5, this desktop's setting: positions follow the aperture, and its
     /// line; `None` where the host cannot set the aperture.
     pub focus_offsets: Option<(bool, String)>,
+    /// Frontier C5, this desktop's lamp settings; `None` hides them.
+    pub lamp: Option<super::lamp::LampSetting>,
     /// The marked plan's planes and highlight groups, seconds (without the
     /// light's warm-up): the warm-up's walk during the stack is read over it.
     pub plan_seconds: Option<f64>,
@@ -229,6 +231,7 @@ impl RigValues {
                 .and_then(|p| Some((p.sentinel_groups?, p.sentinel_seconds))),
             card_storage: host.storage.mode.as_deref() == Some("camera-sd"),
             focus_offsets: None,
+            lamp: None,
             plan_seconds: host
                 .planned
                 .filter(|_| host.bounds_set())
@@ -828,6 +831,10 @@ impl RigEditor {
             help_line(ui, help, palette);
             ui.add_space(6.0);
         }
+        if let Some(lamp) = &v.lamp {
+            rule_line(ui);
+            lamp_rows(ui, lamp, palette, out);
+        }
     }
 
     /// The camera warm-up's rows: the mode, the slider (owner, 2026-12-07:
@@ -1225,6 +1232,87 @@ pub(crate) fn stepper(
 /// A setting's line with its default.
 pub(crate) fn help(spec: &Spec) -> String {
     format!("{} Default {} {}.", spec.help, spec.default, spec.unit)
+}
+
+/// Frontier C5: the lamp check in each calibration, the rung rule and the
+/// lamp's ripple frequency (this desktop's settings: they may change at
+/// any time). The frequency is a choice of two, twice 50 or 60 Hz mains.
+fn lamp_rows(
+    ui: &mut Ui,
+    lamp: &super::lamp::LampSetting,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    let row = |ui: &mut Ui,
+               label: &str,
+               on: bool,
+               out: &mut Vec<PlanIntent>,
+               set: &dyn Fn(bool) -> super::lamp::LampSetting| {
+        ui.horizontal(|ui| {
+            ui.set_min_height(22.0);
+            style::text(ui, label, 12.5, palette.ink);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if style::toggle(ui, on, true, palette).clicked() {
+                    out.push(PlanIntent::SetLampSetting(set(!on)));
+                }
+            });
+        });
+    };
+    row(
+        ui,
+        "Check the lamp in each calibration",
+        lamp.check_in_calibration,
+        out,
+        &|on| super::lamp::LampSetting {
+            check_in_calibration: on,
+            ..lamp.clone()
+        },
+    );
+    help_line(
+        ui,
+        "After each calibration, twenty identical frames where the lens stands (about 40 s): the lamp's level frame to frame, and a warning before a stack when it is not steady. Check lamp in the plan does the same at any time",
+        palette,
+    );
+    ui.add_space(6.0);
+    row(
+        ui,
+        "Short groups off the lamp's ripple",
+        lamp.rung_rule,
+        out,
+        &|on| super::lamp::LampSetting {
+            rung_rule: on,
+            ..lamp.clone()
+        },
+    );
+    ui.horizontal(|ui| {
+        ui.set_min_height(22.0);
+        style::text(ui, "Lamp ripple", 12.5, palette.ink);
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            for hz in super::lamp::RIPPLES_HZ.iter().rev() {
+                let chosen = (lamp.ripple_hz - hz).abs() < 0.5;
+                let label = format!("{hz:.0} Hz");
+                // The chosen one in ink, the other dimmer and clickable.
+                let colour = if chosen { palette.ink } else { palette.ink3 };
+                let r = ui.add(
+                    egui::Label::new(style::job(&label, 12.5, colour, 0.0)).sense(Sense::click()),
+                );
+                let r = if chosen {
+                    r
+                } else {
+                    r.on_hover_cursor(egui::CursorIcon::PointingHand)
+                };
+                if !chosen && r.clicked() {
+                    out.push(PlanIntent::SetLampSetting(super::lamp::LampSetting {
+                        ripple_hz: *hz,
+                        ..lamp.clone()
+                    }));
+                }
+            }
+        });
+    });
+    help_line(ui, &lamp.rung_help(), palette);
+    ui.add_space(6.0);
 }
 
 fn help_line(ui: &mut Ui, text: &str, palette: &CapturePalette) {
