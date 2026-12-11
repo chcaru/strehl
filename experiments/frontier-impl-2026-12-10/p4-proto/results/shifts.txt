@@ -1,0 +1,12 @@
+== green
+  shift_a - shift_c against rbar_i - rbar_j, y: slope -0.969, residual rms 0.015 px (difference rms 0.312 px)
+  shift_a - shift_c against rbar_i - rbar_j, x: slope -0.893, residual rms 0.012 px (difference rms 0.109 px)
+  largest |shift| per tile: exact median 0.40 max 1.42 px; nominal median 0.34 max 1.20 px
+  tiles refused by the 1 px limit: exact 96, nominal 15; refused exact shifts span [1.02, 1.42] px
+  pairs with a refused tile (exact): 8
+== red
+  shift_a - shift_c against rbar_i - rbar_j, y: slope -0.967, residual rms 0.015 px (difference rms 0.312 px)
+  shift_a - shift_c against rbar_i - rbar_j, x: slope -0.894, residual rms 0.012 px (difference rms 0.109 px)
+  largest |shift| per tile: exact median 0.38 max 1.42 px; nominal median 0.32 max 1.20 px
+  tiles refused by the 1 px limit: exact 94, nominal 16; refused exact shifts span [1.02, 1.42] px
+  pairs with a refused tile (exact): 8
