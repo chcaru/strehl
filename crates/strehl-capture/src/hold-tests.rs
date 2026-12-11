@@ -1910,7 +1910,12 @@ fn a_command_hold_the_timer_cannot_reach_is_refused_with_the_folder_to_use() {
 /// hold is applied, and clears once one has: true both ways.
 #[test]
 fn the_host_says_when_its_timer_watchdog_has_not_run() {
-    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    // An outlet hold: no program paths, so the same on every system (a
+    // command hold's fixture lives under /tmp or /home on Linux, which the
+    // timer's checks refuse).
+    let pump = json!({"name": "Pump", "route": "outlet",
+        "outlet": {"id": "shellyplugusg4-001122334455"}});
+    let rig = Rig::new(vec![pump.clone()]);
     let mut config = rig.config();
     config.timer_checks = true;
     let records = config.records.clone();
@@ -1935,9 +1940,10 @@ fn the_host_says_when_its_timer_watchdog_has_not_run() {
     beat(sys::boot_ms() + 3_600_000);
     holds.note_timer();
     assert_eq!(holds.public()["watchdog_warning"], WATCHDOG_TIMER_ABSENT);
-    // Before a hold is applied it looks again (this instance has no clock).
+    // Before a hold is applied it looks again (this instance has no clock;
+    // the outlet's apply then fails here, with no capture LAN).
     beat(sys::boot_ms());
-    holds.test("Heating").unwrap();
+    holds.test("Pump").unwrap();
     wait_for("the test", || holds.public()["test"]["state"] == "done");
     assert!(holds.public()["watchdog_warning"].is_null());
     // A start-up that finds a recent pass: no notice.
@@ -1954,9 +1960,7 @@ fn the_host_says_when_its_timer_watchdog_has_not_run() {
     let helper = Rig::new(vec![]);
     std::fs::write(
         &helper.settings,
-        serde_json::to_vec(&json!({"watchdog": "helper", "holds": [
-            command_entry("Heating", &helper.state("heating"), json!({}))]}))
-        .unwrap(),
+        serde_json::to_vec(&json!({"watchdog": "helper", "holds": [pump]})).unwrap(),
     )
     .unwrap();
     let mut config = helper.config();

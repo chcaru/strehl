@@ -585,8 +585,10 @@ mod tests {
     }
     #[test]
     fn the_boot_clock_moves_forward() {
+        // Lane linux: GetTickCount64 steps by 10 to 16 ms, so 30 ms could
+        // read as 15 (seen once on Windows); /proc/uptime by 10 ms.
         let a = boot_ms();
-        std::thread::sleep(std::time::Duration::from_millis(30));
-        assert!(boot_ms() >= a + 20);
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        assert!(boot_ms() >= a + 40);
     }
 }

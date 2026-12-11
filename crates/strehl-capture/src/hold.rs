@@ -2168,6 +2168,11 @@ impl Holds {
             lease,
             desktop: None,
         };
+        // Lane linux: before a hold the watchdog would release, look for the
+        // timer's heartbeat again.
+        if entry.route != RouteKind::Ask {
+            self.note_timer();
+        }
         match entry.route {
             RouteKind::Ask => {
                 if next.confirmed.contains(&entry.name) {
@@ -2212,7 +2217,6 @@ impl Holds {
                     Ok(l) => l,
                     Err(e) => return Applied::failed(format!("{e:#}")),
                 };
-                self.note_timer();
                 if self.watchdog_mode() == WatchdogMode::Helper
                     && let Err(e) = self.ensure_watchdog_noting()
                 {
@@ -2270,7 +2274,6 @@ impl Holds {
                         Err(e) => return Applied::failed(format!("{e:#}")),
                     };
                 let _ = lease.set_token(if was_on { "on" } else { "off" });
-                self.note_timer();
                 if self.watchdog_mode() == WatchdogMode::Helper
                     && let Err(e) = self.ensure_watchdog_noting()
                 {
