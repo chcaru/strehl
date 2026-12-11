@@ -355,3 +355,20 @@ checker kept up and error correction stayed on.
   checks. Under load that alone can exceed 15 s.
 - Candidates: check base groups ahead of highlight groups; start the limit when the checker takes the group; or
   extend the limit while the checker reports progress.
+
+## Build 9b60eddc4 (code 9f312011b), re-test (from 15:09)
+
+**Installed.**
+
+- Host `strehl-capture-headless` e899e438… (bridge fa00af42… unchanged). Deploy exit 0, host restarted 15:09:28;
+  backup `/root/strehl-before-deploy-1797030567` (696f7c774's).
+- **Managed power read on after this deploy: it was kept across the restart.**
+- Desktop `desktop-1ad57166b2e10e96`, built here from the merge (ed208d0df). Installed in place at 15:22 with the
+  backup `Strehl-backup-20261211-pre-9b60` (696f7c774's `desktop-aadab551aec3e408`). Receiver pid 68692.
+
+| Step | Time | Result (MEASURED) |
+| --- | --- | --- |
+| 1 | 15:09:51 to 15:10:22 | **pass**. One Connect (connected after 9 s); one four-shot group, 4 RAWs (`caps\day2\stack-1797030601007-5136`); Disconnect read "disconnected". |
+| 2 | stop 15:10:3x, start 15:10:39 | **pass**. Clean stop with the camera off. Plug switched on at the plug (15:10:38). Host started: no cut in 30 s, line "The camera's plug is on and was not switched on by Strehl: it is left on." Plug switched off at the plug (15:11:13): **the line cleared at the next read** ("Connect the camera by USB in Remote Shoot mode."). |
+| 3a | stood 15:23:19, desktop killed 15:23:36 | **pass**. Heater restored by the desktop's watchdog at 15:23:47 (11 s), the host read "unknown". Relaunched desktop: "Heating: its desktop was lost, state unknown". **Release now** (`hold release-lost`, 15:24:28): the desktop ran its release (no token), heater Heat 21 C (read back 15:24:50), the hold reads **"released", ended by hand**, desktop "Heating released", no alert. |
+| 3b | stood 15:25:1x, desktop killed 15:25:20 | **pass**. Heater restored by the watchdog at 15:25:32 (12 s), the host read "unknown". Relaunched desktop: **Dismiss** (15:26:20) ran nothing; the hold reads **"dismissed"**, desktop "Heating: state unknown, dismissed", no alert, heater Heat 21 C (15:26:37). The phone page reads the same host state. |

@@ -54,3 +54,17 @@
 {"unix_ms": 1797027089431, "local": "2026-12-11 14:11:29", "op": "check", "exit": 0, "mode": 0, "token": "1"}
 {"unix_ms": 1797027113682, "local": "2026-12-11 14:11:53", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 1, "ok": true}
 {"unix_ms": 1797027116562, "local": "2026-12-11 14:11:56", "op": "check", "exit": 0, "mode": 1, "token": "1"}
+{"unix_ms": 1797028164572, "local": "2026-12-11 14:29:24", "op": "hold", "found": 1, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797028169219, "local": "2026-12-11 14:29:29", "op": "check", "exit": 0, "mode": 0, "token": "1"}
+{"unix_ms": 1797028361045, "local": "2026-12-11 14:32:41", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797028363400, "local": "2026-12-11 14:32:43", "op": "check", "exit": 0, "mode": 1, "token": "1"}
+{"unix_ms": 1797031399990, "local": "2026-12-11 15:23:19", "op": "hold", "found": 1, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797031401771, "local": "2026-12-11 15:23:21", "op": "check", "exit": 0, "mode": 0, "token": "1"}
+{"unix_ms": 1797031427788, "local": "2026-12-11 15:23:47", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797031431488, "local": "2026-12-11 15:23:51", "op": "check", "exit": 0, "mode": 1, "token": "1"}
+{"unix_ms": 1797031474642, "local": "2026-12-11 15:24:34", "op": "release", "token": "", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797031478682, "local": "2026-12-11 15:24:38", "op": "check", "exit": 0, "mode": 1, "token": ""}
+{"unix_ms": 1797031511922, "local": "2026-12-11 15:25:11", "op": "hold", "found": 1, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797031515339, "local": "2026-12-11 15:25:15", "op": "check", "exit": 0, "mode": 0, "token": "1"}
+{"unix_ms": 1797031532853, "local": "2026-12-11 15:25:32", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797031536332, "local": "2026-12-11 15:25:36", "op": "check", "exit": 0, "mode": 1, "token": "1"}
