@@ -186,3 +186,51 @@ and the camera had been on since 11:28:29.
 
 They are survey-kind runs: one consecutive sweep, split only by the host's admission. Rows in `caps\day2\captures.json`
 (tag `D2-dense`). Not stacked.
+
+### a. The settle curve, series 1 (MEASURED; `results/day2/settle/D2-a1-settle-curve.*`)
+
+**Set-up.**
+
+- 12:00:15 to 12:38:27, one single 1 s RAW (ISO 100, f/8) at 59824 every 20 s: 115 frames, 5.62 GB, tag
+  `D2-a1-settle` in `caps\day2`.
+- The heater was held off from 11:28.
+- It was released at 12:03:15, with the room at 20.5 C: the furnace ran from the first read.
+- It was held off again at 12:08:35. The first idle read came at 12:08:42.
+
+**The reading.** `an_settle.py` takes the installed CLI's `stillness powers` per frame, sums B2 over the 88
+tiles clear in every frame, and divides by the mean of the 9 frames before the release. Their scatter is
+sd 0.008.
+
+| Time | B2 kept |
+| --- | --- |
+| Before the release | 0.99 to 1.01 |
+| The frame at the release | 0.74 |
+| Furnace running, first 2 min | 0.88 to 0.95 |
+| Furnace running, last 3 min | **0.12 to 0.13** |
+| 33 s after the stop | 0.89 |
+| 1.5 to 7 min after the stop | 0.96 to 0.99 |
+| 7.5 min | one frame at 0.61: a disturbance, not the furnace, which was idle |
+| 7.5 to 18 min | 0.955 to 0.987 |
+| From about 18.5 min | 0.98 to 1.00 |
+
+**Settle.** By the strict rule, the first frame after which every three-frame mean stays at or above 0.98, the
+stand came back within 2 % **23 min after the furnace stopped**. That rule is set off by single low frames at
+16.5 and 21.5 min (0.955, 0.954). Without them it is about 18.5 min. It was within 4 % from 1.5 min on.
+
+**The furnace's cost while it runs** is far larger here than in the night's 1 s probes (0.935). These are single
+frames at 59824, the pronotum's edge, while the night's probes were four-shot groups at 56500 on the head.
+Whether this is the stand or the subject moving in the furnace's air is not established (UNVERIFIED).
+
+### b. The hold in a finished picture (MEASURED)
+
+Both are plan-kind stacks through the host's own Start: 59624..60004, step 20, 20 planes, 1 s ISO 100 f/8,
+four-shot, no ladder, 80 RAWs each. **No desktop was connected, so both ran without error correction (each logs
+`error_correction_off`).**
+
+| Stack | Folder (`C:\strehl-scratch\impl\rig\caps\day2\`) | Time | Heater and furnace | Size |
+| --- | --- | --- | --- | --- |
+| held, stand settled | `stack-1797021511920-643` (tag `D2-b-held`) | 12:38:31 to 12:41:02 | held off since 12:08:35 (furnace idle at every read; 30 min after the last stop, settled by the curve above) | 3.90 GB |
+| furnace running | `stack-1797021674712-643` (tag `D2-b-furnace`) | 12:41:14 to 12:43:44 | released 12:41:04 (room 20.5 C), furnace running at every read from 12:41:09 to 12:43:44; held off again 12:43:46 | 3.89 GB |
+
+The two are back to back, 12 s apart. The set point was not raised: the owner's thermostat script has no target
+command, and releasing the heater with the room under its 21 C target made the furnace run, as the log shows.
