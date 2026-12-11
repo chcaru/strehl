@@ -69,6 +69,12 @@
 //! - `negate`: placebo, `measured` with every member's residual reversed.
 //! - `measured-unscaled`: diagnostic, `measured` with every plane gated at
 //!   the stack's model (no per-frame variance scale).
+//! - `exact` (frontier plan P4 steps 3-5): every four-shot group whose
+//!   members' positions are known is assembled from where its shots landed
+//!   by the kernel of `strehl_core::exact_assembly`
+//!   (`pixel_shift_cmd`'s `exact` module); a group it cannot take falls
+//!   back to what `refused` does with it (passing groups assembled as
+//!   before, refused ones rebuilt here).
 //!
 //! Only under `STREHL_PIXEL_SHIFT=remosaic` (or `remosaic-ungated`).
 //! Record: `experiments/n11-measured-assembly-2026-11-29/README.md`.
@@ -102,6 +108,9 @@ pub enum Mode {
     /// (no per-frame variance scale), to separate the scale's effect on the
     /// fold's election from the assembly's.
     Unscaled,
+    /// P4: the exact assembly where the positions allow it, `Refused`
+    /// elsewhere.
+    Exact,
 }
 
 impl Mode {
@@ -114,9 +123,10 @@ impl Mode {
             Some("measured") => Ok(Self::Measured),
             Some("negate") => Ok(Self::Negate),
             Some("measured-unscaled") => Ok(Self::Unscaled),
+            Some("exact") => Ok(Self::Exact),
             Some(other) => {
                 anyhow::bail!(
-                    "{ENV}: expected gated, measured, refused, negate or measured-unscaled, got {other:?}"
+                    "{ENV}: expected gated, measured, refused, negate, measured-unscaled or exact, got {other:?}"
                 )
             }
         }
@@ -143,7 +153,15 @@ impl Mode {
     /// Whether a group the gate refuses is rebuilt from where its members
     /// were measured (the placebo does not count).
     pub fn rebuilds_refused(self) -> bool {
-        matches!(self, Self::Refused | Self::Measured | Self::Unscaled)
+        matches!(
+            self,
+            Self::Refused | Self::Measured | Self::Unscaled | Self::Exact
+        )
+    }
+
+    /// Whether four-shot groups are assembled exactly where they can be.
+    pub fn exact(self) -> bool {
+        self == Self::Exact
     }
 
     /// The sign the members' residuals are applied with.
@@ -158,6 +176,7 @@ impl Mode {
             Self::Refused => "refused",
             Self::Negate => "negate",
             Self::Unscaled => "measured-unscaled",
+            Self::Exact => "exact",
         }
     }
 }
@@ -496,10 +515,41 @@ pub fn measure_fields(
     members: &[strehl_raw::Frame],
     fits: &[MemberFit],
 ) -> Vec<Option<Field>> {
+    field_fits(first, members, fits)
+        .into_iter()
+        .map(|f| f.field)
+        .collect()
+}
+
+/// One member's [`measure_fields`] result and how well the tiles agree with
+/// it (P4's exact assembly gates a position on this).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FieldFit {
+    /// The field, where it is kept ([`measure_fields`]).
+    pub field: Option<Field>,
+    /// The tiles' rms disagreement with the placement the assembly uses (the
+    /// field where kept, else the whole-frame shift), photosites, and the
+    /// tiles it is over (structure over 0.9; a kept field's after its one
+    /// outlier pass). `NaN` and 0 without tiles.
+    pub rms: f64,
+    pub tiles: usize,
+}
+
+/// [`measure_fields`] with each member's [`FieldFit`]: the same fields.
+pub fn field_fits(
+    first: &strehl_raw::Frame,
+    members: &[strehl_raw::Frame],
+    fits: &[MemberFit],
+) -> Vec<FieldFit> {
+    let none = FieldFit {
+        field: None,
+        rms: f64::NAN,
+        tiles: 0,
+    };
     let (w, h) = (first.active.width as isize, first.active.height as isize);
     let inset = 128isize;
     if w < 4 * inset || h < 4 * inset {
-        return vec![None; members.len()];
+        return vec![none; members.len()];
     }
     let (tw, th) = (
         (w - 2 * inset) / FIELD_TILES[0] as isize,
@@ -556,12 +606,24 @@ pub fn measure_fields(
                     / pts.len().max(1) as f64)
                     .sqrt()
             };
+            let all = pts.clone();
+            let flat_all = FieldFit {
+                field: None,
+                rms: if all.is_empty() {
+                    f64::NAN
+                } else {
+                    rms(&all, &|_| [0.0, 0.0])
+                },
+                tiles: all.len(),
+            };
             let mut field = None;
             for _ in 0..2 {
                 if pts.len() < 6 {
-                    return None;
+                    return flat_all;
                 }
-                let mut f = fit_affine(&pts)?;
+                let Some(mut f) = fit_affine(&pts) else {
+                    return flat_all;
+                };
                 f.centre = centre;
                 // Drop tiles far off the fit (a local fault), once.
                 let res: Vec<f64> = pts
@@ -585,10 +647,20 @@ pub fn measure_fields(
                     .map(|(p, _)| p)
                     .collect();
             }
-            let f = field?;
+            let Some(f) = field else {
+                return flat_all;
+            };
             let flat = rms(&pts, &|_| [0.0, 0.0]);
             let fitted = rms(&pts, &|p| f.at(p[0] + centre[0], p[1] + centre[1]));
-            (flat - fitted >= FIELD_GAIN).then_some(f)
+            if flat - fitted >= FIELD_GAIN {
+                FieldFit {
+                    field: Some(f),
+                    rms: fitted,
+                    tiles: pts.len(),
+                }
+            } else {
+                flat_all
+            }
         })
         .collect()
 }

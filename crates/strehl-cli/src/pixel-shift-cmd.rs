@@ -21,8 +21,11 @@ mod offsets;
 pub use offsets::{
     OFFSETS_ENV, OffsetsMode, WindowRemeasure, measure_windows, window_settings, witness_failed,
 };
+#[path = "pixel-shift-exact.rs"]
+mod exact;
 #[path = "pixel-shift-report.rs"]
 mod report;
+pub use exact::{ExactRecord, GUARD_SHARE, POSITION_ERROR, decide_exact};
 pub use report::{GroupRecord, MemberRecord, RECORD_VERSION, Verdict, record_path};
 
 #[derive(clap::Args, Debug)]
@@ -1424,6 +1427,10 @@ pub struct StackGroups {
     /// N11: a group's decoded members, their fits and why it is assembled
     /// here, between [`Self::prepare_with`] and [`Self::assemble_measured`].
     measured_members: std::sync::Mutex<HashMap<usize, MeasuredMembers>>,
+    /// P4 steps 3-5 (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): a group's decoded
+    /// members and measurement between [`Self::prepare_with`] and
+    /// [`Self::assemble_measured`] ([`exact`]). Empty in every other mode.
+    exact_members: std::sync::Mutex<HashMap<usize, exact::Kept>>,
     /// P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS`): where a group's offsets
     /// come from when the witness cannot place its members.
     offsets: OffsetsMode,
@@ -2146,6 +2153,7 @@ impl StackGroups {
             assembly,
             extra,
             measured_members: Default::default(),
+            exact_members: Default::default(),
             offsets,
             records: Default::default(),
             info,
@@ -2272,6 +2280,12 @@ impl StackGroups {
             Mode::Unscaled => {
                 "every group of two or more members, every plane gated at the stack's model (diagnostic arm)"
             }
+            Mode::Exact => {
+                return format!(
+                    "\n                  P4: every four-shot group whose members are placed ASSEMBLED EXACTLY from where its shots landed ({ENV}=exact): one kernel a group, colour and parity from the members' positions; a group at its places, with a position not known well enough, nearly coincident members or members that disagree after assembly goes as {ENV}=refused sends it; N11 rebuilds the refused ones, {} incomplete or other-sized groups among them",
+                    self.extra.len()
+                );
+            }
         };
         format!(
             "\n                  N11: {which} ASSEMBLED FROM MEASURED POSITIONS ({ENV}={}): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; {} incomplete or other-sized groups among them; such a plane is gated at its own noise",
@@ -2374,10 +2388,30 @@ impl StackGroups {
         if !self.assembly.active() {
             return Ok(());
         }
+        let _ = serial;
+        // P4: a group kept for the exact assembly (none in other modes).
+        if self.assembly.exact() {
+            let kept = self.exact_members.lock().unwrap().remove(&index);
+            if let Some(kept) = kept {
+                return self.assemble_exact(index, frame, kept);
+            }
+        }
         let Some((members, fits, why)) = self.measured_members.lock().unwrap().remove(&index)
         else {
             return Ok(());
         };
+        self.assemble_n11(index, frame, members, fits, why)
+    }
+
+    /// N11's rebuild of frame `index` from `members` placed by `fits`.
+    fn assemble_n11(
+        &self,
+        index: usize,
+        frame: &mut strehl_raw::Frame,
+        members: Vec<strehl_raw::Frame>,
+        fits: Vec<crate::measured_assembly::MemberFit>,
+        why: &'static str,
+    ) -> Result<()> {
         let noise = self
             .noise
             .get()
@@ -2450,7 +2484,6 @@ impl StackGroups {
         };
         // The shared pool, as the fields above (each decoder on its own
         // thread was no faster: 71 s against 68 s on the 2026-11-29 wing).
-        let _ = serial;
         let done = run();
         let (outcome, three, _rest) = match done {
             Ok(v) => v,
@@ -2497,6 +2530,11 @@ impl StackGroups {
         if !self.assembly.active() {
             return false;
         }
+        // P4: under the exact assembly every four-shot group is decoded
+        // whole (its assembly is not built over rows).
+        if self.assembly.exact() && self.members.contains_key(path) {
+            return true;
+        }
         if self.extra.contains_key(path) {
             return true;
         }
@@ -2532,7 +2570,7 @@ impl StackGroups {
         path: &Path,
         rows: &[bool],
     ) -> Result<Option<(strehl_raw::Frame, Vec<bool>)>> {
-        if !self.assembly.active() || self.extra.contains_key(path) {
+        if !self.assembly.active() || self.assembly.exact() || self.extra.contains_key(path) {
             return Ok(None);
         }
         let (Some(others), Some(noise)) = (self.members.get(path), self.noise.get()) else {
@@ -2747,6 +2785,29 @@ impl StackGroups {
             // N11 assembles the group from measured positions or
             // `STREHL_DEMOTED_MEMBERS` folds them into member 1.
             self.record_measured(index, path, &key, m, Some(&reason));
+            // P4: the exact assembly takes what positions answer.
+            if self.assembly.exact() {
+                match exact::not_taken(m, Some(&reason)) {
+                    None => {
+                        let members = match early.take() {
+                            Some(members) => members,
+                            None => decode_members(others, serial)?,
+                        };
+                        let windows = offsets::windowed().lock().unwrap().get(&key).cloned();
+                        self.keep_for_exact(
+                            index,
+                            exact::Kept {
+                                members,
+                                m: std::sync::Arc::clone(m),
+                                reason: Some(reason),
+                                windows,
+                            },
+                        );
+                        return Ok(());
+                    }
+                    Some(why) => self.record_not_exact(index, path, why),
+                }
+            }
             self.demoted.lock().unwrap().push((index, reason));
             if self.assembly.active() {
                 let members = match early.take() {
@@ -2822,6 +2883,26 @@ impl StackGroups {
             }
         };
         self.record_measured(index, path, &key, &m, reason.as_deref());
+        // P4: the exact assembly takes every group whose positions it can
+        // use; the others go on as `refused` sends them.
+        if self.assembly.exact() {
+            match exact::not_taken(&m, reason.as_deref()) {
+                None => {
+                    let windows = offsets::windowed().lock().unwrap().get(&key).cloned();
+                    self.keep_for_exact(
+                        index,
+                        exact::Kept {
+                            members,
+                            m: std::sync::Arc::clone(&m),
+                            reason,
+                            windows,
+                        },
+                    );
+                    return Ok(());
+                }
+                Some(why) => self.record_not_exact(index, path, why),
+            }
+        }
         match reason {
             Some(reason) if self.assembly.active() => {
                 self.keep_for_assembly(
@@ -4201,6 +4282,7 @@ pub(crate) mod tests {
             assembly: crate::measured_assembly::Mode::Gated,
             extra: HashMap::new(),
             measured_members: Default::default(),
+            exact_members: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),

@@ -90,8 +90,12 @@ pub struct GroupRecord {
     pub compensated: bool,
     /// Shots whose light the plane carries.
     pub members_used: usize,
-    /// A rebuilt plane's variance over an assembled plane's.
+    /// A rebuilt plane's variance over an assembled plane's (an exactly
+    /// assembled plane's: its green noise over the nominal places').
     pub variance_scale: Option<f32>,
+    /// P4 steps 3-5, under `STREHL_PIXEL_SHIFT_ASSEMBLY=exact`: what the
+    /// exact assembly did, or why it did not take the group.
+    pub exact: Option<super::exact::ExactRecord>,
 }
 
 impl GroupRecord {
@@ -113,6 +117,7 @@ impl GroupRecord {
             compensated: false,
             members_used: 1,
             variance_scale: None,
+            exact: None,
         }
     }
 
@@ -185,6 +190,7 @@ impl GroupRecord {
             "compensated": self.compensated,
             "members_used": self.members_used,
             "variance_scale": self.variance_scale,
+            "exact": self.exact.as_ref().map(super::exact::ExactRecord::json),
         })
     }
 }
@@ -234,7 +240,7 @@ pub(crate) fn group_info(dir: &Path, base: &[RecordedGroup]) -> HashMap<PathBuf,
 }
 
 /// The kind of a gate reason, as the line counts it.
-fn kind(reason: &str) -> &'static str {
+pub(crate) fn kind(reason: &str) -> &'static str {
     if reason.contains("do not cover the four CFA parities") {
         "offsets do not cover the four CFA parities"
     } else if reason.contains("misregistered") {
@@ -317,6 +323,10 @@ impl StackGroups {
             .iter()
             .filter(|r| r.verdict == Verdict::Assembled && r.compensated)
             .count();
+        let exactly = records
+            .iter()
+            .filter(|r| r.verdict == Verdict::Assembled && r.exact.as_ref().is_some_and(|e| e.used))
+            .count();
         let windows = records
             .iter()
             .filter(|r| r.measured_by == "windows")
@@ -326,10 +336,13 @@ impl StackGroups {
             "four-shot groups: {} groups: {} assembled from four shots{}, {} rebuilt from measured positions{}, {} folded as one shot",
             records.len(),
             count(Verdict::Assembled),
-            if compensated > 0 {
-                format!(" ({compensated} with residuals compensated to first order)")
-            } else {
-                String::new()
+            match (compensated, exactly) {
+                (0, 0) => String::new(),
+                (c, 0) => format!(" ({c} with residuals compensated to first order)"),
+                (0, e) => format!(" ({e} exactly from where the shots landed)"),
+                (c, e) => format!(
+                    " ({e} exactly from where the shots landed, {c} with residuals compensated to first order)"
+                ),
             },
             count(Verdict::Rebuilt),
             if rebuilt.is_empty() {
@@ -351,6 +364,25 @@ impl StackGroups {
                 "; refused: {}",
                 kinds
                     .iter()
+                    .map(|(k, v)| format!("{v} {k}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        // P4: why the exact assembly did not take a group, by kind.
+        let mut fell: BTreeMap<&str, usize> = BTreeMap::new();
+        for r in &records {
+            if let Some(why) = r.exact.as_ref().and_then(|e| e.fallback.as_deref()) {
+                *fell.entry(super::exact::fallback_kind(why)).or_default() += 1;
+            }
+        }
+        if !fell.is_empty() {
+            let mut fell: Vec<(&str, usize)> = fell.into_iter().collect();
+            fell.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+            line.push_str(&format!(
+                "; not assembled exactly ({}=exact): {}",
+                crate::measured_assembly::ENV,
+                fell.iter()
                     .map(|(k, v)| format!("{v} {k}"))
                     .collect::<Vec<_>>()
                     .join(", ")

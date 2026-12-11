@@ -133,3 +133,7 @@ path = "../../experiments/frontier-impl-2026-12-10/p4a/windows-probe.rs"
 [[example]]
 name = "p4a-red-probe"
 path = "../../experiments/frontier-impl-2026-12-10/p4a/red-probe.rs"
+
+[[example]]
+name = "p4b-exact-probe"
+path = "../../experiments/frontier-impl-2026-12-10/p4b/exact-probe.rs"
