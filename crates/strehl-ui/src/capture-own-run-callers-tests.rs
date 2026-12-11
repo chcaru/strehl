@@ -533,7 +533,7 @@ fn guide_plan() -> guide_frames::GuidePlan {
         shots: 4,
     };
     guide_frames::GuidePlan {
-        guide: settings.clone(),
+        guide: settings,
         restore: settings,
         under_stops: 0.0,
         positions: vec![37100, 37400, 37764],
