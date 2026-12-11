@@ -647,10 +647,12 @@ impl CaptureWorkspace {
         // from RAW; `plan+calibrating`: the survey part-way, the lens from
         // the live sweep (spec 9, S2).
         // `plan+lens-cover|light|glints|still`: calibrated, with that lens on.
+        // `plan+readout`: calibrated, the readout's rows open under the card.
         let lens = open.strip_prefix("lens-");
         if which == Fixture::Plan
-            && (matches!(open, "calibrated" | "calibrating") || lens.is_some())
+            && (matches!(open, "calibrated" | "calibrating" | "readout") || lens.is_some())
         {
+            self.station.plan.calibration_details = open == "readout";
             let done = open != "calibrating";
             self.pass = super::measure::Pass {
                 stage: if done {

@@ -46,10 +46,19 @@ pub(crate) struct EngineJob {
 
 /// What reads a calibration's capture: plan X1's two-shutter survey is
 /// read by `strehl survey` (subject, depth, step, levels, census), a
-/// single-shutter one by `focus-step`.
+/// single-shutter one by `focus-step`. The survey also measures the dense
+/// cluster's coherent width (frontier C2: `step.coherent`, additive; the
+/// plan uses it only behind `capture-frontier.json`'s `plan_step`).
 pub fn measure_args(survey: bool, run: &Path) -> Vec<OsString> {
-    let command = if survey { "survey" } else { "focus-step" };
-    vec![command.into(), run.as_os_str().to_owned()]
+    if survey {
+        vec![
+            "survey".into(),
+            run.as_os_str().to_owned(),
+            "--coherent-width".into(),
+        ]
+    } else {
+        vec!["focus-step".into(), run.as_os_str().to_owned()]
+    }
 }
 
 /// The engine's command line for a job: its arguments, then `--json <file>`
@@ -573,6 +582,7 @@ mod tests {
         for args in [
             measure_args(true, run),
             measure_args(false, run),
+            super::super::measure::probe_args(run),
             vec!["focus-step".into(), folder.clone()],
             vec!["compact".into(), folder.clone()],
             vec!["compact".into(), folder, "--apply".into()],

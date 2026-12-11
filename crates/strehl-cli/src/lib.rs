@@ -234,6 +234,15 @@ enum Command {
     /// which group the render keeps, joined from the journal (survey C16).
     RunReport(run_report_cmd::RunReportArgs),
 
+    /// How still the stand was, from RAWs (frontier plan C3): a long
+    /// exposure against a short one of the same scene, or every group of a
+    /// series at one position; the members' offsets beside.
+    Stillness(stillness::StillnessArgs),
+
+    /// The through-focus coherent width per band from a focus series of
+    /// RAWs, and the step it supports (frontier plan C2).
+    CoherentWidth(coherent_width::CoherentWidthArgs),
+
     /// Store a finished capture in the calibrated format: every sample kept
     /// to within half a step of the noise, the camera's full-size JPEG
     /// dropped. Not lossless; nothing is written without --apply.
@@ -1139,6 +1148,12 @@ pub mod aperture_check_cmd;
 // Survey 2026-12-05 C16: a capture's groups in one table.
 #[path = "run-report-cmd.rs"]
 pub mod run_report_cmd;
+// Frontier plan C3 (2026-12-10): stillness measured from RAWs.
+#[path = "stillness-cmd.rs"]
+pub mod stillness;
+// Frontier plan C2 (2026-12-10): the through-focus coherent width.
+#[path = "coherent-width.rs"]
+pub mod coherent_width;
 
 pub fn default_cache_root() -> PathBuf {
     align_cmd::default_cache_root()
@@ -1223,6 +1238,8 @@ where
         Command::Survey(args) => survey_cmd::run(&args),
         Command::ApertureCheck(args) => aperture_check_cmd::run(&args),
         Command::RunReport(args) => run_report_cmd::run(&args),
+        Command::Stillness(args) => stillness::run(&args),
+        Command::CoherentWidth(args) => coherent_width::run(&args),
         Command::Compact(args) => compact_cmd::run(&args),
         Command::Follow(args) => follow_cmd::run(&args),
         Command::Focus { action } => match action {

@@ -36,6 +36,8 @@ pub(crate) mod flight;
 pub(crate) mod focus_offsets;
 #[path = "capture-follow.rs"]
 pub(crate) mod follow;
+#[path = "capture-frontier-settings.rs"]
+pub(crate) mod frontier_settings;
 #[path = "capture-glance.rs"]
 pub(crate) mod glance;
 #[path = "capture-guide.rs"]
@@ -241,6 +243,9 @@ pub(crate) struct CaptureWorkspace {
     proof_tries: u32,
     /// V5: the owner's focus offsets by aperture (on, the measured table).
     pub(crate) focus_offsets: focus_offsets::FocusOffsetSetting,
+    /// Frontier C2 and C3 switches (off), and the stillness probe.
+    pub(crate) frontier: frontier_settings::FrontierSettings,
+    pub(crate) still_probe: measure::StillProbe,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -249,12 +254,18 @@ impl CaptureWorkspace {
         let (offsets, offsets_error) = focus_offsets::FocusOffsetSetting::load(
             &focus_offsets::FocusOffsetSetting::path(&path),
         );
+        let (frontier, frontier_error) = frontier_settings::FrontierSettings::load(
+            &frontier_settings::FrontierSettings::path(&path),
+        );
         let error = loaded
             .as_ref()
             .err()
             .map(|e| format!("{e:#}"))
-            .or(offsets_error);
+            .or(offsets_error)
+            .or(frontier_error);
         Self {
+            frontier,
+            still_probe: measure::StillProbe::Idle,
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
             path,
@@ -605,6 +616,16 @@ impl CaptureWorkspace {
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
+            // Frontier C2, behind its switch: the column's step marker is
+            // the step the pass sets.
+            if self.frontier.plan_step == frontier_settings::StepRule::CoherentWidth
+                && let Some(step) = survey["step"]["coherent"]["step_offered"]
+                    .as_u64()
+                    .and_then(|s| u16::try_from(s).ok())
+                && v.values.step.is_some()
+            {
+                v.values.step = Some(step);
+            }
             let outline = format!(
                 "{:?}",
                 s.host
@@ -899,6 +920,7 @@ impl CaptureWorkspace {
         }
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
+        self.poll_still_probe(&s, now);
         self.poll_core();
         // One filled value a frame, each once the camera is ready for it,
         // and not in a poll that already sent something (the outline or a
@@ -1862,8 +1884,17 @@ impl CaptureWorkspace {
                     if let Some(survey) = &self.pass.facts.survey {
                         let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                         let body = self.body_first_fill(s);
-                        let (intents, mut set, mut kept) =
+                        let (mut intents, mut set, mut kept) =
                             measure::fill_with(survey, self.held, marks, body);
+                        // Frontier C2, behind its switch (off: unchanged).
+                        if self.frontier.plan_step == frontier_settings::StepRule::CoherentWidth {
+                            measure::coherent_step(survey, self.held, &mut intents, &mut set);
+                        }
+                        // Frontier C3, behind its switch: the stillness probe
+                        // follows the proof plane.
+                        if self.frontier.stillness_probe {
+                            self.pass.facts.stillness_wanted = true;
+                        }
                         self.fill_queue.extend(intents);
                         // The aperture the pass left, said with the rest.
                         if self.held.aperture {
@@ -2397,6 +2428,140 @@ impl CaptureWorkspace {
             self.proof_base_shutter = None;
         }
     }
+    /// Asks for the stillness probe (frontier C3) at the busiest position
+    /// once the camera is ready: the next lanes' "Measure this hold" and the
+    /// calibration (behind `capture-frontier.json`'s `stillness_probe`).
+    pub fn measure_stillness(&mut self) -> anyhow::Result<()> {
+        anyhow::ensure!(self.engine.is_some(), "The Strehl engine was not found");
+        anyhow::ensure!(
+            self.pass.facts.busiest.is_some(),
+            "Calibrate first: the probe is taken at the busiest position"
+        );
+        anyhow::ensure!(!self.still_probe.running(), "A stillness probe is running");
+        self.pass.facts.stillness_wanted = true;
+        Ok(())
+    }
+    /// Advances the stillness probe (frontier C3 spec 1): after the proof
+    /// plane, a test run of two four-shot groups at the busiest position, the
+    /// plan's shutter and the offered one nearest an eighth of it (ISO as
+    /// set: the host takes one ISO a run), read by `strehl stillness probe`;
+    /// the plan's shutter put back and the run deleted once read.
+    fn poll_still_probe(&mut self, s: &Snapshot, now: Instant) {
+        use measure::StillProbe as P;
+        if self.connection.as_ref().is_some_and(Connection::is_fixture) || !s.fresh() {
+            return;
+        }
+        let host = &s.host;
+        let idle = !host.busy && host.editable && !s.pending && !host.phase.capturing();
+        let state = std::mem::take(&mut self.still_probe);
+        self.still_probe = match state {
+            P::Idle | P::Failed(_)
+                if self.pass.facts.stillness_wanted
+                    && idle
+                    && !self.calibrating()
+                    && !self.proof.running()
+                    && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
+                    && self.fill_queue.is_empty()
+                    && self.station.mark_at.is_none()
+                    && self.station.mark_queue.is_empty()
+                    && self.pending_highlight.is_none()
+                    && host.shots_per_plane == Some(4) =>
+            {
+                self.pass.facts.stillness_wanted = false;
+                let at = self.pass.facts.busiest.unwrap_or(0);
+                let sequence = host.sequence_id.unwrap_or(0) + 1;
+                let pair = host
+                    .exposure
+                    .as_ref()
+                    .and_then(|e| measure::probe_shutters(&e.shutter_options, e.shutter?));
+                match pair {
+                    None => P::Failed(
+                        "The camera's shutters do not allow an eighth of the plan's".into(),
+                    ),
+                    Some((long, short)) => match s
+                        .request(Command::CapturePositions {
+                            positions: vec![at, at],
+                            keep_power_on: true,
+                            kind: PositionsKind::Test,
+                            shutters: Some(vec![long, short]),
+                        })
+                        .and_then(|r| self.submit(r))
+                    {
+                        Ok(()) => P::Capturing {
+                            sequence,
+                            long,
+                            since: now,
+                        },
+                        Err(e) => P::Failed(format!("{e:#}")),
+                    },
+                }
+            }
+            P::Capturing { sequence, long, .. }
+                if host.sequence_id == Some(sequence)
+                    && !host.busy
+                    && host.phase == HostPhase::Complete =>
+            {
+                // The camera keeps the short group's shutter: the plan's goes back.
+                if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
+                    self.command(s, Command::Exposure { iso, shutter: long });
+                }
+                match (host.last_receipt_run(), &self.engine) {
+                    (None, _) => P::Failed("The probe's folder was not reported".into()),
+                    (_, None) => P::Failed("The Strehl engine was not found".into()),
+                    (Some(run), Some(engine)) => {
+                        if let Some(c) = &self.connection {
+                            c.mark_test_run(run.clone());
+                        }
+                        match tools::EngineJob::start(engine, measure::probe_args(&run)) {
+                            Ok(job) => P::Measuring {
+                                run,
+                                job: Box::new(job),
+                            },
+                            Err(e) => P::Failed(format!("{e:#}")),
+                        }
+                    }
+                }
+            }
+            P::Capturing { sequence, long, .. }
+                if host.sequence_id == Some(sequence)
+                    && !host.busy
+                    && matches!(
+                        host.phase,
+                        HostPhase::Stopped | HostPhase::Fault | HostPhase::Disconnected
+                    ) =>
+            {
+                if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
+                    self.command(s, Command::Exposure { iso, shutter: long });
+                }
+                P::Failed("The stillness probe did not finish".into())
+            }
+            // Eight exposures of at most a few seconds: five minutes is lost.
+            P::Capturing { since, long, .. }
+                if now.duration_since(since) > Duration::from_secs(300) =>
+            {
+                if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
+                    self.command(s, Command::Exposure { iso, shutter: long });
+                }
+                P::Failed("The stillness probe took too long".into())
+            }
+            P::Measuring { run, mut job } => match job.poll() {
+                None => P::Measuring { run, job },
+                Some(result) => {
+                    measure::remove_run(&run);
+                    match result {
+                        Ok(v) if v["probe"].is_object() => {
+                            self.pass.facts.stillness = Some(v);
+                            self.pass.facts.revision += 1;
+                            P::Idle
+                        }
+                        Ok(_) => P::Failed("The stillness probe could not be read".into()),
+                        Err(e) => P::Failed(format!("{e:#}")),
+                    }
+                }
+            },
+            other => other,
+        };
+    }
     fn check_proof(&mut self, base: PathBuf, others: Vec<PathBuf>, seconds: f64) -> measure::Proof {
         let Some(engine) = &self.engine else {
             return measure::Proof::Failed("The Strehl engine was not found".into());
@@ -2581,6 +2746,14 @@ impl CaptureWorkspace {
                         "retake":p.retake,"local_px":p.local_px,"limit_px":p.limit_px,"residual_px":p.residual_px,
                         "seconds":p.seconds})).collect::<Vec<_>>(),
                     "line":measure::proof_line(&self.pass.facts.proofs)},
+                // Frontier C3: the probe (its JSON) when measured since the
+                // pass began (C1 treats an older one as absent).
+                "stillness":{"running":self.still_probe.running(),"wanted":self.pass.facts.stillness_wanted,
+                    "error":match &self.still_probe { measure::StillProbe::Failed(e) => Some(e.clone()), _ => None },
+                    "probe":self.pass.started
+                        .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()))
+                        .and_then(|t| self.pass.facts.stillness_since(t)).cloned(),
+                    "row":self.pass.facts.stillness.as_ref().and_then(measure::stillness_row)},
                 "light_on_seconds":self.light_on_for(now).map(|d| d.as_secs_f64())},
             "focus_step":self.step_report.public(),
             "compact_estimate":self.compact_estimate.public(),
