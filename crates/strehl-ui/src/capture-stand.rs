@@ -80,6 +80,24 @@ pub(crate) struct StandData {
     pub probes: Vec<StandProbe>,
 }
 
+/// The lens memory's `stand` as read: the probes that read, and nothing
+/// measured when it does not read at all (edited by hand, or another
+/// build's shape). The rest of the lens memory then still loads; it is
+/// loaded and saved again whole, so a stand that failed the whole file
+/// would empty the focus memory at the next save.
+pub(crate) fn lenient<'de, D: serde::Deserializer<'de>>(d: D) -> Result<StandData, D::Error> {
+    let v = Value::deserialize(d)?;
+    let probes = v["probes"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|p| serde_json::from_value(p.clone()).ok())
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(StandData { probes })
+}
+
 impl StandData {
     pub fn is_empty(&self) -> bool {
         self.probes.is_empty()
@@ -164,6 +182,33 @@ mod tests {
         let old: crate::capture_workspace::measure::LensMemory =
             serde_json::from_str(r#"{"entries":[]}"#).unwrap();
         assert!(old.stand.is_empty());
+    }
+
+    /// Review of the rework: a `stand` that does not read (edited by hand,
+    /// or in another build's shape) costs only itself. The lens memory is
+    /// loaded and saved again whole, so a stand that failed the whole file
+    /// would empty the focus memory at the next save.
+    #[test]
+    fn a_stand_that_does_not_read_costs_only_itself() {
+        type M = crate::capture_workspace::measure::LensMemory;
+        let good =
+            r#"{"long_s":4.0,"short_s":0.5,"kept":0.97,"own_err":0.01,"captured_unix_ms":7}"#;
+        let text = format!(
+            r#"{{"entries":[{{"bin":2000,"width":5.0,"offset":null,"unix":1}}],
+                "stand":{{"probes":[{{"long_s":"4 s"}},{good}]}}}}"#
+        );
+        let m: M = serde_json::from_str(&text).unwrap();
+        assert_eq!(m.entries.len(), 1);
+        assert_eq!(m.stand.probes.len(), 1, "the probe that reads is kept");
+        assert_eq!(m.stand.longest_s(), Some(4.0));
+        for stand in ["5", "null", r#""x""#, r#"{"probes":7}"#] {
+            let text = format!(
+                r#"{{"entries":[{{"bin":2000,"width":5.0,"offset":null,"unix":1}}],"stand":{stand}}}"#
+            );
+            let m: M = serde_json::from_str(&text).unwrap();
+            assert_eq!(m.entries.len(), 1, "{stand}");
+            assert!(m.stand.is_empty(), "{stand}");
+        }
     }
 
     #[test]

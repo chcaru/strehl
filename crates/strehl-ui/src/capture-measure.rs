@@ -745,7 +745,11 @@ pub(crate) struct LensMemory {
     pub kept_survey: Option<std::path::PathBuf>,
     /// What this rig measured of its stand (C1, C3): its stillness probes.
     /// Not written while empty.
-    #[serde(default, skip_serializing_if = "super::stand::StandData::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "super::stand::StandData::is_empty",
+        deserialize_with = "super::stand::lenient"
+    )]
     pub stand: super::stand::StandData,
 }
 
