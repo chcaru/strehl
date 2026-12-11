@@ -30,3 +30,27 @@
 {"unix_ms": 1797016613705, "local": "2026-12-11 11:16:53", "op": "check", "exit": 0, "mode": 0}
 {"unix_ms": 1797016655462, "local": "2026-12-11 11:17:35", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 1, "ok": true}
 {"unix_ms": 1797016657058, "local": "2026-12-11 11:17:37", "op": "check", "exit": 0, "mode": 1}
+{"unix_ms": 1797026895601, "local": "2026-12-11 14:08:15", "op": "hold", "found": 0, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026899588, "local": "2026-12-11 14:08:19", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026921833, "local": "2026-12-11 14:08:41", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026925931, "local": "2026-12-11 14:08:45", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026943794, "local": "2026-12-11 14:09:03", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026946967, "local": "2026-12-11 14:09:06", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026956984, "local": "2026-12-11 14:09:16", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026960486, "local": "2026-12-11 14:09:20", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026966686, "local": "2026-12-11 14:09:26", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026969233, "local": "2026-12-11 14:09:29", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026988858, "local": "2026-12-11 14:09:48", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797026991048, "local": "2026-12-11 14:09:51", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797026998980, "local": "2026-12-11 14:09:58", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797027001038, "local": "2026-12-11 14:10:01", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797027018856, "local": "2026-12-11 14:10:18", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797027020463, "local": "2026-12-11 14:10:20", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797027030164, "local": "2026-12-11 14:10:30", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797027032725, "local": "2026-12-11 14:10:32", "op": "check", "exit": 0, "mode": 0}
+{"unix_ms": 1797027051536, "local": "2026-12-11 14:10:51", "op": "release", "token": "0", "set": "off", "set_exit": 0, "read_back": 0, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797027053617, "local": "2026-12-11 14:10:53", "op": "check", "exit": 0, "mode": 0, "token": "0"}
+{"unix_ms": 1797027087702, "local": "2026-12-11 14:11:27", "op": "hold", "found": 1, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797027089431, "local": "2026-12-11 14:11:29", "op": "check", "exit": 0, "mode": 0, "token": "1"}
+{"unix_ms": 1797027113682, "local": "2026-12-11 14:11:53", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 1, "ok": true}
+{"unix_ms": 1797027116562, "local": "2026-12-11 14:11:56", "op": "check", "exit": 0, "mode": 1, "token": "1"}

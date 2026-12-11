@@ -281,3 +281,34 @@ a slow fall at a fixed focus position. Series 1 had a camera warm for 32 min. **
 most of the fine detail while it runs at this position and shutter (0.12 to 0.18 kept, two runs). The detail is
 back within 5 % in 2 min, but within 2 % only after 18 to 28 min.** A heating hold's settle should be read from
 that: 20 to 30 min for 2 %, about 2 min for 5 %. Two runs, one subject and position.
+
+## The fixed build (integration 696f7c774), re-test (from 13:43)
+
+**Installed.**
+
+- Host: `strehl-capture-headless` 9521f8a7… and `strehl-sony-ptp` fa00af42…, the integration worktree's
+  cross-build. The dry run listed only the two replaces. Install exit 0 at 13:43:57; backup
+  `/root/strehl-before-deploy-1797025436` (this morning's build); this morning's own backup
+  `/root/strehl-before-deploy-1797013042` holds yesterday's.
+- Desktop: `desktop-aadab551aec3e408`, built in this worktree from the merge of 696f7c774 (60984a640). Installed
+  in place at 13:44 with the backup `Strehl-backup-20261211-pre-fixed` (this morning's `desktop-a0bfbfdf3e1a67af`).
+  Yesterday's is in `-pre-acceptance`. Receiver pid 49144.
+- **Managed power after the deploy read off.** The build before it did not save the setting, so nothing could be
+  restored. After step 2's kill and restart it read **on**, as set. That is MEASURED for the build's own restarts.
+
+| Step | Time | Result (MEASURED) |
+| --- | --- | --- |
+| 1 | 13:44:52 to 13:45:26 | **pass**. The camera was powered on through the host and connected by itself. Settings restored. One four-shot group (4 RAWs, `caps\day2\stack-1797025503742-3155`). Disconnect read "Disconnected". Camera plug and lamp still on (Disconnect does not power off). |
+| 2 | kill 13:45:40 | **pass**. Managed power on, camera connected and idle, heartbeat 0.3 s old. SIGKILL of MainPID 3155. Plugs read directly every 0.5 s: **camera cut after 5.6 s, lamp after 6.2 s** (the restarted host's start-up sweep). Its message: "Strehl stopped while it managed the camera's power: at this start it switched the camera and the light off. Connect to switch the camera on." Managed power read on. **One Connect** (13:46:19) brought the camera up, and a four-shot group followed (13:46:50). No second restart. |
+| 3 | kill 13:47:02 | **pass**. A runtime drop-in set `Restart=no`; MainPID 3312 killed; the host stayed dead. **Camera and lamp cut after 19.1 s** (the timer's pass at 13:47:21). The drop-in was then removed, `daemon-reload` run (Restart=on-failure read back), and the host started (MainPID 3670). |
+| 4 | Start 13:49:39, end 14:07:4x | **pass**. 20 planes, 56300..56680 step 20, 1 s, from the desktop with managed power on. The host waited for the camera's warm-up (about 12 min), then captured. The camera plug read on in all 439 plus later samples while busy. **Camera and lamp off right after the end** (read 14:07:45). No `error_correction_off`. |
+| 5 | stop 13:48:0x, start 13:48:13 | **pass**, with one stale line. Clean `systemctl stop`, camera plug read off. Plug switched on at the plug (direct Shelly `Switch.Set on`, 13:48:10). Host started: **no cut** in 40 s, and the state read "The camera's plug is on and was not switched on by Strehl: it is left on." Then I switched it off at the plug (13:49:09). The host's message still said the plug was on afterwards: stale. |
+| 6 | | not needed: no step left a camera that did not answer. |
+| 7 | desktop killed 14:11:46 | **fail** (the desktop's buttons). Heating stood as a standing hold (applied 14:11:27, token Heat). My desktop pid 54056 was killed. **The heater went back to Heat 7.2 s later** (its watchdog). The host read **"unknown"** from about 12 s on, not "held". A relaunched desktop showed "Heating: its desktop was lost, state unknown" and did not clear it. **Dismiss was refused by the desktop: "That hold has no reminder to put it back"** (`capture-holds.rs` around line 878 accepts Dismiss only for an ask hold's reminder). **Release standing was refused: "No hold is kept standing".** Only the host's own commands cleared it: `hold_release_standing` raised the unknown alert, then `hold_dismiss` gave "state unknown, dismissed" (14:15:11). |
+
+**A mistake of mine in step 7's set-up** (14:08 to 14:11). I first stood the hold with the heater found **Off**, left
+that way by part 3. The token was "0", and my wrapper's `check` read Off as "held". So after a successful release
+the host retried it ("`check` still reads held after `release`"), and the retries set the heater Off again at
+14:09:58, after I had put it to Heat. The fix: the wrapper's `check` now answers "released" for a token of "0" when
+the heater reads Off, and "unknown" otherwise. That was the test's set-up, not the product. Step 7 was then run
+with the heater at Heat.

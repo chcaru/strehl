@@ -70,9 +70,14 @@ def main():
         return 0 if ok else 4
     if op == 'check':
         rc, r = t6('read')
-        note(op='check', exit=rc, mode=r and r.get('selected_mode'))
+        token = os.environ.get('STREHL_HOLD_TOKEN', '').strip()
+        note(op='check', exit=rc, mode=r and r.get('selected_mode'), token=token)
         if rc != 0 or not r:
             return 2
+        if token == '0':
+            # the heater was found off: holding changed nothing, so Off cannot tell held from released
+            # (2026-12-11 14:09: reading Off as "held" made the host retry a release that had succeeded)
+            return 1 if r.get('selected_mode') == 0 else 2
         return 0 if r.get('selected_mode') == 0 else 1
     return 2
 
