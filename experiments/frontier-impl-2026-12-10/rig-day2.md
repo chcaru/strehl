@@ -319,3 +319,5 @@ Part 3 is complete: c, b and a twice (above). Rig at 14:33: camera plug off, lam
 these only from a connected camera, so they are put back at the final restore (and by the dead-man at 18:00).
 `holds.json` and the test program are still on the Pi for the re-test of step 7 on the next build. The dead-man is
 armed for 18:00.
+
+At 14:36 the owner settings were put back (marks 55760 / 56780, step 8, subject 22642, error correction on, managed power on; camera and lamp off after). While I wait for the next build the dead-man watches only the 18:00 deadline (pid in deadman2-watch.out), since nothing on the rig is on.
