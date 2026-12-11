@@ -2296,5 +2296,9 @@ mod tests;
 mod aperture_pass_tests;
 
 #[cfg(test)]
+#[path = "capture-own-run-callers-tests.rs"]
+mod own_run_callers_tests;
+
+#[cfg(test)]
 #[path = "capture-retake-station-tests.rs"]
 mod retake_station_tests;
