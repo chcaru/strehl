@@ -91,6 +91,7 @@ impl Cadence {
         }
     }
     /// The share of capture time the shutter is open, `d(T)`.
+    #[cfg(test)]
     pub fn duty(&self, t: f64, shots: u64) -> f64 {
         let n = shots.max(1) as f64;
         let total = self.seconds(t, shots);

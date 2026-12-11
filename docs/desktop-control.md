@@ -302,7 +302,14 @@ collects per second of capture time; `capture.tools.calibration.exposure_rule` r
 the profile) and its readout `rows`, or an `error` saying why there is none, and is null
 with the switch off. `capture.tools.calibration.plan_settings` is the file as read. A
 camera's exposure profile is `crates/strehl-ui/profiles/<model>.json`, or the user's own
-`capture-camera.json` beside `capture.json` (same `exposure` section, with its `model`).
+`capture-camera.json` beside `capture.json` (same `exposure` section, with its `model`):
+what is true of the camera body only. What is true of the stand (the stillness probes,
+hence its stillness, the longest shutter measured and the probe's error floor) is kept in
+`capture-lens-memory.json` under `stand`, written once a probe is conclusive; a rig with
+none keeps the calibration's 1.3 s and the readout's "Assumed" row says so. The
+`choice` also carries the detail kept against the as-today shutter (`detail`, at least
+0.97), the highlight groups' time in each candidate (`rungs_s`) and the capture time with
+the choice and as today (`time`).
 A finished pass keeps its survey's RAWs until Start, New capture or the next
 calibration (`survey_kept`); `pin_core_sample` with a `column` and `row` of the
 survey's 64 px tile grid reads that tile's core sample from them

@@ -577,9 +577,10 @@ fn the_expected_displaced_groups() {
             m[k]
         );
     }
-    // Control: the drift taken as each member's offset (no walk) reads
-    // members 3 and 4 far below the record.
-    assert!(0.20 < 0.32);
+    // Control: without the walk (each member at the drift itself) member
+    // 3 reads under the record's range.
+    let flat = member_rms([0.08, 0.20], 1.0)[0][1] * 0.625f64.sqrt();
+    assert!(!(0.32..=0.43).contains(&flat), "{flat}");
     let [q, h] = placement_shares(&m);
     assert!(q > h && (0.15..=0.45).contains(&h), "{q} {h}");
     // A stiller stand (half the drift) halves the spread.
