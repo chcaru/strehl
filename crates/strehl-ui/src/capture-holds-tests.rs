@@ -156,3 +156,28 @@ fn a_held_hold_shows_no_reminder_to_put_it_back() {
     let v = View::read(&snapshot(holds("held"), true)).unwrap();
     assert!(v.reminders.is_empty(), "{:?}", v.reminders);
 }
+
+/// Lane hold-state (the rig's case d3): a desktop hold whose desktop was
+/// lost reads "state unknown", not "held until ..."; its notice is
+/// dismissed, not retried. Control: a failed release keeps Retry.
+#[test]
+fn a_hold_whose_desktop_was_lost_reads_unknown_and_its_notice_is_dismissed() {
+    let v = View::read(&snapshot(
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+            "active":[{"name":"Heating","route":"command","state":"unknown","test":false,
+                "desktop_lost":true,"until_unix_ms":1}],
+            "alerts":[{"name":"Heating","message":"Heating: ... its state is unknown ...","unknown":true},
+                {"name":"Fan","message":"Fan could not be released"}]}),
+        true,
+    ))
+    .unwrap();
+    assert_eq!(v.unknown, vec!["Heating".to_owned()]);
+    assert_eq!(
+        held_line(&v.active[0]),
+        "Heating: its desktop was lost, state unknown"
+    );
+    assert!(matches!(
+        command(&v, HoldIntent::Dismiss("Heating".into())),
+        Some(Command::HoldDismiss { .. })
+    ));
+}
