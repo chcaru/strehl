@@ -268,9 +268,11 @@ impl LampCheck {
         };
         // Switched off, or switched on again, since the frames: the check
         // no longer speaks for the lamp (C5 step 2: a re-light cost
-        // minutes at 1.7 %).
+        // minutes at 1.7 %). With outlets, any change of the switch-on
+        // time counts, also from none (frames taken with the lamp off or
+        // not yet read) to one; without outlets nothing is seen.
         let switched =
-            light_on == Some(false) || (r.light_since.is_some() && light_since != r.light_since);
+            light_on == Some(false) || (light_on.is_some() && light_since != r.light_since);
         if switched {
             State::Switched
         } else if r.steadiness.steady {
@@ -576,10 +578,28 @@ pub(crate) fn fixture_result(rms: f64) -> LampResult {
 pub(crate) const DARK_FRAMES_BY_HAND: &str =
     "For dark frames by hand, a lens cap leaves the lamp as it is.";
 
-/// A run of this check's, once read: deleted (only a capture folder: it has
-/// a manifest and a journal).
+/// Whether `run` is a check's run: a capture folder with a journal whose
+/// manifest says single RAWs, [`FRAMES`] of them, survey or positions kind.
+/// The run is found from the host's last receipt, which can still name an
+/// earlier run (a stack) when none of the check's frames has reached this
+/// PC; such a folder is never read as the lamp's, nor deleted.
+fn is_check_run(run: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(run.join("manifest.json")) else {
+        return false;
+    };
+    let Ok(m) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    run.join("events.jsonl").is_file()
+        && matches!(m["capture_kind"].as_str(), Some("survey" | "positions"))
+        && m["planned_raws"].as_u64() == Some(FRAMES as u64)
+        && m["pixel_shift_shots"].as_u64() == Some(1)
+}
+
+/// A run of this check's, once read: deleted (only a check's run,
+/// [`is_check_run`]).
 fn remove_run(run: &Path) {
-    if run.join("manifest.json").is_file() && run.join("events.jsonl").is_file() {
+    if is_check_run(run) {
         let _ = std::fs::remove_dir_all(run);
     }
 }
@@ -601,6 +621,11 @@ fn measure(run: &Path, stop: &std::sync::atomic::AtomicBool) -> anyhow::Result<L
         anyhow::ensure!(!stop.load(std::sync::atomic::Ordering::Relaxed), "stopped");
         std::thread::sleep(Duration::from_millis(500));
     }
+    anyhow::ensure!(
+        is_check_run(run),
+        "{} is not the lamp check's run; nothing was read or deleted",
+        run.display()
+    );
     lamp_check_cmd::measure_folder(run, Some(FRAMES), 4)
 }
 

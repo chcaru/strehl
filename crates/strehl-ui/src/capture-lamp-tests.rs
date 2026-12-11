@@ -136,6 +136,45 @@ fn a_switch_after_the_check_makes_it_stale() {
     // stands as measured.
     lamp.last = Some(result(0.0004, None));
     assert_eq!(lamp.state(None, None), State::Steady);
+    // Review: frames taken with the outlet off (or not yet read), the lamp
+    // switched on since: the check no longer speaks for it.
+    assert_eq!(lamp.state(Some(later), Some(true)), State::Switched);
+}
+
+/// Review: only a check's own run is read and deleted. The run comes from
+/// the host's last receipt, which can still name an earlier stack when none
+/// of the check's frames has arrived. Control first: a check's run is
+/// removed.
+#[test]
+fn only_the_checks_own_run_is_read_or_deleted() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = |name: &str, manifest: Value| {
+        let p = dir.path().join(name);
+        std::fs::create_dir_all(&p).unwrap();
+        std::fs::write(p.join("manifest.json"), manifest.to_string()).unwrap();
+        std::fs::write(p.join("events.jsonl"), "").unwrap();
+        p
+    };
+    let check = run(
+        "check",
+        json!({"capture_kind":"survey","planned_raws":FRAMES,"pixel_shift_shots":1}),
+    );
+    let stack = run(
+        "stack",
+        json!({"capture_kind":"plan","planned_raws":312,"pixel_shift_shots":4}),
+    );
+    let positions = run(
+        "positions",
+        json!({"capture_kind":"positions","planned_raws":36,"pixel_shift_shots":1}),
+    );
+    assert!(is_check_run(&check));
+    remove_run(&check);
+    assert!(!check.exists(), "the check's run is deleted");
+    for other in [&stack, &positions] {
+        assert!(!is_check_run(other), "{}", other.display());
+        remove_run(other);
+        assert!(other.exists(), "{} kept", other.display());
+    }
 }
 
 /// The plan's line and the strip's chip: steady is an Ok chip with no fix;
