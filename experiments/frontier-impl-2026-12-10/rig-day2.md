@@ -130,3 +130,38 @@ refused nothing. The same call, with the plug already off, ran first at 10:16:43
 message instead. Its content is this record's part 1 and part 2 tables, with the decisions asked: keep or roll
 back given d2 and d3, and part 3. The root's answer: keep for now, re-test d2 and d3 on a new build about 15:30,
 and roll both back by 17:15 if they do not pass.
+
+## Part 3 (from 11:23)
+
+### c. The dense stack: the plan, stated before it was taken
+
+- **Centre 59824**, the calibration's busiest position: the most kept tiles of fine detail in its sweep and
+  survey.
+- **Span 59524 to 60124**: 600 focus units, 5.5 times the calibration's sharp depth of 109 units, the
+  through-focus width of the finest band it measures.
+- **Step 4**, a quarter of the calibrated 15, rounded: **151 planes**, four-shot, **604 RAWs**.
+- f/8, ISO 100, 1 s, no highlight ladder, heater held off and the stand settled first.
+- **Expected size about 31 GB** (51 MB a RAW, from the morning's 1 s stack), under the 60 GB cap; C: keeps over
+  120 GB free.
+- Taken as four consecutive survey-kind runs of at most 40 planes (`fr.py dense`). One product stack of 604 RAWs
+  is refused by the host's admission (604 × 168 MB > D:'s 55 GB). Each run is moved to `caps\day2` as it ends.
+  It is not stacked here: the RAWs are what matters.
+
+### A false firing of my dead-man (11:26:39), fixed
+
+The dead-man read the heartbeat file while a writer had just truncated it. `int('')` failed, the read was
+counted as "no heartbeat" (age inf), and it fired. It then ran the end state as designed:
+
+- thermostat to Heat at 11:26:47 (the furnace stayed idle);
+- host settings already matched, so it left them alone and did not power the camera for them;
+- lamp off, camera off through the host, both plugs read off;
+- holds file already gone.
+
+Nothing was harmed. The first part 3 wait was cut short.
+
+Fixed in 11:28:
+- `nl.beat` now writes the heartbeat atomically (a temporary file, then `os.replace`).
+- `deadman2.age` reads again on a bad read and counts only a missing file as "no heartbeat".
+
+Re-armed as pid 78200. Part 3 restarted at 11:28: heater held off at 11:28:23, camera on 11:28:29, lamp
+11:28:38.

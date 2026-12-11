@@ -130,10 +130,15 @@ def run():
 
 
 def age():
-    try:
-        return time.time() - int(nl.HEARTBEAT.read_text().split()[0]) / 1000.0
-    except (OSError, ValueError, IndexError):
-        return float('inf')
+    # a missing file is no heartbeat; an unreadable or half-written one is read again (three tries)
+    for _ in range(3):
+        if not nl.HEARTBEAT.exists():
+            return float('inf')
+        try:
+            return time.time() - int(nl.HEARTBEAT.read_text().split()[0]) / 1000.0
+        except (OSError, ValueError, IndexError):
+            time.sleep(1)
+    return 0.0 if nl.HEARTBEAT.exists() else float('inf')
 
 
 if __name__ == '__main__':

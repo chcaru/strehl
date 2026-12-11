@@ -73,7 +73,14 @@ PROGRESS_WINDOW_S = 900
 def beat(note=''):
     """The main thread's sign of progress; also touches the heartbeat at once."""
     _progress[0] = time.time()
-    HEARTBEAT.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
+    _write_beat(note)
+
+
+def _write_beat(note):
+    # atomic: a reader never sees an empty or half-written file (2026-12-11 11:26: a dead-man read one and fired)
+    tmp = HEARTBEAT.with_name('heartbeat.%d.tmp' % os.getpid())
+    tmp.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
+    os.replace(tmp, HEARTBEAT)
 
 
 class Heart:
@@ -90,7 +97,7 @@ class Heart:
         main = threading.main_thread()
         while not self.stop and main.is_alive():
             if time.time() - _progress[0] < PROGRESS_WINDOW_S:
-                HEARTBEAT.write_text('%d %s %s\n' % (now_ms(), os.getpid(), 'driver'))
+                _write_beat('driver')
             time.sleep(20)
 
 
