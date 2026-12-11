@@ -1,0 +1,5 @@
+CA refinement   : PREVIEW pass over every 3th of 120 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : frame 2 demoted to member 1: witness pairs misregistered by 0.245 photosite after residual compensation
+pixel shift     : frame 2 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.01, -0.85) field 0.00 w 0.99, m3 (+0.83, -0.46) field 0.00 w 0.99, m4 (+0.74, +0.77) field 0.00 w 0.99; green variance 0.569 of a sample (1.14 x an assembled plane), red 0.867, blue 0.867; 0.0000 % of sites clipped
+CA refinement   : measured red t (-0.090, +0.078) px, scale +371.6 ppm (175 of 195 tiles, rms 0.657 px)
+wall 5.9 s exit 0

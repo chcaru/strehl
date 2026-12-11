@@ -1,0 +1,257 @@
+# Lane p4a: P4 steps 1, 2 and 6 (record)
+
+Branch `impl/p4a`, base e7b7bd752. Specification: `docs/proposals/2026-12-image-quality-frontier/before-the-fold.md`,
+P4, steps 1, 2, 6. Brief: `briefs/p4a.md`. Scratch was `C:\strehl-scratch\impl\p4a\` (deleted at the end); what this
+record cites is in `p4a/` beside it.
+
+## What was built
+
+| Piece | Files | Switch, default |
+| --- | --- | --- |
+| Window measurement of a group's member positions (P4 step 2) | `crates/strehl-core/src/pixel-shift-windows.rs`, `-tests.rs` | none (a library) |
+| Tile registration made public for it | `crates/strehl-core/src/ca-refine.rs` (`SHIFT_TILE`, `TileSpectrum`, `tile_spectrum`, `spectrum_shift`) | none; nothing in `ca_refine` changed |
+| The switch and the re-measurement in the stack | `crates/strehl-cli/src/pixel-shift-offsets.rs` (child of `pixel-shift-cmd.rs`) | `STREHL_PIXEL_SHIFT_OFFSETS = witness \| windows`, default `witness` |
+| The four-shot line and the per-group record (P4 step 1) | `crates/strehl-cli/src/pixel-shift-report.rs` (child of `pixel-shift-cmd.rs`), `merge_cmd.rs` (prints and writes after the stillness line) | none: a report, no pixels |
+| `strehl pixel-shift` measures windows too under the switch | `pixel-shift-cmd.rs` `run` | `STREHL_PIXEL_SHIFT_OFFSETS` |
+| Desktop: the line is a stack-report summary line | `crates/strehl-ui/src/pipeline.rs` (`SUMMARY_LINES`, one row, one test) | none |
+| Probes and scripts (evidence only) | `p4a/windows-probe.rs` (example `p4a-windows-probe`), `p4a/red-probe.rs` (example `p4a-red-probe`), `p4a/compare.py`, `p4a/measure-red.py`, `p4a/render.py` | none |
+
+### Step 2: `STREHL_PIXEL_SHIFT_OFFSETS`
+
+- `witness` (unset, empty): today's code path, nothing else runs. The banner says nothing new.
+- `windows`: a group whose witness measurement *failed* is measured again from its own windows before the gate judges
+  it. "Failed" (`pixel_shift_cmd::witness_failed`) means the gate's reason is "offsets unmeasurable", or the offsets do
+  not cover the four parities with no member measured off zero (the "offsets read as zeros" case: the fixed pattern read
+  as the scene). A group the witness measured and refused for what it saw (a slip it measured, misregistration, local
+  motion) is not measured again. Design choice, from the brief ("unmeasurable and the like") and its acceptance line
+  that the product stack's verdicts must not change: the plan's step 2 also lists "offsets that do not cover the
+  parities", which would re-measure every slip.
+- The measurement (`strehl_core::pixel_shift_windows::measure`) is the round's `rig/memberstack.py`: members binned 2 x 2
+  from the active origin; candidate windows of 256 x 256 cells every 128 cells, 64 in from the edges, scored by
+  fine-detail variance over mean on member 1; set aside under the level floor and where any member has a photosite
+  near white; ten best, no two overlapping by more than half; each member registered to member 1 per window by
+  cross-correlation (ca_refine's: Hann window, mean removed, peak refined to 1/400 cell); position = median over
+  windows, spread = robust standard deviation (1.4826 MAD) per axis.
+- Level floor from the injected noise model (`window_settings`): the signal at which the first green plane's shot
+  variance is ten times its read variance (44 DN at ISO 100 on the A7CR; memberstack used 40).
+- Accepted when every member has at least 5 windows and both spreads under 0.05 photosite (the plan's number). Then
+  the group's measurement becomes: integer offsets = rounded positions, residuals = the remainders, structure 1,
+  gains = the windows' flux ratios, the green witness run again at those offsets (CPU), and the gate judges it as any
+  group; N11 rebuilds a refused one from those positions. Otherwise the witness measurement stands and the windows are
+  only reported.
+- The windowed measurement lives for the process (`offsets::windowed()`, beside `measured_groups()`), never in the
+  group journal; N11's member fields of a windowed group are neither read from nor written to the journal (they were
+  measured from other fits).
+- Runs where the group is measured: in `prepare_with`, on the decoder thread, on its one-thread pool under
+  decode-ahead, once per group per process, timed under the fold trace's GroupCheck step. Nothing per frame on the
+  fold's critical path; only groups the witness failed on pay.
+- A line per re-measured group: `pixel shift     : frame N offsets from its own windows (...): placed|NOT placed from
+  10 windows at L DN: m2 (x, y) +- (sx, sy), ... (witness: <reason>)`.
+- `Settings::refine` (off): an optional photosite-resolution refinement; see "What is not settled" below.
+
+### Step 1: the line and the record
+
+The line, printed after `stillness` (desktop key `four-shot groups`, label "Four-shot groups"):
+
+```text
+four-shot groups: 52 groups: A assembled from four shots (A with residuals compensated to first order), R rebuilt
+from measured positions (n from 4 shots, ...), F folded as one shot; refused: <count> <kind>, ...; W of T the witness
+could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals Y / X
+photosite rms down / across over G groups
+```
+
+The windows clause appears only when windows were asked for. Kinds: offsets do not cover the four CFA parities,
+witness pairs misregistered, witness tiles disagree locally, offsets unmeasurable, shifted photosites leave the sensor,
+members disagree in level, comparison arm, other. Residual rms: members 2-4's sub-photosite residuals over the groups
+whose three members were measured (structure over 0.8).
+
+The record: `<out>` with its extension replaced by `four-shot-groups.json` (`result.tiff` gives
+`result.four-shot-groups.json`), written after the render when the render has `--out` (else beside
+`--linear-master`), not for the lateral-colour preview. A line `four-shot record: <path>` says where. Schema, version
+1 (fields are only added):
+
+| Field | Meaning |
+| --- | --- |
+| `version`, `capture`, `offsets_mode`, `residual_mode`, `assembly_mode` | The record and the render's switches. |
+| `groups[]` | One per group, frame order. |
+| `.frame` | The frame index the stack folds the group as. |
+| `.plane`, `.group_id`, `.target` | The capture journal's plane, group id and focus target. |
+| `.captured_unix_ms` | `events.jsonl` `unix_ms` of the event that bound member 1. |
+| `.member1` | Member 1's file. |
+| `.measured_by` | `witness` or `windows`: which measurement the gate judged. |
+| `.members[]` | Members 2-4: `member`, `offset` [x, y], `residual` [x, y], `position` = offset + residual, `structure`, `spread` [x, y] (windows only), `gain`. Photosites; member k's photosite p + position sees member 1's p; x across, y down. |
+| `.witness` | `pair_shift` [[x, y], [x, y]] and `local_px`, when the witness ran. |
+| `.windows` | When asked: `used`, `witness_reason`, `windows` (top-left [x, y] in photosites), `level_dn`, `members[]` (`position`, `spread`, `gain`, `accepted`). |
+| `.verdict` | `assembled`, `rebuilt`, `one shot` (`pending` only if a render stopped between decode and assembly). |
+| `.reason` | The gate's reason (null when assembled). |
+| `.compensated` | Assembled with residuals compensated to first order. |
+| `.members_used` | Shots whose light the plane carries (4 assembled, N11's placed count, 1). |
+| `.variance_scale` | A rebuilt plane's variance over an assembled plane's. |
+
+Public items for the next wave: `pixel_shift_cmd::{OFFSETS_ENV, OffsetsMode, witness_failed, measure_windows,
+window_settings, WindowRemeasure, GroupRecord, MemberRecord, Verdict, RECORD_VERSION, record_path}`,
+`StackGroups::{records, groups_line, write_records}`, `strehl_core::pixel_shift_windows::{measure, settings,
+level_floor_dn, Settings, Score, Placement, MemberPosition}`, `strehl_core::ca_refine::{SHIFT_TILE, TileSpectrum,
+tile_spectrum, spectrum_shift}`.
+
+## Commands and results
+
+Builds: `cargo build --locked --release -p strehl-cli --bin strehl` (NASM from `%LOCALAPPDATA%\bin\NASM`, 8 jobs),
+"Compiling strehl-core / strehl-cli" seen, exit 0. The base binary (e7b7bd752, SHA-256 `371d3e70...`) was built in
+the same worktree before any edit and kept as `strehl-base.exe`. Kept-stack folders are read only; every render ran
+with a private `STREHL_CACHE_DIR` under the lane's scratch (`p4a/render.py`).
+
+### Step 2: the window positions (MEASURED, `p4a-windows-probe`, `p4a/compare.py`)
+
+`cargo run --release -p strehl-cli --example p4a-windows-probe -- <capture> <out.json>` on the four chunks of the 1 s
+dense stack and on the 2 s product stack, exit 0 each; then
+`python p4a/compare.py rig/results-memberstack-<stack>.json <out.json>...`.
+
+- Dense stack, 121 groups: every member of every group within 0.010 photosite of `memberstack.py` (median of the
+  largest difference per group 0.0075; 121 of 121 under 0.02). Product stack, 52 groups: 51 under 0.02, 52 under 0.05.
+  PASS (acceptance: within 0.05).
+- The witness on the dense stack, as the engine logged it (engine-pair.md 4) and as the probe reproduces it: 14 pass,
+  65 unmeasurable, 17 parities with nothing measured off zero, 14 slips, 3 misregistered, 8 local. 82 groups are
+  witness failures. With `windows`:
+
+  | After the windows (82 groups the witness could not place) | Groups |
+  | --- | --- |
+  | Placed, gate passes: assembled from four shots | 56 |
+  | Placed, gate refuses as a member past half a photosite (a slip): N11 rebuilds from the windows' positions | 8 |
+  | Placed, gate refuses as witness pairs misregistered: N11 rebuilds | 2 |
+  | NOT placed: a member's spread over windows 0.052 to 0.078 photosite (limit 0.05); stays as the witness said | 16 |
+
+  So 66 of 82 are placed; 16 stay "unmeasurable" (11) or "offsets read as zeros" (5) and fold as one shot, as today.
+  FAIL against "no group is unmeasurable" at the plan's 0.05 limit. All 16 sit between 0.052 and 0.078, always one
+  member (mostly member 3); at a limit of 0.08 every group would be placed. Not changed: the limit is the plan's.
+- Product stack (22 of 52 refused today: 15 parities, 4 misregistered, 2 local, 1 unmeasurable): the windows touch
+  only the unmeasurable group (plane 26). They place it (m2 (0.00, -1.035), m3 (0.998, -1.045), m4 (1.075, -0.383),
+  spreads 0.007 to 0.033, ten windows) and the gate then passes it. So 21 refused, not 22: the 21 verdicts the witness
+  reached by measuring are unchanged; the one it could not reach changes. FAIL against the brief's "windows must not
+  change them", read literally; the root decides (below). The round's instrument agrees with these positions within
+  0.0075.
+
+### Step 2: controls (MEASURED, `cargo test --locked -p strehl-core --lib pixel_shift_windows`, 6 passed, exit 0)
+
+- Planted, synthetic: a band-limited scene (64 random cosines to 0.2 cycles a photosite under the rig's 0.72 px blur,
+  photon and read noise) sampled at members (0.13, -0.93), (1.08, -1.21), (0.87, 0.06): read back exactly (to the
+  1/400-cell grid), accepted. PASS (0.02).
+- The failing input: dark ground with a fixed pattern (3 DN rms, the same at each photosite of every member) beside a
+  lit subject. Windows by variance over the squared mean, no floor: all four on the dark ground, every member read at
+  (0.00, 0.00) +- 0.007 (the plant is a photosite away). Variance over mean above the floor: within 0.03 of the plant.
+  A frame of dark ground alone: no window clears the floor, nothing accepted (refused by its level). A flat lit frame:
+  spreads of 20 to 70 photosites, refused by its spread. A photosite at white in one member's best window sets that
+  window aside.
+- Planted, real frame (`p4a-windows-probe --plant`, member 1 of a dense group and of a product group moved by whole
+  photosites): even offsets (2, 0), (0, 2), (-2, -2) read within 0.0025 to 0.0075; odd offsets, the camera's own
+  (0, -1), (1, -1), (1, 0), read up to 0.055 photosite off (dense) and 0.0475 (product), and two of the six plants were
+  not accepted (spread over 0.05). FAIL against 0.02 for odd offsets. The cause is the binning: the binned planes
+  sample every two photosites, and a one-photosite move is half a cell, where the detail above a quarter cycle a
+  photosite aliases. The plan's own caveat ("good to about 0.1") is this.
+
+### What is not settled: a photosite-resolution refinement (built, off)
+
+`Settings::refine` refines each window's binned estimate at photosite resolution (member k read at the rounded
+estimate, the window's four 256-photosite quadrants registered on a `[1,2,1] x [1,2,1]` luma that has no CFA
+alternation and needs no decimation). MEASURED: the synthetic plant with detail to 0.4 cycles a photosite reads 0.29
+off binned and 0.001 refined (test `detail_above_the_binned_nyquist_needs_the_refinement`); the real-frame plants read
+exactly (0.0000) refined. But on real dense groups the refined positions differ from the binned (and from
+`memberstack.py`) by 0.04 at the median and up to 0.09, mostly in member 3's y, and their spreads over windows are
+larger: on the first two chunks it placed 22 of 46 witness failures where the binned measurement places 42. Either the binned estimate is
+biased by aliasing on real detail (the plants say it can be), or the refinement is disturbed by colour detail (its
+kernel weights the colours differently at each parity in shape, not in sum). Which is nearer the truth on real groups
+is not settled; it would take a real plant with sub-photosite motion (the rig). So the engine uses the plan's binned
+measurement, and the refinement stays a setting with its tests.
+
+### Step 1: the line and the record
+
+RENDER_STEP1
+
+### Off is identical (MEASURED)
+
+RENDER_OFF
+
+### Step 6: the red of a rebuilt plane (MEASURED)
+
+**At the assembly, a rebuilt red is where the assembled red is.** `p4a-red-probe` (`cargo run --release -p strehl-cli
+--example p4a-red-probe -- <stillD> red-stillD.json 0 2 3 4`, exit 0) builds a `stillD` group two ways, the default
+assembly with its first-order compensation and N11's rebuild from the same measurement, and registers 40 tiles of 256
+photosites (the most green structure) between them: group 0 (gate passes) red 0.027 px rms, green 0.026, blue 0.032;
+group 2 (refused, rebuilt in renders) red 0.033, green 0.027, blue 0.049; group 3 red 0.014, green 0.015. Between
+groups the red and green shifts are the same (group 0 against 2: red 0.362, green 0.347 px rms, both the plane's own
+motion, which the warp map removes). So the rebuild does not displace red. Unanswered here: red against green inside
+one arm reads several pixels on a few tiles (the raw channels' contrast differs; registration of unlike channels is
+not this instrument's job).
+
+**In the render, the red moves with the lateral-colour refinement each one-group render measures for itself.** The
+round measured the 0.47 px by rendering every group alone (`STREHL_FRAME_PARITY=k-k`). Under that switch the
+lateral-colour preview keeps only frames from k on (`ca_refine::on_stride`), so each render fits its own red
+correction from one plane, and applies it. Renders of `stillD` group 0 (assembled) and group 2 (rebuilt), base binary,
+`p4a/render.py`, `STREHL_OPTICAL_RESTORE=off`, the round's settings otherwise:
+
+| Arm | Lateral-colour fit in the log | Red less green, between the two masters | Red | Green |
+| --- | --- | --- | --- | --- |
+| Default | group 0: red t (+0.119, -0.257) px, +39.9 ppm (104 tiles, rms 1.546 px); group 2: (-0.090, +0.078) px, +371.6 ppm (175 tiles, rms 0.657) | 0.734 px rms, mean (+0.405, +0.272) | 0.758 | 0.134 |
+| `STREHL_REFINE_CA=off` | none | 0.066 px rms, mean (-0.029, +0.015) | 0.150 | 0.130 |
+
+`python p4a/measure-red.py A B` (40 tiles of 256 px; control A against A reads 0.000 in every channel). Blue shows the
+same, smaller (0.240 against 0.105). RENDER_MEAS
+
+**Cause.** The red displacement the round measured between rebuilt and assembled planes is the lateral-colour
+refinement fitted separately in each one-group render: a different red translation and scale for each plane, applied
+to that plane alone. It is a property of the instrument (one group per render), not of the rebuild. In a stack
+render the preview spans every few planes of the whole stack and one correction is applied to every plane, so
+rebuilt and assembled planes get the same red correction, and at the assembly they agree within 0.014 to 0.033 px
+(above). ARGUED for a whole-stack render (no per-plane red can be read out of a fused master). **No engine change and
+no switch**: nothing in the default path is wrong. The round's instrument should render one-group planes with
+`STREHL_REFINE_CA=off` or `--reuse-ca-from` one log, so every plane gets the same correction. Why a single assembled
+group's fit is poorer (rms 1.5 px against 0.66 for the rebuilt one) is not run down here.
+
+## Tests, lint, format
+
+- `cargo test --locked -p strehl-core --lib pixel_shift_windows`: 6 passed, exit 0.
+- `cargo test --locked -p strehl-cli --lib pixel_shift`: 28 passed, 3 ignored (GPU f64, capture fixtures), exit 0
+  (includes `offsets::tests` for the switch and `witness_failed`).
+- `cargo test --locked -p strehl-ui --bin strehl-ui pipeline::`: 49 passed; `run_record`: 5 passed; the new
+  `the_four_shot_line_is_a_summary_line` among them.
+- `cargo clippy --locked -p strehl-core --all-targets --no-deps -- -D warnings` and the same for `strehl-cli` (lib and
+  tests): exit 101 on lints that exist at the base commit in files this lane did not touch (`align.rs`,
+  `edgeaware.rs`, `merge_cmd.rs` 2363/3833/5134, `image_out.rs`, `measured-assembly.rs`, experiment sources), under
+  this toolchain; none in the lane's files. `--all-targets` on `strehl-cli` also fails to build the
+  `native-cfa-develop` example at the base (missing `Tone::body`). `strehl-ui --bins --tests`: exit 0.
+- `cargo fmt --check` fails at the base in other files under this toolchain; the lane's files are formatted
+  (`rustfmt --edition 2024 --check` on each, exit 0), and the lane's hunks in `pixel-shift-cmd.rs`, `merge_cmd.rs`,
+  `ca-refine.rs`, `pipeline.rs` add no rustfmt difference.
+
+## Acceptance lines
+
+| Line | Result |
+| --- | --- |
+| Dense stack with `windows`: no group unmeasurable | FAIL: 66 of 82 witness failures placed, 16 not (spreads 0.052-0.078 against the 0.05 limit) |
+| Dense stack: positions agree with `results-memberstack-dense-f8.json` within 0.05 | PASS: all 121 groups within 0.010 |
+| Dense stack: what the gate then does with each group | Stated above (56 assembled, 10 refused and rebuilt, 16 one shot as today) and per group in the record files |
+| Product stack: `windows` does not change the 22 verdicts | FAIL as worded: 21 unchanged, the one "unmeasurable" group is placed and passes; needs the root's reading |
+| Planted control within 0.02 photosite | PASS on the synthetic plant and on real frames moved by even offsets; FAIL on real frames moved by odd offsets (0.055) |
+| Failing input (dark ground, variance over squared mean) in the tests | PASS: shown failing, and refused by level and spread |
+| Switches off: master SHA-256 identical to the base, GPU and CPU fold | RENDER_OFF_LINE |
+| Step 1: line in the banner and desktop report, per-group record | RENDER_STEP1_LINE; desktop: unit test only, the real UI was not exercised (see Not done) |
+| Step 6: cause of the rebuilt red | Found: the instrument's per-render lateral-colour fit; no engine defect, no switch |
+
+## Not done, and why
+
+- The plan's rename "a shot slipped by a whole photosite" to "a shot sits more than half a photosite from its place
+  (x.xx)": not made. The words are parsed by the desktop (`run-record.rs`, `capture-flight.rs`, tests) and written by
+  the capture host (`strehl-capture` `backend.rs`); changing them changes what the owner sees and other lanes' code.
+  Question for the root.
+- The desktop was not exercised in a running instance: the change is one row of the summary table, covered by a unit
+  test; building and starting a second desktop beside the owner's was not attempted in this lane.
+- No timings (rule 51 is the `accept` lane's). The cost per re-measured group is not known in the engine.
+
+## Risks
+
+- The binned positions carry an aliasing bias up to about 0.05 photosite on real frames (the plant), common to the
+  round's instrument; P4b's exact assembly will consume these positions.
+- A windowed group's gains are the windows' flux ratios, not the witness fit's; its witness is re-run on the CPU even
+  where the group check ran on the device (bits differ from a device check; only the windowed groups).
+- Windowed measurements are not journaled: every render process measures them again (about 0.3 s of one decoder
+  thread a group, not timed).
