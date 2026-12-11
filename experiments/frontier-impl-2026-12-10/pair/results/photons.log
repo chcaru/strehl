@@ -1,0 +1,84 @@
+control (a) every second plane of B5 over all (0.50 +- 5 %): 0.500 [0.496, 0.504] 0.502 [0.497, 0.506] 0.499 [0.488, 0.508]
+control (b) odd planes of B5 over even (1.00 +- 3 %):      1.000 [0.984, 1.018] 0.994 [0.975, 1.012] 1.005 [0.969, 1.048]
+control (b) failing input: odd planes at a quarter of the light (expect about 0.25): 0.243 0.242 0.244
+B6 over B5: planes 32 / 32, seconds 230.6 / 230.2, tiles 14, level x0.997
+   summed S/N (model noise) B over A   B1 0.994 [0.982, 1.012]  B2 0.975 [0.952, 1.005]  B3 0.996 [0.953, 1.039]
+   per capture second                  B1 0.993 [0.981, 1.010]  B2 0.973 [0.951, 1.003]  B3 0.995 [0.951, 1.038]
+   noise per plane: model 1.006; measured on defocused planes 1.007 / 0.990 / 1.028
+B5 over B6: planes 32 / 32, seconds 230.2 / 230.6, tiles 14, level x1.003
+   summed S/N (model noise) B over A   B1 1.006 [0.988, 1.018]  B2 1.026 [0.995, 1.050]  B3 1.004 [0.962, 1.050]
+   per capture second                  B1 1.007 [0.990, 1.020]  B2 1.027 [0.997, 1.052]  B3 1.005 [0.964, 1.051]
+   noise per plane: model 0.994; measured on defocused planes 0.994 / 1.010 / 0.973
+B7 over B6: planes 15 / 32, seconds 239.1 / 230.6, tiles 7, level x3.166
+   summed S/N (model noise) B over A   B1 1.492 [1.468, 1.556]  B2 1.489 [1.458, 1.524]  B3 1.473 [1.389, 1.555]
+   per capture second                  B1 1.439 [1.416, 1.501]  B2 1.436 [1.406, 1.470]  B3 1.420 [1.339, 1.500]
+   noise per plane: model 0.313; measured on defocused planes 0.337 / 0.490 / 0.501
+B7 over B5: planes 15 / 32, seconds 239.1 / 230.2, tiles 7, level x3.148
+   summed S/N (model noise) B over A   B1 1.471 [1.434, 1.561]  B2 1.425 [1.396, 1.460]  B3 1.375 [1.295, 1.426]
+   per capture second                  B1 1.416 [1.380, 1.503]  B2 1.372 [1.344, 1.406]  B3 1.324 [1.247, 1.372]
+   noise per plane: model 0.315; measured on defocused planes 0.327 / 0.484 / 0.535
+B2 over B5: planes 15 / 32, seconds 239.3 / 230.2, tiles 7, level x3.348
+   summed S/N (model noise) B over A   B1 1.567 [1.422, 1.790]  B2 1.576 [1.404, 1.915]  B3 1.461 [1.296, 1.745]
+   per capture second                  B1 1.507 [1.368, 1.722]  B2 1.517 [1.351, 1.842]  B3 1.406 [1.247, 1.679]
+   noise per plane: model 0.296; measured on defocused planes 0.345 / 0.489 / 0.502
+B2 over B6: planes 15 / 32, seconds 239.3 / 230.6, tiles 7, level x3.367
+   summed S/N (model noise) B over A   B1 1.588 [1.417, 1.833]  B2 1.634 [1.429, 2.008]  B3 1.524 [1.351, 1.839]
+   per capture second                  B1 1.531 [1.365, 1.766]  B2 1.575 [1.377, 1.936]  B3 1.468 [1.302, 1.773]
+   noise per plane: model 0.295; measured on defocused planes 0.336 / 0.490 / 0.466
+B2 over B1: planes 15 / 32, seconds 239.3 / 328.6, tiles 7, level x3.133
+   summed S/N (model noise) B over A   B1 1.459 [1.418, 1.519]  B2 1.440 [1.391, 1.496]  B3 1.483 [1.374, 1.709]
+   per capture second                  B1 2.003 [1.947, 2.086]  B2 1.977 [1.911, 2.054]  B3 2.036 [1.887, 2.347]
+   noise per plane: model 0.316; measured on defocused planes 0.358 / 0.531 / 0.544
+B7 over B1: planes 15 / 32, seconds 239.1 / 328.6, tiles 7, level x2.946
+   summed S/N (model noise) B over A   B1 1.357 [1.165, 1.571]  B2 1.234 [1.004, 1.461]  B3 1.260 [1.045, 1.659]
+   per capture second                  B1 1.864 [1.601, 2.158]  B2 1.695 [1.380, 2.008]  B3 1.731 [1.436, 2.280]
+   noise per plane: model 0.330; measured on defocused planes 0.292 / 0.570 / 0.561
+B3 over B5: planes 21 / 32, seconds 334.3 / 230.2, tiles 6, level x3.374
+   summed S/N (model noise) B over A   B1 2.244 [2.094, 2.379]  B2 2.258 [2.128, 2.449]  B3 2.103 [1.961, 2.274]
+   per capture second                  B1 1.545 [1.442, 1.639]  B2 1.555 [1.466, 1.687]  B3 1.448 [1.351, 1.566]
+   noise per plane: model 0.293; measured on defocused planes 0.373 / 0.495 / 0.441
+B4 over B5: planes 21 / 32, seconds 334.1 / 230.2, tiles 6, level x3.221
+   summed S/N (model noise) B over A   B1 2.142 [2.085, 2.223]  B2 2.162 [2.118, 2.287]  B3 2.153 [1.959, 2.205]
+   per capture second                  B1 1.477 [1.437, 1.532]  B2 1.490 [1.459, 1.576]  B3 1.484 [1.350, 1.520]
+   noise per plane: model 0.307; measured on defocused planes 0.377 / 0.528 / 0.653
+B4 over B6: planes 21 / 32, seconds 334.1 / 230.6, tiles 6, level x3.256
+   summed S/N (model noise) B over A   B1 2.182 [2.075, 2.294]  B2 2.264 [2.199, 2.422]  B3 2.276 [2.178, 2.324]
+   per capture second                  B1 1.507 [1.432, 1.584]  B2 1.563 [1.518, 1.672]  B3 1.571 [1.504, 1.605]
+   noise per plane: model 0.304; measured on defocused planes 0.381 / 0.535 / 0.607
+B2 over B7: planes 15 / 15, seconds 239.3 / 239.1, tiles 6, level x1.125
+   summed S/N (model noise) B over A   B1 1.094 [0.891, 1.334]  B2 1.144 [0.973, 1.568]  B3 1.103 [0.911, 1.757]
+   per capture second                  B1 1.094 [0.890, 1.333]  B2 1.143 [0.972, 1.567]  B3 1.103 [0.910, 1.757]
+   noise per plane: model 0.959; measured on defocused planes 0.948 / 0.976 / 0.980
+B4 over B3: planes 21 / 21, seconds 334.1 / 334.3, tiles 6, level x0.954
+   summed S/N (model noise) B over A   B1 0.955 [0.924, 1.002]  B2 0.958 [0.928, 0.995]  B3 1.024 [0.937, 1.101]
+   per capture second                  B1 0.955 [0.925, 1.003]  B2 0.958 [0.929, 0.996]  B3 1.025 [0.938, 1.101]
+   noise per plane: model 1.034; measured on defocused planes 1.029 / 1.045 / 1.202
+B1 over B5: planes 32 / 32, seconds 328.6 / 230.2, tiles 14, level x1.028
+   summed S/N (model noise) B over A   B1 0.982 [0.887, 1.053]  B2 0.993 [0.870, 1.103]  B3 0.927 [0.764, 1.075]
+   per capture second                  B1 0.688 [0.621, 0.737]  B2 0.695 [0.609, 0.773]  B3 0.650 [0.535, 0.753]
+   noise per plane: model 0.945; measured on defocused planes 0.920 / 0.918 / 0.961
+depth: B7+B2 (3.2 s, step 20) over B5+B6 (1 s, step 9)
+  B1: tiles 5, through-focus sigma (power) median 40.4 units; peak height ratio median 1.024
+     d to nearest coarse plane  0.0- 2.5: n   1  best-plane ratio median 1.032  predicted 1.000
+     d to nearest coarse plane  2.5- 5.0: n   2  best-plane ratio median 1.105  predicted 0.995
+     d to nearest coarse plane  5.0- 7.5: n   1  best-plane ratio median 1.002  predicted 0.993
+     d to nearest coarse plane  7.5-10.0: n   1  best-plane ratio median 0.691  predicted 0.939
+  B2: tiles 4, through-focus sigma (power) median 28.9 units; peak height ratio median 0.988
+     d to nearest coarse plane  0.0- 2.5: n   1  best-plane ratio median 1.009  predicted 1.000
+     d to nearest coarse plane  2.5- 5.0: n   1  best-plane ratio median 1.204  predicted 0.991
+     d to nearest coarse plane  7.5-10.0: n   2  best-plane ratio median 0.814  predicted 0.954
+  B3: tiles 4, through-focus sigma (power) median 11.9 units; peak height ratio median 0.887
+     d to nearest coarse plane  0.0- 2.5: n   1  best-plane ratio median 0.915  predicted 0.993
+     d to nearest coarse plane  2.5- 5.0: n   1  best-plane ratio median 0.830  predicted 0.971
+     d to nearest coarse plane  5.0- 7.5: n   1  best-plane ratio median 0.437  predicted 0.408
+     d to nearest coarse plane  7.5-10.0: n   1  best-plane ratio median 1.241  predicted 0.606
+depth: null: B6 over B5
+  B1: tiles 6, through-focus sigma (power) median 49.5 units; peak height ratio median 1.002
+     d to nearest coarse plane  0.0- 2.5: n   4  best-plane ratio median 0.990  predicted 0.999
+     d to nearest coarse plane  2.5- 5.0: n   2  best-plane ratio median 1.107  predicted 0.989
+  B2: tiles 5, through-focus sigma (power) median 35.5 units; peak height ratio median 0.976
+     d to nearest coarse plane  0.0- 2.5: n   3  best-plane ratio median 0.974  predicted 1.000
+     d to nearest coarse plane  2.5- 5.0: n   2  best-plane ratio median 0.961  predicted 0.994
+  B3: tiles 5, through-focus sigma (power) median 16.2 units; peak height ratio median 0.959
+     d to nearest coarse plane  0.0- 2.5: n   4  best-plane ratio median 0.940  predicted 0.996
+     d to nearest coarse plane  2.5- 5.0: n   1  best-plane ratio median 1.074  predicted 0.988

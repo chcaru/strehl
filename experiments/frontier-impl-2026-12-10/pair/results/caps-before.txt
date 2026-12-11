@@ -1,0 +1,9 @@
+/c/strehl-scratch/impl/rig/caps/stack-1796946742382-8919 132 5736364622
+/c/strehl-scratch/impl/rig/caps/stack-1796947486220-8919 64 3045008906
+/c/strehl-scratch/impl/rig/caps/stack-1796950545381-8919 88 4267470338
+/c/strehl-scratch/impl/rig/caps/stack-1796951535639-8919 88 4259143840
+/c/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 132 5720699743
+/c/strehl-scratch/impl/rig/caps/stack-1796952647213-8919 132 5720912742
+/c/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 64 3041357485
+/c/strehl-scratch/frontier/caps/stack-1796900324430-8919 128 5589503178
+/c/strehl-scratch/frontier/caps/stack-1796902703764-8919 0 
