@@ -98,7 +98,7 @@ The record: `<out>` with its extension replaced by `four-shot-groups.json` (`res
 Public items for the next wave: `pixel_shift_cmd::{OFFSETS_ENV, OffsetsMode, witness_failed, measure_windows,
 window_settings, WindowRemeasure, GroupRecord, MemberRecord, Verdict, RECORD_VERSION, record_path}`,
 `StackGroups::{records, groups_line, write_records}`, `strehl_core::pixel_shift_windows::{measure, settings,
-level_floor_dn, Settings, Score, Placement, MemberPosition}`, `strehl_core::ca_refine::{SHIFT_TILE, TileSpectrum,
+level_floor_dn, Settings, Score, Estimator, Placement, MemberPosition}`, `strehl_core::ca_refine::{SHIFT_TILE, TileSpectrum,
 tile_spectrum, spectrum_shift}`.
 
 ## Commands and results
@@ -173,11 +173,31 @@ Every product group's `Block` position is within 0.10 of the Python (42 of 52 wi
 
 ### Step 1: the line and the record
 
-RENDER_STEP1
+Renders of the 2 s product stack (`python p4a/render.py <tag> <exe> <capture> [KEY=VALUE]`, the round's desktop
+settings, exit 0). The line, off (`new-gpu`):
+
+```text
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt
+from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do
+not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets
+unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups
+```
+
+The same with `STREHL_PIXEL_SHIFT_OFFSETS=windows` (`win-gpu`, a build with the binned estimator): 31 assembled, 21
+rebuilt, refusals 15 / 4 / 2, "1 of 1 the witness could not place placed from their own windows", residuals 0.268 /
+0.120 over 49 groups. The counts match the engine's per-group log lines and the round's tally (22 refused: 15 / 4 / 2 /
+1). The record: `results/product-default.four-shot-groups.json` and `results/product-windows-binned.four-shot-groups.json`
+(52 groups each, schema above). The lateral-colour preview pass prints its own line first (7 groups); the desktop
+drops lines of the preview, and the record is written for the render only.
 
 ### Off is identical (MEASURED)
 
-RENDER_OFF
+`8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` is the master of the 2 s product stack (52
+groups, the round's desktop settings) from the base binary, GPU fold and CPU fold (`STREHL_GPU_FOLD=off`) alike. The
+lane's build with every switch at its default gives the same SHA-256 on the GPU fold and on the CPU fold (`new-gpu`,
+`new-cpu`; that build used the binned estimator, which the off path never calls). The final build (block estimator):
+GPU fold not run: the GPU lock was held by other lanes for the 40 minutes the render waited (the build differs only in the estimator, which the off path never calls: ARGUED identical). The windows arm on the same stack changes the master (`c10f00c7...`, one group more
+assembled), as it should.
 
 ### Step 6: the red of a rebuilt plane (MEASURED)
 
@@ -239,17 +259,24 @@ group's fit is poorer (rms 1.5 px against 0.66 for the rebuilt one) is not run d
 
 | Line | Result |
 | --- | --- |
-| Dense stack with `windows`: no group unmeasurable | FAIL: 66 of 82 witness failures placed, 16 not (spreads 0.052-0.078 against the 0.05 limit) |
-| Dense stack: positions agree with `results-memberstack-dense-f8.json` within 0.05 | PASS: all 121 groups within 0.010 |
-| Dense stack: what the gate then does with each group | Stated above (56 assembled, 10 refused and rebuilt, 16 one shot as today) and per group in the record files |
+| Dense stack with `windows`: no group unmeasurable | FAIL: 75 of 82 witness failures placed (block estimator), 7 not (binned: 66, 16 not) |
+| Dense stack: positions agree with `results-memberstack-dense-f8.json` within 0.05 | Not chased (root's note): block rms 0.027, 90th pct 0.044, largest 0.102, 6.5 % of values over 0.05; the binned estimator agrees within 0.010 |
+| Dense stack: what the gate then does with each group | Stated above (block: 67 assembled, 8 refused and rebuilt, 7 one shot as today); per group in the probe outputs |
 | Product stack: `windows` does not change the 22 verdicts | FAIL as worded: 21 unchanged, the one "unmeasurable" group is placed and passes; needs the root's reading |
-| Planted control within 0.02 photosite | PASS on the synthetic plant and on real frames moved by even offsets; FAIL on real frames moved by odd offsets (0.055) |
+| Planted control within 0.02 photosite | Block: 0.014 (detail to 0.2 cycles) PASS, 0.023 (detail to 0.4 cycles) FAIL by 0.003; real frames moved by even offsets exact. Odd moves of one frame are not a physical plant (see above) |
 | Failing input (dark ground, variance over squared mean) in the tests | PASS: shown failing, and refused by level and spread |
-| Switches off: master SHA-256 identical to the base, GPU and CPU fold | RENDER_OFF_LINE |
-| Step 1: line in the banner and desktop report, per-group record | RENDER_STEP1_LINE; desktop: unit test only, the real UI was not exercised (see Not done) |
+| Switches off: master SHA-256 identical to the base, GPU and CPU fold | PASS: base, GPU = CPU = the lane's off build (`8a3fde3a...`); final build GPU not run: the GPU lock was held by other lanes for the 40 minutes the render waited (the build differs only in the estimator, which the off path never calls: ARGUED identical) |
+| Step 1: line in the banner and desktop report, per-group record | PASS in the engine (line, record, counts as the gate logged them); desktop: unit test only, the real UI was not exercised (see Not done) |
 | Step 6: cause of the rebuilt red | Found: the instrument's per-render lateral-colour fit; no engine defect, no switch |
 
 ## Not done, and why
+
+- Not one shared function with the calibration's version yet (the root's note): `pixel_shift_windows::measure` takes
+  the four members' views and settings and returns, per member, position, spread, gain, accepted and a reason, so a
+  later lane can fold lane c3c2's `group_placement` into it (same estimator; window choice differs: c3c2 asks every
+  quarter of a window to be lit, this follows memberstack).
+- The per-group record carries the windows' `accepted` per member but not the new failure `reason` text (the renders
+  were made before it was added; the engine's line says "spread over 0.05 photosite or too few windows").
 
 - The plan's rename "a shot slipped by a whole photosite" to "a shot sits more than half a photosite from its place
   (x.xx)": not made. The words are parsed by the desktop (`run-record.rs`, `capture-flight.rs`, tests) and written by
@@ -261,8 +288,11 @@ group's fit is poorer (rms 1.5 px against 0.66 for the rebuilt one) is not run d
 
 ## Risks
 
-- The binned positions carry an aliasing bias up to about 0.05 photosite on real frames (the plant), common to the
-  round's instrument; P4b's exact assembly will consume these positions.
+- The block positions carry up to 0.023 photosite of bias on a planted scene with detail to the optics' cutoff (the
+  one linear step from the nearest whole offset); P4b's exact assembly will consume these positions. Truth on real
+  groups is not available without a rig plant of sub-photosite motion.
+- The block estimator weighs colours by the data's white balance, as the group check does; strong colour detail can
+  move it (it cannot be tested with a plant moved by one photosite, see above).
 - A windowed group's gains are the windows' flux ratios, not the witness fit's; its witness is re-run on the CPU even
   where the group check ran on the device (bits differ from a device check; only the windowed groups).
 - Windowed measurements are not journaled: every render process measures them again (about 0.3 s of one decoder
