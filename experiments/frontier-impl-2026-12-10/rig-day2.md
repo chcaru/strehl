@@ -241,3 +241,18 @@ The chain first planned a 12 min wait after the pair's furnace run (stopped 12:4
 then still 2 to 3 % down, so series 2's "still" frames would not have been still. I stopped my chain at 12:44
 (only its wait was running) and started another: wait to 13:03, then 5 min of still frames, about 24 min after
 that stop, then release for 5 min, then 30 min after.
+
+The second chain stopped at once (12:44:34). Two threads of one process (the main thread's beat and the
+heartbeat thread) wrote the same temporary heartbeat file. Windows refused the second writer, the error ended
+the wait, and the chain's last step ran "down": lamp off, camera off through the host, managed power on. All read
+back off.
+
+Fixed: `nl._write_beat` now uses one temporary file per thread, retries a refused write and never raises. Four
+threads beating 200 times each left no error and no stray file. Restarted at 12:45: camera on 12:44:59, lamp
+12:45:09, heater still held (since 12:43:46).
+
+Series 2 starts at about 13:03. Its "still" frames come 19 to 24 min after the pair's furnace stop, with the lamp
+on 18 min. The lamp and camera were cycled at 12:44, so they are not on the same footing as series 1.
+
+The pair's product stacks left the host's marks at 59624 / 60004, and the subject outline read null afterwards.
+The chain puts the owner's settings back (`day2.py settings`) before it powers down.

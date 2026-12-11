@@ -77,10 +77,17 @@ def beat(note=''):
 
 
 def _write_beat(note):
-    # atomic: a reader never sees an empty or half-written file (2026-12-11 11:26: a dead-man read one and fired)
-    tmp = HEARTBEAT.with_name('heartbeat.%d.tmp' % os.getpid())
-    tmp.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
-    os.replace(tmp, HEARTBEAT)
+    # atomic: a reader never sees an empty or half-written file (2026-12-11 11:26: a dead-man read one and fired).
+    # One temporary file per thread (12:44: two threads of one process collided on one name), and a failed write
+    # (the reader holding the file for a moment) is tried again and never ends the caller.
+    tmp = HEARTBEAT.with_name('heartbeat.%d.%d.tmp' % (os.getpid(), threading.get_ident()))
+    for _ in range(5):
+        try:
+            tmp.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
+            os.replace(tmp, HEARTBEAT)
+            return
+        except OSError:
+            time.sleep(0.2)
 
 
 class Heart:
