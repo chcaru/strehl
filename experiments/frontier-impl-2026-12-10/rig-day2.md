@@ -372,3 +372,47 @@ checker kept up and error correction stayed on.
 | 2 | stop 15:10:3x, start 15:10:39 | **pass**. Clean stop with the camera off. Plug switched on at the plug (15:10:38). Host started: no cut in 30 s, line "The camera's plug is on and was not switched on by Strehl: it is left on." Plug switched off at the plug (15:11:13): **the line cleared at the next read** ("Connect the camera by USB in Remote Shoot mode."). |
 | 3a | stood 15:23:19, desktop killed 15:23:36 | **pass**. Heater restored by the desktop's watchdog at 15:23:47 (11 s), the host read "unknown". Relaunched desktop: "Heating: its desktop was lost, state unknown". **Release now** (`hold release-lost`, 15:24:28): the desktop ran its release (no token), heater Heat 21 C (read back 15:24:50), the hold reads **"released", ended by hand**, desktop "Heating released", no alert. |
 | 3b | stood 15:25:1x, desktop killed 15:25:20 | **pass**. Heater restored by the watchdog at 15:25:32 (12 s), the host read "unknown". Relaunched desktop: **Dismiss** (15:26:20) ran nothing; the hold reads **"dismissed"**, desktop "Heating: state unknown, dismissed", no alert, heater Heat 21 C (15:26:37). The phone page reads the same host state. |
+| 4 | Start 15:26:59, holds 15:40:31, settled 15:42:45, end 15:43:58 | **pass**. A 5-plane stack from the desktop with both holds; it waited out the camera's warm-up first. Test line and Heating applied, settled 134 s, released at the end; heater Heat 21 C (read 15:44:04). No `error_correction_off`. Camera off after. The dismissed record of 3b did not stop the hold being applied again. Stack `caps\day2\stack-1797031619511-5298`. |
+
+## The owner's standing heating hold (from 15:44)
+
+**What was set up** (the owner's real settings this time):
+
+- **Desktop program**: `%LOCALAPPDATA%\Strehl\hold-programs\heating-hold.py`, a copy of
+  [rig-night/owner-heating-hold.py](rig-night/owner-heating-hold.py). `hold` prints the mode found, then sets
+  Off. `release` always sets **Heat** (the thermostat keeps its own 21 C; the script has no target command).
+  `check` returns 0 for Off (held), 1 for Heat (released), 2 otherwise. One log line per call goes to
+  `heating-hold.log` beside it.
+- **Desktop holds file**: `%LOCALAPPDATA%\Strehl\holds.json`, new. There was none before, so there was nothing to
+  back up. It holds `Heating`: the python exe, the program, its hold, release and check, `timeout_s` 60. Only paths:
+  no key, address or pairing data. The thermostat script reads its own protected pairing as before.
+- **Host holds file**: `/etc/strehl-capture/holds.json` (root 0644) holds only `Heating`: route `command`, on the
+  desktop, **settle 120 s**, **cap 90 min**, when always, **if it fails: do not start**. My test file is kept in
+  `/root/holds.json.rig-day2-test-1797032678`. The test program and its log are removed; the programs folder is
+  empty. The host loaded it with no error.
+- **Settle 120 s**: the 2 minutes tested. The two settle series give 2 to 5 min for 5 %. For 2 %, 20 to 30 min
+  would be needed (see part 3).
+
+**The reviewer's conditions, checked first:**
+
+1. **Release is safe when the hold was never applied or already released.** VERIFIED (code) and MEASURED:
+   `release` only sets Heat and reads it back. Run at 15:44:55 with the heater already on Heat: exit 0, read back
+   Heat 21 C.
+2. **A working check of the real state.** The format offers `check`, and the program reads the thermostat:
+   exit 0 Off (held), 1 Heat (released). MEASURED 15:44:56: exit 1 with the heater on Heat.
+3. **One desktop instance at the end.** My scratch desktops are closed. The owner's receiver (`Strehl.exe
+   --capture-receiver`) is the only Strehl process when I finish. The proof's headless desktop is closed after the
+   proof.
+4. **The timed backstop**, argued from the configuration and the code. It is real for every case except losing the
+   PC itself:
+   - Desktop dies, host alive: its detached watchdog releases on the owner process's death, 7 to 12 s
+     (MEASURED three times today).
+   - Host dies, desktop alive: the desktop's agent releases after 30 s without contact (`lost_after`; MEASURED 29 s
+     in d4).
+   - Desktop and host both gone: the desktop's detached watchdog still runs and releases in 7 to 12 s. Independently,
+     its record carries a deadline of the cap plus 4 min (`hold-desktop.rs`: 90 + 4 = 94 min). Every watchdog pass
+     and every start-up sweep releases a record past its deadline (`hold.rs` `sweep`, "deadline").
+   - **Not covered: the PC itself losing power or crashing, so that the watchdog dies too.** Then nothing
+     releases until a desktop starts again (its start-up sweep). The thermostat has no timed hold of its own, and
+     the owner's script cannot set one. So in that one case the heating stays Off until the PC is back and a desktop
+     opens. ARGUED.
