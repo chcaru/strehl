@@ -110,3 +110,41 @@ Neither has been run. By the root's rule (a capture could not complete, a frame 
 recover the camera) this calls for rolling back, but the cause is a camera wedged by a kill. The old host shares
 the same recovery path (the RAM check is older code), and a rollback cannot run until the camera is reset. That
 decision is the root's.
+
+## Rollback, as the root ordered (05:41 to 05:50)
+
+- **Host: not rolled back.** The host reads `fault`, connected True, "USB write failed: -7, 0 bytes"; nothing
+  is queued and no stack is armed. Both `deploy-pi.py 10.0.0.178 rollback --latest --dry-run` and the real
+  command exited 2 with `"refused": "the camera is connected: disconnect it first"`. I did not force it, and I
+  sent no plug, power, USB-reset or connect command after the root's message. The new host is still running:
+  MainPID 23356, binaries 3033698822f0 / cdafa90821cc, watchdog timer enabled with a fresh heartbeat. The
+  session's test program, `holds.json` and test log are removed. What remains of the deploy is the empty
+  `/usr/local/lib/strehl-capture/holds` (root, 0755), the two watchdog units, and the backup
+  `/root/strehl-before-deploy-1796992742`, which `rollback --latest` uses once the camera can be reset.
+- **Desktop: rolled back.** `desktop-rollback.ps1` ran. `desktop-package.json` reads
+  `desktop-83f6ca522ea01536` and `Strehl.exe` hashes to befbcf85…, the old package. The receiver archive tool
+  is back to the kept copy (8ebdc61a…). The receiver runs alone, pid 82996 (`--capture-receiver`), and
+  answers `ok`. No desktop window is open. All three backups are kept, mine included.
+- Thermostat read again: Heat, 21 C. Lamp off, 0.0 W. Camera on, 3.9 W, faulted. No process of mine is
+  running.
+
+**Not as found (the host settings, in memory only, lost with the restart).** As found: marks 55760 / 56780
+(set), step 8, settle 500 ms, approach 128, timeout 120 s, error correction on (max 2), managed power on,
+subject outline present (`reference_focus` 22642), ROI 0.8 x 0.8 at 0.1 / 0.1, highlight ladder every 2
+(1/20 s, 1/200 s, react on), sequence 151.
+
+Now: no marks, step 1, error correction off, managed power off, no subject. The sequence id counts from 0
+since the restart. That is harmless, because run folders are named by time.
+
+Once the camera connects, `found.json`'s values (kept in `results/s2/as-found.json`) can be put back as
+`night.restore` does, with the marks set by focusing on 55760 and 56780 and marking.
+
+**Line e and the test set-up.** The session's settings folder held copies of the owner's own `capture.json`
+and `capture-lens-memory.json`. The lens travel ends live on the Pi (`lens-travel.json`) and survived the
+deploy. Only `capture-plan.json`, `capture-lamp.json` and `holds.json` were the session's own, and none of
+them touches the sweep. The sweep's code (`capture-sweep.rs`) has no change since the installed build's
+source 3fa3a84c3: `git diff 3fa3a84c3 HEAD` is empty. The "still in focus at the sweep's end" failure,
+after one move of half the window, is the same code path there. The likely cause is the subject: the
+scarab's head and pronotum span more than 6700 focus units, deeper than the sweep reaches. The one
+"lens did not reach its position" came right after a lens move I commanded myself. That is ARGUED, not
+measured: the old build's calibration was not run on this subject tonight.
