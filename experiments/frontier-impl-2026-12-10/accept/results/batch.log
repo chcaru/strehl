@@ -1,0 +1,25 @@
+render prod-gpu-before exit 0
+render prod-gpu-after exit 0
+compare prod-gpu exit 0
+render prod-cpu-before exit 0
+render prod-cpu-after exit 0
+compare prod-cpu exit 0
+compare prod-before gpu-vs-cpu exit 0
+compare prod-after gpu-vs-cpu exit 0
+render bfly-gpu-before exit 0
+render bfly-gpu-after exit 0
+compare bfly-gpu exit 0
+render bfly-cpu-before exit 0
+render bfly-cpu-after exit 0
+compare bfly-cpu exit 0
+compare bfly-before gpu-vs-cpu exit 0
+compare bfly-after gpu-vs-cpu exit 0
+render scarab-gpu-before exit 0
+render scarab-gpu-after exit 0
+compare scarab-gpu exit 0
+render scarab-cpu-before exit 0
+render scarab-cpu-after exit 0
+compare scarab-cpu exit 0
+compare scarab-before gpu-vs-cpu exit 0
+compare scarab-after gpu-vs-cpu exit 0
+batch done 2026-12-11T02:57:25-08:00

@@ -1,0 +1,63 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.0033777415148917855,
+        0.012157218441209627
+      ],
+      "groups_used": [
+        6,
+        6
+      ],
+      "kept": [
+        1.0263941685572329,
+        1.0569687117664235
+      ],
+      "loss": -0.056968711766423485,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 0,
+      "shutter_s": 3.2,
+      "smallest": 0.08128314864884274,
+      "tiles": 35,
+      "two_sigma": 0.024314436882419254,
+      "verdict": "worse"
+    },
+    {
+      "alternated": false,
+      "err": [
+        0.004135759453183619,
+        0.013418740432684897
+      ],
+      "groups_used": [
+        6,
+        6
+      ],
+      "kept": [
+        1.007802705643869,
+        1.0421488540560202
+      ],
+      "loss": -0.0421488540560202,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 0,
+      "shutter_s": 0.4,
+      "smallest": 0.06898633492139,
+      "tiles": 17,
+      "two_sigma": 0.026837480865369794,
+      "verdict": "worse"
+    }
+  ],
+  "lines": [
+    "The stand was less still with the hold applied: at 3.2 s, 1.06 +- 0.01 of the held detail kept with it released. That can also mean it was still settling from before the hold, when a released phase came first: measure again with a longer settle.",
+    "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart."
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "worse"
+}

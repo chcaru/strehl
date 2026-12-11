@@ -1,0 +1,105 @@
+exit 0: long-00
+  long probe 00 phase 0 B2 0.9850 +- 0.0295 inconclusive
+exit 0: long-01
+  long probe 01 phase 0 B2 0.9923 +- 0.0281
+exit 0: long-02
+  long probe 02 phase 0 B2 0.9860 +- 0.0263
+exit 0: long-03
+  long probe 03 phase 0 B2 0.9823 +- 0.0246
+exit 0: long-04
+  long probe 04 phase 0 B2 0.9956 +- 0.0253
+exit 0: long-06
+  long probe 06 phase 1 B2 0.8116 +- 0.0598
+exit 0: long-07
+  long probe 07 phase 1 B2 0.9231 +- 0.0249
+exit 0: long-08
+  long probe 08 phase 1 B2 0.9154 +- 0.0275
+exit 0: long-09
+  long probe 09 phase 1 B2 0.8638 +- 0.0373
+exit 0: long-10
+  long probe 10 phase 1 B2 0.9145 +- 0.0256
+exit 0: long-11
+  long probe 11 phase 1 B2 0.8993 +- 0.0277
+exit 0: long-12
+  long probe 12 phase 2 B2 0.8935 +- 0.0270
+exit 0: long-13
+  long probe 13 phase 2 B2 0.9596 +- 0.0278
+exit 0: long-14
+  long probe 14 phase 2 B2 0.9475 +- 0.0292
+exit 0: long-15
+  long probe 15 phase 2 B2 0.9507 +- 0.0286
+exit 0: long-16
+  long probe 16 phase 2 B2 0.9478 +- 0.0319
+exit 0: long-17
+  long probe 17 phase 2 B2 0.9271 +- 0.0388
+exit 0: long-18
+  long probe 18 phase 3 B2 0.9588 +- 0.0319
+exit 0: long-19
+  long probe 19 phase 3 B2 0.9291 +- 0.0338
+exit 0: long-20
+  long probe 20 phase 3 B2 0.9751 +- 0.0363 inconclusive
+exit 0: long-21
+  long probe 21 phase 3 B2 0.9713 +- 0.0334 inconclusive
+exit 0: long-22
+  long probe 22 phase 3 B2 0.9798 +- 0.0348 inconclusive
+exit 0: long-23
+  long probe 23 phase 3 B2 1.0140 +- 0.0396 inconclusive
+exit 0: hold-day-long-running-vs-off
+  Mid-band signal kept: 0.89 +- 0.02 released, 0.99 +- 0.01 held (6 and 4 probes): the hold helps
+  1 of 5 probes with the hold held could not be read (the probe called it inconclusive) and is not used
+  How long the stand takes to settle could not be read: the time the hold was applied is not known
+exit 0: hold-day-long-running-vs-phase2
+  Mid-band signal kept: 0.89 +- 0.02 released, 0.94 +- 0.01 held (6 and 6 probes): the hold helps
+  How long the stand takes to settle could not be read: the time the hold was applied is not known
+exit 0: short-00
+  short probe 00 phase 0 B2 0.9955 +- 0.0303
+exit 0: short-01
+  short probe 01 phase 0 B2 0.9954 +- 0.0283
+exit 0: short-02
+  short probe 02 phase 0 B2 0.9996 +- 0.0309
+exit 0: short-03
+  short probe 03 phase 0 B2 1.0025 +- 0.0257
+exit 0: short-04
+  short probe 04 phase 0 B2 1.0148 +- 0.0287
+exit 0: short-06
+  short probe 06 phase 1 B2 0.7578 +- 0.0374
+exit 0: short-07
+  short probe 07 phase 1 B2 0.9353 +- 0.0315
+exit 0: short-08
+  short probe 08 phase 1 B2 0.9211 +- 0.0345
+exit 0: short-09
+  short probe 09 phase 1 B2 0.8573 +- 0.0650
+exit 0: short-10
+  short probe 10 phase 1 B2 0.9183 +- 0.0373
+exit 0: short-11
+  short probe 11 phase 1 B2 0.9053 +- 0.0548
+exit 0: short-12
+  short probe 12 phase 2 B2 0.9236 +- 0.0402
+exit 0: short-13
+  short probe 13 phase 2 B2 0.9832 +- 0.0312
+exit 0: short-14
+  short probe 14 phase 2 B2 0.9761 +- 0.0357
+exit 0: short-15
+  short probe 15 phase 2 B2 0.9897 +- 0.0351
+exit 0: short-16
+  short probe 16 phase 2 B2 0.9518 +- 0.0418
+exit 0: short-17
+  short probe 17 phase 2 B2 0.9313 +- 0.0386
+exit 0: short-18
+  short probe 18 phase 3 B2 0.9623 +- 0.0506
+exit 0: short-19
+  short probe 19 phase 3 B2 0.9810 +- 0.0368 inconclusive
+exit 0: short-20
+  short probe 20 phase 3 B2 0.9916 +- 0.0384 inconclusive
+exit 0: short-21
+  short probe 21 phase 3 B2 0.9573 +- 0.0478
+exit 0: short-22
+  short probe 22 phase 3 B2 1.0379 +- 0.0440 inconclusive
+exit 0: short-23
+  short probe 23 phase 3 B2 1.0228 +- 0.0451 inconclusive
+exit 0: hold-day-short-running-vs-off
+  Mid-band signal kept: 0.88 +- 0.03 released, 1.00 +- 0.01 held (6 and 5 probes): the hold helps
+  How long the stand takes to settle could not be read: the time the hold was applied is not known
+exit 0: hold-day-short-running-vs-phase2
+  Mid-band signal kept: 0.88 +- 0.03 released, 0.96 +- 0.02 held (6 and 6 probes): the hold helps
+  How long the stand takes to settle could not be read: the time the hold was applied is not known

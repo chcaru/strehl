@@ -1,0 +1,8 @@
+gpu.lock held: x1 H-room 2026-12-10 17:37:58
+gpu.lock held: x1 H-room 2026-12-10 17:37:58
+gpu.lock held: c6-review 2026-12-10 17:40:41
+gpu.lock held: c6-review 2026-12-10 17:40:41
+gpu.lock held: c6-review 2026-12-10 17:40:41
+gpu killed at 300 s (limit)
+cpu 0
+exit 0

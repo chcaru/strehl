@@ -1,0 +1,60 @@
+{
+  "arms": [
+    {
+      "alternated": true,
+      "err": [
+        0.007098536377784888,
+        0.01776914063996947
+      ],
+      "groups_used": [
+        5,
+        25
+      ],
+      "kept": [
+        0.990909877830516,
+        0.9571138794870472
+      ],
+      "loss": 0.04288612051295282,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 1.0,
+      "smallest": 0.0,
+      "tiles": 27,
+      "two_sigma": 0.03553828127993894,
+      "verdict": "helps"
+    },
+    {
+      "alternated": true,
+      "err": [
+        0.008282352158189695,
+        0.018148620052303582
+      ],
+      "groups_used": [
+        5,
+        25
+      ],
+      "kept": [
+        0.9943089821737688,
+        0.9742090825237056
+      ],
+      "loss": 0.02579091747629436,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 0.125,
+      "smallest": 0.010506322628312803,
+      "tiles": 16,
+      "two_sigma": 0.036297240104607165,
+      "verdict": "no_difference"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 1 s, 0.96 +- 0.02 of the held detail kept with it released (a loss of 4 %).",
+    "Only the long exposure loses (0.97 kept at 0.125 s): the disturbance is slow; a shorter shutter escapes it.",
+    "The stand had not settled by the end of the held phase: its last groups kept 0.96 of the detail it had before the hold was released. Its settle is longer than one phase; no settle time is offered. Measure with longer phases to find it."
+  ],
+  "settle_s": null,
+  "speed": "slow",
+  "verdict": "helps"
+}

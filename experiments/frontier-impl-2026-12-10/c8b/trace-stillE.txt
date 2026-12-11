@@ -1,0 +1,7 @@
+# stillE: <scratch>\stillE-record.json
+record version 1, 44 groups, 44 measured; baseline 0.193, spread 0.118, single-group limit 0.548
+line: Planes 23 to 29 (05:16 to 05:17) were less still: the shots of a group landed 0.43 photosite rms from their usual places against 0.21 elsewhere
+line: Planes 40 to 44 (05:18 to 05:19) were less still: the shots of a group landed 0.44 photosite rms from their usual places against 0.21 elsewhere
+span: planes 23-29, 7 groups, rms 0.434
+span: planes 40-44, 5 groups, rms 0.443
+scores: 0.20 0.02 0.11 0.46 0.25 0.17 0.19 0.17 0.20 0.12 0.19 0.12 0.28 0.27 0.27 0.31 0.19 0.28 0.11 0.47 0.18 0.19 0.66* 0.34 0.40* 0.16 0.53* 0.32 0.45* 0.08 0.14 0.11 0.19 0.09 0.14 0.07 0.19 0.16 0.14 0.53* 0.50* 0.42* 0.22 0.48*

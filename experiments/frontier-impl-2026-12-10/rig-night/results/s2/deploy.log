@@ -1,0 +1,34 @@
+verify units with systemd-analyze: passed
+keep the previous binaries and units in /root/strehl-before-deploy-1796992742
+install /etc/systemd/system/strehl-hold-watchdog.service
+install /etc/systemd/system/strehl-hold-watchdog.timer
+systemctl daemon-reload
+create /usr/local/lib/strehl-capture/holds (root:root, 0755)
+stop strehl-capture.service
+replace /opt/strehl-capture/strehl-capture-headless (26ec5d13c81a -> 3033698822f0)
+replace /opt/strehl-capture/strehl-sony-ptp (adfa3d529ab9 -> cdafa90821cc)
+start strehl-capture.service and wait until it answers
+systemctl enable --now strehl-hold-watchdog.timer
+{
+  "changed": true,
+  "backup": "/root/strehl-before-deploy-1796992742",
+  "replaced": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "units": [
+    "strehl-hold-watchdog.service",
+    "strehl-hold-watchdog.timer"
+  ],
+  "sha256": {
+    "strehl-capture-headless": "3033698822f05762b37f5097bf625e26cd450ba15569a19ef28c8af23dd59583",
+    "strehl-sony-ptp": "cdafa90821ccf9270833945fcf475330787c07b6dfcb829ae62c9434537184a1"
+  },
+  "timer": {
+    "enabled": true,
+    "active": true
+  },
+  "watchdog_heartbeat": true,
+  "ok": true,
+  "dry": false
+}

@@ -1,0 +1,49 @@
+{
+  "folder": "/home/strehl/lane-linux-units-1796972390",
+  "verify": {
+    "run-strehl\\x2draw.mount": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "strehl-radio.service": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "strehl-capture.service": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "strehl-hold-watchdog.service": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "strehl-hold-watchdog.timer": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "watchdog pair": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "control-broken": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "/home/strehl/lane-linux-units-1796972390/control-broken.service:16: Unknown key 'ProtectSystm' in section [Service], ignoring.\ncontrol-broken.service: Command /opt/strehl-capture/no-such-program is not executable: No such file or directory\n"
+    }
+  },
+  "installed_same": {
+    "run-strehl\\x2draw.mount": true,
+    "strehl-radio.service": true,
+    "strehl-capture.service": true,
+    "strehl-hold-watchdog.service": "not installed",
+    "strehl-hold-watchdog.timer": "not installed"
+  },
+  "exe": true,
+  "gone": true
+}

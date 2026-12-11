@@ -1,0 +1,4 @@
+plant [(0, -1), (1, -1), (1, 0)]: measured [[0.0, -1.0], [1.0, -1.0], [1.0, 0.0]]; error [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]; worst 0.0000 photosite; accepted true; 10 windows at 230 DN
+plant [(1, 0), (1, 1), (0, 1)]: measured [[1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]; error [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]; worst 0.0000 photosite; accepted true; 10 windows at 230 DN
+plant [(2, 0), (0, 2), (-2, -2)]: measured [[2.0, 0.0], [0.0, 2.0], [-2.0, -2.0]]; error [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]; worst 0.0000 photosite; accepted true; 10 windows at 230 DN
+wrote v2/plant-dense.json

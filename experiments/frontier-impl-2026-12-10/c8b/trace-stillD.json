@@ -1,0 +1,286 @@
+{
+  "baseline": 0.22613055385446437,
+  "elsewhere_rms": 0.3646169984457054,
+  "groups": [
+    {
+      "at_unix_ms": 1796906533569,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.21432063207571345,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906549440,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": 0.2565800719723442,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906565232,
+      "frame": 2,
+      "less_still": false,
+      "plane": 3,
+      "score": 0.5422791409105339,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906581079,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": 0.23874672772626648,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906596860,
+      "frame": 4,
+      "less_still": false,
+      "plane": 5,
+      "score": 0.34961884007206095,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906612670,
+      "frame": 5,
+      "less_still": false,
+      "plane": 6,
+      "score": 0.7162169131392155,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906628454,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.16563010998406458,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906644238,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": 0.22226110770892873,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906660057,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.21299452262127935,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906675841,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.18850287354131595,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906691613,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": 0.8396626306638477,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906707409,
+      "frame": 11,
+      "less_still": false,
+      "plane": 12,
+      "score": 0.14364307617610164,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906723206,
+      "frame": 12,
+      "less_still": false,
+      "plane": 13,
+      "score": 0.23,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906739051,
+      "frame": 13,
+      "less_still": false,
+      "plane": 14,
+      "score": 0.40054130040900066,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906754835,
+      "frame": 14,
+      "less_still": false,
+      "plane": 15,
+      "score": 0.15513435037626794,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906770700,
+      "frame": 15,
+      "less_still": false,
+      "plane": 16,
+      "score": 0.2894247167514666,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906786471,
+      "frame": 16,
+      "less_still": false,
+      "plane": 17,
+      "score": 0.37527767497325676,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906802287,
+      "frame": 17,
+      "less_still": false,
+      "plane": 18,
+      "score": 0.15340577998671812,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906818042,
+      "frame": 18,
+      "less_still": false,
+      "plane": 19,
+      "score": 0.16020819787597224,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906833839,
+      "frame": 19,
+      "less_still": false,
+      "plane": 20,
+      "score": 0.2222611077089287,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906849615,
+      "frame": 20,
+      "less_still": false,
+      "plane": 21,
+      "score": 0.17879224442538513,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906865426,
+      "frame": 21,
+      "less_still": false,
+      "plane": 22,
+      "score": 0.6637519617045714,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906881210,
+      "frame": 22,
+      "less_still": false,
+      "plane": 23,
+      "score": 0.3028751117760146,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906896968,
+      "frame": 23,
+      "less_still": false,
+      "plane": 24,
+      "score": 0.10360180178613368,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906912789,
+      "frame": 24,
+      "less_still": false,
+      "plane": 25,
+      "score": 0.08850612031567834,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906928601,
+      "frame": 25,
+      "less_still": false,
+      "plane": 26,
+      "score": 0.29022979401386984,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906944375,
+      "frame": 26,
+      "less_still": false,
+      "plane": 27,
+      "score": 0.1698038083593338,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906960159,
+      "frame": 27,
+      "less_still": false,
+      "plane": 28,
+      "score": 0.2945052348148218,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906976044,
+      "frame": 28,
+      "less_still": false,
+      "plane": 29,
+      "score": 0.1446835627614047,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906991991,
+      "frame": 29,
+      "less_still": false,
+      "plane": 30,
+      "score": 0.8017273019341843,
+      "sigma": null,
+      "verdict": null
+    }
+  ],
+  "less_still": [],
+  "limit": 0.5360774637573643,
+  "lines": [
+    "Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.36 photosite rms from their usual places over 30 groups"
+  ],
+  "marks": [],
+  "record_version": 1,
+  "spans": [],
+  "spread": 0.10331563663429999,
+  "utc_offset_minutes": -480
+}

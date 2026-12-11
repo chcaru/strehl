@@ -1,0 +1,59 @@
+{
+  "arms": [
+    {
+      "alternated": true,
+      "err": [
+        0.012706820204986822,
+        0.010159849725885238
+      ],
+      "groups_used": [
+        3,
+        6
+      ],
+      "kept": [
+        0.9528500437345143,
+        0.9519899295689721
+      ],
+      "loss": 0.048010070431027896,
+      "pairs": 1,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 3.2,
+      "smallest": 0.0,
+      "tiles": 35,
+      "two_sigma": 0.020319699451770475,
+      "verdict": "helps"
+    },
+    {
+      "alternated": true,
+      "err": [
+        0.0101741861845504,
+        0.017680467321994426
+      ],
+      "groups_used": [
+        3,
+        6
+      ],
+      "kept": [
+        0.9470862785845162,
+        0.9521653779426963
+      ],
+      "loss": 0.04783462205730371,
+      "pairs": 1,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 0.4,
+      "smallest": 0.0,
+      "tiles": 17,
+      "two_sigma": 0.03536093464398885,
+      "verdict": "helps"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 3.2 s, 0.95 +- 0.01 of the held detail kept with it released (a loss of 5 %).",
+    "The short exposure loses as much (0.95 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it."
+  ],
+  "settle_s": null,
+  "speed": "fast",
+  "verdict": "helps"
+}

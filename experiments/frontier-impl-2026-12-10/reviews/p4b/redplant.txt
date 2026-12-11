@@ -1,0 +1,26 @@
+== scene A shared detail
+  nominal places  exact    power/truth 0.999 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  nominal  power/truth 1.000 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  first    power/truth 1.000 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  oneshot  power/truth 1.268 / 1.716 / 1.703 | transfer 1.124 / 1.306 / 1.292 | error/signal 0.020 / 0.104 / 0.119
+  g10             exact    power/truth 0.999 / 1.001 / 1.000 | transfer 0.999 / 1.001 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  g10             nominal  power/truth 0.950 / 0.824 / 0.808 | transfer 0.953 / 0.833 / 0.694 | error/signal 0.043 / 0.159 / 0.419
+  g10             first    power/truth 1.036 / 1.152 / 1.237 | transfer 1.017 / 1.064 / 1.069 | error/signal 0.002 / 0.023 / 0.099
+  g10             oneshot  power/truth 1.268 / 1.716 / 1.703 | transfer 1.124 / 1.306 / 1.292 | error/signal 0.020 / 0.104 / 0.119
+  g29             exact    power/truth 0.996 / 1.002 / 1.002 | transfer 0.998 / 1.001 / 1.001 | error/signal 0.000 / 0.000 / 0.000
+  g29             nominal  power/truth 0.977 / 0.915 / 0.918 | transfer 0.956 / 0.836 / 0.690 | error/signal 0.065 / 0.243 / 0.537
+  g29             first    power/truth 1.018 / 1.120 / 1.208 | transfer 1.009 / 1.055 / 1.059 | error/signal 0.000 / 0.011 / 0.090
+  g29             oneshot  power/truth 1.268 / 1.716 / 1.703 | transfer 1.124 / 1.306 / 1.292 | error/signal 0.020 / 0.104 / 0.119
+== scene B red of its own
+  nominal places  exact    power/truth 0.999 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  nominal  power/truth 1.000 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  first    power/truth 1.000 / 1.000 / 1.000 | transfer 1.000 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  nominal places  oneshot  power/truth 0.873 / 0.892 / 1.638 | transfer 0.898 / 0.672 / 0.387 | error/signal 0.077 / 0.549 / 1.864
+  g10             exact    power/truth 0.999 / 1.001 / 0.999 | transfer 0.999 / 1.000 / 1.000 | error/signal 0.000 / 0.000 / 0.000
+  g10             nominal  power/truth 0.953 / 0.826 / 0.793 | transfer 0.956 / 0.834 / 0.695 | error/signal 0.041 / 0.158 / 0.403
+  g10             first    power/truth 1.032 / 1.142 / 1.242 | transfer 1.015 / 1.060 / 1.070 | error/signal 0.002 / 0.022 / 0.102
+  g10             oneshot  power/truth 0.873 / 0.892 / 1.638 | transfer 0.898 / 0.672 / 0.387 | error/signal 0.077 / 0.549 / 1.864
+  g29             exact    power/truth 0.996 / 1.002 / 1.003 | transfer 0.998 / 1.001 / 1.001 | error/signal 0.000 / 0.000 / 0.000
+  g29             nominal  power/truth 0.977 / 0.918 / 0.923 | transfer 0.958 / 0.839 / 0.699 | error/signal 0.061 / 0.241 / 0.526
+  g29             first    power/truth 1.016 / 1.120 / 1.214 | transfer 1.008 / 1.055 / 1.064 | error/signal 0.000 / 0.011 / 0.086
+  g29             oneshot  power/truth 0.873 / 0.892 / 1.638 | transfer 0.898 / 0.672 / 0.387 | error/signal 0.077 / 0.549 / 1.864

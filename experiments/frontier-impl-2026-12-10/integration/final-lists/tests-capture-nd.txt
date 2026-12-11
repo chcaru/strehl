@@ -1,0 +1,4 @@
+TOTAL passed 180 failed 1 ignored 0
+ERROR test failed, to rerun pass `-p strehl-capture --lib`
+ERROR 1 target failed:
+hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for

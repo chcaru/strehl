@@ -1,0 +1,4 @@
+exit 0
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff
+d2c19aa35a048d33e02e0c57603d8dcf3b875d61fb0312299d74663455362458 result.tiff
+capture listing unchanged: True

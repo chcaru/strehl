@@ -1,0 +1,10 @@
+TOTAL passed 0 failed 1 ignored 0
+ERROR unknown start of token: `
+ERROR unknown start of token: `
+ERROR prefix `estimator` is unknown
+ERROR unknown start of token: `
+ERROR unknown start of token: `
+ERROR expected one of `!` or `::`, found `is`
+ERROR aborting due to 6 previous errors
+ERROR doctest failed, to rerun pass `-p strehl-cli --doc`
+ERROR 1 target failed:

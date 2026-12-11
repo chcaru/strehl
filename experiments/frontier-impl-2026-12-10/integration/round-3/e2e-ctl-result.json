@@ -1,0 +1,832 @@
+{
+ "passed": true,
+ "checks": {
+  "launch": true,
+  "calibrate accepted": true,
+  "stop_calibration": true,
+  "state read": true,
+  "unknown hold refused (control)": true,
+  "start with nothing open refused (control)": true,
+  "open": true,
+  "explain": true,
+  "start": true,
+  "held first: asked by hand": true,
+  "done": true,
+  "followed": true,
+  "close while running refused (control)": true,
+  "stop": true,
+  "stopped, its probe cancelled": true,
+  "close": true,
+  "Start begins a capture": true,
+  "probe cancel with none running refused (control)": true,
+  "probe asked": true,
+  "probe cancelled, or ended by itself first": true,
+  "probe ended": true,
+  "second probe cancel refused": true,
+  "lamp cancel with none running refused (control)": true,
+  "lamp check started": true,
+  "lamp check cancelled": true,
+  "second lamp cancel refused": true
+ },
+ "facts": {
+  "calibration_failures": [
+   "The lens did not reach its position"
+  ],
+  "busiest": 60682,
+  "refused_before": null,
+  "while_running": {
+   "stage": "measuring",
+   "phase": {
+    "elapsed_seconds": 0.1878034,
+    "index": 1,
+    "kind": "held",
+    "left_seconds": 299.8121966,
+    "of": 3,
+    "probes_read": 0
+   },
+   "probes_asked": 1,
+   "probes_read": {
+    "held": 0,
+    "released": 0
+   },
+   "left_seconds": 899,
+   "status": "Measuring Fan held (phase 1 of 3): 0:00 of 5:00, 0 probes read",
+   "lines": [],
+   "error": null
+  },
+  "after_stop": {
+   "stage": "failed",
+   "error": "Measure stopped",
+   "status": "The measure of Fan did not finish",
+   "lines": [
+    "Measure stopped"
+   ]
+  },
+  "start_after_stop": {
+   "seconds_from_stop": 0.4,
+   "refusals": []
+  },
+  "probe_after_cancel": {
+   "exit": 0,
+   "error": "The stillness probe was cancelled",
+   "running": false,
+   "wanted": false
+  },
+  "probe_cancel_reached": true,
+  "lamp_after_cancel": {
+   "stage": "failed",
+   "line": "The lamp check was cancelled"
+  },
+  "shutdown": {
+   "exit": 0,
+   "error": null
+  }
+ },
+ "calls": [
+  {
+   "args": [
+    "--timeout",
+    "60",
+    "launch",
+    "--capture",
+    "--capture-settings",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\desktop\\capture.json",
+    "--output-dir",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\results"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "open_capture"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "calibrate"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "calibrate"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "stop_calibration"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "open",
+    "Nobody"
+   ],
+   "exit": 1,
+   "error": "The camera host has no hold named \"Nobody\""
+  },
+  {
+   "args": [
+    "hold-measure",
+    "start"
+   ],
+   "exit": 1,
+   "error": "No measure is waiting for Start; open one with hold_measure_open"
+  },
+  {
+   "args": [
+    "hold-measure",
+    "open",
+    "Fan"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "start"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "done"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "close"
+   ],
+   "exit": 1,
+   "error": "The measure is running; stop it first"
+  },
+  {
+   "args": [
+    "hold-measure",
+    "stop"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "close"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold-measure",
+    "state"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "start_capture",
+    "subject": "Control interface test"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "cancel-stillness-probe"
+   ],
+   "exit": 1,
+   "error": "No stillness probe is running"
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "measure_stillness"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "cancel-stillness-probe"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "cancel-stillness-probe"
+   ],
+   "exit": 1,
+   "error": "No stillness probe is running"
+  },
+  {
+   "args": [
+    "cancel-lamp-check"
+   ],
+   "exit": 1,
+   "error": "The lamp is not being checked"
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "check_lamp"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\integration\\ctl-e2e\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "cancel-lamp-check"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "cancel-lamp-check"
+   ],
+   "exit": 1,
+   "error": "The lamp is not being checked"
+  },
+  {
+   "args": [
+    "shutdown"
+   ],
+   "exit": 0,
+   "error": null
+  }
+ ]
+}

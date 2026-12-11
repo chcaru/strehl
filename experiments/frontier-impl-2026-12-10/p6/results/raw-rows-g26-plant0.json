@@ -1,0 +1,82 @@
+{
+ "capture": "C:\\strehl-scratch\\frontier\\caps\\stack-1796903300319-8919",
+ "plant": 0.0,
+ "members": {
+  "frame-000157.ARW": {
+   "tiles considered": 732,
+   "in-focus tiles": 219,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 219,
+    "reading": -0.44847,
+    "standard error": 0.0129
+   },
+   "control: red, same rows": {
+    "tiles": 219,
+    "reading": -0.01025,
+    "standard error": 0.00471
+   },
+   "blue level DN (in-focus tiles)": 272.9
+  },
+  "frame-000158.ARW": {
+   "tiles considered": 732,
+   "in-focus tiles": 219,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 219,
+    "reading": -0.44677,
+    "standard error": 0.01282
+   },
+   "control: red, same rows": {
+    "tiles": 219,
+    "reading": -0.00858,
+    "standard error": 0.00455
+   },
+   "blue level DN (in-focus tiles)": 272.8
+  },
+  "frame-000159.ARW": {
+   "tiles considered": 732,
+   "in-focus tiles": 219,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 219,
+    "reading": -0.45156,
+    "standard error": 0.01265
+   },
+   "control: red, same rows": {
+    "tiles": 219,
+    "reading": -0.00833,
+    "standard error": 0.00455
+   },
+   "blue level DN (in-focus tiles)": 272.1
+  },
+  "frame-000160.ARW": {
+   "tiles considered": 732,
+   "in-focus tiles": 219,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 219,
+    "reading": -0.45077,
+    "standard error": 0.01305
+   },
+   "control: red, same rows": {
+    "tiles": 219,
+    "reading": -0.01242,
+    "standard error": 0.00483
+   },
+   "blue level DN (in-focus tiles)": 273.1
+  }
+ }
+}

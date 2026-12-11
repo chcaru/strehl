@@ -1,0 +1,4 @@
+accepted 158 of 360: rms 0.0033 worst 0.0160; within 2 sigma 97.5 %; within 3 sigma 100.0 %; slope of error on residual +0.0021; mean |e|/sigma 0.75
+  r 0.1: signed error toward the residual, mean -0.0000 over 44
+  r 0.3: signed error toward the residual, mean +0.0007 over 56
+  r 0.5: signed error toward the residual, mean +0.0005 over 58

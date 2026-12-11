@@ -1,0 +1,34 @@
+plants 54
+kind   m   ax | engine: mean err, largest |err|, within 2 sigma | calibration: mean err, largest |err|, within 2 stated
+colour m2  x  | +0.0003  0.0012   9 of  9                       | -0.0033  0.0043   2 of  9
+colour m2  y  | -0.0004  0.0023   6 of  9                       | +0.0050  0.0114   3 of  9
+colour m3  x  | +0.0005  0.0009   9 of  9                       | -0.0112  0.0152   0 of  9
+colour m3  y  | -0.0001  0.0006   9 of  9                       | -0.0048  0.0120   5 of  9
+colour m4  x  | -0.0002  0.0010   9 of  9                       | -0.0071  0.0091   0 of  9
+colour m4  y  | -0.0000  0.0005   9 of  9                       | -0.0021  0.0045   6 of  9
+grey   m2  x  | +0.0001  0.0004   9 of  9                       | -0.0000  0.0009   9 of  9
+grey   m2  y  | -0.0004  0.0015   9 of  9                       | +0.0011  0.0053   6 of  9
+grey   m3  x  | -0.0006  0.0008   9 of  9                       | -0.0011  0.0049   3 of  9
+grey   m3  y  | -0.0002  0.0021   6 of  9                       | -0.0029  0.0075   3 of  9
+grey   m4  x  | -0.0001  0.0014   7 of  9                       | +0.0017  0.0040   5 of  9
+grey   m4  y  | -0.0002  0.0014   9 of  9                       | +0.0011  0.0042   0 of  9
+
+stillD positions, colour, per frame:
+  m2 x frame-000001.ARW.straw engine +0.0011 (sigma 0.0007, accepted) calibration -0.0040 (stated 0.0006); calibration minus engine -0.0051
+  m2 x frame-000041.ARW.straw engine +0.0012 (sigma 0.0008, accepted) calibration -0.0039 (stated 0.0007); calibration minus engine -0.0051
+  m2 x frame-000081.ARW.straw engine +0.0010 (sigma 0.0008, accepted) calibration -0.0035 (stated 0.0007); calibration minus engine -0.0045
+  m2 y frame-000001.ARW.straw engine -0.0023 (sigma 0.0010, accepted) calibration +0.0050 (stated 0.0010); calibration minus engine +0.0073
+  m2 y frame-000041.ARW.straw engine -0.0020 (sigma 0.0008, accepted) calibration +0.0035 (stated 0.0011); calibration minus engine +0.0055
+  m2 y frame-000081.ARW.straw engine -0.0021 (sigma 0.0008, accepted) calibration +0.0044 (stated 0.0011); calibration minus engine +0.0065
+  m3 x frame-000001.ARW.straw engine +0.0006 (sigma 0.0006, accepted) calibration -0.0086 (stated 0.0026); calibration minus engine -0.0092
+  m3 x frame-000041.ARW.straw engine +0.0008 (sigma 0.0006, accepted) calibration -0.0087 (stated 0.0027); calibration minus engine -0.0095
+  m3 x frame-000081.ARW.straw engine +0.0009 (sigma 0.0006, accepted) calibration -0.0085 (stated 0.0028); calibration minus engine -0.0094
+  m3 y frame-000001.ARW.straw engine -0.0002 (sigma 0.0007, accepted) calibration +0.0012 (stated 0.0026); calibration minus engine +0.0014
+  m3 y frame-000041.ARW.straw engine -0.0001 (sigma 0.0008, accepted) calibration +0.0018 (stated 0.0026); calibration minus engine +0.0019
+  m3 y frame-000081.ARW.straw engine -0.0002 (sigma 0.0008, accepted) calibration +0.0008 (stated 0.0027); calibration minus engine +0.0010
+  m4 x frame-000001.ARW.straw engine -0.0005 (sigma 0.0007, accepted) calibration -0.0065 (stated 0.0019); calibration minus engine -0.0060
+  m4 x frame-000041.ARW.straw engine -0.0003 (sigma 0.0007, accepted) calibration -0.0064 (stated 0.0020); calibration minus engine -0.0061
+  m4 x frame-000081.ARW.straw engine -0.0004 (sigma 0.0007, accepted) calibration -0.0066 (stated 0.0020); calibration minus engine -0.0062
+  m4 y frame-000001.ARW.straw engine -0.0005 (sigma 0.0008, accepted) calibration -0.0008 (stated 0.0018); calibration minus engine -0.0003
+  m4 y frame-000041.ARW.straw engine +0.0000 (sigma 0.0008, accepted) calibration -0.0008 (stated 0.0018); calibration minus engine -0.0008
+  m4 y frame-000081.ARW.straw engine -0.0002 (sigma 0.0008, accepted) calibration -0.0008 (stated 0.0018); calibration minus engine -0.0006

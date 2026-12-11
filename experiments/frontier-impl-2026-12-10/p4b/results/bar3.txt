@@ -1,0 +1,3 @@
+bar 3 red   measured over predicted: median 1.0004 (5th-95th pct 0.986-1.019 over pair-tiles); pooled per pair 0.9743-1.0418 over 435 pairs
+bar 3 green measured over predicted: median 1.0067 (5th-95th pct 0.955-1.113 over pair-tiles); pooled per pair 0.9209-1.2744 over 435 pairs
+bar 3 blue  measured over predicted: median 0.9944 (5th-95th pct 0.983-1.008 over pair-tiles); pooled per pair 0.9736-1.0315 over 435 pairs

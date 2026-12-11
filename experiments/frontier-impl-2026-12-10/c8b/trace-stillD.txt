@@ -1,0 +1,4 @@
+# stillD: <scratch>\stillD-record.json
+record version 1, 30 groups, 30 measured; baseline 0.226, spread 0.103, single-group limit 0.536
+line: Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.36 photosite rms from their usual places over 30 groups
+scores: 0.21 0.26 0.54 0.24 0.35 0.72 0.17 0.22 0.21 0.19 0.84 0.14 0.23 0.40 0.16 0.29 0.38 0.15 0.16 0.22 0.18 0.66 0.30 0.10 0.09 0.29 0.17 0.29 0.14 0.80

@@ -1,0 +1,135 @@
+{
+ "image": "one/cpu/master.tiff",
+ "plant": 0.0,
+ "scale": 0.9981,
+ "origin (active rows)": 0.0,
+ "shape": [
+  6336,
+  9504
+ ],
+ "tiles considered": 731,
+ "in-focus tiles": 219,
+ "R and R + 1": {
+  "rows: filled, placebo, other used": [
+   510,
+   535,
+   2133
+  ],
+  "blue": {
+   "filled against placebo": {
+    "tiles": 185,
+    "reading": -0.06214,
+    "standard error": 0.0056
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.06474,
+    "standard error": 0.00512
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.00277,
+    "standard error": 0.0041
+   }
+  },
+  "control: green": {
+   "filled against placebo": {
+    "tiles": 185,
+    "reading": -0.01575,
+    "standard error": 0.00507
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.02265,
+    "standard error": 0.00467
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.00701,
+    "standard error": 0.00446
+   }
+  }
+ },
+ "R - 1 and R": {
+  "rows: filled, placebo, other used": [
+   514,
+   531,
+   2133
+  ],
+  "blue": {
+   "filled against placebo": {
+    "tiles": 185,
+    "reading": -0.04015,
+    "standard error": 0.00674
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.04798,
+    "standard error": 0.00649
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.00817,
+    "standard error": 0.00723
+   }
+  },
+  "control: green": {
+   "filled against placebo": {
+    "tiles": 185,
+    "reading": -0.00883,
+    "standard error": 0.00574
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.01886,
+    "standard error": 0.00455
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 185,
+    "reading": -0.01012,
+    "standard error": 0.00517
+   }
+  }
+ },
+ "R only": {
+  "rows: filled, placebo, other used": [
+   256,
+   266,
+   2656
+  ],
+  "blue": {
+   "filled against placebo": {
+    "tiles": 161,
+    "reading": -0.06827,
+    "standard error": 0.00817
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 161,
+    "reading": -0.07095,
+    "standard error": 0.00736
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 161,
+    "reading": -0.00288,
+    "standard error": 0.0056
+   }
+  },
+  "control: green": {
+   "filled against placebo": {
+    "tiles": 161,
+    "reading": -0.01516,
+    "standard error": 0.00656
+   },
+   "filled alone (biased low by the log)": {
+    "tiles": 161,
+    "reading": -0.02635,
+    "standard error": 0.00569
+   },
+   "placebo alone (biased low by the log)": {
+    "tiles": 161,
+    "reading": -0.01136,
+    "standard error": 0.00497
+   }
+  }
+ }
+}

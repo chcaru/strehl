@@ -1,0 +1,17 @@
+only before:
+     1  build           : strehl 0.1.0-alpha.6 (fa2262834756)
+only after:
+     3  STREHL_UI_PROGRESS event=heartbeat cpu_s=186.2
+     1  build           : strehl 0.1.0-alpha.6 (desktop-cf60f1419c3aadf9)
+     1  four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosit
+     1  four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 gro
+     1  four-shot record: C:\strehl-scratch\impl\accept\render\prod-gpu-after\result.four-shot-groups.json
+     2  gpu memory      : 31216 MB free (31216 MB left of this process's budget; 31224 MB free on the 32187 MB card over every process); the fold needs about 2364 MB (+1024 MB margin)
+same kind, count differs:
+     2 ->    1  file reads      : 50 from the file cache, 146 from the drive unbuffered, 0 buffered; 9.5 GB, 2.7 reader-seconds (STREHL_READ_MODE)
+     5 ->    6  pixel shift     : frame 32 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.08, -0.93) field 0.00 w 0.99, m3 (+0.95, -0.79) field 0.00 w 1.00, m4 (+0.96, +0
+     2 ->    3  pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.04, -0.95) field 0.00 w 0.99, m3 not placed, m4 (+0.85, +0.35) field 0.00 w 0.99;
+     1 ->    2  pixel shift     : frame 24 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 not placed, m3 (+1.26, -1.66) field 0.00 w 1.00, m4 not placed; green variance 0.934
+     7 ->    8  pixel shift     : frame 0 demoted to member 1: offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+     4 ->    5  pixel shift     : frame 32 demoted to member 1: witness pairs misregistered by 0.226 photosite after residual compensation
+     2 ->    3  pixel shift     : frame 24 demoted to member 1: witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member

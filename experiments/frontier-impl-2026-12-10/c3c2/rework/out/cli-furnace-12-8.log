@@ -1,0 +1,451 @@
+Stillness from RAWs: the long exposure kept 0.973 of B1 and 0.903 of B2 against the short (+-0.013 / 0.043, one probe's error: tiles, members and the stand's floor; 37 tiles, 4 members)
+Level offset between the exposures: the short frames' levels corrected by -0.56 to +0.08 DN (uncorrected the bands read 0.974 / 0.903)
+One blur of 0.27 px rms (two-sigma 0.06 to 0.37) fits both bands; it keeps 0.71 of the power at 0.35 cycles/px
+Aliasing: the lattices' folds remove 0 % / 13 % of the short frames' B1 / B2 cross; modelled (without the model the blur would read 0.26 px); with the camera's noise model the fold model leaves under 3 % of the blur (synthetic lenses to 0.55 and 0.75 cycles/px)
+Members of the long group: drift 0.20 px rms (x 0.11, y 0.17), worst 0.27 px
+Members of the short group: drift 0.14 px rms (x 0.03, y 0.14), worst 0.33 px
+{
+  "captured_unix_ms": 1796906724607,
+  "kind": "stillness-probe",
+  "lines": [
+    "Stillness from RAWs: the long exposure kept 0.973 of B1 and 0.903 of B2 against the short (+-0.013 / 0.043, one probe's error: tiles, members and the stand's floor; 37 tiles, 4 members)",
+    "Level offset between the exposures: the short frames' levels corrected by -0.56 to +0.08 DN (uncorrected the bands read 0.974 / 0.903)",
+    "One blur of 0.27 px rms (two-sigma 0.06 to 0.37) fits both bands; it keeps 0.71 of the power at 0.35 cycles/px",
+    "Aliasing: the lattices' folds remove 0 % / 13 % of the short frames' B1 / B2 cross; modelled (without the model the blur would read 0.26 px); with the camera's noise model the fold model leaves under 3 % of the blur (synthetic lenses to 0.55 and 0.75 cycles/px)",
+    "Members of the long group: drift 0.20 px rms (x 0.11, y 0.17), worst 0.27 px",
+    "Members of the short group: drift 0.14 px rms (x 0.03, y 0.14), worst 0.33 px"
+  ],
+  "long_files": [
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000049.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000050.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000051.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000052.ARW.straw"
+  ],
+  "long_iso": 100.0,
+  "long_placement": {
+    "drift_rms": [
+      0.10907117576813931,
+      0.1730199668017515
+    ],
+    "members": [
+      {
+        "displacement": [
+          0.0,
+          0.0
+        ],
+        "member": 1,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "place": [
+          0,
+          0
+        ],
+        "spread": [
+          0.0,
+          0.0
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.03551275151416222,
+          -0.22061847993354822
+        ],
+        "member": 2,
+        "offset": [
+          -0.03551275151416222,
+          -1.2206184799335482
+        ],
+        "place": [
+          0,
+          -1
+        ],
+        "spread": [
+          0.006310331671857165,
+          0.004065884704887349
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.2746256788379928,
+          0.10230767970312715
+        ],
+        "member": 3,
+        "offset": [
+          0.7253743211620072,
+          -0.8976923202968728
+        ],
+        "place": [
+          1,
+          -1
+        ],
+        "spread": [
+          0.0074565983974220615,
+          0.004944772529424445
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.16628273792765413,
+          0.2555660626973054
+        ],
+        "member": 4,
+        "offset": [
+          0.8337172620723459,
+          0.2555660626973054
+        ],
+        "place": [
+          1,
+          0
+        ],
+        "spread": [
+          0.003172888322888371,
+          0.006487191046825722
+        ],
+        "windows": 10
+      }
+    ],
+    "parities_covered": true,
+    "past_half": [],
+    "past_quarter": [
+      3,
+      4
+    ],
+    "shared_parity": [],
+    "unmeasured": false,
+    "windows": [
+      [
+        8064,
+        3968
+      ],
+      [
+        7552,
+        2944
+      ],
+      [
+        7552,
+        2688
+      ],
+      [
+        7808,
+        3200
+      ],
+      [
+        8064,
+        3712
+      ],
+      [
+        5504,
+        384
+      ],
+      [
+        7808,
+        2944
+      ],
+      [
+        7552,
+        3200
+      ],
+      [
+        7808,
+        3712
+      ],
+      [
+        7296,
+        2688
+      ]
+    ],
+    "worst": 0.2746256788379928
+  },
+  "long_s": 3.2,
+  "measured_unix_ms": 1796955067196,
+  "probe": {
+    "blur_px": 0.26589466074994317,
+    "blur_px_hi": 0.37089055829230855,
+    "blur_px_lo": 0.061968822808525253,
+    "blur_px_no_folds": 0.25780985053590655,
+    "blur_px_se": 0.07723043387094583,
+    "blur_s2": 0.07069997061532737,
+    "blur_s2_err": 0.03342991780752649,
+    "flat": 0.000606856880959513,
+    "flat_err": 0.0028408229415593546,
+    "flat_s2": 0.06974369971551231,
+    "folded_share": [
+      0.0017309726788352646,
+      0.12828833734456213
+    ],
+    "inconclusive": false,
+    "kept": [
+      0.9732791990937384,
+      0.9030560629442465
+    ],
+    "kept_at": [
+      [
+        0.25,
+        0.8399228931009985
+      ],
+      [
+        0.35,
+        0.7104103180272783
+      ],
+      [
+        0.45,
+        0.5682451221200483
+      ]
+    ],
+    "kept_b3_flat": 0.6274153809196137,
+    "kept_err": [
+      0.013126244226519956,
+      0.04290850835540725
+    ],
+    "kept_members_se": [
+      0.011009202584583596,
+      0.0354255977163167
+    ],
+    "kept_se": [
+      0.0014476691423962731,
+      0.003188591495903954
+    ],
+    "kept_uncorrected": [
+      0.9736663272131783,
+      0.90331640556733
+    ],
+    "levels": [
+      {
+        "gain": 0.9997674805791423,
+        "intercept": -0.007189616067080351,
+        "level_hi": 4826.483215332031,
+        "level_lo": 5.207916259765625,
+        "offset_dn": -0.007191288181243475,
+        "offset_se": 0.03053355888197348,
+        "tiles": 854,
+        "used": true
+      },
+      {
+        "gain": 0.9988327125909817,
+        "intercept": 0.08012708149544778,
+        "level_hi": 4827.777435302734,
+        "level_lo": 5.04498291015625,
+        "offset_dn": 0.08022072213433755,
+        "offset_se": 0.02768206430388234,
+        "tiles": 850,
+        "used": true
+      },
+      {
+        "gain": 0.9988445833950962,
+        "intercept": -0.5588301553912061,
+        "level_hi": 4831.889678955078,
+        "level_lo": 5.20074462890625,
+        "offset_dn": -0.5594765839263294,
+        "offset_se": 0.052095500467663244,
+        "tiles": 835,
+        "used": true
+      },
+      {
+        "gain": 1.000056851296532,
+        "intercept": -0.18708275260632945,
+        "level_hi": 4827.44091796875,
+        "level_lo": 5.17877197265625,
+        "offset_dn": -0.18707211731391518,
+        "offset_se": 0.05739010201703787,
+        "tiles": 820,
+        "used": true
+      }
+    ],
+    "members": 4,
+    "misfit": [
+      -0.018091922142972817,
+      0.01659119373823562
+    ],
+    "noise_model": true,
+    "per_member": [
+      [
+        0.94078038287643,
+        0.7992076096808128
+      ],
+      [
+        0.978936894074607,
+        0.9197853503959638
+      ],
+      [
+        0.9867665589005877,
+        0.9490905843693176
+      ],
+      [
+        0.9868568124118245,
+        0.9463848905956614
+      ]
+    ],
+    "per_member_flat": [
+      0.003768750318810167,
+      -0.000770916525453403,
+      -0.00048258529151282495,
+      -0.0016152221870933334
+    ],
+    "per_member_s2": [
+      0.1572657736416403,
+      0.05689647401703604,
+      0.03561277501796828,
+      0.03660335207210522
+    ],
+    "reasons": [],
+    "short_snr": [
+      49.345173141536435,
+      2.070186910097051
+    ],
+    "tile_spread": 0.011661061261326457,
+    "tile_spread_ratio": 0.30748732567013315,
+    "tiles": 37,
+    "tiles_total": 888
+  },
+  "short_files": [
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000033.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000034.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000035.ARW.straw",
+    "C:/strehl-scratch/frontier/caps/stack-1796906514061-8919\\frame-000036.ARW.straw"
+  ],
+  "short_iso": 100.0,
+  "short_placement": {
+    "drift_rms": [
+      0.02857353673796806,
+      0.1382646497491966
+    ],
+    "members": [
+      {
+        "displacement": [
+          0.0,
+          0.0
+        ],
+        "member": 1,
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "place": [
+          0,
+          0
+        ],
+        "spread": [
+          0.0,
+          0.0
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.054366837866352546,
+          0.005407647541221694
+        ],
+        "member": 2,
+        "offset": [
+          -0.054366837866352546,
+          -0.9945923524587783
+        ],
+        "place": [
+          0,
+          -1
+        ],
+        "spread": [
+          0.0025334495087356436,
+          0.011131856170551473
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.0728609035491321,
+          -0.07140585302104174
+        ],
+        "member": 3,
+        "offset": [
+          0.9271390964508679,
+          -1.0714058530210417
+        ],
+        "place": [
+          1,
+          -1
+        ],
+        "spread": [
+          0.003657768025987424,
+          0.012256816568053065
+        ],
+        "windows": 10
+      },
+      {
+        "displacement": [
+          -0.019403265022426175,
+          -0.3335382405517644
+        ],
+        "member": 4,
+        "offset": [
+          0.9805967349775738,
+          -0.3335382405517644
+        ],
+        "place": [
+          1,
+          0
+        ],
+        "spread": [
+          0.0016198432501705142,
+          0.012390949547487042
+        ],
+        "windows": 10
+      }
+    ],
+    "parities_covered": true,
+    "past_half": [],
+    "past_quarter": [
+      4
+    ],
+    "shared_parity": [],
+    "unmeasured": false,
+    "windows": [
+      [
+        8064,
+        3968
+      ],
+      [
+        7552,
+        2944
+      ],
+      [
+        7552,
+        2688
+      ],
+      [
+        7808,
+        3200
+      ],
+      [
+        8064,
+        3712
+      ],
+      [
+        5504,
+        384
+      ],
+      [
+        7808,
+        2944
+      ],
+      [
+        7808,
+        3712
+      ],
+      [
+        7552,
+        3200
+      ],
+      [
+        7296,
+        2688
+      ]
+    ],
+    "worst": 0.3335382405517644
+  },
+  "short_s": 3.2
+}

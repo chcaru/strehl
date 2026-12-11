@@ -1,0 +1,11 @@
+crates/strehl-core/src/color.rs
+crates/strehl-core/src/focus.rs
+crates/strehl-core/src/lib.rs
+crates/strehl-core/src/merge.rs
+crates/strehl-core/src/noise.rs
+crates/strehl-core/src/optics.rs
+crates/strehl-core/src/profile.rs
+crates/strehl-core/src/pyramid.rs
+crates/strehl-core/src/session-fusion.rs
+experiments/multi-stack-2026-10-28/completion/review/noise-transfer-controls.rs
+experiments/multi-stack-2026-10-28/completion/sr/guarded-global-chart-controls.rs

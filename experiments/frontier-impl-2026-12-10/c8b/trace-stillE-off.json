@@ -1,0 +1,160 @@
+{
+  "baseline": 0.20825187823344124,
+  "elsewhere_rms": 0.23065576804696072,
+  "groups": [
+    {
+      "at_unix_ms": 1796908443424,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.17504761257059942,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908450600,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": 0.04368447474027056,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908457754,
+      "frame": 2,
+      "less_still": false,
+      "plane": 3,
+      "score": 0.07794228634059952,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908464870,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": 0.4940732064515676,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908471970,
+      "frame": 4,
+      "less_still": false,
+      "plane": 5,
+      "score": 0.2309581491670443,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908479100,
+      "frame": 5,
+      "less_still": false,
+      "plane": 6,
+      "score": 0.1387143347555208,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908486252,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.21073284825421343,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908493360,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": 0.15419143945109282,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908500468,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.22798026230356,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908507602,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.1091253102324724,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908514736,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": 0.20577090821266905,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908521852,
+      "frame": 11,
+      "less_still": false,
+      "plane": 12,
+      "score": 0.08760707733967624,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908528966,
+      "frame": 12,
+      "less_still": false,
+      "plane": 13,
+      "score": 0.29862183443278223,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908536072,
+      "frame": 13,
+      "less_still": false,
+      "plane": 14,
+      "score": 0.2363084142951044,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908543292,
+      "frame": 14,
+      "less_still": false,
+      "plane": 15,
+      "score": 0.270570385174234,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908550434,
+      "frame": 15,
+      "less_still": false,
+      "plane": 16,
+      "score": 0.3092059723442181,
+      "sigma": null,
+      "verdict": null
+    }
+  ],
+  "less_still": [],
+  "limit": 0.5014865487596175,
+  "lines": [
+    "Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.23 photosite rms from their usual places over 16 groups"
+  ],
+  "marks": [],
+  "record_version": 1,
+  "spans": [],
+  "spread": 0.09774489017539208,
+  "utc_offset_minutes": -480
+}

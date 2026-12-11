@@ -1,0 +1,2 @@
+# released = phase 1 (Heat, furnace running), held = phase 2 (off)
+Mid-band signal kept: 1.01 +- 0.02 released, 0.98 +- 0.01 held (6 and 6 probes): no measurable difference: within +-0.05

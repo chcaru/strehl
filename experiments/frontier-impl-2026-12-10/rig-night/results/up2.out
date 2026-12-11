@@ -1,0 +1,76 @@
+00:30:46 EVENT session-up-begin {}
+00:30:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+00:30:49 EVENT camera-before-up {"on": true}
+{
+ "phase": "ready",
+ "connected": true,
+ "busy": false,
+ "position": 23055,
+ "shots": 4,
+ "iso": 100,
+ "shutter": 2097162,
+ "f": 800,
+ "ec": true,
+ "start": 55760,
+ "end": 56780,
+ "step": 8,
+ "highlight": {
+  "every": 2,
+  "first_plane": 1,
+  "last_plane": 4294967295,
+  "react": true,
+  "shorter": 65736,
+  "shots": 4,
+  "shutter": 65556
+ },
+ "usb": 5000,
+ "preview_generation": 123163,
+ "preview_age_s": 0.062446046,
+ "sequence_id": 151,
+ "message": "Connected \u00b7 A7CR four-shot pixel shift saves to the PC \u00b7 lens returned to 23055 (it woke at 51048)",
+ "camera_on": true,
+ "camera_w": 3.7,
+ "on_for_s": 17,
+ "on_for_known": true,
+ "light_on": false,
+ "light_w": 0.0,
+ "manage": false
+}
+00:30:51 EVENT connected {"usb": 5000, "manage": false}
+00:30:51 EVENT lamp {"on": true}
+00:30:53 EVENT lens {"position": 56500}
+{
+ "phase": "ready",
+ "connected": true,
+ "busy": false,
+ "position": 56500,
+ "shots": 4,
+ "iso": 100,
+ "shutter": 2097162,
+ "f": 800,
+ "ec": true,
+ "start": 55760,
+ "end": 56780,
+ "step": 8,
+ "highlight": {
+  "every": 2,
+  "first_plane": 1,
+  "last_plane": 4294967295,
+  "react": true,
+  "shorter": 65736,
+  "shots": 4,
+  "shutter": 65556
+ },
+ "usb": 5000,
+ "preview_generation": 123165,
+ "preview_age_s": 0.051771336,
+ "sequence_id": 151,
+ "message": "Focus settled",
+ "camera_on": true,
+ "camera_w": 3.7,
+ "on_for_s": 19,
+ "on_for_known": true,
+ "light_on": true,
+ "light_w": 1.6,
+ "manage": false
+}

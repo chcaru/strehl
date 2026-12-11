@@ -1,0 +1,44 @@
+{
+ "capture": "C:\\strehl-scratch\\frontier\\caps\\stack-1796895967525-8919",
+ "plant": 0.0,
+ "members": {
+  "frame-000001.ARW": {
+   "tiles considered": 579,
+   "in-focus tiles": 173,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 173,
+    "reading": -0.51519,
+    "standard error": 0.00503
+   },
+   "control: red, same rows": {
+    "tiles": 173,
+    "reading": 0.00288,
+    "standard error": 0.00451
+   },
+   "blue level DN (in-focus tiles)": 249.7
+  },
+  "frame-000002.ARW": {
+   "tiles considered": 586,
+   "in-focus tiles": 175,
+   "rows: filled, placebo": [
+    520,
+    527
+   ],
+   "blue, filled against placebo": {
+    "tiles": 175,
+    "reading": -0.46247,
+    "standard error": 0.00938
+   },
+   "control: red, same rows": {
+    "tiles": 175,
+    "reading": 0.00756,
+    "standard error": 0.00468
+   },
+   "blue level DN (in-focus tiles)": 63.0
+  }
+ }
+}

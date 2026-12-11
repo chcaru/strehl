@@ -1,0 +1,63 @@
+{
+  "folder": "/home/strehl/lane-linux-1796972543",
+  "test_binary": "strehl_capture-df01e70b51f6f1cb",
+  "sha256": {
+    "hold-fixture": "0d8fd5cb9ace378fbc4b80ed25505d8492914f2994184770305f5913fffdd46e",
+    "strehl_capture-df01e70b51f6f1cb": "9cb794aa1c73454c077869a076292bb4043b482a63c8b1ce6368696af7cb2834"
+  },
+  "before": {
+    "show": "MainPID=8919\nNRestarts=0\nExecMainStartTimestamp=Wed 2026-12-09 22:15:33 GMT\nActiveState=active",
+    "state": {
+      "phase": "disconnected",
+      "busy": false,
+      "connected": false,
+      "failure": null,
+      "pending_frames": 0,
+      "schedule_stage": "complete"
+    },
+    "free_gb": 117.75,
+    "listing": {
+      "count": 39422,
+      "sha256": "1ac20c874edb2c4843ef782b0df837312be8facbcd1e66f808c0329c14a1ef2c"
+    }
+  },
+  "runs": {
+    "parallel": {
+      "exit": 0,
+      "seconds": 50.2,
+      "summary": [
+        "running 171 tests",
+        "test result: ok. 171 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.23s"
+      ],
+      "failures": ""
+    },
+    "serial": {
+      "exit": 0,
+      "seconds": 191.6,
+      "summary": [
+        "running 171 tests",
+        "test result: ok. 171 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 191.61s"
+      ],
+      "failures": ""
+    }
+  },
+  "after": {
+    "leftover_processes": [],
+    "gone": true,
+    "show": "MainPID=8919\nNRestarts=0\nExecMainStartTimestamp=Wed 2026-12-09 22:15:33 GMT\nActiveState=active",
+    "state": {
+      "phase": "disconnected",
+      "busy": false,
+      "connected": false,
+      "failure": null,
+      "pending_frames": 0,
+      "schedule_stage": "complete"
+    },
+    "listing": {
+      "count": 39422,
+      "sha256": "1ac20c874edb2c4843ef782b0df837312be8facbcd1e66f808c0329c14a1ef2c"
+    }
+  },
+  "listing_same": true,
+  "host_same": true
+}

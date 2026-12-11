@@ -1,0 +1,6 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p4b\crates\strehl-core)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 876 filtered out; finished in 13.76s
+exit 0
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p4b\crates\strehl-cli)
+test result: ok. 73 passed; 0 failed; 3 ignored; 0 measured; 486 filtered out; finished in 5.41s
+exit 0

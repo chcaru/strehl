@@ -1,0 +1,61 @@
+group 0 (plane 1): offsets [(0, 0), (0, -1), (1, -1), (1, 0)] residual [[0.0, 0.0], [0.021121166632420137, 0.14648020032516473], [0.10096375342209082, 0.22968545453692296], [0.16835730344662372, 0.2312842665780816]] gains [1.0, 0.9980350562615442, 0.9988935438692508, 0.9993335878995347] structure [1.0, 0.8999980313242062, 0.9214717583467551, 0.9279102559171695]; gate: pass
+  pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, probe): m2 (+0.02, -0.85) field 0.00 w 0.99, m3 (+1.10, -0.77) field 0.00 w 1.00, m4 (+1.17, +0.23) field 0.00 w 0.99; green variance 0.514 of a sample (1.03 x an assembled plane), red 0.973, blue 0.973; 0.0001 % of sites clipped
+group 2 (plane 3): offsets [(0, 0), (0, -1), (1, 0), (1, 1)] residual [[0.0, 0.0], [-0.01265627645915308, 0.14502080055560093], [-0.17131068755904627, -0.4631647971337422], [-0.2556105838954001, -0.23309496387723833]] gains [1.0, 1.0011412649726719, 0.9996176566987336, 1.0000007859326034] structure [1.0, 0.9208061593883495, 0.9293848245291353, 0.9315429228545229]; gate: witness pairs misregistered by 0.245 photosite after residual compensation
+  pixel shift     : frame 2 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, probe): m2 (-0.01, -0.85) field 0.00 w 0.99, m3 (+0.83, -0.46) field 0.00 w 0.99, m4 (+0.74, +0.77) field 0.00 w 0.99; green variance 0.569 of a sample (1.14 x an assembled plane), red 0.867, blue 0.867; 0.0000 % of sites clipped
+group 3 (plane 4): offsets [(0, 0), (0, -1), (1, -1), (1, 0)] residual [[0.0, 0.0], [0.01081953556379327, 0.06261361207882028], [-0.028594790295332975, -0.005501412377595415], [0.0024269777180401905, -0.3855307422875964]] gains [1.0, 1.001437217998342, 0.9997942189139163, 1.0008017376857348] structure [1.0, 0.9143675589828971, 0.930819871220012, 0.9268132281546879]; gate: pass
+  pixel shift     : frame 3 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, probe): m2 (+0.01, -0.94) field 0.00 w 0.99, m3 (+0.97, -1.01) field 0.00 w 1.00, m4 (+1.00, -0.39) field 0.00 w 0.99; green variance 0.520 of a sample (1.04 x an assembled plane), red 0.932, blue 0.932; 0.0000 % of sites clipped
+group 4 (plane 5): offsets [(0, 0), (0, -1), (1, -1), (1, 1)] residual [[0.0, 0.0], [0.032580435964018196, 0.0036068953645197435], [-0.08281958034233979, 0.3016804346509605], [-0.20029193545844443, -0.35863077787325454]] gains [1.0, 0.9995056598094966, 1.0001060555382737, 0.9988832271934888] structure [1.0, 0.9294945412670201, 0.9311164081624802, 0.9207343598820269]; gate: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+  pixel shift     : frame 4 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, probe): m2 (+0.03, -1.00) field 0.00 w 0.99, m3 (+0.92, -0.70) field 0.00 w 0.99, m4 (+0.80, +0.64) field 0.00 w 0.99; green variance 0.588 of a sample (1.18 x an assembled plane), red 0.752, blue 0.752; 0.0001 % of sites clipped
+group 0: default red vs n11 red                  rms 0.027 px, mean (-0.014, -0.016) over 40 tiles
+group 0: default green vs n11 green              rms 0.026 px, mean (-0.012, -0.018) over 40 tiles
+group 0: default blue vs n11 blue                rms 0.032 px, mean (+0.008, -0.009) over 40 tiles
+group 0: default green vs default red            rms 7.039 px, mean (+0.999, +0.531) over 40 tiles
+group 0: n11 green vs n11 red                    rms 6.994 px, mean (+0.873, +0.648) over 40 tiles
+group 2: default red vs n11 red                  rms 0.033 px, mean (+0.002, -0.010) over 40 tiles
+group 2: default green vs n11 green              rms 0.027 px, mean (+0.003, -0.015) over 40 tiles
+group 2: default blue vs n11 blue                rms 0.049 px, mean (+0.035, -0.010) over 40 tiles
+group 2: default green vs default red            rms 7.030 px, mean (+1.000, +0.537) over 40 tiles
+group 2: n11 green vs n11 red                    rms 6.969 px, mean (+0.792, +0.568) over 40 tiles
+group 3: default red vs n11 red                  rms 0.014 px, mean (-0.003, +0.001) over 40 tiles
+group 3: default green vs n11 green              rms 0.015 px, mean (-0.002, -0.005) over 40 tiles
+group 3: default blue vs n11 blue                rms 0.037 px, mean (+0.017, +0.003) over 40 tiles
+group 3: default green vs default red            rms 7.033 px, mean (+0.983, +0.529) over 40 tiles
+group 3: n11 green vs n11 red                    rms 7.003 px, mean (+0.868, +0.574) over 40 tiles
+group 4: n11 green vs n11 red                    rms 6.993 px, mean (+0.767, +0.552) over 40 tiles
+default red: group 0 vs group 2                  rms 0.362 px, mean (-0.201, -0.283) over 40 tiles
+red: default 0 vs n11 2                          rms 0.382 px, mean (-0.216, -0.300) over 40 tiles
+red: n11 0 vs default 2                          rms 0.354 px, mean (-0.192, -0.280) over 40 tiles
+red: n11 0 vs n11 2                              rms 0.375 px, mean (-0.170, -0.318) over 40 tiles
+default green: group 0 vs group 2                rms 0.347 px, mean (-0.185, -0.272) over 40 tiles
+green: default 0 vs n11 2                        rms 0.368 px, mean (-0.187, -0.308) over 40 tiles
+green: n11 0 vs default 2                        rms 0.330 px, mean (-0.173, -0.255) over 40 tiles
+green: n11 0 vs n11 2                            rms 0.346 px, mean (-0.172, -0.287) over 40 tiles
+default red: group 0 vs group 3                  rms 0.748 px, mean (-0.075, -0.715) over 40 tiles
+red: default 0 vs n11 3                          rms 0.749 px, mean (-0.072, -0.710) over 40 tiles
+red: n11 0 vs default 3                          rms 0.751 px, mean (-0.069, -0.718) over 40 tiles
+red: n11 0 vs n11 3                              rms 0.756 px, mean (-0.028, -0.731) over 40 tiles
+default green: group 0 vs group 3                rms 0.748 px, mean (-0.066, -0.728) over 40 tiles
+green: default 0 vs n11 3                        rms 0.757 px, mean (-0.069, -0.737) over 40 tiles
+green: n11 0 vs default 3                        rms 0.732 px, mean (-0.054, -0.711) over 40 tiles
+green: n11 0 vs n11 3                            rms 0.741 px, mean (-0.061, -0.718) over 40 tiles
+red: default 0 vs n11 4                          rms 0.508 px, mean (-0.108, -0.480) over 40 tiles
+red: n11 0 vs n11 4                              rms 0.507 px, mean (-0.056, -0.483) over 40 tiles
+green: default 0 vs n11 4                        rms 0.489 px, mean (-0.075, -0.473) over 40 tiles
+green: n11 0 vs n11 4                            rms 0.469 px, mean (-0.061, -0.451) over 40 tiles
+default red: group 2 vs group 3                  rms 0.474 px, mean (+0.106, -0.442) over 40 tiles
+red: default 2 vs n11 3                          rms 0.483 px, mean (+0.114, -0.457) over 40 tiles
+red: n11 2 vs default 3                          rms 0.466 px, mean (+0.136, -0.431) over 40 tiles
+red: n11 2 vs n11 3                              rms 0.434 px, mean (+0.120, -0.404) over 40 tiles
+default green: group 2 vs group 3                rms 0.477 px, mean (+0.118, -0.458) over 40 tiles
+green: default 2 vs n11 3                        rms 0.485 px, mean (+0.115, -0.466) over 40 tiles
+green: n11 2 vs default 3                        rms 0.448 px, mean (+0.122, -0.423) over 40 tiles
+green: n11 2 vs n11 3                            rms 0.450 px, mean (+0.116, -0.425) over 40 tiles
+red: default 2 vs n11 4                          rms 0.257 px, mean (+0.095, -0.218) over 40 tiles
+red: n11 2 vs n11 4                              rms 0.184 px, mean (+0.091, -0.151) over 40 tiles
+green: default 2 vs n11 4                        rms 0.220 px, mean (+0.114, -0.184) over 40 tiles
+green: n11 2 vs n11 4                            rms 0.198 px, mean (+0.111, -0.159) over 40 tiles
+red: default 3 vs n11 4                          rms 0.245 px, mean (-0.025, +0.231) over 40 tiles
+red: n11 3 vs n11 4                              rms 0.235 px, mean (-0.021, +0.222) over 40 tiles
+green: default 3 vs n11 4                        rms 0.263 px, mean (-0.010, +0.255) over 40 tiles
+green: n11 3 vs n11 4                            rms 0.271 px, mean (-0.007, +0.263) over 40 tiles
+wrote red-stillD.json

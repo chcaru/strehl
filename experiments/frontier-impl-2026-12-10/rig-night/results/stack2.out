@@ -1,0 +1,114 @@
+02:02:04 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:02:07 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:02:11 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+02:02:13 thermostat off exit 0 ['Verified mode: OFF']
+02:02:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:02:16 heater off: exit 0 read back mode 0
+02:02:16 EVENT heater {"to": "off", "command_unix_ms": 1796983327408, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 20.5, "verified": true}
+02:02:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:02:45 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:03:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:03:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:03:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:04:05 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:04:24 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:04:45 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:05:06 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:05:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:05:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:06:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:06:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:06:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:07:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:07:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:07:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+02:08:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+02:08:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+02:08:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+02:09:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:09:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:09:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:10:09 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:10:29 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:10:49 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:11:09 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:11:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:11:50 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:12:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:12:30 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:12:50 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:13:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:13:31 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:13:51 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:14:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:14:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:14:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:15:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:15:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:15:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:16:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:16:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:16:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:17:13 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:17:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21.5, 'target_c': 21, 'display_unit': 1}
+02:17:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:18:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:18:38 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:18:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:19:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:19:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:19:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:20:16 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:20:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:20:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:21:17 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:21:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:21:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:22:17 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:22:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:22:58 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:00 EVENT quiet {"last_running_read_unix_ms": 1796983327408, "quiet_s": 1103, "room_cold": true}
+02:23:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:04 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:04 EVENT stack-start {"shutter_code": 655370, "shots": 4, "iso": 100, "shutter": 655370, "f": 800, "start": 55760, "end": 56780, "step": 23}
+02:23:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:22 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:32 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+02:23:43 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:23:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:03 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:14 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:25 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:35 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:46 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:24:56 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:08 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:11 thermostat heat exit 0 ['Verified mode: HEAT']
+02:25:15 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:15 heater restore to heat exit 0 read back {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1} OK
+02:25:15 EVENT heater {"to": "found", "command_unix_ms": 1796984703987, "exit": 0, "mode": 1, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+02:25:15 EVENT stack-release {"completed": 16, "total": 46}
+02:25:19 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:28 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:48 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:25:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:07 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:17 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:28 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:37 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:48 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:26:58 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:27:08 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:27:18 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:27:29 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:27:42 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:27:50 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:00 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:10 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:20 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:31 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+02:28:37 EVENT stack-end {"phase": "complete", "message": "Complete \u00b7 46 planes / 184 RAWs on PC; metadata saved", "completed": 46, "total": 46, "released_s": 201.4}
+02:28:40 moved D:\StrehlCaptures\stack-1796984585152-8919 -> C:\strehl-scratch\impl\rig\caps\stack-1796984585152-8919
+02:28:40 EVENT done {"stack_phase": "complete", "deviations": []}
+02:28:42 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}

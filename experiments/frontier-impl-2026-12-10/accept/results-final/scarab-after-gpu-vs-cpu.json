@@ -1,0 +1,41 @@
+{
+ "before": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-gpu-after",
+ "after": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-cpu-after",
+ "master": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "float32",
+  "pixels_equal": true,
+  "sha_before": "7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2",
+  "sha_after": "7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2"
+ },
+ "result": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "changed": 0,
+  "pixels": 60217344,
+  "master_negative_channel": 7278930,
+  "d1_eligible": 265544,
+  "changed_outside_d1_eligible": 0,
+  "changed_without_negative_channel": 0
+ },
+ "files_common": {
+  "evidence.strehl": "differs",
+  "highlight-report.jsonl": "differs",
+  "live.strehl": "differs",
+  "master.tiff": "equal",
+  "result.depth.json": "equal",
+  "result.depth.tif": "equal",
+  "result.four-shot-groups.json": "equal",
+  "result.tiff": "equal"
+ },
+ "only_before": {},
+ "only_after": {}
+}

@@ -1,0 +1,32 @@
+29 pairs: 15 held in (even first index), 14 held out
+B1 kept: rms departure 0.0074; no floor: 25/29 within 2 sigma (largest |z| 4.6); floor fitted on the held-in pairs 0.0052 (on all 0.0053): held in 13/15, held out 13/14 (largest |z| 2.8), all 26/29
+B2 kept: rms departure 0.0266; no floor: 24/29 within 2 sigma (largest |z| 5.2); floor fitted on the held-in pairs 0.0195 (on all 0.0205): held in 13/15, held out 13/14 (largest |z| 3.1), all 26/29
+s2: rms departure 0.0186; no floor: 25/29 within 2 sigma (largest |z| 5.2); floor fitted on the held-in pairs 0.0136 (on all 0.0140): held in 13/15, held out 13/14 (largest |z| 3.0), all 26/29
+flat: rms departure 0.0016; no floor: 28/29 within 2 sigma (largest |z| 2.2); floor fitted on the held-in pairs 0.0000 (on all 0.0000): held in 14/15, held out 14/14 (largest |z| 1.3), all 28/29
+with the floors set in the code [0.007, 0.024, 0.016, 0.002]:
+  B1 kept: all 28/29 within 2 sigma, held out 13/14, largest |z| 2.3
+  B2 kept: all 28/29 within 2 sigma, held out 13/14, largest |z| 2.7
+  s2: all 28/29 within 2 sigma, held out 13/14, largest |z| 2.7
+  flat: all 29/29 within 2 sigma, held out 14/14, largest |z| 1.3
+B1 floor 0.003: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B1 floor 0.004: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B1 floor 0.005: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B1 floor 0.006: held in 14/15, held out 13/14, all 27/29; outside: 9,10 16,17
+B1 floor 0.007: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+B1 floor 0.008: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+B2 floor 0.012: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B2 floor 0.016: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B2 floor 0.020: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+B2 floor 0.024: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+B2 floor 0.028: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+B2 floor 0.032: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+s2 floor 0.008: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+s2 floor 0.010: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+s2 floor 0.012: held in 13/15, held out 13/14, all 26/29; outside: 0,1 9,10 16,17
+s2 floor 0.014: held in 14/15, held out 13/14, all 27/29; outside: 9,10 16,17
+s2 floor 0.016: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+s2 floor 0.018: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+s2 floor 0.020: held in 15/15, held out 13/14, all 28/29; outside: 9,10
+flat floor 0.000: held in 14/15, held out 14/14, all 28/29; outside: 6,7
+flat floor 0.002: held in 15/15, held out 14/14, all 29/29; outside: 
+flat floor 0.004: held in 15/15, held out 14/14, all 29/29; outside: 

@@ -1,0 +1,5 @@
+# stillD-off: <scratch>\stillD-record-off.json
+record version 1, 11 groups, 11 measured; baseline 0.230, spread 0.107, single-group limit 0.552
+line: Planes 3 to 6 (04:42 to 04:43) were less still: the shots of a group landed 0.50 photosite rms from their usual places against 0.35 elsewhere
+span: planes 3-6, 4 groups, rms 0.503
+scores: 0.23 0.21 0.61* 0.18 0.42* 0.65* 0.22 0.27 0.16 0.15 0.77

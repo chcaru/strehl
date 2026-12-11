@@ -1,0 +1,71 @@
+== out/skirt-10-9.log
+Error: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-11-10.log
+Stillness from RAWs: the long exposure kept 0.978 of B1 and 0.972 of B2 against the short (+-0.002 / 0.004, 21 tiles, 4 members)
+One blur of 0.15 px rms (+-0.01) fits both; it keeps 0.89 of the power at 0.35 cycles/px
+Members of the long group: drift 0.11 px rms (x 0.04, y 0.10), worst 0.27 px
+Members of the short group: drift 0.12 px rms (x 0.01, y 0.12), worst 0.27 px
+== out/skirt-11-9.log
+Error: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-12-10.log
+Stillness from RAWs: the long exposure kept 0.979 of B1 and 0.959 of B2 against the short (+-0.001 / 0.005, 15 tiles, 4 members)
+One blur of 0.20 px rms (+-0.01) fits both; it keeps 0.83 of the power at 0.35 cycles/px
+Members of the long group: drift 0.57 px rms (x 0.07, y 0.57), worst 0.94 px; members 1 and 2, 3 and 4 share a photosite parity; member 2, 3 more than half a photosite from its place
+Members of the short group: drift 0.12 px rms (x 0.01, y 0.12), worst 0.27 px
+== out/skirt-12-11.log
+Stillness from RAWs: the long exposure kept 1.000 of B1 and 0.988 of B2 against the short (+-0.002 / 0.002, 20 tiles, 4 members)
+One blur of 0.08 px rms (+-0.01) fits both; it keeps 0.97 of the power at 0.35 cycles/px
+Members of the long group: drift 0.57 px rms (x 0.07, y 0.57), worst 0.94 px; members 1 and 2, 3 and 4 share a photosite parity; member 2, 3 more than half a photosite from its place
+Members of the short group: drift 0.11 px rms (x 0.04, y 0.10), worst 0.27 px
+== out/skirt-12-9.log
+Error: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-13-12.log
+Stillness from RAWs: the long exposure kept 0.996 of B1 and 0.982 of B2 against the short (+-0.004 / 0.010, 11 tiles, 4 members)
+One blur of 0.12 px rms (+-0.05) fits both; it keeps 0.94 of the power at 0.35 cycles/px
+Members of the long group: drift 0.27 px rms (x 0.15, y 0.23), worst 0.41 px
+Members of the short group: drift 0.57 px rms (x 0.07, y 0.57), worst 0.94 px; members 1 and 2, 3 and 4 share a photosite parity; member 2, 3 more than half a photosite from its place
+== out/skirt-2-9.log
+Error: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-3-10.log
+Stillness from RAWs: the long exposure kept 0.997 of B1 and 0.990 of B2 against the short (+-0.002 / 0.005, 21 tiles, 4 members)
+One blur of 0.08 px rms (+-0.03) fits both; it keeps 0.97 of the power at 0.35 cycles/px
+Members of the long group: drift 0.35 px rms (x 0.15, y 0.32), worst 0.54 px; members 3 and 4 share a photosite parity; member 3 more than half a photosite from its place
+Members of the short group: drift 0.12 px rms (x 0.01, y 0.12), worst 0.27 px
+== out/skirt-3-2.log
+Error: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-4-11.log
+Stillness from RAWs: the long exposure kept 1.003 of B1 and 0.991 of B2 against the short (+-0.003 / 0.005, 27 tiles, 4 members)
+One blur of 0.07 px rms (+-0.03) fits both; it keeps 0.98 of the power at 0.35 cycles/px
+Members of the long group: drift 0.14 px rms (x 0.06, y 0.13), worst 0.33 px
+Members of the short group: drift 0.11 px rms (x 0.04, y 0.10), worst 0.27 px
+== out/skirt-4-2.log
+Error: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-4-3.log
+Stillness from RAWs: the long exposure kept 0.985 of B1 and 0.973 of B2 against the short (+-0.002 / 0.003, 21 tiles, 4 members)
+One blur of 0.14 px rms (+-0.01) fits both; it keeps 0.91 of the power at 0.35 cycles/px
+Members of the long group: drift 0.14 px rms (x 0.06, y 0.13), worst 0.33 px
+Members of the short group: drift 0.35 px rms (x 0.15, y 0.32), worst 0.54 px; members 3 and 4 share a photosite parity; member 3 more than half a photosite from its place
+== out/skirt-5-12.log
+Stillness from RAWs: the long exposure kept 0.999 of B1 and 0.997 of B2 against the short (+-0.002 / 0.003, 36 tiles, 4 members)
+One blur of 0.04 px rms (+-0.03) fits both; it keeps 0.99 of the power at 0.35 cycles/px
+Members of the long group: drift 0.34 px rms (x 0.07, y 0.33), worst 0.50 px
+Members of the short group: drift 0.57 px rms (x 0.07, y 0.57), worst 0.94 px; members 1 and 2, 3 and 4 share a photosite parity; member 2, 3 more than half a photosite from its place
+== out/skirt-5-2.log
+Error: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+== out/skirt-5-3.log
+Stillness from RAWs: the long exposure kept 0.981 of B1 and 0.971 of B2 against the short (+-0.002 / 0.004, 15 tiles, 4 members)
+One blur of 0.16 px rms (+-0.01) fits both; it keeps 0.89 of the power at 0.35 cycles/px
+Members of the long group: drift 0.34 px rms (x 0.07, y 0.33), worst 0.50 px
+Members of the short group: drift 0.35 px rms (x 0.15, y 0.32), worst 0.54 px; members 3 and 4 share a photosite parity; member 3 more than half a photosite from its place
+== out/skirt-5-4.log
+Stillness from RAWs: the long exposure kept 0.999 of B1 and 0.998 of B2 against the short (+-0.001 / 0.001, 18 tiles, 4 members)
+One blur of 0.04 px rms (+-0.01) fits both; it keeps 0.99 of the power at 0.35 cycles/px
+Members of the long group: drift 0.34 px rms (x 0.07, y 0.33), worst 0.50 px
+Members of the short group: drift 0.14 px rms (x 0.06, y 0.13), worst 0.33 px
+== out/skirt-6-5.log
+Stillness from RAWs: the long exposure kept 0.997 of B1 and 0.959 of B2 against the short (+-0.003 / 0.010, 11 tiles, 4 members)
+One blur of 0.15 px rms (+-0.02) fits both; it keeps 0.90 of the power at 0.35 cycles/px
+Members of the long group: drift 0.27 px rms (x 0.09, y 0.25), worst 0.43 px
+Members of the short group: drift 0.34 px rms (x 0.07, y 0.33), worst 0.50 px
+== out/skirt-default.log
+Error: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus

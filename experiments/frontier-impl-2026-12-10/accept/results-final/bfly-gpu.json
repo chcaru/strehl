@@ -1,0 +1,86 @@
+{
+ "before": "C:\\strehl-scratch\\impl\\accept\\render\\bfly-gpu-before",
+ "after": "C:\\strehl-scratch\\impl\\accept\\render\\bfly-gpu-after",
+ "master": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "float32",
+  "pixels_equal": true,
+  "sha_before": "3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b",
+  "sha_after": "3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b"
+ },
+ "result": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "changed": 5704,
+  "pixels": 60217344,
+  "master_negative_channel": 1460036,
+  "d1_eligible": 17188,
+  "changed_outside_d1_eligible": 0,
+  "changed_without_negative_channel": 0,
+  "largest_channel_change": 65535,
+  "median_channel_change": 17,
+  "changed_luma_le_0": 2085,
+  "changed_luma_gt_0": 3619,
+  "changed_positive_max_channel": 5704,
+  "changed_black_before": 2085,
+  "changed_black_after": 0,
+  "black_before_total": 6470183,
+  "black_after_total": 6468098,
+  "changed_brighter_after": 2244,
+  "changed_darker_after": 3460,
+  "kind_luma_le_0": {
+   "count": 2085,
+   "max_change": 65535,
+   "median_change": 63863,
+   "p99_change": 65535,
+   "over_4_codes": 2084,
+   "over_256_codes": 2075,
+   "brighter": 2085,
+   "darker": 0,
+   "black_before": 2085,
+   "black_after": 0
+  },
+  "kind_luma_gt_0": {
+   "count": 3619,
+   "max_change": 21,
+   "median_change": 8,
+   "p99_change": 21,
+   "over_4_codes": 2242,
+   "over_256_codes": 0,
+   "brighter": 159,
+   "darker": 3460,
+   "black_before": 0,
+   "black_after": 0
+  },
+  "changed_box": [
+   93,
+   9358,
+   219,
+   6319
+  ],
+  "eligible_unchanged": 11484,
+  "eligible_unchanged_black_both": 4765,
+  "eligible_unchanged_no_positive_channel": 3
+ },
+ "files_common": {
+  "evidence.strehl": "equal",
+  "highlight-report.jsonl": "differs",
+  "live.strehl": "equal",
+  "master.tiff": "equal",
+  "result.depth.json": "equal",
+  "result.depth.tif": "equal",
+  "result.tiff": "differs"
+ },
+ "only_before": {},
+ "only_after": {
+  "result.four-shot-groups.json": 264263
+ }
+}

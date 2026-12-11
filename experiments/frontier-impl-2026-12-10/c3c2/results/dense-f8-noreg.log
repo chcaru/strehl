@@ -1,0 +1,17 @@
+121 positions, step 6.0, 24 tiles of 34 considered
+band 0.06-0.12 cycles/px: width 28.5 units (4.75 planes), in-focus SNR 361.1
+band 0.12-0.18 cycles/px: width 17.7 units (2.95 planes), in-focus SNR 38.2
+band 0.18-0.26 cycles/px: width 15.1 units (2.52 planes), in-focus SNR 3.6
+  ring 0.03: 72.8
+  ring 0.05: 43.4
+  ring 0.07: 33.5
+  ring 0.09: 27.9
+  ring 0.11: 21.9
+  ring 0.13: 18.1
+  ring 0.15: 18.5
+  ring 0.17: 16.9
+  ring 0.19: 16.1
+  ring 0.21: 15.2
+  ring 0.23: 14.4
+  ring 0.25: 12.2
+finest band with signal: 15.1 units; step offered 6; relief kappa median 3.47

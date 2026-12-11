@@ -1,0 +1,35 @@
+{"unix_ms": 1796977824285, "local": "2026-12-11 00:30:24", "event": "session-up-begin"}
+{"unix_ms": 1796977833448, "local": "2026-12-11 00:30:33", "event": "heater", "to": "off", "command_unix_ms": 1796977824286, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+{"unix_ms": 1796977833479, "local": "2026-12-11 00:30:33", "event": "camera", "on": true}
+{"unix_ms": 1796977846879, "local": "2026-12-11 00:30:46", "event": "session-up-begin"}
+{"unix_ms": 1796977849135, "local": "2026-12-11 00:30:49", "event": "camera-before-up", "on": true}
+{"unix_ms": 1796977851171, "local": "2026-12-11 00:30:51", "event": "connected", "usb": 5000, "manage": false}
+{"unix_ms": 1796977851412, "local": "2026-12-11 00:30:51", "event": "lamp", "on": true}
+{"unix_ms": 1796977853006, "local": "2026-12-11 00:30:53", "event": "lens", "position": 56500}
+{"unix_ms": 1796977859660, "local": "2026-12-11 00:30:59", "event": "wait", "minutes": 23.5}
+{"unix_ms": 1796979271044, "local": "2026-12-11 00:54:31", "event": "series-begin", "series": "control", "tag": "N-control", "codes": [655370, 65544], "phases": [["held", "off", 1800]]}
+{"unix_ms": 1796979272480, "local": "2026-12-11 00:54:32", "event": "phase", "series": "control", "phase": "held", "index": 0, "heater": "off", "planned_s": 1800}
+{"unix_ms": 1796981036296, "local": "2026-12-11 01:23:56", "event": "series-end", "series": "control", "probes": 30}
+{"unix_ms": 1796981036302, "local": "2026-12-11 01:23:56", "event": "series-begin", "series": "furnace", "tag": "N-furnace", "codes": [655370, 65544], "phases": [["H1", "off", 600, 900], ["R", "found", 300], ["H2", "off", 900]]}
+{"unix_ms": 1796981071113, "local": "2026-12-11 01:24:31", "event": "phase", "series": "furnace", "phase": "H1", "index": 0, "heater": "off", "planned_s": 600}
+{"unix_ms": 1796981675833, "local": "2026-12-11 01:34:35", "event": "heater", "to": "found", "command_unix_ms": 1796981671116, "exit": 0, "mode": 1, "equipment_state": 1, "target_c": 21, "indoor_c": 21, "verified": true}
+{"unix_ms": 1796981675836, "local": "2026-12-11 01:34:35", "event": "phase", "series": "furnace", "phase": "R", "index": 1, "heater": "found", "planned_s": 300}
+{"unix_ms": 1796981977744, "local": "2026-12-11 01:39:37", "event": "heater", "to": "off", "command_unix_ms": 1796981971159, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+{"unix_ms": 1796981977747, "local": "2026-12-11 01:39:37", "event": "phase", "series": "furnace", "phase": "H2", "index": 2, "heater": "off", "planned_s": 900}
+{"unix_ms": 1796982841187, "local": "2026-12-11 01:54:01", "event": "series-end", "series": "furnace", "probes": 30}
+{"unix_ms": 1796982841194, "local": "2026-12-11 01:54:01", "event": "quiet", "last_running_read_unix_ms": 1796981960882, "quiet_s": 730}
+{"unix_ms": 1796982956453, "local": "2026-12-11 01:55:56", "event": "room", "indoor_c": 20.5, "target_c": 21, "waited_s": 115}
+{"unix_ms": 1796982960907, "local": "2026-12-11 01:56:00", "event": "stack-start", "shutter_code": 655370, "shots": 4, "iso": 100, "shutter": 655370, "f": 800, "start": 55760, "end": 56780, "step": 23}
+{"unix_ms": 1796982966794, "local": "2026-12-11 01:56:06", "event": "heater", "to": "found", "command_unix_ms": 1796982961931, "exit": 0, "mode": 1, "equipment_state": 1, "target_c": 21, "indoor_c": 20.5, "verified": true}
+{"unix_ms": 1796982966794, "local": "2026-12-11 01:56:06", "event": "stack-release", "completed": 1, "total": 1}
+{"unix_ms": 1796983296338, "local": "2026-12-11 02:01:36", "event": "stack-end", "phase": "complete", "message": "Complete \u00b7 46 planes / 184 RAWs on PC; metadata saved", "completed": 46, "total": 46, "released_s": 329.5}
+{"unix_ms": 1796983310033, "local": "2026-12-11 02:01:50", "event": "done", "stack_phase": "complete", "deviations": []}
+{"unix_ms": 1796983336926, "local": "2026-12-11 02:02:16", "event": "heater", "to": "off", "command_unix_ms": 1796983327408, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 20.5, "verified": true}
+{"unix_ms": 1796984580396, "local": "2026-12-11 02:23:00", "event": "quiet", "last_running_read_unix_ms": 1796983327408, "quiet_s": 1103, "room_cold": true}
+{"unix_ms": 1796984584159, "local": "2026-12-11 02:23:04", "event": "stack-start", "shutter_code": 655370, "shots": 4, "iso": 100, "shutter": 655370, "f": 800, "start": 55760, "end": 56780, "step": 23}
+{"unix_ms": 1796984715781, "local": "2026-12-11 02:25:15", "event": "heater", "to": "found", "command_unix_ms": 1796984703987, "exit": 0, "mode": 1, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+{"unix_ms": 1796984715783, "local": "2026-12-11 02:25:15", "event": "stack-release", "completed": 16, "total": 46}
+{"unix_ms": 1796984917172, "local": "2026-12-11 02:28:37", "event": "stack-end", "phase": "complete", "message": "Complete \u00b7 46 planes / 184 RAWs on PC; metadata saved", "completed": 46, "total": 46, "released_s": 201.4}
+{"unix_ms": 1796984920260, "local": "2026-12-11 02:28:40", "event": "done", "stack_phase": "complete", "deviations": []}
+{"unix_ms": 1796984929697, "local": "2026-12-11 02:28:49", "event": "heater", "to": "found (finish)", "exit": 0, "mode": 1, "target_c": 21}
+{"unix_ms": 1796984935309, "local": "2026-12-11 02:28:55", "event": "safe", "lamp": false, "camera": false}

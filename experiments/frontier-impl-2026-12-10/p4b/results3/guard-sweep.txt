@@ -1,0 +1,90 @@
+SWEEP strength 4e5 share 0.01 moved 0 seed 0: old passes new passes | measurable 20 disagree 0 (0 measurable) cluster 0
+SWEEP strength 4e5 share 0.01 moved 0 seed 1: old passes new passes | measurable 20 disagree 2 (0 measurable) cluster 0
+SWEEP strength 4e5 share 0.01 moved 0 seed 2: old passes new passes | measurable 20 disagree 0 (1 measurable) cluster 1
+SWEEP strength 4e5 share 0.01 moved 0.1 seed 0: old passes new FALLS BACK | measurable 20 disagree 1 (6 measurable) cluster 6
+SWEEP strength 4e5 share 0.01 moved 0.1 seed 1: old passes new FALLS BACK | measurable 20 disagree 2 (5 measurable) cluster 3
+SWEEP strength 4e5 share 0.01 moved 0.1 seed 2: old passes new FALLS BACK | measurable 20 disagree 3 (10 measurable) cluster 10
+SWEEP strength 4e5 share 0.01 moved 0.2 seed 0: old passes new FALLS BACK | measurable 20 disagree 13 (13 measurable) cluster 13
+SWEEP strength 4e5 share 0.01 moved 0.2 seed 1: old passes new FALLS BACK | measurable 20 disagree 14 (15 measurable) cluster 15
+SWEEP strength 4e5 share 0.01 moved 0.2 seed 2: old passes new FALLS BACK | measurable 20 disagree 14 (14 measurable) cluster 14
+SWEEP strength 4e5 share 0.01 moved 0.3 seed 0: old passes new FALLS BACK | measurable 20 disagree 16 (17 measurable) cluster 17
+SWEEP strength 4e5 share 0.01 moved 0.3 seed 1: old passes new FALLS BACK | measurable 20 disagree 17 (17 measurable) cluster 17
+SWEEP strength 4e5 share 0.01 moved 0.3 seed 2: old passes new FALLS BACK | measurable 20 disagree 16 (18 measurable) cluster 18
+SWEEP strength 4e5 share 0.01 moved 0.5 seed 0: old passes new FALLS BACK | measurable 20 disagree 20 (20 measurable) cluster 20
+SWEEP strength 4e5 share 0.01 moved 0.5 seed 1: old passes new FALLS BACK | measurable 20 disagree 21 (20 measurable) cluster 20
+SWEEP strength 4e5 share 0.01 moved 0.5 seed 2: old passes new FALLS BACK | measurable 20 disagree 19 (20 measurable) cluster 20
+SWEEP strength 4e5 share 0.03 moved 0 seed 0: old passes new passes | measurable 53 disagree 0 (1 measurable) cluster 1
+SWEEP strength 4e5 share 0.03 moved 0 seed 1: old passes new passes | measurable 52 disagree 2 (0 measurable) cluster 0
+SWEEP strength 4e5 share 0.03 moved 0 seed 2: old passes new passes | measurable 53 disagree 0 (2 measurable) cluster 1
+SWEEP strength 4e5 share 0.03 moved 0.1 seed 0: old passes new FALLS BACK | measurable 53 disagree 5 (25 measurable) cluster 25
+SWEEP strength 4e5 share 0.03 moved 0.1 seed 1: old passes new FALLS BACK | measurable 52 disagree 4 (11 measurable) cluster 7
+SWEEP strength 4e5 share 0.03 moved 0.1 seed 2: old passes new FALLS BACK | measurable 53 disagree 11 (27 measurable) cluster 26
+SWEEP strength 4e5 share 0.03 moved 0.2 seed 0: old passes new FALLS BACK | measurable 53 disagree 48 (48 measurable) cluster 48
+SWEEP strength 4e5 share 0.03 moved 0.2 seed 1: old passes new FALLS BACK | measurable 52 disagree 41 (42 measurable) cluster 42
+SWEEP strength 4e5 share 0.03 moved 0.2 seed 2: old passes new FALLS BACK | measurable 53 disagree 44 (47 measurable) cluster 47
+SWEEP strength 4e5 share 0.03 moved 0.3 seed 0: old passes new FALLS BACK | measurable 53 disagree 48 (49 measurable) cluster 49
+SWEEP strength 4e5 share 0.03 moved 0.3 seed 1: old passes new FALLS BACK | measurable 52 disagree 50 (49 measurable) cluster 49
+SWEEP strength 4e5 share 0.03 moved 0.3 seed 2: old passes new FALLS BACK | measurable 53 disagree 48 (50 measurable) cluster 50
+SWEEP strength 4e5 share 0.03 moved 0.5 seed 0: old passes new FALLS BACK | measurable 53 disagree 52 (52 measurable) cluster 52
+SWEEP strength 4e5 share 0.03 moved 0.5 seed 1: old passes new FALLS BACK | measurable 52 disagree 53 (51 measurable) cluster 51
+SWEEP strength 4e5 share 0.03 moved 0.5 seed 2: old passes new FALLS BACK | measurable 53 disagree 54 (53 measurable) cluster 53
+SWEEP strength 4e5 share 0.1 moved 0 seed 0: old passes new passes | measurable 161 disagree 0 (2 measurable) cluster 1
+SWEEP strength 4e5 share 0.1 moved 0 seed 1: old passes new passes | measurable 160 disagree 2 (0 measurable) cluster 0
+SWEEP strength 4e5 share 0.1 moved 0 seed 2: old passes new FALLS BACK | measurable 162 disagree 1 (8 measurable) cluster 3
+SWEEP strength 4e5 share 0.1 moved 0.1 seed 0: old passes new FALLS BACK | measurable 161 disagree 14 (78 measurable) cluster 77
+SWEEP strength 4e5 share 0.1 moved 0.1 seed 1: old passes new FALLS BACK | measurable 160 disagree 6 (30 measurable) cluster 7
+SWEEP strength 4e5 share 0.1 moved 0.1 seed 2: old passes new FALLS BACK | measurable 162 disagree 45 (96 measurable) cluster 96
+SWEEP strength 4e5 share 0.1 moved 0.2 seed 0: old FALLS BACK new FALLS BACK | measurable 161 disagree 140 (150 measurable) cluster 150
+SWEEP strength 4e5 share 0.1 moved 0.2 seed 1: old FALLS BACK new FALLS BACK | measurable 160 disagree 138 (146 measurable) cluster 146
+SWEEP strength 4e5 share 0.1 moved 0.2 seed 2: old FALLS BACK new FALLS BACK | measurable 162 disagree 147 (152 measurable) cluster 152
+SWEEP strength 4e5 share 0.1 moved 0.3 seed 0: old FALLS BACK new FALLS BACK | measurable 161 disagree 153 (156 measurable) cluster 156
+SWEEP strength 4e5 share 0.1 moved 0.3 seed 1: old FALLS BACK new FALLS BACK | measurable 160 disagree 155 (156 measurable) cluster 156
+SWEEP strength 4e5 share 0.1 moved 0.3 seed 2: old FALLS BACK new FALLS BACK | measurable 162 disagree 156 (156 measurable) cluster 156
+SWEEP strength 4e5 share 0.1 moved 0.5 seed 0: old FALLS BACK new FALLS BACK | measurable 161 disagree 160 (160 measurable) cluster 160
+SWEEP strength 4e5 share 0.1 moved 0.5 seed 1: old FALLS BACK new FALLS BACK | measurable 160 disagree 161 (160 measurable) cluster 160
+SWEEP strength 4e5 share 0.1 moved 0.5 seed 2: old FALLS BACK new FALLS BACK | measurable 162 disagree 161 (162 measurable) cluster 162
+SWEEP strength 1e5 share 0.01 moved 0 seed 0: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0 seed 1: old passes new passes | measurable 13 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0 seed 2: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.1 seed 0: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.1 seed 1: old passes new passes | measurable 13 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.1 seed 2: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.2 seed 0: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.2 seed 1: old passes new passes | measurable 13 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.2 seed 2: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.3 seed 0: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.3 seed 1: old passes new passes | measurable 13 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.3 seed 2: old passes new passes | measurable 14 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.01 moved 0.5 seed 0: old passes new FALLS BACK | measurable 14 disagree 0 (5 measurable) cluster 5
+SWEEP strength 1e5 share 0.01 moved 0.5 seed 1: old passes new FALLS BACK | measurable 13 disagree 2 (3 measurable) cluster 2
+SWEEP strength 1e5 share 0.01 moved 0.5 seed 2: old passes new FALLS BACK | measurable 14 disagree 2 (10 measurable) cluster 10
+SWEEP strength 1e5 share 0.03 moved 0 seed 0: old passes new passes | measurable 45 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0 seed 1: old passes new passes | measurable 41 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0 seed 2: old passes new passes | measurable 44 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.1 seed 0: old passes new passes | measurable 45 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.1 seed 1: old passes new passes | measurable 41 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.1 seed 2: old passes new passes | measurable 44 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.2 seed 0: old passes new passes | measurable 45 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.2 seed 1: old passes new passes | measurable 41 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.2 seed 2: old passes new passes | measurable 44 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.3 seed 0: old passes new passes | measurable 45 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.3 seed 1: old passes new passes | measurable 41 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.3 seed 2: old passes new passes | measurable 44 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.03 moved 0.5 seed 0: old passes new FALLS BACK | measurable 45 disagree 0 (29 measurable) cluster 29
+SWEEP strength 1e5 share 0.03 moved 0.5 seed 1: old passes new FALLS BACK | measurable 41 disagree 2 (12 measurable) cluster 6
+SWEEP strength 1e5 share 0.03 moved 0.5 seed 2: old passes new FALLS BACK | measurable 44 disagree 5 (23 measurable) cluster 23
+SWEEP strength 1e5 share 0.1 moved 0 seed 0: old passes new passes | measurable 150 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0 seed 1: old passes new passes | measurable 142 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0 seed 2: old passes new passes | measurable 146 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.1 seed 0: old passes new passes | measurable 150 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.1 seed 1: old passes new passes | measurable 142 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.1 seed 2: old passes new passes | measurable 146 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.2 seed 0: old passes new passes | measurable 150 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.2 seed 1: old passes new passes | measurable 142 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.2 seed 2: old passes new passes | measurable 146 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.3 seed 0: old passes new passes | measurable 150 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.3 seed 1: old passes new passes | measurable 142 disagree 2 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.3 seed 2: old passes new passes | measurable 146 disagree 0 (0 measurable) cluster 0
+SWEEP strength 1e5 share 0.1 moved 0.5 seed 0: old passes new FALLS BACK | measurable 150 disagree 0 (106 measurable) cluster 106
+SWEEP strength 1e5 share 0.1 moved 0.5 seed 1: old passes new FALLS BACK | measurable 142 disagree 2 (50 measurable) cluster 24
+SWEEP strength 1e5 share 0.1 moved 0.5 seed 2: old passes new FALLS BACK | measurable 146 disagree 9 (103 measurable) cluster 103

@@ -1,0 +1,484 @@
+{
+  "baseline": 0.2618345088156813,
+  "elsewhere_rms": 0.38606777972489886,
+  "groups": [
+    {
+      "at_unix_ms": 1796903306952,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.18787930420667615,
+      "sigma": 0.02015114850151993,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903323456,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": 0.4471276127143478,
+      "sigma": 0.02436473326042039,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903334597,
+      "frame": 2,
+      "less_still": false,
+      "plane": 3,
+      "score": 0.4798429216438841,
+      "sigma": 0.04019364625382723,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903351111,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": 0.3567330957721463,
+      "sigma": 0.019745730681883174,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903362173,
+      "frame": 4,
+      "less_still": false,
+      "plane": 5,
+      "score": 0.21080079231769966,
+      "sigma": 0.021404071312669984,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903378660,
+      "frame": 5,
+      "less_still": false,
+      "plane": 6,
+      "score": 0.44186505448628344,
+      "sigma": 0.024244957808497634,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903389836,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.2577398076259374,
+      "sigma": 0.018104665947297396,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903406160,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": 0.306894551942009,
+      "sigma": 0.015526716315435406,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903417108,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.3661207184731412,
+      "sigma": 0.01936863349269456,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903433327,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.22331984851835157,
+      "sigma": 0.011487581699920328,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903444329,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": 0.10455024127854445,
+      "sigma": 0.011410910089771017,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903460702,
+      "frame": 11,
+      "less_still": false,
+      "plane": 12,
+      "score": 0.209878365602981,
+      "sigma": 0.020437218153619804,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903471834,
+      "frame": 12,
+      "less_still": false,
+      "plane": 13,
+      "score": 0.14412193284531968,
+      "sigma": 0.01685389409072773,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903488172,
+      "frame": 13,
+      "less_still": false,
+      "plane": 14,
+      "score": 0.1624366283304337,
+      "sigma": 0.013117542964334247,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903499262,
+      "frame": 14,
+      "less_still": false,
+      "plane": 15,
+      "score": 0.26592921000542524,
+      "sigma": 0.013156784380141128,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903515547,
+      "frame": 15,
+      "less_still": false,
+      "plane": 16,
+      "score": 0.4354437121394988,
+      "sigma": 0.023679252031131595,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903526682,
+      "frame": 16,
+      "less_still": false,
+      "plane": 17,
+      "score": 0.2907114156891064,
+      "sigma": 0.02819223120183514,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903543252,
+      "frame": 17,
+      "less_still": false,
+      "plane": 18,
+      "score": 0.3699058932322073,
+      "sigma": 0.01953948045911674,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903554311,
+      "frame": 18,
+      "less_still": false,
+      "plane": 19,
+      "score": 0.177609101464826,
+      "sigma": 0.016155464587015892,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903570739,
+      "frame": 19,
+      "less_still": false,
+      "plane": 20,
+      "score": 0.18838817126301366,
+      "sigma": 0.021936127927802283,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903581782,
+      "frame": 20,
+      "less_still": false,
+      "plane": 21,
+      "score": 0.2554278842541761,
+      "sigma": 0.026373675118455057,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903598176,
+      "frame": 21,
+      "less_still": false,
+      "plane": 22,
+      "score": 0.21285923954502445,
+      "sigma": 0.025613639887849152,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903609252,
+      "frame": 22,
+      "less_still": false,
+      "plane": 23,
+      "score": 0.47934647501404426,
+      "sigma": 0.02707748586492234,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903625667,
+      "frame": 23,
+      "less_still": false,
+      "plane": 24,
+      "score": 0.2993546232624412,
+      "sigma": 0.024942963162629284,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903636798,
+      "frame": 24,
+      "less_still": false,
+      "plane": 25,
+      "score": 0.8554456398877831,
+      "sigma": 0.030772139707642813,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903653129,
+      "frame": 25,
+      "less_still": false,
+      "plane": 26,
+      "score": 0.07496744917391711,
+      "sigma": 0.007080018193991627,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903664223,
+      "frame": 26,
+      "less_still": false,
+      "plane": 27,
+      "score": 0.08827049473213087,
+      "sigma": 0.013513095356599437,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903680571,
+      "frame": 27,
+      "less_still": false,
+      "plane": 28,
+      "score": 0.6406885754271663,
+      "sigma": 0.027864832465512232,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903691710,
+      "frame": 28,
+      "less_still": false,
+      "plane": 29,
+      "score": 0.4626371872015765,
+      "sigma": 0.01856835440506684,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903708203,
+      "frame": 29,
+      "less_still": false,
+      "plane": 30,
+      "score": 0.16687965131125196,
+      "sigma": 0.012166511436993694,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903719331,
+      "frame": 30,
+      "less_still": false,
+      "plane": 31,
+      "score": 0.716188335019784,
+      "sigma": 0.025401795919835296,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903735627,
+      "frame": 31,
+      "less_still": false,
+      "plane": 32,
+      "score": 0.10848668564091639,
+      "sigma": 0.008874580478930595,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903746719,
+      "frame": 32,
+      "less_still": false,
+      "plane": 33,
+      "score": 0.07875268687208085,
+      "sigma": 0.013787947001777089,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903763308,
+      "frame": 33,
+      "less_still": false,
+      "plane": 34,
+      "score": 0.7444107382917092,
+      "sigma": 0.022671601935997505,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903774456,
+      "frame": 34,
+      "less_still": false,
+      "plane": 35,
+      "score": 0.17543819305519412,
+      "sigma": 0.019404143190921704,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903790898,
+      "frame": 35,
+      "less_still": false,
+      "plane": 36,
+      "score": 0.4858003726094911,
+      "sigma": 0.025716047469864074,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903802025,
+      "frame": 36,
+      "less_still": false,
+      "plane": 37,
+      "score": 0.6698459949308763,
+      "sigma": 0.01808042823086816,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903818492,
+      "frame": 37,
+      "less_still": false,
+      "plane": 38,
+      "score": 0.2384816065937311,
+      "sigma": 0.02468718420771868,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903829594,
+      "frame": 38,
+      "less_still": false,
+      "plane": 39,
+      "score": 0.13546027273714745,
+      "sigma": 0.01650174586211181,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903845936,
+      "frame": 39,
+      "less_still": false,
+      "plane": 40,
+      "score": 0.05855421441822369,
+      "sigma": 0.013128464464158425,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903857078,
+      "frame": 40,
+      "less_still": false,
+      "plane": 41,
+      "score": 0.20183155949839598,
+      "sigma": 0.016025728071638455,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903873345,
+      "frame": 41,
+      "less_still": false,
+      "plane": 42,
+      "score": 0.47164880387129604,
+      "sigma": 0.026417126857923832,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903884391,
+      "frame": 42,
+      "less_still": false,
+      "plane": 43,
+      "score": 0.3188250801982336,
+      "sigma": 0.024975993618056542,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903900778,
+      "frame": 43,
+      "less_still": false,
+      "plane": 44,
+      "score": 0.3083132231817801,
+      "sigma": 0.031372192087100216,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903911934,
+      "frame": 44,
+      "less_still": false,
+      "plane": 45,
+      "score": 0.40293056095177027,
+      "sigma": 0.026949881928946734,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903928473,
+      "frame": 45,
+      "less_still": false,
+      "plane": 46,
+      "score": 0.12432164004011416,
+      "sigma": 0.01667675680514062,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903939550,
+      "frame": 46,
+      "less_still": false,
+      "plane": 47,
+      "score": 0.39776020664164713,
+      "sigma": 0.021058753031484773,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903956037,
+      "frame": 47,
+      "less_still": false,
+      "plane": 48,
+      "score": 0.3649249810117561,
+      "sigma": 0.019492627851444372,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903967144,
+      "frame": 48,
+      "less_still": false,
+      "plane": 49,
+      "score": 0.1827349078778638,
+      "sigma": 0.017698083326062725,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796903983469,
+      "frame": 49,
+      "less_still": false,
+      "plane": 50,
+      "score": 1.0700615854460112,
+      "sigma": 0.030984141798060777,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1796903994543,
+      "frame": 50,
+      "less_still": false,
+      "plane": 51,
+      "score": 0.2155164853856331,
+      "sigma": 0.01617535429436199,
+      "verdict": "assembled"
+    },
+    {
+      "at_unix_ms": 1796904010884,
+      "frame": 51,
+      "less_still": false,
+      "plane": 52,
+      "score": 0.2491923487033582,
+      "sigma": 0.022148255807250397,
+      "verdict": "assembled"
+    }
+  ],
+  "less_still": [],
+  "limit": 0.7340965622768185,
+  "lines": [
+    "Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.39 photosite rms from their usual places over 52 groups"
+  ],
+  "marks": [],
+  "record_version": 2,
+  "spans": [],
+  "spread": 0.15742068448704571,
+  "utc_offset_minutes": -480
+}

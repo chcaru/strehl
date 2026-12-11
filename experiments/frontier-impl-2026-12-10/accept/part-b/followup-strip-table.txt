@@ -1,0 +1,10 @@
+| Run | Phase | latency p95 | frame p95 | interval p95 | update p50 / p95 | frames > 16.7 ms | valid |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| plan-1-N | scrub | 17.47 | 1.74 | 17.20 | 0.83 / 1.15 | 0 | True |
+| plan-2-F | scrub | 17.58 | 1.59 | 17.23 | 0.80 / 1.08 | 0 | True |
+| plan-3-F | scrub | 17.67 | 1.76 | 17.29 | 0.81 / 1.11 | 0 | True |
+| plan-4-N | scrub | 17.18 | 1.81 | 17.37 | 0.82 / 1.15 | 0 | True |
+| plan-5-N | scrub | 17.66 | 1.67 | 17.24 | 0.81 / 1.11 | 0 | True |
+| plan-6-F | scrub | 17.49 | 1.69 | 17.26 | 0.83 / 1.13 | 0 | True |
+
+Means by arm (A = before, B = after):

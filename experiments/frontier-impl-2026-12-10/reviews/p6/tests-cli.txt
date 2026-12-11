@@ -1,0 +1,6 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-core)
+   Compiling strehl-plugin v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-plugin)
+   Compiling strehl-raw v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-raw)
+   Compiling strehl-gpu v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-gpu)
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-cli)
+test result: ok. 48 passed; 0 failed; 2 ignored; 0 measured; 506 filtered out; finished in 3.48s

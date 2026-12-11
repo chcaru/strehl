@@ -1,0 +1,1 @@
+TOTAL passed 7 failed 0 ignored 28

@@ -1,0 +1,151 @@
+noise only, level 1000: B1 mean cross / mean auto +0.00308, z +1.50 over 256 tiles
+noise only, level 1000: B2 mean cross / mean auto -0.00023, z -0.19 over 256 tiles
+noise only, level 1000, probe: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+noise only, level 60: B1 mean cross / mean auto +0.00255, z +1.24 over 256 tiles
+noise only, level 60: B2 mean cross / mean auto -0.00042, z -0.34 over 256 tiles
+noise only, level 60, probe: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.1 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.1 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.2 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.2 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.3 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.3 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.5 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.5 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.7 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 0.7 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN (long x8) gauss 1 rep 0: kept 0.6577 0.2420 se 0.0031 0.0010 blur 0.998 +- 0.000 tiles 4 short_snr 399.6 109.17
+band0.24 short 1000 DN (long x8) gauss 1 rep 1: kept 0.6578 0.2422 se 0.0032 0.0014 blur 0.999 +- 0.001 tiles 4 short_snr 423.4 107.08
+band0.24 short 1000 DN offset -2 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN offset -1 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN offset +1 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN offset +2 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 long = short level 1000, still: kept 1.0000 1.0000 se 0.0002 0.0003 blur 0.000 +- 0.007 tiles 64 short_snr 430.2 108.89
+band0.24 short 1000 DN defocus disc r 0.3: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN defocus disc r 0.6: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 1000 DN defocus disc r 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+band0.24 short 250 DN (long x8) gauss 0 rep 0: kept 0.9997 0.9998 se 0.0004 0.0004 blur 0.013 +- 0.009 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0 rep 1: kept 1.0002 0.9995 se 0.0003 0.0005 blur 0.017 +- 0.009 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 0.1 rep 0: kept 0.9954 0.9850 se 0.0004 0.0004 blur 0.101 +- 0.001 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0.1 rep 1: kept 0.9958 0.9847 se 0.0003 0.0005 blur 0.101 +- 0.002 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 0.2 rep 0: kept 0.9825 0.9421 se 0.0004 0.0004 blur 0.200 +- 0.001 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0.2 rep 1: kept 0.9830 0.9418 se 0.0003 0.0005 blur 0.200 +- 0.001 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 0.3 rep 0: kept 0.9615 0.8750 se 0.0004 0.0004 blur 0.300 +- 0.001 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0.3 rep 1: kept 0.9619 0.8747 se 0.0003 0.0005 blur 0.300 +- 0.001 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 0.5 rep 0: kept 0.8978 0.6924 se 0.0004 0.0004 blur 0.499 +- 0.000 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0.5 rep 1: kept 0.8982 0.6921 se 0.0004 0.0005 blur 0.499 +- 0.001 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 0.7 rep 0: kept 0.8117 0.4909 se 0.0005 0.0004 blur 0.699 +- 0.000 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 0.7 rep 1: kept 0.8120 0.4907 se 0.0005 0.0005 blur 0.699 +- 0.000 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN (long x8) gauss 1 rep 0: kept 0.6603 0.2430 se 0.0008 0.0004 blur 0.999 +- 0.000 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN (long x8) gauss 1 rep 1: kept 0.6606 0.2428 se 0.0008 0.0004 blur 0.998 +- 0.000 tiles 64 short_snr 114.9 27.60
+band0.24 short 250 DN offset -2 DN in the short, still: kept 0.9842 0.9842 se 0.0004 0.0005 blur 0.113 +- 0.001 tiles 64 short_snr 114.3 27.64
+band0.24 short 250 DN offset -1 DN in the short, still: kept 0.9922 0.9922 se 0.0004 0.0005 blur 0.079 +- 0.002 tiles 64 short_snr 114.3 27.64
+band0.24 short 250 DN offset +1 DN in the short, still: kept 1.0082 1.0082 se 0.0004 0.0005 blur 0.000 +- 0.000 tiles 64 short_snr 114.3 27.64
+band0.24 short 250 DN offset +2 DN in the short, still: kept 1.0162 1.0162 se 0.0004 0.0005 blur 0.000 +- 0.000 tiles 64 short_snr 114.3 27.64
+band0.24 long = short level 250, still: kept 1.0000 1.0001 se 0.0005 0.0006 blur 0.000 +- 0.009 tiles 64 short_snr 114.7 27.48
+band0.24 short 250 DN defocus disc r 0.3: kept 0.9903 0.9664 se 0.0004 0.0004 blur 0.151 +- 0.001 tiles 64 short_snr 114.7 27.48
+    (disc r 0.3 has rms radius 0.150 px per axis)
+band0.24 short 250 DN defocus disc r 0.6: kept 0.9616 0.8732 se 0.0004 0.0004 blur 0.302 +- 0.001 tiles 64 short_snr 114.7 27.48
+    (disc r 0.6 has rms radius 0.300 px per axis)
+band0.24 short 250 DN defocus disc r 1: kept 0.8970 0.6834 se 0.0004 0.0004 blur 0.507 +- 0.001 tiles 64 short_snr 114.7 27.48
+    (disc r 1 has rms radius 0.500 px per axis)
+band0.24 short 60 DN (long x8) gauss 0 rep 0: kept 0.9995 0.9997 se 0.0008 0.0009 blur 0.016 +- 0.013 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0 rep 1: kept 1.0004 0.9989 se 0.0007 0.0011 blur 0.024 +- 0.014 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 0.1 rep 0: kept 0.9952 0.9849 se 0.0008 0.0009 blur 0.101 +- 0.003 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0.1 rep 1: kept 0.9961 0.9842 se 0.0007 0.0011 blur 0.103 +- 0.003 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 0.2 rep 0: kept 0.9823 0.9421 se 0.0008 0.0008 blur 0.200 +- 0.002 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0.2 rep 1: kept 0.9832 0.9413 se 0.0007 0.0010 blur 0.201 +- 0.002 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 0.3 rep 0: kept 0.9613 0.8749 se 0.0008 0.0008 blur 0.300 +- 0.001 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0.3 rep 1: kept 0.9622 0.8742 se 0.0007 0.0010 blur 0.300 +- 0.001 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 0.5 rep 0: kept 0.8976 0.6924 se 0.0008 0.0007 blur 0.499 +- 0.001 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0.5 rep 1: kept 0.8985 0.6917 se 0.0007 0.0008 blur 0.500 +- 0.001 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 0.7 rep 0: kept 0.8115 0.4909 se 0.0008 0.0006 blur 0.699 +- 0.001 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 0.7 rep 1: kept 0.8123 0.4904 se 0.0007 0.0007 blur 0.699 +- 0.001 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN (long x8) gauss 1 rep 0: kept 0.6601 0.2430 se 0.0009 0.0004 blur 0.999 +- 0.001 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN (long x8) gauss 1 rep 1: kept 0.6608 0.2427 se 0.0009 0.0005 blur 0.998 +- 0.001 tiles 64 short_snr 27.0 6.40
+band0.24 short 60 DN offset -2 DN in the short, still: kept 0.9348 0.9347 se 0.0008 0.0010 blur 0.235 +- 0.001 tiles 64 short_snr 26.9 6.42
+band0.24 short 60 DN offset -1 DN in the short, still: kept 0.9674 0.9673 se 0.0008 0.0011 blur 0.165 +- 0.002 tiles 64 short_snr 26.9 6.42
+band0.24 short 60 DN offset +1 DN in the short, still: kept 1.0341 1.0340 se 0.0009 0.0012 blur 0.000 +- 0.000 tiles 64 short_snr 26.9 6.42
+band0.24 short 60 DN offset +2 DN in the short, still: kept 1.0683 1.0682 se 0.0009 0.0012 blur 0.000 +- 0.000 tiles 64 short_snr 26.9 6.42
+band0.24 long = short level 60, still: kept 1.0001 1.0005 se 0.0010 0.0013 blur 0.000 +- 0.013 tiles 64 short_snr 26.9 6.39
+band0.24 short 60 DN defocus disc r 0.3: kept 0.9903 0.9660 se 0.0008 0.0008 blur 0.152 +- 0.002 tiles 64 short_snr 26.9 6.39
+    (disc r 0.3 has rms radius 0.150 px per axis)
+band0.24 short 60 DN defocus disc r 0.6: kept 0.9616 0.8728 se 0.0008 0.0008 blur 0.302 +- 0.001 tiles 64 short_snr 26.9 6.39
+    (disc r 0.6 has rms radius 0.300 px per axis)
+band0.24 short 60 DN defocus disc r 1: kept 0.8970 0.6830 se 0.0008 0.0007 blur 0.508 +- 0.001 tiles 64 short_snr 26.9 6.39
+    (disc r 1 has rms radius 0.500 px per axis)
+diff0.55 short 1000 DN (long x8) gauss 0 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.1 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.1 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.2 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.2 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.3 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.3 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.5 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.5 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.7 rep 0: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 0.7 rep 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 1 rep 0: refused: only 1 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN (long x8) gauss 1 rep 1: refused: only 2 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN offset -2 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN offset -1 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN offset +1 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN offset +2 DN in the short, still: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 long = short level 1000, still: kept 1.0000 0.9997 se 0.0003 0.0005 blur 0.015 +- 0.010 tiles 64 short_snr 73.5 2.20
+diff0.55 short 1000 DN defocus disc r 0.3: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN defocus disc r 0.6: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 1000 DN defocus disc r 1: refused: only 0 tiles show detail clearly in the short frames: the probe needs a lit, textured subject in focus
+diff0.55 short 250 DN (long x8) gauss 0 rep 0: kept 0.9998 0.9992 se 0.0004 0.0008 blur 0.024 +- 0.012 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0 rep 1: kept 1.0002 0.9991 se 0.0004 0.0008 blur 0.022 +- 0.011 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 0.1 rep 0: kept 0.9961 0.9881 se 0.0004 0.0008 blur 0.091 +- 0.003 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0.1 rep 1: kept 0.9965 0.9881 se 0.0004 0.0008 blur 0.090 +- 0.003 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 0.2 rep 0: kept 0.9850 0.9552 se 0.0004 0.0007 blur 0.178 +- 0.001 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0.2 rep 1: kept 0.9854 0.9552 se 0.0004 0.0007 blur 0.178 +- 0.001 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 0.3 rep 0: kept 0.9665 0.9010 se 0.0004 0.0007 blur 0.268 +- 0.001 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0.3 rep 1: kept 0.9670 0.9010 se 0.0004 0.0007 blur 0.268 +- 0.001 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 0.5 rep 0: kept 0.9089 0.7394 se 0.0004 0.0007 blur 0.459 +- 0.001 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0.5 rep 1: kept 0.9093 0.7393 se 0.0004 0.0007 blur 0.459 +- 0.001 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 0.7 rep 0: kept 0.8286 0.5414 se 0.0006 0.0006 blur 0.661 +- 0.001 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 0.7 rep 1: kept 0.8290 0.5413 se 0.0005 0.0007 blur 0.661 +- 0.001 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN (long x8) gauss 1 rep 0: kept 0.6845 0.2775 se 0.0008 0.0005 blur 0.973 +- 0.000 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN (long x8) gauss 1 rep 1: kept 0.6849 0.2773 se 0.0008 0.0005 blur 0.973 +- 0.000 tiles 64 short_snr 48.4 1.95
+diff0.55 short 250 DN offset -2 DN in the short, still: kept 0.9841 0.9841 se 0.0004 0.0009 blur 0.114 +- 0.003 tiles 64 short_snr 48.1 1.96
+diff0.55 short 250 DN offset -1 DN in the short, still: kept 0.9921 0.9921 se 0.0004 0.0009 blur 0.080 +- 0.004 tiles 64 short_snr 48.1 1.96
+diff0.55 short 250 DN offset +1 DN in the short, still: kept 1.0081 1.0081 se 0.0004 0.0009 blur 0.000 +- 0.000 tiles 64 short_snr 48.1 1.96
+diff0.55 short 250 DN offset +2 DN in the short, still: kept 1.0162 1.0162 se 0.0004 0.0009 blur 0.000 +- 0.000 tiles 64 short_snr 48.1 1.96
+diff0.55 long = short level 250, still: kept 1.0000 0.9994 se 0.0005 0.0010 blur 0.020 +- 0.014 tiles 64 short_snr 48.4 1.96
+diff0.55 short 250 DN defocus disc r 0.3: kept 0.9917 0.9733 se 0.0004 0.0008 blur 0.136 +- 0.002 tiles 64 short_snr 48.4 1.96
+    (disc r 0.3 has rms radius 0.150 px per axis)
+diff0.55 short 250 DN defocus disc r 0.6: kept 0.9667 0.8997 se 0.0004 0.0008 blur 0.270 +- 0.001 tiles 64 short_snr 48.4 1.96
+    (disc r 0.6 has rms radius 0.300 px per axis)
+diff0.55 short 250 DN defocus disc r 1: kept 0.9084 0.7337 se 0.0004 0.0007 blur 0.465 +- 0.001 tiles 64 short_snr 48.4 1.96
+    (disc r 1 has rms radius 0.500 px per axis)
+diff0.55 short 60 DN (long x8) gauss 0 rep 0: kept 0.9995 0.9985 se 0.0009 0.0017 blur 0.032 +- 0.018 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0 rep 1: kept 1.0005 0.9980 se 0.0008 0.0017 blur 0.030 +- 0.017 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 0.1 rep 0: kept 0.9959 0.9875 se 0.0009 0.0017 blur 0.094 +- 0.006 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0.1 rep 1: kept 0.9968 0.9870 se 0.0008 0.0017 blur 0.093 +- 0.005 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 0.2 rep 0: kept 0.9848 0.9546 se 0.0009 0.0016 blur 0.181 +- 0.003 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0.2 rep 1: kept 0.9857 0.9541 se 0.0008 0.0016 blur 0.181 +- 0.003 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 0.3 rep 0: kept 0.9663 0.9004 se 0.0008 0.0015 blur 0.271 +- 0.002 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0.3 rep 1: kept 0.9672 0.8999 se 0.0007 0.0015 blur 0.271 +- 0.002 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 0.5 rep 0: kept 0.9087 0.7390 se 0.0008 0.0013 blur 0.462 +- 0.001 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0.5 rep 1: kept 0.9096 0.7385 se 0.0007 0.0013 blur 0.462 +- 0.001 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 0.7 rep 0: kept 0.8284 0.5411 se 0.0008 0.0010 blur 0.661 +- 0.001 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 0.7 rep 1: kept 0.8292 0.5406 se 0.0008 0.0010 blur 0.662 +- 0.001 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN (long x8) gauss 1 rep 0: kept 0.6843 0.2773 se 0.0009 0.0007 blur 0.973 +- 0.001 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN (long x8) gauss 1 rep 1: kept 0.6851 0.2769 se 0.0009 0.0006 blur 0.973 +- 0.001 tiles 64 short_snr 19.5 1.31
+diff0.55 short 60 DN offset -2 DN in the short, still: kept 0.9346 0.9346 se 0.0009 0.0018 blur 0.270 +- 0.002 tiles 64 short_snr 19.2 1.31
+diff0.55 short 60 DN offset -1 DN in the short, still: kept 0.9672 0.9672 se 0.0009 0.0019 blur 0.190 +- 0.003 tiles 64 short_snr 19.2 1.31
+diff0.55 short 60 DN offset +1 DN in the short, still: kept 1.0339 1.0339 se 0.0009 0.0021 blur 0.000 +- 0.000 tiles 64 short_snr 19.2 1.31
+diff0.55 short 60 DN offset +2 DN in the short, still: kept 1.0681 1.0681 se 0.0009 0.0021 blur 0.000 +- 0.000 tiles 64 short_snr 19.2 1.31
+diff0.55 long = short level 60, still: kept 1.0001 0.9993 se 0.0011 0.0023 blur 0.018 +- 0.019 tiles 64 short_snr 19.4 1.32
+diff0.55 short 60 DN defocus disc r 0.3: kept 0.9917 0.9716 se 0.0009 0.0018 blur 0.141 +- 0.004 tiles 64 short_snr 19.4 1.32
+    (disc r 0.3 has rms radius 0.150 px per axis)
+diff0.55 short 60 DN defocus disc r 0.6: kept 0.9667 0.8980 se 0.0008 0.0016 blur 0.274 +- 0.002 tiles 64 short_snr 19.4 1.32
+    (disc r 0.6 has rms radius 0.300 px per axis)
+diff0.55 short 60 DN defocus disc r 1: kept 0.9085 0.7324 se 0.0008 0.0014 blur 0.468 +- 0.001 tiles 64 short_snr 19.4 1.32
+    (disc r 1 has rms radius 0.500 px per axis)
+exit 0

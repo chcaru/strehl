@@ -1,0 +1,14 @@
+scarab-gpu-after
+  total pass 2                         mean   33.97  [33.7, 33.8, 34.4]
+  fold pass 2                          mean   25.95  [26.14, 25.93, 25.79]
+  probe collect                        mean    2.15  [2.12, 2.53, 1.81]
+  upload (stage)                       mean    6.41  [6.63, 6.21, 6.39]
+  fold submit                          mean    0.56  [0.44, 0.62, 0.62]
+  fold thread waiting for decodes      mean   14.80  [14.95, 14.5, 14.94]
+scarab-gpu-before
+  total pass 2                         mean   34.20  [34.3, 34.1, 34.2]
+  fold pass 2                          mean   26.18  [26.18, 26.23, 26.14]
+  probe collect                        mean    2.26  [2.4, 1.8, 2.58]
+  upload (stage)                       mean    6.00  [5.97, 6.07, 5.96]
+  fold submit                          mean    0.58  [0.54, 0.7, 0.51]
+  fold thread waiting for decodes      mean   15.48  [15.32, 15.76, 15.37]

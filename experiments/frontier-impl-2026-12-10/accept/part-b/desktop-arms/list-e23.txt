@@ -1,0 +1,18 @@
+flight-1-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - 
+flight-2-S C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1
+flight-3-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-4-SP C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1 STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-5-SP C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1 STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-6-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-7-S C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1
+flight-8-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - 
+flight-9-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-10-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - 
+flight-11-SP C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1 STREHL_EXPERIMENT_NO_NEW_POLLS=1
+flight-12-S C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_NO_FLIGHT_SCROLL=1
+plan-13-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json 
+plan-14-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json STREHL_EXPERIMENT_NO_NEW_POLLS=1
+plan-15-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json 
+plan-16-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json STREHL_EXPERIMENT_NO_NEW_POLLS=1
+plan-17-N C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json 
+plan-18-P C:/strehl-scratch/impl/accept/bin/e23/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json STREHL_EXPERIMENT_NO_NEW_POLLS=1

@@ -1,0 +1,4 @@
+  coverage      : field of view scaled to 0.9895 so that EVERY frame covers every pixel (1.0% of width dropped, then upsampled to keep the output dimensions).
+arm p6b-off-gpu cli C:/strehl-scratch/impl/p6/bin-p6b/strehl.exe capture C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env 
+build           : strehl 0.1.0-alpha.6 (9ed64fc6aab3)
+exit 0

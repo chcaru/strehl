@@ -1,0 +1,3 @@
+CA refinement   : PREVIEW pass over every 3th of 120 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+CA refinement   : measured red t (+0.119, -0.257) px, scale +39.9 ppm (104 of 104 tiles, rms 1.546 px)
+wall 11.4 s exit 0

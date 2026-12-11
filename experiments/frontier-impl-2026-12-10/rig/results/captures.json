@@ -1,0 +1,3403 @@
+{
+ "captures": [
+  {
+   "tag": "roomlight",
+   "what": "lamp off, 1 single RAWs",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796946320673-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796946320.6995165,
+   "wall_seconds": 9.44,
+   "local": "2026-12-10 15:45:30",
+   "host_load_pct": 100.0,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 1,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": false,
+   "moved": true,
+   "id": "stack-1796946320673-8919",
+   "for": "room light with the lamp off (the brief: lamp-off frame at the longest shutter)",
+   "frames_on_disk": 1,
+   "stored_gb": 0.02,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 15:45:20",
+   "heater_mode": "Heat (as found; furnace idle at 15:45:15 and 15:49:42 reads)",
+   "lamp": {
+    "requested_on": false,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null
+   }
+  },
+  {
+   "tag": "lamp-cold-0",
+   "what": "lamp from cold (off since 08:32): 20 single RAWs from the moment it lights",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796946340414-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796946340.4262645,
+   "wall_seconds": 46.27,
+   "local": "2026-12-10 15:46:26",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796946340414-8919",
+   "for": "C5 step 1: lamp steadiness series (20 single RAWs of the defocused field)",
+   "frames_on_disk": 20,
+   "stored_gb": 1.336,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 15:45:40",
+   "heater_mode": "Heat (as found; furnace idle at 15:45:15 and 15:49:42 reads)",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "lamp-5",
+   "what": "lamp on about 5 min: 20 single RAWs of the defocused field",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796946582339-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796946582.3711653,
+   "wall_seconds": 49.19,
+   "local": "2026-12-10 15:50:31",
+   "host_load_pct": 100.0,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 1,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796946582339-8919",
+   "for": "C5 step 1: lamp steadiness series (20 single RAWs of the defocused field)",
+   "frames_on_disk": 20,
+   "stored_gb": 1.324,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 15:49:42",
+   "heater_mode": "Heat (as found; furnace idle at 15:45:15 and 15:49:42 reads)",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "lit-ref",
+   "what": "lamp on: the lit level for the room-light frame (same settings)",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796946673833-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796946673.865392,
+   "wall_seconds": 12.04,
+   "local": "2026-12-10 15:51:25",
+   "host_load_pct": 100.0,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 1,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796946673833-8919",
+   "for": "the lit level at the room-light frame settings",
+   "frames_on_disk": 1,
+   "stored_gb": 0.052,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 15:51:13",
+   "heater_mode": "Heat (as found; furnace idle at 15:45:15 and 15:49:42 reads)",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "B1-today-1s",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796946742382-8919",
+   "positions": [
+    56220,
+    56499,
+    9
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796946742.4181368,
+   "wall_seconds": 717,
+   "local": "2026-12-10 16:04:19",
+   "step": 9,
+   "base_shutter_s": 1.0,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 32 planes / 128 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-15:53:57",
+   "moved": true,
+   "id": "stack-1796946742382-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 128,
+   "stored_gb": 5.736,
+   "planes": 32,
+   "focus_range": [
+    56220,
+    56499
+   ],
+   "start_local": "2026-12-10 15:52:22",
+   "heater_mode": "Off from 15:53:57 (switched during the host warm-up wait; Heat, furnace idle, before); capture 15:58:38-16:04:19",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   },
+   "host_load_pct": 100.0
+  },
+  {
+   "tag": "lamp-23",
+   "what": "lamp on about 23 min: 20 single RAWs of the defocused field",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796947749742-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796947749.7253003,
+   "wall_seconds": 47.97,
+   "local": "2026-12-10 16:09:57",
+   "host_load_pct": 100.0,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21.5,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796947749742-8919",
+   "for": "C5 step 1: lamp steadiness series (20 single RAWs of the defocused field)",
+   "frames_on_disk": 20,
+   "stored_gb": 1.321,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:09:09",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "B2-c1-3.2s",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796947486220-8919",
+   "positions": [
+    56220,
+    56500,
+    20
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796947486.2589848,
+   "wall_seconds": 243,
+   "local": "2026-12-10 16:08:48",
+   "step": 20,
+   "base_shutter_s": 3.2,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 15 planes / 60 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-15:53:57",
+   "moved": true,
+   "id": "stack-1796947486220-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 60,
+   "stored_gb": 3.045,
+   "planes": 15,
+   "focus_range": [
+    56220,
+    56500
+   ],
+   "start_local": "2026-12-10 16:04:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   },
+   "host_load_pct": 100.0
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948026192-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948026.2296438,
+   "wall_seconds": 20.8,
+   "local": "2026-12-10 16:14:07",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948026192-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:13:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948048474-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948048.50941,
+   "wall_seconds": 11.55,
+   "local": "2026-12-10 16:14:20",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948048474-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:14:08",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948086136-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948086.1740746,
+   "wall_seconds": 21.59,
+   "local": "2026-12-10 16:15:07",
+   "host_load_pct": 94.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948086136-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:14:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948109226-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948109.2635977,
+   "wall_seconds": 11.98,
+   "local": "2026-12-10 16:15:21",
+   "host_load_pct": 99.2,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948109226-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:15:09",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948146424-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948146.4585345,
+   "wall_seconds": 20.63,
+   "local": "2026-12-10 16:16:07",
+   "host_load_pct": 97.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948146424-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:15:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948168544-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948168.5819612,
+   "wall_seconds": 12.04,
+   "local": "2026-12-10 16:16:20",
+   "host_load_pct": 97.4,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948168544-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:16:08",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948206342-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948206.380226,
+   "wall_seconds": 20.64,
+   "local": "2026-12-10 16:17:07",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948206342-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:16:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948228739-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948228.7786796,
+   "wall_seconds": 11.99,
+   "local": "2026-12-10 16:17:20",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948228739-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:17:08",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948266122-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948266.1601994,
+   "wall_seconds": 20.84,
+   "local": "2026-12-10 16:18:07",
+   "host_load_pct": 99.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948266122-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:17:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948288474-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948288.5131557,
+   "wall_seconds": 11.26,
+   "local": "2026-12-10 16:18:19",
+   "host_load_pct": 97.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948288474-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:18:08",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948326815-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948326.8544364,
+   "wall_seconds": 20.77,
+   "local": "2026-12-10 16:19:07",
+   "host_load_pct": 99.3,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796948326815-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:18:46",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948349098-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948349.1368449,
+   "wall_seconds": 12.1,
+   "local": "2026-12-10 16:19:21",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 0,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796948349098-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:19:09",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948368727-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948368.7661028,
+   "wall_seconds": 20.64,
+   "local": "2026-12-10 16:19:49",
+   "host_load_pct": 100.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948368727-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:19:28",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948391097-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948391.1336899,
+   "wall_seconds": 11.79,
+   "local": "2026-12-10 16:20:02",
+   "host_load_pct": 99.3,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948391097-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:19:51",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948429047-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948429.0463917,
+   "wall_seconds": 21.58,
+   "local": "2026-12-10 16:20:50",
+   "host_load_pct": 92.2,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948429047-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:20:29",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948452081-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948452.1211987,
+   "wall_seconds": 11.34,
+   "local": "2026-12-10 16:21:03",
+   "host_load_pct": 99.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948452081-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:20:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948488855-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948488.892703,
+   "wall_seconds": 20.8,
+   "local": "2026-12-10 16:21:49",
+   "host_load_pct": 99.7,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948488855-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:21:28",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948511149-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948511.182438,
+   "wall_seconds": 11.13,
+   "local": "2026-12-10 16:22:02",
+   "host_load_pct": 91.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948511149-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:21:51",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948549137-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948549.1764772,
+   "wall_seconds": 20.53,
+   "local": "2026-12-10 16:22:49",
+   "host_load_pct": 86.4,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948549137-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:22:29",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948571213-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948571.217008,
+   "wall_seconds": 11.2,
+   "local": "2026-12-10 16:23:02",
+   "host_load_pct": 99.7,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948571213-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:22:51",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948609340-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948609.374939,
+   "wall_seconds": 20.89,
+   "local": "2026-12-10 16:23:50",
+   "host_load_pct": 98.7,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948609340-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:23:29",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948631711-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948631.7415648,
+   "wall_seconds": 11.28,
+   "local": "2026-12-10 16:24:03",
+   "host_load_pct": 98.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948631711-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:23:51",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948669055-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948669.0910442,
+   "wall_seconds": 20.61,
+   "local": "2026-12-10 16:24:49",
+   "host_load_pct": 95.1,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796948669055-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:24:29",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948691387-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948691.4250293,
+   "wall_seconds": 11.03,
+   "local": "2026-12-10 16:25:02",
+   "host_load_pct": 99.6,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 1,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796948691387-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:24:51",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948711791-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948711.8285592,
+   "wall_seconds": 20.57,
+   "local": "2026-12-10 16:25:32",
+   "host_load_pct": 97.7,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948711791-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:25:11",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948733853-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948733.8918998,
+   "wall_seconds": 11.14,
+   "local": "2026-12-10 16:25:45",
+   "host_load_pct": 69.1,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796948733853-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:25:33",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948772253-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948772.2923622,
+   "wall_seconds": 20.73,
+   "local": "2026-12-10 16:26:33",
+   "host_load_pct": 60.4,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948772253-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:26:12",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948794473-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948794.50318,
+   "wall_seconds": 11.74,
+   "local": "2026-12-10 16:26:46",
+   "host_load_pct": 99.4,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796948794473-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:26:34",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948831843-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948831.85448,
+   "wall_seconds": 20.91,
+   "local": "2026-12-10 16:27:32",
+   "host_load_pct": 52.3,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948831843-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:27:11",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948854223-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948854.2516806,
+   "wall_seconds": 11.8,
+   "local": "2026-12-10 16:27:46",
+   "host_load_pct": 95.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796948854223-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:27:34",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948892047-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948892.085491,
+   "wall_seconds": 20.68,
+   "local": "2026-12-10 16:28:32",
+   "host_load_pct": 97.8,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948892047-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:28:12",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948914431-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948914.4674928,
+   "wall_seconds": 12.39,
+   "local": "2026-12-10 16:28:46",
+   "host_load_pct": 33.2,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796948914431-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:28:34",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948951829-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796948951.8550887,
+   "wall_seconds": 20.46,
+   "local": "2026-12-10 16:29:32",
+   "host_load_pct": 77.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948951829-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:29:11",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796948973757-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796948973.7947156,
+   "wall_seconds": 11.73,
+   "local": "2026-12-10 16:29:45",
+   "host_load_pct": 51.2,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796948973757-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:29:33",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949012341-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949012.377079,
+   "wall_seconds": 20.66,
+   "local": "2026-12-10 16:30:33",
+   "host_load_pct": 88.2,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796949012341-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:30:12",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater off",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949034708-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949034.7452776,
+   "wall_seconds": 11.54,
+   "local": "2026-12-10 16:30:46",
+   "host_load_pct": 99.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "off",
+   "phase_index": 2,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796949034708-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:30:34",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949052367-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949052.4000406,
+   "wall_seconds": 20.59,
+   "local": "2026-12-10 16:31:12",
+   "host_load_pct": 99.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796949052367-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:30:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949074440-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949074.4759035,
+   "wall_seconds": 11.26,
+   "local": "2026-12-10 16:31:25",
+   "host_load_pct": 78.9,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 0,
+   "probe_due_s": 0.0,
+   "moved": true,
+   "id": "stack-1796949074440-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:31:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949112301-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949112.3360128,
+   "wall_seconds": 20.76,
+   "local": "2026-12-10 16:32:13",
+   "host_load_pct": 99.5,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796949112301-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:31:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949134584-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949134.591077,
+   "wall_seconds": 11.4,
+   "local": "2026-12-10 16:32:26",
+   "host_load_pct": 99.3,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 2,
+   "probe_due_s": 60.0,
+   "moved": true,
+   "id": "stack-1796949134584-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:32:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949172605-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949172.6227887,
+   "wall_seconds": 20.59,
+   "local": "2026-12-10 16:33:13",
+   "host_load_pct": 98.6,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796949172605-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:32:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949194681-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949194.709778,
+   "wall_seconds": 11.41,
+   "local": "2026-12-10 16:33:26",
+   "host_load_pct": 88.7,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 4,
+   "probe_due_s": 120.0,
+   "moved": true,
+   "id": "stack-1796949194681-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.257,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:33:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949232160-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949232.1974983,
+   "wall_seconds": 20.8,
+   "local": "2026-12-10 16:34:13",
+   "host_load_pct": 89.4,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796949232160-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:33:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949254447-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949254.4841013,
+   "wall_seconds": 11.19,
+   "local": "2026-12-10 16:34:25",
+   "host_load_pct": 98.3,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 6,
+   "probe_due_s": 180.0,
+   "moved": true,
+   "id": "stack-1796949254447-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:34:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949292268-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949292.3045404,
+   "wall_seconds": 20.56,
+   "local": "2026-12-10 16:35:12",
+   "host_load_pct": 92.5,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796949292268-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:34:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949314329-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949314.353818,
+   "wall_seconds": 11.45,
+   "local": "2026-12-10 16:35:25",
+   "host_load_pct": 92.8,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 8,
+   "probe_due_s": 240.0,
+   "moved": true,
+   "id": "stack-1796949314329-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:35:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe long: 3.2 s ISO 100 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949352284-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949352.3123138,
+   "wall_seconds": 20.53,
+   "local": "2026-12-10 16:36:12",
+   "host_load_pct": 69.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "long",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796949352284-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.204,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:35:52",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "C-hold",
+   "what": "C3 probe short: 0.4 s ISO 800 four-shot, heater on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949374319-8919",
+   "positions": [
+    56500
+   ],
+   "shutters_s": [
+    0.4
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949374.354671,
+   "wall_seconds": 11.22,
+   "local": "2026-12-10 16:36:25",
+   "host_load_pct": 93.0,
+   "heater": null,
+   "lamp_on_requested": true,
+   "arm": "short",
+   "phase": "on",
+   "phase_index": 3,
+   "probe": 10,
+   "probe_due_s": 300.0,
+   "moved": true,
+   "id": "stack-1796949374319-8919",
+   "for": "C3 / C8 step 6: stillness probes, heater held off against running",
+   "frames_on_disk": 4,
+   "stored_gb": 0.258,
+   "planes": 1,
+   "focus_range": [
+    56500,
+    56500
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:36:14",
+   "heater_mode": "Heat",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "lamp-51",
+   "what": "lamp on about 51 min: 20 single RAWs of the defocused field",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949403737-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796949403.7745066,
+   "wall_seconds": 46.0,
+   "local": "2026-12-10 16:37:29",
+   "host_load_pct": 87.1,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796949403737-8919",
+   "for": "C5 step 1: lamp steadiness series (20 single RAWs of the defocused field)",
+   "frames_on_disk": 20,
+   "stored_gb": 1.322,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:36:43",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "D-product",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796949550043-8919",
+   "positions": [
+    55760,
+    56780,
+    20
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796949550.0588892,
+   "wall_seconds": 719,
+   "local": "2026-12-10 16:51:09",
+   "step": 20,
+   "base_shutter_s": 2.0,
+   "rungs_s": [
+    0.2
+   ],
+   "highlight": {
+    "shutter": 65541,
+    "every": 2,
+    "first_plane": 1,
+    "last_plane": 4294967295,
+    "shots": 4,
+    "react": true
+   },
+   "phase": "complete",
+   "message": "Complete \u00b7 52 planes / 208 RAWs on PC; metadata saved",
+   "moved": true,
+   "id": "stack-1796949550043-8919",
+   "for": "P4: a fresh f/8 2 s product stack between the marks",
+   "frames_on_disk": 312,
+   "stored_gb": 13.84,
+   "planes": 52,
+   "focus_range": [
+    55760,
+    56780
+   ],
+   "start_local": "2026-12-10 16:39:10",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   },
+   "host_load_pct": 34.5
+  },
+  {
+   "tag": "E-flat-iso100",
+   "what": "P6 flat: defocused field, single RAW, ISO 100 3.2 s",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950324631-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796950324.6599238,
+   "wall_seconds": 11.1,
+   "local": "2026-12-10 16:52:15",
+   "host_load_pct": 63.3,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950324631-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 1,
+   "stored_gb": 0.052,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:52:04",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat-iso400",
+   "what": "P6 flat: defocused field, single RAW, ISO 400 0.8 s",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950342087-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.8
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 400,
+   "began_unix": 1796950342.118855,
+   "wall_seconds": 8.22,
+   "local": "2026-12-10 16:52:30",
+   "host_load_pct": 97.8,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950342087-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 1,
+   "stored_gb": 0.061,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:52:22",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat-iso1600",
+   "what": "P6 flat: defocused field, single RAW, ISO 1600 0.2 s",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950356789-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.2
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 1600,
+   "began_unix": 1796950356.8131654,
+   "wall_seconds": 7.37,
+   "local": "2026-12-10 16:52:44",
+   "host_load_pct": 91.9,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950356789-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 1,
+   "stored_gb": 0.071,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:52:36",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat4-iso100",
+   "what": "1 rounds of ['3.2'] s four-shot groups at one position",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950370542-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    3.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796950370.5703583,
+   "wall_seconds": 20.96,
+   "local": "2026-12-10 16:53:11",
+   "host_load_pct": 96.7,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950370542-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 4,
+   "stored_gb": 0.209,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:52:50",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat4-iso400",
+   "what": "1 rounds of ['0.8'] s four-shot groups at one position",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950397567-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.8
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 400,
+   "began_unix": 1796950397.5973878,
+   "wall_seconds": 11.67,
+   "local": "2026-12-10 16:53:29",
+   "host_load_pct": 98.1,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950397567-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 4,
+   "stored_gb": 0.245,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:53:17",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat4-iso1600",
+   "what": "1 rounds of ['0.2'] s four-shot groups at one position",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950414529-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.2
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 1600,
+   "began_unix": 1796950414.5563247,
+   "wall_seconds": 11.47,
+   "local": "2026-12-10 16:53:46",
+   "host_load_pct": 89.1,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950414529-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 4,
+   "stored_gb": 0.285,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:53:34",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat-iso6400",
+   "what": "P6 flat: defocused field, single RAW, ISO 6400 1/20 s",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950429945-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.05
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 6400,
+   "began_unix": 1796950429.9757388,
+   "wall_seconds": 7.79,
+   "local": "2026-12-10 16:53:57",
+   "host_load_pct": 32.4,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950429945-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 1,
+   "stored_gb": 0.083,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:53:49",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "E-flat4-iso6400",
+   "what": "1 rounds of ['0.05'] s four-shot groups at one position",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950443361-8919",
+   "positions": [
+    23055
+   ],
+   "shutters_s": [
+    0.05
+   ],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 6400,
+   "began_unix": 1796950443.3489244,
+   "wall_seconds": 13.15,
+   "local": "2026-12-10 16:54:16",
+   "host_load_pct": 94.6,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796950443361-8919",
+   "for": "P6: flats for the filled blue rows",
+   "frames_on_disk": 4,
+   "stored_gb": 0.331,
+   "planes": 1,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 16:54:03",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   }
+  },
+  {
+   "tag": "B3-c1-3.2s-equal",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796950545381-8919",
+   "positions": [
+    56220,
+    56500,
+    14
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796950545.4092276,
+   "wall_seconds": 337,
+   "local": "2026-12-10 17:01:22",
+   "step": 14,
+   "base_shutter_s": 3.2,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 21 planes / 84 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-16:36:37",
+   "moved": true,
+   "id": "stack-1796950545381-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 84,
+   "stored_gb": 4.267,
+   "planes": 21,
+   "focus_range": [
+    56220,
+    56500
+   ],
+   "start_local": "2026-12-10 16:55:45",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "15:45:40"
+   },
+   "host_load_pct": 67.3
+  },
+  {
+   "tag": "s2-lamp-0",
+   "what": "session 2: lamp lit at the first frame (off since 17:01): 20 single RAWs of the defocused field",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951208187-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796951208.210374,
+   "wall_seconds": 45.97,
+   "local": "2026-12-10 17:07:34",
+   "host_load_pct": 92.6,
+   "heater": null,
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796951208187-8919",
+   "for": "session 2: lamp lit at the first frame (off since 17:01): 20 single RAWs of the defocused field",
+   "frames_on_disk": 20,
+   "stored_gb": 1.324,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 17:06:48",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   }
+  },
+  {
+   "tag": "s2-lamp-4",
+   "what": "session 2: lamp on about 4 min: 20 single RAWs of the defocused field",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951453426-8919",
+   "positions": [
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055,
+    23055
+   ],
+   "shutters_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 800,
+   "began_unix": 1796951453.4398158,
+   "wall_seconds": 45.1,
+   "local": "2026-12-10 17:11:38",
+   "host_load_pct": 76.9,
+   "heater": {
+    "equipment_state": 0,
+    "selected_mode": 0,
+    "indoor_c": 21,
+    "target_c": 21,
+    "display_unit": 1
+   },
+   "lamp_on_requested": true,
+   "moved": true,
+   "id": "stack-1796951453426-8919",
+   "for": "session 2: lamp on about 4 min: 20 single RAWs of the defocused field",
+   "frames_on_disk": 20,
+   "stored_gb": 1.321,
+   "planes": 20,
+   "focus_range": [
+    23055,
+    23055
+   ],
+   "step": null,
+   "start_local": "2026-12-10 17:10:53",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   }
+  },
+  {
+   "tag": "B4-c1-3.2s-equal",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951535639-8919",
+   "positions": [
+    56220,
+    56500,
+    14
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796951535.6664116,
+   "wall_seconds": 822,
+   "local": "2026-12-10 17:25:57",
+   "step": 14,
+   "base_shutter_s": 3.2,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 21 planes / 84 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-17:06:36",
+   "moved": true,
+   "id": "stack-1796951535639-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 84,
+   "stored_gb": 4.259,
+   "planes": 21,
+   "focus_range": [
+    56220,
+    56500
+   ],
+   "start_local": "2026-12-10 17:12:15",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   },
+   "host_load_pct": 44.5
+  },
+  {
+   "tag": "B5-today-1s",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796952361956-8919",
+   "positions": [
+    56220,
+    56499,
+    9
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796952361.9775634,
+   "wall_seconds": 233,
+   "local": "2026-12-10 17:29:54",
+   "step": 9,
+   "base_shutter_s": 1.0,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 32 planes / 128 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-17:06:36",
+   "moved": true,
+   "id": "stack-1796952361956-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 128,
+   "stored_gb": 5.721,
+   "planes": 32,
+   "focus_range": [
+    56220,
+    56499
+   ],
+   "start_local": "2026-12-10 17:26:01",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   },
+   "host_load_pct": 95.1
+  },
+  {
+   "tag": "B6-today-1s",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796952647213-8919",
+   "positions": [
+    56220,
+    56499,
+    9
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796952647.2364626,
+   "wall_seconds": 233,
+   "local": "2026-12-10 17:34:40",
+   "step": 9,
+   "base_shutter_s": 1.0,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 32 planes / 128 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-17:06:36",
+   "moved": true,
+   "id": "stack-1796952647213-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 128,
+   "stored_gb": 5.721,
+   "planes": 32,
+   "focus_range": [
+    56220,
+    56499
+   ],
+   "start_local": "2026-12-10 17:30:47",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   },
+   "host_load_pct": 94.8
+  },
+  {
+   "tag": "B7-c1-3.2s",
+   "what": "plan-kind stack through the product path",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796952883206-8919",
+   "positions": [
+    56220,
+    56500,
+    20
+   ],
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1796952883.229538,
+   "wall_seconds": 241,
+   "local": "2026-12-10 17:38:44",
+   "step": 20,
+   "base_shutter_s": 3.2,
+   "rungs_s": [],
+   "highlight": null,
+   "phase": "complete",
+   "message": "Complete \u00b7 15 planes / 60 RAWs on PC; metadata saved",
+   "heater_mode_note": "held-off-from-17:06:36",
+   "moved": true,
+   "id": "stack-1796952883206-8919",
+   "for": "C1 acceptance: the equal-time product pair (today 1 s against C1 3.2 s)",
+   "frames_on_disk": 60,
+   "stored_gb": 3.041,
+   "planes": 15,
+   "focus_range": [
+    56220,
+    56500
+   ],
+   "start_local": "2026-12-10 17:34:43",
+   "heater_mode": "Off",
+   "lamp": {
+    "requested_on": true,
+    "plug_on_at_end": null,
+    "plug_w_at_end": null,
+    "on_since_local": "17:06:48"
+   },
+   "host_load_pct": 25.3
+  }
+ ]
+}

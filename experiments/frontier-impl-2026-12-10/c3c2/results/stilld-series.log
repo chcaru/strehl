@@ -1,0 +1,32 @@
+30 groups, member 1, 32 of 888 tiles
+group  0   3.20 s  B1 0.9920  B2 0.9772  drift x 0.066 y 0.087 worst 0.21
+group  1   3.20 s  B1 1.0043  B2 1.0196  drift x 0.070 y 0.093 worst 0.23
+group  2   3.20 s  B1 1.0065  B2 1.0328  drift x 0.116 y 0.250 worst 0.50
+group  3   3.20 s  B1 1.0202  B2 1.0867  drift x 0.016 y 0.182 worst 0.40
+group  4   3.20 s  B1 1.0138  B2 1.0625  drift x 0.092 y 0.253 worst 0.59  past half
+group  5   3.20 s  B1 1.0130  B2 1.0475  drift x 0.114 y 0.303 worst 0.43
+group  6   3.20 s  B1 1.0111  B2 1.0581  drift x 0.037 y 0.085 worst 0.24
+group  7   3.20 s  B1 1.0203  B2 1.0749  drift x 0.073 y 0.228 worst 0.37
+group  8   3.20 s  B1 1.0185  B2 1.0730  drift x 0.029 y 0.138 worst 0.33
+group  9   3.20 s  B1 1.0186  B2 1.0724  drift x 0.046 y 0.082 worst 0.19
+group 10   3.20 s  B1 1.0096  B2 1.0331  drift x 0.048 y 0.029 worst 0.12
+group 11   3.20 s  B1 0.9764  B2 0.9187  drift x 0.062 y 0.128 worst 0.32
+group 12   3.20 s  B1 0.9584  B2 0.8579  drift x 0.109 y 0.173 worst 0.27
+group 13   3.20 s  B1 0.9864  B2 0.9557  drift x 0.048 y 0.166 worst 0.46
+group 14   3.20 s  B1 0.9897  B2 0.9708  drift x 0.032 y 0.074 worst 0.19
+group 15   3.20 s  B1 0.9886  B2 0.9602  drift x 0.010 y 0.123 worst 0.32
+group 16   3.20 s  B1 0.9921  B2 0.9786  drift x 0.112 y 0.207 worst 0.48
+group 17   3.20 s  B1 1.0079  B2 1.0213  drift x 0.111 y 0.101 worst 0.24
+group 18   3.20 s  B1 0.9994  B2 0.9939  drift x 0.063 y 0.082 worst 0.17
+group 19   3.20 s  B1 0.9983  B2 0.9864  drift x 0.071 y 0.211 worst 0.48
+group 20   3.20 s  B1 0.9988  B2 0.9857  drift x 0.046 y 0.133 worst 0.28
+group 21   3.20 s  B1 0.9686  B2 0.8847  drift x 0.054 y 0.344 worst 0.47
+group 22   3.20 s  B1 1.0078  B2 1.0185  drift x 0.062 y 0.211 worst 0.40
+group 23   3.20 s  B1 0.9934  B2 0.9767  drift x 0.081 y 0.086 worst 0.17
+group 24   3.20 s  B1 0.9870  B2 0.9399  drift x 0.010 y 0.052 worst 0.11
+group 25   3.20 s  B1 1.0077  B2 1.0201  drift x 0.120 y 0.223 worst 0.37
+group 26   3.20 s  B1 1.0141  B2 1.0484  drift x 0.041 y 0.068 worst 0.18
+group 27   3.20 s  B1 1.0016  B2 0.9913  drift x 0.120 y 0.114 worst 0.31
+group 28   3.20 s  B1 1.0019  B2 0.9936  drift x 0.055 y 0.052 worst 0.14
+group 29   3.20 s  B1 0.9942  B2 0.9602  drift x 0.053 y 0.357 worst 0.63  past half
+exit 0

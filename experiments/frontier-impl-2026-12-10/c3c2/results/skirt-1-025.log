@@ -1,0 +1,5 @@
+Stillness from RAWs: the long exposure kept 0.978 of B1 and 0.972 of B2 against the short (+-0.002 / 0.004, 21 tiles, 4 members)
+One blur of 0.15 px rms (+-0.01) fits both; it keeps 0.89 of the power at 0.35 cycles/px
+Members of the long group: drift 0.11 px rms (x 0.04, y 0.10), worst 0.27 px
+Members of the short group: drift 0.12 px rms (x 0.01, y 0.12), worst 0.27 px
+exit 0
