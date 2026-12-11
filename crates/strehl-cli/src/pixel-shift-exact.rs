@@ -992,6 +992,14 @@ pub(crate) fn line(index: usize, r: &ExactRecord) -> String {
 
 #[cfg(test)]
 mod tests {
+    /// The frame index these tests assemble at (integration, round 3). The
+    /// exact assembly records each frame's colour scales in a process-wide
+    /// map that the fold's noise model reads by frame index
+    /// (`measured_assembly::record_colour_scales`); at index 0 a test here
+    /// changed the noise model of frame 0 in other tests' renders running in
+    /// the same test process (m194c, m194d, placement_check). An index no
+    /// other test renders keeps them apart.
+    const TEST_INDEX: usize = 1 << 20;
     use super::*;
     use crate::measured_assembly::Mode;
 
@@ -1169,7 +1177,7 @@ mod tests {
         moved: Option<[f64; 2]>,
         reason: Option<&str>,
     ) -> (StackGroups, [strehl_raw::Frame; 4], strehl_raw::Frame) {
-        run_at(tag, 0, pos, gains, moved, reason)
+        run_at(tag, TEST_INDEX, pos, gains, moved, reason)
     }
 
     /// Displaced members, every one off its place by a fraction: the group
@@ -1194,7 +1202,7 @@ mod tests {
             p[1] *= 1.3;
         }
         groups.keep_for_exact(
-            0,
+            TEST_INDEX,
             Kept {
                 members: [f1, f2, f3],
                 m: std::sync::Arc::new(measurement(told, gains)),
@@ -1203,7 +1211,7 @@ mod tests {
             },
         );
         let mut frame = f0;
-        groups.assemble_measured(0, &mut frame, true).unwrap();
+        groups.assemble_measured(TEST_INDEX, &mut frame, true).unwrap();
         let r = &groups.records()[0];
         let e = r.exact.as_ref().expect("an exact record");
         assert!(e.used, "{:?}", e.fallback);
@@ -1219,7 +1227,7 @@ mod tests {
             e.position_error.iter().all(|v| v.is_some_and(|v| v < 0.03)),
             "{e:?}"
         );
-        let g = groups.take(0).expect("parked");
+        let g = groups.take(TEST_INDEX).expect("parked");
         assert_eq!(g.offsets, OUTPUT_OFFSETS);
         assert_eq!(g.gains, [1.0; 4]);
         assert!(g.residuals.is_none());
@@ -1273,7 +1281,7 @@ mod tests {
         let (groups, _, _) = run("slip", pos, [1.0; 4], None, Some(reason));
         let e = groups.records()[0].exact.clone().unwrap();
         assert!(e.used, "{:?}", e.fallback);
-        assert_eq!(groups.take(0).unwrap().offsets, OUTPUT_OFFSETS);
+        assert_eq!(groups.take(TEST_INDEX).unwrap().offsets, OUTPUT_OFFSETS);
         assert!(groups.demoted().is_empty());
     }
 
@@ -1302,7 +1310,7 @@ mod tests {
             why.contains("member 3") || why.contains("(member 3 most)"),
             "{why}"
         );
-        let g = groups.take(0).expect("parked at its offsets");
+        let g = groups.take(TEST_INDEX).expect("parked at its offsets");
         assert_eq!(g.offsets, measurement(pos, [1.0; 4]).check.offsets);
         assert!(g.residuals.is_some());
         // Refused by the gate: rebuilt by N11 instead, and demoted.
@@ -1316,7 +1324,7 @@ mod tests {
         );
         assert_eq!(groups.records()[0].verdict, Verdict::Rebuilt);
         assert_eq!(groups.demoted().len(), 1);
-        assert_eq!(groups.take(0).unwrap().offsets, OUTPUT_OFFSETS);
+        assert_eq!(groups.take(TEST_INDEX).unwrap().offsets, OUTPUT_OFFSETS);
     }
 
     /// The groups it does not take, and why.
@@ -1353,7 +1361,7 @@ mod tests {
             "at their places",
             "{e:?}"
         );
-        assert!(groups.take(0).unwrap().residuals.is_some());
+        assert!(groups.take(TEST_INDEX).unwrap().residuals.is_some());
     }
 
     /// A fake placement: members at `pos`, ten windows on a grid whose fits
