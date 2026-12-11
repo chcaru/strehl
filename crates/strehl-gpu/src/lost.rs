@@ -89,17 +89,21 @@ pub(crate) fn register(device: &wgpu::Device) -> u64 {
             wgpu::Error::Validation { .. } => "a device error nobody captured",
             wgpu::Error::Internal { .. } => "an internal device error",
         };
-        let text = error.to_string();
-        let first = text.lines().map(str::trim).find(|l| !l.is_empty());
-        mark(
-            generation,
-            match first {
-                Some(line) => format!("{kind}: {line}"),
-                None => kind.to_owned(),
-            },
-        );
+        mark(generation, uncaptured_reason(kind, &error.to_string()));
     }));
     generation
+}
+
+/// An uncaptured error's reason: its whole text on one line, not its first
+/// line (wgpu's first line is only "Validation Error"; the cause is in the
+/// "Caused by" lines below it).
+fn uncaptured_reason(kind: &str, text: &str) -> String {
+    let text = one_line(text);
+    if text.is_empty() {
+        kind.to_owned()
+    } else {
+        format!("{kind}: {text}")
+    }
 }
 
 fn mark(generation: u64, reason: String) {
@@ -341,6 +345,22 @@ mod tests {
         let r = contain(|| contain(|| panic!("inner")).unwrap_err());
         assert_eq!(r.unwrap(), "inner");
         assert!(!CONTAINING.with(Cell::get));
+    }
+
+    #[test]
+    fn an_uncaptured_error_keeps_its_cause() {
+        // wgpu 30's text for a validation error (`format_error`).
+        let text =
+            "Validation Error\n\nCaused by:\n  In Queue::submit\n    Parent device is invalid.\n";
+        assert_eq!(
+            uncaptured_reason("a device error nobody captured", text),
+            "a device error nobody captured: Validation Error / Caused by: / In Queue::submit / \
+             Parent device is invalid."
+        );
+        assert_eq!(
+            uncaptured_reason("out of device memory", ""),
+            "out of device memory"
+        );
     }
 
     #[test]

@@ -1018,7 +1018,9 @@ impl StrehlApp {
                 ui.horizontal(|ui| {
                     // X1: a lost device is usually passing (a driver reset,
                     // memory another program took): the same render again.
-                    if report.device
+                    // Any other device failure is likely to repeat, so the
+                    // CPU stays the first offer there.
+                    if report.lost
                         && ui
                             .add(w::Button::primary("Retry").enabled(can_render))
                             .on_hover_text(blocker.unwrap_or(
@@ -1028,9 +1030,14 @@ impl StrehlApp {
                     {
                         act = Some(Act::Retry);
                     }
+                    let cpu = if report.lost {
+                        w::Button::new("Render again on the CPU")
+                    } else {
+                        w::Button::primary("Render again on the CPU")
+                    };
                     if report.device
                         && ui
-                            .add(w::Button::new("Render again on the CPU").enabled(can_render))
+                            .add(cpu.enabled(can_render))
                             .on_hover_text(blocker.unwrap_or(
                                 "Stack this again with the same recipe, folded on the CPU \
                                  (STREHL_GPU_FOLD=off); identical pixels",
