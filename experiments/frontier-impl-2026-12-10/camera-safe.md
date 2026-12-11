@@ -400,6 +400,41 @@ strehl-ui --all-targets`: no warning; in WSL the deploy's cross-build (`strehl-c
 `strehl-sony-ptp` `fa00af42...`), clippy aarch64 and x86_64: exit 0, no warning; the units as before. The desktop
 suite was not rerun (no desktop file changed; 1814 at 29246395d).
 
+## Review note d0878d38d: every path that opens or powers the camera marks the host first (d52aa046d)
+
+The reviewer argued that Reconnect opened the camera unmarked. **Confirmed** by a failing test
+(`a_camera_opened_by_reconnect_is_cut_after_a_death`: managed power on, the camera stops answering and the host
+cuts it; the owner switches the plug on again by hand; Reconnect opens it through its own factory call; death;
+restart before the timer: no cut at the start). The cause was narrower than "never marked": Recover set the
+flag in the state only, never in the record the start reads. Now `set_engaged` (state and record) runs
+**before** the camera is touched on every path that can open or power it. MEASURED: the test fails with
+Recover marking the state only (the old code: "left: []", no cut) and with the mark removed; it passes 3 of 3
+with the fix. A first version of the test raced (with managed power on the host cuts a silent camera at once,
+so its fault state could pass unseen) and was rewritten along the host's cut.
+
+Paths checked (`worker.rs`, every `factory()` call and every switch of the camera's plug on; VERIFIED by
+reading, `grep` of `factory()` and `Outlet::Camera` in the crate):
+
+| Path | How it reaches the camera | Marked |
+| --- | --- | --- |
+| Connect | `connect_camera` (the factory) | before the factory |
+| Power on, and Connect while the plug reads off | `wake_camera`: `supply_on`, then `connect_camera` | before the plug, and before the factory |
+| Reconnect (Recover) | its own factory call; `supply_on` first when the plug reads off | before the factory (was: state only, after) |
+| A scheduled stack's start | `wake_camera` or `connect_camera` | as above |
+| Retakes and passes after a capture | `wake_camera` when the camera was switched off | as above |
+| The automatic power cycle after a fault | the cut marks it not answerable; the next Connect or Reconnect above marks it again | as above |
+| A capture's own start, the stillness probe, the lamp check, the calibration (sweep, test pairs, survey) | the desktop sends `start`, `capture_positions`, `survey` and focus commands; the host refuses each without a connected camera, so each uses the camera one of the paths above opened | already marked |
+| The light | `Power` light: its own plug only, never the camera's | not the camera |
+
+Checks (MEASURED, the final tree): `cargo test -p strehl-capture` and `--no-default-features`: **208 passed**
+each, exit 0; clippy both configurations and fmt clean; the Pi build and, in WSL, the deploy's cross-build and
+clippy aarch64 and x86_64: exit 0, no warning (run on the fix before the test was rewritten; no product code
+changed after). One run of the whole suite failed c8b's `hold::tests::standing_holds_are_kept_taken_over_by_
+the_capture_and_released_on_leaving` once, under load, in one configuration; it passed in both on the rerun.
+
+The tests' host deaths now wait until the old worker thread has ended (a snapshot or a bench still holding
+the holds kept the record's lock, so a "dead" host could look alive).
+
 ## The root's ruling: "Shut down camera" on a camera that does not answer
 
 My question (should "Shut down camera" cut a camera that is not answering without standby?) was answered yes.
