@@ -544,6 +544,9 @@ pub(crate) struct Choice {
     /// Why a shutter shorter than today's is chosen, in one sentence with
     /// the numbers and the light given up (second rework, point 3).
     pub shorter_reason: Option<String>,
+    /// The probe used shows a loss beyond two errors: its range does not
+    /// grow (second rework, point 1).
+    pub loss_shown: bool,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -1102,6 +1105,13 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         _ => (None, "not measured on this rig".into()),
     };
     let measure_offer = matches!(stillness, Stillness::NotMeasured);
+    let loss_shown = matches!(
+        stillness,
+        Stillness::Probe {
+            significant: true,
+            ..
+        }
+    );
     // The survey's highlight groups, at the chosen ISO (C1 spec 7).
     let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
     let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
@@ -1132,6 +1142,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         detail_err,
         why_today,
         shorter_reason,
+        loss_shown,
     })
 }
 
@@ -1139,23 +1150,43 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
 /// stand's measured range grows by probing past it, at most twice the
 /// longest shutter measured (`cap`) and never past the full exposure at
 /// the camera's ISO; the plan's shutter when that is longer.
+///
+/// Second rework, point 1: it does not grow past a measured loss (the
+/// probe's loss beyond two errors), and it is held to what fits
+/// [`super::measure::RUN_BUDGET`] of the probe's own limit
+/// ([`PROBE_LIMIT_S`]: two four-shot groups by the host's timing).
 pub(crate) fn probe_long(
     choice: &Choice,
     offered: &[u64],
     iso_now: Option<u64>,
     cap: f64,
     plan: u64,
+    settle_ms: u32,
 ) -> u64 {
     let iso = iso_now.and_then(iso_value).unwrap_or(choice.full_iso);
     let full = choice.full_s * choice.full_iso as f64 / iso as f64;
-    let target = full.min(2.0 * cap);
+    let grow = if choice.loss_shown { 1.0 } else { 2.0 };
+    let target = full.min(grow * cap);
     let plan_s = effective(plan).unwrap_or(0.0);
+    let budget = super::measure::RUN_BUDGET * PROBE_LIMIT_S;
     offered
         .iter()
         .filter_map(|&c| Some((c, effective(c)?)))
         .filter(|(_, t)| *t <= target * 1.02 && *t > plan_s * 1.02)
+        .filter(|(_, t)| probe_seconds(*t, settle_ms) <= budget)
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .map_or(plan, |(c, _)| c)
+}
+
+/// The stillness probe's time limit (two four-shot groups).
+pub(crate) const PROBE_LIMIT_S: f64 = 300.0;
+
+/// Seconds the probe's two four-shot groups take at `long` and an eighth of
+/// it, by the host's timing (`strehl_capture::timing::initial_plane`).
+pub(crate) fn probe_seconds(long: f64, settle_ms: u32) -> f64 {
+    let settle = (f64::from(settle_ms) / 1000.0 - 0.55).max(0.0);
+    let group = |t: f64| (t + 0.55).max(0.83) * 4.0 + 1.0 + settle;
+    group(long) + group(long / 8.0) + f64::from(settle_ms) / 1000.0 + 1.0
 }
 
 /// Rework 5: what the rule adds to a calibration, said before it starts.
@@ -1166,8 +1197,12 @@ pub(crate) fn probe_long(
 /// it adds nothing.
 pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<String> {
     let base = super::measure::LONG_MAX_S;
-    let cap = longest.map_or(base, |l| l.max(base));
     let frames = super::tools::SURVEY_PLANES + super::tools::SPREAD_PLANES;
+    // The survey is planned to fit its limit (second rework, point 1).
+    let cap = longest.map_or(base, |l| l.max(base)).min(
+        super::measure::longest_fitting_s(frames, 500, super::tools::SURVEY_TIMEOUT.as_secs_f64())
+            .max(base),
+    );
     let survey = frames as f64 * (cap - base);
     let mut parts = Vec::new();
     if survey >= 1.0 {

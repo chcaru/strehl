@@ -2118,9 +2118,16 @@ impl CaptureWorkspace {
             &options,
             s.host.lens_travel.range(),
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
-            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
+            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s),
+            // within what fits the run's limit (second rework, point 1).
             if self.plan_settings.by_capture_time() {
-                measure::ARM_LONG_MAX_S.max(self.long_max_s(s))
+                measure::ARM_LONG_MAX_S
+                    .max(self.long_max_s(s))
+                    .min(measure::longest_fitting_s(
+                        measure::ARM_POSITIONS,
+                        s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                        tools::SURVEY_TIMEOUT.as_secs_f64(),
+                    ))
             } else {
                 measure::ARM_LONG_MAX_S
             },
@@ -2769,7 +2776,14 @@ impl CaptureWorkspace {
                 let pair = host.exposure.as_ref().and_then(|e| {
                     let plan = e.shutter?;
                     let long = rule.map_or(plan, |c| {
-                        exposure_rule::probe_long(c, &e.shutter_options, e.iso, cap, plan)
+                        exposure_rule::probe_long(
+                            c,
+                            &e.shutter_options,
+                            e.iso,
+                            cap,
+                            plan,
+                            host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                        )
                     });
                     let (long, short) = measure::probe_shutters(&e.shutter_options, long)?;
                     Some((plan, long, short))
@@ -2847,7 +2861,9 @@ impl CaptureWorkspace {
                         ))
                     }
                     // Eight exposures of at most a few seconds: five minutes is lost.
-                    _ if now.duration_since(since) > Duration::from_secs(300) => {
+                    _ if now.duration_since(since)
+                        > Duration::from_secs_f64(exposure_rule::PROBE_LIMIT_S) =>
+                    {
                         put_back(self);
                         P::Failed("The stillness probe took too long".into())
                     }
@@ -2951,13 +2967,37 @@ impl CaptureWorkspace {
             return measure::Stage::Failed("The sweep found no range".into());
         };
         let w0 = self.pass.w0;
-        let (positions, codes) = measure::survey_grid(
-            (lo, hi),
-            f64::from(busiest),
-            w0,
-            shutters,
-            s.host.lens_travel.range(),
-        );
+        // C1 second rework, point 1, behind the rule's switch: the survey's
+        // shutters planned to fit its limit (off: the grid as before).
+        let (positions, codes, shutters) = if self.plan_settings.by_capture_time() {
+            let options = s
+                .host
+                .exposure
+                .as_ref()
+                .map(|e| e.shutter_options.clone())
+                .unwrap_or_default();
+            let plan = measure::plan_survey(
+                (lo, hi),
+                f64::from(busiest),
+                w0,
+                shutters,
+                s.host.lens_travel.range(),
+                &options,
+                s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                tools::SURVEY_TIMEOUT.as_secs_f64(),
+            );
+            self.pass.facts.survey_left_out = plan.left_out;
+            (plan.positions, plan.codes, plan.shutters)
+        } else {
+            let (positions, codes) = measure::survey_grid(
+                (lo, hi),
+                f64::from(busiest),
+                w0,
+                shutters,
+                s.host.lens_travel.range(),
+            );
+            (positions, codes, shutters)
+        };
         self.pass.facts.shutters = Some(shutters);
         let n = positions.len();
         // The test pair's end cleared the restore (it set four-shot itself

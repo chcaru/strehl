@@ -977,10 +977,22 @@ fn nothing_of_one_stand_without_its_measurement() {
     // The probe grows the range: twice the longest measured, under the
     // full exposure at the camera's ISO, past the plan's.
     let s = shutters();
-    assert_eq!(probe_long(&c, &s, Some(100), 1.3, code(1, 1)), code(25, 10));
-    assert_eq!(probe_long(&c, &s, Some(100), 4.0, code(1, 1)), code(8, 1));
-    assert_eq!(probe_long(&c, &s, Some(400), 4.0, code(1, 1)), code(25, 10));
-    assert_eq!(probe_long(&c, &s, Some(100), 0.2, code(1, 1)), code(1, 1));
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 1.3, code(1, 1), 500),
+        code(25, 10)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 4.0, code(1, 1), 500),
+        code(8, 1)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(400), 4.0, code(1, 1), 500),
+        code(25, 10)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 0.2, code(1, 1), 500),
+        code(1, 1)
+    );
 }
 
 /// Review of the rework: a stand measured only at short shutters (a probe
@@ -1439,4 +1451,91 @@ fn never_less_light_than_today_without_a_measured_reason() {
     s2["advice"]["accept"]["code"] = json!(code(2, 1));
     let c = decide_with(&s2, &p, None, 4, 100).unwrap();
     assert!(c.chosen.seconds >= 2.0 - 1e-9, "{:?}", c.chosen);
+}
+
+/// Second rework, point 1: the survey fits its limit. A dim subject on a
+/// stand probed (and so grown) to 10 s: the survey's long frames at 10 s
+/// would take far past the 360 s limit. The plan drops the longest shutters
+/// first until it fits, and says what it left out.
+#[test]
+fn the_survey_is_planned_within_its_limit() {
+    let options = shutters();
+    let range = (37_112.0, 37_758.0);
+    let plan = measure::plan_survey(
+        range,
+        37_430.0,
+        45.0,
+        (code(10, 1), code(1, 3)),
+        (0, u16::MAX),
+        &options,
+        500,
+        360.0,
+    );
+    let secs = plan.seconds.unwrap();
+    assert!(secs <= 0.9 * 360.0, "{secs} s: {plan:?}");
+    // The arithmetic: 46 long frames and 11 short ones, each T + 1.55 s by
+    // the host's timing, plus 1.5 s of setup: at 10 s, 553.5 s; the longest
+    // offered that fits 324 s is 5 s (321.7 s, its short frames at 1/6 s).
+    let long_n = plan.codes.iter().filter(|&&c| c == plan.shutters.0).count();
+    assert_eq!((long_n, plan.codes.len() - long_n), (46, 11));
+    assert_eq!(plan.shutters.0, code(5, 1), "{plan:?}");
+    assert!((secs - 321.7).abs() < 0.1, "{secs}");
+    let why = plan.left_out.clone().unwrap();
+    assert!(
+        why.starts_with("the survey's long frames held to 5.0 s: at 10.0 s its 57 frames would take 554 s, past 90 % of its 360 s limit"),
+        "{why}"
+    );
+    // Control: shutters that fit are left as asked, the grid unchanged.
+    let fits = measure::plan_survey(
+        range,
+        37_430.0,
+        45.0,
+        (code(13, 10), code(1, 25)),
+        (0, u16::MAX),
+        &options,
+        500,
+        360.0,
+    );
+    assert_eq!(fits.left_out, None);
+    assert_eq!(
+        (fits.positions, fits.codes),
+        measure::survey_grid(
+            range,
+            37_430.0,
+            45.0,
+            (code(13, 10), code(1, 25)),
+            (0, u16::MAX)
+        )
+    );
+    assert_eq!(plan.shutters.1, code(1, 6));
+    // The probe: twice the longest measured only while no loss is shown,
+    // and only what fits 90 % of its own 300 s limit.
+    let sv = survey(100.0, 50_000.0);
+    let mut c = decide_with(&sv, &a7cr(), None, 4, 100).unwrap();
+    let mut sh = shutters();
+    sh.push(code(60, 1));
+    // (The camera's "30 s" is 32 s.)
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 12.0, code(1, 1), 500),
+        code(20, 1)
+    );
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 16.0, code(1, 1), 500),
+        code(30, 1)
+    );
+    assert!(probe_seconds(32.0, 500) <= 270.0 && probe_seconds(64.0, 500) > 270.0);
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 40.0, code(1, 1), 500),
+        code(30, 1),
+        "60 s does not fit the probe's limit"
+    );
+    c.loss_shown = true;
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 4.0, code(1, 1), 500),
+        code(4, 1),
+        "no growth past a loss"
+    );
+    // The aperture arms: nine frames fit up to about 34 s.
+    let arm = measure::longest_fitting_s(9, 500, 360.0);
+    assert!((arm - (324.0 - 1.5) / 9.0 + 1.55).abs() < 1e-9, "{arm}");
 }
