@@ -470,6 +470,51 @@ order off, exact, exact, off; `part-b/exact-runs.jsonl`): render pass total 25.7
 (59.9, 59.8) exact, **x2.3, +34 s**; fold 18.98 against 42.68 s; preview pass 6.35 against 9.30 s; wall 37.9
 against 74.7 s. Far from the rule 51 bar if it is ever to be shipped.
 
+## Part B follow-up: isolating the two small costs (2026-12-11, 07:00 to 08:20)
+
+The root held every other lane off cargo and the graphics card. GPU lock taken for each timed block and released;
+idle over 21 h before every run, `Wow.exe` absent; the same steady background load as part B (the two c8a-review
+demo hosts still at about 0.65 processor each). Evidence in `accept/part-b/followup-*`.
+
+**1. The scarab's GPU render pass, +0.43 s: not reproduced; no fix.** An experiment build of the after tree
+(`bin/exp`, 80907831b plus two env-gated switches, neither committed) ran three arms on the scarab, GPU fold, three
+repeats each in rotated order (`part-b/schedule-iso.txt`). MEASURED, render pass `total` s [runs]:
+
+| Arm | total pass 2 | fold pass 2 | probe collect |
+| --- | --- | --- | --- |
+| after as built (X1's 250 ms wait slices) | 34.13 [34.0, 34.6, 33.8] | 25.97 | 2.20 [2.10, 2.52, 1.99] |
+| the same wait unsliced (`timeout: None`, as before X1) | 34.00 [34.2, 33.9, 33.9] | 26.04 | 2.47 [2.71, 2.04, 2.66] |
+| `STREHL_GPU_LOST=fail` | 34.53 [34.3, 34.3, 35.0] | 26.46 | 2.55 [2.49, 2.84, 2.33] |
+
+Unslicing X1's wait does not make the probe read-back or the pass faster: **X1's sliced wait is not the cause**
+(MEASURED). The probe read-back's run-to-run spread here is 0.5 to 0.7 s, larger than the 0.27 s part B ascribed to
+it, so part B's step attribution was within noise (its three-against-three separation was chance). `fail`
+changes no code on this path (the policy acts only after a loss); its 0.3 s higher fold is unexplained and within
+the session's spread of the totals. Then before against after again, alternating A B B A A B
+(`part-b/schedule-ba.txt`): **before 34.20 s [34.3, 34.1, 34.2], after 33.97 s [33.7, 33.8, 34.4]**: after is
+not slower (MEASURED). Over both sessions (six runs each) before 33.95 s, after 34.05 s: +0.1 s, inside a scatter of
+about 0.8 s. **Verdict corrected: with every switch off, "after" costs nothing measurable on any pass or fold.**
+Part B's "+0.43 s (+1.3 %)" is withdrawn as a session artefact; no fix was needed, so none was written.
+
+**2. The per-group record.** Its entries are made in the group step on the decoder threads (a mutex-guarded map
+entry per group, `pixel-shift-cmd.rs` `record`), never on the fold thread; the file is serialised and written once on
+the main thread after the render pass has ended: its `four-shot record:` log line follows the pass's `total` line in
+every log (VERIFIED, log order; ARGUED, code). Nothing per group is on the fold's critical path, so nothing was moved.
+Its cost is inside the wall time only (0.5 MB of JSON; not separately timed: UNVERIFIED that it is the 0.2 s part B
+guessed).
+
+**3. The desktop's +0.13 to 0.27 ms a frame: not isolated.** One candidate measured and **ruled out**: the
+pre-flight strip laid out twice a frame. The experiment build's `STREHL_EXPERIMENT_STRIP_FIXED` skips the height
+computation (the second layout); `plan+program`, slider scrub, 1440x1700, interleaved N F F N N F
+(`part-b/followup-strip-table.txt`): update p50 / p95 with the second layout 0.82 / 1.14 ms, without 0.81 / 1.11 ms:
+no difference (MEASURED). Read, not built: the plan's new reads of settings files run only with their switches on
+(`long_max_s`, `refresh_exposure_rule` return early: ARGUED); the flight's hold rows return at once in the `flight`
+fixture (no `capabilities.holds`: ARGUED). Remaining candidates, not measured: the larger host snapshot (more fields
+this round) cloned about fifteen times a frame by `station_snapshot()`, the flight inspector's new scroll area, and
+per-frame checks in the workspace's poll. Isolating them needs a build per switch (about seven minutes each) or a
+profiler; not done inside the budget. The cost is real (part B, every run) and far inside the frame (latency
+unchanged, gate passes).
+
 ## Files
 
 `accept/`: `build.sh`, `render.py`, `batch.sh`, `compare.py`, `logdiff.py`, `jsonl_fields.py` (the highlight
