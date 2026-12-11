@@ -48,12 +48,24 @@ impl OutputColorSpace {
     }
 
     pub(crate) fn luminance(self, p: [f32; 3]) -> f32 {
-        let (kr, kb) = match self {
-            Self::Srgb => (0.2126, 0.0722),
-            Self::DisplayP3 => (0.228_975, 0.079_287),
-            Self::Rec2020 => (0.2627, 0.0593),
+        let kr = match self {
+            Self::Srgb => 0.2126,
+            Self::DisplayP3 => 0.228_975,
+            Self::Rec2020 => 0.2627,
         };
+        let kb = self.blue_weight();
         p[1] + kr * (p[0] - p[1]) + kb * (p[2] - p[1])
+    }
+
+    /// Blue's luminance weight, the smallest of the three in every space
+    /// here: a colour with no negative channel has a luminance of at least
+    /// this times its largest channel (the grey blend's floor, finish.md D1).
+    pub(crate) fn blue_weight(self) -> f32 {
+        match self {
+            Self::Srgb => 0.0722,
+            Self::DisplayP3 => 0.079_287,
+            Self::Rec2020 => 0.0593,
+        }
     }
 
     pub(crate) fn to_linear_srgb(self, p: [f32; 3]) -> [f32; 3] {

@@ -110,6 +110,14 @@ impl GamutKnee {
 /// Blend toward the grey of equal luminance in `space` just far enough that
 /// every channel is in 0..1 (the identity inside). For sRGB this is the
 /// writer's map, bit for bit.
+///
+/// A colour with a negative channel takes as its grey the luminance floored
+/// at blue's weight times its largest channel (finish.md D1): its own
+/// luminance can be zero or below, and the blend toward a grey of 0 needed
+/// to lift the negative channel was the whole of it, black. With the floor
+/// the largest channel ends at or above the grey, a dark saturated colour.
+/// A colour without a negative channel has a luminance at least the floor,
+/// and is left on the exact expression it always had.
 #[inline]
 pub(crate) fn gamut_map(v: [f32; 3], space: OutputColorSpace) -> [f32; 3] {
     if v.iter().all(|x| (0.0..=1.0).contains(x)) {
@@ -118,6 +126,11 @@ pub(crate) fn gamut_map(v: [f32; 3], space: OutputColorSpace) -> [f32; 3] {
     let y = match space {
         OutputColorSpace::Srgb => luma(v),
         other => other.luminance(v),
+    };
+    let y = if v.iter().any(|c| *c < 0.0) {
+        y.max(space.blue_weight() * v[0].max(v[1]).max(v[2]))
+    } else {
+        y
     }
     .clamp(0.0, 1.0);
     let mut t = 0.0f32;
