@@ -957,7 +957,9 @@ Three things are lost on the way.
    perfect group. Anywhere else it is a number known from the positions alone. Only when a member lands
    exactly on another member's lattice does red or blue lose a parity (three lattices for four
    unknowns); green, with eight lattices, never does.
-3. *A rebuilt plane's red lands 0.3 to 0.5 px from an assembled plane's.*
+3. *A rebuilt plane's red lands 0.3 to 0.5 px from an assembled plane's.* (Withdrawn 2026-12-11: that
+   was the research instrument's own lateral-colour fit per one-group render; under one shared
+   correction the difference is 0.07 px. Evidence item 9 below.)
 
 **Evidence.**
 
@@ -986,11 +988,32 @@ Three things are lost on the way.
    (members 2, 3, 4), and it is there with no focus move and with the furnace off. In both focus stacks
    at 2 s and 3.2 s member 2 sits 0.30 off, against 0.18 and 0.25 in the repeat series at 3.2 s: the
    focus move may add to it (suggestive only; step 7 tests it).
+
+   Correction (2026-12-11). `memberstack.py`'s binned phase correlation is the noisier instrument:
+   on the 3.2 s repeat series it is biased on members 3 and 4 (whose nominal place is odd in x) by up
+   to 0.08 photosite against the engine's block estimator on the same windows
+   ([reviews/c3c2.md](../../../experiments/frontier-impl-2026-12-10/reviews/c3c2.md), first review,
+   finding 3). Re-read with the engine's estimator the two 3.2 s repeat rows read y 0.17 / 0.28 / 0.45
+   (furnace off) and 0.24 / 0.36 / 0.40 (running): member 3 moves by about 0.03 photosite and the
+   shares do not move (same review, second review, question 6). "Spread" is not an error either: a
+   bias every window shares does not show in it
+   ([reviews/p4a.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4a.md), finding 2).
 2. *The engine's verdicts on the 2 s product stack are right.* Of the 15 groups it refused as "offsets do
    not cover the four CFA parities", the RAWs put a member past half a photosite in 11 and at 0.44 to
    0.48 in the other 4. Its message, "a shot slipped by a whole photosite", misnames it: the shot sits
    more than half a photosite away, and the nearest whole offset is another parity. One group the engine
    assembled has a member 0.82 photosite off by the RAWs (frame 33).
+   Correction (2026-12-11): right for those 11, not for every refusal. The gate's witness reads a
+   pair's shift `2 pi f / sin(2 pi f)` times the truth for detail at frequency `f`: 1.28 to 1.32 times
+   on the real stacks (1.320 +- 0.006 on this one), a factor that depends on content. The stack's 4
+   "witness pairs misregistered" refusals pass with it divided out, so they are refused for that scale
+   alone; the "local" test reads the same scale; and some of the 4 "parity" refusals at 0.44 to 0.48
+   are probably the gate's whole-frame fit rounding past half a photosite (DERIVED, not tested).
+   MEASURED in [p4a.md](../../../experiments/frontier-impl-2026-12-10/p4a.md) ("Rework after review",
+   section 6); mechanism VERIFIED in
+   [reviews/p4a.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4a.md), second review,
+   finding 4. The default is unchanged (the owner's decision); the exact assembly does not use the
+   witness.
 3. *On dim groups the engine's measurement fails and the RAWs do not.* The 1 s dense stack (the selected
    windows at 289 DN, a fiftieth of full scale): the engine refused 107 of 121 groups, 65 as "offsets
    unmeasurable (too little scene structure)" and 17 with offsets read as zeros, rebuilt 51 and folded 56
@@ -1063,9 +1086,25 @@ Three things are lost on the way.
    2.7. The cause was not found; it points at the positions those arms were given for some groups.
    **So the estimator is shown on planted data and on a third of the real pairs, and has an unexplained
    failure on the rest.**
+   Correction (2026-12-11): the failure was the score's. It accepts a registration shift of at most
+   1.0 px; the exact arm builds each plane in member 1's frame and eight of 135 pairs needed 1.02 to
+   1.42 px, so they were scored unregistered (40 to 660 times the noise). With the limit lifted the
+   exact arm reads 1.04 / 1.14 / 1.21 / 1.16 / 1.08 in green over all 135 pairs against the nominal
+   arm's 1.18 / 1.71 / 1.92 / 1.66 / 1.37, and the positions were right (within 0.005 photosite of an
+   unbinned fit). The rest is real differences of sharpness between planes (g00, g12, g21). MEASURED
+   in [p4-proto.md](../../../experiments/frontier-impl-2026-12-10/p4-proto.md); VERIFIED in
+   [reviews/p4-proto.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4-proto.md).
 9. *A rebuilt plane's red is displaced:* 0.47 px rms from an assembled plane's red against 0.09 between
    assembled planes, on two series; green is not (0.05 to 0.11). Tonight's product stack mixes 30
    assembled and 22 rebuilt groups.
+   Correction (2026-12-11): **0.07 px, not 0.47.** The 0.47 came from `fusion/member.py`, which renders
+   each group alone and let each render fit and apply its own lateral-colour correction from one
+   plane. Under one shared correction a rebuilt and an assembled plane of `stillD` differ by 0.071 px
+   red less green, and one group assembled and rebuilt by 0.023 px; in a stack render one fit serves
+   every plane. No engine defect. MEASURED in
+   [p4a.md](../../../experiments/frontier-impl-2026-12-10/p4a.md) ("Step 6: the red of a rebuilt
+   plane"); VERIFIED with a shared-fit control in
+   [reviews/p4a.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4a.md), question 4.
 10. How it can be fooled. The RAW-side positions bin 2 x 2 photosites and colour detail biases them by up
    to about 0.1 photosite. One subject, one stand, one night, two apertures. The bound is not a
     measurement. Fourteen tiles at one focus position carry items 7 and 8, and item 8's real-data path
@@ -1154,6 +1193,75 @@ or its level (the failing input above). Then, on the stacks kept from tonight (s
 - `STREHL_PIXEL_SHIFT_ASSEMBLY=refused` and `STREHL_PIXEL_SHIFT_OFFSETS=witness` give today's bytes, GPU
   and CPU fold. Rule 51 timings on a typical stack and on one where every group is displaced, before
   either becomes a default.
+
+**Amended (2026-12-11): P4 as built and ruled.** Sources: lanes p4-proto, p4a and p4b
+([p4-proto.md](../../../experiments/frontier-impl-2026-12-10/p4-proto.md),
+[p4a.md](../../../experiments/frontier-impl-2026-12-10/p4a.md),
+[p4b.md](../../../experiments/frontier-impl-2026-12-10/p4b.md)) and their reviews in
+`experiments/frontier-impl-2026-12-10/reviews/`. Where this list and the text above differ, this list
+holds.
+
+- *Step 2, the estimator.* Not `memberstack.py`'s binned phase correlation but
+  `strehl_core::pixel_shift_windows::measure`: an iterated block fit at photosite resolution on
+  windows of 512 photosites with every quarter lit over a level floor from the noise model. Per member
+  it returns a position, a `sigma` and a reason. On planted groups of content it was not tuned on,
+  158 accepted values had a worst error of 0.016 photosite and 97.5 % lay within two sigmas
+  ([reviews/p4a.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4a.md), second review,
+  finding 1). A member is accepted with five windows, or with two to four that agree (chi-square at
+  the 95th percentile; sigma widened by `sqrt(5 / n)`).
+- *Offsets from the windows only.* Under `exact` every four-shot group is measured by the windows, and
+  no position or `sigma` is taken from the witness or its whole-frame fit (the root's ruling, after
+  reviews/p4a.md, second review, finding 4).
+- *Step 3, the regulariser and the support.* `s2 = 0.03`, not the Wiener value of step 3 (noise over
+  signal power, `s2 = 1` in the prototype prior's units). The Wiener value softens a perfect group (red
+  transfer 0.94 at 0.30 to 0.35 cycles/px, 0.87 at 0.35 to 0.42) by an amount that changes from group to
+  group; the optimum is flat from 0.003 to 0.03, and 0.03 is quieter in green
+  ([reviews/p4-proto.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4-proto.md), question
+  3). The support is a fixed radius, 3.5 photosites for green and 2.5 for red and blue (green at 2.5 is
+  up to 40 % over the bound; red is noisier at 3.5; same review, finding 1). "The smallest support
+  within 5 %" and "one tap at the nominal places" do not hold: with a small `s2` the design is not one
+  tap.
+- *Nominal offsets.* A group whose members all sit within **0.01 photosite** of whole, and which the
+  gate passes, is assembled as today. Nominal places are usable only that close: at 0.03 photosite the
+  kernel and the nominal assembly differ by up to twice the sensor noise in green (same review,
+  question 7 (d)); at 0.01 the largest difference is 0.027 of it (p4b.md, bar 4).
+- *Which groups.* Every group the windows place, whatever the gate said of a slip, a misregistration,
+  the buffer's edge or the witness's local test. Gate: the position error at a place (the windows'
+  scatter about the placement used, net of their own errors, with the measurement's `sigma`) at most
+  0.05 photosite; an affine field across the windows is kept where it lowers that by 0.01 or more.
+- *The guard, in place of the witness's local test (Risks above).* Each member's greens are predicted
+  from the other three members' by the same design. Only tiles with detail count (where a 0.2 photosite
+  misplacement would add half a noise unit to chi), at chi 2.5. A cluster of four touching disagreeing
+  tiles, or more than 10 % of the tiles with detail, sends the group back to today's path; a subject
+  too small for a cluster is judged tile by tile; a group with no tile of detail is reported as not
+  judged. It catches 0.1 photosite on a subject as detailed as the product stacks' and 0.5 on half that
+  contrast; one of 304 real groups falls back (p4b.md, "The guard";
+  [reviews/p4b.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4b.md), "The guard after
+  rework").
+- *Step 4.* The noise factor reaches the injected model per colour, not green alone.
+- *Step 5.* The gain limit stays 4 (`s2` raised along 0.1, 0.3, 1.0): only one real group lies between
+  2 and 4, and a limit of 2 would soften it (reviews/p4b.md, question 2).
+- *Steps 6 and 8.* Nothing to fix in step 6 (evidence item 9). Step 8 is done (evidence item 8).
+- *Acceptance, red and blue.* "The master's red and blue signal in 0.15 to 0.50 cycles/px not lower"
+  cannot hold at 0.15 to 0.25. There the default path fills red and blue from green (one-shot and
+  rebuilt planes), and its first-order compensation overshoots a planted truth by 12 to 15 % in power,
+  where the exact kernel returns red within 0.2 %. The exact assembly's lower red and blue there is the
+  removal of green detail the default copies in, not a loss (reviews/p4b.md, "Bar 6", question 2;
+  MEASURED on a plant and on real data). Red's plane shift is read against 0.07 px (evidence item 9).
+- *Results.* With the windows and the guard, `exact` assembles 52 of 52 groups of the 2 s product
+  stack, 52 of `D`, 121 of 121 of the 1 s dense stack (today 14) and 31 of 32, 31 of 32 and 15 of 15
+  of the day's stacks B5, B6 and B7. The day's equal-time pair (B7 at 3.2 s over B6 at 1 s) reads a
+  flat-tile noise of 0.70 to 0.79 against the light's 0.68 (today's default 0.31 to 0.47). Off is
+  byte-identical, GPU and CPU fold (p4b.md).
+- *Not a default yet.* With the restoration on, an `exact` master measures softer (0.70 to 0.96 of the
+  default's detail on `D`), because the restoration fits its cutoff on each render and gates its lift
+  on one frame's modelled noise, so it lifts the quieter exact planes less, or not at all (B5 under
+  `exact` was not restored). Without the restoration `exact` carries as much repeating detail or more.
+  That is the restoration's to fix, not P4's: key the gate on the master's own noise, fit the cutoff
+  once per gear (R1), fall back to a stored fit rather than to none (reviews/p4b.md, "Bar 6", finding
+  B1 and question 4; ARGUED from the report lines and the code). Until then `exact` is not a default.
+  Rule 51 is open too: the kernel and the windows run on the CPU decoder threads behind two
+  process-wide slots.
 
 **Cost.** Step 2: one registration of four binned planes on ten windows for a group the witness could
 not place (memberstack.py does it in about a second a group in Python on one core, decode included; not
@@ -1322,8 +1430,15 @@ of blue instead of a blue sample. The item is here because every stage that read
 plain blue site's and is shared with eight neighbours. Photon noise cannot be shared between sites, so
 those values were computed from their neighbours before the RAW was written. The rows all lie in one
 third of the blue rows (sensor row modulo 6 equal to 3), half of that third, at gaps of 6, 12, 18 and
-24 sensor rows with no fixed period. Every site of such a row is affected alike. That is what rows of
-phase-detect sites which the camera fills in would look like (ARGUED; not checked against any document
+24 sensor rows with no fixed period. (Corrected 2026-12-11: **520 of the 3168** blue rows of the
+active area; 514 of 3088 is the count inside the narrower range the round's script classed, sensor
+rows 101 to 6275, where the two lists are identical. The variance factor depends on ISO: 0.56 to 0.59
+at ISO 100 (the profile keeps 0.59) and about 0.537 from ISO 400, where the second conversion gain
+starts.
+[reviews/p6.md](../../../experiments/frontier-impl-2026-12-10/reviews/p6.md), question 1 and finding
+3; MEASURED on five flat sets at four ISOs.) Every site of such a row is affected alike. That is
+what rows of phase-detect sites which the camera fills in would look like (ARGUED; not checked against
+any document
 for this body). In a four-shot group every scene point gets its blue from exactly one member, so the
 filled rows reach the assembled plane as pairs of adjacent rows, about one row in six.
 
@@ -1393,6 +1508,27 @@ Steps 4 and 5 only if step 6 shows more than 2 %: blue's B3 power on rows with a
 
 **Cost.** A list of 514 numbers in a profile. Step 3: one multiply per blue site of a mapped row in the
 noise evaluation. Steps 4 and 5: not measured.
+
+**Amended (2026-12-11): P6 as built.** From lane p6
+([p6.md](../../../experiments/frontier-impl-2026-12-10/p6.md)), its review
+([reviews/p6.md](../../../experiments/frontier-impl-2026-12-10/reviews/p6.md)) and the integration
+([integration.md](../../../experiments/frontier-impl-2026-12-10/integration.md), "One camera data
+profile" and "The filled rows' variance by ISO").
+
+- *The count.* The map holds **520** filled rows of the **3168** blue rows of the active area (16.4 %),
+  the same at ISO 100, 400, 1600 and 6400 and in every member; an independent estimator finds exactly
+  those rows and no others. "514 of 3088" above and in the plan is the round's narrower range.
+- *The profile.* The map lives in the camera's one data profile, `crates/strehl-core/profiles/
+  ilce-7cr.toml` (`filled_sites`), the same file as C1's exposure section; there is no JSON profile.
+- *The variance factor by ISO.* `[[filled_sites.by_iso]]`: ISO 100 to 320 keep the photon factor 0.59
+  and the read factor 0.79 measured at ISO 100; from ISO 400 both are 0.537 (the mean of the review's
+  0.541, 0.534 and 0.535 at ISO 400, 1600 and 6400). The same flats read 0.574 at ISO 100 and the base
+  pair was kept (reviews/integration.md, question 4).
+- *Step 4.* Under the exact assembly a filled site must be left out of the designs that would read it,
+  by its absolute sensor row, and the design solved again without it. Treating it as a clipped sample
+  (nearest samples) would drop most blue sites to the nominal estimate
+  ([reviews/p4b.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4b.md), question 7). Not
+  built.
 
 **Risks.** The map differs between bodies or firmware (it is per profile, and step 1 is cheap). The rows
 may be filled differently where the picture has detail than on a flat field (step 6 is on a picture).

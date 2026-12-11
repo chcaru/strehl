@@ -461,6 +461,18 @@ on the device and with `STREHL_RESTORE_DEVICE=off`. Rule 51 timings are taken wi
 - [C4](capture.md#c4-aperture-f8-stays-f71-is-tried-again-after-the-restoration-is-rebuilt): the row is
   keyed by lens and focus position, the aperture enters through N, so an f/7.1 stack needs no new cutoff
   row.
+- Added 2026-12-11.
+  [P4](before-the-fold.md#p4-the-four-shots-of-a-group-measure-where-they-landed-and-assemble-them-exactly)'s
+  exact assembly waits on the restoration. Restored, an `exact` master of the day's stack `D` measured
+  0.70 to 0.96 of the default's detail, though without the restoration it carries as much repeating
+  detail or more. Today's restoration fits its cutoff on each render (on `D` under `exact`: red 0.414
+  against 0.392, green 0.464 against 0.440, so a smaller designed lift) and gates its lift on one
+  frame's modelled noise, not the master's (`optical-restore.rs`, `gate_weights`), so it lifts a
+  quieter master less; one `exact` stack was not restored at all ("at least 8 are needed"). The review's
+  remedy, none of it inside P4: gate on the noise the master carries (no item of this plan specifies
+  that yet), fit the cutoff once per gear (this item), and fall back to a stored fit rather than to no
+  restoration ([reviews/p4b.md](../../../experiments/frontier-impl-2026-12-10/reviews/p4b.md), "Bar
+  6", finding B1 and question 4; ARGUED from the report lines and the code, not built).
 
 ### R2. The lens's measured transfer in the model
 
