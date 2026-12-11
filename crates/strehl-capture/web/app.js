@@ -78,7 +78,7 @@ function renderSchedule(s,edit){
  try{scheduledTime();}catch(e){reason=e.message;}
  if(!reason&&(!edit||!s.planned||dirty||s.storage_error||focusFlight||focusPending!==null))
   reason=s.storage_error||'Connect the camera, apply edits and check both focus marks.';
- $('schedule-hint').textContent=reason||((s.planned||0)+' focus planes · '+((s.planned||0)*(s.shots_per_plane||1))+' RAWs');
+ $('schedule-hint').textContent=reason||((s.planned||0)+' focus planes · '+((s.planned||0)*(s.shots_per_plane||1))+' RAWs'+(s.holds?.schedule_warnings||[]).map(w=>'. '+w).join(''));
  $('arm-schedule').disabled=!!reason||!!active;
 }
 async function flushFocus(){
@@ -89,11 +89,36 @@ async function flushFocus(){
  const ok=await command({op:'focus',target});
  if(!ok){focusFlight=null;focusPending=null;}schedulePoll(0);
 }
+function holdText(text,cls){const p=document.createElement('p');p.className='small'+(cls?' '+cls:'');p.textContent=text;return p;}
+function holdButton(label,op,disabled){const b=document.createElement('button');b.type='button';b.className='quiet small';b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>command(op));return b;}
+function holdRoute(e){const r=e.route==='command'?(e.on==='desktop'?'command on a desktop':'command on the host'):e.route==='outlet'?'outlet switched off':'by hand';return r+(e.settle_s?` · settle ${e.settle_s} s`:'')+(e.route!=='ask'?` · at most ${e.max_minutes} min`:'')+(e.on_fail==='continue'?' · if it fails: shoot and mark':' · if it fails: do not start');}
+function holdClock(ms){return new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+// C8: holds (names only; their programs never reach this page).
+function renderHolds(s){
+ const h=s.holds,section=$('holds'),entries=h?.entries||[];
+ section.hidden=!h||!s.capabilities?.holds||(!entries.length&&!(h.alerts||[]).length&&!(h.reminders||[]).length);
+ if(section.hidden)return;
+ const idle=online&&!sending&&!['capturing','scanning','paused'].includes(s.phase),live=online&&!sending,rows=[],names=entries.map(e=>e.name);
+ entries.forEach((e,i)=>{const row=document.createElement('div');row.className='jogs';const label=document.createElement('label');const box=document.createElement('input');box.type='checkbox';box.checked=e.enabled;box.disabled=!idle;box.addEventListener('change',()=>command({op:'hold_enable',name:e.name,enabled:box.checked}));label.append(box,document.createTextNode(e.name));row.append(label);
+  if(i>0){const order=names.slice();[order[i-1],order[i]]=[order[i],order[i-1]];row.append(holdButton('Earlier',{op:'hold_order',names:order},!idle));}
+  if(e.route!=='ask')row.append(holdButton('Test',{op:'hold_test',name:e.name},!idle));
+  rows.push(row,holdText((e.line?'\u201c'+e.line+'\u201d · ':'')+holdRoute(e),'muted'));});
+ const confirmed=h.confirmed||[];
+ entries.filter(e=>e.enabled&&e.route==='ask').forEach(e=>{const label=document.createElement('label');const box=document.createElement('input');box.type='checkbox';box.checked=confirmed.includes(e.name);box.disabled=!idle;box.addEventListener('change',()=>command({op:'hold_confirm',names:confirmed.filter(n=>n!==e.name).concat(box.checked?[e.name]:[])}));label.append(box,document.createTextNode((e.line||e.name)+' (before Start)'));rows.push(label);});
+ (h.plan?.caps||[]).forEach(c=>rows.push(holdText(c.message+': raise its cap or split the stack','accent')));
+ (h.active||[]).filter(a=>!a.test&&a.route!=='ask').forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.state==='held'?a.name+(a.until_unix_ms?' held until '+holdClock(a.until_unix_ms):' held'):a.name+': '+a.state));if(a.state==='held')row.append(holdButton('Release now',{op:'hold_release_now',name:a.name},!live));rows.push(row);});
+ (h.alerts||[]).forEach(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.message,'accent'),holdButton('Retry',{op:'hold_retry',name:a.name},!live));rows.push(row);});
+ (h.reminders||[]).forEach(n=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(n+': you can put it back now'),holdButton('Done',{op:'hold_dismiss',name:n},!live));rows.push(row);});
+ if(h.test)rows.push(holdText(h.test.state==='testing'?'Testing '+h.test.name+'…':'Test of '+h.test.name+': '+(h.test.hold==='held'?'held':'the hold failed')+'; '+(h.test.released?'released':'not released'),'muted'));
+ if(h.error)rows.push(holdText(h.error,'accent'));
+ $('holds-list').replaceChildren(...rows);
+}
 function render(){
  if(!state)return;
  const s=state,shots=s.shots_per_plane||1,edit=online&&s.editable&&!sending,active=['capturing','scanning','paused'].includes(s.phase),fresh=edit&&s.preview.fresh;
  if(dirty&&editedSettingsBase===settingsKey(s.plan))editRevision=s.plan_revision;
  renderSchedule(s,edit);
+ renderHolds(s);
  const power=s.power;
  $('studio-power').hidden=!power;
  if(power){

@@ -116,6 +116,53 @@ worker rechecks capture mode, exposure, aperture and receiver capacity. The
 scheduled stack can wake a powered-down A7CR. See the
 [Capture scheduling instructions](native-capture.md#schedule-one-stack).
 
+## Optional holds during capture
+
+A hold is something that shakes the stand (a heating system, a fan, a pump),
+put into a quiet state before each stack and put back after it. Strehl ships
+no driver for any appliance. Holds are defined only in a settings file on the
+machine that runs them, never over the network: on the Pi,
+`/etc/strehl-capture/holds.json` (beside `headless.json`, or the path in its
+`holds` field), which the service can read but not write. The desktop and the
+phone page can tick, order, test and release holds by name; they cannot change
+what a hold runs. No file means no holds, and then nothing is shown or run.
+
+```json
+{"holds": [
+  {"name": "Heating", "route": "command", "on": "host",
+   "hold": ["/usr/local/bin/heating-hold", "hold"],
+   "release": ["/usr/local/bin/heating-hold", "release"],
+   "check": ["/usr/local/bin/heating-hold", "check"],
+   "timeout_s": 20, "settle_s": 120, "max_minutes": 90,
+   "when": "always", "on_fail": "stop"}
+]}
+```
+
+- `route`: `command` (programs started directly, no shell; exit 0 is
+  success), `outlet` (`"outlet": {"id": "shellyplugusg4-…", "ip": "…"}`,
+  switched off for the hold and returned to how it was read; not for anything
+  that minds losing power) or `ask` (`"line": "Heating off?"`: a tick box before
+  Start and "you can put it back now" after).
+- The first line `hold` prints (up to 256 bytes) is the token: `release` gets
+  it as its last argument and in `STREHL_HOLD_TOKEN`, so it can put back
+  exactly what it found. `check`: exit 0 held, 1 released, else unknown.
+- `on: "desktop"` runs the command on the desktop; its programs are then in
+  the desktop's own `%LOCALAPPDATA%\Strehl\holds.json`
+  (`{"holds": [{"name": "Heating", "hold": [...], "release": [...]}]}`).
+- `when`: `"always"` or `{"shutter_at_least_s": 1.0}`; `on_fail`: `stop` (the
+  stack does not start) or `continue` (it starts and is marked).
+- Release always happens: at the stack's end, stop or failure; at
+  `max_minutes` (the stack carries on and is marked from that plane); when the
+  process that applied it dies, through a record in the state folder's
+  `holds/` and a watchdog outside it (the `strehl-hold-watchdog.timer` on the
+  Pi, a detached helper on Windows and macOS) and at every start. A release
+  that fails is retried five times over two minutes, then stays an alert with
+  Retry. A machine that never starts again releases nothing, so a hold whose
+  loss would matter should end by itself (a thermostat's own timed hold), with
+  Strehl's release as the early exit.
+- The journal records each hold's name, route, times and outcome, never its
+  arguments or its token.
+
 ## File handling and failure behavior
 
 New stacks save `.ARW.straw` files by default. They retain the same CFA/Zstd bytes

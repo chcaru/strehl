@@ -1617,12 +1617,23 @@ impl Holds {
         let mut work = Vec::new();
         {
             let mut inner = self.inner.lock().unwrap();
+            let mut marks = Vec::new();
             for a in inner.active.iter_mut().rev() {
                 if a.phase == Phase::Held && pick(a) {
                     a.phase = Phase::Releasing;
                     work.push((a.id, a.entry.clone(), a.lease.take()));
+                    // Marked from the plane the release begins before: the
+                    // stand may be disturbed from then on.
+                    if !a.test && matches!(ended, Ended::Cap | Ended::ByHand) {
+                        marks.push(Mark {
+                            name: a.entry.name.clone(),
+                            ended,
+                            failure: None,
+                        });
+                    }
                 }
             }
+            inner.marks.extend(marks);
         }
         for (id, entry, mut lease) in work {
             let result = self.release_one(&entry, &mut lease);
@@ -1647,19 +1658,11 @@ impl Holds {
                     a.next_retry = Some(Instant::now() + every);
                 }
             }
-            let mark = (!a.test && matches!(ended, Ended::Cap | Ended::ByHand)).then(|| Mark {
-                name: a.entry.name.clone(),
-                ended,
-                failure: a.release_failure.clone(),
-            });
             if a.entry.route == RouteKind::Ask && !a.test {
                 let name = a.entry.name.clone();
                 if !inner.reminders.contains(&name) {
                     inner.reminders.push(name);
                 }
-            }
-            if let Some(m) = mark {
-                inner.marks.push(m);
             }
         }
     }
@@ -2211,6 +2214,13 @@ impl Holds {
             "active": active,
             "alerts": inner.alerts,
             "reminders": inner.reminders,
+            // The `ask` holds ticked for the next start (forgotten after
+            // ten minutes, as the start forgets them).
+            "confirmed": if inner.next.at.is_some_and(|t| t.elapsed() <= Duration::from_secs(600)) {
+                inner.next.confirmed.clone()
+            } else {
+                Vec::new()
+            },
             "test": inner.test,
             "desktop_requests": requests,
             "startup_sweep": inner.startup,
