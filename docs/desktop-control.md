@@ -339,6 +339,53 @@ the lamp `setting` (`check_in_calibration`, `rung_rule`, `ripple_hz`). Frames ta
 hand are read by the engine alone: `strehl lamp-check <folder> --json <file>` reads a
 capture folder's journal or every RAW of a folder in name order.
 
+`cancel_lamp_check` is the check's Cancel: while its frames are taken the host is told
+to stop and the camera's shots are put back; while they are read the reading stops and
+`stage` becomes `failed` ("The lamp check was cancelled"). `cancel_stillness_probe` is
+the stillness probe's Cancel: while a run is taken the host is told to stop and the
+plan's shutter goes back once it is idle; while the frames are read the reading stops.
+The probe's runs are removed and `capture.tools.calibration.stillness.error` reads "The
+stillness probe was cancelled". A Start straight after a probe's Cancel may be refused
+with "Waiting for the cancelled stillness probe's run to stop on the camera host" until
+the host has ended that run. Both Cancels are refused, with the reason, when nothing runs.
+
+"Measure this hold" (frontier C8 step 6) is driven by the hold row's buttons, one
+operation each: `hold_measure_open` with the hold's `name` (as `capture.holds.entries`
+lists it) opens its explanation and takes nothing; `hold_measure_start` starts it (probes
+with the hold released, applied, released again, five minutes each; it takes RAWs);
+`hold_measure_done` is Done after an `ask` hold was set, or put back, by hand;
+`hold_measure_stop` stops it (whatever it applied is released and a probe it asked for
+is cancelled); `hold_measure_close` is Cancel on the explanation or Close on a finished
+or stopped measure. Each is refused, with the reason, where the panel does not offer
+that button; `capture.tools.hold_measure_refused` says why Measure is not offered (null
+when it is). `capture.tools.hold_measure` (null when none is open) reports `name`,
+`route`, `stage` (`explain`, `measuring`, `applying`, `releasing`, `by_hand`, `done`,
+`failed`), `running`, the `phase` being measured (`index` of `of` 3, `kind` `released` or
+`held`, `elapsed_seconds`, `left_seconds`, `probes_read`), `probes_asked`, `probes_read`
+per kind (each probe is two four-shot groups at one focus position), `probe_waiting`,
+`failures_in_a_row`, `left_seconds` (the phases' time left, without the host's apply and
+release waits), and the result: `verdict` (`helps`, `no_difference`, `worse`,
+`inconclusive`), `speed` (`fast`, `slow`, `partly fast` or null), the engine's whole
+`comparison` (its per-shutter `arms` with `kept`, `err`, `loss`), `probe_reading` (the
+probe's own long-against-short reading, a second line), `offered_settle_s`, `error`, and
+the panel's words: `status`, `by_hand`, `lines` and `failed`.
+
+These controls have helper commands of the same form as `shutdown` (one fresh snapshot,
+one revision-bound request, never retried): `cancel-stillness-probe`,
+`cancel-lamp-check` and `hold-measure open NAME | start | done | stop | close`.
+`hold-measure state` reads `capture.tools.hold_measure` and `hold_measure_refused` from
+one snapshot and changes nothing. Each prints the reply, and exits 1 with the reason
+when the workspace refuses.
+
+```powershell
+python @ctl hold-measure open 'Heating'
+python @ctl hold-measure start
+python @ctl hold-measure state
+python @ctl hold-measure stop
+python @ctl hold-measure close
+python @ctl cancel-stillness-probe
+```
+
 `start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`;
 `"subject"` names the plan's subject as the owner would type it, which the preflight
 requires); with

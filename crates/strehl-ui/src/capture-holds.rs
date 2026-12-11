@@ -782,6 +782,24 @@ fn notice_rows(ui: &mut Ui, view: &View, palette: &CapturePalette) {
     }
 }
 
+/// Why a hold's "Measure" button is not offered now, or `None` when it is
+/// (lane ctl: the button and the control interface's `hold_measure_open`
+/// read this one test). The button is shown only where the host keeps holds
+/// standing (`View::can_stand`).
+pub(crate) fn measure_refusal(s: &Snapshot, local: &Local) -> Option<String> {
+    if !(s.fresh() && !s.pending && !s.host.phase.active()) {
+        return Some("Wait until the camera host is idle between captures".into());
+    }
+    if local
+        .measure
+        .as_ref()
+        .is_some_and(|m| m.running || m.explain)
+    {
+        return Some("A hold's measure is open; stop or close it first".into());
+    }
+    local.measure_blocked.clone()
+}
+
 /// The rig settings' "Hold during capture" list: tick, order, test and
 /// measure each hold, make and change `ask` and `outlet` holds here, and
 /// where the rest are defined. Empty by default.
@@ -830,10 +848,7 @@ pub(crate) fn rig_rows(
             palette.ink3,
         );
     }
-    let measuring = local
-        .measure
-        .as_ref()
-        .is_some_and(|m| m.running || m.explain);
+    let measure_refused = measure_refusal(s, local);
     for (i, e) in view.entries.iter().enumerate() {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
@@ -874,7 +889,7 @@ pub(crate) fn rig_rows(
                         form = Form::of(e);
                     }
                 }
-                let can_measure = between && !measuring && local.measure_blocked.is_none();
+                let can_measure = measure_refused.is_none();
                 if view.can_stand
                     && style::button(ui, "Measure", ButtonKind::Plain, 20.0, can_measure, palette)
                         .on_hover_text(

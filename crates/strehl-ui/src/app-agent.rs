@@ -5,6 +5,7 @@ mod metadata;
 use crate::agent_interface::{
     AgentBridge, AgentCommand, AgentImage, AgentReply, IncomingRequest, PreviewTarget, Region,
 };
+use crate::capture_workspace::hold_measure::MeasureButton;
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -463,6 +464,29 @@ impl StrehlApp {
             }
             MeasureStillness {} => {
                 self.capture.measure_stillness()?;
+            }
+            // Lane ctl: the Cancel links and "Measure this hold"'s buttons,
+            // each the code its button runs.
+            CancelStillnessProbe {} => {
+                self.capture.cancel_still_probe()?;
+            }
+            CancelLampCheck {} => {
+                self.capture.cancel_lamp_check()?;
+            }
+            HoldMeasureOpen { name } => {
+                self.capture.press_hold_measure(MeasureButton::Open(name))?;
+            }
+            HoldMeasureStart {} => {
+                self.capture.press_hold_measure(MeasureButton::Start)?;
+            }
+            HoldMeasureDone {} => {
+                self.capture.press_hold_measure(MeasureButton::Done)?;
+            }
+            HoldMeasureStop {} => {
+                self.capture.press_hold_measure(MeasureButton::Stop)?;
+            }
+            HoldMeasureClose {} => {
+                self.capture.press_hold_measure(MeasureButton::Close)?;
             }
             ResumeCalibration {} => {
                 self.capture.resume_pass()?;
@@ -1498,3 +1522,7 @@ mod session_control_tests;
 #[cfg(test)]
 #[path = "app-agent-subject-tests.rs"]
 mod subject_command_tests;
+
+#[cfg(test)]
+#[path = "app-agent-capture-tests.rs"]
+mod capture_command_tests;
