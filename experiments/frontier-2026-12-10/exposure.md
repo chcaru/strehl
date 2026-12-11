@@ -113,6 +113,195 @@ dark frame is better taken with the lens capped than by switching the lamp; (2) 
 steadiness before a stack (twenty identical frames of anything defocused) rather than assume a warm-up
 time; (3) correct each plane's level in software, which is needed in either case (photometric.md).
 
+## 2. Stillness by shutter time (MEASURED, `rig/still.py`)
+
+**Restored on 2026-12-11** by lane `docs` of the frontier implementation
+([docs.md](../frontier-impl-2026-12-10/docs.md)). Commit `efc56c722` removed this section and the
+head of section 3 by mistake, while the plan and its specifications still cite them. The text from
+here to the end of section 3's "Symbols" paragraph is `2725068df`'s, word for word. Later findings are
+added as dated corrections; the original figures stay where they stand.
+
+Four-shot groups at one focus position (56500, head of the scarab, f/8), six groups per setting, the
+exposures matched in DN (ISO 3200 at 0.1 s, 800 at 0.4 s, 320 at 1 s, 100 at 3.2 s). Unit: the audit's
+(256 px tiles, B1/B2/B3, signal = cross-spectrum of the two greens of a nominally assembled group, so
+member misplacement counts as loss and can drive B3 negative: the zipper). Tiles chosen on the 1 s series.
+
+### 2a. House awake, heater running (02:01-02:05)
+
+| setting | B1 kept | B2 kept | B3 kept | one-group SNR B1 / B2 / B3 | member rms y / x, px | worst member, px |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.1 s ISO 3200 | 1.010 | 1.028 | 1.05 | 28 / 6.0 / 0.11 | 0.069 / 0.042 | 0.14 |
+| 0.4 s ISO 800 (reference) | 1 | 1 | 1 | 113 / 21.7 / 0.36 | 0.093 / 0.068 | 0.17 |
+| 1 s ISO 320 | 0.981 | 0.936 | -0.21 | 267 / 38 / 0.21 | 0.205 / 0.062 | 0.71 |
+| 3.2 s ISO 100 | 0.975 | 0.914 | 0.56 | 765 / 93 / 1.20 | 0.140 / 0.082 | 0.37 |
+
+31 tiles; control (reference odd against even groups) 1.000 / 1.001 / 0.951.
+
+Reading: with the house awake a 3.2 s exposure loses 9 % of B2 power against 0.4 s (and 0.4 s loses 3 %
+against 0.1 s), yet its one-group signal-to-noise is 4.3 times higher in B2 and 6.8 times in B1, because it
+collects eight times the light. Blur costs percent; photons buy multiples.
+
+### 2b. House asleep, heater off (02:30-02:38)
+
+The same four settings (`results-stillB.json`, 33 tiles, control 0.996 / 0.979 / 0.73):
+
+| setting | B1 kept | B2 kept | B3 kept | one-group SNR B1 / B2 / B3 | member rms y / x, px | worst member, px |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.1 s ISO 3200 | 1.003 | 1.010 | 1.10 | 27 / 6.6 / 0.15 | 0.062 / 0.050 | 0.16 |
+| 0.4 s ISO 800 (reference) | 1 | 1 | 1 | 108 / 24 / 0.48 | 0.090 / 0.047 | 0.28 |
+| 1 s ISO 320 | 0.997 | 0.996 | 1.06 | 263 / 52 / 1.09 | 0.078 / 0.059 | 0.19 |
+| 3.2 s ISO 100 | 0.986 | 0.949 | 0.50 | 709 / 76 / 1.02 | 0.200 / 0.071 | 0.67 |
+
+and the ISO 100 bracket at the same position (`results-skirt-f8.json`, two groups per shutter): 1/4 s B2
+0.97 / 1.03, 1 s 0.98 / 1.00, 4 s 0.885 / 0.847 with members 0.33-0.39 px rms apart in y, 15 s 0.82 / 0.84
+on the 4 tiles that do not clip (one group's members 3.4 px apart in x).
+
+### 2c. Blur inside one exposure, separated from drift between members (`results-single-member.json`)
+
+The tables above assemble a group nominally, so a member that drifted between exposures counts as loss;
+the engine measures and compensates that. The blur inside one exposure is read from ONE member alone:
+the cross-spectrum of its two green lattices (B1, and B2 below 0.25 cy/px), against the 0.4 s series,
+same tiles. Mean over six groups, +- the standard error:
+
+| shutter | house awake, heater running | house asleep, heater off |
+| --- | --- | --- |
+| 0.1 s | B1 0.998 +- 0.019, B2 0.997 +- 0.060 | 1.000 +- 0.002, 1.001 +- 0.007 |
+| 0.4 s (reference) | 1 | 1 |
+| 1 s | 0.992 +- 0.005, 0.987 +- 0.014 | 0.994 +- 0.001, 0.987 +- 0.001 |
+| 3.2 s | **0.969 +- 0.004, 0.910 +- 0.014** | **0.992 +- 0.001, 0.982 +- 0.003** |
+| 4 s (bracket, two groups) | | 0.990, 0.990; 0.975, 0.976 |
+| 15 s (bracket, two groups, 4 tiles) | | 0.915, 0.911; 0.872, 0.854 |
+
+(1/250 s to 1/15 s in the bracket read above 1: a few DN, where read noise shared between lattice
+neighbours biases the estimator, capture.md's flat-ground control; not used.)
+
+- **In a quiet house with the heater off an exposure of up to 4 s loses 2-2.5 % of mid-band power to
+  motion** (an added blur of about 0.10-0.13 px rms, almost the same at 1 s, 3.2 s and 4 s: a small fast
+  vibration, not a drift that grows with time). DERIVED for the finest band from that blur: about 5-10 %
+  of B3 power at any shutter time from 1 s up.
+- **With the house awake and the heater running, 3.2 s loses 9 %** (blur 0.24 px rms): the stillness of
+  the night is worth more than a stop of shutter time, and it is the heater and the household, not the
+  stand, that set it. One series each; the awake series ran 25 minutes earlier with the camera 25
+  minutes on against 55 (warm-up drift is slow and would show between members, not inside a 3 s
+  exposure: ARGUED).
+- **Between members** the drift grows with the group's duration: members sit 0.06-0.09 px rms (y) apart
+  in groups of 0.1-1 s exposures, 0.20 px at 3.2 s, 0.33-0.39 px at 4 s, and one 15 s group had a member
+  3.4 px away. Long groups therefore depend on the assembly's measured member placement (already in the
+  engine); the nominal-assembly columns of 2a/2b show what it costs without it.
+- 15 s is past the knee even asleep (two groups, four tiles: weak evidence).
+
+**Correction (2026-12-11).** Lane c3c2 of the implementation rebuilt this estimator in Rust
+(`strehl stillness probe`) and re-read the kept frames
+([c3c2.md](../frontier-impl-2026-12-10/c3c2.md), "What this changes in the research round's
+numbers"; checked in [reviews/c3c2.md](../frontier-impl-2026-12-10/reviews/c3c2.md), second review,
+question 6). `stillA`, `stillB` and the 1 s furnace series are not kept, so their rows are not re-read.
+
+- The +- figures above are standard errors of a mean over six groups. One probe, one long group
+  against one short, carries at least +-0.007 in B1 and +-0.024 in B2, not +-0.002. On the furnace
+  series the 29 consecutive same-exposure pairs depart from 1 by 0.007 / 0.027 rms in B1 / B2 (0.009
+  in B2 with the furnace off and settled). MEASURED.
+- The lattice ratio reads blur about 3 % low on this rig: detail above 0.25 cycles/px folds into the
+  two green lattices. With the folds modelled the awake row's 0.24 px would read about 0.25 px
+  (DERIVED). Short frames at a raised ISO sit a few DN low after black subtraction (+2.7 to +4.8 DN at
+  ISO 800 on the day's frames), which reads as about 0.005 of B2 lost: the asleep rows are likely
+  about that much low (DERIVED).
+- The 4 s bracket against 1/4 s, with that offset removed: B1 0.996 / 0.994, B2 0.988 / 0.975, a blur
+  of 0.09 / 0.13 px not resolved from zero (two-sigma upper 0.21 / 0.23 px). The 15 s rows cannot be
+  confirmed: against 1/4 s no tile is unclipped in both; against 4 s B2 reads 0.960 / 0.984, inside
+  one probe's error. MEASURED.
+- What stands: the quiet curve is flat within +-0.025 from 1 s to 4 s, and the furnace's effect (2d).
+
+### 2d. The furnace is the disturbance (MEASURED, `rig/furnace.py`, `rig/furnace_an.py`, `results-furnace.json`)
+
+Sections 2a and 2b compare "house awake, heater on" with "house asleep, heater off" and cannot say which
+of the two matters. Two more series separate them, both with the house asleep.
+
+**Series C (04:34-04:38), a failed design, kept for what it shows.** The heater was restored after two
+hours off, the furnace started, and after a two-minute wait three series ran in the order 0.4 s, 1 s,
+3.2 s. The furnace stopped at some time during them (the house reached its set point within about four
+minutes; state 1 at 04:34:35, state 0 at 04:37:13), so the 3.2 s series, the one that matters, has no
+known furnace state. Blur inside one exposure against the series' own 0.4 s frames (single member):
+1 s 1.023 / 1.090 (B1 / B2), 3.2 s 1.023 / 1.096. The 0.4 s frames, the only ones surely taken with the
+furnace running, hold the LEAST detail, where every other night's series has them hold the most. Not a
+measurement of anything; the reason series D was made.
+
+**Series D (04:41:55-04:49:53): one continuous series through a furnace start.** 30 four-shot groups at
+3.2 s, ISO 100, f/8, focus 56500, 15.8 s a group. Heater off for the first ten groups; restored to its
+found mode at +163 s; the thermostat reported the furnace running from 04:44:41 to the end (read every
+6 s). Unit: single-member signal power (the cross-spectrum of one member's two green lattices, 45 tiles),
+each group over the series' mean.
+
+| Segment | Groups | B1 | B2 |
+| --- | --- | --- | --- |
+| Furnace off, groups 0 to 2 (just after a 33,000-unit focus move) | 3 | 0.992, 1.004, 1.007 | 0.977, 1.019, 1.033 |
+| Furnace off, groups 3 to 9 (settled) | 7 | 1.0165 +- 0.0014 | 1.068 +- 0.005 |
+| Furnace on, first six groups (95 s) | 6 | 0.982 +- 0.005 | 0.940 +- 0.019 |
+| Furnace on, later | 13 | 0.998 +- 0.003 | 0.986 +- 0.012 |
+| **Furnace on over furnace off (settled)**: first six / later / all nineteen | | **0.966 / 0.982 / 0.977** | **0.881 / 0.924 / 0.910** |
+
+The step is at the furnace's start, not before it (group 9: 1.072, group 11: 0.919, group 12: 0.858 in
+B2), and the furnace-on groups scatter more (sd of a group 4.7 % against 3.3 % in B2; single groups at
+0.86 and 0.89). With all ten furnace-off groups as the reference the ratio is 0.9815 +- 0.0041 (B1) and
+0.925 +- 0.014 (B2). The largest residual of a member from its nominal place does not change (median
+0.27 px off, 0.22 px on).
+
+**Reading.** A 3.2 s exposure loses 2 % of B1 and 8 to 9 % of B2 signal power while the furnace runs,
+more in its first minute and a half. That is the whole of the difference between sections 2a and 2b
+(awake with the heater in its normal mode against asleep with it off: 0.977 / 0.927 at 3.2 s). People
+moving about the house are not needed to explain it. How it can be fooled: one furnace start on one
+night; the furnace-on groups all follow the furnace-off groups (a slow drift of focus would also lower
+them, but the furnace-off groups rise, they do not fall, and the change is a step); whether the furnace
+was running during series A was not recorded.
+
+**Addition (2026-12-11): series E, never committed here.** The round's review (review.md, claim 3,
+"Late evidence") and the plan cite a second series in this section: forty-four 1 s groups at 56500
+through a second scheduled furnace start (rig.md, 05:14 to 05:19, `stillE-100-1`). Its paragraph was
+written after `2725068df` and was not in any commit of this file. Its figures, read back here from the
+committed `rig/results-furnace-1s.json` (29 tiles, the same single-member unit), MEASURED in the round:
+
+| Segment | Groups | B1 | B2 |
+| --- | --- | --- | --- |
+| Furnace off, before the restore | 14 | 1.0178 +- 0.0008 | 1.077 +- 0.002 |
+| Furnace on | 28 | 0.989 +- 0.004 | 0.955 +- 0.015 |
+| **Furnace on over furnace off** (all fourteen) | | **0.972 +- 0.004** | **0.886 +- 0.014** |
+| On over the eleven settled off groups (3 on): first six / later | | 0.960 / 0.974 | 0.878 / 0.887 |
+
+The RAWs of series E are not kept; it cannot be re-read with the corrected estimator below.
+
+**Correction (2026-12-11).** Two later readings of the furnace, both MEASURED.
+
+- Series D re-read by lane c3c2's Rust probe ([c3c2.md](../frontier-impl-2026-12-10/c3c2.md), "What
+  this changes in the research round's numbers"; checked in
+  [reviews/c3c2.md](../frontier-impl-2026-12-10/reviews/c3c2.md), second review, question 6). The
+  table reproduces (0.977 / 0.910, 0.966 / 0.881, 0.982 / 0.924, 0.982 / 0.925). The blur that loss
+  implies, with the lattices' folds modelled, is **0.251 px** (0.298 in the first six groups, 0.227
+  later), not the 0.23 to 0.24 px of the round's review (review.md, claim 3). It keeps 0.900 of the
+  fold-free B2 spectrum, against the lattice ratio's 0.910. The loss is shaped like motion (flat loss
+  -0.2 to +0.2 %); odd against even settled furnace-off groups read 1.004 / 1.006, no blur.
+- The implementation's day session of 2026-12-10 (the rig lane's `C-hold` series: 3.2 s ISO 100 and
+  0.4 s ISO 800 groups at 56500, heater phases off, on, off, on). Compared at one shutter against the
+  settled heater-off phase, the running furnace kept **0.90 +- 0.03** of B2 at 3.2 s and 0.88 at 0.4 s.
+  After it stopped the stand took about **eight minutes** to come back
+  ([reviews/c8b.md](../frontier-impl-2026-12-10/reviews/c8b.md), "Step 6 after rework", questions 2
+  and 3; one stop on one afternoon). A ratio of a long exposure to a short one taken in the same
+  minute does not see this: the furnace blurs both, and the ratio read "no measurable difference"
+  on the same frames (same review, section 5).
+
+**A second effect, seen by accident.** The first three groups after the long focus move read low (B2
+0.977, 1.019, 1.033 against 1.068 settled): the stand or the lens takes about 45 s to settle after a
+33,000-unit move. Stacks step by tens of units, so this is a matter for the first plane of a stack and
+for calibration frames taken straight after a long move, not for the planes inside a stack. Not
+measured: the settling after a stack-sized step.
+
+## 3. The capture plan as an optimisation (DERIVED; uses sections 1-2 and the fusion lane's bound)
+
+**Symbols.** `e` electrons per second at a photosite for a tone at the working aperture; `T` shutter
+time; `t_o` overhead per shot; `t_m` move and settle per plane; step `dz`; depth range `D`; planes
+`n = D / dz`. A band's through-focus power curve has equivalent width `EW_b = 1.06 W_b / dz` planes
+(fusion.md 1.1); a fold delivers a fraction `eta_b` of it (1 for a matched filter; fusion.md measures
+the election at 0.3-0.5 in the finest band). Blur inside the exposure multiplies signal power by
+`M_s(T)^2`. Read noise `r` electrons.
+
 **Timing (MEASURED from the host's journals, `rig/cadence.py`, `rig/results-cadence.json`).** The period
 between consecutive groups, focus move included (the lens moves during the previous group's last
 transfer; the journal's focus, arm and hand-over phases total 0.1 s):
@@ -169,6 +358,15 @@ Three consequences:
 So the plan that maximises detail per minute is: **ISO 100, the longest shutter time the stillness of
 the night allows, the coarsest step that still samples the finest band, highlight rungs for what the
 long base clips, and a fold that uses every plane.** Today's product stacks sit at 1/4 s to 1 s.
+
+**Correction (2026-12-11).** Today's planner already fills the plan with the survey's full exposure:
+the shutter that puts the body's top at 0.8 of full scale, extrapolated from the survey's long frame
+and not capped at its 1.3 s (`strehl survey`, `base_s`; the desktop's `fill_with` takes
+`advice.accept` or the highlight pass's `base_code`, the same shutter). VERIFIED by reading the code.
+So at ISO 100 "the longest shutter the night allows" is longer than today's only past the full
+exposure, where the body clips. Whether the stacks of 1/4 s to 1 s were the full exposure of brighter
+subjects or held by hand is not established. What this means for plan item C1 is in the plan's
+section 14 ([review of the rework](../frontier-impl-2026-12-10/reviews/rework-c6-c1.md), finding S1).
 
 Correction (04:25 and 04:50, after the fusion lane's widths and its density table): an earlier version
 of this paragraph said today's stacks hold 5 to 10 planes per finest-band width, so that a longer shutter
@@ -297,6 +495,28 @@ floor reads the nominal sequence with a spread of 0.02 to 0.04.
   spread 0.02 to 0.04 photosite (0.11 on the repeat series at 3.2 s, whose ten windows come from one small
   in-focus patch).
 
+**Correction (2026-12-11): this instrument is the noisier one.** `memberstack.py` registers 2 x 2
+binned cells by phase correlation. On series D (2d) its ten windows spread 0.02 to 0.22 photosite
+where the engine's block estimator on the same windows spreads 0.004 to 0.022, and every difference
+over 0.05 between the two is member 3 or 4, whose nominal place is odd in x and whose binned cell mixes
+the colours differently ([reviews/c3c2.md](../frontier-impl-2026-12-10/reviews/c3c2.md), first review,
+finding 3; MEASURED). Re-read with the engine's estimator, the two 3.2 s repeat rows of the table
+become y 0.17 / 0.28 / 0.45 and x 0.07 / 0.13 / 0.17 (furnace off), y 0.24 / 0.36 / 0.40 and x 0.10 /
+0.11 / 0.15 (running): **member 3 moves by about 0.03 photosite**, and the shares past a quarter and
+past half a photosite do not move (same review, second review, question 6; the review gives the
+written furnace-off row as 0.17 / 0.31 / 0.43). The other rows were not re-read. On the 2 s product
+stack the block estimator also scatters least against the green witness: 0.017 / 0.014 photosite rms
+in x / y, against 0.024 / 0.029 for this script and 0.025 / 0.032 for a binned estimator in the engine
+([reviews/p4a.md](../frontier-impl-2026-12-10/reviews/p4a.md), question 2). The engine's two block
+estimators (the one-step fit the probe uses and the iterated windows measurement built for P4) differ
+by a steady 0.02 photosite in x on members 3 and 4 of series D, beyond both their stated errors
+([integration.md](../frontier-impl-2026-12-10/integration.md), "Round 3, part 1"). Settled later the
+same night on plants made from series D's own frames: the one-step fit is biased by lateral colour on
+members 3 and 4, reading 0.007 to 0.015 photosite low, about half of the 0.02; the rest is unexplained.
+The windows measurement returns the plants' truth within 0.0023, and the calibration now uses it (same
+record, "Round 3, after acceptance"; MEASURED). So the Rust row above inherits that bias on members 3
+and 4. The ranges of the table stand to within these differences.
+
 **Against the engine's verdicts on the 2 s product stack** (`rig/product-f8-log-extract.txt`; 52 groups, 22
 refused: 15 "offsets do not cover the four CFA parities", 4 "witness pairs misregistered", 2 "witness
 tiles disagree locally", 1 "offsets unmeasurable"). Engine "parity" and a member that rounds to another
@@ -306,6 +526,18 @@ whole offset by the RAWs: 11 groups. Engine "parity" with every member rounding 
 the engine assembled, frame 33, whose third member the RAWs put 0.82 photosite off). Neither: 33. So on
 this stack the engine's refusals are real displacements, not failed measurements, and its message "a shot
 slipped by a whole photosite" misnames a shot that sits more than half a photosite away.
+
+**Correction (2026-12-11).** Not all of them. The witness that the gate's "misregistered" and "local"
+tests read takes its gradient from greens one photosite apart, so it reads a pair's shift
+`2 pi f / sin(2 pi f)` times too high for detail at frequency `f`: 1.320 +- 0.006 times on this stack
+and 1.283 +- 0.005 on the 1 s dense stack. With the shift divided by 1.320, the 4 "misregistered"
+groups pass (0.051 to 0.148), so they are refused for the witness's scale alone
+([p4a.md](../frontier-impl-2026-12-10/p4a.md), "Rework after review", section 6; mechanism VERIFIED in
+[reviews/p4a.md](../frontier-impl-2026-12-10/reviews/p4a.md), second review, finding 4; MEASURED).
+The same review planted members 0.4 photosite from whole and saw the gate's whole-frame fit pick the
+wrong whole photosite and call them slips; some of the 4 "parity" refusals at 0.44 to 0.48 are probably
+that (DERIVED, not tested). The single "unmeasurable" group is placed by its windows and passes. So
+the RAWs confirm 11 of the 22 refusals as real displacements past half a photosite.
 
 **Against the engine on the 1 s dense stack** ([engine-pair.md](engine-pair.md) section 4): the engine
 refused 107 of 121 groups, 65 as "offsets unmeasurable (too little scene structure)" and 17 with offsets

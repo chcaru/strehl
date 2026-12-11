@@ -34,6 +34,19 @@ night of 2026-12-10, all MEASURED):
 | Focus repeatability | the lens returns to a position within about 1 unit (sd 0.76 over 8 visits); after excursions of 2000 units it returns 1.3 to 1.9 units short and the image stays shifted 1.4 to 1.8 px |
 | Stored size of one RAW | 44-53 MB at ISO 100 on this subject, 64-66 MB at ISO 800, 76-77 MB at ISO 3200 |
 
+**Corrections to this table (2026-12-11, from the implementation's reviews; the plan's section 14
+lists them).** (1) Blur rows: the figures are means over six groups. One probe carries at least
++-0.024 in B2, so the quiet rows are flat within that; the 15 s row cannot be confirmed (against 1/4 s
+no tile is unclipped in both, against 4 s it reads within one probe's error). (2) The furnace at 3.2 s
+fits a blur of 0.25 px and keeps 0.900 of the fold-free B2 spectrum; on the day's `C-hold` series it
+kept 0.90 +- 0.03 at 3.2 s and 0.88 at 0.4 s against a settled heater-off phase, and the stand took
+about eight minutes to settle after it stopped. (3) Where the shots land: re-read with the engine's
+estimator, member 3 of the 3.2 s repeat groups moves by about 0.03 photosite; the shares do not move.
+Sources: [c3c2.md](../../../experiments/frontier-impl-2026-12-10/c3c2.md) and
+[reviews/c3c2.md](../../../experiments/frontier-impl-2026-12-10/reviews/c3c2.md) (second review,
+question 6), [reviews/c8b.md](../../../experiments/frontier-impl-2026-12-10/reviews/c8b.md) ("Step 6
+after rework"), exposure.md 2c, 2d and 5 as corrected.
+
 ### C1. Expose by capture time: base ISO and the longest shutter the night allows
 
 **What the owner will see.** Less grain where grain shows, in dark cuticle and smooth tone, for the
@@ -72,6 +85,17 @@ Today the calibration caps its long frame at 1.3 s (`capture-measure.rs`, `LONG_
 "Body first" advice and its stillness hold are off by default, and the stillness check reads live view,
 which shows twice the up-down motion the RAWs have (`capture-stillness.rs`, module notes). Recent product
 stacks were shot at 1/4 s to 1 s.
+
+**Correction (2026-12-11).** The 1.3 s cap is on the survey's measuring frames, not on what the plan
+takes. The survey extrapolates the full exposure from its long frame without a cap (`strehl survey`,
+`base_s = t_long * 0.8 / body_top`), and today's fill takes the offered shutter nearest it
+(`fill_with`: `advice.accept.code`, or the highlight pass's `base_code`, the same shutter). VERIFIED by
+reading the code. The specification below caps every candidate at that same full exposure. So, on a
+survey at base ISO, C1 as built never chooses a longer shutter than today's: it keeps today's or, on
+measured motion, a shorter one (MEASURED in
+[reviews/rework-c6-c1.md](../../../experiments/frontier-impl-2026-12-10/reviews/rework-c6-c1.md),
+finding S1). What C1 promised, what it does and what would have to change are in the plan's section
+14.
 
 **Evidence.**
 
@@ -187,6 +211,36 @@ stacks were shot at 1/4 s to 1 s.
    default only when P4's work on the gate is in and the acceptance below, a rendered equal-time pair
    on the owner's rig, is met.
 
+**Amended (2026-12-11): the rule as built and ruled.** Lane c1 built steps 1 to 9 behind
+`plan.exposure`; its reviewer reworked it twice on the root's rulings
+([c1.md](../../../experiments/frontier-impl-2026-12-10/c1.md);
+[reviews/c1.md](../../../experiments/frontier-impl-2026-12-10/reviews/c1.md), "Rework" and "Second
+rework"; re-checked in
+[reviews/rework-c6-c1.md](../../../experiments/frontier-impl-2026-12-10/reviews/rework-c6-c1.md)).
+Where this list and the steps above differ, this list holds.
+
+- Step 1. The camera profile is one TOML file per camera model, `crates/strehl-core/profiles/<model>.toml`
+  (read by `strehl_core::profile`; the noise model's figures and P6's filled rows share it), and a
+  user's own `capture-camera.toml` beside `capture.json` in the same form
+  ([integration.md](../../../experiments/frontier-impl-2026-12-10/integration.md), "One camera data
+  profile"). `shutter_max_s` is not in it: a cap is a property of the stand, not the camera.
+- Step 3, a floor on detail. No candidate longer than today's shutter is admitted unless its B2
+  amplitude, less one honest error of the probe, is at least 0.97 of today's (`DETAIL_LINE`; the
+  estimate alone let a noisier probe buy a longer shutter). The highlight groups' time is part of
+  `d(T)`.
+- Step 3, never less light than today without a reason. Today's exposure is always a candidate, past
+  the cap or not. A shorter one is chosen only when a probe shows, beyond its error, that today's loses
+  detail against it, and the plan says so in one sentence with the light given up.
+- Step 4. No curve from this stand is assumed for another: with nothing measured the rule assumes no
+  loss up to 1.3 s and the plan says the stillness is not measured. A probe counts only for the lens,
+  aperture and focus position (within 1000 lens units) it was taken at.
+- Step 5. The cap is the longest shutter this stand has measured (the stand's record in the lens
+  memory), never under the calibration's 1.3 s. The probe may run at up to twice that while no loss is
+  shown. The survey's shutters are planned to fit 90 % of its 360 s limit, and the calibration's added
+  time is shown before it starts.
+- Steps 2 and 3 together cap every candidate at the full exposure. On a survey at base ISO that is
+  today's shutter, so the rule can only keep it or shorten it (plan, section 14).
+
 **Acceptance.** Controls first: (a) the same stack against itself decimated to every second plane must
 read half, within 5 %; (b) two interleaved halves of one stack must read 1.00 within 3 %; (c) the
 equal-light pair must read 1.00 within 6 % in the fold-free unit (the control that caught the first
@@ -293,6 +347,19 @@ measured offsets give the drift separately.
 groups per setting give +-0.001 to +-0.003 asleep and +-0.014 awake; the same shutter against itself
 reads 1.000 +- 0.002.
 
+**Correction (2026-12-11).** Those +- figures are standard errors of a mean over six groups. One probe
+(one long group against one short) carries about +-0.025 in B2 (at least +-0.007 / +-0.024 in B1 /
+B2), and it resolves a blur from zero only from about 0.18 px at two sigma. The lattice ratio also
+reads blur about 3 % low here, because detail above 0.25 cycles/px folds into the two green lattices.
+And it is a ratio: a disturbance faster than the short exposure blurs both exposures alike and cancels.
+On the day's `C-hold` series the running furnace cost 0.90 +- 0.03 of B2 at 3.2 s and 0.88 at 0.4 s
+against a settled heater-off phase, and this probe read "no measurable difference". MEASURED:
+[c3c2.md](../../../experiments/frontier-impl-2026-12-10/c3c2.md) ("Rework after review", finding 4;
+"What this changes in the research round's numbers"),
+[reviews/c8b.md](../../../experiments/frontier-impl-2026-12-10/reviews/c8b.md) (section 5 and "Step 6
+after rework"). So "a stillness figure that matches what the stack will hold" holds for motion slower
+than the short exposure only.
+
 **What the probe found tonight: the furnace (MEASURED, exposure.md 2d; `rig/furnace.py`,
 `rig/furnace_an.py`).** One continuous series of thirty 3.2 s groups at one focus position, the house
 asleep, the heater switched from off to its normal mode part-way and the thermostat's state logged
@@ -301,9 +368,11 @@ every six seconds. Against the seven settled furnace-off groups, the nineteen fu
 0.982 / 0.924 after; against all ten furnace-off groups 0.982 / 0.925). The step is at the furnace's
 start (B2 per group: 1.072 before, 0.919 and 0.858 after), and the furnace-on groups scatter more. The
 loss is the same for detail along x and along y and fits one Gaussian blur of 0.23 to 0.24 px; 43 of 45
-tiles lose (MEASURED by the reviewer, not independently checked). That equals the difference between
-the earlier "house awake" and "house asleep" series at 3.2 s (0.977 / 0.927), which is ARGUED to have
-been the furnace too: its state that hour was not recorded. The drift between a group's members does
+tiles lose (MEASURED by the reviewer, not independently checked). (Corrected 2026-12-11: 0.25 px with
+the lattices' folds modelled, 0.900 of the fold-free B2 spectrum; exposure.md 2d.) That equals the
+difference between the earlier "house awake" and "house asleep" series at 3.2 s (0.977 / 0.927),
+which is ARGUED to have been the furnace too: its state that hour was not recorded. The drift between a
+group's members does
 not change. A second series of forty-four 1 s groups through another furnace start reads the
 same: 0.972 of B1 and 0.886 of B2 with the furnace running (28 groups against 11), the step one group
 wide, the furnace-on groups scattering ten times more. The disturbance is fast: a 1 s exposure loses
@@ -336,6 +405,32 @@ twice.
 **Acceptance.** The same exposure against itself reads 1.00 +- 0.02 in B2. A planted blur (the long
 frame convolved with a 0.3 px Gaussian before the measure) reads within 15 % of 0.3 px. A planted
 whole-photosite slip of one member is reported.
+
+**Amended (2026-12-11): the probe as built.** From lane c3c2's record and rework
+([c3c2.md](../../../experiments/frontier-impl-2026-12-10/c3c2.md)), its two reviews, and the c1
+reviewer's second rework ([reviews/c1.md](../../../experiments/frontier-impl-2026-12-10/reviews/c1.md),
+point 5).
+
+- Step 1. The request as specified (one test run with two positions, shutters long and short) is
+  refused by every host: a test shot is one focus position
+  ([reviews/integration.md](../../../experiments/frontier-impl-2026-12-10/reviews/integration.md),
+  finding 3). The probe is now **two one-position test runs**: the long group at the plan's shutter,
+  then the short group at the offered shutter nearest an eighth of it, read with `strehl stillness
+  probe --long <run> --short <run>`. Both are at the plan's ISO: the host takes one ISO a run, and the
+  ISO x 8 of step 1 is not built. Each run has a time limit and a Cancel.
+- Step 2. The short frames' levels are corrected by a regression of the tiles' levels (an offset of a
+  DN reads as blur at the size the probe exists to see). The folds above 0.25 cycles/px are modelled
+  from the camera profile's noise model; without a profile the reading is bounded toward "stiller".
+- Step 3. A pair whose loss is flat across the bands, or whose tiles disagree beyond the members'
+  noise, is called inconclusive and gives no blur. The error is the tiles', the members' and a floor
+  measured on this stand's same-exposure pairs (`FLOOR_KEPT` 0.007 / 0.024): one probe resolves B2 to
+  about +-0.025.
+- Step 5. A probe's age is its RAWs' capture time. C1 uses a probe only for the lens, aperture and
+  focus position it was taken at (the C1 amendment above).
+- Acceptance as run: the same exposure against itself is within two stated errors on 28 of 29 pairs
+  of the furnace series; as a fixed band of +-0.02 it holds on 17 of 29, a property of the stand.
+- What it cannot do: see a disturbance faster than its short exposure (the correction above). "Measure
+  this hold" (C8 step 6) therefore no longer uses its ratio.
 
 **Cost.** Eight exposures a calibration (electronic shutter: no wear).
 
@@ -848,6 +943,17 @@ assembled short group carries the bands as a colour pattern between members.
    and anything shorter than 1/125 s only when a glint needs them. The lane states the rule and not
    where it goes; this document places it in the survey's ladder (`strehl survey`, N13/N15) as an
    ordering of candidate shutters, not a new measurement.
+   **Correction (2026-12-11): this list is right for 120 Hz only, and wrong at 100 Hz** (a lamp on 50
+   Hz mains). There 1/60 s keeps 0.20 of the ripple and 1/125 s 0.26 (banded), while 1/50 and 1/100 s
+   keep 0.016 (flat); even at 120 Hz 1/10, 1/20 and 1/40 s keep 0.008, less than the whole stops listed.
+   The camera's power-of-two times decide it
+   ([reviews/c5.md](../../../experiments/frontier-impl-2026-12-10/reviews/c5.md), section 2, DERIVED
+   for every offered time). As built ([c5.md](../../../experiments/frontier-impl-2026-12-10/c5.md),
+   section 4), the rule is stated in ripple periods: each time is classed flat (at most 0.03 of the
+   ripple kept), low (at most 0.08) or banded, with the ripple's frequency (100 or 120 Hz) a rig
+   setting, as the risks below asked; a banded short rung moves to the least banded offered time no
+   longer than it and at most two thirds of a stop shorter; middle rungs off the ripple are tried
+   first. Switch "Short groups off the lamp's ripple", off by default.
 2. *No photometric row term.* The lane's reading is that none is needed for the picture.
    `STREHL_HIGHLIGHT_ROW_TERM` (A23/A24) is a displacement term, stays off, and does nothing for this.
 3. *Record the plug's power.* The host already polls the plug. Write its power (and voltage where the
@@ -923,6 +1029,28 @@ is about 100 MB a frame, twice the truth. Tonight's subject is 340 planes deep a
 ISO 100 history. A unit test plants an incompressible frame mid-run and the run stops with the disk above
 the headroom.
 
+**Amended (2026-12-11): the guard as built.** Step 2's five-second check alone let up to about eight
+RAWs be committed at the history's bound before it saw a large one; in the worst case the disk filled
+for plans of 6 to 13 RAWs (DERIVED,
+[reviews/c6.md](../../../experiments/frontier-impl-2026-12-10/reviews/c6.md), question 1). As
+reworked by its reviewer (same file, "Rework") and fixed again in
+[reviews/rework-c6-c1.md](../../../experiments/frontier-impl-2026-12-10/reviews/rework-c6-c1.md)
+(finding c6-1):
+
+- Every group is checked, not one every five seconds. The RAWs in flight (the Pi's queue and the group
+  about to be taken) are counted at the camera's limit, the rest of the plan at the history's bound
+  (`capacity::run_check_frames`). Retakes past the plan count as in flight.
+- The receiver is still read at most every 5 s; between readings the check takes that reading less the
+  bytes stored since.
+- Admission, the plan's figure, the 409 at dispatch and the schedule's check count the first group at
+  the camera's limit, so a plan the readout admits passes the run's first check (about 0.43 GB more on
+  an A7CR four-shot plan).
+- The history is kept apart for RAWs stored compressed and uncompressed.
+- VERIFIED in a simulation of the host's loop (RAWs at 125 MB and at the limit, plans of 4 to 64 RAWs,
+  retakes): the disk never goes below the 512 MiB headroom. The real loop needs the camera bridge and
+  was not run. Two hosts sending to one receiver are covered only by the receiver's own check before
+  each write.
+
 **Cost.** None at capture time. **Risks.** A subject far noisier than history (step 2 is the guard).
 **Falsified by.** Nothing to falsify: it is accounting. **Depends on.** Nothing.
 
@@ -988,6 +1116,11 @@ someone else's rig. It can switch what the user points it at, and it can measure
   mid-band signal against a short one. With the furnace running it keeps 0.89 at 1 s and 0.91 at 3.2 s
   (C3; two furnace starts, MEASURED). A shorter shutter does not escape it, so the planner's choice
   does not change; the sharpest stack is shot with the heating held off, at any hour.
+  (Added 2026-12-11: the day's `C-hold` series, compared at one shutter against a settled heater-off
+  phase, gives 0.90 +- 0.03 at 3.2 s and 0.88 at 0.4 s, and about eight minutes for the stand to settle
+  after the furnace stops;
+  [reviews/c8b.md](../../../experiments/frontier-impl-2026-12-10/reviews/c8b.md), "Step 6 after
+  rework", MEASURED once.)
 - The shots of a group feel the furnace as well. With it running, the second, third and fourth shot of
   a 1 s group sit 0.19 / 0.29 / 0.30 photosite rms from their places in y, against 0.12 / 0.19 / 0.22
   with it off, and a shot is more than a quarter photosite off in 56 % of the groups against 29 %
@@ -1100,6 +1233,66 @@ hold", started while the furnace runs, reads within 0.02 of 0.89 released and 0.
 night's figures), and a stack shot held shows a flat stillness trace where a stack shot through a
 furnace start shows the step (control: the 1 s repeat series of the round, kept as member positions in
 `rig/results-memberstack-stillE.json`, must show it).
+
+**Amended (2026-12-11): step 6 and the Linux host, as built and ruled.** Sources: lane c8b's record
+and rework ([c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md), "Rework"), its review
+([reviews/c8b.md](../../../experiments/frontier-impl-2026-12-10/reviews/c8b.md)), lane linux
+([linux.md](../../../experiments/frontier-impl-2026-12-10/linux.md), section 4).
+
+- **Step 6 as specified could not work.** It judged each probe by C3's ratio of a long exposure to a
+  short one taken in the same minute. The furnace blurs both and cancels in that ratio: on the day's
+  `C-hold` series the ratio read "no measurable difference" where the same shutter compared across
+  phases reads 0.88 to 0.89 with the heater running against about 1.00 off (reviews/c8b.md, section 5,
+  MEASURED). The probe request it used was also refused by every host (C3's amendment).
+- **Step 6 now compares phases at one shutter.** Per group, each member's two green lattices' cross
+  power (detail that repeats), in contrast units, summed over tiles clear in every group, in B2. The
+  long groups are compared with each other and the short ones with each other; the long arm gives the
+  verdict and the short arm says "fast" or "slow". A released phase is judged against the held phases
+  on both sides in time. The error comes from the scatter between half-phase blocks. Held groups taken
+  within `settle_s` are left out. Verdicts: "helps", "less still with the hold applied" (which may
+  also mean still settling), or "no measurable difference" with the loss it could have seen. The
+  probe's own long-against-short reading stays as a second line and is never the verdict
+  (`strehl stillness powers`, `strehl stillness compare`).
+- **The settle.** The desktop runs released, held, released, five minutes each. On `C-hold` the stand
+  took about eight minutes to settle after the furnace stopped, so that order cannot see the settle
+  of a hold like this one, and the settle it offers is not trustworthy there. A settle is offered only
+  when the held phase after a release comes back to the level of the held phase before it. On the
+  frames of that series the furnace cost **0.90 +- 0.03** of B2 at 3.2 s against the settled stand
+  (0.88 at 0.4 s); the comparison as built reads 0.920 +- 0.020 because its reference includes a phase
+  still settling (reviews/c8b.md, "Step 6 after rework", questions 2 and 3).
+- **At 1 s on the rig** (filled in 2026-12-11; record
+  [rig-night.md](../../../experiments/frontier-impl-2026-12-10/rig-night.md), "The readings", on branch
+  `impl/rig-night`; the rule below from [c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md),
+  "Unsettled baseline" and "The measure runs held first", on `impl/c8c`). Night of 2026-12-10/11, 1 s
+  ISO 100 long arm and 1/8 s ISO 800 short arm at 56500, f/8, one probe a minute, the furnace's state
+  read every 20 s. MEASURED with `strehl stillness compare`:
+  - Furnace series, held 10 min (H1), released 5 min with the furnace running at every read (R), held
+    15 min (H2). R against H1: **0.935 +- 0.004** kept at 1 s and **0.953 +- 0.009** at 1/8 s, "helps",
+    "fast". So the loss at 1 s is smaller than the 0.89 of the acceptance above, which came from the
+    research night's series.
+  - Control, 30 probes with the heater held off throughout: **no measurable difference** at 1 s
+    (1.014 +- 0.009 for probes 10 to 14 against 0 to 9, smallest loss it could see 3.3 %). The short arm
+    alone read "worse" in one layout (released 1.8 to 2.3 % stiller), one-arm noise at that band, not a
+    verdict.
+  - **The stand had not come back 14 minutes after the furnace stopped** (by H2's end), in either arm
+    and by the record's own independent measure too; the day's `C-hold` series came back in about 8.
+  - **Between 01:09:30 and 01:13:30 of the control, with the heater off and the furnace never running,
+    something else shook the stand**: single groups lost up to 24 % at 1 s and 54 % at 1/8 s. The cause
+    is not known (UNVERIFIED).
+  - What this changes in step 6 (built on `impl/c8c`): judged in its own order the tool first said
+    "slow", because the unsettled H2 entered its baseline. Now a held phase that has not come back to
+    the level before the release is not a baseline; the loss is judged against settled held frames only;
+    with none left the reading is "inconclusive" and **no fast-or-slow word is given without a settled
+    baseline**. And the desktop's measure **runs held first** (held, released, held, each held phase
+    after the hold's settle wait); a first held phase still drifting is reported, with no number.
+- **Step 4 and step 5 on a Linux host.** The watchdog is a systemd timer whose service does not see
+  `/home`, `/root`, `/run/user` or the host's `/tmp`. A host `command` hold must keep its programs, and
+  the files they read, in `/usr/local/lib/strehl-capture/holds` (root-owned, 0755, created by the
+  deploy), and write only in the host's state folder. With the timer as its watchdog the host refuses
+  a holds file whose command arguments name a path under `/home`, `/root`, `/run/user`, `/tmp` or
+  `/var/tmp`, with a sentence that names the folder to use and never the
+  argument (the root's ruling; linux.md section 4; test
+  `a_command_hold_the_timer_cannot_reach_is_refused_with_the_folder_to_use`).
 
 **Cost.** None in the engine and none at render. The settle time before a capture, and the room in its
 quiet state for the length of one.

@@ -88,6 +88,23 @@ How to read it:
   by 1.2 to 2.3 times (fusion.md 3.9). So the engine's planes carry an error a plain assembly of the same
   RAWs does not.
 
+**Correction (2026-12-11): the failure was the score, not the estimator or its positions.** The score
+registers a pair's tiles with one rigid shift but accepts it only up to 1.0 px in y and in x, and
+scores the unregistered difference otherwise (40 to 660 times the noise). Arms (b) and (c) build each
+plane in member 1's frame, the nominal arm in effect at the members' mean, and the stand drifts
+between groups: eight of the 135 pairs needed 1.02 to 1.42 px in the exact arm, and because a class
+reading is a sum over pairs those eight made whole classes read 19 to 60. With the limit lifted the
+exact arm reads 1.04 / 1.14 / 1.21 / 1.16 / 1.08 in green over all 135 pairs, against 1.18 / 1.71 /
+1.92 / 1.66 / 1.37 for the nominal arm. The per-tile positions agree with an unbinned model fit
+within 0.005 photosite. ([p4-proto.md](../frontier-impl-2026-12-10/p4-proto.md), "Answer in short";
+reproduced to the digit and VERIFIED in
+[reviews/p4-proto.md](../frontier-impl-2026-12-10/reviews/p4-proto.md).) The same limit refused 15
+tiles of groups 0 to 9 in the nominal arm, so the bullet above on groups 0 to 9 "reading 3 to 13 times"
+is not to be cited (same review, finding 8). What is left on a few pairs is real differences of
+sharpness between planes (g00, g12, g21). For the engine's kernel the Wiener regulariser of P4's
+specification (`s2 = 1` in this prior's units) softens a perfect group; 0.01 to 0.03 does not (same
+review, question 3).
+
 ## What the gather's phase would give (DERIVED, `rig/gatherexcess.py`)
 
 A 4-tap cubic pulled at a fractional phase has a transfer that depends on the phase. Two planes whose
@@ -113,6 +130,8 @@ repeat series at one position need not have between planes (members inside a gro
 
 The model, the bound and the estimator hold on planted data. On real data the estimator gave the
 predicted result on the pairs where its inputs were sane and has an unexplained failure elsewhere, which
-is the first thing to run down before any engine work (P4, acceptance). The measurement also moves the
+is the first thing to run down before any engine work (P4, acceptance). (Run down on 2026-12-10: the
+score's 1 px registration limit; see the correction under "The thirty real groups".) The measurement
+also moves the
 suspicion for the engine's remaining per-plane error from member placement to the cubic pull at the
 assembly (P3).

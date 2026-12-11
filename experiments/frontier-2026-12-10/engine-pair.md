@@ -71,6 +71,15 @@ step 26: the 1 s stack's single-shot planes are softer. Noise at matched signal 
 The 1 s stack fails on measuring the offsets, not on movement: 82 of its 107 refusals (ARGUED for the 17). Of its 39 measured
 groups 25 were refused for movement, against 24 of 56 at 3.2 s; the 39 are the groups with most structure, so not a clean rate.
 
+**Correction (2026-12-11).** "Refused for movement" overstates it. The witness behind the
+"misregistered" and "local" tests reads a pair's shift 1.283 +- 0.005 times too high on the 1 s
+stack (1.320 on the 2 s product stack), by a factor that depends on the detail (`2 pi f / sin(2 pi
+f)`); three of the 1 s stack's "misregistered" groups pass when it is divided out
+([p4a.md](../frontier-impl-2026-12-10/p4a.md), "Rework after review", section 6; MEASURED; the
+mechanism VERIFIED in [reviews/p4a.md](../frontier-impl-2026-12-10/reviews/p4a.md), second review,
+finding 4). The engine's windows measurement built for P4 places all 121 groups of the 1 s stack
+([p4b.md](../frontier-impl-2026-12-10/p4b.md), "Bar 6").
+
 ## 5. What the four shots are worth in each stack (MEASURED, set A; B1 / B2 / B3)
 
 | | 1 s | 3.2 s | Long over dense, set A; set B |

@@ -775,6 +775,14 @@ What the table shows:
   or three members 1.5-2.4 times; member 1 alone 2.3-3.3 times (noise 2.0-2.1, transfer 0.83-0.86). A rebuilt plane's **red** sits 0.3-0.5 px from a
   gate-assembled plane's red (plane shift 0.47 px rms for mixed pairs against 0.09 for assembled
   pairs, both `stillB` 3.2 s and `stillD`); its green does not (0.05-0.11).
+  **Correction (2026-12-11): the 0.47 px is this instrument's, not the rebuild's.** `member.py`
+  renders each group alone (`STREHL_FRAME_PARITY=k-k`) and did not reuse a lateral-colour fit, so each
+  one-group render fitted and applied its own red translation and scale from one plane. Under one
+  shared correction a rebuilt and an assembled plane of `stillD` differ by **0.07 px** red less green
+  (0.071 px rms, groups 0 and 2), and the same group assembled and rebuilt by 0.02 px. In a stack
+  render one fit serves every plane. ([p4a.md](../frontier-impl-2026-12-10/p4a.md), "Step 6: the red
+  of a rebuilt plane"; VERIFIED with a shared-fit control in
+  [reviews/p4a.md](../frontier-impl-2026-12-10/reviews/p4a.md), question 4.)
 
 **Is it member placement?** Not shown, and one test says no for gate-assembled groups.
 
@@ -1275,6 +1283,8 @@ sub-photosite positions. So the order is: attribute first, then the two parts th
    folded as member 1 alone when the RAW side finds the four parities covered. Falsifier: item 1
    shows the excess survives with one member, in which case items 3 and 4 still pay for the refused
    groups but not for the long shutter.
+   (Correction, 2026-12-11: read "its red within 0.1 px" against 0.07 px, not 0.47; the 0.47 was the
+   one-group renders' own lateral-colour fits, section 3.9's correction.)
 
 **Until then, the capture rule of 5.9 item 1 holds only up to where a plane stops being
 photon-limited.** At f/8 on lit texture that is about 1 s at ISO 320 (DERIVED reading 1.1-1.4 for

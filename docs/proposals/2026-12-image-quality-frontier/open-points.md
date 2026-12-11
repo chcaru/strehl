@@ -14,7 +14,8 @@ follows. Written by the passes that turned each record into its specification fi
 - C1 and P4: a longer group gives the stand more time to move between shots. What that costs after an
   exact assembly is bounded, not measured.
 - C3: the probe reads the minute it runs in; a stand whose state changes (a furnace) needs C8's trace
-  beside it.
+  beside it. (2026-12-11: and as a ratio of a long exposure to a short one it cannot see a disturbance
+  faster than its short exposure at all; capture.md C3, "Correction".)
 - C5: the cause of the lamp's long unsettled episode (at least 01:46 to 03:19) is not established.
   Whether twenty frames in 40 s predict a stack's steadiness is not tested. No power rule is built
   (the owner's decision of 2026-12-10).
@@ -22,7 +23,13 @@ follows. Written by the passes that turned each record into its specification fi
   no furnace stop inside a series; the mechanism is not known. Whether the member positions P4
   measures track the blur inside an exposure closely enough for the stillness trace rests on one
   pair of series (1 s, furnace on against off).
-- C8: the watchdog is specified for three platforms and tried on none.
+  (2026-12-11: the holds are built behind their settings; "Measure this hold" compares phases at one
+  shutter; the stand took about eight minutes to settle after a furnace stop; capture.md C8,
+  "Amended". The trace does not see the furnace at 3.2 s: positions averaged over an exposure cannot
+  show blur inside it; reviews/c8b.md, section 6.)
+- C8: the watchdog is specified for three platforms and tried on none. (2026-12-11: Windows tested;
+  the Linux host compiled and its tests run on the Pi with the systemd timer, 179 passed; macOS not
+  run. linux.md in experiments/frontier-impl-2026-12-10/.)
 - The capture host's start and end marks were left set at 55760 and 56780; the driver has no command
   that unsets them.
 
@@ -35,14 +42,18 @@ follows. Written by the passes that turned each record into its specification fi
   0.26 to 0.74 % rms against 1.7 % on the night) rests on those stacks and one re-light.
 - P4: the exact assembly's Python prototype passes on planted data and on the 19 real pairs where its
   inputs were sane, and reads tens of times the noise on the other pairs; the cause was not found and
-  is the first thing to run down. Nothing of P4 has run in the engine.
+  is the first thing to run down. Nothing of P4 has run in the engine. (2026-12-11: closed. The cause
+  was the score's 1 px registration limit, not the estimator or its positions; the exact assembly is
+  built behind `STREHL_PIXEL_SHIFT_ASSEMBLY=exact`; before-the-fold.md P4, "Amended".)
 - P4: that the error two gate-assembled planes still carry is the cubic pull at the assembly (P3
   inside the group) is ARGUED from a derivation and a Python assembly; the engine test is P3's kernel
   through `fusion/member.py`.
 - P4: whether the focus move adds to the first shot's displacement is not separated (member 2 sits
   0.30 photosite off in focus stacks, 0.17 to 0.25 in repeat series); the settle series is owed.
 - P6: the filled blue rows are measured on flats of one body at two ISOs. What they do in a picture
-  is not measured, and whether other bodies of the model share the rows is not known.
+  is not measured, and whether other bodies of the model share the rows is not known. (2026-12-11:
+  520 of the 3168 blue rows, the same from ISO 100 to 6400; the variance factor changes at ISO 400;
+  before-the-fold.md P6, "Amended". Other bodies: still not known.)
 - P1: the diagnostic hook was rendered on the device fold only; the delta plant on one subject; a smooth
   glossy surface in focus and the colour term in a master were not measured.
 - P1: level changes slower than about 15 planes cannot be split between lamp and through-focus trend
