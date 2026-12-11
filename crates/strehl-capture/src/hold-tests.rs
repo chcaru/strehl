@@ -2129,3 +2129,91 @@ fn a_reminder_stays_when_the_hold_is_not_applied_again() {
     });
     assert_eq!(holds.public()["reminders"], json!(["Fan"]), "after a stand");
 }
+
+/// Final review (root's question): a hold a capture applied and that then
+/// leaves the hold list while the capture runs (switched off, its settings
+/// file rewritten without it, or the file made unreadable) is still released
+/// at the capture's end and at its cancel: the host releases from its own
+/// record of what it applied, never from the list as it reads now.
+#[test]
+fn a_hold_taken_off_the_list_mid_capture_is_still_released() {
+    for (change, cancel) in [
+        ("disabled", false),
+        ("disabled", true),
+        ("rewritten", false),
+        ("rewritten", true),
+        ("unreadable", false),
+        ("unreadable", true),
+    ] {
+        let rig = rig_with(|d| {
+            vec![command_entry(
+                "Heating",
+                &d.join("heating"),
+                json!({"settle_s": 1}),
+            )]
+        });
+        let holds = rig.holds();
+        let (w, ready) = camera(&holds);
+        start(
+            &w,
+            &ready,
+            &rig.dir.path().join("runs"),
+            if cancel { 400 } else { 12 },
+        );
+        wait_for("held", || rig.read("heating") == "held");
+        match change {
+            "disabled" => holds.set_enabled("Heating", false).unwrap(),
+            "rewritten" => std::fs::write(
+                &rig.settings,
+                serde_json::to_vec(&json!({"watchdog":"timer","holds":[]})).unwrap(),
+            )
+            .unwrap(),
+            _ => std::fs::write(&rig.settings, b"{ not json").unwrap(),
+        }
+        // The host reads the list again (its tick, or the state).
+        let _ = holds.public();
+        thread::sleep(Duration::from_millis(400));
+        assert_eq!(
+            rig.read("heating"),
+            "held",
+            "{change}: still held mid-capture"
+        );
+        if cancel {
+            w.request_stop();
+        }
+        let s = ended(&w);
+        wait_for(&format!("{change} cancel={cancel}: the release"), || {
+            rig.read("heating") == "released"
+        });
+        assert!(
+            !has_records(&rig.dir.path().join("records")),
+            "{change}: no record left"
+        );
+        let ev = events(&s);
+        assert_eq!(named(&ev, "hold_released").len(), 1, "{change}");
+    }
+}
+
+/// Final review: a hold kept standing (the calibration's, "Measure this
+/// hold"'s) whose settings file is rewritten without it is still released
+/// by Release now / the measure's end.
+#[test]
+fn a_standing_hold_taken_off_the_list_is_still_released() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    let holds = rig.holds();
+    holds.stand(&["Heating".to_owned()]).unwrap();
+    wait_for("standing", || {
+        rig.read("heating") == "held" && standing(&holds, "Heating").is_some()
+    });
+    std::fs::write(
+        &rig.settings,
+        serde_json::to_vec(&json!({"watchdog":"timer","holds":[]})).unwrap(),
+    )
+    .unwrap();
+    let _ = holds.public();
+    holds.release_standing().unwrap();
+    wait_for("the release", || rig.read("heating") == "released");
+    wait_for("no record", || {
+        !has_records(&rig.dir.path().join("records"))
+    });
+}

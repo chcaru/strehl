@@ -9,7 +9,7 @@ then), no rig, no installs, no timings.
 
 ## Verdict
 
-**ACCEPT WITH FIXES**, the renders of item 1 still owed (queued for the graphics card; not run tonight).
+**ACCEPT WITH FIXES.** The master is byte-identical on the GPU fold, the CPU fold and across a forced device loss (renders below, run after the rig session).
 
 The engine's per-run state is right on the default path: the N11 rebuild's scale now rides on the
 parked group and the arithmetic that reaches the fold is the same as before, bit for bit (argued below
@@ -64,7 +64,29 @@ Each restored file was checked clean against `HEAD` afterwards.
   same value for every plane: the same two float operations on each of the four planes (`noise.rs`
   355-391), the same refusals. `measured-unscaled` still carries no scale (old: `record_scale` returned
   early; new: `n11_scale` returns `None`).
-- **Renders: NOT RUN.** The graphics card was reserved for the rig session. Prepared: release build `C:\strehl-scratch\impl\rr-final\strehl-rrf.exe` and `render.py` (the integration's, with `STREHL_WARPMAP` and a fresh cache per arm, the queue and lock as the root asked). Owed: GPU fold, CPU fold (`STREHL_GPU_FOLD=off`), and GPU with `STREHL_GPU_LOSE_AT=20`, each expected `8a3fde3a...` on `stack-1796903300319-8919`. The integration's own renders on c5b715cb6, 121e9313a's successor and 951ef6072 report `8a3fde3a...` on both folds (UNVERIFIED by me).
+- **Renders (MEASURED).** Release build of this branch (engine source identical to 80907831b's), `strehl.exe`
+  sha256 `5120afa3...`; `reviews/final/render.py` (the integration's: the desktop's render settings, a fresh
+  `STREHL_CACHE_DIR` per arm, the GPU queue and lock) on `stack-1796903300319-8919`. The capture folder's
+  listing (names, sizes, mtimes) was the same before and after every arm.
+
+  | Arm | Exit | master.tiff | result.tiff |
+  | --- | --- | --- | --- |
+  | GPU fold | 0 | `8a3fde3a14b0...` | `d2c19aa35a04...` |
+  | CPU fold (`STREHL_GPU_FOLD=off`) | 0 | `8a3fde3a14b0...` | `d2c19aa35a04...` |
+  | GPU, `STREHL_GPU_LOSE_AT=20` | 0 | `8a3fde3a14b0...` | `d2c19aa35a04...` |
+
+  The loss arm's log: "destroying the device after the fold's frame 20", then "gpu lost: ... loss 1 of this
+  render, STREHL_GPU_LOST=retry" and the pass again from its start. The default path exercises the changed
+  code: the render rebuilt 22 refused groups (N11), each gated with its carried scale.
+  `STREHL_WARPMAP` could not be used: it names an existing map, and this render solves two (the
+  lateral-colour preview's 7 frames and the full 52, which the named map's frame-count check would refuse);
+  the fresh cache directory isolates instead, as the integration's renders did, and the unchanged listing
+  shows no write into the capture.
+- **A lost pass's report (finding, minor).** The interrupted attempt printed its own `four-shot groups: 40
+  groups ...` line and wrote the per-group record for the 40 groups it had reached; the retry printed the
+  52-group line and overwrote the record (52 entries, one per frame, byte-identical to the GPU arm's
+  record). The desktop keeps the latest line, so it shows 52. If the retried pass itself failed, a CLI user
+  would be left with the partial record beside no output (the desktop removes it).
 
 Left as the p4b lane left them (off by default, ARGUED harmless on shipped paths, which render one stack
 per process): `demoted_noise::folded` keyed by frame index (`STREHL_DEMOTED_MEMBERS=fold` only);
@@ -167,6 +189,32 @@ The four merges in round 3 had one textual conflict (`StackGroups` gaining both 
 both kept, rightly. The ctl operations met held first correctly (they press the button's code), but
 `HoldMeasure::public` and the Start documentation were not adapted: fixed in ae710d75a.
 
+## The hold list changed while a hold is applied (root's question, after the renders)
+
+Demo host only: `strehl-capture-headless.exe --demo` (debug build of this branch), its own configuration,
+state folder and `holds.json` in my scratch; a `command` hold "Heating" whose hold and release run the
+test fixture (`hold-fixture.exe`) against a mark file in my scratch; driven over the host's own HTTP API
+by `reviews/final/drive.py`. In each case, once the hold was applied, the raw command `hold_enable` turned
+it off and `holds.json` was rewritten without it; the mark still read `held` two seconds later.
+
+| Case | Result (MEASURED) |
+| --- | --- |
+| The capture ends (13 planes) | released; journal `hold_released`, `ended: capture_end`; no record left |
+| The capture is cancelled (`stop`) | released; `ended: capture_end`; no record left |
+| The host process is stopped (killed by its id mid-capture) | released about 2 s after the kill by the host's detached watchdog helper, from its record |
+| "Measure this hold" (`hold_stand`, then `hold_release_standing`) | released |
+
+The host releases from the record it wrote when it applied the hold (its release program and token, the
+lease in the state folder), never from the list as it reads now. No hold was left applied, so there is no
+defect and I wrote no fix. Two tests now pin it in-process (010452a63, tests only):
+`a_hold_taken_off_the_list_mid_capture_is_still_released` (off, rewritten, unreadable file; end and cancel)
+and `a_standing_hold_taken_off_the_list_is_still_released`. A list change while a hold is applied is still
+accepted (only removing or changing a hold made here is refused while it is applied); harmless for
+release, as shown. A graceful host stop (Ctrl-C) was not tried: the binary exits right after asking the
+worker to stop, so its release would also fall to the watchdog helper or the next start's sweep (ARGUED).
+Every host I started was stopped by its id; their watchdog helpers exited by themselves. Five other
+`strehl-capture-headless` processes from `c8a-review` scratch are running; not mine, left alone.
+
 ## What I ran
 
 All with `CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0`, line-table debug info, `STREHL_GPU_FOLD=off` for
@@ -192,4 +240,4 @@ tests, never `-q`.
 
 ## Fit to stay installed
 
-Yes, provisionally. Nothing I found in 80907831b harms a capture or a render: the three defects I fixed are a lost reminder, a wrong time-left figure in the control interface, and a missing 'put it back' line. The engine's default path is unchanged in its arithmetic by reading. That needs the three renders above to become VERIFIED; until they are run, the claim that the installed build's master is byte-identical rests on the integration's own renders.
+Yes. Its master is byte-identical on both folds and across a lost device (MEASURED above), and no hold is left applied when the list changes under it. The three defects I fixed (a lost reminder, a wrong time-left figure in the control interface, a missing 'put it back' line) are small and none harms a capture or a render; they can wait for the next install.
