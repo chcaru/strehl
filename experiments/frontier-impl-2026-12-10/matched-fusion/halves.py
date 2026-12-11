@@ -11,9 +11,10 @@ spectrum of the two halves, noise the mean auto spectrum minus it; rings within 
 left out. Bands B1 0.06-0.15, B2 0.15-0.30, B3 0.30-<b3 top> (the protocol reads B3 below the aperture's
 diffraction cutoff only).
 
-Tiles chosen on the reference alone: subject tiles are the N with the largest B2 signal among those whose
-mean is above the 60th percentile of tile means and whose maximum (either half) stays under half the
-master's 99.99th percentile (no glints near clipping); ground tiles are the 12 tiles with the lowest mean.
+Tiles chosen on the reference alone: subject tiles are the N with the largest B2 signal (B3 with --rank-b3)
+among those whose mean is above the 60th percentile of tile means and whose maximum (either half) stays under
+half the master's 99.99th percentile (--peak-frac F: F times it; F above 1: (F - 1) times the halves'
+maximum, so 1.9 is 0.9 of the maximum); ground tiles are the 12 tiles with the lowest mean.
 
 Per arm against the reference: delivered signal per band (sum over tiles), noise as delivered, and noise at
 matched transfer: per ring the arm's noise times (reference signal / arm signal), summed over the band, over

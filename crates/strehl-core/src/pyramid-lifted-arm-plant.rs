@@ -293,29 +293,47 @@ fn planted_truth() {
             }),
         ),
     ];
-    // (name, noise multiplier, rough surface)
-    for (variant, nm, rough) in [
-        ("butterfly-like noise, rough surface", 0.1f64, true),
-        ("butterfly-like noise, 2-plane tilt", 0.1, false),
+    // (name, noise multiplier, rough surface, plane step: 2 keeps every
+    // second plane, twice the step at the same relief and widths)
+    for (variant, nm, rough, step) in [
+        ("butterfly-like noise, rough surface", 0.1f64, true, 1usize),
+        ("butterfly-like noise, 2-plane tilt", 0.1, false, 1),
         (
             "bias alone (noise a hundredth of that), rough surface",
             0.001,
             true,
+            1,
         ),
         (
             "ten times the noise (a dimmer subject), rough surface",
             1.0,
             true,
+            1,
         ),
         (
             "two hundred times the noise (a dark subject), rough surface",
             20.0,
             true,
+            1,
+        ),
+        (
+            "butterfly-like noise, rough surface, twice the step",
+            0.1,
+            true,
+            2,
+        ),
+        ("bias alone, rough surface, twice the step", 0.001, true, 2),
+        (
+            "butterfly-like noise, rough surface, four times the step",
+            0.1,
+            true,
+            4,
         ),
     ] {
         let dep = depth(fw, fh, rough, 11);
         let mut rng = Rng(1234567);
         let frames: Vec<Vec<Vec<f32>>> = (0..PLANES)
+            .step_by(step)
             .map(|k| plane(&tex, &dep, w, h, k, nm, &mut rng))
             .collect();
         // One plane's noise over signal per band, at its own best focus
