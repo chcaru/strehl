@@ -45,6 +45,8 @@ pub(crate) mod glance;
 pub(crate) mod guide;
 #[path = "capture-guide-frames.rs"]
 pub(crate) mod guide_frames;
+#[path = "capture-hold-measure.rs"]
+pub(crate) mod hold_measure;
 #[path = "capture-holds.rs"]
 pub(crate) mod holds;
 #[path = "capture-lamp.rs"]
@@ -266,6 +268,13 @@ pub(crate) struct CaptureWorkspace {
     /// stillness probe (C3).
     pub(crate) plan_settings: plan_settings::PlanSettings,
     pub(crate) still_probe: measure::StillProbe,
+    /// C8 step 6, lane c8b: "Measure this hold", while open.
+    pub(crate) hold_measure: Option<hold_measure::HoldMeasure>,
+    /// Fixtures only: a hold form shown open (`plan+holds-c8b-form`).
+    pub(crate) hold_form_fixture: Option<String>,
+    /// C8 step 8, lane c8b: the Capture station was left since the last
+    /// poll: the holds kept standing are released.
+    leaving_capture: bool,
     /// C1 rework 5: what the exposure rule adds to a calibration (with its
     /// switch on), kept until the stand's record changes.
     calibration_cost: Option<String>,
@@ -307,6 +316,9 @@ impl CaptureWorkspace {
             calibration_cost,
             plan_settings,
             still_probe: measure::StillProbe::Idle,
+            hold_measure: None,
+            hold_form_fixture: None,
+            leaving_capture: false,
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
             path,
@@ -1034,6 +1046,7 @@ impl CaptureWorkspace {
             }
         }
         self.poll_still_probe(&s, now);
+        self.poll_hold_measure(&s, now);
         self.poll_core();
         // One filled value a frame, each once the camera is ready for it,
         // and not in a poll that already sent something (the outline or a
@@ -1579,6 +1592,9 @@ impl CaptureWorkspace {
                 sweep::frame_tiles(&l, w, h, f64::from(position))
             });
         self.drop_survey_run();
+        // C8 step 8, lane c8b: the holds go on for the calibration and stay
+        // through its review; its stillness probe waits for their settle.
+        self.stand_for_calibration(&s);
         let now = Instant::now();
         // Spec 8: what earlier calibrations measured at this lens position.
         let (w0, offset) =
@@ -2728,6 +2744,12 @@ impl CaptureWorkspace {
         }
         let host = &s.host;
         let idle = !host.busy && host.editable && !s.pending && !host.phase.capturing();
+        // C8 step 8, lane c8b: the probe reads the state the stack is shot
+        // in: holds kept for the calibration applied and settled.
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis() as u64);
+        let settling = holds::View::read(s).is_some_and(|v| v.settling(now_ms));
         let state = std::mem::take(&mut self.still_probe);
         self.still_probe = match state {
             P::Idle | P::Failed(_)
@@ -2741,6 +2763,7 @@ impl CaptureWorkspace {
                     && self.station.mark_queue.is_empty()
                     && self.pending_highlight.is_none()
                     && !self.lamp.running()
+                    && !settling
                     && host.shots_per_plane == Some(4) =>
             {
                 self.pass.facts.stillness_wanted = false;
@@ -3933,6 +3956,11 @@ impl CaptureWorkspace {
     /// Whether the shell shows the Capture station. Until it is called the
     /// workspace takes [`Self::show`] having run since the last poll.
     pub fn set_station_open(&mut self, open: bool) {
+        // C8 step 8, lane c8b: leaving Capture releases the holds kept
+        // through a calibration's review.
+        if self.station_open == Some(true) && !open {
+            self.leaving_capture = true;
+        }
         self.station_open = Some(open);
     }
     /// The connection's polling cadence, once connected.

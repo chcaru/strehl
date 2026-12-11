@@ -384,6 +384,98 @@ impl HoldFile {
     }
 }
 
+/// A hold made in the UI (lane c8b; the root's ruling on the review of
+/// c8a): `ask` or `outlet` only. It has no field that could carry a
+/// program, so nothing received over the network can make one run: a
+/// `command` stays defined only in the settings file of the machine that
+/// runs it. Kept in `holds-ui.json` beside `holds-state.json`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UiHold {
+    pub name: String,
+    pub route: RouteKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outlet: Option<Plug>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<String>,
+    #[serde(default)]
+    pub settle_s: u32,
+    #[serde(default = "default_cap")]
+    pub max_minutes: u32,
+    #[serde(default)]
+    pub when: When,
+    #[serde(default)]
+    pub on_fail: OnFail,
+    #[serde(default = "yes")]
+    pub enabled: bool,
+}
+impl UiHold {
+    /// The hold as every other is.
+    pub fn entry(&self) -> HoldEntry {
+        HoldEntry {
+            name: self.name.clone(),
+            route: self.route,
+            on: Side::Host,
+            hold: Vec::new(),
+            release: Vec::new(),
+            check: Vec::new(),
+            timeout_s: DEFAULT_TIMEOUT_S,
+            outlet: self.outlet.clone(),
+            line: self.line.clone(),
+            settle_s: self.settle_s,
+            max_minutes: self.max_minutes,
+            when: self.when,
+            on_fail: self.on_fail,
+            enabled: self.enabled,
+        }
+    }
+    /// As [`HoldEntry::validate`], and never a `command`.
+    pub fn validate(&self) -> Result<()> {
+        ensure!(
+            self.route != RouteKind::Command,
+            "{}: a command hold is defined only in the settings file of the machine that runs it",
+            self.name
+        );
+        self.entry().validate()
+    }
+}
+/// `holds-ui.json`: the holds made in the UI.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct UiFile {
+    holds: Vec<UiHold>,
+}
+impl UiFile {
+    fn load(path: &Path) -> (Self, Option<String>) {
+        let bytes = match std::fs::read(path) {
+            Ok(b) => b,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (Self::default(), None),
+            Err(e) => {
+                return (
+                    Self::default(),
+                    Some(format!("Read {}: {e}", path.display())),
+                );
+            }
+        };
+        let parsed: Result<Self> = if bytes.len() > 256 * 1024 {
+            Err(anyhow::anyhow!("{} is too large", path.display()))
+        } else {
+            serde_json::from_slice::<Self>(&bytes)
+                .map_err(|e| parse_error(path, &e))
+                .and_then(|f| {
+                    for h in &f.holds {
+                        h.validate()?;
+                    }
+                    Ok(f)
+                })
+        };
+        match parsed {
+            Ok(f) => (f, None),
+            Err(e) => (Self::default(), Some(format!("{e:#}"))),
+        }
+    }
+}
+
 /// A holds file's parse error without the text it quotes. serde names the
 /// offending value (`invalid type: string "..."`), which may be a program's
 /// argument carrying a key, and this error reaches the journal and the
@@ -470,6 +562,17 @@ pub fn run_program(
     token: Option<&str>,
     timeout: Duration,
 ) -> Ran {
+    run_program_noting(argv, extra, token, timeout, &mut |_, _| {})
+}
+/// [`run_program`], telling `started` the program's process id and whether
+/// it is contained as soon as it runs (lane c8b).
+pub fn run_program_noting(
+    argv: &[String],
+    extra: Option<&str>,
+    token: Option<&str>,
+    timeout: Duration,
+    started: &mut dyn FnMut(u32, bool),
+) -> Ran {
     let not_started = |kind: String| Ran {
         code: None,
         timed_out: false,
@@ -496,6 +599,7 @@ pub fn run_program(
         Ok(c) => c,
         Err(e) => return not_started(format!("{:?}", e.kind())),
     };
+    started(proc.child.id(), proc.contained());
     let (tx, rx) = mpsc::channel();
     if let Some(mut out) = proc.child.stdout.take() {
         thread::spawn(move || {
@@ -721,6 +825,22 @@ pub struct Record {
     /// wait.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub applying_until_boot_ms: Option<u64>,
+    /// While `hold` runs: the program as it was started (lane c8b). A
+    /// watchdog that finds the owner gone and this program gone with it
+    /// ([`sys::program_gone`]) releases at once instead of waiting out
+    /// [`Record::applying_until_boot_ms`]. Written only while `hold` runs,
+    /// so a watchdog of an older build meets it only then (it skips the
+    /// record, as it would have waited).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub program: Option<RecordProgram>,
+}
+/// A `hold` program in its record: its process id and whether it is
+/// contained ([`sys::Contained::contained`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordProgram {
+    pub pid: u32,
+    pub contained: bool,
 }
 const RECORD_SCHEMA: &str = "strehl-hold-record-v1";
 /// How long past a `hold`'s timeout a watchdog still waits for it.
@@ -819,6 +939,7 @@ impl Lease {
             deadline_boot_ms: boot + deadline.as_millis() as u64,
             applying_until_boot_ms: program_timeout
                 .map(|t| boot + (t + APPLY_MARGIN).as_millis() as u64),
+            program: None,
         };
         write_record(dir, &record)?;
         Ok(Self {
@@ -831,7 +952,23 @@ impl Lease {
     pub fn set_token(&mut self, token: &str) -> Result<()> {
         self.record.token = token.to_owned();
         self.record.applying_until_boot_ms = None;
+        self.record.program = None;
         write_record(&self.dir, &self.record)
+    }
+    /// Notes the `hold` program just started (lane c8b): if this owner dies
+    /// while it runs, a watchdog that sees it gone too releases at once.
+    pub fn set_program(&mut self, pid: u32, contained: bool) -> Result<()> {
+        self.record.program = Some(RecordProgram { pid, contained });
+        write_record(&self.dir, &self.record)
+    }
+    /// Runs `hold` for this record: the program is noted while it runs
+    /// ([`Lease::set_program`]) and its first line kept as the token.
+    pub fn run_hold(&mut self, argv: &[String], timeout: Duration) -> Ran {
+        let ran = run_program_noting(argv, None, None, timeout, &mut |pid, contained| {
+            let _ = self.set_program(pid, contained);
+        });
+        let _ = self.set_token(&ran.first_line);
+        ran
     }
     /// Whether the record is still on disk (a watchdog removes it after its
     /// own release).
@@ -936,13 +1073,21 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
             // whose program was not contained): wait until it would have
             // timed out, so it cannot apply the hold after this release.
             // A restart puts the clock below the record's start: no wait.
-            if record
+            // A program seen gone with its owner is not waited for (lane
+            // c8b: the wait was the program's whole time limit plus 10 s).
+            let applying = record
                 .applying_until_boot_ms
-                .is_some_and(|until| (record.created_boot_ms..until).contains(&now))
-            {
-                continue;
+                .is_some_and(|until| (record.created_boot_ms..until).contains(&now));
+            if applying {
+                match record.program {
+                    Some(p) if sys::program_gone(p.pid, p.contained) => {
+                        "owner gone; its hold program died with it"
+                    }
+                    _ => continue,
+                }
+            } else {
+                "owner gone"
             }
-            "owner gone"
         } else if record.deadline_boot_ms > 0 && now >= record.deadline_boot_ms {
             "deadline"
         } else {
@@ -1096,10 +1241,27 @@ pub fn watchdog_running(dir: &Path) -> bool {
 /// before a hold, and every few seconds while this process holds one, so a
 /// helper that was killed is replaced (review of c8a).
 pub fn ensure_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
+    ensure_watchdog_started(watchdog, dir).map(|_| ())
+}
+/// Where a watchdog helper was started (lane c8b).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WatchdogStart {
+    /// Outside every job of its starter: it outlives the starter.
+    Outside,
+    /// Inside the starter's job, which may kill it with the starter: release
+    /// after a crash is not guaranteed.
+    InJob,
+}
+/// The words of the standing notice when the helper could not be started
+/// outside its starter's process group (lane c8b).
+pub const WATCHDOG_IN_JOB: &str = "The hold watchdog could not be started outside this program's process group: if this program stops unexpectedly while a hold is applied, the hold is not released until this program starts again. Release holds by hand after a crash.";
+/// [`ensure_watchdog`], saying where a helper it had to start was started;
+/// `None` when none was needed (no record, or one already sweeps).
+pub fn ensure_watchdog_started(watchdog: &[OsString], dir: &Path) -> Result<Option<WatchdogStart>> {
     if !has_records(dir) || watchdog_running(dir) {
-        return Ok(());
+        return Ok(None);
     }
-    spawn_watchdog(watchdog, dir)
+    start_watchdog(watchdog, dir).map(Some)
 }
 /// Starts the detached helper (`watchdog` program and arguments, the
 /// records folder appended). It outlives this process. On Windows it is
@@ -1109,6 +1271,11 @@ pub fn ensure_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
 /// left in the job, standing by (review of c8a, MEASURED there: a helper in
 /// a kill-on-close job died with the host).
 pub fn spawn_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
+    start_watchdog(watchdog, dir).map(|_| ())
+}
+/// [`spawn_watchdog`], saying whether the helper is outside every job of
+/// this process ([`WatchdogStart`]; lane c8b: that failure was silent).
+pub fn start_watchdog(watchdog: &[OsString], dir: &Path) -> Result<WatchdogStart> {
     let program = watchdog.first().context("No watchdog program")?;
     let build = |breakaway: bool| {
         let mut c = Command::new(program);
@@ -1147,22 +1314,40 @@ pub fn spawn_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
         free
     });
     if started == Some(true) {
-        return Ok(());
+        return Ok(WatchdogStart::Outside);
     }
     #[cfg(windows)]
     {
         let mut argv = watchdog.to_vec();
         argv.push(dir.as_os_str().to_owned());
-        match sys::spawn_outside_jobs(&argv) {
-            Ok(_) => return Ok(()),
-            Err(e) => eprintln!("hold watchdog: could not start it outside this job: {e:#}"),
+        if !test_hooks::wmi_refused() {
+            match sys::spawn_outside_jobs(&argv) {
+                Ok(_) => return Ok(WatchdogStart::Outside),
+                Err(e) => eprintln!("hold watchdog: could not start it outside this job: {e:#}"),
+            }
         }
     }
     // Last resort: in the job. It dies with it if the job kills on close.
     if started.is_none() {
         reap(build(false).spawn().context("Start the hold watchdog")?);
     }
-    Ok(())
+    Ok(WatchdogStart::InJob)
+}
+
+/// Lane c8b: the process-level test of the in-job notice cannot make
+/// Windows' own process service refuse; this variable stands in for that
+/// refusal. Read only on Windows when breaking away was already refused.
+/// Debug builds only (review of c8b): a release build has no switch that
+/// makes the watchdog fail, and never reads the variable.
+mod test_hooks {
+    #[cfg(all(windows, debug_assertions))]
+    pub fn wmi_refused() -> bool {
+        std::env::var_os("STREHL_HOLD_TEST_REFUSE_WMI").is_some_and(|v| v == "1")
+    }
+    #[cfg(all(windows, not(debug_assertions)))]
+    pub fn wmi_refused() -> bool {
+        false
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1235,6 +1420,11 @@ impl HoldsConfig {
         }
     }
 }
+/// Where the holds made in the UI are kept: beside the network's order and
+/// ticks (`holds-ui.json`).
+fn ui_path(config: &HoldsConfig) -> PathBuf {
+    config.state.with_file_name("holds-ui.json")
+}
 
 /// The state of one hold applied for a capture or a test.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -1277,6 +1467,12 @@ struct Active {
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
     /// only its own run's holds, not an earlier run's still retrying.
     run: u64,
+    /// Lane c8b (steps 6 and 8): applied outside a capture, for a
+    /// calibration and its review or to measure the hold; the next capture
+    /// takes it over ([`Holds::stand`]).
+    standing: bool,
+    /// When its settle ends (Unix ms), for a standing hold.
+    settle_until: Option<u64>,
 }
 /// What applying one hold came to.
 struct Applied {
@@ -1392,6 +1588,18 @@ struct Inner {
     watchdog_checked: Option<Instant>,
     /// Counts the runs [`Holds::begin`] began.
     run: u64,
+    /// Lane c8b: the last helper had to be started inside this process's
+    /// job ([`WatchdogStart::InJob`]): a standing notice until one starts
+    /// outside.
+    watchdog_in_job: bool,
+    /// Lane c8b: the holds made in the UI (`holds-ui.json`), and why that
+    /// file could not be read.
+    ui: UiFile,
+    ui_error: Option<String>,
+    /// The rig's own outlets (the light's and the camera's): never a hold.
+    reserved_plugs: Vec<String>,
+    /// Standing holds are being applied ([`Holds::stand`]).
+    standing_applying: bool,
 }
 impl Inner {
     fn testing(&self) -> bool {
@@ -1476,6 +1684,7 @@ impl Holds {
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
         let swept = sweep(&config.records);
+        let (ui, ui_error) = UiFile::load(&ui_path(&config));
         let mut alerts = Vec::new();
         let startup = swept
             .iter()
@@ -1515,6 +1724,11 @@ impl Holds {
                 followup: false,
                 watchdog_checked: None,
                 run: 0,
+                watchdog_in_job: false,
+                ui,
+                ui_error,
+                reserved_plugs: Vec::new(),
+                standing_applying: false,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
@@ -1543,6 +1757,13 @@ impl Holds {
     fn effective(inner: &mut Inner, path: &Path) -> (Vec<(HoldEntry, bool)>, Option<String>) {
         Self::reload(inner, path);
         let mut list: Vec<HoldEntry> = inner.loaded.file.holds.clone();
+        // Lane c8b: the holds made in the UI, after the file's; a name the
+        // file also uses is the file's.
+        for h in &inner.ui.holds {
+            if !list.iter().any(|f| f.name == h.name) {
+                list.push(h.entry());
+            }
+        }
         let order = &inner.overrides.order;
         list.sort_by_key(|h| {
             order
@@ -1562,7 +1783,11 @@ impl Holds {
                 (h, on)
             })
             .collect();
-        (list, inner.loaded.error.clone())
+        let error = match (&inner.loaded.error, &inner.ui_error) {
+            (Some(a), Some(b)) => Some(format!("{a}; {b}")),
+            (a, b) => a.clone().or_else(|| b.clone()),
+        };
+        (list, error)
     }
     pub fn watchdog_mode(&self) -> WatchdogMode {
         let mut inner = self.inner.lock().unwrap();
@@ -1628,6 +1853,14 @@ impl Holds {
             .active
             .iter()
             .any(|a| a.phase == Phase::Held || (a.phase == Phase::Releasing && !a.retrying))
+    }
+    /// [`Holds::any_active`] without the standing holds a capture takes
+    /// over (lane c8b).
+    fn any_active_but_standing(inner: &Inner) -> bool {
+        inner.active.iter().any(|a| {
+            !(a.standing && a.phase == Phase::Held)
+                && (a.phase == Phase::Held || (a.phase == Phase::Releasing && !a.retrying))
+        })
     }
 
     // ----- the desktop link -----
@@ -1828,14 +2061,13 @@ impl Holds {
                     Err(e) => return Applied::failed(format!("{e:#}")),
                 };
                 if self.watchdog_mode() == WatchdogMode::Helper
-                    && let Err(e) = ensure_watchdog(&self.config.watchdog, &self.config.records)
+                    && let Err(e) = self.ensure_watchdog_noting()
                 {
                     // Nothing is held yet: the record goes.
                     lease.remove();
                     return Applied::failed(format!("{e:#}"));
                 }
-                let ran = run_program(&entry.hold, None, None, timeout);
-                let _ = lease.set_token(&ran.first_line);
+                let ran = lease.run_hold(&entry.hold, timeout);
                 if !ran.ok() {
                     return done("failed", Some(ran.describe("hold", timeout)), Some(lease));
                 }
@@ -1886,7 +2118,7 @@ impl Holds {
                     };
                 let _ = lease.set_token(if was_on { "on" } else { "off" });
                 if self.watchdog_mode() == WatchdogMode::Helper
-                    && let Err(e) = ensure_watchdog(&self.config.watchdog, &self.config.records)
+                    && let Err(e) = self.ensure_watchdog_noting()
                 {
                     lease.remove();
                     return Applied::failed(format!("{e:#}"));
@@ -1961,7 +2193,8 @@ impl Holds {
                 });
                 // Marked from the shot the release begins in or before: the
                 // stand may be disturbed from then on.
-                if !a.test && !a.lost && matches!(ended, Ended::Cap | Ended::ByHand) {
+                if !a.test && !a.standing && !a.lost && matches!(ended, Ended::Cap | Ended::ByHand)
+                {
                     marks.push(Mark {
                         name: a.entry.name.clone(),
                         reason: ended.word(),
@@ -2096,6 +2329,20 @@ impl Holds {
         }
         inner.marks.extend(marks);
     }
+    /// [`ensure_watchdog_started`] for this host's records, noting where a
+    /// helper it started runs (lane c8b: a helper left in this process's
+    /// job is a standing notice, never silent).
+    fn ensure_watchdog_noting(&self) -> Result<()> {
+        let started = ensure_watchdog_started(&self.config.watchdog, &self.config.records)?;
+        if let Some(start) = started {
+            self.note_watchdog(start);
+        }
+        Ok(())
+    }
+    /// Where the last helper was started.
+    pub(crate) fn note_watchdog(&self, start: WatchdogStart) {
+        self.inner.lock().unwrap().watchdog_in_job = start == WatchdogStart::InJob;
+    }
     /// While this process has hold records, a helper runs (one that was
     /// killed is replaced within a few seconds).
     fn keep_watchdog(&self) {
@@ -2110,7 +2357,7 @@ impl Holds {
             inner.watchdog_checked = Some(Instant::now());
         }
         if self.watchdog_mode() == WatchdogMode::Helper && !self.config.watchdog.is_empty() {
-            let _ = ensure_watchdog(&self.config.watchdog, &self.config.records);
+            let _ = self.ensure_watchdog_noting();
         }
     }
     /// Takes the due retries (`force`: those of `name`, now, as Retry asks).
@@ -2236,12 +2483,12 @@ impl Holds {
                 next.confirmed.clear();
             }
             ensure!(
-                !Self::any_active(&inner),
+                !Self::any_active_but_standing(&inner) && !inner.standing_applying,
                 "A hold from an earlier capture or test is still applied; release it first"
             );
-            inner
-                .active
-                .retain(|a| a.phase == Phase::Failing || a.retrying);
+            inner.active.retain(|a| {
+                a.phase == Phase::Failing || a.retrying || (a.standing && a.phase == Phase::Held)
+            });
             inner.marks.clear();
             inner.marked.clear();
             inner.followup = followup;
@@ -2250,6 +2497,17 @@ impl Holds {
             let (list, error) = Self::effective(&mut inner, &self.config.settings);
             (list, error, next)
         };
+        // Lane c8b (step 8): holds a calibration applied and kept through
+        // its review are taken over, not applied again; the rest go now.
+        let adopt: Vec<String> = list
+            .iter()
+            .filter(|(h, on)| *on && h.when.applies(shutter_s))
+            .map(|(h, _)| h.name.clone())
+            .collect();
+        let leftover = self.take_release(Ended::ByHand, |a| {
+            a.standing && !adopt.contains(&a.entry.name)
+        });
+        self.finish_release(Ended::ByHand, leftover);
         let begun = self.apply_all(list, error, &next, shutter_s, log);
         self.inner.lock().unwrap().starting = false;
         begun
@@ -2277,6 +2535,20 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
+            if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
+                let mut data = json!({
+                    "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
+                    "outcome": outcome, "on_fail": entry.on_fail, "adopted": true,
+                });
+                if entry.route == RouteKind::Command {
+                    data["on"] = json!(entry.on);
+                }
+                log.record("hold_applied", data)?;
+                let left = settle_until.map_or(0, |u| u.saturating_sub(unix_ms()));
+                begun.settle = begun.settle.max(Duration::from_millis(left));
+                begun.names.push(entry.name.clone());
+                continue;
+            }
             let held_at = unix_ms();
             // R4: one live record per hold. An earlier release still owed
             // fails this hold by its `on_fail`; nothing is run.
@@ -2328,6 +2600,8 @@ impl Holds {
                 lost: false,
                 retrying: false,
                 run: 0,
+                standing: false,
+                settle_until: None,
             };
             {
                 let mut inner = self.inner.lock().unwrap();
@@ -2521,6 +2795,297 @@ impl Holds {
         Ok(())
     }
 
+    /// Takes over the standing hold `name` for the run being begun: its
+    /// held time, the end of its settle and its outcome.
+    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str)> {
+        let mut inner = self.inner.lock().unwrap();
+        let run = inner.run;
+        let a = inner
+            .active
+            .iter_mut()
+            .find(|a| a.standing && a.phase == Phase::Held && a.entry.name == name)?;
+        a.standing = false;
+        a.run = run;
+        Some((a.held_at, a.settle_until, a.outcome))
+    }
+
+    // ----- standing holds (lane c8b, steps 6 and 8) -----
+
+    /// Applies holds outside a capture and keeps them: for a calibration
+    /// and its review (step 8: `names` empty, every enabled hold), or to
+    /// measure one (step 6: its name). Applied in the background, in list
+    /// order; the state shows each as it is held, with the end of its
+    /// settle. Their caps still release them; the next capture takes them
+    /// over ([`Holds::begin`]); [`Holds::release_standing`] releases them.
+    /// A hold already standing is not applied again.
+    pub fn stand(self: &Arc<Self>, names: &[String]) -> Result<()> {
+        let list = {
+            let mut inner = self.inner.lock().unwrap();
+            ensure!(
+                !inner.starting && !inner.testing() && !inner.standing_applying,
+                "Holds are being applied or tested; try again when that is done"
+            );
+            ensure!(
+                !inner
+                    .active
+                    .iter()
+                    .any(|a| !a.standing && !a.test && a.phase == Phase::Held),
+                "A capture's holds are applied"
+            );
+            let (list, error) = Self::effective(&mut inner, &self.config.settings);
+            if let Some(e) = error {
+                bail!("The holds settings cannot be read: {e}");
+            }
+            for n in names {
+                ensure!(
+                    list.iter().any(|(h, _)| h.name == *n),
+                    "No hold is named {n:?}"
+                );
+            }
+            let list: Vec<HoldEntry> = list
+                .into_iter()
+                .filter(|(h, on)| {
+                    if names.is_empty() {
+                        *on
+                    } else {
+                        names.contains(&h.name)
+                    }
+                })
+                .map(|(h, _)| h)
+                .collect();
+            // A release still running would undo the hold applied now.
+            if let Some(a) = inner.active.iter().find(|a| {
+                a.phase == Phase::Releasing && list.iter().any(|h| h.name == a.entry.name)
+            }) {
+                bail!(
+                    "{} is being released; apply it again when that is done",
+                    a.entry.name
+                );
+            }
+            // Held already (standing): not applied twice.
+            let list: Vec<HoldEntry> = list
+                .into_iter()
+                .filter(|h| {
+                    !inner
+                        .active
+                        .iter()
+                        .any(|a| a.entry.name == h.name && a.phase == Phase::Held)
+                })
+                .collect();
+            // Standing holds released earlier leave the list.
+            inner
+                .active
+                .retain(|a| !(a.standing && a.phase == Phase::Released));
+            if list.is_empty() {
+                return Ok(());
+            }
+            inner.standing_applying = true;
+            list
+        };
+        let me = self.clone();
+        let started = thread::Builder::new()
+            .name("capture-hold-stand".into())
+            .spawn(move || me.apply_standing(list));
+        if started.is_err() {
+            self.inner.lock().unwrap().standing_applying = false;
+            bail!("Could not start applying the holds");
+        }
+        Ok(())
+    }
+    fn apply_standing(&self, list: Vec<HoldEntry>) {
+        let next = self.inner.lock().unwrap().next.clone();
+        for entry in list {
+            let pending = self.inner.lock().unwrap().release_pending(&entry.name);
+            let held_at = unix_ms();
+            let Applied {
+                outcome,
+                failure,
+                lease,
+                desktop,
+            } = if pending {
+                Applied::failed(
+                    "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",
+                )
+            } else {
+                self.apply(&entry, &next)
+            };
+            let applied = lease.is_some() || desktop.is_some();
+            let failed = outcome == "failed";
+            let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
+            let mut inner = self.inner.lock().unwrap();
+            inner.ids += 1;
+            let id = inner.ids;
+            inner.active.push(Active {
+                id,
+                cap_at: Instant::now() + cap,
+                cap_unix_ms: held_at + cap.as_millis() as u64,
+                entry: entry.clone(),
+                lease,
+                phase: if failed && !applied {
+                    Phase::Released
+                } else {
+                    Phase::Held
+                },
+                outcome,
+                failure,
+                held_at,
+                settled_at: None,
+                released_at: None,
+                ended: None,
+                release_failure: None,
+                retries_left: 0,
+                next_retry: None,
+                test: false,
+                desktop,
+                lost: false,
+                retrying: false,
+                run: 0,
+                standing: true,
+                settle_until: Some(held_at + u64::from(entry.settle_s) * 1000),
+            });
+        }
+        self.inner.lock().unwrap().standing_applying = false;
+        // A hold that failed half-way is released now: a standing hold that
+        // did not hold is of no use to the calibration or the measure.
+        self.release_where(Ended::ByHand, |a| a.standing && a.outcome == "failed");
+    }
+    /// Releases every standing hold (leaving the Capture step, the end of a
+    /// measure), in reverse order, in the background.
+    pub fn release_standing(self: &Arc<Self>) -> Result<()> {
+        let work = self.take_release(Ended::ByHand, |a| a.standing);
+        if !work.is_empty() {
+            self.in_background("capture-hold-release", move |h| {
+                h.finish_release(Ended::ByHand, work)
+            });
+        }
+        // Released standing holds leave the list once released; failing
+        // ones stay for their retries and alerts.
+        Ok(())
+    }
+
+    // ----- holds made in the UI (lane c8b) -----
+
+    /// The rig's own outlets (the light's, the camera's): an `outlet` hold
+    /// made in the UI may not name them.
+    pub fn reserve_plugs(&self, ids: Vec<String>) {
+        self.inner.lock().unwrap().reserved_plugs = ids;
+    }
+    /// Adds or changes (`previous`: its name before) a hold made in the UI.
+    /// Never a `command`; never a hold of the settings file; not while it
+    /// is applied. An outlet must answer as itself on the capture LAN, and
+    /// may not be one of the rig's own.
+    pub fn define(&self, hold: UiHold, previous: Option<&str>) -> Result<()> {
+        hold.validate()?;
+        if hold.route == RouteKind::Outlet {
+            let plug = hold
+                .outlet
+                .as_ref()
+                .context("An outlet hold needs its outlet")?;
+            ensure!(
+                !self.inner.lock().unwrap().reserved_plugs.contains(&plug.id),
+                "{} is one of the rig's own outlets (the light or the camera); a hold may not switch it",
+                plug.id
+            );
+            let switch = self
+                .plugs
+                .as_ref()
+                .context("Outlet holds need the capture LAN in the host's settings")?;
+            switch
+                .read(plug)
+                .context("That outlet did not answer as itself on the capture LAN")?;
+        }
+        let mut inner = self.inner.lock().unwrap();
+        Self::reload(&mut inner, &self.config.settings);
+        ensure!(
+            inner.ui_error.is_none(),
+            "The holds made here cannot be read; fix or remove {}",
+            ui_path(&self.config).display()
+        );
+        let file_names: Vec<String> = inner
+            .loaded
+            .file
+            .holds
+            .iter()
+            .map(|h| h.name.clone())
+            .collect();
+        ensure!(
+            !file_names.contains(&hold.name),
+            "{} is defined in the settings file; choose another name",
+            hold.name
+        );
+        let replaced = previous.unwrap_or(&hold.name).to_owned();
+        if let Some(p) = previous {
+            ensure!(
+                inner.ui.holds.iter().any(|h| h.name == p),
+                "No hold made here is named {p:?}"
+            );
+        }
+        ensure!(
+            !inner
+                .active
+                .iter()
+                .any(|a| (a.entry.name == hold.name || a.entry.name == replaced)
+                    && matches!(a.phase, Phase::Held | Phase::Releasing | Phase::Failing)),
+            "{} is applied; change it when it is released",
+            hold.name
+        );
+        let mut ui = inner.ui.clone();
+        ensure!(
+            hold.name == replaced || !ui.holds.iter().any(|h| h.name == hold.name),
+            "Two holds are named {:?}",
+            hold.name
+        );
+        match ui.holds.iter().position(|h| h.name == replaced) {
+            Some(i) => ui.holds[i] = hold.clone(),
+            None => ui.holds.push(hold.clone()),
+        }
+        ensure!(file_names.len() + ui.holds.len() <= 16, "At most 16 holds");
+        self.save_ui(&ui)?;
+        inner.ui = ui;
+        if replaced != hold.name {
+            let mut o = inner.overrides.clone();
+            for n in o.order.iter_mut().filter(|n| **n == replaced) {
+                n.clone_from(&hold.name);
+            }
+            if let Some(on) = o.enabled.remove(&replaced) {
+                o.enabled.insert(hold.name.clone(), on);
+            }
+            self.save_overrides(&o)?;
+            inner.overrides = o;
+        }
+        Ok(())
+    }
+    /// Removes a hold made in the UI (not while it is applied).
+    pub fn remove(&self, name: &str) -> Result<()> {
+        let mut inner = self.inner.lock().unwrap();
+        ensure!(
+            inner.ui.holds.iter().any(|h| h.name == name),
+            "No hold made here is named {name:?}; holds of the settings file are removed there"
+        );
+        ensure!(
+            !inner.active.iter().any(|a| a.entry.name == name
+                && matches!(a.phase, Phase::Held | Phase::Releasing | Phase::Failing)),
+            "{name} is applied; remove it when it is released"
+        );
+        let mut ui = inner.ui.clone();
+        ui.holds.retain(|h| h.name != name);
+        self.save_ui(&ui)?;
+        inner.ui = ui;
+        let mut o = inner.overrides.clone();
+        o.order.retain(|n| n != name);
+        o.enabled.remove(name);
+        self.save_overrides(&o)?;
+        inner.overrides = o;
+        Ok(())
+    }
+    fn save_ui(&self, ui: &UiFile) -> Result<()> {
+        let path = ui_path(&self.config);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        crate::receiver::save_json(&path, ui).context("Keep the holds made here")
+    }
+
     // ----- by hand -----
 
     /// "Release now": the capture carries on; the stack is marked from the
@@ -2701,6 +3266,8 @@ impl Holds {
                 lost: false,
                 retrying: false,
                 run: 0,
+                standing: false,
+                settle_until: None,
             });
         }
         self.release_where(Ended::ByHand, |a| a.test && a.entry.name == entry.name);
@@ -2758,7 +3325,15 @@ impl Holds {
                 .iter()
                 .filter(|h| h.route != RouteKind::Ask)
                 .filter_map(|h| {
-                    let cap = Duration::from_secs(u64::from(h.max_minutes) * 60);
+                    // A hold standing since a calibration is taken over with
+                    // the cap it has left, not a fresh one (review of c8b).
+                    let left = inner
+                        .active
+                        .iter()
+                        .find(|a| a.standing && a.phase == Phase::Held && a.entry.name == h.name)
+                        .map(|a| a.cap_at.saturating_duration_since(Instant::now()));
+                    let cap = left
+                        .unwrap_or_else(|| Duration::from_secs(u64::from(h.max_minutes) * 60));
                     let room = cap
                         .checked_sub(Duration::from_secs(u64::from(settle)) + setup)
                         .unwrap_or_default();
@@ -2817,6 +3392,13 @@ impl Holds {
                 if h.route == RouteKind::Command && h.on == Side::Desktop {
                     v["desktop_connected"] = json!(self.desktop_connected(&h.name));
                 }
+                // Lane c8b: where it is defined; a hold made in the UI is
+                // edited there, and its outlet shown for that.
+                let ui = !inner.loaded.file.holds.iter().any(|f| f.name == h.name);
+                v["defined"] = json!(if ui { "ui" } else { "file" });
+                if ui && let Some(plug) = &h.outlet {
+                    v["outlet"] = json!({"id": plug.id});
+                }
                 v
             })
             .collect();
@@ -2830,7 +3412,8 @@ impl Holds {
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
                     "released_at_unix_ms": a.released_at, "ended": a.ended,
                     "release_failure": a.release_failure, "retries_left": a.retries_left,
-                    "desktop": a.desktop})
+                    "desktop": a.desktop, "standing": a.standing,
+                    "settle_until_unix_ms": a.settle_until.filter(|_| a.standing)})
             })
             .collect();
         let requests: Vec<Value> = {
@@ -2848,6 +3431,9 @@ impl Holds {
             "error": error,
             "settings_file": self.config.settings,
             "watchdog": inner.loaded.file.watchdog.unwrap_or_else(WatchdogMode::platform_default),
+            // Lane c8b: the helper runs inside this host's job; release
+            // after a crash is not guaranteed (a standing notice).
+            "watchdog_warning": inner.watchdog_in_job.then_some(WATCHDOG_IN_JOB),
             "active": active,
             "alerts": inner.alerts,
             "reminders": inner.reminders,
@@ -2861,10 +3447,21 @@ impl Holds {
             "test": inner.test,
             "desktop_requests": requests,
             "startup_sweep": inner.startup,
+            // Lane c8b: holds made in the UI live here; standing holds are
+            // being applied.
+            "ui_settings_file": ui_path(&self.config),
+            "standing_applying": inner.standing_applying,
             // Chosen at each start: a desktop that sees it change releases
             // what it held for the host's previous run.
             "boot": self.boot,
         })
+    }
+    #[cfg(test)]
+    pub(crate) fn _cap_in(&self, name: &str, left: Duration) {
+        let mut inner = self.inner.lock().unwrap();
+        for a in inner.active.iter_mut().filter(|a| a.entry.name == name) {
+            a.cap_at = Instant::now() + left;
+        }
     }
     #[cfg(test)]
     pub(crate) fn _cap_now(&self, name: &str) {

@@ -1162,6 +1162,12 @@ pub mod run_report_cmd;
 // Capture item C3 (2026-12-10): stillness measured from RAWs.
 #[path = "stillness-cmd.rs"]
 pub mod stillness;
+// Capture item C8 step 6 (2026-12-10): "Measure this hold".
+#[path = "stillness-hold.rs"]
+pub mod stillness_hold;
+// Capture item C8 step 7 (2026-12-10): the stillness trace of a stack.
+#[path = "stillness-trace.rs"]
+pub mod stillness_trace;
 // Capture item C2 (2026-12-10): the through-focus coherent width.
 #[path = "coherent-width.rs"]
 pub mod coherent_width;

@@ -1,0 +1,430 @@
+{
+  "baseline": 0.19345530132531405,
+  "elsewhere_rms": 0.21258576700553905,
+  "groups": [
+    {
+      "at_unix_ms": 1796908443424,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.1956399754651386,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908450600,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": 0.01848422751068237,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908457754,
+      "frame": 2,
+      "less_still": false,
+      "plane": 3,
+      "score": 0.10665364503850779,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908464870,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": 0.46243017490932253,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908471970,
+      "frame": 4,
+      "less_still": false,
+      "plane": 5,
+      "score": 0.25041632002194536,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908479100,
+      "frame": 5,
+      "less_still": false,
+      "plane": 6,
+      "score": 0.16982834470919952,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908486252,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.1853150470595053,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908493360,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": 0.17322913534776235,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908500468,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.20035385363567795,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908507602,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.12439855304624738,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908514736,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": 0.19367068268928403,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908521852,
+      "frame": 11,
+      "less_still": false,
+      "plane": 12,
+      "score": 0.11989578808281809,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908528966,
+      "frame": 12,
+      "less_still": false,
+      "plane": 13,
+      "score": 0.27894145144336885,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908536072,
+      "frame": 13,
+      "less_still": false,
+      "plane": 14,
+      "score": 0.26591038590723265,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908543292,
+      "frame": 14,
+      "less_still": false,
+      "plane": 15,
+      "score": 0.26728573973683417,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908550434,
+      "frame": 15,
+      "less_still": false,
+      "plane": 16,
+      "score": 0.31226324364762076,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908557496,
+      "frame": 16,
+      "less_still": false,
+      "plane": 17,
+      "score": 0.19037244198325204,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908564592,
+      "frame": 17,
+      "less_still": false,
+      "plane": 18,
+      "score": 0.2815581645060218,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908571692,
+      "frame": 18,
+      "less_still": false,
+      "plane": 19,
+      "score": 0.10507933510765412,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908578794,
+      "frame": 19,
+      "less_still": false,
+      "plane": 20,
+      "score": 0.4666279745864651,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908585890,
+      "frame": 20,
+      "less_still": false,
+      "plane": 21,
+      "score": 0.17937391114652093,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908593006,
+      "frame": 21,
+      "less_still": false,
+      "plane": 22,
+      "score": 0.19323991996134407,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908600142,
+      "frame": 22,
+      "less_still": true,
+      "plane": 23,
+      "score": 0.6551653735253922,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908607246,
+      "frame": 23,
+      "less_still": false,
+      "plane": 24,
+      "score": 0.3407467290134027,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908614382,
+      "frame": 24,
+      "less_still": true,
+      "plane": 25,
+      "score": 0.404567670482949,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908621546,
+      "frame": 25,
+      "less_still": false,
+      "plane": 26,
+      "score": 0.15971328477410188,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908628690,
+      "frame": 26,
+      "less_still": true,
+      "plane": 27,
+      "score": 0.5264741209214371,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908635784,
+      "frame": 27,
+      "less_still": false,
+      "plane": 28,
+      "score": 0.32466649555094734,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908642914,
+      "frame": 28,
+      "less_still": true,
+      "plane": 29,
+      "score": 0.4506384359994163,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908650040,
+      "frame": 29,
+      "less_still": false,
+      "plane": 30,
+      "score": 0.08271436795785043,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908657202,
+      "frame": 30,
+      "less_still": false,
+      "plane": 31,
+      "score": 0.14227321134587023,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908664252,
+      "frame": 31,
+      "less_still": false,
+      "plane": 32,
+      "score": 0.1074321491298888,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908671352,
+      "frame": 32,
+      "less_still": false,
+      "plane": 33,
+      "score": 0.1876388374866284,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908678494,
+      "frame": 33,
+      "less_still": false,
+      "plane": 34,
+      "score": 0.09420721840708393,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908685538,
+      "frame": 34,
+      "less_still": false,
+      "plane": 35,
+      "score": 0.14086045103813452,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908692606,
+      "frame": 35,
+      "less_still": false,
+      "plane": 36,
+      "score": 0.06812977811989897,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908699752,
+      "frame": 36,
+      "less_still": false,
+      "plane": 37,
+      "score": 0.19115874729309842,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908706834,
+      "frame": 37,
+      "less_still": false,
+      "plane": 38,
+      "score": 0.1600260395477353,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908713940,
+      "frame": 38,
+      "less_still": false,
+      "plane": 39,
+      "score": 0.13530828996529864,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908721070,
+      "frame": 39,
+      "less_still": true,
+      "plane": 40,
+      "score": 0.5260307342098305,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908728200,
+      "frame": 40,
+      "less_still": true,
+      "plane": 41,
+      "score": 0.4994079828490262,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908735338,
+      "frame": 41,
+      "less_still": true,
+      "plane": 42,
+      "score": 0.42470578051163843,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908742454,
+      "frame": 42,
+      "less_still": false,
+      "plane": 43,
+      "score": 0.21534855467358038,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796908749820,
+      "frame": 43,
+      "less_still": true,
+      "plane": 44,
+      "score": 0.4773625456610521,
+      "sigma": null,
+      "verdict": null
+    }
+  ],
+  "less_still": [
+    {
+      "first_plane": 23,
+      "from_unix_ms": 1796908600142,
+      "groups": 7,
+      "last_plane": 29,
+      "score_rms": 0.43427964438114014,
+      "to_unix_ms": 1796908642914
+    },
+    {
+      "first_plane": 40,
+      "from_unix_ms": 1796908721070,
+      "groups": 5,
+      "last_plane": 44,
+      "score_rms": 0.44288636616330074,
+      "to_unix_ms": 1796908749820
+    }
+  ],
+  "limit": 0.5477594625562358,
+  "lines": [
+    "Planes 23 to 29 (05:16 to 05:17) were less still: the shots of a group landed 0.43 photosite rms from their usual places against 0.21 elsewhere",
+    "Planes 40 to 44 (05:18 to 05:19) were less still: the shots of a group landed 0.44 photosite rms from their usual places against 0.21 elsewhere"
+  ],
+  "marks": [],
+  "record_version": 1,
+  "spans": [],
+  "spread": 0.11810138707697389,
+  "utc_offset_minutes": -480
+}

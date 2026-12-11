@@ -59,6 +59,12 @@ fn main() -> Result<()> {
     let report = Arc::new(Mutex::new(
         json!({"mode":"host-pc","state":"idle","message":"Lossless RAW L → PC · RAM buffer only"}),
     ));
+    // C8, lane c8b: the rig's own outlets are never a hold made in the UI.
+    let reserved_plugs: Vec<String> = config
+        .power
+        .as_ref()
+        .map(|p| vec![p.light.id.clone(), p.camera.id.clone()])
+        .unwrap_or_default();
     let worker = if args.demo {
         Worker::new(PathBuf::new(), true)
     } else {
@@ -87,11 +93,13 @@ fn main() -> Result<()> {
             .parent()
             .map_or_else(|| PathBuf::from("holds.json"), |d| d.join("holds.json"))
     });
-    worker.attach_holds(Holds::start(HoldsConfig::host(
+    let holds = Holds::start(HoldsConfig::host(
         holds_file,
         &config.transfer.state_directory,
         Some(config.transfer.lan.clone()),
-    )));
+    ));
+    holds.reserve_plugs(reserved_plugs);
+    worker.attach_holds(holds);
     // The lens's ends as found, kept across restarts (2026-11-24).
     worker.keep_lens_travel(config.transfer.state_directory.join("lens-travel.json"));
     let mut session = Session::new(

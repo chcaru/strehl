@@ -597,7 +597,17 @@ impl CaptureWorkspace {
         let open = if open == "program" { "rig" } else { open };
         // C8: `plan+holds` (the rig settings open), `plan+holds-schedule`,
         // `flight+holds`.
-        if open.starts_with("holds") {
+        // `plan+holds-c8b-form` / `-form-ask`: the form of the outlet or the
+        // by-hand hold made here, open (review of c8b: it opens on a click).
+        if let Some(rest) = open.strip_prefix("holds-c8b-form") {
+            fixture::add_holds_c8b(&mut snapshot, which != Fixture::Plan);
+            self.hold_form_fixture = Some(if rest == "-ask" { "Fridge" } else { "Pump" }.into());
+        } else if open == "holds-c8b" {
+            fixture::add_holds_c8b(&mut snapshot, which != Fixture::Plan);
+            if which == Fixture::Plan {
+                self.hold_measure = Some(super::hold_measure::HoldMeasure::fixture("Heating"));
+            }
+        } else if open.starts_with("holds") {
             fixture::add_holds(&mut snapshot, which != Fixture::Plan);
         }
         // `plan+all`, `flight+all`: every lane's additions at once (holds,
@@ -607,7 +617,11 @@ impl CaptureWorkspace {
             fixture::add_crowd(&mut snapshot, which != Fixture::Plan);
         }
         let open = match open {
-            "holds" if which == Fixture::Plan => "rig",
+            "holds" | "holds-c8b" | "holds-c8b-form" | "holds-c8b-form-ask"
+                if which == Fixture::Plan =>
+            {
+                "rig"
+            }
             "holds-schedule" => "schedule",
             other => other,
         };
@@ -1534,6 +1548,7 @@ impl CaptureWorkspace {
                         .aperture
                         .then(|| (self.focus_offsets.on, self.focus_offsets.help())),
                     lamp: self.lamp_view(&s, Instant::now()),
+                    holds: self.holds_local(&s),
                 };
                 let mut intents = self.station.plan.show(ui, &inputs, &palette);
                 // The comparison panel ("What changes"), left of the inspector.
@@ -2176,6 +2191,10 @@ impl CaptureWorkspace {
 
     /// C8: a hold's command, by name only.
     fn hold(&mut self, s: &Snapshot, intent: super::holds::HoldIntent) {
+        // Lane c8b: "Measure this hold" runs here, not on the host.
+        if self.hold_measure_intent(s, &intent) {
+            return;
+        }
         if let Some(view) = super::holds::View::read(s)
             && let Some(command) = super::holds::command(&view, intent)
         {

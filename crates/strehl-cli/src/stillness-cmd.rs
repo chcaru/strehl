@@ -1906,6 +1906,12 @@ pub enum StillnessAction {
     /// Every group of a run at one position: per group the signal over the
     /// series' mean and the members' offsets (the stillness trace of a hold).
     Series(SeriesArgs),
+    /// "Measure this hold": probes with a hold released against probes with
+    /// it applied (capture item C8 step 6).
+    Hold(crate::stillness_hold::HoldArgs),
+    /// A stack's stillness trace from its four-shot group record (capture
+    /// item C8 step 7).
+    Trace(crate::stillness_trace::TraceArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -2348,6 +2354,20 @@ pub fn run(args: &StillnessArgs) -> Result<()> {
                 );
             }
             (serde_json::to_value(&s)?, a.json.clone())
+        }
+        StillnessAction::Hold(a) => {
+            let m = crate::stillness_hold::run_hold(a)?;
+            for l in &m.lines {
+                eprintln!("{l}");
+            }
+            (serde_json::to_value(&m)?, a.json.clone())
+        }
+        StillnessAction::Trace(a) => {
+            let t = crate::stillness_trace::run_trace(a)?;
+            for l in &t.lines {
+                eprintln!("{l}");
+            }
+            (serde_json::to_value(&t)?, a.json.clone())
         }
     };
     let text = serde_json::to_string_pretty(&value)?;
