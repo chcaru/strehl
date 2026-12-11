@@ -2624,6 +2624,82 @@ fn a_lost_standing_hold_is_released_or_dismissed_from_a_desktop() {
     }
 }
 
+/// Review of hold-state (fourth reading): "Release now" through a desktop
+/// reads released only when that desktop's `check` reads the appliance
+/// released after its release program ran; without a check it reads
+/// `release_run` (the program exited 0, which says nothing of the
+/// appliance: a script that does nothing without a token would pass).
+#[test]
+fn release_now_reads_released_only_when_a_check_confirms_it() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for checked in [false, true] {
+        let rig = rig_with(|_| {
+            vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("the desktop", || holds.desktop_connected("Heating"));
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        wait_for("unknown", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+        });
+        // Desktop two: a real agent, asked to run its release program.
+        let desk = rig.dir.path().join("desktop");
+        std::fs::create_dir_all(&desk).unwrap();
+        let st = desk.join("heating");
+        std::fs::write(&st, "held").unwrap();
+        let fx = fixture();
+        let arg = |what: &str| vec![fx.clone(), what.into(), st.to_string_lossy().into()];
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Heating".into(),
+                hold: arg("hold"),
+                release: arg("release"),
+                check: if checked { arg("check") } else { vec![] },
+                timeout_s: 10,
+            }],
+        };
+        std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        let mut ac = AgentConfig::in_folder(&desk);
+        ac.heartbeat = Duration::from_millis(100);
+        let agent = Arc::new(Agent::start(ac, desktop_poster(&holds)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let feeder = {
+            let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+            thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    let state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                    a.observe(&state, "", "");
+                    thread::sleep(Duration::from_millis(30));
+                }
+            })
+        };
+        wait_for("desktop two", || holds.desktop_connected("Heating"));
+        holds.release_lost("Heating").unwrap();
+        wait_for("an answer", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] != "unknown")
+        });
+        let a = standing(&holds, "Heating").unwrap();
+        let want = if checked { "released" } else { "release_run" };
+        assert_eq!(a["state"], want, "checked {checked}: {a}");
+        assert_eq!(a["ended"], "by_hand", "{a}");
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), "released");
+        assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
+        stop.store(true, Ordering::Relaxed);
+        feeder.join().unwrap();
+    }
+}
+
 /// Rig re-test, the neighbour: Dismiss while a capture that uses the hold
 /// is running does not strip the capture of its hold (it stays the
 /// capture's, shown unknown and dismissed), and the capture's end raises no

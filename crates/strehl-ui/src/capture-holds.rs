@@ -499,6 +499,8 @@ pub(crate) fn held_line(a: &Active) -> String {
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),
         ("released", _) => format!("{} released", a.name),
+        // "Release now" ran its release program; no check read it back.
+        ("release_run", _) => format!("{}: release run, not confirmed", a.name),
         ("failing", _) => format!("{}: release failed, retrying", a.name),
         // Lane hold-state: the desktop that applied it was lost.
         ("unknown", _) if a.dismissed => {

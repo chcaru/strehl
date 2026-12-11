@@ -1775,6 +1775,10 @@ struct Active {
     /// owner: no longer listed as `unknown`, so a desktop that comes back
     /// lets it go instead of keeping it until its own deadline.
     dismissed: bool,
+    /// Released by "Release now" through a desktop whose release program
+    /// ran but no `check` read the appliance released afterwards: shown
+    /// `release_run`, not `released`.
+    release_run: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -2390,7 +2394,10 @@ impl Holds {
         detail: Option<String>,
     ) -> Result<()> {
         ensure!(
-            matches!(outcome, "held" | "released" | "unknown" | "failed"),
+            matches!(
+                outcome,
+                "held" | "released" | "release_run" | "unknown" | "failed"
+            ),
             "Unknown hold outcome"
         );
         ensure!(
@@ -3162,6 +3169,7 @@ impl Holds {
                 desktop,
                 lost: false,
                 dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3511,6 +3519,7 @@ impl Holds {
                 desktop,
                 lost: false,
                 dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: true,
@@ -3989,7 +3998,8 @@ impl Holds {
             let (r, _) = h.desktop_call(&entry, "restore", Some(&d));
             let mut inner = h.inner.lock().unwrap();
             let n = entry.name.clone();
-            if r.outcome == "released" {
+            if r.outcome == "released" || r.outcome == "release_run" {
+                let run_only = r.outcome == "release_run";
                 let now = unix_ms();
                 for a in inner.active.iter_mut().filter(|a| {
                     a.entry.name == n
@@ -4000,6 +4010,7 @@ impl Holds {
                     a.ended = Some(Ended::ByHand);
                     a.released_at = Some(now);
                     a.dismissed = false;
+                    a.release_run = run_only;
                 }
                 inner.alerts.retain(|al| !(al.unknown && al.name == n));
             } else {
@@ -4136,6 +4147,7 @@ impl Holds {
                 desktop,
                 lost: false,
                 dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -4300,6 +4312,9 @@ impl Holds {
                 } else if a.dismissed {
                     // Not "released": nothing confirmed it.
                     json!("dismissed")
+                } else if a.release_run && a.phase == Phase::Released {
+                    // Its release program ran; nothing read the appliance.
+                    json!("release_run")
                 } else {
                     json!(a.phase)
                 };

@@ -641,11 +641,11 @@ fn handle(
         // Lane hold-state (rig re-test): run the release program whatever
         // this desktop holds: with its own record's token when it holds the
         // hold, else with none (a release is a restore, safe to run twice).
+        // Answers "released" only when `check` reads released afterwards;
+        // else "release_run": the program ran and exited 0, which says
+        // nothing of the appliance (review of hold-state: a script that does
+        // nothing without a token would read released).
         "restore" => {
-            if shared.held.lock().unwrap().contains_key(name) {
-                let (outcome, _) = handle(shared, name, "release", max_minutes, boot);
-                return (outcome, None);
-            }
             let file = match DesktopFile::load(&shared.config.settings) {
                 Ok(f) => f,
                 Err(e) => return failed(format!("{e:#}")),
@@ -654,16 +654,26 @@ fn handle(
                 return failed(format!("this desktop has no hold named {name:?}"));
             };
             let timeout = Duration::from_secs(u64::from(cmd.timeout_s));
-            let ran = run_program(&cmd.release, Some(""), Some(""), timeout);
-            if !ran.ok() {
-                return failed(ran.describe("release", timeout));
+            if shared.held.lock().unwrap().contains_key(name) {
+                let (outcome, detail) = handle(shared, name, "release", max_minutes, boot);
+                if outcome != "released" {
+                    return (outcome, detail);
+                }
+            } else {
+                let ran = run_program(&cmd.release, Some(""), Some(""), timeout);
+                if !ran.ok() {
+                    return failed(ran.describe("release", timeout));
+                }
             }
-            if !cmd.check.is_empty()
-                && reading(&run_program(&cmd.check, None, Some(""), timeout)) == Reading::Held
-            {
-                return failed("`check` still reads held after `release`".into());
+            if cmd.check.is_empty() {
+                return ("release_run".into(), Some("no check".into()));
             }
-            ("released".into(), None)
+            let c = run_program(&cmd.check, None, Some(""), timeout);
+            match reading(&c) {
+                Reading::Released => ("released".into(), None),
+                Reading::Held => failed("`check` still reads held after `release`".into()),
+                Reading::Unknown => ("release_run".into(), Some(c.describe("check", timeout))),
+            }
         }
         _ => failed("unknown request".into()),
     }
