@@ -1,0 +1,156 @@
+# Review of lane hold-state (the rig's d3)
+
+Reviewer: the reviewer of c8a and c8b, 2026-12-11.
+
+- Branch `impl/hold-state`, head 5e71da55a, merged into `impl/review-day2` (at e74f4a401) as 86881258f.
+- My fix is 76ed45c4a and **needs a third reader**.
+- Scripts: [hold-state/](hold-state/) (`cases.py`, `nohold.py`).
+- Everything ran on the demo host and the `hold-desktop-agent` example, with the hold fixture, in my own folders.
+- I never touched the rig, the Pi or the owner's install.
+
+## Verdict
+
+**ACCEPT WITH FIXES (76ed45c4a).**
+
+- The fix does what d3 needs. The host stops calling a lost desktop's hold "held", the release no longer becomes an alert nobody can
+  clear, and Dismiss clears the notice.
+- One path made things worse than before, and it is the worst case for a heater. A desktop that never held the hold could tell the
+  host it was released, and the host then said "released" while the heater was still held off. Fixed.
+- A short stall of the desktop also dropped the hold for the rest of a stack. Fixed.
+
+## Defects found (MEASURED; `cases.py`)
+
+### D1: another desktop's "released" was taken as proof
+
+**Case.**
+
+- Desktop A applies the standing hold "Heating" and then hangs. Its process is suspended: alive, silent, still holding.
+- Desktop B is connected and defines a hold with the same name. B is either a second PC, or a second instance on the same PC, which a
+  user starts when the first one freezes.
+- `hold_release_standing` asked B, because `desktop_for` picks any connected desktop that defines the hold.
+- B holds no lease, so it answered "released" with the detail "watchdog".
+
+**What the host said at 5e71da55a, with the appliance still `held` for 45 s and beyond:**
+
+- `state: released`;
+- `ended: watchdog`;
+- `released_at` set;
+- **no notice**.
+
+Before the fix, the same case was the failed-release alert of d3. That was stuck, but honest.
+
+**Fix.**
+
+- Only the desktop that applied the hold (the same agent id) is asked to release it.
+- With that desktop not calling, the release is `Unknown`: the notice is raised and the hold ends `desktop_lost`.
+- The notice clears when that same desktop reports, or on Dismiss.
+- A hold ended `desktop_lost` with nothing confirmed is shown `unknown`, not `released`.
+- After the fix, the same case reads `state: unknown`, `ended: desktop_lost`, `released_at: null`, with the notice standing.
+
+**Consequence for d3 on the rig.** A relaunched desktop has a new id, so it no longer clears the notice. The owner checks the heater
+and presses Dismiss. The d3 harness is changed to expect exactly that, and it passes:
+
+- standing: released 4.8 s after the kill by the desktop's watchdog; the host shows `unknown`; no failed-release alert; the notice
+  is kept with a new desktop connected and cleared by Dismiss;
+- capture: the same, plus the mark from plane 64 `desktop_lost`, ended `desktop_lost`, and the run not called shot held.
+
+**Tests.** The author's unit test is updated:
+
+- a second desktop (`desktop-two`) connects, and the notice stays with no release time;
+- the desktop that applied it (`desktop-one`) returns, and the notice clears;
+- after the release the state reads `unknown`.
+
+Controls: with the old release rule the test fails (exit 101); with the old label it fails (exit 101).
+
+### D2: a desktop that stalls longer than 15 s dropped the hold when it came back
+
+**Case.** A capture is running and the desktop is suspended for 20 s, then resumed.
+
+- The host shows the hold `unknown` after 15 s, which is right.
+- The desktop's own rule keeps a hold only while the host shows it "held" or "releasing". On its first fresh reading after the stall
+  it released the heater, **within 6 s of coming back**, and the stack went on unheld. The stack was marked `desktop_lost`, so the
+  record was honest, but the heater was dropped for nothing.
+
+**Fix.** The desktop also keeps a hold the host shows `unknown` for it.
+
+- After the fix, the same 20 s stall: the appliance stayed held, and the capture's end released it once (one `release` run,
+  `ended: capture_end`).
+- A stall of 30 s or more still makes the desktop release it on lost contact (c8a's R2). At 25 s this was measured before the fix:
+  released 6 s after it came back, one `release` run in all, the end recorded `watchdog`.
+
+## The root's questions
+
+**A desktop alive but slow.**
+
+- A long render does not stall the agent: it runs on the client thread, with heartbeats every 4 s. A sleeping laptop or a hung
+  process does.
+- After 15 s silent, the host shows the hold `unknown` and marks the stack from the next shot. It never releases on its own account.
+- The capture carries on. It does not stop.
+- Releases are not doubled. At the end the host asks the desktop that applied it; that desktop answers "released" with the detail
+  "watchdog" if it already let go, without running the program again (`release_runs` = 1 in every case).
+- `unknown` stays on the row even after the same desktop calls again: `lost` is never reset. That is honest but sticky. Low.
+
+**The real hold applied while the host says nothing.**
+
+- Before the fix: D1, with the host even saying "released".
+- After the fix, one path is left: **Dismiss**. A user who dismisses the notice while the desktop is hung, not dead, leaves the heater
+  held off until that desktop's own record deadline, `max_minutes` + 4 min.
+- The desktop's watchdog acts only on its owner's death or that deadline. This predates the lane.
+- The notice's words ("check it by hand") are the guard. ARGUED.
+
+**The 15 s rule against the cap and "Measure this hold".**
+
+- At its cap a lost hold's release takes the same `Unknown` path: a notice, not a failed release. The mark comes once, from
+  `desktops_lost`. Read in the code; not run.
+- "Measure this hold" sees `unknown` as "its desktop was lost, state unknown", ends, and releases what it stood, which becomes the
+  same notice. That is the author's unit test; not run end to end.
+- The 15 s rule (`desktop_fresh`) and the desktop's own 30 s (`lost_after`) are unchanged.
+
+**The second PC.**
+
+- It is real, and D1 shows it is worse than a stuck alert: a false "released".
+- The same failure happens on a single PC when a second instance is started beside a hung one. Measured: the `relaunch` case, same
+  outcome.
+- Fixed by D1.
+
+**Kill during the settle wait (run).**
+
+- The hold had `settle_s` 60, and the desktop was killed in the wait.
+- Its watchdog released the appliance 4.7 s later, and the host showed `unknown` 20 s later.
+- The capture went on after the settle. `hold_marked desktop_lost` comes before the first shot (event 2, first shot event 3), the hold
+  is ended `desktop_lost`, and the run is not called shot held. The notice was standing at Stop.
+
+**Off by default (run).**
+
+- No holds configured, a 12-plane demo stack, the base e74f4a401 against this branch:
+  - the same 56 journal events with the same keys;
+  - the same result files and keys;
+  - the same final message;
+  - an empty state folder in both.
+- The host's `holds` state differs only in the per-start `boot` key and the folders' paths.
+
+## Checks (with my fix)
+
+- `cargo test --locked -p strehl-capture`: 186 passed, exit 0 ("Compiling" seen).
+- `cargo clippy --locked -p strehl-capture --all-targets --no-deps -- -D warnings`: exit 0.
+- `cargo fmt -p strehl-capture -- --check`: exit 0.
+- `cargo test --locked -p strehl-ui --bin strehl-ui -- hold`: 55 passed, exit 0.
+- The author's `e2e-d3.py`, as updated: both scenarios pass, exit 0.
+- Build settings: `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables debug info.
+
+## Not proven
+
+- The rig. For d3 re-tested at 15:30, expect the following.
+  - The host shows "unknown" once the desktop has been gone 15 s, and never "held" after that.
+  - Leaving Capture raises the "state unknown" notice, not "could not be released".
+  - **A relaunched desktop does not clear the notice**; Dismiss does.
+- A real sleeping laptop, as opposed to a suspended process. Windows' monotonic clock during sleep is not checked.
+- The cap and "Measure this hold" paths end to end.
+- Linux: not compiled for it.
+- The author's frame-trace timing test that failed once under load was not rerun in full.
+
+## Processes
+
+- Every host and agent I started was stopped by its own harness. Nothing from this review's binaries is running at hand-back (checked
+  with `tasklist`).
+- The rig lane's desktop and receiver were not touched.
