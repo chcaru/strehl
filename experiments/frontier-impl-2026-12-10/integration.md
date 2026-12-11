@@ -838,3 +838,30 @@ Open list, from the p4b lane, left unchanged: `demoted_noise::folded` is keyed b
 written only with `STREHL_DEMOTED_MEMBERS=fold` (off by default); `pixel_shift_cmd`'s `measured_groups` and
 `pixel_shift_offsets`' `windowed` are never cleared but keyed by member files. No shipped path renders two stacks
 in one process (above).
+
+## Round 3, the last merges and the final checks
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 6b522470b | `impl/ctl` 30dce1533 (the audit) | none; desktop 1804 passed |
+| dedcd26e5 | `impl/c8c` f37f66222 (the hold measurement held first; the record's final name; the reminder) | none in text. The control lane's operations meet held first: the operations are unchanged (they press the button's own code); the agent test and `stopping_cancels_the_probe_it_asked_for` now expect the `ask` hold asked for by hand after Start, Done, then the held phase's probe; `ctl/e2e-ctl.py` waits for `by_hand`, sends `done`, expects the held phase: against the demo host exit 0, 26 of 26 checks (`integration/round-3/e2e-ctl-result.json`) |
+| b00f14432 | `impl/ctl` 85a0acbd5 (the raw command refuses the hold runner's messages) | none; desktop 1809 passed |
+| 951ef6072 | `impl/p4c` 3c23a275b (one count of four-shot groups) | `StackGroups` gains p4b's `n11_scales` and p4c's `said`: both kept |
+
+### The final checks on 951ef6072 (MEASURED; lists in `integration/final-lists/`)
+
+| Check | Result |
+| --- | --- |
+| CLI `--lib --bins --tests` (p4b's tests on frame 0) | **pass**: 606 passed, the base line's 13 failed, no other; byte-freeze 5 passed |
+| CLI `--doc`, every target | the base line's failure and example error |
+| desktop suite | **pass**: 1811 passed |
+| host, default features | **pass**: 181 passed |
+| host, `--no-default-features` | **pass**: 181 passed on a rerun; the first run failed only `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` (4.28 s against a 4 s wall-clock limit), which passed alone three times: the load-sensitive test named in part 1 |
+| core / raw / edit / gpu tests | **pass**: 1116 / 56 / 222 / 7 |
+| clippy | **pass**: the base line's (core 44, cli 32; the rest clean) |
+| fmt | **pass**: the base line's files (less `survey-cmd.rs`) |
+| off-is-identical, `strehl-r8.exe` `37607b98...` | **pass**: `8a3fde3a...` GPU and CPU fold |
+| `exact` | **pass**: `1d26361e...` GPU and CPU fold |
+| Pi build (Windows, `--no-default-features --bins`) and the Linux cross-build (the deploy's command) | **pass**: exit 0, no warning; `strehl-capture-headless` `30336988...` |
+
+The capture folder's listing was unchanged by every render. No process of mine is left running.
