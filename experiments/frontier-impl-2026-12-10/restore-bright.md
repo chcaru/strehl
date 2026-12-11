@@ -34,7 +34,7 @@ queue) with `STREHL_RESTORE_PLAN_REPORT` set, a new hook that writes every grid 
 clipping and changes no pixel.
 
 The masters equal the pair lane's, byte for byte: B7 `03505c09...`, B2 `112e0328...`, B5
-`5b975253...`, B6 `4fda7045...`, B1 `90d97929...`. VERIFIED (`restore-bright/renders.txt`). So the
+`5b975253...`, B6 `4fda7045...`, B1 `90d97929...`. VERIFIED (`restore-bright/results/renders.txt`). So the
 report hook changes no pixel on these, and the engine since 71a2ada52 renders this pair alike.
 
 B7 (3.2 s, step 20) log: "1 usable in-focus tiles (7 planned, 0 missing a reference frame, 6 near
@@ -132,7 +132,7 @@ strehl-cli").
 The accept lane's environment (`render.py` kind `accept`: its `STREHL_TIFF_COMPRESS=deflate` and
 four-shot keys) with no new switch set (`NOREPORT=1`), `bin/v3`, a fresh cache per render, through the
 GPU queue. Master `master.tiff` SHA-256 against the masters the brief names (`accept.md`). Every
-render's hash and arms: `restore-bright/renders.txt`.
+render's hash and arms: `restore-bright/results/renders.txt`.
 
 | Stack | GPU fold (`auto`) | CPU fold (`STREHL_GPU_FOLD=off`) | Brief's master |
 | --- | --- | --- | --- |
