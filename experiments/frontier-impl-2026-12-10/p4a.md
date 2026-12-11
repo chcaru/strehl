@@ -4,6 +4,9 @@ Branch `impl/p4a`, base e7b7bd752. Specification: `docs/proposals/2026-12-image-
 P4, steps 1, 2, 6. Brief: `briefs/p4a.md`. Scratch was `C:\strehl-scratch\impl\p4a\` (deleted at the end); what this
 record cites is in `p4a/` beside it.
 
+**After the review** the window estimator, its acceptance and the record changed: see "Rework after review" at the end.
+Where it and the sections before it differ, the rework section holds.
+
 ## What was built
 
 | Piece | Files | Switch, default |
@@ -297,3 +300,227 @@ group's fit is poorer (rms 1.5 px against 0.66 for the rebuilt one) is not run d
   where the group check ran on the device (bits differ from a device check; only the windowed groups).
 - Windowed measurements are not journaled: every render process measures them again (about 0.3 s of one decoder
   thread a group, not timed).
+
+## Rework after review
+
+The review (`reviews/p4a.md`) accepted the lane with fixes and found the window estimator unfit for lane p4b: it
+over-read sub-photosite positions, its spread did not state its error, and it accepted weak dim texture far off. The
+root asked for six things. Branch `impl/p4a`, from 64c6c79d5. Every switch default is unchanged; everything below acts
+only under `STREHL_PIXEL_SHIFT_OFFSETS=windows` or in reports.
+
+### What changed
+
+| Piece | Files | Default |
+| --- | --- | --- |
+| `Estimator::Iterated`, the plan's estimator now (`settings()`): the block fit as the start, then Gauss-Newton on the block luma of **green alone**, smoothed by a 0.8-photosite Gaussian, member k's luma resampled at the estimate by a 12-tap Lanczos kernel made exact to the fifth moment, gain and offset fitted beside the shift, until the step is under 1e-4 photosite; per-window error from a sandwich variance over 64-photosite clusters; windows combined by inverse variance (windows over five errors from the median set aside), the error times the Birge ratio | `crates/strehl-core/src/pixel-shift-windows.rs` | `windows` only |
+| New `Settings` fields: `quarters_lit` (lane c3c2's rule), `accept_sigma` (0.008), `green_only` (true). `settings_before_review()` keeps the lane's first settings | same | — |
+| New `MemberPosition` fields: `sigma` (stated uncertainty, one standard deviation), `windows_used`. New `Placement::fits` (per window, per member: position, `se`, steps, used). New reason "uncertainty above the limit" | same | — |
+| `witness_sigma(residual, structure)`: an uncertainty for a position the gate's whole-frame fit measured (`hypot(0.0045, 0.07 r)`, none under the gate's 0.8 structure) | same | — |
+| Per-group record version 2 | `crates/strehl-cli/src/pixel-shift-report.rs` | report only |
+| The windows line shows sigma and the reason | `crates/strehl-cli/src/pixel-shift-offsets.rs` | report only |
+| Tests: four new unit tests in core, two in the CLI; ignored sweeps `rework_sweep`, `sensor_effects_sweep` (core) and `witness_scale_on_planted_groups` (CLI) | `pixel-shift-windows-tests.rs`, `pixel-shift-offsets.rs`, `pixel-shift-report.rs` | — |
+| Evidence scripts | `p4a/rework-sweep.py`, `p4a/witness-scale.py`, `p4a/rework-stacks.py`; `p4a/windows-probe.rs` gains `P4A_ESTIMATOR=iterated|iterated-wb|before` and writes sigma, fits and the witness's pairs; `p4a/render.py` takes the GPU lock through the queue | — |
+
+Nothing in `pixel_shift.rs`, the gate, the journal or the fold changed. The interface only gained fields; no name
+changed. Consumers that build `Settings` by struct literal must add the three fields (none in the tree do: the CLI uses
+`settings()` through `window_settings`).
+
+### The instrument
+
+The review's planted groups, extended (`rework_sweep`, `planted_group`): six contents (fine, mid, coarse detail, fine at
+20 % contrast, fine and mid with strong colour detail), four exposures (1500 DN, 300 DN, 300 DN at three times the
+noise, 80 DN), members at `[0.03, -1 + r]`, `[1 - 0.3 r, -1 - r]`, `[1.1, 0.8 r]` for r = 0 to 0.6 in steps of 0.1, six
+seeds: 1008 groups, 6048 member-axis values. Seeds 0 and 1 at r = 0, 0.25 (not run here), 0.4 and 0.5 are the review's
+own groups (same generator and seeds). Each group is measured with the lane's settings before the review
+(`settings_before_review`, the present code's path: block estimator, whole-window floor, no sigma limit) and with the
+plan's settings now. `cargo test --locked --release -p strehl-core --lib rework_sweep -- --ignored` with
+`P4A_SWEEP_SEEDS=0,1,2,3,4,5 P4A_SWEEP_OUT=...`, exit 0; `python p4a/rework-sweep.py <tsv> --fit 0,1`. Output:
+`results/rework-sweep-analysis.txt`, `results/rework-sweep-acceptance.txt`.
+
+### 1. Bias: FIXED (MEASURED, planted)
+
+| Accepted values | Before (lane's estimator) | Now |
+| --- | --- | --- |
+| Count | 5594 | 4892 |
+| rms error | 0.043 | 0.0028 |
+| 95th percentile | 0.037 | 0.0062 |
+| Worst | 0.80 | 0.0193 |
+| Values off by 0.02 or more | 829 | 0 |
+| Slope of error on the offset from the nearest whole photosite | +0.032 (fine: +0.052) | +0.0001 (every content within ±0.0005) |
+| Signed mean error per tenth of a photosite of offset, 0 to 0.5 | +0.0035 to +0.0169 | -0.0001 to +0.0003 |
+| By planted r, 0 to 0.6: rms / worst | 0.028-0.054 / 0.36-0.80 | 0.0026-0.0032 / 0.013-0.019 |
+
+Worst accepted error per content now: coarse 0.0067, mid 0.0112, fine 0.0193, fine at 20 % contrast 0.0173, colour mid
+0.0126, colour fine 0.0190. The bar (under 0.02 at every offset 0 to 0.6, no trend) is met on all 1008 groups.
+
+What did it, in order of discovery (each MEASURED on the sweep or a subset):
+- Iterating to a vanishing remainder removed the gain bias (fine at 1500 DN, r = 0.45: 0.040 before, 0.006 after). With
+  a plain normalised Lanczos-4 resampler the fixed point then sat 0.005-0.013 toward the nearest whole photosite: that
+  kernel's first moment is not zero, so it reads a slow ramp 0.01 off. Making the kernel exact to the fifth moment (12
+  taps) fixed it (DERIVED from its response: under 0.0001 photosite of phase to 0.15 cycles).
+- On colour detail the white-balanced luma of every colour read members up to 0.044 off with errors stated as 0.001: red
+  against blue detail near the CFA's Nyquist frequency aliases to near zero frequency with a sign set by the member's
+  parity. Green alone does not alias there (its lattice aliases only near (0.5, 0.5) cycles). The light smoothing (0.8)
+  takes out what green's lattice aliases into the luma's side lobes: unsmoothed worst 0.037, 0.8 worst 0.022 (at the
+  0.01 limit), 1.2 worst 0.030 and fewer placed.
+- The test that fails against the present code: `half_a_photosite_on_fine_detail_is_read_without_bias` (before 0.0397,
+  now 0.0034; the before arm is asserted to exceed 0.03).
+
+### 2. An honest error: FIXED (MEASURED, planted, held out)
+
+`sigma = sqrt((SIGMA_SCALE s)^2 + SIGMA_FLOOR^2)`, `s` the inverse-variance combination's error times its Birge ratio.
+Fitted on seeds 0 and 1 (1630 accepted values, 95 % within two sigmas in each half by size): scale 0.97, floor 0.0001.
+Shipped as 1.0 and 0 (the raw combination). Held out, seeds 2 to 5: **96.0 % of 3262 errors within two sigmas**; by
+content 94.9 % (mid) to 97.0 % (fine at 20 % contrast); colour fine 95.4 %. The test
+`half_a_photosite_on_fine_detail_is_read_without_bias` also checks each error against two sigmas.
+
+Witness-measured positions (item 5 needs one): the gate's whole-frame fit (`Reference::new(m1, 2)`, step 2, as
+`check_group`) on the same groups. Its own `se` covers 82 % of its errors at two `se` (it does not hold its gain bias).
+The model `hypot(0.0045, 0.07 |residual|)`, fitted on seeds 0 and 1, holds **95.7 % of 3502** held-out errors within two
+sigmas; by content: coarse 100 %, mid 99.7 %, colour mid 100 %, fine 92.6 %, fine at 20 % contrast 90.5 %, colour fine
+87.3 %. It is a population model, honest on this population, not a per-group error. ARGUED: on real groups lateral
+colour adds to the whole-frame fit's error at odd offsets (below), which this model does not hold.
+
+### 3. Refuse what cannot be measured: FIXED (MEASURED)
+
+A member is accepted only with five or more windows used, a spread under 0.05 and both sigmas under 0.008. On the sweep
+(`results/rework-sweep-acceptance.txt`), weak dim texture (fine at 20 % contrast): at 80 DN 0 of 126 members accepted
+now (before 43, worst 0.80 off); at 300 DN 2 of 126 (before 116, worst 0.41), both within 0.017; at 300 DN and three
+times the noise 0 (before 1). The other contents keep their members except fine and colour fine at 300 DN with three
+times the noise (64 and 42 of 126 kept, worst 0.019) and a few at 80 DN. Every refused member says why (`reason`): 219
+too few windows, 258 uncertainty over the limit, 101 spread over the limit, of 578 refused.
+
+The limit 0.008 is a choice on the sweep: at 0.010, 3 accepted values of 4032 (four seeds) were off by 0.0205-0.0221 (at
+2.1-2.6 sigma); at 0.008 none, for 4 % fewer members. 2 sigma is then at most 0.016, inside p4b's 0.01-0.03.
+
+The test that fails against the present code: `weak_dim_texture_is_refused_not_misread` (the review's group `lowc-fine
+L80 n1 r0.5 s0`: before, members accepted 0.39 and 0.47 off; now refused with reasons). A control the review asked for:
+`a_fixed_pattern_on_a_ground_above_the_floor_is_not_read_as_the_scene` (its finding 5, untested until now: a 60 DN
+ground carrying a 6 DN fixed pattern beside a lit subject; windows on the ground are chosen; every member is refused for
+its spread, none returned wrong; the lane's estimator refused it too, by spreads of 0.02 to 1.6, so this one is a
+control, not a failing input).
+
+**The dark-ground control still refuses.** `windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused`: a frame
+of dark ground alone has no window over the floor, nothing accepted. The failing input (windows by variance over the
+squared mean, no floor) still picks the dark ground and its binned estimate reads the fixed pattern at zero; the block
+and iterated fits there are now refused (uncertainties 0.08-0.3). One change to that test, stated: with the lit area on
+the left half only five windows qualified and the rework's outlier rule set aside the one straddling the edge (it reads
+part fixed pattern), leaving four, so the group was refused for too few windows. The lit edge moved to x = 2176 so eight
+windows are wholly lit; the test's claims are otherwise unchanged and tightened (0.03 to 0.02).
+
+**The 7 dim dense groups are now measured** (`results/rework-stacks.txt`). Dense-a planes 20, 21, 23, 25, dense-b plane
+4, dense-c planes 26 and 31: every member accepted, sigmas 0.0011 to 0.0046, spreads 0.003 to 0.013 (lane c3c2's SD
+there: 0.002 to 0.046), all ten windows used but one. Against lane c3c2's `group_placement`: within 0.055, and
+systematically higher across: +0.010 to +0.055 (median about +0.025). Which is right is ARGUED, not measured on these
+groups (there is no truth for real groups): c3c2 measures with the one-step block estimator on the white-balanced luma
+of every colour, which carries two biases the planted sweep shows: about +5 % of the residual (its gain), and lateral
+colour. `sensor_effects_sweep` (planted, 24 groups each): with red's image 0.3 photosite across from green's and blue's
+0.3 the other way, the block estimator reads members at an odd offset across +0.040 (mid detail) to +0.089 (fine) off;
+the iterated estimator on every colour +0.007 to +0.021; on green alone under 0.0003. A 2 % gain between the two greens
+moves none of them. On the real stacks, on the same windows, iterated less block is +0.015 to +0.018 across for the
+members at an odd offset across and +0.003 to +0.006 for the member at an even one (product stack and dense-a; MEASURED,
+`P4A_ESTIMATOR=block`): the signature of lateral colour. Then the gate places the 7: 6 pass and dense-c plane 31 is a
+slip (offsets (0, -1), (1, -1), (1, -1)).
+
+Whole stacks with `windows` now (`p4a-windows-probe`, `STREHL_GROUP_CHECK_DEVICE=off`, exit 0 each,
+`results/rework-win-*.txt`): dense, all 363 members of 121 groups accepted (median larger sigma 0.0023, 90th percentile
+0.0037, largest 0.0078); all 82 witness failures placed, against 75 before; the gate then passes 74 and finds 8 slips
+(before: 67 pass, 7 slips, 1 local, 7 unplaced). Product: all 156 members accepted (largest sigma 0.0065); the one
+unmeasurable group (plane 26) is placed and passes, as before: 21 refused, not 22.
+
+### 4. The quarter-lit rule: DONE
+
+`Settings::quarters_lit` (on in `settings()`): a window's four quarters must each clear the level floor, as
+`stillness::placement_windows` (lane c3c2, read only) asks. The floor is the noise model's (`level_floor_dn`, 44 DN at
+ISO 100), where c3c2 uses a fixed 40. Test: `a_window_with_a_dark_quarter_is_not_chosen_when_quarters_must_be_lit` (a
+dark band one quarter wide on the quarters' grid: floored on the whole window, windows with a dark quarter are chosen;
+with the rule, none). The other differences the review lists stay (overlap, spread statistic, acceptance);
+`group_placement` itself was not touched. To make this the one shared measurement, c3c2's `group_placement` can call
+`pixel_shift_windows::measure` with `settings()` and keep its places, displacements and drift; C1 and the c8b trace then
+read `sigma` instead of c3c2's SD.
+
+### 5. The record: DONE
+
+`RECORD_VERSION` 2. Added, nothing of version 1 changed: per member `sigma` (the windows' own for a windowed group,
+`witness_sigma` for a witness-measured one, null where the gate calls the fit unmeasurable) and `captured_unix_ms` (when
+the host had that member's file: the binding event's `unix_ms` less the camera's seconds after that file, from
+`camera_reply`'s per-file `seconds` against `camera_seconds`; DERIVED, to the millisecond. One event binds all four
+files, so its own time is the group's end: on the product stack members arrive about 2.5 s apart in its base groups and
+0.7-0.9 s apart in its shorter highlight groups. Member 1's group-level `captured_unix_ms` is unchanged, the event's
+time); `witness.pair_members`; and in `windows`, per member `sigma`, `reason`, `windows_used`, and `fits` (per window,
+per member: `position`, `se`, `used`). Tests: `the_record_carries_what_a_stillness_trace_needs`,
+`member_times_come_from_the_cameras_seconds`.
+
+### 6. The witness: CONFIRMED, default unchanged
+
+Planted, through the real gate (`witness_scale_on_planted_groups` in `pixel-shift-offsets.rs`, ignored; release, exit 0;
+`results/rework-witness-planted.txt`): 48 rigid, perfectly registered groups (fine, mid, coarse and colour-fine detail
+at 1500 DN, two seeds, witness pair differences D = 0 to 0.7 photosite across and D/4 down), measured by
+`measure_with_tiles` (the CPU group check the stack journals, bit for bit the device's) and judged by `judge` with
+residual compensation, as the stack does. The witness pair shift over the truth: **fine 1.43, colour fine 1.40, mid
+1.22, coarse 1.04** (MEASURED; the review's 1.30 / 1.25 / 1.13 / 0.92 came from the core witness at the true integer
+offsets, a different set-up). The whole-frame fit's residuals, which the gate subtracts, read 1.04 to 1.19 of the truth
+on fine detail. So the gate's misregistration grows with the pair difference: on fine detail 0.10 to 0.13 at D = 0.2,
+0.17 to 0.18 at 0.4, 0.13 to 0.19 at 0.5, 0.10 to 0.28 at 0.6 and 0.7. **9 of the 48 rigid groups are refused**, all
+with D of 0.5 to 0.7 and fine or colour-fine detail: 6 as "witness pairs misregistered" (0.213 to 0.282) and 3 as
+"witness tiles disagree locally" (0.60 to 0.67 px at p99, limit 0.51): the tile-local test reads the same scale. None of
+the mid or coarse groups is refused. The review's derivation holds, and it reaches the local test too.
+
+Real stacks (`results/rework-witness-scale.txt`; `p4a/witness-scale.py` on the probe outputs, MEASURED): against the
+iterated windows' pair differences on groups whose windows were accepted, the witness pair shift reads **1.320 ± 0.006**
+times on the product stack (148 values, 37 groups) and **1.283 ± 0.005** on the dense stack (360 values, 90 groups). The
+whole-frame fit's residual differences read 0.978 and 1.163 times.
+
+What it does to the refusals. Product stack: the gate refuses 4 groups as "witness pairs misregistered" (planes 2, 5, 31
+and 33 at 0.215, 0.208, 0.262 and 0.226 photosite). With the pair shift divided by 1.320 every one passes (0.051-0.148),
+and against the windows' differences they read 0.012-0.053. No group the gate passes would be refused. So 4 of the
+product stack's 22 refusals come from the witness's own scale. Dense stack: 3 of its witness-measured groups are refused
+so (0.236-0.260); all 3 pass de-scaled (0.086-0.165; against the windows 0.022-0.024). None the other way. What
+`windows` does about it: nothing. It re-measures only groups the witness failed to place; a misregistered group was
+placed, and the gate's pair test always reads the witness's pair shift. The groups `windows` places are judged by the
+same test (the dense stack's 82: none refused as misregistered).
+
+### Off is identical
+
+VERIFIED on the final build (head e2061088f, `strehl.exe` SHA-256 `feacc871...`, "Compiling strehl-cli" seen): the 2 s
+product stack `stack-1796903300319-8919` with the round's desktop settings (`p4a/render.py`), every switch at its
+default, each arm with its own fresh `STREHL_CACHE_DIR` (so no warp map or group journal is shared; `STREHL_WARPMAP`
+only names an existing sidecar, as the review found), GPU lock through the queue. Master SHA-256
+`8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` on the GPU fold and on the CPU fold
+(`STREHL_GPU_FOLD=off`), exit 0 both: the base's hash. An earlier build of the rework (`189f63b4...`, before the
+member-time change) gave the same on both folds. The record beside it is version 2 (52 groups; 151 of 156 members carry
+a sigma, the other 5 the gate calls unmeasurable). The capture folder's newest file is still from 04:00.
+
+### Tests, lint, format
+
+Release builds throughout ("Compiling strehl-core" / "strehl-cli" seen after each edit; `CARGO_BUILD_JOBS=8`).
+- `cargo test --locked --release -p strehl-core --lib pixel_shift`: 23 passed, 3 ignored, exit 0 (after the last core
+  edit). The new tests: `half_a_photosite_on_fine_detail_is_read_without_bias`,
+  `weak_dim_texture_is_refused_not_misread`, `a_fixed_pattern_on_a_ground_above_the_floor_is_not_read_as_the_scene`,
+  `a_window_with_a_dark_quarter_is_not_chosen_when_quarters_must_be_lit`; changed:
+  `windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused` (above). The first two and the quarter test each
+  assert the failing input on the lane's first settings or rule; the fixed-pattern test is a control (the lane's
+  settings refuse it too).
+- `strehl_cli` lib tests (release) filtered `pixel_shift`: 30 passed, 4 ignored, exit 0, including
+  `the_record_carries_what_a_stillness_trace_needs` and `member_times_come_from_the_cameras_seconds`.
+- Ignored sweeps, run by hand, exit 0: `rework_sweep`, `sensor_effects_sweep` (core), `witness_scale_on_planted_groups`
+  (CLI).
+- `cargo clippy --locked -p strehl-core --all-targets --no-deps -- -D warnings`: exit 101 on 26 lib and 44 test lints,
+  none in `pixel-shift-windows*.rs` (one was, a range loop in the solver; fixed). `cargo clippy --locked -p strehl-cli
+  --lib --tests --example p4a-windows-probe --no-deps -- -D warnings`: exit 101 on 8 lib and 33 test lints, none in the
+  lane's files; the probe without `-D warnings`: exit 0, no lint. The other files' lints are the base's (the lane's
+  record lists them).
+- `rustfmt --edition 2024 --check` on every changed Rust file: exit 0.
+
+### Not done, and risks
+
+- The witness's scale is not corrected in the gate (a default; the root's decision). Ways to do it are in the final
+  message.
+- The record's `sigma` for witness-measured groups is a population model from plants. Lateral colour biases the
+  whole-frame fit at odd offsets across (planted, above) and is not in that model.
+- The 7 dim groups' positions are argued right against c3c2's, not measured against a truth.
+- `green_only` trades photons for freedom from colour aliasing. On green-poor subjects (deep red, blue) it may refuse
+  where the white-balanced luma would place. Not seen on the two stacks (every member placed).
+- `quarters_lit` uses the noise model's floor (44 DN at ISO 100), not c3c2's fixed 40.
+- Cost under `windows`: the iterated fit adds resampling and two to six solves per window per member; on the decoder
+  thread, only for groups the witness failed. Not timed (no timings in this lane).
