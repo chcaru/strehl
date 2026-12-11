@@ -180,8 +180,25 @@ fn the_disk_check_uses_the_hosts_figure_and_offers_the_remedies() {
     let rows = crate::capture_workspace::plan::step_rows(&s, 10, 500, &Value::Null);
     let (_, disk) = crate::capture_workspace::plan::footer_lines(&s, &rows);
     assert_eq!(disk, "59 GB free · needs up to 30.0 GB · 61 MB a RAW");
+    // The footer's own disk row says the same when it fits.
+    let row = crate::capture_workspace::plan::footer_disk(&s, &rows).unwrap();
+    assert_eq!(row.line, disk);
+    assert!(row.refused.is_none());
     // Less free than the host's figure: refused, with both remedies.
     s.receiver = json!({"ok":true,"free_bytes":20_000_000_000u64});
+    // The footer: "does not fit" on the disk row, the remedies on the next.
+    let row = crate::capture_workspace::plan::footer_disk(&s, &rows).unwrap();
+    assert_eq!(row.line, "20 GB free · needs up to 30.0 GB · does not fit");
+    assert!(
+        row.refused
+            .as_deref()
+            .unwrap()
+            .contains("Compact older stacks")
+    );
+    assert_eq!(
+        crate::capture_workspace::plan::DISK_REMEDIES_ROW.join(" or "),
+        "Compact older stacks or choose another disk"
+    );
     let blockers = start_blockers(&s, &ui);
     assert_eq!(blockers.len(), 1);
     assert_eq!(blockers[0].check, Check::Capacity);
