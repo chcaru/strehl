@@ -524,3 +524,70 @@ Release builds throughout ("Compiling strehl-core" / "strehl-cli" seen after eac
 - `quarters_lit` uses the noise model's floor (44 DN at ISO 100), not c3c2's fixed 40.
 - Cost under `windows`: the iterated fit adds resampling and two to six solves per window per member; on the decoder
   thread, only for groups the witness failed. Not timed (no timings in this lane).
+
+## Counts reconciled
+
+Lane p4c (2026-12-11), branch `impl/p4c` from the integration head c5b715cb6. The root found three numbers for the
+product stack `stack-1796903300319-8919`: the desktop's Checks tab said 19 groups were rebuilt, the four-shot line said
+22, and this record said "21 refused, not 22".
+
+### What each number counted
+
+| Number | Where | What it counted | Reproduced |
+| --- | --- | --- | --- |
+| 22 rebuilt | the engine's four-shot line, from the per-group record (`StackGroups::groups_line`) | groups of the render pass whose verdict is `rebuilt`: refused by the gate, then rebuilt from where their shots landed (18 from 4 shots, 3 from 3, 1 from 2). 30 assembled, 0 one shot; refused 15 + 4 + 2 + 1 = 22 | MEASURED: base render's log |
+| 19 rebuilt | the desktop's Checks tab, "Four-shot planes" (`run_record::four_shot_check`) | per-plane log lines of the render pass: a "frame N demoted to member 1" line with a "frame N assembled from measured positions" line. The engine said each group's demotion and rebuild once per **process**. The lateral-colour preview pass (every 8th plane: 7 groups) came first and said its 3 refused groups (frames 0, 24, 32); the render pass then stayed silent about them, and the desktop skips the preview's lines by design. So 22 − 3 = 19. The same row said "52 of 52 planes from four shots", counting the 4 groups rebuilt from 2 or 3 shots as four-shot | MEASURED: in the base log the render pass names 19 frames (1, 2, 4, 20-23, 25, 27, 28, 30, 34-36, 42-44, 46, 49), the preview 0, 24, 32 |
+| 21 refused | this record, "Step 2: the stacks" and the rework section | a different arm: `STREHL_PIXEL_SHIFT_OFFSETS=windows`, where the one group the witness could not measure (plane 26) is placed from its windows and passes. At defaults the stack refuses 22 | the lane's `win-gpu` render (21 rebuilt, 31 assembled) and the default render (22) |
+
+Nothing is dropped, and no retake rule enters any of the three (a render does not retake; the capture's checker is not
+involved). The 22 and the 21 are both right, for different switches. The 19 was wrong.
+
+### What changed
+
+- **Engine** (`pixel-shift-cmd.rs`, `pixel-shift-exact.rs`): what is said once is now said once per pass. The three
+  process-wide sets (`first_report`, `first_assembly_report`, `first_fold_report`) became one `Said` per `StackGroups`,
+  which is one per pass. Each pass names each of its groups once, also when a decode repeats within the pass
+  (`STREHL_AXIAL_CA`). A CLI log now names the preview's refused groups twice, once per pass. Lines only; no pixel,
+  record or journal changes.
+- **Desktop** (`run-record.rs`): the four-shot row takes its numbers from the engine's four-shot line (the per-group
+  record), through `four_shot_counts`, and names planes from the per-plane lines only. It says what each count is: "30
+  of 52 planes assembled from four shots · 22 rebuilt from where their shots landed (18 from 4 shots, 3 from 3 shots, 1
+  from 2 shots)", and "· N from one shot: plane P: reason" when any are. A rebuilt plane is no longer counted as one
+  "from four shots". A render without the line (one made before P4 step 1) keeps the old row (`four_shot_check`), whose
+  numbers are now right too.
+- The four-shot line itself was right and is unchanged.
+
+### Tests
+
+- `run_record::tests::the_four_shot_row_counts_every_group_the_render_did`: the product stack's log as the base engine
+  wrote it (and as it writes it now). Present code: "52 of 52 planes from four shots · 19 of them rebuilt from where
+  their shots landed"; the test asserts that failing row too (the old row on the base-style log says 19).
+- `run_record::tests::the_four_shot_line_is_read_or_left_alone`: the line read (the `windows` arm's line too), counts
+  that do not add up and moved words left alone.
+- `pixel_shift_cmd::tests::each_pass_says_its_own_groups`: a second pass says a group the first pass said. The
+  process-wide sets it replaces returned false there (the test is new with the type; the log reading above is its
+  failing input).
+
+### What the stack's report says now (MEASURED)
+
+Renders of the product stack with the round's desktop settings (`p4a/render.py`, a private `STREHL_CACHE_DIR` per arm,
+GPU lock through the queue), base binary (c5b715cb6, SHA-256 `c3ce0219...`) and final binary (`5626f61c...`, "Compiling
+strehl-cli" seen), each log read by the desktop's own parser (`the_four_shot_row_of_a_render_log`, ignored, with
+`P4C_LOG`):
+
+| | Base | Now |
+| --- | --- | --- |
+| Render pass: groups named demoted / rebuilt | 19 / 19 | 22 / 22 |
+| Checks tab, "Four-shot planes" | 52 of 52 planes from four shots · 19 of them rebuilt from where their shots landed | 30 of 52 planes assembled from four shots · 22 rebuilt from where their shots landed (18 from 4 shots, 3 from 3 shots, 1 from 2 shots) |
+| Four-shot line | 30 assembled, 22 rebuilt (18 / 3 / 1 from 4 / 3 / 2 shots), 0 one shot; refused 15 + 4 + 2 + 1 | the same |
+| Master SHA-256, GPU fold | `8a3fde3a...` | `8a3fde3a...` |
+| Master SHA-256, CPU fold (`STREHL_GPU_FOLD=off`) | not run | `8a3fde3a...` |
+
+`8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78`, exit 0 for each render. The capture folder was not
+written.
+
+Checks: `strehl-ui` tests (release, lean settings) `run_record` 7 passed, 1 ignored; `four_shot` 11 passed; `pipeline::`
+50 passed; all exit 0. `strehl-cli` lib tests (release) filtered `pixel_shift`: 40 passed, 6 ignored, exit 0. `rustfmt
+--edition 2024 --check` on the changed files: exit 0.
+`cargo clippy --locked -p strehl-ui --bins --tests --no-deps -- -D warnings`: exit 0. The same for `strehl-cli --lib --tests`:
+exit 101 on the base's 8 lib and 33 test lints, none in the changed files.

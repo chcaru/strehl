@@ -852,7 +852,7 @@ impl StackGroups {
                 p
             }
         };
-        let report = first_assembly_report(&frame.path);
+        let report = self.said.assembly(&frame.path);
         let Some(grid) = plan.grid.as_ref() else {
             let why = plan.record.fallback.clone().unwrap_or_default();
             self.record(index, &frame.path, |r| r.exact = Some(plan.record.clone()));
@@ -1146,6 +1146,7 @@ mod tests {
             exact_members: Default::default(),
             exact_plans: Default::default(),
             n11_scales: Default::default(),
+            said: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),
