@@ -91,6 +91,13 @@ pub trait Camera: Send {
     fn standby(&mut self) -> Result<()> {
         bail!("This camera backend does not support verified standby")
     }
+    /// Camera-safe: the camera's power has been cut. Lets go of the
+    /// connection so a new one cannot meet it: a bridge process is told to
+    /// stop and waited for up to `wait`, then ended (with no power there is
+    /// no exposure left to protect). `true` when it had to be ended.
+    fn release_after_cut(&mut self, _wait: Duration) -> bool {
+        false
+    }
     fn sync_journal(&mut self, _directory: &Path) -> Result<()> {
         Ok(())
     }
@@ -592,6 +599,25 @@ impl Camera for Native {
         self.disconnect()?;
         Ok(())
     }
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        // EOF first: a bridge whose camera lost power fails its USB calls and
+        // leaves by itself.
+        self.input.take();
+        self.poisoned = true;
+        let Some(mut child) = self.child.take() else {
+            return false;
+        };
+        let end = Instant::now() + wait;
+        while matches!(child.try_wait(), Ok(None)) && Instant::now() < end {
+            thread::sleep(Duration::from_millis(50));
+        }
+        let ended = matches!(child.try_wait(), Ok(None));
+        if ended {
+            let _ = child.kill();
+        }
+        let _ = child.wait();
+        ended
+    }
 }
 
 fn decode_preview(response: &Value) -> Result<Preview> {
@@ -1055,6 +1081,68 @@ pub(crate) mod sim {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// A bridge stand-in: a process that runs `seconds` and ignores its
+    /// standard input.
+    fn sleeper(seconds: u32) -> std::process::Child {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            Command::new("powershell.exe")
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    &format!("Start-Sleep -Seconds {seconds}"),
+                ])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(0x0800_0000)
+                .spawn()
+                .unwrap()
+        }
+        #[cfg(unix)]
+        {
+            Command::new("sleep")
+                .arg(seconds.to_string())
+                .stdin(Stdio::null())
+                .spawn()
+                .unwrap()
+        }
+    }
+    fn native(child: std::process::Child) -> Native {
+        let (_, replies) = mpsc::sync_channel(1);
+        Native {
+            host_mode: true,
+            child: Some(child),
+            input: None,
+            replies,
+            hello: Value::Null,
+            poisoned: false,
+            executable: PathBuf::new(),
+            release_reply: None,
+            next_focus: None,
+            connect_settings: Value::Null,
+        }
+    }
+    /// Camera-safe (rig day 2, d2): after the camera's power is cut the old
+    /// bridge is waited for and, if it does not leave, ended, so no new
+    /// connect meets it. One that leaves by itself is not ended (control).
+    #[test]
+    fn after_a_cut_the_bridge_is_waited_for_then_ended() {
+        let mut stuck = native(sleeper(60));
+        let start = Instant::now();
+        assert!(stuck.release_after_cut(Duration::from_millis(800)));
+        assert!(stuck.child.is_none() && stuck.poisoned);
+        assert!(
+            start.elapsed() < Duration::from_secs(20),
+            "{:?}",
+            start.elapsed()
+        );
+        let mut leaving = native(sleeper(1));
+        assert!(!leaving.release_after_cut(Duration::from_secs(30)));
+        assert!(leaving.child.is_none());
+    }
     #[cfg(windows)]
     #[test]
     fn disconnect_waits_for_owned_bridge_exit_and_can_be_retried() {

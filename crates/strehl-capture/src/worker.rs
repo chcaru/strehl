@@ -135,11 +135,20 @@ pub enum NotAnswering {
     /// No managed plug (none configured, or managed power off): the camera
     /// must be switched off and on by hand.
     ByHand,
+    /// The camera's plug read off while the host held a faulted camera (cut
+    /// by hand, say): the host let go of it; the next connect switches it on.
+    PlugOff,
 }
 impl NotAnswering {
-    /// The failure in plain words, before the error itself.
+    /// The failure in plain words, before the error itself (words an earlier
+    /// failure already put before it are not repeated).
     pub fn words(self, error: &str, cut_error: Option<&str>) -> String {
+        let error = Self::bare(error);
         match self {
+            Self::PlugOff => format!(
+                "The camera's plug reads off, so Strehl let go of the camera. \
+                 Reconnect to switch it on and connect afresh. {error}"
+            ),
             Self::PowerCut => format!(
                 "The camera is not answering, so Strehl switched its power off. \
                  Reconnect to switch it on and connect afresh. {error}"
@@ -154,6 +163,52 @@ impl NotAnswering {
             ),
         }
     }
+    /// The error without the words [`NotAnswering::words`] put before it.
+    fn bare(text: &str) -> &str {
+        const AFTER: [&str; 3] = [
+            "Reconnect to switch it on and connect afresh. ",
+            "Switch the camera off and on by hand, then reconnect. ",
+            "Switch it off and on by hand, then reconnect. ",
+        ];
+        if !(text.starts_with("The camera is not answering")
+            || text.starts_with("The camera's plug reads off"))
+        {
+            return text;
+        }
+        AFTER
+            .iter()
+            .find_map(|m| text.split_once(m).map(|(_, rest)| rest))
+            .unwrap_or(text)
+    }
+}
+/// Camera-safe: how long a bridge whose camera lost power is waited for
+/// before it is ended.
+pub const BRIDGE_AFTER_CUT: Duration = Duration::from_secs(10);
+/// Camera-safe: lets go of a faulted camera whose plug reads off (cut by
+/// hand, or by the host before it lost managed power at a restart). Rig day
+/// 2, case d2: the host kept such a connection, refused Connect and Power on
+/// ("Camera is already connected") and needed a restart. Nothing is
+/// switched: the plug's reading is the one the status thread keeps.
+fn let_go_unpowered(camera: &mut Option<Box<dyn Camera>>, s: &Shared) {
+    if let Some(c) = camera.as_mut() {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
+    update(s, |v| {
+        let error = v.failure.clone().unwrap_or_else(|| v.message.clone());
+        let words = NotAnswering::PlugOff.words(&error, None);
+        v.not_answering = Some(NotAnswering::PlugOff);
+        v.connected = false;
+        v.phase = Phase::Disconnected;
+        v.preview = None;
+        v.preview_at = None;
+        v.preview_error = None;
+        v.position = None;
+        v.status = Value::Null;
+        v.connection_generation += 1;
+        v.failure = Some(words.clone());
+        v.message = words;
+    });
 }
 /// Camera-safe: how a command failed, for [`camera_safe`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -918,13 +973,20 @@ fn camera_safe(
         });
         return;
     };
-    // Let go first: the bridge finishes what it was doing and exits by
-    // itself (it is never killed); then the plug.
-    *camera = None;
+    // The plug first; then the connection, so the next connect cannot meet
+    // the old bridge (rig day 2, case d2: a faulted connection outlived the
+    // cut and only a restart cleared it). If the plug could not be switched,
+    // the camera may still be busy: the bridge is let go and never ended.
     let cut = rig
         .set(Outlet::Camera, false)
         .err()
         .map(|e| format!("{e:#}"));
+    if cut.is_none()
+        && let Some(c) = camera.as_mut()
+    {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
     update(s, |v| {
         let error = v.failure.clone().unwrap_or_else(|| v.message.clone());
         let kind = if cut.is_none() {
@@ -1588,6 +1650,14 @@ fn run(
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 if let Some(c) = camera.as_mut() {
                     if s.lock().unwrap().phase == Phase::Fault {
+                        // Camera-safe: a faulted camera whose plug now reads
+                        // off is let go, so Connect can switch it on afresh.
+                        if power
+                            .as_deref()
+                            .is_some_and(|rig| rig.status()["camera"]["on"] == false)
+                        {
+                            let_go_unpowered(&mut camera, &s);
+                        }
                         continue;
                     }
                     if let Err(e) = preview(c.as_mut(), &s) {

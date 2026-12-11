@@ -19,6 +19,9 @@ struct Silent {
     captures: usize,
     fail_capture_at: Option<usize>,
     goes_silent: bool,
+    /// Where `release_after_cut` is noted, in order with other events (the
+    /// plug fixture's log).
+    log: Option<Arc<Mutex<Vec<String>>>>,
 }
 impl Silent {
     fn answer(&self) -> Result<()> {
@@ -66,6 +69,14 @@ impl Camera for Silent {
     fn disconnect(&mut self) -> Result<Value> {
         self.demo.disconnect()
     }
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        if let Some(log) = &self.log {
+            log.lock()
+                .unwrap()
+                .push(format!("release_after_cut {}", wait.as_secs()));
+        }
+        false
+    }
 }
 
 /// The camera's behaviour for a bench: what each opening does.
@@ -77,6 +88,8 @@ struct Script {
     goes_silent: bool,
     /// The connect fails as the host's refusal of a RAW left in memory.
     unbound_raw: bool,
+    /// Notes `release_after_cut` here.
+    log: Option<Arc<Mutex<Vec<String>>>>,
 }
 
 struct Bench {
@@ -114,6 +127,7 @@ impl Bench {
                     captures: 0,
                     fail_capture_at: script.fail_capture_at,
                     goes_silent: script.goes_silent,
+                    log: script.log.clone(),
                 }))
             }),
             rig,
@@ -178,6 +192,7 @@ fn script() -> Script {
         fail_capture_at: None,
         goes_silent: false,
         unbound_raw: false,
+        log: None,
     }
 }
 
@@ -467,4 +482,99 @@ fn the_state_says_what_was_done_with_the_power() {
             .starts_with("The camera is not answering, so Strehl switched its power off.")
     );
     assert_eq!(state["failure"]["can_reconnect"], true);
+}
+
+/// Rig day 2, case d2, while the host lives: after the host's own cut the old
+/// connection is let go only once the plug reads off (cut first, then the
+/// bridge waited for), so the next connect starts a fresh one.
+#[test]
+fn the_cut_comes_before_the_old_connection_is_let_go() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        true,
+        Script {
+            fail_capture_at: Some(2),
+            goes_silent: true,
+            log: Some(plugs.log.clone()),
+            ..script()
+        },
+    );
+    bench.connect();
+    plugs.clear();
+    let s = bench.capture();
+    assert_eq!(s.not_answering, Some(NotAnswering::PowerCut));
+    let log = plugs.requests();
+    let cut = log
+        .iter()
+        .position(|r| r.starts_with(&format!("Switch.Set {CAMERA_IP} ")))
+        .expect("cut");
+    let released = log
+        .iter()
+        .position(|r| r.starts_with("release_after_cut"))
+        .expect("released");
+    assert!(cut < released, "{log:?}");
+    assert_eq!(
+        log[released],
+        format!("release_after_cut {}", BRIDGE_AFTER_CUT.as_secs())
+    );
+}
+
+/// Rig day 2, case d2: the camera stopped answering and its plug was cut by
+/// someone else (by hand, or by the host before a restart lost managed
+/// power). The host held the faulted connection, refused Connect and Power
+/// on, and needed a restart. Now, once the plug reads off, it lets go and
+/// the next connect switches the camera on and connects, with no restart.
+/// Control first: while the plug reads on, the faulted connection is kept.
+#[test]
+fn a_faulted_camera_whose_plug_reads_off_is_let_go_and_reconnects() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        false,
+        Script {
+            log: Some(plugs.log.clone()),
+            ..script()
+        },
+    );
+    bench.connect();
+    // The camera stops answering while idle: the status read faults.
+    bench.silent.store(true, Ordering::SeqCst);
+    let fault = bench.until("the idle fault", |s| s.phase == Phase::Fault);
+    assert!(fault.connected);
+    assert_eq!(fault.not_answering, Some(NotAnswering::ByHand));
+    // The plug still reads on: kept.
+    thread::sleep(Duration::from_millis(600));
+    assert!(bench.worker.snapshot().connected, "control: plug on, kept");
+    // Cut by hand (the fixture's plug read off by the status reading).
+    plugs.clear();
+    plugs.rig.set(Outlet::Camera, false).unwrap();
+    bench.silent.store(false, Ordering::SeqCst);
+    let gone = bench.until("let go", |s| !s.connected);
+    assert_eq!(gone.phase, Phase::Disconnected);
+    assert_eq!(gone.not_answering, Some(NotAnswering::PlugOff));
+    let words = gone.failure.clone().unwrap();
+    assert_eq!(
+        words,
+        "The camera's plug reads off, so Strehl let go of the camera. \
+         Reconnect to switch it on and connect afresh. Camera status failed: USB write failed: -7, 0 bytes"
+    );
+    assert!(
+        plugs
+            .requests()
+            .iter()
+            .any(|r| r.starts_with("release_after_cut")),
+        "{:?}",
+        plugs.requests()
+    );
+    // The next connect: Power on (the plug reads off), and it connects.
+    let s = bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert!(s.connected && s.failure.is_none() && s.not_answering.is_none());
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off", "on"]);
 }

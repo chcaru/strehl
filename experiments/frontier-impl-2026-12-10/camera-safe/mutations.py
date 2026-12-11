@@ -15,7 +15,7 @@ import sys
 tree, logs = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 logs.mkdir(parents=True, exist_ok=True)
 SRC = 'crates/strehl-capture/src/'
-FILTER = ['camera_safe', 'power_tests']
+FILTER = ['camera_safe', 'power_tests', 'after_a_cut']
 MUTATIONS = [
     ('m1-nothing-done-when-silent', 'worker.rs',
      '    error: &anyhow::Error,\n) {\n',
@@ -47,6 +47,19 @@ MUTATIONS = [
      '        (Failed::Connect, _) => !refused_before,',
      '        (Failed::Connect, _) => !refused_before || true,',
      ['a_raw_left_in_memory_is_not_a_silent_camera']),
+    # After the rig's day-2 evidence: the clean reconnect.
+    ('m7-faulted-camera-kept-when-unpowered', 'worker.rs',
+     '                            .is_some_and(|rig| rig.status()["camera"]["on"] == false)',
+     '                            .is_some_and(|rig| rig.status()["camera"]["on"] == false && false)',
+     ['a_faulted_camera_whose_plug_reads_off_is_let_go_and_reconnects']),
+    ('m8-old-bridge-not-released-after-the-cut', 'worker.rs',
+     '        c.release_after_cut(BRIDGE_AFTER_CUT);\n    }\n    *camera = None;\n    update(s, |v| {\n        let error = v.failure.clone().unwrap_or_else(|| v.message.clone());\n        let kind',
+     '        let _ = c;\n    }\n    *camera = None;\n    update(s, |v| {\n        let error = v.failure.clone().unwrap_or_else(|| v.message.clone());\n        let kind',
+     ['the_cut_comes_before_the_old_connection_is_let_go']),
+    ('m9-a-stuck-bridge-is-not-ended', 'backend.rs',
+     '        if ended {\n            let _ = child.kill();\n        }\n        let _ = child.wait();',
+     '        if ended {\n            return ended;\n        }\n        let _ = child.wait();',
+     ['after_a_cut_the_bridge_is_waited_for_then_ended']),
 ]
 env = dict(os.environ, CARGO_BUILD_JOBS='8', CARGO_INCREMENTAL='0', CARGO_PROFILE_DEV_DEBUG='line-tables-only',
            CARGO_PROFILE_TEST_DEBUG='line-tables-only')

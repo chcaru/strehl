@@ -68,6 +68,16 @@ struct DemoRig {
 }
 impl DemoRig {
     fn answer(&self) -> Result<()> {
+        // The fixture marks the camera's plug off beside the wedge file.
+        if self
+            .wedge
+            .as_ref()
+            .is_some_and(|w| w.with_extension("off").exists())
+        {
+            bail!(
+                "Connect exactly one ILCE-7CR in USB Remote Shoot; found 0 (simulated: its plug is off)"
+            );
+        }
         if self.wedge.as_ref().is_some_and(|w| w.exists()) {
             bail!("USB write failed: -7, 0 bytes (simulated: the camera stopped answering)");
         }

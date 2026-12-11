@@ -181,4 +181,14 @@ try:
 finally:
     for h in hosts:
         h.stop()
+    # Watchdog helpers started for these hosts (a record whose plugs no longer answer keeps them going).
+    ps = ('Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*--hold-watchdog*" -and '
+          '$_.CommandLine -like "*%s*" } | ForEach-Object { "$($_.ProcessId)`t$($_.CommandLine)" }'
+          % str(work).replace('/', '\\'))
+    out = subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        pid, _, cmd = line.partition('\t')
+        if 'strehl-capture-headless' in cmd.split('--hold-watchdog')[0]:
+            subprocess.run(['taskkill', '/PID', pid, '/F'], capture_output=True)
+            print('watchdog helper stopped by its id %s' % pid, flush=True)
 sys.exit(max(rcs) if rcs else 1)

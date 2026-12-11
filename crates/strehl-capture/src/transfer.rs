@@ -1303,6 +1303,11 @@ impl Camera for PcCamera {
         self.uploads.close();
         Ok(())
     }
+    /// The bridge only: the upload queue is closed when this is dropped, and
+    /// RAWs already in memory stay there as after any interrupted download.
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        self.inner.release_after_cut(wait)
+    }
     fn sync_journal(&mut self, directory: &Path) -> Result<()> {
         let run = directory
             .file_name()

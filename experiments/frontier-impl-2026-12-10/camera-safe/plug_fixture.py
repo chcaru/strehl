@@ -6,7 +6,9 @@ The demo host and its watchdog are started with STREHL_TEST_PLUG_PROXY=http://12
 builds only), so every plug request for the made-up addresses 10.42.17.22 (camera) and 10.42.17.23 (light)
 arrives here as a proxy request. Each request is logged as one JSON line: time, method, plug, body. Both plugs
 start on. When the camera's plug is switched off, the wedge file (if given) is removed: a camera that has
-stopped answering is reset only by cutting its power. Stops when the parent closes its standard input.
+stopped answering is reset only by cutting its power. While the camera's plug is off, <wedge>.off exists (the
+demo rig's camera is then not on USB). POST http://127.0.0.1:<port>/cut-camera cuts the camera's plug as a hand
+at the plug would. Stops when the parent closes its standard input.
 """
 import http.server
 import json
@@ -25,6 +27,20 @@ lock = threading.Lock()
 log = open(log_file, 'a', buffering=1)
 
 
+def camera_power(on):
+    """Under the lock: the camera's plug as the demo rig sees it."""
+    if not wedge:
+        return
+    off = wedge + '.off'
+    if on and os.path.exists(off):
+        os.remove(off)
+    if not on:
+        open(off, 'w').close()
+        if os.path.exists(wedge):
+            os.remove(wedge)
+            log.write(json.dumps({'t': time.time(), 'note': 'camera power cut: wedge cleared'}) + '\n')
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -35,6 +51,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         method = url.path.rsplit('/', 1)[-1]
         length = int(self.headers.get('Content-Length') or 0)
         body = json.loads(self.rfile.read(length) or b'{}')
+        if host == '127.0.0.1' and url.path == '/cut-camera':
+            # The test's own hand: the camera's plug switched off at the plug, not by the host.
+            with lock:
+                state['10.42.17.22'] = False
+                log.write(json.dumps({'t': time.time(), 'note': 'camera plug cut by hand'}) + '\n')
+                camera_power(False)
+            self.send_response(204)
+            self.end_headers()
+            return
         if host not in PLUGS:
             self.send_response(404)
             self.end_headers()
@@ -46,9 +71,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             elif method == 'Switch.Set':
                 was = state[host]
                 state[host] = bool(body.get('on'))
-                if NAMES[host] == 'camera' and not state[host] and wedge and os.path.exists(wedge):
-                    os.remove(wedge)
-                    log.write(json.dumps({'t': time.time(), 'note': 'camera power cut: wedge cleared'}) + '\n')
+                if NAMES[host] == 'camera':
+                    camera_power(state[host])
                 reply = {'was_on': was}
             else:
                 on = state[host]

@@ -13,6 +13,12 @@ Cases:
   noplug     no plug configured: the fault and Reconnect as above, and no request reaches the fixture at all.
   restart    managed power on, the helper slowed to 10 min (STREHL_HOLD_WATCHDOG_EVERY_MS): the host killed and
              started again: its start-up sweep switches the plugs off and its state says so.
+  d2         rig day 2, case d2: managed power on, the camera idle and connected; the host killed and the camera
+             left wedged by it (planted); the watchdog cuts the plug (which resets the simulated camera); the host
+             started again as systemd would; one Connect must bring the camera back, with no second restart.
+  handcut    rig day 2, d2 without managed power: the camera stops answering while idle (status read fails); the
+             camera's plug is then cut at the plug, not by the host; the host must let go of the faulted camera,
+             and one Connect must bring it back, with no restart.
 
 Every process started here is stopped by its id at the end (the fixture through its standard input), and
 watchdog helpers started for this work folder are found by their command line and stopped by id.
@@ -32,7 +38,7 @@ state_dir = work / 'state'
 state_dir.mkdir(exist_ok=True)
 fixture_log = work / 'plugs.jsonl'
 wedge = work / 'wedge'
-for p in (fixture_log, wedge, work / 'port'):
+for p in (fixture_log, wedge, work / 'port', pathlib.Path(str(wedge) + '.off')):
     if p.exists():
         p.unlink()
 here = pathlib.Path(__file__).parent
@@ -210,6 +216,61 @@ try:
                   [(p, on) for _, p, on in sets(t_plant)], flush=True)
             methods = sorted({e.get('method') for e in plug_log() if 'method' in e})
             print('every plug request the fixture saw, by method:', methods, len(plug_log()), flush=True)
+    elif case == 'd2':
+        until('host up', lambda st: 'camera_revision' in st)
+        command('connect')
+        until('ready', lambda st: st['phase'] == 'ready' and not st['busy'])
+        command('power_plan', enabled=True)
+        until('managed', lambda st: (st.get('power') or {}).get('manage_stack') and not st['busy'])
+        wedge.write_text('wedged by the host death')
+        t_kill = time.time()
+        host.kill()
+        host.wait()
+        print('camera idle; host killed by its id %d; camera planted wedged' % host.pid, flush=True)
+        end = time.time() + 30
+        while time.time() < end and not any(p == 'camera' for _, p, on in sets(t_kill)):
+            time.sleep(0.1)
+        for t, plug, on in sets(t_kill):
+            print('  Switch.Set %s on=%s at +%.2f s after the kill' % (plug, on, t - t_kill), flush=True)
+        print('wedge cleared by the cut:', not wedge.exists(), flush=True)
+        time.sleep(5 - min(5, time.time() - t_kill))
+        host = start_host()
+        st = until('host up', lambda st: 'camera_revision' in st)
+        show(st, 'after the restart (as systemd would, 5 s)')
+        until('a plug reading', lambda st: (st.get('power') or {}).get('camera', {}).get('on') is not None)
+        t_connect = time.time()
+        command('connect')
+        st = until('connected', lambda st: st['phase'] in ('ready', 'fault', 'disconnected') and not st['busy']
+                   and st['camera_revision'] > 2, 60)
+        show(st, 'after one Connect')
+        print('switch requests since the Connect:', [(p, on) for _, p, on in sets(t_connect)], flush=True)
+        print('host restarts after the kill: 1 (the systemd one)', flush=True)
+    elif case == 'handcut':
+        until('host up', lambda st: 'camera_revision' in st)
+        command('connect')
+        until('ready', lambda st: st['phase'] == 'ready' and not st['busy'])
+        wedge.write_text('planted')
+        st = until('the idle fault', lambda st: st['phase'] == 'fault' and not st['busy'], 30)
+        show(st, 'after the camera stopped answering (idle)')
+        r = command('connect')
+        st = state()
+        print('  Connect while the faulted camera is held: %s' % ('refused' if 'error' in r else 'accepted'),
+              flush=True)
+        t_cut = time.time()
+        urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:%d/cut-camera' % plug_port, data=b'{}',
+                                                      method='POST'), timeout=5)
+        print('camera plug cut by hand (at the fixture)', flush=True)
+        st = until('let go', lambda st: not st['connected'], 30)
+        print('  host let go %.1f s after the cut' % (time.time() - t_cut), flush=True)
+        show(st, 'after the hand cut')
+        until('a plug reading', lambda st: (st.get('power') or {}).get('camera', {}).get('on') is not None)
+        t_connect = time.time()
+        command('connect')
+        st = until('connected', lambda st: st['phase'] in ('ready', 'fault', 'disconnected') and not st['busy']
+                   and st['connected'], 60)
+        show(st, 'after one Connect')
+        print('switch requests since the Connect:', [(p, on) for _, p, on in sets(t_connect)], flush=True)
+        print('host restarts: 0', flush=True)
     elif case == 'restart':
         until('host up', lambda st: 'camera_revision' in st)
         command('connect')
