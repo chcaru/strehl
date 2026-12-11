@@ -523,7 +523,10 @@ fn a_calibrations_survey_does_not_take_the_names() {
     ws.station.plan.stack_name = "Pronotum".into();
     ws.calibration = super::super::tools::Calibration::Capturing {
         restore_four: true,
-        sequence: 3,
+        run: super::super::own_run::OwnRun::at(
+            3,
+            super::super::own_run::Asked::new(super::super::own_run::SURVEY, None, None),
+        ),
         round: 0,
         arm: false,
         spacing: 12,

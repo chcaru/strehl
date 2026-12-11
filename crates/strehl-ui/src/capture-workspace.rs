@@ -12,9 +12,10 @@ use crate::{
     theme::{AMBER, GREEN, MUTED},
 };
 use eframe::egui::{self, RichText};
+use own_run::Sight;
 use serde_json::{Value, json};
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::mpsc,
     time::{Duration, Instant},
 };
@@ -48,6 +49,8 @@ pub(crate) mod lamp;
 pub(crate) mod live;
 #[path = "capture-measure.rs"]
 pub(crate) mod measure;
+#[path = "capture-own-run.rs"]
+pub(crate) mod own_run;
 #[path = "capture-plan.rs"]
 pub(crate) mod plan;
 #[path = "capture-plane-view.rs"]
@@ -165,6 +168,10 @@ pub(crate) struct CaptureWorkspace {
     /// A host sequence never followed: a calibration survey or a test shot
     /// the desktop stopped waiting for, still being written.
     unfollowed_sequence: Option<u64>,
+    /// What that sequence's run was asked as: its folder is kept out of the
+    /// lists only when its manifest matches (lane g1), and once it does.
+    unfollowed_asked: Option<own_run::Asked>,
+    unfollowed_run: Option<PathBuf>,
     /// The last success notice read (`Snapshot::notice_id`).
     notice_read: u64,
     selected_stopped: usize,
@@ -197,15 +204,17 @@ pub(crate) struct CaptureWorkspace {
     /// When the light was first seen on (spec 4: exposure work waits until
     /// it has been on [`measure::LIGHT_SETTLED`]).
     light_on_since: Option<Instant>,
-    /// A stopped survey's sequence: its run is deleted once finished.
-    discard_sequence: Option<u64>,
+    /// A stopped survey's sequence: its run is deleted once finished, and
+    /// only that run (lane g1: its manifest matches what was asked).
+    discard_sequence: Option<(u64, own_run::Asked)>,
     /// The stack capture under way, for asking attention when it ends (U17).
     capturing_stack: Option<u64>,
     /// H18: a stopped survey is stopped on the host too, as soon as the host
     /// reports it capturing (it may not have started yet), until this
     /// instant. On 2026-11-28 the desktop said "stopped" while the host shot
     /// the remaining 34 of 47 survey frames (98 s).
-    stop_sequence: Option<(u64, Instant)>,
+    /// Lane g1: only while the run being written is the survey's.
+    stop_sequence: Option<(u64, Instant, own_run::Asked)>,
     /// The kept-survey cleanup of an earlier desktop has run.
     kept_checked: bool,
     /// The light as last seen (on or off), to tell a switch from a start.
@@ -311,6 +320,8 @@ impl CaptureWorkspace {
             station_open: None,
             shown: false,
             unfollowed_sequence: None,
+            unfollowed_asked: None,
+            unfollowed_run: None,
             notice_read: 0,
             selected_stopped: 0,
             station: station::Station::default(),
@@ -539,15 +550,10 @@ impl CaptureWorkspace {
             .into_iter()
             .filter(|r| Some(r) != self.pass.facts.survey_run.as_ref())
         {
-            if run.join("manifest.json").is_file() && run.join("events.jsonl").is_file() {
-                let _ = std::fs::remove_dir_all(&run);
-            }
+            own_run::remove(&run, None);
         }
-        if let Some(run) = self.pass.facts.survey_run.take()
-            && run.join("manifest.json").is_file()
-            && run.join("events.jsonl").is_file()
-        {
-            let _ = std::fs::remove_dir_all(&run);
+        if let Some(run) = self.pass.facts.survey_run.take() {
+            own_run::remove(&run, None);
         }
         self.core = None;
         self.core_ready = None;
@@ -707,7 +713,10 @@ impl CaptureWorkspace {
             || self.calibrating()
             || (self.unfollowed_sequence.is_some()
                 && self.unfollowed_sequence == s.host.sequence_id
-                && s.host.phase.capturing())
+                && s.host.phase.capturing()
+                && s.in_progress
+                    .as_ref()
+                    .is_some_and(|r| self.unfollowed_run.as_ref() == Some(&r.folder)))
     }
     /// The light warmup a capture waits through when the host manages power.
     fn warmup(s: &Snapshot) -> Duration {
@@ -737,23 +746,20 @@ impl CaptureWorkspace {
         let s = connection.snapshot();
         let now = Instant::now();
         // A stopped survey, once the host has finished it: its RAWs go.
-        if let Some(seq) = self.discard_sequence
+        if let Some((seq, asked)) = self.discard_sequence.clone()
             && s.host.sequence_id == Some(seq)
             && !s.host.busy
             && !s.host.phase.capturing()
         {
             self.discard_sequence = None;
-            if let Some(run) = s.host.last_receipt_run()
-                && run.join("manifest.json").is_file()
-                && run.join("events.jsonl").is_file()
-            {
-                let _ = std::fs::remove_dir_all(&run);
+            if let Some(run) = s.host.last_receipt_run() {
+                own_run::remove(&run, Some(&asked));
             }
         }
         // H18: a stopped survey stops on the host too.
         // Done when the host has moved past it or ended it, the wait is
         // over, or the Stop was sent.
-        if let Some((seq, until)) = self.stop_sequence
+        if let Some((seq, until, asked)) = self.stop_sequence.clone()
             && (Instant::now() > until
                 || s.host.sequence_id.is_some_and(|id| id > seq)
                 || (s.host.sequence_id == Some(seq) && !s.host.phase.active())
@@ -761,6 +767,10 @@ impl CaptureWorkspace {
                     && s.host.sequence_id == Some(seq)
                     && s.host.phase.capturing()
                     && !s.pending
+                    // Lane g1: never another run that took the number.
+                    && s.in_progress.as_ref().is_some_and(|r| {
+                        asked.judge(&r.folder) == own_run::Judgement::Mine
+                    })
                     && s.request(Command::Stop {})
                         .and_then(|r| self.submit(r))
                         .is_ok()))
@@ -892,8 +902,17 @@ impl CaptureWorkspace {
             } else {
                 s.host.last_receipt_run()
             };
-            if let Some(run) = run {
-                connection.mark_test_run(run);
+            // Lane g1: only the run that was asked for; another run that
+            // took the number stays listed and followed.
+            if let Some(run) = run
+                && self.unfollowed_run.as_ref() != Some(&run)
+                && self
+                    .unfollowed_asked
+                    .as_ref()
+                    .is_some_and(|a| a.judge(&run) == own_run::Judgement::Mine)
+            {
+                connection.mark_test_run(run.clone());
+                self.unfollowed_run = Some(run);
             }
         }
         if let Some(wait) = &mut self.connect_wait
@@ -1003,7 +1022,21 @@ impl CaptureWorkspace {
                 ..
             } if idle && shots == Some(1) => {
                 let survey = shutters.is_some();
-                let sequence = host.sequence_id.unwrap_or(0) + 1;
+                let kind = if host.capabilities.survey_kind {
+                    PositionsKind::Survey
+                } else {
+                    PositionsKind::Positions
+                };
+                // Lane g1: what the run must be to be read or deleted.
+                let asked = own_run::Asked::new(
+                    if kind == PositionsKind::Survey {
+                        own_run::SURVEY
+                    } else {
+                        own_run::POSITIONS
+                    },
+                    Some(positions.clone()),
+                    Some(1),
+                );
                 // The dense cluster's step: the two-shutter survey takes
                 // pairs at one position (owner, 2026-11-24: their gap of 0
                 // made the second round a survey 1 unit apart).
@@ -1024,18 +1057,14 @@ impl CaptureWorkspace {
                         keep_power_on: true,
                         // W8b: its manifest says it is not a stack, for any
                         // desktop that reads it later.
-                        kind: if host.capabilities.survey_kind {
-                            PositionsKind::Survey
-                        } else {
-                            PositionsKind::Positions
-                        },
+                        kind,
                         shutters,
                     })
                     .and_then(|r| self.submit(r))
                 {
                     Ok(()) => C::Capturing {
                         restore_four,
-                        sequence,
+                        run: own_run::OwnRun::sent(&s, asked, now),
                         round,
                         spacing,
                         survey,
@@ -1053,15 +1082,15 @@ impl CaptureWorkspace {
             }
             C::Capturing {
                 restore_four,
-                sequence,
+                mut run,
                 round,
                 spacing,
                 survey,
                 arm,
                 deadline,
-            } if host.sequence_id == Some(sequence) && !host.busy => match host.phase {
+            } => match run.observe(&s) {
                 // An aperture arm: its run goes back to the pass unread.
-                HostPhase::Complete if arm => match host.last_receipt_run() {
+                Sight::Complete if arm => match run.folder().map(Path::to_owned) {
                     None => C::Failed("The sweep's folder was not reported".into()),
                     Some(run) => {
                         if let Some(c) = &self.connection {
@@ -1085,8 +1114,8 @@ impl CaptureWorkspace {
                         }
                     }
                 },
-                HostPhase::Complete => {
-                    let run = host.last_receipt_run();
+                Sight::Complete => {
+                    let run = run.folder().map(Path::to_owned);
                     match (run, &self.engine) {
                         (Some(run), Some(engine)) => {
                             let mut args = tools::measure_args(survey, &run);
@@ -1111,12 +1140,12 @@ impl CaptureWorkspace {
                         (_, None) => C::Failed("The Strehl engine was not found".into()),
                     }
                 }
-                HostPhase::Stopped | HostPhase::Fault | HostPhase::Disconnected => {
-                    C::Failed("The survey did not finish".into())
-                }
-                _ => C::Capturing {
+                Sight::Ended(_) => C::Failed("The survey did not finish".into()),
+                // Nothing at its place is read or deleted.
+                Sight::Lost(why) => C::Failed(format!("The survey's frames did not arrive: {why}")),
+                Sight::Waiting | Sight::Running => C::Capturing {
                     restore_four,
-                    sequence,
+                    run,
                     round,
                     spacing,
                     survey,
@@ -1160,10 +1189,8 @@ impl CaptureWorkspace {
                         let mut memory = measure::LensMemory::load(&path);
                         memory.kept_survey = Some(run.clone());
                         let _ = memory.save(&path);
-                    } else if run.join("manifest.json").is_file()
-                        && run.join("events.jsonl").is_file()
-                    {
-                        let _ = std::fs::remove_dir_all(&run);
+                    } else {
+                        own_run::remove(&run, None);
                     }
                     match (ended, result) {
                         (Some(why), _) => C::Failed(why),
@@ -1286,13 +1313,18 @@ impl CaptureWorkspace {
             self.pending_subject = Some(subject);
         }
         // A survey left running when the calibration gave up is not followed.
-        let survey = self.calibration.survey_sequence();
+        let survey = self
+            .calibration
+            .survey_run()
+            .map(|r| (r.sequence(), r.asked.clone()));
         self.calibration.expire(now);
-        if survey.is_some()
+        if let Some((sequence, asked)) = survey
             && self.calibration.survey_sequence().is_none()
             && matches!(self.calibration, C::Failed(_))
         {
-            self.unfollowed_sequence = survey;
+            self.unfollowed_sequence = sequence;
+            self.unfollowed_asked = Some(asked);
+            self.unfollowed_run = None;
         }
     }
     /// Starts a step calibration: single RAWs across the middle of the marked
@@ -1349,12 +1381,17 @@ impl CaptureWorkspace {
     /// finish on the host and is not followed. A pass stops too: what it
     /// measured stays.
     pub fn stop_calibration(&mut self) {
-        if let Some(sequence) = self.calibration.survey_sequence() {
+        if let Some(run) = self.calibration.survey_run()
+            && let Some(sequence) = run.sequence()
+        {
+            let asked = run.asked.clone();
             self.unfollowed_sequence = Some(sequence);
+            self.unfollowed_asked = Some(asked.clone());
+            self.unfollowed_run = None;
             // The host stops the survey after the group it is taking; its
             // RAWs are deleted then.
-            self.discard_sequence = Some(sequence);
-            self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT));
+            self.discard_sequence = Some((sequence, asked.clone()));
+            self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT, asked));
         }
         self.calibration.stop("Calibration stopped");
         // Stopped while comparing apertures: the camera back at the one the
@@ -2274,17 +2311,8 @@ impl CaptureWorkspace {
         }
         let host = &s.host;
         let idle = !host.busy && host.editable && !s.pending && !host.phase.capturing();
-        let done = |seq: u64| {
-            host.sequence_id == Some(seq) && !host.busy && host.phase == HostPhase::Complete
-        };
-        let failed = |seq: u64| {
-            host.sequence_id == Some(seq)
-                && !host.busy
-                && matches!(
-                    host.phase,
-                    HostPhase::Stopped | HostPhase::Fault | HostPhase::Disconnected
-                )
-        };
+        // Lane g1: a proof's run, one test group of four at `at`.
+        let asked = |at: u16| own_run::Asked::new(own_run::TEST, Some(vec![at]), Some(4));
         let test = |shutters: Option<Vec<u64>>, at: u16| Command::CapturePositions {
             positions: vec![at],
             keep_power_on: true,
@@ -2304,7 +2332,6 @@ impl CaptureWorkspace {
                     && host.shots_per_plane == Some(4) =>
             {
                 let at = self.pass.facts.busiest.unwrap_or(0);
-                let sequence = host.sequence_id.unwrap_or(0) + 1;
                 if self.proof_retry.is_some_and(|t| now < t) {
                     Q::Idle
                 } else {
@@ -2312,7 +2339,7 @@ impl CaptureWorkspace {
                         Ok(()) => {
                             self.proof_retry = None;
                             Q::Base {
-                                sequence,
+                                run: own_run::OwnRun::sent(s, asked(at), now),
                                 since: now,
                             }
                         }
@@ -2330,72 +2357,86 @@ impl CaptureWorkspace {
                     }
                 }
             }
-            Q::Base { sequence, since } if done(sequence) => {
-                let base_seconds = now.duration_since(since).as_secs_f64();
-                match host.last_receipt_run() {
-                    None => Q::Failed("The proof's folder was not reported".into()),
-                    Some(base) => {
-                        if let Some(c) = &self.connection {
-                            c.mark_test_run(base.clone());
-                        }
-                        match host
-                            .plan
-                            .as_ref()
-                            .and_then(|p| p.highlight)
-                            .map(|h| h.shutter)
-                        {
-                            Some(h) => {
-                                let at = self.pass.facts.busiest.unwrap_or(0);
-                                let sequence = host.sequence_id.unwrap_or(0) + 1;
-                                match s
-                                    .request(test(Some(vec![h]), at))
-                                    .and_then(|r| self.submit(r))
-                                {
-                                    Ok(()) => Q::Highlight {
-                                        sequence,
-                                        base,
-                                        since: now,
-                                        base_seconds,
-                                    },
-                                    Err(e) => Q::Failed(format!("{e:#}")),
-                                }
+            Q::Base { mut run, since } => match run.observe(s) {
+                Sight::Complete => {
+                    let base_seconds = now.duration_since(since).as_secs_f64();
+                    match run.folder().map(Path::to_owned) {
+                        None => Q::Failed("The proof's folder was not reported".into()),
+                        Some(base) => {
+                            if let Some(c) = &self.connection {
+                                c.mark_test_run(base.clone());
                             }
-                            None => self.check_proof(base, Vec::new(), base_seconds),
+                            match host
+                                .plan
+                                .as_ref()
+                                .and_then(|p| p.highlight)
+                                .map(|h| h.shutter)
+                            {
+                                Some(h) => {
+                                    let at = self.pass.facts.busiest.unwrap_or(0);
+                                    match s
+                                        .request(test(Some(vec![h]), at))
+                                        .and_then(|r| self.submit(r))
+                                    {
+                                        Ok(()) => Q::Highlight {
+                                            run: own_run::OwnRun::sent(s, asked(at), now),
+                                            base,
+                                            since: now,
+                                            base_seconds,
+                                        },
+                                        Err(e) => Q::Failed(format!("{e:#}")),
+                                    }
+                                }
+                                None => self.check_proof(base, Vec::new(), base_seconds),
+                            }
                         }
                     }
                 }
-            }
+                Sight::Ended(_) | Sight::Lost(_) => {
+                    self.pass.facts.proofs_wanted = self.pass.facts.proofs.len();
+                    Q::Failed("The proof plane did not finish".into())
+                }
+                Sight::Waiting | Sight::Running => Q::Base { run, since },
+            },
             Q::Highlight {
-                sequence,
+                mut run,
                 base,
                 since,
                 base_seconds,
-            } if done(sequence) => {
-                let mut others = Vec::new();
-                if let Some(run) = host.last_receipt_run() {
-                    if let Some(c) = &self.connection {
-                        c.mark_test_run(run.clone());
+            } => match run.observe(s) {
+                Sight::Complete => {
+                    let mut others = Vec::new();
+                    if let Some(run) = run.folder().map(Path::to_owned) {
+                        if let Some(c) = &self.connection {
+                            c.mark_test_run(run.clone());
+                        }
+                        others.push(run);
                     }
-                    others.push(run);
+                    // The camera keeps the highlight group's shutter: the plan's
+                    // base shutter goes back.
+                    if let (Some(iso), Some(shutter)) = (
+                        host.exposure.as_ref().and_then(|e| e.iso),
+                        self.proof_base_shutter,
+                    ) {
+                        self.command(s, Command::Exposure { iso, shutter });
+                    }
+                    self.check_proof(
+                        base,
+                        others,
+                        base_seconds + now.duration_since(since).as_secs_f64(),
+                    )
                 }
-                // The camera keeps the highlight group's shutter: the plan's
-                // base shutter goes back.
-                if let (Some(iso), Some(shutter)) = (
-                    host.exposure.as_ref().and_then(|e| e.iso),
-                    self.proof_base_shutter,
-                ) {
-                    self.command(s, Command::Exposure { iso, shutter });
+                Sight::Ended(_) | Sight::Lost(_) => {
+                    self.pass.facts.proofs_wanted = self.pass.facts.proofs.len();
+                    Q::Failed("The proof plane did not finish".into())
                 }
-                self.check_proof(
+                Sight::Waiting | Sight::Running => Q::Highlight {
+                    run,
                     base,
-                    others,
-                    base_seconds + now.duration_since(since).as_secs_f64(),
-                )
-            }
-            Q::Base { sequence, .. } | Q::Highlight { sequence, .. } if failed(sequence) => {
-                self.pass.facts.proofs_wanted = self.pass.facts.proofs.len();
-                Q::Failed("The proof plane did not finish".into())
-            }
+                    since,
+                    base_seconds,
+                },
+            },
             Q::Checking {
                 base,
                 others,
@@ -2410,10 +2451,7 @@ impl CaptureWorkspace {
                 },
                 Some(result) => {
                     for run in std::iter::once(&base).chain(&others) {
-                        if run.join("manifest.json").is_file() && run.join("events.jsonl").is_file()
-                        {
-                            let _ = std::fs::remove_dir_all(run);
-                        }
+                        own_run::remove(run, None);
                     }
                     match result
                         .ok()
@@ -3650,14 +3688,22 @@ impl CaptureWorkspace {
             kind,
             shutters: None,
         })?;
-        let sequence = s.host.sequence_id.unwrap_or(0) + 1;
+        let asked = own_run::Asked::new(
+            if kind == PositionsKind::Test {
+                own_run::TEST
+            } else {
+                own_run::POSITIONS
+            },
+            Some(vec![position]),
+            Some(s.host.shots()),
+        );
         self.submit(request)?;
         self.test_shot_exposure = s.host.exposure.as_ref().and_then(|e| e.iso.zip(e.shutter));
         self.test_shot_f_number = s.host.exposure.as_ref().and_then(|e| e.f_number);
+        let now = Instant::now();
         self.test_shot = test_shot::TestShot::Capturing {
-            sequence,
-            deadline: Instant::now() + test_shot::TEST_SHOT_TIMEOUT + Self::warmup(&s),
-            folder: None,
+            run: own_run::OwnRun::sent(&s, asked, now),
+            deadline: now + test_shot::TEST_SHOT_TIMEOUT + Self::warmup(&s),
         };
         Ok(())
     }
@@ -3775,8 +3821,10 @@ impl CaptureWorkspace {
     /// Stops waiting for a test shot; a run still being written is not
     /// followed.
     pub fn stop_test_shot(&mut self) {
-        if let Some(sequence) = self.test_shot.sequence() {
-            self.unfollowed_sequence = Some(sequence);
+        if let test_shot::TestShot::Capturing { run, .. } = &self.test_shot {
+            self.unfollowed_sequence = self.test_shot.sequence();
+            self.unfollowed_asked = Some(run.asked.clone());
+            self.unfollowed_run = None;
         }
         self.test_shot.stop();
     }

@@ -134,6 +134,19 @@ fn run(dir: &std::path::Path, name: &str) -> std::path::PathBuf {
     run
 }
 
+/// An arm's run: a survey of single RAWs at `positions` (lane g1: a run is
+/// read and deleted only when its manifest matches what was asked).
+fn arm_run(dir: &std::path::Path, name: &str, positions: &[u16]) -> std::path::PathBuf {
+    let run = run(dir, name);
+    std::fs::write(
+        run.join("manifest.json"),
+        json!({"capture_kind":"survey","focus_positions":positions,"pixel_shift_shots":1})
+            .to_string(),
+    )
+    .unwrap();
+    run
+}
+
 /// The host at `f_number`, having finished sequence `sequence` into `run`.
 fn finished(f_number: u64, sequence: u64, run: &std::path::Path) -> Value {
     let mut state = ready(f_number);
@@ -175,6 +188,7 @@ fn the_arms_are_taken_one_command_a_frame_and_deleted() {
     assert_eq!(wide.positions[5] - wide.positions[4], 27);
     assert!(wide.shutters.iter().all(|c| *c == code(1, 4)));
     assert!(c.arms[1].shutters.iter().all(|c| *c == code(1, 1)));
+    let arm_positions = [c.arms[0].positions.clone(), c.arms[1].positions.clone()];
     ws.pass.stage = stage;
     // f/5.6 first, alone in its frame.
     ws.poll_tools();
@@ -216,7 +230,7 @@ fn the_arms_are_taken_one_command_a_frame_and_deleted() {
     }
     // The arm finishes: its run comes back unread, the survey's result is
     // the calibration's again, and f/11 is next.
-    let first = run(dir.path(), "arm-560");
+    let first = arm_run(dir.path(), "arm-560", &arm_positions[0]);
     host(&ws, finished(560, 3, &first));
     ws.poll_tools();
     assert!(
@@ -249,7 +263,7 @@ fn the_arms_are_taken_one_command_a_frame_and_deleted() {
             ..
         }
     ));
-    let second = run(dir.path(), "arm-1100");
+    let second = arm_run(dir.path(), "arm-1100", &arm_positions[1]);
     host(&ws, finished(1100, 4, &second));
     ws.poll_tools();
     assert!(matches!(

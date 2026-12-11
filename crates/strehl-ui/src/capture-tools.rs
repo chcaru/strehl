@@ -337,10 +337,11 @@ pub(crate) enum Calibration {
         arm: bool,
         deadline: Instant,
     },
-    /// The survey is being captured.
+    /// The survey is being captured: `run` finds it (lane g1: only the run
+    /// that was asked for).
     Capturing {
         restore_four: bool,
-        sequence: u64,
+        run: super::own_run::OwnRun,
         round: u8,
         spacing: u16,
         /// Measured with `strehl survey` (plan X1), not `focus-step`.
@@ -414,8 +415,12 @@ impl Calibration {
     }
     /// The survey's sequence on the host while it is being captured.
     pub fn survey_sequence(&self) -> Option<u64> {
+        self.survey_run().and_then(|r| r.sequence())
+    }
+    /// The survey's run while it is being captured.
+    pub fn survey_run(&self) -> Option<&super::own_run::OwnRun> {
         match self {
-            Self::Capturing { sequence, .. } => Some(*sequence),
+            Self::Capturing { run, .. } => Some(run),
             _ => None,
         }
     }
@@ -681,7 +686,10 @@ mod tests {
         assert!(matches!(&c, Calibration::Failed(e) if e.contains("45 s")));
         let mut c = Calibration::Capturing {
             restore_four: false,
-            sequence: 7,
+            run: super::super::own_run::OwnRun::at(
+                7,
+                super::super::own_run::Asked::new(super::super::own_run::SURVEY, None, None),
+            ),
             round: 0,
             arm: false,
             spacing: 8,

@@ -26,9 +26,10 @@ use serde_json::{Value, json};
 use strehl_capture::session::{Command, PositionsKind};
 use strehl_cli::lamp_check_cmd::{self, LampReport, Steadiness};
 
+use super::own_run::{self, Asked, Judgement, OwnRun, Sight};
 use super::preflight::{Fix, StripChip};
 use super::style::Mark;
-use crate::capture_client::{Snapshot, host::HostPhase};
+use crate::capture_client::Snapshot;
 
 /// The settings file beside `capture.json`.
 const FILE: &str = "capture-lamp.json";
@@ -152,15 +153,28 @@ impl Step {
             },
         }
     }
-    fn done(&self, s: &Snapshot, sequence: Option<u64>) -> bool {
+    fn done(&self, s: &Snapshot, sight: Option<&Sight>) -> bool {
         let host = &s.host;
         let idle = !host.busy && !s.pending && host.editable;
         idle && match *self {
             Self::Shots(n) => host.shots() == u64::from(n),
-            Self::Capture(_) => {
-                sequence.is_some_and(|q| host.sequence_id == Some(q))
-                    && host.phase == HostPhase::Complete
-            }
+            Self::Capture(_) => sight == Some(&Sight::Complete),
+        }
+    }
+    /// What the capture asks for: [`FRAMES`] single RAWs at `at`, of the
+    /// kind [`Self::command`] sends.
+    fn asked(&self, s: &Snapshot) -> Option<Asked> {
+        match *self {
+            Self::Capture(at) => Some(Asked::new(
+                if s.host.capabilities.survey_kind {
+                    own_run::SURVEY
+                } else {
+                    own_run::POSITIONS
+                },
+                Some(vec![at; FRAMES]),
+                Some(1),
+            )),
+            Self::Shots(_) => None,
         }
     }
 }
@@ -175,13 +189,14 @@ pub(crate) enum Stage {
         /// The steps that put the camera back; run even after a failure.
         restore: VecDeque<Step>,
         sent: Option<Instant>,
-        sequence: Option<u64>,
-        folder: Option<PathBuf>,
+        /// The frames' run, once sent (its folder once known to be it).
+        run: Option<OwnRun>,
         failure: Option<String>,
         light_since: Option<Instant>,
     },
     Measuring {
         folder: PathBuf,
+        asked: Asked,
         task: crate::jobs::Task<LampReport>,
         light_since: Option<Instant>,
     },
@@ -307,8 +322,7 @@ impl LampCheck {
             steps,
             restore,
             sent: None,
-            sequence: None,
-            folder: None,
+            run: None,
             failure: None,
             light_since,
         };
@@ -331,91 +345,92 @@ impl LampCheck {
                 mut steps,
                 mut restore,
                 mut sent,
-                mut sequence,
-                mut folder,
+                mut run,
                 mut failure,
                 light_since,
             } => {
-                if let (Some(q), Some(run)) = (sequence, &s.in_progress)
-                    && s.host.sequence_id == Some(q)
-                    && folder.as_ref() != Some(&run.folder)
-                {
-                    folder = Some(run.folder.clone());
-                    mark = folder.clone();
-                }
+                // The frames' run: its folder once known to be the check's
+                // (lane g1: never another run).
+                let sight = run.as_mut().map(|r| {
+                    let known = r.folder().is_some();
+                    let sight = r.observe(s);
+                    if !known {
+                        mark = r.folder().map(Path::to_owned);
+                    }
+                    sight
+                });
                 let current = if failure.is_none() {
                     steps.front().cloned()
                 } else {
                     None
                 }
                 .or_else(|| restore.front().cloned());
+                let folder = run.as_ref().and_then(|r| r.folder().map(Path::to_owned));
                 match current {
-                    None => match (failure, folder) {
-                        (Some(f), run) => {
-                            if let Some(run) = run {
-                                remove_run(&run);
+                    None => match (failure, folder, run) {
+                        (Some(f), folder, run) => {
+                            if let (Some(folder), Some(r)) = (folder, run) {
+                                own_run::remove(&folder, Some(&r.asked));
                             }
                             Stage::Failed(f)
                         }
-                        (None, Some(run)) => {
-                            let worker = run.clone();
+                        (None, Some(folder), Some(r)) => {
+                            let worker = folder.clone();
+                            let check = r.asked.clone();
                             Stage::Measuring {
-                                folder: run,
+                                folder,
+                                asked: r.asked,
                                 task: crate::jobs::spawn_task("strehl-lamp-check", move |stop| {
-                                    measure(&worker, &stop)
+                                    measure(&worker, &check, &stop)
                                 }),
                                 light_since,
                             }
                         }
-                        (None, None) => {
+                        (None, _, _) => {
                             Stage::Failed("The lamp check's frames did not reach this PC".into())
                         }
                     },
                     Some(step) => {
                         let in_restore = failure.is_some() || steps.is_empty();
                         if let Some(at) = sent {
-                            let capture = matches!(step, Step::Capture(_));
-                            let ended = capture
-                                && sequence.is_some_and(|q| s.host.sequence_id == Some(q))
-                                && matches!(
-                                    s.host.phase,
-                                    HostPhase::Fault | HostPhase::Stopped | HostPhase::Disconnected
-                                );
-                            if step.done(s, sequence) {
-                                if capture {
-                                    folder = s.host.last_receipt_run().or(folder);
-                                    if let Some(run) = &folder {
-                                        mark = Some(run.clone());
-                                    }
+                            let capture = matches!(step, Step::Capture(_)) && !in_restore;
+                            let ended = match &sight {
+                                Some(Sight::Lost(why) | Sight::Ended(why)) if capture => {
+                                    Some(why.clone())
                                 }
+                                _ => None,
+                            };
+                            if step.done(s, sight.as_ref().filter(|_| capture)) {
                                 if in_restore {
                                     restore.pop_front();
                                 } else {
                                     steps.pop_front();
                                 }
                                 sent = None;
-                            } else if ended || now.duration_since(at) > STEP_TIMEOUT {
+                            } else if ended.is_some() || now.duration_since(at) > STEP_TIMEOUT {
                                 if in_restore {
                                     self.stage = Stage::Failed(format!(
                                         "One RAW a plane may still be set: the camera did not take {step:?} in time; set the shots before a stack"
                                     ));
                                     return mark;
                                 }
-                                failure.get_or_insert_with(|| {
-                                    if ended {
-                                        "The lamp check's frames did not finish".to_owned()
-                                    } else {
-                                        format!("The camera did not take {step:?} in time")
+                                failure.get_or_insert_with(|| match &ended {
+                                    Some(why) => {
+                                        format!("The lamp check's frames did not finish: {why}")
                                     }
+                                    None => format!("The camera did not take {step:?} in time"),
                                 });
                                 sent = None;
                             }
                         } else if !s.host.busy && !s.pending && s.host.editable && s.fresh() {
-                            if matches!(step, Step::Capture(_)) && !in_restore {
-                                sequence = Some(s.host.sequence_id.unwrap_or(0) + 1);
-                            }
+                            let asked = step.asked(s).filter(|_| !in_restore);
                             match send(step.command(s)) {
-                                Ok(()) => sent = Some(now),
+                                Ok(()) => {
+                                    sent = Some(now);
+                                    if let Some(asked) = asked {
+                                        run = Some(OwnRun::sent(s, asked, now));
+                                    }
+                                }
                                 Err(e) if in_restore => {
                                     self.stage = Stage::Failed(format!(
                                         "One RAW a plane may still be set ({e:#}); set the shots before a stack"
@@ -431,8 +446,7 @@ impl LampCheck {
                             steps,
                             restore,
                             sent,
-                            sequence,
-                            folder,
+                            run,
                             failure,
                             light_since,
                         }
@@ -441,11 +455,12 @@ impl LampCheck {
             }
             Stage::Measuring {
                 folder,
+                asked,
                 task,
                 light_since,
             } => match task.receiver.try_recv() {
                 Ok(result) => {
-                    remove_run(&folder);
+                    own_run::remove(&folder, Some(&asked));
                     match result {
                         Ok(report) => {
                             self.last = Some(LampResult {
@@ -463,11 +478,12 @@ impl LampCheck {
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => Stage::Measuring {
                     folder,
+                    asked,
                     task,
                     light_since,
                 },
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                    remove_run(&folder);
+                    own_run::remove(&folder, Some(&asked));
                     Stage::Failed("The lamp check stopped".into())
                 }
             },
@@ -578,34 +594,13 @@ pub(crate) fn fixture_result(rms: f64) -> LampResult {
 pub(crate) const DARK_FRAMES_BY_HAND: &str =
     "For dark frames by hand, a lens cap leaves the lamp as it is.";
 
-/// Whether `run` is a check's run: a capture folder with a journal whose
-/// manifest says single RAWs, [`FRAMES`] of them, survey or positions kind.
-/// The run is found from the host's last receipt, which can still name an
-/// earlier run (a stack) when none of the check's frames has reached this
-/// PC; such a folder is never read as the lamp's, nor deleted.
-fn is_check_run(run: &Path) -> bool {
-    let Ok(text) = std::fs::read_to_string(run.join("manifest.json")) else {
-        return false;
-    };
-    let Ok(m) = serde_json::from_str::<Value>(&text) else {
-        return false;
-    };
-    run.join("events.jsonl").is_file()
-        && matches!(m["capture_kind"].as_str(), Some("survey" | "positions"))
-        && m["planned_raws"].as_u64() == Some(FRAMES as u64)
-        && m["pixel_shift_shots"].as_u64() == Some(1)
-}
-
-/// A run of this check's, once read: deleted (only a check's run,
-/// [`is_check_run`]).
-fn remove_run(run: &Path) {
-    if is_check_run(run) {
-        let _ = std::fs::remove_dir_all(run);
-    }
-}
-
-/// Waits for the run's frames to be on this PC (durable), then reads them.
-fn measure(run: &Path, stop: &std::sync::atomic::AtomicBool) -> anyhow::Result<LampReport> {
+/// Waits for the run's frames to be on this PC (durable), then reads them;
+/// only the check's own run (lane g1: what was asked, by its manifest).
+fn measure(
+    run: &Path,
+    asked: &Asked,
+    stop: &std::sync::atomic::AtomicBool,
+) -> anyhow::Result<LampReport> {
     let started = Instant::now();
     loop {
         let durable = strehl_cli::pixel_shift_cmd::all_groups(run)
@@ -622,7 +617,7 @@ fn measure(run: &Path, stop: &std::sync::atomic::AtomicBool) -> anyhow::Result<L
         std::thread::sleep(Duration::from_millis(500));
     }
     anyhow::ensure!(
-        is_check_run(run),
+        asked.judge(run) == Judgement::Mine,
         "{} is not the lamp check's run; nothing was read or deleted",
         run.display()
     );

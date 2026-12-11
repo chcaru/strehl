@@ -9,13 +9,14 @@
 //! are put back, whatever happened in between. The frame is developed on a
 //! worker for the canvas and its RAW deleted (a proof, not a stack).
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use strehl_capture::session::{Command, PositionsKind};
 
+use super::own_run::{self, Asked, OwnRun, Sight};
 use super::test_shot;
-use crate::capture_client::{Snapshot, host::HostPhase};
+use crate::capture_client::Snapshot;
 
 /// f/22 as the camera writes FNumber (with the owner's 2x teleconverter
 /// the camera reports the effective f-number, f/5.6 wide open).
@@ -132,8 +133,8 @@ impl Step {
             },
         }
     }
-    /// The host shows the step done.
-    fn done(&self, s: &Snapshot, sequence: Option<u64>) -> bool {
+    /// The host shows the step done; `sight`: the capture's run.
+    fn done(&self, s: &Snapshot, sight: Option<&Sight>) -> bool {
         let host = &s.host;
         let e = host.exposure.as_ref();
         let idle = !host.busy && !s.pending && host.editable;
@@ -143,10 +144,14 @@ impl Step {
             Self::Exposure { iso, shutter } => {
                 e.and_then(|e| e.iso) == Some(iso) && e.and_then(|e| e.shutter) == Some(shutter)
             }
-            Self::Capture(_) => {
-                sequence.is_some_and(|q| host.sequence_id == Some(q))
-                    && host.phase == HostPhase::Complete
-            }
+            Self::Capture(_) => sight == Some(&Sight::Complete),
+        }
+    }
+    /// What the capture asks for: one test frame at `at`, one RAW a plane.
+    fn asked(&self) -> Option<Asked> {
+        match *self {
+            Self::Capture(at) => Some(Asked::new(own_run::TEST, Some(vec![at]), Some(1))),
+            _ => None,
         }
     }
 }
@@ -162,14 +167,14 @@ pub(crate) enum ProofPicture {
         restore: VecDeque<Step>,
         /// The current step was sent (at this time).
         sent: Option<Instant>,
-        /// The capture's sequence, once sent.
-        sequence: Option<u64>,
-        folder: Option<PathBuf>,
+        /// The capture's run, once sent (its folder once known to be it).
+        run: Option<OwnRun>,
         failure: Option<String>,
         line: String,
     },
     Developing {
         folder: PathBuf,
+        asked: Asked,
         task: crate::jobs::Task<([usize; 2], Vec<u8>)>,
         line: String,
     },
@@ -261,8 +266,7 @@ impl ProofPicture {
             steps,
             restore,
             sent: None,
-            sequence: None,
-            folder: None,
+            run: None,
             failure: None,
             line,
         }
@@ -285,36 +289,39 @@ impl ProofPicture {
                 mut steps,
                 mut restore,
                 mut sent,
-                mut sequence,
-                mut folder,
+                mut run,
                 mut failure,
                 line,
             } => {
-                // The capture's run, as soon as it is written.
-                if let (Some(q), Some(run)) = (sequence, &s.in_progress)
-                    && s.host.sequence_id == Some(q)
-                    && folder.as_ref() != Some(&run.folder)
-                {
-                    folder = Some(run.folder.clone());
-                    mark = folder.clone();
-                }
+                // The capture's run: its folder as soon as it is written and
+                // known to be this proof's (lane g1: never another run).
+                let sight = run.as_mut().map(|r| {
+                    let known = r.folder().is_some();
+                    let sight = r.observe(s);
+                    if !known {
+                        mark = r.folder().map(Path::to_owned);
+                    }
+                    sight
+                });
                 let current = if failure.is_none() {
                     steps.front().cloned()
                 } else {
                     None
                 }
                 .or_else(|| restore.front().cloned());
+                let folder = run.as_ref().and_then(|r| r.folder().map(Path::to_owned));
                 match current {
                     None => {
                         if let Some(f) = failure {
-                            if let Some(run) = folder {
-                                let _ = std::fs::remove_dir_all(run);
+                            if let (Some(r), Some(folder)) = (&run, folder) {
+                                own_run::remove(&folder, Some(&r.asked));
                             }
                             Self::Failed(f)
-                        } else if let Some(run) = folder {
-                            let worker = run.clone();
+                        } else if let (Some(r), Some(folder)) = (run, folder) {
+                            let worker = folder.clone();
                             Self::Developing {
-                                folder: run,
+                                folder,
+                                asked: r.asked,
                                 task: crate::jobs::spawn_task("strehl-proof-picture", move |_| {
                                     let raw = test_shot::first_raw(&worker)?;
                                     let frame = strehl_raw::decode(&raw)?;
@@ -328,28 +335,28 @@ impl ProofPicture {
                     }
                     Some(step) => {
                         let in_restore = failure.is_some() || steps.is_empty();
+                        let capture = matches!(step, Step::Capture(_)) && !in_restore;
+                        let lost = match &sight {
+                            Some(Sight::Lost(why) | Sight::Ended(why)) if capture => {
+                                Some(why.clone())
+                            }
+                            _ => None,
+                        };
                         if let Some(at) = sent {
-                            if step.done(s, sequence) {
+                            if step.done(s, sight.as_ref().filter(|_| capture)) {
                                 if in_restore {
                                     restore.pop_front();
                                 } else {
-                                    if matches!(step, Step::Capture(_)) {
-                                        folder = s.host.last_receipt_run().or(folder);
-                                        if let Some(run) = &folder {
-                                            mark = Some(run.clone());
-                                        }
-                                    }
                                     steps.pop_front();
                                 }
                                 sent = None;
-                            } else if now.duration_since(at) > STEP_TIMEOUT
-                                || (matches!(step, Step::Capture(_))
-                                    && sequence.is_some_and(|q| s.host.sequence_id == Some(q))
-                                    && matches!(
-                                        s.host.phase,
-                                        HostPhase::Fault | HostPhase::Stopped
-                                    ))
-                            {
+                            } else if let Some(why) = lost {
+                                // Nothing at its place is read or removed.
+                                failure.get_or_insert(format!(
+                                    "The proof picture's frame did not arrive: {why}"
+                                ));
+                                sent = None;
+                            } else if now.duration_since(at) > STEP_TIMEOUT {
                                 let why =
                                     format!("the camera did not take {:?} in time", step.command());
                                 if in_restore {
@@ -365,11 +372,13 @@ impl ProofPicture {
                                 sent = None;
                             }
                         } else if !s.host.busy && !s.pending && s.host.editable && s.fresh() {
-                            if matches!(step, Step::Capture(_)) && !in_restore {
-                                sequence = Some(s.host.sequence_id.unwrap_or(0) + 1);
-                            }
                             match send(step.command()) {
-                                Ok(()) => sent = Some(now),
+                                Ok(()) => {
+                                    sent = Some(now);
+                                    if let Some(asked) = step.asked().filter(|_| capture) {
+                                        run = Some(OwnRun::sent(s, asked, now));
+                                    }
+                                }
                                 Err(e) if in_restore => {
                                     *self = Self::Failed(format!(
                                         "The camera's settings may not be back: {e:#}"
@@ -385,17 +394,21 @@ impl ProofPicture {
                             steps,
                             restore,
                             sent,
-                            sequence,
-                            folder,
+                            run,
                             failure,
                             line,
                         }
                     }
                 }
             }
-            Self::Developing { folder, task, line } => match task.receiver.try_recv() {
+            Self::Developing {
+                folder,
+                asked,
+                task,
+                line,
+            } => match task.receiver.try_recv() {
                 Ok(result) => {
-                    let _ = std::fs::remove_dir_all(&folder);
+                    own_run::remove(&folder, Some(&asked));
                     match result {
                         Ok((size, rgb)) => Self::Done {
                             size,
@@ -408,9 +421,12 @@ impl ProofPicture {
                         }
                     }
                 }
-                Err(std::sync::mpsc::TryRecvError::Empty) => {
-                    Self::Developing { folder, task, line }
-                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => Self::Developing {
+                    folder,
+                    asked,
+                    task,
+                    line,
+                },
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     Self::Failed("The proof picture's worker stopped".into())
                 }

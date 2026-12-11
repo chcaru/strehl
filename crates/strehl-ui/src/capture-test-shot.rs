@@ -16,7 +16,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::capture_client::{Snapshot, host::HostPhase};
+use super::own_run::{OwnRun, Sight};
+use crate::capture_client::Snapshot;
 
 /// How long a test shot may take beyond any light warmup: the approach, one
 /// group of exposures and the PC receiving it.
@@ -243,12 +244,11 @@ fn read_run(folder: &Path, subject: Option<&strehl_capture::model::Subject>) -> 
 /// The test shot's stages, advanced by the workspace once a frame.
 pub(crate) enum TestShot {
     Idle,
-    /// Sent; the host is taking it as `sequence`.
+    /// Sent; the host is taking it (its folder once seen being written and
+    /// known to be the test shot's: lane g1).
     Capturing {
-        sequence: u64,
+        run: OwnRun,
         deadline: Instant,
-        /// The run, once seen being written.
-        folder: Option<PathBuf>,
     },
     /// Its RAW is decoded on a worker.
     Reading {
@@ -280,7 +280,7 @@ impl TestShot {
     /// The sequence the host is taking the test shot as.
     pub fn sequence(&self) -> Option<u64> {
         match self {
-            Self::Capturing { sequence, .. } => Some(*sequence),
+            Self::Capturing { run, .. } => run.sequence(),
             _ => None,
         }
     }
@@ -303,58 +303,42 @@ impl TestShot {
         let state = std::mem::replace(self, Self::Idle);
         let mut mark = None;
         *self = match state {
-            Self::Capturing {
-                sequence,
-                deadline,
-                mut folder,
-            } => {
-                let host = &s.host;
-                let ours = host.sequence_id == Some(sequence);
-                if ours
-                    && host.phase.capturing()
-                    && let Some(run) = &s.in_progress
-                    && folder.as_ref() != Some(&run.folder)
-                {
-                    folder = Some(run.folder.clone());
-                    mark = folder.clone();
+            Self::Capturing { mut run, deadline } => {
+                let known = run.folder().is_some();
+                let sight = run.observe(s);
+                if !known && let Some(folder) = run.folder() {
+                    mark = Some(folder.to_owned());
                 }
-                if ours && !host.busy && host.phase == HostPhase::Complete {
-                    match host.last_receipt_run().or(folder) {
-                        Some(run) if host.storage.mode.as_deref() == Some("host-pc") => {
-                            mark = Some(run.clone());
-                            let worker = run.clone();
+                let host = &s.host;
+                match sight {
+                    Sight::Complete if host.storage.mode.as_deref() != Some("host-pc") => {
+                        Self::Failed(
+                            "The test shot was saved on the camera's card: its levels can be read only from a RAW on this PC".into(),
+                        )
+                    }
+                    Sight::Complete => match run.folder() {
+                        Some(folder) => {
+                            let folder = folder.to_owned();
+                            mark = Some(folder.clone());
+                            let worker = folder.clone();
                             // Plan S4: metered in the subject's outline.
                             let subject = host.plan.as_ref().and_then(|p| p.subject.clone());
                             Self::Reading {
-                                folder: run,
+                                folder,
                                 task: crate::jobs::spawn_task("strehl-test-shot", move |_| {
                                     read_run(&worker, subject.as_ref())
                                 }),
                             }
                         }
-                        Some(_) | None if host.storage.mode.as_deref() != Some("host-pc") => {
-                            Self::Failed(
-                                "The test shot was saved on the camera's card: its levels can be read only from a RAW on this PC".into(),
-                            )
-                        }
-                        _ => Self::Failed("The test shot's folder was not reported".into()),
-                    }
-                } else if ours
-                    && !host.busy
-                    && matches!(
-                        host.phase,
-                        HostPhase::Stopped | HostPhase::Fault | HostPhase::Disconnected
-                    )
-                {
-                    Self::Failed("The test shot did not finish".into())
-                } else if now >= deadline {
-                    Self::Failed("The test shot did not finish in time; check the camera".into())
-                } else {
-                    Self::Capturing {
-                        sequence,
-                        deadline,
-                        folder,
-                    }
+                        None => Self::Failed("The test shot's folder was not reported".into()),
+                    },
+                    Sight::Ended(_) => Self::Failed("The test shot did not finish".into()),
+                    // Nothing at its place is read or marked.
+                    Sight::Lost(why) => Self::Failed(format!("The test shot did not arrive: {why}")),
+                    _ if now >= deadline => Self::Failed(
+                        "The test shot did not finish in time; check the camera".into(),
+                    ),
+                    _ => Self::Capturing { run, deadline },
                 }
             }
             Self::Reading { folder, task } => match task.receiver.try_recv() {
@@ -376,7 +360,7 @@ impl TestShot {
     /// For snapshots (`capture.tools.test_shot`).
     pub fn public(&self, now: Instant) -> Value {
         let (folder, levels, error) = match self {
-            Self::Capturing { folder, .. } => (folder.clone(), Value::Null, None),
+            Self::Capturing { run, .. } => (run.folder().map(Path::to_owned), Value::Null, None),
             Self::Reading { folder, .. } => (Some(folder.clone()), Value::Null, None),
             Self::Done { folder, levels, .. } => (Some(folder.clone()), levels.public(), None),
             Self::Failed(e) => (None, Value::Null, Some(e.clone())),
@@ -390,6 +374,7 @@ impl TestShot {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::capture_workspace::own_run::{self, Asked};
     use serde_json::json;
 
     /// Percentiles and the clipped share are exact over the samples, and
@@ -500,14 +485,18 @@ mod tests {
     #[test]
     fn a_test_shot_marks_its_run_and_reads_its_raw_on_completion() {
         let dir = tempfile::tempdir().unwrap();
-        let run = dir.path().join("stack-1");
-        std::fs::create_dir(&run).unwrap();
         let now = Instant::now();
-        let mut shot = TestShot::Capturing {
-            sequence: 5,
-            deadline: now + TEST_SHOT_TIMEOUT,
-            folder: None,
+        // Sent while the host was at sequence 4: it is taken as 5.
+        let sent = |at: u16| {
+            let s = snapshot(json!({"camera_revision":1,"plan_revision":1,"sequence_id":4}));
+            let asked = Asked::new(own_run::TEST, Some(vec![at]), Some(1));
+            OwnRun::sent(&s, asked, now)
         };
+        let mut shot = TestShot::Capturing {
+            run: sent(37556),
+            deadline: now + TEST_SHOT_TIMEOUT,
+        };
+        let run = own_run::tests::write_run(dir.path(), "stack-1", "test", &[37556], 1);
         let mut s = snapshot(
             json!({"camera_revision":1,"plan_revision":1,"sequence_id":5,"phase":"capturing","busy":true}),
         );
@@ -543,9 +532,8 @@ mod tests {
         }
         // On the card: nothing to read on this PC.
         let mut card = TestShot::Capturing {
-            sequence: 5,
+            run: sent(37556),
             deadline: now + TEST_SHOT_TIMEOUT,
-            folder: None,
         };
         let sd = snapshot(
             json!({"camera_revision":2,"plan_revision":1,"sequence_id":5,"phase":"complete",
@@ -555,18 +543,33 @@ mod tests {
         assert!(matches!(&card, TestShot::Failed(e) if e.contains("card")));
         // Giving up, and stopping by hand.
         let mut late = TestShot::Capturing {
-            sequence: 9,
+            run: sent(37556),
             deadline: now,
-            folder: None,
         };
         late.poll(&s, now);
         assert!(matches!(&late, TestShot::Failed(e) if e.contains("in time")));
         let mut stopped = TestShot::Capturing {
-            sequence: 9,
+            run: sent(37556),
             deadline: now + TEST_SHOT_TIMEOUT,
-            folder: None,
         };
         stopped.stop();
         assert_eq!(stopped.stage(), "failed");
+        // Lane g1: a stack at the test shot's sequence is neither marked
+        // nor read, and the test shot says its frame did not arrive.
+        let stack = own_run::tests::write_run(dir.path(), "stack-2", "plan", &[37556], 4);
+        let mut shot = TestShot::Capturing {
+            run: sent(37556),
+            deadline: now + TEST_SHOT_TIMEOUT,
+        };
+        let mut s = snapshot(
+            json!({"camera_revision":1,"plan_revision":1,"sequence_id":5,"phase":"capturing","busy":true}),
+        );
+        s.in_progress = Some(crate::capture_client::InProgress {
+            folder: stack.clone(),
+            idle: Duration::ZERO,
+            test: false,
+        });
+        assert_eq!(shot.poll(&s, now), None, "the stack is not marked");
+        assert!(matches!(&shot, TestShot::Failed(e) if e.contains("did not arrive")));
     }
 }
