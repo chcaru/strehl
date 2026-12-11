@@ -1,0 +1,22 @@
+dark-80 r0.1 s0: 2 windows at 61 DN; m2 err (-0.0033, -0.0013) sigma (0.0037, 0.0035) accepted; m3 err (-0.0030, -0.0033) sigma (0.0034, 0.0047) accepted; m4 err (-0.0046, -0.0051) sigma (0.0037, 0.0038) accepted;
+dark-80 r0.1 s1: 3 windows at 61 DN; m2 err (+0.0018, -0.0023) sigma (0.0024, 0.0025) accepted; m3 err (+0.0055, -0.0032) sigma (0.0026, 0.0045) fewer than five windows registered, and they disagree; m4 err (+0.0022, -0.0018) sigma (0.0026, 0.0026) accepted;
+dark-80 r0.3 s0: 2 windows at 61 DN; m2 err (+0.0003, -0.0057) sigma (0.0078, 0.0051) accepted; m3 err (-0.0026, -0.0030) sigma (0.0052, 0.0052) accepted; m4 err (+0.0009, -0.0051) sigma (0.0064, 0.0047) accepted;
+dark-80 r0.3 s1: 3 windows at 61 DN; m2 err (-0.0014, +0.0016) sigma (0.0029, 0.0030) accepted; m3 err (+0.0026, +0.0021) sigma (0.0029, 0.0029) accepted; m4 err (-0.0012, +0.0032) sigma (0.0029, 0.0029) accepted;
+dark-80 r0.5 s0: 3 windows at 60 DN; m2 err (-0.0019, -0.0003) sigma (0.0023, 0.0025) accepted; m3 err (-0.0042, -0.0002) sigma (0.0029, 0.0023) accepted; m4 err (-0.0019, -0.0014) sigma (0.0028, 0.0025) accepted;
+dark-80 r0.5 s1: 3 windows at 60 DN; m2 err (-0.0012, -0.0010) sigma (0.0035, 0.0032) accepted; m3 err (-0.0023, +0.0003) sigma (0.0034, 0.0033) accepted; m4 err (-0.0044, +0.0034) sigma (0.0033, 0.0031) accepted;
+dark-160 r0.1 s0: 2 windows at 121 DN; m2 err (-0.0020, -0.0021) sigma (0.0026, 0.0028) accepted; m3 err (-0.0025, +0.0000) sigma (0.0051, 0.0066) fewer than five windows registered, and they disagree; m4 err (-0.0007, +0.0008) sigma (0.0025, 0.0030) accepted;
+dark-160 r0.1 s1: 2 windows at 121 DN; m2 err (+0.0006, -0.0005) sigma (0.0033, 0.0039) accepted; m3 err (+0.0019, +0.0024) sigma (0.0033, 0.0031) accepted; m4 err (-0.0017, +0.0015) sigma (0.0031, 0.0048) accepted;
+dark-160 r0.3 s0: 4 windows at 111 DN; m2 err (-0.0020, -0.0015) sigma (0.0017, 0.0019) accepted; m3 err (-0.0013, +0.0010) sigma (0.0016, 0.0027) accepted; m4 err (-0.0020, +0.0013) sigma (0.0017, 0.0020) accepted;
+dark-160 r0.3 s1: 2 windows at 121 DN; m2 err (-0.0011, -0.0024) sigma (0.0042, 0.0038) accepted; m3 err (-0.0026, -0.0018) sigma (0.0040, 0.0030) accepted; m4 err (-0.0021, -0.0023) sigma (0.0075, 0.0070) accepted;
+dark-160 r0.5 s0: 3 windows at 111 DN; m2 err (+0.0008, +0.0020) sigma (0.0024, 0.0028) accepted; m3 err (+0.0024, +0.0019) sigma (0.0026, 0.0027) accepted; m4 err (+0.0029, +0.0033) sigma (0.0024, 0.0028) accepted;
+dark-160 r0.5 s1: 3 windows at 111 DN; m2 err (-0.0003, -0.0004) sigma (0.0019, 0.0022) accepted; m3 err (+0.0006, +0.0013) sigma (0.0021, 0.0020) accepted; m4 err (+0.0004, +0.0000) sigma (0.0022, 0.0025) accepted;
+SUMMARY edges: 0 of 36 values accepted, rms -0.0000, worst 0.0000, within two sigmas 0 | refused: ["fewer than five windows registered", "fewer than five windows registered, and they disagree", "spread over the windows above the limit", "uncertainty above the limit"]
+SUMMARY grating-3.2: 10 of 36 values accepted, rms 0.0076, worst 0.0160, within two sigmas 9 | refused: ["spread over the windows above the limit", "uncertainty above the limit"]
+SUMMARY grating-2.2: 8 of 36 values accepted, rms 0.0080, worst 0.0142, within two sigmas 6 | refused: ["spread over the windows above the limit", "uncertainty above the limit"]
+SUMMARY bright: 36 of 36 values accepted, rms 0.0005, worst 0.0011, within two sigmas 35 | refused: []
+SUMMARY nearfloor: 36 of 36 values accepted, rms 0.0015, worst 0.0031, within two sigmas 36 | refused: []
+SUMMARY deep-red: 34 of 36 values accepted, rms 0.0032, worst 0.0076, within two sigmas 34 | refused: ["uncertainty above the limit"]
+SUMMARY dark-40: 0 of 36 values accepted, rms -0.0000, worst 0.0000, within two sigmas 0 | refused: ["no window above the level floor and unclipped in every member"]
+SUMMARY dark-80: 34 of 36 values accepted, rms 0.0028, worst 0.0057, within two sigmas 34 | refused: ["fewer than five windows registered, and they disagree"]
+SUMMARY dark-160: 34 of 36 values accepted, rms 0.0017, worst 0.0033, within two sigmas 34 | refused: ["fewer than five windows registered, and they disagree"]
+SUMMARY shear: 34 of 36 values accepted, rms 0.0025, worst 0.0053, within two sigmas 34 | refused: ["uncertainty above the limit"]

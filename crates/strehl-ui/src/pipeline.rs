@@ -776,7 +776,12 @@ impl PipelineProgress {
         if key == "highlights" && !value.contains(" planes fused") {
             return;
         }
-        let value: String = value.chars().take(400).collect();
+        // The four-shot line (frontier P4 step 1) runs past 400 characters
+        // on a stack with several kinds of refusal (416 on the frontier
+        // product stack, 519 with its windows clause), and its residuals
+        // come last.
+        let cap = if key == "four-shot groups" { 800 } else { 400 };
+        let value: String = value.chars().take(cap).collect();
         match self.summary.iter_mut().find(|(l, _)| *l == label) {
             Some(entry) => entry.1 = value,
             None => {
@@ -1757,6 +1762,8 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     ("highlights", "Highlights"),
     // I6: the members' stillness, kept for the rig log (X17).
     ("stillness", "Stillness"),
+    // Frontier P4 step 1: what was done with each four-shot group.
+    ("four-shot groups", "Four-shot groups"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),
@@ -2101,6 +2108,38 @@ mod tests {
                 .summary_text()
                 .starts_with("Build: strehl 0.1.0-alpha.6")
         );
+    }
+
+    /// Frontier P4 step 1: the engine's four-shot line reaches the stack
+    /// report's summary, after the stillness line.
+    #[test]
+    fn the_four_shot_line_is_a_summary_line() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "stillness       : base members 0.051 / 0.083 px rms across / down over 30 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)\n\
+             four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (22 from 4 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.310 / 0.120 photosite rms down / across over 48 groups\n\
+             total           : 27.7 s\n",
+        );
+        let order: Vec<&str> = progress.summary.iter().map(|(l, _)| *l).collect();
+        assert_eq!(order, ["Stillness", "Four-shot groups", "Total"]);
+        assert!(
+            progress.summary[1]
+                .1
+                .starts_with("52 groups: 30 assembled from four shots")
+        );
+    }
+
+    /// Review of lane p4a: the four-shot line is kept whole, its residuals
+    /// last (the line of the frontier product stack with the windows
+    /// clause, 519 characters).
+    #[test]
+    fn the_four_shot_line_is_kept_whole() {
+        let line = "four-shot groups: 52 groups: 31 assembled from four shots (31 with residuals compensated to first order), 21 rebuilt from measured positions (17 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally; 1 of 1 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.268 / 0.120 photosite rms down / across over 49 groups";
+        let mut progress = PipelineProgress::default();
+        progress.ingest(&format!("{line}\n"));
+        let value = &progress.summary[0].1;
+        assert!(value.ends_with("over 49 groups"), "{value}");
+        assert_eq!(value.len(), line.len() - "four-shot groups: ".len());
     }
 
     /// Q29: the four-shot banner and the per-plane demotions of a render log

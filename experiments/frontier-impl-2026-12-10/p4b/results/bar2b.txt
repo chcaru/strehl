@@ -1,0 +1,1 @@
+bar 2b: 30 groups x 20 tiles x 3 colours: largest |plane_rust - plane_python| 5.305e-03 DN, 5.80e-06 of the mean signal

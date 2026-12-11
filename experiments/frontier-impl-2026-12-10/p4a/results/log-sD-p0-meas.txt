@@ -1,0 +1,4 @@
+CA refinement   : PREVIEW pass over every 3th of 120 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, passed the gate): m2 (+0.02, -0.85) field 0.00 w 0.99, m3 (+1.10, -0.77) field 0.00 w 1.00, m4 (+1.17, +0.23) field 0.00 w 0.99; green variance 0.514 of a sample (1.03 x an assembled plane), red 0.973, blue 0.973; 0.0001 % of sites clipped
+CA refinement   : measured red t (-0.163, -0.245) px, scale +229.0 ppm (122 of 130 tiles, rms 1.080 px)
+wall 15.9 s exit 0

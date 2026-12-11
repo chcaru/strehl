@@ -1,0 +1,11 @@
+== control a: exact arm = the same masters with 4x the noise power
+textured tiles 60; median |shift| B6 to B5: default [1.3, 0.7], exact [1.3, 0.7]
+R  repeating detail exact/default 1.000 / 1.000 / 1.000 / 1.000 | own power 1.001 / 1.002 / 1.005 / 1.131 | not repeating 7.458 / 7.177 / 4.860 / 4.233 | share repeating: default 1.000 / 1.000 / 0.999 / 0.958, exact 0.999 / 0.998 / 0.994 / 0.857
+G  repeating detail exact/default 1.000 / 1.000 / 1.000 / 1.000 | own power 1.000 / 1.001 / 1.003 / 1.116 | not repeating 7.162 / 5.816 / 4.415 / 3.998 | share repeating: default 1.000 / 1.000 / 0.999 / 0.960, exact 1.000 / 1.000 / 0.996 / 0.864
+B  repeating detail exact/default 1.000 / 1.000 / 1.001 / 1.000 | own power 1.001 / 1.002 / 1.005 / 1.123 | not repeating 7.762 / 6.803 / 4.642 / 4.228 | share repeating: default 1.000 / 1.000 / 0.999 / 0.959, exact 0.999 / 0.999 / 0.994 / 0.857
+== control b: exact arm = a [1 2 1] blur of the same masters
+textured tiles 60; median |shift| B6 to B5: default [1.3, 0.7], exact [1.3, 0.7]
+R  repeating detail exact/default 0.853 / 0.429 / 0.176 / 0.029 | own power 0.853 / 0.430 / 0.179 / 0.066 | not repeating 1.910 / 1.801 / 1.153 / 0.942 | share repeating: default 1.000 / 1.000 / 0.999 / 0.958, exact 1.000 / 0.999 / 0.992 / 0.425
+G  repeating detail exact/default 0.835 / 0.453 / 0.183 / 0.030 | own power 0.835 / 0.455 / 0.186 / 0.064 | not repeating 1.836 / 1.553 / 1.020 / 0.913 | share repeating: default 1.000 / 1.000 / 0.999 / 0.960, exact 1.000 / 1.000 / 0.995 / 0.448
+B  repeating detail exact/default 0.824 / 0.437 / 0.178 / 0.030 | own power 0.824 / 0.439 / 0.181 / 0.066 | not repeating 1.935 / 1.730 / 1.143 / 0.936 | share repeating: default 1.000 / 1.000 / 0.999 / 0.959, exact 1.000 / 0.999 / 0.992 / 0.425
+exit 0
