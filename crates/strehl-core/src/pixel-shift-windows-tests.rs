@@ -187,9 +187,9 @@ fn planted_positions_are_measured_back() {
     eprintln!("planted: {p:?}");
     assert!(p.windows.len() >= MIN_WINDOWS, "{p:?}");
     for (k, m) in p.members.iter().enumerate() {
-        for a in 0..2 {
+        for (a, want) in SHIFTS[k].iter().enumerate() {
             assert!(
-                (m.position[a] - SHIFTS[k][a]).abs() < 0.02,
+                (m.position[a] - want).abs() < 0.02,
                 "member {}: {:?} against {:?}",
                 k + 2,
                 m.position,
@@ -302,8 +302,8 @@ fn windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused() {
     // No window wholly on the dark ground.
     assert!(good.windows.iter().all(|w| w[0] < SIZE.0 / 2));
     for (k, m) in good.members.iter().enumerate() {
-        for a in 0..2 {
-            assert!((m.position[a] - SHIFTS[k][a]).abs() < 0.03, "{m:?}");
+        for (a, want) in SHIFTS[k].iter().enumerate() {
+            assert!((m.position[a] - want).abs() < 0.03, "{m:?}");
         }
         assert!(m.accepted);
     }

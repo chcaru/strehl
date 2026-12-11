@@ -386,6 +386,10 @@ fn refine(
     Some([sum[0] / 4.0, sum[1] / 4.0])
 }
 
+/// One member on one window: its position (`None`: set aside), the binned
+/// estimate, and the member's and member 1's flux there.
+type WindowShift = (Option<[f64; 2]>, [f64; 2], f64, f64);
+
 /// The median of `v` (`NaN` when empty).
 fn median(v: &mut [f64]) -> f64 {
     if v.is_empty() {
@@ -470,7 +474,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         .collect();
     // Per pair: the window's position (`None`: set aside), the binned one,
     // and the two fluxes.
-    let shifts: Vec<(Option<[f64; 2]>, [f64; 2], f64, f64)> = pairs
+    let shifts: Vec<WindowShift> = pairs
         .par_iter()
         .map(|&(k, w)| {
             let (cy, cx, _, a) = &chosen[w];
@@ -505,7 +509,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         .collect();
     let members: [MemberPosition; 3] = std::array::from_fn(|i| {
         let k = i + 1;
-        let mine: Vec<&(Option<[f64; 2]>, [f64; 2], f64, f64)> = pairs
+        let mine: Vec<&WindowShift> = pairs
             .iter()
             .zip(&shifts)
             .filter(|((kk, _), _)| *kk == k)
