@@ -1462,3 +1462,34 @@ fn the_desktop_releases_a_hold_its_host_no_longer_asks_for() {
         feeder.join().unwrap();
     }
 }
+
+/// Second review of c8a: a refused start ends its holds inside `begin`, and
+/// the capture ends them again; a release still failing is journalled once.
+#[test]
+fn a_refused_start_journals_its_failed_release_once() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    std::fs::write(rig.state("heating.fail-hold"), "").unwrap();
+    std::fs::write(rig.state("heating.fail-release"), "always").unwrap();
+    let holds = rig.holds();
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_some());
+    holds.end(&mut log).unwrap(); // the capture's own end
+    let text = std::fs::read_to_string(log.directory.join("events.jsonl")).unwrap();
+    let count = |event: &str| text.matches(&format!("\"event\":\"{event}\"")).count();
+    assert_eq!(count("hold_release_failed"), 1, "{text}");
+    assert_eq!(count("holds"), 1, "{text}");
+}

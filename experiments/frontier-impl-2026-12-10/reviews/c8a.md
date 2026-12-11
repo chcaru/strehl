@@ -294,3 +294,186 @@ After all my runs, a `Win32_Process` query for executables under this worktree's
 `--hold-watchdog` command line, for `c8a-review`, and for `hold-fixture`, `hold-desktop-agent` or
 `strehl-capture-headless` returned nothing. No process of the lane or of this review is running.
 Review scratch (`C:\strehl-scratch\impl\c8a-review`) deleted.
+
+## Second review (rework 06c731508)
+
+Verdict: **ACCEPT WITH FIXES**. R1 to R4 are fixed: I measured R1, R2 and the job cases myself, and
+R3 through the worker with a new test that checks every shot against the fixture's own clock. I made
+two small fixes, listed below, and committed them on top. What stays open is listed at the end. None
+of it blocks the merge.
+
+### Fixes I made (second round)
+
+- **S1. A `hold` that detaches its helper with an explicit request to leave the job failed** (new in
+  the rework). The containing job object did not allow breakaway, so Python's `Popen` with
+  `CREATE_BREAKAWAY_FROM_JOB` got "Access is denied", and the hold failed. MEASURED with
+  `detach.py` run through Test. Fix in `hold-sys.rs`: the job also gets
+  `JOB_OBJECT_LIMIT_BREAKAWAY_OK`. Only a process that asks to leave the job leaves; everything else
+  still dies with its owner, and the watchdog's wait for a running `hold` still covers what left.
+  - After the fix: the breakaway helper lived and the hold read "held".
+  - A plain detached helper lived both before and after.
+  - The grandchild case below still passed: the process the `hold` started was killed with the host.
+- **S2. A refused start journalled a failing release twice.** `begin`'s refusal path ends the holds,
+  and then the capture's own `end` reported the `Failing` hold a second time: two
+  `hold_release_failed` and two `holds` events. This was already in the first round. A retained hold
+  is now detached from its run once reported. New test
+  `a_refused_start_journals_its_failed_release_once`. Control: with the fix undone it fails (exit
+  101).
+- New test `worker::hold_tests::every_shot_of_a_capture_its_retakes_and_a_pass_is_held`, for question
+  3 below. Control: with the holds removed from `followup` it fails (exit 101).
+
+### 1. Kill measurements (MEASURED; my own scripts, scratch build of the final code)
+
+| Case | First review | Now |
+| --- | --- | --- |
+| Kill the host mid-capture (helper) | 3.6 s | 3.5 s (lane's script: 2.2 s) |
+| R1: kill the host 0.5 s into a 9 s `hold` (timeout 20 s) | hold applied after release, left held | `hold` killed with the host (no "hold done"), released 29.4 s after the kill, final `running` |
+| R1 with the write done by a grandchild of `hold` | not run | grandchild killed too, released 29.5 s, final `running` |
+| R2: kill the host with an `on: desktop` hold | held after 75 s and after restart | released 32.2 s (lane's script: 30.4 s) |
+| Kill-on-close job, breakaway allowed | 3.1 s | 3.4 s |
+| Kill-on-close job, breakaway forbidden | never (helper died) | 4.0 s; the helper's parent is `WmiPrvSE.exe` (lane's script: 2.6 s) |
+| Host ends while its `release` runs (6 s release, killed 1 s in) | not run | killed release re-run by the helper 2.3 s later; final `running` |
+
+The lane's updated `e2e-holds.py` on the final build: all 8 scenarios pass, exit 0. It reported
+19.5 s for R1, 30.4 s for R2, 2.6 s for the job case, and "two desktops: hold run once".
+
+Are these as fast as the design allows?
+
+- **R1: no.** The watchdog waits `timeout_s` + 10 s from the record's creation whenever the owner
+  died during `hold`. That is 30 s with the default 20 s timeout, and up to about 10 min with
+  `timeout_s: 600`. On Windows the wait is unnecessary when the job was assigned, because the
+  program (grandchildren included) died with its owner. The record does not say whether it was
+  contained, so the watchdog cannot skip the wait. Suggest writing `contained: true` once the job is
+  assigned and skipping the wait then.
+  - On Linux keep the wait: `PR_SET_PDEATHSIG` kills only the direct child, and the timer cannot know
+    whether systemd's control group took the rest.
+  - The 19.5 s in the lane's record is the fixture's 10 s timeout plus 10 s.
+- **R2: by choice.** The desktop releases once it has had no contact with the host for 30 s. That is
+  set above the host's own 15 s `desktop_fresh`, so the host marks the stack before the desktop lets
+  go. 16 to 20 s would also keep that order. 30 s is within the minute, so this is a tuning choice,
+  not a defect. The desktop polls at least once a second in every cadence, so a slow poll cannot
+  trigger a false "lost".
+
+### 2. The WMI route
+
+- **How it is called:** not COM from Rust. `hold-sys.rs` `spawn_outside_jobs` starts
+  `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` (or `powershell.exe` on `PATH`)
+  with `-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand`, which runs
+  `Invoke-CimMethod Win32_Process Create`. Its time limit is 30 s.
+- **When it is used:** only when breaking away from the job is refused or the helper still lands in a
+  job. It runs in `apply` before `hold`, and from the clock thread's `keep_watchdog` when no helper
+  is running. A cold PowerShell start (seconds; up to the 30 s limit if it hangs) delays the
+  capture's start, and while it runs it holds the clock thread, so caps and retries are taken late.
+- **If PowerShell is missing, or WMI is disabled or refused** (Constrained Language mode, AppLocker,
+  the WMI service stopped): it falls back to a helper inside the job, which dies with the job (the
+  case measured in the first review).
+  - The only notice is one `eprintln` line in the host's log. Nothing reaches the state, the UI or
+    the journal.
+  - `docs/pi-capture.md` says WMI starts the helper. It does not say that release after death is not
+    guaranteed when it cannot.
+  - **Open (low):** say it in the state (for example `holds.watchdog_warning`) and in the docs.
+- **Smaller points:**
+  - A process started through WMI gets the user's default environment and WMI's working directory.
+    A relative `state_directory` in the host's configuration would make that helper look in the
+    wrong folder. The desktop's paths are absolute. ARGUED.
+  - I saw a normally started helper running with the relative path `out\probe\state\holds` from my
+    own probe, which only works because it inherits the working directory.
+
+### 3. R3 driven end to end
+
+- **The headless host cannot do it.** `--demo` saves to the card. `queue_retakes` is refused ("Retakes
+  after a capture need it to have ended cleanly, stored on the PC"), and `queue_pass` is refused for
+  the same reason. MEASURED.
+- **What I ran instead:** the same worker code (`capture` then `followup` twice, retake and then pass)
+  on the simulated PC camera, in the new test. Results:
+  - All 7 shots (3 planes, 1 retake, 3 pass groups) come after a `holds_settled` with no mark since.
+  - There are three `holds` summaries, all `held: true`.
+  - The fixture's own log puts every shot's time between a `hold` and the next `release`.
+  - Control: with the holds removed from `followup` the test fails.
+- **Remaining gap (low):** retakes or a pass after a capture whose hold was since disabled write no
+  `holds` event at all. A report reading only the capture's `held: true` would then call the stack
+  held. A pass whose shutter is below `when` correctly takes none, so the report needs the per-run
+  `holds` events plus the absence of one. The report lane should read them that way.
+
+### 4. "Processes die with their owner": side effects
+
+- **A release in progress when the host exits** (on the Pi, SIGINT makes `main` return right after
+  `request_stop`, without waiting for the worker's `end`): the release is killed and the record stays.
+  The helper (Windows) or the timer (Pi) runs it again with the same token. MEASURED on Windows: not
+  left held. A release script must be safe to run twice; the docs imply this, and could say so.
+- **A hold program that deliberately detaches a helper:**
+  - A plain detached child is kept: after `hold` exits, the job's kill-on-close is lifted.
+  - A child that asks to break away failed; fixed (S1).
+  - If the owner dies while `hold` is still running, its detached children die too, which is
+    intended.
+  - At a `hold` timeout, `TerminateJobObject` kills what it started, which is also intended.
+
+### 5. New defects and what is still open
+
+- **New and fixed:** S1. **Older and fixed:** S2.
+- **New and open (low):**
+  - The WMI failure is not shown to the user (above).
+  - PowerShell's time blocks the clock thread (above).
+  - The stdout reader's wait went from 0.5 s to 5 s. A `hold` that prints its token without a newline
+    while a detached child keeps its stdout open now costs 5 s, after which the token is read as
+    empty.
+  - An updated desktop facing a host without the `desktop` field in `holds.active` would release its
+    holds after 10 s. Today both ship together; keep them deployed together.
+- **Open from the first review:**
+  - Linux and macOS: not compiled. No Linux target is installed here.
+  - The report line in a desktop report view: journal only.
+  - The `outlet` reach caution, for the UI ruling.
+- **The R1 wait** when contained (above).
+
+### 6. Leftover processes
+
+All of these were started by **this review**: hosts from two scenario runs whose script failed before
+its cleanup, and their helpers. I tried to stop them and the permission system refused, so they are
+listed for the root.
+
+| PID | Started | Command |
+| --- | --- | --- |
+| 82716 | 17:58:41 | `target\debug\strehl-capture-headless.exe --config ...\c8a-review\out\kdh\headless.json --demo` |
+| 82684 | 17:58:42 | `... --hold-watchdog ...\c8a-review\out\kdh\state\holds` (child of 82716) |
+| 76932 | 17:59:11 | `target\debug\strehl-capture-headless.exe --config ...\c8a-review\out\kdh-grand\headless.json --demo` |
+| 69404 | 17:59:12 | `... --hold-watchdog ...\c8a-review\out\kdh-grand\state\holds` (child of 76932) |
+| 31332 | 18:00:07 | `... --hold-watchdog out\probe\state\holds` (its record can never be released, so it retries every 5 s for up to 48 h) |
+
+They hold `target\debug\strehl-capture-headless.exe` open, so my final build went to a scratch
+target. See "Process check (second round)" for what is left when this is committed.
+
+### Desktop instances (the root's new rule)
+
+In this round I started no desktop. In the first round I started two offscreen `strehl-ui.exe`
+renders at about 16:53 and 16:54. Both had `--capture-settings` pointing into the review scratch and
+`LOCALAPPDATA` set to scratch. The lens memory file is written beside the capture settings
+(`capture-workspace.rs` 686), so nothing went under the owner's `%LOCALAPPDATA%\Strehl`. The
+owner's `capture-lens-memory.json` was last written at 18:04, after both renders.
+
+### Checks after my second-round fixes
+
+- `cargo test --locked -p strehl-capture` ("Compiling strehl-capture" seen): 159 passed, exit 0.
+- `cargo clippy --locked -p strehl-capture --all-targets --no-deps -- -D warnings` ("Checking" seen):
+  exit 0.
+- `cargo fmt -p strehl-capture -- --check`: exit 0.
+- strehl-ui is untouched in this round; the rework changed two strings and no logic there.
+
+### On-rig acceptance still owed
+
+- A real `command` hold on the Pi: the thermostat script, `holds.json` in `/etc/strehl-capture`, and
+  the `strehl-hold-watchdog` units installed and enabled.
+- Kill the service mid-stack: released within about 20 s by the timer.
+- Kill it mid-`hold`: no late apply (systemd's control group).
+- A reboot (the start-up sweep).
+- "Measure this hold" and the stillness trace (c8b).
+- A desktop hold with the real desktop.
+- The Linux build has never been compiled. It needs a Linux target or a build on the Pi before any
+  of this. In particular `hold-sys.rs` (`prctl` through `pre_exec`, `/proc/uptime`) and the
+  `cfg(unix)` code paths.
+
+### Process check (second round)
+
+At commit time the same five processes listed above are running (PIDs 82716, 82684, 76932, 69404
+and 31332, all started by this review). No other process runs from this worktree's `target` or
+from the review's scratch build. Review scratch is deleted except `C:\strehl-scratch\impl\c8a-review\out`,
+which those processes still use. It can go once they are stopped.

@@ -230,3 +230,77 @@ fn when_is_judged_over_every_shutter_the_run_uses() {
     assert_eq!(at(&bench.events(), "hold_applied").len(), 1);
     assert_eq!(bench.state(), "released");
 }
+
+/// Review of c8a (second round): a capture, retakes after it and a pass
+/// after those, in one run. Every shot's record lies after a hold that was
+/// applied and settled with no mark since, and the fixture's own log puts
+/// every shot between a `hold` and the next `release`.
+#[test]
+fn every_shot_of_a_capture_its_retakes_and_a_pass_is_held() {
+    let bench = Bench::new(3, json!({}));
+    let mut camera = PcSim::new(vec![((2, 1), Fail::Kept)]);
+    bench.capture(&mut camera, None);
+    bench.control.store(RUN, Ordering::SeqCst);
+    followup(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        vec![2],
+        None,
+        None,
+    )
+    .unwrap();
+    bench.control.store(RUN, Ordering::SeqCst);
+    followup(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        vec![1, 2, 3],
+        Some(Pass {
+            tier: Tier::named("highlight", 393226).unwrap(),
+        }),
+        None,
+    )
+    .unwrap();
+    let ev = bench.events();
+    // The journal's own account, shot by shot.
+    let (mut held, mut shots) = (false, Vec::new());
+    for e in &ev {
+        match e["event"].as_str().unwrap_or("") {
+            "holds_settled" => held = true,
+            "hold_marked" | "hold_released" | "hold_release_failed" => held = false,
+            "capture_buffered" | "capture_complete" => {
+                shots.push((e["unix_ms"].as_u64().unwrap(), held))
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(shots.len(), 3 + 1 + 3, "{shots:?}");
+    assert!(shots.iter().all(|(_, h)| *h), "{shots:?}");
+    let summaries = at(&ev, "holds");
+    assert_eq!(
+        summaries.len(),
+        3,
+        "the capture's, the retakes', the pass's"
+    );
+    assert!(summaries.iter().all(|&i| ev[i]["data"]["held"] == true));
+    // The appliance's own account: held from each `hold` to the next
+    // `release`, by the fixture's clock.
+    let mut spans = Vec::new();
+    let mut from = None;
+    for line in bench.log().lines() {
+        let t: u64 = line.split_whitespace().next().unwrap().parse().unwrap();
+        if line.contains(" hold was=") {
+            from = Some(t);
+        } else if line.contains(" release arg=") {
+            spans.push((from.take().unwrap(), t));
+        }
+    }
+    assert_eq!(spans.len(), 3, "{}", bench.log());
+    for (t, _) in &shots {
+        assert!(
+            spans.iter().any(|(a, b)| a <= t && t <= b),
+            "shot at {t} outside {spans:?}"
+        );
+    }
+}

@@ -259,6 +259,7 @@ mod win {
     pub const CREATE_SUSPENDED: u32 = 0x0000_0004;
     pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     const KILL_ON_JOB_CLOSE: u32 = 0x2000;
+    const BREAKAWAY_OK: u32 = 0x0800;
     const EXTENDED_LIMIT_INFORMATION: i32 = 9;
     const SNAPSHOT_THREADS: u32 = 0x4;
     const THREAD_SUSPEND_RESUME: u32 = 0x2;
@@ -325,7 +326,12 @@ mod win {
                     return None;
                 }
                 let job = Self(job);
-                job.limit(KILL_ON_JOB_CLOSE).then_some(job)
+                // A process the program starts with an explicit request to
+                // leave the job may leave it (second review of c8a: without
+                // this a `hold` that detaches its helper that way failed to
+                // start it); everything else dies with the owner, and the
+                // watchdog's wait for a `hold` still covers what left.
+                job.limit(KILL_ON_JOB_CLOSE | BREAKAWAY_OK).then_some(job)
             }
         }
         fn limit(&self, flags: u32) -> bool {

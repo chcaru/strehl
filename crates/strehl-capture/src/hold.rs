@@ -2480,6 +2480,12 @@ impl Holds {
             inner
                 .active
                 .retain(|a| a.test || a.phase == Phase::Failing || a.retrying);
+            // Reported once: a refused start ends here and then again in the
+            // capture's own end (second review of c8a: the failed release and
+            // the summary were journalled twice).
+            for a in inner.active.iter_mut().filter(|a| !a.test) {
+                a.run = 0;
+            }
             let followup = std::mem::take(&mut inner.followup);
             (
                 records,
