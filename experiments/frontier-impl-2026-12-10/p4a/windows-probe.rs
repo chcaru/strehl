@@ -46,14 +46,19 @@ fn noise_of(f: &strehl_raw::Frame) -> strehl_core::noise::NoiseModel {
     )
 }
 
-/// The stack's window settings, with `P4A_ESTIMATOR=binned|luma|block` to
-/// compare estimators (the windowed gate always uses the stack's).
+/// The stack's window settings, with `P4A_ESTIMATOR=binned|luma|block|
+/// iterated|before` to compare estimators (`before`: the lane's settings
+/// before the review, `pixel_shift_windows::settings_before_review`; the
+/// windowed gate always uses the stack's).
 fn settings_of(noise: &strehl_core::noise::NoiseModel) -> windows::Settings {
     let mut s = ps::window_settings(noise);
     match std::env::var("P4A_ESTIMATOR").ok().as_deref() {
         Some("binned") => s.estimator = windows::Estimator::Binned,
         Some("luma") => s.estimator = windows::Estimator::Luma,
         Some("block") => s.estimator = windows::Estimator::Block,
+        Some("iterated") => s.estimator = windows::Estimator::Iterated,
+        Some("iterated-wb") => s.green_only = false,
+        Some("before") => s = windows::settings_before_review(s.level_floor_dn),
         _ => {}
     }
     s
@@ -65,7 +70,11 @@ fn placement_json(p: &windows::Placement) -> serde_json::Value {
         "level_dn": p.level_dn,
         "members": p.members.iter().map(|m| json!({
             "position": m.position, "spread": m.spread, "binned": m.binned, "gain": m.gain, "accepted": m.accepted,
+            "sigma": m.sigma, "reason": m.reason, "windows_used": m.windows_used,
         })).collect::<Vec<_>>(),
+        "fits": p.fits.iter().map(|f| f.iter().map(|m| m.map(|m| json!({
+            "position": m.position, "se": m.se, "steps": m.steps, "used": m.used,
+        }))).collect::<Vec<_>>()).collect::<Vec<_>>(),
     })
 }
 
@@ -128,10 +137,7 @@ fn main() -> Result<()> {
                 .zip(plan)
                 .map(|(m, o)| [m.position[0] - o.0 as f64, m.position[1] - o.1 as f64])
                 .collect();
-            let worst = err
-                .iter()
-                .flatten()
-                .fold(0f64, |w, e| w.max(e.abs()));
+            let worst = err.iter().flatten().fold(0f64, |w, e| w.max(e.abs()));
             println!(
                 "plant {plan:?}: measured {:?}; error {err:?}; worst {worst:.4} photosite; accepted {}; {} windows at {:.0} DN",
                 p.members.iter().map(|m| m.position).collect::<Vec<_>>(),
@@ -192,7 +198,9 @@ fn main() -> Result<()> {
             "index": gi, "plane": g.plane, "group": g.group_id, "target": g.target,
             "witness": {"offsets": m.check.offsets, "residual": m.check.residual,
                         "structure": m.check.precision, "gains": m.check.gains, "reason": reason,
-                        "failed": failed},
+                        "failed": failed,
+                        "pair_shift": m.witness.as_ref().map(|w| w.pair_shift),
+                        "pair_members": m.witness.as_ref().map(|w| w.pair_members)},
             "windows": placement_json(&p),
             "windowed_gate": windowed.map(|r| r.unwrap_or_else(|| "pass".into())),
         }));
