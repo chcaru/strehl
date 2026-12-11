@@ -5222,6 +5222,83 @@ struct BandWorker {
 /// frame's level-0 luma, copied on the device before the fold decomposes it,
 /// is read back a frame or two later (never stalling the device) and handed
 /// to `depth_guide::record` on the execution pool, a few frames at a time.
+/// Wait until `done` holds for the count of records running (`busy`).
+///
+/// X1 review, the one-plane hang: the records are queued with `rayon::spawn`
+/// from the fold's own thread, which puts them on the fold's pool. A pool of
+/// one thread (a stack of one focal plane: the execution threads are bounded
+/// by the frames) has no other thread to run them, and a plain wait on the
+/// signal never ended. On a pool thread the wait runs this thread's own
+/// queued work first (`rayon::yield_local`), so a record queued here is run
+/// here; only with nothing of its own left does it sleep on the signal, and
+/// then the records it waits for are running on other threads, which
+/// signal. Off a pool it is the plain wait. The records are the same either
+/// way (each reads its own frame and records by index).
+#[cfg(any(feature = "gpu", test))]
+fn wait_for_records(
+    busy: &(std::sync::Mutex<usize>, std::sync::Condvar),
+    done: impl Fn(usize) -> bool,
+) {
+    let (count, signal) = busy;
+    loop {
+        let n = count.lock().unwrap_or_else(|e| e.into_inner());
+        if done(*n) {
+            return;
+        }
+        if rayon::current_thread_index().is_none() {
+            drop(signal.wait(n).unwrap_or_else(|e| e.into_inner()));
+            continue;
+        }
+        drop(n);
+        if matches!(rayon::yield_local(), Some(rayon::Yield::Executed)) {
+            continue;
+        }
+        let n = count.lock().unwrap_or_else(|e| e.into_inner());
+        if !done(*n) {
+            // Bounded: a record queued here after the check runs at the
+            // next turn of the loop.
+            drop(
+                signal
+                    .wait_timeout(n, std::time::Duration::from_millis(20))
+                    .unwrap_or_else(|e| e.into_inner()),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod record_wait_tests {
+    /// X1 review, the one-plane hang: a fold pool of one thread (a stack of
+    /// one focal plane) queues a record on its own pool (`rayon::spawn` from
+    /// a pool thread) and then waits for it. The wait must let the record
+    /// run.
+    #[test]
+    fn a_one_thread_pool_waiting_for_its_own_record_finishes() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let pool = rayon::ThreadPoolBuilder::new()
+                .num_threads(1)
+                .build()
+                .expect("a pool");
+            pool.install(|| {
+                let busy =
+                    std::sync::Arc::new((std::sync::Mutex::new(1usize), std::sync::Condvar::new()));
+                let record = std::sync::Arc::clone(&busy);
+                rayon::spawn(move || {
+                    *record.0.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                    record.1.notify_all();
+                });
+                super::wait_for_records(&busy, |n| n == 0);
+            });
+            let _ = tx.send(());
+        });
+        assert!(
+            rx.recv_timeout(std::time::Duration::from_secs(10)).is_ok(),
+            "the record never ran: the pool's only thread waits for it"
+        );
+    }
+}
+
 #[cfg(feature = "gpu")]
 #[derive(Default)]
 struct LumaTap {
@@ -5265,14 +5342,8 @@ impl LumaTap {
         while self.pending.len() > keep {
             let (index, pending, tiles) = self.pending.pop_front().expect("pending luma");
             let readback = gpu.luma_handoff(pending);
-            {
-                let (count, signal) = &*self.busy;
-                let mut n = count.lock().unwrap_or_else(|e| e.into_inner());
-                while *n >= Self::RECORDING {
-                    n = signal.wait(n).unwrap_or_else(|e| e.into_inner());
-                }
-                *n += 1;
-            }
+            wait_for_records(&self.busy, |n| n < Self::RECORDING);
+            *self.busy.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
             let busy = std::sync::Arc::clone(&self.busy);
             let failed = std::sync::Arc::clone(&self.failed);
             let checked = std::sync::Arc::clone(&self.checked);
@@ -5338,13 +5409,7 @@ impl LumaTap {
     /// Record every frame still pending and wait for all records.
     fn finish(&mut self, gpu: &mut strehl_gpu::GpuFold) -> Result<()> {
         self.collect(gpu, 0)?;
-        {
-            let (count, signal) = &*self.busy;
-            let mut n = count.lock().unwrap_or_else(|e| e.into_inner());
-            while *n > 0 {
-                n = signal.wait(n).unwrap_or_else(|e| e.into_inner());
-            }
-        }
+        wait_for_records(&self.busy, |n| n == 0);
         if let Some(e) = self.failed.lock().unwrap_or_else(|e| e.into_inner()).take() {
             anyhow::bail!(e);
         }
