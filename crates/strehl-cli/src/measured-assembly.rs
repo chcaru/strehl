@@ -212,6 +212,35 @@ pub fn recorded_scale(index: usize) -> Option<f32> {
     scales().lock().unwrap().get(&index).copied()
 }
 
+/// P4's exact assembly: each frame's variance per colour `[red, green,
+/// blue]`, relative to an assembled four-shot plane.
+fn colour_scales() -> &'static Mutex<HashMap<usize, [f32; 3]>> {
+    static SCALES: OnceLock<Mutex<HashMap<usize, [f32; 3]>>> = OnceLock::new();
+    SCALES.get_or_init(Default::default)
+}
+
+/// Frame `index` was assembled exactly, its colours at these variance
+/// scales.
+pub fn record_colour_scales(index: usize, scales: [f32; 3]) {
+    let mut m = colour_scales().lock().unwrap();
+    m.insert(index, scales);
+    ANY_COLOUR_SCALE.store(true, std::sync::atomic::Ordering::Release);
+}
+
+/// Whether any frame's colour scales were recorded in this process (none
+/// unless the exact assembly ran).
+static ANY_COLOUR_SCALE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The colour scales of frame `index` if the exact assembly assembled it:
+/// `None` while no frame has any (every mode but `exact`: no lock taken)
+/// and for every other frame.
+pub fn recorded_colour_scales(index: usize) -> Option<[f32; 3]> {
+    if !ANY_COLOUR_SCALE.load(std::sync::atomic::Ordering::Acquire) {
+        return None;
+    }
+    colour_scales().lock().unwrap().get(&index).copied()
+}
+
 /// One member's registration against the group's reference member.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MemberFit {

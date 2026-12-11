@@ -25,7 +25,7 @@ pub use offsets::{
 mod exact;
 #[path = "pixel-shift-report.rs"]
 mod report;
-pub use exact::{ExactRecord, GUARD_SHARE, POSITION_ERROR, decide_exact};
+pub use exact::{ExactRecord, GUARD_SHARE, POSITION_ERROR, PlaceFit, decide_exact, place_fit};
 pub use report::{GroupRecord, MemberRecord, RECORD_VERSION, Verdict, record_path};
 
 #[derive(clap::Args, Debug)]
@@ -2787,7 +2787,7 @@ impl StackGroups {
             self.record_measured(index, path, &key, m, Some(&reason));
             // P4: the exact assembly takes what positions answer.
             if self.assembly.exact() {
-                match exact::not_taken(m, Some(&reason)) {
+                match exact::not_taken(Some(&reason)) {
                     None => {
                         let members = match early.take() {
                             Some(members) => members,
@@ -2886,7 +2886,7 @@ impl StackGroups {
         // P4: the exact assembly takes every group whose positions it can
         // use; the others go on as `refused` sends them.
         if self.assembly.exact() {
-            match exact::not_taken(&m, reason.as_deref()) {
+            match exact::not_taken(reason.as_deref()) {
                 None => {
                     let windows = offsets::windowed().lock().unwrap().get(&key).cloned();
                     self.keep_for_exact(

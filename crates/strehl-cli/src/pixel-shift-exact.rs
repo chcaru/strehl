@@ -5,32 +5,41 @@
 //! ([`crate::measured_assembly::OUTPUT_OFFSETS`]), so the GPU fold and the
 //! CPU fold read the same samples.
 //!
-//! Which groups. Every four-shot group whose members the measurement placed
-//! (the witness's, or the group's own windows under
-//! `STREHL_PIXEL_SHIFT_OFFSETS=windows`), whatever the gate said of a slip
-//! or of a misregistration, both of which the kernel takes as positions.
-//! The gate's refusal and the first-order correction are not used. Each of
-//! these sends a group back to what `refused` does with it today (a group
-//! the gate passed is assembled at its integer offsets with its residuals
-//! compensated, a refused one is rebuilt by N11), and the group's record and
-//! line say which and why:
+//! Which groups. Every four-shot group, whatever the gate said of a slip,
+//! a misregistration, photosites leaving the buffer, an unmeasurable fit or
+//! the witness's local test: the root's ruling of 2026-12-10 is that under
+//! `exact` every member position comes from the reworked measurement
+//! (`strehl_core::pixel_shift_windows`, the group's own windows: green-only
+//! luma iterated to a vanishing remainder, an honest `sigma`), never from
+//! the witness's reading, which reads pair shifts 1.28 to 1.32 times too
+//! high (lane p4a's rework). So the measurement runs for every group under
+//! `exact` (it is reused where `STREHL_PIXEL_SHIFT_OFFSETS=windows` already
+//! ran it), on the decoder thread, once a process; the record counts it
+//! (`windows_measured`). The gate's refusal and the first-order correction
+//! are not used. Each of these sends a group back to what `refused` does
+//! with it today (a group the gate passed is assembled at its integer
+//! offsets with its residuals compensated, a refused one is rebuilt by
+//! N11), and the group's record and line say which and why:
 //!
-//! - **At its places**: every member within
-//!   [`ea::NOMINAL_TOLERANCE`] of a whole photosite and the gate passed it
-//!   (there the kernel and the nominal assembly agree within a tenth of the
-//!   sensor noise; the default assembly is kept).
-//! - **A failed measurement**: a member not placed (structure, a residual
-//!   not finite, a shift over `MAX_SHIFT`), offsets unmeasurable, or a gate
-//!   reason this assembly does not answer (the witness's local test, levels
-//!   that disagree, another).
-//! - **A position not known well enough**: its standard error over
-//!   [`POSITION_ERROR`]. From the windows (spread over the root of their
-//!   count, times 1.2533 for a median) when they placed the group, else
-//!   from N11's twelve tile fits about the placement used (rms over the
-//!   root of their count); none at all (fewer than [`MIN_TILES`] tiles and
-//!   no windows) also falls back. Derived from the measurement's own error,
-//!   as the brief asks: the round's spread gate of 0.05 photosite on the
-//!   windows' scatter refused all thirty groups of `stillD`.
+//! - **A gate reason that is not about positions**: the members disagree in
+//!   level, a comparison arm, another. (The witness's local test is not
+//!   one of these: it reads at the witness's inflated scale, and the guard
+//!   below measures the same motion from honest positions. A design choice
+//!   for the root to see.)
+//! - **A failed measurement**: a member the windows do not place (too few
+//!   windows, a spread or an uncertainty over the measurement's own
+//!   limits), with the measurement's reason.
+//! - **At its places**: every member within [`ea::NOMINAL_TOLERANCE`] of a
+//!   whole photosite and the gate passed it (there the kernel and the
+//!   nominal assembly agree within a tenth of the sensor noise; the default
+//!   assembly is kept).
+//! - **A position not known well enough at a place**: the error a member's
+//!   position carries at a place across the field over [`POSITION_ERROR`].
+//!   It is not the error of the mean position: it is the windows'
+//!   scatter about the placement used (one position, or an affine field
+//!   across the windows where that explains the scatter by
+//!   [`FIELD_GAIN`]), less what the windows' own standard errors explain,
+//!   combined with the measurement's `sigma` ([`PlaceFit`]).
 //! - **Members nearly coincident**: a colour whose noise gain no step of the
 //!   regulariser's ladder brings under four times the nominal's
 //!   ([`ea::GroupKernels::singular`]). Short of that the prior fills the
@@ -42,31 +51,39 @@
 //! A member more than half a photosite off its place is not a fallback: its
 //! position is used as measured, its samples on the lattice they are on.
 //!
-//! The plane's noise (step 4): the green design's noise gain over the same
-//! design's at the nominal places scales the injected model for this frame
-//! (`measured_assembly::record_scale`, as N11's rebuilt planes do), so a
-//! plane is gated at its own noise.
+//! The plane's noise (step 4): each colour's design noise gain over the same
+//! design's at the nominal places scales that colour's planes of the
+//! injected model for this frame (`measured_assembly::record_colour_scales`,
+//! read by `demoted_noise::frame_model`), so a plane is gated at its own
+//! noise, red and blue included.
 //!
 //! P6's `assemble` value of `STREHL_FILLED_SITES` (not built here): a site
 //! the map marks as filled by the camera is not a measurement. Its place is
-//! [`Plan::build`]: drop those members' taps from the designs that read them
-//! (a design over the remaining samples, `ea::design_at` with a member and
-//! site filter) the way a clipped sample is handled per site in
-//! `ea::assemble_band`.
+//! [`Plan::build`] and `ea::design_at`, whose sample filter must then take
+//! the sample's absolute row (filled blue rows are whole sensor rows at
+//! irregular gaps): re-design without those taps, a small table keyed by
+//! the filled rows' pattern near each output row. Not the clipped path's
+//! drop to the nearest samples, which would cost most blue sites their
+//! exact assembly (the review of this lane).
 use super::*;
-use crate::measured_assembly::{FieldFit, MemberFit, OUTPUT_OFFSETS};
+use crate::measured_assembly::OUTPUT_OFFSETS;
 use strehl_core::clip::CONTAINER_MAX_DN;
 use strehl_core::exact_assembly as ea;
 use strehl_core::pixel_shift::cfa_colour;
 
-/// The largest standard error of a member's position the assembly takes,
-/// photosites. 0.05 photosite rms of planted position error costs 3 to 5 %
-/// of a noise power at 0.25-0.35 cycles a photosite and stays far under the
-/// nominal assembly's excess (lane p4-proto, `placebo.py` case `poserr`).
+/// The largest error a member's position may carry at a place across the
+/// field, photosites. 0.05 photosite rms of planted position error costs 3
+/// to 5 % of a noise power at 0.25-0.35 cycles a photosite and stays far
+/// under the nominal assembly's excess (lane p4-proto, `placebo.py` case
+/// `poserr`).
 pub const POSITION_ERROR: f64 = 0.05;
 
-/// Fewest tile fits a position's error is read from without windows.
-pub const MIN_TILES: usize = 3;
+/// An affine field across the windows replaces one position when it lowers
+/// the windows' excess scatter by at least this much, photosites.
+pub const FIELD_GAIN: f64 = 0.01;
+
+/// Fewest used windows a member's field is fitted from.
+pub const FIELD_WINDOWS: usize = 6;
 
 /// Side of the guard's tiles, photosites.
 pub const GUARD_TILE: usize = 128;
@@ -96,10 +113,18 @@ pub struct ExactRecord {
     /// zero), photosites `[x, y]`; their exposure gains.
     pub positions: [[f64; 2]; 4],
     pub gains: [f64; 4],
-    /// Members 2-4: the standard error of each position, photosites, and
-    /// where it was read (`windows`, `tiles`).
+    /// Members 2-4: the error each position carries at a place across the
+    /// field (scatter about the placement used, combined with `sigma`),
+    /// photosites, and where it was read (`windows`).
     pub position_error: [Option<f64>; 3],
     pub error_from: &'static str,
+    /// Members 2-4: the measurement's `sigma` (the larger axis) and the
+    /// windows' scatter about the placement used, less their own errors.
+    pub position_sigma: [Option<f64>; 3],
+    pub position_scatter: [Option<f64>; 3],
+    /// Whether this assembly ran the windows measurement for the group
+    /// (false: `STREHL_PIXEL_SHIFT_OFFSETS=windows` had run it).
+    pub windows_measured: bool,
     /// Members 2-4: the largest move of a member's position across the frame
     /// by its measured field (0 where one position holds), photosites.
     pub field_px: [f64; 3],
@@ -134,6 +159,9 @@ impl ExactRecord {
             "gains": self.gains.map(finite),
             "position_error": self.position_error.map(|e| e.and_then(finite)),
             "error_from": self.error_from,
+            "position_sigma": self.position_sigma.map(|e| e.and_then(finite)),
+            "position_scatter": self.position_scatter.map(|e| e.and_then(finite)),
+            "windows_measured": self.windows_measured,
             "field_px": self.field_px.map(finite),
             "designs": self.designs,
             "s2": self.s2.map(finite),
@@ -153,68 +181,212 @@ impl ExactRecord {
 }
 
 /// Why a measured group is not taken by this assembly at all (before its
-/// positions are read): `None` when it is.
-pub(crate) fn not_taken(m: &GroupMeasurement, reason: Option<&str>) -> Option<String> {
-    let fits = crate::measured_assembly::fits_of_check(&m.check);
-    if !fits.iter().all(crate::measured_assembly::placeable) {
-        return Some("a member not placed by the measurement".into());
-    }
-    if let Some(r) = reason {
-        let k = report::kind(r);
-        let answered = matches!(
-            k,
-            "offsets do not cover the four CFA parities"
-                | "witness pairs misregistered"
-                | "shifted photosites leave the sensor"
-        );
-        if !answered {
-            return Some(format!("the gate's reason is not one of positions: {r}"));
-        }
-    } else if positions_of(&fits)
-        .iter()
-        .skip(1)
-        .all(|p| (p[0] - p[0].round()).hypot(p[1] - p[1].round()) <= ea::NOMINAL_TOLERANCE)
-        && m.check.parities
-    {
-        return Some(format!(
-            "at its places (every member within {} photosite)",
-            ea::NOMINAL_TOLERANCE
-        ));
-    }
-    None
+/// members are measured from their windows): a gate reason that positions
+/// do not answer. `None` when it is taken.
+pub(crate) fn not_taken(reason: Option<&str>) -> Option<String> {
+    let r = reason?;
+    let answered = matches!(
+        report::kind(r),
+        "offsets do not cover the four CFA parities"
+            | "witness pairs misregistered"
+            | "witness tiles disagree locally"
+            | "offsets unmeasurable"
+            | "shifted photosites leave the sensor"
+    );
+    (!answered).then(|| format!("the gate's reason is not one of positions: {r}"))
 }
 
-/// What the exact assembly would do with a group measured as `m` and
-/// judged `reason` (the gate's), without assembling it: the record a
-/// render would write (probes and reports; the stack decides the same way,
-/// [`StackGroups::prepare_with`] and [`StackGroups::assemble_measured`]).
+/// What the exact assembly would do with a group the gate judged `reason`,
+/// without assembling it: the record a render would write (probes and
+/// reports; the stack decides the same way, [`StackGroups::prepare_with`]
+/// and [`StackGroups::assemble_measured`]). `windows`: a windows
+/// measurement already made for the group, reused.
 pub fn decide_exact(
     first: &strehl_raw::Frame,
     members: &[strehl_raw::Frame; 3],
-    m: &GroupMeasurement,
     reason: Option<&str>,
     windows: Option<&WindowRemeasure>,
     noise: &strehl_core::noise::NoiseModel,
 ) -> ExactRecord {
-    if let Some(why) = not_taken(m, reason) {
+    if let Some(why) = not_taken(reason) {
         return ExactRecord {
             fallback: Some(why),
             ..Default::default()
         };
     }
-    Plan::build(first, members, m, windows, noise).record
+    Plan::build(first, members, reason, windows, noise).record
 }
 
-/// Members 1-4's positions from members 2-4's fits.
-fn positions_of(fits: &[MemberFit]) -> [[f64; 2]; 4] {
-    let mut p = [[0.0; 2]; 4];
-    for (k, f) in fits.iter().enumerate().take(3) {
-        p[k + 1] = [
-            f.offset.0 as f64 + f.residual[0],
-            f.offset.1 as f64 + f.residual[1],
-        ];
+/// One member's placement across the field from its windows' fits.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PlaceFit {
+    /// The position at `centre` and, when kept, its gradient across the
+    /// field (`d position / d (x, y)`, one row per axis), valid over the
+    /// windows' centres' box `lo..hi` (held constant past it).
+    pub position: [f64; 2],
+    pub centre: [f64; 2],
+    pub gradient: Option<[[f64; 2]; 2]>,
+    pub lo: [f64; 2],
+    pub hi: [f64; 2],
+    /// The windows' rms scatter about the placement, less the mean of their
+    /// own squared standard errors (not below zero), photosites.
+    pub scatter: f64,
+    /// The measurement's `sigma`, the larger axis.
+    pub sigma: f64,
+    /// The error at a place: `hypot(scatter, sigma)`.
+    pub error: f64,
+    pub windows: usize,
+}
+
+impl PlaceFit {
+    /// The position at active `(x, y)`.
+    pub fn at(&self, x: f64, y: f64) -> [f64; 2] {
+        match self.gradient {
+            None => self.position,
+            Some(a) => {
+                let dx = x.clamp(self.lo[0], self.hi[0]) - self.centre[0];
+                let dy = y.clamp(self.lo[1], self.hi[1]) - self.centre[1];
+                [
+                    self.position[0] + a[0][0] * dx + a[0][1] * dy,
+                    self.position[1] + a[1][0] * dx + a[1][1] * dy,
+                ]
+            }
+        }
     }
-    p
+
+    /// The largest move of the position across the field from its value at
+    /// the windows' centre.
+    pub fn field_px(&self) -> f64 {
+        if self.gradient.is_none() {
+            return 0.0;
+        }
+        let c = self.at(self.centre[0], self.centre[1]);
+        [
+            (self.lo[0], self.lo[1]),
+            (self.hi[0], self.lo[1]),
+            (self.lo[0], self.hi[1]),
+            (self.hi[0], self.hi[1]),
+        ]
+        .iter()
+        .map(|&(x, y)| {
+            let p = self.at(x, y);
+            (p[0] - c[0]).hypot(p[1] - c[1])
+        })
+        .fold(0.0, f64::max)
+    }
+}
+
+/// Member `k`'s (0 for member 2) [`PlaceFit`] from a placement's windows.
+pub fn place_fit(p: &strehl_core::pixel_shift_windows::Placement, k: usize) -> PlaceFit {
+    let mp = &p.members[k];
+    let half = (strehl_core::pixel_shift_windows::WINDOW) as f64; // half a window, photosites
+    let pts: Vec<([f64; 2], [f64; 2], f64)> = p
+        .windows
+        .iter()
+        .zip(&p.fits)
+        .filter_map(|(tl, f)| {
+            let f = f[k]?;
+            (f.used && f.position.iter().chain(&f.se).all(|v| v.is_finite())).then(|| {
+                (
+                    [tl[0] as f64 + half, tl[1] as f64 + half],
+                    f.position,
+                    f.se[0] * f.se[0] + f.se[1] * f.se[1],
+                )
+            })
+        })
+        .collect();
+    let n = pts.len();
+    let sigma = mp.sigma[0].max(mp.sigma[1]);
+    let mut out = PlaceFit {
+        position: mp.position,
+        centre: mp.position,
+        sigma,
+        windows: n,
+        ..Default::default()
+    };
+    if n == 0 {
+        out.scatter = f64::NAN;
+        out.error = f64::NAN;
+        return out;
+    }
+    let se2 = pts.iter().map(|q| q.2).sum::<f64>() / n as f64;
+    let c = [
+        pts.iter().map(|q| q.0[0]).sum::<f64>() / n as f64,
+        pts.iter().map(|q| q.0[1]).sum::<f64>() / n as f64,
+    ];
+    out.centre = c;
+    out.lo = [
+        pts.iter().map(|q| q.0[0]).fold(f64::INFINITY, f64::min),
+        pts.iter().map(|q| q.0[1]).fold(f64::INFINITY, f64::min),
+    ];
+    out.hi = [
+        pts.iter().map(|q| q.0[0]).fold(f64::NEG_INFINITY, f64::max),
+        pts.iter().map(|q| q.0[1]).fold(f64::NEG_INFINITY, f64::max),
+    ];
+    let flat: f64 = pts
+        .iter()
+        .map(|q| (q.1[0] - mp.position[0]).powi(2) + (q.1[1] - mp.position[1]).powi(2))
+        .sum::<f64>()
+        / n as f64;
+    let flat = (flat - se2).max(0.0).sqrt();
+    out.scatter = flat;
+    // An affine field over the windows, when it explains the scatter.
+    if n >= FIELD_WINDOWS {
+        let mut m = [[0f64; 3]; 3];
+        let mut r = [[0f64; 3]; 2];
+        for q in &pts {
+            let phi = [1.0, q.0[0] - c[0], q.0[1] - c[1]];
+            for a in 0..3 {
+                for b in 0..3 {
+                    m[a][b] += phi[a] * phi[b];
+                }
+                r[0][a] += phi[a] * q.1[0];
+                r[1][a] += phi[a] * q.1[1];
+            }
+        }
+        if let Some(inv) = invert3(&m) {
+            let sol = |rr: &[f64; 3]| -> [f64; 3] {
+                std::array::from_fn(|a| (0..3).map(|b| inv[a][b] * rr[b]).sum())
+            };
+            let (sx, sy) = (sol(&r[0]), sol(&r[1]));
+            let res: f64 = pts
+                .iter()
+                .map(|q| {
+                    let (dx, dy) = (q.0[0] - c[0], q.0[1] - c[1]);
+                    (q.1[0] - (sx[0] + sx[1] * dx + sx[2] * dy)).powi(2)
+                        + (q.1[1] - (sy[0] + sy[1] * dx + sy[2] * dy)).powi(2)
+                })
+                .sum::<f64>()
+                / (n - 3) as f64;
+            let aff = (res - se2).max(0.0).sqrt();
+            if flat - aff >= FIELD_GAIN {
+                out.position = [sx[0], sy[0]];
+                out.gradient = Some([[sx[1], sx[2]], [sy[1], sy[2]]]);
+                out.scatter = aff;
+            }
+        }
+    }
+    out.error = out.scatter.hypot(sigma);
+    out
+}
+
+/// The inverse of a 3 x 3 matrix, `None` when singular.
+fn invert3(m: &[[f64; 3]; 3]) -> Option<[[f64; 3]; 3]> {
+    let det = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+        - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+        + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+    let scale = m.iter().flatten().fold(0f64, |a, v| a.max(v.abs()));
+    if !(det.abs() > 1e-12 * scale.powi(3)) {
+        return None;
+    }
+    let c = |a: usize, b: usize| {
+        let (r0, r1) = ((a + 1) % 3, (a + 2) % 3);
+        let (c0, c1) = ((b + 1) % 3, (b + 2) % 3);
+        m[r0][c0] * m[r1][c1] - m[r0][c1] * m[r1][c0]
+    };
+    Some(std::array::from_fn(|i| {
+        std::array::from_fn(|j| c(j, i) / det)
+    }))
 }
 
 /// What the assembly will do with a group, decided once a process (it is
@@ -283,20 +455,29 @@ fn clip_of(first: &strehl_raw::Frame) -> f32 {
 }
 
 impl Plan {
-    /// Decide and design (see the module).
+    /// Decide and design (see the module) under the engine's settings.
     pub(crate) fn build(
         first: &strehl_raw::Frame,
         members: &[strehl_raw::Frame; 3],
-        m: &GroupMeasurement,
+        reason: Option<&str>,
         windows: Option<&WindowRemeasure>,
         noise: &strehl_core::noise::NoiseModel,
     ) -> Self {
-        let fits = crate::measured_assembly::fits_of_check(&m.check);
-        let pos = positions_of(&fits);
-        let gains = m.check.gains;
+        Self::build_with(first, members, reason, windows, noise, &ea::SETTINGS)
+    }
+
+    /// [`Self::build`] under `settings` (the tests reach a design's
+    /// fallbacks through it).
+    pub(crate) fn build_with(
+        first: &strehl_raw::Frame,
+        members: &[strehl_raw::Frame; 3],
+        reason: Option<&str>,
+        windows: Option<&WindowRemeasure>,
+        noise: &strehl_core::noise::NoiseModel,
+        settings: &ea::Settings,
+    ) -> Self {
         let mut record = ExactRecord {
-            positions: pos,
-            gains,
+            error_from: "windows",
             ..Default::default()
         };
         let fail = |mut record: ExactRecord, why: String| {
@@ -313,71 +494,94 @@ impl Plan {
         if !same || !crate::measured_assembly::fits_buffer(&l) {
             return fail(record, "members of other geometry or levels".into());
         }
-        // Each member's field over the frame and how well the tiles agree.
-        let ffits: Vec<FieldFit> = crate::measured_assembly::field_fits(first, members, &fits);
-        let used_windows = windows.filter(|w| w.used);
-        for (k, f) in ffits.iter().enumerate().take(3) {
-            let (e, from) = match used_windows {
-                Some(w) => {
-                    let p = &w.placement.members[k];
-                    let n = w.placement.windows.len().max(1) as f64;
-                    (
-                        Some(1.2533 * p.spread[0].max(p.spread[1]) / n.sqrt()),
-                        "windows",
-                    )
-                }
-                None => (
-                    (f.tiles >= MIN_TILES && f.rms.is_finite())
-                        .then(|| f.rms / (f.tiles as f64).sqrt()),
-                    "tiles",
-                ),
-            };
-            record.position_error[k] = e;
-            record.error_from = from;
+        let views = [
+            view(first),
+            view(&members[0]),
+            view(&members[1]),
+            view(&members[2]),
+        ];
+        // The positions: the reworked measurement, never the witness's.
+        let placement = match windows {
+            Some(w) => w.placement.clone(),
+            None => {
+                record.windows_measured = true;
+                strehl_core::pixel_shift_windows::measure(&views, &window_settings(noise))
+            }
+        };
+        let mut pos = [[0.0; 2]; 4];
+        let mut gains = [1.0; 4];
+        for (k, mp) in placement.members.iter().enumerate() {
+            pos[k + 1] = mp.position;
+            gains[k + 1] = mp.gain;
         }
-        for (k, f) in ffits.iter().enumerate() {
-            record.field_px[k] = f.field.map_or(0.0, |fl| {
-                let (w, h) = (first.active.width as f64, first.active.height as f64);
-                [(0.0, 0.0), (w, 0.0), (0.0, h), (w, h)]
-                    .iter()
-                    .map(|&(x, y)| {
-                        let d = field_at(&fl, x, y);
-                        d[0].hypot(d[1])
-                    })
-                    .fold(0.0, f64::max)
-            });
-        }
-        if let Some(k) =
-            (0..3).find(|&k| !record.position_error[k].is_some_and(|e| e <= POSITION_ERROR))
+        record.positions = pos;
+        record.gains = gains;
+        if let Some((k, mp)) = placement
+            .members
+            .iter()
+            .enumerate()
+            .find(|(_, mp)| !mp.accepted)
         {
-            let why = match record.position_error[k] {
-                Some(e) => format!(
-                    "member {} position known to {e:.3} photosite ({}), over {POSITION_ERROR}",
+            return fail(
+                record,
+                format!(
+                    "member {} not placed by its windows: {}",
                     k + 2,
-                    record.error_from
+                    mp.reason.unwrap_or("not accepted")
                 ),
-                None => format!(
-                    "member {} position error not measurable (fewer than {MIN_TILES} tiles)",
-                    k + 2
+            );
+        }
+        if !gains.iter().all(|g| g.is_finite() && *g > 0.0) {
+            return fail(record, "a member not placed by its windows: gain".into());
+        }
+        // The error each position carries at a place across the field.
+        let fits: [PlaceFit; 3] = std::array::from_fn(|k| place_fit(&placement, k));
+        for (k, f) in fits.iter().enumerate() {
+            record.position_error[k] = Some(f.error);
+            record.position_sigma[k] = Some(f.sigma);
+            record.position_scatter[k] = Some(f.scatter);
+            record.field_px[k] = f.field_px();
+        }
+        // At its places, and the gate passed it: the default assembly.
+        let rounded: Vec<(isize, isize)> = pos
+            .iter()
+            .map(|p| (p[0].round() as isize, p[1].round() as isize))
+            .collect();
+        if reason.is_none()
+            && pixel_shift::covers_all_parities(&rounded)
+            && pos
+                .iter()
+                .all(|p| (p[0] - p[0].round()).hypot(p[1] - p[1].round()) <= ea::NOMINAL_TOLERANCE)
+        {
+            return fail(
+                record,
+                format!(
+                    "at its places (every member within {} photosite)",
+                    ea::NOMINAL_TOLERANCE
                 ),
-            };
-            return fail(record, why);
+            );
+        }
+        if let Some(k) = (0..3).find(|&k| !(fits[k].error <= POSITION_ERROR)) {
+            return fail(
+                record,
+                format!(
+                    "member {} position known to {:.3} photosite at a place (scatter {:.3}, sigma {:.4}, {} windows), over {POSITION_ERROR}",
+                    k + 2,
+                    fits[k].error,
+                    fits[k].scatter,
+                    fits[k].sigma,
+                    fits[k].windows
+                ),
+            );
         }
         // The kernels: one set, or one a block where a field moves a member.
-        let settings = ea::SETTINGS;
-        let fields: Vec<Option<crate::measured_assembly::Field>> =
-            ffits.iter().map(|f| f.field).collect();
-        let grid = if fields.iter().all(Option::is_none) {
-            ea::KernelGrid::uniform(ea::design_group(&pos, &gains, &settings))
+        let grid = if fits.iter().all(|f| f.gradient.is_none()) {
+            ea::KernelGrid::uniform(ea::design_group(&pos, &gains, settings))
         } else {
             let at = |x: f64, y: f64| -> [[f64; 2]; 4] {
                 let mut p = pos;
-                for (k, f) in fields.iter().enumerate() {
-                    if let Some(f) = f {
-                        let d = field_at(f, x, y);
-                        p[k + 1][0] += d[0];
-                        p[k + 1][1] += d[1];
-                    }
+                for (k, f) in fits.iter().enumerate() {
+                    p[k + 1] = f.at(x, y);
                 }
                 p
             };
@@ -386,7 +590,7 @@ impl Plan {
                 first.active.height,
                 &at,
                 &gains,
-                &settings,
+                settings,
             )
         };
         record.designs = grid.sets.len();
@@ -402,7 +606,7 @@ impl Plan {
             record.worst_gain[c] = ck.worst_gain / ck.nominal_gain;
             record.taps[c] = ck.parity.iter().map(|d| d.taps.len()).max().unwrap_or(0);
         }
-        record.filled = grid.sets.iter().any(|s| s.raised(&settings));
+        record.filled = grid.sets.iter().any(|s| s.raised(settings));
         if grid.sets.iter().any(ea::GroupKernels::singular) {
             return fail(
                 record,
@@ -411,12 +615,6 @@ impl Plan {
             );
         }
         // The guard.
-        let views = [
-            view(first),
-            view(&members[0]),
-            view(&members[1]),
-            view(&members[2]),
-        ];
         let mv = ea::Members {
             views: &views,
             clip: clip_of(first),
@@ -442,17 +640,6 @@ impl Plan {
             grid: Some(grid),
         }
     }
-}
-
-/// A field's displacement at active `(x, y)` (its affine part about its
-/// centre, its offset and its row term).
-fn field_at(f: &crate::measured_assembly::Field, x: f64, y: f64) -> [f64; 2] {
-    let (dx, dy) = (x - f.centre[0], y - f.centre[1]);
-    let r = f.rows.map_or([0.0, 0.0], |r| r.at(y));
-    [
-        f.offset[0] + f.a[0][0] * dx + f.a[0][1] * dy + r[0],
-        f.offset[1] + f.a[1][0] * dx + f.a[1][1] * dy + r[1],
-    ]
 }
 
 /// Rows a band of the assembly computes at once.
@@ -580,7 +767,7 @@ pub(crate) fn assemble(
 pub(crate) fn fallback_kind(why: &str) -> &'static str {
     if why.starts_with("at its places") {
         "at their places"
-    } else if why.starts_with("a member not placed") {
+    } else if why.starts_with("a member not placed") || why.contains("not placed by its windows") {
         "a member not placed"
     } else if why.starts_with("the gate's reason") {
         "refused for other than positions"
@@ -642,7 +829,7 @@ impl StackGroups {
                 let p = std::sync::Arc::new(Plan::build(
                     frame,
                     &members,
-                    &m,
+                    reason.as_deref(),
                     windows.as_deref(),
                     noise,
                 ));
@@ -675,7 +862,7 @@ impl StackGroups {
         rec.nearest_sites = nearest;
         rec.pinned_sites = pinned;
         let scale = rec.noise_factor[1] as f32;
-        crate::measured_assembly::record_scale(index, scale);
+        crate::measured_assembly::record_colour_scales(index, rec.noise_factor.map(|v| v as f32));
         if report {
             eprintln!("{}", line(index, &rec));
         }
@@ -830,7 +1017,7 @@ mod tests {
         gains: [f64; 4],
         moved: Option<[f64; 2]>,
     ) -> [strehl_raw::Frame; 4] {
-        let (aw, ah) = (768usize, 640usize);
+        let (aw, ah) = (2560usize, 2048usize);
         let (ox, oy) = (8usize, 6usize);
         let (stride, bh) = (aw + 2 * ox, ah + 2 * oy);
         std::array::from_fn(|k| {
@@ -926,9 +1113,11 @@ mod tests {
         groups
     }
 
-    /// The tag's frames, renamed so each test's plan is its own.
-    fn run(
+    /// The tag's frames, renamed so each test's plan is its own, kept for
+    /// the exact assembly as frame `index` and assembled.
+    fn run_at(
         tag: &str,
+        index: usize,
         pos: [[f64; 2]; 4],
         gains: [f64; 4],
         moved: Option<[f64; 2]>,
@@ -941,7 +1130,7 @@ mod tests {
         let groups = stack(tag, &fr[0]);
         let [f0, f1, f2, f3] = fr.clone();
         groups.keep_for_exact(
-            0,
+            index,
             Kept {
                 members: [f1, f2, f3],
                 m: std::sync::Arc::new(measurement(pos, gains)),
@@ -950,38 +1139,74 @@ mod tests {
             },
         );
         let mut frame = f0;
-        groups.assemble_measured(0, &mut frame, true).unwrap();
+        groups.assemble_measured(index, &mut frame, true).unwrap();
         (groups, fr, frame)
     }
 
+    fn run(
+        tag: &str,
+        pos: [[f64; 2]; 4],
+        gains: [f64; 4],
+        moved: Option<[f64; 2]>,
+        reason: Option<&str>,
+    ) -> (StackGroups, [strehl_raw::Frame; 4], strehl_raw::Frame) {
+        run_at(tag, 0, pos, gains, moved, reason)
+    }
+
     /// Displaced members, every one off its place by a fraction: the group
-    /// is assembled exactly, the virtual group parked for the gather reads
-    /// back (by the default assembly, at the canonical offsets) the
-    /// kernel's estimate at every site within half a DN, and the record and
-    /// the plane's noise scale say so.
+    /// is measured from its own windows (the witness's numbers given to it
+    /// are not read), assembled exactly, and the virtual group parked for
+    /// the gather reads back (by the default assembly, at the canonical
+    /// offsets) the kernel's estimate at every site within half a DN.
     #[test]
     fn a_displaced_group_is_assembled_exactly_into_the_virtual_group() {
         let pos = [[0.0, 0.0], [0.93, 0.21], [1.27, 1.12], [-0.11, 0.86]];
         let gains = [1.0, 0.997, 1.004, 1.002];
-        let (groups, fr, frame) = run("displaced", pos, gains, None, None);
+        let mut fr = frames(pos, gains, None);
+        for (k, f) in fr.iter_mut().enumerate() {
+            f.path = PathBuf::from(format!("exact-displaced-{}", k + 1));
+        }
+        let groups = stack("displaced", &fr[0]);
+        let [f0, f1, f2, f3] = fr.clone();
+        // The witness reads 1.3 times the truth: given so, it must not matter.
+        let mut told = pos;
+        for p in told.iter_mut().skip(1) {
+            p[0] *= 1.3;
+            p[1] *= 1.3;
+        }
+        groups.keep_for_exact(
+            0,
+            Kept {
+                members: [f1, f2, f3],
+                m: std::sync::Arc::new(measurement(told, gains)),
+                reason: None,
+                windows: None,
+            },
+        );
+        let mut frame = f0;
+        groups.assemble_measured(0, &mut frame, true).unwrap();
         let r = &groups.records()[0];
         let e = r.exact.as_ref().expect("an exact record");
         assert!(e.used, "{:?}", e.fallback);
+        assert!(e.windows_measured);
         assert_eq!(r.verdict, Verdict::Assembled);
-        assert_eq!(e.error_from, "tiles");
+        assert_eq!(e.error_from, "windows");
+        for k in 1..4 {
+            for a in 0..2 {
+                assert!((e.positions[k][a] - pos[k][a]).abs() < 0.02, "{e:?}");
+            }
+        }
         assert!(
-            e.position_error.iter().all(|v| v.is_some_and(|v| v < 0.02)),
+            e.position_error.iter().all(|v| v.is_some_and(|v| v < 0.03)),
             "{e:?}"
         );
         let g = groups.take(0).expect("parked");
         assert_eq!(g.offsets, OUTPUT_OFFSETS);
         assert_eq!(g.gains, [1.0; 4]);
         assert!(g.residuals.is_none());
-        assert!(
-            crate::measured_assembly::recorded_scale(0).is_none() || r.variance_scale.is_some()
-        );
-        // The kernel applied directly to the original members.
-        let grid = ea::KernelGrid::uniform(ea::design_group(&pos, &gains, &ea::SETTINGS));
+        // The kernel applied directly to the original members, at the
+        // positions and gains the record carries.
+        let grid = ea::KernelGrid::uniform(ea::design_group(&e.positions, &e.gains, &ea::SETTINGS));
         let views = [view(&fr[0]), view(&fr[1]), view(&fr[2]), view(&fr[3])];
         let mv = ea::Members {
             views: &views,
@@ -1025,7 +1250,7 @@ mod tests {
         let m = measurement(pos, [1.0; 4]);
         assert!(!m.check.parities);
         let reason = "offsets [(1, 0), (2, 1), (0, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite";
-        assert!(not_taken(&m, Some(reason)).is_none());
+        assert!(not_taken(Some(reason)).is_none());
         let (groups, _, _) = run("slip", pos, [1.0; 4], None, Some(reason));
         let e = groups.records()[0].exact.clone().unwrap();
         assert!(e.used, "{:?}", e.fallback);
@@ -1034,9 +1259,10 @@ mod tests {
     }
 
     /// Motion that is not one shift (member 3 moved a further 0.8
-    /// photosite in the frame's top third): the guard sends the group back
-    /// to today's path: a passing one parked at its offsets with its
-    /// residuals, a refused one rebuilt by N11.
+    /// photosite in the frame's top third): the group goes back to today's
+    /// path (its windows disagree, or the guard finds it): a passing one
+    /// parked at its offsets with its residuals, a refused one rebuilt by
+    /// N11.
     #[test]
     fn motion_in_part_of_a_group_falls_back_to_todays_path() {
         let pos = [[0.0, 0.0], [0.93, 0.21], [1.27, 1.12], [-0.11, 0.86]];
@@ -1044,16 +1270,18 @@ mod tests {
         let e = groups.records()[0].exact.clone().unwrap();
         assert!(!e.used, "{:?}", e.guard);
         let why = e.fallback.unwrap();
-        assert_eq!(
-            fallback_kind(&why),
-            "members disagree after assembly",
+        assert!(
+            matches!(
+                fallback_kind(&why),
+                "members disagree after assembly"
+                    | "a position not known well enough"
+                    | "a member not placed"
+            ),
             "{why}"
         );
-        let s = e.guard.unwrap();
-        assert_eq!(
-            s.culprit.iter().enumerate().max_by_key(|c| c.1).unwrap().0,
-            2,
-            "{s:?}"
+        assert!(
+            why.contains("member 3") || why.contains("(member 3 most)"),
+            "{why}"
         );
         let g = groups.take(0).expect("parked at its offsets");
         assert_eq!(g.offsets, measurement(pos, [1.0; 4]).check.offsets);
@@ -1072,74 +1300,184 @@ mod tests {
         assert_eq!(groups.take(0).unwrap().offsets, OUTPUT_OFFSETS);
     }
 
-    /// The groups the assembly does not take, and why.
+    /// The groups it does not take, and why.
     #[test]
     fn groups_it_does_not_take_go_as_refused_sends_them() {
-        let near = [[0.0, 0.0], [1.004, 0.0], [1.0, 0.997], [0.0, 1.006]];
-        let m = measurement(near, [1.0; 4]);
-        let why = not_taken(&m, None).unwrap();
-        assert_eq!(fallback_kind(&why), "at their places");
-        // The same group refused for a misregistration is taken.
-        assert!(not_taken(&m, Some("witness pairs misregistered by 0.2 photosite")).is_none());
-        let off = [[0.0, 0.0], [1.02, 0.0], [1.0, 1.0], [0.0, 1.0]];
-        assert!(not_taken(&measurement(off, [1.0; 4]), None).is_none());
+        // Positions answer these gate reasons; the others go as `refused`
+        // sends them.
         for r in [
+            "witness pairs misregistered by 0.2 photosite",
             "witness tiles disagree locally by 1.20 px at p99 (limit 0.50): motion, a focus slip or a wrong member",
             "offsets unmeasurable (too little scene structure)",
-            "members disagree in black or white level",
+            "shifted photosites leave the sensor buffer",
         ] {
-            let why = not_taken(&measurement(off, [1.0; 4]), Some(r)).unwrap();
+            assert!(not_taken(Some(r)).is_none(), "{r}");
+        }
+        assert!(not_taken(None).is_none());
+        for r in [
+            "members disagree in black or white level",
+            "member1 comparison arm",
+        ] {
+            let why = not_taken(Some(r)).unwrap();
             assert_eq!(
                 fallback_kind(&why),
                 "refused for other than positions",
                 "{r}"
             );
         }
-        let mut unplaced = measurement(off, [1.0; 4]);
-        unplaced.check.precision[2] = 0.3;
+        // At its places by its own windows, and the gate passed it.
+        let near = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let (groups, _, _) = run("near", near, [1.0; 4], None, None);
+        let e = groups.records()[0].exact.clone().unwrap();
         assert_eq!(
-            fallback_kind(&not_taken(&unplaced, None).unwrap()),
-            "a member not placed"
+            fallback_kind(e.fallback.as_deref().unwrap()),
+            "at their places",
+            "{e:?}"
         );
+        assert!(groups.take(0).unwrap().residuals.is_some());
     }
 
-    /// A position known only roughly (the windows' spread large) falls
-    /// back, by its standard error.
+    /// A fake placement: members at `pos`, ten windows on a grid whose fits
+    /// carry `scatter` (alternating sign) and a gradient `grad` across x.
+    fn placement(
+        pos: [[f64; 2]; 4],
+        scatter: f64,
+        grad: f64,
+        sigma: f64,
+    ) -> strehl_core::pixel_shift_windows::Placement {
+        use strehl_core::pixel_shift_windows::{MemberPosition, Placement, WindowFit};
+        let windows: Vec<[usize; 2]> = (0..10)
+            .map(|i| [128 + 600 * (i % 5), 128 + 1500 * (i / 5)])
+            .collect();
+        let fits = windows
+            .iter()
+            .enumerate()
+            .map(|(i, w)| {
+                std::array::from_fn(|k| {
+                    let s = if i % 2 == 0 { scatter } else { -scatter };
+                    let dx = w[0] as f64 + 256.0 - 1528.0;
+                    Some(WindowFit {
+                        position: [pos[k + 1][0] + s + grad * dx, pos[k + 1][1] - s],
+                        se: [0.002, 0.002],
+                        steps: 3,
+                        used: true,
+                    })
+                })
+            })
+            .collect();
+        Placement {
+            members: std::array::from_fn(|k| MemberPosition {
+                position: pos[k + 1],
+                spread: [scatter, scatter],
+                binned: pos[k + 1],
+                gain: 1.0,
+                accepted: true,
+                reason: None,
+                sigma: [sigma, sigma],
+                windows_used: 10,
+            }),
+            windows,
+            level_dn: 2000.0,
+            fits,
+        }
+    }
+
+    /// The position error is the error at a place across the field: the
+    /// windows' scatter about the placement used (not the error of their
+    /// mean), with the measurement's sigma; a gradient the windows show is
+    /// a field, not an error.
     #[test]
-    fn a_position_not_known_well_enough_falls_back() {
+    fn the_position_gate_reads_the_error_at_each_place() {
         let pos = [[0.0, 0.0], [0.93, 0.21], [1.27, 1.12], [-0.11, 0.86]];
+        // 0.03 photosite of scatter each way: 0.042 rms; ten windows would
+        // make the mean's error 0.013, under any gate.
+        let f = place_fit(&placement(pos, 0.03, 0.0, 0.004), 0);
+        assert!(f.gradient.is_none());
+        assert!(
+            (f.scatter - (0.03f64.hypot(0.03).powi(2) - 8e-6).sqrt()).abs() < 1e-9,
+            "{f:?}"
+        );
+        assert!((f.error - f.scatter.hypot(0.004)).abs() < 1e-12);
+        // Over the gate at 0.04 photosite each way (0.057 rms).
+        let bad = place_fit(&placement(pos, 0.04, 0.0, 0.004), 1);
+        assert!(bad.error > POSITION_ERROR, "{bad:?}");
+        // A gradient of 0.1 photosite across 2400 photosites is a field.
+        let g = place_fit(&placement(pos, 0.0, 0.1 / 2400.0, 0.004), 2);
+        assert!(g.gradient.is_some() && g.scatter < 0.002, "{g:?}");
+        assert!((g.field_px() - 0.05).abs() < 0.01, "{}", g.field_px());
+        // Through the plan: the windows' placement given, the gate refuses
+        // the scattered member and takes the field.
         let fr = frames(pos, [1.0; 4], None);
-        let m = measurement(pos, [1.0; 4]);
-        let member = |spread: f64| strehl_core::pixel_shift_windows::MemberPosition {
-            position: [0.0; 2],
-            spread: [spread, 0.01],
-            binned: [0.0; 2],
-            gain: 1.0,
-            accepted: true,
-            reason: None,
-        };
-        let w = |spread: f64| WindowRemeasure {
-            placement: strehl_core::pixel_shift_windows::Placement {
-                members: [member(0.02), member(spread), member(0.02)],
-                windows: vec![[0, 0]; 10],
-                level_dn: 300.0,
-            },
+        let noise = super::super::tests::synthetic_noise();
+        let members = [fr[1].clone(), fr[2].clone(), fr[3].clone()];
+        let w = |p| WindowRemeasure {
+            placement: p,
             witness_reason: String::new(),
             used: true,
         };
-        let noise = super::super::tests::synthetic_noise();
-        let members = [fr[1].clone(), fr[2].clone(), fr[3].clone()];
-        let ok = Plan::build(&fr[0], &members, &m, Some(&w(0.1)), &noise);
-        assert!(ok.record.used, "{:?}", ok.record.fallback);
-        assert_eq!(ok.record.error_from, "windows");
-        // 1.2533 x 0.2 / sqrt(10) = 0.079 > 0.05.
-        let bad = Plan::build(&fr[0], &members, &m, Some(&w(0.2)), &noise);
+        let bad = Plan::build(
+            &fr[0],
+            &members,
+            None,
+            Some(&w(placement(pos, 0.04, 0.0, 0.004))),
+            &noise,
+        );
         let why = bad.record.fallback.unwrap();
         assert_eq!(
             fallback_kind(&why),
             "a position not known well enough",
             "{why}"
         );
-        assert!(why.contains("member 3"), "{why}");
+        assert!(!bad.record.windows_measured);
+        let field = Plan::build(
+            &fr[0],
+            &members,
+            None,
+            Some(&w(placement(pos, 0.0, 0.1 / 2400.0, 0.004))),
+            &noise,
+        );
+        assert!(field.record.used, "{:?}", field.record.fallback);
+        assert!(field.record.designs > 1 && field.record.field_px.iter().all(|v| *v > 0.03));
+    }
+
+    /// Two members nearly coincident, through the stack: a red parity lost
+    /// within 0.02 photosite is filled by the prior (s2 raised), the group
+    /// assembled, and each colour's noise reaches the injected model of its
+    /// frame for the fold; with a ladder that cannot reach the limit the
+    /// same group goes back to today's path.
+    #[test]
+    fn nearly_coincident_members_through_the_stack() {
+        let pos = [[0.0, 0.0], [0.02, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let index = 77;
+        let (groups, fr, _) = run_at("coincident", index, pos, [1.0; 4], None, None);
+        let e = groups.records()[0].exact.clone().unwrap();
+        assert!(e.used, "{:?}", e.fallback);
+        assert!(e.filled, "{e:?}");
+        let scales = crate::measured_assembly::recorded_colour_scales(index).expect("recorded");
+        assert_eq!(scales, e.noise_factor.map(|v| v as f32));
+        let noise = super::super::tests::synthetic_noise();
+        let model = crate::demoted_noise::frame_model(&noise, index, true).expect("a frame model");
+        for (p, c) in [
+            (strehl_core::CfaPlane::R, 0),
+            (strehl_core::CfaPlane::G1, 1),
+            (strehl_core::CfaPlane::B, 2),
+        ] {
+            let r = model.variance(p, 1000.0) / noise.variance(p, 1000.0);
+            assert!(
+                (r - scales[c]).abs() < 1e-4,
+                "{p:?}: {r} against {}",
+                scales[c]
+            );
+        }
+        // A ladder that cannot reach the limit: back to today's path.
+        let strict = ea::Settings {
+            gain_limit: 1.2,
+            s2_ladder: [0.031, 0.032, 0.033],
+            ..ea::SETTINGS
+        };
+        let members = [fr[1].clone(), fr[2].clone(), fr[3].clone()];
+        let p = Plan::build_with(&fr[0], &members, None, None, &noise, &strict);
+        let why = p.record.fallback.unwrap();
+        assert_eq!(fallback_kind(&why), "members nearly coincident", "{why}");
     }
 }

@@ -465,6 +465,15 @@ impl StackGroups {
                 *fell.entry(super::exact::fallback_kind(why)).or_default() += 1;
             }
         }
+        let measured = records
+            .iter()
+            .filter(|r| r.exact.as_ref().is_some_and(|e| e.windows_measured))
+            .count();
+        if measured > 0 {
+            line.push_str(&format!(
+                "; {measured} groups measured from their windows for the exact assembly"
+            ));
+        }
         if !fell.is_empty() {
             let mut fell: Vec<(&str, usize)> = fell.into_iter().collect();
             fell.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));

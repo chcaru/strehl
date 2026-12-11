@@ -24,7 +24,8 @@
 //! `groups`: every four-shot group measured as a render measures it (the
 //! witness; with `--windows` the group's own windows where the witness
 //! failed), the gate's verdict, and what `STREHL_PIXEL_SHIFT_ASSEMBLY=exact`
-//! does with it (`pixel_shift_cmd::decide_exact`).
+//! does with it (`pixel_shift_cmd::decide_exact`, which measures every group
+//! from its own windows, reusing a windows measurement already made).
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 use std::io::Write;
@@ -260,7 +261,7 @@ fn groups_cmd(capture: &str, outp: &str, windows: bool) -> Result<()> {
             w = Some(rem);
         }
         let reason = ps::judge(&m, residual);
-        let e = ps::decide_exact(&first, &members, &m, reason.as_deref(), w.as_ref(), &noise);
+        let e = ps::decide_exact(&first, &members, reason.as_deref(), w.as_ref(), &noise);
         let verdict = if e.used {
             "exact".to_string()
         } else {
@@ -298,6 +299,8 @@ fn groups_cmd(capture: &str, outp: &str, windows: bool) -> Result<()> {
             "exact": {
                 "used": e.used, "fallback": e.fallback, "positions": e.positions,
                 "position_error": e.position_error, "error_from": e.error_from, "field_px": e.field_px,
+                "position_sigma": e.position_sigma, "position_scatter": e.position_scatter,
+                "windows_measured": e.windows_measured,
                 "designs": e.designs, "s2": e.s2, "noise_factor": e.noise_factor, "worst_gain": e.worst_gain,
                 "taps": e.taps, "filled": e.filled,
                 "guard": e.guard.map(|s| json!({"tiles": s.tiles, "disagree": s.disagree, "culprit": s.culprit})),

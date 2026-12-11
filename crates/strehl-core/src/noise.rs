@@ -302,6 +302,31 @@ impl NoiseModel {
         m
     }
 
+    /// [`Self::with_variance_scale`] plane by plane: each CFA plane's
+    /// temporal variance times `scale(plane)` (finite, positive). For a
+    /// frame whose colours carry different noise (P4's exact assembly: red,
+    /// green and blue each at their own kernel's gain). One injected model,
+    /// per frame.
+    ///
+    /// # Panics
+    ///
+    /// On a scale that is not finite and positive.
+    #[must_use]
+    pub fn with_plane_variance_scales(&self, scale: impl Fn(CfaPlane) -> f32) -> Self {
+        let mut m = self.clone();
+        for p in CfaPlane::ALL {
+            let s = scale(p);
+            assert!(
+                s.is_finite() && s > 0.0,
+                "a variance scale must be finite and positive, got {s} for {p:?}"
+            );
+            let n = &mut m.planes[plane_slot(p)];
+            n.gain_dn_per_e *= s;
+            n.read_noise_e /= s.sqrt();
+        }
+        m
+    }
+
     pub fn plane(&self, p: CfaPlane) -> &PlaneNoise {
         &self.planes[plane_slot(p)]
     }
