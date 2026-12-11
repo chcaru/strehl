@@ -240,8 +240,8 @@ path with no highlight ladder and the heater off. Capture time runs from the fir
   The B1 / B3 design did not fit the 22 GB allowance: 9.98 GB against 9.37 GB left. The B2 design also
   matches B6 in time. So the four arms run 3.2 / 1 / 1 / 3.2 s back to back from 17:20 to 17:39. That
   is an A B B A order whose middle pair repeats.
-- All six frame counts are complete. B4 and B6 / B7 were captured with no camera warm-up wait; B4
-  waited before it started. Lamp on 14 to 32 minutes. Heater off throughout (furnace off since 17:06:36).
+- All six frame counts are complete. B4 waited in the camera warm-up rule before it started. B5, B6
+  and B7 found the camera warm and started at once. Lamp on 14 to 32 minutes. Heater off throughout (furnace off since 17:06:36).
 - Session 2 kept **21.39 GB** (allowance 22 GB). Everything now in `C:\strehl-scratch\impl\rig\caps` is
   72 folders and 66.06 GB. Nothing of either session is left on D: (56 GB free at the end).
 
