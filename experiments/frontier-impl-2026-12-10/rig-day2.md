@@ -321,3 +321,37 @@ these only from a connected camera, so they are put back at the final restore (a
 armed for 18:00.
 
 At 14:36 the owner settings were put back (marks 55760 / 56780, step 8, subject 22642, error correction on, managed power on; camera and lamp off after). While I wait for the next build the dead-man watches only the 18:00 deadline (pid in deadman2-watch.out), since nothing on the rig is on.
+
+### Step 8's `error_correction_off`: what the logs show (no new capture)
+
+Sources:
+- the stack's `events.jsonl` (`caps\day2\stack-1797027339439-3769`);
+- the desktop checker's `%LOCALAPPDATA%\strehl\warpmaps\follow\stack-1797027339439-3769-aadddcd15070045f.log` and `.jsonl`.
+
+**The checker had registered long before the first group.** The relaunched desktop (14:12:5x) started its checker
+on the run when the run was created at 14:15:39 ("following D:\StrehlCaptures\stack-1797027339439-3769 …
+0 planes already checked"). That was 15 min before the first exposure: the stack waited out the camera's warm-up
+and the holds' settle first. Its journal holds verdicts for all eleven groups, and it relayed them
+(`relaying_verdicts: true`).
+
+**It missed on speed, by about one to two seconds.**
+- The host gave up on group `ptp-4257-4`, the second plane's base group (buffered 14:31:55.4), at 14:32:11.5:
+  15.8 s later, against its 15 s limit (`VERDICT_WAIT`).
+- The checker checks groups one at a time, in order. Before that group it had to finish the first plane's
+  base group (buffered 14:31:40.3, 7.26 s to check) and that plane's two highlight groups (buffered 14:31:44.0 and
+  14:31:48.4, 2.76 s and 8.88 s). Only then did it reach `ptp-4257-4`, which took 11.16 s.
+- So even if each check started the moment its group was durable, `ptp-4257-4`'s verdict was ready no earlier than
+  about 14:32:10.2. That is the sum of the queue: 14:31:48.4 + 8.88 s → 14:31:57.3, then + 11.16 s → 14:32:08.4,
+  plus the receipts' arrival. The relay and the host's poll between planes then put it past 14:32:11 (DERIVED from
+  the logged check durations; the log carries no clock times of its own).
+
+**Why the checks were slow.** The PC was busy with the three software lanes' renders (UNVERIFIED as the cause):
+2.5 to 11 s a group, against the 1.5 to 2 s the host's own comment states. In step 4 (14:01 to 14:07) the same
+checker kept up and error correction stayed on.
+
+**For a software lane:**
+- The 15 s limit counts from a group's capture, but the checker serialises highlight groups ahead of the next
+  base group. With a ladder on every second plane, a base group's verdict waits behind up to two highlight
+  checks. Under load that alone can exceed 15 s.
+- Candidates: check base groups ahead of highlight groups; start the limit when the checker takes the group; or
+  extend the limit while the checker reports progress.
