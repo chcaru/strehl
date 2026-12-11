@@ -878,6 +878,17 @@ fn host_run(dir: &std::path::Path, plugs: &Plugs) -> Run {
         gone: plugs.usb_gone.clone(),
     }
 }
+/// The host dies: its worker thread ends and the record's lock is let go
+/// (dropping the bench only asks the thread to stop).
+fn die(run: Run) {
+    let holds = run.holds.clone();
+    drop(run);
+    let end = Instant::now() + Duration::from_secs(10);
+    while Arc::strong_count(&holds) > 1 {
+        assert!(Instant::now() < end, "the worker thread did not end");
+        thread::sleep(Duration::from_millis(10));
+    }
+}
 fn records(dir: &std::path::Path) -> usize {
     std::fs::read_dir(dir.join("records"))
         .map(|d| {
@@ -935,7 +946,7 @@ fn an_unclean_death_then_a_start_cuts_only_what_the_host_powered() {
         device: Outlet::Camera,
         on: true,
     });
-    drop(run); // dies: no clean stop
+    die(run); // no clean stop
     plugs.clear();
     let run = host_run(dir.path(), &plugs);
     assert_eq!(switched(&plugs, CAMERA_IP), ["off"], "cut at the start");
@@ -946,7 +957,7 @@ fn an_unclean_death_then_a_start_cuts_only_what_the_host_powered() {
     let plugs = Plugs::start();
     let run = host_run(dir.path(), &plugs);
     run.bench.run(Action::PowerPlan(true));
-    drop(run);
+    die(run);
     plugs.rig.set(Outlet::Camera, true).unwrap();
     plugs.clear();
     let run = host_run(dir.path(), &plugs);
@@ -955,5 +966,42 @@ fn an_unclean_death_then_a_start_cuts_only_what_the_host_powered() {
     assert_eq!(
         run.bench.worker.snapshot().message,
         crate::worker::PLUG_ON_BY_HAND
+    );
+}
+
+/// Review note d0878d38d: a camera opened by Reconnect (Recover) must mark
+/// the host answerable for it, in the record too. The case: the camera
+/// faults, its plug is cut by hand (the host lets go and is no longer
+/// answerable), switched on again by hand; Reconnect opens it; the host
+/// dies and restarts before the timer's pass. The start must cut it.
+#[test]
+fn a_camera_opened_by_reconnect_is_cut_after_a_death() {
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let run = host_run(dir.path(), &plugs);
+    run.bench.run(Action::PowerPlan(true));
+    run.bench.connect();
+    run.bench.silent.store(true, Ordering::SeqCst);
+    run.bench
+        .until("the idle fault", |s| s.phase == Phase::Fault);
+    plugs.rig.set(Outlet::Camera, false).unwrap();
+    run.bench.until("let go", |s| !s.connected);
+    assert!(!run.bench.worker.snapshot().camera_engaged);
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    run.bench.silent.store(false, Ordering::SeqCst);
+    let s = run.bench.run(Action::Recover {
+        acknowledge_uncertain: false,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert!(s.camera_engaged);
+    drop(s); // a snapshot holds the holds too
+    die(run);
+    plugs.clear();
+    let _restarted = host_run(dir.path(), &plugs);
+    assert_eq!(
+        switched(&plugs, CAMERA_IP),
+        ["off"],
+        "the camera Reconnect opened is cut at the start"
     );
 }

@@ -1007,6 +1007,9 @@ fn connect_camera(
         Phase::Connecting,
         "Connecting · preparing manual focus and RAW capture…",
     );
+    // The ruling of the second review (review note d0878d38d): answerable
+    // before the camera is touched, in the state and in the record.
+    set_engaged(s, true);
     *camera = Some(factory()?);
     let opened = camera.as_mut().unwrap();
     opened.configure()?;
@@ -1051,7 +1054,6 @@ fn connect_camera(
         v.timing = None;
     });
     key_lens_stores(s);
-    set_engaged(s, true);
     Ok(())
 }
 /// H30: the capture-mode settings the bridge set on the camera at connect
@@ -1116,8 +1118,8 @@ fn wake_camera(
 }
 /// Switches the camera's plug on and waits up to 30 s for the camera on USB.
 fn supply_on(rig: &RigPower, s: &Shared) -> Result<()> {
-    rig.set(Outlet::Camera, true)?;
     set_engaged(s, true);
+    rig.set(Outlet::Camera, true)?;
     phase(
         s,
         Phase::Connecting,
@@ -1582,6 +1584,9 @@ fn run(
                                     "Reconnecting camera · releasing the previous connection…",
                                 );
                             }
+                            // Review note d0878d38d: answerable before the camera
+                            // is touched, in the record too.
+                            set_engaged(&s, true);
                             camera = Some(factory()?);
                             let opened = camera.as_mut().unwrap();
                             opened.configure()?;
@@ -1602,7 +1607,6 @@ fn run(
                                 }
                                 v.failure = None;
                                 v.not_answering = None;
-                                v.camera_engaged = true;
                                 v.exposure_uncertain = false;
                                 v.preview = None;
                                 v.preview_at = None;
