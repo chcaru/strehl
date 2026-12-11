@@ -3145,9 +3145,17 @@ pub fn run(opts: &MergeOptions) -> Result<()> {
     )?;
     sensor_master::preflight(opts, &[])?;
     if align_cmd::direct_cfa::preflight()? {
-        ensure!(opts.backend == MergeBackend::Pyramid, "direct CFA requires --merge pyramid");
-        ensure!(opts.region_recipe.is_none(), "direct CFA does not support source-region repair");
-        eprintln!("EXPERIMENTAL direct original-CFA lattice gather; no photographic quality promotion");
+        ensure!(
+            opts.backend == MergeBackend::Pyramid,
+            "direct CFA requires --merge pyramid"
+        );
+        ensure!(
+            opts.region_recipe.is_none(),
+            "direct CFA does not support source-region repair"
+        );
+        eprintln!(
+            "EXPERIMENTAL direct original-CFA lattice gather; no photographic quality promotion"
+        );
     }
 
     if let Some(path) = &opts.region_recipe {
@@ -9939,7 +9947,11 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     // `STREHL_PIXEL_SHIFT=remosaic`: one frame per focal plane (member 1 of
     // each recorded four-shot group), its measured channels assembled at the
     // gather. Off (the default) stacks every RAW as an ordinary frame.
-    let stack_groups = crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)?;
+    let stack_groups = if ca_refine::preview_active() {
+        crate::pixel_shift_cmd::StackGroups::for_ca_preview(&opts.dir, opts.limit)?
+    } else {
+        crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)?
+    };
     let paths = match &stack_groups {
         Some(g) => g.planes.clone(),
         None => crate::raw_paths(&opts.dir, opts.limit)?,
@@ -10244,7 +10256,23 @@ mod ca_refine {
         keep
     }
 
+    /// `STREHL_CA_PREVIEW_DUMP=<path>` (a diagnostic, lane gate-windows):
+    /// the preview's measured mosaic is written to `<path>` (f32,
+    /// little-endian, row-major) and its size beside it (the path with the
+    /// extension `json`). Unset (the default), nothing is written.
+    pub(super) const PREVIEW_DUMP_ENV: &str = "STREHL_CA_PREVIEW_DUMP";
+
     pub(super) fn capture(width: usize, height: usize, mosaic: &[f32]) {
+        if let Some(path) = std::env::var_os(PREVIEW_DUMP_ENV).filter(|p| !p.is_empty()) {
+            let path = std::path::PathBuf::from(path);
+            let bytes: Vec<u8> = mosaic.iter().flat_map(|v| v.to_le_bytes()).collect();
+            let size = format!("{{\"width\": {width}, \"height\": {height}}}\n");
+            if let Err(e) = std::fs::write(&path, bytes)
+                .and_then(|()| std::fs::write(path.with_extension("json"), size))
+            {
+                eprintln!("CA refinement   : {PREVIEW_DUMP_ENV}: {e}");
+            }
+        }
         let r = strehl_core::ca_refine::measure_mosaic(width, height, mosaic);
         *RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
     }
@@ -10626,7 +10654,11 @@ fn run_pyramid_prepared_with_sensor(
     );
     #[cfg(feature = "direct-cfa-gather")]
     if align_cmd::direct_cfa::enabled()? {
-        align_cmd::direct_cfa::validate_domain(paths, alignment.as_ref().map(|(map, _, _)| map), domain.rect)?;
+        align_cmd::direct_cfa::validate_domain(
+            paths,
+            alignment.as_ref().map(|(map, _, _)| map),
+            domain.rect,
+        )?;
     }
     #[cfg_attr(not(feature = "temporal-energy"), allow(unused_mut))]
     let mut cfg = opts.pyramid;
@@ -11870,9 +11902,7 @@ fn run_pyramid_prepared_with_sensor(
     // the base from the stack's stopped-down guide frames. Off, it returns
     // before reading anything. Not on a lateral-CA preview, which only
     // measures channel alignment and writes nothing.
-    if crate::guide_tone::mode()? != crate::guide_tone::Mode::Off
-        && !ca_refine::preview_active()
-    {
+    if crate::guide_tone::mode()? != crate::guide_tone::Mode::Off && !ca_refine::preview_active() {
         let sites: Vec<(usize, usize, usize)> = BAND_PLANE_OFFSETS
             .iter()
             .map(|&(dx, dy)| (dx, dy, align_cmd::rggb_channel_index(dx, dy)))
@@ -13313,21 +13343,56 @@ fn write_merged_observed(
     linear_master: Option<&Path>,
     baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
 ) -> Result<()> {
-    write_merged_observed_with_coverage(merged,levels,wb,xyz_to_cam,space,demosaic,
-        exposure,restore,path,progress,linear_master,baked_recipe,None)
+    write_merged_observed_with_coverage(
+        merged,
+        levels,
+        wb,
+        xyz_to_cam,
+        space,
+        demosaic,
+        exposure,
+        restore,
+        path,
+        progress,
+        linear_master,
+        baked_recipe,
+        None,
+    )
 }
 
 /// Optional union-canvas writer. The ordinary wrapper supplies no mask.
 #[allow(clippy::too_many_arguments)]
 fn write_merged_observed_with_coverage(
-    merged: Merged<'_>, levels: Levels, wb: Option<[f32;3]>,
-    xyz_to_cam: Option<&([[f32;3];3],String)>, space: image_out::OutputSpace,
-    demosaic: bool, exposure: Exposure, restore: Option<strehl_core::restore::RestorePlan<'_>>,
-    path: &Path, progress: Option<&crate::ui_progress::Progress>, linear_master: Option<&Path>,
-    baked_recipe: Option<&strehl_edit::DevelopmentRecipe>, coverage: Option<&[bool]>,
+    merged: Merged<'_>,
+    levels: Levels,
+    wb: Option<[f32; 3]>,
+    xyz_to_cam: Option<&([[f32; 3]; 3], String)>,
+    space: image_out::OutputSpace,
+    demosaic: bool,
+    exposure: Exposure,
+    restore: Option<strehl_core::restore::RestorePlan<'_>>,
+    path: &Path,
+    progress: Option<&crate::ui_progress::Progress>,
+    linear_master: Option<&Path>,
+    baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
+    coverage: Option<&[bool]>,
 ) -> Result<()> {
-    write_merged_observed_with_reconstruction(merged,levels,wb,xyz_to_cam,space,demosaic,
-        exposure,restore,path,progress,linear_master,baked_recipe,coverage,None)
+    write_merged_observed_with_reconstruction(
+        merged,
+        levels,
+        wb,
+        xyz_to_cam,
+        space,
+        demosaic,
+        exposure,
+        restore,
+        path,
+        progress,
+        linear_master,
+        baked_recipe,
+        coverage,
+        None,
+    )
 }
 
 #[cfg(test)]
@@ -13338,18 +13403,33 @@ mod session_reconstruction_writer_tests;
 /// before color/highlight/tone development. Ordinary callers supply None.
 #[allow(clippy::too_many_arguments)]
 fn write_merged_observed_with_reconstruction(
-    merged: Merged<'_>, levels: Levels, wb: Option<[f32;3]>,
-    xyz_to_cam: Option<&([[f32;3];3],String)>, space: image_out::OutputSpace,
-    demosaic: bool, exposure: Exposure, restore: Option<strehl_core::restore::RestorePlan<'_>>,
-    path: &Path, progress: Option<&crate::ui_progress::Progress>, linear_master: Option<&Path>,
-    baked_recipe: Option<&strehl_edit::DevelopmentRecipe>, coverage: Option<&[bool]>,
+    merged: Merged<'_>,
+    levels: Levels,
+    wb: Option<[f32; 3]>,
+    xyz_to_cam: Option<&([[f32; 3]; 3], String)>,
+    space: image_out::OutputSpace,
+    demosaic: bool,
+    exposure: Exposure,
+    restore: Option<strehl_core::restore::RestorePlan<'_>>,
+    path: &Path,
+    progress: Option<&crate::ui_progress::Progress>,
+    linear_master: Option<&Path>,
+    baked_recipe: Option<&strehl_edit::DevelopmentRecipe>,
+    coverage: Option<&[bool]>,
     reconstruction: Option<image_out::session_reconstruction_output::NativeReconstruction<'_>>,
 ) -> Result<()> {
-    ensure!(reconstruction.is_none() || (demosaic && restore.is_none() && coverage.is_none()),
-        "original-CFA reconstruction requires native-size, single-view output without restoration");
-    if let Some(mask)=coverage {
-        ensure!(demosaic && restore.is_none() && mask.len()==merged.geometry().pixels()
-            && mask.iter().any(|&v|v),"union output needs supported full-resolution samples and no restoration");
+    ensure!(
+        reconstruction.is_none() || (demosaic && restore.is_none() && coverage.is_none()),
+        "original-CFA reconstruction requires native-size, single-view output without restoration"
+    );
+    if let Some(mask) = coverage {
+        ensure!(
+            demosaic
+                && restore.is_none()
+                && mask.len() == merged.geometry().pixels()
+                && mask.iter().any(|&v| v),
+            "union output needs supported full-resolution samples and no restoration"
+        );
     }
     if let Some(progress) = progress {
         progress.render_step("develop", "started");
@@ -13481,7 +13561,7 @@ fn write_merged_observed_with_reconstruction(
     let choose = || {
         let norm = |v: f32, gain: f32| v * gain / range;
         let mut luma: Vec<f32> = (0..n)
-            .filter(|&i|coverage.is_none_or(|mask|mask[i]))
+            .filter(|&i| coverage.is_none_or(|mask| mask[i]))
             .map(|i| {
                 color::display_luminance(
                     [
@@ -13934,23 +14014,36 @@ fn write_merged_observed_with_reconstruction(
             progress.render_step("write", "started");
         }
         if let Some(reconstruction) = reconstruction {
-            use image_out::session_reconstruction_output::{NativeNormalization,prepare_native_camera_image,write_reconstructed_camera_image};
-            let mut image = prepare_native_camera_image(mw,mh,&mosaic,&dev,reconstruction.output_memory_budget)?;
-            (reconstruction.transform)(&mut image,NativeNormalization {
-                white_balance:gains,exposure_gain:eg,range,
-            })?;
-            write_reconstructed_camera_image(path,image,linear_master,baked_recipe)?;
+            use image_out::session_reconstruction_output::{
+                NativeNormalization, prepare_native_camera_image, write_reconstructed_camera_image,
+            };
+            let mut image = prepare_native_camera_image(
+                mw,
+                mh,
+                &mosaic,
+                &dev,
+                reconstruction.output_memory_budget,
+            )?;
+            (reconstruction.transform)(
+                &mut image,
+                NativeNormalization {
+                    white_balance: gains,
+                    exposure_gain: eg,
+                    range,
+                },
+            )?;
+            write_reconstructed_camera_image(path, image, linear_master, baked_recipe)?;
         } else {
-        image_out::write_demosaiced_with_master_coverage(
-            path,
-            mw,
-            mh,
-            &mosaic,
-            &dev,
-            linear_master,
-            baked_recipe,
-            coverage,
-        )?;
+            image_out::write_demosaiced_with_master_coverage(
+                path,
+                mw,
+                mh,
+                &mosaic,
+                &dev,
+                linear_master,
+                baked_recipe,
+                coverage,
+            )?;
         }
         if let Some(progress) = progress {
             progress.render_step("write", "finished");
@@ -16123,7 +16216,7 @@ mod green_phase_guide {
 mod native_pixel_fusion {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-    use super::*;
+        use super::*;,
         "/../../experiments/raw-quality-2026-10-27/native-pixel-fusion/implementation.rs"
     ));
 }

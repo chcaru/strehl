@@ -2098,6 +2098,37 @@ impl StackGroups {
         }
     }
 
+    /// The groups of the lateral-colour refinement's preview pass. As
+    /// [`Self::from_env`], except under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first`
+    /// (lane gate-windows, off) with `STREHL_CA_COMPONENTS` off: there the
+    /// preview folds every group as its member 1. The refinement measures
+    /// red against green per tile on the preview's mosaic. When the windows
+    /// assemble most groups, red there comes from one member and green from
+    /// the mean of two others, and on aliased fine texture the per-tile
+    /// shifts scatter: on B5, 119 of 720 gated tiles fell inside 3 px against
+    /// 655 of 718 with today's mostly one-shot preview, and the planted red
+    /// shift was read with cross-talk of 0.08 px and 45 ppm (MEASURED, lane
+    /// gate-windows). Member 1 alone keeps red and green on one exposure's
+    /// lattice, as today's preview mostly did. The lateral colour is the
+    /// lens's: the correction it measures is applied to every frame alike.
+    pub fn for_ca_preview(dir: &Path, limit: Option<usize>) -> Result<Option<Self>> {
+        let remosaic = matches!(
+            std::env::var(PIXEL_SHIFT_ENV)
+                .ok()
+                .as_deref()
+                .map(str::trim),
+            Some("remosaic") | Some("remosaic-ungated")
+        );
+        if remosaic
+            && OffsetsMode::from_env()? == OffsetsMode::WindowsFirst
+            && crate::merge_cmd::colour_components::mode()?
+                == crate::merge_cmd::colour_components::Mode::Off
+        {
+            return Self::discover(dir, limit, GroupMode::Member1).map(Some);
+        }
+        Self::from_env(dir, limit)
+    }
+
     pub fn discover(dir: &Path, limit: Option<usize>, mode: GroupMode) -> Result<Self> {
         let all = all_groups(dir)?;
         let base = plane_groups(all.clone());

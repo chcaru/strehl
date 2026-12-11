@@ -1152,6 +1152,67 @@ mod review2 {
                             .fold(0.0, f64::max);
                         line.push_str(&format!(" backstop {worst:.3}"));
                     }
+                    // What the move does to member 3's samples inside the
+                    // patch (same seed, so the noise is identical and the
+                    // difference is the content's alone): an accepted group
+                    // puts these samples, a quarter of the assembled sites,
+                    // where the unmoved ones belong. In DN and in the noise
+                    // sigma of one sample at the patch's level.
+                    let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                    let (mut d2, mut lv, mut n) = (0f64, 0f64, 0f64);
+                    for y in y0..y1 {
+                        let o = (ay + y) * st + ax;
+                        for x in x0..x1 {
+                            let (a, b) =
+                                (f64::from(m3.data[o + x]), f64::from(fixed[2].data[o + x]));
+                            d2 += (a - b) * (a - b);
+                            lv += b - f64::from(f.levels.black);
+                            n += 1.0;
+                        }
+                    }
+                    let (rms, lv) = ((d2 / n).sqrt(), lv / n);
+                    // Lane p4b's guard (the exact assembly's), at the windows'
+                    // positions: would it send the group back?
+                    let guard = {
+                        use strehl_core::exact_assembly as ea;
+                        let mut pos = [[0.0; 2]; 4];
+                        let mut gains = [1.0; 4];
+                        for (k, mp) in rec.placement.members.iter().enumerate() {
+                            pos[k + 1] = mp.position;
+                            gains[k + 1] = mp.gain;
+                        }
+                        let grid =
+                            ea::KernelGrid::uniform(ea::design_group(&pos, &gains, &ea::SETTINGS));
+                        let views = views_of(four);
+                        let mv = ea::Members {
+                            views: &views,
+                            clip: f32::from(strehl_core::clip::CONTAINER_MAX_DN - 2)
+                                - f.levels.black,
+                        };
+                        let g = ea::guard(&mv, &grid, &noise, 128);
+                        let s = g.summary(ea::GUARD_MIN_SAMPLES);
+                        format!(
+                            "guard: {} (judged {}, measurable {}, disagree {} / {} measurable, largest cluster {})",
+                            if s.falls_back() {
+                                "falls back"
+                            } else if s.judged() {
+                                "passes"
+                            } else {
+                                "could not judge"
+                            },
+                            s.tiles,
+                            s.measurable,
+                            s.disagree,
+                            s.disagree_measurable,
+                            s.largest_cluster
+                        )
+                    };
+                    let sigma =
+                        f64::from(noise.variance(strehl_core::CfaPlane::G1, lv as f32)).sqrt();
+                    line.push_str(&format!(
+                        " | patch change rms {rms:.1} DN = {:.2} sigma at {lv:.0} DN | {guard}",
+                        rms / sigma
+                    ));
                     eprintln!("{line} -> {windows_verdict}");
                 }
             }

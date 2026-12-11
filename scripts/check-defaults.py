@@ -3996,6 +3996,18 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-bright experiment knob for the spare tiles' floor.",
     ),
+    "STREHL_CA_PREVIEW_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs ca_refine::capture(): when set to a path, writes the lateral-colour refinement "
+            "preview's measured mosaic there (f32 little-endian) and its size beside it (extension json); "
+            "changes no render (lane gate-windows: B5 and g masters identical with and without it)."
+        ),
+        note="Lane gate-windows diagnostic for the refinement's preview, read by gw-ca-probe.",
+    ),
     "STREHL_RESTORE_PLAN_REPORT": Declared(
         kind="diagnostic",
         default="unset (nothing is written)",

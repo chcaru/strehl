@@ -211,6 +211,75 @@ pub fn measure_mosaic(width: usize, height: usize, mosaic: &[f32]) -> Option<Res
     measure(width, height, &separate_bilinear(width, height, mosaic))
 }
 
+/// One tile of [`measure_mosaic_report`]: its top-left corner, green's mean
+/// gradient magnitude (the gate's quantity), and red's and blue's
+/// displacement against green where the gate passed it (`None` past
+/// [`MAX_SHIFT`] or when the gate refused the tile).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TileReport {
+    pub x: usize,
+    pub y: usize,
+    pub green_mean: f64,
+    pub passed: bool,
+    pub red: Option<(f64, f64)>,
+    pub blue: Option<(f64, f64)>,
+}
+
+/// What [`measure_mosaic`] saw, tile by tile (a diagnostic: the same gate and
+/// the same shifts, every tile listed): the gate's threshold and each tile.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MosaicReport {
+    pub threshold: f64,
+    pub tiles: Vec<TileReport>,
+}
+
+/// [`measure_mosaic`]'s per-tile view, for diagnosis (lane gate-windows).
+/// Changes nothing [`measure_mosaic`] computes.
+pub fn measure_mosaic_report(width: usize, height: usize, mosaic: &[f32]) -> MosaicReport {
+    assert_eq!(mosaic.len(), width * height, "mosaic is not width x height");
+    let rgb = separate_bilinear(width, height, mosaic);
+    let threshold = f64::from(0.5 * green_gradient_quantile(width, height, &rgb, 0.8));
+    if width <= TILE || height <= TILE {
+        return MosaicReport {
+            threshold,
+            tiles: Vec::new(),
+        };
+    }
+    let tiles: Vec<(usize, usize)> = (0..height - TILE)
+        .step_by(TILE)
+        .flat_map(|y| (0..width - TILE).step_by(TILE).map(move |x| (x, y)))
+        .collect();
+    let tiles = tiles
+        .par_iter()
+        .map(|&(x, y)| {
+            let g = magnitude_tile(width, height, &rgb, x, y, 1);
+            let mean = g.iter().map(|v| f64::from(*v)).sum::<f64>() / g.len() as f64;
+            let passed = !(mean.is_nan() || mean < threshold || mean <= 0.0);
+            let (red, blue) = if passed {
+                let g_freq = fft2(&g);
+                let shift = |c: usize| {
+                    let m = magnitude_tile(width, height, &rgb, x, y, c);
+                    let (sy, sx) = cross_correlation_shift(&g_freq, &fft2(&m));
+                    let d = (-sx, -sy);
+                    (d.0.abs() < MAX_SHIFT && d.1.abs() < MAX_SHIFT).then_some(d)
+                };
+                (shift(0), shift(2))
+            } else {
+                (None, None)
+            };
+            TileReport {
+                x,
+                y,
+                green_mean: mean,
+                passed,
+                red,
+                blue,
+            }
+        })
+        .collect();
+    MosaicReport { threshold, tiles }
+}
+
 /// RGGB colour of the site at `(x, y)`: 0 red, 1 green, 2 blue.
 #[inline]
 fn site(x: usize, y: usize) -> usize {
