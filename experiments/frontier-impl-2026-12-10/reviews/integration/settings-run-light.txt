@@ -1,0 +1,17 @@
+control $ launch exit 0 {"data":{"state":"session_published","pid":82028,"session_file":"C:\\strehl-scratch\\impl\\rr-integ\\settings-run2\\control\\out\\pointer.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\rr-integ\\se
+control $ call exit 0 {"data":{"result":{"state":"applied"},"revision":2}} 
+control online True light seen on for 15.7948826
+control $ call exit 0 {"data":{"result":{"state":"applied"},"revision":3}} 
+control $ shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":4}} 
+control: written under the redirected LOCALAPPDATA\Strehl: ['capture-lens-memory.json: None -> (117, 1796974105236826600)']
+main: changed under %LOCALAPPDATA%\Strehl during a 45 s control wait: []
+main $ launch exit 0 {"data":{"state":"session_published","pid":82960,"session_file":"C:\\strehl-scratch\\impl\\rr-integ\\settings-run2\\main\\out\\pointer.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\rr-integ\\setti
+main $ call exit 0 {"data":{"result":{"state":"applied"},"revision":2}} 
+main online True light seen on for 16.1958445
+main $ call exit 0 {"data":{"result":{"state":"applied"},"revision":3}} 
+main $ shutdown exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":4}} 
+main: exercise took 31 s
+main: changed under %LOCALAPPDATA%\Strehl during the exercise: []
+main: written beside --capture-settings: ['capture-lens-memory.json: None -> (117, 1796974179656565400)']
+
+exit 0

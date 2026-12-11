@@ -1539,3 +1539,67 @@ fn the_survey_is_planned_within_its_limit() {
     let arm = measure::longest_fitting_s(9, 500, 360.0);
     assert!((arm - (324.0 - 1.5) / 9.0 + 1.55).abs() < 1e-9, "{arm}");
 }
+
+/// Review of the integration (the camera data profile moved to TOML): a
+/// user's `capture-camera.toml` that does not read (TOML that does not
+/// parse, a key the format does not have, a value of the wrong type, a
+/// value that is not a number, a missing table) is said and never used:
+/// the shipped profile, or the conservative default, holds instead. Nothing
+/// panics. A file with no `model` fits any camera.
+#[test]
+fn a_users_camera_profile_that_does_not_read_is_never_used() {
+    let dir = tempfile::tempdir().unwrap();
+    let json = dir.path().join("capture.json");
+    let file = dir.path().join(PROFILE_FILE);
+    let bad = [
+        (
+            "does not parse",
+            "[exposure.cadence\noverhead_s_per_shot = 0.5\n",
+        ),
+        (
+            "unknown key",
+            "[exposure.cadence]\noverhead_s_per_shot = 0.5\nsingle_overhead = 0.2\n",
+        ),
+        (
+            "unknown key at the top of the table",
+            "[exposure]\nbase_isos = 100\n[exposure.cadence]\noverhead_s_per_shot = 0.5\n",
+        ),
+        (
+            "wrong type",
+            "[exposure]\nbase_iso = \"100\"\n[exposure.cadence]\noverhead_s_per_shot = 0.5\n",
+        ),
+        (
+            "a float where an ISO is a whole number",
+            "[[exposure.sensor]]\niso = 100.5\ngain_dn_per_e = 0.4\nread_noise_e = 3.3\n[exposure.cadence]\noverhead_s_per_shot = 0.5\n",
+        ),
+        (
+            "not a number",
+            "[exposure.cadence]\noverhead_s_per_shot = nan\n",
+        ),
+        ("no cadence", "[exposure]\nbase_iso = 100\n"),
+        // (A file that names another camera is that camera's, and is passed
+        // over without a word: not this case.)
+        ("no exposure table", "[filled_sites]\ncolour = \"B\"\n"),
+    ];
+    for (why, text) in bad {
+        std::fs::write(&file, text).unwrap();
+        for (model, fallback) in [
+            (Some("ILCE-7CR"), ProfileFrom::Shipped("ILCE-7CR".into())),
+            (Some("ILCE-7RM5"), ProfileFrom::Conservative),
+            (None, ProfileFrom::Conservative),
+        ] {
+            let (p, error) = profile_for(model, &json);
+            assert_eq!(p.from, fallback, "{why}, {model:?}");
+            let error = error.unwrap_or_else(|| panic!("{why}, {model:?}: said"));
+            assert!(error.contains("not used"), "{why}: {error}");
+        }
+    }
+    // Control: the same file, read, is used for any camera.
+    std::fs::write(&file, "[exposure.cadence]\noverhead_s_per_shot = 0.5\n").unwrap();
+    for model in [Some("ILCE-7CR"), Some("ILCE-7RM5"), None] {
+        let (p, error) = profile_for(model, &json);
+        assert_eq!(error, None, "{model:?}");
+        assert!(matches!(p.from, ProfileFrom::ByHand(_)), "{model:?}");
+        assert_eq!(p.exposure.cadence.overhead_s_per_shot, 0.5);
+    }
+}

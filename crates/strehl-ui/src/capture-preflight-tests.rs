@@ -568,3 +568,87 @@ fn the_strip_wraps_rather_than_run_off() {
         assert_eq!(narrow.height(), narrow.rows.len() as f32 * STRIP_ROW);
     }
 }
+
+/// Review of the integration: a wrapped row's first chip starts under the
+/// first chip of the first row, as the layout ([`strip_layout`]) places it,
+/// and nothing is drawn past the strip's right margin. The rows below the
+/// first began 14 px further left (the label's column without the gap
+/// after it).
+#[test]
+fn the_wrapped_rows_start_under_the_first_chip() {
+    let labels = [
+        "Rig",
+        "Light warm",
+        "Camera warming",
+        "Lamp",
+        "Exposure",
+        "Bounds",
+        "Step",
+        "Disk",
+        "Receiver",
+        "Subject",
+    ];
+    let chips: Vec<StripChip> = labels
+        .iter()
+        .map(|&label| StripChip {
+            label,
+            mark: Mark::Ok,
+            sentence: None,
+            fix: None,
+        })
+        .collect();
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let width = 640.0;
+    let out = ctx.run(
+        egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(width, 4.0 * STRIP_ROW),
+            )),
+            ..Default::default()
+        },
+        |ctx| {
+            egui::CentralPanel::default()
+                .frame(egui::Frame::NONE)
+                .show(ctx, |ui| {
+                    strip_ui(ui, &chips, &[], "", &CapturePalette::default())
+                });
+        },
+    );
+    let texts: Vec<(String, egui::Rect)> = out
+        .shapes
+        .iter()
+        .filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) => Some((t.galley.text().to_owned(), t.visual_bounding_rect())),
+            _ => None,
+        })
+        .filter(|(t, _)| labels.contains(&t.as_str()))
+        .collect();
+    assert_eq!(texts.len(), labels.len(), "{texts:?}");
+    let row = |r: &egui::Rect| (r.center().y / STRIP_ROW).floor() as usize;
+    let rows = texts.iter().map(|(_, r)| row(r)).max().unwrap() + 1;
+    assert!(rows >= 2, "the chips wrap at {width} px: {texts:?}");
+    let first = |n: usize| {
+        texts
+            .iter()
+            .filter(|(_, r)| row(r) == n)
+            .map(|(_, r)| r.left())
+            .fold(f32::INFINITY, f32::min)
+    };
+    for n in 1..rows {
+        assert!(
+            (first(n) - first(0)).abs() < 0.5,
+            "row {n} starts at {} px, the first row's first chip at {} px",
+            first(n),
+            first(0)
+        );
+    }
+    for (t, r) in &texts {
+        assert!(
+            r.right() <= width - 14.0 + 0.5,
+            "{t} ends at {} px",
+            r.right()
+        );
+    }
+}

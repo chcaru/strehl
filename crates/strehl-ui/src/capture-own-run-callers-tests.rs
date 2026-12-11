@@ -455,3 +455,132 @@ fn start_waits_for_the_lamp_check() {
     let e = ws.start_capture(&s).unwrap_err();
     assert!(format!("{e:#}").contains("lamp"), "{e:#}");
 }
+
+/// A ready four-shot host whose shutters allow the probe's pair: the plan's
+/// 1/8 s and an offered 1/60 s.
+fn probe_ready(named: bool) -> Value {
+    let mut v = ready(4, named);
+    v["exposure"]["shutter_options"] = json!([65544, 65596]);
+    v
+}
+
+fn sent(inbox: &TestInbox) -> Vec<Command> {
+    std::iter::from_fn(|| inbox.command())
+        .map(|r| r.command)
+        .collect()
+}
+
+fn is_probe(c: &Command) -> bool {
+    matches!(c, Command::CapturePositions { kind: PositionsKind::Test, positions, .. } if positions.len() == 2)
+}
+
+/// Review of the integration (round 2's "Start, the lamp check and the
+/// probe take the camera in turn"), which had no test. While the probe
+/// runs, Start and Check lamp are refused and the lamp's automatic check
+/// waits; while the lamp check runs, the probe is not sent; once the probe
+/// has failed, nothing of it holds Start back.
+#[test]
+fn start_the_lamp_check_and_the_probe_take_the_camera_in_turn() {
+    // The probe running.
+    let (_dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(sent(&inbox).iter().any(is_probe), "the probe is sent");
+    assert!(ws.still_probe.running());
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    let e = ws.start_capture(&s).unwrap_err();
+    assert!(format!("{e:#}").contains("stillness probe"), "{e:#}");
+    let e = ws.check_lamp().unwrap_err();
+    assert!(format!("{e:#}").contains("stillness probe"), "{e:#}");
+    ws.lamp.wanted = true;
+    ws.poll_tools();
+    assert!(
+        !ws.lamp.running(),
+        "the lamp's own check waits for the probe"
+    );
+    // The host answers and lists no such request: the probe fails, and
+    // nothing of it holds Start back any more.
+    host(&ws, probe_ready(true), None);
+    ws.poll_tools();
+    assert!(
+        matches!(&ws.still_probe, measure::StillProbe::Failed(_)),
+        "{:?}",
+        ws.still_probe
+    );
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+    }
+
+    // The lamp check running: the probe is not sent and stays wanted.
+    let (_dir, mut ws, inbox) = workspace(probe_ready(true));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    ws.lamp.start(&s, None).unwrap();
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(!sent(&inbox).iter().any(is_probe));
+    assert!(!ws.still_probe.running());
+    assert!(ws.pass.facts.stillness_wanted);
+}
+
+fn guide_plan() -> guide_frames::GuidePlan {
+    let settings = proof_picture::Settings {
+        iso: 100,
+        shutter: 65544,
+        f_number: 560,
+        shots: 4,
+    };
+    guide_frames::GuidePlan {
+        guide: settings,
+        restore: settings,
+        under_stops: 0.0,
+        positions: vec![37100, 37400, 37764],
+        power_down: false,
+        focus_offset: 0.0,
+    }
+}
+
+/// Review of the integration: with guide frames on, the stack's Start is
+/// sent later, by the guide frames' own poll, once their first sweep is
+/// done. The lamp's automatic check and the stillness probe wait for the
+/// guide frames as Start waits for them. Before the fix both began in the
+/// poll that sent the stack's Start: the lamp check then ran (as
+/// `not_a_stack`) through the whole stack, and the probe's request was
+/// refused and the probe lost; Check lamp by hand could start in the same
+/// gap.
+#[test]
+fn the_lamp_check_and_the_probe_wait_for_the_guide_frames() {
+    let (dir, mut ws, inbox) = workspace(probe_ready(true));
+    let before = write_run(dir.path(), "stack-2-before", "survey", &[37100], 4);
+    ws.guide_frames = GuideFrames::Stack {
+        plan: guide_plan(),
+        before,
+        run: None,
+        moved: false,
+        move_error: None,
+        sent: None,
+    };
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.lamp.wanted = true;
+    ws.poll_tools();
+    let commands = sent(&inbox);
+    assert!(
+        matches!(commands.as_slice(), [Command::Start { .. }]),
+        "{commands:?}"
+    );
+    assert!(
+        !ws.lamp.running(),
+        "the lamp check waits for the guide frames"
+    );
+    assert!(ws.lamp.wanted);
+    assert!(!ws.still_probe.running(), "{:?}", ws.still_probe);
+    assert!(
+        ws.pass.facts.stillness_wanted,
+        "the probe is still wanted, not lost"
+    );
+    let e = ws.check_lamp().unwrap_err();
+    assert!(format!("{e:#}").contains("Guide frames"), "{e:#}");
+}
