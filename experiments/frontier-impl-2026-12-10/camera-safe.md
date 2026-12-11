@@ -435,6 +435,33 @@ the_capture_and_released_on_leaving` once, under load, in one configuration; it 
 The tests' host deaths now wait until the old worker thread has ended (a snapshot or a bench still holding
 the holds kept the record's lock, so a "dead" host could look alive).
 
+## On the real rig (build 696f7c774, 2026-12-11 afternoon)
+
+MEASURED on the rig by lane rig-day2, as the root relayed them to this lane. **Source:** the rig lane's record
+`experiments/frontier-impl-2026-12-10/rig-day2.md` (branch `impl/rig-day2`); when this was written (its copy in
+`C:\strehl-scratch\impl\wt\rig-day2`, last changed 13:59) it did not yet hold this re-test, so these figures are
+cited from the root's message and should be checked against that record once it is written.
+
+| Case | Result on the rig |
+| --- | --- |
+| Host killed (managed power on) | camera's plug cut after **5.6 s**, the lamp's after **6.2 s** (systemd's restart and its start-up sweep) |
+| The restart | managed power survived it; **one Connect** brought the camera back |
+| systemd's restart blocked | the watchdog timer cut both plugs after **19.1 s** |
+| A 20-plane stack | ran with **no cut** |
+| A clean stop, the plug switched on by hand, a host start | **no cut**; the state read "The camera's plug is on and was not switched on by Strehl: it is left on." |
+
+**One defect from the last case:** the line stayed after the plug was switched off at the plug. Fixed in
+7264bca04 (one commit, fix and test): the state keeps it as a flag (`plug_on_by_hand`) and drops it, with the
+message while it is still that line, when the plug reads off (the status thread's reading; no request), when the
+host itself powers or connects the camera, and when managed power is switched off. Test
+`the_by_hand_line_follows_the_plug`: failed first ("Timeout (the line cleared): ... it is left on."), passes 3 of
+3. The merge of `impl/integration` (696f7c774) is 50785b41e.
+
+Checks at 7264bca04 (MEASURED): `cargo test -p strehl-capture` and `--no-default-features`: **212 passed** each,
+exit 0; clippy `-D warnings` both configurations and fmt: clean; the Pi build: no warning; in WSL the deploy's
+cross-build (`strehl-capture-headless` `6955ecfd...`, `strehl-sony-ptp` `fa00af42...`) and clippy aarch64 and
+x86_64: exit 0, no warning; the units as before.
+
 ## The root's ruling: "Shut down camera" on a camera that does not answer
 
 My question (should "Shut down camera" cut a camera that is not answering without standby?) was answered yes.
