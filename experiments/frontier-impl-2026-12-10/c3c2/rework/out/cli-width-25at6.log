@@ -1,0 +1,143 @@
+25 positions, step 6.0, 3 tiles of 3 considered
+band 0.06-0.12 cycles/px: width 72.3 units (12.04 planes), in-focus SNR 261.9
+band 0.12-0.18 cycles/px: width 50.6 units (8.43 planes), in-focus SNR 31.8
+band 0.18-0.26 cycles/px: width 44.6 units (7.43 planes), in-focus SNR 3.6
+  ring 0.03: 184.4
+  ring 0.05: 112.2
+  ring 0.07: 84.3
+  ring 0.09: 69.8
+  ring 0.11: 60.2
+  ring 0.13: 54.2
+  ring 0.15: 49.9
+  ring 0.17: 48.2
+  ring 0.19: 45.5
+  ring 0.21: 44.0
+  ring 0.23: 44.0
+  ring 0.25: 44.0
+finest band with signal: 44.6 units; step offered -; relief kappa median 1.51
+no step offered: only 3 tiles gave a width (10 needed); the plan keeps its own step
+{
+  "positions": 25,
+  "step": 6.0,
+  "tiles": 3,
+  "tiles_considered": 3,
+  "bands": [
+    {
+      "lo": 0.06,
+      "hi": 0.12,
+      "width": 72.25309014053413,
+      "width_planes": 12.042181690089022,
+      "snr": 261.8532765383173,
+      "signal": true
+    },
+    {
+      "lo": 0.12,
+      "hi": 0.18,
+      "width": 50.583323178061875,
+      "width_planes": 8.430553863010312,
+      "snr": 31.754773815645414,
+      "signal": true
+    },
+    {
+      "lo": 0.18,
+      "hi": 0.26,
+      "width": 44.60204233615211,
+      "width_planes": 7.433673722692018,
+      "snr": 3.5515129244879304,
+      "signal": true
+    }
+  ],
+  "rings": [
+    [
+      0.03,
+      184.38040365882165
+    ],
+    [
+      0.05,
+      112.23816783567776
+    ],
+    [
+      0.07,
+      84.26632675344645
+    ],
+    [
+      0.09000000000000001,
+      69.77103166205077
+    ],
+    [
+      0.11,
+      60.24399498925135
+    ],
+    [
+      0.13,
+      54.24627486473531
+    ],
+    [
+      0.15,
+      49.88096483832524
+    ],
+    [
+      0.16999999999999998,
+      48.16743990186802
+    ],
+    [
+      0.19,
+      45.547391954641306
+    ],
+    [
+      0.21,
+      43.982735132989355
+    ],
+    [
+      0.22999999999999998,
+      43.982735132989355
+    ],
+    [
+      0.25,
+      43.982735132989355
+    ]
+  ],
+  "finest_band": 2,
+  "width": 44.60204233615211,
+  "step_offered": null,
+  "no_signal": [],
+  "kappa_median": 1.5064353541972408,
+  "tile_fits": [
+    {
+      "tile": 58,
+      "depth": 56486.38963879243,
+      "energy_sigma": 43.151571544473406,
+      "level": 265.39428649902345,
+      "shift_slope": [
+        0.053570597512322314,
+        -0.009318278249435439
+      ],
+      "kappa": 0.8446079966574574
+    },
+    {
+      "tile": 549,
+      "depth": 56522.2893534033,
+      "energy_sigma": 76.96476142899945,
+      "level": 461.05601623535154,
+      "shift_slope": [
+        -0.007630129412256754,
+        -0.05329020684332388
+      ],
+      "kappa": 1.5064353541972408
+    },
+    {
+      "tile": 361,
+      "depth": 56547.016875689886,
+      "energy_sigma": 79.86923385192476,
+      "level": 703.6321508789063,
+      "shift_slope": [
+        0.012292948598811127,
+        -0.04059737906983393
+      ],
+      "kappa": 1.5632847468536704
+    }
+  ],
+  "notes": [
+    "no step offered: only 3 tiles gave a width (10 needed); the plan keeps its own step"
+  ]
+}

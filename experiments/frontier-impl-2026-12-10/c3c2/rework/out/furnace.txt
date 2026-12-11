@@ -1,0 +1,6 @@
+30 groups, 32 tiles, noise model true
+furnace on (11-29) over settled off (3-9): lattice cross kept 0.9772 / 0.9100; blur (fold model) 0.251 px (s2 +0.0632), band-limited model 0.243 px; flat -0.0023 at s2 +0.0666; folded share B2 0.133; true-B2 power kept by that blur 0.8996
+first six on (11-16) over settled off: lattice cross kept 0.9660 / 0.8806; blur (fold model) 0.298 px (s2 +0.0888), band-limited model 0.288 px; flat +0.0016 at s2 +0.0865; folded share B2 0.133; true-B2 power kept by that blur 0.8621
+later on (17-29) over settled off: lattice cross kept 0.9823 / 0.9235; blur (fold model) 0.227 px (s2 +0.0516), band-limited model 0.219 px; flat -0.0042 at s2 +0.0577; folded share B2 0.133; true-B2 power kept by that blur 0.9172
+furnace on (11-29) over all ten off (0-9): lattice cross kept 0.9817 / 0.9250; blur (fold model) 0.227 px (s2 +0.0515), band-limited model 0.219 px; flat -0.0027 at s2 +0.0555; folded share B2 0.130; true-B2 power kept by that blur 0.9174
+control: odd settled off over even settled off: lattice cross kept 1.0035 / 1.0055; blur (fold model) 0.000 px (s2 -0.0059), band-limited model 0.000 px; flat -0.0028 at s2 -0.0018; folded share B2 0.131; true-B2 power kept by that blur 1.0099
