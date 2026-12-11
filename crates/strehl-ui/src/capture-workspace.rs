@@ -274,6 +274,11 @@ pub(crate) struct CaptureWorkspace {
     /// answering, or the probe was cancelled mid-run); sent once the host is
     /// idle, dropped by a Start.
     pub(crate) probe_put_back: Option<u64>,
+    /// C1 second rework, point 7: the light was off when the probe began
+    /// and the host manages power (it switches the light on for the
+    /// probe's runs); once the probe is over the light is owed off again.
+    probe_found_light_off: bool,
+    pub(crate) probe_light_owed: bool,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -306,6 +311,8 @@ impl CaptureWorkspace {
             .flatten();
         Self {
             probe_put_back: None,
+            probe_found_light_off: false,
+            probe_light_owed: false,
             lamp: lamp::LampCheck {
                 setting: lamp_setting,
                 ..Default::default()
@@ -2784,6 +2791,7 @@ impl CaptureWorkspace {
                     measure::remove_run(dir);
                 }
                 self.probe_put_back = Some(*long);
+                self.probe_light_owed = self.probe_found_light_off;
                 self.still_probe = P::Failed(
                     "The camera host stopped answering during the stillness probe; the plan's shutter goes back when it answers".into(),
                 );
@@ -2843,6 +2851,14 @@ impl CaptureWorkspace {
                         "The camera's shutters do not allow an eighth of the plan's".into(),
                     ),
                     Some((plan, long, short)) => {
+                        // C1 second rework, point 7: the power as found. With
+                        // "manage power" on the host lights the lamp for each run and,
+                        // asked to keep the power on between them, leaves it on; a
+                        // lamp found off is switched off again at the end.
+                        self.probe_found_light_off = host.power.as_ref().is_some_and(|p| {
+                            p.available && p.manage_stack && p.light.on == Some(false)
+                        });
+                        self.probe_light_owed = false;
                         // C1 second rework, point 5: the long group first,
                         // as a run of its own (a test shot is one focus
                         // position on every host).
@@ -2877,6 +2893,8 @@ impl CaptureWorkspace {
                     if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
                         ws.command(s, Command::Exposure { iso, shutter: long });
                     }
+                    // And the light, once that is done (point 7).
+                    ws.probe_light_owed = ws.probe_found_light_off;
                 };
                 // The long run's folder goes with a probe that fails.
                 let drop_long = |dir: &Option<PathBuf>| {
@@ -3054,22 +3072,43 @@ impl CaptureWorkspace {
     }
     /// The plan's shutter owed by a probe that could not put it back, sent
     /// once the host is idle (point 6).
+    /// Then the light, switched off again when the probe found it off and
+    /// the host manages power (point 7). One command a poll, each once the
+    /// last is answered.
     fn poll_probe_put_back(&mut self, s: &Snapshot) {
-        let Some(shutter) = self.probe_put_back else {
+        if self.probe_put_back.is_none() && !self.probe_light_owed {
             return;
-        };
+        }
         let host = &s.host;
         if host.busy || s.pending || !host.editable || host.phase.active() {
             return;
         }
-        match host
-            .exposure
-            .as_ref()
-            .and_then(|e| Some((e.iso?, e.shutter?)))
-        {
-            Some((_, now)) if now == shutter => self.probe_put_back = None,
-            Some((iso, _)) => self.command(s, Command::Exposure { iso, shutter }),
-            None => self.probe_put_back = None,
+        if let Some(shutter) = self.probe_put_back {
+            match host
+                .exposure
+                .as_ref()
+                .and_then(|e| Some((e.iso?, e.shutter?)))
+            {
+                Some((_, now)) if now == shutter => self.probe_put_back = None,
+                Some((iso, _)) => return self.command(s, Command::Exposure { iso, shutter }),
+                None => self.probe_put_back = None,
+            }
+        }
+        if self.probe_light_owed {
+            let power = host
+                .power
+                .as_ref()
+                .filter(|p| p.available && p.manage_stack);
+            match power.map(|p| p.light.on) {
+                Some(Some(true)) => self.command(
+                    s,
+                    Command::Power {
+                        device: strehl_capture::power::Outlet::Light,
+                        on: false,
+                    },
+                ),
+                _ => self.probe_light_owed = false,
+            }
         }
     }
     /// Cancel the stillness probe (C1 second rework, point 6): while a run
@@ -3099,6 +3138,7 @@ impl CaptureWorkspace {
                     measure::remove_run(dir);
                 }
                 self.probe_put_back = Some(long);
+                self.probe_light_owed = self.probe_found_light_off;
             }
             P::Measuring { runs, job, .. } => {
                 job.cancel();
@@ -4512,6 +4552,7 @@ impl CaptureWorkspace {
         // A Start takes the camera as it stands: a shutter a cancelled
         // probe still owed is not put back over it.
         self.probe_put_back = None;
+        self.probe_light_owed = false;
         if self.guide_frames_on {
             // V5: the frames at their planes' focus for their aperture.
             let plan = guide_frames::plan(s)?

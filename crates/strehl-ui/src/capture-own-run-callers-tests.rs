@@ -815,6 +815,8 @@ fn the_stillness_probe_runs_against_the_hosts_own_simulator() {
         ]
     );
     eprintln!("the probe against the simulator: {took:?} (its frames take 120 ms each)");
+    // The simulator has no studio outlets: no power is switched (point 7).
+    assert!(!sent.iter().any(|c| matches!(c, Command::Power { .. })));
     // The desktop removed both runs once done with them (here: once it
     // found no engine).
     for r in &probe {
@@ -1035,4 +1037,88 @@ fn the_lamp_check_can_be_cancelled_and_its_reading_ends_at_a_limit() {
             .any(|c| matches!(c, Command::PixelShift { shots: 4 })),
         "the shots go back"
     );
+}
+
+/// A ready host with studio outlets, "manage power" on, the light off.
+fn powered(mut v: Value, light_on: bool) -> Value {
+    v["power"] = json!({"available":true,"manage_stack":true,"can_manage":true,
+        "light":{"on":light_on},"camera":{"on":true},"warmup_seconds":5});
+    v
+}
+
+/// C1 second rework, point 7: power left as found. The host manages power:
+/// it lights the lamp for the probe's runs (asked to keep the power on
+/// between them). A lamp found off is switched off again once the probe is
+/// over; found on, it stays on.
+#[test]
+fn the_probe_leaves_the_lamp_as_it_found_it() {
+    for found_on in [false, true] {
+        let (dir, mut ws, inbox) = workspace(powered(probe_ready(true), found_on));
+        ws.pass.facts.busiest = Some(37556);
+        ws.pass.facts.stillness_wanted = true;
+        ws.poll_tools();
+        let long = inbox.command().expect("the long run");
+        let run = write_run(dir.path(), "stack-3-probe", "test", &[37556], 4);
+        let lit = powered(probe_ready(true), true);
+        host(
+            &ws,
+            at_three(
+                &lit,
+                "complete",
+                &run,
+                json!([
+                {"id":long.id,"sequence_id":3,"run":"stack-3-probe","error":null,"ended":"complete"}]),
+            ),
+            None,
+        );
+        ws.poll_tools();
+        let short = inbox.command().expect("the short run");
+        let run2 = write_run(dir.path(), "stack-4-probe", "test", &[37556], 4);
+        let mut done = at_three(
+            &lit,
+            "complete",
+            &run2,
+            json!([
+            {"id":long.id,"sequence_id":3,"run":"stack-3-probe","error":null,"ended":"complete"},
+            {"id":short.id,"sequence_id":4,"run":"stack-4-probe","error":null,"ended":"complete"}]),
+        );
+        done["sequence_id"] = json!(4);
+        host(&ws, done.clone(), None);
+        ws.poll_tools(); // the shutter goes back (no engine here: the probe fails)
+        host(&ws, done, None);
+        ws.poll_tools(); // then the light
+        let off = sent(&inbox).iter().any(|c| {
+            matches!(
+                c,
+                Command::Power {
+                    device: strehl_capture::power::Outlet::Light,
+                    on: false
+                }
+            )
+        });
+        assert_eq!(off, !found_on, "found on {found_on}");
+    }
+}
+
+/// The lamp check too: a lamp found off goes off again after the frames.
+#[test]
+fn the_lamp_check_leaves_the_lamp_as_it_found_it() {
+    for found_on in [false, true] {
+        let (_dir, mut ws, inbox) = workspace(powered(ready(1, true), found_on));
+        let s = ws.connection.as_ref().unwrap().snapshot();
+        ws.lamp.start(&s, None).unwrap();
+        let restore = match &ws.lamp.stage {
+            super::super::lamp::Stage::Running { restore, .. } => restore.clone(),
+            _ => unreachable!(),
+        };
+        assert_eq!(
+            restore.iter().any(|r| matches!(
+                r,
+                super::super::lamp::Step::Power(strehl_capture::power::Outlet::Light, false)
+            )),
+            !found_on,
+            "found on {found_on}"
+        );
+        drop(inbox);
+    }
 }

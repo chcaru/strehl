@@ -133,12 +133,16 @@ pub(crate) struct LampResult {
 pub(crate) enum Step {
     Shots(u8),
     Capture(u16),
+    /// An outlet switched (C1 second rework, point 7: the light found off
+    /// goes off again when the host managed it on for the frames).
+    Power(strehl_capture::power::Outlet, bool),
 }
 
 impl Step {
     fn command(&self, s: &Snapshot) -> Command {
         match *self {
             Self::Shots(shots) => Command::PixelShift { shots },
+            Self::Power(device, on) => Command::Power { device, on },
             Self::Capture(at) => Command::CapturePositions {
                 positions: vec![at; FRAMES],
                 // Managed power would switch the rig off after the frames.
@@ -159,6 +163,13 @@ impl Step {
         idle && match *self {
             Self::Shots(n) => host.shots() == u64::from(n),
             Self::Capture(_) => sight == Some(&Sight::Complete),
+            Self::Power(device, on) => host.power.as_ref().is_none_or(|p| {
+                let outlet = match device {
+                    strehl_capture::power::Outlet::Light => &p.light,
+                    strehl_capture::power::Outlet::Camera => &p.camera,
+                };
+                outlet.on != Some(!on)
+            }),
         }
     }
     /// What the capture asks for: [`FRAMES`] single RAWs at `at`, of the
@@ -174,7 +185,7 @@ impl Step {
                 Some(vec![at; FRAMES]),
                 Some(1),
             )),
-            Self::Shots(_) => None,
+            Self::Shots(_) | Self::Power(..) => None,
         }
     }
 }
@@ -319,6 +330,16 @@ impl LampCheck {
             restore.push_back(Step::Shots(shots as u8));
         }
         steps.push_back(Step::Capture(at));
+        // Point 7: with "manage power" on the host lights the lamp for the
+        // frames and, asked to keep the power on, leaves it on: a lamp found
+        // off goes off again (after the shots, as any restore step).
+        if s.host
+            .power
+            .as_ref()
+            .is_some_and(|p| p.available && p.manage_stack && p.light.on == Some(false))
+        {
+            restore.push_back(Step::Power(strehl_capture::power::Outlet::Light, false));
+        }
         self.wanted = false;
         self.stage = Stage::Running {
             steps,
