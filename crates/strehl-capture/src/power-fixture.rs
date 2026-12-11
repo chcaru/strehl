@@ -30,6 +30,8 @@ pub(crate) struct Plugs {
     pub proxy: String,
     /// Camera-safe: while set, the camera's plug answers nothing but 502.
     pub camera_unreachable: Arc<AtomicBool>,
+    /// While set, the camera is not on USB (it went to standby).
+    pub usb_gone: Arc<AtomicBool>,
     state: Arc<Mutex<HashMap<String, bool>>>,
     stop: Option<tokio::sync::oneshot::Sender<()>>,
     server: Option<thread::JoinHandle<()>>,
@@ -53,6 +55,8 @@ impl Plugs {
         let log = Arc::new(Mutex::new(Vec::new()));
         let state: Arc<Mutex<HashMap<String, bool>>> = Arc::new(Mutex::new(HashMap::new()));
         let camera_unreachable = Arc::new(AtomicBool::new(false));
+        let usb_gone = Arc::new(AtomicBool::new(false));
+        let gone = usb_gone.clone();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
         let address = listener.local_addr().unwrap();
@@ -133,7 +137,12 @@ impl Plugs {
                 .retry(reqwest::retry::never())
                 .build()
                 .unwrap(),
-            usb: Arc::new(|rig| Ok(usize::from(rig.camera_on_since().is_some()))),
+            usb: Arc::new(move |rig| {
+                Ok(usize::from(
+                    rig.camera_on_since().is_some()
+                        && !gone.load(std::sync::atomic::Ordering::SeqCst),
+                ))
+            }),
             operation: Mutex::new(()),
             readings: Mutex::new([None, None]),
             light_since: Mutex::new(None),
@@ -144,6 +153,7 @@ impl Plugs {
             log,
             proxy,
             camera_unreachable,
+            usb_gone,
             state,
             stop: Some(stop),
             server: Some(server),

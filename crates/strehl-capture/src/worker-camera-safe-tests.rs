@@ -22,6 +22,8 @@ struct Silent {
     /// Where `release_after_cut` is noted, in order with other events (the
     /// plug fixture's log).
     log: Option<Arc<Mutex<Vec<String>>>>,
+    /// Standby works and sets this (the camera leaves USB).
+    standby: Option<Arc<AtomicBool>>,
 }
 impl Silent {
     fn answer(&self) -> Result<()> {
@@ -69,6 +71,15 @@ impl Camera for Silent {
     fn disconnect(&mut self) -> Result<Value> {
         self.demo.disconnect()
     }
+    fn standby(&mut self) -> Result<()> {
+        self.answer()?;
+        let gone = self
+            .standby
+            .as_ref()
+            .context("This test camera has no standby")?;
+        gone.store(true, Ordering::SeqCst);
+        Ok(())
+    }
     fn release_after_cut(&mut self, wait: Duration) -> bool {
         if let Some(log) = &self.log {
             log.lock()
@@ -93,6 +104,8 @@ struct Script {
     before_camera: bool,
     /// Notes `release_after_cut` here.
     log: Option<Arc<Mutex<Vec<String>>>>,
+    /// The camera's standby works and sets this.
+    standby: Option<Arc<AtomicBool>>,
 }
 
 struct Bench {
@@ -137,6 +150,7 @@ impl Bench {
                     fail_capture_at: script.fail_capture_at,
                     goes_silent: script.goes_silent,
                     log: script.log.clone(),
+                    standby: script.standby.clone(),
                 }))
             }),
             rig,
@@ -203,6 +217,7 @@ fn script() -> Script {
         unbound_raw: false,
         before_camera: false,
         log: None,
+        standby: None,
     }
 }
 
@@ -797,4 +812,148 @@ fn managed_power_survives_a_restart() {
     drop((bench, holds));
     let (bench, holds) = start(&plugs);
     assert!(!bench.worker.snapshot().manage_power && !holds.power_guarded());
+}
+
+/// The ruling of the second review: a host restarted on its own record
+/// cuts only what it is answerable for. One run of the host: its holds on
+/// the plug fixture, managed power kept in `dir`.
+struct Run {
+    bench: Bench,
+    holds: Arc<crate::hold::Holds>,
+    gone: Arc<AtomicBool>,
+}
+fn host_run(dir: &std::path::Path, plugs: &Plugs) -> Run {
+    use reqwest::blocking::Client;
+    let switch = crate::hold::PlugSwitch::with_client(
+        crate::lan::Lan::parse("10.42.17.0/24").unwrap(),
+        Client::builder()
+            .proxy(reqwest::Proxy::all(&plugs.proxy).unwrap())
+            .retry(reqwest::retry::never())
+            .build()
+            .unwrap(),
+    );
+    let holds = Arc::new(crate::hold::Holds::open_for_test_with(
+        crate::hold::HoldsConfig {
+            settings: dir.join("holds.json"),
+            state: dir.join("holds-state.json"),
+            records: dir.join("records"),
+            lan: Some("10.42.17.0/24".into()),
+            watchdog: Vec::new(),
+            retries: 5,
+            retry_every: Duration::from_millis(60),
+            desktop_fresh: Duration::from_secs(15),
+            timer_checks: false,
+            programs: PathBuf::from(crate::hold::HOLD_PROGRAMS_DIR),
+        },
+        switch,
+    ));
+    holds.manage_power_plugs(
+        plugs
+            .rig
+            .plugs()
+            .iter()
+            .map(|p| crate::hold::Plug {
+                id: p.id.clone(),
+                ip: p.ip,
+            })
+            .collect(),
+        "10.42.17.0/24".into(),
+    );
+    plugs.usb_gone.store(false, Ordering::SeqCst);
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        false,
+        Script {
+            standby: Some(plugs.usb_gone.clone()),
+            ..script()
+        },
+    );
+    bench.worker.attach_holds(holds.clone());
+    bench
+        .worker
+        .keep_managed_power(dir.join("managed-power.json"));
+    Run {
+        bench,
+        holds,
+        gone: plugs.usb_gone.clone(),
+    }
+}
+fn records(dir: &std::path::Path) -> usize {
+    std::fs::read_dir(dir.join("records"))
+        .map(|d| {
+            d.flatten()
+                .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+/// A clean stop with the camera powered by the host powers it off; then a
+/// plug switched on by hand is not cut at the next start, and the state
+/// says so.
+#[test]
+fn a_clean_stop_powers_the_camera_off_and_a_later_hand_on_is_not_cut() {
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = host_run(dir.path(), &plugs);
+    run.bench.run(Action::PowerPlan(true));
+    let s = run.bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert!(plugs.is_on(CAMERA_IP) && s.camera_engaged);
+    plugs.clear();
+    let words = run.bench.worker.clean_stop();
+    assert!(words.starts_with("the camera was powered off"), "{words}");
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off"], "off at the stop");
+    assert!(run.gone.load(Ordering::SeqCst), "in standby first");
+    assert_eq!(records(dir.path()), 0, "the record released");
+    drop(run);
+    // By hand, while the host is down.
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs.clear();
+    let run = host_run(dir.path(), &plugs);
+    let s = run.bench.worker.snapshot();
+    assert!(s.manage_power, "restored");
+    assert!(plugs.is_on(CAMERA_IP), "{:?}", plugs.requests());
+    assert!(switched(&plugs, CAMERA_IP).is_empty());
+    assert_eq!(s.message, crate::worker::PLUG_ON_BY_HAND);
+    assert!(run.holds.power_guarded());
+}
+
+/// An unclean end (the host died) with the camera powered by the host: the
+/// next start cuts it. Control: a host that died having powered nothing
+/// leaves a plug switched on by hand alone.
+#[test]
+fn an_unclean_death_then_a_start_cuts_only_what_the_host_powered() {
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = host_run(dir.path(), &plugs);
+    run.bench.run(Action::PowerPlan(true));
+    run.bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    drop(run); // dies: no clean stop
+    plugs.clear();
+    let run = host_run(dir.path(), &plugs);
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off"], "cut at the start");
+    assert!(run.holds.power_at_start().is_some());
+    drop(run);
+    // Control: the host powered nothing, the plug is on by hand.
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = host_run(dir.path(), &plugs);
+    run.bench.run(Action::PowerPlan(true));
+    drop(run);
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    plugs.clear();
+    let run = host_run(dir.path(), &plugs);
+    assert!(plugs.is_on(CAMERA_IP));
+    assert!(switched(&plugs, CAMERA_IP).is_empty());
+    assert_eq!(
+        run.bench.worker.snapshot().message,
+        crate::worker::PLUG_ON_BY_HAND
+    );
 }

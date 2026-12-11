@@ -75,9 +75,11 @@ fn the_managed_power_record_switches_the_plugs_off_when_its_owner_dies() {
     holds.guard_power(false).unwrap();
     assert!(!has_records(&records));
     holds.guard_power(true).unwrap();
+    holds.set_power_engaged(true);
     assert!(holds.power_guarded());
     assert!(has_records(&records));
     holds.guard_power(true).unwrap();
+    holds.set_power_engaged(true);
     assert_eq!(record_names(&records), [POWER_RECORD], "one record");
     plugs.clear();
     // The owner lives: the watchdog leaves it.
@@ -87,6 +89,7 @@ fn the_managed_power_record_switches_the_plugs_off_when_its_owner_dies() {
     holds.guard_power(false).unwrap();
     assert!(!has_records(&records));
     holds.guard_power(true).unwrap();
+    holds.set_power_engaged(true);
     // The owner dies (its lease is dropped with it, not removed).
     drop(holds);
     let swept = sweep_with(&records, Some(&switch(&plugs)));
@@ -118,6 +121,7 @@ fn the_start_up_sweep_switches_off_what_a_dead_host_managed() {
     let holds = open(dir.path(), &plugs);
     assert_eq!(holds.power_at_start(), None);
     holds.guard_power(true).unwrap();
+    holds.set_power_engaged(true);
     drop(holds);
     plugs.rig.set(crate::power::Outlet::Camera, true).unwrap();
     plugs.clear();
@@ -140,6 +144,7 @@ fn the_start_up_sweep_switches_off_what_a_dead_host_managed() {
     // A camera plug that does not answer.
     let holds = open(dir.path(), &plugs);
     holds.guard_power(true).unwrap();
+    holds.set_power_engaged(true);
     drop(holds);
     plugs
         .camera_unreachable
@@ -178,6 +183,7 @@ fn the_power_record_round_trips() {
         Undo::PowerOff {
             plugs: managed(),
             lan: LAN.into(),
+            engaged: false,
         },
     )
     .unwrap();
@@ -204,6 +210,7 @@ fn review_a_stale_record_does_not_cut_a_later_session() {
     let plugs = Plugs::start();
     let a = open(dir.path(), &plugs);
     a.guard_power(true).unwrap();
+    a.set_power_engaged(true);
     drop(a);
     plugs
         .camera_unreachable
@@ -214,6 +221,7 @@ fn review_a_stale_record_does_not_cut_a_later_session() {
         .camera_unreachable
         .store(false, std::sync::atomic::Ordering::SeqCst);
     b.guard_power(true).unwrap();
+    b.set_power_engaged(true);
     plugs.rig.set(crate::power::Outlet::Camera, true).unwrap();
     plugs.clear();
     let swept = sweep_with(&records, Some(&switch(&plugs)));
@@ -238,6 +246,7 @@ fn a_debt_left_by_a_host_that_died_too_is_still_paid() {
     let plugs = Plugs::start();
     let a = open(dir.path(), &plugs);
     a.guard_power(true).unwrap();
+    a.set_power_engaged(true);
     drop(a);
     plugs
         .camera_unreachable
@@ -264,6 +273,7 @@ fn the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back() 
     let owe = |dir: &Path, plugs: &Plugs| {
         let a = open(dir, plugs);
         a.guard_power(true).unwrap();
+        a.set_power_engaged(true);
         drop(a);
         plugs
             .camera_unreachable
@@ -325,6 +335,7 @@ fn a_connect_takes_the_camera_back_and_drops_the_debt() {
     let plugs = Plugs::start();
     let a = open(dir.path(), &plugs);
     a.guard_power(true).unwrap();
+    a.set_power_engaged(true);
     drop(a);
     plugs
         .camera_unreachable

@@ -971,7 +971,15 @@ pub enum Undo {
     /// Camera-safe: the plugs the host manages (the camera's, then the
     /// light's), switched off by whoever finds the record of a host that
     /// died. Written while managed power is on ([`Holds::guard_power`]).
-    PowerOff { plugs: Vec<Plug>, lan: String },
+    PowerOff {
+        plugs: Vec<Plug>,
+        lan: String,
+        /// The host itself has powered or connected the camera and not yet
+        /// powered it off (the root's ruling, second review): only then does
+        /// a start undo the record. The watchdog undoes it either way.
+        #[serde(default)]
+        engaged: bool,
+    },
 }
 /// The name of the managed-power record ([`Undo::PowerOff`]).
 pub const POWER_RECORD: &str = "Managed power";
@@ -1225,7 +1233,7 @@ pub fn undo_with(record: &Record, switch: Option<&PlugSwitch>) -> std::result::R
             let switch = PlugSwitch::new(lan).map_err(|e| format!("{e:#}"))?;
             switch.set(plug, true).map_err(|e| format!("{e:#}"))
         }
-        Undo::PowerOff { plugs, lan } => {
+        Undo::PowerOff { plugs, lan, .. } => {
             let own;
             let switch = match switch {
                 Some(s) => s,
@@ -1272,6 +1280,16 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
 /// [`sweep`], plugs switched through `switch` when given (the host's own;
 /// otherwise one made for each record's LAN).
 pub fn sweep_with(dir: &Path, switch: Option<&PlugSwitch>) -> Vec<Swept> {
+    sweep_impl(dir, switch, false)
+}
+/// What a start-up sweep says of a managed-power record whose host was not
+/// answerable for the camera: removed, nothing switched.
+const NOT_ENGAGED: &str = "the host had not powered or connected the camera";
+/// [`sweep_with`]; `at_start`: a start's sweep, which undoes a managed-power
+/// record only when its host was answerable for the camera (it had powered
+/// or connected it and not powered it off) and otherwise removes it (the
+/// root's ruling, second review). The watchdog's passes undo it either way.
+fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Swept> {
     let mut done = Vec::new();
     let Ok(entries) = std::fs::read_dir(dir) else {
         return done;
@@ -1326,6 +1344,18 @@ pub fn sweep_with(dir: &Path, switch: Option<&PlugSwitch>) -> Vec<Swept> {
         } else {
             continue;
         };
+        if at_start && owner_gone && matches!(record.undo, Undo::PowerOff { engaged: false, .. }) {
+            let _ = std::fs::remove_file(path);
+            drop(lock);
+            let _ = std::fs::remove_file(&lock_path);
+            done.push(Swept {
+                name: record.name,
+                why: NOT_ENGAGED,
+                released: true,
+                failure: None,
+            });
+            continue;
+        }
         let result = undo_with(&record, switch);
         if result.is_ok() {
             let _ = std::fs::remove_file(path);
@@ -2055,7 +2085,7 @@ impl Holds {
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        let swept = sweep_with(&config.records, switch.as_ref());
+        let swept = sweep_impl(&config.records, switch.as_ref(), true);
         // Review finding 1: what the sweep could not undo is this run's debt.
         let debt = adopt_power_records(&config.records);
         let (ui, ui_error) = UiFile::load(&ui_path(&config));
@@ -2064,7 +2094,7 @@ impl Holds {
         let startup = swept
             .iter()
             .map(|s| {
-                if s.name == POWER_RECORD {
+                if s.name == POWER_RECORD && s.why != NOT_ENGAGED {
                     // Camera-safe: the previous run of this host ended while
                     // it managed the camera's power.
                     power_at_start = Some(power_swept_words(s));
@@ -3439,7 +3469,11 @@ impl Holds {
         inner.power_lease = Some(Lease::create_standing(
             &self.config.records,
             POWER_RECORD,
-            Undo::PowerOff { plugs, lan },
+            Undo::PowerOff {
+                plugs,
+                lan,
+                engaged: false,
+            },
         )?);
         drop(inner);
         if self.watchdog_mode() == WatchdogMode::Helper
@@ -3456,6 +3490,27 @@ impl Holds {
         Ok(())
     }
     /// Whether the managed-power record is kept now.
+    /// The root's ruling (second review): marks this host's managed-power
+    /// record answerable for the camera (`true`: the host powered or
+    /// connected it) or not (it powered it off). Rewritten only on change.
+    pub fn set_power_engaged(&self, engaged: bool) {
+        let mut inner = self.inner.lock().unwrap();
+        if let Some(lease) = inner.power_lease.as_mut()
+            && let Undo::PowerOff { engaged: e, .. } = &mut lease.record.undo
+            && *e != engaged
+        {
+            *e = engaged;
+            let _ = write_record(&lease.dir, &lease.record);
+        }
+    }
+    /// A clean stop: the record goes without being undone (the setting kept
+    /// in the state folder is untouched). Not after a failed power-off: the
+    /// record is then left for the watchdog.
+    pub fn release_power_record(&self) {
+        if let Some(lease) = self.inner.lock().unwrap().power_lease.take() {
+            lease.remove();
+        }
+    }
     pub fn power_guarded(&self) -> bool {
         self.inner.lock().unwrap().power_lease.is_some()
     }

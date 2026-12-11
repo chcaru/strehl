@@ -107,6 +107,10 @@ pub struct Snapshot {
     /// Camera-safe (the root's addition): where "manage power" is kept
     /// across restarts ([`Worker::keep_managed_power`]).
     pub managed_power_file: Option<PathBuf>,
+    /// The root's ruling (second review): this host powered or connected the
+    /// camera and has not powered it off since; mirrored in its
+    /// managed-power record ([`crate::hold::Holds::set_power_engaged`]).
+    pub camera_engaged: bool,
     /// H29: the lens the kept travel ends and position belong to (the
     /// camera's `LensName`); `None` for files written before it was kept.
     pub travel_lens: Option<String>,
@@ -223,6 +227,7 @@ fn shut_down_camera(
         }
     }
     rig.set(Outlet::Camera, false)?;
+    set_engaged(s, false);
     if let Some(c) = camera.as_mut() {
         c.release_after_cut(BRIDGE_AFTER_CUT);
     }
@@ -247,6 +252,51 @@ fn shut_down_camera(
     });
     Ok(true)
 }
+/// The ruling (second review): what a start says of a camera plug found on
+/// that this host was not answerable for.
+pub const PLUG_ON_BY_HAND: &str =
+    "The camera's plug is on and was not switched on by Strehl: it is left on.";
+/// Marks whether this host is answerable for the camera, in the state and in
+/// its managed-power record.
+fn set_engaged(s: &Shared, engaged: bool) {
+    let holds = {
+        let mut v = s.lock().unwrap();
+        v.camera_engaged = engaged;
+        v.holds.clone()
+    };
+    if let Some(h) = holds {
+        h.set_power_engaged(engaged);
+    }
+}
+/// [`Worker::clean_stop`], on the worker's thread.
+fn clean_stop(rig: Option<&RigPower>, camera: &mut Option<Box<dyn Camera>>, s: &Shared) -> String {
+    let (managed, engaged, holds) = {
+        let v = s.lock().unwrap();
+        (v.manage_power, v.camera_engaged, v.holds.clone())
+    };
+    let Some(rig) = rig.filter(|_| managed) else {
+        return "managed power off: nothing switched".into();
+    };
+    let mut words = "the camera was not powered by this host: left as it is".to_owned();
+    if engaged {
+        let off = if camera.is_some() {
+            switch_camera_off(rig, camera, s)
+        } else {
+            rig.set(Outlet::Camera, false)
+                .map(|_| set_engaged(s, false))
+        };
+        if let Err(e) = off {
+            return format!(
+                "the camera could not be powered off ({e:#}): its record is left for the watchdog"
+            );
+        }
+        words = "the camera was powered off".into();
+    }
+    if let Some(h) = holds {
+        h.release_power_record();
+    }
+    format!("{words}; the managed-power record released")
+}
 /// Camera-safe: how long a bridge whose camera lost power is waited for
 /// before it is ended.
 pub const BRIDGE_AFTER_CUT: Duration = Duration::from_secs(10);
@@ -256,6 +306,8 @@ pub const BRIDGE_AFTER_CUT: Duration = Duration::from_secs(10);
 /// ("Camera is already connected") and needed a restart. Nothing is
 /// switched: the plug's reading is the one the status thread keeps.
 fn let_go_unpowered(camera: &mut Option<Box<dyn Camera>>, s: &Shared) {
+    // Not this host's doing: no longer answerable for it.
+    set_engaged(s, false);
     if let Some(c) = camera.as_mut() {
         c.release_after_cut(BRIDGE_AFTER_CUT);
     }
@@ -403,6 +455,7 @@ impl Default for Snapshot {
             lens_travel: LensTravel::default(),
             lens_file: None,
             managed_power_file: None,
+            camera_engaged: false,
             travel_lens: None,
             lens_restored: None,
             holds: None,
@@ -423,6 +476,9 @@ pub enum Action {
         on: bool,
     },
     PowerPlan(bool),
+    /// A clean stop of the host ([`Worker::clean_stop`]); the reply says
+    /// what was done.
+    CleanStop(mpsc::SyncSender<String>),
     ErrorCorrection {
         enabled: bool,
         max_retakes: usize,
@@ -720,8 +776,21 @@ impl Worker {
         if !on || self.power.is_none() {
             return;
         }
-        let guarded = holds.map_or(Ok(()), |h| h.guard_power(true));
+        let guarded = holds.as_ref().map_or(Ok(()), |h| h.guard_power(true));
+        // The ruling: a plug found on that no dead run of this host was
+        // answerable for was switched on by hand, and is left on.
+        let unanswered = guarded.is_ok()
+            && holds
+                .as_ref()
+                .is_some_and(|h| h.power_at_start().is_none() && !h.power_debt())
+            && self
+                .power
+                .as_deref()
+                .is_some_and(|rig| rig.read(Outlet::Camera).is_ok_and(|r| r["on"] == true));
         let mut v = self.state.lock().unwrap();
+        if unanswered {
+            v.message = PLUG_ON_BY_HAND.into();
+        }
         match guarded {
             Ok(()) => v.manage_power = true,
             Err(e) => {
@@ -731,6 +800,26 @@ impl Worker {
             }
         }
         v.revision += 1;
+    }
+    /// A clean stop of the host (Ctrl-C, or the service stopped): with
+    /// managed power on, no capture or command running and the camera
+    /// powered or connected by this host, the camera is powered off (in
+    /// standby first when connected); then this run's managed-power record
+    /// goes, so the next start does not cut a camera switched on by hand
+    /// meanwhile. A capture or command running: nothing is done, the record
+    /// stays and the watchdog cuts after the host has gone, as after a death
+    /// (the ruling, second review). Waits up to 90 s.
+    pub fn clean_stop(&self) -> String {
+        let s = self.snapshot();
+        if s.phase.active() || s.command_pending {
+            return "a capture or command was running: the camera and its record are left; the watchdog cuts after the host has gone".into();
+        }
+        let (tx, rx) = mpsc::sync_channel(1);
+        if let Err(e) = self.send(s.revision, Action::CleanStop(tx)) {
+            return format!("not done ({e:#}): the record is left for the watchdog");
+        }
+        rx.recv_timeout(Duration::from_secs(90))
+            .unwrap_or_else(|_| "no answer in 90 s: the record is left for the watchdog".into())
     }
     /// C8: the holds every stack applies before its first exposure and
     /// releases at its end.
@@ -962,6 +1051,7 @@ fn connect_camera(
         v.timing = None;
     });
     key_lens_stores(s);
+    set_engaged(s, true);
     Ok(())
 }
 /// H30: the capture-mode settings the bridge set on the camera at connect
@@ -1027,6 +1117,7 @@ fn wake_camera(
 /// Switches the camera's plug on and waits up to 30 s for the camera on USB.
 fn supply_on(rig: &RigPower, s: &Shared) -> Result<()> {
     rig.set(Outlet::Camera, true)?;
+    set_engaged(s, true);
     phase(
         s,
         Phase::Connecting,
@@ -1095,6 +1186,9 @@ fn camera_safe(
         .set(Outlet::Camera, false)
         .err()
         .map(|e| format!("{e:#}"));
+    if cut.is_none() {
+        set_engaged(s, false);
+    }
     if cut.is_none()
         && let Some(c) = camera.as_mut()
     {
@@ -1163,6 +1257,7 @@ fn switch_camera_off(
         "Connect the camera first so Strehl can confirm standby before cutting power"
     );
     rig.set(Outlet::Camera, false)?;
+    set_engaged(s, false);
     Ok(())
 }
 fn run(
@@ -1204,6 +1299,15 @@ fn run(
                         v.pending_revision = None;
                     });
                     let _ = reply.send(position.map_err(|e| format!("{e:#}")));
+                    continue;
+                }
+                if let Action::CleanStop(reply) = envelope.action {
+                    let words = clean_stop(power.as_deref(), &mut camera, &s);
+                    update(&s, |v| {
+                        v.command_pending = false;
+                        v.pending_revision = None;
+                    });
+                    let _ = reply.send(words);
                     continue;
                 }
                 if let Action::CameraProperties(reply) = envelope.action {
@@ -1249,7 +1353,11 @@ fn run(
                 };
                 let result = (|| -> Result<()> {
                     match envelope.action {
-                        Action::ReadMark(_) | Action::CameraProperties(_) => unreachable!(),
+                        Action::ReadMark(_)
+                        | Action::CameraProperties(_)
+                        | Action::CleanStop(_) => {
+                            unreachable!()
+                        }
                         Action::Connect => {
                             connect_camera(&factory, &mut camera, &s)?;
                             if let Some(c) = camera.as_mut() {
@@ -1269,6 +1377,7 @@ fn run(
                                 // replaces a dead run's unpaid cut.
                                 if enabled {
                                     holds.drop_power_debt();
+                                    holds.set_power_engaged(s.lock().unwrap().camera_engaged);
                                 }
                             }
                             update(&s, |v| v.manage_power = enabled);
@@ -1493,6 +1602,7 @@ fn run(
                                 }
                                 v.failure = None;
                                 v.not_answering = None;
+                                v.camera_engaged = true;
                                 v.exposure_uncertain = false;
                                 v.preview = None;
                                 v.preview_at = None;
