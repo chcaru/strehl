@@ -2846,12 +2846,30 @@ impl Holds {
                     }
                 })
                 .map(|(h, _)| h)
+                .collect();
+            // A release still running would undo the hold applied now.
+            if let Some(a) = inner.active.iter().find(|a| {
+                a.phase == Phase::Releasing && list.iter().any(|h| h.name == a.entry.name)
+            }) {
+                bail!(
+                    "{} is being released; apply it again when that is done",
+                    a.entry.name
+                );
+            }
+            // Held already (standing): not applied twice.
+            let list: Vec<HoldEntry> = list
+                .into_iter()
                 .filter(|h| {
-                    !inner.active.iter().any(|a| {
-                        a.entry.name == h.name && matches!(a.phase, Phase::Held | Phase::Releasing)
-                    })
+                    !inner
+                        .active
+                        .iter()
+                        .any(|a| a.entry.name == h.name && a.phase == Phase::Held)
                 })
                 .collect();
+            // Standing holds released earlier leave the list.
+            inner
+                .active
+                .retain(|a| !(a.standing && a.phase == Phase::Released));
             if list.is_empty() {
                 return Ok(());
             }
@@ -2958,13 +2976,7 @@ impl Holds {
                 .as_ref()
                 .context("An outlet hold needs its outlet")?;
             ensure!(
-                !self
-                    .inner
-                    .lock()
-                    .unwrap()
-                    .reserved_plugs
-                    .iter()
-                    .any(|r| *r == plug.id),
+                !self.inner.lock().unwrap().reserved_plugs.contains(&plug.id),
                 "{} is one of the rig's own outlets (the light or the camera); a hold may not switch it",
                 plug.id
             );
