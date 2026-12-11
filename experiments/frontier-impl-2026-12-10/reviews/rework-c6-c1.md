@@ -245,4 +245,186 @@ bridge), and anything on the rig.
 
 ## Head
 
-The review commit follows 2cf62b590 on `impl/rr-lanes`.
+The first review's commit is 36c95d90d on `impl/rr-lanes`; the second section's commit follows dc5f123d4.
+
+## Second rework, re-checked
+
+Scope: the c1 reviewer's second rework, 3e5caa99e (points 1 to 7, `reviews/c1.md` "Second rework"), read
+narrowly against the root's questions. CPU only. I took no GPU lock and made no render.
+
+**Verdict: ACCEPT WITH FIXES** (dc5f123d4), with two findings for the root (S1, S2) and the rig proof below
+still owed. The rulings of points 2 and 3 are built as stated.
+
+### S1. On a real survey the rule now always gives today's exposure, or a shorter one (for the root)
+
+Today's exposure is the survey's own advice. `advice.accept.code` is the offered shutter nearest `accept.s`,
+the full exposure (survey-cmd.rs: `base_s = t_long * 0.8 / body_top`, uncapped). That full exposure is also
+the ceiling of every candidate (`t <= full * 1.02`). So no candidate is longer than today's by more than the
+rounding of one third-stop. The low-noise ISO candidates sit at or under a quarter of the full exposure, so
+they are shorter, and need a measured reason.
+
+MEASURED with a temporary test (removed). Surveys written as the CLI writes them, at full exposures of 0.3, 1,
+2, 5 and 10 s, and the recorded pronotum survey, with a still stand:
+- every run admits **one** candidate, today's own shutter;
+- the rule returns it every time.
+
+What this means:
+- Point 2's floor on longer shutters never acts on a real survey. It acts only in tests that set today's code
+  under the full exposure.
+- The rule cannot lengthen the shutter at all. Its only effect is to shorten it on measured motion.
+- What C1 promised (more light than today) is not reachable while today's fill already takes the full
+  exposure. Either the item's premise ("stacks shot at 1/4 s to 1 s") describes held exposures, or the item
+  needs restating. This is the root's question, not a code defect.
+
+The floor also has a latent flaw. A longer candidate is judged on `r - err`, where `err` is the error of the
+probe's `kept`. The amplitude at the candidate's shutter carries
+`r (t_c - t_today) / (2 (long - short)) * err / kept`, which is larger than `err` when the candidate lies
+more than twice the probe's span past today's. Example: probe 1 s against 1/8 s, kept 0.99 +- 0.01, today 1 s,
+candidate 4 s. Then r = 0.983, `r - err` = 0.973 is admitted, but the propagated error 0.017 gives 0.966,
+which should not be. Unreachable on real surveys, as S1 shows. ARGUED, DERIVED.
+
+### S2. Boundaries of points 2 and 3 (task)
+
+- **An estimate equal to the bound:** admitted. `>= 0.97 - 1e-9` both for longer candidates (`r - err`) and
+  for the justified shorter one (`today_against + err < 0.97`, strict). Consistent.
+- **Zero or missing error:**
+  - Nothing measured gives error 0 and kept 1: nothing shorter is justified (`measured` is false), and the
+    longer side is empty (S1).
+  - A probe without `kept_err` uses its own error. A probe without `kept_se` is not read.
+  - A floor measured at 0 from three repeats reduces the error to the probe's own. That is acceptable: the
+    three agreeing repeats are themselves the evidence.
+- **`inconclusive`:** this calibration's probe is not used. The newest stand record for the same lens,
+  aperture and focus is used instead, said as "an earlier calibration's" with this calibration's reason.
+  Without such a record, nothing is measured. VERIFIED by reading and the tests.
+- **A probe whose one shutter pair the camera cannot offer:** `probe_shutters` returns `None` and the probe
+  fails with a reason. Nothing reaches the rule.
+- **Below today's light without a sentence:** none found. Only a justified shorter choice can sit below
+  today's duty. Its sentence is in the Detail row and in the Exposure line.
+  - One gap: when the step from the measured width also loses the line (`why_today` is set), the Exposure
+    line shows only the step's sentence and the shorter reason appears only in the Detail row
+    (`line()`: `why_today.or(shorter_reason)`). Minor.
+- **Lengthening on evidence that cannot carry it:** none on real surveys (S1). The latent unit mismatch is
+  above.
+
+### Point 4: the focus position as magnification
+
+- The tolerance is 1000 lens units, 1.6 % of the 1509 to 63,487 travel, about 1.5 times a stack's depth
+  (664 units in the fixture). Inside it the magnification changes by about what a stack's own depth changes
+  it. That is a sound stand-in on one focus-by-wire lens. ARGUED: the desktop has no map from position to
+  magnification, and I had none to check.
+- A record made at one end is not used at the other: `mismatch` refuses anything more than 1000 units away
+  (VERIFIED by reading, and by the test I broke below).
+- Not covered: a teleconverter, extension tube or another camera body on the same lens. These change the
+  magnification without changing the lens name the host reports. The record would then be used wrongly.
+- A rig whose host reports no lens never matches, so it stays "not measured". That is safe, but such a rig
+  cannot use its stand's record.
+
+### Point 5: the probe as two runs
+
+- **Drift between the runs.** The level-offset fix of the first probe review is in the path (`finish_probe`,
+  unchanged). The rig pair reports "short frames' levels corrected by +3.59 to +3.96 DN" (MEASURED there).
+- A shift of the subject between runs is not registered. The reading compares tile power spectra (Hann
+  window, tile mean removed), which a small translation leaves nearly unchanged. A large one changes tile
+  content, and tiles whose ratios spread beyond the members' noise make the pair **inconclusive**, not blurred.
+  ARGUED.
+- A re-approach to the same focus position between runs can move focus. That reads as a flat loss, which also
+  makes the pair inconclusive.
+- **Each run is the desktop's own:** `OwnRun::sent` per run, observed named or guessed.
+- **A refused or missing second run:** `Lost` puts the shutter back, removes the long run and fails, or the
+  run limit does. VERIFIED by reading and the callers' tests.
+- **The camera after the probe.** The host restores the exposure after a run with shutters. The desktop also
+  sends the plan's shutter at the plan's ISO: the shutter the next Start expects, because Start takes the
+  camera as it stands. A Start before that command clears what is owed. Correct.
+- **Found and fixed (dc5f123d4): Cancel during a probe run removed that run's folder at once.** The host may
+  still have been sending the group's RAWs to that folder.
+  - The receiver answers a registered run whose folder is missing with 409 ("Stack folder is missing",
+    receiver.rs `create_run`). The upload then fails.
+  - A failed upload leaves the host's transfer queue in error (`UploadQueue::check`): every later
+    `prepare_stack`/`reset` fails until reconnect, with the RAWs held on the Pi.
+  - The simulator writes no RAWs, so no test could see this.
+  - Now the complete long run goes at once, and the run being taken goes once the host is idle.
+  - Test `a_cancelled_probe_run_is_removed_only_once_the_host_is_idle`: it failed first ("not removed while
+    the host is still taking it") and passes now.
+
+### Point 6: cancel and limits
+
+- **A host that stops answering:** the run's limit ends the probe. The shutter and the light are owed until the
+  host answers. Start is free on the desktop.
+- **Cancel while the reading runs:** the engine child is killed (`EngineJob::cancel`) and both runs are
+  removed.
+- **Cancel during the camera's exposure:** Stop is sent. The desktop is free at once, but the host finishes the
+  group in hand (up to 4 T + 3 s) before it is idle, so a Start in that time is refused as busy. The rework's
+  test allows that ("any error but the probe's").
+- **Open: Cancel while the request is sent but the host has not yet started the run.** No Stop is sent
+  (`phase.active()` is false), and the run starts afterwards. It takes its group, holds the host for that
+  long, and leaves its folder behind: never marked as a test run, never removed. Fix: when the request has
+  been sent and its run is not yet seen, keep the `OwnRun` and send Stop once it is seen, then remove it as
+  now.
+- **Also left behind:** when a silent host passes the limit, the run being taken is not removed either. Only
+  the long run is.
+- **The lamp check's Cancel** keeps its stage until the camera's shots are put back, then frees Start. It
+  removes no folder under the host. Read, not run.
+
+### Point 7: power as found
+
+Only the light is restored.
+- **The camera:** found on, it is left on. It cannot be found off, because the probe starts only with the
+  camera's exposure and four-shot mode known, that is, with the camera on.
+- **Managed power off:** neither the host nor the desktop switches anything (`StackPower::default`).
+- **Light found on:** nothing is switched. **Found off with managed power:** it is switched off after the
+  shutter is back. VERIFIED by reading and the tests.
+- **Lamp warm-up:** switching a lamp off between calibration and stack costs the next stack a warm-up (C5).
+  "As found" is what was asked.
+
+### Breaks (task)
+
+| Point | Break | Caught by (exit 101) |
+| --- | --- | --- |
+| 3 | `justified` always true | `never_less_light_than_today_without_a_measured_reason`, `ties_take_the_shorter_shutter` |
+| 4 | focus tolerance ignored | `a_probe_holds_only_where_it_was_taken`, `an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus` |
+| 7 | light never owed after the probe | `the_probe_leaves_the_lamp_as_it_found_it` |
+
+One build, 5 of 47 failed as planned, then restored.
+
+### What I ran
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| new cancel test before / after the fix | 101 / 0 | as above |
+| `cargo test -p strehl-ui --bin strehl-ui -- own_run_callers probe` | 0 | 55 passed |
+| `cargo test -p strehl-ui --bin strehl-ui -- capture` | 0 | 446 passed, 18 ignored |
+| `cargo clippy -p strehl-ui --all-targets --no-deps -- -D warnings`; `cargo fmt -p strehl-ui -- --check` | 0, 0 | clean |
+| `cargo test -p strehl-cli --lib -- stillness` | 0 | 10 passed |
+| temporary measurement of the candidates on CLI-shaped surveys (removed) | 0 | S1 |
+
+Not run: the whole desktop suite (it holds GPU tests). The golden off harness was not rerun; my change is
+behind the probe's own switch and touches no planner function.
+
+### What only the rig can prove, and the shortest procedure
+
+Unproven until a rig run:
+- that two one-position test runs really bring 4 + 4 RAWs to the PC and read conclusive;
+- that seconds between the runs do not read as blur;
+- Cancel mid-exposure with real RAWs in flight (the fix above);
+- the shutter and the light as found;
+- the survey's real time at a held long shutter.
+
+Procedure: desktop from this branch, its own `--capture-settings` with `capture-plan.json` =
+`{"plan":{"stillness_probe":true}}`, lamp managed and off before starting. About 15 minutes.
+1. Calibrate on any subject. Let the probe run. Record:
+   - two test runs of one group each at the busiest position;
+   - a conclusive Stillness row;
+   - both folders gone;
+   - the host's shutter back at the plan's;
+   - the light off again.
+2. **Null for the time between runs:** two test shots of one four-shot group at the same short shutter, at
+   the busiest position, taken one after the other as the probe takes them. Then
+   `strehl stillness probe --long <first> --short <second> --json <out>`. It must read B1 and B2 kept
+   1.00 within its stated error, conclusive. If it reads a loss, the probe's reading carries the gap.
+3. **Cancel:** Calibrate again and press Cancel during the long run's exposure. Wait for the host to be idle.
+   Check:
+   - the host's transfer state is not failed;
+   - the run folder is removed;
+   - a two-plane stack started at once completes.
+4. With `"exposure":"by-capture-time"` added, one calibration on a dim subject. Compare the survey's stated
+   hold ("held to n s") with its actual duration in the journal, under 360 s.
