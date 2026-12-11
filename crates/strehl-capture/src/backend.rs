@@ -1130,10 +1130,28 @@ mod tests {
     /// connect meets it. One that leaves by itself is not ended (control).
     #[test]
     fn after_a_cut_the_bridge_is_waited_for_then_ended() {
-        let mut stuck = native(sleeper(60));
+        fn alive(pid: u32) -> bool {
+            #[cfg(windows)]
+            {
+                !crate::hold::sys::program_gone(pid, true)
+            }
+            #[cfg(unix)]
+            {
+                Command::new("kill")
+                    .args(["-0", &pid.to_string()])
+                    .stderr(Stdio::null())
+                    .status()
+                    .is_ok_and(|s| s.success())
+            }
+        }
+        let child = sleeper(60);
+        let pid = child.id();
+        assert!(alive(pid), "control: the stand-in runs");
+        let mut stuck = native(child);
         let start = Instant::now();
         assert!(stuck.release_after_cut(Duration::from_millis(800)));
         assert!(stuck.child.is_none() && stuck.poisoned);
+        assert!(!alive(pid), "the stuck bridge was ended");
         assert!(
             start.elapsed() < Duration::from_secs(20),
             "{:?}",
