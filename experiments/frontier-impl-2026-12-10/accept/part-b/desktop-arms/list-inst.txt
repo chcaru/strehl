@@ -1,0 +1,4 @@
+flight-inst-B C:/strehl-scratch/impl/accept/bin/inst-after/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_SNAPSHOT_TIMING=1
+flight-inst-A C:/strehl-scratch/impl/accept/bin/inst-before/strehl-ui.exe flight 1680x1050 - STREHL_EXPERIMENT_SNAPSHOT_TIMING=1
+plan-inst-B C:/strehl-scratch/impl/accept/bin/inst-after/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json STREHL_EXPERIMENT_SNAPSHOT_TIMING=1
+plan-inst-A C:/strehl-scratch/impl/accept/bin/inst-before/strehl-ui.exe plan+program 1440x1700 C:/strehl-scratch/impl/wt/accept/experiments/frontier-impl-2026-12-10/accept/plan-slider-script.json STREHL_EXPERIMENT_SNAPSHOT_TIMING=1

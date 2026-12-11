@@ -515,6 +515,46 @@ per-frame checks in the workspace's poll. Isolating them needs a build per switc
 profiler; not done inside the budget. The cost is real (part B, every run) and far inside the frame (latency
 unchanged, gate passes).
 
+## Desktop per-frame growth: the three named suspects (2026-12-11, about 08:40 to 09:55)
+
+The root named three causes to test, cheapest first. Builds ran while the final reviewer rendered; every
+measurement held `gpu.lock` through the queue (`accept/smooth_arms.sh`), with idle over 10 minutes and no `Wow.exe`
+before each run. The experiment code was never committed: it is reverted in the tree and its patch is kept as
+`part-b/desktop-arms/instrument.py` and described below. Same views and scripts as part B (flight: the default
+Capture script at 1680x1050; plan: `plan+program`, slider scrub, 1440x1700). Evidence: `part-b/desktop-arms/`.
+
+1. **The host snapshot clones: not the cause (MEASURED).** An instrumented `Connection::snapshot` (env-gated
+   counters of calls and clone time) was built into both the before tree and the after tree. On the flight fixture,
+   6,000 clones took 32.8 ms before and 35.1 ms after: **5.5 and 5.8 µs a clone**. On the plan, 2,000 clones took 9.8
+   and 10.0 ms (4.9 and 5.0 µs). The rate is about 15 a frame in both builds (6,000 calls before frame 411), so the
+   clones cost about 0.08 to 0.09 ms a frame in both, and **the growth from them is about 0.005 ms**: a thirtieth of the
+   0.15 ms to be explained. Sharing the snapshot would save about 0.08 ms in both builds, but it does not explain the
+   growth, so it was not written.
+2. **The flight inspector's scroll area: not the cause (MEASURED).** `STREHL_EXPERIMENT_NO_FLIGHT_SCROLL` drew the
+   inspector's rows without the `ScrollArea` (same rows, same focus pass).
+3. **The new per-frame workspace polls: not the cause (MEASURED).** `STREHL_EXPERIMENT_NO_NEW_POLLS` skipped the
+   lamp check's poll, the stillness probe's and the hold measurement's polls in `poll_tools`.
+
+Arms 2 and 3 in one build, four arms (N none, S no scroll, P no new polls, SP both), three runs each in rotated
+order; plan view N and P, three each. Update stage (the desktop's layout and paint on the CPU), p50 ms (runs):
+
+| View, phase | N | S | P | SP |
+| --- | --- | --- | --- | --- |
+| flight, scrub | 0.72 (0.73, 0.73, 0.71) | 0.66 (0.66, 0.65, 0.67) | 0.71 (0.65, 0.75, 0.73) | 0.71 (0.74, 0.69, 0.72) |
+| flight, zoom | 0.61 | 0.62 | 0.60 | 0.62 |
+| flight, pan | 0.61 | 0.60 | 0.61 | 0.62 |
+| plan, slider scrub | 0.82 (0.81, 0.84, 0.79) | | 0.82 (0.83, 0.80, 0.82) | |
+
+Part B's before build: flight 0.45 to 0.51, plan 0.69. No arm comes near it; the one lower cell (S, scrub, 0.66) is
+not repeated by SP (0.71) and is inside the scrub phase's run-to-run spread. Part B's earlier "ruled out" (the strip
+laid out twice) stands.
+
+**What the growth is made of, as far as measured:** about +0.15 ms a frame of the desktop's update stage, present in
+both the flight and the plan views and in every phase, so common to the Capture station as a whole rather than to
+any one element. Not the strip's second layout, not the snapshot clones (+0.005 ms), not the inspector's scroll area,
+not the three new tool polls. No fix was written. As instructed, the search was not widened; the next step would be
+a sampling profiler on the after build in one of these views.
+
 ## Files
 
 `accept/`: `build.sh`, `render.py`, `batch.sh`, `compare.py`, `logdiff.py`, `jsonl_fields.py` (the highlight
