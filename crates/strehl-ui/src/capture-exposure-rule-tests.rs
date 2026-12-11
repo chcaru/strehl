@@ -61,7 +61,7 @@ fn a7cr() -> Profile {
 fn survey(full_s: f64, e_per_s: f64) -> Value {
     let p25 = e_per_s * 0.400 * 0.25 / (15360.0 - 512.0);
     json!({
-        "advice": {"accept": {"s": full_s, "code": code(2, 1)}, "suggested": "accept",
+        "advice": {"accept": {"s": full_s, "code": code(1, 1)}, "suggested": "accept",
                    "highlight_pass": {"base_code": code(2, 1), "short_code": code(1, 60)}},
         "shutters": {"iso": 100, "long_effective_s": 0.25},
         "levels": [512.0, 15360.0],
@@ -274,12 +274,12 @@ fn the_stillness_limit_holds_the_rule() {
         assert_eq!((c.chosen.shutter, c.chosen.iso), (code(4, 1), 100), "{c:?}");
     }
     // The probe says 4 s keeps 0.6 of B2 against 1/2 s: the rule backs off
-    // to where the light no longer pays for the blur (1.6 s: 2 s is the
-    // optimum, and 1.6 s is within 3 % of it).
+    // to the longest shutter whose detail, less its error, keeps 0.97 of
+    // today's 1 s (1.3 s; the light alone would take 1.6 s to 2 s).
     let shaky = probe(4.0, 0.5, 0.6);
     let c = decide_with(&s, &p, Some(&shaky), 4, 100).unwrap();
     assert!(c.chosen.seconds < 3.0, "{:?}", c.chosen);
-    assert_eq!(c.chosen.shutter, code(16, 10));
+    assert_eq!(c.chosen.shutter, code(13, 10));
     assert!(
         c.chosen.kept > 0.75 && c.chosen.kept < 0.85,
         "{}",
@@ -314,9 +314,10 @@ fn the_stillness_limit_holds_the_rule() {
 fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     let p = a7cr();
     let s = survey(10.0, 50_000.0);
-    // Control: a loss of 0.4 with a sigma of 0.01 is acted on.
+    // Control: a loss of 0.4 with a sigma of 0.01 is acted on (today 1 s:
+    // 1.3 s keeps 0.981 - 0.010 of its detail).
     let acted = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.01)), 4, 100).unwrap();
-    assert_eq!(acted.chosen.shutter, code(16, 10));
+    assert_eq!(acted.chosen.shutter, code(13, 10));
     // The same probe marked inconclusive as `strehl stillness probe` marks
     // it (`probe.inconclusive`, the reasons in `probe.reasons`), with and
     // without a reason.
@@ -537,9 +538,18 @@ fn the_fallbacks_still_give_a_plan() {
     // No full exposure measured: no choice, and why.
     let e = decide_with(&json!({}), &a7cr(), None, 4, 100).unwrap_err();
     assert!(e.contains("no full exposure"));
-    // Nothing offered under the full exposure: no choice.
-    let e = decide_with(&survey(0.001, 50_000.0), &a7cr(), None, 4, 100).unwrap_err();
+    // Nothing offered under the full exposure, and no exposure today: no
+    // choice.
+    let mut tiny = survey(0.001, 50_000.0);
+    tiny["advice"]["accept"]
+        .as_object_mut()
+        .unwrap()
+        .remove("code");
+    let e = decide_with(&tiny, &a7cr(), None, 4, 100).unwrap_err();
     assert!(e.contains("no offered shutter"), "{e}");
+    // With an exposure today, today's is always a candidate.
+    let c = decide_with(&survey(0.001, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
 }
 
 /// Within 3 % of the best the shorter shutter is taken.
@@ -560,10 +570,10 @@ fn ties_take_the_shorter_shutter() {
     let paid = decide_with(&survey(4.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert_eq!(paid.chosen.shutter, code(4, 1));
     // Without overhead every shutter collects alike on a still stand, so
-    // the shortest offered wins.
+    // the shortest wins; never under today's 1 s without a measured reason.
     // (Read noise made nothing by a very bright body.)
     let c = decide_with(&survey(4.0, 5.0e7), &free, None, 4, 100).unwrap();
-    assert_eq!(c.chosen.shutter, code(1, 250), "{:?}", c.chosen);
+    assert_eq!(c.chosen.shutter, code(1, 1), "{:?}", c.chosen);
     assert!(c.next_pct.unwrap() < 0.1);
 }
 
@@ -1023,10 +1033,12 @@ fn the_rule_keeps_the_items_detail_line() {
     // Control: a still stand excludes nothing and takes the cap.
     let c = decide_with(&s, &p, None, 4, 100).unwrap();
     assert_eq!((c.chosen.shutter, c.excluded_by_detail), (code(4, 1), 0));
-    // When no offered shutter keeps the line: no choice, the reason, and
-    // the plan keeps today's exposure and says why.
+    // When no offered shutter keeps the line, today's exposure is the
+    // choice (it is always a candidate), and the rule's own error path
+    // (no exposure today and nothing offered) leaves the plan as today's
+    // and says why.
     let only_long = [code(4, 1)];
-    let e = decide(&Inputs {
+    let c = decide(&Inputs {
         survey: &s,
         shutters: &only_long,
         isos: &ISOS,
@@ -1039,14 +1051,12 @@ fn the_rule_keeps_the_items_detail_line() {
         conditions: here(),
         now_unix_ms: NOW_MS,
     })
-    .unwrap_err();
-    assert!(
-        e.contains("no shutter keeps 0.97 of the detail at today's 1.0 s"),
-        "{e}"
-    );
+    .unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
+    assert_eq!(c.excluded_by_detail, 1);
     let mut on = crate::capture_workspace::plan_settings::PlanSettings::default();
     on.plan.exposure = crate::capture_workspace::plan_settings::ExposureRule::ByCaptureTime;
-    let rule = Err(e);
+    let rule = Err("no offered shutter".to_string());
     let (intents, set, _) = measure::plan_fill(&s, Held::default(), None, None, &on, Some(&rule));
     assert_eq!(
         intents,
@@ -1054,7 +1064,7 @@ fn the_rule_keeps_the_items_detail_line() {
     );
     assert!(
         set.iter()
-            .any(|w| w.starts_with("not by capture time: no shutter keeps"))
+            .any(|w| w.starts_with("not by capture time: no offered shutter"))
     );
 }
 
@@ -1163,9 +1173,11 @@ fn the_plan_says_what_the_choice_costs_in_time() {
         row[2].starts_with("step 20 from the measured width (44 units)"),
         "{row:?}"
     );
-    // A step too coarse for the width loses the line by itself: no choice,
-    // and why (the plan keeps today's exposure).
-    let e = at(Some(depth(20, Some(20.0)))).unwrap_err();
+    // A step too coarse for the width loses the line by itself: today's
+    // exposure, and why.
+    let c = at(Some(depth(20, Some(20.0)))).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
+    let e = c.why_today.unwrap();
     assert!(
         e.starts_with("the step from the measured width alone keeps 0.90"),
         "{e}"
@@ -1377,4 +1389,54 @@ fn the_floor_is_judged_on_the_lower_bound() {
     // A probe that measured no loss at all, to 0.01: 4 s.
     let c = decide_with(&s, &p, Some(&probe_err(1.0, 0.01)), 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(4, 1));
+}
+
+/// Second rework, point 3: never worse than today without a stated,
+/// measured reason. The review's dim subject: today 5 s, nothing measured:
+/// the rule took 1.26 s, 0.71 of today's light per capture second.
+#[test]
+fn never_less_light_than_today_without_a_measured_reason() {
+    let p = a7cr();
+    let mut s = survey(5.0, 500.0);
+    s["advice"]["accept"]["code"] = json!(code(5, 1));
+    let none = super::super::stand::StandData::default();
+    let c = decide_on(&none, &s, &p, None, 4, 100).unwrap();
+    let today_duty = p.exposure.cadence.duty(5.0, 4);
+    assert!(
+        c.chosen.duty >= today_duty - 1e-9,
+        "{:?} against {today_duty}",
+        c.chosen
+    );
+    assert_eq!(c.chosen.shutter, code(5, 1));
+    assert_eq!(c.shorter_reason, None);
+    // A measured probe that keeps more at a shorter shutter, but within its
+    // error of the line: still today's.
+    let mut stand = still_stand();
+    stand.probes[0].kept = 0.95;
+    stand.probes[0].stated_err = Some(0.03);
+    stand.probes[0].long_s = 5.0;
+    let c = decide_on(&stand, &s, &p, None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(5, 1), "{:?}", c.chosen);
+    // The probe shows, beyond its error, that today's 5 s loses detail
+    // against a shorter one: 0.6 kept at 5 s against 0.6 s, error 0.01. A
+    // shorter shutter is chosen and the plan says so with the numbers and
+    // the light given up.
+    stand.probes[0].kept = 0.6;
+    stand.probes[0].stated_err = Some(0.01);
+    let c = decide_on(&stand, &s, &p, None, 4, 100).unwrap();
+    assert!(c.chosen.seconds < 5.0, "{:?}", c.chosen);
+    let why = c.shorter_reason.clone().unwrap();
+    assert!(
+        why.starts_with("shorter than today's: the probe shows today's 5.0 s keeps")
+            && why.contains("+- 0.010 of the detail at")
+            && why.contains("giving up"),
+        "{why}"
+    );
+    assert!(c.rows().iter().any(|r| r[0] == "Detail" && r[2] == why));
+    // Control: the tie band cannot take the choice under today's light
+    // either: with today 2 s, nothing measured, a still stand to 4 s.
+    let mut s2 = survey(10.0, 50_000.0);
+    s2["advice"]["accept"]["code"] = json!(code(2, 1));
+    let c = decide_with(&s2, &p, None, 4, 100).unwrap();
+    assert!(c.chosen.seconds >= 2.0 - 1e-9, "{:?}", c.chosen);
 }

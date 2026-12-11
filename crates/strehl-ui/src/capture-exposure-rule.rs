@@ -541,6 +541,9 @@ pub(crate) struct Choice {
     /// (second rework, point 2).
     pub detail_err: Option<f64>,
     pub why_today: Option<String>,
+    /// Why a shutter shorter than today's is chosen, in one sentence with
+    /// the numbers and the light given up (second rework, point 3).
+    pub shorter_reason: Option<String>,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -767,7 +770,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     }
     if floor.is_none() && matches!(stillness, Stillness::Probe { .. }) {
         notes.push(format!(
-            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the probe's own error is used, which can only shorten the shutter",
+            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the error the probe states is used",
             super::stand::FLOOR_REPEATS
         ));
     }
@@ -803,13 +806,30 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         }
         mapped
     };
+    // Second rework, point 3: today's exposure (the survey's advice at the
+    // camera's ISO) is always a candidate, past the cap or not.
+    let today_code = super::measure::calibrated(survey, None).shutter;
+    let today_iso = i
+        .iso_now
+        .or_else(|| survey["shutters"]["iso"].as_u64())
+        .unwrap_or(survey_iso);
+    let mut pairs: Vec<(u64, u64)> = isos
+        .iter()
+        .flat_map(|&iso| i.shutters.iter().map(move |&code| (iso, code)))
+        .collect();
+    if let Some(tc) = today_code
+        && !pairs.contains(&(today_iso, tc))
+    {
+        pairs.push((today_iso, tc));
+    }
     let mut candidates = Vec::new();
-    for &iso in &isos {
+    for (iso, code) in pairs {
         let full = full_at(iso);
         let read_e = iso_value(iso).and_then(|v| p.read_noise(v));
-        for &code in i.shutters {
+        {
             let Some(t) = effective(code) else { continue };
-            if t > full * 1.02 || t > shutter_max_s * 1.02 {
+            let today = today_code == Some(code) && iso == today_iso;
+            if !today && (t > full * 1.02 || t > shutter_max_s * 1.02) {
                 continue;
             }
             let kept = stillness.kept(t);
@@ -869,6 +889,19 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             .fold(f64::INFINITY, f64::min)
     });
     let err = stillness.err();
+    // Today's candidate (its light per capture second is the floor of the
+    // choice's unless a shorter shutter is justified).
+    let today_c = candidates
+        .iter()
+        .find(|c| Some(c.shutter) == today_code && c.iso == today_iso)
+        .cloned();
+    let shorter = |c: &Candidate| c.seconds < today_t / 1.02;
+    // A shorter shutter is justified only when the probe shows, beyond its
+    // error, that today's shutter loses detail against it: today's detail
+    // relative to it, plus one error, still under the line.
+    let measured = matches!(stillness, Stillness::Probe { .. });
+    let today_against = |c: &Candidate| (reference / c.kept).sqrt();
+    let justified = |c: &Candidate| measured && today_against(c) + err < DETAIL_LINE - 1e-9;
     // With the step from the measured width (C2), its cost on the finest
     // band counts against the same line (rework 3).
     let step_kept = i.depth.as_ref().and_then(|d| {
@@ -881,10 +914,14 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     let longer = |c: &Candidate| c.seconds > today_t * 1.02;
     let admitted = |c: &Candidate| {
         let r = detail_of(c) * step_ratio;
-        if longer(c) {
-            r - err >= DETAIL_LINE - 1e-9
+        let today_light = today_c.as_ref().map_or(0.0, |t| t.duty);
+        if shorter(c) {
+            justified(c)
+        } else if longer(c) {
+            r - err >= DETAIL_LINE - 1e-9 && c.duty >= today_light - 1e-9
         } else {
-            r >= DETAIL_LINE - 1e-9
+            // Today's shutter (at any ISO): never less light than today's.
+            c.duty >= today_light - 1e-9
         }
     };
     // A longer shutter whose estimate meets the line but not its bound: the
@@ -894,10 +931,19 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .filter(|c| longer(c) && !admitted(c) && detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9)
         .max_by(|a, b| a.seconds.total_cmp(&b.seconds))
         .map(|c| (c.seconds, detail_of(c) * step_ratio));
-    let total = candidates.len();
+    // The longer exposures the detail line excluded (shorter ones are not
+    // candidates without a measured reason).
+    let excluded_by_detail = candidates
+        .iter()
+        .filter(|c| longer(c) && !admitted(c))
+        .count();
     candidates.retain(|c| admitted(c));
-    let excluded_by_detail = total - candidates.len();
     let why_today = match coarse {
+        // The step from the measured width loses the line by itself: today's
+        // exposure, and why.
+        _ if step_ratio < DETAIL_LINE => Some(format!(
+            "the step from the measured width alone keeps {step_ratio:.3} of the detail at today's step, under {DETAIL_LINE}"
+        )),
         Some((t, r)) if !candidates.iter().any(|c| longer(c)) => Some(format!(
             "the stillness measurement (+- {err:.3}) is not precise enough to justify a shutter longer than {}: at {} the estimate keeps {r:.3} of its detail, and could keep as little as {:.3}",
             seconds_words(today_t),
@@ -940,6 +986,20 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
     let detail = detail_of(&chosen) * step_ratio;
+    // Point 3: a shorter choice is said, with the numbers and the light
+    // given up.
+    let shorter_reason = (shorter(&chosen)).then(|| {
+        format!(
+            "shorter than today's: the probe shows today's {} keeps {:.3} +- {err:.3} of the detail at {}, under {DETAIL_LINE} even at its error, so {} is used, giving up {:.0} % of the light a capture second",
+            seconds_words(today_t),
+            today_against(&chosen),
+            seconds_words(chosen.seconds),
+            seconds_words(chosen.seconds),
+            today_c
+                .as_ref()
+                .map_or(0.0, |t| 100.0 * (1.0 - chosen.duty / t.duty))
+        )
+    });
     let detail_err = (longer(&chosen) && err > 0.0).then_some(err);
     let time = i.depth.as_ref().map(|d| {
         let count = |step: u16| super::plan::plane_count(d.bounds.0, d.bounds.1, step);
@@ -1071,6 +1131,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         measure_offer,
         detail_err,
         why_today,
+        shorter_reason,
     })
 }
 
@@ -1242,7 +1303,15 @@ impl Choice {
         ) + &self
             .why_today
             .as_ref()
-            .map(|w| format!(" Today's shutter: {w}."))
+            .or(self.shorter_reason.as_ref())
+            .map(|w| {
+                let mut c = w.chars();
+                let first = c
+                    .next()
+                    .map(|f| f.to_uppercase().collect::<String>())
+                    .unwrap_or_default();
+                format!(" {first}{}.", c.as_str())
+            })
             .unwrap_or_default()
     }
     /// The readout's rows (`measure::Pass::rows`).
@@ -1301,6 +1370,9 @@ impl Choice {
                 ),
             },
             match (&self.why_today, self.excluded_by_detail) {
+                _ if self.shorter_reason.is_some() => {
+                    self.shorter_reason.clone().unwrap_or_default()
+                }
                 (Some(why), _) => why.clone(),
                 (None, 0) => format!("at least {DETAIL_LINE} after its error: nothing excluded"),
                 (None, n) => {
