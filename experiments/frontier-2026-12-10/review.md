@@ -330,6 +330,8 @@ Cross-check by the parent reviewer with a separate inline script on the same JSO
 
 One series of about 20 minutes, started at least 3 minutes after any long focus move, alternating a 0.4 s ISO 800 group with a 3.2 s ISO 100 group, with the heater switched by schedule so the furnace starts and stops twice. It gives reversibility (state against time) and the shutter dependence in one run.
 
+**Correction (2026-12-11, from the implementation's reviews).** The blur of "0.23 to 0.24 px" reads low: the two green lattices fold detail above 0.25 cycles/px, and with the folds modelled the same groups give 0.251 px (0.298 in the first six, 0.227 later), keeping 0.900 of the fold-free B2 spectrum ([c3c2.md](../frontier-impl-2026-12-10/c3c2.md), "What this changes in the research round's numbers"; checked in [reviews/c3c2.md](../frontier-impl-2026-12-10/reviews/c3c2.md), second review, question 6; MEASURED). The experiment above was run on the afternoon of 2026-12-10 (the rig lane's `C-hold` series, heater off, on, off, on): at one shutter against the settled heater-off phase the running furnace kept 0.90 +- 0.03 of B2 at 3.2 s and 0.88 at 0.4 s, so a shorter shutter does not escape it, and after the furnace stopped the stand took about eight minutes to come back ([reviews/c8b.md](../frontier-impl-2026-12-10/reviews/c8b.md), "Step 6 after rework", questions 2 and 3; one stop, MEASURED).
+
 ## Claim 4. Sensor (exposure.md section 1)
 
 **Verdict, by part**
