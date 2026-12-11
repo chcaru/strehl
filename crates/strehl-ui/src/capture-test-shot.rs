@@ -610,5 +610,14 @@ mod tests {
         let mut shot = capturing();
         shot.poll(&started, now);
         assert_eq!(shot.stage(), "capturing");
+        // No answer at all: the host may have started it, so keep waiting.
+        let mut unanswered = snapshot(state);
+        unanswered.command_error = Some(format!(
+            "{}: operation timed out",
+            crate::capture_client::NO_ACKNOWLEDGEMENT
+        ));
+        let mut shot = capturing();
+        shot.poll(&unanswered, now);
+        assert_eq!(shot.stage(), "capturing");
     }
 }

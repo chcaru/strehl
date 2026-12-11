@@ -321,12 +321,15 @@ impl Snapshot {
     /// has come back as an error (the host answers a run it cannot start,
     /// such as one the PC disk cannot hold, with 409 and the reason) and the
     /// host has not moved to it. A refused run never starts: a flow fails on
-    /// this at once rather than at its time limit.
+    /// this at once rather than at its time limit. A request that got no
+    /// answer is not a refusal: the host may have started the run.
     pub fn run_refused(&self, sequence: u64) -> Option<&str> {
         if self.pending || self.host.sequence_id.is_some_and(|q| q >= sequence) {
             return None;
         }
-        self.command_error.as_deref()
+        self.command_error
+            .as_deref()
+            .filter(|e| !e.starts_with(NO_ACKNOWLEDGEMENT))
     }
     pub fn fresh(&self) -> bool {
         self.online
@@ -640,6 +643,9 @@ fn get_json(client: &Client, base: &str, path: &str, key: &str) -> Result<Value>
         1024 * 1024,
     )?)?)
 }
+/// A command that got no answer: the host may have acted on it.
+pub(crate) const NO_ACKNOWLEDGEMENT: &str =
+    "No acknowledgement; request was not retried. Check camera status before trying again";
 fn post_json(
     client: &Client,
     base: &str,
@@ -654,9 +660,7 @@ fn post_json(
         .bearer_auth(key)
         .json(value)
         .send()
-        .context(
-            "No acknowledgement; request was not retried. Check camera status before trying again",
-        )?;
+        .context(NO_ACKNOWLEDGEMENT)?;
     let status = response.status();
     let mut bytes = Vec::new();
     response.take(1024 * 1024 + 1).read_to_end(&mut bytes)?;

@@ -115,17 +115,16 @@ impl Sink {
     }
     /// C6: a saved RAW's stored size into the report's copy of the
     /// receiver's history (`stored_sizes`), so the run's next check counts
-    /// it before the receiver's status is read again. Only raises.
+    /// it before the receiver's status is read again. Only raises, and only
+    /// a history the receiver has reported: a receiver from before C6 keeps
+    /// none, and the RAWs since its last status read are no history.
     fn fold_history(&self, taken: Option<(&str, u64)>, storage_bytes: Option<u64>) {
         let (Some((model, iso)), Some(n)) = (taken, storage_bytes.filter(|&n| n > 0)) else {
             return;
         };
         let mut report = self.report.lock().unwrap();
-        if !report.is_object() {
-            *report = json!({});
-        }
         if !report["stored_sizes"].is_object() {
-            report["stored_sizes"] = json!({});
+            return;
         }
         let entry = &mut report["stored_sizes"][model][iso.to_string()];
         if entry["max_bytes"].as_u64().is_none_or(|m| m < n) {
@@ -1654,6 +1653,25 @@ mod tests {
         // And a short run fits.
         sink.capacity(Some(run), 4, limit, Some("ILCE-7CR"), Some(100))
             .unwrap();
+        // A receiver from before C6 reports no history (each status read
+        // writes the report's copy as null). A receipt does not make one
+        // out of the few RAWs since that read: the bound stays the
+        // session's rule, twice the largest stored.
+        report.lock().unwrap()["stored_sizes"] = Value::Null;
+        deliver(
+            "frame-000004",
+            100_000,
+            json!({"camera_model":"ILCE-7CR","iso":100}),
+        );
+        let older = report.lock().unwrap().clone();
+        assert!(older["stored_sizes"].is_null(), "{}", older["stored_sizes"]);
+        assert_eq!(
+            crate::capacity::frame_bound_for(limit, &older, Some("ILCE-7CR"), Some(100)),
+            crate::capacity::FrameBound {
+                bytes: 1_900_000,
+                basis: "any_iso"
+            }
+        );
         let _ = shutdown.send(());
         server.join().unwrap();
     }

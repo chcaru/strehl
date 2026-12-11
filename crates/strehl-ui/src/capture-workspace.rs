@@ -2360,6 +2360,17 @@ impl CaptureWorkspace {
                 self.pass.facts.proofs_wanted = self.pass.facts.proofs.len();
                 Q::Failed("The proof plane did not finish".into())
             }
+            // C6: a proof plane the host refused (409) never starts; this
+            // state has no time limit, so it would wait for ever.
+            Q::Base { sequence, .. } | Q::Highlight { sequence, .. }
+                if s.run_refused(sequence).is_some() =>
+            {
+                self.pass.facts.proofs_wanted = self.pass.facts.proofs.len();
+                Q::Failed(format!(
+                    "The proof plane was refused: {}",
+                    s.run_refused(sequence).unwrap_or_default()
+                ))
+            }
             Q::Checking {
                 base,
                 others,

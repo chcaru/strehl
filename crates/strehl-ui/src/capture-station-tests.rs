@@ -380,6 +380,38 @@ fn the_station_proof_follows_a_real_run() {
     assert!(shown.len() > 3, "{shown:?}");
 }
 
+/// C6 review: a proof plane the host refused at once (409, the PC disk
+/// cannot hold it) fails with the reason; the proof has no time limit, so
+/// before this it waited for ever. A request with no answer keeps waiting.
+#[test]
+fn a_refused_proof_plane_fails_at_once() {
+    use crate::capture_workspace::measure::Proof;
+    let (_dir, mut ws, _inbox, s) = workspace(ready());
+    let mut refused = s.clone();
+    refused.command_error =
+        Some("Stack needs up to 1.20 GB including headroom; only 0.50 GB is free".into());
+    ws.proof = Proof::Base {
+        sequence: 3,
+        since: Instant::now(),
+    };
+    ws.poll_proof(&refused, Instant::now());
+    match &ws.proof {
+        Proof::Failed(e) => assert!(e.contains("refused: Stack needs up to 1.20 GB"), "{e}"),
+        other => panic!("{other:?}"),
+    }
+    let mut unanswered = s;
+    unanswered.command_error = Some(format!(
+        "{}: operation timed out",
+        crate::capture_client::NO_ACKNOWLEDGEMENT
+    ));
+    ws.proof = Proof::Base {
+        sequence: 3,
+        since: Instant::now(),
+    };
+    ws.poll_proof(&unanswered, Instant::now());
+    assert!(matches!(ws.proof, Proof::Base { .. }));
+}
+
 /// A capture this desktop watched that completes (or is stopped) stays in
 /// the flight view, saying what happened, until Back to planning; a test
 /// shot's run does not.
