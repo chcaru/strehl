@@ -125,6 +125,7 @@ fn decide_on(
         profile,
         probe,
         stand,
+        depth: None,
     })
 }
 
@@ -1003,6 +1004,7 @@ fn the_rule_keeps_the_items_detail_line() {
         profile: &p,
         probe: Some(&shaky),
         stand: &still_stand(),
+        depth: None,
     })
     .unwrap_err();
     assert!(
@@ -1051,4 +1053,115 @@ fn the_ladder_is_paid_for_in_capture_time() {
     assert!(
         (plain.chosen.duty - a7cr().exposure.cadence.duty(plain.chosen.seconds, 4)).abs() < 1e-12
     );
+}
+
+/// Rework 3: the rule does not change the step, so a longer shutter is a
+/// longer capture; the plan says so beside the choice: the capture time
+/// with it and with the as-today exposure.
+#[test]
+fn the_plan_says_what_the_choice_costs_in_time() {
+    let (_dir, ws) = fixture_workspace(true);
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, std::time::Instant::now());
+    let row = v.rows.iter().find(|r| r[0] == "Capture time");
+    assert!(row.is_some(), "{:?}", v.rows);
+    let row = row.unwrap();
+    assert!(row[1].contains("as today"), "{row:?}");
+    assert!(row[2].contains("plan.step"), "{row:?}");
+    // The numbers: today 1 s, the stand still to 4 s, 32 planes at step 9.
+    let p = a7cr();
+    let mut sv = survey(10.0, 50_000.0);
+    sv["advice"]["accept"]["code"] = json!(code(1, 1));
+    let at = |depth: Option<Depth>| {
+        let sh = shutters();
+        decide(&Inputs {
+            survey: &sv,
+            shutters: &sh,
+            isos: &ISOS,
+            iso_now: Some(100),
+            shots: 4,
+            profile: &p,
+            probe: None,
+            stand: &still_stand(),
+            depth,
+        })
+    };
+    let depth = |step: u16, width: Option<f64>| Depth {
+        bounds: (56_220, 56_499),
+        step,
+        today_step: 9,
+        width,
+    };
+    let c = at(Some(depth(9, None))).unwrap();
+    assert_eq!(c.chosen.shutter, code(4, 1));
+    let t = c.time.clone().unwrap();
+    assert_eq!((t.planes, t.today_planes), (32, 32));
+    assert!((t.seconds - 32.0 * 19.12).abs() < 1e-6, "{t:?}");
+    assert!(
+        (t.today_seconds.unwrap() - 32.0 * 7.12).abs() < 1e-6,
+        "{t:?}"
+    );
+    assert!(
+        c.line(0)
+            .contains("Capture 10.2 min at step 9, as today 3.8 min"),
+        "{}",
+        c.line(0)
+    );
+    // With the step from the measured width (C2 on): both effects stated,
+    // and the step's cost counts against the detail line. Width 44, step
+    // 20: 0.975 at half a step against 0.995 at step 9.
+    let c = at(Some(depth(20, Some(44.0)))).unwrap();
+    let t = c.time.clone().unwrap();
+    let [a, b] = t.step_kept.unwrap();
+    assert!(
+        (a - 0.9745).abs() < 1e-3 && (b - 0.9948).abs() < 1e-3,
+        "{a} {b}"
+    );
+    assert!((c.detail - a / b).abs() < 1e-9, "{}", c.detail);
+    assert_eq!(t.planes, 15);
+    let row = c
+        .rows()
+        .into_iter()
+        .find(|r| r[0] == "Capture time")
+        .unwrap();
+    assert!(
+        row[2].starts_with("step 20 from the measured width (44 units)"),
+        "{row:?}"
+    );
+    // A step too coarse for the width loses the line by itself: no choice,
+    // and why (the plan keeps today's exposure).
+    let e = at(Some(depth(20, Some(20.0)))).unwrap_err();
+    assert!(
+        e.starts_with("the step from the measured width alone keeps 0.90"),
+        "{e}"
+    );
+    // Without a measured stillness the time is still stated.
+    // depth_for: as the fill sets it.
+    let rec = recorded();
+    let cal = measure::calibrated(&rec, None);
+    let d = depth_for(&rec, None, Held::default(), None, false).unwrap();
+    assert_eq!(
+        (Some(d.bounds), Some(d.step), d.width),
+        (cal.bounds, cal.step, None)
+    );
+    let mut wide = rec.clone();
+    wide["step"]["coherent"] = json!({"step_offered": 30, "width": 66.0});
+    let d = depth_for(&wide, None, Held::default(), None, true).unwrap();
+    assert_eq!(
+        (d.step, d.today_step, d.width),
+        (30, cal.step.unwrap(), Some(66.0))
+    );
+    assert_eq!(
+        depth_for(&wide, None, Held::default(), None, false)
+            .unwrap()
+            .step,
+        cal.step.unwrap()
+    );
+    let held = Held {
+        step: true,
+        bounds: true,
+        ..Held::default()
+    };
+    let d = depth_for(&wide, None, held, Some((100, 400, 7)), true).unwrap();
+    assert_eq!((d.bounds, d.step, d.today_step), ((100, 400), 7, 7));
 }

@@ -512,10 +512,87 @@ pub(crate) struct Choice {
     pub notes: Vec<String>,
     /// The chosen shutter's kept B2 amplitude against `detail_against` (the
     /// as-today shutter) on this stand, and how many candidates the detail
-    /// line excluded (rework 1).
+    /// line excluded (rework 1). With the step from the measured width the
+    /// step's cost on the finest band is in `detail` too (rework 3).
     pub detail: f64,
     pub detail_against: String,
     pub excluded_by_detail: usize,
+    /// The capture time with the choice and as today (rework 3).
+    pub time: Option<CaptureTime>,
+}
+
+/// The plan's range and steps (rework 3). The rule does not change the
+/// step: `plan.step` does.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Depth {
+    pub bounds: (u16, u16),
+    /// The step the plan takes, and the as-today step (the sharp-depth
+    /// rule's, or the owner's when held).
+    pub step: u16,
+    pub today_step: u16,
+    /// C2's measured coherent width of the finest band with signal (lens
+    /// units), when `plan.step` takes the step from it.
+    pub width: Option<f64>,
+}
+
+/// The plan's depth from the survey as the fill sets it: the owner's held
+/// bounds and step (`plan`, the host's start, end and step) or the
+/// calibration's, and with `coherent` (C2's switch) the step offered from
+/// the measured width.
+pub(crate) fn depth_for(
+    survey: &Value,
+    marks: Option<(u16, u16)>,
+    held: super::measure::Held,
+    plan: Option<(u16, u16, u16)>,
+    coherent: bool,
+) -> Option<Depth> {
+    let c = super::measure::calibrated(survey, marks);
+    let bounds = if held.bounds {
+        plan.map(|p| (p.0, p.1))?
+    } else {
+        c.bounds?
+    };
+    let today_step = if held.step { plan?.2 } else { c.step? };
+    let offered = survey["step"]["coherent"]["step_offered"]
+        .as_u64()
+        .and_then(|v| u16::try_from(v).ok());
+    let width = survey["step"]["coherent"]["width"]
+        .as_f64()
+        .filter(|w| *w > 0.0);
+    let (step, width) = match (coherent, held.step, offered) {
+        (true, false, Some(o)) => (o, width),
+        (true, true, _) => (today_step, width),
+        _ => (today_step, None),
+    };
+    Some(Depth {
+        bounds,
+        step: step.max(1),
+        today_step: today_step.max(1),
+        width,
+    })
+}
+
+/// What the finest band keeps of its amplitude at half a step from focus,
+/// for a coherent width `width` (C2's mechanism, fusion.md 5.9).
+pub(crate) fn half_step_kept(step: u16, width: f64) -> f64 {
+    (-(f64::from(step) / (2.0 * width)).powi(2) / 2.0).exp()
+}
+
+/// The capture time with the choice and as today (rework 3).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct CaptureTime {
+    pub planes: usize,
+    pub step: u16,
+    pub seconds: f64,
+    /// The as-today plan: its exposure at its step.
+    pub today_shutter: Option<u64>,
+    pub today_planes: usize,
+    pub today_step: u16,
+    pub today_seconds: Option<f64>,
+    /// With `plan.step` on: the measured width, and what the finest band
+    /// keeps at half the plan's step and at half today's.
+    pub width: Option<f64>,
+    pub step_kept: Option<[f64; 2]>,
 }
 
 /// What the rule reads.
@@ -534,6 +611,8 @@ pub(crate) struct Inputs<'a> {
     pub probe: Option<&'a Value>,
     /// This rig's own record of its stand (the lens memory's `stand`).
     pub stand: &'a super::stand::StandData,
+    /// The plan's range and steps, for the capture time (rework 3).
+    pub depth: Option<Depth>,
 }
 
 /// The ISO number of a camera ISO code (Sony's low 24 bits); `None` for
@@ -738,13 +817,26 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         ),
     };
     let detail_of = |c: &Candidate| (c.kept / reference).sqrt();
+    // With the step from the measured width (C2), its cost on the finest
+    // band counts against the same line (rework 3).
+    let step_kept = i.depth.as_ref().and_then(|d| {
+        let w = d.width?;
+        Some([half_step_kept(d.step, w), half_step_kept(d.today_step, w)])
+    });
+    let step_ratio = step_kept.map_or(1.0, |[a, b]| (a / b).min(1.0));
     let total = candidates.len();
-    candidates.retain(|c| detail_of(c) >= DETAIL_LINE - 1e-9);
+    candidates.retain(|c| detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9);
     let excluded_by_detail = total - candidates.len();
     if candidates.is_empty() {
-        return Err(format!(
-            "no shutter keeps {DETAIL_LINE} of the detail at {detail_against} on this stand"
-        ));
+        return Err(if step_ratio < DETAIL_LINE {
+            format!(
+                "the step from the measured width alone keeps {step_ratio:.3} of the detail at today's step, under {DETAIL_LINE}"
+            )
+        } else {
+            format!(
+                "no shutter keeps {DETAIL_LINE} of the detail at {detail_against} on this stand"
+            )
+        });
     }
     let best = candidates
         .iter()
@@ -768,7 +860,33 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .max_by(|a, b| a.q.total_cmp(&b.q).then(b.seconds.total_cmp(&a.seconds)))
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
-    let detail = detail_of(&chosen);
+    let detail = detail_of(&chosen) * step_ratio;
+    let time = i.depth.as_ref().map(|d| {
+        let count = |step: u16| super::plan::plane_count(d.bounds.0, d.bounds.1, step);
+        let (planes, today_planes) = (count(d.step), count(d.today_step));
+        let plane = |t: f64, rungs: f64| p.cadence.seconds(t, shots) + rungs;
+        let today_iso = i.iso_now.unwrap_or(survey_iso);
+        let today_seconds = today_s.map(|t| {
+            let rungs = rungs_at(today_iso, t)
+                .iter()
+                .filter_map(|&r| effective(r))
+                .map(|r| p.cadence.seconds(r, shots))
+                .sum::<f64>()
+                / f64::from(EVERY);
+            today_planes as f64 * plane(t, rungs)
+        });
+        CaptureTime {
+            planes,
+            step: d.step,
+            seconds: planes as f64 * plane(chosen.seconds, chosen.rungs_s),
+            today_shutter: super::measure::calibrated(survey, None).shutter,
+            today_planes,
+            today_step: d.today_step,
+            today_seconds,
+            width: d.width,
+            step_kept,
+        }
+    });
     let (stillness_words, stillness_unix_ms) = match &stillness {
         Stillness::NotMeasured => (
             format!(
@@ -867,6 +985,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         detail,
         detail_against,
         excluded_by_detail,
+        time,
     })
 }
 
@@ -958,6 +1077,20 @@ impl Choice {
             ),
             _ => String::new(),
         };
+        let time = self
+            .time
+            .as_ref()
+            .map(|t| {
+                format!(
+                    " Capture {} at step {}{}.",
+                    super::style::minutes(t.seconds),
+                    t.step,
+                    t.today_seconds
+                        .map(|x| format!(", as today {}", super::style::minutes(x)))
+                        .unwrap_or_default()
+                )
+            })
+            .unwrap_or_default();
         let assumed = if self.notes.is_empty() {
             String::new()
         } else {
@@ -965,7 +1098,7 @@ impl Choice {
         };
         format!(
             "{} at {}: the shutter open {:.0} % of the capture time. Stillness {:.3} of B2 kept \
-             ({}{when}{}); detail {:.3} of that at {}.{shares}{next}{assumed}",
+             ({}{when}{}); detail {:.3} of that at {}.{time}{shares}{next}{assumed}",
             super::style::shutter_label(c.shutter),
             super::style::iso_label(c.iso),
             100.0 * c.duty,
@@ -1038,6 +1171,35 @@ impl Choice {
                 format!("at least {DETAIL_LINE}: nothing excluded")
             },
         ]);
+        // The capture time (rework 3): the rule does not change the step.
+        if let Some(t) = &self.time {
+            let today = match (t.today_seconds, t.today_shutter) {
+                (Some(secs), Some(sh)) => format!(
+                    "; as today ({} at step {}): {}",
+                    super::style::shutter_label(sh),
+                    t.today_step,
+                    super::style::minutes(secs)
+                ),
+                _ => String::new(),
+            };
+            rows.push([
+                "Capture time".into(),
+                format!(
+                    "{} for {} planes at step {} with {}{today}",
+                    super::style::minutes(t.seconds),
+                    t.planes,
+                    t.step,
+                    super::style::shutter_label(c.shutter)
+                ),
+                match (t.width, t.step_kept) {
+                    (Some(w), Some([a, b])) => format!(
+                        "step {} from the measured width ({w:.0} units): the finest band keeps {a:.3} at half a step, {b:.3} at today's step {}; with the motion, {:.3} of today's detail",
+                        t.step, t.today_step, self.detail
+                    ),
+                    _ => "the step is the plan's (plan.step); a longer shutter makes a longer capture".into(),
+                },
+            ]);
+        }
         // What the rule had to assume, said (rework 4).
         if !self.notes.is_empty() {
             rows.push([

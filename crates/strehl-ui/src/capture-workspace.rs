@@ -2530,6 +2530,13 @@ impl CaptureWorkspace {
             profile: &profile,
             probe,
             stand: &stand,
+            depth: exposure_rule::depth_for(
+                survey,
+                s.host.bounds_set().then(|| s.host.plan_bounds()),
+                self.held,
+                s.host.plan.as_ref().map(|p| (p.start, p.end, p.step)),
+                self.plan_settings.coherent_step(),
+            ),
         });
         if let (Ok(choice), Some(error)) = (&mut result, error) {
             choice.notes.push(error);
