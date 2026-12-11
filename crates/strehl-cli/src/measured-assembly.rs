@@ -111,6 +111,10 @@ pub enum Mode {
     /// P4: the exact assembly where the positions allow it, `Refused`
     /// elsewhere.
     Exact,
+    /// Diagnostic: `Exact` with every plane gated at the stack's model (no
+    /// per-frame colour scales), to separate their effect on the fold from
+    /// the assembly's.
+    ExactUnscaled,
 }
 
 impl Mode {
@@ -124,9 +128,10 @@ impl Mode {
             Some("negate") => Ok(Self::Negate),
             Some("measured-unscaled") => Ok(Self::Unscaled),
             Some("exact") => Ok(Self::Exact),
+            Some("exact-unscaled") => Ok(Self::ExactUnscaled),
             Some(other) => {
                 anyhow::bail!(
-                    "{ENV}: expected gated, measured, refused, negate, measured-unscaled or exact, got {other:?}"
+                    "{ENV}: expected gated, measured, refused, negate, measured-unscaled, exact or exact-unscaled, got {other:?}"
                 )
             }
         }
@@ -155,13 +160,13 @@ impl Mode {
     pub fn rebuilds_refused(self) -> bool {
         matches!(
             self,
-            Self::Refused | Self::Measured | Self::Unscaled | Self::Exact
+            Self::Refused | Self::Measured | Self::Unscaled | Self::Exact | Self::ExactUnscaled
         )
     }
 
     /// Whether four-shot groups are assembled exactly where they can be.
     pub fn exact(self) -> bool {
-        self == Self::Exact
+        matches!(self, Self::Exact | Self::ExactUnscaled)
     }
 
     /// The sign the members' residuals are applied with.
@@ -177,6 +182,7 @@ impl Mode {
             Self::Negate => "negate",
             Self::Unscaled => "measured-unscaled",
             Self::Exact => "exact",
+            Self::ExactUnscaled => "exact-unscaled",
         }
     }
 }

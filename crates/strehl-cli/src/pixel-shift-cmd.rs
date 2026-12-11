@@ -2280,10 +2280,16 @@ impl StackGroups {
             Mode::Unscaled => {
                 "every group of two or more members, every plane gated at the stack's model (diagnostic arm)"
             }
-            Mode::Exact => {
+            Mode::Exact | Mode::ExactUnscaled => {
                 return format!(
-                    "\n                  P4: every four-shot group whose members are placed ASSEMBLED EXACTLY from where its shots landed ({ENV}=exact): one kernel a group, colour and parity from the members' positions; a group at its places, with a position not known well enough, nearly coincident members or members that disagree after assembly goes as {ENV}=refused sends it; N11 rebuilds the refused ones, {} incomplete or other-sized groups among them",
-                    self.extra.len()
+                    "\n                  P4: every four-shot group ASSEMBLED EXACTLY from where its shots landed, measured from its own windows ({ENV}={}): one kernel a group, colour and parity from the members' positions; a group at its places, not placed by its windows, with a position not known well enough at a place, nearly coincident members or members that disagree after assembly goes as {ENV}=refused sends it; N11 rebuilds the refused ones, {} incomplete or other-sized groups among them{}",
+                    self.assembly.name(),
+                    self.extra.len(),
+                    if self.assembly == Mode::ExactUnscaled {
+                        "; every plane gated at the stack's model (diagnostic arm)"
+                    } else {
+                        "; each plane's colours gated at their own noise"
+                    }
                 );
             }
         };

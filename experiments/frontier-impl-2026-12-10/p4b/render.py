@@ -7,7 +7,7 @@ Every STREHL_* / RAYON_* of the caller removed, then the desktop's render settin
 master here is comparable with p4a's 8a3fde3a... on the 2 s product stack), a private STREHL_CACHE_DIR per capture
 and tag family under C:/strehl-scratch/impl/p4b/cache (warp map and group journal there, never in the capture),
 then the KEY=VALUE arms. Outputs in C:/strehl-scratch/impl/p4b/out/<tag>/: log.txt, sha256.txt,
-result.four-shot-groups.json, and with P4B_KEEP=1 master.tiff / result.tiff.
+result.four-shot-groups.json; with P4B_KEEP=1 master.tiff, with P4B_KEEP=2 result.tiff too.
 
 The lock: a ticket C:/strehl-scratch/impl/locks/queue/<yyyymmddHHMMSS>-p4b.txt first; the lock
 (C:/strehl-scratch/impl/locks/gpu.lock, owner.txt) taken only when no older ticket (under 20 minutes old) waits;
@@ -98,7 +98,8 @@ def sha(path):
 digest = sha(master) if master.exists() else None
 print(tag, 'exit', rc, 'master', digest, flush=True)
 (out / 'sha256.txt').write_text('%s\nexit %d\n' % (digest, rc))
-if os.environ.get('P4B_KEEP') != '1':
-    for f in ('master.tiff', 'result.tiff'):
+keep = os.environ.get('P4B_KEEP', '0')
+for f, level in (('master.tiff', '1'), ('result.tiff', '2')):
+    if keep < level:
         (out / f).unlink(missing_ok=True)
 sys.exit(rc)

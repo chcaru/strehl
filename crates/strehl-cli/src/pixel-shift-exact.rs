@@ -862,7 +862,12 @@ impl StackGroups {
         rec.nearest_sites = nearest;
         rec.pinned_sites = pinned;
         let scale = rec.noise_factor[1] as f32;
-        crate::measured_assembly::record_colour_scales(index, rec.noise_factor.map(|v| v as f32));
+        if self.assembly != crate::measured_assembly::Mode::ExactUnscaled {
+            crate::measured_assembly::record_colour_scales(
+                index,
+                rec.noise_factor.map(|v| v as f32),
+            );
+        }
         if report {
             eprintln!("{}", line(index, &rec));
         }
