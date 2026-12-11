@@ -377,6 +377,9 @@ pub(crate) struct Facts {
     /// is asked for.
     pub stillness: Option<Value>,
     pub stillness_wanted: bool,
+    /// C1 second rework, point 1: what the survey left out to fit its time
+    /// limit (the rule's switch on only).
+    pub survey_left_out: Option<String>,
     /// C1, behind `plan.exposure`: the exposure rule's choice, or why there
     /// is none (absent with the switch off).
     pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
@@ -410,17 +413,31 @@ impl Facts {
 pub(crate) enum StillProbe {
     #[default]
     Idle,
+    /// One of the probe's two runs: a test shot is one focus position on
+    /// every host, so the long group and the short group are two runs, the
+    /// long one first (C1 second rework, point 5).
     Capturing {
         /// Its run, found by the request (lane g1: a helper capture reads
         /// or removes only the run it started).
         run: super::own_run::OwnRun,
+        /// The long run's folder, once taken: this run is the short one.
+        long_dir: Option<std::path::PathBuf>,
+        /// Where, and the short group's shutter.
+        at: u16,
+        short: u64,
         /// The plan's shutter, put back after the short group.
         long: u64,
         since: Instant,
+        /// This run's time limit ([`probe_run_limit`]); it holds also when
+        /// the host stops answering (C1 second rework, point 6).
+        deadline: Instant,
     },
     Measuring {
-        run: std::path::PathBuf,
+        /// The long run's folder and the short run's.
+        runs: Vec<std::path::PathBuf>,
         job: Box<super::tools::EngineJob>,
+        /// The reading's time limit ([`reading_limit`]).
+        deadline: Instant,
     },
     Failed(String),
 }
@@ -444,7 +461,41 @@ pub(crate) fn probe_shutters(offered: &[u64], long: u64) -> Option<(u64, u64)> {
     (shutter_seconds(short)? < shutter_seconds(long)? * 0.75).then_some((long, short))
 }
 
-/// `strehl stillness probe`'s arguments for a probe run.
+/// One probe run's time limit: its four-shot group at `shutter_s` by the
+/// host's timing, the run's setup, the light's warm-up when the host
+/// manages power, and a minute for the host and the transfer (C1 second
+/// rework, point 6).
+pub(crate) fn probe_run_limit(shutter_s: f64, settle_ms: u32, warmup: Duration) -> Duration {
+    let settle = f64::from(settle_ms) / 1000.0;
+    let group = (shutter_s + 0.55).max(0.83) * 4.0 + 1.0 + (settle - 0.55).max(0.0);
+    Duration::from_secs_f64(group + settle + 1.0 + 60.0) + warmup
+}
+
+/// A reading's time limit: the engine decodes `raws` RAWs (about 2 s each
+/// on this PC's CPU), with a minute to start and room for a loaded host.
+pub(crate) fn reading_limit(raws: usize) -> Duration {
+    Duration::from_secs(60 + 15 * raws as u64)
+}
+
+/// `strehl stillness probe`'s arguments for a probe taken as two runs:
+/// the long group's run and the short group's.
+pub(crate) fn probe_pair_args(
+    long: &std::path::Path,
+    short: &std::path::Path,
+) -> Vec<std::ffi::OsString> {
+    vec![
+        "stillness".into(),
+        "probe".into(),
+        "--long".into(),
+        long.as_os_str().to_owned(),
+        "--short".into(),
+        short.as_os_str().to_owned(),
+    ]
+}
+
+/// `strehl stillness probe`'s arguments for a probe run of both groups (a
+/// run taken by hand; the desktop takes two runs: [`probe_pair_args`]).
+#[cfg(test)]
 pub(crate) fn probe_args(run: &std::path::Path) -> Vec<std::ffi::OsString> {
     vec![
         "stillness".into(),
@@ -745,7 +796,11 @@ pub(crate) struct LensMemory {
     pub kept_survey: Option<std::path::PathBuf>,
     /// What this rig measured of its stand (C1, C3): its stillness probes.
     /// Not written while empty.
-    #[serde(default, skip_serializing_if = "super::stand::StandData::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "super::stand::StandData::is_empty",
+        deserialize_with = "super::stand::lenient"
+    )]
     pub stand: super::stand::StandData,
 }
 
@@ -1351,9 +1406,12 @@ impl Pass {
                 None => "Switching the light on".into(),
             },
             Stage::Test { .. } => "Test pair at the busiest position: two single RAWs".into(),
-            Stage::Survey { positions, .. } => {
-                format!("Survey: {positions} single RAWs, then read on this PC")
-            }
+            Stage::Survey { positions, .. } => match &self.facts.survey_left_out {
+                Some(why) => {
+                    format!("Survey: {positions} single RAWs, then read on this PC; {why}")
+                }
+                None => format!("Survey: {positions} single RAWs, then read on this PC"),
+            },
             Stage::Return { .. } => "Putting the lens and the camera back".into(),
             Stage::Done => "Calibrated".into(),
             Stage::Failed(why) => why.clone(),
@@ -1527,6 +1585,14 @@ impl Pass {
         }
         if let Some(row) = self.facts.stillness.as_ref().and_then(stillness_row) {
             rows.push(row);
+        }
+        // C1 second rework, point 1: what the survey left out to fit.
+        if let Some(why) = &self.facts.survey_left_out {
+            rows.push([
+                "Survey".into(),
+                why.clone(),
+                "planned to finish inside its limit".into(),
+            ]);
         }
         // C1, behind its switch: the exposure rule's choice, or why none.
         match &self.facts.exposure_rule {
@@ -1747,6 +1813,104 @@ pub(crate) fn survey_shutters_within(
     let long = nearest(options, t * BODY_TARGET / top, max)?;
     let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), max)?;
     Some((long, short))
+}
+
+/// A survey's frames as planned, and what was left out to fit its limit.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct SurveyPlan {
+    pub positions: Vec<u16>,
+    pub codes: Vec<u64>,
+    pub shutters: (u64, u64),
+    pub seconds: Option<f64>,
+    pub left_out: Option<String>,
+}
+
+/// Seconds a run of single RAWs at `codes` takes by the host's own timing.
+pub(crate) fn single_run_seconds(codes: &[u64], settle_ms: u32) -> Option<f64> {
+    let frames: Option<f64> = codes
+        .iter()
+        .map(|&c| strehl_capture::timing::initial_plane(c, settle_ms, 1).map(|d| d.as_secs_f64()))
+        .sum();
+    Some(frames? + strehl_capture::timing::initial_setup(settle_ms).as_secs_f64())
+}
+
+/// The share of a run's time limit its plan may fill (the host's timing
+/// is good to about 0.2 s a frame; the rest is margin).
+pub(crate) const RUN_BUDGET: f64 = 0.9;
+
+/// C1 second rework, point 1: the survey planned to fit its time limit
+/// (`limit_s`, of which it fills at most [`RUN_BUDGET`]). The longest long
+/// shutter goes first: from the shutters asked for down through the
+/// offered ones, each with its short frame five stops under, until the
+/// grid fits; what was left out is said. With nothing to leave out (the
+/// shutters asked for fit), the grid is [`survey_grid`]'s.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn plan_survey(
+    range: (f64, f64),
+    busiest: f64,
+    w0: f64,
+    shutters: (u64, u64),
+    reach: (u16, u16),
+    options: &[u64],
+    settle_ms: u32,
+    limit_s: f64,
+) -> SurveyPlan {
+    let budget = RUN_BUDGET * limit_s;
+    let plan_at = |pair: (u64, u64)| {
+        let (positions, codes) = survey_grid(range, busiest, w0, pair, reach);
+        let seconds = single_run_seconds(&codes, settle_ms);
+        SurveyPlan {
+            positions,
+            codes,
+            shutters: pair,
+            seconds,
+            left_out: None,
+        }
+    };
+    let first = plan_at(shutters);
+    if first.seconds.is_none_or(|t| t <= budget) {
+        return first;
+    }
+    let asked = seconds(shutters.0).unwrap_or(f64::INFINITY);
+    let mut longs: Vec<(u64, f64)> = options
+        .iter()
+        .filter_map(|&c| Some((c, seconds(c)?)))
+        .filter(|(_, t)| *t < asked * 0.99)
+        .collect();
+    longs.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut last = None;
+    for (long, t) in longs {
+        let Some(short) = nearest(options, t / 2f64.powf(SHORT_STOPS), t) else {
+            continue;
+        };
+        let plan = plan_at((long, short));
+        let fits = plan.seconds.is_some_and(|s| s <= budget);
+        last = Some(plan);
+        if fits {
+            break;
+        }
+    }
+    let mut plan = last.unwrap_or(first.clone());
+    plan.left_out = Some(format!(
+        "the survey's long frames held to {:.1} s: at {:.1} s its {} frames would take {:.0} s, past {:.0} % of its {:.0} s limit",
+        seconds(plan.shutters.0).unwrap_or(0.0),
+        asked,
+        first.codes.len(),
+        first.seconds.unwrap_or(0.0),
+        100.0 * RUN_BUDGET,
+        limit_s
+    ));
+    plan
+}
+
+/// The longest shutter at which `frames` single RAWs fit [`RUN_BUDGET`] of
+/// `limit_s` by the host's timing (each frame `T + 0.55 s + 1 s`, plus the
+/// settle past 0.55 s and the run's setup).
+pub(crate) fn longest_fitting_s(frames: usize, settle_ms: u32, limit_s: f64) -> f64 {
+    let settle = (f64::from(settle_ms) / 1000.0 - 0.55).max(0.0);
+    let setup = f64::from(settle_ms) / 1000.0 + 1.0;
+    let per = (RUN_BUDGET * limit_s - setup) / frames.max(1) as f64;
+    (per - 0.55 - 1.0 - settle).max(0.0)
 }
 
 /// The survey grid (spec 4.2): from `first - 3 w0` to `last + 2 w0`, `w0`

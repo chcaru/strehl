@@ -590,6 +590,7 @@ mod tests {
             measure_args(true, run, true),
             measure_args(false, run, false),
             super::super::measure::probe_args(run),
+            super::super::measure::probe_pair_args(run, run),
             vec!["focus-step".into(), folder.clone()],
             vec!["compact".into(), folder.clone()],
             vec!["compact".into(), folder, "--apply".into()],

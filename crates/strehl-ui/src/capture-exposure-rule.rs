@@ -326,7 +326,8 @@ pub(crate) enum Stillness {
         short_s: f64,
         kept: f64,
         err: f64,
-        /// The loss is past [`PROBE_SIGMAS`] errors.
+        /// The loss is past [`PROBE_SIGMAS`] errors (the probe's range does
+        /// not grow past such a loss).
         significant: bool,
         /// When its RAWs were taken ([`super::measure::probe_unix_ms`]).
         captured_unix_ms: Option<u64>,
@@ -358,11 +359,16 @@ pub(crate) fn inconclusive(v: &Value) -> Option<String> {
 }
 
 impl Stillness {
-    /// A measured probe with its error: the probe's own (`own_err`) and the
-    /// stand's floor when measured. The probe's reported `kept_err` is not
-    /// used: its floor is a constant of the stand it was fitted on.
+    /// A measured probe with one honest error: the probe's own
+    /// (`own_err`) with this stand's floor when it is measured, else the
+    /// error the probe states (`kept_err`, with its default floor), else its
+    /// own alone (second rework, point 2).
     fn measured(p: &super::stand::StandProbe, floor: Option<f64>, this_calibration: bool) -> Self {
-        let err = p.own_err.hypot(floor.unwrap_or(0.0));
+        let err = floor
+            .map(|f| p.own_err.hypot(f))
+            .or(p.stated_err)
+            .unwrap_or(p.own_err)
+            .max(p.own_err);
         Self::Probe {
             long_s: p.long_s,
             short_s: p.short_s,
@@ -394,17 +400,25 @@ impl Stillness {
         })?;
         Ok(Self::measured(&p, floor, true))
     }
-    /// `M_s(T)^2` in B2.
+    /// `M_s(T)^2` in B2: the probe's estimate (no gain claimed past 1),
+    /// whatever its error; nothing measured, 1 (second rework, point 2: a
+    /// loss within its error is not read as no loss).
     pub fn kept(&self, t: f64) -> f64 {
         match self {
             Self::Probe {
                 long_s,
                 short_s,
                 kept,
-                significant: true,
                 ..
-            } => (kept.ln() * t / (long_s - short_s)).exp(),
-            _ => 1.0,
+            } => (kept.min(1.0).ln() * t / (long_s - short_s)).exp(),
+            Self::NotMeasured => 1.0,
+        }
+    }
+    /// One honest error of the probe's `kept` (0 when nothing is measured).
+    pub fn err(&self) -> f64 {
+        match self {
+            Self::Probe { err, .. } => *err,
+            Self::NotMeasured => 0.0,
         }
     }
     /// The probe's long shutter (the rule extrapolates past it).
@@ -518,6 +532,21 @@ pub(crate) struct Choice {
     pub excluded_by_detail: usize,
     /// The capture time with the choice and as today (rework 3).
     pub time: Option<CaptureTime>,
+    /// No stillness measured for these conditions: the plan offers to
+    /// measure it (second rework, point 4).
+    pub measure_offer: bool,
+    /// The error of `detail` when the chosen shutter is longer than today's
+    /// (judged on `detail - detail_err`), and why the choice stays at
+    /// today's shutter when only the measurement's precision holds it
+    /// (second rework, point 2).
+    pub detail_err: Option<f64>,
+    pub why_today: Option<String>,
+    /// Why a shutter shorter than today's is chosen, in one sentence with
+    /// the numbers and the light given up (second rework, point 3).
+    pub shorter_reason: Option<String>,
+    /// The probe used shows a loss beyond two errors: its range does not
+    /// grow (second rework, point 1).
+    pub loss_shown: bool,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -612,6 +641,11 @@ pub(crate) struct Inputs<'a> {
     pub stand: &'a super::stand::StandData,
     /// The plan's range and steps, for the capture time (rework 3).
     pub depth: Option<Depth>,
+    /// The lens, aperture and focus the plan is made in: an earlier probe
+    /// counts only where it matches (second rework, point 4).
+    pub conditions: super::stand::Conditions,
+    /// Now (Unix ms), for the age of an earlier probe.
+    pub now_unix_ms: u64,
 }
 
 /// The ISO number of a camera ISO code (Sony's low 24 bits); `None` for
@@ -696,32 +730,50 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     // stand's newest; its error with the stand's floor when measured. The
     // longest shutter measured is the cap; nothing measured, the
     // calibration's own (C1 spec 5, rework 4).
-    let floor = i.stand.floor();
+    let floor = i.stand.floor(&i.conditions);
     let (stillness, unused) = match i.probe.map(|v| Stillness::from_probe(v, floor)) {
         Some(Ok(s)) => (s, None),
         other => (
-            i.stand.newest().map_or(Stillness::NotMeasured, |p| {
-                Stillness::measured(p, floor, false)
-            }),
+            i.stand
+                .newest(&i.conditions)
+                .map_or(Stillness::NotMeasured, |p| {
+                    Stillness::measured(p, floor, false)
+                }),
             other.and_then(Result::err),
         ),
     };
+    // Second rework, point 4: records from another lens, aperture or
+    // magnification are not used; the plan says why and offers to measure.
+    let why_none = matches!(stillness, Stillness::NotMeasured)
+        .then(|| i.stand.why_none(&i.conditions))
+        .flatten();
     let measured_max = i
         .stand
-        .longest_s()
+        .longest_s(Some(&i.conditions))
         .into_iter()
         .chain(stillness.probed_to())
         .max_by(f64::total_cmp);
-    let shutter_max_s = measured_max.unwrap_or(super::measure::LONG_MAX_S);
+    // Never under the calibration's own cap, as the calibration's long
+    // frames (`long_max_s`): a stand measured only at short shutters does
+    // not cap the rule under what a rig that measured nothing gets.
+    let shutter_max_s = measured_max.map_or(super::measure::LONG_MAX_S, |m| {
+        m.max(super::measure::LONG_MAX_S)
+    });
     if measured_max.is_none() {
-        notes.push(format!(
-            "this rig's stillness is not measured: the shutter stays within the calibration's {} (a stillness probe measures it)",
-            seconds_words(super::measure::LONG_MAX_S)
-        ));
+        notes.push(match &why_none {
+            Some(why) => format!(
+                "no stillness measured for this lens, aperture and focus (the stand's record: {why}): the shutter stays within the calibration's {}; measure it with the stillness probe",
+                seconds_words(super::measure::LONG_MAX_S)
+            ),
+            None => format!(
+                "this rig's stillness is not measured: the shutter stays within the calibration's {}; measure it with the stillness probe",
+                seconds_words(super::measure::LONG_MAX_S)
+            ),
+        });
     }
     if floor.is_none() && matches!(stillness, Stillness::Probe { .. }) {
         notes.push(format!(
-            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the probe's own error is used, which can only shorten the shutter",
+            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the error the probe states is used",
             super::stand::FLOOR_REPEATS
         ));
     }
@@ -757,13 +809,30 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         }
         mapped
     };
+    // Second rework, point 3: today's exposure (the survey's advice at the
+    // camera's ISO) is always a candidate, past the cap or not.
+    let today_code = super::measure::calibrated(survey, None).shutter;
+    let today_iso = i
+        .iso_now
+        .or_else(|| survey["shutters"]["iso"].as_u64())
+        .unwrap_or(survey_iso);
+    let mut pairs: Vec<(u64, u64)> = isos
+        .iter()
+        .flat_map(|&iso| i.shutters.iter().map(move |&code| (iso, code)))
+        .collect();
+    if let Some(tc) = today_code
+        && !pairs.contains(&(today_iso, tc))
+    {
+        pairs.push((today_iso, tc));
+    }
     let mut candidates = Vec::new();
-    for &iso in &isos {
+    for (iso, code) in pairs {
         let full = full_at(iso);
         let read_e = iso_value(iso).and_then(|v| p.read_noise(v));
-        for &code in i.shutters {
+        {
             let Some(t) = effective(code) else { continue };
-            if t > full * 1.02 || t > shutter_max_s * 1.02 {
+            let today = today_code == Some(code) && iso == today_iso;
+            if !today && (t > full * 1.02 || t > shutter_max_s * 1.02) {
                 continue;
             }
             let kept = stillness.kept(t);
@@ -816,6 +885,26 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         ),
     };
     let detail_of = |c: &Candidate| (c.kept / reference).sqrt();
+    let today_t = today_s.unwrap_or_else(|| {
+        candidates
+            .iter()
+            .map(|c| c.seconds)
+            .fold(f64::INFINITY, f64::min)
+    });
+    let err = stillness.err();
+    // Today's candidate (its light per capture second is the floor of the
+    // choice's unless a shorter shutter is justified).
+    let today_c = candidates
+        .iter()
+        .find(|c| Some(c.shutter) == today_code && c.iso == today_iso)
+        .cloned();
+    let shorter = |c: &Candidate| c.seconds < today_t / 1.02;
+    // A shorter shutter is justified only when the probe shows, beyond its
+    // error, that today's shutter loses detail against it: today's detail
+    // relative to it, plus one error, still under the line.
+    let measured = matches!(stillness, Stillness::Probe { .. });
+    let today_against = |c: &Candidate| (reference / c.kept).sqrt();
+    let justified = |c: &Candidate| measured && today_against(c) + err < DETAIL_LINE - 1e-9;
     // With the step from the measured width (C2), its cost on the finest
     // band counts against the same line (rework 3).
     let step_kept = i.depth.as_ref().and_then(|d| {
@@ -823,9 +912,49 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         Some([half_step_kept(d.step, w), half_step_kept(d.today_step, w)])
     });
     let step_ratio = step_kept.map_or(1.0, |[a, b]| (a / b).min(1.0));
-    let total = candidates.len();
-    candidates.retain(|c| detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9);
-    let excluded_by_detail = total - candidates.len();
+    // Second rework, point 2: a shutter longer than today's is admitted only
+    // when its detail less one honest error is at the line.
+    let longer = |c: &Candidate| c.seconds > today_t * 1.02;
+    let admitted = |c: &Candidate| {
+        let r = detail_of(c) * step_ratio;
+        let today_light = today_c.as_ref().map_or(0.0, |t| t.duty);
+        if shorter(c) {
+            justified(c)
+        } else if longer(c) {
+            r - err >= DETAIL_LINE - 1e-9 && c.duty >= today_light - 1e-9
+        } else {
+            // Today's shutter (at any ISO): never less light than today's.
+            c.duty >= today_light - 1e-9
+        }
+    };
+    // A longer shutter whose estimate meets the line but not its bound: the
+    // measurement is too coarse to justify it.
+    let coarse = candidates
+        .iter()
+        .filter(|c| longer(c) && !admitted(c) && detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9)
+        .max_by(|a, b| a.seconds.total_cmp(&b.seconds))
+        .map(|c| (c.seconds, detail_of(c) * step_ratio));
+    // The longer exposures the detail line excluded (shorter ones are not
+    // candidates without a measured reason).
+    let excluded_by_detail = candidates
+        .iter()
+        .filter(|c| longer(c) && !admitted(c))
+        .count();
+    candidates.retain(|c| admitted(c));
+    let why_today = match coarse {
+        // The step from the measured width loses the line by itself: today's
+        // exposure, and why.
+        _ if step_ratio < DETAIL_LINE => Some(format!(
+            "the step from the measured width alone keeps {step_ratio:.3} of the detail at today's step, under {DETAIL_LINE}"
+        )),
+        Some((t, r)) if !candidates.iter().any(&longer) => Some(format!(
+            "the stillness measurement (+- {err:.3}) is not precise enough to justify a shutter longer than {}: at {} the estimate keeps {r:.3} of its detail, and could keep as little as {:.3}",
+            seconds_words(today_t),
+            seconds_words(t),
+            r - err
+        )),
+        _ => None,
+    };
     if candidates.is_empty() {
         return Err(if step_ratio < DETAIL_LINE {
             format!(
@@ -860,6 +989,21 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
     let detail = detail_of(&chosen) * step_ratio;
+    // Point 3: a shorter choice is said, with the numbers and the light
+    // given up.
+    let shorter_reason = (shorter(&chosen)).then(|| {
+        format!(
+            "shorter than today's: the probe shows today's {} keeps {:.3} +- {err:.3} of the detail at {}, under {DETAIL_LINE} even at its error, so {} is used, giving up {:.0} % of the light a capture second",
+            seconds_words(today_t),
+            today_against(&chosen),
+            seconds_words(chosen.seconds),
+            seconds_words(chosen.seconds),
+            today_c
+                .as_ref()
+                .map_or(0.0, |t| 100.0 * (1.0 - chosen.duty / t.duty))
+        )
+    });
+    let detail_err = (longer(&chosen) && err > 0.0).then_some(err);
     let time = i.depth.as_ref().map(|d| {
         let count = |step: u16| super::plan::plane_count(d.bounds.0, d.bounds.1, step);
         let (planes, today_planes) = (count(d.step), count(d.today_step));
@@ -915,16 +1059,17 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 if *significant {
                     String::new()
                 } else {
-                    format!(
-                        "; its loss {:.3} is within {PROBE_SIGMAS:.0} errors ({:.3}): none assumed",
-                        1.0 - kept,
-                        PROBE_SIGMAS * err
-                    )
+                    format!("; its loss is within {PROBE_SIGMAS:.0} errors")
                 },
                 if *this_calibration {
-                    ""
+                    String::new()
                 } else {
-                    " (an earlier calibration's)"
+                    format!(
+                        " (an earlier calibration's{})",
+                        captured_unix_ms
+                            .map(|t| format!(", taken {} ago", age_words(i.now_unix_ms, t)))
+                            .unwrap_or_default()
+                    )
                 },
                 unused
                     .as_deref()
@@ -952,13 +1097,21 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             (
                 Some(placement_shares(&member_rms(*d, scale))),
                 format!(
-                    "from the probe's long group ({} s), as a random walk between shots",
+                    "from the probe's long group ({}), as a random walk between shots",
                     seconds_words(*long_s)
                 ),
             )
         }
         _ => (None, "not measured on this rig".into()),
     };
+    let measure_offer = matches!(stillness, Stillness::NotMeasured);
+    let loss_shown = matches!(
+        stillness,
+        Stillness::Probe {
+            significant: true,
+            ..
+        }
+    );
     // The survey's highlight groups, at the chosen ISO (C1 spec 7).
     let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
     let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
@@ -985,6 +1138,11 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         detail_against,
         excluded_by_detail,
         time,
+        measure_offer,
+        detail_err,
+        why_today,
+        shorter_reason,
+        loss_shown,
     })
 }
 
@@ -992,23 +1150,43 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
 /// stand's measured range grows by probing past it, at most twice the
 /// longest shutter measured (`cap`) and never past the full exposure at
 /// the camera's ISO; the plan's shutter when that is longer.
+///
+/// Second rework, point 1: it does not grow past a measured loss (the
+/// probe's loss beyond two errors), and it is held to what fits
+/// [`super::measure::RUN_BUDGET`] of the probe's own limit
+/// ([`PROBE_LIMIT_S`]: two four-shot groups by the host's timing).
 pub(crate) fn probe_long(
     choice: &Choice,
     offered: &[u64],
     iso_now: Option<u64>,
     cap: f64,
     plan: u64,
+    settle_ms: u32,
 ) -> u64 {
     let iso = iso_now.and_then(iso_value).unwrap_or(choice.full_iso);
     let full = choice.full_s * choice.full_iso as f64 / iso as f64;
-    let target = full.min(2.0 * cap);
+    let grow = if choice.loss_shown { 1.0 } else { 2.0 };
+    let target = full.min(grow * cap);
     let plan_s = effective(plan).unwrap_or(0.0);
+    let budget = super::measure::RUN_BUDGET * PROBE_LIMIT_S;
     offered
         .iter()
         .filter_map(|&c| Some((c, effective(c)?)))
         .filter(|(_, t)| *t <= target * 1.02 && *t > plan_s * 1.02)
+        .filter(|(_, t)| probe_seconds(*t, settle_ms) <= budget)
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .map_or(plan, |(c, _)| c)
+}
+
+/// The stillness probe's time limit (two four-shot groups).
+pub(crate) const PROBE_LIMIT_S: f64 = 300.0;
+
+/// Seconds the probe's two four-shot groups take at `long` and an eighth of
+/// it, by the host's timing (`strehl_capture::timing::initial_plane`).
+pub(crate) fn probe_seconds(long: f64, settle_ms: u32) -> f64 {
+    let settle = (f64::from(settle_ms) / 1000.0 - 0.55).max(0.0);
+    let group = |t: f64| (t + 0.55).max(0.83) * 4.0 + 1.0 + settle;
+    group(long) + group(long / 8.0) + f64::from(settle_ms) / 1000.0 + 1.0
 }
 
 /// Rework 5: what the rule adds to a calibration, said before it starts.
@@ -1019,8 +1197,12 @@ pub(crate) fn probe_long(
 /// it adds nothing.
 pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<String> {
     let base = super::measure::LONG_MAX_S;
-    let cap = longest.map_or(base, |l| l.max(base));
     let frames = super::tools::SURVEY_PLANES + super::tools::SPREAD_PLANES;
+    // The survey is planned to fit its limit (second rework, point 1).
+    let cap = longest.map_or(base, |l| l.max(base)).min(
+        super::measure::longest_fitting_s(frames, 500, super::tools::SURVEY_TIMEOUT.as_secs_f64())
+            .max(base),
+    );
     let survey = frames as f64 * (cap - base);
     let mut parts = Vec::new();
     if survey >= 1.0 {
@@ -1042,6 +1224,16 @@ pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<Stri
         ));
     }
     (!parts.is_empty()).then(|| format!("Exposure by capture time: {}.", parts.join("; ")))
+}
+
+/// "40 min", "3 h", "2 days": how long ago `then` was.
+pub(crate) fn age_words(now_unix_ms: u64, then_unix_ms: u64) -> String {
+    let m = now_unix_ms.saturating_sub(then_unix_ms) / 60_000;
+    match m {
+        0..=89 => format!("{m} min"),
+        90..=2879 => format!("{} h", (m + 30) / 60),
+        _ => format!("{} days", (m + 720) / 1440),
+    }
 }
 
 /// "3.2 s" or "1/4 s".
@@ -1143,7 +1335,19 @@ impl Choice {
             },
             self.detail,
             self.detail_against,
-        )
+        ) + &self
+            .why_today
+            .as_ref()
+            .or(self.shorter_reason.as_ref())
+            .map(|w| {
+                let mut c = w.chars();
+                let first = c
+                    .next()
+                    .map(|f| f.to_uppercase().collect::<String>())
+                    .unwrap_or_default();
+                format!(" {first}{}.", c.as_str())
+            })
+            .unwrap_or_default()
     }
     /// The readout's rows (`measure::Pass::rows`).
     pub fn rows(&self) -> Vec<[String; 3]> {
@@ -1190,17 +1394,25 @@ impl Choice {
         // The detail line (rework 1).
         rows.push([
             "Detail".into(),
-            format!(
-                "{:.3} of the B2 amplitude at {}",
-                self.detail, self.detail_against
-            ),
-            if self.excluded_by_detail > 0 {
-                format!(
-                    "at least {DETAIL_LINE}: {} longer exposures excluded",
-                    self.excluded_by_detail
-                )
-            } else {
-                format!("at least {DETAIL_LINE}: nothing excluded")
+            match self.detail_err {
+                Some(e) => format!(
+                    "{:.3} +- {e:.3} of the B2 amplitude at {}",
+                    self.detail, self.detail_against
+                ),
+                None => format!(
+                    "{:.3} of the B2 amplitude at {}",
+                    self.detail, self.detail_against
+                ),
+            },
+            match (&self.why_today, self.excluded_by_detail) {
+                _ if self.shorter_reason.is_some() => {
+                    self.shorter_reason.clone().unwrap_or_default()
+                }
+                (Some(why), _) => why.clone(),
+                (None, 0) => format!("at least {DETAIL_LINE} after its error: nothing excluded"),
+                (None, n) => {
+                    format!("at least {DETAIL_LINE} after its error: {n} longer exposures excluded")
+                }
             },
         ]);
         // The capture time (rework 3): the rule does not change the step.

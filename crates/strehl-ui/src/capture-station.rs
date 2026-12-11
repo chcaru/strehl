@@ -1994,6 +1994,18 @@ impl CaptureWorkspace {
                 self.marked_at = Some(std::time::SystemTime::now());
                 self.command(s, Command::Mark { start: false })
             }
+            PlanIntent::CancelStillnessProbe => {
+                let result = self.cancel_still_probe();
+                self.record(result);
+            }
+            PlanIntent::CancelLampCheck => {
+                let result = self.cancel_lamp_check();
+                self.record(result);
+            }
+            PlanIntent::MeasureStillness => {
+                let result = self.measure_stillness();
+                self.record(result);
+            }
             PlanIntent::Calibrate => {
                 let result = self.calibrate_pass();
                 self.record(result);

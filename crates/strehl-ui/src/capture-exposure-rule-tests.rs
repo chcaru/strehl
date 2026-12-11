@@ -61,7 +61,7 @@ fn a7cr() -> Profile {
 fn survey(full_s: f64, e_per_s: f64) -> Value {
     let p25 = e_per_s * 0.400 * 0.25 / (15360.0 - 512.0);
     json!({
-        "advice": {"accept": {"s": full_s, "code": code(2, 1)}, "suggested": "accept",
+        "advice": {"accept": {"s": full_s, "code": code(1, 1)}, "suggested": "accept",
                    "highlight_pass": {"base_code": code(2, 1), "short_code": code(1, 60)}},
         "shutters": {"iso": 100, "long_effective_s": 0.25},
         "levels": [512.0, 15360.0],
@@ -75,16 +75,27 @@ fn probe(long_s: f64, short_s: f64, kept_b2: f64) -> Value {
 
 /// A probe whose B2 kept carries its own error `se` (tiles `kept_se` and
 /// members `kept_members_se`, in quadrature), in the shape `strehl
-/// stillness probe` writes. Its `kept_err` (with the CLI's floor, a
-/// constant of one stand) is three times that and is not read.
+/// stillness probe` writes, and states the same as its `kept_err`.
 fn probe_se(long_s: f64, short_s: f64, kept_b2: f64, se: f64) -> Value {
     json!({"kind": "stillness-probe", "measured_unix_ms": 1_000_000u64,
            "captured_unix_ms": 990_000u64, "long_s": long_s, "short_s": short_s,
            "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [0.6 * se, 0.6 * se],
                      "kept_members_se": [0.8 * se, 0.8 * se],
-                     "kept_err": [3.0 * se, 3.0 * se], "inconclusive": false, "reasons": []},
+                     "kept_err": [se, se], "inconclusive": false, "reasons": []},
            "long_placement": {"drift_rms": [0.03, 0.075], "unmeasured": false}})
 }
+
+/// The lens, aperture and focus the tests' plans and probes are made in.
+fn here() -> super::super::stand::Conditions {
+    super::super::stand::Conditions {
+        lens: Some("Test macro lens".into()),
+        focus: Some(37_556),
+        f_number: Some(800),
+    }
+}
+
+/// Now in the tests: a day after the stand's probes.
+const NOW_MS: u64 = 500_000 + 86_400_000;
 
 /// A stand this rig measured still at 4 s against 1/2 s (an earlier
 /// calibration's probe), its long group drifting 0.08 / 0.20 photosite.
@@ -93,7 +104,7 @@ fn still_stand() -> super::super::stand::StandData {
     v["captured_unix_ms"] = json!(500_000u64);
     v["long_placement"]["drift_rms"] = json!([0.08, 0.20]);
     let mut stand = super::super::stand::StandData::default();
-    assert!(stand.record(&v));
+    assert!(stand.record(&v, &here()));
     stand
 }
 
@@ -126,6 +137,8 @@ fn decide_on(
         probe,
         stand,
         depth: None,
+        conditions: here(),
+        now_unix_ms: NOW_MS,
     })
 }
 
@@ -261,12 +274,12 @@ fn the_stillness_limit_holds_the_rule() {
         assert_eq!((c.chosen.shutter, c.chosen.iso), (code(4, 1), 100), "{c:?}");
     }
     // The probe says 4 s keeps 0.6 of B2 against 1/2 s: the rule backs off
-    // to where the light no longer pays for the blur (1.6 s: 2 s is the
-    // optimum, and 1.6 s is within 3 % of it).
+    // to the longest shutter whose detail, less its error, keeps 0.97 of
+    // today's 1 s (1.3 s; the light alone would take 1.6 s to 2 s).
     let shaky = probe(4.0, 0.5, 0.6);
     let c = decide_with(&s, &p, Some(&shaky), 4, 100).unwrap();
     assert!(c.chosen.seconds < 3.0, "{:?}", c.chosen);
-    assert_eq!(c.chosen.shutter, code(16, 10));
+    assert_eq!(c.chosen.shutter, code(13, 10));
     assert!(
         c.chosen.kept > 0.75 && c.chosen.kept < 0.85,
         "{}",
@@ -286,7 +299,8 @@ fn the_stillness_limit_holds_the_rule() {
     let broken = json!({"long_s": 4.0});
     let c = decide_with(&s, &p, Some(&broken), 4, 100).unwrap();
     assert!(
-        c.stillness.contains("(an earlier calibration's)")
+        c.stillness
+            .contains("(an earlier calibration's, taken 24 h ago)")
             && c.stillness.ends_with("the probe did not read"),
         "{}",
         c.stillness
@@ -300,9 +314,10 @@ fn the_stillness_limit_holds_the_rule() {
 fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     let p = a7cr();
     let s = survey(10.0, 50_000.0);
-    // Control: a loss of 0.4 with a sigma of 0.01 is acted on.
+    // Control: a loss of 0.4 with a sigma of 0.01 is acted on (today 1 s:
+    // 1.3 s keeps 0.981 - 0.010 of its detail).
     let acted = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.01)), 4, 100).unwrap();
-    assert_eq!(acted.chosen.shutter, code(16, 10));
+    assert_eq!(acted.chosen.shutter, code(13, 10));
     // The same probe marked inconclusive as `strehl stillness probe` marks
     // it (`probe.inconclusive`, the reasons in `probe.reasons`), with and
     // without a reason.
@@ -337,19 +352,15 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     // `probe.inconclusive: false` is a conclusive probe (the helper's).
     assert_eq!(inconclusive(&probe_se(4.0, 0.5, 0.6, 0.01)), None);
     assert!(c_reason_shown(&s, &p));
-    // A loss of 0.4 with a stated sigma of 0.25 (two sigmas 0.5) is not
-    // acted on; the same loss with sigma 0.15 (0.3) is.
+    // A loss of 0.4 with an error of 0.25 is within two errors, and is
+    // said so; it is not read as no loss: 4 s is not chosen.
     let noisy = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.25)), 4, 100).unwrap();
-    assert_eq!(noisy.chosen.shutter, code(4, 1));
+    assert_ne!(noisy.chosen.shutter, code(4, 1));
     assert!(
-        noisy
-            .stillness
-            .contains("loss 0.400 is within 2 errors (0.500)"),
+        noisy.stillness.contains("its loss is within 2 errors"),
         "{}",
         noisy.stillness
     );
-    let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.15)), 4, 100).unwrap();
-    assert_eq!(sure.chosen.shutter, code(16, 10));
     // A probe that states no error of its own is not used.
     let mut bare = probe(4.0, 0.5, 0.6);
     bare["probe"].as_object_mut().unwrap().remove("kept_se");
@@ -361,51 +372,47 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     );
 }
 
-/// Rework 4: the sigma is the probe's own error (tiles and members) and
-/// this stand's measured floor, not the probe's `kept_err`, whose floor is
-/// a constant of the stand the CLI was fitted on. A loss of 0.08 at 4 s with
-/// an own error of 0.02 is acted on; on a stand whose repeat probes scatter
-/// 0.04 about each other it is within two errors, and is not.
+/// The error is one honest error: the probe's own (tiles and members) with
+/// this stand's floor once three repeat probes measure it; until then the
+/// error the probe states (`kept_err`, with its default floor), never less
+/// than its own (second rework, point 2).
 #[test]
-fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
+fn the_error_is_the_stated_one_until_the_stands_floor_is_measured() {
     let p = a7cr();
     let s = survey(10.0, 50_000.0);
-    let v = probe_se(4.0, 0.5, 0.92, 0.02);
-    // Control: no floor measured: acted on (3.2 s), and the plan says the
-    // floor is not measured.
-    let sure = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
-    assert_eq!(sure.chosen.shutter, code(32, 10), "{:?}", sure.chosen);
+    let mut v = probe_se(4.0, 0.5, 0.92, 0.02);
+    v["probe"]["kept_err"] = json!([0.05, 0.05]);
+    // No floor measured: the stated 0.05, and the plan says so.
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
     assert!(
-        sure.stillness
-            .starts_with("probe: 0.920 +- 0.020 of B2 kept at 4.0 s"),
+        c.stillness
+            .starts_with("probe: 0.920 +- 0.050 of B2 kept at 4.0 s"),
         "{}",
-        sure.stillness
+        c.stillness
     );
+    assert!(c.notes.iter().any(|n| n.contains("floor is not measured")));
+    // A stated error under the probe's own is not believed.
+    v["probe"]["kept_err"] = json!([0.001, 0.001]);
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
     assert!(
-        sure.notes
-            .iter()
-            .any(|n| n.contains("floor is not measured"))
+        c.stillness.starts_with("probe: 0.920 +- 0.020"),
+        "{}",
+        c.stillness
     );
-    // The CLI's kept_err is not read: a huge one changes nothing.
-    let mut loud = v.clone();
-    loud["probe"]["kept_err"] = json!([0.5, 0.5]);
-    assert_eq!(
-        decide_with(&s, &p, Some(&loud), 4, 100).unwrap().chosen,
-        sure.chosen
-    );
-    // This stand's repeat probes at 2 s scatter 0.04: the floor.
+    // This stand's repeat probes at 2 s scatter 0.04: the floor, with the
+    // probe's own error, replaces the stated one.
     let mut stand = still_stand();
     for (i, k) in [0.95, 0.91, 0.99].iter().enumerate() {
         let mut r = probe_se(2.0, 0.25, *k, 0.005);
         r["captured_unix_ms"] = json!(600_000u64 + i as u64);
-        assert!(stand.record(&r));
+        assert!(stand.record(&r, &here()));
     }
-    let f = stand.floor().unwrap();
+    let f = stand.floor(&here()).unwrap();
     assert!((f - 0.0397).abs() < 1e-3, "{f}");
+    v["probe"]["kept_err"] = json!([0.5, 0.5]);
     let c = decide_on(&stand, &s, &p, Some(&v), 4, 100).unwrap();
-    assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
     assert!(
-        c.stillness.contains("within 2 errors (0.089)"),
+        c.stillness.starts_with("probe: 0.920 +- 0.044"),
         "{}",
         c.stillness
     );
@@ -430,7 +437,8 @@ fn without_a_probe_the_stands_own_record() {
     let c = decide_with(&survey(3.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert!(
         c.stillness.starts_with("probe: 1.000")
-            && c.stillness.contains("(an earlier calibration's)"),
+            && c.stillness
+                .contains("(an earlier calibration's, taken 24 h ago)"),
         "{}",
         c.stillness
     );
@@ -530,9 +538,18 @@ fn the_fallbacks_still_give_a_plan() {
     // No full exposure measured: no choice, and why.
     let e = decide_with(&json!({}), &a7cr(), None, 4, 100).unwrap_err();
     assert!(e.contains("no full exposure"));
-    // Nothing offered under the full exposure: no choice.
-    let e = decide_with(&survey(0.001, 50_000.0), &a7cr(), None, 4, 100).unwrap_err();
+    // Nothing offered under the full exposure, and no exposure today: no
+    // choice.
+    let mut tiny = survey(0.001, 50_000.0);
+    tiny["advice"]["accept"]
+        .as_object_mut()
+        .unwrap()
+        .remove("code");
+    let e = decide_with(&tiny, &a7cr(), None, 4, 100).unwrap_err();
     assert!(e.contains("no offered shutter"), "{e}");
+    // With an exposure today, today's is always a candidate.
+    let c = decide_with(&survey(0.001, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
 }
 
 /// Within 3 % of the best the shorter shutter is taken.
@@ -553,10 +570,10 @@ fn ties_take_the_shorter_shutter() {
     let paid = decide_with(&survey(4.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert_eq!(paid.chosen.shutter, code(4, 1));
     // Without overhead every shutter collects alike on a still stand, so
-    // the shortest offered wins.
+    // the shortest wins; never under today's 1 s without a measured reason.
     // (Read noise made nothing by a very bright body.)
     let c = decide_with(&survey(4.0, 5.0e7), &free, None, 4, 100).unwrap();
-    assert_eq!(c.chosen.shutter, code(1, 250), "{:?}", c.chosen);
+    assert_eq!(c.chosen.shutter, code(1, 1), "{:?}", c.chosen);
     assert!(c.next_pct.unwrap() < 0.1);
 }
 
@@ -960,10 +977,39 @@ fn nothing_of_one_stand_without_its_measurement() {
     // The probe grows the range: twice the longest measured, under the
     // full exposure at the camera's ISO, past the plan's.
     let s = shutters();
-    assert_eq!(probe_long(&c, &s, Some(100), 1.3, code(1, 1)), code(25, 10));
-    assert_eq!(probe_long(&c, &s, Some(100), 4.0, code(1, 1)), code(8, 1));
-    assert_eq!(probe_long(&c, &s, Some(400), 4.0, code(1, 1)), code(25, 10));
-    assert_eq!(probe_long(&c, &s, Some(100), 0.2, code(1, 1)), code(1, 1));
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 1.3, code(1, 1), 500),
+        code(25, 10)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 4.0, code(1, 1), 500),
+        code(8, 1)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(400), 4.0, code(1, 1), 500),
+        code(25, 10)
+    );
+    assert_eq!(
+        probe_long(&c, &s, Some(100), 0.2, code(1, 1), 500),
+        code(1, 1)
+    );
+}
+
+/// Review of the rework: a stand measured only at short shutters (a probe
+/// run at the plan's 1/4 s with the rule off) does not cap the rule under
+/// the calibration's own 1.3 s, which a rig that measured nothing gets.
+#[test]
+fn a_short_measured_range_does_not_cap_under_the_calibrations_own() {
+    let mut short = probe_se(0.25, 1.0 / 30.0, 1.0, 0.005);
+    short["captured_unix_ms"] = json!(500_000u64);
+    let mut stand = super::super::stand::StandData::default();
+    assert!(stand.record(&short, &here()));
+    let none = super::super::stand::StandData::default();
+    let s = survey(10.0, 50_000.0);
+    let unmeasured = decide_on(&none, &s, &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(unmeasured.chosen.shutter, code(13, 10));
+    let c = decide_on(&stand, &s, &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(13, 10), "{:?}", c.chosen);
 }
 
 /// Rework 1: a floor on detail. The rule never chooses a shutter whose
@@ -993,16 +1039,18 @@ fn the_rule_keeps_the_items_detail_line() {
     assert!(c.excluded_by_detail > 0);
     let row = c.rows().into_iter().find(|r| r[0] == "Detail").unwrap();
     assert!(
-        row[1].starts_with("0.981 of the B2 amplitude at today's 1.0 s"),
+        row[1].starts_with("0.981 +- 0.010 of the B2 amplitude at today's 1.0 s"),
         "{row:?}"
     );
     // Control: a still stand excludes nothing and takes the cap.
     let c = decide_with(&s, &p, None, 4, 100).unwrap();
     assert_eq!((c.chosen.shutter, c.excluded_by_detail), (code(4, 1), 0));
-    // When no offered shutter keeps the line: no choice, the reason, and
-    // the plan keeps today's exposure and says why.
+    // When no offered shutter keeps the line, today's exposure is the
+    // choice (it is always a candidate), and the rule's own error path
+    // (no exposure today and nothing offered) leaves the plan as today's
+    // and says why.
     let only_long = [code(4, 1)];
-    let e = decide(&Inputs {
+    let c = decide(&Inputs {
         survey: &s,
         shutters: &only_long,
         isos: &ISOS,
@@ -1012,15 +1060,15 @@ fn the_rule_keeps_the_items_detail_line() {
         probe: Some(&shaky),
         stand: &still_stand(),
         depth: None,
+        conditions: here(),
+        now_unix_ms: NOW_MS,
     })
-    .unwrap_err();
-    assert!(
-        e.contains("no shutter keeps 0.97 of the detail at today's 1.0 s"),
-        "{e}"
-    );
+    .unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
+    assert_eq!(c.excluded_by_detail, 1);
     let mut on = crate::capture_workspace::plan_settings::PlanSettings::default();
     on.plan.exposure = crate::capture_workspace::plan_settings::ExposureRule::ByCaptureTime;
-    let rule = Err(e);
+    let rule = Err("no offered shutter".to_string());
     let (intents, set, _) = measure::plan_fill(&s, Held::default(), None, None, &on, Some(&rule));
     assert_eq!(
         intents,
@@ -1028,7 +1076,7 @@ fn the_rule_keeps_the_items_detail_line() {
     );
     assert!(
         set.iter()
-            .any(|w| w.starts_with("not by capture time: no shutter keeps"))
+            .any(|w| w.starts_with("not by capture time: no offered shutter"))
     );
 }
 
@@ -1091,6 +1139,8 @@ fn the_plan_says_what_the_choice_costs_in_time() {
             probe: None,
             stand: &still_stand(),
             depth,
+            conditions: here(),
+            now_unix_ms: NOW_MS,
         })
     };
     let depth = |step: u16, width: Option<f64>| Depth {
@@ -1135,9 +1185,11 @@ fn the_plan_says_what_the_choice_costs_in_time() {
         row[2].starts_with("step 20 from the measured width (44 units)"),
         "{row:?}"
     );
-    // A step too coarse for the width loses the line by itself: no choice,
-    // and why (the plan keeps today's exposure).
-    let e = at(Some(depth(20, Some(20.0)))).unwrap_err();
+    // A step too coarse for the width loses the line by itself: today's
+    // exposure, and why.
+    let c = at(Some(depth(20, Some(20.0)))).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1));
+    let e = c.why_today.unwrap();
     assert!(
         e.starts_with("the step from the measured width alone keeps 0.90"),
         "{e}"
@@ -1217,6 +1269,275 @@ fn the_calibrations_added_time_is_shown_before_it_starts() {
         ws.pass_view(&s, std::time::Instant::now()).calibration_cost,
         None
     );
+}
+
+/// Second rework, point 4: an earlier probe is used only for the conditions
+/// it was taken in. A record from another lens (and an old record that
+/// names none) is not used: the plan says the stillness is assumed and
+/// offers to measure it; reading the file does not fail.
+#[test]
+fn an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("capture-plan.json"),
+        r#"{"plan":{"exposure":"by-capture-time"}}"#,
+    )
+    .unwrap();
+    let other = json!({"entries": [], "stand": {"probes": [
+        {"long_s": 4.0, "short_s": 0.5, "kept": 0.9, "own_err": 0.005,
+         "captured_unix_ms": 500_000u64, "drift": [0.08, 0.2],
+         "lens": "Another lens", "focus": 37_556, "f_number": 560}]}});
+    std::fs::write(
+        dir.path().join("capture-lens-memory.json"),
+        other.to_string(),
+    )
+    .unwrap();
+    let mut ws =
+        crate::capture_workspace::CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    ws.load_fixture("plan+readout").unwrap();
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, std::time::Instant::now());
+    let row = v.rows.iter().find(|r| r[0] == "Kept in motion").unwrap();
+    assert!(row[2].starts_with("not measured"), "{row:?}");
+    let assumed = v.rows.iter().find(|r| r[0] == "Assumed").unwrap();
+    assert!(
+        assumed[1].contains(
+            "the stand's record: this calibration's lens, aperture or focus is not known"
+        ) && assumed[1].contains("measure it with the stillness probe"),
+        "{assumed:?}"
+    );
+    let Some(Ok(choice)) = &v.exposure_rule else {
+        panic!("{:?}", v.exposure_rule)
+    };
+    assert!(choice.measure_offer, "the plan offers to measure");
+    // The same record where it holds is used, with its age.
+    let mut stand = still_stand();
+    let c = decide_on(&stand, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert!(
+        !c.measure_offer && c.stillness.contains("taken 24 h ago"),
+        "{}",
+        c.stillness
+    );
+    // Another aperture, or another magnification: not used.
+    for other in [
+        super::super::stand::Conditions {
+            f_number: Some(560),
+            ..here()
+        },
+        super::super::stand::Conditions {
+            focus: Some(37_556 - 1_001),
+            ..here()
+        },
+    ] {
+        let sv = survey(10.0, 50_000.0);
+        let sh = shutters();
+        let c = decide(&Inputs {
+            survey: &sv,
+            shutters: &sh,
+            isos: &ISOS,
+            iso_now: Some(100),
+            shots: 4,
+            profile: &a7cr(),
+            probe: None,
+            stand: &stand,
+            depth: None,
+            conditions: other.clone(),
+            now_unix_ms: NOW_MS,
+        })
+        .unwrap();
+        assert!(
+            c.measure_offer && c.stillness.starts_with("not measured"),
+            "{other:?}"
+        );
+    }
+    // An old record (no conditions) counts as assumed; reading it does not
+    // fail, and the rest of the lens memory loads.
+    stand.probes[0].lens = None;
+    let c = decide_on(&stand, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert!(c.measure_offer && c.notes.iter().any(|n| n.contains("names no lens")));
+}
+
+/// A probe of `kept_b2` at 4 s against 1/2 s whose own error and stated
+/// error are both `err`.
+fn probe_err(kept_b2: f64, err: f64) -> Value {
+    let mut v = probe_se(4.0, 0.5, kept_b2, err);
+    v["probe"]["kept_err"] = json!([err, err]);
+    v
+}
+
+/// Second rework, point 2: the detail floor is judged on the lower bound.
+/// The review's case: 0.93 kept at 4 s against 1/2 s, today 1 s. With an
+/// error of 0.04 the estimate at 4 s is 0.969 of today's detail and the
+/// bound far under: nothing longer than today is justified.
+#[test]
+fn the_floor_is_judged_on_the_lower_bound() {
+    let p = a7cr();
+    let mut s = survey(10.0, 50_000.0);
+    s["advice"]["accept"]["code"] = json!(code(1, 1));
+    let c = decide_with(&s, &p, Some(&probe_err(0.93, 0.04)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1), "{:?}", c.chosen);
+    // The screen shows the estimate with its error, never "no loss", and
+    // says the measurement is not precise enough.
+    assert!(
+        c.stillness.starts_with("probe: 0.930 +- 0.040"),
+        "{}",
+        c.stillness
+    );
+    assert!(!c.stillness.contains("none assumed"));
+    let why = c.why_today.clone().unwrap();
+    assert!(
+        why.contains("not precise enough to justify a shutter longer than 1.0 s")
+            && why.contains("at 3.2 s the estimate keeps 0.978")
+            && why.contains("as little as 0.938"),
+        "{why}"
+    );
+    assert!(c.rows().iter().any(|r| r[0] == "Detail" && r[2] == why));
+    // Control: the same estimate measured to 0.01 justifies a longer
+    // shutter: at 2.5 s 0.985 - 0.010 is over the line; at 3.2 s 0.978 -
+    // 0.010 is not.
+    let c = decide_with(&s, &p, Some(&probe_err(0.93, 0.01)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(25, 10), "{:?}", c.chosen);
+    assert!(c.detail - c.detail_err.unwrap() >= 0.97 && c.why_today.is_none());
+    // A probe that measured no loss at all, to 0.01: 4 s.
+    let c = decide_with(&s, &p, Some(&probe_err(1.0, 0.01)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(4, 1));
+}
+
+/// Second rework, point 3: never worse than today without a stated,
+/// measured reason. The review's dim subject: today 5 s, nothing measured:
+/// the rule took 1.26 s, 0.71 of today's light per capture second.
+#[test]
+fn never_less_light_than_today_without_a_measured_reason() {
+    let p = a7cr();
+    let mut s = survey(5.0, 500.0);
+    s["advice"]["accept"]["code"] = json!(code(5, 1));
+    let none = super::super::stand::StandData::default();
+    let c = decide_on(&none, &s, &p, None, 4, 100).unwrap();
+    let today_duty = p.exposure.cadence.duty(5.0, 4);
+    assert!(
+        c.chosen.duty >= today_duty - 1e-9,
+        "{:?} against {today_duty}",
+        c.chosen
+    );
+    assert_eq!(c.chosen.shutter, code(5, 1));
+    assert_eq!(c.shorter_reason, None);
+    // A measured probe that keeps more at a shorter shutter, but within its
+    // error of the line: still today's.
+    let mut stand = still_stand();
+    stand.probes[0].kept = 0.95;
+    stand.probes[0].stated_err = Some(0.03);
+    stand.probes[0].long_s = 5.0;
+    let c = decide_on(&stand, &s, &p, None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(5, 1), "{:?}", c.chosen);
+    // The probe shows, beyond its error, that today's 5 s loses detail
+    // against a shorter one: 0.6 kept at 5 s against 0.6 s, error 0.01. A
+    // shorter shutter is chosen and the plan says so with the numbers and
+    // the light given up.
+    stand.probes[0].kept = 0.6;
+    stand.probes[0].stated_err = Some(0.01);
+    let c = decide_on(&stand, &s, &p, None, 4, 100).unwrap();
+    assert!(c.chosen.seconds < 5.0, "{:?}", c.chosen);
+    let why = c.shorter_reason.clone().unwrap();
+    assert!(
+        why.starts_with("shorter than today's: the probe shows today's 5.0 s keeps")
+            && why.contains("+- 0.010 of the detail at")
+            && why.contains("giving up"),
+        "{why}"
+    );
+    assert!(c.rows().iter().any(|r| r[0] == "Detail" && r[2] == why));
+    // Control: the tie band cannot take the choice under today's light
+    // either: with today 2 s, nothing measured, a still stand to 4 s.
+    let mut s2 = survey(10.0, 50_000.0);
+    s2["advice"]["accept"]["code"] = json!(code(2, 1));
+    let c = decide_with(&s2, &p, None, 4, 100).unwrap();
+    assert!(c.chosen.seconds >= 2.0 - 1e-9, "{:?}", c.chosen);
+}
+
+/// Second rework, point 1: the survey fits its limit. A dim subject on a
+/// stand probed (and so grown) to 10 s: the survey's long frames at 10 s
+/// would take far past the 360 s limit. The plan drops the longest shutters
+/// first until it fits, and says what it left out.
+#[test]
+fn the_survey_is_planned_within_its_limit() {
+    let options = shutters();
+    let range = (37_112.0, 37_758.0);
+    let plan = measure::plan_survey(
+        range,
+        37_430.0,
+        45.0,
+        (code(10, 1), code(1, 3)),
+        (0, u16::MAX),
+        &options,
+        500,
+        360.0,
+    );
+    let secs = plan.seconds.unwrap();
+    assert!(secs <= 0.9 * 360.0, "{secs} s: {plan:?}");
+    // The arithmetic: 46 long frames and 11 short ones, each T + 1.55 s by
+    // the host's timing, plus 1.5 s of setup: at 10 s, 553.5 s; the longest
+    // offered that fits 324 s is 5 s (321.7 s, its short frames at 1/6 s).
+    let long_n = plan.codes.iter().filter(|&&c| c == plan.shutters.0).count();
+    assert_eq!((long_n, plan.codes.len() - long_n), (46, 11));
+    assert_eq!(plan.shutters.0, code(5, 1), "{plan:?}");
+    assert!((secs - 321.7).abs() < 0.1, "{secs}");
+    let why = plan.left_out.clone().unwrap();
+    assert!(
+        why.starts_with("the survey's long frames held to 5.0 s: at 10.0 s its 57 frames would take 554 s, past 90 % of its 360 s limit"),
+        "{why}"
+    );
+    // Control: shutters that fit are left as asked, the grid unchanged.
+    let fits = measure::plan_survey(
+        range,
+        37_430.0,
+        45.0,
+        (code(13, 10), code(1, 25)),
+        (0, u16::MAX),
+        &options,
+        500,
+        360.0,
+    );
+    assert_eq!(fits.left_out, None);
+    assert_eq!(
+        (fits.positions, fits.codes),
+        measure::survey_grid(
+            range,
+            37_430.0,
+            45.0,
+            (code(13, 10), code(1, 25)),
+            (0, u16::MAX)
+        )
+    );
+    assert_eq!(plan.shutters.1, code(1, 6));
+    // The probe: twice the longest measured only while no loss is shown,
+    // and only what fits 90 % of its own 300 s limit.
+    let sv = survey(100.0, 50_000.0);
+    let mut c = decide_with(&sv, &a7cr(), None, 4, 100).unwrap();
+    let mut sh = shutters();
+    sh.push(code(60, 1));
+    // (The camera's "30 s" is 32 s.)
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 12.0, code(1, 1), 500),
+        code(20, 1)
+    );
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 16.0, code(1, 1), 500),
+        code(30, 1)
+    );
+    assert!(probe_seconds(32.0, 500) <= 270.0 && probe_seconds(64.0, 500) > 270.0);
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 40.0, code(1, 1), 500),
+        code(30, 1),
+        "60 s does not fit the probe's limit"
+    );
+    c.loss_shown = true;
+    assert_eq!(
+        probe_long(&c, &sh, Some(100), 4.0, code(1, 1), 500),
+        code(4, 1),
+        "no growth past a loss"
+    );
+    // The aperture arms: nine frames fit up to about 34 s.
+    let arm = measure::longest_fitting_s(9, 500, 360.0);
+    assert!((arm - (324.0 - 1.5) / 9.0 + 1.55).abs() < 1e-9, "{arm}");
 }
 
 /// Review of the integration (the camera data profile moved to TOML): a

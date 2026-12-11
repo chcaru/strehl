@@ -297,8 +297,10 @@ fn the_lamp_check_reads_only_its_own_run() {
 /// Integration (round 2): the stillness probe (C3, lane c3c2/c1) is a
 /// helper capture too. Old host: a stack at its number; named host: another
 /// desktop's identical probe at its number. Neither is read, marked or
-/// removed, and the plan's shutter goes back. Control: its own run is found
-/// (and reaches the engine step, which this test has no engine for).
+/// removed, and the plan's shutter goes back. Control: its own runs (the
+/// long group's, then the short group's: C1 second rework, point 5) are
+/// found and reach the engine step, which this test has no engine for; the
+/// desktop then removes them.
 #[test]
 fn the_stillness_probe_reads_only_its_own_run() {
     let probe_state = |named: bool| {
@@ -322,14 +324,14 @@ fn the_stillness_probe_reads_only_its_own_run() {
         ));
         assert!(ws.still_probe.running(), "named {named}");
         let (run, requests) = if own {
-            let run = write_run(dir.path(), "stack-3-probe", "test", &[37556, 37556], 4);
+            let run = write_run(dir.path(), "stack-3-probe", "test", &[37556], 4);
             let name = run.file_name().unwrap().to_str().unwrap().to_owned();
             (
                 run,
                 json!([{"id":request.id,"sequence_id":3,"run":name,"error":null,"ended":"complete"}]),
             )
         } else if named {
-            let other = write_run(dir.path(), "stack-3-other", "test", &[37556, 37556], 4);
+            let other = write_run(dir.path(), "stack-3-other", "test", &[37556], 4);
             let requests = failed_and_taken(&request.id, &other, Some("complete"));
             (other, requests)
         } else {
@@ -343,6 +345,32 @@ fn the_stillness_probe_reads_only_its_own_run() {
             None,
         );
         ws.poll_tools();
+        let mut short_run = None;
+        if own {
+            // The long group's run is in: the short group's is sent, of one
+            // position too, at the eighth.
+            let request2 = inbox.command().expect("the short run is sent");
+            assert!(
+                matches!(&request2.command, Command::CapturePositions { kind: PositionsKind::Test, positions, shutters: Some(sh), .. }
+                    if positions == &vec![37556] && sh == &vec![65596]),
+                "{:?}",
+                request2.command
+            );
+            let run2 = write_run(dir.path(), "stack-4-probe", "test", &[37556], 4);
+            let name2 = run2.file_name().unwrap().to_str().unwrap().to_owned();
+            let mut state = at_three(
+                &probe_state(named),
+                "complete",
+                &run2,
+                json!([
+                {"id":request.id,"sequence_id":3,"run":run.file_name().unwrap().to_str().unwrap(),"error":null,"ended":"complete"},
+                {"id":request2.id,"sequence_id":4,"run":name2,"error":null,"ended":"complete"}]),
+            );
+            state["sequence_id"] = json!(4);
+            host(&ws, state, None);
+            ws.poll_tools();
+            short_run = Some(run2);
+        }
         let failure = match &ws.still_probe {
             measure::StillProbe::Failed(w) => w.clone(),
             other => panic!("named {named} own {own}: {other:?}"),
@@ -354,11 +382,12 @@ fn the_stillness_probe_reads_only_its_own_run() {
             back,
             "named {named} own {own}: the plan's shutter goes back"
         );
-        assert!(intact(&run), "named {named} own {own}");
         if own {
             assert!(failure.contains("engine was not found"), "{failure}");
-            // (Its run is marked a test run once the engine starts on it.)
+            // Its own two runs are removed; nothing else.
+            assert!(!run.exists() && !short_run.unwrap().exists());
         } else {
+            assert!(intact(&run), "named {named} own {own}");
             assert!(
                 failure.contains("did not arrive"),
                 "named {named}: {failure}"
@@ -471,7 +500,7 @@ fn sent(inbox: &TestInbox) -> Vec<Command> {
 }
 
 fn is_probe(c: &Command) -> bool {
-    matches!(c, Command::CapturePositions { kind: PositionsKind::Test, positions, .. } if positions.len() == 2)
+    matches!(c, Command::CapturePositions { kind: PositionsKind::Test, positions, .. } if positions.len() == 1)
 }
 
 /// Review of the integration (round 2's "Start, the lamp check and the
@@ -583,4 +612,549 @@ fn the_lamp_check_and_the_probe_wait_for_the_guide_frames() {
     );
     let e = ws.check_lamp().unwrap_err();
     assert!(format!("{e:#}").contains("Guide frames"), "{e:#}");
+}
+
+/// The host's own simulator (the `Session` and `Worker` that
+/// `strehl-capture-headless --demo` runs, with its simulated camera), its
+/// runs under `root`.
+fn demo_session(root: &Path) -> strehl_capture::session::Session {
+    use std::sync::{Arc, Mutex};
+    use strehl_capture::{session::Controls, worker::Worker};
+    strehl_capture::session::Session::new(
+        Arc::new(Worker::new(PathBuf::new(), true)),
+        Arc::new(Mutex::new(Controls::new(root.into()))),
+        true,
+    )
+}
+
+/// Sends `command` to the simulator as request `id`, on its current
+/// revisions; the host's answer.
+fn dispatch(
+    session: &strehl_capture::session::Session,
+    id: &str,
+    command: Command,
+) -> anyhow::Result<()> {
+    let state = session.state();
+    session
+        .dispatch(strehl_capture::session::CommandRequest {
+            id: id.into(),
+            camera_revision: state["camera_revision"].as_u64().unwrap(),
+            plan_revision: state["plan_revision"].as_u64().unwrap(),
+            sequence_id: state["sequence_id"].as_u64().unwrap(),
+            command,
+        })
+        .map(|_| ())
+}
+
+/// The simulator's state once `done` holds (20 s at most).
+fn demo_until(session: &strehl_capture::session::Session, done: impl Fn(&Value) -> bool) -> Value {
+    let end = Instant::now() + Duration::from_secs(20);
+    loop {
+        let state = session.state();
+        if done(&state) {
+            return state;
+        }
+        assert!(Instant::now() < end, "{state}");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+/// The run the simulator is writing or wrote last, as this PC would have
+/// it: its folder under `root`, by the newest request's run name.
+fn demo_run(root: &Path, state: &Value) -> Option<PathBuf> {
+    let name = state["capture_requests"]
+        .as_array()?
+        .iter()
+        .rev()
+        .find_map(|r| r["run"].as_str())?;
+    Some(root.join(name)).filter(|p| p.join("manifest.json").is_file())
+}
+
+/// The desktop against the host's simulator: every request the desktop
+/// sends goes to the simulator as it would over the wire, and the desktop
+/// sees the simulator's state, until `until` holds (20 s at most). Returns
+/// what the simulator refused.
+fn bridge(
+    session: &strehl_capture::session::Session,
+    root: &Path,
+    ws: &mut CaptureWorkspace,
+    inbox: &TestInbox,
+    seen: &mut std::collections::BTreeMap<String, Value>,
+    until: impl Fn(&CaptureWorkspace) -> bool,
+) -> Vec<String> {
+    bridge_logged(session, root, ws, inbox, seen, &mut Vec::new(), until)
+}
+
+/// [`bridge`], keeping every command the desktop sent in `sent`.
+fn bridge_logged(
+    session: &strehl_capture::session::Session,
+    root: &Path,
+    ws: &mut CaptureWorkspace,
+    inbox: &TestInbox,
+    seen: &mut std::collections::BTreeMap<String, Value>,
+    sent: &mut Vec<Command>,
+    until: impl Fn(&CaptureWorkspace) -> bool,
+) -> Vec<String> {
+    let end = Instant::now() + Duration::from_secs(20);
+    let mut refused = Vec::new();
+    loop {
+        let state = session.state();
+        let run = demo_run(root, &state);
+        // Each run's manifest as first seen (the desktop removes its runs).
+        if let Some(r) = &run
+            && let Ok(bytes) = std::fs::read(r.join("manifest.json"))
+            && let Ok(m) = serde_json::from_slice::<Value>(&bytes)
+        {
+            seen.entry(r.file_name().unwrap().to_string_lossy().into_owned())
+                .or_insert(m);
+        }
+        host(ws, state, run.as_deref());
+        ws.poll_tools();
+        while let Some(request) = inbox.command() {
+            sent.push(request.command.clone());
+            if let Err(e) = dispatch(session, &request.id, request.command.clone()) {
+                refused.push(format!("{:?}: {e:#}", request.command));
+            }
+        }
+        if until(ws) {
+            return refused;
+        }
+        assert!(Instant::now() < end, "{:?} {refused:?}", ws.still_probe);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// C1 second rework, point 5 (from the integration's review): the
+/// stillness probe asked for a test run at two focus positions, which every
+/// host refuses ("A test shot is one focus position"), so it never took a
+/// frame. Against the host's own simulator: the probe's two exposures are
+/// two runs of one focus position each, both taken, each judged the
+/// desktop's own; it reaches the reading with both runs (this test has no
+/// engine), and the camera is left at the exposure it had.
+#[test]
+fn the_stillness_probe_runs_against_the_hosts_own_simulator() {
+    let root = tempfile::tempdir().unwrap();
+    let session = demo_session(root.path());
+    dispatch(&session, "probe-connect", Command::Connect {}).unwrap();
+    demo_until(&session, |s| s["phase"] == "ready" && s["busy"] == false);
+    dispatch(
+        &session,
+        "probe-four-shot",
+        Command::PixelShift { shots: 4 },
+    )
+    .unwrap();
+    demo_until(&session, |s| {
+        s["shots_per_plane"] == 4 && s["busy"] == false
+    });
+    // The simulator's 0.6 s, and 1/10 s the nearest it offers to an eighth.
+    dispatch(
+        &session,
+        "probe-exposure",
+        Command::Exposure {
+            iso: 100,
+            shutter: 393226,
+        },
+    )
+    .unwrap();
+    let state = demo_until(&session, |s| {
+        s["exposure"]["shutter"] == 393226 && s["busy"] == false
+    });
+    let at = state["position"].as_u64().unwrap() as u16;
+    let (_dir, mut ws, inbox) = workspace(state);
+    ws.pass.facts.busiest = Some(at);
+    ws.pass.facts.stillness_wanted = true;
+    let mut seen = std::collections::BTreeMap::new();
+    let mut sent = Vec::new();
+    let started = Instant::now();
+    let refused = bridge_logged(
+        &session,
+        root.path(),
+        &mut ws,
+        &inbox,
+        &mut seen,
+        &mut sent,
+        |ws| !ws.still_probe.running() && !ws.pass.facts.stillness_wanted,
+    );
+    let took = started.elapsed();
+    assert!(refused.is_empty(), "{refused:?}");
+    let failure = match &ws.still_probe {
+        measure::StillProbe::Failed(w) => w.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert!(failure.contains("engine was not found"), "{failure}");
+    // Two runs of one position each, the long exposure's then the short's.
+    let state = session.state();
+    let runs: Vec<Value> = state["capture_requests"].as_array().unwrap().clone();
+    let probe: Vec<&Value> = runs.iter().filter(|r| r["ended"] == "complete").collect();
+    assert_eq!(probe.len(), 2, "{runs:?}");
+    for r in &probe {
+        let name = r["run"].as_str().unwrap();
+        let m = seen.get(name).unwrap_or_else(|| panic!("{name}: {seen:?}"));
+        assert_eq!(m["capture_kind"], "test", "{m}");
+        assert_eq!(m["focus_positions"], json!([at]), "{m}");
+        assert_eq!(m["pixel_shift_shots"], 4, "{m}");
+    }
+    // As the desktop asked: the long group at 0.6 s, then the short at 1/10 s.
+    let asked: Vec<(Vec<u16>, Option<Vec<u64>>)> = sent
+        .iter()
+        .filter_map(|c| match c {
+            Command::CapturePositions {
+                positions,
+                shutters,
+                kind: PositionsKind::Test,
+                ..
+            } => Some((positions.clone(), shutters.clone())),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        asked,
+        vec![
+            (vec![at], Some(vec![393226])),
+            (vec![at], Some(vec![65546]))
+        ]
+    );
+    eprintln!("the probe against the simulator: {took:?} (its frames take 120 ms each)");
+    // The simulator has no studio outlets: no power is switched (point 7).
+    assert!(!sent.iter().any(|c| matches!(c, Command::Power { .. })));
+    // The desktop removed both runs once done with them (here: once it
+    // found no engine).
+    for r in &probe {
+        assert!(!root.path().join(r["run"].as_str().unwrap()).exists());
+    }
+    // The camera is at the exposure it had.
+    let state = bridge(&session, root.path(), &mut ws, &inbox, &mut seen, |_| true);
+    assert!(state.is_empty());
+    let state = demo_until(&session, |s| s["busy"] == false);
+    assert_eq!(state["exposure"]["shutter"], 393226, "{state}");
+}
+
+/// A snapshot of `state` last heard from `ago` back (a host that has
+/// stopped answering).
+fn stale(ws: &CaptureWorkspace, state: Value, ago: Duration) {
+    let mut s = snapshot(state, None);
+    s.observed = Some(Instant::now() - ago);
+    ws.connection.as_ref().unwrap().replace(s);
+}
+
+/// C1 second rework, point 6 (from the integration's review): a probe
+/// whose host stops answering mid-run ends at the run's own limit (its
+/// group by the host's timing, the warm-up and a minute) and frees Start;
+/// the plan's shutter goes back once the host answers.
+#[test]
+fn a_probe_whose_host_stops_answering_ends_at_its_limit() {
+    let (_dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(sent(&inbox).iter().any(is_probe));
+    // The limit of a 1/8 s group: 4 x 0.83 + 1 + 1.5 + 60 s.
+    let limit = match &ws.still_probe {
+        measure::StillProbe::Capturing {
+            deadline, since, ..
+        } => deadline.duration_since(*since),
+        other => panic!("{other:?}"),
+    };
+    assert!((limit.as_secs_f64() - 65.82).abs() < 0.01, "{limit:?}");
+    // The host stops answering. Control: before the limit, the probe waits.
+    let mut capturing = probe_ready(true);
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    capturing["exposure"]["shutter"] = json!(65596);
+    stale(&ws, capturing.clone(), Duration::from_secs(30));
+    ws.poll_tools();
+    assert!(ws.still_probe.running(), "waits within its limit");
+    // Past it: the probe ends, and Start is not held for it.
+    if let measure::StillProbe::Capturing { deadline, .. } = &mut ws.still_probe {
+        *deadline = Instant::now() - Duration::from_secs(1);
+    }
+    ws.poll_tools();
+    let failure = match &ws.still_probe {
+        measure::StillProbe::Failed(w) => w.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert!(failure.contains("stopped answering"), "{failure}");
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+    }
+    // (A Start drops what the probe owed; a fresh start here keeps it.)
+    ws.probe_put_back = Some(65544);
+    // It answers again, idle at the probe's shutter: the plan's goes back.
+    let mut back = probe_ready(true);
+    back["exposure"]["shutter"] = json!(65596);
+    host(&ws, back, None);
+    ws.poll_tools();
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::Exposure { shutter: 65544, .. })),
+        "the plan's shutter goes back"
+    );
+}
+
+/// C1 second rework, point 6: Cancel mid-probe. While a run is taken the
+/// host is told to stop, the probe ends at once (Start is free), and the
+/// plan's shutter goes back once the host is idle; while the frames are
+/// read the reading stops, and a reading past its limit is stopped too.
+/// The probe's runs are removed.
+#[test]
+fn a_probe_cancelled_mid_run_frees_start_at_once() {
+    let (dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    assert!(sent(&inbox).iter().any(is_probe));
+    let mut capturing = probe_ready(true);
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    host(&ws, capturing, None);
+    ws.cancel_still_probe().unwrap();
+    assert!(!ws.still_probe.running());
+    assert!(
+        sent(&inbox).iter().any(|c| matches!(c, Command::Stop {})),
+        "the host is told to stop"
+    );
+    assert_eq!(ws.probe_put_back, Some(65544));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+    }
+    assert!(ws.cancel_still_probe().is_err(), "nothing to cancel");
+
+    // Reading: cancelled, and past its limit.
+    for cancel in [true, false] {
+        let long = write_run(dir.path(), "stack-5-long", "test", &[37556], 4);
+        let short = write_run(dir.path(), "stack-6-short", "test", &[37556], 4);
+        let job = super::super::tools::EngineJob::start(
+            Path::new(r"C:\Windows\System32\where.exe"),
+            vec!["nothing-here".into()],
+        )
+        .unwrap();
+        ws.still_probe = measure::StillProbe::Measuring {
+            runs: vec![long.clone(), short.clone()],
+            job: Box::new(job),
+            deadline: if cancel {
+                Instant::now() + Duration::from_secs(600)
+            } else {
+                Instant::now() - Duration::from_secs(1)
+            },
+        };
+        assert!(ws.still_probe.running());
+        if cancel {
+            ws.cancel_still_probe().unwrap();
+        } else {
+            host(&ws, probe_ready(true), None);
+            ws.poll_tools();
+        }
+        let failure = match &ws.still_probe {
+            measure::StillProbe::Failed(w) => w.clone(),
+            other => panic!("{other:?}"),
+        };
+        assert!(
+            failure.contains(if cancel {
+                "cancelled"
+            } else {
+                "took longer than 180 s"
+            }),
+            "{failure}"
+        );
+        assert!(!long.exists() && !short.exists());
+    }
+}
+
+/// Review of the second rework: Cancel while the probe's run is being taken
+/// does not remove that run's folder under the host, which is still sending
+/// its RAWs (the receiver refuses a registered run whose folder is missing,
+/// and a failed upload stops the host's transfer queue until it reconnects).
+/// The folder goes once the host is idle.
+#[test]
+fn a_cancelled_probe_run_is_removed_only_once_the_host_is_idle() {
+    let (dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    let request = inbox.command().expect("the probe is sent");
+    let run = write_run(dir.path(), "stack-3-probe", "test", &[37556], 4);
+    let name = run.file_name().unwrap().to_str().unwrap().to_owned();
+    let mine = json!([{"id":request.id,"sequence_id":3,"run":name,"error":null,"ended":null}]);
+    host(
+        &ws,
+        at_three(&probe_ready(true), "capturing", &run, mine.clone()),
+        Some(&run),
+    );
+    ws.poll_tools();
+    assert!(ws.still_probe.running());
+    ws.cancel_still_probe().unwrap();
+    assert!(!ws.still_probe.running(), "Start is free at once");
+    assert!(sent(&inbox).iter().any(|c| matches!(c, Command::Stop {})));
+    assert!(
+        run.exists(),
+        "not removed while the host is still taking it"
+    );
+    let mut stopped = at_three(&probe_ready(true), "stopped", &run, mine);
+    stopped["capture_requests"][0]["ended"] = json!("stopped");
+    host(&ws, stopped, None);
+    ws.poll_tools();
+    assert!(!run.exists(), "removed once the host is idle");
+}
+
+/// C1 second rework, point 6: the lamp check's reading has a limit and a
+/// Cancel; while its frames are taken, Cancel stops the host and the
+/// camera's shots are put back.
+#[test]
+fn the_lamp_check_can_be_cancelled_and_its_reading_ends_at_a_limit() {
+    use super::super::lamp;
+    for cancel in [true, false] {
+        let (dir, mut ws, _inbox) = workspace(ready(4, true));
+        let folder = write_run(dir.path(), "stack-7-lamp", "survey", &[37556; 20], 1);
+        let task = crate::jobs::spawn_task("test-lamp-reading", |stop| {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            anyhow::bail!("stopped")
+        });
+        ws.lamp.stage = lamp::Stage::Measuring {
+            folder: folder.clone(),
+            asked: Asked::new(own_run::SURVEY, Some(vec![37556; 20]), Some(1)),
+            task,
+            light_since: None,
+            deadline: if cancel {
+                Instant::now() + Duration::from_secs(600)
+            } else {
+                Instant::now() - Duration::from_secs(1)
+            },
+        };
+        assert!(ws.lamp.running());
+        if cancel {
+            ws.cancel_lamp_check().unwrap();
+        } else {
+            ws.poll_tools();
+        }
+        assert!(!ws.lamp.running(), "cancel {cancel}");
+        assert!(!folder.exists());
+        let s = ws.connection.as_ref().unwrap().snapshot();
+        if let Err(e) = ws.start_capture(&s) {
+            assert!(!format!("{e:#}").contains("lamp"), "{e:#}");
+        }
+    }
+    // While its frames are taken: the host is told to stop, and the shots
+    // are put back before Start is free.
+    let (_dir, mut ws, inbox) = workspace(ready(4, true));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    ws.lamp.start(&s, None).unwrap();
+    ws.poll_tools(); // one RAW a plane
+    let mut one = ready(1, true);
+    one["capture_requests"] = json!([]);
+    host(&ws, one.clone(), None);
+    ws.poll_tools(); // the shots taken
+    ws.poll_tools(); // the frames
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::CapturePositions { .. })),
+        "the frames are asked for"
+    );
+    let mut capturing = one.clone();
+    capturing["phase"] = json!("capturing");
+    capturing["busy"] = json!(true);
+    host(&ws, capturing, None);
+    ws.cancel_lamp_check().unwrap();
+    let commands = sent(&inbox);
+    assert!(
+        commands.iter().any(|c| matches!(c, Command::Stop {})),
+        "{commands:?}"
+    );
+    host(&ws, one, None);
+    ws.poll_tools();
+    assert!(
+        sent(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::PixelShift { shots: 4 })),
+        "the shots go back"
+    );
+}
+
+/// A ready host with studio outlets, "manage power" on, the light off.
+fn powered(mut v: Value, light_on: bool) -> Value {
+    v["power"] = json!({"available":true,"manage_stack":true,"can_manage":true,
+        "light":{"on":light_on},"camera":{"on":true},"warmup_seconds":5});
+    v
+}
+
+/// C1 second rework, point 7: power left as found. The host manages power:
+/// it lights the lamp for the probe's runs (asked to keep the power on
+/// between them). A lamp found off is switched off again once the probe is
+/// over; found on, it stays on.
+#[test]
+fn the_probe_leaves_the_lamp_as_it_found_it() {
+    for found_on in [false, true] {
+        let (dir, mut ws, inbox) = workspace(powered(probe_ready(true), found_on));
+        ws.pass.facts.busiest = Some(37556);
+        ws.pass.facts.stillness_wanted = true;
+        ws.poll_tools();
+        let long = inbox.command().expect("the long run");
+        let run = write_run(dir.path(), "stack-3-probe", "test", &[37556], 4);
+        let lit = powered(probe_ready(true), true);
+        host(
+            &ws,
+            at_three(
+                &lit,
+                "complete",
+                &run,
+                json!([
+                {"id":long.id,"sequence_id":3,"run":"stack-3-probe","error":null,"ended":"complete"}]),
+            ),
+            None,
+        );
+        ws.poll_tools();
+        let short = inbox.command().expect("the short run");
+        let run2 = write_run(dir.path(), "stack-4-probe", "test", &[37556], 4);
+        let mut done = at_three(
+            &lit,
+            "complete",
+            &run2,
+            json!([
+            {"id":long.id,"sequence_id":3,"run":"stack-3-probe","error":null,"ended":"complete"},
+            {"id":short.id,"sequence_id":4,"run":"stack-4-probe","error":null,"ended":"complete"}]),
+        );
+        done["sequence_id"] = json!(4);
+        host(&ws, done.clone(), None);
+        ws.poll_tools(); // the shutter goes back (no engine here: the probe fails)
+        host(&ws, done, None);
+        ws.poll_tools(); // then the light
+        let off = sent(&inbox).iter().any(|c| {
+            matches!(
+                c,
+                Command::Power {
+                    device: strehl_capture::power::Outlet::Light,
+                    on: false
+                }
+            )
+        });
+        assert_eq!(off, !found_on, "found on {found_on}");
+    }
+}
+
+/// The lamp check too: a lamp found off goes off again after the frames.
+#[test]
+fn the_lamp_check_leaves_the_lamp_as_it_found_it() {
+    for found_on in [false, true] {
+        let (_dir, mut ws, inbox) = workspace(powered(ready(1, true), found_on));
+        let s = ws.connection.as_ref().unwrap().snapshot();
+        ws.lamp.start(&s, None).unwrap();
+        let restore = match &ws.lamp.stage {
+            super::super::lamp::Stage::Running { restore, .. } => restore.clone(),
+            _ => unreachable!(),
+        };
+        assert_eq!(
+            restore.iter().any(|r| matches!(
+                r,
+                super::super::lamp::Step::Power(strehl_capture::power::Outlet::Light, false)
+            )),
+            !found_on,
+            "found on {found_on}"
+        );
+        drop(inbox);
+    }
 }
