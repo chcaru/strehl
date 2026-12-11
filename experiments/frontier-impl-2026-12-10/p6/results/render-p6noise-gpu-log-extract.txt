@@ -1,0 +1,8 @@
+  coverage      : field of view scaled to 0.9895 so that EVERY frame covers every pixel (1.0% of width dropped, then upsampled to keep the output dimensions).
+alignment       : ON (sidecar), reference frame 26, 52 placed / 0 refused, 0.0 s
+arm p6noise-gpu cli C:/strehl-scratch/impl/p6/bin-p6/strehl.exe capture C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env STREHL_FILLED_SITES=noise
+build           : strehl 0.1.0-alpha.6 (e7b7bd752002)
+exit 0
+filled sites    : noise -- 520 B rows of ILCE-7CR (sensor rows 49..6327 classed); photon variance x0.59, read variance x0.79
+highlights      : 7 planes fused (0 of them a demoted base group's member 1, 7 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 10.064-10.120; 3204 sites replaced or blended (252 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over not measured; 0.9 s summed over the frames (prepared on the decoder threads at once: not wall time); 3 shifts that failed the structure test used by their standard error, 4 fused at zero shift (STREHL_HIGHLIGHT_SHIFT=fallback); highlight plan journal: 0 measurements read, 14 kept
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 52 focal planes: 52 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.

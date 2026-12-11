@@ -1,0 +1,31 @@
+arm p6assemble cli C:/strehl-scratch/impl/p6/bin-p6b/strehl.exe capture C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env STREHL_FILLED_SITES=assemble
+build           : strehl 0.1.0-alpha.6 (9ed64fc6aab3)
+merge backend   : pyramid (--merge)
+align: track prior on, lambda=1 huber=Some(1.0) px
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 14848 DN (1.000 of full scale; the lit samples' median 2164 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 52 planes from the follower's journal, 52 surveyed here
+alignment      : scale model, held-out census score: track 0.217 px, Chebyshev degree 3 0.214 px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.041 / 0.195 (241)   0.037 / 0.148 (244)   0.046 / 0.226 (386)
+                  span 2: 0.069 / 0.339 (217)   0.063 / 0.211 (229)   0.072 / 0.385 (355)
+                  span 4: 0.111 / 0.518 (177)   0.095 / 0.385 (205)   0.104 / 0.334 (293)
+                  span 8: 0.194 / 0.454 (99)   0.147 / 0.452 (173)   0.162 / 0.414 (230)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.105 / 0.282 (241)   0.077 / 0.238 (244)   0.129 / 0.346 (386)
+                  span 2: 0.157 / 0.426 (217)   0.117 / 0.353 (229)   0.149 / 0.479 (355)
+                  span 4: 0.303 / 0.610 (177)   0.175 / 0.492 (205)   0.217 / 0.650 (293)
+                  span 8: 0.567 / 1.081 (99)   0.247 / 0.642 (173)   0.329 / 0.908 (230)
+alignment      : in-focus census, span 4: 0.10 px (the ordinary map 0.22 px); score 0.214 against 0.387 px; in-focus map chosen
+alignment      : in-focus solve: 249 pairs measured, 0 absent (nothing in focus in both); 16896 tiles, 5835 kept; kappa 41.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 1.6 s, tiles 2.7 s (prepared frames held at most 3.8 GB), solve 0.0 s (thread-seconds: decode 32.2, prepare 15.4, tile fits 24.4)
+CA refinement   : PREVIEW pass over every 8th of 312 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 52 focal planes: 52 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+highlights      : 52 of 52 four-shot planes have a highlight companion (26 their own plane's, 26 the nearest plane's; every 2); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\p6\render\p6assemble\cache\highlight-plans\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl
+Error: lateral-CA refinement preview pass
+
+Caused by:
+    STREHL_FILLED_SITES=assemble is not built: it needs the exact four-shot assembly (plan P4). Use off or noise
+
+exit 1

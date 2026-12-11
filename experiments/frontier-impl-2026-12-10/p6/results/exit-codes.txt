@@ -1,0 +1,10 @@
+check-shift0 exit 0
+check-shift1 exit 1
+check-shift2 exit 1
+hits exit 0
+members-dark4 exit 0
+byshutter-skirt exit 0
+members-stillD exit 0
+hits2 exit 0
+rows-slopes exit 0
+check-final exit 0

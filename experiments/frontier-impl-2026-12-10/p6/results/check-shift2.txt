@@ -1,0 +1,3 @@
+shutter 0.8 s: compared sensor rows 49..6327: stored 520, measured 520, measured not stored 520, stored not measured 520 -> DIFFERENT
+shutter 3.2 s: compared sensor rows 49..6327: stored 520, measured 520, measured not stored 520, stored not measured 520 -> DIFFERENT
+map C:/strehl-scratch/impl/wt/p6/crates/strehl-core/profiles/ilce-7cr.json (shift +2) against C:\strehl-scratch\frontier\caps\stack-1796895967525-8919: DISAGREES
