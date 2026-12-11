@@ -8038,6 +8038,9 @@ fn glint_layer_add(
 }
 
 /// `STREHL_FRAME_PARITY` (experiment-only): whether frame `index` is folded.
+/// `even`, `odd`, `A-B` (frames A to B), or `N:R` (every N-th frame from
+/// frame R: a sub-stack at N times the step, for the frontier plan's F2
+/// criterion 0b).
 fn frame_parity_keeps(index: usize) -> Result<bool> {
     let Ok(parity) = std::env::var("STREHL_FRAME_PARITY") else {
         return Ok(true);
@@ -8045,14 +8048,38 @@ fn frame_parity_keeps(index: usize) -> Result<bool> {
     Ok(match parity.as_str() {
         "even" => index.is_multiple_of(2),
         "odd" => !index.is_multiple_of(2),
-        other => match other
-            .split_once('-')
-            .map(|(a, b)| (a.parse::<usize>(), b.parse::<usize>()))
-        {
-            Some((Ok(a), Ok(b))) => (a..=b).contains(&index),
-            _ => anyhow::bail!("STREHL_FRAME_PARITY={other:?} is not even, odd or A-B"),
+        other => match (
+            other
+                .split_once('-')
+                .map(|(a, b)| (a.parse::<usize>(), b.parse::<usize>())),
+            frame_parity_every(other),
+        ) {
+            (Some((Ok(a), Ok(b))), _) => (a..=b).contains(&index),
+            (_, Some((n, r))) => index % n == r,
+            _ => anyhow::bail!("STREHL_FRAME_PARITY={other:?} is not even, odd, A-B or N:R"),
         },
     })
+}
+
+/// `STREHL_FRAME_PARITY=N:R` as `(N, R)`, with `R < N`; `None` otherwise.
+fn frame_parity_every(value: &str) -> Option<(usize, usize)> {
+    let (n, r) = value.split_once(':')?;
+    let (n, r) = (n.parse::<usize>().ok()?, r.parse::<usize>().ok()?);
+    (n > 0 && r < n).then_some((n, r))
+}
+
+#[cfg(test)]
+mod frame_parity_every_tests {
+    #[test]
+    fn reads_every_nth_frame_from_a_first() {
+        assert_eq!(super::frame_parity_every("4:1"), Some((4, 1)));
+        assert_eq!(super::frame_parity_every("4:0"), Some((4, 0)));
+        assert_eq!(super::frame_parity_every("4:4"), None);
+        assert_eq!(super::frame_parity_every("0:0"), None);
+        assert_eq!(super::frame_parity_every("even"), None);
+        assert_eq!(super::frame_parity_every("3-7"), None);
+        assert_eq!(super::frame_parity_every("4:x"), None);
+    }
 }
 
 /// The frames the ordinary fold will decode, in the order it asks for them:
@@ -10228,6 +10255,7 @@ mod ca_refine {
             Some(other) => other
                 .split_once('-')
                 .and_then(|(a, _)| a.parse::<usize>().ok())
+                .or_else(|| super::frame_parity_every(other).map(|(_, r)| r))
                 .unwrap_or(0),
             None => 0,
         };

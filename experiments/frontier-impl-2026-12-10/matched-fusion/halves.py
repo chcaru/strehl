@@ -44,6 +44,15 @@ RING_F = 0.5 * (EDGES[:-1] + EDGES[1:])
 args = sys.argv[1:]
 ntiles = 48
 mis = 0
+rank = 1
+peak_frac = 0.5
+if '--rank-b3' in args:
+    rank = 2
+    args.remove('--rank-b3')
+if '--peak-frac' in args:
+    i = args.index('--peak-frac')
+    peak_frac = float(args[i + 1])
+    del args[i:i + 2]
 if '--tiles' in args:
     i = args.index('--tiles')
     ntiles = int(args[i + 1])
@@ -94,6 +103,7 @@ E, O = green(ref_e), green(ref_o)
 H, W = E.shape
 mean = 0.5 * (E + O)
 scale = float(np.percentile(mean, 99.99))
+top = float(max(E.max(), O.max()))
 cells = [(y, x) for y in range(C, H - 2 * C, C) for x in range(C, W - 2 * C, C)]
 info = []
 for (y, x) in cells:
@@ -103,11 +113,12 @@ for (y, x) in cells:
     info.append(dict(y=y, x=x, level=lv, peak=peak))
 levels = np.array([t['level'] for t in info])
 lv60 = float(np.percentile(levels, 60))
-cand = [t for t in info if t['level'] > lv60 and t['peak'] < 0.5 * scale and t['level'] > 0]
+limit = peak_frac * scale if peak_frac <= 1.0 else (peak_frac - 1.0) * top
+cand = [t for t in info if t['level'] > lv60 and t['peak'] < limit and t['level'] > 0]
 for t in cand:
     y, x = t['y'], t['x']
     c = rings((spec(E[y:y + C, x:x + C], t['level']) * np.conj(spec(O[y:y + C, x:x + C], t['level']))).real)
-    t['b2'] = float(c[BAND_OF_RING == 1].sum())
+    t['b2'] = float(c[BAND_OF_RING == rank].sum())
 cand.sort(key=lambda t: -t['b2'])
 subject = cand[:ntiles]
 ground = sorted(info, key=lambda t: t['level'])[:12]
@@ -137,7 +148,7 @@ def bands(v):
     return [float(v[BAND_OF_RING == b].sum()) for b in range(3)]
 
 
-res = {'b3_top': b3top, 'tiles': len(subject), 'ground_tiles': len(ground), 'misregister_px': mis,
+res = {'rank_band': rank + 1, 'peak_limit': limit, 'b3_top': b3top, 'tiles': len(subject), 'ground_tiles': len(ground), 'misregister_px': mis,
        'subject_tiles': [(t['y'], t['x']) for t in subject], 'arms': {}}
 ref_levels = [t['level'] for t in subject]
 gref_levels = [max(t['level'], 1e-9) for t in ground]

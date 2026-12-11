@@ -9,6 +9,7 @@ Arms (KEY=VALUE sets on top of the desktop's defaults):
   pN       STREHL_FUSION_LIFTED_EXPONENT=N (restoration on, as shipped)
   pNnogain the same with STREHL_FUSION_LIFTED_GAIN=off
   h-<arm>  the arm as two half-stacks (STREHL_FRAME_PARITY=even, odd), restoration off
+  s4-<arm> the arm as four sub-stacks at four times the step (STREHL_FRAME_PARITY=4:0 .. 4:3), restoration off
 ":keep" keeps result.tiff (for the owner's crops).
 """
 import pathlib
@@ -45,6 +46,12 @@ for spec in sys.argv[4:]:
         for par in ('even', 'odd'):
             runs.append(('%s-%s-%s' % (prefix, arm, par),
                          env_of(base) + ['STREHL_FRAME_PARITY=' + par, 'STREHL_OPTICAL_RESTORE=off']))
+    elif arm.startswith('s4-'):
+        # four sub-stacks at four times the step (criterion 0b), restoration off
+        base = arm[3:]
+        for r in range(4):
+            runs.append(('%s-%s-%d' % (prefix, arm, r),
+                         env_of(base) + ['STREHL_FRAME_PARITY=4:%d' % r, 'STREHL_OPTICAL_RESTORE=off']))
     else:
         runs.append(('%s-%s' % (prefix, arm), env_of(arm)))
     for tag, env in runs:
