@@ -157,3 +157,51 @@ Controls: with the old release rule the test fails (exit 101); with the old labe
 
 Third reading (8d5305280, read only): agree. Dismiss marks only holds the host has already ended `desktop_lost`, so a capture's live hold (Held, `lost`, no notice yet) is never touched and its returning desktop keeps it; after Dismiss the desktop lets go of a hold the host no longer needs.
 What it cannot cover remains as before: a desktop hung (alive, silent) holds until its own deadline, now listed "dismissed" rather than "unknown"; the test checks the listing, not the desktop's release (ARGUED from `wanted`).
+
+## Fourth reading: Release now and Dismiss (faa993d55), and fix a6453a463
+
+The fourth reading is merged here as d63470c7c. The fix is a6453a463 and **needs a third reader**. Its
+process test is [hold-state/fight.py](hold-state/fight.py).
+
+**Breaking case (MEASURED on faa993d55):**
+
+1. Desktop A applies the standing heating hold.
+2. A hangs (process suspended), and desktop B, a second instance, connects.
+3. Release now runs B's release with an empty token.
+4. The next capture applies the hold through B.
+5. A wakes mid-capture. It counted the time it slept as lost contact and ran its own release with its
+   old token. The appliance read released within 6 s, while the host showed it held and the stack ran
+   on unmarked.
+
+**The fix:**
+
+- A desktop drops, without running its release, a hold that the host shows applied by another desktop.
+- After a gap it slept through, a desktop releases nothing until it has read the host's state again (or
+  `lost_after` passes without one).
+
+**After the fix**, the same case kept the appliance held to the end, B released it at Stop, and A's
+release never ran. Also checked:
+
+- 213 host tests pass, clippy and fmt are clean;
+- c8a's R2 (host killed) still releases, at 30.1 s;
+- `e2e-d3.py` passes.
+
+**Release now and the D1 rule.** The two agree: B acts, it does not vouch for A. But B reports
+"released" whenever its release program exits 0. It ran with an empty token here
+(`release arg=[]`). A script that does nothing without a token, and has no `check`, makes the host say
+"released" while the heater is still off. **Before the owner makes the heating hold a standing
+setting:**
+
+- confirm that the thermostat script restores a safe mode when it gets an empty token;
+- give it a `check`;
+- keep one desktop instance;
+- keep the thermostat's own timed hold as the backstop.
+
+On those conditions I would do it.
+
+**Dismiss on a capture's hold, by reading:**
+
+- It changes only the notice. A returning desktop keeps the hold, and the heater does not come back
+  mid-capture.
+- If A is hung rather than dead, the heater stays off after the capture until A's own deadline. It is
+  shown "dismissed", with no notice. This is the gap noted before.
