@@ -74,7 +74,14 @@ try:
     with open(out / 'log.txt', 'w', encoding='utf-8', errors='replace') as log:
         log.write('arm %s cli %s capture %s env %s\n' % (arm, cli, capture, ' '.join(sys.argv[4:])))
         log.flush()
-        rc = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT).wait()
+        proc = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            rc = proc.wait(timeout=float(os.environ.get('RENDER_TIMEOUT_S', '1200')))
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            rc = -9
+            log.write('\nKILLED after RENDER_TIMEOUT_S\n')
         log.write('\nexit %d\n' % rc)
     listing(out / 'listing-after.txt')
 finally:

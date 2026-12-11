@@ -406,3 +406,64 @@ Unchanged from round 1's list: g1, d1 and c1 add no platform-gated host code.
 
 No process from my builds or scratch is running (checked). My scratch keeps the round's logs and copied
 binaries; the render outputs are deleted after this record.
+
+## Round 3, first part (2026-12-10, night): `impl/x1`
+
+### Merge
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 056d6cf9f | `impl/x1` 1bff45d3c | none. `studio-shell.rs` auto-merged beside round 2's strip height (checked: `station_strip_height` still asked for the Capture strip) |
+
+### The round's checks (head 056d6cf9f)
+
+Lists in `integration/round-3-lists/`. MEASURED. Against the base line and round 2:
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test strehl-core / raw / edit | 0 / 0 / 0 | 1091 / 56 / 222 passed |
+| test strehl-gpu (first touched this round; no base line recorded) | 0 | 7 passed, 28 ignored (GPU tests are opt-in) |
+| test strehl-gpu `-- --ignored` (GPU lock held) | 101 | 26 passed, 2 failed: `group-check-faults`'s `idle_slots_are_released_and_rebuilt` and `released_slots_are_rebuilt_with_the_same_result`. With that file's three tests run one at a time (`--test-threads=1`) they pass, three runs of three (exit 0 each): the parallel failure is the tests sharing one process's device and slot counters while one of them injects a fault. Whether `main` fails the same way in parallel: not run (UNVERIFIED) |
+| test strehl-capture and `--no-default-features` | 0 | 172 passed each |
+| test strehl-ui | 0 | 1765 passed |
+| test strehl-cli `--lib --bins --tests` | 101 | 562 passed, **the same 13 failed**; byte-freeze 5 passed (508 s) |
+| strehl-cli `--doc`, every target | 101 | as the base line |
+| build strehl-capture `--no-default-features --bins` | 0 | |
+| clippy raw, edit, gpu, capture (both), ui | 0 | clean |
+| clippy core, cli | 101 | the same 44 and 32 distinct findings |
+| fmt capture, ui, edit, gpu | 0 | clean |
+| fmt core, raw, cli | 1 | the same files as round 2 |
+
+### Renders (release build of 056d6cf9f, `strehl-r3.exe` sha256 `c35b168e...`; `render.py`, GPU lock)
+
+| Arm | Input | Fold | Exit | master.tiff | result.tiff |
+| --- | --- | --- | --- | --- | --- |
+| r3-gpu | `stack-1796903300319-8919` | GPU | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-cpu | the same | CPU (`STREHL_GPU_FOLD=off`) | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-lose20 | the same, `STREHL_GPU_LOSE_AT=20` | GPU | 0 | `8a3fde3a...` | `034cc257...` |
+| r3-one-gpu | a genuine one-plane capture | GPU | 0 | `2082ade8...` | `f5edd6b9...` |
+| r3-one-cpu | the same | CPU | 0 | `2082ade8...` | `f5edd6b9...` |
+
+- **Off is identical (VERIFIED):** the master equals `main`'s `8a3fde3a...` on both folds. The result's hash
+  differs from round 2's only by the build stamp in the TIFF `Software` tag (round 2's D1 pixels stand; not
+  compared pixel by pixel this round).
+- **An in-pass loss with the retry (VERIFIED):** the log reads `gpu test : destroying the device after the
+  fold's frame 20`, then `gpu lost : ... the pass stopped 2.1 s after the loss (16.6 s into it); loss 1 of this
+  render, STREHL_GPU_LOST=retry` and `waiting 10 s, then a fresh device and this pass again from its start`;
+  the progress line `event=gpu-lost count=1 action=retry`. Its master equals the undisturbed one.
+- **A genuine one-plane render on the GPU fold completes (VERIFIED):** exit 0, its log reads `gpu fold : ON`.
+  The capture was made in scratch by `integration/make_one_plane.py` (the x1 review's construction; its own
+  script was not committed): ordinal 26's base and highlight frames (157 to 164), the run's own events and that
+  ordinal's, a manifest naming plane 56280, receipts re-hashed for the two edited files. Its master equals the
+  CPU fold's and the x1 review's one-plane master (`2082ade8...`). The capture folder's listing was the same
+  before and after every render. `render.py` now kills a render after `RENDER_TIMEOUT_S` (300 s for this arm),
+  so a hang could not hold the GPU lock; none was needed.
+
+### Settings table, additions
+
+| Name | Kind | Default | Lane | Where |
+| --- | --- | --- | --- | --- |
+| `STREHL_GPU_LOST` = `retry` / `cpu` / `fail` | engine env | `retry` (a bug fix, on) | x1 | |
+| `STREHL_GPU_ROOM_WAIT` | engine env, seconds to wait for device memory | 30 | x1 | |
+| `STREHL_GPU_LOSE_AT=N[,M...]` | engine env, test hook (destroys the device after a fold's N-th frame) | unset | x1 | read by the shipped engine, like `STREHL_HOLD_WATCHDOG_EVERY_MS` |
+| `event=gpu-lost count action cause reason` | `STREHL_UI_PROGRESS` line | | x1 | |
