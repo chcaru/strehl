@@ -12,14 +12,20 @@ them, creates the hold programs' folder, enables the timer, restarts the host on
 changed, and puts everything back if a step fails. Running it again with the same inputs does
 nothing. Rollback: puts back what a backup folder holds and undoes what that deploy added.
 
+One deploy or rollback runs at a time (an flock on headless.json). If the SSH session ends
+mid-run, the run goes on to its end, or puts back what was there; from its first change on,
+its lines are also kept in /root/strehl-deploy-<time>.log.
+
 Every action is printed as `ACTION ...` (`would ...` in a dry run, which changes nothing); the
 last line is `RESULT {json}`. Never prints the pairing key.
 """
+import fcntl
 import hashlib
 import json
 import os
 import pathlib
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -39,6 +45,8 @@ UNIT_DIR = '/etc/systemd/system'
 # HOLD_PROGRAMS_DIR in strehl-capture's hold.rs; created root-owned, 0755.
 HOLD_PROGRAMS = '/usr/local/lib/strehl-capture/holds'
 BACKUP_PREFIX = 'strehl-before-deploy-'
+# One deploy or rollback at a time (review of lane linux): an flock on this file.
+LOCK = CONFIG
 
 
 class Refused(Exception):
@@ -47,6 +55,48 @@ class Refused(Exception):
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+# Review of lane linux: the SSH session may end mid-run (a dropped link, the local
+# timeout). The run then goes on to its end, or puts back what was there, instead of
+# dying between two steps (after the host's stop, say); its lines go to its log too.
+_LOG = []
+_LINES = []
+
+
+def say(line):
+    _LINES.append(line)
+    for f in _LOG:
+        try:
+            f.write(line + '\n')
+            f.flush()
+        except OSError:
+            pass
+    try:
+        print(line, flush=True)
+    except (OSError, ValueError):
+        # Nobody reads any more: the rest goes to the log only (and the
+        # exit code stays the run's).
+        sys.stdout = open(os.devnull, 'w')
+
+
+def keep_going_when_hung_up():
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+
+
+def start_log(log_path):
+    """From the first change on, every line also goes to `log_path` (a run that
+    changes nothing leaves no file)."""
+    if _LOG:
+        return
+    try:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        f = open(log_path, 'a')
+        f.write(''.join(line + '\n' for line in _LINES))
+        f.flush()
+        _LOG.append(f)
+    except OSError:
+        pass
 
 
 class Host:
@@ -63,9 +113,17 @@ class Host:
 
     def act(self, text, fn=None):
         self.actions.append(text)
-        print('ACTION ' + ('would ' if self.dry else '') + text, flush=True)
+        say('ACTION ' + ('would ' if self.dry else '') + text)
         if not self.dry and fn is not None:
             fn()
+
+    def attempt(self, text, fn, failures):
+        """`act`, a failure recorded instead of raised: putting back goes on."""
+        try:
+            self.act(text, fn)
+        except Exception as e:
+            failures.append(f'{text}: {type(e).__name__}: {e}')
+            say(f'ACTION failed: {text}: {e}')
 
     def run(self, *argv, check=True):
         r = subprocess.run(list(argv), capture_output=True, text=True)
@@ -102,6 +160,10 @@ class Host:
                 raise Refused('a stack is scheduled')
             if (s.get('storage') or {}).get('pending_frames'):
                 raise Refused('RAWs are pending')
+            # Review of lane linux: a hold applied outside a capture (standing,
+            # or a test) would be released only by the next start's sweep.
+            if (s.get('holds') or {}).get('active'):
+                raise Refused('holds are applied: release them first')
 
     def service_active(self, unit):
         return self.live and self.run('systemctl', 'is-active', unit, check=False).stdout.strip() == 'active'
@@ -128,17 +190,25 @@ class Host:
         dest = self.at(f'{UNIT_DIR}/{name}')
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(dest.name + '.strehl-new')
-        tmp.write_text(text)
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, dest)
+        try:
+            tmp.write_text(text)
+            os.chmod(tmp, 0o644)
+            os.replace(tmp, dest)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def put_binary(self, source, name):
         dest = self.at(f'{PACKAGE}/{name}')
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_name(name + '.strehl-new')
-        shutil.copy2(source, tmp)
-        os.chmod(tmp, 0o755)
-        os.replace(tmp, dest)
+        # Review of lane linux: a copy that fails (a full disk) leaves no
+        # half-written file, so there is room to put the old one back.
+        try:
+            shutil.copy2(source, tmp)
+            os.chmod(tmp, 0o755)
+            os.replace(tmp, dest)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def make_programs_dir(self):
         path = self.at(HOLD_PROGRAMS)
@@ -238,20 +308,30 @@ def install(h):
 
     # Keep what is there before anything changes.
     stamp = spec['stamp']
+    if not h.dry:
+        start_log(h.at(f'/root/strehl-deploy-{stamp}.log'))
     backup = h.at(f'/root/{BACKUP_PREFIX}{stamp}')
     manifest = {'stamp': stamp, 'binaries': {n: installed[n] for n in NAMES},
                 'units': {u: h.at(f'{UNIT_DIR}/{u}').is_file() for u in units},
                 'timer': timer, 'programs_dir_existed': h.at(HOLD_PROGRAMS).is_dir()}
 
     def keep():
-        backup.mkdir(mode=0o700, parents=True)
-        for n in NAMES:
-            if installed[n]:
-                shutil.copy2(h.at(f'{PACKAGE}/{n}'), backup / n)
-        for u, existed in manifest['units'].items():
-            if existed:
-                shutil.copy2(h.at(f'{UNIT_DIR}/{u}'), backup / u)
-        (backup / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+        # Review of lane linux: made under another name and renamed when
+        # complete, so a backup cut short (a full disk) is never taken for
+        # one by `rollback --latest`.
+        partial = backup.with_name(backup.name + '.partial')
+        try:
+            partial.mkdir(mode=0o700, parents=True)
+            for n in NAMES:
+                if installed[n]:
+                    shutil.copy2(h.at(f'{PACKAGE}/{n}'), partial / n)
+            for u, existed in manifest['units'].items():
+                if existed:
+                    shutil.copy2(h.at(f'{UNIT_DIR}/{u}'), partial / u)
+            (partial / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+            os.rename(partial, backup)
+        finally:
+            shutil.rmtree(partial, ignore_errors=True)
     h.act(f'keep the previous binaries and units in {backup}', keep)
 
     stopped = False
@@ -266,6 +346,9 @@ def install(h):
         if replace:
             if h.live:
                 def stop():
+                    # Review of lane linux: look again just before the stop
+                    # (a capture may have started since the first look).
+                    h.idle(cfg)
                     h.run('systemctl', 'stop', SERVICE)
                 h.act(f'stop {SERVICE}', stop)
                 stopped = not h.dry
@@ -285,43 +368,52 @@ def install(h):
             h.act(f'systemctl enable --now {TIMER}', h.enable_timer)
     except BaseException:
         if not h.dry:
-            print('ACTION a step failed: putting back what was there', flush=True)
+            say('ACTION a step failed: putting back what was there')
             restore(h, backup, manifest, cfg, was_stopped=stopped)
         raise
     result = {'changed': True, 'backup': str(backup), 'replaced': replace, 'units': unit_changes,
               'sha256': {n: sha(h.at(f'{PACKAGE}/{n}')) for n in NAMES}, 'timer': h.timer_state()}
     if not h.dry and h.live:
-        shutil.rmtree(spec['stage'], ignore_errors=True)
         result['watchdog_heartbeat'] = h.heartbeat(cfg, started, 45)
     return result
 
 
 def restore(h, backup, manifest, cfg, was_stopped):
-    """Puts back what `backup` holds; undoes what its deploy added."""
+    """Puts back what `backup` holds; undoes what its deploy added. Every step is tried, a
+    failure recorded and the next step taken, and the host is started at the end whatever
+    failed (review of lane linux). Returns (binaries put back, failures)."""
+    failures = []
     binaries = [n for n in NAMES if (backup / n).is_file()
                 and sha(backup / n) != sha(h.at(f'{PACKAGE}/{n}'))]
     if binaries and h.live and not was_stopped:
-        h.act(f'stop {SERVICE}', lambda: h.run('systemctl', 'stop', SERVICE))
+        h.attempt(f'stop {SERVICE}', lambda: h.run('systemctl', 'stop', SERVICE), failures)
     for n in binaries:
-        h.act(f'put back {PACKAGE}/{n} from {backup}', lambda n=n: h.put_binary(backup / n, n))
+        h.attempt(f'put back {PACKAGE}/{n} from {backup}', lambda n=n: h.put_binary(backup / n, n), failures)
     timer = manifest.get('timer')
     if timer is not None and not (timer['enabled'] and timer['active']):
-        h.act(f'systemctl disable --now {TIMER} (it was not running before)', h.disable_timer)
+        h.attempt(f'systemctl disable --now {TIMER} (it was not running before)', h.disable_timer, failures)
     for u, existed in (manifest.get('units') or {}).items():
         current = h.at(f'{UNIT_DIR}/{u}')
         if existed and (not current.is_file() or current.read_text() != (backup / u).read_text()):
-            h.act(f'put back {UNIT_DIR}/{u}', lambda u=u: h.write_unit(u, (backup / u).read_text()))
+            h.attempt(f'put back {UNIT_DIR}/{u}', lambda u=u: h.write_unit(u, (backup / u).read_text()), failures)
         elif not existed and current.is_file():
-            h.act(f'remove {UNIT_DIR}/{u} (it was not there before)', current.unlink)
-    h.act('systemctl daemon-reload', h.daemon_reload)
+            h.attempt(f'remove {UNIT_DIR}/{u} (it was not there before)', current.unlink, failures)
+    h.attempt('systemctl daemon-reload', h.daemon_reload, failures)
     if h.live and (binaries or was_stopped or not h.service_active(SERVICE)):
         def start():
             h.run('systemctl', 'start', SERVICE)
             h.healthy(cfg)
-        h.act(f'start {SERVICE} and wait until it answers', start)
+        h.attempt(f'start {SERVICE} and wait until it answers', start, failures)
     if not manifest.get('programs_dir_existed', True):
         h.act(f'leave {HOLD_PROGRAMS} in place (empty folders are harmless; remove by hand if wanted)')
-    return binaries
+    return binaries, failures
+
+
+def check_backup(backup, manifest):
+    """Refuses a deploy's backup whose binaries are not those its manifest names."""
+    for n, digest in (manifest.get('binaries') or {}).items():
+        if digest and sha(backup / n) != digest:
+            raise Refused(f'{backup / n} is not the binary the backup recorded; not put back')
 
 
 def rollback(h):
@@ -329,37 +421,60 @@ def rollback(h):
     if spec.get('backup'):
         backup = h.at(spec['backup'])
     else:
-        found = sorted(h.at('/root').glob(BACKUP_PREFIX + '*'))
+        # A deploy's backup is complete only with its manifest (review of lane linux).
+        found = sorted(p for p in h.at('/root').glob(BACKUP_PREFIX + '*')
+                       if p.name[len(BACKUP_PREFIX):].isdigit() and (p / 'manifest.json').is_file())
         if not found:
-            raise Refused(f'no {BACKUP_PREFIX}* folder in /root')
+            raise Refused(f'no complete {BACKUP_PREFIX}* folder in /root')
         backup = found[-1]
     if not backup.is_dir():
         raise Refused(f'{backup} is not a folder')
     manifest_path = backup / 'manifest.json'
     # An older deploy's backup (binaries only) is put back as binaries only.
     manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    check_backup(backup, manifest)
     cfg = h.config()
     h.idle(cfg)
+    if not h.dry:
+        start_log(h.at(f'/root/strehl-deploy-{spec["stamp"]}.log'))
     h.act(f'roll back to {backup}')
-    put_back = restore(h, backup, manifest, cfg, was_stopped=False)
-    return {'backup': str(backup), 'put_back': put_back,
-            'sha256': {n: sha(h.at(f'{PACKAGE}/{n}')) for n in NAMES}, 'timer': h.timer_state()}
+    put_back, failures = restore(h, backup, manifest, cfg, was_stopped=False)
+    result = {'backup': str(backup), 'put_back': put_back,
+              'sha256': {n: sha(h.at(f'{PACKAGE}/{n}')) for n in NAMES}, 'timer': h.timer_state()}
+    if failures:
+        raise RuntimeError('rollback steps failed: ' + '; '.join(failures))
+    return result
 
 
 def main(spec):
     h = Host(spec)
+    lock = None
+    if not h.dry:
+        keep_going_when_hung_up()
     try:
+        if not h.dry:
+            # The host's configuration file is the lock: always there, read
+            # here anyway, and locking it creates nothing.
+            lock = open(h.at(LOCK), 'rb')
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise Refused('another deploy or rollback is running on this machine')
         result = install(h) if spec['mode'] == 'install' else rollback(h)
         result['ok'] = True
     except Refused as e:
         result = {'ok': False, 'refused': str(e)}
     except Exception as e:  # a step failed; install has put back what was there
         import traceback
-        traceback.print_exc()
+        say(traceback.format_exc().rstrip())
         result = {'ok': False, 'failed': f'{type(e).__name__}: {e}'}
+    finally:
+        # The staged copies in the SSH user's home go, whatever happened.
+        if not h.dry and h.live and spec['mode'] == 'install' and spec.get('stage'):
+            shutil.rmtree(spec['stage'], ignore_errors=True)
     result['dry'] = h.dry
     result['actions'] = h.actions
-    print('RESULT ' + json.dumps(result), flush=True)
+    say('RESULT ' + json.dumps(result))
     return 0 if result['ok'] else 2
 
 
