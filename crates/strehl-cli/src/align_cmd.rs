@@ -3326,9 +3326,10 @@ pub(crate) struct MeasuredGroup {
     /// instead of recycling their buffers (a companion gathered for more
     /// than one base frame).
     pub keep: bool,
-    /// P4's exact assembly (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`): the
-    /// assembled plane's variance per colour `[red, green, blue]` over an
-    /// assembled four-shot plane's, for the fold's noise model of this frame
+    /// A plane assembled from measured positions (survey N11's rebuild, one
+    /// scale for every colour; P4's exact assembly, one a colour): its
+    /// variance per colour `[red, green, blue]` over an assembled four-shot
+    /// plane's, for the fold's noise model of this frame
     /// (`demoted_noise::frame_model`). It travels with the group, so it is
     /// this run's and is dropped with it. `None` for every other group.
     pub noise_scales: Option<[f32; 3]>,

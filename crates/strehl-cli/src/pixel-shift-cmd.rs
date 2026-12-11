@@ -1435,6 +1435,10 @@ pub struct StackGroups {
     /// run, made once (a pure function of the group's files, its gate
     /// verdict and the model) and dropped with the run.
     exact_plans: exact::Plans,
+    /// N11: each frame's rebuilt plane's variance scale over an assembled
+    /// plane's, for this run (its partial rebuilds read it; the fold reads
+    /// it from the parked group). Not under `measured-unscaled`.
+    n11_scales: std::sync::Mutex<HashMap<usize, f32>>,
     /// P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS`): where a group's offsets
     /// come from when the witness cannot place its members.
     offsets: OffsetsMode,
@@ -2159,6 +2163,7 @@ impl StackGroups {
             measured_members: Default::default(),
             exact_members: Default::default(),
             exact_plans: Default::default(),
+            n11_scales: Default::default(),
             offsets,
             records: Default::default(),
             info,
@@ -2513,7 +2518,10 @@ impl StackGroups {
                 return Ok(());
             }
         };
-        crate::measured_assembly::record_scale(index, outcome.variance_scale());
+        // The plane's variance scale belongs to this run: kept for its
+        // partial rebuilds and carried to the fold on the parked group (not
+        // in a process-wide map by frame index, which another run read).
+        let noise_scales = self.n11_scale(index, outcome.variance_scale());
         self.record(index, &frame.path, |r| {
             r.verdict = Verdict::Rebuilt;
             r.members_used = outcome.placed;
@@ -2530,10 +2538,21 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
-                noise_scales: None,
+                noise_scales,
             },
         );
         Ok(())
+    }
+
+    /// N11: keep frame `index`'s plane variance scale for this run (not
+    /// under `measured-unscaled`, which gates every plane at the stack's
+    /// model) and return what the parked group carries to the fold.
+    fn n11_scale(&self, index: usize, scale: f32) -> Option<[f32; 3]> {
+        if self.assembly == crate::measured_assembly::Mode::Unscaled {
+            return None;
+        }
+        self.n11_scales.lock().unwrap().insert(index, scale);
+        Some([scale; 3])
     }
 
     /// N11: whether frame `index` (at `path`) is assembled from measured
@@ -2608,9 +2627,9 @@ impl StackGroups {
         let Some(fields) = measured_fields().lock().unwrap().get(&paths).cloned() else {
             return Ok(None);
         };
-        if crate::measured_assembly::recorded_scale(index).is_none() {
+        let Some(scale) = self.n11_scales.lock().unwrap().get(&index).copied() else {
             return Ok(None);
-        }
+        };
         let fits = crate::measured_assembly::fits_of_check(&m.check);
         let sign = self.assembly.sign();
         // Member 1 over the wanted rows and a margin the plan needs at most
@@ -2683,7 +2702,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
-                noise_scales: None,
+                noise_scales: Some([scale; 3]),
             },
         );
         Ok(Some((first, valid)))
@@ -4312,6 +4331,7 @@ pub(crate) mod tests {
             measured_members: Default::default(),
             exact_members: Default::default(),
             exact_plans: Default::default(),
+            n11_scales: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),
