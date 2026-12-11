@@ -918,8 +918,8 @@ pub fn scale_plane_noise(p: PlaneNoise, gain: f32) -> PlaneNoise {
     }
 }
 
-/// [`scale_plane_noise`] on all four planes, preserving ISO, provenance and any
-/// attached PRNU.
+/// [`scale_plane_noise`] on all four planes, preserving ISO, provenance, any
+/// attached PRNU and any attached filled-sites map.
 ///
 /// PRNU's `kappa` is a **fraction of signal**, so `(kappa*c*S)^2 = c^2
 /// (kappa*S)^2` scales with everything else and `kappa` itself does not change.
@@ -931,8 +931,14 @@ pub fn scale_noise_model(model: &NoiseModel, gain: f32) -> NoiseModel {
         scale_plane_noise(*model.plane(CfaPlane::G2), gain),
     ];
     let scaled = NoiseModel::new(planes, model.iso, model.provenance);
-    match model.prnu() {
+    let scaled = match model.prnu() {
         Some(k) => scaled.with_prnu(k),
+        None => scaled,
+    };
+    // P6: an attached filled-sites map is a property of the sites, not of
+    // the gain; dropping it here would silently undo `STREHL_FILLED_SITES`.
+    match model.filled_sites() {
+        Some(f) => scaled.with_filled_sites(f.clone()),
         None => scaled,
     }
 }
@@ -1941,6 +1947,29 @@ mod tests {
         // And a model with no PRNU attached does not acquire one.
         let bare = NoiseModel::new([plane(0.229, 1.47); 4], 100.0, Provenance::Profile);
         assert!(scale_noise_model(&bare, 1.3).prnu().is_none());
+        assert!(scale_noise_model(&bare, 1.3).filled_sites().is_none());
+    }
+
+    #[test]
+    fn the_scaled_model_keeps_a_filled_sites_map() {
+        let sites = crate::profile::filled_sites_map("ILCE-7CR")
+            .expect("a map")
+            .expect("valid")
+            .for_active([32, 20, 9504, 6336])
+            .expect("this geometry");
+        let m = NoiseModel::new([plane(0.229, 1.47); 4], 100.0, Provenance::Profile)
+            .with_filled_sites(sites);
+        let s = scale_noise_model(&m, 1.3);
+        assert_eq!(s.filled_sites(), m.filled_sites());
+        // The filled site's variance scales like every other term.
+        let (x, y) = (1, 75 - 20);
+        let truth = 1.3 * 1.3 * m.variance_at(CfaPlane::B, x, y, 1000.0);
+        let got = s.variance_at(CfaPlane::B, x, y, 1300.0);
+        assert!(
+            (got - truth).abs() / truth < 1e-5,
+            "got {got}, truth {truth}"
+        );
+        assert!(got < s.variance(CfaPlane::B, 1300.0));
     }
 
     /// The failure this module exists to prevent, quantified. A merge that
