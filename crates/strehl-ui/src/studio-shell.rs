@@ -90,6 +90,8 @@ pub(super) struct Shell {
     catalog_revision: u64,
     catalog_pending_seen: Option<Instant>,
     job_was_running: bool,
+    /// X1: graphics-card notes of the running render already told.
+    gpu_notes_told: usize,
     export_seen: Option<PathBuf>,
     crumbs: bars::CrumbCache,
     /// The popovers' ids, as the top bar last drew them.
@@ -134,6 +136,7 @@ impl Shell {
             catalog_revision: 0,
             catalog_pending_seen: None,
             job_was_running: false,
+            gpu_notes_told: 0,
             export_seen: None,
             crumbs: Default::default(),
             rig_popup: None,
@@ -489,6 +492,27 @@ impl StrehlApp {
         notices.observe(Source::Develop, self.editor.error.as_deref());
         notices.observe(Source::Capture, self.capture.error.as_deref());
         let running = self.job.is_some();
+        // X1: the graphics card lost, a graphics error, or no room for a
+        // fold: told at once, while the render runs (a reopened render's
+        // log is not told again).
+        if running && !self.shell.job_was_running {
+            // A new render's progress starts empty: everything in it is its.
+            self.shell.gpu_notes_told = 0;
+        }
+        if running {
+            let notes = &self.progress.gpu_notes;
+            self.shell.gpu_notes_told = self.shell.gpu_notes_told.min(notes.len());
+            for words in &notes[self.shell.gpu_notes_told..] {
+                self.shell.notices.push(
+                    Severity::Warning,
+                    Source::Stack,
+                    words.clone(),
+                    Some(notices::Action::OpenLog),
+                );
+                self.status = words.clone();
+            }
+            self.shell.gpu_notes_told = notes.len();
+        }
         if self.shell.job_was_running && !running {
             let name = self.document_name();
             match self.progress.stage {

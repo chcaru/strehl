@@ -456,6 +456,64 @@ impl HighlightUse {
     }
 }
 
+/// The most graphics-card notes one render keeps ([`PipelineProgress::gpu_notes`]).
+pub(crate) const MAX_GPU_NOTES: usize = 16;
+
+/// X1: the words for an engine's `gpu-lost` or `gpu-room` event, or `None`
+/// for a state that needs none (room came after a wait).
+pub(crate) fn gpu_note<'a>(field: &impl Fn(&str) -> Option<&'a str>) -> Option<String> {
+    let reason = || {
+        field("reason")
+            .map(reason_words)
+            .filter(|w| !w.is_empty())
+            .map(|w| format!(": {w}"))
+            .unwrap_or_default()
+    };
+    match field("event")? {
+        "gpu-lost" => {
+            let second = field("count").and_then(|c| c.parse::<usize>().ok()) >= Some(2);
+            Some(match (field("cause")?, field("action")?) {
+                ("graphics-error", "cpu") => format!(
+                    "Graphics error, finished on the CPU (the same pixels, more slowly){}",
+                    reason()
+                ),
+                ("graphics-error", _) => format!("Graphics error: the render stopped{}", reason()),
+                (_, "retry") => format!(
+                    "The graphics card was lost; this pass renders again on a fresh device in 10 s{}",
+                    reason()
+                ),
+                (_, "cpu") if second => format!(
+                    "The graphics card was lost a second time; finishing on the CPU (the same \
+                     pixels, more slowly){}",
+                    reason()
+                ),
+                (_, "cpu") => format!(
+                    "The graphics card was lost; finishing on the CPU (the same pixels, more \
+                     slowly){}",
+                    reason()
+                ),
+                _ => format!("The graphics card was lost; the render stopped{}", reason()),
+            })
+        }
+        "gpu-room" => {
+            let (free, need) = (field("free_mb")?, field("need_mb")?);
+            match field("state")? {
+                "waiting" => Some(format!(
+                    "Not enough graphics memory ({free} MB free, {need} MB needed): waiting up to \
+                     {} s for another program to free some",
+                    field("wait_s").unwrap_or("30")
+                )),
+                "refused" => Some(format!(
+                    "Not enough graphics memory ({free} MB free, {need} MB needed): this pass \
+                     folds on the CPU (the same pixels, more slowly)"
+                )),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 /// X1 (frontier plan 2026-12-10, section 8.5): a running render with no
 /// progress event for this long is reported as stalled, never shown as a
 /// progress bar that merely stopped.
@@ -465,6 +523,10 @@ pub const STALL_AFTER: std::time::Duration = std::time::Duration::from_secs(60);
 pub struct PipelineProgress {
     /// When the engine's last progress event (`STREHL_UI_PROGRESS`) arrived.
     pub(crate) last_progress: Option<std::time::Instant>,
+    /// X1: what the engine said about the graphics card during this render
+    /// (a lost device, a graphics error, no room for a fold), in order, as
+    /// the words the desktop shows at once (at most [`MAX_GPU_NOTES`]).
+    pub(crate) gpu_notes: Vec<String>,
     pub(crate) view: Option<ViewProgress>,
     pub(crate) view_observations_missing: bool,
     /// Inside the engine's lateral-CA preview pass (`--refine-ca`): a partial
@@ -1199,6 +1261,14 @@ impl PipelineProgress {
                 } else {
                     self.live_file = named;
                 }
+            }
+            return;
+        }
+        if matches!(field("event"), Some("gpu-lost" | "gpu-room")) {
+            if let Some(words) = gpu_note(&field)
+                && self.gpu_notes.len() < MAX_GPU_NOTES
+            {
+                self.gpu_notes.push(words);
             }
             return;
         }

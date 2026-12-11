@@ -212,7 +212,12 @@ pub(crate) fn from_text(text: &str, message: Option<&str>) -> FailureReport {
         lines.drain(..lines.len() - MAX_LINES);
     }
     let device = lines.iter().any(|l| device_line(l));
-    let lost = lines.iter().any(|l| lost_line(l));
+    // A graphics error is this program's mistake, not a lost device: a
+    // Retry would repeat it (X1 review).
+    let lost = lines.iter().any(|l| lost_line(l))
+        && !lines
+            .iter()
+            .any(|l| l.to_ascii_lowercase().contains("graphics error"));
     let detail = match statement {
         Some((m, Some(c))) if !m.is_empty() => format!("{m}: {c}"),
         Some((_, Some(c))) => c,
@@ -329,6 +334,15 @@ stack backtrace:\n\
         assert!(r.lost, "{r:?}");
         // An ordinary device failure is not a loss.
         assert!(!from_text(SLIDE, None).lost);
+        // Nor is a graphics error (a debug build's stop): no Retry.
+        let r = from_text(
+            "gpu error       : GRAPHICS ERROR (a mistake in this program's use of the device, \
+             not a lost device): a device error nobody captured: Validation Error\n\
+             Error: graphics error (a mistake in this program's use of the device; a debug build \
+             stops here, a release build finishes on the CPU): GPU device lost: ...\n",
+            None,
+        );
+        assert!(!r.lost && r.device, "{r:?}");
     }
 
     #[test]

@@ -373,6 +373,71 @@ fn a_render_without_progress_for_a_minute_is_reported_stalled() {
     assert_eq!(progress.stalled(now, Some(long_ago)), None);
 }
 
+/// X1 review: the desktop says at once when the graphics card was lost, made
+/// a graphics error or had no room, and that the render moved to the CPU.
+#[test]
+fn graphics_card_events_become_words_at_once() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.ingest(
+        "STREHL_UI_PROGRESS event=gpu-lost count=1 action=retry cause=lost \
+         reason=the-device-was-destroyed\n\
+         STREHL_UI_PROGRESS event=gpu-lost count=2 action=cpu cause=lost \
+         reason=the-driver-lost-the-device\n\
+         STREHL_UI_PROGRESS event=gpu-lost count=1 action=cpu cause=graphics-error \
+         reason=a-device-error-nobody-captured:-Validation-Error-/-Caused-by:-/-In-Buffer::map_async\n\
+         STREHL_UI_PROGRESS event=gpu-room state=waiting free_mb=2220 need_mb=3388 wait_s=30\n\
+         STREHL_UI_PROGRESS event=gpu-room state=room free_mb=9000 need_mb=3388 wait_s=30\n\
+         STREHL_UI_PROGRESS event=gpu-room state=refused free_mb=2220 need_mb=3388 wait_s=30\n",
+    );
+    let notes = &progress.gpu_notes;
+    assert_eq!(notes.len(), 5, "{notes:#?}");
+    assert!(
+        notes[0].starts_with("The graphics card was lost; this pass renders again"),
+        "{}",
+        notes[0]
+    );
+    assert!(
+        notes[0].ends_with(": the device was destroyed"),
+        "{}",
+        notes[0]
+    );
+    assert!(
+        notes[1].contains("lost a second time; finishing on the CPU"),
+        "{}",
+        notes[1]
+    );
+    assert!(
+        notes[2].starts_with("Graphics error, finished on the CPU"),
+        "{}",
+        notes[2]
+    );
+    assert!(
+        notes[2].contains("Buffer::map_async"),
+        "the full reason: {}",
+        notes[2]
+    );
+    assert!(
+        notes[3].contains("2220 MB free, 3388 MB needed): waiting up to 30 s"),
+        "{}",
+        notes[3]
+    );
+    assert!(
+        notes[4].contains("this pass folds on the CPU"),
+        "{}",
+        notes[4]
+    );
+    // They are progress events: the stall clock moves with them.
+    assert!(progress.last_progress.is_some());
+}
+
+#[test]
+fn a_heartbeat_resets_the_stall_clock_and_says_nothing() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.ingest("STREHL_UI_PROGRESS event=heartbeat cpu_s=9.7\n");
+    assert!(progress.last_progress.is_some());
+    assert!(progress.gpu_notes.is_empty());
+}
+
 #[test]
 fn the_engine_progress_line_resets_the_stall_clock() {
     let mut progress = crate::pipeline::PipelineProgress::default();
