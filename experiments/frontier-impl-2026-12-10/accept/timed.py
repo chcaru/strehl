@@ -28,7 +28,10 @@ import psutil
 
 LOCK = pathlib.Path('C:/strehl-scratch/impl/locks/gpu.lock')
 BIN = {'before': 'C:/strehl-scratch/impl/accept/bin/before/strehl.exe',
-       'after': 'C:/strehl-scratch/impl/accept/bin/after-final/strehl.exe'}
+       'after': 'C:/strehl-scratch/impl/accept/bin/after-final/strehl.exe',
+       # Follow-up: the after tree with experiment switches, and with a fix.
+       'exp': 'C:/strehl-scratch/impl/accept/bin/exp/strehl.exe',
+       'fix': 'C:/strehl-scratch/impl/accept/bin/fix/strehl.exe'}
 out_root, schedule = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 out_root.mkdir(parents=True, exist_ok=True)
 

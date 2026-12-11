@@ -1,0 +1,9 @@
+scarab-gpu-exp-slice-1 exp D:/StrehlCaptures/stack-1796268703331-23913
+scarab-gpu-exp-unsliced-1 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_EXPERIMENT_WAIT_UNSLICED=1
+scarab-gpu-exp-lostfail-1 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GPU_LOST=fail
+scarab-gpu-exp-lostfail-2 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GPU_LOST=fail
+scarab-gpu-exp-slice-2 exp D:/StrehlCaptures/stack-1796268703331-23913
+scarab-gpu-exp-unsliced-2 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_EXPERIMENT_WAIT_UNSLICED=1
+scarab-gpu-exp-unsliced-3 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_EXPERIMENT_WAIT_UNSLICED=1
+scarab-gpu-exp-lostfail-3 exp D:/StrehlCaptures/stack-1796268703331-23913 STREHL_GPU_LOST=fail
+scarab-gpu-exp-slice-3 exp D:/StrehlCaptures/stack-1796268703331-23913

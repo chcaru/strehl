@@ -1,0 +1,4 @@
+flight-inst-B snapshot-timing calls=2000 total_us=13505 snapshot-timing calls=4000 total_us=25147 snapshot-timing calls=6000 total_us=35064 
+flight-inst-A snapshot-timing calls=2000 total_us=11005 snapshot-timing calls=4000 total_us=22392 snapshot-timing calls=6000 total_us=32812 
+plan-inst-B snapshot-timing calls=2000 total_us=9998 
+plan-inst-A snapshot-timing calls=2000 total_us=9779 
