@@ -296,6 +296,31 @@ mod linux {
     unsafe extern "C" {
         pub fn prctl(option: c_int, arg2: c_ulong, ...) -> c_int;
         pub fn getppid() -> c_int;
+        pub fn geteuid() -> u32;
+        pub fn getegid() -> u32;
+        pub fn getgroups(size: c_int, list: *mut u32) -> c_int;
+    }
+}
+
+/// This process's effective user and its groups (lane linux, the root's
+/// ruling on hold programs: what this user could write).
+#[cfg(target_os = "linux")]
+pub fn user_and_groups() -> (u32, Vec<u32>) {
+    // SAFETY: plain libc calls; `getgroups` writes at most `n` ids into a
+    // buffer of that length.
+    unsafe {
+        let uid = linux::geteuid();
+        let mut groups = vec![linux::getegid()];
+        let n = linux::getgroups(0, std::ptr::null_mut());
+        if n > 0 {
+            let mut list = vec![0u32; n as usize];
+            let got = linux::getgroups(n, list.as_mut_ptr());
+            if got > 0 {
+                list.truncate(got as usize);
+                groups.extend(list);
+            }
+        }
+        (uid, groups)
     }
 }
 

@@ -68,6 +68,7 @@ impl Rig {
             desktop_fresh: Duration::from_secs(15),
             // Lane linux: the timer's checks have their own tests.
             timer_checks: false,
+            programs: PathBuf::from(HOLD_PROGRAMS_DIR),
         }
     }
     fn holds(&self) -> Arc<Holds> {
@@ -1966,4 +1967,100 @@ fn the_host_says_when_its_timer_watchdog_has_not_run() {
     let mut config = helper.config();
     config.timer_checks = true;
     assert!(Holds::open_for_test(config).public()["watchdog_warning"].is_null());
+}
+
+/// The root's ruling on the review of lane linux: on a Linux host a
+/// `command` hold runs a program only from the holds folder, by its real
+/// path, and only one the host's own user cannot change. Refused: a program
+/// in the host's state folder; a link from outside into the holds folder; a
+/// `..` out of it; a system program; the folder's own program when the
+/// folder, or the file, is writable by this user. The sentence names the
+/// folder, never the argument. Control: a read-only program in a read-only
+/// folder is accepted; as root, the deploy's form (another owner, 0755) too.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_command_hold_runs_only_a_program_from_the_holds_folder_the_host_cannot_change() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let mode = |p: &Path, m: u32| {
+        std::fs::set_permissions(p, std::fs::Permissions::from_mode(m)).unwrap();
+    };
+    let base = tempfile::tempdir().unwrap();
+    let programs = base.path().join("holds");
+    let state = base.path().join("state");
+    std::fs::create_dir_all(&programs).unwrap();
+    std::fs::create_dir_all(&state).unwrap();
+    let ours = programs.join("heating");
+    let in_state = state.join("heating");
+    for p in [&ours, &in_state] {
+        std::fs::write(p, "#!/bin/sh\n").unwrap();
+        mode(p, 0o555);
+    }
+    let link = state.join("heating-link");
+    symlink(&ours, &link).unwrap();
+    let dotdot = programs.join("../state/heating");
+    let file = |program: &Path| -> HoldFile {
+        serde_json::from_value(json!({"holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [ours, "hold"], "release": [program, "release", "SECRET"]}]}))
+        .unwrap()
+    };
+    let refused = |program: &Path, why: &str| {
+        let e = match file(program).check_programs(&programs) {
+            Ok(()) => panic!("{why}: accepted"),
+            Err(e) => format!("{e:#}"),
+        };
+        // (`hold` too names the folder's own program: refused first when
+        // that is the one at fault.)
+        assert!(e.contains("runs a program from outside"), "{why}: {e}");
+        assert!(e.contains(&programs.display().to_string()), "{why}: {e}");
+        assert!(!e.contains("SECRET"), "{why}: {e}");
+    };
+    // A holds folder this user can write: even its own program is refused.
+    mode(&programs, 0o755);
+    refused(&ours, "a writable holds folder");
+    // Control first: the folder and the program read-only to this user.
+    mode(&programs, 0o555);
+    file(&ours).check_programs(&programs).unwrap();
+    refused(&in_state, "the state folder");
+    refused(&link, "a link from outside into the holds folder");
+    refused(&dotdot, "a `..` out of the holds folder");
+    refused(Path::new("/bin/sh"), "a system program");
+    // The program file writable by this user.
+    mode(&ours, 0o755);
+    refused(&ours, "a writable program");
+    mode(&ours, 0o555);
+    // The host loading such a file: the sentence, and no hold.
+    let rig = Rig::new(vec![
+        json!({"name": "Heating", "route": "command", "on": "host",
+        "hold": [ours, "hold"], "release": [in_state, "release"]}),
+    ]);
+    let mut config = rig.config();
+    config.timer_checks = true;
+    config.programs = programs.clone();
+    let p = Holds::open_for_test(config).public();
+    let error = p["error"].as_str().unwrap_or_default().to_owned();
+    assert!(error.contains("runs a program from outside"), "{p}");
+    assert!(p["entries"].as_array().unwrap().is_empty(), "{p}");
+    // As root: the deploy's form (owned by another user, 0755) is accepted
+    // and the same with world write refused.
+    if sys::user_and_groups().0 == 0 {
+        let deployed = base.path().join("deployed");
+        std::fs::create_dir_all(&deployed).unwrap();
+        let program = deployed.join("heating");
+        std::fs::write(&program, "#!/bin/sh\n").unwrap();
+        for p in [&deployed, &program] {
+            std::os::unix::fs::chown(p, Some(65534), Some(65534)).unwrap();
+            mode(p, 0o755);
+        }
+        let deployed_file: HoldFile = serde_json::from_value(json!({"holds": [{
+            "name": "Heating", "route": "command", "on": "host",
+            "hold": [program, "hold"], "release": [program, "release"]}]}))
+        .unwrap();
+        deployed_file.check_programs(&deployed).unwrap();
+        mode(&deployed, 0o757);
+        assert!(deployed_file.check_programs(&deployed).is_err());
+        mode(&deployed, 0o755);
+    }
+    // Leave the folders removable.
+    mode(&programs, 0o755);
 }

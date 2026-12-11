@@ -54,6 +54,7 @@ impl Bench {
             desktop_fresh: Duration::from_secs(15),
             // Lane linux: the timer's checks have their own tests.
             timer_checks: false,
+            programs: PathBuf::from(crate::hold::HOLD_PROGRAMS_DIR),
         });
         Self {
             shared: Arc::new(Mutex::new(Snapshot {

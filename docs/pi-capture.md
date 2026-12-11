@@ -190,6 +190,17 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   applied and then never released after a crash. Files a program reads go
   beside it (or in `/etc/strehl-capture`); what it writes goes in
   `/var/lib/strehl-capture`.
+- **A Linux host runs a hold's program only from that folder.** The program of
+  each `hold`, `release` and `check` (the first word) must be a file in
+  `/usr/local/lib/strehl-capture/holds`, by the path as written and by its
+  real path (a link from elsewhere into the folder is refused), and neither the
+  file nor any folder from it up to the holds folder may be writable by the
+  service's user. Anything else (a program in the state folder, `sh` or
+  `python3` with a script as an argument) is refused when the holds file is
+  read, with a sentence naming the folder. Make the script executable and name
+  it directly; install it as above (`sudo install -m 0755`, owned by root).
+  Reason: whatever could make the host write a file must not thereby gain a
+  way to run a program. Windows desktop holds are not affected.
 - **The watchdog on the Pi is the timer.** Each pass of
   `strehl-hold-watchdog.timer` (every 20 s) leaves a heartbeat,
   `watchdog.heartbeat`, in the records folder. When the host's holds include

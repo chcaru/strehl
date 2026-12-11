@@ -279,6 +279,44 @@ fn timer_unreachable(argv: &[String]) -> Option<&'static str> {
                 .find(|d| forms.iter().flatten().any(|f| f.starts_with(d)))
         })
 }
+/// Whether `program` may be run by a `command` hold of a Linux host
+/// ([`HoldFile::check_programs`]): inside `dir` as written and as resolved,
+/// a file, and neither it nor a folder from it up to `dir` writable by this
+/// process's user (by its mode bits, owner and group; a read-only mount is
+/// not looked at, so the check can only refuse more).
+#[cfg(target_os = "linux")]
+fn program_allowed(program: &str, dir: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let Some(dir_text) = dir.to_str() else {
+        return false;
+    };
+    if !program.starts_with('/') || !lexical(program).starts_with(lexical(dir_text)) {
+        return false;
+    }
+    let (Ok(real), Ok(real_dir)) = (std::fs::canonicalize(program), std::fs::canonicalize(dir))
+    else {
+        return false;
+    };
+    if real == real_dir || !real.starts_with(&real_dir) || !real.is_file() {
+        return false;
+    }
+    let (uid, groups) = sys::user_and_groups();
+    let writable = |p: &Path| {
+        std::fs::metadata(p).map_or(true, |m| {
+            let mode = m.mode();
+            (m.uid() == uid && mode & 0o200 != 0)
+                || (groups.contains(&m.gid()) && mode & 0o020 != 0)
+                || mode & 0o002 != 0
+        })
+    };
+    real.ancestors()
+        .take_while(|p| p.starts_with(&real_dir))
+        .all(|p| !writable(p))
+}
+#[cfg(not(target_os = "linux"))]
+fn program_allowed(_program: &str, _dir: &Path) -> bool {
+    true
+}
 /// Whether a watchdog pass left its heartbeat in `records` recently, on
 /// this boot.
 pub fn heartbeat_fresh(records: &Path) -> bool {
@@ -465,6 +503,41 @@ impl HoldFile {
         file.validate()
             .with_context(|| format!("Holds in {}", path.display()))?;
         Ok(file)
+    }
+    /// On a Linux host, a `command` hold runs a program only from `programs`
+    /// ([`HOLD_PROGRAMS_DIR`]), and only one that this program's own user
+    /// cannot change (the root's ruling on the review of lane linux: what
+    /// can make the host write a file must not thereby gain a way to run a
+    /// program). Each of `hold`, `release` and `check` must name, as its
+    /// program, a file whose path as written and whose real path (links
+    /// resolved) are both inside `programs`, with neither that file nor any
+    /// folder from it up to `programs` writable by this user. Elsewhere (a
+    /// Windows desktop runs as the user who owns its settings): no check.
+    pub fn check_programs(&self, programs: &Path) -> Result<()> {
+        if !cfg!(target_os = "linux") {
+            return Ok(());
+        }
+        for h in &self.holds {
+            if h.route != RouteKind::Command || h.on != Side::Host {
+                continue;
+            }
+            for (what, argv) in [
+                ("hold", &h.hold),
+                ("release", &h.release),
+                ("check", &h.check),
+            ] {
+                if let Some(program) = argv.first()
+                    && !program_allowed(program, programs)
+                {
+                    anyhow::bail!(
+                        "{}: `{what}` runs a program from outside {dir}, or one this program's own user could change. On this machine a hold's program must be a file in {dir} that this user cannot write, in a folder it cannot write (the deploy makes {dir} root:root, mode 0755); keep what the program writes in the host's state folder.",
+                        h.name,
+                        dir = programs.display()
+                    );
+                }
+            }
+        }
+        Ok(())
     }
     /// With the timer as its watchdog, a host refuses a `command` hold whose
     /// programs or files the watchdog's service cannot reach (lane linux):
@@ -1522,6 +1595,9 @@ pub struct HoldsConfig {
     /// holds' programs are where its service can reach them. The host's
     /// own configuration does; tests about other things do not.
     pub timer_checks: bool,
+    /// The only folder a `command` hold of a Linux host may run a program
+    /// from ([`HOLD_PROGRAMS_DIR`]; checked with `timer_checks`).
+    pub programs: PathBuf,
 }
 impl HoldsConfig {
     /// The host's: `settings` beside its configuration, the rest in its state
@@ -1539,6 +1615,7 @@ impl HoldsConfig {
             retry_every: Duration::from_secs(24),
             desktop_fresh: Duration::from_secs(15),
             timer_checks: true,
+            programs: PathBuf::from(HOLD_PROGRAMS_DIR),
         }
     }
 }
@@ -1718,6 +1795,8 @@ struct Inner {
     /// the watchdog and no recent pass of it was seen (a standing notice).
     timer_checks: bool,
     timer_missing: bool,
+    /// [`HoldsConfig::programs`].
+    programs: PathBuf,
     /// Lane c8b: the holds made in the UI (`holds-ui.json`), and why that
     /// file could not be read.
     ui: UiFile,
@@ -1773,10 +1852,11 @@ fn stamp(path: &Path) -> Option<(SystemTime, u64)> {
 }
 /// Reads the host's holds file; `timer_checks`: also
 /// [`HoldFile::check_timer_reach`].
-fn load(path: &Path, timer_checks: bool) -> Loaded {
+fn load(path: &Path, timer_checks: bool, programs: &Path) -> Loaded {
     let file = HoldFile::load(path).and_then(|f| {
         if timer_checks {
-            f.check_timer_reach()
+            f.check_programs(programs)
+                .and_then(|()| f.check_timer_reach())
                 .with_context(|| format!("Holds in {}", path.display()))?;
         }
         Ok(f)
@@ -1813,7 +1893,7 @@ impl Holds {
         holds
     }
     fn open(config: HoldsConfig) -> Self {
-        let loaded = load(&config.settings, config.timer_checks);
+        let loaded = load(&config.settings, config.timer_checks, &config.programs);
         let timer_missing = Self::timer_missing_now(&config, &loaded.file);
         let overrides: Overrides = std::fs::read(&config.state)
             .ok()
@@ -1862,6 +1942,7 @@ impl Holds {
                 run: 0,
                 watchdog_in_job: false,
                 timer_checks: config.timer_checks,
+                programs: config.programs.clone(),
                 timer_missing,
                 ui,
                 ui_error,
@@ -1887,7 +1968,7 @@ impl Holds {
     }
     fn reload(inner: &mut Inner, path: &Path) {
         if stamp(path) != inner.loaded.stamp {
-            inner.loaded = load(path, inner.timer_checks);
+            inner.loaded = load(path, inner.timer_checks, &inner.programs);
         }
     }
     /// Whether the timer is the watchdog and no recent pass of it left its

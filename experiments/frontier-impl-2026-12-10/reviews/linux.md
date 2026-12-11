@@ -11,6 +11,8 @@ the checks below.** Before my fix it was not. A full disk or a dropped SSH link 
 the host stopped or half replaced, and after a failed backup `rollback --latest` would have installed a
 truncated binary. I reproduced each of these in an alternate root before fixing it.
 
+## The root's ruling on hold programs, built (see "Hold programs: the ruling" below)
+
 ## Fixes I made (2cf65a3bc, `tools/sony-control/pi-install.py`)
 
 Test: [linux/review-tests.sh](linux/review-tests.sh) (WSL, as root, alternate roots under
@@ -155,6 +157,50 @@ Other cases:
 5. Read `/root/strehl-deploy-<time>.log` if the SSH link dropped.
 6. Then put back what the restart cleared: error correction, managed power, step and subject (`experiments/software-round-2026-12-07/pi-deploy/restore.py rig` with the camera on, or by hand).
 7. To undo: `deploy-pi.py 10.0.0.178 rollback --latest` with the same SSH options.
+
+## Hold programs: the ruling (after the first report)
+
+The root ruled on the open point in answer 4. On a Linux host, a `command` hold's program is accepted only
+from the holds folder, by its resolved real path, and only when neither the file nor that folder is writable by
+the host's own user. Anything else is refused when the hold is loaded, with a sentence naming the folder.
+Windows desktop holds are unchanged.
+
+**Built** (`crates/strehl-capture/src/hold.rs`, `hold-sys.rs`):
+- `HoldFile::check_programs(programs)` takes the program, which is the first word of each of `hold`,
+  `release` and `check` of a host `command` hold. The program must be absolute, and inside `programs` both by
+  its path as written (`..` worked out) and by its real path (links resolved). That refuses a link from outside
+  into the folder, which the host's user could later repoint.
+- It must be a file, and neither the file nor any folder from it up to `programs` may be writable by this
+  process's user. Writability is judged from the mode bits against the effective uid and its groups
+  (`geteuid`, `getegid`, `getgroups`).
+- `HoldsConfig::programs` defaults to `HOLD_PROGRAMS_DIR`. The check runs where the lane's reach check runs:
+  when the host loads its holds file (`timer_checks`, true in the host's configuration), first. On other
+  platforms it is a no-op.
+- The sentence names the folder and never an argument.
+- `docs/pi-capture.md` now says so, including that `sh` or `python3` with a script as an argument is
+  refused: name the executable script itself.
+- **The deploy's folder passes:** `deploy-pi.py` and `provision-pi.py` create it and its parent root:root
+  0755, which the service's user `strehl` cannot write. The test models this as root: a folder and program owned
+  by another uid at 0755 are accepted, and the same folder at 0757 is refused. ARGUED for the Pi itself, where
+  the test's non-root run skips that branch.
+
+**Test:** `a_command_hold_runs_only_a_program_from_the_holds_folder_the_host_cannot_change` (Linux only).
+- **Refused:** a holds folder the user can write (even its own program); the state folder; a link from the
+  state folder into the holds folder; a `..` out of it; `/bin/sh`; a writable program file. Also the host
+  loading such a file: the sentence, and no hold.
+- **Control (accepted):** a read-only program in a read-only folder.
+- **Fails first, MEASURED in WSL as root:**
+  - with `check_programs` disabled: exit 101, "a writable holds folder: accepted";
+  - with only the as-written check removed: exit 101, "a link from outside into the holds folder: accepted";
+  - with the folders' writability ignored: exit 101, "a writable holds folder: accepted".
+- With the check: exit 0, as is the lane's `a_command_hold_the_timer_cannot_reach_...`.
+
+**Checks** (see the commit for the full runs):
+- Windows `cargo test -p strehl-capture` and `--no-default-features`: exit 0, 180 passed each (the new test is
+  Linux-only).
+- clippy both feature sets: exit 0.
+- fmt: exit 0.
+- Linux results are in the commit message.
 
 ## Not checked
 
