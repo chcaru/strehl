@@ -1190,6 +1190,59 @@ impl CaptureWorkspace {
         (s, chips, blockers, summary)
     }
 
+    /// Lane ctl: what the Capture step shows in words, for the control
+    /// interface (`capture.plan_view`), so acceptance reads it without a
+    /// screenshot: the pre-flight strip (its chips, the lamp's among them,
+    /// every blocker and the summary), the plan footer's end and disk rows
+    /// (with the remedies row when the plan does not fit), the calibration
+    /// readout with its added lines, the lamp beside the plan, and the
+    /// holds' rows.
+    pub(crate) fn plan_public(&self) -> serde_json::Value {
+        use serde_json::json;
+        let now = Instant::now();
+        let (s, chips, blockers, summary) = self.strip_parts();
+        let rows = super::plan::step_rows(
+            &s,
+            s.host.plan.as_ref().map_or(1, |p| p.step),
+            s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+            &self.calibration_result(),
+        );
+        let (ends, _) = super::plan::footer_lines(&s, &rows);
+        let disk = super::plan::footer_disk(&s, &rows);
+        let pass = self.pass_view(&s, now);
+        let lamp = self.lamp_view(&s, now);
+        let local = self.holds_local(&s);
+        json!({
+            "preflight": {
+                "ready": blockers.is_empty(),
+                "summary": summary,
+                "chips": chips.iter().map(|c| json!({"label": c.label, "mark": snake(&c.mark),
+                    "sentence": c.sentence, "fix": c.fix.as_ref().map(snake)})).collect::<Vec<_>>(),
+                "blockers": blockers.iter().map(|b| json!({"check": snake(&b.check), "chip": b.chip,
+                    "sentence": b.sentence, "fix": b.fix.as_ref().map(snake)})).collect::<Vec<_>>(),
+            },
+            "footer": {
+                "ends": ends,
+                "disk": disk.as_ref().map(|d| d.line.clone()),
+                "disk_refused": disk.as_ref().and_then(|d| d.refused.clone()),
+                "remedies": disk.as_ref().filter(|d| d.refused.is_some())
+                    .map(|_| super::plan::DISK_REMEDIES_ROW.to_vec()),
+            },
+            "calibration": {
+                "stage": pass.stage,
+                "doing": pass.doing,
+                "readout": pass.rows.iter().map(|r| r.to_vec()).collect::<Vec<_>>(),
+                "calibration_cost": pass.calibration_cost,
+                "probe_line": pass.probe_line,
+                "stale": pass.stale,
+                "proof": pass.proof,
+            },
+            "lamp": {"running": lamp.running, "line": lamp.line, "history": lamp.history,
+                "measure_again": lamp.again},
+            "holds": super::holds::public(&s, &local),
+        })
+    }
+
     /// The pre-flight strip's height at `width`: one 36 px row, or more
     /// where the chips do not fit in one (they wrap rather than run off).
     pub fn station_strip_height(&self, ui: &Ui, width: f32) -> f32 {
@@ -2421,6 +2474,23 @@ pub(super) fn note_calibration(station: &mut Station, before: &str, after: &Cali
     if before != "done" && matches!(after, Calibration::Done(_)) {
         station.calibrated_at = Some(SystemTime::now());
     }
+}
+
+/// An enum's variant name in snake case ("WarmUpWait(true)" reads
+/// "warm_up_wait"), for `capture.plan_view`.
+fn snake(v: &impl std::fmt::Debug) -> String {
+    let mut out = String::new();
+    for (i, c) in format!("{v:?}")
+        .chars()
+        .take_while(|c| c.is_alphanumeric())
+        .enumerate()
+    {
+        if c.is_uppercase() && i > 0 {
+            out.push('_');
+        }
+        out.extend(c.to_lowercase());
+    }
+    out
 }
 
 #[cfg(test)]

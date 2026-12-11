@@ -324,7 +324,35 @@ def positive_timeout(value):
 CAPTURE_OPERATIONS = {
     "cancel-stillness-probe": "cancel_stillness_probe",
     "cancel-lamp-check": "cancel_lamp_check",
+    "use-exposure-rule": "use_exposure_rule",
 }
+HOLD_ACTIONS = ("enable", "earlier", "test", "release-now", "retry", "dismiss", "tick",
+                "define", "remove", "use-settle", "release-standing")
+
+
+def on_off(value):
+    if value not in ("on", "off"):
+        raise argparse.ArgumentTypeError("use on or off")
+    return value == "on"
+
+
+def hold_button(args):
+    """The `capture_hold` button for the helper's arguments; refuses a missing field."""
+    action = args.action.replace("-", "_")
+    button = {"action": action}
+    needs = {"enable": ("name", "enabled"), "tick": ("name", "ticked"), "use_settle": ("name", "settle_s"),
+             "define": ("hold",), "release_standing": ()}.get(action, ("name",))
+    for field in needs:
+        value = getattr(args, field)
+        if value is None:
+            raise ControlError(f"hold {args.action} needs --{field.replace('_', '-')}")
+        if field == "hold":
+            with open(value, "rb") as stream:
+                value = json.loads(stream.read(65536))
+        button[field] = value
+    if action == "define" and args.previous is not None:
+        button["previous"] = args.previous
+    return button
 HOLD_MEASURE_OPERATIONS = {
     "open": "hold_measure_open",
     "start": "hold_measure_start",
@@ -345,6 +373,16 @@ def revision_bound(args, info, command):
         raise ControlError(f"Snapshot lacks a valid workspace revision; {command['operation']} was not sent")
     request = {"expected_revision": revision, "command": command}
     return invoke(args, info["session"], request_bytes=json.dumps(request).encode("utf-8"))
+
+
+def plan_view(args, info):
+    """Read `capture.plan_view` (the Capture step's words) from one snapshot."""
+    reply, status = invoke(args, info["session"])
+    if status != 0:
+        return reply, status
+    data = reply.get("data") if isinstance(reply.get("data"), dict) else {}
+    capture = (data.get("result") or {}).get("capture") or {}
+    return {"data": {"revision": data.get("revision"), "plan_view": capture.get("plan_view")}}, 0
 
 
 def hold_measure_state(args, info):
@@ -422,6 +460,22 @@ def parser():
                         help="snapshot once, then press the stillness probe's Cancel once")
     commands.add_parser("cancel-lamp-check",
                         help="snapshot once, then press the lamp check's Cancel once")
+    commands.add_parser("use-exposure-rule",
+                        help="snapshot once, then press the exposure rule's By capture time once")
+    lamp = commands.add_parser("set-lamp-setting",
+                               help="snapshot once, then set the rig settings' lamp rows once")
+    lamp.add_argument("--check-in-calibration", type=on_off, help="on or off")
+    lamp.add_argument("--rung-rule", type=on_off, help="on or off")
+    lamp.add_argument("--ripple-hz", type=float, help="100 or 120 (twice the mains frequency)")
+    commands.add_parser("plan-view", help="read capture.plan_view: the Capture step's words; changes nothing")
+    hold = commands.add_parser("hold", help="snapshot once, then press one of a hold's buttons once")
+    hold.add_argument("action", choices=HOLD_ACTIONS)
+    hold.add_argument("--name", help="the hold, as the host lists it")
+    hold.add_argument("--enabled", type=on_off, help="enable: on or off")
+    hold.add_argument("--ticked", type=on_off, help="tick: on or off")
+    hold.add_argument("--settle-s", dest="settle_s", type=int, help="use-settle: the settle the measure offered")
+    hold.add_argument("--hold", help="define: a JSON file with the form's fields (name, route ask or outlet, ...)")
+    hold.add_argument("--previous", help="define: the name of the hold made here being changed")
     measure = commands.add_parser(
         "hold-measure", help="'Measure this hold': read its state, or press one of its buttons once")
     measure.add_argument("action", choices=["state", *HOLD_MEASURE_OPERATIONS],
@@ -450,6 +504,16 @@ def main(argv=None):
         info = publication(args.session_file)
         if args.command == "call":
             reply, status = invoke(args, info["session"], request_path=args.request)
+        elif args.command == "plan-view":
+            reply, status = plan_view(args, info)
+        elif args.command == "set-lamp-setting":
+            command = {"operation": "set_lamp_setting"}
+            for field in ("check_in_calibration", "rung_rule", "ripple_hz"):
+                if getattr(args, field) is not None:
+                    command[field] = getattr(args, field)
+            reply, status = revision_bound(args, info, command)
+        elif args.command == "hold":
+            reply, status = revision_bound(args, info, {"operation": "capture_hold", "button": hold_button(args)})
         elif args.command in CAPTURE_OPERATIONS:
             reply, status = revision_bound(args, info, {"operation": CAPTURE_OPERATIONS[args.command]})
         elif args.command == "hold-measure" and args.action == "state":

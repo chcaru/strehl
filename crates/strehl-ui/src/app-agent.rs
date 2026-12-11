@@ -6,6 +6,7 @@ use crate::agent_interface::{
     AgentBridge, AgentCommand, AgentImage, AgentReply, IncomingRequest, PreviewTarget, Region,
 };
 use crate::capture_workspace::hold_measure::MeasureButton;
+use crate::capture_workspace::holds::{Draft, HoldIntent};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -487,6 +488,21 @@ impl StrehlApp {
             }
             HoldMeasureClose {} => {
                 self.capture.press_hold_measure(MeasureButton::Close)?;
+            }
+            CaptureHold { button } => {
+                self.capture
+                    .press_hold(hold_intent(button).map_err(anyhow::Error::msg)?)?;
+            }
+            UseExposureRule {} => {
+                self.capture.use_exposure_rule()?;
+            }
+            SetLampSetting {
+                check_in_calibration,
+                rung_rule,
+                ripple_hz,
+            } => {
+                self.capture
+                    .set_lamp_setting(check_in_calibration, rung_rule, ripple_hz)?;
             }
             ResumeCalibration {} => {
                 self.capture.resume_pass()?;
@@ -1501,6 +1517,46 @@ pub(super) fn probe_region(
     json!({"available":true,"ranking":"admitted fraction at the finest retained scale; not ownership",
         "sources":records.into_iter().take(max_sources).map(|(frame,levels)|json!({"frame":frame,"levels":levels})).collect::<Vec<_>>(),
         "sources_observed":total,"omitted_packets":archive.dropped()})
+}
+
+/// Lane ctl: a `capture_hold` button as the holds' rows' own intent.
+fn hold_intent(button: crate::agent_interface::HoldButton) -> Result<HoldIntent, String> {
+    use crate::agent_interface::HoldButton as B;
+    Ok(match button {
+        B::Enable { name, enabled } => HoldIntent::Enable(name, enabled),
+        B::Earlier { name } => HoldIntent::Earlier(name),
+        B::Test { name } => HoldIntent::Test(name),
+        B::ReleaseNow { name } => HoldIntent::ReleaseNow(name),
+        B::Retry { name } => HoldIntent::Retry(name),
+        B::Dismiss { name } => HoldIntent::Dismiss(name),
+        B::Tick { name, ticked } => HoldIntent::Tick(name, ticked),
+        B::Remove { name } => HoldIntent::Remove(name),
+        B::UseSettle { name, settle_s } => HoldIntent::UseSettle(name, settle_s),
+        B::ReleaseStanding {} => HoldIntent::ReleaseStanding,
+        B::Define { hold, previous } => HoldIntent::Define(
+            Draft {
+                name: hold.name.trim().to_owned(),
+                route: hold.route,
+                line: hold
+                    .line
+                    .map(|l| l.trim().to_owned())
+                    .filter(|l| !l.is_empty()),
+                outlet: hold
+                    .outlet
+                    .map(|o| o.trim().to_owned())
+                    .filter(|o| !o.is_empty()),
+                settle_s: hold.settle_s,
+                max_minutes: hold.max_minutes,
+                shutter_at_least_ms: hold
+                    .shutter_at_least_s
+                    .map(crate::capture_workspace::holds::shutter_ms)
+                    .transpose()?,
+                on_fail_continue: hold.on_fail_continue,
+                enabled: hold.enabled,
+            },
+            previous,
+        ),
+    })
 }
 
 #[cfg(test)]

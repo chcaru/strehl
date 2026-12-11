@@ -166,7 +166,7 @@ pub(crate) enum AgentCommand {
     /// are read the reading stops. Refused when no check runs.
     CancelLampCheck {},
     /// Lane ctl, C8 step 6: a hold row's "Measure" for the hold `name`
-    /// (`capture.holds.entries[].name`): its explanation, waiting for
+    /// (`capture.state.holds.entries[].name`): its explanation, waiting for
     /// `hold_measure_start`. Nothing is taken yet. Refused, with the reason,
     /// where the button is not offered (`capture.tools.hold_measure_refused`).
     HoldMeasureOpen {
@@ -182,6 +182,25 @@ pub(crate) enum AgentCommand {
     HoldMeasureStop {},
     /// Cancel on the explanation, or Close on a finished or stopped measure.
     HoldMeasureClose {},
+    /// Lane ctl, C8: one of a hold's buttons, by the hold's name. Refused,
+    /// with the reason, where the holds' rows do not offer it. A `command`
+    /// hold, or any hold of a settings file, is never defined, changed or
+    /// removed here; no program or argument is ever taken.
+    CaptureHold {
+        button: HoldButton,
+    },
+    /// Lane ctl, C1: the exposure rule's "By capture time" (the rule's
+    /// exposure and highlight groups, as its button applies them).
+    UseExposureRule {},
+    /// Lane ctl, C5: the rig settings' lamp rows; absent fields stay.
+    SetLampSetting {
+        #[serde(default)]
+        check_in_calibration: Option<bool>,
+        #[serde(default)]
+        rung_rule: Option<bool>,
+        #[serde(default)]
+        ripple_hz: Option<f64>,
+    },
     /// Pin a tile of the survey's 64 px grid for its core sample (three
     /// survey frames at 100 % and its contrast against focus), read from
     /// the kept survey.
@@ -415,6 +434,100 @@ pub(crate) enum AgentCommand {
     },
 }
 
+/// Lane ctl: a hold's button for `capture_hold`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
+pub(crate) enum HoldButton {
+    /// The hold's switch: applied before each capture, or skipped.
+    Enable { name: String, enabled: bool },
+    /// Earlier: one place up the list (applied in order, released in reverse).
+    Earlier { name: String },
+    /// Test: apply it and release it now (not a by-hand hold).
+    Test { name: String },
+    /// Release now, while a capture holds it.
+    ReleaseNow { name: String },
+    /// Retry a release that failed through its retries.
+    Retry { name: String },
+    /// Done on "you can put it back now".
+    Dismiss { name: String },
+    /// A by-hand hold's tick box before Start.
+    Tick { name: String, ticked: bool },
+    /// Add a hold made here (`previous` absent), or change one made here
+    /// (`previous`: its name before): the form's Save.
+    Define {
+        hold: HoldDraft,
+        #[serde(default)]
+        previous: Option<String>,
+    },
+    /// Remove a hold made here.
+    Remove { name: String },
+    /// "Use N s as its settle", the settle a finished measure offered
+    /// (`capture.tools.hold_measure.offered_settle_s`).
+    UseSettle { name: String, settle_s: u32 },
+    /// Release now, for the holds kept standing through a calibration.
+    ReleaseStanding {},
+}
+
+/// The hold form's fields (lane c8b): an `ask` or `outlet` hold only.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct HoldDraft {
+    pub name: String,
+    /// `ask` (by hand) or `outlet`.
+    pub route: String,
+    /// An `ask` hold's line before Start.
+    #[serde(default)]
+    pub line: Option<String>,
+    /// An `outlet` hold's device id.
+    #[serde(default)]
+    pub outlet: Option<String>,
+    #[serde(default)]
+    pub settle_s: u32,
+    #[serde(default = "default_hold_minutes")]
+    pub max_minutes: u32,
+    /// Only for plans whose shutter is at least this long; absent: always.
+    #[serde(default)]
+    pub shutter_at_least_s: Option<f64>,
+    #[serde(default)]
+    pub on_fail_continue: bool,
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+}
+
+/// The form's own defaults for a new hold.
+fn default_hold_minutes() -> u32 {
+    90
+}
+fn default_true() -> bool {
+    true
+}
+
+impl HoldButton {
+    fn validate(&self) -> Result<(), String> {
+        use HoldButton::*;
+        match self {
+            Enable { name, .. }
+            | Earlier { name }
+            | Test { name }
+            | ReleaseNow { name }
+            | Retry { name }
+            | Dismiss { name }
+            | Tick { name, .. }
+            | Remove { name }
+            | UseSettle { name, .. } => text_bound(name, 160, false),
+            Define { hold, previous } => {
+                text_bound(&hold.name, 160, false)?;
+                text_bound(&hold.route, 16, false)?;
+                for t in [&hold.line, &hold.outlet, previous].into_iter().flatten() {
+                    text_bound(t, 400, true)?;
+                }
+                Ok(())
+            }
+            ReleaseStanding {} => Ok(()),
+        }
+    }
+}
+
 fn default_sources() -> usize {
     12
 }
@@ -571,6 +684,11 @@ impl AgentCommand {
                 ..
             }
             | Self::HoldMeasureOpen { name } => text_bound(name, 160, false),
+            Self::CaptureHold { button } => button.validate(),
+            Self::SetLampSetting { ripple_hz, .. } => ensure(
+                ripple_hz.is_none_or(f64::is_finite),
+                "ripple_hz must be a number",
+            ),
             Self::SetSubjectMeta {
                 notes,
                 optics,

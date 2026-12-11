@@ -323,3 +323,314 @@ fn a_hold_measure_is_refused_where_the_host_has_no_holds() {
     .unwrap_err();
     assert_eq!(e, "This camera host has no holds");
 }
+
+/// A settings file with a `command` hold (its programs are never run here)
+/// and an `ask` hold.
+const FILE_HOLDS: &str = r#"{"watchdog":"timer","holds":[
+    {"name":"Heater","route":"command","on":"host","hold":["C:/Windows/System32/where.exe","SECRET-ARG"],
+     "release":["C:/Windows/System32/where.exe","SECRET-ARG"],"timeout_s":10},
+    {"name":"Fan","route":"ask","line":"Fan off?"}]}"#;
+
+/// One `capture_hold` button, then its request delivered to the host.
+fn press(
+    app: &mut StrehlApp,
+    session: &strehl_capture::session::Session,
+    root: &Path,
+    inbox: &TestInbox,
+    button: Value,
+) -> Result<Value, String> {
+    let r = call(app, json!({"operation":"capture_hold","button":button}));
+    let mut sent = Vec::new();
+    let refused = sim::pump(session, root, &mut app.capture, inbox, &mut sent);
+    assert!(refused.is_empty(), "the host refused {refused:?}");
+    sim::pump(session, root, &mut app.capture, inbox, &mut sent);
+    r.map(|_| session.state()["holds"].clone())
+}
+
+/// Step 2 of lane ctl: the holds' buttons through the interface, each as
+/// its row sends it, and the rules the lanes built hold: a `command` hold
+/// (or any hold of the settings file) is never defined, changed or removed
+/// here, no program or argument is ever taken, and a button the rows do
+/// not offer is refused with the reason. The rows' words are readable.
+#[test]
+fn the_holds_buttons_work_through_the_interface_and_never_define_a_command() {
+    let root = tempfile::tempdir().unwrap();
+    let session = sim::simulator(root.path(), Some(FILE_HOLDS));
+    sim::ready(&session);
+    let (mut app, inbox) = app(root.path(), &session);
+    sim::pump(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+    );
+    let file_before = std::fs::read(root.path().join("holds.json")).unwrap();
+    let names = |h: &Value| -> Vec<String> {
+        h["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+
+    // Never a command hold, never a program, never a file hold changed.
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"define","hold":{"name":"Pump","route":"command"}}),
+    )
+    .unwrap_err();
+    assert!(e.contains("Only by-hand and outlet holds"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"define","hold":{"name":"Pump","route":"ask","hold":["calc.exe"]}}),
+    )
+    .unwrap_err();
+    assert!(e.contains("unknown field"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"define","hold":{"name":"Heater","route":"ask"},"previous":"Heater"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("settings file"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"remove","name":"Heater"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("settings file"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"use_settle","name":"Heater","settle_s":90}),
+    )
+    .unwrap_err();
+    assert!(e.contains("settings file"), "{e}");
+    // Buttons the rows do not offer.
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"earlier","name":"Heater"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("first in the list"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"test","name":"Fan"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("no test"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"release_standing"}),
+    )
+    .unwrap_err();
+    assert!(e.contains("No hold is kept standing"), "{e}");
+    let e = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"enable","name":"Nobody","enabled":false}),
+    )
+    .unwrap_err();
+    assert!(e.contains("no hold named"), "{e}");
+
+    // Made here: an ask hold, changed, ordered, ticked, switched, removed.
+    let h = press(&mut app, &session, root.path(), &inbox,
+        json!({"action":"define","hold":{"name":"Lamp fan","route":"ask","line":"Lamp fan off?","settle_s":30}})).unwrap();
+    let made = h["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["name"] == "Lamp fan")
+        .cloned();
+    let made = made.unwrap_or_else(|| panic!("{h}"));
+    assert_eq!(made["defined"], "ui", "{made}");
+    assert_eq!(made["settle_s"], 30, "{made}");
+    let h = press(&mut app, &session, root.path(), &inbox,
+        json!({"action":"define","hold":{"name":"Lamp fan","route":"ask","line":"Lamp fan off?","settle_s":45},"previous":"Lamp fan"})).unwrap();
+    let made = h["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["name"] == "Lamp fan")
+        .unwrap()
+        .clone();
+    assert_eq!(made["settle_s"], 45, "{made}");
+    let h = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"earlier","name":"Fan"}),
+    )
+    .unwrap();
+    assert_eq!(names(&h)[0], "Fan", "{h}");
+    let h = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"tick","name":"Fan","ticked":true}),
+    )
+    .unwrap();
+    assert!(
+        h["confirmed"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|n| n == "Fan"),
+        "{h}"
+    );
+    let h = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"enable","name":"Heater","enabled":false}),
+    )
+    .unwrap();
+    let heater = h["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["name"] == "Heater")
+        .unwrap()
+        .clone();
+    assert_eq!(heater["enabled"], false, "{heater}");
+
+    // The rows' words, without a screenshot.
+    let view =
+        call(&mut app, json!({"operation":"snapshot"})).unwrap()["capture"]["plan_view"].clone();
+    let holds = &view["holds"];
+    assert!(
+        holds["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["name"] == "Lamp fan"
+                && e["words"].as_str().is_some_and(|w| w.contains("by hand"))),
+        "{holds}"
+    );
+    assert!(
+        holds["asks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == "Fan" && a["ticked"] == true),
+        "{holds}"
+    );
+    assert!(view["preflight"]["chips"].is_array(), "{view}");
+    assert!(view["preflight"]["blockers"].is_array(), "{view}");
+    assert!(
+        !view.to_string().contains("SECRET-ARG"),
+        "no argument is shown"
+    );
+
+    // The raw host command path (`capture_command`) cannot do it either:
+    // the host refuses a command route and a settings file's hold.
+    for (i, command) in [
+        json!({"op":"hold_define","entry":{"name":"Pump","route":"command"}}),
+        json!({"op":"hold_define","entry":{"name":"Pump","route":"ask","hold":["calc.exe"]}}),
+        json!({"op":"hold_define","entry":{"name":"Heater","route":"ask"},"previous":"Heater"}),
+        json!({"op":"hold_remove","name":"Heater"}),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let st = session.state();
+        let request = json!({"id":format!("ctl-raw-{i}"),"camera_revision":st["camera_revision"],
+            "plan_revision":st["plan_revision"],"sequence_id":st["sequence_id"],"command":command});
+        match call(
+            &mut app,
+            json!({"operation":"capture_command","request":request}),
+        ) {
+            Err(e) => assert!(e.contains("request") || e.contains("unknown"), "{e}"),
+            Ok(_) => {
+                let refused = sim::deliver(&session, &inbox, &mut Vec::new());
+                assert_eq!(refused.len(), 1, "the host refuses {command}: {refused:?}");
+            }
+        }
+    }
+    sim::pump(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+    );
+    let h = press(
+        &mut app,
+        &session,
+        root.path(),
+        &inbox,
+        json!({"action":"remove","name":"Lamp fan"}),
+    )
+    .unwrap();
+    assert!(!names(&h).contains(&"Lamp fan".to_owned()), "{h}");
+    assert_eq!(
+        std::fs::read(root.path().join("holds.json")).unwrap(),
+        file_before,
+        "the settings file is never written"
+    );
+}
+
+/// Step 2 of lane ctl: C1's "By capture time" is refused, with the reason,
+/// while the rule is off; C5's lamp settings are set as the rows set them,
+/// and a ripple the row does not offer is refused.
+#[test]
+fn the_exposure_rule_and_the_lamp_settings_through_the_interface() {
+    let root = tempfile::tempdir().unwrap();
+    let session = sim::simulator(root.path(), None);
+    sim::ready(&session);
+    let (mut app, inbox) = app(root.path(), &session);
+    sim::pump(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+    );
+    let e = call(&mut app, json!({"operation":"use_exposure_rule"})).unwrap_err();
+    assert!(e.contains("exposure rule is off"), "{e}");
+    let e = call(
+        &mut app,
+        json!({"operation":"set_lamp_setting","ripple_hz":50}),
+    )
+    .unwrap_err();
+    assert!(e.contains("ripple"), "{e}");
+    assert_eq!(tools(&mut app)["lamp_check"]["setting"]["ripple_hz"], 120.0);
+    call(
+        &mut app,
+        json!({"operation":"set_lamp_setting","ripple_hz":100,"rung_rule":true}),
+    )
+    .unwrap();
+    let setting = tools(&mut app)["lamp_check"]["setting"].clone();
+    assert_eq!(setting["ripple_hz"], 100.0, "{setting}");
+    assert_eq!(setting["rung_rule"], true, "{setting}");
+    assert_eq!(setting["check_in_calibration"], false, "{setting}");
+}

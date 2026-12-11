@@ -350,7 +350,7 @@ with "Waiting for the cancelled stillness probe's run to stop on the camera host
 the host has ended that run. Both Cancels are refused, with the reason, when nothing runs.
 
 "Measure this hold" (frontier C8 step 6) is driven by the hold row's buttons, one
-operation each: `hold_measure_open` with the hold's `name` (as `capture.holds.entries`
+operation each: `hold_measure_open` with the hold's `name` (as `capture.state.holds.entries`
 lists it) opens its explanation and takes nothing; `hold_measure_start` starts it (probes
 with the hold released, applied, released again, five minutes each; it takes RAWs);
 `hold_measure_done` is Done after an `ask` hold was set, or put back, by hand;
@@ -385,6 +385,47 @@ python @ctl hold-measure stop
 python @ctl hold-measure close
 python @ctl cancel-stillness-probe
 ```
+
+A hold's other buttons are one operation, `capture_hold`, with a `button` naming the
+`action` and the hold by `name` as `capture.state.holds.entries` lists it: `enable`
+(with `enabled`), `earlier`, `test`, `release_now`, `retry`, `dismiss` (Done on "you can
+put it back now"), `tick` (with `ticked`), `remove`, `use_settle` (with the `settle_s` a
+finished measure offered), `release_standing` (no name), and `define`, the form's Save:
+`hold` with `name`, `route` (`ask` or `outlet`), `line`, `outlet`, `settle_s` (default
+0), `max_minutes` (90), `shutter_at_least_s`, `on_fail_continue`, `enabled` (true), and
+`previous` to change a hold made here. Each is refused, with the reason, where the
+holds' rows do not offer that button (the rows and the operation read one test). A
+`command` hold, or any hold of a settings file, is never defined, changed or removed
+through the interface, and no program or argument is ever taken (the form has no such
+field; the host refuses the same through `capture_command`). The host's answer to the
+request it sends arrives as for any capture command (`capture.command_error`).
+
+`use_exposure_rule` is the exposure rule's "By capture time" (frontier C1, with
+`capture-plan.json`'s `plan.exposure` set to `by-capture-time`): the rule's shutter, ISO
+and highlight groups, as its button applies them; refused while the rule is off, has no
+choice, the camera is not ready, or the choice is in use. `set_lamp_setting` sets the
+rig settings' lamp rows: `check_in_calibration`, `rung_rule` and `ripple_hz` (100 or
+120); absent fields stay, and the file beside `capture.json` is written as the rows
+write it (`capture.tools.lamp_check.setting`).
+
+`capture.plan_view` gives the Capture step's words, so they are read without a
+screenshot: `preflight` (`ready`, `summary`, the strip's `chips` with `label`, `mark`,
+`sentence` and `fix`, the lamp's among them, and every `blocker` with `check`, `chip`,
+`sentence`, `fix`); `footer` (`ends`, the `disk` row, `disk_refused` when the plan does
+not fit and the `remedies` row then shown); `calibration` (`stage`, `doing`, the
+`readout` rows, `calibration_cost`, `probe_line`, `stale`, `proof`); `lamp` (`running`,
+`line`, `history`, `measure_again`); and `holds` (null without holds: the standing
+`notices`, each entry's `words`, the `standing` lines, the by-hand `asks` with `ticked`,
+`caps`, `held` during a capture, `alerts`, `reminders`, the `test` line, `error`,
+`desktop_error`, `can_define`, `can_stand`, `measure_refused`). The words are the
+station's, in English, and may change with the interface; key on the codes (`check`,
+`fix`, `mark`) where one exists.
+
+Helper commands of the same form: `hold ACTION --name NAME` (with `--enabled on|off`,
+`--ticked on|off`, `--settle-s N`, or for `define` `--hold FORM.json` and
+`--previous NAME`), `use-exposure-rule`, `set-lamp-setting [--check-in-calibration
+on|off] [--rung-rule on|off] [--ripple-hz 100|120]`, and `plan-view`, which reads
+`capture.plan_view` from one snapshot and changes nothing.
 
 `start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`;
 `"subject"` names the plan's subject as the owner would type it, which the preflight

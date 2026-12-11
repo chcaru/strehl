@@ -529,10 +529,7 @@ impl Form {
                 let s: f64 = t
                     .parse()
                     .map_err(|_| "The shutter is a number of seconds".to_owned())?;
-                if !(s.is_finite() && s > 0.0 && s <= 3600.0) {
-                    return Err("The shutter is a number of seconds".into());
-                }
-                Some((s * 1000.0).round() as u32)
+                Some(shutter_ms(s)?)
             }
         };
         let draft = Draft {
@@ -684,6 +681,7 @@ fn measure_rows(
     ui: &mut Ui,
     m: &MeasureView,
     view: &View,
+    local: &Local,
     palette: &CapturePalette,
     out: &mut Vec<HoldIntent>,
 ) {
@@ -717,7 +715,8 @@ fn measure_rows(
         && !m.running
     {
         if e.defined == "ui" {
-            if settle != e.settle_s as u32 {
+            let use_settle = HoldIntent::UseSettle(m.name.clone(), settle);
+            if shown(view, local, &use_settle).is_ok() {
                 ui.horizontal(|ui| {
                     ui.set_min_height(24.0);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -731,7 +730,7 @@ fn measure_rows(
                         )
                         .clicked()
                         {
-                            out.push(HoldIntent::UseSettle(m.name.clone(), settle));
+                            out.push(use_settle.clone());
                         }
                     });
                 });
@@ -800,6 +799,191 @@ pub(crate) fn measure_refusal(s: &Snapshot, local: &Local) -> Option<String> {
     local.measure_blocked.clone()
 }
 
+/// Where the rows show the button that sends `intent` (lane ctl: the rows
+/// and the control interface's `capture_hold` read this one test); why
+/// not, in words. "Measure this hold"'s own buttons are not judged here.
+pub(crate) fn shown(view: &View, local: &Local, intent: &HoldIntent) -> Result<(), String> {
+    let entry = |name: &str| -> Result<(usize, &Entry), String> {
+        view.entries
+            .iter()
+            .enumerate()
+            .find(|(_, e)| e.name == name)
+            .ok_or_else(|| format!("The camera host has no hold named {name:?}"))
+    };
+    let made_here = |name: &str| -> Result<&Entry, String> {
+        let (_, e) = entry(name)?;
+        if e.defined == "ui" {
+            Ok(e)
+        } else {
+            Err(format!(
+                "{name} is defined in a settings file on the machine that runs it; it is changed there, never here"
+            ))
+        }
+    };
+    let ok = |yes: bool, why: &str| if yes { Ok(()) } else { Err(why.to_owned()) };
+    match intent {
+        HoldIntent::Enable(name, _) => entry(name).map(|_| ()),
+        HoldIntent::Earlier(name) => ok(entry(name)?.0 > 0, "It is first in the list already"),
+        HoldIntent::Test(name) => ok(
+            entry(name)?.1.route != "ask",
+            "A by-hand hold has no test: nothing applies it",
+        ),
+        HoldIntent::Remove(name) => made_here(name).map(|_| ()),
+        HoldIntent::Define(_, None) => ok(
+            view.can_define,
+            "This camera host cannot make holds here; update it",
+        ),
+        HoldIntent::Define(_, Some(previous)) => made_here(previous).map(|_| ()),
+        HoldIntent::Tick(name, _) => ok(
+            view.asks().any(|e| e.name == *name),
+            "Only an enabled by-hand hold has a tick box",
+        ),
+        HoldIntent::ReleaseStanding => {
+            ok(view.standing().next().is_some(), "No hold is kept standing")
+        }
+        HoldIntent::ReleaseNow(name) => ok(
+            view.active
+                .iter()
+                .any(|a| a.name == *name && !a.test && a.route != "ask" && a.state == "held"),
+            "That hold is not held for a capture now",
+        ),
+        HoldIntent::Retry(name) => ok(
+            view.alerts.iter().any(|(n, _)| n == name),
+            "That hold has no failed release to retry",
+        ),
+        HoldIntent::Dismiss(name) => ok(
+            view.reminders.iter().any(|n| n == name),
+            "That hold has no reminder to put it back",
+        ),
+        HoldIntent::UseSettle(name, settle) => {
+            let e = made_here(name)?;
+            ok(
+                local.measure.as_ref().is_some_and(|m| {
+                    m.name == *name && !m.running && m.offered_settle == Some(*settle)
+                }) && u64::from(*settle) != e.settle_s,
+                "No finished measure of that hold offers a new settle time",
+            )
+        }
+        HoldIntent::Measure(_)
+        | HoldIntent::MeasureStart
+        | HoldIntent::MeasureHeld
+        | HoldIntent::MeasureStop
+        | HoldIntent::MeasureClose => Err("Use the hold_measure operations".into()),
+    }
+}
+
+/// Why the button for `intent` is not offered now, or `None` when it is:
+/// [`shown`], and the host in a state that takes it (idle between
+/// captures for the list's changes and ticks; answering for releases).
+pub(crate) fn refusal(
+    s: &Snapshot,
+    view: &View,
+    local: &Local,
+    intent: &HoldIntent,
+) -> Option<String> {
+    if let Err(why) = shown(view, local, intent) {
+        return Some(why);
+    }
+    let answering = s.fresh() && !s.pending;
+    let between = answering && !s.host.phase.active();
+    match intent {
+        HoldIntent::UseSettle(..) => None,
+        HoldIntent::ReleaseStanding
+        | HoldIntent::ReleaseNow(_)
+        | HoldIntent::Retry(_)
+        | HoldIntent::Dismiss(_) => {
+            (!answering).then(|| "Wait until the camera host answers".to_owned())
+        }
+        _ => (!between).then(|| "Wait until the camera host is idle between captures".to_owned()),
+    }
+}
+
+/// A shutter in seconds as the form takes it ("Shutter at least"), in ms.
+pub(crate) fn shutter_ms(seconds: f64) -> Result<u32, String> {
+    if !(seconds.is_finite() && seconds > 0.0 && seconds <= 3600.0) {
+        return Err("The shutter is a number of seconds".into());
+    }
+    Ok((seconds * 1000.0).round() as u32)
+}
+
+/// The test's line under the list, and whether it went well.
+pub(crate) fn test_line(test: &Value) -> (String, bool) {
+    let name = test["name"].as_str().unwrap_or("");
+    let line = if test["state"] == "testing" {
+        format!("Testing {name}…")
+    } else {
+        let hold = test["hold"].as_str().unwrap_or("?");
+        let released = test["released"] == true;
+        let mut line = format!(
+            "Test of {name}: {}; {}",
+            match hold {
+                "held" => "held",
+                "unknown" => "held, its check could not say",
+                _ => "the hold failed",
+            },
+            if released { "released" } else { "not released" }
+        );
+        if let Some(f) = test["hold_failure"].as_str() {
+            line += &format!(" ({f})");
+        }
+        if let Some(f) = test["release_failure"].as_str() {
+            line += &format!(" ({f})");
+        }
+        line
+    };
+    let ok = test["state"] != "done" || (test["hold"] == "held" && test["released"] == true);
+    (line, ok)
+}
+
+/// The words the holds' rows show, for the control interface (lane ctl,
+/// `capture.plan_view.holds`): the standing notices, each hold with its
+/// route's words, what is kept standing, the ticks before Start, what is
+/// held during a capture, the alerts and reminders, the test's line and
+/// the errors. `None` from a host without holds.
+pub(crate) fn public(s: &Snapshot, local: &Local) -> Option<Value> {
+    let view = View::read(s)?;
+    let entries: Vec<Value> = view
+        .entries
+        .iter()
+        .map(|e| {
+            let mut words = route_words(e);
+            if let Some(line) = &e.line {
+                words = format!("\u{201c}{line}\u{201d} · {words}");
+            }
+            if let Some(id) = &e.outlet_id {
+                words = format!("{words} · {id}");
+            }
+            serde_json::json!({"name": e.name, "route": e.route, "enabled": e.enabled,
+                "defined": e.defined, "words": words})
+        })
+        .collect();
+    let asks: Vec<Value> = view
+        .asks()
+        .map(|e| {
+            serde_json::json!({"name": e.name,
+                "line": e.line.clone().unwrap_or_else(|| format!("{} held?", e.name)),
+                "ticked": view.confirmed.contains(&e.name),
+                "needed_for_start": e.on_fail != "continue"})
+        })
+        .collect();
+    Some(serde_json::json!({
+        "notices": view.notices(),
+        "entries": entries,
+        "standing": view.standing().map(standing_line).collect::<Vec<_>>(),
+        "asks": asks,
+        "caps": view.caps.iter().map(|c| format!("{c}: raise its cap or split the stack")).collect::<Vec<_>>(),
+        "held": view.active.iter().filter(|a| !a.test && a.route != "ask").map(held_line).collect::<Vec<_>>(),
+        "alerts": view.alerts.iter().map(|(n, m)| serde_json::json!({"name": n, "message": m})).collect::<Vec<_>>(),
+        "reminders": view.reminders.iter().map(|n| format!("{n}: you can put it back now")).collect::<Vec<_>>(),
+        "test": view.test.as_ref().map(|t| { let (line, ok) = test_line(t); serde_json::json!({"line": line, "ok": ok}) }),
+        "error": view.error,
+        "desktop_error": s.holds_desktop["error"].as_str(),
+        "can_define": view.can_define,
+        "can_stand": view.can_stand,
+        "measure_refused": measure_refusal(s, local),
+    }))
+}
+
 /// The rig settings' "Hold during capture" list: tick, order, test and
 /// measure each hold, make and change `ask` and `outlet` holds here, and
 /// where the rest are defined. Empty by default.
@@ -813,7 +997,9 @@ pub(crate) fn rig_rows(
     let Some(view) = View::read(s) else {
         return;
     };
-    let between = s.fresh() && !s.pending && !s.host.phase.active();
+    // Lane ctl: what each button offers is the control interface's test too.
+    let offered = |intent: &HoldIntent| refusal(s, &view, local, intent).is_none();
+    let shows = |intent: &HoldIntent| shown(&view, local, intent).is_ok();
     let form_id = ui.id().with("c8b-hold-form");
     let mut form: Form = ui.data_mut(|d| d.get_temp::<Form>(form_id).unwrap_or_default());
     if let Some(name) = &local.form_fixture
@@ -826,13 +1012,19 @@ pub(crate) fn rig_rows(
     ui.horizontal(|ui| {
         ui.set_min_height(22.0);
         style::text(ui, "Hold during capture", 12.5, palette.ink);
-        if view.can_define && !form.open {
+        let add = HoldIntent::Define(Draft::default(), None);
+        if shows(&add) && !form.open {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if style::button(ui, "Add a hold", ButtonKind::Quiet, 20.0, between, palette)
-                    .on_hover_text(
-                        "By hand or an outlet; command holds are defined in a settings file",
-                    )
-                    .clicked()
+                if style::button(
+                    ui,
+                    "Add a hold",
+                    ButtonKind::Quiet,
+                    20.0,
+                    offered(&add),
+                    palette,
+                )
+                .on_hover_text("By hand or an outlet; command holds are defined in a settings file")
+                .clicked()
                 {
                     form = Form::new();
                 }
@@ -849,12 +1041,13 @@ pub(crate) fn rig_rows(
         );
     }
     let measure_refused = measure_refusal(s, local);
-    for (i, e) in view.entries.iter().enumerate() {
+    for e in &view.entries {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             ui.set_min_height(22.0);
             ui.spacing_mut().item_spacing.x = 8.0;
-            if style::toggle(ui, e.enabled, between, palette)
+            let enable = HoldIntent::Enable(e.name.clone(), !e.enabled);
+            if style::toggle(ui, e.enabled, offered(&enable), palette)
                 .on_hover_text(if e.enabled {
                     "Skip this hold for the next captures (it stays defined)"
                 } else {
@@ -862,7 +1055,7 @@ pub(crate) fn rig_rows(
                 })
                 .clicked()
             {
-                out.push(HoldIntent::Enable(e.name.clone(), !e.enabled));
+                out.push(enable);
             }
             style::text(
                 ui,
@@ -877,14 +1070,30 @@ pub(crate) fn rig_rows(
             ui.set_min_height(22.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                if e.defined == "ui" {
-                    if style::button(ui, "Remove", ButtonKind::Quiet, 20.0, between, palette)
-                        .clicked()
+                let remove = HoldIntent::Remove(e.name.clone());
+                if shows(&remove) {
+                    if style::button(
+                        ui,
+                        "Remove",
+                        ButtonKind::Quiet,
+                        20.0,
+                        offered(&remove),
+                        palette,
+                    )
+                    .clicked()
                     {
-                        out.push(HoldIntent::Remove(e.name.clone()));
+                        out.push(remove);
                     }
-                    if style::button(ui, "Change", ButtonKind::Quiet, 20.0, between, palette)
-                        .clicked()
+                    let change = HoldIntent::Define(Draft::default(), Some(e.name.clone()));
+                    if style::button(
+                        ui,
+                        "Change",
+                        ButtonKind::Quiet,
+                        20.0,
+                        offered(&change),
+                        palette,
+                    )
+                    .clicked()
                     {
                         form = Form::of(e);
                     }
@@ -902,19 +1111,28 @@ pub(crate) fn rig_rows(
                 {
                     out.push(HoldIntent::Measure(e.name.clone()));
                 }
-                if e.route != "ask"
-                    && style::button(ui, "Test", ButtonKind::Plain, 20.0, between, palette)
+                let test = HoldIntent::Test(e.name.clone());
+                if shows(&test)
+                    && style::button(ui, "Test", ButtonKind::Plain, 20.0, offered(&test), palette)
                         .on_hover_text("Apply it and release it now, to see both work")
                         .clicked()
                 {
-                    out.push(HoldIntent::Test(e.name.clone()));
+                    out.push(test);
                 }
-                if i > 0
-                    && style::button(ui, "Earlier", ButtonKind::Quiet, 20.0, between, palette)
-                        .on_hover_text("Applied in list order, released in reverse")
-                        .clicked()
+                let earlier = HoldIntent::Earlier(e.name.clone());
+                if shows(&earlier)
+                    && style::button(
+                        ui,
+                        "Earlier",
+                        ButtonKind::Quiet,
+                        20.0,
+                        offered(&earlier),
+                        palette,
+                    )
+                    .on_hover_text("Applied in list order, released in reverse")
+                    .clicked()
                 {
-                    out.push(HoldIntent::Earlier(e.name.clone()));
+                    out.push(earlier);
                 }
             });
         });
@@ -935,7 +1153,7 @@ pub(crate) fn rig_rows(
             wrapped(ui, &standing_line(a), 11.5, palette.ink2);
         }
         if let Some(m) = local.measure.as_ref().filter(|m| m.name == e.name) {
-            measure_rows(ui, m, &view, palette, out);
+            measure_rows(ui, m, &view, local, palette, out);
         }
     }
     if form.open {
@@ -943,30 +1161,7 @@ pub(crate) fn rig_rows(
     }
     ui.data_mut(|d| d.insert_temp(form_id, form));
     if let Some(test) = &view.test {
-        let name = test["name"].as_str().unwrap_or("");
-        let line = if test["state"] == "testing" {
-            format!("Testing {name}…")
-        } else {
-            let hold = test["hold"].as_str().unwrap_or("?");
-            let released = test["released"] == true;
-            let mut line = format!(
-                "Test of {name}: {}; {}",
-                match hold {
-                    "held" => "held",
-                    "unknown" => "held, its check could not say",
-                    _ => "the hold failed",
-                },
-                if released { "released" } else { "not released" }
-            );
-            if let Some(f) = test["hold_failure"].as_str() {
-                line += &format!(" ({f})");
-            }
-            if let Some(f) = test["release_failure"].as_str() {
-                line += &format!(" ({f})");
-            }
-            line
-        };
-        let ok = test["state"] != "done" || (test["hold"] == "held" && test["released"] == true);
+        let (line, ok) = test_line(test);
         ui.add_space(4.0);
         wrapped(
             ui,
@@ -1044,7 +1239,8 @@ pub(crate) fn plan_rows(
     if applies.is_empty() && view.notices().is_empty() && view.standing().next().is_none() {
         return;
     }
-    let between = s.fresh() && !s.pending && !s.host.phase.active();
+    let local = Local::default();
+    let offered = |intent: &HoldIntent| refusal(s, &view, &local, intent).is_none();
     ui.add_space(6.0);
     style::text(ui, "Holds", 13.0, palette.ink);
     notice_rows(ui, &view, palette);
@@ -1063,7 +1259,7 @@ pub(crate) fn plan_rows(
                     "Release now",
                     ButtonKind::Plain,
                     20.0,
-                    s.fresh() && !s.pending,
+                    offered(&HoldIntent::ReleaseStanding),
                     palette,
                 )
                 .on_hover_text("Put them back now; Start applies them again")
@@ -1081,8 +1277,9 @@ pub(crate) fn plan_rows(
             .clone()
             .unwrap_or_else(|| format!("{} held?", e.name));
         let note = (!ticked && e.on_fail != "continue").then_some("tick before Start");
-        if style::option(ui, ticked, &line, note, between, palette) {
-            out.push(HoldIntent::Tick(e.name.clone(), !ticked));
+        let tick = HoldIntent::Tick(e.name.clone(), !ticked);
+        if style::option(ui, ticked, &line, note, offered(&tick), palette) {
+            out.push(tick);
         }
     }
     let others: Vec<&str> = applies
@@ -1137,7 +1334,8 @@ pub(crate) fn flight_rows(
     if !view.shown() {
         return;
     }
-    let fresh = s.fresh() && !s.pending;
+    let local = Local::default();
+    let offered = |intent: &HoldIntent| refusal(s, &view, &local, intent).is_none();
     let mut first = true;
     let mut gap = |ui: &mut Ui| {
         if first {
@@ -1159,13 +1357,14 @@ pub(crate) fn flight_rows(
                 12.5,
                 if a.state == "failing" { palette.warn } else { palette.ink },
             );
+            let release = HoldIntent::ReleaseNow(a.name.clone());
             if a.state == "held" {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if style::button(ui, "Release now", ButtonKind::Plain, 22.0, fresh, palette)
+                    if style::button(ui, "Release now", ButtonKind::Plain, 22.0, offered(&release), palette)
                         .on_hover_text("Put it back now; the capture carries on and its stack is marked from the next plane")
                         .clicked()
                     {
-                        out.push(HoldIntent::ReleaseNow(a.name.clone()));
+                        out.push(release);
                     }
                 });
             }
@@ -1178,11 +1377,19 @@ pub(crate) fn flight_rows(
         ui.horizontal(|ui| {
             ui.set_min_height(26.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if style::button(ui, "Retry", ButtonKind::Plain, 22.0, fresh, palette)
-                    .on_hover_text("Run its release again now")
-                    .clicked()
+                let retry = HoldIntent::Retry(name.clone());
+                if style::button(
+                    ui,
+                    "Retry",
+                    ButtonKind::Plain,
+                    22.0,
+                    offered(&retry),
+                    palette,
+                )
+                .on_hover_text("Run its release again now")
+                .clicked()
                 {
-                    out.push(HoldIntent::Retry(name.clone()));
+                    out.push(retry);
                 }
             });
         });
@@ -1198,8 +1405,18 @@ pub(crate) fn flight_rows(
                 palette.ink,
             );
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if style::button(ui, "Done", ButtonKind::Quiet, 22.0, fresh, palette).clicked() {
-                    out.push(HoldIntent::Dismiss(name.clone()));
+                let dismiss = HoldIntent::Dismiss(name.clone());
+                if style::button(
+                    ui,
+                    "Done",
+                    ButtonKind::Quiet,
+                    22.0,
+                    offered(&dismiss),
+                    palette,
+                )
+                .clicked()
+                {
+                    out.push(dismiss);
                 }
             });
         });
