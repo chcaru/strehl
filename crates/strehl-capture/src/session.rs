@@ -1501,6 +1501,69 @@ mod tests {
             2
         );
     }
+    /// Review of lane g1: a run no client asked for by id (the scheduler
+    /// sends its stack straight to the worker) is never written into an
+    /// earlier request's entry. Control: that request names its own run.
+    #[test]
+    fn a_run_without_a_request_names_no_earlier_request() {
+        let temp = tempfile::tempdir().unwrap();
+        let session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().join("runs")))),
+            true,
+        );
+        session
+            .dispatch(request(&session, "connect-review-g1", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        session
+            .dispatch(request(
+                &session,
+                "proof-review-g1",
+                Command::CapturePositions {
+                    positions: vec![60600],
+                    keep_power_on: true,
+                    kind: PositionsKind::Test,
+                    shutters: None,
+                },
+            ))
+            .unwrap();
+        let first = until(&session, |s| {
+            s.phase == Phase::Complete && !s.command_pending
+        });
+        let mine = first.journal.clone().unwrap();
+        let mine = mine.file_name().unwrap().to_str().unwrap().to_owned();
+        let mut plan = session.controls.lock().unwrap().plan.clone();
+        plan.start = 60600;
+        plan.end = 60600;
+        let root = session.controls.lock().unwrap().root.clone();
+        let revision = session.worker.snapshot().revision;
+        session
+            .worker
+            .send(
+                revision,
+                Action::Capture {
+                    plan,
+                    root,
+                    positions: Some(vec![60600]),
+                    keep_power_on: true,
+                    kind: PositionsKind::Positions,
+                    shutters: None,
+                },
+            )
+            .unwrap();
+        let second = until(&session, |s| {
+            s.sequence_id == first.sequence_id + 1 && !s.command_pending
+        });
+        assert_ne!(second.journal, first.journal, "a second run was written");
+        let state = session.state();
+        let listed = state["capture_requests"].as_array().unwrap();
+        assert_eq!(listed.len(), 1, "{listed:?}");
+        assert_eq!(listed[0]["id"], "proof-review-g1");
+        assert_eq!(listed[0]["sequence_id"], first.sequence_id);
+        assert_eq!(listed[0]["run"], mine.as_str());
+        assert_eq!(listed[0]["ended"], "complete");
+    }
     /// Plan X3: highlight groups at every second plane are taken after the
     /// base group at the same plane number and focus, at their own shutter,
     /// journalled with `tier` and `exposure`; the camera ends at the base

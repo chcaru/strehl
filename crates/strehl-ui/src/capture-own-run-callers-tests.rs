@@ -362,3 +362,22 @@ fn guide_frames_go_only_into_their_own_runs() {
     assert!(!survey.join(guide_frames::GUIDE_DIR).exists());
     assert!(intact(&survey));
 }
+
+/// Review of lane g1: Start waits while the lamp check holds the camera at
+/// one RAW a plane, as it already waits for a proof picture (f/22): a stack
+/// started then would be taken at the check's settings. Control first: with
+/// the check idle, Start passes this gate.
+#[test]
+fn start_waits_for_the_lamp_check() {
+    let (_dir, mut ws, _inbox) = workspace(ready(4, true));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    if let Err(e) = ws.start_capture(&s) {
+        assert!(!format!("{e:#}").contains("lamp"), "{e:#}");
+    }
+    let (_dir, mut ws, _inbox) = workspace(ready(4, true));
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    ws.lamp.start(&s, None).unwrap();
+    assert!(ws.lamp.running());
+    let e = ws.start_capture(&s).unwrap_err();
+    assert!(format!("{e:#}").contains("lamp"), "{e:#}");
+}

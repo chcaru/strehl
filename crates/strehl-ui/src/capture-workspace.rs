@@ -3790,6 +3790,9 @@ impl CaptureWorkspace {
             !self.proof_picture.running(),
             "A proof picture is being taken"
         );
+        // Review of lane g1: the lamp check holds the camera at one RAW a
+        // plane until it puts it back, as the proof picture holds f/22.
+        anyhow::ensure!(!self.lamp.running(), "The lamp is being checked");
         if self.guide_frames_on {
             // V5: the frames at their planes' focus for their aperture.
             let plan = guide_frames::plan(s)?
