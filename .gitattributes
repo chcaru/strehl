@@ -2,3 +2,6 @@
 crates/strehl-ui/assets/strehl.svg text eol=lf
 # Unified patches encode an empty context line with a required leading space.
 third-party/egui-wgpu/strehl.patch text eol=lf whitespace=-blank-at-eol
+
+# systemd units installed on the capture host; read by provision-pi.py and deploy-pi.py.
+tools/sony-control/systemd/* text eol=lf

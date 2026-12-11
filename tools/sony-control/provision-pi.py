@@ -7,6 +7,12 @@ from pathlib import Path
 import shutil
 import subprocess
 
+# The capture host's systemd units kept as files (one source with deploy-pi.py).
+UNITS=Path(__file__).resolve().parent/'systemd'
+WATCHDOG_UNITS=('strehl-hold-watchdog.service','strehl-hold-watchdog.timer')
+# Where command hold programs live (HOLD_PROGRAMS_DIR in strehl-capture's hold.rs).
+HOLD_PROGRAMS='/usr/local/lib/strehl-capture/holds'
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
@@ -149,31 +155,12 @@ WantedBy=multi-user.target''')
     # releases a hold record whose owner is gone or whose deadline passed
     # (the records are in the headless state_directory's `holds` folder,
     # /var/lib/strehl-capture here). It runs nothing while no hold is applied.
-    write('/etc/systemd/system/strehl-hold-watchdog.service','''[Unit]
-Description=Strehl Capture hold watchdog (one pass)
-
-[Service]
-Type=oneshot
-User=strehl
-Group=strehl
-WorkingDirectory=/opt/strehl-capture
-ExecStart=/opt/strehl-capture/strehl-capture-headless --hold-watchdog /var/lib/strehl-capture/holds --once
-UMask=0077
-NoNewPrivileges=yes
-ProtectHome=yes
-ProtectSystem=strict
-ReadWritePaths=/var/lib/strehl-capture
-PrivateTmp=yes''')
-    write('/etc/systemd/system/strehl-hold-watchdog.timer','''[Unit]
-Description=Release Strehl Capture holds whose owner died
-
-[Timer]
-OnBootSec=20s
-OnUnitActiveSec=20s
-AccuracySec=1s
-
-[Install]
-WantedBy=timers.target''')
+    # One source of the unit text, shared with deploy-pi.py: systemd/.
+    for unit in WATCHDOG_UNITS:
+        write('/etc/systemd/system/'+unit,(UNITS/unit).read_text())
+    # Hold programs live where both services can read them (ProtectHome hides /home).
+    programs=root/HOLD_PROGRAMS.lstrip('/');programs.mkdir(parents=True,exist_ok=True)
+    for p in (programs.parent,programs):p.chmod(0o755);os.chown(p,0,0)
     link('/etc/systemd/system/timers.target.wants/strehl-hold-watchdog.timer','/etc/systemd/system/strehl-hold-watchdog.timer')
     cmdline=(root/'boot/firmware/cmdline.txt').read_text().strip()
     if 'usbcore.usbfs_memory_mb=' not in cmdline:cmdline+=' usbcore.usbfs_memory_mb=150'
