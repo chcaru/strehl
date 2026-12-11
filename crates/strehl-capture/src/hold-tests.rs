@@ -2415,3 +2415,52 @@ fn a_desktop_killed_during_a_capture_ends_its_hold_as_desktop_lost() {
         }
     }
 }
+
+/// Third reading of hold-state (after the review's fix): once a desktop
+/// hold has ended `desktop_lost` and its notice is dismissed, nothing asks
+/// that desktop any more, but the host kept listing the hold as `unknown`
+/// for it, which a desktop that comes back takes as wanted and keeps
+/// applied until its own record deadline (the cap plus four minutes).
+/// Dismissed, it is listed so that the desktop lets it go. Failed first on
+/// impl/review-day2 9a237d621: still `unknown` for desktop-one.
+#[test]
+fn a_dismissed_unknown_hold_is_not_listed_as_wanted_by_its_desktop() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+    });
+    let mut config = rig.config();
+    config.desktop_fresh = Duration::from_millis(300);
+    let holds = Holds::start(config);
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("the desktop", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    wait_for("unknown", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+    });
+    holds.release_standing().unwrap();
+    wait_for("the notice", || {
+        holds.public()["alerts"].as_array().unwrap().len() == 1
+    });
+    // Control: before the dismiss the desktop would rightly keep it (the
+    // host still asks it when it comes back).
+    assert_eq!(standing(&holds, "Heating").unwrap()["state"], "unknown");
+    holds.dismiss("Heating");
+    assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
+    let wanted = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|a| {
+            a["name"] == "Heating"
+                && a["desktop"] == "desktop-one"
+                && matches!(a["state"].as_str(), Some("held" | "releasing" | "unknown"))
+        });
+    assert!(!wanted, "{}", holds.public());
+}

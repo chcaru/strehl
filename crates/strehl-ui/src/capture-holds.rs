@@ -469,6 +469,7 @@ pub(crate) fn held_line(a: &Active) -> String {
         ("failing", _) => format!("{}: release failed, retrying", a.name),
         // Lane hold-state: the desktop that applied it was lost.
         ("unknown", _) => format!("{}: its desktop was lost, state unknown", a.name),
+        ("dismissed", _) => format!("{}: state unknown, dismissed", a.name),
         _ => a.name.clone(),
     }
 }

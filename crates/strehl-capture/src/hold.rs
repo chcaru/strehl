@@ -1667,6 +1667,10 @@ struct Active {
     /// That desktop stopped calling while the hold was applied: the stack
     /// was marked, as the desktop releases a hold whose host it lost.
     lost: bool,
+    /// Ended `desktop_lost`, unconfirmed, and its notice dismissed by the
+    /// owner: no longer listed as `unknown`, so a desktop that comes back
+    /// lets it go instead of keeping it until its own deadline.
+    dismissed: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -2941,6 +2945,7 @@ impl Holds {
                 test: false,
                 desktop,
                 lost: false,
+                dismissed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3289,6 +3294,7 @@ impl Holds {
                 test: false,
                 desktop,
                 lost: false,
+                dismissed: false,
                 retrying: false,
                 run: 0,
                 standing: true,
@@ -3544,6 +3550,13 @@ impl Holds {
         let mut inner = self.inner.lock().unwrap();
         inner.reminders.retain(|n| n != name);
         inner.alerts.retain(|al| !(al.unknown && al.name == name));
+        // Third reading: nothing will ask its desktop any more; it must not
+        // read as still wanted.
+        for a in inner.active.iter_mut().filter(|a| {
+            a.entry.name == name && a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()
+        }) {
+            a.dismissed = true;
+        }
     }
     /// Lane hold-state: a desktop hold whose state is unknown is asked of a
     /// desktop that runs it once one is connected again (every 10 s at
@@ -3660,6 +3673,7 @@ impl Holds {
                 test: true,
                 desktop,
                 lost: false,
+                dismissed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3816,9 +3830,14 @@ impl Holds {
                 // that desktop and nothing has confirmed it (review of
                 // hold-state: the row read "released" beside the notice that
                 // its state is unknown).
-                let unconfirmed = a.ended == Some(Ended::DesktopLost) && a.released_at.is_none();
+                let unconfirmed = a.ended == Some(Ended::DesktopLost)
+                    && a.released_at.is_none()
+                    && !a.dismissed;
                 let state = if (a.lost && a.phase == Phase::Held) || unconfirmed {
                     json!("unknown")
+                } else if a.dismissed {
+                    // Not "released": nothing confirmed it.
+                    json!("dismissed")
                 } else {
                     json!(a.phase)
                 };
