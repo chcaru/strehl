@@ -1,0 +1,72 @@
+TILES C00-off-16:14:07: B2 0.9842 loss +0.0158; tile spread 0.0061 (0.39 of the loss); members' se in a tile median 0.0070; spread over it 0.87; chi2/dof 3.2; signal in tiles with the pooled sign 1.00; 18 tiles
+ROW C00-off-16:14:07 k1 0.99333 k2 0.98987 ku1 0.98781 ku2 0.98423 se1 0.00142 se2 0.00160 ms1 0.00185 ms2 0.00424 s2 0.00959 s2e0 0.00380 s2m 0.00332 flat 0.00536 fe0 0.00222 fm 0.00161 | dflt err1 0.00738 err2 0.02442 s2e 0.01660 fe 0.00299 blur 0.109 lo 0.000 hi 0.212 nofold 0.103 inc 0 off +3.59,+3.59,+3.78,+3.96 tiles 18 pm 0.9912/0.9808,0.9961/0.9913,0.9968/1.0009,0.9892/0.9866
+    
+TILES C01-off-16:15:07: B2 0.9926 loss +0.0074; tile spread 0.0054 (0.73 of the loss); members' se in a tile median 0.0184; spread over it 0.30; chi2/dof 0.2; signal in tiles with the pooled sign 0.97; 18 tiles
+ROW C01-off-16:15:07 k1 0.99868 k2 0.99776 ku1 0.99360 ku2 0.99255 se1 0.00169 se2 0.00136 ms1 0.00397 ms2 0.01760 s2 0.00263 s2e0 0.01157 s2m 0.01124 flat 0.00097 fe0 0.00282 fm 0.00186 | dflt err1 0.00822 err2 0.02980 s2e 0.01979 fe 0.00346 blur 0.050 lo 0.000 hi 0.205 nofold 0.047 inc 0 off +2.82,+3.46,+3.26,+4.11 tiles 18 pm 0.9939/0.9751,0.9905/0.9681,1.0030/1.0062,1.0076/1.0453
+    
+TILES C02-off-16:16:07: B2 0.9818 loss +0.0182; tile spread 0.0081 (0.44 of the loss); members' se in a tile median 0.0117; spread over it 0.69; chi2/dof 1.0; signal in tiles with the pooled sign 1.00; 18 tiles
+ROW C02-off-16:16:07 k1 0.99469 k2 0.98756 ku1 0.98907 ku2 0.98178 se1 0.00119 se2 0.00167 ms1 0.00221 ms2 0.01068 s2 0.01182 s2e0 0.00673 s2m 0.00646 flat 0.00259 fe0 0.00248 fm 0.00172 | dflt err1 0.00744 err2 0.02632 s2e 0.01740 fe 0.00319 blur 0.107 lo 0.000 hi 0.215 nofold 0.101 inc 0 off +3.22,+3.20,+4.12,+4.60 tiles 18 pm 1.0005/1.0165,0.9902/0.9766,0.9956/0.9904,0.9925/0.9674
+    
+TILES C03-off-16:17:07: B2 0.9752 loss +0.0248; tile spread 0.0071 (0.29 of the loss); members' se in a tile median 0.0148; spread over it 0.48; chi2/dof 1.0; signal in tiles with the pooled sign 1.00; 18 tiles
+ROW C03-off-16:17:07 k1 0.99336 k2 0.98124 ku1 0.98741 ku2 0.97517 se1 0.00101 se2 0.00194 ms1 0.00424 ms2 0.01412 s2 0.01523 s2e0 0.01049 s2m 0.01038 flat 0.00200 fe0 0.00244 fm 0.00209 | dflt err1 0.00824 err2 0.02791 s2e 0.01914 fe 0.00316 blur 0.124 lo 0.000 hi 0.231 nofold 0.117 inc 0 off +3.10,+4.13,+4.81,+3.98 tiles 18 pm 0.9911/0.9676,0.9899/0.9620,0.9869/0.9742,1.0058/1.0235
+    
+TILES C04-off-16:18:07: B2 0.9770 loss +0.0230; tile spread 0.0099 (0.43 of the loss); members' se in a tile median 0.0108; spread over it 0.92; chi2/dof 1.5; signal in tiles with the pooled sign 0.96; 18 tiles
+ROW C04-off-16:18:07 k1 0.99058 k2 0.98288 ku1 0.98485 ku2 0.97698 se1 0.00221 se2 0.00222 ms1 0.00293 ms2 0.00999 s2 0.01699 s2e0 0.00782 s2m 0.00739 flat 0.00647 fe0 0.00318 fm 0.00079 | dflt err1 0.00790 err2 0.02609 s2e 0.01789 fe 0.00376 blur 0.134 lo 0.000 hi 0.232 nofold 0.126 inc 0 off +4.33,+3.75,+3.65,+3.72 tiles 18 pm 0.9988/1.0096,0.9902/0.9814,0.9852/0.9611,0.9881/0.9797
+    
+TILES C05-off-16:19:07: B2 0.9959 loss +0.0041; tile spread 0.0072 (1.75 of the loss); members' se in a tile median 0.0122; spread over it 0.59; chi2/dof 0.9; signal in tiles with the pooled sign 0.72; 18 tiles
+ROW C05-off-16:19:07 k1 0.99793 k2 1.00173 ku1 0.99233 ku2 0.99590 se1 0.00261 se2 0.00215 ms1 0.00396 ms2 0.01259 s2 0.00112 s2e0 0.00994 s2m 0.00942 flat 0.00352 fe0 0.00339 fm 0.00120 | dflt err1 0.00845 err2 0.02718 s2e 0.01898 fe 0.00393 blur 0.041 lo 0.000 hi 0.199 nofold 0.037 inc 0 off +3.74,+3.76,+3.94,+3.55 tiles 18 pm 0.9900/0.9791,0.9925/0.9844,1.0033/1.0124,1.0062/1.0330
+    
+TILES C06-on-16:19:49: B2 1.0670 loss -0.0670; tile spread 0.0571 (0.85 of the loss); members' se in a tile median 0.0712; spread over it 0.80; chi2/dof 0.5; signal in tiles with the pooled sign 0.74; 18 tiles
+ROW C06-on-16:19:49 k1 1.00856 k2 1.07232 ku1 1.00377 ku2 1.06697 se1 0.00193 se2 0.02336 ms1 0.02334 ms2 0.07775 s2 -0.03685 s2e0 0.05573 s2m 0.05488 flat 0.01418 fe0 0.00911 fm 0.00245 | dflt err1 0.02444 err2 0.08465 s2e 0.05798 fe 0.00933 blur 0.000 lo 0.000 hi 0.281 nofold 0.000 inc 0 off +3.33,+3.10,+2.74,+3.49 tiles 18 pm 1.0272/1.1458,0.9507/0.8810,1.0606/1.2415,0.9969/1.0285
+    
+TILES C07-on-16:20:50: B2 0.9830 loss +0.0170; tile spread 0.0118 (0.69 of the loss); members' se in a tile median 0.0144; spread over it 0.82; chi2/dof 1.7; signal in tiles with the pooled sign 0.82; 18 tiles
+ROW C07-on-16:20:50 k1 0.99335 k2 0.98903 ku1 0.98754 ku2 0.98301 se1 0.00110 se2 0.00307 ms1 0.00502 ms2 0.01426 s2 0.01135 s2e0 0.01136 s2m 0.01115 flat 0.00503 fe0 0.00243 fm 0.00207 | dflt err1 0.00868 err2 0.02809 s2e 0.01973 fe 0.00314 blur 0.109 lo 0.000 hi 0.227 nofold 0.104 inc 0 off +4.30,+4.44,+3.06,+3.79 tiles 18 pm 0.9903/0.9885,1.0071/1.0284,0.9832/0.9603,0.9932/0.9810
+    
+TILES C08-on-16:21:49: B2 0.9898 loss +0.0102; tile spread 0.0113 (1.11 of the loss); members' se in a tile median 0.0128; spread over it 0.88; chi2/dof 1.6; signal in tiles with the pooled sign 0.79; 18 tiles
+ROW C08-on-16:21:49 k1 0.99783 k2 0.99574 ku1 0.99214 ku2 0.98983 se1 0.00188 se2 0.00334 ms1 0.00490 ms2 0.00956 s2 0.00357 s2e0 0.00832 s2m 0.00790 flat 0.00139 fe0 0.00412 fm 0.00358 | dflt err1 0.00875 err2 0.02605 s2e 0.01857 fe 0.00458 blur 0.064 lo 0.000 hi 0.203 nofold 0.060 inc 0 off +3.30,+3.60,+4.25,+4.02 tiles 18 pm 0.9980/1.0059,1.0118/1.0182,0.9913/0.9798,0.9907/0.9805
+    
+TILES C09-on-16:22:49: B2 1.0041 loss -0.0041; tile spread 0.0170 (4.15 of the loss); members' se in a tile median 0.0412; spread over it 0.41; chi2/dof 0.2; signal in tiles with the pooled sign 0.64; 18 tiles
+ROW C09-on-16:22:49 k1 0.99898 k2 1.00911 ku1 0.99423 ku2 1.00410 se1 0.00179 se2 0.00456 ms1 0.01420 ms2 0.04735 s2 -0.00234 s2e0 0.03386 s2m 0.03373 flat 0.00477 fe0 0.00590 fm 0.00525 | dflt err1 0.01593 err2 0.05328 s2e 0.03746 fe 0.00623 blur 0.000 lo 0.000 hi 0.269 nofold 0.000 inc 0 off +3.16,+3.15,+2.70,+3.57 tiles 18 pm 1.0407/1.1430,0.9780/0.9405,0.9953/1.0369,0.9841/0.9477
+    
+TILES C10-on-16:23:50: B2 0.9903 loss +0.0097; tile spread 0.0098 (1.01 of the loss); members' se in a tile median 0.0241; spread over it 0.41; chi2/dof 0.2; signal in tiles with the pooled sign 0.79; 17 tiles
+ROW C10-on-16:23:50 k1 0.99777 k2 0.99507 ku1 0.99325 ku2 0.99026 se1 0.00164 se2 0.00273 ms1 0.00858 ms2 0.02744 s2 0.00444 s2e0 0.02042 s2m 0.02026 flat 0.00122 fe0 0.00268 fm 0.00201 | dflt err1 0.01119 err2 0.03656 s2e 0.02598 fe 0.00334 blur 0.067 lo 0.000 hi 0.238 nofold 0.064 inc 0 off +3.40,+3.19,+3.03,+2.97 tiles 17 pm 1.0228/1.0748,0.9933/0.9796,0.9835/0.9465,0.9920/0.9858
+    
+TILES C11-on-16:24:49: B2 0.9873 loss +0.0127; tile spread 0.0072 (0.57 of the loss); members' se in a tile median 0.0482; spread over it 0.15; chi2/dof 0.0; signal in tiles with the pooled sign 0.98; 17 tiles
+ROW C11-on-16:24:49 k1 0.99733 k2 0.99232 ku1 0.99261 ku2 0.98730 se1 0.00175 se2 0.00239 ms1 0.01740 ms2 0.05782 s2 0.00607 s2e0 0.04214 s2m 0.04205 flat 0.00079 fe0 0.00351 fm 0.00288 | dflt err1 0.01884 err2 0.06265 s2e 0.04509 fe 0.00404 blur 0.078 lo 0.000 hi 0.310 nofold 0.075 inc 0 off +3.28,+3.47,+3.41,+3.00 tiles 17 pm 1.0431/1.1554,0.9752/0.9285,0.9666/0.8979,1.0075/1.0210
+    
+TILES C12-off-16:25:32: B2 0.9615 loss +0.0385; tile spread 0.0168 (0.43 of the loss); members' se in a tile median 0.0364; spread over it 0.46; chi2/dof 0.2; signal in tiles with the pooled sign 1.00; 18 tiles
+ROW C12-off-16:25:32 k1 0.98828 k2 0.96707 ku1 0.98288 ku2 0.96146 se1 0.00156 se2 0.00597 ms1 0.01015 ms2 0.03460 s2 0.02654 s2e0 0.02567 s2m 0.02543 flat 0.00382 fe0 0.00357 fm 0.00320 | dflt err1 0.01243 err2 0.04253 s2e 0.03025 fe 0.00409 blur 0.163 lo 0.000 hi 0.295 nofold 0.157 inc 0 off +4.18,+3.33,+3.77,+4.10 tiles 18 pm 1.0086/1.0193,0.9743/0.9179,0.9681/0.9036,1.0031/1.0394
+    
+TILES C13-off-16:26:33: B2 0.9730 loss +0.0270; tile spread 0.0080 (0.30 of the loss); members' se in a tile median 0.0103; spread over it 0.78; chi2/dof 0.6; signal in tiles with the pooled sign 1.00; 17 tiles
+ROW C13-off-16:26:33 k1 0.99438 k2 0.97818 ku1 0.98947 ku2 0.97301 se1 0.00133 se2 0.00294 ms1 0.00155 ms2 0.00866 s2 0.01498 s2e0 0.00569 s2m 0.00486 flat -0.00053 fe0 0.00178 fm 0.00141 | dflt err1 0.00729 err2 0.02568 s2e 0.01703 fe 0.00268 blur 0.123 lo 0.000 hi 0.222 nofold 0.118 inc 0 off +3.04,+3.30,+3.90,+3.43 tiles 17 pm 0.9971/0.9872,0.9901/0.9531,0.9961/0.9914,0.9943/0.9818
+    
+TILES C14-off-16:27:32: B2 0.9632 loss +0.0368; tile spread 0.0059 (0.16 of the loss); members' se in a tile median 0.0140; spread over it 0.42; chi2/dof 0.2; signal in tiles with the pooled sign 1.00; 17 tiles
+ROW C14-off-16:27:32 k1 0.99013 k2 0.96876 ku1 0.98480 ku2 0.96316 se1 0.00054 se2 0.00256 ms1 0.00333 ms2 0.01337 s2 0.02423 s2e0 0.00916 s2m 0.00907 flat 0.00177 fe0 0.00202 fm 0.00147 | dflt err1 0.00777 err2 0.02759 s2e 0.01847 fe 0.00284 blur 0.155 lo 0.000 hi 0.247 nofold 0.149 inc 0 off +3.46,+3.74,+4.16,+3.48 tiles 17 pm 0.9930/0.9899,0.9867/0.9577,0.9830/0.9372,0.9980/0.9928
+    
+TILES C15-off-16:28:32: B2 0.9577 loss +0.0423; tile spread 0.0169 (0.40 of the loss); members' se in a tile median 0.0123; spread over it 1.38; chi2/dof 7.5; signal in tiles with the pooled sign 1.00; 17 tiles
+ROW C15-off-16:28:32 k1 0.98508 k2 0.96377 ku1 0.97929 ku2 0.95766 se1 0.00218 se2 0.00530 ms1 0.00346 ms2 0.01067 s2 0.03118 s2e0 0.00907 s2m 0.00822 flat 0.00683 fe0 0.00302 fm 0.00162 | dflt err1 0.00811 err2 0.02679 s2e 0.01846 fe 0.00362 blur 0.179 lo 0.000 hi 0.262 nofold 0.171 inc 0 off +3.86,+3.96,+4.47,+3.90 tiles 17 pm 0.9801/0.9462,0.9784/0.9492,0.9926/0.9925,0.9893/0.9681
+    
+TILES C16-off-16:29:32: B2 0.9882 loss +0.0118; tile spread 0.0109 (0.92 of the loss); members' se in a tile median 0.0284; spread over it 0.38; chi2/dof 0.2; signal in tiles with the pooled sign 0.90; 17 tiles
+ROW C16-off-16:29:32 k1 0.99232 k2 0.99350 ku1 0.98739 ku2 0.98817 se1 0.00140 se2 0.00272 ms1 0.00570 ms2 0.02640 s2 0.01392 s2e0 0.01638 s2m 0.01623 flat 0.00815 fe0 0.00457 fm 0.00378 | dflt err1 0.00914 err2 0.03579 s2e 0.02306 fe 0.00499 blur 0.113 lo 0.000 hi 0.243 nofold 0.108 inc 0 off +3.49,+2.88,+4.06,+3.32 tiles 17 pm 0.9972/0.9970,0.9908/0.9742,1.0042/1.0672,0.9774/0.9429
+    
+TILES C17-off-16:30:33: B2 0.9937 loss +0.0063; tile spread 0.0208 (3.30 of the loss); members' se in a tile median 0.0469; spread over it 0.44; chi2/dof 0.2; signal in tiles with the pooled sign 0.57; 17 tiles
+ROW C17-off-16:30:33 k1 0.99863 k2 0.99864 ku1 0.99403 ku2 0.99369 se1 0.00239 se2 0.00777 ms1 0.01396 ms2 0.04687 s2 0.00213 s2e0 0.03568 s2m 0.03537 flat 0.00137 fe0 0.00407 fm 0.00162 | dflt err1 0.01580 err2 0.05323 s2e 0.03911 fe 0.00453 blur 0.046 lo 0.000 hi 0.283 nofold 0.044 inc 0 off +2.66,+3.60,+2.76,+3.74 tiles 17 pm 0.9581/0.8658,1.0117/1.0371,1.0205/1.0785,1.0060/1.0293
+    
+TILES C18-on-16:31:12: B2 0.9946 loss +0.0054; tile spread 0.0094 (1.73 of the loss); members' se in a tile median 0.0246; spread over it 0.38; chi2/dof 0.2; signal in tiles with the pooled sign 0.74; 17 tiles
+ROW C18-on-16:31:12 k1 0.99813 k2 0.99996 ku1 0.99317 ku2 0.99457 se1 0.00129 se2 0.00244 ms1 0.00684 ms2 0.02389 s2 0.00228 s2e0 0.01715 s2m 0.01701 flat 0.00255 fe0 0.00210 fm 0.00149 | dflt err1 0.00987 err2 0.03395 s2e 0.02346 fe 0.00290 blur 0.048 lo 0.000 hi 0.222 nofold 0.045 inc 0 off +3.72,+2.96,+3.57,+3.38 tiles 17 pm 0.9950/0.9890,1.0184/1.0725,0.9884/0.9765,0.9913/0.9696
+    
+TILES C19-on-16:32:13: B2 0.9448 loss +0.0552; tile spread 0.0134 (0.24 of the loss); members' se in a tile median 0.0142; spread over it 0.94; chi2/dof 1.2; signal in tiles with the pooled sign 1.00; 17 tiles
+ROW C19-on-16:32:13 k1 0.98004 k2 0.95044 ku1 0.97468 ku2 0.94481 se1 0.00267 se2 0.00312 ms1 0.00495 ms2 0.01479 s2 0.04174 s2e0 0.01250 s2m 0.01174 flat 0.00869 fe0 0.00322 fm 0.00135 | dflt err1 0.00898 err2 0.02837 s2e 0.02048 fe 0.00379 blur 0.207 lo 0.045 hi 0.290 nofold 0.198 inc 0 off +3.50,+4.25,+3.85,+3.38 tiles 17 pm 0.9757/0.9408,0.9827/0.9608,0.9925/0.9852,0.9694/0.9156
+    
+TILES C20-on-16:33:13: B2 0.9813 loss +0.0187; tile spread 0.0110 (0.59 of the loss); members' se in a tile median 0.0251; spread over it 0.44; chi2/dof 0.4; signal in tiles with the pooled sign 0.96; 17 tiles
+ROW C20-on-16:33:13 k1 0.99201 k2 0.98747 ku1 0.98632 ku2 0.98132 se1 0.00162 se2 0.00291 ms1 0.00849 ms2 0.02764 s2 0.01415 s2e0 0.02090 s2m 0.02068 flat 0.00630 fe0 0.00398 fm 0.00360 | dflt err1 0.01112 err2 0.03672 s2e 0.02634 fe 0.00445 blur 0.120 lo 0.000 hi 0.259 nofold 0.113 inc 0 off +3.89,+3.83,+4.42,+3.51 tiles 17 pm 0.9854/0.9584,0.9735/0.9278,1.0135/1.0442,0.9964/1.0270
+    
+TILES C21-on-16:34:13: B2 1.0125 loss -0.0125; tile spread 0.0152 (1.21 of the loss); members' se in a tile median 0.0258; spread over it 0.59; chi2/dof 1.0; signal in tiles with the pooled sign 0.76; 17 tiles
+ROW C21-on-16:34:13 k1 1.00105 k2 1.01898 ku1 0.99517 ku2 1.01253 se1 0.00187 se2 0.00671 ms1 0.00668 ms2 0.02706 s2 -0.00756 s2e0 0.01845 s2m 0.01796 flat 0.00560 fe0 0.00243 fm 0.00114 | dflt err1 0.00985 err2 0.03679 s2e 0.02445 fe 0.00315 blur 0.000 lo 0.000 hi 0.202 nofold 0.000 inc 0 off +4.35,+4.11,+4.02,+3.58 tiles 17 pm 1.0168/1.0889,0.9916/0.9858,1.0076/1.0399,0.9886/0.9702
+    
+TILES C22-on-16:35:12: B2 0.9420 loss +0.0580; tile spread 0.0124 (0.21 of the loss); members' se in a tile median 0.0078; spread over it 1.58; chi2/dof 2.6; signal in tiles with the pooled sign 1.00; 17 tiles
+ROW C22-on-16:35:12 k1 0.98258 k2 0.94771 ku1 0.97717 ku2 0.94204 se1 0.00121 se2 0.00393 ms1 0.00177 ms2 0.00501 s2 0.04117 s2e0 0.00388 s2m 0.00356 flat 0.00396 fe0 0.00327 fm 0.00232 | dflt err1 0.00732 err2 0.02483 s2e 0.01649 fe 0.00383 blur 0.204 lo 0.093 hi 0.273 nofold 0.195 inc 0 off +3.77,+3.76,+3.97,+3.55 tiles 17 pm 0.9857/0.9561,0.9840/0.9556,0.9775/0.9438,0.9831/0.9353
+    
+TILES C23-on-16:36:12: B2 0.9900 loss +0.0100; tile spread 0.0096 (0.96 of the loss); members' se in a tile median 0.0219; spread over it 0.44; chi2/dof 0.4; signal in tiles with the pooled sign 0.83; 17 tiles
+ROW C23-on-16:36:12 k1 0.99650 k2 0.99537 ku1 0.99150 ku2 0.98995 se1 0.00173 se2 0.00239 ms1 0.00569 ms2 0.02177 s2 0.00624 s2e0 0.01514 s2m 0.01487 flat 0.00308 fe0 0.00342 fm 0.00276 | dflt err1 0.00918 err2 0.03249 s2e 0.02203 fe 0.00397 blur 0.078 lo 0.000 hi 0.224 nofold 0.074 inc 0 off +2.97,+3.65,+3.70,+3.41 tiles 17 pm 0.9904/0.9606,0.9869/0.9794,0.9967/0.9872,1.0125/1.0599
+    

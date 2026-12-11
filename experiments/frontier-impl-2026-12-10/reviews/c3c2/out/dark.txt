@@ -1,0 +1,12 @@
+frame-000001.ARW.straw Some(2.5) s: green a mean +0.239 DN above black (512), b +0.188, median a +0.0, 4752x3168
+frame-000002.ARW.straw Some(2.5) s: green a mean +0.488 DN above black (512), b +0.494, median a +0.0, 4752x3168
+frame-000003.ARW.straw Some(2.5) s: green a mean +0.283 DN above black (512), b +0.301, median a +0.0, 4752x3168
+frame-000004.ARW.straw Some(2.5) s: green a mean +0.327 DN above black (512), b +0.330, median a +0.0, 4752x3168
+frame-000005.ARW.straw Some(2.5) s: green a mean +0.361 DN above black (512), b +0.318, median a +0.0, 4752x3168
+frame-000006.ARW.straw Some(2.5) s: green a mean +0.144 DN above black (512), b +0.137, median a +0.0, 4752x3168
+frame-000007.ARW.straw Some(2.5) s: green a mean +0.503 DN above black (512), b +0.492, median a +0.0, 4752x3168
+frame-000008.ARW.straw Some(2.5) s: green a mean +0.100 DN above black (512), b +0.053, median a +0.0, 4752x3168
+frame-000009.ARW.straw Some(2.5) s: green a mean +0.371 DN above black (512), b +0.401, median a +0.0, 4752x3168
+frame-000010.ARW.straw Some(2.5) s: green a mean +0.040 DN above black (512), b +0.035, median a +0.0, 4752x3168
+frame-000011.ARW.straw Some(2.5) s: green a mean +0.353 DN above black (512), b +0.354, median a +0.0, 4752x3168
+frame-000012.ARW.straw Some(2.5) s: green a mean +0.368 DN above black (512), b +0.388, median a +0.0, 4752x3168

@@ -1,0 +1,11 @@
+4,3: Some(1.0) s / Some(0.25) s: lane kept 0.9845 0.9728 blur 0.141 | DN^2 with slope gain 0.9965 0.9817 | contrast with offset-corrected short 0.9990 0.9877 | tiles 21
+5,3: Some(4.0) s / Some(0.25) s: lane kept 0.9813 0.9714 blur 0.156 | DN^2 with slope gain 0.9950 0.9825 | contrast with offset-corrected short 0.9981 0.9898 | tiles 15
+11,10: Some(1.0) s / Some(0.25) s: lane kept 0.9778 0.9725 blur 0.152 | DN^2 with slope gain 0.9943 0.9866 | contrast with offset-corrected short 0.9955 0.9909 | tiles 21
+12,10: Some(4.0) s / Some(0.25) s: lane kept 0.9789 0.9593 blur 0.195 | DN^2 with slope gain 0.9935 0.9704 | contrast with offset-corrected short 0.9958 0.9777 | tiles 15
+5,4: Some(4.0) s / Some(1.0) s: lane kept 0.9995 0.9981 blur 0.035 | DN^2 with slope gain 1.0007 1.0006 | contrast with offset-corrected short 1.0019 1.0003 | tiles 18
+12,11: Some(4.0) s / Some(1.0) s: lane kept 1.0005 0.9882 blur 0.084 | DN^2 with slope gain 0.9995 0.9861 | contrast with offset-corrected short 1.0003 0.9881 | tiles 20
+3,10: Some(0.25) s / Some(0.25) s: lane kept 0.9966 0.9896 blur 0.083 | DN^2 with slope gain 1.0003 0.9948 | contrast with offset-corrected short 0.9987 0.9918 | tiles 21
+4,11: Some(1.0) s / Some(1.0) s: lane kept 1.0029 0.9905 blur 0.067 | DN^2 with slope gain 1.0023 0.9902 | contrast with offset-corrected short 1.0018 0.9895 | tiles 27
+5,12: Some(4.0) s / Some(4.0) s: lane kept 0.9987 0.9975 blur 0.043 | DN^2 with slope gain 0.9999 1.0013 | contrast with offset-corrected short 1.0003 0.9986 | tiles 36
+8,9: Some(3.2) s / Some(3.2) s: lane kept 1.0011 0.9997 blur 0.000 | DN^2 with slope gain 1.0004 0.9988 | contrast with offset-corrected short 1.0010 0.9996 | tiles 40
+14,15: Some(3.2) s / Some(3.2) s: lane kept 0.9979 0.9945 blur 0.064 | DN^2 with slope gain 0.9977 0.9963 | contrast with offset-corrected short 0.9976 0.9943 | tiles 39

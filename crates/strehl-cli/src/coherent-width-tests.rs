@@ -244,3 +244,15 @@ fn the_green_crop_keeps_greens_and_fills_red_and_blue_from_them() {
         }
     }
 }
+
+#[test]
+fn no_step_is_offered_from_too_few_tiles() {
+    // Review of lane c3c2, finding 6: three tiles still offered a step.
+    let (step, note) = offered_step(Some(44.6), 3);
+    assert_eq!(step, None);
+    assert!(note.unwrap().contains("only 3 tiles"));
+    let (step, note) = offered_step(Some(43.1), MIN_TILES);
+    assert_eq!(step, Some(19));
+    assert!(note.is_none());
+    assert_eq!(offered_step(None, 24), (None, None));
+}

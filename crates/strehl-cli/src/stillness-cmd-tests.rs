@@ -102,27 +102,6 @@ fn frame(
 }
 
 #[test]
-fn band_limited_gaussian_transfer_is_the_continuous_one() {
-    for sigma in [0.15, 0.3, 0.6] {
-        let k = band_limited_gaussian(sigma);
-        let r = (k.len() / 2) as f64;
-        for i in 0..=40 {
-            let f = i as f64 * 0.01;
-            let h: f64 = k
-                .iter()
-                .enumerate()
-                .map(|(j, v)| v * (2.0 * std::f64::consts::PI * f * (j as f64 - r)).cos())
-                .sum();
-            let want = (-2.0 * std::f64::consts::PI.powi(2) * sigma * sigma * f * f).exp();
-            assert!(
-                (h - want).abs() < 0.01,
-                "sigma {sigma} f {f}: {h} against {want}"
-            );
-        }
-    }
-}
-
-#[test]
 fn lattice_cross_is_free_of_noise_bias_and_dephased() {
     // Noise-free: the de-phased cross equals the auto power in B1 and B2.
     let scene = Scene::new(7, 60);
@@ -179,15 +158,43 @@ fn the_probe_reads_one_against_itself_and_follows_a_planted_blur() {
         "planted 0.3 px read {}",
         q.blur_px
     );
-    // The same plant through the measure's own planting path.
+    // The same plant through the measure's own planting path (the green
+    // quincunx blurred at the scene's frequency).
     let planted: Vec<FramePowers> = (0..2)
         .map(|k| frame_powers(&frame(&scene, w, h, (0.0, 0.0), 0.0, 6.0, 40 + k), 0.3))
         .collect();
     let r = probe(&planted, &short, PROBE_LEVEL_MIN).unwrap();
     assert!(
         (r.blur_px - 0.3).abs() < 0.045,
-        "planted (lattice path) 0.3 px read {}",
+        "planted (quincunx path) 0.3 px read {}",
         r.blur_px
+    );
+    // The blur's errors: `blur_px_se` the tile bootstrap alone (as
+    // `kept_se`), `blur_px_err` one probe's (as `kept_err`, with the floor).
+    assert!(
+        q.blur_px_se < q.blur_px_err
+            && (q.blur_px_err - 0.25 * (q.blur_px_hi - q.blur_px_lo)).abs() < 1e-12,
+        "se {} err {}",
+        q.blur_px_se,
+        q.blur_px_err
+    );
+    // The short group blurred (0.6 px) and the long one sharp: no reference.
+    let smeared: Vec<FramePowers> = (0..2)
+        .map(|k| frame_powers(&frame(&scene, w, h, (0.0, 0.0), 0.6, 6.0, 50 + k), 0.0))
+        .collect();
+    let s = probe(&long, &smeared, PROBE_LEVEL_MIN).unwrap();
+    assert!(
+        s.kept[1] > 1.1 && s.inconclusive,
+        "{:?} {:?}",
+        s.kept,
+        s.reasons
+    );
+    assert!(
+        s.reasons
+            .iter()
+            .any(|r| r.contains("the short group was blurred")),
+        "{:?}",
+        s.reasons
     );
 }
 
@@ -302,4 +309,292 @@ fn a_window_on_dark_ground_reads_zero_shift_and_the_guard_keeps_it_out() {
     );
     let p = group_placement(&refs);
     assert!(p.parities_covered, "{p:?}");
+}
+
+// ------------------------------------------------------------------ the rework
+
+const FN: usize = 1024;
+
+/// What a scene's detail looks like through the lens: a 1/f scene, band
+/// limited below 0.24 cycles/px (no folds) or through a diffraction-limited
+/// lens of cutoff 0.55 cycles/px (the f/8 with converter case of the
+/// review: detail up to 0.5 on an axis, above the lattices' limit).
+#[derive(Clone, Copy)]
+enum Lens {
+    Band,
+    Sharp,
+}
+
+/// A `FN` x `FN` contrast field of white noise shaped by `lens` and by
+/// `transfer(f)` (amplitude), by FFT; normalised to unit rms before the
+/// transfer.
+fn field(seed: u64, lens: Lens, transfer: &dyn Fn(f64) -> f64) -> Vec<f64> {
+    let n = FN;
+    let mut s = seed | 1;
+    let mut u = move || {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    };
+    let mut x: Vec<C64> = (0..n * n)
+        .map(|_| {
+            let (a, b) = (u(), u());
+            C64 {
+                re: (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos(),
+                im: 0.0,
+            }
+        })
+        .collect();
+    fft2_any(&mut x, n, false);
+    let mut shaped = x.clone();
+    for y in 0..n {
+        for xx in 0..n {
+            let f = freq(y, n).hypot(freq(xx, n));
+            let mut h = if f == 0.0 {
+                0.0
+            } else {
+                1.0 / (1.0 + f / 0.03)
+            };
+            h *= match lens {
+                Lens::Band => f64::from(u8::from(f < 0.24)),
+                Lens::Sharp => {
+                    let v = (f / 0.55).min(1.0);
+                    (2.0 / std::f64::consts::PI) * (v.acos() - v * (1.0 - v * v).sqrt())
+                }
+            };
+            let i = y * n + xx;
+            x[i].re *= h;
+            x[i].im *= h;
+            let t = h * transfer(f);
+            shaped[i].re *= t;
+            shaped[i].im *= t;
+        }
+    }
+    fft2_any(&mut x, n, true);
+    fft2_any(&mut shaped, n, true);
+    let rms = (x.iter().map(|v| v.re * v.re).sum::<f64>() / (n * n) as f64).sqrt();
+    shaped.iter().map(|v| v.re / rms).collect()
+}
+
+/// A frame of a field: `level` DN times `light(x)`, 30 % contrast, Gaussian
+/// noise of 2 DN, plus `offset` DN that black subtraction leaves.
+fn field_frame(
+    field: &[f64],
+    level: f64,
+    light: &dyn Fn(usize) -> f64,
+    offset: f64,
+    seed: u64,
+) -> strehl_raw::Frame {
+    let mut f = frame(
+        &Scene { waves: Vec::new() },
+        FN,
+        FN,
+        (0.0, 0.0),
+        0.0,
+        0.0,
+        1,
+    );
+    let mut s = seed | 1;
+    let mut u = move || {
+        s ^= s << 13;
+        s ^= s >> 7;
+        s ^= s << 17;
+        ((s >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+    };
+    for (i, d) in f.data.iter_mut().enumerate() {
+        let (a, b) = (u(), u());
+        let g = (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos();
+        let v = 512.0 + level * light(i % FN) * (1.0 + 0.3 * field[i]) + offset + 2.0 * g;
+        *d = v.round().clamp(0.0, 16383.0) as u16;
+    }
+    f
+}
+
+/// The noise model of [`field_frame`]: a constant 2 DN.
+fn two_dn() -> NoiseModel {
+    let levels = strehl_core::noise::Levels {
+        black: 512.0,
+        white: 16383.0,
+    };
+    let g = 1e-6f32;
+    let p = strehl_core::noise::PlaneNoise {
+        gain_dn_per_e: g,
+        read_noise_e: 2.0 / g,
+        levels,
+    };
+    NoiseModel::new([p; 4], 100.0, strehl_core::noise::Provenance::Profile)
+}
+
+/// Four members of a field (independent noise), plant `plant` px.
+fn members(
+    field: &[f64],
+    level: f64,
+    light: &dyn Fn(usize) -> f64,
+    offset: f64,
+    seed: u64,
+    plant: f64,
+) -> Vec<FramePowers> {
+    let model = two_dn();
+    (0..4)
+        .map(|k| {
+            frame_powers_with_noise(
+                &field_frame(field, level, light, offset, seed + k),
+                plant,
+                Some(&model),
+            )
+        })
+        .collect()
+}
+
+fn gauss(s: f64) -> impl Fn(f64) -> f64 {
+    move |f: f64| (-2.0 * std::f64::consts::PI.powi(2) * s * s * f * f).exp()
+}
+
+fn even(_: usize) -> f64 {
+    1.0
+}
+
+#[test]
+fn aliasing_reads_stiller_unless_modelled() {
+    // Review of lane c3c2, finding 4: with detail above the lattices'
+    // limit a blur reads about 10 % low. The band-limited model shows the
+    // bias (control); the probe's fold model removes most of it.
+    let short = members(
+        &field(21, Lens::Sharp, &|_| 1.0),
+        1000.0,
+        &even,
+        0.0,
+        10,
+        0.0,
+    );
+    let long = members(
+        &field(21, Lens::Sharp, &gauss(0.3)),
+        1000.0,
+        &even,
+        0.0,
+        20,
+        0.0,
+    );
+    let p = probe(&long, &short, PROBE_LEVEL_MIN).unwrap();
+    assert!(
+        p.folded_share[1] > 0.05,
+        "the scene must fold: {:?}",
+        p.folded_share
+    );
+    assert!(
+        p.blur_px_no_folds < 0.3 * 0.96,
+        "control: without the fold model the blur must read low, read {}",
+        p.blur_px_no_folds
+    );
+    // 16 tiles here read 0.290 (no folds 0.269); the 2048 px sweep of the
+    // lane's record reads 0.299 to 0.300 at 0.3 px.
+    assert!(
+        (p.blur_px - 0.3).abs() < 0.3 * 0.05,
+        "with the fold model: {} against 0.3 (no folds {})",
+        p.blur_px,
+        p.blur_px_no_folds
+    );
+    assert!(!p.inconclusive, "{:?}", p.reasons);
+}
+
+#[test]
+fn the_planted_blur_blurs_the_folds_where_they_sit() {
+    // The plant blurs the green quincunx at the scene's frequency: on a
+    // scene with folds it must read what the same blur in the scene reads.
+    let still = field(23, Lens::Sharp, &|_| 1.0);
+    let short = members(&still, 1000.0, &even, 0.0, 30, 0.0);
+    let planted = members(&still, 1000.0, &even, 0.0, 40, 0.3);
+    let in_scene = members(
+        &field(23, Lens::Sharp, &gauss(0.3)),
+        1000.0,
+        &even,
+        0.0,
+        50,
+        0.0,
+    );
+    let p = probe(&planted, &short, PROBE_LEVEL_MIN).unwrap();
+    let q = probe(&in_scene, &short, PROBE_LEVEL_MIN).unwrap();
+    assert!(
+        (p.kept[1] - q.kept[1]).abs() < 0.01,
+        "B2 kept: planted {} against in the scene {}",
+        p.kept[1],
+        q.kept[1]
+    );
+    assert!(
+        (p.blur_px - 0.3).abs() < 0.3 * 0.05,
+        "planted 0.3 read {}",
+        p.blur_px
+    );
+}
+
+#[test]
+fn a_level_offset_is_removed_when_the_levels_span_and_flagged_when_they_do_not() {
+    // Review of lane c3c2, finding 1: a DN of offset at a short level of 60
+    // DN read as 0.17 px of blur.
+    let still = field(31, Lens::Band, &|_| 1.0);
+    let ramp = |x: usize| 0.1 + 0.9 * x as f64 / FN as f64;
+    let short = members(&still, 150.0, &ramp, 1.0, 60, 0.0);
+    let long = members(&still, 1200.0, &ramp, 0.0, 70, 0.0);
+    let p = probe(&long, &short, PROBE_LEVEL_MIN).unwrap();
+    assert!(p.levels.iter().all(|l| l.used), "{:?}", p.levels);
+    for l in &p.levels {
+        // One DN too high in the short: one DN is taken off its levels.
+        assert!(
+            (l.offset_dn + 1.0).abs() < 0.3,
+            "offset read {}",
+            l.offset_dn
+        );
+    }
+    assert!(
+        (p.kept_uncorrected[1] - 1.0).abs() > 0.01,
+        "control: uncorrected the offset must show, read {:?}",
+        p.kept_uncorrected
+    );
+    assert!(
+        (p.kept[0] - 1.0).abs() < 0.004 && (p.kept[1] - 1.0).abs() < 0.006,
+        "corrected: {:?}",
+        p.kept
+    );
+    assert!(!p.inconclusive, "{:?}", p.reasons);
+    // Evenly lit: the levels do not span, the offset stays and is flagged.
+    let short = members(&still, 60.0, &even, -1.0, 80, 0.0);
+    let long = members(&still, 480.0, &even, 0.0, 90, 0.0);
+    let q = probe(&long, &short, PROBE_LEVEL_MIN).unwrap();
+    assert!(q.levels.iter().all(|l| !l.used));
+    assert!(q.kept[1] < 0.985, "the offset reads as loss: {:?}", q.kept);
+    assert!(q.inconclusive, "a flat loss must be flagged: {q:?}");
+}
+
+#[test]
+fn a_focus_change_is_inconclusive_and_motion_is_not() {
+    // Review of lane c3c2, finding 4: a focus change between the exposures
+    // read as motion. On this lens a focus change loses power about in
+    // proportion to f (the through-focus width falls as f^-0.5: 67 lens
+    // units at 0.09 cycles/px, 43 at 0.22, the frontier fusion lane's), where
+    // motion loses it as f^2.
+    let still = field(37, Lens::Band, &|_| 1.0);
+    let short = members(&still, 1000.0, &even, 0.0, 100, 0.0);
+    // Power kept exp(-0.13 f / 0.22): 12 % lost at 0.22 cycles/px.
+    let defocus = field(37, Lens::Band, &|f: f64| (-0.5 * 0.13 * f / 0.22).exp());
+    let p = probe(
+        &members(&defocus, 1000.0, &even, 0.0, 110, 0.0),
+        &short,
+        PROBE_LEVEL_MIN,
+    )
+    .unwrap();
+    assert!(
+        p.inconclusive,
+        "focus change: flat {} +- {}",
+        p.flat, p.flat_err
+    );
+    let motion = field(37, Lens::Band, &gauss(0.3));
+    let q = probe(
+        &members(&motion, 1000.0, &even, 0.0, 120, 0.0),
+        &short,
+        PROBE_LEVEL_MIN,
+    )
+    .unwrap();
+    assert!(!q.inconclusive, "motion: {:?}", q.reasons);
+    assert!((q.blur_px - 0.3).abs() < 0.03, "motion read {}", q.blur_px);
 }
