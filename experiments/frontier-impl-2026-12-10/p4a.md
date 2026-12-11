@@ -589,3 +589,5 @@ written.
 Checks: `strehl-ui` tests (release, lean settings) `run_record` 7 passed, 1 ignored; `four_shot` 11 passed; `pipeline::`
 50 passed; all exit 0. `strehl-cli` lib tests (release) filtered `pixel_shift`: 40 passed, 6 ignored, exit 0. `rustfmt
 --edition 2024 --check` on the changed files: exit 0.
+`cargo clippy --locked -p strehl-ui --bins --tests --no-deps -- -D warnings`: exit 0. The same for `strehl-cli --lib --tests`:
+exit 101 on the base's 8 lib and 33 test lints, none in the changed files.
