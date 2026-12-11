@@ -139,13 +139,24 @@ impl Session {
             property(&s.status, "IsoSensitivity"),
         );
         let frame_bound = bound.bytes;
-        let storage_required =
-            planned.and_then(|n| crate::capacity::required(frames(n), frame_bound).ok());
+        // C6 rework: the first group counts at the camera's limit, as the
+        // run's own check counts the RAWs in flight.
+        let raw_limit = crate::capacity::raw_limit(&s.status);
+        let first = shots as usize;
+        let storage_required = planned.and_then(|n| {
+            crate::capacity::required_in_flight(frames(n), first, frame_bound, raw_limit).ok()
+        });
         let storage_error = planned.and_then(|n| {
             if storage["mode"] == "host-pc" {
-                crate::capacity::check(storage["free_bytes"].as_u64(), frames(n), frame_bound)
-                    .err()
-                    .map(|e| e.to_string())
+                crate::capacity::check_in_flight(
+                    storage["free_bytes"].as_u64(),
+                    frames(n),
+                    first,
+                    frame_bound,
+                    raw_limit,
+                )
+                .err()
+                .map(|e| e.to_string())
             } else if !self.demo
                 && !property(&s.status, "MediaSLOT1_RemainingNumber")
                     .is_some_and(|free| free >= frames(n) as u64)
@@ -324,7 +335,7 @@ impl Session {
     /// command answers HTTP 409 with the reason), so no client waits for a
     /// run that will not start. Judged only on free space the receiver has
     /// reported; the run's own admission asks the receiver again either way.
-    fn storage_admits(&self, status: &Value, frames: usize) -> Result<()> {
+    fn storage_admits(&self, status: &Value, frames: usize, shots: usize) -> Result<()> {
         let Some(report) = &self.transfer else {
             return Ok(());
         };
@@ -341,7 +352,14 @@ impl Session {
             status["model"].as_str(),
             property(status, "IsoSensitivity"),
         );
-        crate::capacity::check(Some(free), frames, bound.bytes).map(|_| ())
+        crate::capacity::check_in_flight(
+            Some(free),
+            frames,
+            shots,
+            bound.bytes,
+            crate::capacity::raw_limit(status),
+        )
+        .map(|_| ())
     }
     pub fn dispatch(&self, request: CommandRequest) -> Result<()> {
         ensure!(
@@ -586,9 +604,10 @@ impl Session {
                     * recipe.shots;
                 if let Some(report) = &self.transfer {
                     let report = report.lock().unwrap();
-                    crate::capacity::check(
+                    crate::capacity::check_in_flight(
                         report["free_bytes"].as_u64(),
                         raw_count,
+                        recipe.shots,
                         crate::capacity::frame_bound_for(
                             crate::capacity::raw_limit(&s.status),
                             &report,
@@ -596,6 +615,7 @@ impl Session {
                             property(&s.status, "IsoSensitivity"),
                         )
                         .bytes,
+                        crate::capacity::raw_limit(&s.status),
                     )?;
                 } else if !self.demo {
                     ensure!(
@@ -826,6 +846,7 @@ impl Session {
                                 shots,
                                 plan.highlight.as_ref(),
                             ) + sentinels * shots as usize,
+                            shots as usize,
                         )?;
                         // Fix round 2 of 2026-12-09: an outline drawn for
                         // another framing (the marks moved far from where it
@@ -882,7 +903,11 @@ impl Session {
                         crate::worker::validate_positions(&plan, &positions)?;
                         within_travel(&s.lens_travel, &plan, &positions)?;
                         let shots = s.status["pixel_shift_shots"].as_u64().unwrap_or(1);
-                        self.storage_admits(&s.status, positions.len() * shots as usize)?;
+                        self.storage_admits(
+                            &s.status,
+                            positions.len() * shots as usize,
+                            shots as usize,
+                        )?;
                         self.worker.request_resume();
                         action = Some(Action::Capture {
                             plan,
@@ -1423,12 +1448,13 @@ mod tests {
             shutters: None,
         };
         let before = session.state();
-        // 10 RAWs at 115 MB and the headroom: 1.69 GB, 1 GB free.
+        // 10 RAWs, the first in flight at the camera's limit and nine at
+        // 115 MB, and the headroom: 1.84 GB, 1 GB free.
         let refused = session
             .dispatch(request(&session, "burst-refused", burst()))
             .unwrap_err()
             .to_string();
-        assert!(refused.contains("needs up to 1.69 GB"), "{refused}");
+        assert!(refused.contains("needs up to 1.84 GB"), "{refused}");
         let after = session.state();
         assert_eq!(after["sequence_id"], before["sequence_id"]);
         assert_eq!(after["busy"], false);
@@ -1449,10 +1475,11 @@ mod tests {
         until(&session, |s| {
             s.phase == Phase::Complete && !s.command_pending
         });
-        // At 34.5 MB a RAW (30 MB at ISO 100) the same burst fits.
+        // At 34.5 MB a RAW (30 MB at ISO 100) the same burst fits: one RAW
+        // at the limit and nine at 34.5 MB, 1.12 GB, in 1.2 GB free.
         {
             let mut r = report.lock().unwrap();
-            r["free_bytes"] = json!(1_000_000_000u64);
+            r["free_bytes"] = json!(1_200_000_000u64);
             r["stored_sizes"] =
                 json!({"Simulator":{"100":{"max_bytes":30_000_000u64,"frames":200}}});
         }

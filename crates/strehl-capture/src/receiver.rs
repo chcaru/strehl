@@ -292,7 +292,7 @@ async fn status(State(s): State<Arc<Receiver>>) -> Response {
         );
     }
     match fs2::available_space(&c.folder) {
-        Ok(free)=>Json(json!({"ok":true,"protocol":1,"raw_encodings":["identity",transport::ENCODING],"folder":c.folder,"compress_raw":c.compress_raw,"free_bytes":free,"max_raw_bytes":MAX_RAW,"latest":*s.latest.lock().unwrap(),"stored_sizes":s.sizes.lock().unwrap().public(),"verdicts":1,"journal_append":1,"archive_format":archive::default_format()})).into_response(),
+        Ok(free)=>Json(json!({"ok":true,"protocol":1,"raw_encodings":["identity",transport::ENCODING],"folder":c.folder,"compress_raw":c.compress_raw,"free_bytes":free,"max_raw_bytes":MAX_RAW,"latest":*s.latest.lock().unwrap(),"stored_sizes":s.sizes.lock().unwrap().public(),"stored_sizes_uncompressed":s.sizes.lock().unwrap().public_uncompressed(),"verdicts":1,"journal_append":1,"archive_format":archive::default_format()})).into_response(),
         Err(e)=>problem(StatusCode::SERVICE_UNAVAILABLE,e)
     }
 }
@@ -406,7 +406,9 @@ async fn run_capacity(State(s): State<Arc<Receiver>>, UrlPath(run): UrlPath<Stri
         ensure!(dest.folder().is_dir(), "Registered stack folder is missing");
         Ok(
             json!({"ok":true,"folder":dest.folder(),"free_bytes":fs2::available_space(dest.folder())?,
-                "stored_sizes":s.sizes.lock().unwrap().public()}),
+                "compress_raw":dest.compress_raw(),
+                "stored_sizes":s.sizes.lock().unwrap().public(),
+                "stored_sizes_uncompressed":s.sizes.lock().unwrap().public_uncompressed()}),
         )
     })();
     match result {
@@ -745,19 +747,26 @@ async fn receive_file(
     if name.ends_with(".ARW") {
         *s.latest.lock().unwrap() = receipt.clone();
         if let Some((model, iso)) = taken {
-            record_size(s, &model, iso, receipt["storage_bytes"].as_u64());
+            record_size(
+                s,
+                &model,
+                iso,
+                archive_raw,
+                receipt["storage_bytes"].as_u64(),
+            );
         }
     }
     Ok(receipt)
 }
 
-/// C6: one saved RAW into the size history, and the history to its file.
+/// C6: one saved RAW into the size history (as stored: `compressed`), and
+/// the history to its file.
 /// Called under the write lock, so saves do not interleave. A failed save
 /// costs only history (admission falls back to wider bounds), never the
 /// receipt.
-fn record_size(s: &Receiver, model: &str, iso: u64, stored: Option<u64>) {
+fn record_size(s: &Receiver, model: &str, iso: u64, compressed: bool, stored: Option<u64>) {
     let mut sizes = s.sizes.lock().unwrap();
-    if stored.is_some_and(|n| sizes.record(model, iso, n))
+    if stored.is_some_and(|n| sizes.record_stored(model, iso, compressed, n))
         && let Err(e) = sizes.save(&stored_sizes_path(&s.config_path))
     {
         eprintln!("Could not save the stored-size history: {e:#}");
@@ -1360,24 +1369,24 @@ mod tests {
             .await
             .unwrap();
         let expected = json!({"ILCE-7CR":{"100":{"max_bytes":4096,"frames":2},"3200":{"max_bytes":9000,"frames":1}}});
+        // This receiver stores RAWs as they come: the history is the
+        // uncompressed one, and the compressed one stays empty.
+        let key = "stored_sizes_uncompressed";
         let body = |r: Response| async move {
             serde_json::from_slice::<Value>(
                 &axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap(),
             )
             .unwrap()
         };
+        assert_eq!(body(status(State(s.clone())).await).await[key], expected);
         assert_eq!(
-            body(status(State(s.clone())).await).await["stored_sizes"],
-            expected
-        );
-        assert_eq!(
-            body(run_capacity(State(s.clone()), UrlPath(run.into())).await).await["stored_sizes"],
+            body(run_capacity(State(s.clone()), UrlPath(run.into())).await).await[key],
             expected
         );
         drop(s);
         let restarted = Receiver::open(config.clone()).unwrap();
         assert_eq!(
-            body(status(State(restarted.clone())).await).await["stored_sizes"],
+            body(status(State(restarted.clone())).await).await[key],
             expected
         );
         assert!(stored_sizes_path(&config).is_file());

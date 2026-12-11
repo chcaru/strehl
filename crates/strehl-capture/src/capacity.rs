@@ -40,6 +40,53 @@ pub fn required(frames: usize, raw_bytes: u64) -> Result<u64> {
         .and_then(|n| n.checked_add(HEADROOM))
         .ok_or_else(|| anyhow::anyhow!("Storage estimate overflow"))
 }
+/// C6 rework: [`required`] with the RAWs in flight (taken or about to be
+/// taken, not yet stored on the PC: the Pi's queue and the next group)
+/// counted at `limit`, the largest the camera can produce, and the rest at
+/// `bound`. A history that under-counts a subject then costs at most the
+/// RAWs not yet taken, never the ones already committed, so the run's check
+/// stops a run before the disk goes below the headroom.
+pub fn required_in_flight(frames: usize, in_flight: usize, bound: u64, limit: u64) -> Result<u64> {
+    let in_flight = in_flight.min(frames);
+    let rest = frames - in_flight;
+    let committed = if in_flight > 0 {
+        required(in_flight, limit.max(bound))? - HEADROOM
+    } else {
+        0
+    };
+    let later = if rest > 0 {
+        required(rest, bound)? - HEADROOM
+    } else {
+        ensure!(frames > 0, "Invalid storage estimate");
+        0
+    };
+    committed
+        .checked_add(later)
+        .and_then(|n| n.checked_add(HEADROOM))
+        .ok_or_else(|| anyhow::anyhow!("Storage estimate overflow"))
+}
+/// [`check`] over [`required_in_flight`].
+pub fn check_in_flight(
+    free: Option<u64>,
+    frames: usize,
+    in_flight: usize,
+    bound: u64,
+    limit: u64,
+) -> Result<u64> {
+    let needed = required_in_flight(frames, in_flight, bound, limit)?;
+    refuse_unless_free(free, needed)
+}
+fn refuse_unless_free(free: Option<u64>, needed: u64) -> Result<u64> {
+    let free =
+        free.ok_or_else(|| anyhow::anyhow!("Cannot verify free space on the PC capture disk"))?;
+    ensure!(
+        free >= needed,
+        "Stack needs up to {:.2} GB including headroom; only {:.2} GB is free. Shorten the stack or choose another disk",
+        needed as f64 / 1e9,
+        free as f64 / 1e9
+    );
+    Ok(needed)
+}
 /// What one RAW may take on the PC disk without a camera model or ISO (the
 /// rule before C6): twice the largest file the receiver has stored this
 /// session (`stored_max_bytes` in the transfer report), never more than
@@ -76,9 +123,13 @@ pub struct FrameBound {
     pub basis: &'static str,
 }
 /// C6: what one RAW of a plan at `iso` with the camera `model` may take on
-/// the PC disk, from the receiver's history in the transfer report
-/// (`stored_sizes`, as [`StoredSizes::public`] gives it) and the session's
-/// largest stored file (`stored_max_bytes`). Never above `raw_limit`.
+/// the PC disk, from the receiver's history in the transfer report and the
+/// session's largest stored file (`stored_max_bytes`). Never above
+/// `raw_limit`. The history is the one for how the receiver stores RAWs
+/// (`compress_raw` in the report): `stored_sizes` for compressed (the
+/// receiver's default, and what a report without the field means),
+/// `stored_sizes_uncompressed` otherwise. The session's largest is not used
+/// for an uncompressed receiver: it may be a compressed size.
 pub fn frame_bound_for(
     raw_limit: u64,
     report: &Value,
@@ -86,7 +137,13 @@ pub fn frame_bound_for(
     iso: Option<u64>,
 ) -> FrameBound {
     let largest = |v: &Value| v["max_bytes"].as_u64().filter(|&n| n > 0);
-    let history = model.map(|m| &report["stored_sizes"][m]);
+    let compressed = report["compress_raw"].as_bool() != Some(false);
+    let key = if compressed {
+        "stored_sizes"
+    } else {
+        "stored_sizes_uncompressed"
+    };
+    let history = model.map(|m| &report[key][m]);
     if let (Some(h), Some(iso)) = (history, iso)
         && let Some(n) = largest(&h[iso.to_string()])
     {
@@ -100,7 +157,11 @@ pub fn frame_bound_for(
         .into_iter()
         .flat_map(|isos| isos.values())
         .filter_map(largest)
-        .chain(report["stored_max_bytes"].as_u64().filter(|&n| n > 0))
+        .chain(
+            report["stored_max_bytes"]
+                .as_u64()
+                .filter(|&n| n > 0 && compressed),
+        )
         .max();
     match any {
         Some(n) => FrameBound {
@@ -114,15 +175,23 @@ pub fn frame_bound_for(
     }
 }
 
-/// C6: the receiver's record, per camera model and ISO, of the stored sizes
-/// of the last [`HISTORY_FRAMES`] RAWs it saved. Kept in a small JSON file
+/// C6: the receiver's record, per camera model, ISO and storage (compressed
+/// or not), of the stored sizes of the last [`HISTORY_FRAMES`] RAWs it saved. Kept in a small JSON file
 /// beside its settings; a missing or unreadable file is an empty history
 /// (admission then falls back to its wider bounds).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct StoredSizes {
+    /// RAWs the receiver stored compressed (its archive, the default). A
+    /// file from before the split has only this map, and it is read as
+    /// compressed: the receiver compresses unless the owner turns it off,
+    /// and an uncompressed size read as compressed only over-counts.
     #[serde(default)]
-    cameras: BTreeMap<String, BTreeMap<u64, VecDeque<u64>>>,
+    cameras: History,
+    /// RAWs stored as they came (the receiver's compression off).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    uncompressed: History,
 }
+type History = BTreeMap<String, BTreeMap<u64, VecDeque<u64>>>;
 impl StoredSizes {
     pub fn load(path: &Path) -> Self {
         std::fs::read(path)
@@ -136,8 +205,13 @@ impl StoredSizes {
     }
     /// A file edited by hand is held to the same bounds as a recorded one.
     fn bounded(mut self) -> Self {
+        Self::bound_history(&mut self.cameras);
+        Self::bound_history(&mut self.uncompressed);
+        self
+    }
+    fn bound_history(history: &mut History) {
         let mut models = 0;
-        self.cameras.retain(|model, isos| {
+        history.retain(|model, isos| {
             isos.retain(|&iso, sizes| {
                 sizes.retain(|&n| n > 0);
                 while sizes.len() > HISTORY_FRAMES {
@@ -152,18 +226,33 @@ impl StoredSizes {
             models += usize::from(keep);
             keep
         });
-        self
     }
-    /// One saved RAW. Refused (false) for an invalid model or ISO, an empty
-    /// size, or a model or ISO past the file's bounds.
+    /// One RAW saved compressed ([`Self::record_stored`]).
     pub fn record(&mut self, model: &str, iso: u64, stored_bytes: u64) -> bool {
+        self.record_stored(model, iso, true, stored_bytes)
+    }
+    /// One saved RAW, `compressed` as the receiver stored it. Refused (false)
+    /// for an invalid model or ISO, an empty size, or a model or ISO past the
+    /// file's bounds.
+    pub fn record_stored(
+        &mut self,
+        model: &str,
+        iso: u64,
+        compressed: bool,
+        stored_bytes: u64,
+    ) -> bool {
         if !valid_model(model) || !valid_iso(iso) || stored_bytes == 0 {
             return false;
         }
-        if !self.cameras.contains_key(model) && self.cameras.len() >= HISTORY_MODELS {
+        let history = if compressed {
+            &mut self.cameras
+        } else {
+            &mut self.uncompressed
+        };
+        if !history.contains_key(model) && history.len() >= HISTORY_MODELS {
             return false;
         }
-        let isos = self.cameras.entry(model.to_owned()).or_default();
+        let isos = history.entry(model.to_owned()).or_default();
         if !isos.contains_key(&iso) && isos.len() >= HISTORY_ISOS {
             return false;
         }
@@ -174,11 +263,19 @@ impl StoredSizes {
         }
         true
     }
-    /// `{model: {iso: {"max_bytes", "frames"}}}`: what the receiver's status
-    /// carries as `stored_sizes` and [`frame_bound_for`] reads.
+    /// `{model: {iso: {"max_bytes", "frames"}}}` for compressed RAWs: what
+    /// the receiver's status carries as `stored_sizes` and
+    /// [`frame_bound_for`] reads.
     pub fn public(&self) -> Value {
+        Self::public_of(&self.cameras)
+    }
+    /// The same for RAWs stored uncompressed: `stored_sizes_uncompressed`.
+    pub fn public_uncompressed(&self) -> Value {
+        Self::public_of(&self.uncompressed)
+    }
+    fn public_of(history: &History) -> Value {
         let mut out = serde_json::Map::new();
-        for (model, isos) in &self.cameras {
+        for (model, isos) in history {
             let mut m = serde_json::Map::new();
             for (iso, sizes) in isos {
                 m.insert(
@@ -204,15 +301,7 @@ pub fn plan_frames(planes: usize, shots: u64, highlight: Option<&Highlight>) -> 
 }
 pub fn check(free: Option<u64>, frames: usize, raw_bytes: u64) -> Result<u64> {
     let needed = required(frames, raw_bytes)?;
-    let free =
-        free.ok_or_else(|| anyhow::anyhow!("Cannot verify free space on the PC capture disk"))?;
-    ensure!(
-        free >= needed,
-        "Stack needs up to {:.2} GB including headroom; only {:.2} GB is free. Shorten the stack or choose another disk",
-        needed as f64 / 1e9,
-        free as f64 / 1e9
-    );
-    Ok(needed)
+    refuse_unless_free(free, needed)
 }
 
 #[cfg(test)]
@@ -416,6 +505,60 @@ mod tests {
         assert_eq!(read, json!({A7CR:{"100":{"max_bytes":300,"frames":200}}}));
     }
 
+    /// C6 rework: sizes stored compressed and uncompressed are kept apart;
+    /// a report says which applies (`compress_raw`, compressed when absent);
+    /// a file from before the split is read as compressed.
+    #[test]
+    fn compressed_and_uncompressed_sizes_are_kept_apart() {
+        let limit = crate::ptp::MEMBER_LIMIT;
+        let mut sizes = iso_100_history();
+        assert!(sizes.record_stored(A7CR, 100, false, 125_000_000));
+        let mut report = json!({"stored_sizes": sizes.public(),
+            "stored_sizes_uncompressed": sizes.public_uncompressed(),
+            "stored_max_bytes": 53_000_000u64});
+        let at = |report: &Value, iso| frame_bound_for(limit, report, Some(A7CR), Some(iso));
+        assert_eq!(at(&report, 100).bytes, 60_950_000);
+        report["compress_raw"] = json!(true);
+        assert_eq!(at(&report, 100).bytes, 60_950_000);
+        // Compression off: the uncompressed history, 1.15 x 125 MB.
+        report["compress_raw"] = json!(false);
+        assert_eq!(
+            at(&report, 100),
+            FrameBound {
+                bytes: 143_750_000,
+                basis: "iso_history"
+            }
+        );
+        // Off, with no uncompressed RAW stored: the limit, not twice a
+        // compressed size (the session's largest is left out).
+        report["stored_sizes_uncompressed"] = json!({});
+        assert_eq!(
+            at(&report, 100),
+            FrameBound {
+                bytes: limit,
+                basis: "limit"
+            }
+        );
+        // A file from before the split: its sizes are compressed ones.
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("receiver.stored-sizes.json");
+        std::fs::write(&path, br#"{"cameras":{"ILCE-7CR":{"100":[50000000]}}}"#).unwrap();
+        let read = StoredSizes::load(&path);
+        assert_eq!(
+            read.public(),
+            json!({A7CR:{"100":{"max_bytes":50_000_000,"frames":1}}})
+        );
+        assert_eq!(read.public_uncompressed(), json!({}));
+        // Both survive a restart.
+        sizes.save(&path).unwrap();
+        let restarted = StoredSizes::load(&path);
+        assert_eq!(restarted, sizes);
+        assert_eq!(
+            restarted.public_uncompressed()[A7CR]["100"]["max_bytes"],
+            125_000_000
+        );
+    }
+
     /// One run against a simulated PC disk: the run's own check before each
     /// four-shot group (the five-second check, at most one group old),
     /// counting the rest of the run at the bound the receiver's newest
@@ -483,6 +626,122 @@ mod tests {
         assert!(taken > 161 && taken < frames, "stopped after {taken}");
         assert!(left.unwrap() > HEADROOM, "{left:?} bytes left");
     }
+    /// C6 rework: the run's loop as `PcCamera::prepare_capture` runs it,
+    /// against a simulated PC disk. Four-shot groups; before each, room in
+    /// the Pi's queue (at most `MAX_PENDING` RAWs: the oldest are delivered
+    /// first, all of them at once when `eager`), then the check: a reading
+    /// of the receiver every `every` groups (the 5 s round trip), and with
+    /// `rework` a check of every group against that reading less what was
+    /// stored since, the RAWs in flight (queue and this group) at the
+    /// camera's limit. Without `rework`, the lane's rule: the round trip
+    /// only, every RAW at the history's bound. The history starts dark (200
+    /// RAWs at 30 MB); every RAW of the run stores at `stored`. The disk
+    /// starts at exactly the admission figure for `frames` RAWs. Returns the
+    /// lowest free space the disk reached, the stopped run's queue
+    /// delivered too (negative: the disk filled).
+    fn worst_run(frames: usize, every: usize, eager: bool, rework: bool, stored: u64) -> i128 {
+        const MAX_PENDING: usize = 8;
+        let limit = crate::ptp::MEMBER_LIMIT;
+        let shots = 4;
+        let mut sizes = StoredSizes::default();
+        for _ in 0..HISTORY_FRAMES {
+            sizes.record(A7CR, 100, 30_000_000);
+        }
+        let bound = |sizes: &StoredSizes| {
+            frame_bound_for(
+                limit,
+                &json!({"stored_sizes": sizes.public()}),
+                Some(A7CR),
+                Some(100),
+            )
+            .bytes
+        };
+        let in_flight = |pending: usize| if rework { pending + shots } else { 0 };
+        let mut free =
+            i128::from(required_in_flight(frames, in_flight(0), bound(&sizes), limit).unwrap());
+        let mut lowest = free;
+        let mut queue = 0usize;
+        let (mut taken, mut reading, mut since) = (0usize, 0i128, 0i128);
+        let deliver =
+            |queue: &mut usize, free: &mut i128, since: &mut i128, sizes: &mut StoredSizes| {
+                *queue -= 1;
+                *free -= i128::from(stored);
+                *since += i128::from(stored);
+                sizes.record(A7CR, 100, stored);
+            };
+        for group in 0.. {
+            if taken >= frames {
+                break;
+            }
+            while queue + shots > MAX_PENDING || (eager && queue > 0) {
+                deliver(&mut queue, &mut free, &mut since, &mut sizes);
+                lowest = lowest.min(free);
+            }
+            let remaining = frames - taken + queue;
+            let ok = if group % every == 0 {
+                reading = free;
+                since = 0;
+                check_in_flight(
+                    u64::try_from(reading).ok(),
+                    remaining,
+                    in_flight(queue),
+                    bound(&sizes),
+                    limit,
+                )
+                .is_ok()
+            } else if rework {
+                check_in_flight(
+                    u64::try_from(reading - since).ok(),
+                    remaining,
+                    in_flight(queue),
+                    bound(&sizes),
+                    limit,
+                )
+                .is_ok()
+            } else {
+                true
+            };
+            if !ok {
+                break;
+            }
+            taken += shots;
+            queue += shots;
+        }
+        while queue > 0 {
+            deliver(&mut queue, &mut free, &mut since, &mut sizes);
+            lowest = lowest.min(free);
+        }
+        lowest
+    }
+
+    /// C6 rework: the worst case of the review (a dark history, then RAWs
+    /// that do not compress, on a disk filled to the admission figure)
+    /// never takes the disk below the headroom, for any plan length, any
+    /// spacing of the round trip and either delivery order. The lane's rule
+    /// (the RAWs in flight at the history's bound, the round trip only) is
+    /// the control: it fills the disk.
+    #[test]
+    fn a_run_of_large_raws_never_takes_the_disk_below_the_headroom() {
+        let limit = crate::ptp::MEMBER_LIMIT;
+        let mut worst_lane = i128::MAX;
+        for stored in [125_000_000, limit + 13_328] {
+            for frames in (4..=64).step_by(4) {
+                for every in 1..=4 {
+                    for eager in [false, true] {
+                        let lowest = worst_run(frames, every, eager, true, stored);
+                        assert!(
+                            lowest >= i128::from(HEADROOM),
+                            "{frames} RAWs at {stored}, every {every}, eager {eager}: {lowest}"
+                        );
+                        worst_lane = worst_lane.min(worst_run(frames, every, eager, false, stored));
+                    }
+                }
+            }
+        }
+        // The control: the lane's rule passes the headroom and fills the disk.
+        assert!(worst_lane < 0, "{worst_lane}");
+    }
+
     #[test]
     fn a_plan_counts_its_highlight_groups_and_every_rung() {
         // The green-and-gold scarab's plan: 135 four-shot planes, a highlight
