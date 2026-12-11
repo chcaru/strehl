@@ -1285,13 +1285,22 @@ pub(super) fn finish_tap() -> Result<()> {
     let cells = t.cw * t.ch;
     let placed = t.placed.iter().filter(|p| **p).count();
     // Asked for, the failure is the render's error, as the pre-pass's is.
-    let a = analyse(&t.energy, &t.placed, cells, t.cw, t.ch).map_err(|e| {
-        if optical_restore::defaulted() {
-            anyhow::Error::new(Unmeasured(format!("{e:#}")))
-        } else {
-            e
+    let a = match analyse(&t.energy, &t.placed, cells, t.cw, t.ch) {
+        Ok(a) => a,
+        // Lane gate-windows: a windows-first render restores on today's
+        // plan, which does not rest on this render's own depth analysis.
+        Err(e) if optical_restore::install_today_plan() => {
+            eprintln!(
+                "depth map       : not measured in this render ({e:#}); the restoration keeps \
+                 today's plan"
+            );
+            return Ok(());
         }
-    })?;
+        Err(e) if optical_restore::defaulted() => {
+            return Err(anyhow::Error::new(Unmeasured(format!("{e:#}"))));
+        }
+        Err(e) => return Err(e),
+    };
     plan_restoration(&a.fits, &a.depths, &t.placed, t.w, t.h, t.cw)?;
     if map_requested()? {
         *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {

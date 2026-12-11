@@ -1105,6 +1105,120 @@ type Captured = std::collections::HashMap<(usize, (usize, usize)), Vec<Vec<f32>>
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
+/// Lane gate-windows (round 3): under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first`
+/// the restoration's plan is today's. Which tiles, their reference frames,
+/// which are refused near clipping, and whether the restoration runs at all
+/// are taken from a planning pass of today's path (the witness gate) run
+/// first in the same process ([`begin_planning`] .. [`finish_planning`]).
+/// The windows-first render then installs that plan ([`plan_tiles`],
+/// [`refuse_hot_tiles`]) and restores its own, assembled, data with it.
+/// The assembly changes the depth map's confidence at the margin (B5: one
+/// cell of 128 on one tile), and with a plan of its own that flipped the
+/// restoration on or off for the whole master.
+#[derive(Clone, Debug)]
+pub(super) struct TodayPlan {
+    width: usize,
+    /// Per tile: core origin, reference frames, refused near clipping.
+    tiles: Vec<(usize, usize, [usize; 2], bool)>,
+    /// Today's outcome: `Ok` restored, `Err` why not.
+    pub(super) outcome: Result<(), String>,
+}
+
+#[derive(Clone, Debug)]
+enum Today {
+    /// The planning pass runs: snapshot the plan, stop before the write.
+    Planning(Option<TodayPlan>),
+    /// The windows-first render: use this plan.
+    Planned(TodayPlan),
+}
+
+static TODAY: Mutex<Option<Today>> = Mutex::new(None);
+
+fn today() -> std::sync::MutexGuard<'static, Option<Today>> {
+    TODAY.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Start the planning pass of today's path.
+pub(super) fn begin_planning() {
+    *today() = Some(Today::Planning(None));
+}
+
+/// Whether the planning pass is running.
+pub(super) fn planning() -> bool {
+    matches!(*today(), Some(Today::Planning(_)))
+}
+
+/// End the planning pass with today's outcome; its plan is kept for the
+/// windows-first render.
+pub(super) fn finish_planning(outcome: Result<(), String>) {
+    let mut g = today();
+    let plan = match g.take() {
+        Some(Today::Planning(Some(mut p))) => {
+            p.outcome = outcome;
+            p
+        }
+        _ => TodayPlan {
+            width: 0,
+            tiles: Vec::new(),
+            outcome: Err(outcome
+                .err()
+                .unwrap_or_else(|| "today's path planned no tiles".to_string())),
+        },
+    };
+    let n = plan.tiles.len();
+    let hot = plan.tiles.iter().filter(|t| t.3).count();
+    eprintln!(
+        "optical restore : today's plan (windows-first takes it): {n} tiles, {hot} near clipping, {}; tiles {}",
+        match &plan.outcome {
+            Ok(()) => "restored".to_string(),
+            Err(e) => format!("not restored ({e})"),
+        },
+        plan_words(&plan.tiles)
+    );
+    *g = Some(Today::Planned(plan));
+}
+
+/// Today's plan, once the planning pass has finished.
+pub(super) fn today_plan() -> Option<TodayPlan> {
+    match &*today() {
+        Some(Today::Planned(p)) => Some(p.clone()),
+        _ => None,
+    }
+}
+
+/// Forget today's plan (the render is over).
+pub(super) fn clear_today() {
+    *today() = None;
+}
+
+/// Install today's plan's tiles in this render's state (a windows-first
+/// render), whatever this render's depth measurement planned.
+fn install_today(st: &mut State, p: &TodayPlan) {
+    st.width = p.width;
+    st.tiles = p
+        .tiles
+        .iter()
+        .map(|&(x0, y0, frames, _)| Tile {
+            x0,
+            y0,
+            frames,
+            reference: [None, None],
+            refused_hot: false,
+        })
+        .collect();
+}
+
+/// [`install_today`] for the depth measurement's planner when its own
+/// analysis could not run (the plan does not depend on it).
+pub(super) fn install_today_plan() -> bool {
+    let Some(p) = today_plan() else { return false };
+    let mut guard = state();
+    if let Some(st) = guard.as_mut() {
+        install_today(st, &p);
+    }
+    true
+}
+
 fn state() -> std::sync::MutexGuard<'static, Option<State>> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -1279,6 +1393,10 @@ pub(super) fn plan_tiles(
     found.truncate(MAX_TILES);
     st.width = w;
     st.tiles = found.into_iter().map(|(_, t)| t).collect();
+    // Lane gate-windows: a windows-first render takes today's plan.
+    if let Some(p) = today_plan() {
+        install_today(st, &p);
+    }
 }
 
 /// `STREHL_REFERENCE_CAPTURE=off`: no reference crops captured during the
@@ -1557,6 +1675,58 @@ pub(super) fn take_checked() -> usize {
 /// gathered. Not under `capped` tiles (a hot tile may be kept), the dump (it
 /// records every tile) or the capture check (it compares every capture).
 pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
+    refuse_hot_tiles_in(planes, range)?;
+    // Lane gate-windows: the planning pass keeps today's plan.
+    let snapshot = state().as_ref().map(|st| TodayPlan {
+        width: st.width,
+        tiles: st
+            .tiles
+            .iter()
+            .map(|t| (t.x0, t.y0, t.frames, t.refused_hot))
+            .collect(),
+        outcome: Ok(()),
+    });
+    // `STREHL_RESTORE_PLAN_LOG=1` (a diagnostic, lane gate-windows): the
+    // plan this render restores with, in the planning pass's words.
+    if std::env::var(PLAN_LOG_ENV).is_ok_and(|v| v.trim() == "1")
+        && let Some(p) = &snapshot
+    {
+        eprintln!(
+            "optical restore : this render's plan: {} tiles, {} near clipping; tiles {}",
+            p.tiles.len(),
+            p.tiles.iter().filter(|t| t.3).count(),
+            plan_words(&p.tiles)
+        );
+    }
+    if let Some(Today::Planning(slot)) = today().as_mut() {
+        *slot = snapshot;
+    }
+    Ok(())
+}
+
+/// `STREHL_RESTORE_PLAN_LOG=1`: log the restoration's plan (lane gate-windows).
+pub(super) const PLAN_LOG_ENV: &str = "STREHL_RESTORE_PLAN_LOG";
+
+/// A plan's tiles as the logs give them: `(x0,y0)f<frame>-<frame>`, `h` when
+/// refused near clipping.
+fn plan_words(tiles: &[(usize, usize, [usize; 2], bool)]) -> String {
+    tiles
+        .iter()
+        .map(|t| {
+            format!(
+                "({},{})f{}-{}{}",
+                t.0,
+                t.1,
+                t.2[0],
+                t.2[1],
+                if t.3 { "h" } else { "" }
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn refuse_hot_tiles_in(planes: &[Vec<f32>], range: f32) -> Result<()> {
     if tiles_capped()? || std::env::var_os(DUMP_ENV).is_some() || capture_check() {
         return Ok(());
     }
@@ -1569,6 +1739,18 @@ pub(super) fn refuse_hot_tiles(planes: &[Vec<f32>], range: f32) -> Result<()> {
         w > 0 && planes.iter().all(|p| p.len() % w == 0),
         "optical restoration: the merged planes do not match the planned grid"
     );
+    // Lane gate-windows: a windows-first render takes today's verdicts.
+    if let Some(p) = today_plan() {
+        for (t, q) in st.tiles.iter_mut().zip(&p.tiles) {
+            t.refused_hot = q.3;
+        }
+        eprintln!(
+            "reference tiles : today's plan: {} tiles, {} near clipping in today's merged planes",
+            st.tiles.len(),
+            st.tiles.iter().filter(|t| t.refused_hot).count()
+        );
+        return Ok(());
+    }
     let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
     let clip = near_clip(planes, w, range, &tiles)?;
     for (t, &c) in st.tiles.iter_mut().zip(&clip) {
@@ -3250,6 +3432,81 @@ mod tests {
             assert!(st.tiles[1].reference[0].is_some());
         }
         *state() = None;
+    }
+
+    /// Lane gate-windows: the planning pass keeps today's plan (tiles,
+    /// frames, the near-clip verdicts, the outcome), and the windows-first
+    /// render's own depth plan and near-clip test are replaced by it, even
+    /// where its own would differ: here its planner finds no tile at all, and
+    /// its merged planes are hot where today's were not.
+    #[test]
+    fn a_windows_first_render_restores_on_todays_plan() {
+        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        let (w, h) = (8 * TP, 6 * TP);
+        let tile = |(x0, y0): (usize, usize), frames: [usize; 2]| Tile {
+            x0,
+            y0,
+            frames,
+            reference: [None, None],
+            refused_hot: false,
+        };
+        // Today's pass: two tiles, the first near clipping.
+        begin_planning();
+        assert!(planning());
+        *state() = Some(State {
+            width: w,
+            tiles: vec![
+                tile((2 * TP, 2 * TP), [3, 4]),
+                tile((4 * TP, 2 * TP), [4, 5]),
+            ],
+            ..State::default()
+        });
+        let mut hot = vec![vec![0.0f32; w * h]; 2];
+        hot[0][(2 * TP + 3) * w + 2 * TP] = 0.9;
+        refuse_hot_tiles(&hot, 1.0).unwrap();
+        finish_planning(Ok(()));
+        assert!(!planning());
+        let p = today_plan().expect("today's plan");
+        assert_eq!(p.outcome, Ok(()));
+        assert_eq!(
+            p.tiles,
+            vec![
+                (2 * TP, 2 * TP, [3, 4], true),
+                (4 * TP, 2 * TP, [4, 5], false)
+            ]
+        );
+        // The windows-first render: its own planner finds nothing (no
+        // confident cell), its planes are hot on the second tile.
+        *state() = Some(State::default());
+        let cells = (w / 8) * (h / 8);
+        plan_tiles(
+            w,
+            h,
+            w / 8,
+            8,
+            &vec![0.0; cells],
+            &vec![false; cells],
+            &[true; 8],
+        );
+        let mut other = vec![vec![0.0f32; w * h]; 2];
+        other[1][(2 * TP + 3) * w + 4 * TP] = 0.9;
+        refuse_hot_tiles(&other, 1.0).unwrap();
+        {
+            let st = state();
+            let st = st.as_ref().unwrap();
+            let got: Vec<_> = st
+                .tiles
+                .iter()
+                .map(|t| (t.x0, t.y0, t.frames, t.refused_hot))
+                .collect();
+            assert_eq!(
+                got, p.tiles,
+                "today's tiles and verdicts, not this render's"
+            );
+        }
+        *state() = None;
+        clear_today();
+        assert!(today_plan().is_none());
     }
 
     /// Perf lane 2026-12-07, `STREHL_REFERENCE_PREDICT=cool`: every tile is

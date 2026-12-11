@@ -2123,6 +2123,7 @@ impl StackGroups {
             && OffsetsMode::from_env()? == OffsetsMode::WindowsFirst
             && crate::merge_cmd::colour_components::mode()?
                 == crate::merge_cmd::colour_components::Mode::Off
+            && std::env::var("STREHL_CA_PREVIEW_GROUPS").ok().as_deref() == Some("member1")
         {
             return Self::discover(dir, limit, GroupMode::Member1).map(Some);
         }

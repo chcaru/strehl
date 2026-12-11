@@ -60,6 +60,10 @@ impl OffsetsMode {
     }
 
     pub fn from_env() -> Result<Self> {
+        // Lane gate-windows: today's planning pass reads the witness.
+        if crate::merge_cmd::planning_today() {
+            return Ok(Self::Witness);
+        }
         match std::env::var(OFFSETS_ENV) {
             Err(std::env::VarError::NotPresent) => Ok(Self::Witness),
             Err(e) => Err(e).context(OFFSETS_ENV),

@@ -9857,7 +9857,44 @@ fn run_pyramid(opts: &MergeOptions) -> Result<()> {
         strehl_core::optics::set_ca_refinement(None);
         return out;
     }
-    if ca_refine::requested()? && ca_refine::applicable(opts)? {
+    let refined = ca_refine::requested()? && ca_refine::applicable(opts)?;
+    // Lane gate-windows: under windows-first the restoration's plan (its
+    // tiles and whether it runs) is today's. Today's path runs first, as far
+    // as the plan (`optical_restore::begin_planning`): its gate, its
+    // refinement, its fold, its depth measurement and its near-clip test;
+    // it writes nothing. The windows-first render then restores with it.
+    let _today = TodayPlanGuard;
+    let _without = if crate::pixel_shift_cmd::OffsetsMode::from_env()?
+        == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst
+        && optical_restore::would_activate(opts, false)
+    {
+        optical_restore::begin_planning();
+        eprintln!(
+            "optical restore : windows-first takes today's plan: planning pass of today's path \
+             first (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)"
+        );
+        let planned = if refined {
+            ca_refine::run_refined(opts)
+        } else {
+            run_pyramid_final(opts)
+        };
+        if optical_restore::planning() {
+            optical_restore::finish_planning(Err(match &planned {
+                Err(e) => format!("today's planning pass failed: {e:#}"),
+                Ok(()) => "today's path did not restore".to_string(),
+            }));
+        }
+        planned?;
+        match optical_restore::today_plan().map(|p| p.outcome) {
+            Some(Err(why)) => Some(optical_restore::Without::new(format!(
+                "today's path does not restore this stack ({why})"
+            ))),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    if refined {
         ca_refine::run_refined(opts)?;
     } else {
         run_pyramid_final(opts)?;
@@ -9865,6 +9902,21 @@ fn run_pyramid(opts: &MergeOptions) -> Result<()> {
     // After the photograph is written, never before: it reads, and changes
     // nothing the render made.
     focus_evidence::run_pending(opts)
+}
+
+/// Forgets today's plan when the render ends (lane gate-windows).
+struct TodayPlanGuard;
+
+impl Drop for TodayPlanGuard {
+    fn drop(&mut self) {
+        optical_restore::clear_today();
+    }
+}
+
+/// Whether today's planning pass is running (lane gate-windows): the gate
+/// reads the witness, as today.
+pub(crate) fn planning_today() -> bool {
+    optical_restore::planning()
 }
 
 /// Whether the fold keeps alternate frames in separate half-stack
@@ -9896,6 +9948,15 @@ fn run_pyramid_once(opts: &MergeOptions) -> Result<()> {
     // `STREHL_GPU_LOST` says (`gpu_lost::surviving`).
     let attempt = || gpu_lost::surviving(|| run_pyramid_attempt(opts));
     match attempt() {
+        Err(e)
+            if optical_restore::planning()
+                && e.downcast_ref::<depth_guide::Unmeasured>().is_some() =>
+        {
+            optical_restore::finish_planning(Err(format!(
+                "the depth measured during the fold is unusable: {e:#}"
+            )));
+            Ok(())
+        }
         Err(e) if e.downcast_ref::<depth_guide::Unmeasured>().is_some() => {
             eprintln!(
                 "optical restore : the depth measured during the fold is unusable; rendering \
@@ -10268,6 +10329,72 @@ mod ca_refine {
         let r = strehl_core::ca_refine::measure_mosaic(width, height, mosaic);
         *RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
     }
+
+    /// How the preview is measured (lane gate-windows, round 3). Today
+    /// (`mosaic`): each colour from its own sites of the fused mosaic
+    /// ([`capture`]). Under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first` the
+    /// master is made of assembled planes, whose red is measured at every
+    /// site; the preview then measures the full-resolution colour the master
+    /// is built from (`rgb`: the native planes and the carried channels,
+    /// interleaved as the master's are), with the measurement's full band
+    /// (`ca_refine::measure`), or limited to the band where lateral colour
+    /// shows as a fringe (`band`: `ca_refine::measure_band`, 1 and 8 px).
+    /// `STREHL_CA_PREVIEW_MEASURE=mosaic|rgb|band` (an experiment knob)
+    /// chooses; unset, windows-first takes `band` and every other render
+    /// `mosaic`.
+    pub(super) const PREVIEW_MEASURE_ENV: &str = "STREHL_CA_PREVIEW_MEASURE";
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub(super) enum PreviewMeasure {
+        Mosaic,
+        Rgb,
+        Band,
+    }
+
+    pub(super) fn preview_measure() -> Result<PreviewMeasure> {
+        let windows_first = crate::pixel_shift_cmd::OffsetsMode::from_env()?
+            == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst;
+        match std::env::var(PREVIEW_MEASURE_ENV).ok().as_deref().map(str::trim) {
+            None | Some("") if windows_first => Ok(PreviewMeasure::Band),
+            None | Some("") | Some("mosaic") => Ok(PreviewMeasure::Mosaic),
+            Some("rgb") => Ok(PreviewMeasure::Rgb),
+            Some("band") => Ok(PreviewMeasure::Band),
+            Some(other) => anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band"),
+        }
+    }
+
+    /// The preview measured on full-resolution interleaved RGB (`width x
+    /// height x 3`, [`PreviewMeasure::Rgb`] or [`PreviewMeasure::Band`]).
+    /// Under [`PREVIEW_DUMP_ENV`] the RGB is written beside the dump path
+    /// (extension `rgb`).
+    pub(super) fn capture_rgb(width: usize, height: usize, rgb: &[f32], how: PreviewMeasure) {
+        if let Some(path) = std::env::var_os(PREVIEW_DUMP_ENV).filter(|p| !p.is_empty()) {
+            let path = std::path::PathBuf::from(path);
+            let bytes: Vec<u8> = rgb.iter().flat_map(|v| v.to_le_bytes()).collect();
+            let size = format!("{{\"width\": {width}, \"height\": {height}, \"channels\": 3}}\n");
+            if let Err(e) = std::fs::write(path.with_extension("rgb"), bytes)
+                .and_then(|()| std::fs::write(path.with_extension("json"), size))
+            {
+                eprintln!("CA refinement   : {PREVIEW_DUMP_ENV}: {e}");
+            }
+        }
+        let r = match how {
+            PreviewMeasure::Band => {
+                strehl_core::ca_refine::measure_band(width, height, rgb, BAND_FINE, BAND_COARSE)
+            }
+            _ => strehl_core::ca_refine::measure(width, height, rgb),
+        };
+        eprintln!(
+            "CA refinement   : the preview measured on its full-resolution colour ({how:?}, {PREVIEW_MEASURE_ENV})"
+        );
+        *RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+    }
+
+    /// [`PreviewMeasure::Band`]'s difference of Gaussians, px: about 0.02 to
+    /// 0.2 cycles a pixel, the band in which the review of lane gate-windows
+    /// measured the masters' lateral colour.
+    const BAND_FINE: f64 = 1.0;
+    const BAND_COARSE: f64 = 8.0;
 
     /// Every `stride`-th frame for the preview: at least ~32 frames, at most
     /// every 8th (every 8th measured within 2 ppm of the full stack on bug-4
@@ -13758,8 +13885,25 @@ fn write_merged_observed_with_reconstruction(
             // A lateral-CA preview pass: measure what the correction leaves on
             // the white-balanced mosaic -- before any demosaic borrows one
             // channel's detail for another, or a colour matrix mixes them --
-            // and write nothing.
-            ca_refine::capture(mw, mh, &mosaic);
+            // and write nothing. Under windows-first (lane gate-windows), on
+            // the full-resolution colour of the carried planes instead, the
+            // colour the master is built from.
+            let how = ca_refine::preview_measure()?;
+            match &merged {
+                Merged::Bands { planes: raw, .. }
+                    if raw.len() == colour_carry::PLANES
+                        && how != ca_refine::PreviewMeasure::Mosaic =>
+                {
+                    let mut all = planes;
+                    for (p, plane) in raw.iter().enumerate().skip(BAND_PLANES) {
+                        let gain = gains[colour_carry::plane_channel(p)];
+                        all.push(plane.iter().map(|v| norm(v.max(0.0), gain)).collect());
+                    }
+                    let rgb = colour_carry::interleave(&all, geom.width, geom.height);
+                    ca_refine::capture_rgb(mw, mh, &rgb, how);
+                }
+                _ => ca_refine::capture(mw, mh, &mosaic),
+            }
             return Ok(());
         }
         // `STREHL_CARRY_RGB` and `STREHL_OPTICAL_RESTORE`: full-resolution
@@ -13821,6 +13965,10 @@ fn write_merged_observed_with_reconstruction(
                 )?,
                 _ => None,
             };
+            if optical_restore::planning() && !restoring {
+                optical_restore::finish_planning(Err("the restoration was off".to_string()));
+                return Ok(());
+            }
             if restoring {
                 let Merged::Bands { planes: raw, .. } = &merged else {
                     anyhow::bail!("{} needs the pyramid merge", optical_restore::ENV);
@@ -13843,6 +13991,13 @@ fn write_merged_observed_with_reconstruction(
                 // untouched until every measurement has succeeded.
                 if let Some(l) = layered.as_mut() {
                     glint_layer::carry_cores(l);
+                }
+                // Lane gate-windows: today's planning pass ends here.
+                if optical_restore::planning() {
+                    optical_restore::finish_planning(
+                        restored.as_ref().map(|_| ()).map_err(|e| format!("{e:#}")),
+                    );
+                    return Ok(());
                 }
                 match restored {
                     Ok(chroma) => {
