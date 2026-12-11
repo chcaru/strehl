@@ -73,10 +73,15 @@ fn probe(long_s: f64, short_s: f64, kept_b2: f64) -> Value {
     probe_se(long_s, short_s, kept_b2, 0.01)
 }
 
-/// A probe whose B2 kept carries the stated error `se`.
+/// A probe whose B2 kept carries one probe's error `se` (`kept_err`), in
+/// the shape `strehl stillness probe` writes: the tile bootstrap alone
+/// (`kept_se`) a fifth of it, as on the rig's probes (0.002-0.006 against
+/// 0.024-0.034 in B2).
 fn probe_se(long_s: f64, short_s: f64, kept_b2: f64, se: f64) -> Value {
-    json!({"kind": "stillness-probe", "measured_unix_ms": 1_000_000u64, "long_s": long_s,
-           "short_s": short_s, "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [se, se]},
+    json!({"kind": "stillness-probe", "measured_unix_ms": 1_000_000u64,
+           "captured_unix_ms": 990_000u64, "long_s": long_s, "short_s": short_s,
+           "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [se / 5.0, se / 5.0],
+                     "kept_err": [se, se], "inconclusive": false, "reasons": []},
            "long_placement": {"drift_rms": [0.03, 0.075]}})
 }
 
@@ -245,7 +250,10 @@ fn the_stillness_limit_holds_the_rule() {
         "{}",
         c.chosen.kept
     );
-    assert!(c.stillness.starts_with("probe: 0.600 of B2 kept at 4.0 s"));
+    assert!(
+        c.stillness
+            .starts_with("probe: 0.600 +- 0.010 of B2 kept at 4.0 s")
+    );
     assert!(!c.extrapolated);
     // A probe at 1 s extrapolates to the longer shutters, and says so.
     let short_probe = probe_se(1.0, 0.125, 0.97, 0.005);
@@ -305,11 +313,44 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     );
     let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.15)), 4, 100).unwrap();
     assert_eq!(sure.chosen.shutter, code(16, 10));
-    // A probe that states no error is not used.
+    // A probe that states no error is not used: one from before
+    // `kept_err` existed carries only the tile bootstrap, which is not one
+    // probe's error.
     let mut bare = probe(4.0, 0.5, 0.6);
-    bare["probe"].as_object_mut().unwrap().remove("kept_se");
+    bare["probe"].as_object_mut().unwrap().remove("kept_err");
+    assert!(bare["probe"]["kept_se"][1].is_f64());
     let c = decide_with(&s, &p, Some(&bare), 4, 100).unwrap();
     assert!(c.stillness.ends_with("the probe states no error"));
+}
+
+/// The second review of c3c2: the sigma is one probe's error (`kept_err`),
+/// not the tile bootstrap (`kept_se`, a few times smaller). A loss of 0.08
+/// in B2 at 4 s with `kept_se` 0.009 and `kept_err` 0.045 is within two
+/// errors: the rule must not act on it. Read as `kept_se`, it would (two of
+/// those are 0.018).
+#[test]
+fn the_sigma_is_one_probes_error_not_the_tile_bootstrap() {
+    let p = a7cr();
+    let s = survey(10.0, 50_000.0);
+    // Control: the same loss with an error that puts it past two sigmas
+    // moves the choice off 4 s, so "4 s" below is the sigma's doing.
+    let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.92, 0.02)), 4, 100).unwrap();
+    assert_eq!(sure.chosen.shutter, code(32, 10), "{:?}", sure.chosen);
+    assert!(
+        sure.stillness
+            .starts_with("probe: 0.920 +- 0.020 of B2 kept at 4.0 s"),
+        "{}",
+        sure.stillness
+    );
+    let v = probe_se(4.0, 0.5, 0.92, 0.045);
+    assert!((v["probe"]["kept_se"][1].as_f64().unwrap() - 0.009).abs() < 1e-12);
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
+    assert!(
+        c.stillness.contains("within 2 of its sigmas (0.090)"),
+        "{}",
+        c.stillness
+    );
 }
 
 /// The fallback's words name the reason in the readout's rows too.

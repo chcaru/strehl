@@ -163,7 +163,8 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
             json!({"kind":"stillness-probe","measured_unix_ms":1_796_906_514_061u64,
                 "long_s":3.2,"short_s":0.4,
                 "probe":{"tiles":32,"tiles_total":888,"members":4,"kept":[0.992,0.981],
-                    "kept_se":[0.002,0.005],"blur_px":0.12,"blur_px_se":0.02},
+                    "kept_se":[0.002,0.005],"kept_err":[0.009,0.025],
+                    "blur_px":0.12,"blur_px_se":0.02},
                 "long_placement":{"drift_rms":[0.06,0.15],"past_half":[]}})
         }),
         stillness_wanted: false,

@@ -331,6 +331,8 @@ pub(crate) enum Stillness {
         long_s: f64,
         short_s: f64,
         kept: f64,
+        /// One probe's error of `kept` (`probe.kept_err`, B2).
+        kept_err: f64,
         measured_unix_ms: Option<u64>,
         /// The long group's member drift (y, rms), when placed.
         drift_y: Option<f64>,
@@ -338,7 +340,7 @@ pub(crate) enum Stillness {
 }
 
 /// The probe's loss must exceed this many of its own stated sigmas
-/// (`probe.kept_se`, B2) before the rule acts on it.
+/// (`probe.kept_err`, B2: one probe's error) before the rule acts on it.
 pub(crate) const PROBE_SIGMAS: f64 = 2.0;
 
 /// Why a probe says nothing about motion: "inconclusive" when its bands do
@@ -403,7 +405,11 @@ impl Stillness {
         let Some((long_s, short_s, kept)) = read else {
             return Err("the probe did not read".into());
         };
-        let Some(se) = v["probe"]["kept_se"][1]
+        // One probe's error (`kept_err`: tiles, members and the stand's
+        // floor), not `kept_se` (the tile bootstrap alone, a few times
+        // smaller: the stand's own pair-to-pair scatter falls outside it).
+        // A probe from before `kept_err` existed states no usable error.
+        let Some(se) = v["probe"]["kept_err"][1]
             .as_f64()
             .filter(|s| s.is_finite() && *s >= 0.0)
         else {
@@ -420,6 +426,7 @@ impl Stillness {
             long_s,
             short_s,
             kept,
+            kept_err: se,
             measured_unix_ms: v["measured_unix_ms"].as_u64(),
             drift_y: v["long_placement"]["drift_rms"][1].as_f64(),
         })
@@ -758,11 +765,12 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             long_s,
             short_s,
             kept,
+            kept_err,
             measured_unix_ms,
             ..
         } => (
             format!(
-                "probe: {kept:.3} of B2 kept at {} against {}",
+                "probe: {kept:.3} +- {kept_err:.3} of B2 kept at {} against {}",
                 seconds_words(*long_s),
                 seconds_words(*short_s)
             ),
