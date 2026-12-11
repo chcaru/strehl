@@ -6,9 +6,34 @@ to be built by delegation: the root session is architect and manager, lanes are 
 steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side items, the four-shot work),
 then a review with the owner. Section 12 of the plan records what the owner granted.
 
+## State of the machine and the rig at 05:50 on 2026-12-11
+
+Read this first. The on-rig acceptance session stopped at 05:38 and the rig is not as found.
+
+- **Camera:** on and faulted. An acceptance line killed the capture host while a hold was applied; the
+  kill fell during a RAW download, and since then every connect fails with "USB write failed: -7".
+  The host cannot cut the camera's power while the camera is in that state. A direct cut of the
+  camera's plug was refused by the permission system and was not done by any other route. It needs
+  its power switched off and on (or unplugging for ten seconds).
+- **Pi host:** still the new build (deployed for the session; binaries 3033698822f0 / cdafa90821cc,
+  watchdog timer installed). Its rollback refuses while the camera is connected. Once the camera is
+  off: `deploy-pi.py 10.0.0.178 rollback --latest` with the usual SSH options; the backup is
+  `/root/strehl-before-deploy-1796992742` on the Pi.
+- **Desktop and receiver:** rolled back to `desktop-83f6ca522ea01536`, receiver running alone, as the
+  owner had it. So the pair is an old desktop with a new host, which was never run on the rig: take no
+  capture until the host is rolled back.
+- **Host settings lost at its restart, to restore once the camera is back:** marks 55760 and 56780,
+  step 8, error correction on (at most 2), managed power on, subject reference 22642. The sequence
+  number was 151 and restarted from 0.
+- **As found:** thermostat Heat 21 °C, lamp off, no holds on the Pi.
+- **Nothing new is installed.** Acceptance did not pass: see `rig-night.md` and `rig-session2.md` on
+  `impl/rig-night`. The build that was tried is `desktop-cf60f1419c3aadf9` from 80907831b.
+
 ## Lanes
 
-State as of 2026-12-11 03:15. Each lane has a record `<lane>.md` and a review `reviews/<lane>.md` on
+State as of 2026-12-11 03:15 (later states: `integrate` final head 80907831b; `ctl`, `c8c` and `p4c`
+merged; `accept` default pixels passed at the final head; `pair` done; a final review on
+`impl/rr-final`, ACCEPT WITH FIXES, three small fixes not in the tried build). Each lane has a record `<lane>.md` and a review `reviews/<lane>.md` on
 its branch `impl/<lane>`. Reviewed lanes are merged on `impl/integration` (worktree
 `C:\strehl-scratch\impl\wt\integration`), not on main. Nothing is installed and nothing is deployed.
 
