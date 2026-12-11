@@ -6,8 +6,8 @@
 //! desktop dies; the agent's start-up sweep releases what a previous run
 //! left.
 use super::{
-    DEFAULT_TIMEOUT_S, Lease, Reading, Swept, Undo, WatchdogMode, check_argv, check_name,
-    ensure_watchdog, reading, run_program, sweep, undo,
+    DEFAULT_TIMEOUT_S, Lease, Reading, Swept, Undo, WatchdogMode, check_argv, check_name, reading,
+    run_program, sweep, undo,
 };
 use crate::session::{Command, CommandRequest};
 use anyhow::{Context, Result, ensure};
@@ -161,6 +161,8 @@ struct Shared {
     /// Holds this agent released on its own, and why (for the status).
     released: Mutex<Vec<Value>>,
     poster: Poster,
+    /// Lane c8b: the last helper was started inside this process's job.
+    watchdog_in_job: Mutex<bool>,
 }
 /// The desktop side of the holds.
 pub struct Agent {
@@ -215,6 +217,7 @@ impl Agent {
             error: Mutex::new(None),
             released: Mutex::new(Vec::new()),
             poster,
+            watchdog_in_job: Mutex::new(false),
         });
         let (tx, rx) = mpsc::channel::<Observed>();
         let s = shared.clone();
@@ -244,6 +247,7 @@ impl Agent {
             "names": file.as_ref().map(|f| f.holds.iter().map(|h| h.name.clone()).collect::<Vec<_>>()).unwrap_or_default(),
             "error": file.err().map(|e| format!("{e:#}")).or_else(|| self.shared.error.lock().unwrap().clone()),
             "held": held,
+            "watchdog_warning": (*self.shared.watchdog_in_job.lock().unwrap()).then_some(super::WATCHDOG_IN_JOB),
             "released_here": *self.shared.released.lock().unwrap(),
             "startup_sweep": self.shared.startup.iter().map(|s| json!({"name":s.name,"released":s.released,"failure":s.failure})).collect::<Vec<_>>(),
         })
@@ -460,6 +464,16 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
     }
 }
 
+/// [`super::ensure_watchdog_started`] for this desktop's records, noting a
+/// helper left in this process's job (lane c8b: a standing notice).
+fn ensure_watchdog_noting(shared: &Shared) -> Result<()> {
+    if let Some(start) =
+        super::ensure_watchdog_started(&shared.config.watchdog, &shared.config.records)?
+    {
+        *shared.watchdog_in_job.lock().unwrap() = start == super::WatchdogStart::InJob;
+    }
+    Ok(())
+}
 /// While this desktop has hold records, a helper runs.
 fn keep_watchdog(shared: &Shared) {
     let mode = DesktopFile::load(&shared.config.settings)
@@ -467,7 +481,7 @@ fn keep_watchdog(shared: &Shared) {
         .and_then(|f| f.watchdog)
         .unwrap_or(WatchdogMode::Helper);
     if mode == WatchdogMode::Helper && !shared.config.watchdog.is_empty() {
-        let _ = ensure_watchdog(&shared.config.watchdog, &shared.config.records);
+        let _ = ensure_watchdog_noting(shared);
     }
 }
 
@@ -513,13 +527,12 @@ fn handle(
             };
             let mode = file.watchdog.unwrap_or(WatchdogMode::Helper);
             if mode == WatchdogMode::Helper
-                && let Err(e) = ensure_watchdog(&shared.config.watchdog, &shared.config.records)
+                && let Err(e) = ensure_watchdog_noting(shared)
             {
                 lease.remove();
                 return failed(format!("{e:#}"));
             }
-            let ran = run_program(&cmd.hold, None, None, timeout);
-            let _ = lease.set_token(&ran.first_line);
+            let ran = lease.run_hold(&cmd.hold, timeout);
             let result = if !ran.ok() {
                 failed(ran.describe("hold", timeout))
             } else if cmd.check.is_empty() {

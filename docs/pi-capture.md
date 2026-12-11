@@ -156,7 +156,8 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 - Holds go with every frame that ends up in a stack: the stack, its retakes,
   and the retakes and exposure passes asked for after it (each applies the
   holds again: hold, settle, frames, release). Test shots and calibration
-  surveys take none.
+  surveys apply none of their own; holds a calibration keeps standing (below)
+  stay applied through them.
 - Release always happens: at the stack's end, stop or failure; at
   `max_minutes` (the stack carries on and is marked from that shot); when the
   process that applied it dies, through a record in the state folder's
@@ -170,7 +171,10 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 - `hold`, `release` and `check` die with the process that started them (on
   Windows a job object, on Linux the parent-death signal and the service's
   control group). If that process dies while `hold` runs, the watchdog waits
-  until `hold` would have timed out before it releases.
+  until `hold` would have timed out before it releases, unless it sees that
+  `hold` died with it (its record notes the program; on Windows the job killed
+  what it started, on Unix nothing is left in its process group): then it
+  releases at once.
 - `release` can be run with an empty token: the process died before `hold`
   printed its line. A script should then put back a safe default.
 - On the Pi the watchdog runs as the service's user with its own private
@@ -192,7 +196,27 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 - On Windows the helper is started out of the starting program's job; when
   that job forbids it, Windows' own process service (WMI) starts it. While
   hold records remain it keeps the desktop's `Strehl.exe` open (at most 48 h),
-  so an install in place waits until they are released.
+  so an install in place waits until they are released. When neither works the
+  helper stays inside the job and dies with it: the host's state, the desktop
+  and the phone page then show a standing notice that release after a crash is
+  not guaranteed (in debug builds only, `STREHL_HOLD_TEST_REFUSE_WMI=1` makes
+  the process service refuse, for that notice's test; a release build ignores
+  it).
+- By-hand (`ask`) and `outlet` holds can also be made, changed and removed from
+  the desktop's rig settings. The host keeps them in `holds-ui.json` in its
+  state folder, apart from `holds.json`, which it never writes; nothing made
+  this way can run a program. An outlet must answer as itself on the capture
+  LAN, and the rig's own light and camera outlets are refused.
+- A calibration applies the enabled holds and keeps them through its review
+  (its stillness probe waits for their settle); the stack started after it
+  takes them over without applying them again; their caps still apply, and
+  leaving the Capture station releases them. "Measure this hold" in the rig
+  settings takes frames at the plan's shutter (the stillness probe's long and
+  short groups) for five minutes with the hold released, five with it applied
+  and five released again, compares the detail kept between the phases at the
+  same shutter, and says what it is worth, whether the disturbance is fast or
+  slow, and the smallest loss it could have seen. Start it while whatever the
+  hold quiets is running.
 - The journal records each hold's name, route, times and outcome, never its
   arguments or its token. A hold released while the stack runs (its cap,
   "Release now", its desktop lost) has a `hold_marked` event before the record

@@ -1,0 +1,5 @@
+# p4a-product-v1: C:\strehl-scratch\impl\wt\p4a\experiments\frontier-impl-2026-12-10\p4a\results\product-default.four-shot-groups.json
+record version 1, 52 groups, 52 measured; baseline 0.258, spread 0.154, single-group limit 0.720
+line: Planes 34 to 37 (03:56) were less still: the shots of a group landed 0.56 photosite rms from their usual places against 0.37 elsewhere
+span: planes 34-37, 4 groups, rms 0.564
+scores: 0.23 0.45 0.48 0.36 0.21 0.44 0.25 0.31 0.36 0.21 0.10 0.21 0.14 0.17 0.26 0.43 0.30 0.36 0.19 0.19 0.25 0.21 0.48 0.29 0.78 0.25 0.08 0.64 0.47 0.16 0.71 0.10 0.08 0.74* 0.21 0.49* 0.66* 0.24 0.15 0.06 0.22 0.47 0.31 0.31 0.39 0.14 0.41 0.36 0.19 1.08 0.22 0.24

@@ -1165,7 +1165,7 @@ impl StrehlApp {
 
     /// Returns false to let the shell draw today's Adjust/Review panes.
     pub(super) fn stack_inspector_body(&mut self, ui: &mut egui::Ui) -> bool {
-        if !self.stack_station_view() {
+        if !self.stack_station_view() && !self.stack_station.capture.fixture {
             return false;
         }
         match self.stack_station.tab {

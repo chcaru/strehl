@@ -144,6 +144,8 @@ pub(crate) struct PlanInputs<'a> {
     pub focus_offsets: Option<(bool, String)>,
     /// Frontier C5: the lamp's check, history and settings.
     pub lamp: super::lamp::LampView,
+    /// C8, lane c8b: "Measure this hold" and whether it can start.
+    pub holds: super::holds::Local,
 }
 
 /// What the user asked of the plan.
@@ -1717,7 +1719,7 @@ fn rig_step(
             editor.show(ui, &values, s.host.plan.as_ref(), palette, out);
             // C8: "Hold during capture", where the host has holds.
             let mut holds = Vec::new();
-            super::holds::rig_rows(ui, s, palette, &mut holds);
+            super::holds::rig_rows(ui, s, &inputs.holds, palette, &mut holds);
             out.extend(holds.into_iter().map(PlanIntent::Hold));
         }
     });

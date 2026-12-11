@@ -1,0 +1,124 @@
+{
+  "baseline": 0.2299275248130738,
+  "elsewhere_rms": 0.3476862296463786,
+  "groups": [
+    {
+      "at_unix_ms": 1796906533569,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.2299275248130738,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906549440,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": 0.20856653614614218,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906565232,
+      "frame": 2,
+      "less_still": true,
+      "plane": 3,
+      "score": 0.6106280919403124,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906581079,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": 0.17962924780409972,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906596860,
+      "frame": 4,
+      "less_still": true,
+      "plane": 5,
+      "score": 0.4228869037146142,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906612670,
+      "frame": 5,
+      "less_still": true,
+      "plane": 6,
+      "score": 0.6540387348366048,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906628454,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.21763884457207236,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906644238,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": 0.2658320271650252,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906660057,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.15758595538097087,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906675841,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.1474222959166399,
+      "sigma": null,
+      "verdict": null
+    },
+    {
+      "at_unix_ms": 1796906691613,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": 0.7650054466037045,
+      "sigma": null,
+      "verdict": null
+    }
+  ],
+  "less_still": [
+    {
+      "first_plane": 3,
+      "from_unix_ms": 1796906565232,
+      "groups": 4,
+      "last_plane": 6,
+      "score_rms": 0.5029247790011279,
+      "to_unix_ms": 1796906612670
+    }
+  ],
+  "limit": 0.5516883573331812,
+  "lines": [
+    "Planes 3 to 6 (04:42 to 04:43) were less still: the shots of a group landed 0.50 photosite rms from their usual places against 0.35 elsewhere"
+  ],
+  "marks": [],
+  "record_version": 1,
+  "spans": [],
+  "spread": 0.1072536108400358,
+  "utc_offset_minutes": -480
+}

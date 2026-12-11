@@ -117,3 +117,60 @@ fn a_left_out_outline_is_noted_once() {
     );
     assert_eq!(record.looks(), 0);
 }
+
+/// C8, lane c8b: the line in every stack's report for its holds: which were
+/// applied, the settle, the releases, the marks, and whether it was shot
+/// held. Nothing with no hold (step 10).
+#[test]
+fn the_report_says_which_holds_were_applied_settled_released_and_marked() {
+    // Control first: no hold, no line.
+    let quiet = read(&journal(&[]));
+    assert!(quiet.holds.is_empty() && quiet.shot_held.is_none());
+    let lines = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","on":"host","held_at_unix_ms":1500,"outcome":"held","on_fail":"stop"}}"#,
+        r#"{"event":"hold_applied","unix_ms":1600,"data":{"name":"Fan","route":"ask","held_at_unix_ms":1600,"outcome":"held","on_fail":"stop"}}"#,
+        r#"{"event":"holds_settled","unix_ms":121600,"data":{"settled_at_unix_ms":121600,"holds":["Heating","Fan"]}}"#,
+        r#"{"event":"hold_marked","unix_ms":30000,"data":{"name":"Heating","from_plane":3,"reason":"cap"}}"#,
+        r#"{"event":"hold_released","unix_ms":40000,"data":{"name":"Fan","route":"ask","ended":"capture_end","outcome":"held"}}"#,
+        r#"{"event":"hold_released","unix_ms":40001,"data":{"name":"Heating","route":"command","ended":"cap","outcome":"held"}}"#,
+        r#"{"event":"holds","unix_ms":40002,"data":{"held":false,"holds":[{"name":"Heating","route":"command","ended":"cap","outcome":"held"},{"name":"Fan","route":"ask","ended":"capture_end","outcome":"held"}]}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&lines));
+    assert_eq!(record.holds.len(), 1, "{:?}", record.holds);
+    let line = &record.holds[0];
+    for words in [
+        "Heating (command), Fan (by hand)",
+        "settle 120 s",
+        "Heating released at its time limit",
+        "Fan released at the capture's end",
+        "Heating marked from plane 3 (cap)",
+        "not shot held",
+    ] {
+        assert!(line.contains(words), "{words:?} in {line}");
+    }
+    assert_eq!(record.shot_held, Some(false));
+    // The mark is worth a look, on its plane.
+    assert!(record.events.iter().any(|e| e.weight == Weight::Look
+        && e.plane == Some(3)
+        && e.text.contains("not held from plane 3")));
+    // A run held throughout, and retakes after it held too.
+    let held = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","held_at_unix_ms":1500,"outcome":"held","adopted":true}}"#,
+        r#"{"event":"holds","unix_ms":40002,"data":{"held":true,"holds":[{"name":"Heating","route":"command","ended":"capture_end","outcome":"held"}]}}"#,
+        r#"{"event":"hold_applied","unix_ms":50000,"data":{"name":"Heating","route":"command","held_at_unix_ms":50000,"outcome":"held"}}"#,
+        r#"{"event":"holds","unix_ms":60000,"data":{"held":true,"followup":true,"holds":[{"name":"Heating","route":"command","ended":"capture_end","outcome":"held"}]}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&held));
+    assert_eq!(record.holds.len(), 2);
+    assert!(record.holds[0].ends_with("shot held") && !record.holds[0].contains("not shot"));
+    assert!(record.holds[1].starts_with("Retakes after the capture: Heating"));
+    assert_eq!(record.shot_held, Some(true));
+    assert!(
+        record
+            .events
+            .iter()
+            .any(|e| e.text.contains("kept from the calibration"))
+    );
+}

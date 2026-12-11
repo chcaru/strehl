@@ -1,0 +1,64 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.00769511301335735,
+        0.02875547854752151
+      ],
+      "groups_used": [
+        6,
+        3
+      ],
+      "kept": [
+        0.9077916219941571,
+        0.9306847593114005
+      ],
+      "loss": 0.06931524068859951,
+      "pairs": 1,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 3,
+      "shutter_s": 3.2,
+      "smallest": 0.0,
+      "tiles": 36,
+      "two_sigma": 0.05751095709504302,
+      "verdict": "helps"
+    },
+    {
+      "alternated": false,
+      "err": [
+        0.007358326876118837,
+        0.02523318820066016
+      ],
+      "groups_used": [
+        6,
+        4
+      ],
+      "kept": [
+        0.9101590154674617,
+        0.9290433130465039
+      ],
+      "loss": 0.0709566869534961,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 2,
+      "shutter_s": 0.4,
+      "smallest": 0.0,
+      "tiles": 17,
+      "two_sigma": 0.05046637640132032,
+      "verdict": "helps"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 3.2 s, 0.93 +- 0.03 of the held detail kept with it released (a loss of 7 %).",
+    "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.",
+    "The short exposure loses as much (0.93 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it."
+  ],
+  "settle_s": null,
+  "speed": "fast",
+  "verdict": "helps"
+}
