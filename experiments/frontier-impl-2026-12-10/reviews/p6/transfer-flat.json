@@ -1,0 +1,70 @@
+{
+ "frame-000001.ARW": {
+  "in-focus tiles": 173,
+  "blue level DN": 249.7,
+  "filled against placebo [reading, se]": {
+   "tiles": 173,
+   "power (lane statistic)": [
+    -0.5152,
+    0.0023
+   ],
+   "horizontal detail transfer": [
+    1.3972,
+    9.912
+   ],
+   "vertical detail transfer": [
+    -67.6632,
+    436.1512
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 173,
+   "power (lane statistic)": [
+    0.003,
+    0.0075
+   ],
+   "horizontal detail transfer": [
+    0.0521,
+    6.1198
+   ],
+   "vertical detail transfer": [
+    7.3515,
+    18.2548
+   ]
+  }
+ },
+ "frame-000012.ARW": {
+  "in-focus tiles": 175,
+  "blue level DN": 63.5,
+  "filled against placebo [reading, se]": {
+   "tiles": 175,
+   "power (lane statistic)": [
+    -0.4641,
+    0.0047
+   ],
+   "horizontal detail transfer": [
+    -9.118,
+    54.3789
+   ],
+   "vertical detail transfer": [
+    37.4513,
+    11816.2097
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 175,
+   "power (lane statistic)": [
+    -0.0017,
+    0.0075
+   ],
+   "horizontal detail transfer": [
+    -1.1099,
+    97.6306
+   ],
+   "vertical detail transfer": [
+    1.6025,
+    18.5643
+   ]
+  }
+ }
+}

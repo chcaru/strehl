@@ -1,0 +1,2 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\p6\crates\strehl-core)
+test result: ok. 871 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 198.71s

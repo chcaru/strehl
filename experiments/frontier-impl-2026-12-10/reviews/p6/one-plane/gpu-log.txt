@@ -1,0 +1,101 @@
+arm gpu cli C:/strehl-scratch/impl/wt/p6/target/release/strehl.exe capture C:/strehl-scratch/impl/p6-review/one/cap env 
+cmd ['C:/strehl-scratch/impl/wt/p6/target/release/strehl.exe', 'stack', 'C:/strehl-scratch/impl/p6-review/one/cap', '--merge', 'pyramid', '--srgb', '--out', 'C:\\strehl-scratch\\impl\\p6-review\\one\\gpu\\result.tiff', '--linear-master', 'C:\\strehl-scratch\\impl\\p6-review\\one\\gpu\\master.tiff']
+build           : strehl 0.1.0-alpha.6 (9ed64fc6aab3)
+merge backend   : pyramid (--merge)
+STREHL_UI_PROGRESS event=stage name=alignment total=1
+STREHL_UI_PROGRESS event=align-phase name=planes total=1 frames=1
+STREHL_UI_PROGRESS event=align-plane-start index=0 total=1 frames=1
+STREHL_UI_PROGRESS event=align-plane index=0 completed=1 total=1 frames=1
+STREHL_UI_PROGRESS event=align-phase name=pairs total=0 frames=1
+STREHL_UI_PROGRESS event=align-phase name=cycle-check total=0 frames=1
+align: track prior on, lambda=1 huber=Some(1.0) px
+STREHL_UI_PROGRESS event=align-phase name=solve total=1 frames=1
+STREHL_UI_PROGRESS event=align-phase name=validate total=0 frames=1
+STREHL_UI_PROGRESS event=align-phase name=solve total=1 frames=1
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 14848 DN (1.000 of full scale; the lit samples' median 2164 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 1 planes from the follower's journal, 1 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0558; 12.6 % of cells are content
+alignment      : scale model, held-out census score: track inf px, Chebyshev degree 3 inf px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 2: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 4: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 2: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 4: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+alignment      : in-focus census, span 4: NaN px (the ordinary map NaN px); score inf against inf px; in-focus map chosen
+STREHL_UI_PROGRESS event=alignment-census span4=na ordinary_span4=na score=inf ordinary_score=inf chosen=infocus
+alignment      : in-focus solve: 0 pairs measured, 0 absent (nothing in focus in both); 0 tiles, 0 kept; kappa 12.0; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.1 s, tiles 0.0 s (prepared frames held at most 0.0 GB), solve 0.0 s (thread-seconds: decode 0.0, prepare 0.0, tile fits 0.0)
+STREHL_UI_PROGRESS event=align-result source=solved reference=0 placed=1 refused=0 total=1 frames=1
+CA refinement   : PREVIEW pass over every 1th of 4 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+STREHL_UI_PROGRESS event=fringe-preview state=started completed=0 total=1
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 1 focal planes: 1 four-shot groups assembled from measured channels at the gather, 0 single-shot, 51 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 12.0, scale poly3; in-focus census, span 4: NaN px (the ordinary map NaN px); score inf against inf px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+frames          : 1 from C:/strehl-scratch/impl/p6-review/one/cap  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 0, 1 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9981 so that EVERY frame covers every pixel (0.2% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 1 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  1 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+[2m2026-12-11T01:42:29.348454Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 6 cooperative matrix configurations supported by wgpu
+[2m2026-12-11T01:42:29.348680Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 3 cooperative matrix configurations supported by wgpu
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+green pair lift : on (STREHL_GREEN_PAIR_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=1 total=1
+
+exit killed at 300 s (limit) after 301.8 s

@@ -1,0 +1,138 @@
+{
+ "frame-000157.ARW": {
+  "in-focus tiles": 219,
+  "blue level DN": 272.9,
+  "filled against placebo [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.4485,
+    0.0071
+   ],
+   "horizontal detail transfer": [
+    -0.0757,
+    0.0439
+   ],
+   "vertical detail transfer": [
+    -0.0946,
+    0.0275
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.0041,
+    0.0072
+   ],
+   "horizontal detail transfer": [
+    0.0468,
+    0.0647
+   ],
+   "vertical detail transfer": [
+    -0.026,
+    0.0301
+   ]
+  }
+ },
+ "frame-000158.ARW": {
+  "in-focus tiles": 219,
+  "blue level DN": 272.8,
+  "filled against placebo [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.4468,
+    0.0069
+   ],
+   "horizontal detail transfer": [
+    -0.1047,
+    0.0567
+   ],
+   "vertical detail transfer": [
+    -0.0854,
+    0.0274
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    0.0064,
+    0.008
+   ],
+   "horizontal detail transfer": [
+    0.0691,
+    0.0779
+   ],
+   "vertical detail transfer": [
+    0.0542,
+    0.0247
+   ]
+  }
+ },
+ "frame-000159.ARW": {
+  "in-focus tiles": 219,
+  "blue level DN": 272.1,
+  "filled against placebo [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.4516,
+    0.0071
+   ],
+   "horizontal detail transfer": [
+    -0.1074,
+    0.0531
+   ],
+   "vertical detail transfer": [
+    -0.0938,
+    0.034
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.018,
+    0.0065
+   ],
+   "horizontal detail transfer": [
+    -0.0159,
+    0.059
+   ],
+   "vertical detail transfer": [
+    0.011,
+    0.035
+   ]
+  }
+ },
+ "frame-000160.ARW": {
+  "in-focus tiles": 219,
+  "blue level DN": 273.1,
+  "filled against placebo [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.4508,
+    0.007
+   ],
+   "horizontal detail transfer": [
+    -0.0162,
+    0.0422
+   ],
+   "vertical detail transfer": [
+    -0.0834,
+    0.0351
+   ]
+  },
+  "NULL placebo half A against half B [reading, se]": {
+   "tiles": 219,
+   "power (lane statistic)": [
+    -0.0123,
+    0.0072
+   ],
+   "horizontal detail transfer": [
+    -0.1526,
+    0.0479
+   ],
+   "vertical detail transfer": [
+    -0.0279,
+    0.0348
+   ]
+  }
+ }
+}

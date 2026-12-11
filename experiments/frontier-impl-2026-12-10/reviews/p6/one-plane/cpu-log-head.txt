@@ -1,0 +1,120 @@
+arm cpu cli C:/strehl-scratch/impl/wt/p6/target/release/strehl.exe capture C:/strehl-scratch/impl/p6-review/one/cap env STREHL_GPU_FOLD=off
+cmd ['C:/strehl-scratch/impl/wt/p6/target/release/strehl.exe', 'stack', 'C:/strehl-scratch/impl/p6-review/one/cap', '--merge', 'pyramid', '--srgb', '--out', 'C:\\strehl-scratch\\impl\\p6-review\\one\\cpu\\result.tiff', '--linear-master', 'C:\\strehl-scratch\\impl\\p6-review\\one\\cpu\\master.tiff']
+build           : strehl 0.1.0-alpha.6 (9ed64fc6aab3)
+merge backend   : pyramid (--merge)
+STREHL_UI_PROGRESS event=stage name=alignment total=1
+STREHL_UI_PROGRESS event=align-phase name=planes total=1 frames=1
+STREHL_UI_PROGRESS event=align-plane-start index=0 total=1 frames=1
+STREHL_UI_PROGRESS event=align-plane index=0 completed=1 total=1 frames=1
+STREHL_UI_PROGRESS event=align-phase name=pairs total=0 frames=1
+STREHL_UI_PROGRESS event=align-phase name=cycle-check total=0 frames=1
+align: track prior on, lambda=1 huber=Some(1.0) px
+STREHL_UI_PROGRESS event=align-phase name=solve total=1 frames=1
+STREHL_UI_PROGRESS event=align-phase name=validate total=0 frames=1
+STREHL_UI_PROGRESS event=align-phase name=solve total=1 frames=1
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 14848 DN (1.000 of full scale; the lit samples' median 2164 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 1 planes from the follower's journal, 1 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0558; 12.6 % of cells are content
+alignment      : scale model, held-out census score: track inf px, Chebyshev degree 3 inf px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+alignment      : in-focus census, span 4: NaN px (the ordinary map NaN px); score inf against inf px; in-focus map chosen
+STREHL_UI_PROGRESS event=alignment-census span4=na ordinary_span4=na score=inf ordinary_score=inf chosen=infocus
+alignment      : in-focus solve: 0 pairs measured, 0 absent (nothing in focus in both); 0 tiles, 0 kept; kappa 12.0; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.6 s, tiles 0.0 s (prepared frames held at most 0.0 GB), solve 0.0 s (thread-seconds: decode 0.1, prepare 0.3, tile fits 0.0)
+STREHL_UI_PROGRESS event=align-result source=solved reference=0 placed=1 refused=0 total=1 frames=1
+CA refinement   : PREVIEW pass over every 1th of 4 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+STREHL_UI_PROGRESS event=fringe-preview state=started completed=0 total=1
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 1 focal planes: 1 four-shot groups assembled from measured channels at the gather, 0 single-shot, 51 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 12.0, scale poly3; in-focus census, span 4: NaN px (the ordinary map NaN px); score inf against inf px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+defect map      : off (STREHL_DEFECT=off)
+frames          : 1 from C:/strehl-scratch/impl/p6-review/one/cap  (first decode 0.10 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+alignment       : ON (sidecar), reference frame 0, 1 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9981 so that EVERY frame covers every pixel (0.2% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 1 execution threads
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+green pair lift : on (STREHL_GREEN_PAIR_LIFT)
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=1 total=1
+fold trace      : 11.14 s of fold (STREHL_FOLD_TRACE)
+archive checks  : 4 decodes verified against their SHA-256 (and recorded), 4 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+
+folded          : 1 / 1 frames in 18.7 s (18.68 s per frame, 1 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+measured floor  : 1.0567 0.0491 0.0099 0.0024
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+averaged        : 97.1% 80.9% 61.5% 37.6% 0.1% 0.0% 0.0% 0.0%
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+collapse+write  : 8.7 s
+total           : 27.5 s
+group journal   : 0 measurements reused, 1 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\p6-review\one\cpu\cache\groups\cap-35b263e4834768b4.jsonl)
+STREHL_UI_PROGRESS event=fringe-preview state=finished completed=1 total=1
+CA refinement   : measured red t (+0.337, -0.170) px, scale -32.0 ppm (71 of 71 tiles, rms 1.425 px)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 1 focal planes: 1 four-shot groups assembled from measured channels at the gather, 0 single-shot, 51 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+STREHL_UI_PROGRESS event=stage name=read total=1
+STREHL_UI_PROGRESS event=stage name=alignment total=1
+STREHL_UI_PROGRESS event=align-phase name=cache total=1 frames=1
+STREHL_UI_PROGRESS event=align-result source=cache reference=0 placed=1 refused=0 total=1 frames=1
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 12.0, scale poly3; in-focus census, span 4: NaN px (the ordinary map NaN px); score inf against inf px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 1 from C:/strehl-scratch/impl/p6-review/one/cap  (first decode 0.18 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+alignment       : ON (sidecar), reference frame 0, 1 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9981 so that EVERY frame covers every pixel (0.2% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 1 execution threads
+optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: 1 placed frames; a depth map needs at least 7
+STREHL_UI_PROGRESS event=optical-restore state=off reason=its-depth-measurement-failed:-STREHL_FUSION%3Ddepth:-1-placed-frames%3B-a-depth-map-needs-at-least-7
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+site lift       : on (STREHL_SITE_LIFT)
+STREHL_UI_PROGRESS event=evidence-file path=evidence.strehl version=1
+STREHL_UI_PROGRESS event=live-file path=live.strehl version=1
+STREHL_UI_PROGRESS event=stage name=merge total=1
+STREHL_UI_PROGRESS event=frame-started index=0 total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=started level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=finished level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=gather state=started level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=gather state=finished level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=extract state=started level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=extract state=finished level=none total=1
+STREHL_UI_PROGRESS event=merge-step index=0 name=pyramid state=started level=none total=1
