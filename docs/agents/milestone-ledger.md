@@ -972,3 +972,4 @@ Owner, 2026-12-10: "can you drive the implementation (via delegation) ... be the
 | frontier-impl-p4b-2026-12-10 | P4 steps 3 to 5: the exact assembly behind its switch. | pixel-shift assembly, the gather, both folds; experiments/frontier-impl-2026-12-10/p4b.md | p4b lane; OPEN |
 | frontier-impl-accept-2026-12-10 | Integration, off-is-identical, rule 51 timings, install. | none (verification); experiments/frontier-impl-2026-12-10/accept.md | accept lane; OPEN |
 | frontier-impl-rig-2026-12-10 | On-rig acceptance at night. | none (captures outside the library); experiments/frontier-impl-2026-12-10/rig.md | rig lane; OPEN |
+| frontier-impl-g1-2026-12-10 | A run is read or removed only by the caller that started it. Found in the review of c5: the proof picture guesses its sequence id and can delete a stack that took it. Bug fix. | strehl-ui calibration and capture callers, the host start reply; experiments/frontier-impl-2026-12-10/g1.md | g1 lane; OPEN |
