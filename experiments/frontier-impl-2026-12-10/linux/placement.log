@@ -1,0 +1,212 @@
+== 1 dry run
+would verify units with systemd-analyze: passed
+would keep the previous binaries and units in /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+would install /etc/systemd/system/strehl-hold-watchdog.service
+would install /etc/systemd/system/strehl-hold-watchdog.timer
+would systemctl daemon-reload
+would create /usr/local/lib/strehl-capture/holds (root:root, 0755)
+would replace /opt/strehl-capture/strehl-capture-headless (e11cadca8162 -> 2cad41d631ed)
+would replace /opt/strehl-capture/strehl-sony-ptp (7b2d25030e90 -> 2a99da52d61d)
+would systemctl enable --now strehl-hold-watchdog.timer
+{
+  "changed": true,
+  "backup": "/tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235",
+  "replaced": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "units": [
+    "strehl-hold-watchdog.service",
+    "strehl-hold-watchdog.timer"
+  ],
+  "sha256": {
+    "strehl-capture-headless": "e11cadca8162dc9b9677fa8fd0b0401698ba2f8de0bb32167d2d859519aa441f",
+    "strehl-sony-ptp": "7b2d25030e90a38e6bba14e9313fae7382c1f9fe4588c1d97e593f609ac12ca7"
+  },
+  "timer": {
+    "enabled": false,
+    "active": false
+  },
+  "ok": true,
+  "dry": true
+}
+exit 0
+tree unchanged by the dry run: yes
+== 2 install
+verify units with systemd-analyze: passed
+keep the previous binaries and units in /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+install /etc/systemd/system/strehl-hold-watchdog.service
+install /etc/systemd/system/strehl-hold-watchdog.timer
+systemctl daemon-reload
+create /usr/local/lib/strehl-capture/holds (root:root, 0755)
+replace /opt/strehl-capture/strehl-capture-headless (e11cadca8162 -> 2cad41d631ed)
+replace /opt/strehl-capture/strehl-sony-ptp (7b2d25030e90 -> 2a99da52d61d)
+systemctl enable --now strehl-hold-watchdog.timer
+{
+  "changed": true,
+  "backup": "/tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235",
+  "replaced": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "units": [
+    "strehl-hold-watchdog.service",
+    "strehl-hold-watchdog.timer"
+  ],
+  "sha256": {
+    "strehl-capture-headless": "2cad41d631edfc683ee0856791925767a9b36553e65b65e782527e481d3f8c74",
+    "strehl-sony-ptp": "2a99da52d61d15e142c723d4cf7bd5fafa1269003c6688a7495588fbd41dfdc2"
+  },
+  "timer": {
+    "enabled": true,
+    "active": true
+  },
+  "ok": true,
+  "dry": false
+}
+exit 0
+. 755 root:root d 
+./etc 755 root:root d 
+./etc/systemd 755 root:root d 
+./etc/systemd/system 755 root:root d 
+./etc/systemd/system/strehl-hold-watchdog.service 644 root:root f 
+./etc/systemd/system/strehl-hold-watchdog.timer 644 root:root f 
+./etc/systemd/system/timers.target.wants 755 root:root d 
+./etc/systemd/system/timers.target.wants/strehl-hold-watchdog.timer 777 root:root l /etc/systemd/system/strehl-hold-watchdog.timer
+./opt 755 root:root d 
+./opt/strehl-capture 755 root:root d 
+./opt/strehl-capture/strehl-capture-headless 755 root:root f 
+./opt/strehl-capture/strehl-sony-ptp 755 root:root f 
+./usr 755 root:root d 
+./usr/local 755 root:root d 
+./usr/local/lib 755 root:root d 
+./usr/local/lib/strehl-capture 755 root:root d 
+./usr/local/lib/strehl-capture/holds 755 root:root d 
+total 20
+drwx------ 2 root root 4096 Dec 10 23:30 .
+drwxr-xr-x 3 root root 4096 Dec 10 23:30 ..
+-rw-r--r-- 1 root root  432 Dec 10 23:30 manifest.json
+-rwxr-xr-x 1 root root   13 Dec 10 23:30 strehl-capture-headless
+-rwxr-xr-x 1 root root    8 Dec 10 23:30 strehl-sony-ptp
+{
+  "stamp": "1796974235",
+  "binaries": {
+    "strehl-capture-headless": "e11cadca8162dc9b9677fa8fd0b0401698ba2f8de0bb32167d2d859519aa441f",
+    "strehl-sony-ptp": "7b2d25030e90a38e6bba14e9313fae7382c1f9fe4588c1d97e593f609ac12ca7"
+  },
+  "units": {
+    "strehl-hold-watchdog.service": false,
+    "strehl-hold-watchdog.timer": false
+  },
+  "timer": {
+    "enabled": false,
+    "active": false
+  },
+  "programs_dir_existed": false
+}
+service text identical to the source (after LF)
+2cad41d631edfc683ee0856791925767a9b36553e65b65e782527e481d3f8c74  /tmp/strehl-lane-linux/altroot/opt/strehl-capture/strehl-capture-headless
+2a99da52d61d15e142c723d4cf7bd5fafa1269003c6688a7495588fbd41dfdc2  /tmp/strehl-lane-linux/altroot/opt/strehl-capture/strehl-sony-ptp
+2cad41d631edfc683ee0856791925767a9b36553e65b65e782527e481d3f8c74  /mnt/c/strehl-scratch/impl/wt/linux/target/wsl-cross/aarch64-unknown-linux-gnu/release/strehl-capture-headless
+2a99da52d61d15e142c723d4cf7bd5fafa1269003c6688a7495588fbd41dfdc2  /mnt/c/strehl-scratch/impl/wt/linux/target/wsl-cross/aarch64-unknown-linux-gnu/release/strehl-sony-ptp
+== 3 again (idempotent)
+verify units with systemd-analyze: passed
+nothing to change: binaries, units, hold programs folder and timer are as asked
+{
+  "changed": false,
+  "sha256": {
+    "strehl-capture-headless": "2cad41d631edfc683ee0856791925767a9b36553e65b65e782527e481d3f8c74",
+    "strehl-sony-ptp": "2a99da52d61d15e142c723d4cf7bd5fafa1269003c6688a7495588fbd41dfdc2"
+  },
+  "timer": {
+    "enabled": true,
+    "active": true
+  },
+  "ok": true,
+  "dry": false
+}
+exit 0
+tree unchanged by the second run: yes
+== 4 rollback dry run
+would roll back to /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+would put back /opt/strehl-capture/strehl-capture-headless from /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+would put back /opt/strehl-capture/strehl-sony-ptp from /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+would systemctl disable --now strehl-hold-watchdog.timer (it was not running before)
+would remove /etc/systemd/system/strehl-hold-watchdog.service (it was not there before)
+would remove /etc/systemd/system/strehl-hold-watchdog.timer (it was not there before)
+would systemctl daemon-reload
+would leave /usr/local/lib/strehl-capture/holds in place (empty folders are harmless; remove by hand if wanted)
+{
+  "backup": "/tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235",
+  "put_back": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "sha256": {
+    "strehl-capture-headless": "2cad41d631edfc683ee0856791925767a9b36553e65b65e782527e481d3f8c74",
+    "strehl-sony-ptp": "2a99da52d61d15e142c723d4cf7bd5fafa1269003c6688a7495588fbd41dfdc2"
+  },
+  "timer": {
+    "enabled": true,
+    "active": true
+  },
+  "ok": true,
+  "dry": true
+}
+exit 0
+unchanged: yes
+== 5 rollback --latest
+roll back to /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+put back /opt/strehl-capture/strehl-capture-headless from /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+put back /opt/strehl-capture/strehl-sony-ptp from /tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235
+systemctl disable --now strehl-hold-watchdog.timer (it was not running before)
+remove /etc/systemd/system/strehl-hold-watchdog.service (it was not there before)
+remove /etc/systemd/system/strehl-hold-watchdog.timer (it was not there before)
+systemctl daemon-reload
+leave /usr/local/lib/strehl-capture/holds in place (empty folders are harmless; remove by hand if wanted)
+{
+  "backup": "/tmp/strehl-lane-linux/altroot/root/strehl-before-deploy-1796974235",
+  "put_back": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "sha256": {
+    "strehl-capture-headless": "e11cadca8162dc9b9677fa8fd0b0401698ba2f8de0bb32167d2d859519aa441f",
+    "strehl-sony-ptp": "7b2d25030e90a38e6bba14e9313fae7382c1f9fe4588c1d97e593f609ac12ca7"
+  },
+  "timer": {
+    "enabled": false,
+    "active": false
+  },
+  "ok": true,
+  "dry": false
+}
+exit 0
+old headless
+old ptp
+timers.target.wants
+total 8
+drwxr-xr-x 2 root root 4096 Dec 10 23:30 .
+drwxr-xr-x 3 root root 4096 Dec 10 23:30 ..
+== 6 control: a unit systemd-analyze refuses
+{
+  "ok": false,
+  "refused": "systemd-analyze verify refused the units: /tmp/strehl-units-ig1xgy1k/strehl-hold-watchdog.service:13: Unknown key 'ProtectSystm' in section [Service], ignoring.",
+  "dry": false
+}
+exit 2
+unchanged after the refusal: yes
+== 7 control: RAWs waiting in RAM
+{
+  "ok": false,
+  "refused": "RAWs are waiting in the RAM folder",
+  "dry": false
+}
+exit 2
+== 8 control: the unit sweeps another folder than state_directory
+{
+  "ok": false,
+  "refused": "strehl-hold-watchdog.service does not sweep /srv/strehl/holds, this host's hold records",
+  "dry": false
+}
+exit 2
