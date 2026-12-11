@@ -1874,7 +1874,12 @@ fn standing_holds_are_kept_taken_over_by_the_capture_and_released_on_leaving() {
     holds.stand(&["Heating".into()]).unwrap();
     wait_for("Heating standing", || standing(&holds, "Heating").is_some());
     holds._cap_now("Heating");
-    wait_for("the cap", || rig.read("heating") == "released");
+    // The fixture writes its state before it exits: wait for the host to
+    // see the release end too (under a full run's load `begin` came first).
+    wait_for("the cap", || {
+        rig.read("heating") == "released"
+            && standing(&holds, "Heating").is_none_or(|a| a["state"] == "released")
+    });
     let mut log = journal(&rig, "j2");
     let begun = holds.begin(None, &mut log).unwrap();
     assert!(begun.refused.is_none(), "{begun:?}");
