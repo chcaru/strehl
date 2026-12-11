@@ -15,7 +15,7 @@ import sys
 tree, logs = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 logs.mkdir(parents=True, exist_ok=True)
 SRC = 'crates/strehl-capture/src/'
-FILTER = ['camera_safe', 'power_tests', 'after_a_cut']
+FILTER = ['camera_safe', 'power_tests', 'after_a_cut']  # includes the shut-down tests
 MUTATIONS = [
     ('m1-nothing-done-when-silent', 'worker.rs',
      '    error: &anyhow::Error,\n) {\n',
@@ -40,8 +40,8 @@ MUTATIONS = [
      '        if let Some(words) = None::<String> {',
      ['the_start_up_sweep_switches_off_what_a_dead_host_managed']),
     ('m5-reconnect-leaves-power-off', 'worker.rs',
-     '                                before.manage_power && r.status()["camera"]["on"] == false',
-     '                                false && before.manage_power && r.status()["camera"]["on"] == false',
+     '                                (before.manage_power || before.not_answering.is_some())',
+     '                                false && (before.manage_power || before.not_answering.is_some())',
      ['a_connect_that_fails_with_managed_power_cuts_the_camera_once']),
     ('m6-raw-in-memory-taken-for-silence', 'worker.rs',
      '        (Failed::Connect, _) => !refused_before,',

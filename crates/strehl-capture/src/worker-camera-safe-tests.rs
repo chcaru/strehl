@@ -578,3 +578,124 @@ fn a_faulted_camera_whose_plug_reads_off_is_let_go_and_reconnects() {
     assert!(s.connected && s.failure.is_none() && s.not_answering.is_none());
     assert_eq!(switched(&plugs, CAMERA_IP), ["off", "on"]);
 }
+
+/// The root's ruling (2026-12-11): "Shut down camera" on a camera that does
+/// not answer cuts its plug without standby, and says so; with no plug it
+/// says to switch the camera off by hand. Control first: a camera that
+/// answers but refuses standby is not cut.
+#[test]
+fn shut_down_cuts_a_camera_that_does_not_answer() {
+    let off = || Action::Power {
+        device: Outlet::Camera,
+        on: false,
+    };
+    let kind = |s: &Snapshot| serde_json::to_value(s.not_answering).unwrap();
+    // Control: it answers (status reads) but its standby fails: not cut.
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(Some(plugs.rig.clone()), false, script());
+    bench.connect();
+    plugs.clear();
+    let s = bench.run(off());
+    assert!(plugs.is_on(CAMERA_IP), "an answering camera is not cut");
+    assert!(switched(&plugs, CAMERA_IP).is_empty());
+    assert!(s.power_error.is_some());
+    // Silent while idle (the status read faulted): cut without standby.
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(Some(plugs.rig.clone()), false, script());
+    bench.connect();
+    bench.silent.store(true, Ordering::SeqCst);
+    bench.until("the idle fault", |s| s.phase == Phase::Fault);
+    plugs.clear();
+    let s = bench.run(off());
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off"]);
+    assert!(!s.connected && s.phase == Phase::Disconnected);
+    assert_eq!(kind(&s), "cut_without_standby");
+    assert!(
+        s.message
+            .starts_with("The camera did not answer, so Strehl cut its power without standby."),
+        "{}",
+        s.message
+    );
+    assert_eq!(s.power_error, None);
+    // Reconnect switches it on and connects, managed power off as here.
+    bench.silent.store(false, Ordering::SeqCst);
+    plugs.clear();
+    let s = bench.run(Action::Recover {
+        acknowledge_uncertain: false,
+    });
+    assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert_eq!(switched(&plugs, CAMERA_IP), ["on"]);
+    // Silent after a capture fault, the exposure uncertain: still cut.
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(
+        Some(plugs.rig.clone()),
+        false,
+        Script {
+            fail_capture_at: Some(2),
+            goes_silent: true,
+            ..script()
+        },
+    );
+    bench.connect();
+    let fault = bench.capture();
+    assert_eq!(fault.phase, Phase::Fault);
+    plugs.clear();
+    let revision = bench.worker.snapshot().revision;
+    bench.worker.send(revision, off()).unwrap();
+    let s = bench.until("the cut", |s| !s.command_pending);
+    assert_eq!(switched(&plugs, CAMERA_IP), ["off"]);
+    assert_eq!(kind(&s), "cut_without_standby");
+    // No plug configured: the camera must be switched off by hand.
+    let bench = Bench::new(None, false, script());
+    let revision = bench.worker.snapshot().revision;
+    let refused = bench.worker.send(revision, off()).unwrap_err().to_string();
+    assert!(
+        refused.contains("switch the camera off by hand"),
+        "{refused}"
+    );
+}
+
+/// The ruling, on the session: a faulted camera offers "Shut down camera"
+/// (`power.can_stop_camera`) and the command is accepted.
+#[test]
+fn the_session_offers_shut_down_for_a_camera_that_does_not_answer() {
+    let plugs = Plugs::start();
+    plugs.rig.set(Outlet::Camera, true).unwrap();
+    let bench = Bench::new(Some(plugs.rig.clone()), false, script());
+    bench.connect();
+    bench.silent.store(true, Ordering::SeqCst);
+    bench.until("the idle fault", |s| s.phase == Phase::Fault);
+    let temp = tempfile::tempdir().unwrap();
+    let session = crate::session::Session::new(
+        Arc::new(bench.worker),
+        Arc::new(Mutex::new(crate::session::Controls::new(
+            temp.path().into(),
+        ))),
+        false,
+    );
+    let state = session.state();
+    assert_eq!(
+        state["power"]["can_stop_camera"], true,
+        "{}",
+        state["power"]
+    );
+    let request = crate::session::CommandRequest {
+        id: "shut-down-1".into(),
+        camera_revision: state["camera_revision"].as_u64().unwrap(),
+        plan_revision: state["plan_revision"].as_u64().unwrap(),
+        sequence_id: state["sequence_id"].as_u64().unwrap(),
+        command: crate::session::Command::Power {
+            device: Outlet::Camera,
+            on: false,
+        },
+    };
+    session.dispatch(request).unwrap();
+    let end = Instant::now() + Duration::from_secs(10);
+    while plugs.is_on(CAMERA_IP) {
+        assert!(Instant::now() < end, "not cut");
+        thread::sleep(Duration::from_millis(20));
+    }
+}

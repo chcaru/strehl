@@ -138,6 +138,9 @@ pub enum NotAnswering {
     /// The camera's plug read off while the host held a faulted camera (cut
     /// by hand, say): the host let go of it; the next connect switches it on.
     PlugOff,
+    /// "Shut down camera" on a camera that did not answer: its plug was cut
+    /// without standby (the root's ruling, 2026-12-11).
+    CutWithoutStandby,
 }
 impl NotAnswering {
     /// The failure in plain words, before the error itself (words an earlier
@@ -145,6 +148,10 @@ impl NotAnswering {
     pub fn words(self, error: &str, cut_error: Option<&str>) -> String {
         let error = Self::bare(error);
         match self {
+            Self::CutWithoutStandby => format!(
+                "The camera did not answer, so Strehl cut its power without standby. \
+                 Reconnect to switch it on and connect afresh. {error}"
+            ),
             Self::PlugOff => format!(
                 "The camera's plug reads off, so Strehl let go of the camera. \
                  Reconnect to switch it on and connect afresh. {error}"
@@ -171,7 +178,8 @@ impl NotAnswering {
             "Switch it off and on by hand, then reconnect. ",
         ];
         if !(text.starts_with("The camera is not answering")
-            || text.starts_with("The camera's plug reads off"))
+            || text.starts_with("The camera's plug reads off")
+            || text.starts_with("The camera did not answer"))
         {
             return text;
         }
@@ -180,6 +188,61 @@ impl NotAnswering {
             .find_map(|m| text.split_once(m).map(|(_, rest)| rest))
             .unwrap_or(text)
     }
+}
+/// The ruling: the camera is known not to answer (a fault, or words that say
+/// so, or a failure left with no connection).
+pub(crate) fn silent_state(v: &Snapshot) -> bool {
+    v.phase == Phase::Fault || v.not_answering.is_some() || (!v.connected && v.failure.is_some())
+}
+/// "Shut down camera" (the root's ruling, 2026-12-11: never leave the camera
+/// on like that). A camera that answers is put in standby and its plug cut,
+/// as before. One that does not (asked once when the state says it faulted,
+/// or after its standby failed; or no connection left after a failure) has
+/// its plug cut without standby, and the state says so. `Ok(true)`: cut
+/// without standby.
+fn shut_down_camera(
+    rig: &RigPower,
+    camera: &mut Option<Box<dyn Camera>>,
+    s: &Shared,
+) -> Result<bool> {
+    let suspect = silent_state(&s.lock().unwrap());
+    let silent = match camera.as_mut() {
+        Some(c) if suspect => c.status().is_err(),
+        Some(_) => false,
+        None => suspect,
+    };
+    if !silent {
+        match switch_camera_off(rig, camera, s) {
+            Ok(()) => return Ok(false),
+            // Its standby failed: cut only if it does not answer either.
+            Err(e) if camera.as_mut().is_none_or(|c| c.status().is_ok()) => return Err(e),
+            Err(_) => {}
+        }
+    }
+    rig.set(Outlet::Camera, false)?;
+    if let Some(c) = camera.as_mut() {
+        c.release_after_cut(BRIDGE_AFTER_CUT);
+    }
+    *camera = None;
+    update(s, |v| {
+        let kind = NotAnswering::CutWithoutStandby;
+        let words = match v.failure.clone() {
+            Some(error) => kind.words(&error, None),
+            None => kind.words("", None).trim_end().to_owned(),
+        };
+        v.not_answering = Some(kind);
+        v.connected = false;
+        v.phase = Phase::Disconnected;
+        v.preview = None;
+        v.preview_at = None;
+        v.preview_error = None;
+        v.position = None;
+        v.status = Value::Null;
+        v.connection_generation += 1;
+        v.failure = Some(words.clone());
+        v.message = words;
+    });
+    Ok(true)
 }
 /// Camera-safe: how long a bridge whose camera lost power is waited for
 /// before it is ended.
@@ -523,10 +586,24 @@ impl Worker {
             !state.command_pending,
             "A camera command is already pending"
         );
+        let shut_down = matches!(
+            action,
+            Action::Power {
+                device: Outlet::Camera,
+                on: false
+            }
+        );
         if matches!(action, Action::Power { .. } | Action::PowerPlan(_)) {
-            ensure!(self.power.is_some(), "Studio outlets are not configured");
             ensure!(
-                !state.phase.active() && !state.exposure_uncertain,
+                self.power.is_some() || !shut_down,
+                "No camera plug is configured: switch the camera off by hand"
+            );
+            ensure!(self.power.is_some(), "Studio outlets are not configured");
+            // The ruling: a camera that does not answer is shut down even
+            // with its last exposure uncertain (there is nothing to finish).
+            ensure!(
+                !state.phase.active()
+                    && (!state.exposure_uncertain || shut_down && silent_state(&state)),
                 "Finish or recover the current exposure before switching power"
             );
         }
@@ -1192,7 +1269,8 @@ fn run(
                             let rig = power
                                 .as_deref()
                                 .context("Studio outlets are not configured")?;
-                            let result = (|| -> Result<()> {
+                            // `Ok(true)`: the camera was cut without standby.
+                            let result = (|| -> Result<bool> {
                                 match device {
                                     Outlet::Light => {
                                         rig.set(device, on)?;
@@ -1204,14 +1282,20 @@ fn run(
                                         }
                                     }
                                     Outlet::Camera => {
-                                        switch_camera_off(rig, &mut camera, &s)?;
+                                        return shut_down_camera(rig, &mut camera, &s);
                                     }
                                 }
-                                Ok(())
+                                Ok(false)
                             })();
+                            let cut_without_standby = matches!(result, Ok(true));
+                            let result = result.map(|_| ());
                             update(&s, |v| {
                                 v.power_error = result.as_ref().err().map(|e| format!("{e:#}"));
-                                if result.is_ok() && device == Outlet::Camera && !on {
+                                if result.is_ok()
+                                    && device == Outlet::Camera
+                                    && !on
+                                    && !cut_without_standby
+                                {
                                     v.message = "Camera shut down · supply off".into();
                                 }
                             });
@@ -1304,7 +1388,8 @@ fn run(
                             // stopped answering off; this request switches it
                             // on again (as Connect does) and connects afresh.
                             if let Some(rig) = power.as_deref().filter(|r| {
-                                before.manage_power && r.status()["camera"]["on"] == false
+                                (before.manage_power || before.not_answering.is_some())
+                                    && r.status()["camera"]["on"] == false
                             }) {
                                 supply_on(rig, &s)?;
                                 phase(

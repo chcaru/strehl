@@ -251,8 +251,12 @@ with `--root` failed every unit on `sysinit.target` (the option hides the system
 
 - **The brief is not in this worktree.** `briefs/camera-safe.md` is on `main` at c68953fdb, after this lane's base.
   I read it from the main checkout and changed nothing there.
-- **Item 3, "managed power on" at a start.** Managed power is not kept across a restart, so I used the record the
-  dead run left (above). Making managed power survive a restart would change what the owner sees: not done.
+- **Item 3 reads the dead run's record, not "managed power on" at the start.** Why: managed power is in memory
+  and off at every start, so the literal rule could never fire; the record is left exactly when the dead run
+  had managed power on. Making managed power survive a restart would change what the owner sees: not done.
+- **The clean reconnect also acts without managed power.** Why: the stuck state it clears (a faulted camera
+  whose plug reads off, refusing Connect until a restart) arises precisely when managed power is off (after a
+  restart, or a hand cut), and it switches nothing: it only lets go of a connection to an unpowered camera.
 - **"After the retries the host already makes."** The host makes no retry of a camera transfer (it never
   retries a shutter). The check that a fault "does not clear" is one status read after it: a camera that answers is
   left as today. A bridge already poisoned answers nothing, so it counts as silent.
@@ -281,13 +285,25 @@ with `--root` failed every unit on `sysinit.target` (the option hides the system
 - **On a Windows host** a watchdog helper process lives as long as managed power is on (the Pi uses the timer).
 - **The watchdog's log line** says `hold watchdog: Managed power (owner gone): released`: hold wording.
 
-## Question for the root
+## The root's ruling: "Shut down camera" on a camera that does not answer
 
-On 2026-12-11 at 05:38 the rig lane could not cut the faulted camera because managed power had been lost at the
-restart and "Shut down camera" needs a connected camera to confirm standby. With this lane, a connect that fails
-under managed power cuts the plug; without managed power the host still refuses. Should "Shut down camera" cut
-the plug of a camera that is not answering (`failure.not_answering` set) without standby, when a plug is
-configured? That changes a by-hand control, so I did not build it.
+My question (should "Shut down camera" cut a camera that is not answering without standby?) was answered yes.
+Built in its own commit on top of 938df521e, failing tests first:
+
+- A shut-down request (`power` camera off) on a camera known not to answer (phase `fault`, words that say so,
+  or a failure with no connection left; a faulted camera is asked for its status once) cuts the plug without
+  standby, lets go of the bridge as after any cut, and says: "The camera did not answer, so Strehl cut its power
+  without standby. Reconnect to switch it on and connect afresh." (`not_answering`: `cut_without_standby`). A
+  camera that answers is shut down as before; if its standby fails and it then gives no status, it is cut too.
+- It is accepted with the last exposure uncertain (there is nothing left to finish), with managed power on or
+  off, and `power.can_stop_camera` offers it. With no plug configured the request is refused with "No camera
+  plug is configured: switch the camera off by hand".
+- Reconnect switches the camera's plug on first whenever the state says the camera was not answering (it did so
+  only with managed power before), so the words' "Reconnect to switch it on" holds.
+- Tests: `shut_down_cuts_a_camera_that_does_not_answer` (control first: an answering camera whose standby fails
+  is not cut; then idle fault, then a capture fault with the exposure uncertain, then no plug) and
+  `the_session_offers_shut_down_for_a_camera_that_does_not_answer`. On 938df521e's code both failed (no `off`
+  switch; `can_stop_camera` false); with the change both pass (MEASURED).
 
 ## Processes and scratch
 
@@ -295,7 +311,7 @@ Every host, fixture and watchdog helper I started was stopped by its id (the scr
 had nothing left to do exited by themselves. Three helpers left by the first render runs (their hosts were stopped
 after the fixture, so their records could not be undone and they kept retrying) were found by command line and
 stopped by their ids, and the render script now stops its helpers. Test stand-ins (60 s sleeps) left by
-mutated run was stopped by its id; another had already ended. At the end no process of mine was running (a
+mutated runs were stopped by their ids or had already ended. At the end no process of mine was running (a
 `Win32_Process` query by command line). Scratch `C:\strehl-scratch\impl\camera-safe\` was deleted at the end;
 the worktree's `target` is left for the root.
 
