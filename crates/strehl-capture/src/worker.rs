@@ -104,6 +104,9 @@ pub struct Snapshot {
     /// the file they are kept in.
     pub lens_travel: LensTravel,
     pub lens_file: Option<PathBuf>,
+    /// Camera-safe (the root's addition): where "manage power" is kept
+    /// across restarts ([`Worker::keep_managed_power`]).
+    pub managed_power_file: Option<PathBuf>,
     /// H29: the lens the kept travel ends and position belong to (the
     /// camera's `LensName`); `None` for files written before it was kept.
     pub travel_lens: Option<String>,
@@ -399,6 +402,7 @@ impl Default for Snapshot {
             starting: None,
             lens_travel: LensTravel::default(),
             lens_file: None,
+            managed_power_file: None,
             travel_lens: None,
             lens_restored: None,
             holds: None,
@@ -696,6 +700,37 @@ impl Worker {
         v.lens_travel = travel;
         v.lens_file = Some(path);
         v.travel_lens = lens;
+    }
+    /// Camera-safe (the root's addition): keeps "manage power" in `path`
+    /// (`managed-power.json` in the host's state folder) and restores it now:
+    /// on, with its record, when the file says so and the plugs are
+    /// configured. Call after [`Worker::attach_holds`]. A restore is not a
+    /// request: a dead run's unpaid cut stays owed.
+    pub fn keep_managed_power(&self, path: PathBuf) {
+        let on = std::fs::read(&path)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+            .and_then(|v| v["manage_power"].as_bool())
+            .unwrap_or(false);
+        let holds = {
+            let mut v = self.state.lock().unwrap();
+            v.managed_power_file = Some(path);
+            v.holds.clone()
+        };
+        if !on || self.power.is_none() {
+            return;
+        }
+        let guarded = holds.map_or(Ok(()), |h| h.guard_power(true));
+        let mut v = self.state.lock().unwrap();
+        match guarded {
+            Ok(()) => v.manage_power = true,
+            Err(e) => {
+                v.power_error = Some(format!(
+                    "Managed power was not restored: its record could not be kept ({e:#})"
+                ))
+            }
+        }
+        v.revision += 1;
     }
     /// C8: the holds every stack applies before its first exposure and
     /// releases at its end.
@@ -1237,6 +1272,21 @@ fn run(
                                 }
                             }
                             update(&s, |v| v.manage_power = enabled);
+                            // The root's addition: kept across restarts.
+                            let file = s.lock().unwrap().managed_power_file.clone();
+                            if let Some(file) = file
+                                && let Err(e) = crate::receiver::save_json(
+                                    &file,
+                                    &json!({"manage_power": enabled}),
+                                )
+                            {
+                                update(&s, |v| {
+                                    v.power_error = Some(format!(
+                                        "Managed power is {} but was not kept for the next start: {e:#}",
+                                        if enabled { "on" } else { "off" }
+                                    ))
+                                });
+                            }
                         }
                         Action::ErrorCorrection {
                             enabled,

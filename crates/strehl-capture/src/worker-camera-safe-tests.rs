@@ -739,3 +739,62 @@ fn the_session_offers_shut_down_for_a_camera_that_does_not_answer() {
         thread::sleep(Duration::from_millis(20));
     }
 }
+
+/// The root's addition: "manage power" survives a host restart. Kept in the
+/// host's state folder when it is switched; restored at the next start with
+/// its record, so a death right after a restart is still cut. Control
+/// first: a host whose file says off (or has no file) starts with it off.
+#[test]
+fn managed_power_survives_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("managed-power.json");
+    let plugs = Plugs::start();
+    let start = |plugs: &Plugs| {
+        let holds = Arc::new(crate::hold::Holds::open_for_test(
+            crate::hold::HoldsConfig {
+                settings: dir.path().join("holds.json"),
+                state: dir.path().join("holds-state.json"),
+                records: dir.path().join("records"),
+                lan: None,
+                watchdog: Vec::new(),
+                retries: 5,
+                retry_every: Duration::from_millis(60),
+                desktop_fresh: Duration::from_secs(15),
+                timer_checks: false,
+                programs: PathBuf::from(crate::hold::HOLD_PROGRAMS_DIR),
+            },
+        ));
+        holds.manage_power_plugs(
+            plugs
+                .rig
+                .plugs()
+                .iter()
+                .map(|p| crate::hold::Plug {
+                    id: p.id.clone(),
+                    ip: p.ip,
+                })
+                .collect(),
+            "10.42.17.0/24".into(),
+        );
+        let bench = Bench::new(Some(plugs.rig.clone()), false, script());
+        bench.worker.attach_holds(holds.clone());
+        bench.worker.keep_managed_power(file.clone());
+        (bench, holds)
+    };
+    // No file: off.
+    let (bench, holds) = start(&plugs);
+    assert!(!bench.worker.snapshot().manage_power && !holds.power_guarded());
+    // Switched on: kept.
+    let s = bench.run(Action::PowerPlan(true));
+    assert!(s.manage_power, "{}", s.message);
+    drop((bench, holds));
+    // The next start: restored, with its record.
+    let (bench, holds) = start(&plugs);
+    assert!(bench.worker.snapshot().manage_power, "restored");
+    assert!(holds.power_guarded(), "its record is kept again");
+    // Switched off: kept off.
+    bench.run(Action::PowerPlan(false));
+    drop((bench, holds));
+    let (bench, holds) = start(&plugs);
+    assert!(!bench.worker.snapshot().manage_power && !holds.power_guarded());
+}

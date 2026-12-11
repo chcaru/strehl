@@ -114,6 +114,8 @@ fn main() -> Result<()> {
         );
     }
     worker.attach_holds(holds);
+    // Camera-safe (the root's addition): "manage power" survives a restart.
+    worker.keep_managed_power(config.transfer.state_directory.join("managed-power.json"));
     // The lens's ends as found, kept across restarts (2026-11-24).
     worker.keep_lens_travel(config.transfer.state_directory.join("lens-travel.json"));
     let mut session = Session::new(
