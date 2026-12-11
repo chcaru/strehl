@@ -1,0 +1,58 @@
+{
+  "arms": [
+    {
+      "alternated": true,
+      "err": [
+        0.006232320697284931,
+        0.009023555610181191
+      ],
+      "groups_used": [
+        5,
+        20
+      ],
+      "kept": [
+        1.0062744686579426,
+        1.0162957811875082
+      ],
+      "loss": -0.016295781187508185,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 1.0,
+      "smallest": 0.03434289240787057,
+      "tiles": 26,
+      "two_sigma": 0.018047111220362382,
+      "verdict": "no_difference"
+    },
+    {
+      "alternated": true,
+      "err": [
+        0.006733992264078029,
+        0.008431667783390523
+      ],
+      "groups_used": [
+        5,
+        20
+      ],
+      "kept": [
+        1.0094125906512281,
+        1.0226444343485883
+      ],
+      "loss": -0.022644434348588316,
+      "pairs": 4,
+      "reasons": [],
+      "settling": 0,
+      "shutter_s": 0.125,
+      "smallest": 0.03950776991536936,
+      "tiles": 16,
+      "two_sigma": 0.016863335566781046,
+      "verdict": "worse"
+    }
+  ],
+  "lines": [
+    "No measurable difference: at 1 s, 1.02 +- 0.01 of the held detail kept with it released. On these frames a loss of 3 % more would have read as one (two errors are 2 %). What the hold stops may not have been active while it was released: measure again while it is."
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "no_difference"
+}

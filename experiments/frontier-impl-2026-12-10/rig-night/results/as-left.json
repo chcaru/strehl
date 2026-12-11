@@ -1,0 +1,68 @@
+{
+ "local": "2026-12-11 02:29:00",
+ "host": {
+  "phase": "disconnected",
+  "connected": false,
+  "busy": false,
+  "position": null,
+  "shots": 1,
+  "iso": null,
+  "shutter": null,
+  "f": null,
+  "ec": true,
+  "start": 55760,
+  "end": 56780,
+  "step": 8,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "usb": null,
+  "preview_generation": 154808,
+  "preview_age_s": null,
+  "sequence_id": 273,
+  "message": "Camera shut down \u00b7 supply off",
+  "camera_on": false,
+  "camera_w": 0.0,
+  "on_for_s": null,
+  "on_for_known": null,
+  "light_on": false,
+  "light_w": 0.0,
+  "manage": true
+ },
+ "thermostat": {
+  "equipment_state": 1,
+  "selected_mode": 1,
+  "indoor_c": 21,
+  "target_c": 21,
+  "display_unit": 1
+ },
+ "camera_settings_before_power_off": {
+  "f_number": 800,
+  "iso": 100,
+  "shutter": 2097162
+ },
+ "checks": {
+  "lamp off": true,
+  "camera off": true,
+  "managed power": true,
+  "start": true,
+  "end": true,
+  "step": true,
+  "settle/approach/timeout": true,
+  "highlight": true,
+  "error correction": true,
+  "retakes max": true,
+  "roi": true,
+  "subject": true,
+  "schedule stage": true,
+  "warm-up settings": true,
+  "heater mode": true,
+  "heater target": true
+ }
+}

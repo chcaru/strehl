@@ -1,0 +1,22 @@
+N-control long: 351 tiles; right/wrong de-phasing sign 3.55
+  H1      n 10  B1 1.0000 +- 0.0025  B2 1.0000 +- 0.0068  (sd of a group 0.0217)
+  R       n  5  B1 1.0103 +- 0.0011  B2 1.0125 +- 0.0021  (sd of a group 0.0046)
+  H2      n 15  B1 1.0069 +- 0.0054  B2 0.9797 +- 0.0164  (sd of a group 0.0633)
+  H2late  n  7  B1 1.0118 +- 0.0012  B2 0.9962 +- 0.0039  (sd of a group 0.0104)
+N-control short: 351 tiles; right/wrong de-phasing sign 4.09
+  H1      n 10  B1 1.0000 +- 0.0022  B2 1.0000 +- 0.0057  (sd of a group 0.0180)
+  R       n  5  B1 1.0114 +- 0.0006  B2 1.0141 +- 0.0014  (sd of a group 0.0032)
+  H2      n 15  B1 0.9969 +- 0.0091  B2 0.9138 +- 0.0420  (sd of a group 0.1629)
+  H2late  n  7  B1 1.0125 +- 0.0012  B2 0.9912 +- 0.0057  (sd of a group 0.0150)
+N-furnace long: 350 tiles; right/wrong de-phasing sign 3.47
+  H1      n 10  B1 1.0000 +- 0.0009  B2 1.0000 +- 0.0026  (sd of a group 0.0081)
+  R       n  5  B1 0.9925 +- 0.0012  B2 0.9529 +- 0.0005  (sd of a group 0.0011)
+  Rrun    n  5  B1 0.9925 +- 0.0012  B2 0.9529 +- 0.0005  (sd of a group 0.0011)
+  H2      n 15  B1 0.9909 +- 0.0009  B2 0.9637 +- 0.0036  (sd of a group 0.0138)
+  H2late  n  7  B1 0.9924 +- 0.0007  B2 0.9704 +- 0.0031  (sd of a group 0.0082)
+N-furnace short: 350 tiles; right/wrong de-phasing sign 4.16
+  H1      n 10  B1 1.0000 +- 0.0008  B2 1.0000 +- 0.0019  (sd of a group 0.0061)
+  R       n  5  B1 0.9926 +- 0.0007  B2 0.9606 +- 0.0047  (sd of a group 0.0106)
+  Rrun    n  5  B1 0.9926 +- 0.0007  B2 0.9606 +- 0.0047  (sd of a group 0.0106)
+  H2      n 15  B1 0.9908 +- 0.0009  B2 0.9617 +- 0.0039  (sd of a group 0.0150)
+  H2late  n  7  B1 0.9916 +- 0.0006  B2 0.9689 +- 0.0042  (sd of a group 0.0111)

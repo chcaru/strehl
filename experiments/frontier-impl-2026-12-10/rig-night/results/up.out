@@ -1,0 +1,22 @@
+00:30:24 EVENT session-up-begin {}
+00:30:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:30:30 thermostat off exit 0 ['Verified mode: OFF']
+00:30:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 0, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+00:30:33 heater off: exit 0 read back mode 0
+00:30:33 EVENT heater {"to": "off", "command_unix_ms": 1796977824286, "exit": 0, "mode": 0, "equipment_state": 0, "target_c": 21, "indoor_c": 21, "verified": true}
+00:30:33 EVENT camera {"on": true}
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\rig-night\experiments\frontier-impl-2026-12-10\rig-night\session.py", line 380, in <module>
+    up()
+  File "C:\strehl-scratch\impl\wt\rig-night\experiments\frontier-impl-2026-12-10\rig-night\session.py", line 97, in up
+    s = nl.day.up()    # waits, connects, records found-connected.json, managed power off
+        ^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\rig-night\experiments\frontier-impl-2026-12-10\rig\day.py", line 65, in up
+    cmd('power', device='camera', on=True)
+  File "C:\strehl-scratch\impl\wt\rig-night\experiments\frontier-2026-12-10\rig\rigx.py", line 51, in cmd
+    return bench.cmd(op, from_state=s, **p)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\dev/blog/death-of-software/projects/strehl/outputs/shelly-power-2026-11-18\bench.py", line 27, in cmd
+    if not r.ok:raise RuntimeError(r.status_code,r.json().get('error'))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: (409, 'Wait for the active camera operation')
