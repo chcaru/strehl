@@ -205,3 +205,52 @@ On those conditions I would do it.
   mid-capture.
 - If A is hung rather than dead, the heater stays off after the capture until A's own deadline. It is
   shown "dismissed", with no notice. This is the gap noted before.
+
+## Fifth reading: 9fd29ca44, f68948693, 805144c58 (head 1784a0fd1)
+
+### The restart case: closed for what it covers
+
+**Run as processes on the demo host** with [hold-state/restart.py](hold-state/restart.py), built from 1784a0fd1:
+
+1. Desktop A applies the standing hold.
+2. A hangs, and the host restarts.
+3. Desktop B, a second instance on the same folder, connects.
+4. A capture applies the hold through B.
+5. A wakes mid-capture.
+
+The appliance stayed held through the capture, and A ran no release. MEASURED.
+
+### Still open (MEASURED from the appliance log)
+
+B's `hold` ran while A's hold was still applied, so B kept `was=held` as its token. At Stop, B's
+release got `was=held`.
+
+A dropped its record as superseded, so its true token (`was=running`) never runs.
+
+The test fixture writes "released" whatever token it gets, so it read released here. A real script
+that puts back what it found would leave the heater **off** after the stack, while the host shows it
+released.
+
+Fix direction: on a takeover A keeps its record, and runs its release only once the hold is no longer
+held elsewhere, after B's release. Not done here.
+
+### Smaller
+
+- `held_elsewhere` reads only `active`, not a pending `desktop_requests` to another desktop.
+- So if A wakes while B's `hold` is being asked for, a restart still lets A's old release race B's
+  hold. The window is short, and this is ARGUED.
+
+### The 30 s rule
+
+A living desktop with a short network drop keeps the hold for drops under 30 s: `unknown` counts as
+wanted.
+
+At 30 s or more it releases. By then the host, still reachable for the capture, has marked the stack
+`desktop_lost` at 15 s. So the 30 s rule never releases a hold that a capture still believes held and
+unmarked. ARGUED from the code. The R2 run (30.1 s) and the stall runs above agree.
+
+### The other two commits
+
+- f68948693 (the cap test's race) and 805144c58 ("release run, not confirmed" without a check): read,
+  and agreed.
+- The second answers my empty-token concern in what is shown, not in what the script does.
