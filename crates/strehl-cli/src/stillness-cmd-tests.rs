@@ -169,6 +169,33 @@ fn the_probe_reads_one_against_itself_and_follows_a_planted_blur() {
         "planted (quincunx path) 0.3 px read {}",
         r.blur_px
     );
+    // The blur's errors: `blur_px_se` the tile bootstrap alone (as
+    // `kept_se`), `blur_px_err` one probe's (as `kept_err`, with the floor).
+    assert!(
+        q.blur_px_se < q.blur_px_err
+            && (q.blur_px_err - 0.25 * (q.blur_px_hi - q.blur_px_lo)).abs() < 1e-12,
+        "se {} err {}",
+        q.blur_px_se,
+        q.blur_px_err
+    );
+    // The short group blurred (0.6 px) and the long one sharp: no reference.
+    let smeared: Vec<FramePowers> = (0..2)
+        .map(|k| frame_powers(&frame(&scene, w, h, (0.0, 0.0), 0.6, 6.0, 50 + k), 0.0))
+        .collect();
+    let s = probe(&long, &smeared, PROBE_LEVEL_MIN).unwrap();
+    assert!(
+        s.kept[1] > 1.1 && s.inconclusive,
+        "{:?} {:?}",
+        s.kept,
+        s.reasons
+    );
+    assert!(
+        s.reasons
+            .iter()
+            .any(|r| r.contains("the short group was blurred")),
+        "{:?}",
+        s.reasons
+    );
 }
 
 #[test]

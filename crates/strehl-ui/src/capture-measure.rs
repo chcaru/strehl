@@ -459,11 +459,38 @@ pub(crate) fn stillness_row(v: &Value) -> Option<[String; 3]> {
         (Some(l), Some(s)) => format!("{} against {}", seconds_label(l), seconds_label(s)),
         _ => "long against short".into(),
     };
+    // One probe's error (`kept_err`; absent in probes before the rework).
+    let err = match (p["kept_err"][0].as_f64(), p["kept_err"][1].as_f64()) {
+        (Some(e1), Some(e2)) => format!(" (+-{e1:.3} / {e2:.3})"),
+        _ => String::new(),
+    };
+    let what = if p["inconclusive"].as_bool() == Some(true) {
+        let why = p["reasons"][0]
+            .as_str()
+            .unwrap_or("the bands do not fit motion");
+        format!("inconclusive, not motion: {why}; {b1:.3} / {b2:.3} of B1 / B2 kept{err}")
+    } else {
+        let blur = match (p["blur_px_lo"].as_f64(), p["blur_px_hi"].as_f64()) {
+            (Some(lo), Some(hi)) if lo <= 0.0 => {
+                format!("no blur resolved (under {hi:.2} px rms)")
+            }
+            (Some(lo), Some(hi)) => format!("blur {blur:.2} px rms ({lo:.2} to {hi:.2})"),
+            _ => format!("blur {blur:.2} px rms"),
+        };
+        format!("{blur}: {b1:.3} / {b2:.3} of B1 / B2 kept{err}")
+    };
+    // Without the camera's noise model the folds are read from the frames
+    // and the blur can read low (`stillness::ALIAS_RESIDUAL_NO_PROFILE`).
+    let model = if p["noise_model"].as_bool() == Some(false) {
+        "; no noise model for this camera: may read stiller"
+    } else {
+        ""
+    };
     Some([
         "Stillness".into(),
-        format!("blur {blur:.2} px rms: {b1:.3} / {b2:.3} of B1 / B2 kept{drift}{past}"),
+        format!("{what}{drift}{past}"),
         format!(
-            "RAWs, {shutters}, {} tiles",
+            "RAWs, {shutters}, {} tiles{model}",
             p["tiles"].as_u64().unwrap_or(0)
         ),
     ])
@@ -1761,6 +1788,38 @@ mod tests {
         );
         assert!(row[1].contains("1 past half a photosite"));
         assert!(row[2].contains("32 tiles"));
+        // A reworked probe: its error and interval, an unresolved blur, an
+        // inconclusive one, and no noise model said.
+        let mut r = v.clone();
+        r["probe"]["kept_err"] = json!([0.013, 0.043]);
+        r["probe"]["blur_px"] = json!(0.27);
+        r["probe"]["blur_px_lo"] = json!(0.06);
+        r["probe"]["blur_px_hi"] = json!(0.37);
+        r["probe"]["noise_model"] = json!(true);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with(
+                "blur 0.27 px rms (0.06 to 0.37): 0.977 / 0.910 of B1 / B2 kept (+-0.013 / 0.043)"
+            ),
+            "{row:?}"
+        );
+        assert!(!row[2].contains("noise model"), "{row:?}");
+        r["probe"]["blur_px_lo"] = json!(0.0);
+        r["probe"]["noise_model"] = json!(false);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with("no blur resolved (under 0.37 px rms)"),
+            "{row:?}"
+        );
+        assert!(row[2].contains("may read stiller"), "{row:?}");
+        r["probe"]["inconclusive"] = json!(true);
+        r["probe"]["reasons"] = json!(["the bands lost alike"]);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with("inconclusive, not motion: the bands lost alike;")
+                && !row[1].contains("blur"),
+            "{row:?}"
+        );
         let facts = Facts {
             stillness: Some(v),
             ..Facts::default()

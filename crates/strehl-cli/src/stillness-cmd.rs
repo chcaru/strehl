@@ -924,11 +924,16 @@ pub struct Probe {
     pub kept: [f64; 2],
     pub kept_se: [f64; 2],
     /// The one blur that fits both bands, photosites rms (zero when the
-    /// long exposure kept more), and half the width of its two-sigma
-    /// interval in `s` (the fit repeated over the bootstrap before the
-    /// rework; see [`Probe::blur_s2_err`]).
+    /// long exposure kept more), and its error over the tile bootstrap
+    /// alone (sd of the bootstrap's blurs), like [`Probe::kept_se`]: not the
+    /// probe's error. The probe's error is [`Probe::blur_px_err`].
     pub blur_px: f64,
     pub blur_px_se: f64,
+    /// One probe's error of `blur_px` (photosites): a quarter of its
+    /// two-sigma interval [`Probe::blur_px_lo`] to [`Probe::blur_px_hi`],
+    /// from [`Probe::blur_s2_err`] (tiles, members and the floor), like
+    /// [`Probe::kept_err`]. Read this, not `blur_px_se`, as the sigma.
+    pub blur_px_err: f64,
     /// What that blur keeps of B3 (0.30-0.50 cycles/px, flat spectrum) and
     /// at 0.25, 0.35 and 0.45 cycles/px: the predicted loss in the finest
     /// band with signal, wherever R1 puts it.
@@ -1246,7 +1251,15 @@ pub fn probe_with_floors(
             }
         ));
     }
-    if !flat.is_finite() {
+    if !flat.is_finite() && kept[1] > 1.0 + FLAT_SIGMAS * kept_err[1] {
+        // The fits' grid stops at a long exposure a little stiller than
+        // the short; far beyond it the short group itself was blurred
+        // (MEASURED by the review: C-hold probe 7's groups, B2 1.23-1.32).
+        reasons.push(format!(
+            "the long exposure kept far more than the short (B2 {:.3} +- {:.3}): the short group was blurred, so it is no reference",
+            kept[1], kept_err[1]
+        ));
+    } else if !flat.is_finite() {
         reasons.push(
             "the two bands cannot be read as one blur and a flat loss (strong folds): the bands' shape was not tested".into(),
         );
@@ -1287,7 +1300,11 @@ pub fn probe_with_floors(
         kept,
         kept_se,
         blur_px,
-        blur_px_se: 0.25 * (blur_px_hi - blur_px_lo),
+        blur_px_se: sd(&s2_boot
+            .iter()
+            .map(|s2| s2.max(0.0).sqrt())
+            .collect::<Vec<_>>()),
+        blur_px_err: 0.25 * (blur_px_hi - blur_px_lo),
         kept_b3_flat: num / den,
         kept_at: [0.25, 0.35, 0.45]
             .iter()
