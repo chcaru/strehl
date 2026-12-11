@@ -1,0 +1,19 @@
+p6assemble exit 1 missing master.tiff missing result.tiff
+p6assemble exit 1
+base-gpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+base-gpu exit 0
+p6off-gpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+p6off-gpu exit 0
+p6noise-gpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+p6noise-gpu exit 0
+base-cpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+base-cpu exit 0
+p6off-cpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+p6off-cpu exit 0
+p6noise-cpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff a4f480c3fcf56552c8d5ce70eeb207f3232096078e2f0022998b868526d513fd result.tiff
+p6noise-cpu exit 0
+single-off exit 4294967295 missing master.tiff missing result.tiff
+single-off exit 4294967295
+single-noise exit 4294967295 missing master.tiff missing result.tiff
+single-noise exit 4294967295
+done

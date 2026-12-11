@@ -1,0 +1,33 @@
+cargo clippy --locked -p strehl-cli --lib --bins --tests --no-deps -- -D warnings: exit 101
+Findings (file line), none in lines the lane changed (merge_cmd.rs hunks at 3433-3443 and 9826-9838):
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/m193c-output-grid/registration-derivative.rs 701
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-probe-fill/independent-tests.rs 99
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 107
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 15
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 198
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 24
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 272
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 301
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 336
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 54
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 72
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 81
+C:\strehl-scratch\impl\wt\p6\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs 98
+crates\strehl-cli\src\..\..\..\experiments\raw-quality-2026-10-27\insect-blur-phase\full\graph.rs 525
+crates\strehl-cli\src\focus-step-cmd.rs 195
+crates\strehl-cli\src\image_out.rs 1450
+crates\strehl-cli\src\image_out.rs 1953
+crates\strehl-cli\src\image_out.rs 3571
+crates\strehl-cli\src\image_out.rs 3818
+crates\strehl-cli\src\image_out.rs 405
+crates\strehl-cli\src\measured-assembly.rs 3825
+crates\strehl-cli\src\measured-assembly.rs 3827
+crates\strehl-cli\src\merge_cmd.rs 2363
+crates\strehl-cli\src\merge_cmd.rs 3835
+crates\strehl-cli\src\merge_cmd.rs 5136
+crates\strehl-cli\src\merge_cmd\fold-trace.rs 140
+crates\strehl-cli\src\merge_cmd\gatefloor.rs 993
+crates\strehl-cli\src\merge_cmd\gatefloor.rs 996
+crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs 907
+crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs 24
+crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs 49

@@ -964,6 +964,8 @@ fn decode_group(
             white: first.levels.white,
         },
     );
+    // P6 (`STREHL_FILLED_SITES=noise`): the ratio fit reads blue per cell.
+    let noise = crate::filled_sites::attach_quiet(noise, &first.camera, first.active)?;
     let m = tr(Step::HlMeasure, || {
         crate::pixel_shift_cmd::measure_cached(
             journal,
@@ -2456,6 +2458,22 @@ fn ratio_cells(
                 }
                 for c in 0..3 {
                     let s = short[c] / n;
+                    // P6: the cell's rows in the companion (one exposure's
+                    // mosaic, as the standard error assumes); exactly 1 with
+                    // no filled-sites map attached.
+                    let filled = if noise.filled_sites().is_some() {
+                        let (_, va) = maps[c].apply(x0 as f64, y0 as f64);
+                        let (_, vb) = maps[c].apply(x1 as f64, y1 as f64);
+                        let (va, vb) = (va.min(vb).round().max(0.0), va.max(vb).round().max(0.0));
+                        f64::from(noise.mean_variance_scale(
+                            planes[c],
+                            va as usize,
+                            vb as usize,
+                            s.max(0.0) as f32,
+                        ))
+                    } else {
+                        1.0
+                    };
                     out.push(Cell {
                         colour: c,
                         long: long[c],
@@ -2463,7 +2481,8 @@ fn ratio_cells(
                         pinned: false,
                         short: s,
                         short_se: (f64::from(noise.variance(planes[c], s.max(0.0) as f32))
-                            / mosaic[c] as f64)
+                            / mosaic[c] as f64
+                            * filled)
                             .sqrt(),
                     });
                 }
@@ -3653,6 +3672,9 @@ fn prepare(
                     white: frame.levels.white,
                 },
             );
+            // P6 (`STREHL_FILLED_SITES=noise`): the ratio fit reads blue per cell.
+            let noise = crate::filled_sites::attach_quiet(noise, &frame.camera, frame.active)
+                .map_err(|e| Refusal(format!("{e:#}")))?;
             let comp = Assembled::new(cm1, cgroup);
             let f = tr(Step::HlFit, || {
                 fit_pair(

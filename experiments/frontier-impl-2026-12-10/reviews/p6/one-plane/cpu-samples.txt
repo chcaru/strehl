@@ -1,0 +1,6 @@
+t=10.0 s cpu=3.1 s threads=37 rss=2.82 GiB
+t=20.1 s cpu=11.5 s threads=36 rss=5.33 GiB
+t=30.1 s cpu=27.9 s threads=34 rss=0.98 GiB
+t=40.2 s cpu=28.8 s threads=34 rss=2.56 GiB
+t=50.3 s cpu=32.3 s threads=34 rss=6.95 GiB
+t=60.3 s cpu=40.4 s threads=34 rss=7.72 GiB

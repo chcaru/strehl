@@ -69,6 +69,8 @@ pub mod session_sampling;
 mod follow_cmd;
 #[path = "exposure-ratio.rs"]
 pub mod exposure_ratio;
+#[path = "filled-sites.rs"]
+pub mod filled_sites;
 #[path = "highlight-fusion.rs"]
 mod highlight_fusion;
 #[path = "demoted-members.rs"]

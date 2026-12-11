@@ -1,0 +1,37 @@
+{
+ "capture": "C:\\strehl-scratch\\frontier\\caps\\stack-1796895967525-8919",
+ "map": "../../../crates/strehl-core/profiles/ilce-7cr.json",
+ "variance factor": 0.59,
+ "sets": [
+  {
+   "label": "shutter 0.8 s, 3 pairs",
+   "filled rows": {
+    "sites tested": 7204224,
+    "rate past 4 sigma, today": 0.00014977324414121494,
+    "rate past 4 sigma, with the map": 0.00044682119823037154
+   },
+   "plain rows": {
+    "sites tested": 36077184,
+    "rate past 4 sigma, today": 0.0006851421663065498,
+    "rate past 4 sigma, with the map": 0.0006851421663065498
+   },
+   "filled over plain, today": 0.2186,
+   "filled over plain, with the map": 0.6522
+  },
+  {
+   "label": "shutter 3.2 s, 3 pairs",
+   "filled rows": {
+    "sites tested": 7204224,
+    "rate past 4 sigma, today": 6.995895741165183e-05,
+    "rate past 4 sigma, with the map": 0.0003296677060568911
+   },
+   "plain rows": {
+    "sites tested": 36077184,
+    "rate past 4 sigma, today": 0.00038109958914753434,
+    "rate past 4 sigma, with the map": 0.00038109958914753434
+   },
+   "filled over plain, today": 0.1836,
+   "filled over plain, with the map": 0.865
+  }
+ ]
+}

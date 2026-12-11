@@ -1,0 +1,378 @@
+{
+ "C:/strehl-scratch/impl/rig/caps/stack-1796950370542-8919": {
+  "pairs": [
+   [
+    "frame-000001.ARW",
+    "frame-000002.ARW"
+   ],
+   [
+    "frame-000003.ARW",
+    "frame-000004.ARW"
+   ]
+  ],
+  "blue level DN": 805.9,
+  "filled rows found (whole active area)": 520,
+  "inside the map measured range: found / stored / found-not-stored / stored-not-found": [
+   520,
+   520,
+   [],
+   []
+  ],
+  "found outside the map measured range (edge rows)": [],
+  "rel filled p5/p50/p95": [
+   0.554,
+   0.574,
+   0.597
+  ],
+  "rel other blue rows p1/p50/p99/min": [
+   0.966,
+   1.003,
+   1.046,
+   0.945
+  ],
+  "controls rows under 0.93 (R, G1, G2)": [
+   0,
+   3,
+   2
+  ],
+  "controls min rel (R, G1, G2)": [
+   0.935,
+   0.916,
+   0.921
+  ],
+  "rel of every blue row in the edge bands (sensor row: rel)": {
+   "21": 0.971,
+   "23": 1.004,
+   "25": 1.005,
+   "27": 1.002,
+   "29": 0.992,
+   "31": 0.996,
+   "33": 1.036,
+   "35": 0.983,
+   "37": 1.011,
+   "39": 0.962,
+   "41": 1.005,
+   "43": 0.98,
+   "45": 1.002,
+   "47": 0.991,
+   "6329": 1.03,
+   "6331": 0.965,
+   "6333": 1.021,
+   "6335": 1.035,
+   "6337": 0.997,
+   "6339": 0.992,
+   "6341": 1.0,
+   "6343": 1.021,
+   "6345": 1.03,
+   "6347": 0.997,
+   "6349": 1.014,
+   "6351": 0.983,
+   "6353": 0.998,
+   "6355": 0.952
+  }
+ },
+ "C:/strehl-scratch/impl/rig/caps/stack-1796950397567-8919": {
+  "pairs": [
+   [
+    "frame-000001.ARW",
+    "frame-000002.ARW"
+   ],
+   [
+    "frame-000003.ARW",
+    "frame-000004.ARW"
+   ]
+  ],
+  "blue level DN": 801.0,
+  "filled rows found (whole active area)": 520,
+  "inside the map measured range: found / stored / found-not-stored / stored-not-found": [
+   520,
+   520,
+   [],
+   []
+  ],
+  "found outside the map measured range (edge rows)": [],
+  "rel filled p5/p50/p95": [
+   0.526,
+   0.541,
+   0.559
+  ],
+  "rel other blue rows p1/p50/p99/min": [
+   0.963,
+   1.003,
+   1.044,
+   0.918
+  ],
+  "controls rows under 0.93 (R, G1, G2)": [
+   0,
+   0,
+   0
+  ],
+  "controls min rel (R, G1, G2)": [
+   0.942,
+   0.932,
+   0.94
+  ],
+  "rel of every blue row in the edge bands (sensor row: rel)": {
+   "21": 0.918,
+   "23": 1.006,
+   "25": 1.03,
+   "27": 0.994,
+   "29": 1.015,
+   "31": 1.01,
+   "33": 0.993,
+   "35": 0.984,
+   "37": 1.02,
+   "39": 0.984,
+   "41": 0.974,
+   "43": 0.988,
+   "45": 1.04,
+   "47": 1.026,
+   "6329": 0.981,
+   "6331": 1.001,
+   "6333": 0.98,
+   "6335": 1.006,
+   "6337": 1.007,
+   "6339": 0.978,
+   "6341": 1.03,
+   "6343": 0.993,
+   "6345": 1.026,
+   "6347": 0.979,
+   "6349": 0.974,
+   "6351": 1.013,
+   "6353": 1.009,
+   "6355": 0.935
+  }
+ },
+ "C:/strehl-scratch/impl/rig/caps/stack-1796950414529-8919": {
+  "pairs": [
+   [
+    "frame-000001.ARW",
+    "frame-000002.ARW"
+   ],
+   [
+    "frame-000003.ARW",
+    "frame-000004.ARW"
+   ]
+  ],
+  "blue level DN": 794.1,
+  "filled rows found (whole active area)": 520,
+  "inside the map measured range: found / stored / found-not-stored / stored-not-found": [
+   520,
+   520,
+   [],
+   []
+  ],
+  "found outside the map measured range (edge rows)": [],
+  "rel filled p5/p50/p95": [
+   0.517,
+   0.534,
+   0.549
+  ],
+  "rel other blue rows p1/p50/p99/min": [
+   0.965,
+   1.003,
+   1.043,
+   0.892
+  ],
+  "controls rows under 0.93 (R, G1, G2)": [
+   0,
+   1,
+   0
+  ],
+  "controls min rel (R, G1, G2)": [
+   0.941,
+   0.923,
+   0.941
+  ],
+  "rel of every blue row in the edge bands (sensor row: rel)": {
+   "21": 0.892,
+   "23": 1.0,
+   "25": 1.027,
+   "27": 1.023,
+   "29": 0.997,
+   "31": 0.949,
+   "33": 1.016,
+   "35": 1.006,
+   "37": 0.986,
+   "39": 1.019,
+   "41": 1.014,
+   "43": 0.967,
+   "45": 0.98,
+   "47": 0.994,
+   "6329": 1.018,
+   "6331": 0.997,
+   "6333": 1.017,
+   "6335": 0.983,
+   "6337": 1.008,
+   "6339": 1.007,
+   "6341": 1.003,
+   "6343": 0.981,
+   "6345": 0.988,
+   "6347": 1.0,
+   "6349": 1.008,
+   "6351": 0.992,
+   "6353": 1.037,
+   "6355": 0.94
+  }
+ },
+ "C:/strehl-scratch/impl/rig/caps/stack-1796950443361-8919": {
+  "pairs": [
+   [
+    "frame-000001.ARW",
+    "frame-000002.ARW"
+   ],
+   [
+    "frame-000003.ARW",
+    "frame-000004.ARW"
+   ]
+  ],
+  "blue level DN": 792.2,
+  "filled rows found (whole active area)": 520,
+  "inside the map measured range: found / stored / found-not-stored / stored-not-found": [
+   520,
+   520,
+   [],
+   []
+  ],
+  "found outside the map measured range (edge rows)": [],
+  "rel filled p5/p50/p95": [
+   0.519,
+   0.535,
+   0.552
+  ],
+  "rel other blue rows p1/p50/p99/min": [
+   0.965,
+   1.003,
+   1.045,
+   0.949
+  ],
+  "controls rows under 0.93 (R, G1, G2)": [
+   1,
+   1,
+   0
+  ],
+  "controls min rel (R, G1, G2)": [
+   0.923,
+   0.93,
+   0.939
+  ],
+  "rel of every blue row in the edge bands (sensor row: rel)": {
+   "21": 0.968,
+   "23": 1.005,
+   "25": 1.009,
+   "27": 0.993,
+   "29": 1.011,
+   "31": 0.983,
+   "33": 1.003,
+   "35": 1.012,
+   "37": 0.998,
+   "39": 1.021,
+   "41": 0.969,
+   "43": 1.0,
+   "45": 0.992,
+   "47": 1.002,
+   "6329": 0.971,
+   "6331": 1.0,
+   "6333": 1.001,
+   "6335": 1.007,
+   "6337": 1.021,
+   "6339": 0.994,
+   "6341": 1.01,
+   "6343": 0.986,
+   "6345": 0.976,
+   "6347": 1.0,
+   "6349": 0.977,
+   "6351": 1.04,
+   "6353": 1.002,
+   "6355": 0.956
+  }
+ },
+ "C:/strehl-scratch/frontier/caps/stack-1796895967525-8919": {
+  "pairs": [
+   [
+    "frame-000001.ARW",
+    "frame-000002.ARW"
+   ],
+   [
+    "frame-000003.ARW",
+    "frame-000004.ARW"
+   ],
+   [
+    "frame-000005.ARW",
+    "frame-000006.ARW"
+   ],
+   [
+    "frame-000007.ARW",
+    "frame-000008.ARW"
+   ],
+   [
+    "frame-000009.ARW",
+    "frame-000010.ARW"
+   ],
+   [
+    "frame-000011.ARW",
+    "frame-000012.ARW"
+   ]
+  ],
+  "blue level DN": 910.2,
+  "filled rows found (whole active area)": 520,
+  "inside the map measured range: found / stored / found-not-stored / stored-not-found": [
+   520,
+   520,
+   [],
+   []
+  ],
+  "found outside the map measured range (edge rows)": [],
+  "rel filled p5/p50/p95": [
+   0.548,
+   0.558,
+   0.567
+  ],
+  "rel other blue rows p1/p50/p99/min": [
+   0.98,
+   1.002,
+   1.027,
+   0.947
+  ],
+  "controls rows under 0.93 (R, G1, G2)": [
+   0,
+   0,
+   1
+  ],
+  "controls min rel (R, G1, G2)": [
+   0.946,
+   0.952,
+   0.924
+  ],
+  "rel of every blue row in the edge bands (sensor row: rel)": {
+   "21": 0.959,
+   "23": 1.007,
+   "25": 1.0,
+   "27": 1.002,
+   "29": 0.999,
+   "31": 0.999,
+   "33": 1.004,
+   "35": 1.007,
+   "37": 1.014,
+   "39": 1.003,
+   "41": 0.985,
+   "43": 0.978,
+   "45": 1.001,
+   "47": 1.005,
+   "6329": 0.996,
+   "6331": 0.995,
+   "6333": 0.995,
+   "6335": 1.0,
+   "6337": 1.0,
+   "6339": 1.001,
+   "6341": 1.001,
+   "6343": 1.007,
+   "6345": 1.014,
+   "6347": 0.997,
+   "6349": 1.004,
+   "6351": 1.006,
+   "6353": 1.01,
+   "6355": 0.947
+  }
+ }
+}

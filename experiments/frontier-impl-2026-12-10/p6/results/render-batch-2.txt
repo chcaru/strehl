@@ -1,0 +1,9 @@
+p6assemble exit 1 missing master.tiff missing result.tiff
+p6assemble exit 1
+p6b-off-gpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff b289d6ea58e5e9c7b3fce9144c248a11e23b0c7545bc5c5eecdd515292c1725d result.tiff
+p6b-off-gpu exit 0
+p6b-noise-gpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff b289d6ea58e5e9c7b3fce9144c248a11e23b0c7545bc5c5eecdd515292c1725d result.tiff
+p6b-noise-gpu exit 0
+p6b-off-cpu exit 0 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 master.tiff b289d6ea58e5e9c7b3fce9144c248a11e23b0c7545bc5c5eecdd515292c1725d result.tiff
+p6b-off-cpu exit 0
+done

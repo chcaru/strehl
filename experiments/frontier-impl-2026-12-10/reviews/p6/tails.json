@@ -1,0 +1,35 @@
+{
+ "frames": [
+  "frame-000001.ARW",
+  "frame-000003.ARW",
+  "frame-000005.ARW",
+  "frame-000007.ARW"
+ ],
+ "shutter": 3.2,
+ "blue level DN": [
+  917.3,
+  904.8
+ ],
+ "filled": {
+  "rate pair 1": 0.0002921846671846672,
+  "rate pair 2": 0.0006264568764568764,
+  "flagged in pair 1, again in pair 2": 0.06509695290858726,
+  "chance (rate)": 0.0006264568764568764,
+  "recurrence over chance": 103.91290343361464,
+  "share of pair-2 flags on sites flagged in pair 1": 0.030361757105943153
+ },
+ "plain": {
+  "rate pair 1": 0.00035523284201531937,
+  "rate pair 2": 0.0005754454158910352,
+  "flagged in pair 1, again in pair 2": 0.1559284116331096,
+  "chance (rate)": 0.0005754454158910352,
+  "recurrence over chance": 270.9699431555395,
+  "share of pair-2 flags on sites flagged in pair 1": 0.09625742300787184
+ },
+ "filled over plain, rate (with the map factor)": 0.9870667288479602,
+ "rates counting only sites flagged in one pair (filled, plain)": [
+  0.0004403004403004403,
+  0.0004099482361378132
+ ],
+ "filled over plain, recurring sites removed": 1.0740391139344323
+}
