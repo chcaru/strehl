@@ -219,6 +219,12 @@ impl GroupRecord {
             "windows": self.windows.as_ref().map(|w| json!({
                 "used": w.used,
                 "witness_reason": w.witness_reason,
+                // The witness run again at the windows' offsets, as measured
+                // (the gate's pair test reads these under `windows`; under
+                // `windows-first` it reads the windows' pair differences).
+                "witness_pair_shift_at_windows_offsets": w.replacement.as_ref()
+                    .and_then(|r| r.witness.as_ref())
+                    .map(|x| x.pair_shift.map(|s| s.map(finite))),
                 "windows": w.placement.windows,
                 "level_dn": finite(w.placement.level_dn),
                 "members": w.placement.members.iter().map(|p| json!({
