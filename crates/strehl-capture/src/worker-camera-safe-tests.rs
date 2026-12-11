@@ -971,9 +971,10 @@ fn an_unclean_death_then_a_start_cuts_only_what_the_host_powered() {
 
 /// Review note d0878d38d: a camera opened by Reconnect (Recover) must mark
 /// the host answerable for it, in the record too. The case: the camera
-/// faults, its plug is cut by hand (the host lets go and is no longer
-/// answerable), switched on again by hand; Reconnect opens it; the host
-/// dies and restarts before the timer's pass. The start must cut it.
+/// stops answering and the host cuts it (no longer answerable); the owner
+/// switches its plug on again by hand; Reconnect opens it through its own
+/// factory call (the plug reads on, so no power-on); the host dies and
+/// restarts before the timer's pass. The start must cut it.
 #[test]
 fn a_camera_opened_by_reconnect_is_cut_after_a_death() {
     let dir = tempfile::tempdir().unwrap();
@@ -983,17 +984,23 @@ fn a_camera_opened_by_reconnect_is_cut_after_a_death() {
     run.bench.run(Action::PowerPlan(true));
     run.bench.connect();
     run.bench.silent.store(true, Ordering::SeqCst);
-    run.bench
-        .until("the idle fault", |s| s.phase == Phase::Fault);
-    plugs.rig.set(Outlet::Camera, false).unwrap();
-    run.bench.until("let go", |s| !s.connected);
+    run.bench.until("the host's cut", |s| {
+        s.not_answering == Some(NotAnswering::PowerCut) && !s.command_pending
+    });
+    assert!(!plugs.is_on(CAMERA_IP));
     assert!(!run.bench.worker.snapshot().camera_engaged);
+    // By hand: the plug on again, the camera answering.
     plugs.rig.set(Outlet::Camera, true).unwrap();
     run.bench.silent.store(false, Ordering::SeqCst);
+    plugs.clear();
     let s = run.bench.run(Action::Recover {
         acknowledge_uncertain: false,
     });
     assert_eq!(s.phase, Phase::Ready, "{}", s.message);
+    assert!(
+        switched(&plugs, CAMERA_IP).is_empty(),
+        "opened, not powered"
+    );
     assert!(s.camera_engaged);
     drop(s); // a snapshot holds the holds too
     die(run);
