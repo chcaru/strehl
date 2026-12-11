@@ -89,6 +89,12 @@ pub struct WindowRemeasure {
     pub witness_reason: String,
     /// Whether the windowed measurement replaced the witness's.
     pub used: bool,
+    /// The measurement that replaces the witness's when `used`: kept here,
+    /// beside what the windows measured, and read only by a run whose
+    /// `STREHL_PIXEL_SHIFT_OFFSETS` is `windows`
+    /// ([`StackGroups::measurement`]), never in the witness's own cache,
+    /// which a run under `witness` reads.
+    pub replacement: Option<std::sync::Arc<GroupMeasurement>>,
 }
 
 type Windowed = std::sync::Mutex<HashMap<MeasurementKey, std::sync::Arc<WindowRemeasure>>>;
@@ -125,6 +131,7 @@ pub fn measure_windows(
                 placement,
                 witness_reason,
                 used: false,
+                replacement: None,
             },
         );
     }
@@ -155,12 +162,14 @@ pub fn measure_windows(
         )
     });
     let (measured, _) = finish_measurement(frames, c, w);
+    let measured = std::sync::Arc::new(measured);
     (
-        Some(measured),
+        Some(measured.as_ref().clone()),
         WindowRemeasure {
             placement,
             witness_reason,
             used: true,
+            replacement: Some(measured),
         },
     )
 }
@@ -765,6 +774,120 @@ mod review2 {
                         verdict.as_deref().unwrap_or("pass")
                     ));
                     eprintln!("{line}");
+                }
+            }
+        }
+    }
+
+    /// Integration (round 3): which member offsets are right on stillD's
+    /// own frames, the engine's (`pixel_shift_windows::measure`, the plan's
+    /// settings, which `stillness::group_placement` now calls) or the
+    /// calibration's before (`stillness::group_placement_in` on
+    /// `placement_windows`: one block fit per window, the median)? Planted
+    /// groups made from a real member 1 (`INTEG_FRAMES`, `;`-separated) as
+    /// the second review of p4a made them (the real content, level and
+    /// lateral colour, `scene`), at stillD's own member positions (median
+    /// of its 30 groups) and at the review's two sets, colour and grey; each
+    /// estimator's error against the truth and its stated error (the
+    /// engine's `sigma`; the calibration's spread over the square root of its
+    /// windows). Asserts the engine's within three sigmas (or 0.003) of the
+    /// truth and the calibration's results equal to it; the control is the
+    /// old fit, which must read member 3 low across with the frame's colour
+    /// (lateral colour at an odd offset) and not without it.
+    ///
+    ///   INTEG_FRAMES=a.ARW.straw;b.ARW.straw cargo test --release -p strehl-cli --lib integ_stilld_plant -- --ignored --nocapture
+    #[test]
+    #[ignore = "integration round 3: needs real RAWs; minutes in release"]
+    fn integ_stilld_plant() {
+        let paths = std::env::var("INTEG_FRAMES").expect("INTEG_FRAMES");
+        let base = [0.31, 0.17];
+        let sets: [(&str, [[f64; 2]; 3]); 3] = [
+            ("stillD", [[0.011, -0.959], [1.092, -0.840], [1.162, 0.215]]),
+            ("review-a", [[0.03, -1.10], [1.04, -1.13], [1.02, -0.26]]),
+            ("review-b", [[0.05, -0.60], [0.62, -1.45], [1.45, 0.40]]),
+        ];
+        for path in paths.split(';').filter(|p| !p.is_empty()) {
+            let f = strehl_raw::decode(std::path::Path::new(path)).expect("decode");
+            let noise = strehl_core::profile::noise_model_for(
+                &f.camera,
+                f.iso,
+                strehl_core::noise::Levels {
+                    black: f.levels.black,
+                    white: f.levels.white,
+                },
+            );
+            for grey in [false, true] {
+                let (planes, w, h) = scene(&f, grey);
+                for (si, (name, set)) in sets.iter().enumerate() {
+                    let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0])
+                        .chain(set.iter().copied())
+                        .collect();
+                    let frames: Vec<strehl_raw::Frame> = offs
+                        .iter()
+                        .enumerate()
+                        .map(|(k, o)| {
+                            member(
+                                &f,
+                                &planes,
+                                (w, h),
+                                [base[0] + o[0], base[1] + o[1]],
+                                &noise,
+                                5000 + 1000 * si as u64 + k as u64 + if grey { 77 } else { 0 },
+                            )
+                        })
+                        .collect();
+                    let four = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                    let engine = windows::measure(&views_of(four), &window_settings(&noise));
+                    let calib = crate::stillness::group_placement(&four);
+                    let old = crate::stillness::group_placement_in(
+                        &four,
+                        &crate::stillness::placement_windows(&four),
+                    );
+                    for (k, &t) in set.iter().enumerate() {
+                        let e = &engine.members[k];
+                        // The calibration's placement is now the engine's.
+                        assert_eq!(calib.members[k + 1].offset, e.position);
+                        for (a, want) in t.iter().enumerate() {
+                            let err = (e.position[a] - want).abs();
+                            assert!(
+                                err <= (3.0 * e.sigma[a]).max(0.003),
+                                "{name} m{} axis {a}: engine err {err} sigma {}",
+                                k + 2,
+                                e.sigma[a]
+                            );
+                        }
+                        let c = &old.members[k + 1];
+                        if *name == "stillD" && k == 1 {
+                            let err = c.offset[0] - t[0];
+                            if grey {
+                                assert!(err.abs() < 0.005, "grey control: the old fit {err}");
+                            } else {
+                                assert!(err < -0.005, "colour: the old fit reads low, {err}");
+                            }
+                        }
+                        let c_se = [0, 1].map(|a| c.spread[a] / (c.windows.max(1) as f64).sqrt());
+                        eprintln!(
+                            "PLANT {} {} {name} m{} truth ({:+.3}, {:+.3}) | engine err ({:+.4}, {:+.4}) sigma ({:.4}, {:.4}) {} | calibration before err ({:+.4}, {:+.4}) stated ({:.4}, {:.4}) windows {}",
+                            std::path::Path::new(path)
+                                .file_name()
+                                .unwrap()
+                                .to_string_lossy(),
+                            if grey { "grey" } else { "colour" },
+                            k + 2,
+                            t[0],
+                            t[1],
+                            e.position[0] - t[0],
+                            e.position[1] - t[1],
+                            e.sigma[0],
+                            e.sigma[1],
+                            e.reason.unwrap_or("accepted"),
+                            c.offset[0] - t[0],
+                            c.offset[1] - t[1],
+                            c_se[0],
+                            c_se[1],
+                            c.windows,
+                        );
+                    }
                 }
             }
         }

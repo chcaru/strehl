@@ -567,3 +567,141 @@ in this lane's files. `rustfmt --edition 2024 --check` on the changed files: exi
   default path, not a loss in the kernel.
 - **`exact` cannot become a default before the restoration's items are done** (its noise gate keys on one frame's
   modelled noise and so lifts the cleaner exact planes less, or not at all; the review's finding B1).
+
+## State that outlived a run
+
+Integration found that three of this lane's CLI tests failed in the full suite and passed alone: the exact
+assembly's colour noise scales sat in a process-wide map keyed by frame index, never cleared.
+
+### Reproduced (MEASURED, a test written first)
+
+`a_run_does_not_take_another_runs_noise_scales`: two runs in one process (two `StackGroups`, as two renders or two
+tests are). Stack A assembles its frame 5 exactly (a group near a lost red parity: noise factors 1.09 / 1.25 / 1.09);
+stack B's frame 5 is a group at its places, assembled as today, which its fold must gate at the stack's model. On the
+code before the fix the test failed: **stack B's frame 5 was gated at stack A's noise, green 1.253 times the model's
+variance** (red and blue 1.092). In the fold that model sets the plane's noise gates (the CPU fold's luma variance, the
+GPU fold's green noise), so B's frame would have been treated as noisier than it is and lost elections it should win.
+
+Not reproduced as a wrong master, because no shipped path renders two stacks in one process: the desktop starts each
+render in its own engine process (`strehl-ui` `engine.rs`, `--engine-worker`), the CLI renders one stack a process
+(`merge_cmd::run`; `strehl session`, which runs several captures in a process, is behind the non-default
+`multi-stack` feature and does not assemble four-shot groups), and the passes of one render (the lateral-colour
+preview, the fold) each build their own `StackGroups` over the same frame list, so the same index is the same group
+and the scales agreed. ARGUED from the code; the tests were the second run.
+
+### The fix
+
+The scales belong to the group that carries them: `MeasuredGroup::noise_scales` (set by the exact assembly when it
+parks its virtual group, `None` for every other group and under `exact-unscaled`), copied into the fold's per-frame
+state (`WarpScratch::noise_scales` on the CPU fold, `GpuStarted::Ready::noise_scales` on the GPU fold) where
+`assembled` already was, and passed to `demoted_noise::frame_model(noise, index, assembled, colour_scales)`. The
+process-wide map, its flag and `record_colour_scales` / `recorded_colour_scales` are gone. The test now passes, and the
+exact tests pass side by side in the full suite (`cargo test --locked -p strehl-cli --lib`: 526 passed, 15 failed, all
+15 research tests of `merge_cmd` that need a root's inputs, as before; none in pixel shift).
+
+### Other state of this lane and the offsets lane
+
+| State | Was | Now |
+| --- | --- | --- |
+| The exact assembly's plans (decision, kernels, guard) | process-wide, keyed by the group's files only, though a plan also depends on the gate's verdict (residual and offsets modes) | per run: `StackGroups::exact_plans`, built and dropped with the run (the preview pass and the fold each build their own: the preview's groups are designed twice) |
+| The windows' replacement of the witness's measurement (offsets lane) | written into the process's witness cache (`measured_groups`) under the same key, so a later run under `witness` would judge the group by the windows | kept beside the windows (`WindowRemeasure::replacement`, a field added) and read only by a run under `windows` (`StackGroups::measurement`); test `a_witness_run_reads_the_witness_after_a_windows_run` |
+| The windows' measurement (`offsets::windowed`) | process-wide, keyed by the files and the model | kept: a pure function of those, a cache, not a leak |
+| The witness's measurement (`measured_groups`), N11's fields and extras, the kernel's autocorrelation table and nominal gains | process-wide | kept: each keyed by everything it depends on, or a constant |
+| The exact assembly's two slots | process-wide counter | kept: transient, released with each assembly |
+
+Found, not this lane's, and not changed (each a default path; the root's decision):
+- **N11's per-frame variance scale** (`measured_assembly::record_scale` / `recorded_scale`) is the same defect: a
+  process-wide map keyed by frame index, read by the fold in the default `refused` mode. Unreachable today for the
+  same reasons; the same fix (carry it on the parked group) would apply.
+- **The stillness line** (`StackGroups::stillness_line`) reads every group measured in the process: in a process with
+  two stacks the second's "short" tier would take the first's groups.
+- **The print-once lines** (`first_assembly_report`, `first_report`) are per process: a second run prints no group
+  lines. Text only.
+
+### The three tests
+
+On `impl/p4b` they were never renumbered: `run` assembles at frame 0, as written; the renumbering is on
+`impl/integration` and should be dropped there in favour of this branch, so the tests would catch a leak again (they
+now pass side by side because nothing leaks).
+
+### Off and exact identical
+
+The 2 s product stack, the build `61ddd801...` of this fix, each render with a fresh cache, through the GPU queue,
+exit 0 each (MEASURED):
+
+| Arm | GPU fold | CPU fold |
+| --- | --- | --- |
+| every switch at its default | `8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | `1d26361ea2dd84961dbc06e00ef115b3ee849a15c20228756d87d635b92178de` (52 of 52 exactly) | `1d26361e...` |
+
+So moving the scales from the process map onto the group changed no byte of a single render.
+
+## N11's scale outlived a run too
+
+Integration, after merging the fix above with the three tests back on frame 0: `m194c` failed in 4 of 4 full-suite
+runs and `m194d` in 2 of 3; moved off frame 0, they passed. So state keyed by frame index still outlived a run.
+
+### Reproduced (MEASURED, a test written first)
+
+`a_run_does_not_take_another_runs_rebuild_scale`: two `StackGroups` in one process. Stack A's frame 9 is refused by
+the gate (0.3 photosite after compensation) and rebuilt from measured positions by survey N11 (the default `refused`
+mode, older than this lane); stack B's frame 9 is a group at its places, assembled as today. On the code before the
+fix the test failed: **stack B's frame 9 was gated at stack A's rebuilt plane's noise, green 1.178 times the model's
+variance.** The state was N11's `measured_assembly::record_scale` / `recorded_scale`, a process-wide map by frame
+index, never cleared, read by `demoted_noise::frame_model` for any frame of that index. This lane's tests rebuild
+frame 0 by N11 (the displaced and slipped groups), and the research tests then fold their own frame 0 at that noise.
+
+### The fix
+
+The same as for the exact scales, mechanical: N11 puts its scale on the group it parks (`MeasuredGroup::noise_scales`
+as `[s; 3]`, `None` under `measured-unscaled` as before) and keeps it for the run in `StackGroups::n11_scales`, which
+the partial rebuild for the restoration's rows (`assemble_measured_rows`) reads where it read the process map; the
+partial rebuild parks the same scale. `frame_model` loses its N11 branch: a uniform `[s; 3]` goes through the colour
+branch, `with_plane_variance_scales` with one value, the same arithmetic as `with_variance_scale(s)` (gain times s,
+read noise over sqrt s; `model` mode times `ASSEMBLED_VARIANCE`; `None` at exactly 1). The map and both functions are
+gone.
+
+- The test now passes; `cargo test --locked -p strehl-cli --lib -- pixel_shift measured_assembly demoted_noise exact
+  highlight`: 107 passed.
+- Full suite, the three tests on frame 0, four runs (one compiling, three not): 529 passed, 13 failed each time, **none
+  of `m194c` / `m194d`** (13 research tests of `merge_cmd` that need a root's inputs: two gatefloor independent
+  controls, five `m194f`, six `m194g`; 15 on this branch before the fix; integration found the two more to be `m194c` and `m194d`).
+- Clippy on the crate: no finding in a changed line (37 earlier ones elsewhere in the crate); rustfmt clean on the
+  changed files.
+
+The 2 s product stack (22 of 52 groups rebuilt by N11 at defaults, and 3 of 7 in the lateral-colour preview), build
+`3b661ea5...` of this fix, fresh caches, through the GPU queue, exit 0 each (MEASURED):
+
+| Arm | GPU fold | CPU fold |
+| --- | --- | --- |
+| every switch at its default | `8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | `1d26361ea2dd84961dbc06e00ef115b3ee849a15c20228756d87d635b92178de` (52 of 52 exactly) | `1d26361e...` |
+
+### Could a `multi-stack` run have rendered a wrong picture?
+
+No (ARGUED from the code). The map was written only by `StackGroups::assemble_n11`, and the `strehl session`
+consumer (`session-consumer.rs`, its independent views included) never builds `StackGroups` or calls the pyramid
+merge (`run_pyramid_once`), so in a session process the map stayed empty. The passes of one CLI render that do run in
+one process (the lateral-colour preview, calibrated fusion's two passes, the restoration's retry) each built their own
+`StackGroups` over the same frame list (the preview folds every 8th index of it, `preview_keeps`, not a renumbered
+subset) and recorded the same scale for the same index; the unchanged masters above are consistent with that. The test harness was the only process that ran two different stacks. Nothing cheap to show.
+
+### Process-wide state keyed by frame, plane or group index (searched by pattern)
+
+Searched `static` `OnceLock` / `LazyLock` / `Mutex` / `RwLock` holding maps, sets or vectors in every crate but the
+desktop's, and `thread_local!`.
+
+| State | Key | Per run? |
+| --- | --- | --- |
+| `measured_assembly` N11 scale map | frame index | **removed** (now on the group and `StackGroups::n11_scales`) |
+| `demoted_noise::folded` (Q26) | frame index | **never cleared**; written only under `STREHL_DEMOTED_MEMBERS=fold` (default off), read by `frame_model` for frames not assembled. The same defect, behind a switch; not changed |
+| `highlight_fusion` stats (fused / refused) | plane index | cleared when the run ends (`clear`) |
+| `highlight_fusion` pending, pass | device tag; the pass | cleared at each pass's end |
+| `frame_refine::CORRECTION` | frame (vector position) | dropped when the render ends (`Installed`) |
+| `fusion_calibrated::KEPT` / `HALVES` | frame planes | dropped when the render ends (`Reset`) |
+| `optical_restore::PREDICTION` and `STATE` | frame and tile | cleared when the restoration ends (`Active`) and at its start |
+| `self_flat` maps (`map_for(index)`) | plane index | keyed by the stack (first file, count, mode); reused only for the same stack |
+| `tone_subject::FUSED_CEILINGS` | step | replaced by each run |
+| `depth_guide` active guide and last map, `glint_layer` layer and ready, `axial_colour` active | per frame inside | set and taken per run |
+| `measured_groups`, N11 fields and extras, `offsets::windowed`, the exact kernel cache | member files / inputs | not cleared: caches keyed by what they depend on |
+| print-once sets (`first_report`, `first_assembly_report`, ...) | group key or path | per process: a second run prints no group lines (text only) |

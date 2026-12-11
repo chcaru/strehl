@@ -27,6 +27,8 @@ use strehl_capture::{
 pub(crate) mod aperture;
 #[path = "capture-auto-subject.rs"]
 pub(crate) mod auto_subject;
+#[path = "capture-control.rs"]
+mod control;
 #[path = "capture-core.rs"]
 pub(crate) mod core_sample;
 #[path = "capture-exposure-rule.rs"]
@@ -3527,6 +3529,10 @@ impl CaptureWorkspace {
             "compact":self.compact_apply.public(),
             "test_shot":self.test_shot.public(now),"proof_picture":{"stage":self.proof_picture.stage(),"line":self.proof_picture.line()},
             "lamp_check":self.lamp.public(now, self.lamp_state(now)),
+            // Lane ctl: "Measure this hold", and why its button is not
+            // offered now (null when it is).
+            "hold_measure":self.hold_measure.as_ref().map(|m| m.public(now)),
+            "hold_measure_refused":self.hold_measure_refused(),
             "guide_frames":{"on":self.guide_frames_on,"stage":self.guide_frames.stage(),"line":self.guide_frames.line()},
             "connect_wait":self.connect_wait.as_ref().map(|w| json!({"gives_up_seconds":w.gives_up_in(now).as_secs_f64()})),
             "connect_note":self.connect_note})
@@ -3692,6 +3698,9 @@ impl CaptureWorkspace {
             });
         value["follow"] = self.follow_public();
         value["tools"] = self.tools_public();
+        // Lane ctl: the Capture step's words (strip, footer, readout, lamp,
+        // holds), so acceptance reads them without a screenshot.
+        value["plan_view"] = self.plan_public();
         value
     }
     /// Turns stacking during capture on or off. Turning it on, or retrying,
@@ -4785,6 +4794,10 @@ fn duration(seconds: Option<f64>) -> String {
 #[cfg(test)]
 #[path = "capture-workspace-tests.rs"]
 mod station_tests;
+
+#[cfg(test)]
+#[path = "capture-control-harness.rs"]
+pub(crate) mod control_harness;
 
 #[cfg(test)]
 mod tests {

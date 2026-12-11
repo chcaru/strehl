@@ -51,7 +51,7 @@
 //! The plane's noise: each rebuilt green is a linear combination of samples,
 //! its variance `sum c^2` single-sample variances. The frame's mean of that,
 //! over an assembled plane's (two greens a site, 0.5), scales the one
-//! injected model for this frame ([`recorded_scale`],
+//! injected model for this frame (the parked group's `noise_scales`,
 //! `demoted_noise::frame_model`), so a plane of sixteen members is gated as
 //! the quieter plane it is and one of three members as the noisier. A
 //! frame-wide scale, not a per-site map: the fold takes one model a frame.
@@ -192,59 +192,6 @@ impl Mode {
 pub fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
     *MODE.get_or_init(|| Mode::from_env().unwrap_or(Mode::Gated))
-}
-
-/// Each assembled frame's variance relative to an assembled four-shot plane.
-fn scales() -> &'static Mutex<HashMap<usize, f32>> {
-    static SCALES: OnceLock<Mutex<HashMap<usize, f32>>> = OnceLock::new();
-    SCALES.get_or_init(Default::default)
-}
-
-/// Frame `index` was assembled here with this variance scale (not kept
-/// under `measured-unscaled`).
-pub fn record_scale(index: usize, scale: f32) {
-    if mode() == Mode::Unscaled {
-        return;
-    }
-    scales().lock().unwrap().insert(index, scale);
-}
-
-/// The variance scale of frame `index` if this module assembled it: `None`
-/// with the switch off (no lock taken) and for every other frame.
-pub fn recorded_scale(index: usize) -> Option<f32> {
-    if !mode().active() {
-        return None;
-    }
-    scales().lock().unwrap().get(&index).copied()
-}
-
-/// P4's exact assembly: each frame's variance per colour `[red, green,
-/// blue]`, relative to an assembled four-shot plane.
-fn colour_scales() -> &'static Mutex<HashMap<usize, [f32; 3]>> {
-    static SCALES: OnceLock<Mutex<HashMap<usize, [f32; 3]>>> = OnceLock::new();
-    SCALES.get_or_init(Default::default)
-}
-
-/// Frame `index` was assembled exactly, its colours at these variance
-/// scales.
-pub fn record_colour_scales(index: usize, scales: [f32; 3]) {
-    let mut m = colour_scales().lock().unwrap();
-    m.insert(index, scales);
-    ANY_COLOUR_SCALE.store(true, std::sync::atomic::Ordering::Release);
-}
-
-/// Whether any frame's colour scales were recorded in this process (none
-/// unless the exact assembly ran).
-static ANY_COLOUR_SCALE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// The colour scales of frame `index` if the exact assembly assembled it:
-/// `None` while no frame has any (every mode but `exact`: no lock taken)
-/// and for every other frame.
-pub fn recorded_colour_scales(index: usize) -> Option<[f32; 3]> {
-    if !ANY_COLOUR_SCALE.load(std::sync::atomic::Ordering::Acquire) {
-        return None;
-    }
-    colour_scales().lock().unwrap().get(&index).copied()
 }
 
 /// One member's registration against the group's reference member.
@@ -3639,8 +3586,6 @@ mod tests {
         assert!(!Mode::Gated.active() && Mode::Refused.active());
         assert!(Mode::Measured.takes_passing() && !Mode::Refused.takes_passing());
         assert_eq!(Mode::Negate.sign(), -1.0);
-        // A frame nothing assembled has no recorded scale.
-        assert_eq!(recorded_scale(3), None);
     }
 
     /// Noise-free, still, exact integer offsets: the rebuilt colours are

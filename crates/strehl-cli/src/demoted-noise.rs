@@ -151,11 +151,21 @@ pub fn record_folded(index: usize, samples: f32) {
 
 /// The model frame `index` is gated with, if not the stack's: `assembled` is
 /// whether its gather assembled a four-shot group.
-pub fn frame_model(noise: &NoiseModel, index: usize, assembled: bool) -> Option<NoiseModel> {
-    // P4's exact assembly: each colour at its own kernel's noise (red,
-    // green and blue differ: one `stillD` group read 1.56 / 1.27 / 1.56).
-    // `None` in every other mode, so nothing below changes there.
-    if let Some(c) = crate::measured_assembly::recorded_colour_scales(index) {
+pub fn frame_model(
+    noise: &NoiseModel,
+    index: usize,
+    assembled: bool,
+    colour_scales: Option<[f32; 3]>,
+) -> Option<NoiseModel> {
+    // A plane assembled from measured positions is gated at the noise its
+    // assembly gives it, relative to an assembled plane (`model` puts
+    // assembled planes at ASSEMBLED_VARIANCE of the model): survey N11's
+    // rebuilt planes (one scale for every colour) and P4's exact assembly
+    // (each colour at its own kernel's noise; one `stillD` group read 1.56
+    // / 1.27 / 1.56). The scales come with the frame's group
+    // (`MeasuredGroup::noise_scales`), so they are this run's; `None` for
+    // every other frame, so nothing below changes there.
+    if let Some(c) = colour_scales {
         let k = if *mode() == Mode::Model {
             ASSEMBLED_VARIANCE
         } else {
@@ -170,18 +180,6 @@ pub fn frame_model(noise: &NoiseModel, index: usize, assembled: bool) -> Option<
             }));
         }
         return None;
-    }
-    // Survey N11: a plane assembled from measured positions is gated at the
-    // noise its stencils give it, relative to an assembled plane (`model`
-    // puts assembled planes at ASSEMBLED_VARIANCE of the model). `None` under
-    // `STREHL_PIXEL_SHIFT_ASSEMBLY=gated` and for every frame not so assembled.
-    if let Some(s) = crate::measured_assembly::recorded_scale(index) {
-        let s = if *mode() == Mode::Model {
-            s * ASSEMBLED_VARIANCE
-        } else {
-            s
-        };
-        return (s.is_finite() && s > 0.0 && s != 1.0).then(|| noise.with_variance_scale(s));
     }
     let mode = mode();
     if *mode == Mode::Off {

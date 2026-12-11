@@ -11,19 +11,22 @@
 //! (`strehl_cli::stillness_phases::compare`) reads the long groups against
 //! each other and the short ones against each other.
 //!
-//! Phases alternate, five minutes each, as often as a probe allows (each
-//! takes about half a minute): released (the disturbance present; the
-//! measure waits for the user to start it and says why), held, released
-//! again. The released phases are judged against the held phase between
-//! them, so a slow drift of focus or position is not read as the hold's
-//! doing; the error comes from the scatter between blocks of one kind. The
-//! held phase's first `settle_s` is left out. The probe's own
-//! long-against-short reading is a second line, never the verdict.
+//! Phases alternate, held first (root's ruling, so that the first phase is
+//! the baseline): held (after the hold's settle wait, which is not
+//! measured), released, held again, five minutes each, as often as a probe
+//! allows (each takes about half a minute). The released phase is judged
+//! against the settled held frames (`stillness_phases`: a held phase after
+//! a release that has not come back is left out); the error comes from the
+//! scatter between blocks of one kind. A first held phase still changing
+//! is reported (the stand was not settled when the measurement began). The
+//! probe's own long-against-short reading is a second line, never the
+//! verdict.
 //!
 //! An `ask` hold is applied and put back by hand: the measure asks and
 //! waits for Done. A `command` or `outlet` hold is applied by the host as a
-//! standing hold (`hold_stand`) and released (`hold_release_standing`) for
-//! the last phase, at a stop, and when Capture is left.
+//! standing hold (`hold_stand`) for each held phase and released
+//! (`hold_release_standing`) for the released phase, at the end, at a stop,
+//! and when Capture is left.
 //!
 //! The stage machine is pure ([`HoldMeasure::step`]); the workspace feeds it
 //! what it sees and carries out what it asks.
@@ -59,6 +62,23 @@ pub(crate) enum Stage {
     Failed,
 }
 
+/// Lane ctl: the buttons of "Measure this hold", pressed through the
+/// control interface (`hold_measure_open`, `_start`, `_done`, `_stop`,
+/// `_close`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum MeasureButton {
+    /// The hold row's "Measure": its explanation, waiting for Start.
+    Open(String),
+    /// The explanation's Start.
+    Start,
+    /// Done, once an `ask` hold was set (or put back) by hand.
+    Done,
+    /// Stop, while it runs: whatever it applied is released.
+    Stop,
+    /// Cancel on the explanation, or Close on the result.
+    Close,
+}
+
 /// What the workspace must do for the measure.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Do {
@@ -68,6 +88,8 @@ pub(crate) enum Do {
     Stand,
     /// Release the standing holds.
     Release,
+    /// Lane ctl: cancel the probe it asked for (stopped before reading it).
+    CancelProbe,
 }
 
 /// The measured hold as the host's state shows it.
@@ -137,6 +159,13 @@ pub(crate) struct HoldMeasure {
     /// A probe asked for: when (Unix ms) and its detail file.
     asked: Option<(u64, PathBuf)>,
     asked_count: usize,
+    /// The first phase's kind (root's ruling: held, so that the first phase
+    /// is the baseline, taken after the hold's settle wait; the phases then
+    /// alternate). Released only in the test that shows why.
+    first: Phase,
+    /// The hold is to be applied at the next step (the first phase, or a
+    /// held phase after a released one).
+    stand_pending: bool,
     failures: u32,
     /// The host holds the hold for the measure: released when done.
     applied: bool,
@@ -183,6 +212,8 @@ impl HoldMeasure {
             waiting_since: None,
             asked: None,
             asked_count: 0,
+            first: Phase::Held,
+            stand_pending: false,
             failures: 0,
             applied: false,
             dir,
@@ -238,27 +269,82 @@ impl HoldMeasure {
         self.stage = Stage::Measuring;
         self.waiting_since = None;
     }
-    /// Start: the first phase, with the hold released.
+    /// The order released, held, released, as built first (tests only: it
+    /// shows why the order is held first).
+    #[cfg(test)]
+    pub(crate) fn released_first(mut self) -> Self {
+        self.first = Phase::Released;
+        self
+    }
+    /// The kind of the next phase.
+    fn next_kind(&self) -> Phase {
+        match self.phases.last() {
+            None => self.first,
+            Some(p) if p.kind == Phase::Held => Phase::Released,
+            Some(_) => Phase::Held,
+        }
+    }
+    /// The way into the next phase: a held one applies the hold (by hand
+    /// for `ask`), a released one releases it.
+    fn enter_next(&mut self, now: Instant, now_ms: u64) -> Vec<Do> {
+        let next = self.next_kind();
+        if self.route == "ask" {
+            self.stage = Stage::ByHand;
+            return Vec::new();
+        }
+        match next {
+            Phase::Held => {
+                self.stage = Stage::Applying;
+                self.waiting_since = Some(now);
+                self.applied = true;
+                vec![Do::Stand]
+            }
+            Phase::Released if self.phases.is_empty() => {
+                self.begin_phase(Phase::Released, now, now_ms);
+                Vec::new()
+            }
+            Phase::Released => {
+                self.stage = Stage::Releasing;
+                self.waiting_since = Some(now);
+                self.applied = false;
+                vec![Do::Release]
+            }
+        }
+    }
+    /// Start: the hold is applied for the first phase (held first; its
+    /// settle wait is not measured).
     pub fn start(&mut self, now: Instant, now_ms: u64) {
         if self.stage == Stage::Explain {
             let _ = std::fs::create_dir_all(&self.dir);
-            self.begin_phase(Phase::Released, now, now_ms);
+            let _ = now_ms;
+            self.stage = Stage::Applying;
+            self.waiting_since = Some(now);
+            self.stand_pending = true;
         }
     }
     /// The `ask` hold was put in its quiet state, or back, by hand.
     pub fn done_by_hand(&mut self, now: Instant, now_ms: u64) {
         if self.stage == Stage::ByHand {
-            let next = if self.phases.len() == 1 {
-                Phase::Held
-            } else {
-                Phase::Released
-            };
+            let next = self.next_kind();
             self.begin_phase(next, now, now_ms);
+        }
+    }
+    /// A held phase lasts its settle wait (left out of the comparison) and
+    /// five minutes more.
+    fn phase_length(&self, kind: Phase) -> Duration {
+        match kind {
+            Phase::Held => PHASE + Duration::from_secs(u64::from(self.settle_s)),
+            Phase::Released => PHASE,
         }
     }
     /// Stopped by the user or by leaving Capture: what it applied goes back.
     pub fn stop(&mut self) -> Vec<Do> {
         let mut todo = Vec::new();
+        // Lane ctl: a probe it asked for and has not read goes too, so Start
+        // is not held for frames nobody will read.
+        if self.asked.take().is_some() {
+            todo.push(Do::CancelProbe);
+        }
         if self.applied {
             todo.push(Do::Release);
             self.applied = false;
@@ -381,31 +467,22 @@ impl HoldMeasure {
                 if self.asked.is_some() || !seen.probe_free {
                     return Vec::new();
                 }
-                if since < PHASE {
+                if since < self.phase_length(kind) {
                     self.asked_count += 1;
                     let path = self.dir.join(format!("probe-{:03}.json", self.asked_count));
                     self.asked = Some((seen.now_ms, path.clone()));
                     return vec![Do::Probe(path)];
                 }
-                match (self.phases.len(), self.route == "ask") {
-                    (3.., _) => self.finish(),
-                    (_, true) => {
-                        self.stage = Stage::ByHand;
-                        Vec::new()
-                    }
-                    (1, false) => {
-                        self.stage = Stage::Applying;
-                        self.waiting_since = Some(seen.now);
-                        self.applied = true;
-                        vec![Do::Stand]
-                    }
-                    (_, false) => {
-                        self.stage = Stage::Releasing;
-                        self.waiting_since = Some(seen.now);
-                        self.applied = false;
-                        vec![Do::Release]
-                    }
+                if self.phases.len() >= 3 {
+                    self.finish()
+                } else {
+                    self.enter_next(seen.now, seen.now_ms)
                 }
+            }
+            // Started: the first phase's way in (held first: the hold).
+            Stage::Applying if self.stand_pending => {
+                self.stand_pending = false;
+                self.enter_next(seen.now, seen.now_ms)
             }
             Stage::Applying => match &seen.hold {
                 Some(h) if h.held => {
@@ -463,7 +540,10 @@ impl HoldMeasure {
                         "released"
                     },
                     self.phases.len(),
-                    clock(now.saturating_duration_since(rec.since).min(PHASE)),
+                    clock(
+                        now.saturating_duration_since(rec.since)
+                            .min(self.phase_length(rec.kind))
+                    ),
                     rec.probes.len()
                 )
             }
@@ -494,7 +574,10 @@ impl HoldMeasure {
         if let Some(e) = &self.error {
             lines.push(e.clone());
         }
-        if self.stage == Stage::Done && self.route == "ask" && self.phases.len() < 3 {
+        if self.stage == Stage::Done
+            && self.route == "ask"
+            && self.phases.last().is_some_and(|p| p.kind == Phase::Held)
+        {
             lines.push(format!("You can put {} back now.", self.name));
         }
         let quiet = self
@@ -506,7 +589,7 @@ impl HoldMeasure {
             explain: self.stage == Stage::Explain,
             running: self.running(),
             by_hand: (self.stage == Stage::ByHand).then(|| {
-                if self.phases.len() == 1 {
+                if self.next_kind() == Phase::Held {
                     format!(
                         "Put {} in its quiet state now (\u{201c}{quiet}\u{201d}), then press Done.",
                         self.name
@@ -520,6 +603,77 @@ impl HoldMeasure {
             offered_settle: self.comparison.as_ref().and_then(|c| c.settle_s),
             lines,
         }
+    }
+    /// The control interface's account (lane ctl,
+    /// `capture.tools.hold_measure`): where it is, what it has read, and the
+    /// result and errors the rig rows show.
+    pub fn public(&self, now: Instant) -> Value {
+        let phase = self.phases.last().map(|p| {
+            let elapsed = now.saturating_duration_since(p.since).min(PHASE);
+            serde_json::json!({
+                "index": self.phases.len(),
+                "of": 3,
+                "kind": if p.kind == Phase::Held { "held" } else { "released" },
+                "elapsed_seconds": elapsed.as_secs_f64(),
+                "left_seconds": (PHASE - elapsed).as_secs_f64(),
+                "probes_read": p.probes.len(),
+            })
+        });
+        let read = |kind: Phase| -> usize {
+            self.phases
+                .iter()
+                .filter(|p| p.kind == kind)
+                .map(|p| p.probes.len())
+                .sum()
+        };
+        // What is left of the phase being measured, and the phases not yet
+        // begun at their full length (the host's apply and release waits,
+        // a by-hand wait and the last probe's reading not counted).
+        let left_seconds = match self.stage {
+            Stage::Explain => Some(3 * PHASE.as_secs()),
+            Stage::Done | Stage::Failed => Some(0),
+            _ => {
+                let begun = self.phases.len() as u64;
+                let current = phase.as_ref().and_then(|p| p["left_seconds"].as_f64());
+                let in_phase = if self.stage == Stage::Measuring {
+                    current.unwrap_or(0.0) as u64
+                } else {
+                    0
+                };
+                Some(in_phase + (3 - begun.min(3)) * PHASE.as_secs())
+            }
+        };
+        let view = self.view(now);
+        serde_json::json!({
+            "name": self.name,
+            "route": self.route,
+            "stage": match self.stage {
+                Stage::Explain => "explain",
+                Stage::Measuring => "measuring",
+                Stage::Applying => "applying",
+                Stage::Releasing => "releasing",
+                Stage::ByHand => "by_hand",
+                Stage::Done => "done",
+                Stage::Failed => "failed",
+            },
+            "running": self.running(),
+            "phase": phase,
+            "probes_asked": self.asked_count,
+            "probes_read": {"released": read(Phase::Released), "held": read(Phase::Held)},
+            "probe_waiting": self.asked.is_some(),
+            "failures_in_a_row": self.failures,
+            "left_seconds": left_seconds,
+            "verdict": self.comparison.as_ref().map(|c| c.verdict),
+            "speed": self.comparison.as_ref().and_then(|c| c.speed.clone()),
+            "comparison": self.comparison,
+            "probe_reading": self.ratio,
+            "error": self.error,
+            "status": view.status,
+            "by_hand": view.by_hand,
+            "lines": view.lines,
+            "failed": view.failed,
+            "offered_settle_s": view.offered_settle,
+        })
     }
     /// The detail files' folder (tests).
     #[cfg(test)]
@@ -618,6 +772,77 @@ impl super::CaptureWorkspace {
         self.hold_measure_do(s, todo);
         true
     }
+    /// Lane ctl: why no hold's "Measure" button is offered now, or `None`
+    /// when it is (`capture.tools.hold_measure_refused`).
+    pub(crate) fn hold_measure_refused(&self) -> Option<String> {
+        let Some(s) = self
+            .connection
+            .as_ref()
+            .map(crate::capture_client::Connection::snapshot)
+        else {
+            return Some("Open Capture first".into());
+        };
+        match super::holds::View::read(&s) {
+            None => Some("This camera host has no holds".into()),
+            Some(v) if !v.can_stand => Some(
+                "This camera host cannot keep a hold standing; update it to measure holds".into(),
+            ),
+            Some(_) => super::holds::measure_refusal(&s, &self.holds_local(&s)),
+        }
+    }
+    /// Lane ctl: a button of "Measure this hold" pressed through the control
+    /// interface. Refused, with the reason, where the rig rows do not offer
+    /// that button now; otherwise sent as the rows send it (`apply_plan`
+    /// with `PlanIntent::Hold`), so nothing here measures anything itself.
+    pub(crate) fn press_hold_measure(&mut self, button: MeasureButton) -> anyhow::Result<()> {
+        use super::holds::HoldIntent as I;
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        let view = super::holds::View::read(&s)
+            .ok_or_else(|| anyhow::anyhow!("This camera host has no holds"))?;
+        let local = self.holds_local(&s);
+        let m = local.measure.as_ref();
+        let intent = match button {
+            MeasureButton::Open(name) => {
+                if let Some(why) = self.hold_measure_refused() {
+                    anyhow::bail!(why);
+                }
+                anyhow::ensure!(
+                    view.entries.iter().any(|e| e.name == name),
+                    "The camera host has no hold named {name:?}"
+                );
+                I::Measure(name)
+            }
+            MeasureButton::Start => {
+                anyhow::ensure!(
+                    m.is_some_and(|m| m.explain),
+                    "No measure is waiting for Start; open one with hold_measure_open"
+                );
+                I::MeasureStart
+            }
+            MeasureButton::Done => {
+                anyhow::ensure!(
+                    m.is_some_and(|m| m.running && m.by_hand.is_some()),
+                    "The measure is not waiting for a hold to be set by hand"
+                );
+                I::MeasureHeld
+            }
+            MeasureButton::Stop => {
+                anyhow::ensure!(m.is_some_and(|m| m.running), "No measure is running");
+                I::MeasureStop
+            }
+            MeasureButton::Close => {
+                let m = m.ok_or_else(|| anyhow::anyhow!("No measure is open"))?;
+                anyhow::ensure!(!m.running, "The measure is running; stop it first");
+                I::MeasureClose
+            }
+        };
+        self.apply_plan(&s, super::plan::PlanIntent::Hold(intent));
+        Ok(())
+    }
     fn hold_measure_do(&mut self, s: &crate::capture_client::Snapshot, todo: Vec<Do>) {
         for d in todo {
             match d {
@@ -650,6 +875,18 @@ impl super::CaptureWorkspace {
                 }
                 Do::Release => {
                     self.command(s, strehl_capture::session::Command::HoldReleaseStanding {})
+                }
+                // The probe's own Cancel while it runs; one only asked for
+                // is not started.
+                Do::CancelProbe => {
+                    self.still_probe_powers = None;
+                    if self.still_probe.running() {
+                        if let Err(e) = self.cancel_still_probe() {
+                            self.error = Some(format!("{e:#}"));
+                        }
+                    } else {
+                        self.pass.facts.stillness_wanted = false;
+                    }
                 }
             }
         }

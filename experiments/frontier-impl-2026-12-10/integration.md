@@ -752,3 +752,116 @@ What still does not fit:
   simulation), a dead hold owner (killed processes).
 - **Not run at all:** C6's headers and history file with the real camera and Pi; Measure this hold on the rig;
   the stillness probe's frames from the real camera; any desktop smoothness timing (the `accept` lane's).
+
+## Round 3, after acceptance: the member offsets settled with truth in hand
+
+The root asked which estimator is right on stillD's own frames. Planted groups built as the second review of p4a
+built them (`review2`'s `scene` and resampler in `pixel-shift-offsets.rs`): stillD's real member 1 (frames 1, 41
+and 81 of `stack-1796906514061-8919`), demosaiced, softened by 0.7 photosite, its real content, level and
+lateral colour kept, resampled through the CFA at known positions with the noise model's noise, and a grey
+control with the colour removed. Three position sets: stillD's own (the median of its 30 groups: members at
+(0.011, -0.959), (1.092, -0.840), (1.162, 0.215)) and the review's two. 54 member placements. Ignored test
+`review2::integ_stilld_plant` (needs the RAWs; the command is in its comment), release, exit 0. Lines in
+`integration/round-3/plant-lines.txt`, summary in `plant-summary.txt` (MEASURED):
+
+| Plant | Member, axis | Engine (`pixel_shift_windows::measure`): mean error, largest, within 2 sigma | Calibration before (`group_placement_in`): mean error, largest, within 2 stated |
+| --- | --- | --- | --- |
+| colour | 2 x / y | +0.0003, 0.0012, 9 of 9 / -0.0004, 0.0023, 6 of 9 | -0.0033, 0.0043, 2 of 9 / +0.0050, 0.0114, 3 of 9 |
+| colour | 3 x / y | +0.0005, 0.0009, 9 of 9 / -0.0001, 0.0006, 9 of 9 | **-0.0112, 0.0152, 0 of 9** / -0.0048, 0.0120, 5 of 9 |
+| colour | 4 x / y | -0.0002, 0.0010, 9 of 9 / -0.0000, 0.0005, 9 of 9 | **-0.0071, 0.0091, 0 of 9** / -0.0021, 0.0045, 6 of 9 |
+| grey | 2 x / y | +0.0001, 0.0004, 9 of 9 / -0.0004, 0.0015, 9 of 9 | -0.0000, 0.0009, 9 of 9 / +0.0011, 0.0053, 6 of 9 |
+| grey | 3 x / y | -0.0006, 0.0008, 9 of 9 / -0.0002, 0.0021, 6 of 9 | -0.0011, 0.0049, 3 of 9 / -0.0029, 0.0075, 3 of 9 |
+| grey | 4 x / y | -0.0001, 0.0014, 7 of 9 / -0.0002, 0.0014, 9 of 9 | +0.0017, 0.0040, 5 of 9 / +0.0011, 0.0042, 0 of 9 |
+
+- **The engine returns the truth within its stated error**: largest error 0.0023 photosite on every plant, 101 of
+  108 axis values within two sigmas, all within three (VERIFIED, asserted).
+- **The calibration's fit is biased by lateral colour on the members displaced by an odd number of photosites
+  in x**: with the frame's colour, members 3 and 4 read low across by 0.007 to 0.015 (0.009 at stillD's own
+  positions), outside twice its stated error on 18 of 18; with the colour removed that bias goes (members 3, 4 x
+  within 0.005). The direction is the real disagreement's (the calibration read lower than the engine on stillD,
+  by 0.02). The size is about half of it: the plant's colour detail is softer than the real frame's (bilinear
+  demosaic and a 0.7 photosite blur), the same shortfall the p4a review reported for its plants (up to 0.015 of
+  the 0.01 to 0.055 seen on real groups).
+- **The calibration's stated errors were statistical only** (the spread over its windows over the square root of
+  their count, 0.001 to 0.004): they did not cover this bias, which is several times larger.
+
+So the patch is committed: `stillness::group_placement` calls the engine's `pixel_shift_windows::measure` for a
+four-shot group (the plan's settings; level floor from the camera profile's noise model, else 40 DN); a
+member's position is reported whether or not the engine accepts it for the exact assembly (`MemberPlacement`
+gains `sigma`, `accepted`, `reason`); the old fit stays for other member counts and as the test's control
+(`group_placement_in`). The plant is the test (`integ_stilld_plant`, ignored: it needs the RAWs): the engine
+within three sigmas (or 0.003), the calibration's placement equal to the engine's, and the control that the
+old fit reads member 3 low with colour and not without. On stillD itself (above, part 1): member offsets move
+by up to 0.03 photosite; the readings built on them barely (past a quarter 60 % -> 57 %, past half 7 % -> 7 %).
+`strehl stillness` tests: 38 passed; clippy and fmt of the CLI unchanged from the base line.
+
+The plants explain about half of the 0.02 seen on stillD (0.009 at stillD's own positions, up to 0.015); the
+rest is unexplained.
+
+## Round 3, the last merge: `impl/p4b` at 049163938 (c5b715cb6)
+
+The colour scales travel with the frame's group; the process-wide map is gone; exact plans are per run. The
+lane's tests (frame 0) are taken as they are and this lane's renumbering (a6fb69c7e) is dropped, at the root's
+request. MEASURED on c5b715cb6:
+
+- Renders (release `strehl-r6.exe` `a144af52...`): every switch off `8a3fde3a...` on the GPU and the CPU fold;
+  `exact` `1d26361e...` on both. VERIFIED, unchanged.
+- Desktop suite: 1797 passed, exit 0. Clippy and fmt: the base line's.
+- **CLI suite: not yet the base line.** `m194c ... independent_actual_writer_layout_and_power` failed in 4 of 4
+  full runs (the round's run and three `--lib --bins` runs under the GPU lock), `m194d ...
+  independent_candidate_layout_and_source_power` in 2 of 3; byte-freeze passed. Diagnostic (not committed): the
+  same tree with the exact tests moved off frame index 0 (`1 << 20`) gives the base line's 13 and no other in 2 of
+  2 runs. So state keyed by frame index still outlives a test's run in one process. Candidates, from the code and
+  not tested: `measured_assembly`'s N11 scale map (`record_scale`, process-wide by frame index), `demoted_noise`'s
+  fold map (`record_folded`), and `pixel_shift_cmd`'s process-wide `measured_groups` cache. For the p4b lane.
+
+### Open list (noted by the p4b lane, not fixed here)
+
+- **N11's per-frame scale** (`measured_assembly::record_scale` / `recorded_scale`, keyed by frame index,
+  process-wide, read only under `STREHL_PIXEL_SHIFT_ASSEMBLY=measured`) has the pattern the colour scales had.
+- **The stillness line reads every group the process measured**, not the run's.
+- **Does a shipped path run two stacks in one process? No** (VERIFIED by reading): the CLI's `stack` renders once
+  per process; the desktop runs each render as its own child process (`engine.rs`: "invokes it in an owned child
+  process"; `jobs.rs` spawns `stack`); `strehl follow` starts its closing stack as a child process. The only path
+  that renders several stacks in one process is `strehl session` (`session_cmd`, behind the `multi-stack`
+  feature, not in default builds). The test process is the other place it shows.
+
+### The frame-keyed state, closed (`impl/p4b` at 7d72cc605, merge 121e9313a)
+
+The leftover was the older refused-group rebuild's scale map (`measured_assembly::record_scale` /
+`recorded_scale`, process-wide, keyed by frame index); the scale now travels on the parked group
+(`StackGroups::n11_scales`). MEASURED on 121e9313a, p4b's tests on frame 0: CLI `--lib --bins` 598 passed, the base
+line's 13 failed, no other (one run under the GPU lock; the lane reports four). Earlier in this round: `impl/ctl` at
+2c28b944e (merge 13b85b432): desktop suite 1802 passed.
+
+Open list, from the p4b lane, left unchanged: `demoted_noise::folded` is keyed by frame index and never cleared,
+written only with `STREHL_DEMOTED_MEMBERS=fold` (off by default); `pixel_shift_cmd`'s `measured_groups` and
+`pixel_shift_offsets`' `windowed` are never cleared but keyed by member files. No shipped path renders two stacks
+in one process (above).
+
+## Round 3, the last merges and the final checks
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 6b522470b | `impl/ctl` 30dce1533 (the audit) | none; desktop 1804 passed |
+| dedcd26e5 | `impl/c8c` f37f66222 (the hold measurement held first; the record's final name; the reminder) | none in text. The control lane's operations meet held first: the operations are unchanged (they press the button's own code); the agent test and `stopping_cancels_the_probe_it_asked_for` now expect the `ask` hold asked for by hand after Start, Done, then the held phase's probe; `ctl/e2e-ctl.py` waits for `by_hand`, sends `done`, expects the held phase: against the demo host exit 0, 26 of 26 checks (`integration/round-3/e2e-ctl-result.json`) |
+| b00f14432 | `impl/ctl` 85a0acbd5 (the raw command refuses the hold runner's messages) | none; desktop 1809 passed |
+| 951ef6072 | `impl/p4c` 3c23a275b (one count of four-shot groups) | `StackGroups` gains p4b's `n11_scales` and p4c's `said`: both kept |
+
+### The final checks on 951ef6072 (MEASURED; lists in `integration/final-lists/`)
+
+| Check | Result |
+| --- | --- |
+| CLI `--lib --bins --tests` (p4b's tests on frame 0) | **pass**: 606 passed, the base line's 13 failed, no other; byte-freeze 5 passed |
+| CLI `--doc`, every target | the base line's failure and example error |
+| desktop suite | **pass**: 1811 passed |
+| host, default features | **pass**: 181 passed |
+| host, `--no-default-features` | **pass**: 181 passed on a rerun; the first run failed only `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` (4.28 s against a 4 s wall-clock limit), which passed alone three times: the load-sensitive test named in part 1 |
+| core / raw / edit / gpu tests | **pass**: 1116 / 56 / 222 / 7 |
+| clippy | **pass**: the base line's (core 44, cli 32; the rest clean) |
+| fmt | **pass**: the base line's files (less `survey-cmd.rs`) |
+| off-is-identical, `strehl-r8.exe` `37607b98...` | **pass**: `8a3fde3a...` GPU and CPU fold |
+| `exact` | **pass**: `1d26361e...` GPU and CPU fold |
+| Pi build (Windows, `--no-default-features --bins`) and the Linux cross-build (the deploy's command) | **pass**: exit 0, no warning; `strehl-capture-headless` `30336988...` |
+
+The capture folder's listing was unchanged by every render. No process of mine is left running.

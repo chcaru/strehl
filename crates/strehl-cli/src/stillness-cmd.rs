@@ -1367,9 +1367,22 @@ pub struct MemberPlacement {
     pub place: [i64; 2],
     /// `offset - place`.
     pub displacement: [f64; 2],
-    /// Spread (sd) of the windows' offsets.
+    /// Spread of the windows' offsets: with the engine's measurement
+    /// ([`group_placement`]) its robust standard deviation over the windows;
+    /// with [`group_placement_in`] the plain one.
     pub spread: [f64; 2],
     pub windows: usize,
+    /// The stated uncertainty (one standard deviation) of `offset`,
+    /// photosites `[x, y]`, from the engine's measurement
+    /// (`pixel_shift_windows::MemberPosition::sigma`); `NaN` (JSON null)
+    /// from [`group_placement_in`] and for member 1.
+    pub sigma: [f64; 2],
+    /// Whether the engine's measurement accepted this member's position for
+    /// the exact assembly, and why not. The offset is reported either way
+    /// (a member that moved between windows is what a stillness reading is
+    /// for); only a member with no position is unmeasured.
+    pub accepted: bool,
+    pub reason: Option<String>,
 }
 
 /// Where the four shots of one group landed.
@@ -1553,6 +1566,8 @@ pub fn group_placement_in(
     out.members.push(MemberPlacement {
         member: 1,
         windows: windows.len(),
+        sigma: [f64::NAN; 2],
+        accepted: true,
         ..Default::default()
     });
     for k in 1..members.len() {
@@ -1581,15 +1596,27 @@ pub fn group_placement_in(
             displacement: [offset[0] - place[0] as f64, offset[1] - place[1] as f64],
             spread,
             windows: got.len(),
+            sigma: [f64::NAN; 2],
+            accepted: true,
+            reason: None,
         });
     }
+    finish_placement(&mut out, members.len());
+    out
+}
+
+/// The parities, slips and drift of a group whose members' offsets are in
+/// `out` (`n` members): what [`group_placement`] and
+/// [`group_placement_in`] report beside the offsets.
+fn finish_placement(out: &mut GroupPlacement, n_members: usize) {
+    let members_len = n_members;
     if !out.unmeasured {
         let places: Vec<(isize, isize)> = out
             .members
             .iter()
             .map(|m| (m.place[0] as isize, m.place[1] as isize))
             .collect();
-        out.parities_covered = members.len() == 4 && pixel_shift::covers_all_parities(&places);
+        out.parities_covered = members_len == 4 && pixel_shift::covers_all_parities(&places);
         for i in 0..places.len() {
             for j in i + 1..places.len() {
                 let pi = (places[i].0.rem_euclid(2), places[i].1.rem_euclid(2));
@@ -1604,7 +1631,7 @@ pub fn group_placement_in(
         // one photosite of its rounding). A member then more than half a
         // photosite from its place is reported as past half, and one a whole
         // photosite off (a slip onto another's place) reads about 1.
-        if members.len() == 4
+        if members_len == 4
             && !out.parities_covered
             && let Some(best) = covering_places(&out.members)
         {
@@ -1641,7 +1668,6 @@ pub fn group_placement_in(
             .flat_map(|m| m.displacement)
             .fold(0.0, |a: f64, v| a.max(v.abs()));
     }
-    out
 }
 
 /// The whole-photosite places (member 1 at zero, each other member within
@@ -1702,15 +1728,86 @@ fn covering_places(members: &[MemberPlacement]) -> Option<Vec<[i64; 2]>> {
     best.map(|(_, p)| p)
 }
 
-/// Where the shots of a group landed against member 1, on member 1's
-/// [`placement_windows`].
+/// Where the shots of a group landed against member 1.
+///
+/// Four members (integration, round 3: one measurement of member offsets
+/// for the stack and the stillness): the engine's
+/// [`strehl_core::pixel_shift_windows::measure`] with the plan's settings
+/// (green alone, iterated to a vanishing remainder, a stated sigma per
+/// member, every quarter of a window lit: this lane's rule), its level
+/// floor from the camera profile's noise model
+/// ([`strehl_core::pixel_shift_windows::level_floor_dn`]), else
+/// [`WINDOW_LEVEL_MIN`]. A member's position is reported whether or not the
+/// engine accepts it for the exact assembly ([`MemberPlacement::accepted`]);
+/// a member with no position is unmeasured. Any other count of members:
+/// member 1's [`placement_windows`] and [`group_placement_in`].
 pub fn group_placement(members: &[&strehl_raw::Frame]) -> GroupPlacement {
-    let windows = placement_windows(members);
-    let mut p = group_placement_in(members, &windows);
-    if windows.is_empty() {
-        p.unmeasured = true;
+    use strehl_core::pixel_shift_windows as windows;
+    if members.len() != 4 {
+        let w = placement_windows(members);
+        let mut p = group_placement_in(members, &w);
+        if w.is_empty() {
+            p.unmeasured = true;
+        }
+        return p;
     }
-    p
+    let views: [MemberView<'_>; 4] = std::array::from_fn(|k| view(members[k]));
+    let floor = profile_noise(members[0]).map_or(WINDOW_LEVEL_MIN as f32, |n| {
+        let g = n.plane(CfaPlane::G1);
+        windows::level_floor_dn(g.read_floor_dn(), g.gain_dn_per_e)
+    });
+    let placement = windows::measure(&views, &windows::settings(floor));
+    placement_from(&placement)
+}
+
+/// A [`GroupPlacement`] from the engine's measurement of a four-shot group.
+pub fn placement_from(p: &strehl_core::pixel_shift_windows::Placement) -> GroupPlacement {
+    let mut out = GroupPlacement {
+        windows: p.windows.clone(),
+        unmeasured: p.windows.is_empty(),
+        ..Default::default()
+    };
+    out.members.push(MemberPlacement {
+        member: 1,
+        windows: p.windows.len(),
+        sigma: [f64::NAN; 2],
+        accepted: true,
+        ..Default::default()
+    });
+    for (i, m) in p.members.iter().enumerate() {
+        let reason = m.reason.map(str::to_owned);
+        if !m.position.iter().all(|v| v.is_finite()) {
+            out.unmeasured = true;
+            out.members.push(MemberPlacement {
+                member: i + 2,
+                offset: [f64::NAN; 2],
+                displacement: [f64::NAN; 2],
+                spread: [f64::NAN; 2],
+                sigma: [f64::NAN; 2],
+                accepted: false,
+                reason,
+                ..Default::default()
+            });
+            continue;
+        }
+        let place = m.position.map(|v| v.round() as i64);
+        out.members.push(MemberPlacement {
+            member: i + 2,
+            offset: m.position,
+            place,
+            displacement: [
+                m.position[0] - place[0] as f64,
+                m.position[1] - place[1] as f64,
+            ],
+            spread: m.spread,
+            windows: m.windows_used,
+            sigma: m.sigma,
+            accepted: m.accepted,
+            reason,
+        });
+    }
+    finish_placement(&mut out, 4);
+    out
 }
 
 // ------------------------------------------------------------------ runs
