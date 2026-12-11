@@ -1719,6 +1719,12 @@ struct Alert {
     /// The hold, to ask a desktop that comes back.
     #[serde(skip)]
     entry: Option<HoldEntry>,
+    /// The desktop that applied it: only that one (calling again under
+    /// the same id) can say it is released (review of hold-state: another
+    /// desktop that defines the same hold, or a second instance beside a
+    /// hung one, answered "released" for a hold it never held).
+    #[serde(skip)]
+    desktop: Option<String>,
     /// When a returning desktop was last asked.
     #[serde(skip)]
     asked: Option<Instant>,
@@ -1730,6 +1736,7 @@ impl Alert {
             message,
             unknown: false,
             entry: None,
+            desktop: None,
             asked: None,
         }
     }
@@ -1747,7 +1754,7 @@ enum Freed {
 /// The words for a desktop hold whose desktop was lost.
 fn unknown_message(name: &str) -> String {
     format!(
-        "{name}: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when a desktop that runs {name} reports, or when you dismiss it."
+        "{name}: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
     )
 }
 #[derive(Clone, Debug, Default)]
@@ -2434,18 +2441,16 @@ impl Holds {
                     // No desktop was ever asked to hold it.
                     return Ok(Freed::Here);
                 };
-                // Lane hold-state: the desktop that holds it, or, once it is
-                // lost, another connected desktop that runs it (a relaunched
-                // desktop has a new id). With none, nothing can be asked:
-                // the state is unknown, not a failed release.
-                let to = if self.desktop_fresh(desktop) {
-                    desktop.to_owned()
-                } else {
-                    match self.desktop_for(&entry.name) {
-                        Some(d) => d,
-                        None => return Ok(Freed::Unknown),
-                    }
-                };
+                // Lane hold-state: the desktop that holds it. Once it is lost
+                // the state is unknown, not a failed release. No other
+                // desktop is asked: one that never held it (another PC
+                // defining the same hold, or a second instance beside a hung
+                // one) answers "released" for a hold still applied (review
+                // of hold-state, MEASURED).
+                if !self.desktop_fresh(desktop) {
+                    return Ok(Freed::Unknown);
+                }
+                let to = desktop.to_owned();
                 let (r, _) = self.desktop_call(entry, "release", Some(&to));
                 match r.outcome.as_str() {
                     "released" | "unknown" if r.detail.as_deref() == Some("watchdog") => {
@@ -2474,7 +2479,7 @@ impl Holds {
     }
     /// A desktop hold released with its desktop lost: no time, and a
     /// standing notice that its state is unknown.
-    fn note_unknown(inner: &mut Inner, entry: &HoldEntry) {
+    fn note_unknown(inner: &mut Inner, entry: &HoldEntry, desktop: Option<String>) {
         let name = entry.name.clone();
         inner.alerts.retain(|al| al.name != name);
         inner.alerts.push(Alert {
@@ -2482,6 +2487,7 @@ impl Holds {
             name,
             unknown: true,
             entry: Some(entry.clone()),
+            desktop,
             asked: None,
         });
     }
@@ -2537,8 +2543,8 @@ impl Holds {
                 Ok(Freed::Unknown) => {
                     a.phase = Phase::Released;
                     a.ended = Some(Ended::DesktopLost);
-                    let entry = a.entry.clone();
-                    Self::note_unknown(&mut inner, &entry);
+                    let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
+                    Self::note_unknown(&mut inner, &entry, desktop);
                     continue;
                 }
                 Ok(freed) => {
@@ -2731,8 +2737,8 @@ impl Holds {
                 Ok(Freed::Unknown) => {
                     a.phase = Phase::Released;
                     a.ended = Some(Ended::DesktopLost);
-                    let entry = a.entry.clone();
-                    Self::note_unknown(&mut inner, &entry);
+                    let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
+                    Self::note_unknown(&mut inner, &entry, desktop);
                 }
                 Ok(freed) => {
                     a.phase = Phase::Released;
@@ -3545,7 +3551,7 @@ impl Holds {
     /// it is released (as a relaunched desktop does: its watchdog or its
     /// start-up sweep put it back and removed the record).
     fn confirm_unknown(self: &Arc<Self>) {
-        let due: Vec<HoldEntry> = {
+        let due: Vec<(HoldEntry, String)> = {
             let mut inner = self.inner.lock().unwrap();
             let mut due = Vec::new();
             for al in inner.alerts.iter_mut().filter(|al| al.unknown) {
@@ -3555,20 +3561,17 @@ impl Holds {
                 {
                     continue;
                 }
-                if let Some(e) = &al.entry
-                    && self.desktop_for(&e.name).is_some()
+                if let (Some(e), Some(d)) = (&al.entry, &al.desktop)
+                    && self.desktop_fresh(d)
                 {
                     al.asked = Some(Instant::now());
-                    due.push(e.clone());
+                    due.push((e.clone(), d.clone()));
                 }
             }
             due
         };
-        for entry in due {
+        for (entry, d) in due {
             self.in_background("capture-hold-confirm", move |h| {
-                let Some(d) = h.desktop_for(&entry.name) else {
-                    return;
-                };
                 let (r, _) = h.desktop_call(&entry, "release", Some(&d));
                 if matches!(r.outcome.as_str(), "released" | "unknown") {
                     let mut inner = h.inner.lock().unwrap();
@@ -3809,7 +3812,12 @@ impl Holds {
                 // Lane hold-state: a desktop hold whose desktop stopped
                 // calling is not shown held: that desktop puts it back on its
                 // own, and this host cannot see whether it has.
-                let state = if a.lost && a.phase == Phase::Held {
+                // Nor shown released when its release could not be asked of
+                // that desktop and nothing has confirmed it (review of
+                // hold-state: the row read "released" beside the notice that
+                // its state is unknown).
+                let unconfirmed = a.ended == Some(Ended::DesktopLost) && a.released_at.is_none();
+                let state = if (a.lost && a.phase == Phase::Held) || unconfirmed {
                     json!("unknown")
                 } else {
                     json!(a.phase)

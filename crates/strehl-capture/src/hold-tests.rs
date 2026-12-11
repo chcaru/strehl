@@ -2309,6 +2309,12 @@ fn a_desktop_hold_whose_desktop_died_is_not_shown_held_and_its_notice_clears() {
         let message = alerts[0]["message"].as_str().unwrap();
         assert!(message.contains("state is unknown"), "{message}");
         assert!(!message.contains("could not be released"), "{message}");
+        // Review of hold-state: nor is it shown released.
+        assert!(
+            state(&holds).is_none_or(|a| a["state"] == "unknown"),
+            "{}",
+            holds.public()
+        );
         assert!(
             state(&holds).is_none_or(|a| a["state"] != "failing"),
             "{}",
@@ -2316,15 +2322,37 @@ fn a_desktop_hold_whose_desktop_died_is_not_shown_held_and_its_notice_clears() {
         );
         match clear_by {
             "desktop returns" => {
-                // The relaunched desktop (a new agent id) reports.
+                // Review of hold-state: another desktop that defines the
+                // hold (a second PC, or a new instance beside a hung one)
+                // never held it, so its "released" proves nothing: the
+                // notice stays and the hold is not called released.
+                let other = Arc::new(AtomicBool::new(true));
+                let d2 = fake_desktop(&holds, "desktop-two", "Heating", other.clone());
+                wait_for("the other desktop", || holds.desktop_connected("Heating"));
+                thread::sleep(Duration::from_millis(600));
+                assert_eq!(
+                    holds.public()["alerts"].as_array().unwrap().len(),
+                    1,
+                    "{}",
+                    holds.public()
+                );
+                assert!(
+                    state(&holds).is_none_or(|a| a["released_at_unix_ms"].is_null()),
+                    "{}",
+                    holds.public()
+                );
+                // The desktop that applied it calls again and reports it
+                // released (its watchdog put it back): the notice clears.
                 let alive = Arc::new(AtomicBool::new(true));
-                let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive.clone());
+                let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
                 wait_for("the notice cleared", || {
                     holds.public()["alerts"].as_array().unwrap().is_empty()
                 });
                 let a = state(&holds);
                 assert!(a.as_ref().is_none_or(|a| a["state"] == "released"), "{a:?}");
                 alive.store(false, Ordering::SeqCst);
+                other.store(false, Ordering::SeqCst);
+                d1.join().unwrap();
                 d2.join().unwrap();
             }
             _ => {

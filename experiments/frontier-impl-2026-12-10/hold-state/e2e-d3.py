@@ -8,8 +8,8 @@ appliance. The desktop is killed with TerminateProcess while its hold is applied
 
 - standing: the hold kept standing (as for a calibration's review), the desktop killed. Its watchdog puts
   the appliance back. Then: the host must not show the hold held once the desktop is lost; leaving Capture
-  (`hold_release_standing`) must not become "could not be released"; the notice must clear when the
-  relaunched desktop reports.
+  (`hold_release_standing`) must not become "could not be released"; the notice stays when a relaunched
+  desktop (a new id) calls (review of hold-state) and clears on Dismiss.
 - capture: the same during a capture: the stack is marked, the journal ends the hold `desktop_lost`, the run
   is not called shot held, and no failed-release alert is raised.
 
@@ -66,15 +66,17 @@ def run(bins, out, name, capture):
                         e = json.loads(line)
                         if e['event'] in ('hold_released', 'hold_release_failed', 'holds', 'hold_marked'):
                             journal.setdefault(e['event'], []).append(e['data'])
-        # The desktop comes back (a new agent, a new id) and reports.
+        # The desktop comes back (a new agent, a new id). Review of
+        # hold-state: a desktop that did not apply the hold cannot confirm it
+        # released (another PC, or a second instance beside a hung one, says
+        # "released" for a hold still applied), so the notice stays; the
+        # owner checks by hand and dismisses it.
         again = c8a.start_agent(bins, h, folder)
-        cleared = False
-        end = time.time() + 45
-        while time.time() < end:
-            if not any(a.get('unknown') for a in h.state()['holds']['alerts']):
-                cleared = True
-                break
-            time.sleep(0.5)
+        time.sleep(15)
+        kept = any(a.get('unknown') for a in h.state()['holds']['alerts'])
+        h.command({'op': 'hold_dismiss', 'name': 'Heating'})
+        time.sleep(1)
+        cleared = kept and not any(a.get('unknown') for a in h.state()['holds']['alerts'])
         final = h.state()['holds']
         ok = (released and shown == 'unknown' and not failed_alert and unknown_alert and cleared
               and not final['alerts'] and c8a.read(st) == 'released')
@@ -86,7 +88,7 @@ def run(bins, out, name, capture):
                     m.get('reason') == 'desktop_lost' for m in journal.get('hold_marked', []))
         return dict(scenario=name, passed=ok, appliance_released_after_kill_ms=dt if released else None,
                     host_showed=shown, after_release_request=after, failed_release_alert=failed_alert,
-                    unknown_notice=unknown_alert, cleared_when_desktop_returned=cleared,
+                    unknown_notice=unknown_alert, notice_kept_then_dismissed=cleared,
                     alerts_at_end=final['alerts'], journal=journal if capture else None)
     finally:
         for p in (agent, again):
