@@ -256,3 +256,28 @@ on 18 min. The lamp and camera were cycled at 12:44, so they are not on the same
 
 The pair's product stacks left the host's marks at 59624 / 60004, and the subject outline read null afterwards.
 The chain puts the owner's settings back (`day2.py settings`) before it powers down.
+
+### a. Series 2 (MEASURED; `results/day2/settle/D2-a2-settle-curve.*`)
+
+**Set-up.** 13:03:13 to 13:43:18 at 59824, 121 frames. Released at 13:08:13 with the room at 20 C; the furnace
+ran. Held off again at 13:13:13 (first idle read 13:13:18). The 15 still frames read 1.00 to 1.01, sd 0.006.
+
+| Time | B2 kept |
+| --- | --- |
+| Furnace running | 0.96 at the start, then **0.15 to 0.18** |
+| The stop | 0.89 |
+| 1 to 4 min after | 0.92 to 0.98 |
+| 4 to 10 min | 0.94 to 0.96 |
+| About 11 min | 0.996 to 0.998, briefly |
+| 13 to 25 min | 0.91 to 0.98 |
+| From about 28 min | 0.975 to 0.999 |
+
+**Settle.** By the strict 2 % rule the stand is back only **about 28 min** after the stop, at the end of the
+series. It was within 5 % from 2 min on, apart from single frames.
+
+**The two series' caveat.** In series 2 the camera had been switched on at 12:45, only 18 min before its first
+frame. The camera's own warm-up drift (about 10 px with a 6.7 min time constant, the host's warm-up law) may add
+a slow fall at a fixed focus position. Series 1 had a camera warm for 32 min. **Read together: the furnace costs
+most of the fine detail while it runs at this position and shutter (0.12 to 0.18 kept, two runs). The detail is
+back within 5 % in 2 min, but within 2 % only after 18 to 28 min.** A heating hold's settle should be read from
+that: 20 to 30 min for 2 %, about 2 min for 5 %. Two runs, one subject and position.

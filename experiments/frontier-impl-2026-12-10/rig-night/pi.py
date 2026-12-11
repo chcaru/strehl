@@ -139,6 +139,23 @@ if __name__ == '__main__':
         rc, o, e = run('import subprocess,os,signal\n'
                        'pid=int(subprocess.run(["systemctl","show","strehl-capture","-p","MainPID","--value"],capture_output=True,text=True).stdout)\n'
                        'assert pid>1\nos.kill(pid, signal.SIGKILL)\nprint("killed", pid)\n', root=True)
+    elif op == 'block-restart':
+        # a runtime drop-in (gone at the next boot): systemd does not restart the host after a kill
+        rc, o, e = run('import os,subprocess\nd="/run/systemd/system/strehl-capture.service.d"\nos.makedirs(d,exist_ok=True)\n'
+                       'open(d+"/rig-norestart.conf","w").write("[Service]\\nRestart=no\\n")\n'
+                       'subprocess.run(["systemctl","daemon-reload"],check=True)\n'
+                       'print(subprocess.run(["systemctl","show","strehl-capture","-p","Restart"],capture_output=True,text=True).stdout.strip())\n', root=True)
+    elif op == 'unblock-restart':
+        rc, o, e = run('import os,subprocess\np="/run/systemd/system/strehl-capture.service.d/rig-norestart.conf"\n'
+                       'os.path.exists(p) and os.remove(p)\n'
+                       'd=os.path.dirname(p)\nos.path.isdir(d) and not os.listdir(d) and os.rmdir(d)\n'
+                       'subprocess.run(["systemctl","daemon-reload"],check=True)\n'
+                       'print(subprocess.run(["systemctl","show","strehl-capture","-p","Restart,ActiveState,MainPID"],capture_output=True,text=True).stdout.strip())\n', root=True)
+    elif op in ('stop-host', 'start-host'):
+        verb = 'stop' if op == 'stop-host' else 'start'
+        rc, o, e = run('import subprocess\nr=subprocess.run(["systemctl","%s","strehl-capture"],capture_output=True,text=True)\n'
+                       'print("exit", r.returncode, subprocess.run(["systemctl","show","strehl-capture","-p","ActiveState,MainPID"],capture_output=True,text=True).stdout.strip())\n' % verb,
+                       root=True, timeout=300)
     elif op == 'reboot':
         rc, o, e = run('import subprocess\nsubprocess.Popen(["systemctl","reboot"])\nprint("reboot asked")\n', root=True)
     else:
