@@ -1493,3 +1493,304 @@ fn a_refused_start_journals_its_failed_release_once() {
     assert_eq!(count("hold_release_failed"), 1, "{text}");
     assert_eq!(count("holds"), 1, "{text}");
 }
+
+/// Lane c8b (review of c8a, open point): a `hold` program that died with
+/// its owner is recorded as such, and the watchdog releases at once rather
+/// than waiting out the program's time limit plus 10 s. A program still
+/// running, or a record without the program (an older build's), is waited
+/// for as before.
+#[test]
+fn a_hold_program_that_died_with_its_owner_is_not_waited_for() {
+    let rig = Rig::new(vec![]);
+    let records = rig.dir.path().join("records");
+    let fx = fixture();
+    let st = rig.state("heating").to_string_lossy().into_owned();
+    let undo = || Undo::Command {
+        release: vec![fx.clone(), "release".into(), st.clone()],
+        check: vec![],
+        timeout_s: 10,
+    };
+    let applying = || {
+        Lease::create_applying(
+            &records,
+            "Heating",
+            undo(),
+            Duration::from_secs(3600),
+            Some(Duration::from_secs(600)),
+        )
+        .unwrap()
+    };
+    // A program that is still running: `hold` asleep (the fixture's slow
+    // hold), contained as the host starts it.
+    std::fs::write(rig.state("heating.slow-hold"), "60").unwrap();
+    let mut command = std::process::Command::new(&fx);
+    command.args(["hold", &st]);
+    let mut running = sys::spawn_contained(&mut command).unwrap();
+    let mut lease = applying();
+    lease
+        .set_program(running.child.id(), running.contained())
+        .unwrap();
+    drop(lease); // the owner dies while `hold` runs
+    assert!(
+        sweep(&records).is_empty(),
+        "a program still running is waited for"
+    );
+    // It dies (as it does with its owner): released at once.
+    running.kill();
+    drop(running);
+    let swept = sweep(&records);
+    assert_eq!(swept.len(), 1, "{swept:?}");
+    assert_eq!(
+        (swept[0].why, swept[0].released),
+        ("owner gone; its hold program died with it", true)
+    );
+    assert_eq!(rig.read("heating"), "released");
+    // Control: the same with no program noted (an older build's record) is
+    // still waited for.
+    let lease = applying();
+    drop(lease);
+    assert!(sweep(&records).is_empty(), "no program noted: waits");
+    // `run_hold` notes the program while it runs and clears it after.
+    std::fs::remove_file(rig.state("heating.slow-hold")).unwrap();
+    for entry in std::fs::read_dir(&records).unwrap().flatten() {
+        let _ = std::fs::remove_file(entry.path());
+    }
+    let mut lease = applying();
+    let ran = lease.run_hold(
+        &[fx.clone(), "hold".into(), st.clone()],
+        Duration::from_secs(10),
+    );
+    assert!(ran.ok());
+    assert!(lease.record.program.is_none() && lease.record.applying_until_boot_ms.is_none());
+    let on_disk: Value = serde_json::from_slice(
+        &std::fs::read(records.join(format!("{}.json", lease.record.id))).unwrap(),
+    )
+    .unwrap();
+    assert!(on_disk.get("program").is_none(), "{on_disk}");
+    lease.remove();
+}
+
+/// Lane c8b (review of c8a, open point): a watchdog helper left inside the
+/// host's job is a standing notice in the state, until one starts outside.
+#[test]
+fn a_watchdog_left_in_the_job_is_a_standing_notice() {
+    let rig = Rig::new(vec![]);
+    let holds = rig.holds();
+    // Control first: nothing to say by default.
+    assert!(holds.public()["watchdog_warning"].is_null());
+    holds.note_watchdog(WatchdogStart::InJob);
+    let p = holds.public();
+    let warning = p["watchdog_warning"].as_str().unwrap();
+    assert!(warning.contains("not released"), "{warning}");
+    // Standing: it stays, and an outside start clears it.
+    assert_eq!(holds.public()["watchdog_warning"], p["watchdog_warning"]);
+    holds.note_watchdog(WatchdogStart::Outside);
+    assert!(holds.public()["watchdog_warning"].is_null());
+}
+
+fn journal(rig: &Rig, name: &str) -> Journal {
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    Journal::create(
+        &rig.dir.path().join(name),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap()
+}
+fn journal_text(log: &Journal) -> String {
+    std::fs::read_to_string(log.directory.join("events.jsonl")).unwrap()
+}
+fn standing(holds: &Holds, name: &str) -> Option<Value> {
+    holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == name && a["standing"] == true)
+        .cloned()
+}
+
+/// Lane c8b (the root's ruling on the review of c8a): `ask` and `outlet`
+/// holds can be made and changed in the UI; a `command` cannot, by
+/// construction (no field of a hold made there carries a program), and the
+/// settings file is never written.
+#[test]
+fn holds_made_in_the_ui_are_ask_or_outlet_and_never_run_a_program() {
+    use crate::session::CommandRequest;
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    let before = std::fs::read(&rig.settings).unwrap();
+    let holds = rig.holds();
+    let envelope = |op: Value| json!({"id":"request-01","camera_revision":0,"plan_revision":0,"sequence_id":0,"command":op});
+    // Failing inputs first: a program in any form is refused at the parse.
+    for op in [
+        json!({"op":"hold_define","entry":{"name":"X","route":"command","hold":["calc.exe"],"release":["x"]}}),
+        json!({"op":"hold_define","entry":{"name":"X","route":"ask","line":"X?","check":["x"]}}),
+        json!({"op":"hold_define","entry":{"name":"X","route":"command","on":"desktop"}}),
+        json!({"op":"hold_define","name":"X","hold":["x"]}),
+    ] {
+        assert!(
+            serde_json::from_value::<CommandRequest>(envelope(op.clone())).is_err(),
+            "{op}"
+        );
+    }
+    // A command route without programs parses, and is refused.
+    let request: CommandRequest = serde_json::from_value(envelope(
+        json!({"op":"hold_define","entry":{"name":"X","route":"command"}}),
+    ))
+    .unwrap();
+    let crate::session::Command::HoldDefine { entry, .. } = request.command else {
+        panic!()
+    };
+    let refused = holds.define(entry, None).unwrap_err().to_string();
+    assert!(refused.contains("settings file"), "{refused}");
+    // An ask hold: made, listed as made here, applied like any other.
+    let fan: UiHold = serde_json::from_value(
+        json!({"name":"Fan","route":"ask","line":"Fan off?","settle_s":30,"max_minutes":20}),
+    )
+    .unwrap();
+    holds.define(fan.clone(), None).unwrap();
+    let p = holds.public();
+    let entries = p["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), 2);
+    assert_eq!(
+        (entries[0]["defined"].clone(), entries[1]["defined"].clone()),
+        (json!("file"), json!("ui"))
+    );
+    assert_eq!(entries[1]["line"], "Fan off?");
+    // Not over a hold of the settings file; not twice.
+    let mut clash = fan.clone();
+    clash.name = "Heating".into();
+    assert!(holds.define(clash, None).is_err());
+    assert!(
+        holds.remove("Heating").is_err(),
+        "a file's hold is removed there"
+    );
+    // Renamed, with its tick carried.
+    holds.set_enabled("Fan", false).unwrap();
+    let mut renamed = fan.clone();
+    renamed.name = "Air".into();
+    holds.define(renamed, Some("Fan")).unwrap();
+    let p = holds.public();
+    assert_eq!(p["entries"][1]["name"], "Air");
+    assert_eq!(p["entries"][1]["enabled"], false);
+    // Outlets: never the rig's own; only on the capture LAN.
+    holds.reserve_plugs(vec!["shellyplugusg4-aabbccddeeff".into()]);
+    let outlet = |id: &str| -> UiHold {
+        serde_json::from_value(json!({"name":"Pump","route":"outlet","outlet":{"id":id}})).unwrap()
+    };
+    let e = holds
+        .define(outlet("shellyplugusg4-aabbccddeeff"), None)
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("rig's own"), "{e}");
+    let e = holds
+        .define(outlet("shellyplugusg4-001122334455"), None)
+        .unwrap_err()
+        .to_string();
+    assert!(e.contains("capture LAN"), "{e}");
+    // Applied as any hold: the tick, then held.
+    holds.set_enabled("Air", true).unwrap();
+    holds.set_next(vec!["Air".into()], false);
+    let mut log = journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert!(begun.names.contains(&"Air".into()));
+    assert!(holds.remove("Air").is_err(), "not while applied");
+    holds.end(&mut log).unwrap();
+    // Kept across a restart, in its own file; the commands file untouched.
+    drop(holds);
+    let again = Holds::open_for_test(rig.config());
+    assert_eq!(again.public()["entries"][1]["name"], "Air");
+    again.remove("Air").unwrap();
+    assert_eq!(again.public()["entries"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        std::fs::read(&rig.settings).unwrap(),
+        before,
+        "never written"
+    );
+    let text = again.public().to_string();
+    assert!(
+        !text.contains("SECRET-ARG") && !text.contains("hold-fixture"),
+        "{text}"
+    );
+}
+
+/// Lane c8b (C8 step 8): holds applied for a calibration stay applied, the
+/// capture takes them over (no second `hold`, the settle not waited again
+/// once passed), and leaving releases them; a cap still releases one; one
+/// the capture does not take is released at its start.
+#[test]
+fn standing_holds_are_kept_taken_over_by_the_capture_and_released_on_leaving() {
+    let rig = rig_with(|d| {
+        vec![
+            command_entry("Heating", &d.join("heating"), json!({"settle_s": 1})),
+            command_entry("Fan", &d.join("fan"), json!({})),
+        ]
+    });
+    let holds = rig.holds();
+    let holds_run = |log: &str| log.matches("hold was=").count();
+    // Applied and kept.
+    holds.stand(&[]).unwrap();
+    wait_for("both standing", || {
+        standing(&holds, "Heating").is_some() && standing(&holds, "Fan").is_some()
+    });
+    assert_eq!(
+        (rig.read("heating"), rig.read("fan")),
+        ("held".into(), "held".into())
+    );
+    let h = standing(&holds, "Heating").unwrap();
+    assert_eq!(
+        h["settle_until_unix_ms"].as_u64().unwrap(),
+        h["held_at_unix_ms"].as_u64().unwrap() + 1000
+    );
+    assert!(holds.test("Heating").is_err(), "no test while standing");
+    holds.stand(&[]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(holds_run(&rig.log("heating")), 1, "not applied twice");
+    // Fan is switched off before the start: released at the start; Heating
+    // is taken over.
+    holds.set_enabled("Fan", false).unwrap();
+    thread::sleep(Duration::from_millis(1100));
+    let mut log = journal(&rig, "j1");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert_eq!(begun.names, vec!["Heating".to_owned()]);
+    assert!(begun.settle < Duration::from_millis(200), "{begun:?}");
+    assert_eq!(rig.read("fan"), "released");
+    assert_eq!(
+        holds_run(&rig.log("heating")),
+        1,
+        "taken over, not run again"
+    );
+    holds.settled(&mut log).unwrap();
+    holds.end(&mut log).unwrap();
+    assert_eq!(rig.read("heating"), "released");
+    let text = journal_text(&log);
+    assert!(text.contains("\"adopted\":true"), "{text}");
+    assert!(text.contains("\"held\":true"), "{text}");
+    // Leaving releases them.
+    holds.set_enabled("Fan", true).unwrap();
+    holds.stand(&["Fan".into()]).unwrap();
+    wait_for("Fan standing", || standing(&holds, "Fan").is_some());
+    assert_eq!(rig.read("heating"), "released", "only the one named");
+    holds.release_standing().unwrap();
+    wait_for("Fan released", || rig.read("fan") == "released");
+    // A cap releases a standing hold, and marks nothing.
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("Heating standing", || standing(&holds, "Heating").is_some());
+    holds._cap_now("Heating");
+    wait_for("the cap", || rig.read("heating") == "released");
+    let mut log = journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    let text = journal_text(&log);
+    assert!(!text.contains("hold_marked"), "{text}");
+    assert!(!text.contains("\"adopted\""), "applied afresh: {text}");
+}

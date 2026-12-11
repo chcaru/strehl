@@ -325,6 +325,12 @@ impl Session {
             // `hold_test`, `hold_release_now`, `hold_retry`, `hold_dismiss`,
             // `hold_confirm`, `hold_desktop`, `hold_result`.
             "holds": holds.is_some(),
+            // Lane c8b: `hold_define` and `hold_remove` (holds made in the
+            // UI: `ask` and `outlet`), `hold_stand` and
+            // `hold_release_standing` (holds kept through a calibration's
+            // review, and "Measure this hold").
+            "hold_define": holds.is_some(),
+            "hold_stand": holds.is_some(),
             // Lane g1: `capture_requests` names the run each `start` or
             // `capture_positions` started, by the request's `id`, or why it
             // started none.
@@ -428,6 +434,18 @@ impl Session {
             Command::HoldDesktop { names, desktop } => {
                 holds()?.desktop_seen(desktop.as_deref().unwrap_or(""), names.clone())?
             }
+            Command::HoldDefine { entry, previous } => {
+                holds()?.define(entry.clone(), previous.as_deref())?
+            }
+            Command::HoldRemove { name } => holds()?.remove(name)?,
+            Command::HoldStand { names } => {
+                ensure!(names.len() <= 16, "At most 16 holds");
+                // A calibration's survey may already be running: standing
+                // holds are refused only while a capture's own are applied
+                // ([`crate::hold::Holds::stand`]).
+                holds()?.stand(names)?
+            }
+            Command::HoldReleaseStanding {} => holds()?.release_standing()?,
             Command::HoldResult {
                 request,
                 outcome,
@@ -456,6 +474,10 @@ impl Session {
                 | Command::HoldConfirm { .. }
                 | Command::HoldDesktop { .. }
                 | Command::HoldResult { .. }
+                | Command::HoldDefine { .. }
+                | Command::HoldRemove { .. }
+                | Command::HoldStand { .. }
+                | Command::HoldReleaseStanding {}
         )
     }
     /// Refuses a request id seen recently (a replayed request repeats no
@@ -1348,6 +1370,30 @@ pub enum Command {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         desktop: Option<String>,
     },
+    /// C8, lane c8b: add or change a hold made in the UI: `ask` or
+    /// `outlet` only. It carries no program and cannot: a `command` hold is
+    /// defined only in the settings file of the machine that runs it.
+    /// `previous`: the hold's name before, when it is renamed.
+    HoldDefine {
+        entry: crate::hold::UiHold,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        previous: Option<String>,
+    },
+    /// C8, lane c8b: remove a hold made in the UI.
+    HoldRemove {
+        name: String,
+    },
+    /// C8 steps 6 and 8, lane c8b: apply holds outside a capture and keep
+    /// them (every enabled hold for a calibration and its review; one, by
+    /// name, to measure it). The next capture takes them over; their caps
+    /// still apply. `names` empty: every enabled hold.
+    HoldStand {
+        #[serde(default)]
+        names: Vec<String>,
+    },
+    /// C8 steps 6 and 8, lane c8b: release every standing hold (leaving the
+    /// Capture step, the end of a measure).
+    HoldReleaseStanding {},
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {
         positions: Vec<u16>,

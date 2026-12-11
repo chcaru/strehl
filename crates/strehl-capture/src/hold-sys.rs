@@ -100,6 +100,10 @@ pub fn spawn_contained(command: &mut Command) -> std::io::Result<Contained> {
     #[cfg(target_os = "linux")]
     {
         use std::os::unix::process::CommandExt;
+        // Lane c8b: a process group of its own, so a watchdog can tell
+        // whether anything the program started in it still runs
+        // ([`program_gone`]).
+        command.process_group(0);
         let parent = std::process::id() as i32;
         // SAFETY: only async-signal-safe calls between fork and exec.
         unsafe {
@@ -121,9 +125,52 @@ pub fn spawn_contained(command: &mut Command) -> std::io::Result<Contained> {
     }
     #[cfg(not(any(windows, target_os = "linux")))]
     {
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            command.process_group(0);
+        }
         Ok(Contained {
             child: command.spawn()?,
         })
+    }
+}
+
+/// Whether a `hold` program started by an owner that has since died is gone
+/// with everything that could still apply the hold (lane c8b: a watchdog
+/// then releases at once instead of waiting out the program's time limit).
+/// `pid` is the program's process id as [`spawn_contained`] started it.
+///
+/// - Windows: only for a `contained` program (its job killed what it
+///   started when the owner died): gone when no process has that id, or the
+///   one that has it has exited.
+/// - Unix: gone when no process is left in its process group (the program
+///   leads one of its own; a process that left the group on purpose is not
+///   seen, as on Windows one that broke away from the job is not).
+///
+/// A reused id reads as alive: the watchdog then waits, as before.
+pub fn program_gone(pid: u32, contained: bool) -> bool {
+    #[cfg(windows)]
+    {
+        contained && win::process_gone(pid)
+    }
+    #[cfg(unix)]
+    {
+        let _ = contained;
+        let Ok(group) = i32::try_from(pid) else {
+            return false;
+        };
+        if group <= 1 {
+            return false;
+        }
+        // SAFETY: signal 0 checks only that the group exists.
+        let r = unsafe { unix::kill(-group, 0) };
+        r != 0 && std::io::Error::last_os_error().raw_os_error() == Some(unix::ESRCH)
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        let _ = (pid, contained);
+        false
     }
 }
 
@@ -252,6 +299,15 @@ mod linux {
     }
 }
 
+#[cfg(unix)]
+mod unix {
+    use std::ffi::c_int;
+    pub const ESRCH: i32 = 3;
+    unsafe extern "C" {
+        pub fn kill(pid: c_int, sig: c_int) -> c_int;
+    }
+}
+
 #[cfg(windows)]
 mod win {
     use std::{ffi::c_void, os::windows::io::AsRawHandle, process::Child};
@@ -311,6 +367,29 @@ mod win {
         fn Thread32Next(snapshot: Handle, entry: *mut ThreadEntry) -> i32;
         fn OpenThread(access: u32, inherit: i32, thread: u32) -> Handle;
         fn ResumeThread(thread: Handle) -> u32;
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> Handle;
+        fn GetExitCodeProcess(process: Handle, code: *mut u32) -> i32;
+        fn GetLastError() -> u32;
+    }
+    const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+    const STILL_ACTIVE: u32 = 259;
+    const ERROR_INVALID_PARAMETER: u32 = 87;
+
+    /// No process has `pid`, or the one that has it has exited (a handle
+    /// someone still holds keeps it listed).
+    pub fn process_gone(pid: u32) -> bool {
+        // SAFETY: the handle is checked and closed; `code` is a valid out
+        // pointer.
+        unsafe {
+            let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if process.is_null() {
+                return GetLastError() == ERROR_INVALID_PARAMETER;
+            }
+            let mut code = 0u32;
+            let read = GetExitCodeProcess(process, &mut code) != 0;
+            CloseHandle(process);
+            read && code != STILL_ACTIVE
+        }
     }
 
     /// A job object that kills its processes when its handle closes.
@@ -435,6 +514,33 @@ mod tests {
         assert_eq!(quote_windows(r"C:\a b\"), r#""C:\a b\\""#);
         assert_eq!(quote_windows(r#"say "hi""#), r#""say \"hi\"""#);
         assert_eq!(quote_windows(""), r#""""#);
+    }
+    /// Lane c8b: a program that ended is gone; one still running (this
+    /// test's own process) is not.
+    #[test]
+    fn a_program_that_ended_is_gone_and_a_running_one_is_not() {
+        let mut command = if cfg!(windows) {
+            let mut c = Command::new("cmd");
+            c.args(["/C", "exit 0"]);
+            c
+        } else {
+            let mut c = Command::new("sh");
+            c.args(["-c", "exit 0"]);
+            c
+        };
+        let mut proc = spawn_contained(&mut command).unwrap();
+        let pid = proc.child.id();
+        let contained = proc.contained();
+        // Control first: while it may still run, and for a live process,
+        // nothing reads gone.
+        assert!(!program_gone(std::process::id(), true));
+        let _ = proc.child.wait();
+        proc.finished();
+        drop(proc);
+        assert!(program_gone(pid, contained));
+        // Windows: an uncontained program's children may live on.
+        #[cfg(windows)]
+        assert!(!program_gone(pid, false));
     }
     #[test]
     fn the_boot_clock_moves_forward() {
