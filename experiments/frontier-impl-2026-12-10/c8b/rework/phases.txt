@@ -1,0 +1,54 @@
+# day-measure (settle 0 s)
+The hold helps: at 3.2 s, 0.92 +- 0.02 of the held detail kept with it released (a loss of 8 %).
+The short exposure loses as much (0.90 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand settles in about 90 s after the hold; offered as its settle time.
+arm 3.2 s: B1 0.9772 +- 0.0074, B2 0.9203 +- 0.0196, Helps, 4 pairs, 35 tiles, groups [6, 12], settling 0, smallest 0.0000
+arm 0.4 s: B1 0.9722 +- 0.0066, B2 0.8992 +- 0.0234, Helps, 4 pairs, 17 tiles, groups [6, 12], settling 0, smallest 0.0000
+
+# day-measure-settle150 (settle 150 s)
+The hold helps: at 3.2 s, 0.92 +- 0.03 of the held detail kept with it released (a loss of 8 %).
+The short exposure loses as much (0.90 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand settles in about 90 s after the hold; offered as its settle time.
+arm 3.2 s: B1 0.9783 +- 0.0120, B2 0.9170 +- 0.0263, Helps, 2 pairs, 35 tiles, groups [6, 6], settling 6, smallest 0.0000
+arm 0.4 s: B1 0.9706 +- 0.0063, B2 0.8965 +- 0.0221, Helps, 4 pairs, 17 tiles, groups [6, 8], settling 4, smallest 0.0000
+
+# day-all (settle 0 s)
+No measurable difference: at 3.2 s, 0.97 +- 0.02 of the held detail kept with it released. On these frames a loss of 1 % more would have read as one (two errors are 4 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 3.2 s: B1 0.9864 +- 0.0060, B2 0.9656 +- 0.0205, NoDifference, 6 pairs, 35 tiles, groups [12, 12], settling 0, smallest 0.0066
+arm 0.4 s: B1 0.9909 +- 0.0069, B2 0.9568 +- 0.0218, NoDifference, 6 pairs, 17 tiles, groups [12, 12], settling 0, smallest 0.0004
+
+# day-off-0-vs-2 (settle 0 s)
+The stand was less still with the hold applied: at 3.2 s, 1.06 +- 0.01 of the held detail kept with it released.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 1.0264 +- 0.0034, B2 1.0570 +- 0.0122, Worse, 2 pairs, 35 tiles, groups [6, 6], settling 0, smallest 0.0813 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 1.0078 +- 0.0041, B2 1.0421 +- 0.0134, Worse, 2 pairs, 17 tiles, groups [6, 6], settling 0, smallest 0.0690 (one phase of each kind: a slow drift between them is not in this error)
+
+# day-off-0-vs-2-settle150 (settle 150 s)
+The stand was less still with the hold applied: at 3.2 s, 1.05 +- 0.01 of the held detail kept with it released.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 1.0265 +- 0.0038, B2 1.0514 +- 0.0067, Worse, 1 pairs, 35 tiles, groups [6, 3], settling 3, smallest 0.0647 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 1.0057 +- 0.0062, B2 1.0387 +- 0.0219, NoDifference, 2 pairs, 17 tiles, groups [6, 4], settling 2, smallest 0.0825 (one phase of each kind: a slow drift between them is not in this error)
+
+# day-control (settle 150 s)
+No measurable difference: at 3.2 s, 1.03 +- 0.03 of the held detail kept with it released. On these frames a loss of 10 % more would have read as one (two errors are 6 %). What the hold stops may not have been active while it was released: measure again while it is.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 1.0089 +- 0.0086, B2 1.0343 +- 0.0320, NoDifference, 1 pairs, 36 tiles, groups [6, 3], settling 3, smallest 0.0982 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 1.0115 +- 0.0076, B2 1.0325 +- 0.0261, NoDifference, 2 pairs, 17 tiles, groups [6, 4], settling 2, smallest 0.0846 (one phase of each kind: a slow drift between them is not in this error)
+
+# day-control-plant-full (settle 150 s, planted loss 0.1002)
+The hold helps: at 3.2 s, 0.93 +- 0.03 of the held detail kept with it released (a loss of 7 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+The short exposure loses as much (0.93 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.
+arm 3.2 s: B1 0.9078 +- 0.0077, B2 0.9307 +- 0.0288, Helps, 1 pairs, 36 tiles, groups [6, 3], settling 3, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 0.9102 +- 0.0074, B2 0.9290 +- 0.0252, Helps, 2 pairs, 17 tiles, groups [6, 4], settling 2, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# day-control-plant-half (settle 150 s, planted loss 0.0491)
+No measurable difference: at 3.2 s, 0.98 +- 0.03 of the held detail kept with it released. On these frames a loss of 4 % more would have read as one (two errors are 6 %). What the hold stops may not have been active while it was released: measure again while it is.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 0.9593 +- 0.0081, B2 0.9835 +- 0.0304, NoDifference, 1 pairs, 36 tiles, groups [6, 3], settling 3, smallest 0.0443 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 0.9618 +- 0.0075, B2 0.9818 +- 0.0256, NoDifference, 2 pairs, 17 tiles, groups [6, 4], settling 2, smallest 0.0331 (one phase of each kind: a slow drift between them is not in this error)
+
+# night (settle 0 s)
+The hold helps: at 3.2 s, 0.95 +- 0.01 of the held detail kept with it released (a loss of 5 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 0.9877 +- 0.0034, B2 0.9455 +- 0.0090, Helps, 2 pairs, 37 tiles, groups [20, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)

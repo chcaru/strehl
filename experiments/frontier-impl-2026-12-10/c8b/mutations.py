@@ -54,6 +54,14 @@ M = [
      '    fn finish(&mut self) -> Vec<Do> {\n        let mut todo = Vec::new();\n        if self.applied {',
      '    fn finish(&mut self) -> Vec<Do> {\n        let mut todo = Vec::new();\n        if self.applied && false {',
      UI + ['hold_measure::tests']),
+    ('rework', 'a released phase judged against the held phase before it only',
+     'crates/strehl-cli/src/stillness-phases.rs',
+     'if let Some(&h) = held.iter().find(|&&h| h > r) {', 'if let Some(&h) = held.iter().find(|&&h| h > r && false) {',
+     ['cargo', 'test', '--locked', '-p', 'strehl-cli', '--lib', '--', 'stillness_phases']),
+    ('rework', 'the measure ends after two phases (no released phase after the held one)',
+     'crates/strehl-ui/src/capture-hold-measure.rs',
+     '(3.., _) => self.finish(),', '(2.., _) => self.finish(),',
+     UI + ['hold_measure::tests']),
 ]
 
 failed = False

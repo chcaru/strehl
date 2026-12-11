@@ -264,3 +264,180 @@ met by this one reading; one afternoon is not enough to call the hold not worth 
 - An outlet hold made in the UI can be pointed at any plug of that model on the capture LAN that answers as
   itself; the cap is unchanged (1 to 1440 min).
 - `STREHL_HOLD_TEST_REFUSE_WMI` is a test hook read by shipped code (as `STREHL_HOLD_WATCHDOG_EVERY_MS`).
+
+## Rework
+
+The review ([reviews/c8b.md](reviews/c8b.md)) accepted everything except step 6, with fixes. Step 6 is rebuilt to the
+root's ruling. The rest is as reviewed, plus the trace items below.
+
+### The defect
+
+"Measure this hold" judged each probe by C3's ratio of a long exposure to a short one taken in the same minute. A
+disturbance that blurs both exposures alike (the furnace: fast vibration, moving warm air) cancels in that ratio. On
+series C it read "no measurable difference", but the same shutter compared across the phases reads 0.88 to 0.89
+with the heater running, against about 1.00 off (MEASURED by the review).
+
+### What step 6 measures now
+
+- **Phases at the same shutter.** `strehl_cli::stillness_phases` (`stillness-phases.rs`, tests
+  `stillness-phases-tests.rs`) compares the frames taken while the hold was held with the frames taken while it was
+  released.
+  - Per group, each member's two green lattices' cross power: detail that repeats. Noise is independent between
+    the lattices, so it does not count.
+  - The cross power is in contrast units (the level divided out), averaged over the members, and summed over the
+    tiles that are clear in every group of that shutter.
+  - The reading is in B2, the probe's band. B1 is kept as well.
+- **Each arm on its own.** The long groups (the plan's shutter) are compared with each other, and the short groups
+  with each other.
+  - The verdict is the long arm's.
+  - If the short arm loses at least half as much as the long arm, the line says "fast: a shorter shutter will not
+    escape it".
+  - If only the long arm loses, it says "slow".
+- **Phases alternate.** A released phase is judged against the held phases on both sides of it in time.
+- **The error comes from the scatter between blocks of the same kind.**
+  - Each phase is cut into two blocks. Consecutive blocks of one kind, in time order and across phases, give the
+    scatter.
+  - The error is never smaller than the blocks' own error.
+  - With no two blocks of one kind the reading is inconclusive.
+  - With only one phase of each kind, a line says that a drift between the phases is not in the error.
+- **Held groups taken within `settle_s` of the hold are left out.**
+- **The verdict in plain words.**
+  - A loss beyond two errors reads "helps"; below minus two errors, "less still with the hold applied"; otherwise
+    "no measurable difference".
+  - "No measurable difference" also says how much more loss these frames would have needed to read as one, gives
+    the two-error band, and adds: "What the hold stops may not have been active while it was released: measure
+    again while it is."
+  - The settle time is offered only when the hold helps.
+- **The probe's own long-against-short reading** stays as a second line. It is labelled as seeing only blur inside
+  one exposure, and is never the verdict.
+- **CLI.**
+  - `strehl stillness powers <run> [--groups a-b] --json`: each group's detail per tile, small enough to keep.
+  - `strehl stillness probe ... --powers FILE`: the probe writes its two groups' detail as a by-product. No second
+    decode and no new capture logic.
+  - `strehl stillness compare <phases.json> [--plant-loss x]`: the comparison. `--plant-loss` is a hidden control.
+- **Desktop.**
+  - The measure runs released, held and released again, five minutes each (about 15 min). Probes run back to back,
+    and each writes its detail file into a temporary folder that is removed with the measure. The comparison runs
+    on those files at the end.
+  - An `ask` hold is applied and put back by hand ("Put X back now, then press Done").
+  - The explanation tells the user to start while the disturbance runs.
+  - Changed: `capture-hold-measure.rs` (stage machine `Measuring`/`Applying`/`Releasing`/`ByHand`;
+    `Do::Probe(path)`), `capture-workspace.rs` (`still_probe_powers`, passed as `--powers` to the probe), and
+    `capture-holds.rs` (the words).
+
+### Real frames (MEASURED)
+
+Commands: `python -I c8b/phases.py <release strehl.exe> <scratch> c8b/rework`, exit 0, each command exit 0. Output
+is in [c8b/rework/](c8b/rework/) (`phases.txt`, `compare-*.json`). The captures were read only. Phases of series C
+come from `heater-switches.json`:
+- phase 0: off, the furnace idle;
+- phase 1: Heat, the furnace running throughout;
+- phase 2: off, with the fan's run-on at its start;
+- phase 3: Heat, the furnace idle.
+
+| Reading | 3.2 s arm (B2 kept, 1 sigma) | 0.4 s arm | Verdict |
+| --- | --- | --- | --- |
+| Failing input first: the old pairing on series C (released 1, held 2) | | | no measurable difference (lane's first round, `c8b/hold-a.txt`) |
+| **Series C as the measure runs it: held 0, released 1, held 2** | **0.920 +- 0.020** | 0.899 +- 0.023 | **helps**; fast; settle offered 90 s; two errors 4 % |
+| The same, held phase's first 150 s left out | 0.917 +- 0.026 | 0.897 +- 0.022 | helps; fast |
+| All four phases (released 3 is Heat, furnace idle) | 0.966 +- 0.021 | 0.957 +- 0.022 | no measurable difference: the idle phase dilutes it (the honest sentence applies) |
+| **The night's series: groups 0-9 held, 10-29 released** | **0.946 +- 0.009** | (one arm) | **helps**; one phase of each kind, so a drift is not in the error (stated) |
+| Two heater-off phases, 0 against 2 | 1.057 +- 0.012 | 1.042 +- 0.013 | **less still with phase 2**, not "no difference" (below) |
+| **Control: furnace not running in either: 2 (first 150 s left out) held, 3 released** | **1.034 +- 0.032** | 1.033 +- 0.026 | **no measurable difference**; a further loss of 10 % would have read; two errors 6 % |
+| The control with a planted loss of its stated size (10.0 %) | 0.931 +- 0.029 | 0.929 +- 0.025 | **found** (helps) |
+| The control with half of it (4.9 %) | 0.984 +- 0.030 | 0.982 +- 0.026 | **not claimed** (no measurable difference) |
+
+The readings against the root's acceptance lines:
+- **Series C reads "helps", near the review's figures.**
+  - 0.92 here against the review's 0.89. The review judged against phase 0 alone; here the released phase is
+    judged against both held neighbours, and phase 2 sits lower (below).
+  - The short arm reads 0.90, against the review's 0.88.
+- **The night reads "helps".** 0.946 here, against the review's 0.934 and the record's 0.925 (against all ten off
+  groups).
+- **"Two heater-off phases read no measurable difference" is not met as stated, and I believe the frames are
+  right.**
+  - At the same shutter, phase 2 holds about 5 % less detail than phase 0, at both shutters and with the run-on
+    left out.
+  - The review's own per-probe figures show the same: phase 2 at 0.89 to 0.96 against phase 0's last group, phase
+    0 at 0.98 to 1.00.
+  - Phase 2 follows five minutes of the furnace running. Phase 3 (no furnace) reads like phase 2, not like phase 0.
+    So the stand had not returned to phase 0's state, or it drifted over the ten minutes.
+  - With one phase of each kind, the comparison cannot tell those two apart, and says so.
+  - The pair in which the furnace ran in neither (2 against 3) reads no measurable difference. That pair is used as
+    the null and carries the planted-loss controls.
+  - The root may prefer another null.
+- **Planted loss:** found at the stated smallest size (10 %); not claimed at half (4.9 %).
+- **Smallest detectable loss:** two errors.
+  - About 4 % at 3.2 s for series C as the measure runs it.
+  - 6 % on the weaker two-phase control. Its held phase has 3 groups after the settle.
+  - About 2 % on the night's 30 groups.
+
+### Tests and controls
+
+- **`cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_trace stillness_hold stillness::`**: 35
+  passed, exit 0, "Compiling strehl-cli" seen.
+  - The 7 new `stillness_phases` tests: the old pairing misses a shared loss and the phases find it, fast; a slow
+    disturbance; a drift judged against both sides (failing input first: one side reads it as a loss, and the
+    reading says it could be); no difference with the smallest size and the honest sentence; a planted loss found
+    at its smallest size and not at half; too few groups inconclusive; the held phase's settle left out.
+  - Desktop `hold_measure::tests` (5, rewritten): released, held, released; the shared loss found; the probe's
+    pairing reads no difference and is the second line (the old test's pairing, now shown failing for the right
+    reason); no difference says why; `ask` sends nothing to the host; failure released; stop releases only what
+    it applied, and the detail files are removed.
+- **`cargo test --locked -p strehl-ui`**: 1767 passed, 57 ignored, exit 0.
+- **Clippy.** `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`: exit 0. `cargo clippy
+  --locked -p strehl-cli --lib --tests --no-deps`: no finding in the lane's files. Two were fixed: a negated float
+  comparison, and a range loop.
+- **Format.** `rustfmt --edition 2024 --check` on the CLI files and `cargo fmt -p strehl-ui -p strehl-capture --
+  --check`: exit 0.
+- **The real-frame readings were rerun on the final binary.** `phases.txt` is byte-identical to the run before the
+  lint fixes.
+- **Mutations** (`c8b/mutations.py <wt> rework`): both caught, exit 101.
+  - The released phase judged against the held phase before it only.
+  - The measure ending after two phases.
+
+### The trace (the review's two items)
+
+- **A fixture opens the Stack station's Capture tab.** `--capture-fixture plan+stack-trace` with `--route stack`
+  (`app-station-stack-capture.rs` `trace_fixture`, `load_stack_trace_fixture`).
+  - It draws a 60-group version-2 record: planes 26 to 37 shaken, held by "Heating" until its cap marked it from
+    plane 41. It is read by the real `stillness_trace::trace` and `run_events::read`.
+  - Rendered offscreen at 1440x940 and 1060x720 (my build, the GPU queue and lock, settings in scratch), exit 0
+    each.
+  - VERIFIED by inspection:
+    - the plot, square and ruled;
+    - the less-still span shaded, and the mark's tick at plane 41;
+    - the hold's band beneath;
+    - the "Holds:" report line above;
+    - the lines under it.
+  - Everything fits at both widths. At 1060 the events list scrolls.
+  - The tab strip is not drawn: there is no stack, and the fixture forces the tab.
+- **What the trace cannot see.** A line on the trace itself: "The trace shows how far the shots of a group moved
+  between exposures, not blur within one exposure: a fast disturbance (vibration, moving air) blurs every shot
+  alike and does not show here at any shutter; 'Measure this hold' measures that."
+- **Which record it read.** A line: "Read from the per-group record, version N", with what that version does to
+  members.
+- **Why versions 1 and 2 read the product stack differently.**
+  - The positions are identical in both records. Version 2 adds each member's `sigma`, and the trace leaves out a
+    member whose sigma is null.
+  - The gate gives a null sigma when it cannot measure the fit. On the product stack that is 5 of 156 members,
+    with witness structure 0.766 to 0.799, just under the gate's 0.8.
+  - Without them, group 35's score drops from 0.215 to 0.175 photosite. The window around planes 34 to 38 goes from
+    +0.005 above its limit (named) to 0.010 below it (not named).
+  - The call turns on fit-quality values within 0.03 of a gate, so a span named at such a margin is not a finding.
+  - Version 1 cannot know those members are unmeasured and uses their positions. Version 2's reading is the one to
+    trust. These figures are the review's, MEASURED.
+- **The renders of the rig rows were redone with the measure's new lines.** At 1060 they wrap within the column.
+
+### What the night's on-rig run must do for step 6
+
+1. Furnace running, thermostat log kept: Capture, calibrate at f/8, shutter at the plan's (1 s for the acceptance),
+   press **Measure** beside the heating hold and **Start** while the furnace runs. It takes about 15 minutes:
+   released, held, released.
+2. The log must show the furnace running in **both** released phases. If it stopped in one, the reading is diluted
+   (as in "all four phases" above): repeat.
+3. Expect "The hold helps", the 1 s arm within 0.02 of the night's 0.89 kept, and the short arm saying fast or slow.
+4. A control the same night, with the furnace idle throughout: expect "no measurable difference", with its
+   smallest size stated.
+5. Before pressing Close, copy the measure's detail files (`%TEMP%\strehl-hold-measure-*`; the probes' RAWs are
+   deleted after each probe), so that the reading can be recomputed with `strehl stillness compare`.

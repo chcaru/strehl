@@ -47,10 +47,11 @@ try:
     (LOCK / 'owner.txt').write_text('c8b shots %s\n' % time.strftime('%Y-%m-%d %H:%M:%S'))
     for spec in sys.argv[3:]:
         name, rest = spec.split('=', 1)
-        fixture, size = rest.split('@')
+        fixture, size, *route = rest.split('@')
+        route = route[0] if route else 'capture'
         settings = SCRATCH / ('capture-%s.json' % name)
         cmd = [sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe, 'screenshot',
-               '--capture', '--route', 'capture', '--capture-fixture', fixture,
+               '--capture', '--route', route, '--capture-fixture', fixture,
                '--capture-settings', str(settings), '--size', size, '--png', str(outdir / ('%s.png' % name))]
         rc = subprocess.run(cmd, env=env).returncode
         rcs.append(rc)

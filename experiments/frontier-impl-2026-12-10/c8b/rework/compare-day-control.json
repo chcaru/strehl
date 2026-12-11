@@ -1,0 +1,63 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.00855185494550848,
+        0.03195699413383753
+      ],
+      "groups_used": [
+        6,
+        3
+      ],
+      "kept": [
+        1.0088613719598376,
+        1.0343033361317517
+      ],
+      "loss": -0.03430333613175174,
+      "pairs": 1,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 3,
+      "shutter_s": 3.2,
+      "smallest": 0.09821732439942679,
+      "tiles": 36,
+      "two_sigma": 0.06391398826767505,
+      "verdict": "no_difference"
+    },
+    {
+      "alternated": false,
+      "err": [
+        0.007632752176624241,
+        0.02605071187131174
+      ],
+      "groups_used": [
+        6,
+        4
+      ],
+      "kept": [
+        1.011492341192843,
+        1.0324791380551446
+      ],
+      "loss": -0.032479138055144574,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settling": 2,
+      "shutter_s": 0.4,
+      "smallest": 0.08458056179776804,
+      "tiles": 17,
+      "two_sigma": 0.05210142374262348,
+      "verdict": "no_difference"
+    }
+  ],
+  "lines": [
+    "No measurable difference: at 3.2 s, 1.03 +- 0.03 of the held detail kept with it released. On these frames a loss of 10 % more would have read as one (two errors are 6 %). What the hold stops may not have been active while it was released: measure again while it is.",
+    "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart."
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "no_difference"
+}
