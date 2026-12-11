@@ -2338,6 +2338,10 @@ pub struct BandMerge {
     /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
     /// at construction ([`Self::site_lift`]), read by every executor.
     site_lift: Lift,
+    /// Arm A8 of the frontier plan's F2 ([`LIFTED_EXPONENT_ENV`]): the lifted
+    /// slots' fine levels folded again at their own exponent. `None` unless
+    /// the switch is set on a lifted twelve-plane CPU merge.
+    lifted: Option<lifted_arm::LiftedArm>,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2651,8 +2655,53 @@ impl BandMerge {
             device_finish: false,
             guide: None,
             site_lift: Self::site_lift_for(planes, cfg),
+            lifted: None,
             sizes,
         }
+        .with_lifted_arm(lifted_exponent_default())
+    }
+
+    /// This merge with arm A8 ([`LIFTED_EXPONENT_ENV`]) set as given, before
+    /// the first frame. The arm needs a lifted twelve-plane soft-power merge
+    /// that folds on the CPU; on any other merge it stays off (said once).
+    #[must_use]
+    pub fn with_lifted_arm(mut self, arm: Option<LiftedExponent>) -> Self {
+        assert_eq!(
+            self.frames, 0,
+            "the lifted arm is set before the first frame"
+        );
+        self.lifted = None;
+        let Some(arm) = arm else {
+            return self;
+        };
+        let why = if self.planes != SITE_LIFT_PLANES || self.site_lift != Lift::On {
+            Some("the merge does not lift twelve site planes")
+        } else if self.released || self.device_finish {
+            Some("the merge's totals live on a device")
+        } else if self.cfg.select != SelectMode::SoftPower {
+            Some("selection is not soft-power")
+        } else {
+            None
+        };
+        match why {
+            None => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| {
+                    eprintln!(
+                        "lifted arm      : exponent {} on the lifted planes' {} finest levels, level gain {} ({LIFTED_EXPONENT_ENV}; CPU fold only)",
+                        arm.p,
+                        arm.levels,
+                        if arm.gain { "on" } else { "off" }
+                    );
+                });
+                self.lifted = Some(lifted_arm::LiftedArm::new(arm, &self.sizes));
+            }
+            Some(why) => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| eprintln!("lifted arm      : off for a merge ({why})"));
+            }
+        }
+        self
     }
 
     /// The site lift a new merge of this shape runs: for twelve planes on
@@ -2720,6 +2769,10 @@ impl BandMerge {
         // the planes the new lift state views.
         let before = self.green_view_planes();
         self.site_lift = if on { Lift::On } else { Lift::Off };
+        if !on {
+            // The lifted arm folds lifted slots; there are none now.
+            self.lifted = None;
+        }
         let after = self.green_view_planes();
         if self.device_finish && before != after {
             let held = before.clone().any(|c| !self.num[c].is_empty());
@@ -3039,6 +3092,9 @@ impl BandMerge {
         if !self.dmax.is_empty() {
             return Some("weight diagnostics are on");
         }
+        if self.lifted.is_some() {
+            return Some("STREHL_FUSION_LIFTED_EXPONENT has no device implementation");
+        }
         Self::config_refusal(self.cfg)
     }
 
@@ -3048,6 +3104,9 @@ impl BandMerge {
     pub fn new_released_refusal(cfg: MergeConfig) -> Option<&'static str> {
         if weight_dump_prefix().is_some() {
             return Some("weight diagnostics are on");
+        }
+        if lifted_exponent_default().is_some() {
+            return Some("STREHL_FUSION_LIFTED_EXPONENT has no device implementation");
         }
         Self::config_refusal(cfg)
     }
@@ -3923,7 +3982,27 @@ impl BandMerge {
                         w,
                         ensemble,
                     );
+                    // Arm A8: the lifted slots' weights at their own exponent,
+                    // from the evidence just written.
+                    if let Some(arm) = self.lifted.as_mut()
+                        && arm.acts_on(k)
+                    {
+                        arm.weights(
+                            &lifted_arm::LiftedLevel {
+                                beta,
+                                gate,
+                                r_floor,
+                                levels: pooled_levels(self.cfg.pooled_evidence_ratio, k),
+                            },
+                            &ws.ev[..px],
+                            vv,
+                        );
+                    }
                 } else {
+                    assert!(
+                        self.lifted.is_none(),
+                        "the lifted arm runs on the default pooled route only"
+                    );
                     if pooled {
                         // Pooled focus evidence: this band's energy in its own
                         // noise units, plus the finer bands' evidence reduced onto
@@ -4108,6 +4187,15 @@ impl BandMerge {
                 observer.phase(FoldPhase::FoldStarted(k));
             }
             self.accumulate_level(k, planes, &mut ws.plane, w);
+            if let Some(arm) = self.lifted.as_mut()
+                && arm.acts_on(k)
+            {
+                assert!(
+                    !averaged && self.guide.is_none(),
+                    "the lifted arm needs the election's own weights"
+                );
+                arm.accumulate(k, &ws.plane.pyramids);
+            }
             if let Some(observer) = observer {
                 observer.phase(FoldPhase::FoldFinished(k));
             }
@@ -4561,6 +4649,11 @@ impl BandMerge {
                         add(&mut self.usum[i], &other.usum[i]);
                     }
                 }
+                match (self.lifted.as_mut(), other.lifted.as_ref()) {
+                    (Some(a), Some(b)) => a.absorb(b),
+                    (None, None) => {}
+                    _ => panic!("cannot absorb a merge with a different lifted arm"),
+                }
             }
             SelectMode::HardMax => {
                 for k in 0..self.sizes.len() {
@@ -4887,6 +4980,26 @@ impl BandMerge {
                                 out[j] = if den[j] > 0.0 { num[j] } else { subgate(j) };
                             }
                         }
+                    }
+                    // Arm A8: the lifted slots' fine levels from the arm's sums.
+                    if let Some(arm) = self.lifted.as_ref()
+                        && arm.acts_on(k)
+                        && lifted_arm::LiftedArm::index(c).is_some()
+                    {
+                        let (gain, n) = arm.resolve(
+                            k,
+                            c,
+                            out,
+                            den,
+                            usum,
+                            inv_n,
+                            blends[k].as_deref(),
+                            &subgate,
+                        );
+                        eprintln!(
+                            "lifted arm      : level {k} slot {c}: exponent {}, level gain {gain:.4} over {n} coefficients",
+                            arm.cfg.p
+                        );
                     }
                     if self.cfg.admission == AdmissionMode::FloorPedestalV1 {
                         assert!(
@@ -6375,6 +6488,21 @@ mod accumulator_range_bounds {
 #[cfg(test)]
 #[path = "pyramid-site-lift-tests.rs"]
 mod site_lift_tests;
+
+#[path = "pyramid-lifted-arm.rs"]
+mod lifted_arm;
+pub use lifted_arm::{
+    LIFTED_EXPONENT_ENV, LIFTED_GAIN_ENV, LIFTED_LEVELS_ENV, LIFTED_SLOTS, LiftedExponent,
+    lifted_exponent_default,
+};
+
+#[cfg(test)]
+#[path = "pyramid-lifted-arm-tests.rs"]
+mod lifted_arm_tests;
+
+#[cfg(test)]
+#[path = "pyramid-lifted-arm-plant.rs"]
+mod lifted_arm_plant;
 
 #[cfg(test)]
 mod environment_tests {
