@@ -491,3 +491,115 @@ gives the command with `--test-threads 1`, and run that way they pass (three run
 above). Nothing here bears on a render: a render runs one stack's checks in one process and never calls the
 test-only counters. From now on these tests are run as the file says.
 
+## Round 3, part 1 (2026-12-11, night)
+
+### Merges
+
+| Merge commit | Branch, head | Conflicts | Tests after the merge |
+| --- | --- | --- | --- |
+| 50fb6853d | `impl/rr-integ` abdaaba94 (the independent review of this lane's own code) | none | ui 1769 passed |
+| 7f619b5dd | `impl/c8b` 2787e6e41 | `capture-workspace.rs`, the stillness probe's start condition: both kept (not while guide frames run, from the review; not while standing holds settle, from c8b) | capture 178 + nd 178; ui 1776; cli `--lib --bins` 584 passed, the same 13 failed |
+| c2dd82664 | `impl/p4b` 73ff187f5 (with `impl/p4a`, `impl/p4-proto`) | none | core 1115; ui 1778; cli: **16 failed** (below) |
+| a6fb69c7e | (this lane) the exact assembly's tests at an index no other test renders | | cli `--lib --bins`, three full runs under the GPU lock: 595 passed, the base line's 13 failed, no other |
+| ac05c99cb | `impl/p4b` again at d6945b5d5 (the guard's re-check, one commit) | none | in the round's checks |
+| c34e22053 | (this lane) Tab focus in the flight inspector | | in the round's checks |
+
+**Three failures after the p4b merge, and their cause.** In the full CLI lib suite (one process, tests in
+parallel) `m194c ... independent_actual_writer_layout_and_power`, `m194d ...
+independent_candidate_layout_and_source_power` and `placement_check::tests::placement_check_through_the_render`
+failed ("equivalent active layout changes candidate TIFF", "a plant in the check's gather changed the render");
+alone they passed (two runs, exit 0). The exact assembly records each frame's colour scales in a process-wide
+map (`measured_assembly::record_colour_scales`), read by frame index when the fold builds a frame's noise model
+(`demoted_noise::frame_model`); p4b's tests assembled at frame index 0, so another test's render of frame 0 in
+the same process took that noise model. Fixed in the tests (a6fb69c7e: they assemble at `TEST_INDEX = 1 << 20`):
+three full runs afterwards show the base line's 13 and no other (MEASURED). **For the root (not fixed: p4b's
+design):** in a real process the map is never cleared between renders. With `exact` off nothing is recorded
+(nothing can leak). With `exact` on, a process that renders more than once (`strehl follow`, a session) keeps the
+previous render's scales for a frame index whose group falls back in the next render; ARGUED from the code, not
+reproduced. A render-scoped map (or clearing it when a stack's groups are discovered) would close it.
+
+**p4b, a sentence corrected at the root's request:** for B6 plane 7, today's default path folds the group as one
+shot; it is not "rebuilt".
+
+### The calibration's member offsets on the engine's measurement: stopped, for the root
+
+The root's rule: show what changes; if the stillness readings move beyond their stated errors, stop. They do, so
+the change is **not committed**. Built and measured (the patch is `integration/round-3/group-placement-engine.patch`):
+`stillness::group_placement` calls `strehl_core::pixel_shift_windows::measure` with the plan's settings (green
+only, iterated, a stated sigma, every quarter of a window lit: c3c2's rule is already the engine's
+`quarters_lit`), the level floor from the camera profile's noise model, else c3c2's 40 DN; a member's position is
+reported whether or not the engine accepts it for the exact assembly (new fields `sigma`, `accepted`, `reason`);
+`finish_placement` shared. `strehl stillness` tests passed with it (38, exit 0).
+
+Before and after on stillD (`stack-1796906514061-8919`, 30 four-shot groups at 3.2 s, the frames the c3c2 review
+names), `strehl stillness series`, `integration/round-3/compare.txt` (MEASURED):
+
+| Member, axis | Offset difference, after minus before: rms / largest / mean | Stated error, before (spread over sqrt windows) / after (sigma), medians | Groups whose difference is over twice the combined error |
+| --- | --- | --- | --- |
+| 2 x | 0.0045 / 0.0090 / +0.0037 | 0.0013 / 0.0010 | 15 of 30 |
+| 2 y | 0.0093 / 0.0191 / +0.0058 | 0.0025 / 0.0013 | 18 of 30 |
+| 3 x | 0.0204 / 0.0275 / **+0.0202** | 0.0018 / 0.0014 | **30 of 30** |
+| 3 y | 0.0105 / 0.0236 / +0.0060 | 0.0037 / 0.0014 | 16 of 30 |
+| 4 x | 0.0188 / 0.0279 / **+0.0185** | 0.0016 / 0.0019 | **30 of 30** |
+| 4 y | 0.0111 / 0.0213 / +0.0029 | 0.0021 / 0.0018 | 17 of 30 |
+
+- **The member offsets move beyond their stated errors**: members 3 and 4 by a steady +0.02 photosite in x (the
+  members whose nominal place is odd in x), 30 groups of 30 beyond twice the combined error; the rest by about
+  0.01. Both estimators state errors of 0.001 to 0.004, so each claims a precision the other contradicts by 5 to
+  10 times. Which is right is not settled here (the p4a review measured the old one-step block estimator
+  over-reading sub-photosite positions on fine detail; the engine's iterated one was calibrated on planted
+  groups), but one of the two stated errors is wrong by that much.
+- The stillness readings built on them barely move: groups with a member past a quarter photosite 18 -> 17 of 30
+  (60 % -> 57 %; group 12's worst 0.275 -> 0.247), past half 2 -> 2 (7 %), median worst 0.317 -> 0.308, median
+  drift rms x 0.062 -> 0.058, y 0.133 -> 0.132; the engine accepts all 90 members. These readings carry no stated
+  error of their own.
+
+Question for the root: take the engine's measurement anyway (the offsets the stillness reports then agree with
+what the exact assembly uses, and move by up to 0.03 photosite), or first settle which estimator's error is
+honest on these frames.
+
+### Tab focus in the flight inspector (c34e22053)
+
+`style::keep_focus_in_view`: when keyboard focus moves onto a control drawn in the flight body's scroll content
+(Release now, Retry, Done, the switches), the scroll area brings it into view; egui 0.33 does not. Called once,
+after the content; it acts only when the focused control changes, so it does not fight the wheel. Test
+`a_focused_control_below_the_fold_is_scrolled_into_view` (and its control in the same test: without the call the
+control stays out of sight): passes. The plan column has the same egui behaviour and was not changed (the root
+named the flight inspector).
+
+### The round's checks (head c34e22053, then a commit of format and one lint), against the base line
+
+Lists in `integration/round-3-part1-lists/`. MEASURED.
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| test core / raw / edit / gpu | 0 | 1116 / 56 / 222 / 7 passed |
+| test strehl-capture | 101 | 177 passed, 1 failed: `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.34 s" against a 4 s wall-clock limit). Alone, three runs: passed each (exit 0, 10.7 s). A load-sensitive timing test (c8a's), not a failure of the merged code |
+| test strehl-capture `--no-default-features` | 0 | 178 passed (the same test passed there in the same round) |
+| test strehl-ui | 0 | 1779 passed |
+| test strehl-cli `--lib --bins --tests` | 101 | 600 passed, **the base line's 13 failed, no other**; byte-freeze 5 passed |
+| clippy core | 101 | 45 distinct: the base line's 44 and one in p4a's `pixel-shift-windows-tests.rs`; fixed (needless range loop), then the base line's 44 again |
+| clippy others | as before | |
+| fmt cli | 1 | three files beyond the base line: this lane's TEST_INDEX line, one c8b statement in `stillness-cmd.rs`, p4a's `red-probe.rs`; formatted, then the base line's list (less `survey-cmd.rs`) |
+
+### Renders (release build of c34e22053, `strehl-r4.exe` sha256 `82e9dbe3...`, the round's `render.py`)
+
+| Arm | Fold | Exit | master.tiff |
+| --- | --- | --- | --- |
+| every switch off | GPU | 0 | `8a3fde3a...` |
+| every switch off | CPU | 0 | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | GPU | 0 | `1d26361e...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | CPU | 0 | `1d26361e...` |
+
+Off is identical on both folds (VERIFIED). With `exact` the GPU and CPU folds agree to the byte, and equal the
+p4b lane's own master for this stack (`1d26361e...`, its record's "The stacks again"; VERIFIED). The capture
+folder's listing was the same before and after each render.
+
+### c8b's process tests
+
+- `c8b/e2e-c8b.py --bin target/debug` (the demo host, the hold fixture, Windows jobs): exit 0, four scenarios
+  passed (a host killed while `hold` runs: released 4.4 s after; the watchdog-in-a-job notice; holds made over the
+  network, never a program; standing holds kept, taken over, released, and released 0.6 s after a kill).
+- `c8b/e2e-measure.py`: exit 1, as its header expects before `impl/rr-lanes`: the host refuses
+  `capture_positions {positions: [at, at], kind: test}` ("A test shot is one focus position").
+- No process of mine left afterwards (checked).

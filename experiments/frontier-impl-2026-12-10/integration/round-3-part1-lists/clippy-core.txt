@@ -1,0 +1,45 @@
+crates/strehl-core/src/align.rs:4305  this `if` has identical blocks
+crates/strehl-core/src/align.rs:5524  digits of hex, binary or octal literal not in groups of equal size
+crates/strehl-core/src/defect_map.rs:1729  the variable `k` is used as a loop counter
+crates/strehl-core/src/edgeaware.rs:1015  the loop variable `i` is used to index `response`
+crates/strehl-core/src/edgeaware.rs:1071  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/edgeaware.rs:1091  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/edgeaware.rs:1203  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/edgeaware.rs:1344  the loop variable `l` is used to index `per_layer`
+crates/strehl-core/src/edgeaware.rs:175  this function has too many arguments (8/7)
+crates/strehl-core/src/edgeaware.rs:2150  empty line after doc comment
+crates/strehl-core/src/edgeaware.rs:762  the loop variable `x` is used to index `out`
+crates/strehl-core/src/merge.rs:2486  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/merge.rs:2516  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/merge.rs:2526  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/merge.rs:2538  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/merge.rs:3268  manual implementation of `.is_multiple_of()`
+crates/strehl-core/src/merge.rs:3288  manual implementation of `.is_multiple_of()`
+crates/strehl-core/src/pixel-shift-windows-tests.rs:1487  the loop variable `a` is used to index `shifts`
+crates/strehl-core/src/pyramid-observer-tests.rs:243  the loop variable `index` is used to index `actual`
+crates/strehl-core/src/pyramid-observer-tests.rs:350  the loop variable `index` is used to index `expected`
+crates/strehl-core/src/pyramid-observer-tests.rs:405  the loop variable `index` is used to index `expected`
+crates/strehl-core/src/pyramid.rs:1160  this `if` statement can be collapsed
+crates/strehl-core/src/pyramid.rs:2546  the loop variable `k` is only used to index `sizes`
+crates/strehl-core/src/pyramid.rs:2557  the loop variable `k` is only used to index `sizes`
+crates/strehl-core/src/pyramid.rs:2568  the loop variable `k` is only used to index `sizes`
+crates/strehl-core/src/pyramid.rs:4198  the loop variable `c` is used to index `planes`
+crates/strehl-core/src/pyramid.rs:4832  the loop variable `k` is used to index `blends`
+crates/strehl-core/src/pyramid.rs:512  manual implementation of `.is_multiple_of()`
+crates/strehl-core/src/pyramid.rs:6171  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/pyramid.rs:6673  the loop variable `x` is used to index `out`
+crates/strehl-core/src/restore.rs:282  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/restore.rs:299  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/restore.rs:315  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/restore.rs:490  the loop variable `k` is only used to index `a`
+crates/strehl-core/src/restore.rs:604  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-core/src/restore.rs:736  items after a test module
+crates/strehl-core/src/softgate.rs:478  float has excessive precision
+crates/strehl-core/src/softgate.rs:479  float has excessive precision
+crates/strehl-core/src/softgate.rs:480  float has excessive precision
+crates/strehl-core/src/softgate.rs:481  float has excessive precision
+experiments/alignment-quadratic-peak/consumer-tests.rs:151  the loop variable `case` is used to index `DELTAS`
+experiments/pyramid-accumulator-range/independent-controls.rs:22  manual implementation of `.is_multiple_of()`
+experiments/pyramid-accumulator-range/independent-controls.rs:75  the loop variable `c` is used to index `decomposed`
+experiments/pyramid-accumulator-range/range-bound-controls.rs:67  manual implementation of `.is_multiple_of()`
+experiments/pyramid-accumulator-range/range-bound-controls.rs:96  the loop variable `c` is used to index `pyramids`
