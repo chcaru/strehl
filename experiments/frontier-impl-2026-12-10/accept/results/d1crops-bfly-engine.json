@@ -1,0 +1,174 @@
+{
+ "tag": "bfly-engine",
+ "photograph": "result.tiff",
+ "changed": 5704,
+ "floor": 3619,
+ "floor_16bit": {
+  "max": 21,
+  "median": 8,
+  "over_32": 0
+ },
+ "floor_8bit": {
+  "changed": 260,
+  "max": 1,
+  "histogram": {
+   "0": 3359,
+   "1": 260
+  }
+ },
+ "holes_8bit": {
+  "count": 2085,
+  "changed_8bit": 2079
+ },
+ "floor_patches": {
+  "patches": 650,
+  "isolated_pixels": 226,
+  "pixels_in_patches_of_2_or_more": 3393,
+  "patches_of_2_or_more": 424,
+  "largest_patch": 110,
+  "largest_patch_box": [
+   3932,
+   3943,
+   3571,
+   3589
+  ]
+ },
+ "floor_next_to_holes": {
+  "floor_pixels_in_a_component_with_a_hole": 2244,
+  "floor_pixels_alone_with_no_hole": 1375
+ },
+ "crops": [
+  {
+   "stem": "bfly-engine-1-x8210-y142",
+   "origin": [
+    8210,
+    142
+   ],
+   "size": 160,
+   "pixel": [
+    8290,
+    222
+   ],
+   "change_16bit": 21,
+   "change_8bit": 0,
+   "before_8bit": [
+    46,
+    44,
+    234
+   ],
+   "after_8bit": [
+    46,
+    44,
+    234
+   ],
+   "luma": 0.016040079295635223,
+   "floor_pixels_in_crop": 5,
+   "holes_in_crop": 12,
+   "patch_size": 2,
+   "neighbours_mean_8bit_before": [
+    35.8,
+    53.0,
+    131.2
+   ]
+  },
+  {
+   "stem": "bfly-engine-2-x6240-y1685",
+   "origin": [
+    6240,
+    1685
+   ],
+   "size": 160,
+   "pixel": [
+    6320,
+    1765
+   ],
+   "change_16bit": 21,
+   "change_8bit": 0,
+   "before_8bit": [
+    23,
+    101,
+    227
+   ],
+   "after_8bit": [
+    23,
+    101,
+    227
+   ],
+   "luma": 0.04488436505198479,
+   "floor_pixels_in_crop": 19,
+   "holes_in_crop": 84,
+   "patch_size": 3,
+   "neighbours_mean_8bit_before": [
+    29.4,
+    72.9,
+    195.2
+   ]
+  },
+  {
+   "stem": "bfly-engine-3-x4374-y1726",
+   "origin": [
+    4374,
+    1726
+   ],
+   "size": 160,
+   "pixel": [
+    4454,
+    1806
+   ],
+   "change_16bit": 21,
+   "change_8bit": 0,
+   "before_8bit": [
+    74,
+    44,
+    231
+   ],
+   "after_8bit": [
+    74,
+    44,
+    231
+   ],
+   "luma": 0.047627151012420654,
+   "floor_pixels_in_crop": 7,
+   "holes_in_crop": 1,
+   "patch_size": 5,
+   "neighbours_mean_8bit_before": [
+    67.1,
+    38.8,
+    191.0
+   ]
+  },
+  {
+   "stem": "bfly-engine-4-x5133-y1732",
+   "origin": [
+    5133,
+    1732
+   ],
+   "size": 160,
+   "pixel": [
+    5213,
+    1812
+   ],
+   "change_16bit": 21,
+   "change_8bit": 0,
+   "before_8bit": [
+    114,
+    41,
+    233
+   ],
+   "after_8bit": [
+    114,
+    41,
+    233
+   ],
+   "luma": 0.05657973140478134,
+   "floor_pixels_in_crop": 41,
+   "holes_in_crop": 7,
+   "patch_size": 31,
+   "neighbours_mean_8bit_before": [
+    82.1,
+    30.6,
+    175.8
+   ]
+  }
+ ]
+}

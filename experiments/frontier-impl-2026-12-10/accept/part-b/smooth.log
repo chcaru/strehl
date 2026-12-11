@@ -1,0 +1,21 @@
+flight-1-A: idle 78876 s, wow False, cpu 5.6 %
+  exit 0
+flight-2-B: idle 78887 s, wow False, cpu 6.5 %
+  exit 0
+flight-3-B: idle 78897 s, wow False, cpu 5.2 %
+  exit 0
+flight-4-A: idle 78907 s, wow False, cpu 5.4 %
+  exit 0
+flight-5-A: idle 78916 s, wow False, cpu 5.4 %
+  exit 0
+flight-6-B: idle 78926 s, wow False, cpu 5.6 %
+  exit 0
+plan-1-A: idle 78936 s, wow False, cpu 5.7 %
+  exit 0
+plan-2-B: idle 78942 s, wow False, cpu 4.4 %
+  exit 0
+plan-3-B: idle 78948 s, wow False, cpu 5.8 %
+  exit 0
+plan-4-A: idle 78953 s, wow False, cpu 7.1 %
+  exit 0
+smooth done

@@ -1,0 +1,74 @@
+{
+ "before": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-gpu-before",
+ "after": "C:\\strehl-scratch\\impl\\accept\\render\\scarab-gpu-after",
+ "master": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "float32",
+  "pixels_equal": true,
+  "sha_before": "7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2",
+  "sha_after": "7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2"
+ },
+ "result": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "changed": 67128,
+  "pixels": 60217344,
+  "master_negative_channel": 7278930,
+  "d1_eligible": 265544,
+  "changed_outside_d1_eligible": 0,
+  "changed_without_negative_channel": 0,
+  "largest_channel_change": 65534,
+  "median_channel_change": 1266,
+  "changed_luma_le_0": 67128,
+  "changed_luma_gt_0": 0,
+  "changed_positive_max_channel": 67128,
+  "changed_black_before": 67128,
+  "changed_black_after": 0,
+  "black_before_total": 41043623,
+  "black_after_total": 40976495,
+  "changed_brighter_after": 67128,
+  "changed_darker_after": 0,
+  "kind_luma_le_0": {
+   "count": 67128,
+   "max_change": 65534,
+   "median_change": 1266,
+   "p99_change": 51968,
+   "over_4_codes": 67095,
+   "over_256_codes": 63725,
+   "brighter": 67128,
+   "darker": 0,
+   "black_before": 67128,
+   "black_after": 0
+  },
+  "changed_box": [
+   635,
+   9380,
+   369,
+   6317
+  ],
+  "eligible_unchanged": 198416,
+  "eligible_unchanged_black_both": 135227,
+  "eligible_unchanged_no_positive_channel": 3197
+ },
+ "files_common": {
+  "evidence.strehl": "equal",
+  "highlight-report.jsonl": "differs",
+  "live.strehl": "equal",
+  "master.tiff": "equal",
+  "result.depth.json": "equal",
+  "result.depth.tif": "equal",
+  "result.tiff": "differs"
+ },
+ "only_before": {},
+ "only_after": {
+  "result.four-shot-groups.json": 482135
+ }
+}

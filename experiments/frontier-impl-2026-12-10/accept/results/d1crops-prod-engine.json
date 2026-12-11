@@ -1,0 +1,108 @@
+{
+ "tag": "prod-engine",
+ "photograph": "result.tiff",
+ "changed": 1096,
+ "floor": 175,
+ "floor_16bit": {
+  "max": 83,
+  "median": 26,
+  "over_32": 76
+ },
+ "floor_8bit": {
+  "changed": 31,
+  "max": 1,
+  "histogram": {
+   "0": 144,
+   "1": 31
+  }
+ },
+ "holes_8bit": {
+  "count": 921,
+  "changed_8bit": 896
+ },
+ "floor_patches": {
+  "patches": 104,
+  "isolated_pixels": 63,
+  "pixels_in_patches_of_2_or_more": 112,
+  "patches_of_2_or_more": 41,
+  "largest_patch": 7,
+  "largest_patch_box": [
+   8291,
+   8293,
+   4697,
+   4701
+  ]
+ },
+ "floor_next_to_holes": {
+  "floor_pixels_in_a_component_with_a_hole": 119,
+  "floor_pixels_alone_with_no_hole": 56
+ },
+ "crops": [
+  {
+   "stem": "prod-engine-1-x8127-y4787",
+   "origin": [
+    8127,
+    4787
+   ],
+   "size": 160,
+   "pixel": [
+    8207,
+    4867
+   ],
+   "change_16bit": 83,
+   "change_8bit": 0,
+   "before_8bit": [
+    0,
+    117,
+    202
+   ],
+   "after_8bit": [
+    0,
+    117,
+    202
+   ],
+   "luma": 0.000815199688076973,
+   "floor_pixels_in_crop": 88,
+   "holes_in_crop": 712,
+   "patch_size": 4,
+   "neighbours_mean_8bit_before": [
+    49.4,
+    123.5,
+    176.4
+   ]
+  },
+  {
+   "stem": "prod-engine-2-x7802-y5586",
+   "origin": [
+    7802,
+    5586
+   ],
+   "size": 160,
+   "pixel": [
+    7882,
+    5666
+   ],
+   "change_16bit": 79,
+   "change_8bit": 0,
+   "before_8bit": [
+    15,
+    60,
+    179
+   ],
+   "after_8bit": [
+    15,
+    60,
+    179
+   ],
+   "luma": 1.3469718396663666e-05,
+   "floor_pixels_in_crop": 7,
+   "holes_in_crop": 15,
+   "patch_size": 3,
+   "neighbours_mean_8bit_before": [
+    35.1,
+    83.4,
+    162.9
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+| Run | Phase | latency p95 | frame p95 | interval p95 | update p50 / p95 | frames > 16.7 ms | valid |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| flight-1-A | scrub | 18.65 | 3.10 | 18.16 | 0.52 / 0.69 | 0 | True |
+| flight-1-A | zoom | 16.10 | 1.21 | - | 0.45 / 0.60 | 0 | True |
+| flight-1-A | pan | 17.40 | 1.31 | 17.20 | 0.47 / 0.60 | 0 | True |
+| flight-2-B | scrub | 18.80 | 3.21 | 18.29 | 0.70 / 0.99 | 0 | True |
+| flight-2-B | zoom | 15.93 | 1.48 | - | 0.66 / 0.88 | 0 | True |
+| flight-2-B | pan | 17.25 | 1.52 | 17.30 | 0.62 / 0.88 | 0 | True |
+| flight-3-B | scrub | 18.98 | 3.13 | 17.79 | 0.68 / 1.00 | 0 | True |
+| flight-3-B | zoom | 15.42 | 1.52 | - | 0.64 / 0.86 | 0 | True |
+| flight-3-B | pan | 17.34 | 1.39 | 17.20 | 0.61 / 0.81 | 0 | True |
+| flight-4-A | scrub | 19.03 | 2.98 | 17.78 | 0.52 / 0.69 | 0 | True |
+| flight-4-A | zoom | 16.09 | 1.25 | - | 0.47 / 0.63 | 0 | True |
+| flight-4-A | pan | 17.20 | 1.29 | 17.15 | 0.46 / 0.58 | 0 | True |
+| flight-5-A | scrub | 19.19 | 3.08 | 17.32 | 0.49 / 0.71 | 0 | True |
+| flight-5-A | zoom | 15.58 | 1.29 | - | 0.48 / 0.67 | 0 | True |
+| flight-5-A | pan | 17.20 | 1.19 | 17.15 | 0.41 / 0.57 | 0 | True |
+| flight-6-B | scrub | 19.21 | 3.19 | 18.07 | 0.71 / 1.05 | 0 | True |
+| flight-6-B | zoom | 15.74 | 1.40 | - | 0.60 / 0.83 | 0 | True |
+| flight-6-B | pan | 17.59 | 1.50 | 17.34 | 0.63 / 0.89 | 0 | True |
+| plan-1-A | scrub | 17.33 | 1.60 | 17.14 | 0.69 / 0.96 | 0 | True |
+| plan-2-B | scrub | 17.44 | 1.63 | 17.31 | 0.81 / 1.08 | 0 | True |
+| plan-3-B | scrub | 17.48 | 1.73 | 17.24 | 0.83 / 1.12 | 0 | True |
+| plan-4-A | scrub | 17.47 | 1.51 | 17.37 | 0.68 / 0.91 | 0 | True |
+
+Means by arm (A = before, B = after):
+  flight  pan    A: latency 17.27, frame 1.26, interval 17.16, update 0.45 / 0.59 (n=3)
+  flight  pan    B: latency 17.39, frame 1.47, interval 17.28, update 0.62 / 0.86 (n=3)
+  flight  scrub  A: latency 18.96, frame 3.05, interval 17.76, update 0.51 / 0.69 (n=3)
+  flight  scrub  B: latency 19.00, frame 3.17, interval 18.05, update 0.70 / 1.01 (n=3)
+  flight  zoom   A: latency 15.92, frame 1.25, interval nan, update 0.47 / 0.63 (n=3)
+  flight  zoom   B: latency 15.70, frame 1.47, interval nan, update 0.63 / 0.86 (n=3)
+  plan    scrub  A: latency 17.40, frame 1.56, interval 17.25, update 0.69 / 0.94 (n=2)
+  plan    scrub  B: latency 17.46, frame 1.68, interval 17.28, update 0.82 / 1.10 (n=2)

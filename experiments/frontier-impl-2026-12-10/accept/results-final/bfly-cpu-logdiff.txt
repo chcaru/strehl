@@ -1,0 +1,14 @@
+only before:
+     1  build           : strehl 0.1.0-alpha.6 (fa2262834756)
+only after:
+    21  STREHL_UI_PROGRESS event=heartbeat cpu_s=226.7
+     1  build           : strehl 0.1.0-alpha.6 (desktop-cf60f1419c3aadf9)
+     1  four-shot groups: 99 groups: 64 assembled from four shots (64 with residuals compensated to first order), 35 rebuilt from measured positions (35 from 4 shots), 0 folded as one shot; refused: 31 witness tiles disagree locally, 4 offsets do not cover the four CFA parities; members' residuals 0.181 / 0.074 photosite rms down / across over 99 groups
+     1  four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.162 / 0.075 photosite rms down / across over 13 groups
+     1  four-shot record: C:\strehl-scratch\impl\accept\render\bfly-cpu-after\result.four-shot-groups.json
+same kind, count differs:
+   296 ->  298  STREHL_UI_PROGRESS event=align-pair i=0 j=1 completed=1 accepted=1 total=569 frames=99
+    13 ->   14  pixel shift     : frame 80 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.05, -1.02) field 0.14 w 0.99, m3 (+1.05, -0.96) field 0.19 w 0.99, m4 (+0.98, +0
+     7 ->    9  pixel shift     : frame 72 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.01, -0.98) field 0.08 w 0.99, m3 (+1.05, -1.09) field 0.11 w 0.99, m4 (+1.08, -0
+    13 ->   15  pixel shift     : frame 48 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.06, -1.05) field 0.00 w 0.95, m3 (+0.88, -1.28) field 0.07 w 0.96, m4 (+1.00, -0
+    31 ->   36  pixel shift     : frame 48 demoted to member 1: witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member

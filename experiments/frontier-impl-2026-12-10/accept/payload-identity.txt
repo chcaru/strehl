@@ -1,0 +1,15 @@
+Install payload for an in-place update of the installed desktop and receiver (%LOCALAPPDATA%\Programs\Strehl).
+Folder: C:\strehl-scratch\impl\accept\payload
+Build identity (what Strehl.exe / strehl-cli.exe --version report): desktop-cf60f1419c3aadf9
+Source commit: 80907831b (impl/integration final head; code = 951ef6072), merged into impl/accept as 653a267d6
+  (git diff --stat 80907831b -- crates scripts tools Cargo.lock Cargo.toml: empty)
+Route: scripts/package-desktop.ps1 -Destination <payload> (pwsh 7, rustc 1.98.0, NASM from %LOCALAPPDATA%\bin\NASM,
+  CARGO_BUILD_JOBS=8, CARGO_INCREMENTAL=0), exit 0; its own --version probes passed.
+Strehl.exe          sha256 2ac7800e85d9f1ecca1412f7c45b7377c53f475a7e00b102e013a87fc74f8d0d
+strehl-cli.exe      sha256 7b303aab727fd6403a525eda7fd55aa80ab6f5c2dc70165526ce9b06380532a8
+strehl-raw-archive.exe (for %LOCALAPPDATA%\StrehlCaptureReceiver\; not part of the package script; built from the
+  same tree: cargo build --locked --release -p strehl-raw-codec --bin strehl-raw-archive, exit 0)
+                    sha256 09702ceb2ed1cc6a1a28dd3421b7692703b001c2f7f0a7f2c233a7a15e5c560e
+Receipt: payload\desktop-package.json. The payload's source\ snapshot is not to be copied into the install folder
+(the install notes: delete the install's source snapshot before copying a package over it).
+Pi host binaries are not in this payload (cross-build: impl/linux's linux/cross-build.sh).

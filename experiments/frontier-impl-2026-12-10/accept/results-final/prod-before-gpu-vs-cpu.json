@@ -1,0 +1,40 @@
+{
+ "before": "C:\\strehl-scratch\\impl\\accept\\render\\prod-gpu-before",
+ "after": "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-before",
+ "master": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "float32",
+  "pixels_equal": true,
+  "sha_before": "8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78",
+  "sha_after": "8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78"
+ },
+ "result": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "changed": 0,
+  "pixels": 60217344,
+  "master_negative_channel": 1701223,
+  "d1_eligible": 12279,
+  "changed_outside_d1_eligible": 0,
+  "changed_without_negative_channel": 0
+ },
+ "files_common": {
+  "evidence.strehl": "differs",
+  "highlight-report.jsonl": "differs",
+  "live.strehl": "differs",
+  "master.tiff": "equal",
+  "result.depth.json": "equal",
+  "result.depth.tif": "equal",
+  "result.tiff": "equal"
+ },
+ "only_before": {},
+ "only_after": {}
+}

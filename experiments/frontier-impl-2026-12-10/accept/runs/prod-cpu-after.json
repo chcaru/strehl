@@ -1,0 +1,74 @@
+{
+ "arm": "prod-cpu-after",
+ "cli": "C:/strehl-scratch/impl/accept/bin/after/strehl.exe",
+ "capture": "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919",
+ "four_shot": true,
+ "extra": [
+  "STREHL_GPU_FOLD=off"
+ ],
+ "env": {
+  "STREHL_UI_PROGRESS": "1",
+  "STREHL_GPU_FOLD": "off",
+  "STREHL_TEMPORAL_ENERGY": "off",
+  "STREHL_TIFF_COMPRESS": "deflate",
+  "STREHL_DEPTH_MAP": "on",
+  "STREHL_HIGHLIGHT_REPORT": "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-after\\highlight-report.jsonl",
+  "STREHL_ALIGN_TILES": "infocus",
+  "STREHL_HIGHLIGHT_SHIFT": "fallback",
+  "STREHL_TONE_GROUND": "key",
+  "STREHL_GROUND_REGION": "robust",
+  "STREHL_CACHE_DIR": "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-after.cache",
+  "STREHL_PIXEL_SHIFT": "remosaic",
+  "STREHL_PIXEL_SHIFT_ASSEMBLY": "refused",
+  "STREHL_RESTORE_GLINTS": "carry"
+ },
+ "cmd": [
+  "C:/strehl-scratch/impl/accept/bin/after/strehl.exe",
+  "stack",
+  "C:/strehl-scratch/frontier/caps/stack-1796903300319-8919",
+  "--merge",
+  "pyramid",
+  "--srgb",
+  "--out",
+  "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-after\\result.tiff",
+  "--linear-master",
+  "C:\\strehl-scratch\\impl\\accept\\render\\prod-cpu-after\\master.tiff"
+ ],
+ "wall_s": 149.3,
+ "exit": 0,
+ "io_last_seen": {
+  "read_count": 9669,
+  "write_count": 12872,
+  "read_bytes": 38943653226,
+  "write_bytes": 954846571,
+  "other_count": 42206,
+  "other_bytes": 721852
+ },
+ "progress_lines": 2785,
+ "largest_progress_gap_s": 5.1,
+ "largest_gap_ended_by": "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=33 planned=40 hot=7 glints=carried",
+ "tail_after_last_progress_s": 1.4,
+ "outputs": {
+  "evidence.strehl": 7960692,
+  "highlight-report.jsonl": 48012,
+  "listing-after.txt": 16706,
+  "listing-before.txt": 16706,
+  "live.strehl": 129094,
+  "log.txt": 305941,
+  "master.tiff": 722614981,
+  "result.depth.json": 1977,
+  "result.depth.tif": 1882182,
+  "result.four-shot-groups.json": 134152,
+  "result.tiff": 218327449
+ },
+ "cache": {
+  "edges/stack-1796903300319-8919-1c1e5e47160fefe4.jsonl": 97217,
+  "groups/stack-1796903300319-8919-1c1e5e47160fefe4.fields.jsonl": 8928,
+  "groups/stack-1796903300319-8919-1c1e5e47160fefe4.jsonl": 72995,
+  "highlight-plans/stack-1796903300319-8919-1c1e5e47160fefe4.jsonl": 23145,
+  "optical-cutoffs.json": 514,
+  "stack-1796903300319-8919-39dfd1e69a20e2cd.warpmap.txt": 7547,
+  "stack-1796903300319-8919-b56dd47b2767f435.warpmap.txt": 7494
+ },
+ "capture_unchanged": true
+}
