@@ -423,7 +423,7 @@ Lists in `integration/round-3-lists/`. MEASURED. Against the base line and round
 | --- | --- | --- |
 | test strehl-core / raw / edit | 0 / 0 / 0 | 1091 / 56 / 222 passed |
 | test strehl-gpu (first touched this round; no base line recorded) | 0 | 7 passed, 28 ignored (GPU tests are opt-in) |
-| test strehl-gpu `-- --ignored` (GPU lock held) | 101 | 26 passed, 2 failed: `group-check-faults`'s `idle_slots_are_released_and_rebuilt` and `released_slots_are_rebuilt_with_the_same_result`. With that file's three tests run one at a time (`--test-threads=1`) they pass, three runs of three (exit 0 each): the parallel failure is the tests sharing one process's device and slot counters while one of them injects a fault. Whether `main` fails the same way in parallel: not run (UNVERIFIED) |
+| test strehl-gpu `-- --ignored` (GPU lock held) | 101 | 26 passed, 2 failed: `group-check-faults`'s `idle_slots_are_released_and_rebuilt` and `released_slots_are_rebuilt_with_the_same_result`. With that file's three tests run one at a time (`--test-threads=1`) they pass, three runs of three (exit 0 each): the parallel failure is the tests sharing one process's slot counters and idle-release setting. **Not x1's: a base-line item** (below) |
 | test strehl-capture and `--no-default-features` | 0 | 172 passed each |
 | test strehl-ui | 0 | 1765 passed |
 | test strehl-cli `--lib --bins --tests` | 101 | 562 passed, **the same 13 failed**; byte-freeze 5 passed (508 s) |
@@ -467,3 +467,27 @@ Lists in `integration/round-3-lists/`. MEASURED. Against the base line and round
 | `STREHL_GPU_ROOM_WAIT` | engine env, seconds to wait for device memory | 30 | x1 | |
 | `STREHL_GPU_LOSE_AT=N[,M...]` | engine env, test hook (destroys the device after a fold's N-th frame) | unset | x1 | read by the shipped engine, like `STREHL_HOLD_WATCHDOG_EVERY_MS` |
 | `event=gpu-lost count action cause reason` | `STREHL_UI_PROGRESS` line | | x1 | |
+
+### Base-line item: `group-check-faults` run together (the root's follow-up)
+
+The two failures are not new with x1. `integration/gfaults2.sh` checked out 59527213e (the head before x1)
+detached in this worktree, built the test ("Compiling" seen), and under the GPU lock ran the file's three
+ignored tests together (`cargo test --locked -p strehl-gpu --test group-check-faults -- --ignored`) three
+times, then returned to `impl/integration` (63fe3ed41). MEASURED: exit 101 each run, the same two failing,
+the same lines as on 63fe3ed41:
+
+```
+released_slots_are_rebuilt_with_the_same_result ... FAILED
+  panicked at crates\strehl-gpu\tests\group-check-faults.rs:57:5: assertion `left == right` failed  left: 1  right: 0
+idle_slots_are_released_and_rebuilt ... FAILED
+  panicked at crates\strehl-gpu\tests\group-check-faults.rs:77:9: the idle slots were never released
+an_injected_device_fault_is_an_error_and_the_next_check_recovers ... ok
+```
+
+Why (ARGUED from the test file): the three tests share the process's group-check slots and its idle-release
+time (`set_idle_release` is process-wide), and two of them count slots (`slots_held`, `release_slots`) while
+another test's checks take and free slots beside them. The file says to run them one at a time: its header
+gives the command with `--test-threads 1`, and run that way they pass (three runs of three on 63fe3ed41,
+above). Nothing here bears on a render: a render runs one stack's checks in one process and never calls the
+test-only counters. From now on these tests are run as the file says.
+
