@@ -1,0 +1,390 @@
+{
+ "stillD-20": {
+  "dir": "C:\\strehl-scratch\\frontier\\caps\\stack-1796906514061-8919",
+  "source": "journal",
+  "shutter": 2097162,
+  "other_exposures": 0,
+  "steadiness": {
+   "frames": 20,
+   "rms": 0.0012417058147739628,
+   "min": 0.9972780865841128,
+   "max": 1.0027226644935048,
+   "largest_step": 0.0029463532577276297,
+   "largest_step_at": 15,
+   "step_rms": 0.0014664675642020693,
+   "trend": -2.2170723470441422e-05,
+   "steady": true,
+   "threshold": 0.005
+  },
+  "summary": "Lamp steady to 0.12 % rms over 20 frames (largest step 0.29 % into frame 16, trend -0.00 %)",
+  "frames": [
+   {
+    "name": "frame-000001.ARW",
+    "relative": 1.00272
+   },
+   {
+    "name": "frame-000005.ARW",
+    "relative": 1.00002
+   },
+   {
+    "name": "frame-000009.ARW",
+    "relative": 0.99998
+   },
+   {
+    "name": "frame-000013.ARW",
+    "relative": 0.99946
+   },
+   {
+    "name": "frame-000017.ARW",
+    "relative": 0.99883
+   },
+   {
+    "name": "frame-000021.ARW",
+    "relative": 0.99843
+   },
+   {
+    "name": "frame-000025.ARW",
+    "relative": 0.99728
+   },
+   {
+    "name": "frame-000029.ARW",
+    "relative": 1.00022
+   },
+   {
+    "name": "frame-000033.ARW",
+    "relative": 1.00023
+   },
+   {
+    "name": "frame-000037.ARW",
+    "relative": 1.00038
+   },
+   {
+    "name": "frame-000041.ARW",
+    "relative": 1.00038
+   },
+   {
+    "name": "frame-000045.ARW",
+    "relative": 1.00111
+   },
+   {
+    "name": "frame-000049.ARW",
+    "relative": 0.99998
+   },
+   {
+    "name": "frame-000053.ARW",
+    "relative": 0.99932
+   },
+   {
+    "name": "frame-000057.ARW",
+    "relative": 0.99873
+   },
+   {
+    "name": "frame-000061.ARW",
+    "relative": 1.00167
+   },
+   {
+    "name": "frame-000065.ARW",
+    "relative": 1.00031
+   },
+   {
+    "name": "frame-000069.ARW",
+    "relative": 0.99834
+   },
+   {
+    "name": "frame-000073.ARW",
+    "relative": 0.99922
+   },
+   {
+    "name": "frame-000077.ARW",
+    "relative": 1.00146
+   }
+  ]
+ },
+ "stillD-all": {
+  "dir": "C:\\strehl-scratch\\frontier\\caps\\stack-1796906514061-8919",
+  "source": "journal",
+  "shutter": 2097162,
+  "other_exposures": 0,
+  "steadiness": {
+   "frames": 30,
+   "rms": 0.0012544558368724227,
+   "min": 0.9969351037474405,
+   "max": 1.0023778091632913,
+   "largest_step": 0.0029453399509962175,
+   "largest_step_at": 15,
+   "step_rms": 0.0012947804181494776,
+   "trend": 0.001566739770418476,
+   "steady": true,
+   "threshold": 0.005
+  },
+  "summary": "Lamp steady to 0.13 % rms over 30 frames (largest step 0.29 % into frame 16, trend +0.16 %)",
+  "frames": [
+   {
+    "name": "frame-000001.ARW",
+    "relative": 1.00238
+   },
+   {
+    "name": "frame-000005.ARW",
+    "relative": 0.99968
+   },
+   {
+    "name": "frame-000009.ARW",
+    "relative": 0.99964
+   },
+   {
+    "name": "frame-000013.ARW",
+    "relative": 0.99912
+   },
+   {
+    "name": "frame-000017.ARW",
+    "relative": 0.99849
+   },
+   {
+    "name": "frame-000021.ARW",
+    "relative": 0.99809
+   },
+   {
+    "name": "frame-000025.ARW",
+    "relative": 0.99694
+   },
+   {
+    "name": "frame-000029.ARW",
+    "relative": 0.99988
+   },
+   {
+    "name": "frame-000033.ARW",
+    "relative": 0.99988
+   },
+   {
+    "name": "frame-000037.ARW",
+    "relative": 1.00003
+   },
+   {
+    "name": "frame-000041.ARW",
+    "relative": 1.00004
+   },
+   {
+    "name": "frame-000045.ARW",
+    "relative": 1.00076
+   },
+   {
+    "name": "frame-000049.ARW",
+    "relative": 0.99964
+   },
+   {
+    "name": "frame-000053.ARW",
+    "relative": 0.99898
+   },
+   {
+    "name": "frame-000057.ARW",
+    "relative": 0.99838
+   },
+   {
+    "name": "frame-000061.ARW",
+    "relative": 1.00133
+   },
+   {
+    "name": "frame-000065.ARW",
+    "relative": 0.99997
+   },
+   {
+    "name": "frame-000069.ARW",
+    "relative": 0.998
+   },
+   {
+    "name": "frame-000073.ARW",
+    "relative": 0.99887
+   },
+   {
+    "name": "frame-000077.ARW",
+    "relative": 1.00112
+   },
+   {
+    "name": "frame-000081.ARW",
+    "relative": 1.00094
+   },
+   {
+    "name": "frame-000085.ARW",
+    "relative": 1.00152
+   },
+   {
+    "name": "frame-000089.ARW",
+    "relative": 1.00129
+   },
+   {
+    "name": "frame-000093.ARW",
+    "relative": 1.00214
+   },
+   {
+    "name": "frame-000097.ARW",
+    "relative": 1.00076
+   },
+   {
+    "name": "frame-000101.ARW",
+    "relative": 1.00031
+   },
+   {
+    "name": "frame-000105.ARW",
+    "relative": 1.00063
+   },
+   {
+    "name": "frame-000109.ARW",
+    "relative": 1.00076
+   },
+   {
+    "name": "frame-000113.ARW",
+    "relative": 0.99945
+   },
+   {
+    "name": "frame-000117.ARW",
+    "relative": 1.00108
+   }
+  ]
+ },
+ "flat100": {
+  "dir": "C:\\strehl-scratch\\frontier\\caps\\stack-1796895967525-8919",
+  "source": "journal",
+  "shutter": 2097162,
+  "other_exposures": 6,
+  "steadiness": {
+   "frames": 6,
+   "rms": 0.006311621501602344,
+   "min": 0.9895998435856366,
+   "max": 1.0071188028103515,
+   "largest_step": 0.016988333973992464,
+   "largest_step_at": 1,
+   "step_rms": 0.00873774714653384,
+   "trend": 0.005874672193037881,
+   "steady": false,
+   "threshold": 0.005
+  },
+  "summary": "The lamp is not steady: 0.63 % rms over 6 frames, over the 0.50 % limit (largest step 1.70 % into frame 2, trend +0.59 %)",
+  "frames": [
+   {
+    "name": "frame-000001.ARW",
+    "relative": 1.00659
+   },
+   {
+    "name": "frame-000003.ARW",
+    "relative": 0.9896
+   },
+   {
+    "name": "frame-000005.ARW",
+    "relative": 0.99388
+   },
+   {
+    "name": "frame-000007.ARW",
+    "relative": 0.99942
+   },
+   {
+    "name": "frame-000009.ARW",
+    "relative": 1.00058
+   },
+   {
+    "name": "frame-000011.ARW",
+    "relative": 1.00712
+   }
+  ]
+ },
+ "byhand": {
+  "dir": "D:\\StrehlCaptures\\opportunities-2026-11-28",
+  "source": "folder",
+  "shutter": null,
+  "other_exposures": 0,
+  "steadiness": {
+   "frames": 20,
+   "rms": 0.3530795022282616,
+   "min": 0.006949327379965324,
+   "max": 1.0277736814186693,
+   "largest_step": 0.9768835954066093,
+   "largest_step_at": 5,
+   "step_rms": 0.2801356190189544,
+   "trend": 0.7185111773806313,
+   "steady": false,
+   "threshold": 0.005
+  },
+  "summary": "The lamp is not steady: 35.31 % rms over 20 frames, over the 0.50 % limit (largest step 97.69 % into frame 6, trend +71.85 %)",
+  "frames": [
+   {
+    "name": "b-1.ARW",
+    "relative": 1.02777
+   },
+   {
+    "name": "b-2.ARW",
+    "relative": 0.35854
+   },
+   {
+    "name": "b-3.ARW",
+    "relative": 0.10338
+   },
+   {
+    "name": "b-4.ARW",
+    "relative": 0.0262
+   },
+   {
+    "name": "b-5.ARW",
+    "relative": 0.00695
+   },
+   {
+    "name": "b-6.ARW",
+    "relative": 0.98383
+   },
+   {
+    "name": "b-7.ARW",
+    "relative": 0.93534
+   },
+   {
+    "name": "b-8.ARW",
+    "relative": 0.93985
+   },
+   {
+    "name": "b-9.ARW",
+    "relative": 0.92729
+   },
+   {
+    "name": "b-10.ARW",
+    "relative": 0.91574
+   },
+   {
+    "name": "b-11.ARW",
+    "relative": 0.89744
+   },
+   {
+    "name": "b-12.ARW",
+    "relative": 1.01758
+   },
+   {
+    "name": "b-13.ARW",
+    "relative": 1.01617
+   },
+   {
+    "name": "b-14.ARW",
+    "relative": 1.01667
+   },
+   {
+    "name": "b-15.ARW",
+    "relative": 1.01724
+   },
+   {
+    "name": "b-16.ARW",
+    "relative": 1.01883
+   },
+   {
+    "name": "b-17.ARW",
+    "relative": 1.01828
+   },
+   {
+    "name": "b-18.ARW",
+    "relative": 1.01755
+   },
+   {
+    "name": "b-19.ARW",
+    "relative": 1.0194
+   },
+   {
+    "name": "b-20.ARW",
+    "relative": 1.01813
+   }
+  ]
+ }
+}
