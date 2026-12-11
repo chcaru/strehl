@@ -1484,8 +1484,8 @@ fn a_dark_subject_with_few_windows_is_placed_when_they_agree() {
         for (k, m) in p.members.iter().enumerate() {
             assert!(m.accepted, "level {level} member {}: {m:?}", k + 2);
             assert!(m.windows_used >= MIN_FEW_WINDOWS && m.windows_used < MIN_WINDOWS);
-            for a in 0..2 {
-                let e = (m.position[a] - shifts[k][a]).abs();
+            for (a, want) in shifts[k].iter().enumerate() {
+                let e = (m.position[a] - want).abs();
                 assert!(
                     e < 0.016 && e <= 3.0 * m.sigma[a],
                     "member {}: {e} sigma {:?}",

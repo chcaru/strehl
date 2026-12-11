@@ -96,9 +96,17 @@ fn n11_arm(
     let (o, three, _) =
         n11::assemble_group(&mut first, members, fits, &fields, 1.0, noise, &n11::PARAMS)
             .map_err(|_| anyhow::anyhow!("nothing placed"))?;
-    let m = [view(&first), view(&three[0]), view(&three[1]), view(&three[2])];
+    let m = [
+        view(&first),
+        view(&three[0]),
+        view(&three[1]),
+        view(&three[2]),
+    ];
     let wb = first.wb_gains().unwrap_or([1.0; 3]);
-    Ok((pixel_shift::assemble(&m, &n11::OUTPUT_OFFSETS, &[1.0; 4], wb), o))
+    Ok((
+        pixel_shift::assemble(&m, &n11::OUTPUT_OFFSETS, &[1.0; 4], wb),
+        o,
+    ))
 }
 
 fn crop(p: &[f32], w: usize, x0: usize, y0: usize) -> Vec<f32> {
@@ -119,7 +127,10 @@ fn shift(a: &[f32], b: &[f32]) -> [f64; 2] {
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
-    ensure!(a.len() >= 3, "usage: CAPTURE OUT.json [--assembly MODE] GROUP ...");
+    ensure!(
+        a.len() >= 3,
+        "usage: CAPTURE OUT.json [--assembly MODE] GROUP ..."
+    );
     let dir = PathBuf::from(&a[0]);
     let out = PathBuf::from(&a[1]);
     let groups: Vec<usize> = a[2..]
@@ -243,7 +254,10 @@ fn main() -> Result<()> {
             for (ch, cn) in [(0, "red"), (1, "green"), (2, "blue")] {
                 say(
                     format!("group {gi}: default {cn} vs n11 {cn}"),
-                    dc.iter().zip(nc).map(|(d, n)| shift(&d[ch], &n[ch])).collect(),
+                    dc.iter()
+                        .zip(nc)
+                        .map(|(d, n)| shift(&d[ch], &n[ch]))
+                        .collect(),
                 );
             }
             say(
@@ -264,24 +278,36 @@ fn main() -> Result<()> {
                 if let (Some(di), Some(dj)) = (di, dj) {
                     say(
                         format!("default {cn}: group {gi} vs group {gj}"),
-                        di.iter().zip(dj).map(|(a, b)| shift(&a[ch], &b[ch])).collect(),
+                        di.iter()
+                            .zip(dj)
+                            .map(|(a, b)| shift(&a[ch], &b[ch]))
+                            .collect(),
                     );
                 }
                 if let Some(di) = di {
                     say(
                         format!("{cn}: default {gi} vs n11 {gj}"),
-                        di.iter().zip(nj).map(|(a, b)| shift(&a[ch], &b[ch])).collect(),
+                        di.iter()
+                            .zip(nj)
+                            .map(|(a, b)| shift(&a[ch], &b[ch]))
+                            .collect(),
                     );
                 }
                 if let Some(dj) = dj {
                     say(
                         format!("{cn}: n11 {gi} vs default {gj}"),
-                        ni.iter().zip(dj).map(|(a, b)| shift(&a[ch], &b[ch])).collect(),
+                        ni.iter()
+                            .zip(dj)
+                            .map(|(a, b)| shift(&a[ch], &b[ch]))
+                            .collect(),
                     );
                 }
                 say(
                     format!("{cn}: n11 {gi} vs n11 {gj}"),
-                    ni.iter().zip(nj).map(|(a, b)| shift(&a[ch], &b[ch])).collect(),
+                    ni.iter()
+                        .zip(nj)
+                        .map(|(a, b)| shift(&a[ch], &b[ch]))
+                        .collect(),
                 );
             }
         }

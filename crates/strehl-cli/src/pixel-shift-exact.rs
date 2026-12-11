@@ -1234,7 +1234,9 @@ mod tests {
             },
         );
         let mut frame = f0;
-        groups.assemble_measured(TEST_INDEX, &mut frame, true).unwrap();
+        groups
+            .assemble_measured(TEST_INDEX, &mut frame, true)
+            .unwrap();
         let r = &groups.records()[0];
         let e = r.exact.as_ref().expect("an exact record");
         assert!(e.used, "{:?}", e.fallback);

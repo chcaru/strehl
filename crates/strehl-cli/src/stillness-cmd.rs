@@ -2421,9 +2421,21 @@ pub fn run(args: &StillnessArgs) -> Result<()> {
                 eprintln!(
                     "arm {} s: B1 {:.4} +- {:.4}, B2 {:.4} +- {:.4}, {:?}, {} pairs, {} tiles, groups {:?}, settling {}, smallest {:.4}{}",
                     a.shutter_s.map_or("-".into(), |s| s.to_string()),
-                    a.kept[0], a.err[0], a.kept[1], a.err[1], a.verdict, a.pairs, a.tiles,
-                    a.groups_used, a.settling, a.smallest,
-                    if a.reasons.is_empty() { String::new() } else { format!(" ({})", a.reasons.join("; ")) }
+                    a.kept[0],
+                    a.err[0],
+                    a.kept[1],
+                    a.err[1],
+                    a.verdict,
+                    a.pairs,
+                    a.tiles,
+                    a.groups_used,
+                    a.settling,
+                    a.smallest,
+                    if a.reasons.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" ({})", a.reasons.join("; "))
+                    }
                 );
             }
             (serde_json::to_value(&c)?, a.json.clone())
