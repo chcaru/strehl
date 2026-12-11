@@ -764,17 +764,21 @@ fn the_desktop_computes_and_shows_the_rule_only_behind_its_switch() {
 
 /// The probe after the fill holds the rule: a probe that says the plan's
 /// shutter loses detail puts a shorter one in the fill queue; a still one,
-/// or an exposure the owner holds, puts nothing.
+/// an exposure the owner holds, or a probe of RAWs taken before the pass
+/// (analysed after it), puts nothing.
 #[test]
 fn a_probe_after_the_fill_holds_the_rule() {
+    let now_ms = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64
+    };
+    let taken_at = std::cell::Cell::new(None::<u64>);
     let measured_now = |kept: f64| {
         let mut v = probe_se(1.0, 0.125, kept, 0.01);
-        v["measured_unix_ms"] = json!(
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as u64
-        );
+        v["measured_unix_ms"] = json!(now_ms());
+        v["captured_unix_ms"] = json!(taken_at.get().unwrap_or_else(now_ms));
         v
     };
     let run = |kept: f64, held: bool| {
@@ -803,4 +807,26 @@ fn a_probe_after_the_fill_holds_the_rule() {
     // Held by the owner: the readout follows the probe, the plan does not.
     let (shutter, queued) = run(0.5, true);
     assert!(effective(shutter).unwrap() < 1.0 && queued.is_empty());
+    // The same shaky probe of RAWs taken before the pass began: no probe
+    // this calibration, so nothing moves (by `measured_unix_ms` it would).
+    taken_at.set(Some(now_ms() - 3_600_000));
+    let (shutter, queued) = run(0.5, false);
+    assert_eq!((shutter, queued.len()), (code(1, 1), 0));
+}
+
+/// The readout's "measured n min ago" is the RAWs' time, not the analysis
+/// time.
+#[test]
+fn the_probe_is_as_old_as_its_raws() {
+    let p = a7cr();
+    let s = survey(10.0, 50_000.0);
+    let v = probe_se(4.0, 0.5, 0.6, 0.01);
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
+    assert_eq!(c.stillness_unix_ms, Some(990_000));
+    assert!(c.line(990_000 + 5 * 60_000).contains(", 5 min ago"));
+    // Without `captured_unix_ms` (an older probe): the analysis time.
+    let mut old = v.clone();
+    old.as_object_mut().unwrap().remove("captured_unix_ms");
+    let c = decide_with(&s, &p, Some(&old), 4, 100).unwrap();
+    assert_eq!(c.stillness_unix_ms, Some(1_000_000));
 }

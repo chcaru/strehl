@@ -375,7 +375,8 @@ pub(crate) struct Facts {
     /// calibration (the owner's decision 2): the core sample reads it.
     pub survey_run: Option<std::path::PathBuf>,
     /// C3: the stillness probe's `strehl stillness probe` JSON (its
-    /// `measured_unix_ms` says when), and whether one is asked for.
+    /// `captured_unix_ms` says when; see [`probe_unix_ms`]), and whether one
+    /// is asked for.
     pub stillness: Option<Value>,
     pub stillness_wanted: bool,
     /// C1, behind `plan.exposure`: the exposure rule's choice, or why there
@@ -383,12 +384,22 @@ pub(crate) struct Facts {
     pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
 }
 
+/// When a stillness probe's RAWs were taken (Unix ms): its
+/// `captured_unix_ms` (the latest RAW's write time), else, for a probe that
+/// does not carry it, `measured_unix_ms` (when it was analysed). A probe of
+/// old RAWs analysed now is as old as its RAWs.
+pub(crate) fn probe_unix_ms(v: &Value) -> Option<u64> {
+    v["captured_unix_ms"]
+        .as_u64()
+        .or_else(|| v["measured_unix_ms"].as_u64())
+}
+
 impl Facts {
-    /// The stillness probe if it was measured at or after `since` (C1 treats
-    /// a probe older than the session as absent; C3 spec 5).
+    /// The stillness probe if its RAWs were taken at or after `since` (C1
+    /// treats a probe older than the session as absent; C3 spec 5).
     pub fn stillness_since(&self, since: std::time::SystemTime) -> Option<&Value> {
         let v = self.stillness.as_ref()?;
-        let at = std::time::UNIX_EPOCH + Duration::from_millis(v["measured_unix_ms"].as_u64()?);
+        let at = std::time::UNIX_EPOCH + Duration::from_millis(probe_unix_ms(v)?);
         (at >= since).then_some(v)
     }
 }
@@ -1895,8 +1906,19 @@ mod tests {
             ..Facts::default()
         };
         let t = |ms: u64| std::time::UNIX_EPOCH + Duration::from_millis(ms);
+        // A probe without `captured_unix_ms`: its analysis time.
         assert!(facts.stillness_since(t(1_999_000)).is_some());
         assert!(facts.stillness_since(t(2_000_001)).is_none());
+        // A probe of RAWs taken before the pass began, analysed after it:
+        // absent (it would pass by `measured_unix_ms`).
+        let mut old = facts.stillness.clone().unwrap();
+        old["captured_unix_ms"] = json!(1_500_000u64);
+        let facts = Facts {
+            stillness: Some(old),
+            ..Facts::default()
+        };
+        assert!(facts.stillness_since(t(1_999_000)).is_none());
+        assert!(facts.stillness_since(t(1_500_000)).is_some());
     }
 
     fn options() -> Vec<u64> {

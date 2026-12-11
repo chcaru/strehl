@@ -333,7 +333,8 @@ pub(crate) enum Stillness {
         kept: f64,
         /// One probe's error of `kept` (`probe.kept_err`, B2).
         kept_err: f64,
-        measured_unix_ms: Option<u64>,
+        /// When its RAWs were taken ([`super::measure::probe_unix_ms`]).
+        captured_unix_ms: Option<u64>,
         /// The long group's member drift (y, rms), when placed.
         drift_y: Option<f64>,
     },
@@ -427,7 +428,7 @@ impl Stillness {
             short_s,
             kept,
             kept_err: se,
-            measured_unix_ms: v["measured_unix_ms"].as_u64(),
+            captured_unix_ms: super::measure::probe_unix_ms(v),
             drift_y: v["long_placement"]["drift_rms"][1].as_f64(),
         })
     }
@@ -576,7 +577,7 @@ pub(crate) struct Choice {
     pub full_iso: u64,
     /// Electrons a second of the body's lower quartile (green).
     pub electrons_per_s: Option<f64>,
-    /// The stillness used, in words, and when the probe was measured.
+    /// The stillness used, in words, and when the probe's RAWs were taken.
     pub stillness: String,
     pub stillness_unix_ms: Option<u64>,
     /// The chosen shutter is past the probe's.
@@ -766,7 +767,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             short_s,
             kept,
             kept_err,
-            measured_unix_ms,
+            captured_unix_ms,
             ..
         } => (
             format!(
@@ -774,7 +775,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 seconds_words(*long_s),
                 seconds_words(*short_s)
             ),
-            *measured_unix_ms,
+            *captured_unix_ms,
         ),
     };
     let extrapolated = stillness
