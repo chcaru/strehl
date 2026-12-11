@@ -742,6 +742,10 @@ pub(crate) struct LensMemory {
     /// it here and deletes it (the run outlived the desktop that kept it).
     #[serde(default)]
     pub kept_survey: Option<std::path::PathBuf>,
+    /// What this rig measured of its stand (C1, C3): its stillness probes.
+    /// Not written while empty.
+    #[serde(default, skip_serializing_if = "super::stand::StandData::is_empty")]
+    pub stand: super::stand::StandData,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -1708,7 +1712,7 @@ pub(crate) fn test_shutters(options: &[u64], current: u64) -> Option<(u64, u64)>
 }
 
 /// [`test_shutters`] with the long shutter at most `max` seconds (C1 spec
-/// 5: the profile's `shutter_max_s` with the rule on, else
+/// 5: the stand's longest measured shutter with the rule on, else
 /// [`LONG_MAX_S`]).
 pub(crate) fn test_shutters_within(options: &[u64], current: u64, max: f64) -> Option<(u64, u64)> {
     let t = seconds(current)?.min(max);

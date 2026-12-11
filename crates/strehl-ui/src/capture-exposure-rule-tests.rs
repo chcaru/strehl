@@ -73,19 +73,42 @@ fn probe(long_s: f64, short_s: f64, kept_b2: f64) -> Value {
     probe_se(long_s, short_s, kept_b2, 0.01)
 }
 
-/// A probe whose B2 kept carries one probe's error `se` (`kept_err`), in
-/// the shape `strehl stillness probe` writes: the tile bootstrap alone
-/// (`kept_se`) a fifth of it, as on the rig's probes (0.002-0.006 against
-/// 0.024-0.034 in B2).
+/// A probe whose B2 kept carries its own error `se` (tiles `kept_se` and
+/// members `kept_members_se`, in quadrature), in the shape `strehl
+/// stillness probe` writes. Its `kept_err` (with the CLI's floor, a
+/// constant of one stand) is three times that and is not read.
 fn probe_se(long_s: f64, short_s: f64, kept_b2: f64, se: f64) -> Value {
     json!({"kind": "stillness-probe", "measured_unix_ms": 1_000_000u64,
            "captured_unix_ms": 990_000u64, "long_s": long_s, "short_s": short_s,
-           "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [se / 5.0, se / 5.0],
-                     "kept_err": [se, se], "inconclusive": false, "reasons": []},
-           "long_placement": {"drift_rms": [0.03, 0.075]}})
+           "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [0.6 * se, 0.6 * se],
+                     "kept_members_se": [0.8 * se, 0.8 * se],
+                     "kept_err": [3.0 * se, 3.0 * se], "inconclusive": false, "reasons": []},
+           "long_placement": {"drift_rms": [0.03, 0.075], "unmeasured": false}})
+}
+
+/// A stand this rig measured still at 4 s against 1/2 s (an earlier
+/// calibration's probe), its long group drifting 0.08 / 0.20 photosite.
+fn still_stand() -> super::super::stand::StandData {
+    let mut v = probe_se(4.0, 0.5, 1.0, 0.005);
+    v["captured_unix_ms"] = json!(500_000u64);
+    v["long_placement"]["drift_rms"] = json!([0.08, 0.20]);
+    let mut stand = super::super::stand::StandData::default();
+    assert!(stand.record(&v));
+    stand
 }
 
 fn decide_with(
+    survey: &Value,
+    profile: &Profile,
+    probe: Option<&Value>,
+    shots: u64,
+    iso_now: u64,
+) -> Result<Choice, String> {
+    decide_on(&still_stand(), survey, profile, probe, shots, iso_now)
+}
+
+fn decide_on(
+    stand: &super::super::stand::StandData,
     survey: &Value,
     profile: &Profile,
     probe: Option<&Value>,
@@ -101,6 +124,7 @@ fn decide_with(
         shots,
         profile,
         probe,
+        stand,
     })
 }
 
@@ -170,7 +194,6 @@ fn light_per_capture_second_matches_the_record() {
 fn the_profile_is_data_with_a_by_hand_file_and_a_default() {
     let p = a7cr().exposure;
     assert_eq!((p.base_iso, p.low_noise_from_iso), (Some(100), Some(400)));
-    assert_eq!(p.shutter_max_s, 4.0);
     assert_eq!(p.gain(100), Some(0.400));
     // 0.400 at 100 and 1.287 at 320 interpolate to 1.005 at ISO 250.
     assert!((p.gain(250).unwrap() - 1.0048).abs() < 1e-3);
@@ -188,7 +211,7 @@ fn the_profile_is_data_with_a_by_hand_file_and_a_default() {
     // ISOs between the base and the low-noise switch are never offered.
     let isos: Vec<u64> = p.isos(&ISOS, Some(100));
     assert_eq!(isos, vec![100, 400, 500, 640, 800, 3200]);
-    // Unknown camera: the ISO as set, 4 T + 4 s, the 1.3 s cap.
+    // Unknown camera: the ISO as set, 4 T + 4 s.
     let dir = tempfile::tempdir().unwrap();
     let json = dir.path().join("capture.json");
     let (other, error) = profile_for(Some("ILCE-7RM5"), &json);
@@ -197,23 +220,21 @@ fn the_profile_is_data_with_a_by_hand_file_and_a_default() {
         (ProfileFrom::Conservative, None)
     );
     assert_eq!(other.exposure.isos(&ISOS, Some(800)), vec![800]);
-    assert_eq!(other.exposure.shutter_max_s, measure::LONG_MAX_S);
     assert!((other.exposure.cadence.seconds(1.0, 4) - 8.0).abs() < 1e-9);
     // The user's own, for their camera; another camera's file is not used.
-    let mine = r#"{"model":"ILCE-7RM5","exposure":{"cadence":{"overhead_s_per_shot":0.5},
-        "shutter_max_s":2.0}}"#;
+    let mine = r#"{"model":"ILCE-7RM5","exposure":{"cadence":{"overhead_s_per_shot":0.5}}}"#;
     std::fs::write(dir.path().join(PROFILE_FILE), mine).unwrap();
     let (by_hand, error) = profile_for(Some("ILCE-7RM5"), &json);
     assert_eq!(error, None);
     assert!(matches!(by_hand.from, ProfileFrom::ByHand(_)));
-    assert_eq!(by_hand.exposure.shutter_max_s, 2.0);
+    assert_eq!(by_hand.exposure.cadence.overhead_s_per_shot, 0.5);
     assert_eq!(by_hand.label(), "your profile (capture-camera.json)");
     let (shipped, _) = profile_for(Some("ILCE-7CR"), &json);
     assert_eq!(shipped.from, ProfileFrom::Shipped("ILCE-7CR".into()));
     // A file that does not read says so and is not used.
     std::fs::write(
         dir.path().join(PROFILE_FILE),
-        r#"{"exposure":{"shutter_max_s":-1}}"#,
+        r#"{"exposure":{"cadence":{"overhead_s_per_shot":-1}}}"#,
     )
     .unwrap();
     let (fallback, error) = profile_for(Some("ILCE-7CR"), &json);
@@ -259,10 +280,16 @@ fn the_stillness_limit_holds_the_rule() {
     let short_probe = probe_se(1.0, 0.125, 0.97, 0.005);
     let c = decide_with(&s, &p, Some(&short_probe), 4, 100).unwrap();
     assert!(c.extrapolated && c.chosen.seconds > 1.0);
-    // A probe that does not read is the quiet stand, and the words say so.
+    // A probe that does not read: the stand's earlier probe, and the words
+    // say so.
     let broken = json!({"long_s": 4.0});
     let c = decide_with(&s, &p, Some(&broken), 4, 100).unwrap();
-    assert!(c.stillness.starts_with("assumed") && c.stillness.ends_with("the probe did not read"));
+    assert!(
+        c.stillness.contains("(an earlier calibration's)")
+            && c.stillness.ends_with("the probe did not read"),
+        "{}",
+        c.stillness
+    );
 }
 
 /// The root's ruling on the reworked probe: an inconclusive probe is no
@@ -320,28 +347,30 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     );
     let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.15)), 4, 100).unwrap();
     assert_eq!(sure.chosen.shutter, code(16, 10));
-    // A probe that states no error is not used: one from before
-    // `kept_err` existed carries only the tile bootstrap, which is not one
-    // probe's error.
+    // A probe that states no error of its own is not used.
     let mut bare = probe(4.0, 0.5, 0.6);
-    bare["probe"].as_object_mut().unwrap().remove("kept_err");
-    assert!(bare["probe"]["kept_se"][1].is_f64());
+    bare["probe"].as_object_mut().unwrap().remove("kept_se");
     let c = decide_with(&s, &p, Some(&bare), 4, 100).unwrap();
-    assert!(c.stillness.ends_with("the probe states no error"));
+    assert!(
+        c.stillness.ends_with("the probe states no error"),
+        "{}",
+        c.stillness
+    );
 }
 
-/// The second review of c3c2: the sigma is one probe's error (`kept_err`),
-/// not the tile bootstrap (`kept_se`, a few times smaller). A loss of 0.08
-/// in B2 at 4 s with `kept_se` 0.009 and `kept_err` 0.045 is within two
-/// errors: the rule must not act on it. Read as `kept_se`, it would (two of
-/// those are 0.018).
+/// Rework 4: the sigma is the probe's own error (tiles and members) and
+/// this stand's measured floor, not the probe's `kept_err`, whose floor is
+/// a constant of the stand the CLI was fitted on. A loss of 0.08 at 4 s with
+/// an own error of 0.02 is acted on; on a stand whose repeat probes scatter
+/// 0.04 about each other it is within two errors, and is not.
 #[test]
-fn the_sigma_is_one_probes_error_not_the_tile_bootstrap() {
+fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
     let p = a7cr();
     let s = survey(10.0, 50_000.0);
-    // Control: the same loss with an error that puts it past two sigmas
-    // moves the choice off 4 s, so "4 s" below is the sigma's doing.
-    let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.92, 0.02)), 4, 100).unwrap();
+    let v = probe_se(4.0, 0.5, 0.92, 0.02);
+    // Control: no floor measured: acted on (3.2 s), and the plan says the
+    // floor is not measured.
+    let sure = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
     assert_eq!(sure.chosen.shutter, code(32, 10), "{:?}", sure.chosen);
     assert!(
         sure.stillness
@@ -349,15 +378,35 @@ fn the_sigma_is_one_probes_error_not_the_tile_bootstrap() {
         "{}",
         sure.stillness
     );
-    let v = probe_se(4.0, 0.5, 0.92, 0.045);
-    assert!((v["probe"]["kept_se"][1].as_f64().unwrap() - 0.009).abs() < 1e-12);
-    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
+    assert!(
+        sure.notes
+            .iter()
+            .any(|n| n.contains("floor is not measured"))
+    );
+    // The CLI's kept_err is not read: a huge one changes nothing.
+    let mut loud = v.clone();
+    loud["probe"]["kept_err"] = json!([0.5, 0.5]);
+    assert_eq!(
+        decide_with(&s, &p, Some(&loud), 4, 100).unwrap().chosen,
+        sure.chosen
+    );
+    // This stand's repeat probes at 2 s scatter 0.04: the floor.
+    let mut stand = still_stand();
+    for (i, k) in [0.95, 0.91, 0.99].iter().enumerate() {
+        let mut r = probe_se(2.0, 0.25, *k, 0.005);
+        r["captured_unix_ms"] = json!(600_000u64 + i as u64);
+        assert!(stand.record(&r));
+    }
+    let f = stand.floor().unwrap();
+    assert!((f - 0.0397).abs() < 1e-3, "{f}");
+    let c = decide_on(&stand, &s, &p, Some(&v), 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
     assert!(
-        c.stillness.contains("within 2 of its sigmas (0.090)"),
+        c.stillness.contains("within 2 of its sigmas (0.089)"),
         "{}",
         c.stillness
     );
+    assert!(!c.notes.iter().any(|n| n.contains("floor is not measured")));
 }
 
 /// The fallback's words name the reason in the readout's rows too.
@@ -371,28 +420,18 @@ fn c_reason_shown(s: &Value, p: &Profile) -> bool {
         .any(|r| r[2].contains("inconclusive (a level offset)"))
 }
 
-/// C1 spec 4: without a probe the quiet curve measured on 2026-12-10.
+/// Without a probe this calibration, the stand's own earlier one (rework
+/// 4: no curve of another stand).
 #[test]
-fn without_a_probe_the_quiet_curve() {
-    // The curve itself (and a wrong reading fails the comparison).
-    for (t, want) in [
-        (0.25, 1.0),
-        (0.4, 1.0),
-        (1.0, 0.987),
-        (3.2, 0.982),
-        (4.0, 0.975),
-        (15.0, 0.86),
-    ] {
-        assert!((quiet(t) - want).abs() < 1e-9, "{t}");
-    }
-    assert!(
-        (quiet(2.0) - 0.987).abs() > 1e-4,
-        "interpolated, not a step"
-    );
-    assert!(quiet(30.0) < 0.86 && quiet(30.0) > 0.0);
+fn without_a_probe_the_stands_own_record() {
     let c = decide_with(&survey(3.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
-    assert!(c.stillness.starts_with("assumed"));
-    assert_eq!(c.stillness_unix_ms, None);
+    assert!(
+        c.stillness.starts_with("probe: 1.000")
+            && c.stillness.contains("(an earlier calibration's)"),
+        "{}",
+        c.stillness
+    );
+    assert_eq!(c.stillness_unix_ms, Some(500_000));
     // The full exposure is 3 s: 2.5 s is the longest offered under it.
     assert_eq!((c.chosen.shutter, c.chosen.iso), (code(25, 10), 100));
     assert!((c.full_s - 3.0).abs() < 1e-9);
@@ -472,15 +511,15 @@ fn the_fallbacks_still_give_a_plan() {
         one.chosen
     );
     assert_eq!(one.shares, None);
-    // No profile at all: the calibration's 1.3 s cap and 4 T + 4 s.
+    // No profile at all: 4 T + 4 s.
     let none = Profile {
         from: ProfileFrom::Conservative,
         exposure: ExposureProfile::conservative(),
     };
     let c = decide_with(&s, &none, None, 4, 100).unwrap();
-    assert_eq!((c.chosen.shutter, c.chosen.iso), (code(13, 10), 100));
+    assert_eq!((c.chosen.shutter, c.chosen.iso), (code(25, 10), 100));
     assert!(
-        (c.chosen.duty - 1.3 / 2.3).abs() < 0.02,
+        (c.chosen.duty - c.chosen.seconds / (c.chosen.seconds + 1.0)).abs() < 1e-9,
         "{}",
         c.chosen.duty
     );
@@ -510,8 +549,8 @@ fn ties_take_the_shorter_shutter() {
     // Control: with the camera's overhead the longest pays (no tie).
     let paid = decide_with(&survey(4.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert_eq!(paid.chosen.shutter, code(4, 1));
-    // Without overhead every shutter collects alike: only the quiet
-    // curve's 2.5 % separates them, so the shortest offered wins.
+    // Without overhead every shutter collects alike on a still stand, so
+    // the shortest offered wins.
     // (Read noise made nothing by a very bright body.)
     let c = decide_with(&survey(4.0, 5.0e7), &free, None, 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(1, 250), "{:?}", c.chosen);
@@ -519,31 +558,59 @@ fn ties_take_the_shorter_shutter() {
 }
 
 /// C1 spec 6: the share of groups expected to have a member past a quarter
-/// and half a photosite, against the record (5 % past half at 1/4 s, 0-18 %
-/// at 1 s, 15-36 % at 2-3.2 s).
+/// and half a photosite, from the probe's own long group (rework 4: no
+/// table of another stand). The random-walk model against the record's
+/// member offsets at 2 to 3.2 s (0.17-0.30 / 0.32-0.43 / 0.38-0.47 in y,
+/// drift 0.20): it must land inside them.
 #[test]
 fn the_expected_displaced_groups() {
-    let [q, h] = placement_shares(0.25, 1.0);
-    assert!((0.02..=0.10).contains(&h) && q > h, "{q} {h}");
-    let [_, h] = placement_shares(1.0, 1.0);
-    assert!((0.0..=0.18).contains(&h), "{h}");
-    let [_, h] = placement_shares(3.2, 1.0);
-    // The Gaussian model reads high at the long end (ARGUED, recorded).
-    assert!((0.15..=0.45).contains(&h), "{h}");
+    let m = member_rms([0.08, 0.20], 1.0);
+    for (k, (lo, hi)) in [(0.17, 0.30), (0.32, 0.43), (0.38, 0.47)]
+        .iter()
+        .enumerate()
+    {
+        assert!(
+            (*lo..=*hi).contains(&m[k][1]),
+            "member {}: {:?}",
+            k + 2,
+            m[k]
+        );
+    }
+    // Control: the drift taken as each member's offset (no walk) reads
+    // members 3 and 4 far below the record.
+    assert!(0.20 < 0.32);
+    let [q, h] = placement_shares(&m);
+    assert!(q > h && (0.15..=0.45).contains(&h), "{q} {h}");
     // A stiller stand (half the drift) halves the spread.
-    let [_, h2] = placement_shares(3.2, 0.5);
+    let [_, h2] = placement_shares(&member_rms([0.04, 0.10], 1.0));
     assert!(h2 < h / 2.0);
-    // A probe's long group scales it; single shots have none.
-    let c = decide_with(
+    // The plan's shots further apart than the probe's: more spread.
+    let [_, h3] = placement_shares(&member_rms([0.08, 0.20], 2.0));
+    assert!(h3 > h);
+    // From the stand's probe in a plan; single shots have none; a rig with
+    // nothing measured has none either, and says so.
+    let c = decide_with(&survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert!(
+        c.shares_from.contains("probe's long group"),
+        "{}",
+        c.shares_from
+    );
+    assert!(c.shares.unwrap()[1] > 0.0);
+    let one = decide_with(&survey(10.0, 50_000.0), &a7cr(), None, 1, 100).unwrap();
+    assert_eq!(one.shares, None);
+    let none = decide_on(
+        &Default::default(),
         &survey(10.0, 50_000.0),
         &a7cr(),
-        Some(&probe(4.0, 0.5, 0.9)),
+        None,
         4,
         100,
     )
     .unwrap();
-    assert!(c.shares_from.contains("scaled"), "{}", c.shares_from);
-    assert!(c.shares.unwrap()[1] > 0.0);
+    assert_eq!(
+        (none.shares, none.shares_from.as_str()),
+        (None, "not measured on this rig")
+    );
 }
 
 /// C1 spec 7: the survey's highlight groups follow the chosen ISO, and a
@@ -627,7 +694,7 @@ fn the_choice_replaces_the_advice_in_a_fill() {
         "{}",
         rows[0][1]
     );
-    assert!(rows[1][2].starts_with("assumed: a quiet stand"));
+    assert!(rows[1][2].starts_with("probe: 1.000"), "{}", rows[1][2]);
     assert!(rows.iter().any(|r| r[0] == "Next best"));
     let line = c.line(0);
     assert!(
@@ -758,6 +825,14 @@ fn the_desktop_computes_and_shows_the_rule_only_behind_its_switch() {
         (Some(code(1, 1)), Some(100))
     );
     assert!(v.rows.iter().any(|r| r[0] == "By capture time"));
+    // A fresh rig has measured nothing of its stand: the plan says so.
+    assert!(
+        v.rows
+            .iter()
+            .any(|r| r[0] == "Assumed" && r[1].contains("stillness is not measured")),
+        "{:?}",
+        v.rows
+    );
     assert!(v.exposure_rule.is_some());
     let snap = ws.snapshot();
     assert_eq!(
@@ -837,4 +912,48 @@ fn the_probe_is_as_old_as_its_raws() {
     old.as_object_mut().unwrap().remove("captured_unix_ms");
     let c = decide_with(&s, &p, Some(&old), 4, 100).unwrap();
     assert_eq!(c.stillness_unix_ms, Some(1_000_000));
+}
+
+/// Rework 4: nothing of one stand in the product. A rig that has measured
+/// nothing gets the calibration's own 1.3 s cap and no assumed curve, and
+/// the plan says a fallback was used; the camera profile holds no cap. A
+/// rig that has probed to 4 s may go to 4 s.
+#[test]
+fn nothing_of_one_stand_without_its_measurement() {
+    let none = super::super::stand::StandData::default();
+    let c = decide_on(&none, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(13, 10), "{:?}", c.chosen);
+    assert!(
+        c.stillness.contains("not measured on this rig"),
+        "{}",
+        c.stillness
+    );
+    assert!(
+        c.notes
+            .iter()
+            .any(|n| n.contains("stillness is not measured"))
+    );
+    assert!(!include_str!("../profiles/ilce-7cr.json").contains("shutter_max_s"));
+    // Probed to 4 s: up to 4 s.
+    let c = decide_with(&survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(4, 1));
+    // This calibration's probe extends the range by itself.
+    let fresh = probe_se(2.5, 0.3, 1.0, 0.005);
+    let c = decide_on(
+        &none,
+        &survey(10.0, 50_000.0),
+        &a7cr(),
+        Some(&fresh),
+        4,
+        100,
+    )
+    .unwrap();
+    assert_eq!(c.chosen.shutter, code(25, 10));
+    // The probe grows the range: twice the longest measured, under the
+    // full exposure at the camera's ISO, past the plan's.
+    let s = shutters();
+    assert_eq!(probe_long(&c, &s, Some(100), 1.3, code(1, 1)), code(25, 10));
+    assert_eq!(probe_long(&c, &s, Some(100), 4.0, code(1, 1)), code(8, 1));
+    assert_eq!(probe_long(&c, &s, Some(400), 4.0, code(1, 1)), code(25, 10));
+    assert_eq!(probe_long(&c, &s, Some(100), 0.2, code(1, 1)), code(1, 1));
 }

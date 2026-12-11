@@ -12,7 +12,7 @@
 //!
 //! with `d(T)` the share of capture time the shutter is open (the camera's
 //! cadence), `M_s(T)^2` the power kept through the motion inside one
-//! exposure (the stillness probe, else the quiet curve), `r` the read noise
+//! exposure (this rig's stillness probes), `r` the read noise
 //! at the ISO and `e` the electrons a second the body's lower quartile
 //! delivers. The focus step is not in it. Candidates are every offered
 //! shutter at the base ISO up to the full exposure (the body's top at 0.8 of
@@ -21,12 +21,15 @@
 //! low-noise switch are never candidates. The largest `Q` wins; among
 //! candidates within 3 % of it, the shortest shutter.
 //!
-//! Nothing here assumes a camera or a rig. Read noise, gain, the low-noise
-//! ISO, the cadence and the shutter cap are the camera's data profile
+//! Nothing here assumes a camera or a rig. What is true of the camera body
+//! (read noise, gain, the low-noise ISO, the cadence) is its data profile
 //! (`profiles/<model>.json`, or the user's own `capture-camera.json` beside
-//! `capture.json`); without one the rule keeps the ISO as set, takes a group
-//! as `4 T + 4 s` and caps the shutter at the calibration's 1.3 s. Without a
-//! stillness probe it assumes the quiet curve measured on 2026-12-10.
+//! `capture.json`); without one the rule keeps the ISO as set and takes a
+//! group as `4 T + 4 s`. What is true of the stand (how still it is, the
+//! longest shutter its stillness was measured at, how much one probe
+//! scatters about the next) is this rig's own record ([`super::stand`]);
+//! without one the shutter stays within the calibration's 1.3 s, no
+//! stillness curve is assumed, and the plan says so.
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -106,14 +109,10 @@ pub(crate) struct ExposureProfile {
     #[serde(default)]
     pub sensor: Vec<SensorPoint>,
     pub cadence: Cadence,
-    /// The longest shutter the rule (and, with the rule on, the
-    /// calibration's long frames) may use.
-    pub shutter_max_s: f64,
 }
 
 impl ExposureProfile {
-    /// No profile for this camera (C1 spec 1): ISO as set, a group `4 T + 4 s`,
-    /// the calibration's own 1.3 s cap.
+    /// No profile for this camera (C1 spec 1): ISO as set, a group `4 T + 4 s`.
     pub fn conservative() -> Self {
         Self {
             source: "no profile for this camera: the ISO as set, a group as 4 T + 4 s".into(),
@@ -127,7 +126,6 @@ impl ExposureProfile {
                 group_floor_s: 0.0,
                 single_overhead_s: None,
             },
-            shutter_max_s: super::measure::LONG_MAX_S,
         }
     }
     /// Gain at `iso`, DN per electron: the table's, linear in ISO between
@@ -247,8 +245,7 @@ pub(crate) fn parse_profile(
     }
     let section = doc.get("exposure").ok_or("no \"exposure\" section")?;
     let p: ExposureProfile = serde_json::from_value(section.clone()).map_err(|e| e.to_string())?;
-    if !(p.shutter_max_s.is_finite() && p.shutter_max_s > 0.0)
-        || !(p.cadence.overhead_s_per_shot.is_finite() && p.cadence.overhead_s_per_shot >= 0.0)
+    if !(p.cadence.overhead_s_per_shot.is_finite() && p.cadence.overhead_s_per_shot >= 0.0)
         || p.sensor
             .iter()
             .any(|s| !(s.gain_dn_per_e > 0.0 && s.read_noise_e >= 0.0 && s.iso > 0))
@@ -303,45 +300,38 @@ pub(crate) fn profile_for(model: Option<&str>, capture_json: &Path) -> (Profile,
     }
 }
 
-/// The quiet stand's power kept in B2 (0.15-0.30 cycles/px) against 0.4 s,
-/// furnace off, the house asleep (MEASURED 2026-12-10, capture.md's table:
-/// 0.987 at 1 s, 0.982 at 3.2 s, 0.975 at 4 s, 0.86 at 15 s). C1 spec 4:
-/// what the rule assumes without a probe. A furnace lowers every shutter
-/// alike and does not change the choice (C8's business).
-pub(crate) const QUIET_B2: [(f64, f64); 5] = [
-    (0.4, 1.0),
-    (1.0, 0.987),
-    (3.2, 0.982),
-    (4.0, 0.975),
-    (15.0, 0.86),
-];
-
 /// The motion inside one exposure, `M_s(T)^2` in B2 (the finest band the
-/// probe reads; R1's cutoff is not built).
+/// probe reads; R1's cutoff is not built), from this rig's own
+/// measurement ([`super::stand`]).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Stillness {
-    /// No probe since the calibration began: the quiet curve.
-    Assumed,
-    /// The probe's B2 kept at `long_s` against `short_s`. Blur variance is
-    /// taken to grow in proportion to the exposure (a drift), so
-    /// `M_s(T)^2 = kept^(T / (long_s - short_s))`: interpolation up to the
-    /// probe's shutter, a conservative extrapolation past it (the quiet
-    /// curve grows slower than that).
+    /// Nothing measured on this rig: no loss assumed, and the shutter held
+    /// to the calibration's own cap ([`super::measure::LONG_MAX_S`]).
+    NotMeasured,
+    /// A probe's B2 kept at `long_s` against `short_s`, with its error
+    /// (the probe's own and, when measured, the stand's floor). Blur
+    /// variance is taken to grow in proportion to the exposure (a drift), so
+    /// `M_s(T)^2 = kept^(T / (long_s - short_s))`. A loss within
+    /// [`PROBE_SIGMAS`] of the error is no loss.
     Probe {
         long_s: f64,
         short_s: f64,
         kept: f64,
-        /// One probe's error of `kept` (`probe.kept_err`, B2).
-        kept_err: f64,
+        err: f64,
+        /// The loss is past [`PROBE_SIGMAS`] errors.
+        significant: bool,
         /// When its RAWs were taken ([`super::measure::probe_unix_ms`]).
         captured_unix_ms: Option<u64>,
-        /// The long group's member drift (y, rms), when placed.
-        drift_y: Option<f64>,
+        /// The long group's member drift (x, y), when placed.
+        drift: Option<[f64; 2]>,
+        /// This calibration's probe (else the stand's newest, from an
+        /// earlier one).
+        this_calibration: bool,
     },
 }
 
-/// The probe's loss must exceed this many of its own stated sigmas
-/// (`probe.kept_err`, B2: one probe's error) before the rule acts on it.
+/// The probe's loss must exceed this many of its errors before the rule
+/// acts on it.
 pub(crate) const PROBE_SIGMAS: f64 = 2.0;
 
 /// Why a probe says nothing about motion: `strehl stillness probe` sets
@@ -360,115 +350,62 @@ pub(crate) fn inconclusive(v: &Value) -> Option<String> {
 }
 
 impl Stillness {
-    /// From a `strehl stillness probe` JSON. `Err` says why the probe is
-    /// not used (the rule then assumes the quiet stand, and says why): it
-    /// does not read, it is inconclusive, it states no error, or its loss
-    /// in B2 is within [`PROBE_SIGMAS`] of its stated sigmas (no
-    /// difference the rule may act on).
-    pub fn from_probe(v: &Value) -> Result<Self, String> {
+    /// A measured probe with its error: the probe's own (`own_err`) and the
+    /// stand's floor when measured. The probe's reported `kept_err` is not
+    /// used: its floor is a constant of the stand it was fitted on.
+    fn measured(p: &super::stand::StandProbe, floor: Option<f64>, this_calibration: bool) -> Self {
+        let err = p.own_err.hypot(floor.unwrap_or(0.0));
+        Self::Probe {
+            long_s: p.long_s,
+            short_s: p.short_s,
+            kept: p.kept,
+            err,
+            significant: 1.0 - p.kept > PROBE_SIGMAS * err,
+            captured_unix_ms: Some(p.captured_unix_ms),
+            drift: p.drift,
+            this_calibration,
+        }
+    }
+    /// From this calibration's `strehl stillness probe` JSON. `Err` says why
+    /// it is not used: it is inconclusive, does not read, or states no
+    /// error of its own.
+    pub fn from_probe(v: &Value, floor: Option<f64>) -> Result<Self, String> {
         if let Some(why) = inconclusive(v) {
             return Err(format!("the probe was inconclusive ({why})"));
         }
-        let read = (|| {
-            let (long_s, short_s) = (v["long_s"].as_f64()?, v["short_s"].as_f64()?);
-            let kept = v["probe"]["kept"][1].as_f64()?;
-            (long_s > short_s && short_s > 0.0 && kept.is_finite() && kept > 0.0)
-                .then_some((long_s, short_s, kept))
-        })();
-        let Some((long_s, short_s, kept)) = read else {
+        let read = v["long_s"].as_f64().is_some() && v["probe"]["kept"][1].as_f64().is_some();
+        if !read {
             return Err("the probe did not read".into());
-        };
-        // One probe's error (`kept_err`: tiles, members and the stand's
-        // floor), not `kept_se` (the tile bootstrap alone, a few times
-        // smaller: the stand's own pair-to-pair scatter falls outside it).
-        // A probe from before `kept_err` existed states no usable error.
-        let Some(se) = v["probe"]["kept_err"][1]
-            .as_f64()
-            .filter(|s| s.is_finite() && *s >= 0.0)
-        else {
-            return Err("the probe states no error".into());
-        };
-        if 1.0 - kept <= PROBE_SIGMAS * se {
-            return Err(format!(
-                "the probe's loss, {:.3} of B2, is within {PROBE_SIGMAS:.0} of its sigmas ({:.3})",
-                1.0 - kept,
-                PROBE_SIGMAS * se
-            ));
         }
-        Ok(Self::Probe {
-            long_s,
-            short_s,
-            kept,
-            kept_err: se,
-            captured_unix_ms: super::measure::probe_unix_ms(v),
-            drift_y: v["long_placement"]["drift_rms"][1].as_f64(),
-        })
+        let p = super::stand::StandProbe::from_json(v).ok_or_else(|| {
+            if v["probe"]["kept_se"][1].as_f64().is_none() {
+                "the probe states no error".to_string()
+            } else {
+                "the probe did not read".to_string()
+            }
+        })?;
+        Ok(Self::measured(&p, floor, true))
     }
     /// `M_s(T)^2` in B2.
     pub fn kept(&self, t: f64) -> f64 {
         match self {
-            Self::Assumed => quiet(t),
             Self::Probe {
                 long_s,
                 short_s,
                 kept,
+                significant: true,
                 ..
             } => (kept.ln() * t / (long_s - short_s)).exp(),
+            _ => 1.0,
         }
     }
     /// The probe's long shutter (the rule extrapolates past it).
     pub fn probed_to(&self) -> Option<f64> {
         match self {
-            Self::Assumed => None,
+            Self::NotMeasured => None,
             Self::Probe { long_s, .. } => Some(*long_s),
         }
     }
-}
-
-/// The quiet curve at `t` seconds: 1 up to 0.4 s, linear in log time
-/// between the measured points and past the last.
-pub(crate) fn quiet(t: f64) -> f64 {
-    let (first, last) = (QUIET_B2[0], QUIET_B2[QUIET_B2.len() - 1]);
-    if t <= first.0 {
-        return 1.0;
-    }
-    let (a, b) = QUIET_B2
-        .windows(2)
-        .map(|w| (w[0], w[1]))
-        .find(|(_, b)| t <= b.0)
-        .unwrap_or((QUIET_B2[QUIET_B2.len() - 2], last));
-    let w = (t / a.0).ln() / (b.0 / a.0).ln();
-    (a.1 + w * (b.1 - a.1)).clamp(0.01, 1.0)
-}
-
-/// Where a group's second, third and fourth shots land against the first
-/// (y, rms photosites) by exposure, from the RAWs of seven captures
-/// (capture.md's table, MEASURED; the middle of each range, the "2 to
-/// 3.2 s" range placed at 3.2 s). C1 spec 6.
-const MEMBER_RMS: [(f64, [f64; 3]); 3] = [
-    (0.25, [0.15, 0.23, 0.25]),
-    (1.0, [0.155, 0.245, 0.275]),
-    (3.2, [0.235, 0.375, 0.425]),
-];
-/// The members' drift (y, rms about the group's mean) by exposure: the
-/// probe's unit, to scale [`MEMBER_RMS`] by a probe's long group.
-const DRIFT_Y: [(f64, f64); 3] = [(1.0, 0.075), (3.2, 0.20), (4.0, 0.36)];
-/// x moves a third to a half as much as y (MEASURED).
-const X_OVER_Y: f64 = 0.4;
-
-fn interpolate(points: &[(f64, f64)], t: f64) -> f64 {
-    if t <= points[0].0 {
-        return points[0].1;
-    }
-    for w in points.windows(2) {
-        if t <= w[1].0 {
-            let f = (t - w[0].0) / (w[1].0 - w[0].0);
-            return w[0].1 + f * (w[1].1 - w[0].1);
-        }
-    }
-    let n = points.len();
-    let (a, b) = (points[n - 2], points[n - 1]);
-    b.1 + (t - b.0) * (b.1 - a.1) / (b.0 - a.0)
 }
 
 /// `erfc(x)` (Abramowitz and Stegun 7.1.26, error under 1.5e-7).
@@ -484,38 +421,32 @@ fn erfc(x: f64) -> f64 {
     poly * (-x * x).exp()
 }
 
-/// The share of four-shot groups at `t` seconds with a member past a
-/// quarter and past half a photosite from its place (ARGUED: each member's
-/// displacement Gaussian with the table's rms, `scale` times it; x at
-/// [`X_OVER_Y`] of y). Against the record: 5 % past half at 1/4 s, 0 to
-/// 18 % at 1 s, 15 to 36 % at 2 to 3.2 s (this model reads about 7 %, 11 %
-/// and 42 % at 3.2 s: high at the long end).
-pub(crate) fn placement_shares(t: f64, scale: f64) -> [f64; 2] {
+/// The rms (x, y) of a group's second, third and fourth shot against the
+/// first, from the members' drift about the group's mean (`drift`, the
+/// probe's unit) taken as a random walk between shots (ARGUED): a walk of
+/// step variance `v` puts four points `0.625 v` about their mean, and the
+/// k-th shot `k v` from the first. `scale` is the step's growth from the
+/// probe's shot interval to the plan's (variance in proportion to time).
+pub(crate) fn member_rms(drift: [f64; 2], scale: f64) -> [[f64; 2]; 3] {
+    let step = |d: f64| d / 0.625f64.sqrt() * scale.max(0.0).sqrt();
+    [1.0f64, 2.0, 3.0].map(|k| [step(drift[0]) * k.sqrt(), step(drift[1]) * k.sqrt()])
+}
+
+/// The share of four-shot groups with a member past a quarter and past
+/// half a photosite from its place on either axis, each member's
+/// displacement Gaussian with the given rms (x, y) (ARGUED).
+pub(crate) fn placement_shares(members: &[[f64; 2]; 3]) -> [f64; 2] {
     let past = |q: f64| {
         let mut none = 1.0;
-        for k in 0..3 {
-            let pts: Vec<(f64, f64)> = MEMBER_RMS.iter().map(|(t, v)| (*t, v[k])).collect();
-            let sy = (interpolate(&pts, t) * scale).max(1e-6);
-            let sx = sy * X_OVER_Y;
-            let p = |s: f64| erfc(q / (s * std::f64::consts::SQRT_2));
-            none *= (1.0 - p(sy)) * (1.0 - p(sx));
+        for m in members {
+            for s in m {
+                let p = erfc(q / (s.max(1e-6) * std::f64::consts::SQRT_2));
+                none *= 1.0 - p;
+            }
         }
         1.0 - none
     };
     [past(0.25), past(0.5)]
-}
-
-/// How far a probe's long group says this stand moves against the table
-/// (1 without a placed long group), held to a quarter to four times.
-fn placement_scale(stillness: &Stillness) -> (f64, bool) {
-    match stillness {
-        Stillness::Probe {
-            long_s,
-            drift_y: Some(d),
-            ..
-        } if *d > 0.0 => ((d / interpolate(&DRIFT_Y, *long_s)).clamp(0.25, 4.0), true),
-        _ => (1.0, false),
-    }
 }
 
 /// One candidate exposure and its terms.
@@ -582,6 +513,8 @@ pub(crate) struct Inputs<'a> {
     /// The stillness probe measured since the calibration began (an older
     /// one is absent: C3 spec 5).
     pub probe: Option<&'a Value>,
+    /// This rig's own record of its stand (the lens memory's `stand`).
+    pub stand: &'a super::stand::StandData,
 }
 
 /// The ISO number of a camera ISO code (Sony's low 24 bits); `None` for
@@ -662,13 +595,39 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             None
         }
     };
-    // An inconclusive probe, one without a stated error, or one whose loss
-    // is within two of its sigmas is no probe: the quiet stand, and why.
-    let (stillness, unused) = match i.probe.map(Stillness::from_probe) {
-        None => (Stillness::Assumed, None),
+    // The stand, as this rig measured it: this calibration's probe, else the
+    // stand's newest; its error with the stand's floor when measured. The
+    // longest shutter measured is the cap; nothing measured, the
+    // calibration's own (C1 spec 5, rework 4).
+    let floor = i.stand.floor();
+    let (stillness, unused) = match i.probe.map(|v| Stillness::from_probe(v, floor)) {
         Some(Ok(s)) => (s, None),
-        Some(Err(why)) => (Stillness::Assumed, Some(why)),
+        other => (
+            i.stand.newest().map_or(Stillness::NotMeasured, |p| {
+                Stillness::measured(p, floor, false)
+            }),
+            other.and_then(Result::err),
+        ),
     };
+    let measured_max = i
+        .stand
+        .longest_s()
+        .into_iter()
+        .chain(stillness.probed_to())
+        .max_by(f64::total_cmp);
+    let shutter_max_s = measured_max.unwrap_or(super::measure::LONG_MAX_S);
+    if measured_max.is_none() {
+        notes.push(format!(
+            "this rig's stillness is not measured: the shutter stays within the calibration's {} (a stillness probe measures it)",
+            seconds_words(super::measure::LONG_MAX_S)
+        ));
+    }
+    if floor.is_none() && matches!(stillness, Stillness::Probe { .. }) {
+        notes.push(format!(
+            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the probe's own error is used, which can only shorten the shutter",
+            super::stand::FLOOR_REPEATS
+        ));
+    }
     let shots = i.shots.max(1);
     let isos = p.isos(i.isos, i.iso_now.or(Some(survey_iso)));
     let mut candidates = Vec::new();
@@ -677,7 +636,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         let read_e = iso_value(iso).and_then(|v| p.read_noise(v));
         for &code in i.shutters {
             let Some(t) = effective(code) else { continue };
-            if t > full * 1.02 || t > p.shutter_max_s * 1.02 {
+            if t > full * 1.02 || t > shutter_max_s * 1.02 {
                 continue;
             }
             let kept = stillness.kept(t);
@@ -705,7 +664,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         return Err(format!(
             "no offered shutter up to the full exposure ({:.2} s) and the {:.1} s cap",
             full_at(isos.first().copied().unwrap_or(survey_iso)),
-            p.shutter_max_s
+            shutter_max_s
         ));
     }
     let chosen = candidates
@@ -727,10 +686,14 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
     let (stillness_words, stillness_unix_ms) = match &stillness {
-        Stillness::Assumed => (
+        Stillness::NotMeasured => (
             format!(
-                "assumed: a quiet stand (measured 2026-12-10), {}",
-                unused.as_deref().unwrap_or("no probe this calibration")
+                "not measured on this rig: no loss assumed within {}{}",
+                seconds_words(shutter_max_s),
+                unused
+                    .as_deref()
+                    .map(|w| format!("; {w}"))
+                    .unwrap_or_default()
             ),
             None,
         ),
@@ -738,14 +701,34 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             long_s,
             short_s,
             kept,
-            kept_err,
+            err,
+            significant,
             captured_unix_ms,
+            this_calibration,
             ..
         } => (
             format!(
-                "probe: {kept:.3} +- {kept_err:.3} of B2 kept at {} against {}",
+                "probe: {kept:.3} +- {err:.3} of B2 kept at {} against {}{}{}{}",
                 seconds_words(*long_s),
-                seconds_words(*short_s)
+                seconds_words(*short_s),
+                if *significant {
+                    String::new()
+                } else {
+                    format!(
+                        "; the probe's loss, {:.3} of B2, is within {PROBE_SIGMAS:.0} of its sigmas ({:.3}): no loss assumed",
+                        1.0 - kept,
+                        PROBE_SIGMAS * err
+                    )
+                },
+                if *this_calibration {
+                    ""
+                } else {
+                    " (an earlier calibration's)"
+                },
+                unused
+                    .as_deref()
+                    .map(|w| format!("; this calibration's: {w}"))
+                    .unwrap_or_default()
             ),
             *captured_unix_ms,
         ),
@@ -753,18 +736,27 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     let extrapolated = stillness
         .probed_to()
         .is_some_and(|l| chosen.seconds > l * 1.02);
-    let (shares, shares_from) = if shots >= 4 {
-        let (scale, measured) = placement_scale(&stillness);
+    let (shares, shares_from) = match (&stillness, shots >= 4) {
+        (_, false) => (None, "single shots: no group to place".into()),
         (
-            Some(placement_shares(chosen.seconds, scale)),
-            if measured {
-                format!("the record's offsets scaled {scale:.2}x by the probe's long group")
-            } else {
-                "the record's offsets (seven captures, one stand)".into()
+            Stillness::Probe {
+                long_s,
+                drift: Some(d),
+                ..
             },
-        )
-    } else {
-        (None, "single shots: no group to place".into())
+            true,
+        ) => {
+            let interval = |t: f64| p.cadence.seconds(t, 4) / 4.0;
+            let scale = interval(chosen.seconds) / interval(*long_s);
+            (
+                Some(placement_shares(&member_rms(*d, scale))),
+                format!(
+                    "from the probe's long group ({} s), as a random walk between shots",
+                    seconds_words(*long_s)
+                ),
+            )
+        }
+        _ => (None, "not measured on this rig".into()),
     };
     // The survey's highlight groups, at the chosen ISO (C1 spec 7).
     let advice = &survey["advice"];
@@ -815,6 +807,29 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         every: 2,
         notes,
     })
+}
+
+/// The stillness probe's long shutter with the rule on (rework 4): the
+/// stand's measured range grows by probing past it, at most twice the
+/// longest shutter measured (`cap`) and never past the full exposure at
+/// the camera's ISO; the plan's shutter when that is longer.
+pub(crate) fn probe_long(
+    choice: &Choice,
+    offered: &[u64],
+    iso_now: Option<u64>,
+    cap: f64,
+    plan: u64,
+) -> u64 {
+    let iso = iso_now.and_then(iso_value).unwrap_or(choice.full_iso);
+    let full = choice.full_s * choice.full_iso as f64 / iso as f64;
+    let target = full.min(2.0 * cap);
+    let plan_s = effective(plan).unwrap_or(0.0);
+    offered
+        .iter()
+        .filter_map(|&c| Some((c, effective(c)?)))
+        .filter(|(_, t)| *t <= target * 1.02 && *t > plan_s * 1.02)
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map_or(plan, |(c, _)| c)
 }
 
 /// "3.2 s" or "1/4 s".
@@ -882,9 +897,14 @@ impl Choice {
             ),
             _ => String::new(),
         };
+        let assumed = if self.notes.is_empty() {
+            String::new()
+        } else {
+            format!(" Assumed: {}.", self.notes.join("; "))
+        };
         format!(
             "{} at {}: the shutter open {:.0} % of the capture time. Stillness {:.3} of B2 kept \
-             ({}{when}{}).{shares}{next}",
+             ({}{when}{}).{shares}{next}{assumed}",
             super::style::shutter_label(c.shutter),
             super::style::iso_label(c.iso),
             100.0 * c.duty,
@@ -939,6 +959,14 @@ impl Choice {
                 None => self.stillness.clone(),
             },
         ]);
+        // What the rule had to assume, said (rework 4).
+        if !self.notes.is_empty() {
+            rows.push([
+                "Assumed".into(),
+                self.notes.join("; "),
+                "what was not measured, and what was used instead".into(),
+            ]);
+        }
         if let (Some(n), Some(pct)) = (&self.next, self.next_pct) {
             rows.push([
                 "Next best".into(),

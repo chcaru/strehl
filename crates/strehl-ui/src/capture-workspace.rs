@@ -68,6 +68,8 @@ pub(crate) mod reuse;
 pub(crate) mod rig_settings;
 #[path = "capture-schedule.rs"]
 mod schedule_ui;
+#[path = "capture-stand.rs"]
+pub(crate) mod stand;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
 #[path = "capture-stillness.rs"]
@@ -1802,7 +1804,7 @@ impl CaptureWorkspace {
                         &options,
                         shutters.0,
                         top,
-                        self.long_max_s(s),
+                        self.long_max_s(),
                     )
                     .unwrap_or(shutters);
                     self.start_survey(s, position, pair, now)
@@ -2007,7 +2009,7 @@ impl CaptureWorkspace {
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
             // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
             if self.plan_settings.by_capture_time() {
-                measure::ARM_LONG_MAX_S.max(self.long_max_s(s))
+                measure::ARM_LONG_MAX_S.max(self.long_max_s())
             } else {
                 measure::ARM_LONG_MAX_S
             },
@@ -2473,16 +2475,20 @@ impl CaptureWorkspace {
             self.proof_base_shutter = None;
         }
     }
-    /// C1 spec 5: the calibration's long shutter at most: the camera
-    /// profile's `shutter_max_s` with the rule on, else 1.3 s as before.
-    fn long_max_s(&self, s: &Snapshot) -> f64 {
+    /// C1 spec 5: the calibration's long shutter at most: with the rule on,
+    /// the longest shutter this rig measured its stand's stillness at (not
+    /// under 1.3 s); else, and on a rig that measured none, 1.3 s as before.
+    fn long_max_s(&self) -> f64 {
         if !self.plan_settings.by_capture_time() {
             return measure::LONG_MAX_S;
         }
-        exposure_rule::profile_for(s.host.camera_model.as_deref(), &self.path)
-            .0
-            .exposure
-            .shutter_max_s
+        self.stand()
+            .longest_s()
+            .map_or(measure::LONG_MAX_S, |l| l.max(measure::LONG_MAX_S))
+    }
+    /// This rig's record of its stand (the lens memory's `stand`).
+    pub(crate) fn stand(&self) -> stand::StandData {
+        measure::LensMemory::load(&self.lens_memory_path()).stand
     }
     /// C1: the exposure rule's choice from the pass's survey, the camera's
     /// shutters, ISOs and shots a plane, its data profile, and the
@@ -2507,6 +2513,7 @@ impl CaptureWorkspace {
             .started
             .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()));
         let probe = since.and_then(|t| self.pass.facts.stillness_since(t));
+        let stand = self.stand();
         // The pass takes single RAWs; the stack takes what the camera took
         // before it.
         let shots = if self.pass.four_before || s.host.shots_per_plane == Some(4) {
@@ -2522,6 +2529,7 @@ impl CaptureWorkspace {
             shots,
             profile: &profile,
             probe,
+            stand: &stand,
         });
         if let (Ok(choice), Some(error)) = (&mut result, error) {
             choice.notes.push(error);
@@ -2603,15 +2611,27 @@ impl CaptureWorkspace {
                 self.pass.facts.stillness_wanted = false;
                 let at = self.pass.facts.busiest.unwrap_or(0);
                 let sequence = host.sequence_id.unwrap_or(0) + 1;
-                let pair = host
-                    .exposure
-                    .as_ref()
-                    .and_then(|e| measure::probe_shutters(&e.shutter_options, e.shutter?));
+                // C1, with the rule on: the probe may run past the plan's
+                // shutter to measure the stand further (rework 4); the
+                // plan's shutter is put back after it.
+                let rule = match &self.pass.facts.exposure_rule {
+                    Some(Ok(c)) if self.plan_settings.by_capture_time() => Some(c),
+                    _ => None,
+                };
+                let cap = self.long_max_s();
+                let pair = host.exposure.as_ref().and_then(|e| {
+                    let plan = e.shutter?;
+                    let long = rule.map_or(plan, |c| {
+                        exposure_rule::probe_long(c, &e.shutter_options, e.iso, cap, plan)
+                    });
+                    let (long, short) = measure::probe_shutters(&e.shutter_options, long)?;
+                    Some((plan, long, short))
+                });
                 match pair {
                     None => P::Failed(
                         "The camera's shutters do not allow an eighth of the plan's".into(),
                     ),
-                    Some((long, short)) => match s
+                    Some((plan, long, short)) => match s
                         .request(Command::CapturePositions {
                             positions: vec![at, at],
                             keep_power_on: true,
@@ -2622,7 +2642,7 @@ impl CaptureWorkspace {
                     {
                         Ok(()) => P::Capturing {
                             sequence,
-                            long,
+                            long: plan,
                             since: now,
                         },
                         Err(e) => P::Failed(format!("{e:#}")),
@@ -2683,6 +2703,13 @@ impl CaptureWorkspace {
                     measure::remove_run(&run);
                     match result {
                         Ok(v) if v["probe"].is_object() => {
+                            // The stand's record keeps a conclusive probe
+                            // (C1 rework 4: the stand's facts are measured).
+                            let path = self.lens_memory_path();
+                            let mut memory = measure::LensMemory::load(&path);
+                            if memory.stand.record(&v) {
+                                let _ = memory.save(&path);
+                            }
                             self.pass.facts.stillness = Some(v);
                             self.pass.facts.revision += 1;
                             // C1: the stillness limit holds the rule.
@@ -2722,7 +2749,7 @@ impl CaptureWorkspace {
         };
         let Some(pair) = e
             .shutter
-            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s(s)))
+            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s()))
         else {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };

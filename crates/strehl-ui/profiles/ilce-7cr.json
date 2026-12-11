@@ -1,7 +1,7 @@
 {
   "model": "ILCE-7CR",
   "exposure": {
-    "source": "MEASURED on this body 2026-12-10: experiments/frontier-2026-12-10/exposure.md sections 1 and 2 (gain and read noise from darks and photon transfer; ISO 400 to 640 gains interpolated there); cadence from the host's journals; shutter cap: 15 s lost 14 % of B2 even with the house asleep, 4 s 2.5 %",
+    "source": "MEASURED on this body 2026-12-10: experiments/frontier-2026-12-10/exposure.md sections 1 and 2 (gain and read noise from darks and photon transfer; ISO 400 to 640 gains interpolated there); cadence from the host's journals",
     "base_iso": 100,
     "low_noise_from_iso": 400,
     "black_dn": 512,
@@ -19,7 +19,6 @@
       "overhead_s_per_shot": 0.78,
       "group_floor_s": 4.6,
       "single_overhead_s": 1.6
-    },
-    "shutter_max_s": 4.0
+    }
   }
 }
