@@ -60,7 +60,15 @@ left a probe it had asked for running. The probe then held Start ("The stillness
 two groups and its reading, and the measure would never read it. Stop now also returns `Do::CancelProbe`
 when a probe was asked and not read; the workspace runs the probe's own Cancel (`cancel_still_probe`), or,
 for a probe only asked for and not yet started, withdraws the request. This is c8b's code; it is the
-smallest change that lets "Start begins a capture at once" after a Stop. For the root's review.
+smallest change that lets "Start begins a capture at once" after a Stop. The root accepted it with step 1
+(2c28b944e).
+
+What the button did before: the panel's Stop sent `HoldIntent::MeasureStop`, which released what the measure
+applied and marked it stopped; a probe it had asked for kept running to its end (two four-shot groups and
+the engine's reading, about half a minute on the rig), holding Start meanwhile, and its reading was then
+discarded. Now the button and the operation `hold_measure_stop` share one path (`apply_plan` with
+`HoldIntent::MeasureStop`, then `HoldMeasure::stop`), and both cancel that probe. The same goes for Close
+on an open measure and for leaving Capture.
 
 ### Who can reach the interface
 
@@ -125,7 +133,99 @@ belong to the c8a review and the accept lane; none was touched.
 
 ## Step 1: not done
 
-- The full strehl-ui suite: the GPU lock was held by the accept lane. Run in step 2 when the lock is free.
+- The full strehl-ui suite: the GPU lock was held by the accept lane. Run in step 2 (below): it passed.
 - MCP: the capture operations have never been in the MCP tool catalog (`agent-mcp.rs` lists none of them);
   the new ones are not added either. A question for the root if acceptance uses MCP.
 - A verdict end to end: only the rig gives the desktop real frames to read (as integration round 3 found).
+
+## Step 2: the audit
+
+Scope: every control and every state read today's lanes (c1, c3c2, c5, c6, c8a, c8b, g1 and the reworks)
+added to the Capture step, its pre-flight strip, the rig settings and the holds' rows. Found by diffing
+`crates/strehl-ui/src` from the plan's commit 413166fd8 to c5b715cb6 (new `PlanIntent`, `HoldIntent`,
+`FlightIntent` and `Fix` variants, and every new button, link, toggle and line in `capture-plan.rs`,
+`capture-holds.rs`, `capture-flight.rs`, `capture-rig-settings.rs`, `capture-preflight.rs`, `capture-lamp.rs`).
+g1, x1, d1, p4 and p6 added no Capture control. "Raw" below means only the generic `capture_command`, which
+sends a host command as written and skips the rows' own tests (which button is offered, what the command
+carries).
+
+| Control (lane) | Operation before ctl | Operation after |
+| --- | --- | --- |
+| Check lamp / Measure again; the lamp chip's fix (c5) | `check_lamp` | `check_lamp` |
+| The lamp check's Cancel (c1 rework) | none | `cancel_lamp_check` |
+| Measure stillness (c1) | `measure_stillness` | `measure_stillness` |
+| The stillness probe's Cancel (c1 rework) | none | `cancel_stillness_probe` |
+| "By capture time", the exposure rule's choice (c1) | none | `use_exposure_rule` |
+| The step from the coherent width (c2) | no button: applied by the calibration's fill and Accept all | `accept_calibration` (unchanged) |
+| Lamp rows in the rig settings: in each calibration, ripple rule, 100/120 Hz (c5) | none | `set_lamp_setting` |
+| Disk row; remedies row and the Disk blocker's fix (c6) | open "Captures, storage and connection", a native window: Compact is `compact_capture`; another disk is chosen in the native UI only (documented) | unchanged; the rows are now readable |
+| Measure this hold: Measure, Start, Done, Stop, Cancel/Close (c8b) | none | `hold_measure_open`, `_start`, `_done`, `_stop`, `_close` |
+| "Use N s as its settle" (c8b) | raw | `capture_hold` `use_settle` |
+| Hold switch (enable) (c8a) | raw | `capture_hold` `enable` |
+| Earlier (c8a) | raw (a whole new order) | `capture_hold` `earlier` |
+| Test (c8a) | raw | `capture_hold` `test` |
+| Add a hold / Change, the form's Save (c8b) | raw | `capture_hold` `define` (`ask`, `outlet` only) |
+| Remove (c8b) | raw | `capture_hold` `remove` |
+| A by-hand hold's tick before Start (c8a) | raw (the whole ticked list) | `capture_hold` `tick` |
+| Release now, holds kept standing (c8b) | raw | `capture_hold` `release_standing` |
+| Release now, during a capture (c8a) | raw | `capture_hold` `release_now` |
+| Retry a failed release (c8a) | raw | `capture_hold` `retry` |
+| Done on "you can put it back now" (c8a) | raw | `capture_hold` `dismiss` |
+
+| State read (lane) | Before ctl | After |
+| --- | --- | --- |
+| Pre-flight strip: chips (the lamp's among them), blockers, summary (c5, c6) | none (only `start_capture`'s refusal) | `capture.plan_view.preflight` |
+| Plan footer: ends, disk row, "does not fit", remedies row (c6) | partly (`storage_required_bytes`, `storage_error`) | `capture.plan_view.footer` |
+| Calibration readout, "what the rule adds", the probe's line (c1, c3c2) | partly (`stillness.row`, `exposure_rule.rows`) | `capture.plan_view.calibration` |
+| Lamp line, its time on, "Measure again" (c5) | the line only (`tools.lamp_check.line`) | `capture.plan_view.lamp` |
+| Measure this hold: stage, phase, probes, time left, verdict, numbers (c8b) | none | `capture.tools.hold_measure`, `hold_measure_refused` |
+| Holds' rows: standing notices (watchdog), each hold's words, kept standing, ticks, caps, held, alerts, reminders, test line, errors (c8a, c8b) | raw host state only; this desktop's own holds error not at all | `capture.plan_view.holds` |
+| In flight: "Holds applied, the stand settling: n of m s" (c8a) | the host's `starting` in the raw state | unchanged (computed from that state) |
+
+Every new operation runs the code its control runs (`apply_plan` with the control's own intent) and is
+refused, with the reason, where the control is not offered now. The rows and the operations read one test
+for that: `holds::shown` and `holds::refusal` (the rig rows, plan rows, flight rows and the settle button now
+use them for what they show and enable), `plan::rule_refusal` (the "By capture time" button), and step 1's
+`holds::measure_refusal`. The form and the operation share `holds::shutter_ms` and `Draft::ui_hold`. The
+words in `plan_view` come from the station's own functions (`strip_parts`, `footer_lines`/`footer_disk`,
+`pass_view`, `lamp_view`, `standing_line`, `held_line`, `route_words`, `test_line`, factored out of the rig
+rows).
+
+### The limits
+
+- A `command` hold is never created or altered through the interface: `capture_hold define` takes only the
+  form's fields (`deny_unknown_fields`: a `hold`, `release` or `check` program is refused before anything
+  runs), `Draft::ui_hold` refuses any route but `ask` and `outlet`, and `define` with `previous`, `remove` and
+  `use_settle` are refused for a hold of a settings file. Through the raw `capture_command` the host refuses
+  the same (`hold_define` with a command route or a program, changing or removing a settings file's hold):
+  tested both ways. The settings file is never written (tested by its bytes).
+- Enable, Earlier and Test of a `command` hold are offered, as the rig rows offer them ("ticked, ordered,
+  tested and measured, nothing else"): they change no program or argument.
+- Nothing is bound wider: no new listener, no new transport, the same mailbox and revision check.
+- Question for the root, not acted on: the raw `capture_command` also passes `hold_desktop` and
+  `hold_result`, the desktop hold agent's own messages; a caller could report a desktop `command` hold's
+  outcome that never ran. Narrowing `capture_command` to refuse the `hold_*` commands now that
+  `capture_hold` exists would change an existing operation, so it is your decision.
+
+### Step 2: evidence
+
+| Check | Command | Result | Label |
+| --- | --- | --- | --- |
+| Interface tests against the host's own simulator | `cargo test --locked -p strehl-ui -- capture_command_tests` | exit 0, 6 passed (step 1's four, and `the_holds_buttons_work_through_the_interface_and_never_define_a_command`, `the_exposure_rule_and_the_lamp_settings_through_the_interface`) | VERIFIED |
+| Capture, agent and hold tests | `cargo test --locked -p strehl-ui -- capture agent hold` | exit 0, 565 passed, 18 ignored | VERIFIED |
+| Clippy, format | `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`; `cargo fmt -p strehl-ui -- --check` | exit 0 ("Checking strehl-ui"); exit 0 | VERIFIED |
+| The full desktop suite, at 7e9ac8503 | `cargo test --locked -p strehl-ui`, GPU lock held (queued behind p4c; 03:33:35 to 03:34:48) | exit 0, "Compiling strehl-ui", 1804 passed, 57 ignored | VERIFIED |
+| End to end through the helper | `python -I experiments/frontier-impl-2026-12-10/ctl/e2e-ctl-2.py --repo . --bin target/debug --out C:\strehl-scratch\impl\ctl\e2e2-2` | exit 0, 16 checks passed ([ctl/e2e-ctl-2-result.json](ctl/e2e-ctl-2-result.json)) | VERIFIED |
+
+The holds test, against a settings file with a `command` hold (programs given, never run) and an `ask` hold:
+controls first (a command route, a program field, a change and a removal of the file's hold, its settle, an
+Earlier on the first, a Test of a by-hand hold, a release with nothing standing, an unknown name: each refused
+with its reason; the same four definitions through the raw `capture_command`, each refused by the host); then
+an `ask` hold made, changed (settle 30 to 45), Fan moved first, ticked, Heater switched off, the rows' words
+read from `plan_view` (no argument in them), the hold removed, and the settings file's bytes unchanged. The
+end-to-end script does the same through the helper's `hold`, `plan-view`, `use-exposure-rule` and
+`set-lamp-setting` against the real demo host: the refusals came back with exit 1 (2 for the program field:
+the request does not parse), the host listed the changes, and the lamp settings were written to
+`capture-lamp.json` in the scratch settings folder.
+
+Scratch: `C:\strehl-scratch\impl\ctl` is removed at the end of the lane; what this record cites is in [ctl/](ctl/).

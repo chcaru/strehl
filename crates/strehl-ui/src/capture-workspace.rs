@@ -27,6 +27,8 @@ use strehl_capture::{
 pub(crate) mod aperture;
 #[path = "capture-auto-subject.rs"]
 pub(crate) mod auto_subject;
+#[path = "capture-control.rs"]
+mod control;
 #[path = "capture-core.rs"]
 pub(crate) mod core_sample;
 #[path = "capture-exposure-rule.rs"]
@@ -3696,6 +3698,9 @@ impl CaptureWorkspace {
             });
         value["follow"] = self.follow_public();
         value["tools"] = self.tools_public();
+        // Lane ctl: the Capture step's words (strip, footer, readout, lamp,
+        // holds), so acceptance reads them without a screenshot.
+        value["plan_view"] = self.plan_public();
         value
     }
     /// Turns stacking during capture on or off. Turning it on, or retrying,

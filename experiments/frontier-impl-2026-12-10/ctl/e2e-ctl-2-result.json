@@ -1,0 +1,371 @@
+{
+ "passed": true,
+ "checks": {
+  "launch": true,
+  "command route refused": true,
+  "a program refused": true,
+  "file hold not changed": true,
+  "file hold not removed": true,
+  "test of a by-hand hold refused": true,
+  "define ask": true,
+  "earlier": true,
+  "tick": true,
+  "enable off": true,
+  "words readable": true,
+  "remove": true,
+  "settings file unchanged": true,
+  "exposure rule refused while off": true,
+  "50 Hz refused": true,
+  "lamp setting": true
+ },
+ "facts": {
+  "plan_view_holds": {
+   "alerts": [],
+   "asks": [
+    {
+     "line": "Fan off?",
+     "name": "Fan",
+     "needed_for_start": true,
+     "ticked": true
+    },
+    {
+     "line": "Lamp fan off?",
+     "name": "Lamp fan",
+     "needed_for_start": true,
+     "ticked": false
+    }
+   ],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Fan",
+     "route": "ask",
+     "words": "\u201cFan off?\u201d \u00b7 by hand \u00b7 if it fails: do not start"
+    },
+    {
+     "defined": "file",
+     "enabled": false,
+     "name": "Heater",
+     "route": "command",
+     "words": "command on the capture host \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    },
+    {
+     "defined": "ui",
+     "enabled": true,
+     "name": "Lamp fan",
+     "route": "ask",
+     "words": "\u201cLamp fan off?\u201d \u00b7 by hand \u00b7 settle 30 s \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [],
+   "measure_refused": "Calibrate first: the probe is taken at the busiest position",
+   "notices": [],
+   "reminders": [],
+   "standing": [],
+   "test": null
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "start_mark",
+     "chip": "Start mark",
+     "fix": "mark_start",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "check": "end_mark",
+     "chip": "End mark",
+     "fix": "mark_end",
+     "sentence": "Mark the end of the focus range"
+    },
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "warm_up_wait",
+     "label": "Camera warm?",
+     "mark": "warn",
+     "sentence": "Camera on at least 0 min (counted from the connect): predicted drift 1.53 px/min at most; a lower bound, so a stack starts without the warm-up (click to wait about 14 min, as if just switched on)"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "mark_start",
+     "label": "Bounds",
+     "mark": "warn",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Disk",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": ""
+  },
+  "footer": {
+   "disk": null,
+   "disk_refused": null,
+   "ends": null,
+   "remedies": null
+  },
+  "lamp_files": [
+   "agent-sessions",
+   "capture-lamp.json",
+   "capture.json",
+   "ready.json",
+   "ready.json.log",
+   "ready.projects.json.headless-lock"
+  ],
+  "shutdown": {
+   "exit": 0,
+   "error": null
+  }
+ },
+ "calls": [
+  {
+   "args": [
+    "--timeout",
+    "60",
+    "launch",
+    "--capture",
+    "--capture-settings",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\desktop\\capture.json",
+    "--output-dir",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\results"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "request": {
+    "operation": "open_capture"
+   }
+  },
+  {
+   "args": [
+    "call",
+    "--request",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\request.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "plan-view"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold",
+    "define",
+    "--hold",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\cmd.json"
+   ],
+   "exit": 1,
+   "error": "Only by-hand and outlet holds are made here"
+  },
+  {
+   "args": [
+    "hold",
+    "define",
+    "--hold",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\prog.json"
+   ],
+   "exit": 2,
+   "error": "Expected exactly one JSON AgentRequest: unknown field `hold`, expected one of `name`, `route`, `line`, `outlet`, `settle_s`, `max_minutes`, `shutter_at_least_s`, `on_fail_continue`, `enabled` at line 1 column 162"
+  },
+  {
+   "args": [
+    "hold",
+    "define",
+    "--hold",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\heater.json",
+    "--previous",
+    "Heater"
+   ],
+   "exit": 1,
+   "error": "Heater is defined in a settings file on the machine that runs it; it is changed there, never here"
+  },
+  {
+   "args": [
+    "hold",
+    "remove",
+    "--name",
+    "Heater"
+   ],
+   "exit": 1,
+   "error": "Heater is defined in a settings file on the machine that runs it; it is changed there, never here"
+  },
+  {
+   "args": [
+    "hold",
+    "test",
+    "--name",
+    "Fan"
+   ],
+   "exit": 1,
+   "error": "A by-hand hold has no test: nothing applies it"
+  },
+  {
+   "args": [
+    "hold",
+    "define",
+    "--hold",
+    "C:\\strehl-scratch\\impl\\ctl\\e2e2-2\\lampfan.json"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold",
+    "earlier",
+    "--name",
+    "Fan"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold",
+    "tick",
+    "--name",
+    "Fan",
+    "--ticked",
+    "on"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold",
+    "enable",
+    "--name",
+    "Heater",
+    "--enabled",
+    "off"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "plan-view"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "hold",
+    "remove",
+    "--name",
+    "Lamp fan"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "use-exposure-rule"
+   ],
+   "exit": 1,
+   "error": "The exposure rule is off (capture-plan.json's plan.exposure is as-today), or nothing has been calibrated"
+  },
+  {
+   "args": [
+    "set-lamp-setting",
+    "--ripple-hz",
+    "50"
+   ],
+   "exit": 1,
+   "error": "The lamp's ripple is one of [100.0, 120.0] Hz (twice the mains frequency)"
+  },
+  {
+   "args": [
+    "set-lamp-setting",
+    "--ripple-hz",
+    "100",
+    "--rung-rule",
+    "on"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "snapshot"
+   ],
+   "exit": 0,
+   "error": null
+  },
+  {
+   "args": [
+    "shutdown"
+   ],
+   "exit": 0,
+   "error": null
+  }
+ ]
+}
