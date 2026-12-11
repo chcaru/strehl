@@ -133,7 +133,7 @@ belong to the c8a review and the accept lane; none was touched.
 
 ## Step 1: not done
 
-- The full strehl-ui suite: the GPU lock was held by the accept lane. Run in step 2 when the lock is free.
+- The full strehl-ui suite: the GPU lock was held by the accept lane. Run in step 2 (below): it passed.
 - MCP: the capture operations have never been in the MCP tool catalog (`agent-mcp.rs` lists none of them);
   the new ones are not added either. A question for the root if acceptance uses MCP.
 - A verdict end to end: only the rig gives the desktop real frames to read (as integration round 3 found).
@@ -214,6 +214,7 @@ rows).
 | Interface tests against the host's own simulator | `cargo test --locked -p strehl-ui -- capture_command_tests` | exit 0, 6 passed (step 1's four, and `the_holds_buttons_work_through_the_interface_and_never_define_a_command`, `the_exposure_rule_and_the_lamp_settings_through_the_interface`) | VERIFIED |
 | Capture, agent and hold tests | `cargo test --locked -p strehl-ui -- capture agent hold` | exit 0, 565 passed, 18 ignored | VERIFIED |
 | Clippy, format | `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`; `cargo fmt -p strehl-ui -- --check` | exit 0 ("Checking strehl-ui"); exit 0 | VERIFIED |
+| The full desktop suite, at 7e9ac8503 | `cargo test --locked -p strehl-ui`, GPU lock held (queued behind p4c; 03:33:35 to 03:34:48) | exit 0, "Compiling strehl-ui", 1804 passed, 57 ignored | VERIFIED |
 | End to end through the helper | `python -I experiments/frontier-impl-2026-12-10/ctl/e2e-ctl-2.py --repo . --bin target/debug --out C:\strehl-scratch\impl\ctl\e2e2-2` | exit 0, 16 checks passed ([ctl/e2e-ctl-2-result.json](ctl/e2e-ctl-2-result.json)) | VERIFIED |
 
 The holds test, against a settings file with a `command` hold (programs given, never run) and an `ask` hold:
@@ -226,3 +227,5 @@ end-to-end script does the same through the helper's `hold`, `plan-view`, `use-e
 `set-lamp-setting` against the real demo host: the refusals came back with exit 1 (2 for the program field:
 the request does not parse), the host listed the changes, and the lamp settings were written to
 `capture-lamp.json` in the scratch settings folder.
+
+Scratch: `C:\strehl-scratch\impl\ctl` is removed at the end of the lane; what this record cites is in [ctl/](ctl/).
