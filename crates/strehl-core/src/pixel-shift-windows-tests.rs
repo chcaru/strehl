@@ -271,8 +271,13 @@ fn windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused() {
     let n = (SIZE.0 + 2 * PAD) * (SIZE.1 + 2 * PAD);
     let mut r = Rng(77);
     let fixed: Vec<f32> = (0..n).map(|_| (3.0 * r.normal()) as f32).collect();
-    // Lit on the left half of the frame.
-    let lit = |x: f64, _y: f64| x < SIZE.0 as f64 / 2.0;
+    // Lit left of x = 2176 (on the windows' quarter grid): eight windows
+    // wholly lit, four wholly dark. (Lit on the left half only, five
+    // windows qualified and the one straddling the edge, which reads part
+    // fixed pattern, was set aside by the rework's outlier rule, leaving
+    // four: refused for too few windows.)
+    const EDGE: usize = 2176;
+    let lit = |x: f64, _y: f64| x < EDGE as f64;
     let g = group(&tex, SHIFTS, SIZE, &lit, 4.0, &fixed, 21);
     let v = views(&g, SIZE);
 
@@ -281,31 +286,45 @@ fn windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused() {
         windows: 4,
         level_floor_dn: 0.0,
         score: Score::OverMeanSquared,
-        ..SETTINGS
+        ..settings_before_review(40.0)
     };
     let bad = measure(&v, &failing);
+    // The same windows under the iterated estimator: nothing accepted
+    // there (the fit does not hold on the fixed pattern; MEASURED,
+    // uncertainties of 0.08 to 0.3 photosite).
+    let iterated = measure(
+        &v,
+        &Settings {
+            estimator: Estimator::Iterated,
+            accept_sigma: ACCEPT_SIGMA,
+            ..failing
+        },
+    );
+    assert!(iterated.members.iter().all(|m| !m.accepted), "{iterated:?}");
     eprintln!("over the squared mean, no floor: {bad:?}");
-    // It chose the dark ground (right half) ...
+    // It chose the dark ground ...
     assert!(
-        bad.windows.iter().all(|w| w[0] >= SIZE.0 / 2),
+        bad.windows.iter().all(|w| w[0] >= EDGE),
         "{:?}",
         bad.windows
     );
     // ... and read the fixed pattern: every member at zero, far from the
-    // plant.
+    // plant (the binned cross-correlation; the block fit there wanders,
+    // windows apart by up to 1.5 photosite, and is refused).
     for m in &bad.members {
-        assert!(m.position.iter().all(|v| v.abs() < 0.05), "{m:?}");
+        assert!(m.binned.iter().all(|v| v.abs() < 0.05), "{m:?}");
+        assert!(!m.accepted, "{m:?}");
     }
 
     let good = measure(&v, &SETTINGS);
     eprintln!("over the mean, above the floor: {good:?}");
     // No window wholly on the dark ground.
-    assert!(good.windows.iter().all(|w| w[0] < SIZE.0 / 2));
+    assert!(good.windows.iter().all(|w| w[0] < EDGE));
     for (k, m) in good.members.iter().enumerate() {
         for (a, want) in SHIFTS[k].iter().enumerate() {
-            assert!((m.position[a] - want).abs() < 0.03, "{m:?}");
+            assert!((m.position[a] - want).abs() < 0.02, "{m:?}");
         }
-        assert!(m.accepted);
+        assert!(m.accepted, "{m:?}");
     }
 
     // A frame of dark ground alone: no window clears the floor, so nothing
@@ -313,6 +332,60 @@ fn windows_on_the_dark_ground_read_the_fixed_pattern_and_are_refused() {
     let dark = group(&tex, SHIFTS, SIZE, &|_, _| false, 4.0, &fixed, 31);
     let none = measure(&views(&dark, SIZE), &SETTINGS);
     assert!(none.windows.is_empty() && !none.accepted(), "{none:?}");
+}
+
+/// The review of lane p4a, finding 5: a ground *above* the level floor
+/// (60 DN, the floor is 40 here) carrying a strong fixed pattern (6 DN, the
+/// same at every photosite of every member) beside a lit textured subject.
+/// Variance over the mean ranks the subject's windows first, but there are
+/// only six of them and ten are asked for, so windows on the ground are
+/// chosen too. There the members register at zero. The measurement must not
+/// return that: every accepted member is within 0.02 photosite of the
+/// plant, and a refused one says why.
+#[test]
+fn a_fixed_pattern_on_a_ground_above_the_floor_is_not_read_as_the_scene() {
+    let tex = Texture::new(19);
+    let n = (SIZE.0 + 2 * PAD) * (SIZE.1 + 2 * PAD);
+    let mut r = Rng(78);
+    let fixed: Vec<f32> = (0..n).map(|_| (6.0 * r.normal()) as f32).collect();
+    const EDGE: usize = 1664;
+    let lit = |x: f64, _y: f64| x < EDGE as f64;
+    let g = group(&tex, SHIFTS, SIZE, &lit, 60.0, &fixed, 23);
+    let v = views(&g, SIZE);
+    let p = measure(&v, &SETTINGS);
+    eprintln!("fixed pattern above the floor: {:?}", p.windows);
+    for (k, m) in p.members.iter().enumerate() {
+        eprintln!(
+            "  m{}: {:?} sigma {:?} used {} accepted {} {:?}",
+            k + 2,
+            m.position,
+            m.sigma,
+            m.windows_used,
+            m.accepted,
+            m.reason
+        );
+    }
+    // Windows on the ground were chosen: the input is the one asked for.
+    assert!(p.windows.iter().any(|w| w[0] >= EDGE), "{:?}", p.windows);
+    for (k, m) in p.members.iter().enumerate() {
+        if m.accepted {
+            for (a, want) in SHIFTS[k].iter().enumerate() {
+                assert!((m.position[a] - want).abs() < 0.02, "{m:?}");
+            }
+        } else {
+            assert!(m.reason.is_some());
+        }
+    }
+    let before = measure(&v, &settings_before_review(40.0));
+    for (k, m) in before.members.iter().enumerate() {
+        eprintln!(
+            "  before m{}: {:?} spread {:?} accepted {}",
+            k + 2,
+            m.position,
+            m.spread,
+            m.accepted
+        );
+    }
 }
 
 /// Windows on noise alone (a flat lit frame, no texture): the positions
@@ -649,5 +722,377 @@ fn review_calibration_sweep() {
             rms,
             sxy / sxx.max(1e-12)
         );
+    }
+}
+
+/// The review's planted contents: (name, fmax cycles a photosite, grey
+/// contrast, colour contrast).
+const PLANT_CONTENTS: [(&str, f64, f64, f64); 6] = [
+    ("fine", 0.4, 1.0, 0.0),
+    ("coarse", 0.1, 1.0, 0.0),
+    ("mid", 0.2, 1.0, 0.0),
+    ("lowc-fine", 0.4, 0.2, 0.0),
+    ("colour-fine", 0.4, 1.0, 1.0),
+    ("colour-mid", 0.2, 1.0, 1.0),
+];
+/// The review's exposures: (green level DN, noise scale).
+const PLANT_EXPOSURES: [(f64, f64); 4] = [(1500.0, 1.0), (300.0, 1.0), (300.0, 3.0), (80.0, 1.0)];
+
+/// The review's planted group (`review_calibration_sweep`): content `ci` of
+/// [`PLANT_CONTENTS`] at `level` and `noise`, members 2-4 at
+/// `[0.03, -1 + r]`, `[1 - 0.3 r, -1 - r]`, `[1.1, 0.8 r]`; seeds 0 and 1
+/// are the review's 96 groups at its residuals.
+fn planted_group(
+    ci: usize,
+    level: f64,
+    noise: f64,
+    r: f64,
+    seed: u64,
+) -> (Vec<Vec<u16>>, [[f64; 2]; 3]) {
+    let (_, fmax, amp, camp) = PLANT_CONTENTS[ci];
+    let s0 = 1000 * ci as u64 + 100 * seed + (r * 10.0) as u64 + level as u64;
+    let tex = Texture::band(s0 + 7, fmax);
+    let ctex = (camp > 0.0).then(|| Texture::band(s0 + 8, fmax));
+    let shifts = [[0.03, -1.0 + r], [1.0 - 0.3 * r, -1.0 - r], [1.1, 0.8 * r]];
+    let lv = [0.6 * level, level, 0.4 * level];
+    let g = std::iter::once([0.0, 0.0])
+        .chain(shifts)
+        .enumerate()
+        .map(|(k, sh)| {
+            let grey = review_field(&tex, sh, SIZE);
+            let colour = ctex.as_ref().map(|t| review_field(t, sh, SIZE));
+            review_member(
+                &grey,
+                colour.as_deref(),
+                amp,
+                camp,
+                lv,
+                SIZE,
+                noise,
+                s0 * 7 + k as u64,
+            )
+        })
+        .collect();
+    (g, shifts)
+}
+
+/// Lane p4a's rework (item 1): fine detail at good light with members
+/// about half a photosite off their lattice. The one-step block estimator
+/// over-read this by 0.04-0.06 photosite (the review's finding 1); the
+/// iterated estimator reads it within 0.02.
+#[test]
+fn half_a_photosite_on_fine_detail_is_read_without_bias() {
+    let (g, shifts) = planted_group(0, 1500.0, 1.0, 0.45, 2);
+    let v = views(&g, SIZE);
+    let worst = |p: &Placement| {
+        p.members
+            .iter()
+            .zip(shifts)
+            .flat_map(|(m, s)| [(m.position[0] - s[0]).abs(), (m.position[1] - s[1]).abs()])
+            .fold(0f64, f64::max)
+    };
+    let before = measure(&v, &settings_before_review(40.0));
+    let now = measure(&v, &SETTINGS);
+    eprintln!(
+        "fine, 0.45: before {:.4}, now {:.4}; {now:?}",
+        worst(&before),
+        worst(&now)
+    );
+    // The failing input: the lane's estimator before the review.
+    assert!(
+        before.accepted() && worst(&before) > 0.03,
+        "{}",
+        worst(&before)
+    );
+    assert!(now.accepted() && worst(&now) < 0.02, "{}", worst(&now));
+    // The stated uncertainty covers the error at two sigmas.
+    for (m, s) in now.members.iter().zip(shifts) {
+        for a in 0..2 {
+            assert!(
+                (m.position[a] - s[a]).abs() < 2.0 * m.sigma[a] + 1e-9
+                    || (m.position[a] - s[a]).abs() < 0.005,
+                "{m:?} {s:?}"
+            );
+        }
+    }
+}
+
+/// Lane p4a's rework (item 3): weak, dim texture (fine detail at 20 %
+/// contrast, 80 DN). The lane's estimator accepted members of these groups
+/// up to 0.47 photosite off with spreads of 0.02-0.04 (the review's
+/// finding 3; this is its group `lowc-fine L80 n1 r0.5 s0`). Every member
+/// the measurement now accepts is within 0.02, and the others say why.
+#[test]
+fn weak_dim_texture_is_refused_not_misread() {
+    let (g, shifts) = planted_group(3, 80.0, 1.0, 0.5, 0);
+    let v = views(&g, SIZE);
+    let err = |m: &MemberPosition, s: [f64; 2]| {
+        (m.position[0] - s[0])
+            .abs()
+            .max((m.position[1] - s[1]).abs())
+    };
+    let before = measure(&v, &settings_before_review(40.0));
+    let now = measure(&v, &SETTINGS);
+    eprintln!("weak dim: before {before:?}\nnow {now:?}");
+    // The failing input: accepted and far off.
+    assert!(
+        before
+            .members
+            .iter()
+            .zip(shifts)
+            .any(|(m, s)| m.accepted && err(m, s) > 0.1),
+        "{before:?}"
+    );
+    for (m, s) in now.members.iter().zip(shifts) {
+        if m.accepted {
+            assert!(err(m, s) < 0.02, "{m:?} against {s:?}");
+        } else {
+            assert!(m.reason.is_some(), "{m:?}");
+        }
+    }
+}
+
+/// Lane c3c2's rule (item 4): with `quarters_lit`, a window whose quarter
+/// is dark ground is not chosen even when its whole mean clears the floor.
+#[test]
+fn a_window_with_a_dark_quarter_is_not_chosen_when_quarters_must_be_lit() {
+    let tex = Texture::new(9);
+    let fixed = vec![0f32; (SIZE.0 + 2 * PAD) * (SIZE.1 + 2 * PAD)];
+    // Lit except a dark band exactly one quarter of a window wide, on the
+    // quarters' grid (windows start 128 photosites in, every 256): the
+    // windows at 1408 and 1664 have one quarter wholly dark.
+    let band = (1664.0, 1920.0);
+    let lit = move |x: f64, _y: f64| !(x >= band.0 && x < band.1);
+    let g = group(&tex, SHIFTS, SIZE, &lit, 2.0, &fixed, 91);
+    let v = views(&g, SIZE);
+    let touches = |w: &[usize; 2]| w[0] == 1408 || w[0] == 1664;
+    let whole = measure(
+        &v,
+        &Settings {
+            quarters_lit: false,
+            windows: 20,
+            ..SETTINGS
+        },
+    );
+    let quarters = measure(
+        &v,
+        &Settings {
+            windows: 20,
+            ..SETTINGS
+        },
+    );
+    eprintln!(
+        "whole: {:?}\nquarters: {:?}",
+        whole.windows, quarters.windows
+    );
+    // The failing input: floored on the whole window, a window touching
+    // the dark band is chosen.
+    assert!(whole.windows.iter().any(touches), "{:?}", whole.windows);
+    assert!(
+        !quarters.windows.iter().any(touches),
+        "{:?}",
+        quarters.windows
+    );
+    assert!(quarters.accepted(), "{quarters:?}");
+}
+
+/// Lane p4a's rework sweep (items 1-3): the review's planted groups
+/// ([`planted_group`]) at residuals 0 to 0.6 in steps of 0.1 and seeds 0
+/// to 3, measured with the lane's estimator before the review
+/// ([`settings_before_review`]) and with the plan's settings now. One row
+/// per member and axis to `P4A_SWEEP_OUT` (tab-separated), for
+/// `experiments/frontier-impl-2026-12-10/p4a/rework-sweep.py`.
+/// `P4A_SWEEP_SEEDS` (`0,1`), `P4A_SWEEP_CONTENTS` (indices) and
+/// `P4A_SWEEP_RESIDUALS` narrow it.
+///
+///   cargo test --release -p strehl-core --lib rework_sweep -- --ignored --nocapture
+#[test]
+#[ignore = "rework sweep: tens of minutes in release; run by hand"]
+fn rework_sweep() {
+    use std::io::Write;
+    let list = |key: &str, default: &str| -> Vec<f64> {
+        std::env::var(key)
+            .unwrap_or_else(|_| default.into())
+            .split(',')
+            .filter(|s| !s.trim().is_empty())
+            .map(|s| s.trim().parse().expect("a number"))
+            .collect()
+    };
+    let seeds = list("P4A_SWEEP_SEEDS", "0,1,2,3");
+    let contents = list("P4A_SWEEP_CONTENTS", "0,1,2,3,4,5");
+    let residuals = list("P4A_SWEEP_RESIDUALS", "0,0.1,0.2,0.3,0.4,0.5,0.6");
+    let exposures = list("P4A_SWEEP_EXPOSURES", "0,1,2,3");
+    let out = std::env::var("P4A_SWEEP_OUT").expect("P4A_SWEEP_OUT");
+    let mut f = std::io::BufWriter::new(std::fs::File::create(&out).expect("create"));
+    writeln!(
+        f,
+        "content\tlevel\tnoise\tr\tseed\tarm\tmember\taxis\ttruth\test\terr\tspread\tsigma\taccepted\treason\twindows\tused"
+    )
+    .unwrap();
+    for &ci in &contents {
+        let ci = ci as usize;
+        for &ei in &exposures {
+            let (level, noise) = PLANT_EXPOSURES[ei as usize];
+            for &r in &residuals {
+                for &seed in &seeds {
+                    let (g, shifts) = planted_group(ci, level, noise, r, seed as u64);
+                    let v = views(&g, SIZE);
+                    for (arm, s) in [("before", settings_before_review(40.0)), ("now", SETTINGS)] {
+                        let p = measure(&v, &s);
+                        for (k, m) in p.members.iter().enumerate() {
+                            for a in 0..2 {
+                                writeln!(
+                                    f,
+                                    "{}\t{level}\t{noise}\t{r}\t{seed}\t{arm}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                                    PLANT_CONTENTS[ci].0,
+                                    k + 2,
+                                    ["x", "y"][a],
+                                    shifts[k][a],
+                                    m.position[a],
+                                    m.position[a] - shifts[k][a],
+                                    m.spread[a],
+                                    m.sigma[a],
+                                    m.accepted,
+                                    m.reason.unwrap_or(""),
+                                    p.windows.len(),
+                                    m.windows_used
+                                )
+                                .unwrap();
+                            }
+                        }
+                    }
+                    // The group check's whole-frame fit (`check_group`:
+                    // central half, search 2, every second position), for
+                    // the witness-measured uncertainty: `accepted` is the
+                    // gate's "measurable" (structure over 0.8); `sigma` is
+                    // the fit's own `se`.
+                    let reference = crate::pixel_shift::Reference::new(&v[0], 2);
+                    for k in 1..4 {
+                        let fit = reference.register(&v[k], 2);
+                        for a in 0..2 {
+                            let est = [fit.offset.0, fit.offset.1][a] as f64 + fit.residual[a];
+                            writeln!(
+                                f,
+                                "{}\t{level}\t{noise}\t{r}\t{seed}\twitness\t{}\t{}\t{}\t{}\t{}\tNaN\t{}\t{}\t\t\t",
+                                PLANT_CONTENTS[ci].0,
+                                k + 1,
+                                ["x", "y"][a],
+                                shifts[k - 1][a],
+                                est,
+                                est - shifts[k - 1][a],
+                                fit.se,
+                                fit.structure > 0.8,
+                            )
+                            .unwrap();
+                        }
+                    }
+                    f.flush().unwrap();
+                    eprintln!("{} L{level} n{noise} r{r} s{seed}", PLANT_CONTENTS[ci].0);
+                }
+            }
+        }
+    }
+}
+
+/// Lane p4a's rework: on the real product and dense stacks the iterated
+/// estimator (green alone) and the block estimator (white-balanced luma of
+/// every colour) differ by +0.015 photosite across for members at an odd
+/// offset across, 0.003 for the others, on the same windows. Which sensor
+/// effect moves which? Planted groups with lateral colour (red's image
+/// `ca` photosites across from green's, blue's `-ca`; the optics', so the
+/// same in every member) and with the second green's gain `g2` times the
+/// first's (the sensor's, so tied to the photosite): mean error across for
+/// members at odd and even offsets across, per estimator.
+///
+///   cargo test --release -p strehl-core --lib sensor_effects_sweep -- --ignored --nocapture
+#[test]
+#[ignore = "diagnostic sweep: a minute in release; run by hand"]
+fn sensor_effects_sweep() {
+    let size = SIZE;
+    let (stride, bh) = (size.0 + 2 * PAD, size.1 + 2 * PAD);
+    for (label, ca, g2) in [
+        ("none", 0.0, 1.0),
+        ("lateral colour 0.3", 0.3, 1.0),
+        ("green split 2 %", 0.0, 1.02),
+    ] {
+        for (ci, fmax) in [(0usize, 0.4), (2, 0.2)] {
+            // [arm][odd across?] -> errors across
+            let mut acc: Vec<[Vec<f64>; 2]> = vec![
+                [Vec::new(), Vec::new()],
+                [Vec::new(), Vec::new()],
+                [Vec::new(), Vec::new()],
+            ];
+            for seed in 0..4u64 {
+                for &r in &[0.1, 0.3, 0.5] {
+                    let s0 = 7000 + 100 * seed + (r * 10.0) as u64 + ci as u64;
+                    let tex = Texture::band(s0, fmax);
+                    let shifts = [[0.03, -1.0 + r], [1.0 - 0.3 * r, -1.0 - r], [1.1, 0.8 * r]];
+                    let level = [900.0, 1500.0, 600.0];
+                    let g: Vec<Vec<u16>> = std::iter::once([0.0, 0.0])
+                        .chain(shifts)
+                        .enumerate()
+                        .map(|(k, sh)| {
+                            let fields: Vec<Vec<f64>> = [ca, 0.0, -ca]
+                                .iter()
+                                .map(|d| review_field(&tex, [sh[0] + d, sh[1]], size))
+                                .collect();
+                            let mut data = vec![0u16; stride * bh];
+                            let mut rng = Rng(s0 * 13 + k as u64);
+                            for by in 0..bh {
+                                for bx in 0..stride {
+                                    let (x, y) =
+                                        (bx as isize - PAD as isize, by as isize - PAD as isize);
+                                    let c = crate::pixel_shift::cfa_colour(x, y);
+                                    let i = by * stride + bx;
+                                    let gain = if c == 1 && y.rem_euclid(2) == 1 {
+                                        g2
+                                    } else {
+                                        1.0
+                                    };
+                                    let s = gain * level[c] * (1.0 + fields[c][i] / 1500.0);
+                                    let sigma = (0.4 * s.max(0.0) + 1.7).sqrt();
+                                    data[i] = (f64::from(BLACK) + s + sigma * rng.normal())
+                                        .round()
+                                        .clamp(0.0, 65535.0)
+                                        as u16;
+                                }
+                            }
+                            data
+                        })
+                        .collect();
+                    let v = views(&g, size);
+                    let arms = [
+                        settings_before_review(40.0),
+                        SETTINGS,
+                        Settings {
+                            green_only: false,
+                            ..SETTINGS
+                        },
+                    ];
+                    for (a, st) in arms.iter().enumerate() {
+                        let p = measure(&v, st);
+                        for (k, m) in p.members.iter().enumerate() {
+                            if !m.position[0].is_finite() {
+                                continue;
+                            }
+                            // Take the one-step estimator's gain out: the
+                            // question is the offset.
+                            let odd = (shifts[k][0].round() as i64).rem_euclid(2) as usize;
+                            acc[a][odd].push(m.position[0] - shifts[k][0]);
+                        }
+                    }
+                }
+            }
+            let mean = |v: &Vec<f64>| v.iter().sum::<f64>() / v.len().max(1) as f64;
+            eprintln!(
+                "{label}, detail to {fmax}: mean error across, even / odd offset across: block {:+.4} / {:+.4}; iterated green {:+.4} / {:+.4}; iterated all colours {:+.4} / {:+.4}",
+                mean(&acc[0][0]),
+                mean(&acc[0][1]),
+                mean(&acc[1][0]),
+                mean(&acc[1][1]),
+                mean(&acc[2][0]),
+                mean(&acc[2][1])
+            );
+        }
     }
 }
