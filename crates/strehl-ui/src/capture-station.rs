@@ -600,6 +600,12 @@ impl CaptureWorkspace {
         if open.starts_with("holds") {
             fixture::add_holds(&mut snapshot, which != Fixture::Plan);
         }
+        // `plan+all`, `flight+all`: every lane's additions at once (holds,
+        // the lamp's check and history, a plan the disk cannot hold), for
+        // layout checks of the Capture step.
+        if open == "all" {
+            fixture::add_crowd(&mut snapshot, which != Fixture::Plan);
+        }
         let open = match open {
             "holds" if which == Fixture::Plan => "rig",
             "holds-schedule" => "schedule",
@@ -654,7 +660,7 @@ impl CaptureWorkspace {
             };
         }
         // `plan+lamp`, `plan+lamp-unsteady` (frontier C5): a lamp check made.
-        if which == Fixture::Plan && open.starts_with("lamp") {
+        if which == Fixture::Plan && (open.starts_with("lamp") || open == "all") {
             let rms = if open == "lamp-unsteady" {
                 0.017
             } else {

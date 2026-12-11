@@ -325,6 +325,17 @@ pub(crate) fn add_holds(s: &mut Snapshot, flight: bool) {
     s.set_state(state);
 }
 
+/// Every lane's additions to the Capture step at once, for layout checks
+/// (`plan+all`, `flight+all`): the holds above, the lamp on for 12 min by
+/// the host's count, and 20 GB free on the PC, less than the plan needs.
+pub(crate) fn add_crowd(s: &mut Snapshot, flight: bool) {
+    add_holds(s, flight);
+    let mut state = s.state.clone();
+    state["power"]["light"]["on_for_s"] = json!(720);
+    s.receiver["free_bytes"] = json!(20_000_000_000u64);
+    s.set_state(state);
+}
+
 /// The host's state, the receiver and the pictures for `fixture`.
 pub(crate) fn snapshot(fixture: Fixture) -> Snapshot {
     snapshot_from(fixture, plan_state())
