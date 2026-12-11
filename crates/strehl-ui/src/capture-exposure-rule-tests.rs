@@ -690,7 +690,7 @@ fn the_choice_replaces_the_advice_in_a_fill() {
     let rows = c.rows();
     assert_eq!(rows[0][0], "By capture time");
     assert!(
-        rows[0][1].starts_with("2 s at ISO 100: shutter open 72 %"),
+        rows[0][1].starts_with("2 s at ISO 100: shutter open 60 %"),
         "{}",
         rows[0][1]
     );
@@ -1020,5 +1020,35 @@ fn the_rule_keeps_the_items_detail_line() {
     assert!(
         set.iter()
             .any(|w| w.starts_with("not by capture time: no shutter keeps"))
+    );
+}
+
+/// Rework 2: the highlight ladder's time is in what a plane costs, so
+/// "light per second of capture time" holds for a plan with a ladder. The
+/// recorded survey takes 1/25 s groups every second plane: at 2 s a plane
+/// is the base group (4 x 2 + 3.12 s) and half a highlight group (4.6 s).
+#[test]
+fn the_ladder_is_paid_for_in_capture_time() {
+    let c = decide_with(&recorded(), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.highlight, Some(code(1, 25)));
+    let t = c.chosen.seconds;
+    let want = 4.0 * t / (4.0 * t + 3.12 + 4.6 / 2.0);
+    assert!(
+        (c.chosen.duty - want).abs() < 1e-9,
+        "{} against {want}",
+        c.chosen.duty
+    );
+    assert!((c.chosen.rungs_s - 2.3).abs() < 1e-9);
+    // The long shutter's advantage grows with the ladder (the rung costs
+    // the same at any base): 3.2 s over 1 s is 1.43 without, 1.65 with one.
+    let cad = &a7cr().exposure.cadence;
+    let d = |t: f64, extra: f64| 4.0 * t / (cad.seconds(t, 4) + extra);
+    assert!((d(3.2, 0.0) / d(1.0, 0.0) - 1.43).abs() < 0.01);
+    assert!((d(3.2, 2.3) / d(1.0, 2.3) - 1.65).abs() < 0.01);
+    // Control: no highlight groups, nothing charged.
+    let plain = decide_with(&survey(2.24, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(plain.chosen.rungs_s, 0.0);
+    assert!(
+        (plain.chosen.duty - a7cr().exposure.cadence.duty(plain.chosen.seconds, 4)).abs() < 1e-12
     );
 }

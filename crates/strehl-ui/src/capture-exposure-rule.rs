@@ -53,6 +53,9 @@ pub(crate) const TIE: f64 = 0.03;
 /// the as-today shutter's on the same stand (rework 1).
 pub(crate) const DETAIL_LINE: f64 = 0.97;
 
+/// Highlight groups every second plane, as today's plan takes them.
+pub(crate) const EVERY: u16 = 2;
+
 /// One ISO's measured gain and read noise.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -463,8 +466,12 @@ pub(crate) struct Candidate {
     pub iso: u64,
     /// Effective seconds.
     pub seconds: f64,
-    /// `M_s(T)^2` in B2, `d(T)`, and `1 / (1 + r^2 / (e T))` (1 without gain
-    /// data).
+    /// The highlight groups' seconds a plane (taken every [`EVERY`]
+    /// planes), counted in `duty`.
+    pub rungs_s: f64,
+    /// `M_s(T)^2` in B2, `d(T)` (the base's open shutter over the plane's
+    /// whole time, highlight groups included), and `1 / (1 + r^2 / (e T))`
+    /// (1 without gain data).
     pub kept: f64,
     pub duty: f64,
     pub read: f64,
@@ -642,6 +649,36 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     }
     let shots = i.shots.max(1);
     let isos = p.isos(i.isos, i.iso_now.or(Some(survey_iso)));
+    // The survey's highlight groups (C1 spec 7) for a base at `iso` and
+    // `t` seconds: the ladder's rungs (or its one short shutter) moved to the
+    // ISO, nearest offered, any not shorter than the base dropped.
+    let advice = &survey["advice"];
+    let rungs_at = |iso: u64, t: f64| -> Vec<u64> {
+        if advice["suggested"].as_str() != Some("highlight_pass") {
+            return Vec::new();
+        }
+        let ladder = super::measure::ladder_codes(advice);
+        let rungs: Vec<u64> = if ladder.len() >= 2 {
+            ladder
+        } else {
+            advice["highlight_pass"]["short_code"]
+                .as_u64()
+                .into_iter()
+                .collect()
+        };
+        let at = iso_value(iso).unwrap_or(survey_iso) as f64;
+        let mut mapped: Vec<u64> = Vec::new();
+        for r in rungs {
+            let Some(rt) = effective(r) else { continue };
+            let Some(code) = nearest(i.shutters, rt * survey_iso as f64 / at) else {
+                continue;
+            };
+            if effective(code).is_some_and(|x| x < t * 0.99) && !mapped.contains(&code) {
+                mapped.push(code);
+            }
+        }
+        mapped
+    };
     let mut candidates = Vec::new();
     for &iso in &isos {
         let full = full_at(iso);
@@ -652,7 +689,15 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 continue;
             }
             let kept = stillness.kept(t);
-            let duty = p.cadence.duty(t, shots);
+            // Rework 2: the highlight groups' time is part of what a plane
+            // costs (their light is not the base's).
+            let rungs_s = rungs_at(iso, t)
+                .iter()
+                .filter_map(|&r| effective(r))
+                .map(|r| p.cadence.seconds(r, shots))
+                .sum::<f64>()
+                / f64::from(EVERY);
+            let duty = shots as f64 * t / (p.cadence.seconds(t, shots) + rungs_s);
             let read = match (electrons, read_e) {
                 (Some(e), Some(r)) if e > 0.0 => 1.0 / (1.0 + r * r / (e * t)),
                 _ => 1.0,
@@ -661,6 +706,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 shutter: code,
                 iso,
                 seconds: t,
+                rungs_s,
                 kept,
                 duty,
                 read,
@@ -797,34 +843,8 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         _ => (None, "not measured on this rig".into()),
     };
     // The survey's highlight groups, at the chosen ISO (C1 spec 7).
-    let advice = &survey["advice"];
-    let (highlight, ladder) = if advice["suggested"].as_str() == Some("highlight_pass") {
-        let ladder = super::measure::ladder_codes(advice);
-        let rungs: Vec<u64> = if ladder.len() >= 2 {
-            ladder
-        } else {
-            advice["highlight_pass"]["short_code"]
-                .as_u64()
-                .into_iter()
-                .collect()
-        };
-        let mut mapped: Vec<u64> = Vec::new();
-        for r in rungs {
-            let Some(t) = effective(r) else { continue };
-            let at = iso_value(chosen.iso).unwrap_or(survey_iso) as f64;
-            let Some(code) = nearest(i.shutters, t * survey_iso as f64 / at) else {
-                continue;
-            };
-            if effective(code).is_some_and(|x| x < chosen.seconds * 0.99) && !mapped.contains(&code)
-            {
-                mapped.push(code);
-            }
-        }
-        let mut it = mapped.into_iter();
-        (it.next(), it.collect())
-    } else {
-        (None, Vec::new())
-    };
+    let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
+    let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
     Ok(Choice {
         full_s: full_at(isos[0]),
         full_iso: iso_value(isos[0]).unwrap_or(survey_iso),
@@ -842,7 +862,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         shots,
         highlight,
         ladder,
-        every: 2,
+        every: EVERY,
         notes,
         detail,
         detail_against,
