@@ -154,6 +154,64 @@ fn an_offline_or_unreadable_host_blocks_first() {
     assert_eq!(checks(&s, &ui), [Check::HostState]);
 }
 
+/// C6: the Disk check holds the host's own figure for the plan (its
+/// receiver's history at the plan's ISO) against the free space, not every
+/// RAW at the camera's limit; a plan that does not fit names both remedies
+/// and opens the window that has them. An older host is judged as before.
+#[test]
+fn the_disk_check_uses_the_hosts_figure_and_offers_the_remedies() {
+    let (_dir, ui) = workspace();
+    // 121 four-shot planes at the A7CR's 160 MiB limit: 81.8 GB; 59 GB free.
+    let mut state = ready_state();
+    state["planned"] = json!(121);
+    state["shots_per_plane"] = json!(4);
+    state["raw_max_bytes"] = json!(167_772_160u64);
+    let free = json!({"ok":true,"free_bytes":59_000_000_000u64});
+    let mut old_host = snapshot(state.clone());
+    old_host.receiver = free.clone();
+    assert_eq!(checks(&old_host, &ui), [Check::Capacity]);
+    // The host counts 61 MB a RAW from its ISO 100 history: 30 GB.
+    state["storage_required_bytes"] = json!(30_049_000_000u64);
+    state["storage_frame_bytes"] = json!(60_950_000u64);
+    state["storage_frame_basis"] = json!("iso_history");
+    let mut s = snapshot(state.clone());
+    s.receiver = free.clone();
+    assert!(checks(&s, &ui).is_empty());
+    let rows = crate::capture_workspace::plan::step_rows(&s, 10, 500, &Value::Null);
+    let (_, disk) = crate::capture_workspace::plan::footer_lines(&s, &rows);
+    assert_eq!(disk, "59 GB free · needs up to 30.0 GB · 61 MB a RAW");
+    // The footer's own disk row says the same when it fits.
+    let row = crate::capture_workspace::plan::footer_disk(&s, &rows).unwrap();
+    assert_eq!(row.line, disk);
+    assert!(row.refused.is_none());
+    // Less free than the host's figure: refused, with both remedies.
+    s.receiver = json!({"ok":true,"free_bytes":20_000_000_000u64});
+    // The footer: "does not fit" on the disk row, the remedies on the next.
+    let row = crate::capture_workspace::plan::footer_disk(&s, &rows).unwrap();
+    assert_eq!(row.line, "20 GB free · needs up to 30.0 GB · does not fit");
+    assert!(
+        row.refused
+            .as_deref()
+            .unwrap()
+            .contains("Compact older stacks")
+    );
+    assert_eq!(
+        crate::capture_workspace::plan::DISK_REMEDIES_ROW.join(" or "),
+        "Compact older stacks or choose another disk"
+    );
+    let blockers = start_blockers(&s, &ui);
+    assert_eq!(blockers.len(), 1);
+    assert_eq!(blockers[0].check, Check::Capacity);
+    assert_eq!(blockers[0].fix, Some(Fix::ConnectionSettings));
+    assert!(
+        blockers[0]
+            .sentence
+            .starts_with("Stack needs up to 30.05 GB including headroom; only 20.00 GB is free. Compact older stacks or choose another disk"),
+        "{}",
+        blockers[0].sentence
+    );
+}
+
 #[test]
 fn the_pc_side_conditions_block_start() {
     let (_dir, ui) = workspace();

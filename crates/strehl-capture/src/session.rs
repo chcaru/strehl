@@ -131,15 +131,32 @@ impl Session {
             crate::capacity::plan_frames(n, shots, c.plan.highlight.as_ref())
                 + sentinel_groups * shots as usize
         };
-        let frame_bound =
-            crate::capacity::frame_bound(crate::capacity::raw_limit(&s.status), &storage);
-        let storage_required =
-            planned.and_then(|n| crate::capacity::required(frames(n), frame_bound).ok());
+        // C6: bounded by the receiver's history at the camera's ISO.
+        let bound = crate::capacity::frame_bound_for(
+            crate::capacity::raw_limit(&s.status),
+            &storage,
+            s.status["model"].as_str(),
+            property(&s.status, "IsoSensitivity"),
+        );
+        let frame_bound = bound.bytes;
+        // C6 rework: the first group counts at the camera's limit, as the
+        // run's own check counts the RAWs in flight.
+        let raw_limit = crate::capacity::raw_limit(&s.status);
+        let first = shots as usize;
+        let storage_required = planned.and_then(|n| {
+            crate::capacity::required_in_flight(frames(n), first, frame_bound, raw_limit).ok()
+        });
         let storage_error = planned.and_then(|n| {
             if storage["mode"] == "host-pc" {
-                crate::capacity::check(storage["free_bytes"].as_u64(), frames(n), frame_bound)
-                    .err()
-                    .map(|e| e.to_string())
+                crate::capacity::check_in_flight(
+                    storage["free_bytes"].as_u64(),
+                    frames(n),
+                    first,
+                    frame_bound,
+                    raw_limit,
+                )
+                .err()
+                .map(|e| e.to_string())
             } else if !self.demo
                 && !property(&s.status, "MediaSLOT1_RemainingNumber")
                     .is_some_and(|free| free >= frames(n) as u64)
@@ -209,6 +226,10 @@ impl Session {
             Value::Null
         };
         state["schedule"] = json!(schedule);
+        // C6: what one RAW of the plan is counted at, and from what
+        // (`iso_history`, `any_iso` or `limit`; see `capacity::FrameBound`).
+        state["storage_frame_bytes"] = json!(frame_bound);
+        state["storage_frame_basis"] = json!(bound.basis);
         state["error_correction"] = json!(s.error_correction);
         // C1: the program's settings, and what they add to the planned stack.
         state["program"] = json!({
@@ -309,6 +330,36 @@ impl Session {
             store.lock().unwrap().set_program(program.clone())?;
         }
         Ok(())
+    }
+    /// C6: a run the PC cannot hold is refused when it is asked for (the
+    /// command answers HTTP 409 with the reason), so no client waits for a
+    /// run that will not start. Judged only on free space the receiver has
+    /// reported; the run's own admission asks the receiver again either way.
+    fn storage_admits(&self, status: &Value, frames: usize, shots: usize) -> Result<()> {
+        let Some(report) = &self.transfer else {
+            return Ok(());
+        };
+        let report = report.lock().unwrap();
+        let Some(free) = report["free_bytes"].as_u64() else {
+            return Ok(());
+        };
+        if report["mode"] != "host-pc" {
+            return Ok(());
+        }
+        let bound = crate::capacity::frame_bound_for(
+            crate::capacity::raw_limit(status),
+            &report,
+            status["model"].as_str(),
+            property(status, "IsoSensitivity"),
+        );
+        crate::capacity::check_in_flight(
+            Some(free),
+            frames,
+            shots,
+            bound.bytes,
+            crate::capacity::raw_limit(status),
+        )
+        .map(|_| ())
     }
     pub fn dispatch(&self, request: CommandRequest) -> Result<()> {
         ensure!(
@@ -553,13 +604,18 @@ impl Session {
                     * recipe.shots;
                 if let Some(report) = &self.transfer {
                     let report = report.lock().unwrap();
-                    crate::capacity::check(
+                    crate::capacity::check_in_flight(
                         report["free_bytes"].as_u64(),
                         raw_count,
-                        crate::capacity::frame_bound(
+                        recipe.shots,
+                        crate::capacity::frame_bound_for(
                             crate::capacity::raw_limit(&s.status),
                             &report,
-                        ),
+                            s.status["model"].as_str(),
+                            property(&s.status, "IsoSensitivity"),
+                        )
+                        .bytes,
+                        crate::capacity::raw_limit(&s.status),
                     )?;
                 } else if !self.demo {
                     ensure!(
@@ -779,6 +835,19 @@ impl Session {
                         let positions = c.plan.positions()?;
                         within_travel(&s.lens_travel, &c.plan, &positions)?;
                         let plan = c.plan.clone();
+                        let shots = s.status["pixel_shift_shots"].as_u64().unwrap_or(1);
+                        let sentinels =
+                            Program::stack(&positions, plan.highlight.as_ref(), &s.program)
+                                .sentinel_groups();
+                        self.storage_admits(
+                            &s.status,
+                            crate::capacity::plan_frames(
+                                positions.len(),
+                                shots,
+                                plan.highlight.as_ref(),
+                            ) + sentinels * shots as usize,
+                            shots as usize,
+                        )?;
                         // Fix round 2 of 2026-12-09: an outline drawn for
                         // another framing (the marks moved far from where it
                         // was drawn, no new plan between) leaves the plan;
@@ -833,6 +902,12 @@ impl Session {
                         }
                         crate::worker::validate_positions(&plan, &positions)?;
                         within_travel(&s.lens_travel, &plan, &positions)?;
+                        let shots = s.status["pixel_shift_shots"].as_u64().unwrap_or(1);
+                        self.storage_admits(
+                            &s.status,
+                            positions.len() * shots as usize,
+                            shots as usize,
+                        )?;
                         self.worker.request_resume();
                         action = Some(Action::Capture {
                             plan,
@@ -1342,6 +1417,78 @@ mod tests {
             exposure_summary(&status)["problem"],
             "Choose a timed shutter exposure; Bulb is not supported"
         );
+    }
+    /// C6 step 4: a run the PC cannot hold is refused when it is asked for
+    /// (the command route answers 409 with this reason), so a client never
+    /// waits for a run that will not start; the bound is the receiver's
+    /// history at the camera's ISO, and an unknown free space is left to the
+    /// run's own admission.
+    #[test]
+    fn a_run_the_pc_cannot_hold_is_refused_when_asked() {
+        let temp = tempfile::tempdir().unwrap();
+        let mut session = Session::new(
+            Arc::new(Worker::new(PathBuf::new(), true)),
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        let report = Arc::new(Mutex::new(
+            json!({"mode":"host-pc","free_bytes":1_000_000_000u64,
+            "stored_sizes":{"Simulator":{"100":{"max_bytes":100_000_000u64,"frames":200}}}}),
+        ));
+        session.transfer = Some(report.clone());
+        session
+            .dispatch(request(&session, "connect-c6", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        assert_eq!(session.state()["shots_per_plane"], 1);
+        let burst = || Command::CapturePositions {
+            positions: vec![60600; 10],
+            keep_power_on: true,
+            kind: PositionsKind::Positions,
+            shutters: None,
+        };
+        let before = session.state();
+        // 10 RAWs, the first in flight at the camera's limit and nine at
+        // 115 MB, and the headroom: 1.84 GB, 1 GB free.
+        let refused = session
+            .dispatch(request(&session, "burst-refused", burst()))
+            .unwrap_err()
+            .to_string();
+        assert!(refused.contains("needs up to 1.84 GB"), "{refused}");
+        let after = session.state();
+        assert_eq!(after["sequence_id"], before["sequence_id"]);
+        assert_eq!(after["busy"], false);
+        // Another ISO's history does not bound it: no history at ISO 100
+        // and twice 100 MB, so still refused.
+        report.lock().unwrap()["stored_sizes"] =
+            json!({"Simulator":{"3200":{"max_bytes":100_000_000u64,"frames":8}}});
+        assert!(
+            session
+                .dispatch(request(&session, "burst-other-iso", burst()))
+                .is_err()
+        );
+        // Unknown free space is not judged here.
+        report.lock().unwrap()["free_bytes"] = Value::Null;
+        session
+            .dispatch(request(&session, "burst-unknown", burst()))
+            .unwrap();
+        until(&session, |s| {
+            s.phase == Phase::Complete && !s.command_pending
+        });
+        // At 34.5 MB a RAW (30 MB at ISO 100) the same burst fits: one RAW
+        // at the limit and nine at 34.5 MB, 1.12 GB, in 1.2 GB free.
+        {
+            let mut r = report.lock().unwrap();
+            r["free_bytes"] = json!(1_200_000_000u64);
+            r["stored_sizes"] =
+                json!({"Simulator":{"100":{"max_bytes":30_000_000u64,"frames":200}}});
+        }
+        session
+            .dispatch(request(&session, "burst-fits", burst()))
+            .unwrap();
+        let state = session.state();
+        assert_eq!(state["storage_frame_basis"], "iso_history");
+        assert_eq!(state["storage_frame_bytes"], 34_500_000);
     }
     /// A test shot is one position, journalled as `capture_kind` "test".
     #[test]

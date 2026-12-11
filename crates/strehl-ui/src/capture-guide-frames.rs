@@ -331,6 +331,15 @@ impl Sweep {
                     self.steps.pop_front();
                 }
                 self.sent = None;
+            } else if let Some(why) = self
+                .sequence
+                .filter(|_| matches!(step, Step::Sweep(_)) && !in_restore)
+                .and_then(|q| s.run_refused(q))
+            {
+                // C6: a sweep the host refused never starts.
+                self.failure
+                    .get_or_insert(format!("the camera refused the guide frames: {why}"));
+                self.sent = None;
             } else if now.duration_since(at) > limit
                 || (matches!(step, Step::Sweep(_))
                     && self.sequence.is_some_and(|q| s.host.sequence_id == Some(q))
@@ -580,6 +589,11 @@ impl GuideFrames {
                         .then(|| s.host.last_receipt_run())
                         .flatten()
                 });
+        } else if let Some(why) = sequence.and_then(|q| s.run_refused(q)) {
+            // C6: refused (the disk cannot hold it, say): it never starts.
+            return Self::Failed(format!(
+                "The stack did not start after the guide frames: {why}"
+            ));
         } else if !ours
             && sent.is_some_and(|t| now.duration_since(t) > STEP_TIMEOUT)
             && s.host.sequence_id < sequence

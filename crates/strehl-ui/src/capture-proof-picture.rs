@@ -342,6 +342,15 @@ impl ProofPicture {
                                     steps.pop_front();
                                 }
                                 sent = None;
+                            } else if let Some(why) = sequence
+                                .filter(|_| matches!(step, Step::Capture(_)) && !in_restore)
+                                .and_then(|q| s.run_refused(q))
+                            {
+                                // C6: a capture the host refused never starts.
+                                failure.get_or_insert(format!(
+                                    "the camera refused the proof picture: {why}"
+                                ));
+                                sent = None;
                             } else if now.duration_since(at) > STEP_TIMEOUT
                                 || (matches!(step, Step::Capture(_))
                                     && sequence.is_some_and(|q| s.host.sequence_id == Some(q))

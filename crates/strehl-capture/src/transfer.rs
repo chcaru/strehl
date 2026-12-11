@@ -43,6 +43,17 @@ pub struct Sink {
     compression: Arc<AtomicBool>,
     journal_append: Arc<AtomicBool>,
     encoders: Arc<rayon::ThreadPool>,
+    /// C6 rework: bytes the receiver has stored for this host since the
+    /// last free-space reading ([`Self::capacity`]), so the run can check
+    /// every group without a round trip.
+    stored_since: Arc<std::sync::atomic::AtomicU64>,
+}
+/// C6 rework: a free-space reading of the receiver, and how the folder it
+/// was read for stores RAWs (absent from older receivers).
+#[derive(Clone, Copy, Debug)]
+struct Reading {
+    free: u64,
+    compress_raw: Option<bool>,
 }
 /// The receiver appends the body to its copy of `events.jsonl` when the copy
 /// is exactly this many bytes long.
@@ -90,6 +101,7 @@ impl Sink {
             report,
             compression: Arc::new(AtomicBool::new(false)),
             journal_append: Arc::new(AtomicBool::new(false)),
+            stored_since: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             encoders: Arc::new(
                 rayon::ThreadPoolBuilder::new()
                     .num_threads(transport::WORKERS)
@@ -111,6 +123,32 @@ impl Sink {
         if let Some(n) = storage_bytes.filter(|&n| n > 0) {
             let max = report["stored_max_bytes"].as_u64().map_or(n, |m| m.max(n));
             report["stored_max_bytes"] = json!(max);
+        }
+    }
+    /// C6: a saved RAW's stored size into the report's copy of the
+    /// receiver's history (`stored_sizes`), so the run's next check counts
+    /// it before the receiver's status is read again. Only raises, and only
+    /// a history the receiver has reported: a receiver from before C6 keeps
+    /// none, and the RAWs since its last status read are no history.
+    /// The receipt's `storage_encoding` says which history: "identity" is a
+    /// RAW stored uncompressed.
+    fn fold_history(&self, taken: Option<(&str, u64)>, receipt: &Value) {
+        let storage_bytes = receipt["storage_bytes"].as_u64();
+        let (Some((model, iso)), Some(n)) = (taken, storage_bytes.filter(|&n| n > 0)) else {
+            return;
+        };
+        let key = if receipt["storage_encoding"] == "identity" {
+            "stored_sizes_uncompressed"
+        } else {
+            "stored_sizes"
+        };
+        let mut report = self.report.lock().unwrap();
+        if !report[key].is_object() {
+            return;
+        }
+        let entry = &mut report[key][model][iso.to_string()];
+        if entry["max_bytes"].as_u64().is_none_or(|m| m < n) {
+            entry["max_bytes"] = json!(n);
         }
     }
     fn note(&self, value: Value) {
@@ -171,7 +209,23 @@ impl Sink {
         );
         Ok(value)
     }
-    fn capacity(&self, run: Option<&str>, frames: usize, raw_bytes: u64) -> Result<()> {
+    /// Room on the PC for `frames` RAWs of the camera `model` at `iso`
+    /// ([`crate::capacity::frame_bound_for`]), `in_flight` of them counted at
+    /// `raw_bytes`, the camera's limit ([`crate::capacity::check_in_flight`]);
+    /// `run` asks the registered run's folder. Returns the free space read,
+    /// from which [`Self::stored_since_reading`] is counted.
+    fn capacity(
+        &self,
+        run: Option<&str>,
+        frames: usize,
+        in_flight: usize,
+        raw_bytes: u64,
+        model: Option<&str>,
+        iso: Option<u64>,
+    ) -> Result<Reading> {
+        // Before the reading: a RAW stored while it is taken is counted
+        // twice (on the safe side), never not at all.
+        self.stored_since.store(0, Ordering::Relaxed);
         let path = run.map_or_else(|| "/api/status".into(), |r| format!("/api/runs/{r}"));
         let response = self
             .request(reqwest::Method::GET, &path)
@@ -210,10 +264,31 @@ impl Sink {
             Self::response(response)?
         };
         self.note(json!({"free_bytes":value["free_bytes"],"folder":value["folder"]}));
+        for key in ["stored_sizes", "stored_sizes_uncompressed"] {
+            if value[key].is_object() {
+                self.note(json!({key: value[key]}));
+            }
+        }
+        if run.is_none() && value["compress_raw"].is_boolean() {
+            self.note(json!({"compress_raw":value["compress_raw"]}));
+        }
         self.fold_stored(value["latest"]["storage_bytes"].as_u64());
-        let bound = crate::capacity::frame_bound(raw_bytes, &self.report.lock().unwrap());
-        crate::capacity::check(value["free_bytes"].as_u64(), frames, bound)?;
-        Ok(())
+        // A run keeps the storage it was registered with.
+        let mut report = self.report.lock().unwrap().clone();
+        if value["compress_raw"].is_boolean() {
+            report["compress_raw"] = value["compress_raw"].clone();
+        }
+        let bound = crate::capacity::frame_bound_for(raw_bytes, &report, model, iso);
+        let free = value["free_bytes"].as_u64();
+        crate::capacity::check_in_flight(free, frames, in_flight, bound.bytes, raw_bytes)?;
+        Ok(Reading {
+            free: free.context("Cannot verify free space on the PC capture disk")?,
+            compress_raw: value["compress_raw"].as_bool(),
+        })
+    }
+    /// Bytes stored on the PC since the last [`Self::capacity`] reading.
+    fn stored_since_reading(&self) -> u64 {
+        self.stored_since.load(Ordering::Relaxed)
     }
     fn refresh_capacity(&self) {
         let result = self
@@ -224,7 +299,8 @@ impl Sink {
             .and_then(Self::response);
         match result {
             Ok(v) => {
-                self.note(json!({"free_bytes":v["free_bytes"],"folder":v["folder"]}));
+                self.note(json!({"free_bytes":v["free_bytes"],"folder":v["folder"],"stored_sizes":v["stored_sizes"],
+                    "stored_sizes_uncompressed":v["stored_sizes_uncompressed"],"compress_raw":v["compress_raw"]}));
                 self.fold_stored(v["latest"]["storage_bytes"].as_u64());
             }
             Err(_) => self.note(json!({"free_bytes":null})),
@@ -249,7 +325,7 @@ impl Sink {
         self.compression.store(compression, Ordering::Relaxed);
         self.journal_append
             .store(value["journal_append"] == 1, Ordering::Relaxed);
-        self.note(json!({"mode":"host-pc","state":"ready","folder":value["folder"],"free_bytes":value["free_bytes"],"message":"Lossless RAW L → PC · images buffered in RAM only"}));
+        self.note(json!({"mode":"host-pc","state":"ready","folder":value["folder"],"free_bytes":value["free_bytes"],"stored_sizes":value["stored_sizes"],"stored_sizes_uncompressed":value["stored_sizes_uncompressed"],"compress_raw":value["compress_raw"],"message":"Lossless RAW L → PC · images buffered in RAM only"}));
         self.fold_stored(value["latest"]["storage_bytes"].as_u64());
         Ok(())
     }
@@ -281,6 +357,18 @@ impl Sink {
         name: &str,
         bytes: Vec<u8>,
         expected: Option<&str>,
+    ) -> Result<Value> {
+        self.put_taken(run, name, bytes, expected, None)
+    }
+    /// [`Self::put_bytes`] with the camera model and ISO a RAW was taken
+    /// with, for the receiver's size history (C6).
+    fn put_taken(
+        &self,
+        run: &str,
+        name: &str,
+        bytes: Vec<u8>,
+        expected: Option<&str>,
+        taken: Option<(&str, u64)>,
     ) -> Result<Value> {
         ensure!(
             crate::receiver::safe_run(run) && crate::receiver::safe_name(name),
@@ -326,6 +414,11 @@ impl Sink {
             let mut request = self
                 .request(reqwest::Method::PUT, &format!("/api/files/{run}/{name}"))
                 .header("x-content-sha256", &sum);
+            if let Some((model, iso)) = taken {
+                request = request
+                    .header(crate::capacity::MODEL_HEADER, model)
+                    .header(crate::capacity::ISO_HEADER, iso);
+            }
             request = if compressed {
                 request
                     .header(transport::ENCODING_HEADER, transport::ENCODING)
@@ -491,7 +584,12 @@ impl Sink {
         );
         self.register(run)?;
         self.note(json!({"mode":"host-pc","state":"transferring","message":format!("Saving {name} on the PC"),"bytes":data["bytes"]}));
-        let receipt = self.put_bytes(
+        // C6: the camera model and ISO the capture recorded with the RAW.
+        let taken = data["camera_model"]
+            .as_str()
+            .zip(data["iso"].as_u64())
+            .filter(|&(m, i)| crate::capacity::valid_model(m) && crate::capacity::valid_iso(i));
+        let receipt = self.put_taken(
             run,
             name,
             std::fs::read(&path)?,
@@ -500,6 +598,7 @@ impl Sink {
                     .as_str()
                     .context("Missing pending checksum")?,
             ),
+            taken,
         )?;
         // Record the durable PC receipt before removing the only RAM copy.
         save_json(&saved, &json!({"pending":data,"receipt":receipt}))?;
@@ -507,6 +606,10 @@ impl Sink {
         std::fs::remove_file(pending)?;
         self.note(json!({"mode":"host-pc","state":"saved","message":"RAW verified and saved on PC","receipt":receipt,"upload_MB_per_second":receipt["upload_MB_per_second"]}));
         self.fold_stored(receipt["storage_bytes"].as_u64());
+        self.fold_history(taken, &receipt);
+        if let Some(n) = receipt["storage_bytes"].as_u64() {
+            self.stored_since.fetch_add(n, Ordering::Relaxed);
+        }
         Ok(receipt)
     }
 }
@@ -904,6 +1007,14 @@ pub struct PcCamera {
     capacity_at: Instant,
     /// When the PC last confirmed room for the rest of the run.
     run_capacity_at: Option<Instant>,
+    /// C6: the camera model and ISO as last reported or set: what each RAW
+    /// is sent with and what admission is bounded for.
+    model: Option<String>,
+    iso: Option<u64>,
+    /// C6 rework: the run folder's free space at the last reading, and when
+    /// it was taken; every group is checked against it, less what has been
+    /// stored since.
+    run_free: Option<Reading>,
 }
 impl PcCamera {
     pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
@@ -945,6 +1056,9 @@ impl PcCamera {
             raw_limit: MAX_RAW,
             capacity_at: Instant::now(),
             run_capacity_at: None,
+            model: None,
+            iso: None,
+            run_free: None,
         })
     }
 }
@@ -959,6 +1073,12 @@ impl Camera for PcCamera {
     fn status(&mut self) -> Result<Value> {
         let mut v = self.inner.status()?;
         v["capture_destination"] = json!("host-pc");
+        if let Some(model) = v["model"].as_str() {
+            self.model = Some(model.to_owned());
+        }
+        if let Some(iso) = crate::backend::property(&v, "IsoSensitivity") {
+            self.iso = Some(iso);
+        }
         if self.capacity_at.elapsed() >= Duration::from_secs(2) {
             self.sink.refresh_capacity();
             self.capacity_at = Instant::now();
@@ -981,7 +1101,9 @@ impl Camera for PcCamera {
     /// of the capture) and made a PC hiccup fail a shutter change. A change
     /// of the shot count still waits: it changes what a group reserves.
     fn set_exposure(&mut self, iso: u64, shutter: u64) -> Result<()> {
-        self.inner.set_exposure(iso, shutter)
+        self.inner.set_exposure(iso, shutter)?;
+        self.iso = Some(iso);
+        Ok(())
     }
     /// No wait for the upload queue either: the aperture does not change
     /// what a group reserves.
@@ -997,7 +1119,17 @@ impl Camera for PcCamera {
     }
     fn prepare_stack(&mut self, frames: usize, raw_bytes: u64) -> Result<()> {
         self.uploads.finish()?;
-        self.sink.capacity(None, frames, raw_bytes)?;
+        // The first group is counted at the camera's limit, as the run's
+        // own check will count it.
+        let first = self.inner.shots_per_plane();
+        self.sink.capacity(
+            None,
+            frames,
+            first,
+            raw_bytes,
+            self.model.as_deref(),
+            self.iso,
+        )?;
         self.planned_frames = frames;
         self.raw_limit = raw_bytes;
         Ok(())
@@ -1017,16 +1149,49 @@ impl Camera for PcCamera {
             .as_u64()
             .unwrap_or(0) as usize;
         let remaining = self.planned_frames.saturating_sub(self.ordinal) + pending;
-        // Room for the whole rest of the run was confirmed at most 5 s ago:
-        // the run has only used some of it since. Asking on every plane cost
-        // a round trip over the busy uplink before every shutter.
+        // C6 rework: the RAWs in flight (the queue and this group) count at
+        // the camera's limit, the rest at the history's bound.
+        let frames = remaining.max(shots);
+        let in_flight = pending + shots;
+        // The receiver is asked at most every 5 s (asking on every plane
+        // cost a round trip over the busy uplink before every shutter). In
+        // between, every group is checked against that reading less what
+        // the receiver has stored since, with the newest history.
         if self
             .run_capacity_at
             .is_none_or(|at| at.elapsed() >= Duration::from_secs(5))
         {
-            self.sink
-                .capacity(self.run.as_deref(), remaining.max(shots), self.raw_limit)?;
+            self.run_free = Some(self.sink.capacity(
+                self.run.as_deref(),
+                frames,
+                in_flight,
+                self.raw_limit,
+                self.model.as_deref(),
+                self.iso,
+            )?);
             self.run_capacity_at = Some(Instant::now());
+        } else if let Some(reading) = self.run_free {
+            let mut report = self.sink.report.lock().unwrap().clone();
+            if let Some(compressed) = reading.compress_raw {
+                report["compress_raw"] = json!(compressed);
+            }
+            let bound = crate::capacity::frame_bound_for(
+                self.raw_limit,
+                &report,
+                self.model.as_deref(),
+                self.iso,
+            );
+            crate::capacity::check_in_flight(
+                Some(
+                    reading
+                        .free
+                        .saturating_sub(self.sink.stored_since_reading()),
+                ),
+                frames,
+                in_flight,
+                bound.bytes,
+                self.raw_limit,
+            )?;
         }
         Ok(true)
     }
@@ -1039,6 +1204,7 @@ impl Camera for PcCamera {
         let shots = self.inner.shots_per_plane();
         let format = self.inner.raw_format();
         let group_stream = self.inner.group_stream();
+        let (model, iso) = (self.model.clone(), self.iso);
         // Planes are counted, not derived from the file count: a retake
         // (error correction) records more files for the same plane.
         let plane = match self
@@ -1081,7 +1247,8 @@ impl Camera for PcCamera {
             let file=json!({"name":name,"path":path,"bytes":bytes,"sha256":sum,"durable":false,
                 "plane":plane,"group_id":response["group_id"],"member_index":if group_stream {response["member_index"].clone()}else{json!(1)},"members":shots});
             let pending=json!({"run":run,"name":name,"path":path,"bytes":bytes,"sha256":sum,
-                "plane":plane,"group_id":response["group_id"],"member_index":file["member_index"],"members":shots,"camera_reply":response});
+                "plane":plane,"group_id":response["group_id"],"member_index":file["member_index"],"members":shots,"camera_reply":response,
+                "camera_model":model,"iso":iso});
             uploads.enqueue(pending)?;
             *ordinal+=1;
             files.push(file);
@@ -1141,6 +1308,7 @@ impl Camera for PcCamera {
             )?;
             self.run = Some(run.into());
             self.run_capacity_at = None;
+            self.run_free = None;
             self.ordinal = 0;
             self.planes = 0;
             self.repeat = false;
@@ -1457,6 +1625,163 @@ mod tests {
             b"{}"
         );
         shutdown.send(()).unwrap();
+        server.join().unwrap();
+    }
+
+    /// C6 over HTTP: a pending RAW carries the camera model and ISO the
+    /// capture recorded; the receiver's history comes back in the report and
+    /// bounds the run's check at 1.15 times the largest stored at that ISO.
+    #[test]
+    fn a_tagged_raw_bounds_the_runs_check_by_its_iso() {
+        let temp = tempfile::tempdir().unwrap();
+        let receiver_config = temp.path().join("receiver.json");
+        save_json(
+            &receiver_config,
+            &ReceiverConfig {
+                compress_raw: false,
+                bind: "127.0.0.1:0".parse().unwrap(),
+                lan: "10.0.0.0/24".into(),
+                key: "a".repeat(48),
+                folder: temp.path().join("pc"),
+            },
+        )
+        .unwrap();
+        let receiver = Receiver::open(receiver_config).unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let (shutdown, stopped) = tokio::sync::oneshot::channel::<()>();
+        let router = receiver.router();
+        let server = std::thread::spawn(move || {
+            tokio::runtime::Runtime::new()
+                .unwrap()
+                .block_on(async move {
+                    let listener = tokio::net::TcpListener::from_std(listener).unwrap();
+                    axum::serve(
+                        listener,
+                        router.into_make_service_with_connect_info::<SocketAddr>(),
+                    )
+                    .with_graceful_shutdown(async {
+                        let _ = stopped.await;
+                    })
+                    .await
+                    .unwrap();
+                })
+        });
+        let ram = temp.path().join("ram");
+        let state = temp.path().join("state");
+        std::fs::create_dir(&ram).unwrap();
+        std::fs::create_dir(&state).unwrap();
+        let report = Arc::new(Mutex::new(json!({})));
+        let sink = Sink::new(
+            TransferConfig {
+                receiver: format!("http://{address}"),
+                key: "a".repeat(48),
+                lan: "10.0.0.0/24".into(),
+                ram_directory: ram.clone(),
+                state_directory: state.clone(),
+                transport_compression: false,
+            },
+            report.clone(),
+        )
+        .unwrap();
+        sink.ready().unwrap();
+        let run = "stack-sizes-test";
+        let deliver = |name: &str, length: usize, taken: Value| {
+            let raw = ram.join(format!("{name}.ARW"));
+            let bytes = (0..length).map(|i| (i % 251) as u8).collect::<Vec<_>>();
+            std::fs::write(&raw, &bytes).unwrap();
+            let mut pending = json!({"run":run,"name":format!("{name}.ARW"),"path":raw,"bytes":length,
+                "sha256":hash_file(&raw).unwrap()});
+            for (k, v) in taken.as_object().unwrap() {
+                pending[k] = v.clone();
+            }
+            save_json(&state.join("pending-transfer.json"), &pending).unwrap();
+            sink.finish_pending().unwrap().unwrap()
+        };
+        deliver(
+            "frame-000001",
+            200_000,
+            json!({"camera_model":"ILCE-7CR","iso":100}),
+        );
+        deliver(
+            "frame-000002",
+            900_000,
+            json!({"camera_model":"ILCE-7CR","iso":3200}),
+        );
+        // A queue file from before C6: no model or ISO; no history.
+        deliver("frame-000003", 950_000, json!({}));
+        // This receiver stores RAWs uncompressed: their history is kept
+        // apart from compressed sizes.
+        assert_eq!(report.lock().unwrap()["compress_raw"], false);
+        assert_eq!(report.lock().unwrap()["stored_sizes"], json!({}));
+        let sizes = report.lock().unwrap()["stored_sizes_uncompressed"].clone();
+        assert_eq!(sizes["ILCE-7CR"]["100"]["max_bytes"], 200_000);
+        assert_eq!(sizes["ILCE-7CR"]["3200"]["max_bytes"], 900_000);
+        assert_eq!(report.lock().unwrap()["stored_max_bytes"], 950_000);
+        // The run's check over the registered run's folder: refused with a
+        // need counted at 230,000 bytes a RAW at ISO 100 (an absurd run, so
+        // the answer does not depend on this disk's free space).
+        let frames = 2_000_000_000;
+        let limit = crate::ptp::MEMBER_LIMIT;
+        let refusal = |iso: Option<u64>| {
+            sink.capacity(Some(run), frames, 0, limit, Some("ILCE-7CR"), iso)
+                .unwrap_err()
+                .to_string()
+        };
+        let needs = |bytes: u64| {
+            format!(
+                "needs up to {:.2} GB",
+                crate::capacity::required(frames, bytes).unwrap() as f64 / 1e9
+            )
+        };
+        assert!(
+            refusal(Some(100)).contains(&needs(230_000)),
+            "{}",
+            refusal(Some(100))
+        );
+        assert!(refusal(Some(3200)).contains(&needs(1_035_000)));
+        // An ISO without history: twice the largest of any ISO stored the
+        // same way (the session's largest is left out: it may be compressed).
+        assert!(refusal(Some(400)).contains(&needs(1_800_000)));
+        // And a short run fits, its four RAWs in flight at the limit.
+        let reading = sink
+            .capacity(Some(run), 4, 4, limit, Some("ILCE-7CR"), Some(100))
+            .unwrap();
+        assert_eq!(reading.compress_raw, Some(false));
+        // A receiver from before C6 reports no history (each status read
+        // writes the report's copy as null). A receipt does not make one
+        // out of the few RAWs since that read: the bound stays the
+        // session's rule, twice the largest stored.
+        report.lock().unwrap()["stored_sizes"] = Value::Null;
+        report.lock().unwrap()["stored_sizes_uncompressed"] = Value::Null;
+        deliver(
+            "frame-000004",
+            100_000,
+            json!({"camera_model":"ILCE-7CR","iso":100}),
+        );
+        let mut older = report.lock().unwrap().clone();
+        assert!(older["stored_sizes"].is_null(), "{}", older["stored_sizes"]);
+        assert!(older["stored_sizes_uncompressed"].is_null());
+        // Uncompressed, with nothing stored the same way: the limit.
+        assert_eq!(
+            crate::capacity::frame_bound_for(limit, &older, Some("ILCE-7CR"), Some(100)),
+            crate::capacity::FrameBound {
+                bytes: limit,
+                basis: "limit"
+            }
+        );
+        // An older receiver that compresses: the session's rule, twice the
+        // largest stored.
+        older["compress_raw"] = Value::Null;
+        assert_eq!(
+            crate::capacity::frame_bound_for(limit, &older, Some("ILCE-7CR"), Some(100)),
+            crate::capacity::FrameBound {
+                bytes: 1_900_000,
+                basis: "any_iso"
+            }
+        );
+        let _ = shutdown.send(());
         server.join().unwrap();
     }
 

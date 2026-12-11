@@ -588,12 +588,57 @@ pub(crate) fn footer_lines(s: &Snapshot, rows: &[StepRow]) -> (Option<String>, S
         .host
         .storage_required_bytes
         .map(|b| format!("needs up to {}", style::gigabytes(b)));
-    let disk = [free, needs]
+    // C6: what each RAW is counted at, from the receiver's stored sizes.
+    let per_raw = s
+        .host
+        .storage_frame_bytes
+        .filter(|_| s.host.storage_required_bytes.is_some())
+        .map(|b| format!("{:.0} MB a RAW", b as f64 / 1e6));
+    let disk = [free, needs, per_raw]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
         .join(" · ");
     (ends, disk)
+}
+
+/// The footer's disk row (C6): its own row, under "Ends about". When the
+/// plan fits, [`footer_lines`]' figures; when it does not, the free space,
+/// the need and "does not fit", with `refused` the host's reason (the
+/// remedies follow on a second row, [`DISK_REMEDIES_ROW`]).
+pub(crate) struct FooterDisk {
+    pub line: String,
+    pub refused: Option<String>,
+}
+/// The two remedies that exist when a plan does not fit, named on the
+/// footer's second disk row; each opens "Captures, storage and connection".
+pub(crate) const DISK_REMEDIES_ROW: [&str; 2] = ["Compact older stacks", "choose another disk"];
+pub(crate) fn footer_disk(s: &Snapshot, rows: &[StepRow]) -> Option<FooterDisk> {
+    let (_, disk) = footer_lines(s, rows);
+    match super::preflight::capacity_error(s) {
+        Some(why) => {
+            let free = s.receiver["free_bytes"]
+                .as_u64()
+                .map(|b| format!("{:.0} GB free", b as f64 / 1e9));
+            let needs = s
+                .host
+                .storage_required_bytes
+                .map(|b| format!("needs up to {}", style::gigabytes(b)));
+            let line = [free, needs, Some("does not fit".to_string())]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(" · ");
+            Some(FooterDisk {
+                line,
+                refused: Some(why),
+            })
+        }
+        None => (!disk.is_empty()).then_some(FooterDisk {
+            line: disk,
+            refused: None,
+        }),
+    }
 }
 
 /// The pre-flight strip's right-hand summary for a ready plan.
@@ -636,15 +681,23 @@ impl PlanView {
             full.left_bottom() + egui::vec2(0.5, 0.0),
             palette.line,
         );
-        let foot_h = 86.0;
-        let body = Rect::from_min_max(full.min, egui::pos2(full.right(), full.bottom() - foot_h));
-        let foot = Rect::from_min_max(egui::pos2(full.left(), body.bottom()), full.max);
         let rows = step_rows(
             inputs.s,
             inputs.step,
             inputs.settle_ms,
             &inputs.calibration.result,
         );
+        // C6: the disk row, and the remedies' row when the plan does not fit.
+        let foot_h = 86.0
+            + match footer_disk(inputs.s, &rows) {
+                Some(FooterDisk {
+                    refused: Some(_), ..
+                }) => 56.0,
+                Some(_) => 28.0,
+                None => 0.0,
+            };
+        let body = Rect::from_min_max(full.min, egui::pos2(full.right(), full.bottom() - foot_h));
+        let foot = Rect::from_min_max(egui::pos2(full.left(), body.bottom()), full.max);
         ui.scope_builder(
             egui::UiBuilder::new().max_rect(body.shrink2(egui::vec2(16.0, 14.0))),
             |ui| {
@@ -3401,7 +3454,7 @@ fn footer(
         palette.line,
     );
     let s = inputs.s;
-    let (ends, disk) = footer_lines(s, rows);
+    let (ends, _) = footer_lines(s, rows);
     let armed = super::schedule_ui::armed_label(s);
     ui.scope_builder(
         egui::UiBuilder::new().max_rect(foot.shrink2(egui::vec2(16.0, 12.0))),
@@ -3425,10 +3478,51 @@ fn footer(
                     (None, None) => style::job("", 12.5, palette.ink2, 0.0),
                 };
                 ui.label(job);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    style::text(ui, &disk, 12.5, palette.ink2);
-                });
             });
+            // C6: the disk on its own row. A plan the disk cannot hold says
+            // so in the warning colour and names the two remedies on the row
+            // below; each opens the window that has it.
+            if let Some(d) = footer_disk(s, rows) {
+                ui.add_space(6.0);
+                match &d.refused {
+                    None => {
+                        style::text(ui, &d.line, 12.5, palette.ink2);
+                    }
+                    Some(why) => {
+                        style::text(ui, &d.line, 12.5, palette.warn).on_hover_text(why);
+                        ui.add_space(4.0);
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 0.0;
+                            let hover = [
+                                "Captures, storage and connection: Compact on each completed stack",
+                                "Captures, storage and connection: the folder for new stacks",
+                            ];
+                            for (i, (label, hint)) in
+                                DISK_REMEDIES_ROW.iter().zip(hover).enumerate()
+                            {
+                                if i > 0 {
+                                    style::text(ui, " or ", 12.5, palette.ink2);
+                                }
+                                let r = ui
+                                    .add(
+                                        egui::Label::new(style::job(label, 12.5, palette.ink, 0.0))
+                                            .sense(Sense::click()),
+                                    )
+                                    .on_hover_text(hint);
+                                if r.hovered() {
+                                    ui.painter().line_segment(
+                                        [r.rect.left_bottom(), r.rect.right_bottom()],
+                                        Stroke::new(1.0_f32, palette.ink3),
+                                    );
+                                }
+                                if r.clicked() {
+                                    out.push(PlanIntent::Fix(Fix::ConnectionSettings));
+                                }
+                            }
+                        });
+                    }
+                }
+            }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;

@@ -107,23 +107,41 @@ fn blocker(
     }
 }
 
+/// The two ways to make room that exist (C6): both are in the "Captures,
+/// storage and connection" window ([`Fix::ConnectionSettings`]).
+pub(crate) const DISK_REMEDIES: &str = "Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack";
+
 /// Why the PC cannot hold the planned stack, if it cannot: the host's own
-/// capacity rule over the receiver's free space. Not judged in the simulator,
-/// nor without a ready receiver (that is its own blocker).
+/// figure for the plan (`storage_required_bytes`: its groups, highlight
+/// groups and sentinels at the bound the receiver's size history gives,
+/// C6) over the receiver's free space; from an older host, every RAW at the
+/// camera's limit. Not judged in the simulator, nor without a ready receiver
+/// (that is its own blocker).
 pub(crate) fn capacity_error(s: &Snapshot) -> Option<String> {
     let host = &s.host;
     if host.demo || s.receiver["ok"] != true {
         return None;
     }
     let planned = host.planned?;
-    strehl_capture::capacity::check(
-        s.receiver["free_bytes"].as_u64(),
-        planned as usize * host.shots() as usize,
-        host.raw_max_bytes
-            .unwrap_or(strehl_capture::transport::MAX_RAW),
-    )
-    .err()
-    .map(|e| e.to_string())
+    let Some(free) = s.receiver["free_bytes"].as_u64() else {
+        return Some("Cannot verify free space on the PC capture disk".into());
+    };
+    let needed = match host.storage_required_bytes {
+        Some(needed) => needed,
+        None => strehl_capture::capacity::required(
+            planned as usize * host.shots() as usize,
+            host.raw_max_bytes
+                .unwrap_or(strehl_capture::transport::MAX_RAW),
+        )
+        .ok()?,
+    };
+    (free < needed).then(|| {
+        format!(
+            "Stack needs up to {:.2} GB including headroom; only {:.2} GB is free. {DISK_REMEDIES}",
+            needed as f64 / 1e9,
+            free as f64 / 1e9
+        )
+    })
 }
 
 /// How far outside the marks the lens may stand before Start asks whether
@@ -301,7 +319,12 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
         ));
     }
     if let Some(e) = capacity_error(s) {
-        out.push(blocker(C::Capacity, "Disk", e, None));
+        out.push(blocker(
+            C::Capacity,
+            "Disk",
+            e,
+            Some(Fix::ConnectionSettings),
+        ));
     }
     if s.receiver["ok"] != true && !host.demo {
         out.push(blocker(

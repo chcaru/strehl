@@ -310,6 +310,10 @@ impl TestShot {
             } => {
                 let host = &s.host;
                 let ours = host.sequence_id == Some(sequence);
+                if let Some(why) = s.run_refused(sequence) {
+                    *self = Self::Failed(format!("The test shot was refused: {why}"));
+                    return mark;
+                }
                 if ours
                     && host.phase.capturing()
                     && let Some(run) = &s.in_progress
@@ -568,5 +572,52 @@ mod tests {
         };
         stopped.stop();
         assert_eq!(stopped.stage(), "failed");
+    }
+
+    /// C6: a test shot the host refused (409: the PC disk cannot hold it)
+    /// fails at once with the host's reason, not at its time limit; while
+    /// the answer is pending, or once the host has moved to the run, an
+    /// error is not a refusal of this run.
+    #[test]
+    fn a_refused_test_shot_fails_at_once_with_the_reason() {
+        let now = Instant::now();
+        let capturing = || TestShot::Capturing {
+            sequence: 5,
+            deadline: now + TEST_SHOT_TIMEOUT,
+            folder: None,
+        };
+        let state = json!({"camera_revision":1,"plan_revision":1,"sequence_id":4,"phase":"ready","busy":false});
+        let mut s = snapshot(state.clone());
+        let mut shot = capturing();
+        shot.poll(&s, now);
+        assert_eq!(shot.stage(), "capturing", "no answer yet");
+        s.command_error =
+            Some("Stack needs up to 0.70 GB including headroom; only 0.10 GB is free".into());
+        s.pending = true;
+        shot.poll(&s, now);
+        assert_eq!(shot.stage(), "capturing", "still waiting for the answer");
+        s.pending = false;
+        shot.poll(&s, now);
+        match &shot {
+            TestShot::Failed(e) => assert!(e.contains("refused: Stack needs up to 0.70 GB"), "{e}"),
+            _ => panic!("{}", shot.stage()),
+        }
+        // The host already on this run: a later error is not a refusal.
+        let mut started = snapshot(
+            json!({"camera_revision":2,"plan_revision":1,"sequence_id":5,"phase":"capturing","busy":true}),
+        );
+        started.command_error = Some("Wait for the previous control request".into());
+        let mut shot = capturing();
+        shot.poll(&started, now);
+        assert_eq!(shot.stage(), "capturing");
+        // No answer at all: the host may have started it, so keep waiting.
+        let mut unanswered = snapshot(state);
+        unanswered.command_error = Some(format!(
+            "{}: operation timed out",
+            crate::capture_client::NO_ACKNOWLEDGEMENT
+        ));
+        let mut shot = capturing();
+        shot.poll(&unanswered, now);
+        assert_eq!(shot.stage(), "capturing");
     }
 }
