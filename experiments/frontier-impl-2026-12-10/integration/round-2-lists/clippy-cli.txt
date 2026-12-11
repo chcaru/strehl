@@ -1,0 +1,32 @@
+crates/strehl-cli/src/focus-step-cmd.rs:195  the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+crates/strehl-cli/src/image_out.rs:1461  the loop variable `c` is only used to index `v`
+crates/strehl-cli/src/image_out.rs:1970  using `chunks_exact_mut` with a constant chunk size
+crates/strehl-cli/src/image_out.rs:1970  using `chunks_exact` with a constant chunk size
+crates/strehl-cli/src/image_out.rs:3672  manual implementation of `.is_multiple_of()`
+crates/strehl-cli/src/image_out.rs:3919  the loop variable `r` is used to index `want_m`
+crates/strehl-cli/src/image_out.rs:405  the loop variable `r` is only used to index `m`
+crates/strehl-cli/src/measured-assembly.rs:3825  the loop variable `b` is used to index `valid`
+crates/strehl-cli/src/measured-assembly.rs:3827  manual `!RangeInclusive::contains` implementation
+crates/strehl-cli/src/merge_cmd.rs:2363  very complex type used. Consider factoring parts into `type` definitions
+crates/strehl-cli/src/merge_cmd.rs:3835  this `if` statement can be collapsed
+crates/strehl-cli/src/merge_cmd.rs:5136  large size difference between variants
+crates/strehl-cli/src/merge_cmd/fold-trace.rs:140  items after a test module
+crates/strehl-cli/src/merge_cmd/gatefloor.rs:993  function `variance_warp` is never used
+crates/strehl-cli/src/merge_cmd/gatefloor.rs:996  function `variance_crop` is never used
+crates/strehl-cli/src/merge_cmd/known-scene-benchmark.rs:907  variable does not need to be mutable
+crates/strehl-cli/src/merge_cmd/sensor-master-tests.rs:24  using `chunks_exact` with a constant chunk size
+crates/strehl-cli/src/merge_cmd/sensor-master-tests.rs:49  using `chunks_exact` with a constant chunk size
+experiments/m193c-output-grid/registration-derivative.rs:701  very complex type used. Consider factoring parts into `type` definitions
+experiments/native-probe-fill/independent-tests.rs:99  manual implementation of `.is_multiple_of()`
+experiments/native-sensor-transfer/source/native-adapter.rs:107  function `gather_site` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:15  constant `MAX_TRACE` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:198  function `field` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:24  fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+experiments/native-sensor-transfer/source/native-adapter.rs:272  using `chunks_exact` with a constant chunk size
+experiments/native-sensor-transfer/source/native-adapter.rs:301  variable does not need to be mutable
+experiments/native-sensor-transfer/source/native-adapter.rs:336  the loop variable `route` is used to index `merged`
+experiments/native-sensor-transfer/source/native-adapter.rs:54  function `f32_hash` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:72  function `prepared` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:81  function `inputs` is never used
+experiments/native-sensor-transfer/source/native-adapter.rs:98  function `after` is never used
+experiments/raw-quality-2026-10-27/insect-blur-phase/full/graph.rs:525  the loop variable `arm` is used to index `edges`

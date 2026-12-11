@@ -210,3 +210,199 @@ platform-gated code, for the check on the Pi:
 No process from this worktree or my scratch is running after the round (checked with `Get-CimInstance
 Win32_Process`). The five c8a-review processes were left alone. My scratch is
 `C:\strehl-scratch\impl\integration\` (logs, renders, the copied `strehl-r1.exe`); kept for the next round.
+
+## Round 2 (2026-12-10, evening)
+
+The root accepted round 1 and answered its two questions: the strip wraps onto ruled rows and the flight
+rows scroll with Pause and Stop pinned; every Capture settings file follows `--capture-settings`.
+
+### Merges
+
+| Merge commit | Branch, head | Conflicts | Tests after the merge |
+| --- | --- | --- | --- |
+| 52ca22ac9 | `impl/d1` 7dfa11d6c | none | strehl-edit 222 passed; cli `--lib --bins` 528 passed, the same 13 failed |
+| c94ae688f | `impl/g1` d0444b072 | 6 files, below | capture 172 + nd 172; ui 1729 passed |
+| e4da5817b | `impl/c1` c460a7740 (contains `impl/c3c2`) | 2 files, below | ui 1757 passed; cli 544 passed, the same 13 failed |
+
+**g1** (`git checkout --conflict=diff3`, resolved by `integration/resolve_g1.py`, then by hand):
+
+- Host `session.rs`, `worker.rs`: c8a's holds and g1's `capture_requests` side by side (state fields,
+  `Snapshot` fields). Kept both.
+- Desktop guide frames, proof picture, test shot, calibration survey and proof plane: g1 replaced the guessed
+  sequence these flows waited on with `OwnRun`; c6 had added, in the same places, a check that fails a run the
+  host refused (409) at once with the host's reason (`Snapshot::run_refused`). One behaviour, in one place:
+  g1's side taken in each caller, and c6's check moved into `OwnRun::observe_guessed` (a host that does not
+  name its runs). A host that names its runs already did the same (`observe_named`: a request answered and not
+  listed is Lost, with the command's error). The proof plane's failure now carries that reason (it said only
+  "did not finish"). c6's two tests (a refused test shot, a refused proof plane) build their run with
+  `OwnRun::at`. Control, MEASURED: with the `run_refused` check removed from `observe_guessed` both fail (exit
+  101); restored, both pass.
+
+**c1** (`integration/resolve_c1.py`): `survey-cmd.rs` gains both flags (`--coherent-width`, `--ripple-hz`);
+`capture-workspace.rs` loads the lamp's and the planner's settings side by side (both errors shown), starts
+the lamp's automatic check and the stillness probe in the same poll, and the calibration survey's arguments
+carry both the coherent width (behind `plan.step`) and the rung rule (behind the lamp setting).
+
+Across lanes, in the c1 merge commit (each is "one behaviour where two lanes touched the same thing"):
+
+- **The stillness probe is a helper capture** (c3c2), built before g1, so it still guessed its run as
+  `sequence_id + 1` and read the last receipt. It now goes through `OwnRun` (asked: two four-shot test groups
+  at the busiest position) and puts the plan's shutter back however the run ends. Its removal already went
+  through `own_run::remove` (never a stack). Test `the_stillness_probe_reads_only_its_own_run` (old host: a
+  stack at its number; named host: another desktop's identical probe; control: its own run reaches the engine
+  step): passes. That it fails on c1's code is ARGUED (c1's code took the last receipt, the stack, and failed
+  only at the missing engine), not run.
+- **The probe, the lamp check and Start take the camera in turn.** Start and Check lamp refuse while the
+  probe runs; the probe and the lamp's automatic check wait for each other (g1's review had added Start
+  waiting for the lamp check).
+
+### The root's answers, built (commit 24a7517e4)
+
+- **The pre-flight strip wraps** (`capture-preflight.rs`: `strip_layout`, `strip_layout_for`,
+  `strip_height`, `STRIP_ROW`). Chips that do not fit start another 36 px row, aligned under the first chip,
+  with a hairline between rows. The summary or the first blocker goes at the right of the last row when its
+  full width (a blocker: at least 200 px, then cut to whole words as before) is left there, else on a row of
+  its own. While everything fits it is one row, drawn as before. The studio shell asks the Capture station for
+  the strip's height (`station_strip_height`); other stations keep 36 px. Test
+  `the_strip_wraps_rather_than_run_off`; `a_long_blocker_keeps_off_the_chips` still passes.
+- **The flight inspector's rows scroll** (`capture-flight.rs` `inspector`: a `ScrollArea` over the body, as
+  the plan column has); Pause, Stop and Glance stay in the 53 px foot below it.
+- **Settings follow `--capture-settings`.** The desktop's holds (`holds.json` and `holds\`) now live in the
+  Capture settings' folder (`capture_client::settings_folder`, `holds_agent_config`); without the option that
+  is `%LOCALAPPDATA%\Strehl`, as before. Every other Capture settings file already lived there: the focus
+  offsets, `capture-lamp.json`, `capture-plan.json`, the user's camera profile and `capture-lens-memory.json`.
+  **The lens memory write the root named already followed the option** (`lens_memory_path` is beside the
+  settings path): VERIFIED twice: round 1's renders, with `LOCALAPPDATA` redirected to an empty folder, wrote
+  `capture-lens-memory.json` beside their `--capture-settings` and nothing into that folder; and the test
+  below sees the light's switch-on time written beside the option's path. A test instance that writes the
+  owner's file is one started without the option. Test
+  `every_capture_settings_file_follows_the_capture_settings_path`: every file and record path under the
+  option's folder and none under the default one; the light seen on writes the lens memory there. Control,
+  MEASURED: with the holds back in `%LOCALAPPDATA%\Strehl` it fails on `...\Strehl\holds.json` (exit 101).
+  A process-level look (`integration/proc_check.py`: a headless instance with `--capture`, the option, and
+  `LOCALAPPDATA` an empty folder; launch, snapshot, shutdown) left that folder empty with the build before
+  and the build after: it cannot see reads (the holds agent only reads), so the unit test is the evidence.
+
+Renders, offscreen, my own instances, `--capture-settings` and `LOCALAPPDATA` in scratch, exit 0 each, in
+`integration/round-2/`: `before-*` from e4da5817b (the c1 merge) and `after-*` from this commit; `plan` and
+`flight` are `plan+all` / `flight+all`, `ready` is `plan+lamp` (the "Ready" summary). VERIFIED by inspection:
+
+- 1060, plan: before, the strip ran off after "Disk" (Receiver cut, Subject and the blocker lost); after, two
+  ruled rows: "Pre-flight Rig ... Disk" and "Receiver Subject" with the Disk blocker at the right, cut to
+  whole words with the sentence on hover. Nothing off the panel or overlapping.
+- 1440, plan and ready: one row, as before (the same picture apart from the clock).
+- 1060, flight: the last paragraph, which ended on the foot's rule before, scrolls inside the body; Pause and
+  Stop untouched.
+- Still there, not this round's: at 1060 the top bar's breadcrumb runs into "01 LIBRARY", the depth rail's
+  header overlaps ("37,556" over "SCALE"), and the flight header's "272 RAWs taken" overlaps "6 retakes".
+
+Smoothness is not measured (contract rule 6: no timings outside `accept`). Added per frame: the strip's chips
+and blockers are worked out twice (once for the height, once to draw) and each label is measured once more;
+no file or host is read for it. The `accept` lane should time the Capture step before and after.
+
+### One camera data profile (commit 8d0a5dd51)
+
+The decision record prescribes TOML (`SYNTHESIS.md` line 668: "camera profiles are a TOML table"). `toml`
+0.8.23 is already in the build of strehl-core's dependents: rawler (strehl-raw's decoder) builds it with its
+default features. strehl-core now depends on the same version: `Cargo.lock` gains one dependency edge and no
+package (VERIFIED: `git diff Cargo.lock` is that one line).
+
+- **One file per camera model:** `crates/strehl-core/profiles/ilce-7cr.toml`, written by
+  `integration/make_toml.py` from p6's `strehl-core/profiles/ilce-7cr.json` (`filled_sites`) and c1's
+  `strehl-ui/profiles/ilce-7cr.json` (`exposure`); both JSON files are removed. VERIFIED: the TOML reads back
+  (Python `tomllib`) equal to the two JSON documents' values, plus `filled_sites.by_iso`.
+- **Read in one place:** `strehl_core::profile::data_document(text)` (TOML to JSON values),
+  `shipped_data_profile(model)`, `parse_filled_sites` (now TOML) and `parse_filled_sites_value`. The engine
+  reads the filled rows through them; the desktop's exposure rule reads `exposure` through them. `profile.rs`'s
+  compiled table is unchanged (it still carries the text, `CameraProfile.data`, now `include_str!` of the TOML).
+- **The user's own profile** is now `capture-camera.toml` beside `capture.json`, in the same form (it was c1's
+  `capture-camera.json`). Not shipped before, so no one has such a file. A question below.
+- Tests: `the_data_profile_is_one_toml_document` (and JSON is refused), the shifted-map test on the parsed
+  document, c1's profile tests on TOML text.
+
+### The filled rows' variance by ISO
+
+`[[filled_sites.by_iso]]` in the profile: from ISO 400, 0.537 for the photon factor (the mean of the review's
+0.541, 0.534 and 0.535 at ISO 400, 1600 and 6400), the read factor taken equal to it (the review: the high-ISO
+frames do not support 0.79; it gives no separate number). ISO 100 to 320 keep 0.59 and 0.79.
+`FilledSitesMap.by_iso`, `factors_at(iso)`, `for_active_at(area, iso)`; `STREHL_FILLED_SITES=noise` attaches
+the factors of the noise model's ISO. Tests `the_filled_rows_variance_is_read_by_iso` (core; also refuses an
+unordered or non-positive entry) and `the_attached_map_has_the_factors_of_the_frames_iso` (cli).
+
+### The round's checks (head 8d0a5dd51), against the base line
+
+Lists in `integration/round-2-lists/`. MEASURED.
+
+| Check | Exit (base) | Result |
+| --- | --- | --- |
+| test strehl-core | 0 (0) | 1091 passed |
+| test strehl-raw | 0 (0) | 56 passed |
+| test strehl-edit (first touched this round; no base line recorded) | 0 | 222 passed, 2 ignored |
+| test strehl-capture, and `--no-default-features` | 0 (0) | 172 passed each |
+| test strehl-ui | 0 (0) | 1760 passed, 57 ignored |
+| test strehl-cli `--lib --bins --tests` | 101 (101) | 550 passed; **the same 13 failed, no other**; byte-freeze 5 passed (407 s) |
+| test strehl-cli `--doc`; `cargo test -p strehl-cli` with every target | 101 (101) | the same doc failure and example compile error |
+| build strehl-capture `--no-default-features --bins` | 0 (0) | |
+| clippy raw, edit, capture (both feature sets), ui | 0 (0) | clean |
+| clippy core, cli | 101 (101) | the same 44 and 32 distinct findings |
+| fmt capture, ui, edit | 0 (0) | clean |
+| fmt core, raw, cli | 1 (1) | the same files, less `survey-cmd.rs` |
+
+Nothing fails that is not in the base line. One slip, corrected before any commit: a `cargo fmt -p strehl-cli`
+(which writes) reformatted the nine strehl-cli files of the base line's fmt list; they were restored from the
+index, and `profile.rs`'s three unrelated reformatted test lines put back by hand. Only `rustfmt` on the files
+changed is used for those crates now.
+
+### Off is identical, and what D1 moved
+
+`render.py` as in round 1, same stack, release builds `strehl-r1.exe` (29b12e672) and `strehl-r2.exe`
+(8d0a5dd51, sha256 `2b8af248...`); `compare_tiff.py` compares pixels. The capture folder's listing was the
+same before and after every render.
+
+| Arm | Exit | master.tiff | result.tiff |
+| --- | --- | --- | --- |
+| round 1, GPU fold | 0 | `8a3fde3a...` | `bca70bf8...` |
+| round 2, GPU fold | 0 | `8a3fde3a...` (the same) | `9c30e653...` |
+| round 2, CPU fold | 0 | `8a3fde3a...` (the same) | `9c30e653...`; pixels equal to the GPU's |
+
+- **The master is unchanged** (VERIFIED, both folds): D1 changes how a master is developed, not the master,
+  as the d1 record says. p6's switch off and the profile's move to TOML change nothing in it.
+- **What moved, the sRGB result (D1, a bug fix that changes pixels): 1096 of 60,217,344 pixels (18.2 per
+  million)**, inside x 5886..9224, y 774..6081. All 1096 have a negative channel in the master (1.70 million
+  pixels do). 921 of them were pure black before and none is after; the result's pure-black count goes from
+  9,847,017 to 9,846,096. Largest channel change 63,978 codes, median 21,332: holes filled with colour, not a
+  shift of the picture. MEASURED.
+
+### Settings, switches and files: the table, updated
+
+Round 1's table stands, with these changes and additions:
+
+| Name | Kind | Default | Lane | Where it is stored / read |
+| --- | --- | --- | --- | --- |
+| desktop `holds.json` and `holds\` | desktop settings and records | absent = none | c8a, moved here | **the Capture settings' folder** (`%LOCALAPPDATA%\Strehl\` without `--capture-settings`) |
+| `capture-plan.json`: `plan.step` (`as-today` / `coherent-width`), `plan.exposure` (`as-today` / `by-capture-time`), `plan.stillness_probe` | desktop settings | all off | c1 (replaces c3c2's `capture-frontier.json`) | beside `capture.json` |
+| `capture-camera.toml` | the user's own camera data profile | absent | c1, renamed here | beside `capture.json` |
+| `crates/strehl-core/profiles/<model>.toml` (`model`, `filled_sites`, `filled_sites.by_iso`, `exposure`) | camera data profile, compiled in | | p6, c1, merged here | crate; replaces both `ilce-7cr.json` |
+| `stand` in `capture-lens-memory.json` | the stand's stillness record | | c1 | beside `capture.json` |
+| `strehl stillness`, `strehl coherent-width`, `strehl survey --coherent-width` | CLI commands and flag | flag absent = off | c3c2 | |
+| `p25` in `strehl survey`'s body levels | report field | | c1 | |
+| `capture_requests`, `capabilities.run_request` | host state fields | | g1 | API |
+| `STREHL_D1_MASTER`, `STREHL_D1_OUT` | env | unset | d1 | an ignored by-hand test only (`d1-census-tests.rs`) |
+
+What still does not fit:
+
+1. `STREHL_HOLD_WATCHDOG_EVERY_MS` (round 1) is still a test hook read by the shipped watchdog.
+2. "frontier" in no user-visible string (searched again: comments and the profile's provenance text only).
+3. p6's own scripts (`experiments/frontier-impl-2026-12-10/p6/filled_sites.py check ...`) read the removed
+   `ilce-7cr.json`; they are records of a finished lane and were not changed.
+4. The receiver's settings (`receiver_config`, default `%LOCALAPPDATA%\StrehlCaptureReceiver\receiver.json`)
+   are the receiver program's, set in `capture.json`; they do not move with `--capture-settings`, by design.
+
+### The host's Linux-only code
+
+Unchanged from round 1's list: g1, d1 and c1 add no platform-gated host code.
+
+### Left running, scratch
+
+No process from my builds or scratch is running (checked). My scratch keeps the round's logs and copied
+binaries; the render outputs are deleted after this record.

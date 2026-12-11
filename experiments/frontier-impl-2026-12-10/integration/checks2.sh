@@ -54,13 +54,14 @@ run() { # name, command...
 for p in $phases; do
   case "$p" in
     build)
-      for c in strehl-core strehl-raw strehl-capture strehl-ui strehl-cli; do
+      for c in strehl-core strehl-raw strehl-edit strehl-capture strehl-ui strehl-cli; do
         run "build-$c" cargo test --locked -p "$c" --no-run
       done
       run build-strehl-capture-nd cargo test --locked -p strehl-capture --no-default-features --no-run
       run build-strehl-capture-nd-bins cargo build --locked -p strehl-capture --no-default-features --bins
       ;;
     core) run test-strehl-core cargo test --locked -p strehl-core --no-fail-fast ;;
+    edit) run test-strehl-edit cargo test --locked -p strehl-edit --no-fail-fast ;;
     raw) run test-strehl-raw cargo test --locked -p strehl-raw --no-fail-fast ;;
     cap) run test-strehl-capture cargo test --locked -p strehl-capture --no-fail-fast ;;
     capnd) run test-strehl-capture-nd cargo test --locked -p strehl-capture --no-default-features --no-fail-fast ;;
@@ -68,13 +69,13 @@ for p in $phases; do
     cli) acquire; run test-strehl-cli cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast; release; run test-strehl-cli-doc cargo test --locked -p strehl-cli --doc --no-fail-fast ;;
     clilib) acquire; run test-strehl-cli-lib cargo test --locked -p strehl-cli --lib --bins --no-fail-fast; release ;;
     clippy)
-      for c in strehl-core strehl-raw strehl-capture strehl-ui strehl-cli; do
+      for c in strehl-core strehl-raw strehl-edit strehl-capture strehl-ui strehl-cli; do
         run "clippy-$c" cargo clippy --locked -p "$c" --all-targets --no-deps -- -D warnings
       done
       run clippy-strehl-capture-nd cargo clippy --locked -p strehl-capture --no-default-features --all-targets --no-deps -- -D warnings
       ;;
     fmt)
-      for c in strehl-core strehl-raw strehl-capture strehl-ui strehl-cli; do
+      for c in strehl-core strehl-raw strehl-edit strehl-capture strehl-ui strehl-cli; do
         run "fmt-$c" cargo fmt -p "$c" -- --check
       done
       ;;
