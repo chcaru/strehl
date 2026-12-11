@@ -1,0 +1,71 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.002832149871474335,
+        0.0037003846702624217
+      ],
+      "groups_used": [
+        5,
+        10
+      ],
+      "kept": [
+        0.9787269372572004,
+        0.9351181404778515
+      ],
+      "loss": 0.06488185952214853,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 1.0,
+      "smallest": 0.0,
+      "tiles": 27,
+      "two_sigma": 0.007400769340524843,
+      "unsettled": 15,
+      "unsettled_at_least_s": 846,
+      "verdict": "helps"
+    },
+    {
+      "alternated": false,
+      "err": [
+        0.004584903910248171,
+        0.009330931023528239
+      ],
+      "groups_used": [
+        5,
+        10
+      ],
+      "kept": [
+        0.980329524527664,
+        0.9525916717812974
+      ],
+      "loss": 0.047408328218702556,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 0.125,
+      "smallest": 0.0,
+      "tiles": 16,
+      "two_sigma": 0.018661862047056478,
+      "unsettled": 15,
+      "unsettled_at_least_s": 861,
+      "verdict": "helps"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 1 s, 0.94 +- 0.00 of the held detail kept with it released (a loss of 6 %).",
+    "The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.",
+    "The short exposure loses as much (0.95 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.",
+    "The stand had not settled 14 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered."
+  ],
+  "settle_s": null,
+  "speed": "fast",
+  "verdict": "helps"
+}

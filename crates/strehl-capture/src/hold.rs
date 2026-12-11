@@ -2774,6 +2774,9 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
+            // Applied again: "you can put it back now" no longer holds
+            // (acceptance lane: the reminder stood through the next capture).
+            self.forget_reminder(&entry.name);
             if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
                 let mut data = json!({
                     "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
@@ -3131,9 +3134,14 @@ impl Holds {
         }
         Ok(())
     }
+    /// A hold applied again: its reminder to put it back goes.
+    fn forget_reminder(&self, name: &str) {
+        self.inner.lock().unwrap().reminders.retain(|n| n != name);
+    }
     fn apply_standing(&self, list: Vec<HoldEntry>) {
         let next = self.inner.lock().unwrap().next.clone();
         for entry in list {
+            self.forget_reminder(&entry.name);
             let pending = self.inner.lock().unwrap().release_pending(&entry.name);
             let held_at = unix_ms();
             let Applied {

@@ -441,3 +441,197 @@ The readings against the root's acceptance lines:
    smallest size stated.
 5. Before pressing Close, copy the measure's detail files (`%TEMP%\strehl-hold-measure-*`; the probes' RAWs are
    deleted after each probe), so that the reading can be recomputed with `strehl stillness compare`.
+
+## Unsettled baseline
+
+The root's ruling after the night session of 2026-12-10/11 (record: `rig-night.md` on `impl/rig-night`). Worked in
+worktree `C:\strehl-scratch\impl\wt\c8c`, branch `impl/c8c`, from the integration head c5b715cb6.
+
+### The defect
+
+Tonight's furnace series ran held for 10 min (H1), released for 5 min with the furnace running (R), then held for
+15 min (H2). Judged in its own order, the tool said **"slow"**.
+
+H2 had not come back fourteen minutes after the furnace stopped, and the tool used it as a baseline. The short
+exposure's loss then fell inside its error. The settle line did say "had not settled", but the unsettled phase
+still set the number and the fast-or-slow word.
+
+Control (failing first, MEASURED): this tree with the new rule switched off, run on tonight's frames, read
+0.957 +- 0.018 at 1 s and 0.974 +- 0.018 at 1/8 s, and said "Only the long exposure loses ...: the disturbance is
+slow". The rig lane read the same with the earlier build.
+
+### The rule (`stillness-phases.rs`, `unsettled_baseline`)
+
+- **When there is a held phase before the first release.** Each block of a later held phase is compared with
+  the level before the release, using the blocks' own errors (group scatter). A block is used only from the
+  point where it has come back within two errors and stays there. The other blocks are left out.
+  - The scatter between blocks is not used here, because the unsettled blocks themselves inflate it.
+- **When no held phase comes before the release.** A later held phase counts only once it has levelled: no
+  earlier block may sit below its last block beyond error, because a rise through the phase means a recovery
+  still under way. Otherwise all of it is left out: nothing says what level it was settling towards.
+  - The check is one-sided. A two-sided version (every block agreeing within error) left out the steady held
+    phase of the desktop's own measure test: ordinary block-to-block scatter exceeds the blocks' own error. The
+    test then lost its fast-or-slow word (`a_measure_runs_released_held_released_and_finds_a_shared_loss`
+    failed, MEASURED), and the rule was narrowed.
+- **When no settled held frames remain,** the verdict is "inconclusive: no settled held phase to judge against:
+  the stand had not settled after the hold", and no fast-or-slow word is given. More generally, no word is
+  given when the short arm is inconclusive.
+- **The result says so in one plain sentence:** "The held phase after the release had not come back to the level
+  before it, so it is not a baseline: the loss is judged against the settled held frames only."
+  - That sentence also warns that a slow drift of the stand would read the same way and overstate the loss
+    (below).
+- **The settle.**
+  - When the phase ended unsettled: "The stand had not settled N min after the hold, when its held phase ended:
+    its settle is at least that long. No settle time is offered." N is the lower bound, from the phase's start
+    to its last group.
+  - When it came back within the phase, the line says about when. The frames before that are left out.
+  - The old settle offer is made only when nothing was left out.
+- **New fields in `ArmReading`** (all additive, serde default): `unsettled` (groups left out),
+  `unsettled_at_least_s`, `settled_after_s`.
+
+### Readings on real frames (MEASURED)
+
+`python -I c8b/unsettled.py <release strehl.exe> <scratch> c8b/unsettled`: exit 0, 174 commands, each exit 0.
+Captures were read only. Output in [c8b/unsettled/](c8b/unsettled/).
+
+| Series | 1 s / 3.2 s arm | Short arm | Words |
+| --- | --- | --- | --- |
+| **Tonight's furnace series, own order (H1, R, H2)** | **0.935 +- 0.004** | **0.953 +- 0.009** (1/8 s) | **helps, fast**; "had not settled 14 min after the hold"; H2 left out |
+| **Tonight's control, same layout** | **1.032 +- 0.027, no measurable difference** | 1.018 +- 0.008 | The headline reads no difference. The short arm alone reads "worse", as the rig lane found at this band (released 1.8 % stiller): one-arm noise, not a verdict |
+| **Series C (held 0, released 1, held 2)** | **0.896 +- 0.020** (was 0.920) | 0.881 +- 0.030 (was 0.899) | helps, fast, as before. Phase 2 is left out as unsettled ("had not settled 5 min after the hold"), which brings the reading to the review's 0.89/0.88 |
+| **The earlier night series (groups 0-9 held, 10-29 released)** | **0.946 +- 0.009** | (one arm) | helps; unchanged (no held phase after the release) |
+
+None of the four got worse. Tonight's furnace series now matches the reading against H1 (0.935 / 0.953) and says
+"fast".
+
+### Tests
+
+- `cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_hold stillness_trace stillness::`: 38
+  passed, exit 0 (rerun after the one-sided change: 9 `stillness_phases` passed; desktop `hold` filter 44 passed).
+  Before the fix the new test failed (MEASURED in the first
+  run).
+- New test `an_unsettled_held_phase_after_the_release_is_not_a_baseline`:
+  - tonight in miniature: held 10, released 5 (0.935 / 0.953), held 15, recovering without coming back. It must
+    read helps, fast, and "had not settled 14 min";
+  - the control: a held phase that comes back within itself is a baseline from that point, and says when;
+  - the planted series with no held phase before the release and a held phase that never recovers: it must read
+    "inconclusive", with no word.
+- **Changed by the rule, on purpose:**
+  - `a_drift_is_judged_against_the_neighbours_on_both_sides`: a 7 % drift over the run now reads "helps" against
+    the held phase before, with the drift warning. A drift within the errors still reads no difference.
+  - `the_held_phases_settle_is_left_out`: without the settle, the only held phase, unlevelled and with nothing
+    before it, now reads inconclusive.
+  - **This is the rule's cost:** it cannot tell a stand that has not settled from one that drifts. The root's
+    ruling puts the unsettled reading first.
+- The real-frame control above: the rule switched off by a mutation (`unsettled_baseline` not called), the
+  release build rebuilt ("Compiling strehl-cli" seen), then restored byte for byte and rebuilt.
+
+### For the root
+
+- **The desktop measure runs released, held, released.** It has no held phase before the first release. If the
+  stand needs longer than one held phase to settle (tonight: more than 14 min), the measure will read
+  "inconclusive" under this rule rather than a wrong word. To get a number on such a stand, the order would
+  need to be held, released, held, with a long first held phase. That changes what the owner sees, so it is not
+  made here.
+
+## Two defects found by the acceptance lane (same branch, `impl/c8c`)
+
+### 1. The stillness trace never found its record in the desktop
+
+- **Cause.** The engine writes the per-group record beside its `--out`. A desktop render's out is
+  `result.partial.tiff`, so the record was `result.partial.four-shot-groups.json`. The trace looks for
+  `result.four-shot-groups.json`, beside the run's output. The desktop renames its outputs when a render
+  completes, and the record was not one of them.
+- **Fix (`jobs.rs`).** `publish_render_outputs`, the render's finishing path, now publishes the record with the
+  other outputs (`publish_group_record`). It reads the record whole, requires `version` and `groups`, and gives it
+  its final name without replacing anything, as the TIFFs are published.
+  - A record that is not a record fails the render, as a bad confidence map does.
+  - A render without one (not four-shot) has nothing to publish.
+- **Failed and cancelled renders.** `discard_partial_record` removes the partial record when a render fails or is
+  cancelled, so no partial record is left to be read as a finished render's.
+- **No record.** The Stack station's Capture tab now says so plainly when the stack's render left no record (the
+  new `CaptureEvents.trace_missing`): "No stillness trace: this render left no record of its four-shot groups.
+  Only a four-shot stack rendered by this version keeps one beside its photograph." Before, it showed nothing.
+- **Tests.**
+  - `jobs::tests::the_group_record_is_published_with_the_render_and_the_trace_reads_it`: a partial TIFF and a
+    partial record go through `publish_render_outputs`; the record then sits at `record_path(output)` and
+    `stillness_trace::trace` reads it. The test also checks that a failed render's partial record is discarded
+    and that an empty `{}` record is refused.
+  - `app::station_stack_capture::tests::a_stack_without_a_record_says_so_and_one_with_it_is_read`.
+
+### 2. A stale "you can put it back now"
+
+- **Cause.** After an `ask` hold was released, the reminder stood until it was dismissed, including through the
+  next capture that held the same hold again.
+- **Fix.**
+  - On the host (`hold.rs`, `forget_reminder`), a hold's reminder is cleared whenever that hold is applied again:
+    by a capture's start (taken over or applied) or as a standing hold.
+  - On the desktop (`capture-holds.rs` `View::read`), no reminder is shown for a hold that is held or being
+    released, so the screen never asks for two opposite things, even against a host without this fix.
+- **Tests.**
+  - `hold::tests::a_reminder_to_put_a_hold_back_goes_when_it_is_applied_again`: released, reminder; applied
+    again, none; released again, one; stood for a calibration, none.
+  - `holds::tests::a_held_hold_shows_no_reminder_to_put_it_back`: the control shows it while the hold is
+    released.
+
+### Controls (failing first, MEASURED)
+
+`python -I c8b/mutations.py <wt> fixes`: four mutations, each caught (exit 101, "Compiling" seen, each file
+restored byte for byte):
+
+- the record keeps its partial name;
+- `trace_missing` is never set;
+- `forget_reminder` does nothing;
+- the desktop's reminder filter is off.
+- After both fixes: `cargo test --locked -p strehl-capture` 181 passed; `cargo test --locked -p strehl-ui` 1800
+  passed, 57 ignored; clippy `-D warnings` on both crates exit 0; `cargo fmt -p strehl-ui -p strehl-capture --
+  --check` exit 0 ("Compiling" seen for both crates).
+
+## The measure runs held first (root's ruling, `impl/c8c`)
+
+- **The order.** The desktop's "Measure this hold" now runs **held, released, held**.
+  - The first phase is the baseline. It is taken after the hold's settle wait: a held phase lasts the settle wait
+    plus five minutes, and the comparison leaves out the frames taken during the settle wait.
+  - In `capture-hold-measure.rs` the stage machine alternates from `first: Phase::Held`:
+    - `start` applies the hold, or asks for it by hand for an `ask` hold;
+    - each phase change applies the hold, or releases it;
+    - the end releases it.
+  - The words before Start say what the measure does and that it takes about fifteen minutes plus two settle
+    waits.
+- **A first held phase still drifting.** If its two halves differ beyond their errors, the result says: "The
+  stand was not settled when the measurement began: the first held phase was still changing. Give the hold a
+  longer settle wait and measure again." It invents no number. (`ArmReading.first_unsettled`, in
+  `stillness-phases.rs`.)
+- **Tests.**
+  - `hold_measure::tests::held_first_reads_the_loss_where_released_first_has_no_baseline` uses a stand that
+    settles slowly after each release.
+  - In the old order (released first, kept behind the test-only `released_first`) it reads "inconclusive": the
+    failing input.
+  - Held first, it reads "helps" near the planted 0.93, and "fast".
+  - `a_measure_runs_held_released_held_and_finds_a_shared_loss` (renamed): the hold is applied twice and
+    released twice, the last action being a release.
+  - The failure test now passes through the first apply.
+  - `stillness_phases::tests::a_first_held_phase_still_changing_says_the_stand_was_not_settled`, with a steady
+    control.
+- **Control operations.** `hold_measure_open`, `_start`, `_done`, `_stop` and `_close` are not in this tree; they
+  are on the integration branch. The integration branch must make these adjustments:
+  - **`_start`.** It now leaves the measure in `Applying` with the hold to be applied, not in a released phase.
+    The first `Do` is `Stand`, or `ByHand` for an `ask` hold. A caller that waits for "Measuring released" must
+    wait for "Measuring held" first.
+  - **`_done`.** It is now asked for three times for an `ask` hold:
+    - before the first held phase;
+    - after it ("put it back");
+    - before the third phase.
+
+    At the end there is no press: the line "You can put X back now" is shown instead. The operation itself is
+    unchanged: `done_by_hand` takes the next phase from the last one.
+  - **`_stop` and `_close`.** Unchanged. They release only what the measure applied, which is now the case in
+    phases 1 and 3.
+  - **Snapshot.** The status words still read "(phase n of 3)". A snapshot that reported the phase kind by
+    index must read it from the phase instead.
+- **Checks.**
+  - `cargo test --locked -p strehl-ui`: 1801 passed, 57 ignored, exit 0.
+  - `cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_hold stillness_trace`: 30 passed, exit
+    0.
+  - Clippy `-D warnings` on strehl-ui: exit 0. Clippy on strehl-cli: no finding in the lane's files.
+  - `cargo fmt -p strehl-ui -- --check` and `rustfmt --check` on the CLI files: exit 0.

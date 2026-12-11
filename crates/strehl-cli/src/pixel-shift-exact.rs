@@ -852,7 +852,7 @@ impl StackGroups {
                 p
             }
         };
-        let report = first_assembly_report(&frame.path);
+        let report = self.said.assembly(&frame.path);
         let Some(grid) = plan.grid.as_ref() else {
             let why = plan.record.fallback.clone().unwrap_or_default();
             self.record(index, &frame.path, |r| r.exact = Some(plan.record.clone()));
@@ -1145,6 +1145,8 @@ mod tests {
             measured_members: Default::default(),
             exact_members: Default::default(),
             exact_plans: Default::default(),
+            n11_scales: Default::default(),
+            said: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),
@@ -1626,5 +1628,41 @@ mod tests {
         assert!((r - 0.3).abs() < 1e-9, "{r}");
         groups.offsets = OffsetsMode::Witness;
         assert_eq!(groups.measurement(&key).unwrap().check.residual[1][0], 0.0);
+    }
+
+    /// State that outlived a run, N11's (older than this lane, in the
+    /// default `refused` mode): stack A rebuilds its refused frame 9 from
+    /// measured positions (N11) and its plane's variance scale was kept in a
+    /// process-wide map by frame index; stack B, in the same process, folds
+    /// its frame 9 as an ordinary assembled group, which must be gated at the
+    /// stack's model.
+    #[test]
+    fn a_run_does_not_take_another_runs_rebuild_scale() {
+        let noise = super::super::tests::synthetic_noise();
+        let pos = [[0.0, 0.0], [0.93, 0.21], [1.27, 1.12], [-0.11, 0.86]];
+        let reason = "witness pairs misregistered by 0.300 photosite after residual compensation";
+        let (a, _, _) = run_at(
+            "n11-leak-a",
+            9,
+            pos,
+            [1.0; 4],
+            Some([0.0, 0.8]),
+            Some(reason),
+        );
+        let r = a.records()[0].clone();
+        assert_eq!(r.verdict, Verdict::Rebuilt);
+        let s = r.variance_scale.expect("a rebuilt plane's scale");
+        assert!((s - 1.0).abs() > 1e-3, "{s}");
+        assert!(fold_model(&a, 9, &noise).is_some());
+        let near = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let (b, _, _) = run_at("n11-leak-b", 9, near, [1.0; 4], None, None);
+        assert_eq!(b.records()[0].verdict, Verdict::Assembled);
+        let model = fold_model(&b, 9, &noise);
+        assert!(
+            model.is_none(),
+            "stack B's frame 9 gated at stack A's rebuilt plane's noise: green {:.3} of the model",
+            model.map_or(1.0, |m| m.variance(strehl_core::CfaPlane::G1, 1000.0)
+                / noise.variance(strehl_core::CfaPlane::G1, 1000.0))
+        );
     }
 }

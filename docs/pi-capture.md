@@ -241,12 +241,11 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   (its stillness probe waits for their settle); the stack started after it
   takes them over without applying them again; their caps still apply, and
   leaving the Capture station releases them. "Measure this hold" in the rig
-  settings takes frames at the plan's shutter (the stillness probe's long and
-  short groups) for five minutes with the hold released, five with it applied
-  and five released again, compares the detail kept between the phases at the
-  same shutter, and says what it is worth, whether the disturbance is fast or
-  slow, and the smallest loss it could have seen. Start it while whatever the
-  hold quiets is running.
+  settings applies the hold and, after its settle wait, takes frames at the plan's shutter (the stillness
+  probe's long and short groups) for five minutes; then releases it for five minutes (what the hold quiets
+  should be running then) and applies it again for five. It compares the detail kept between the phases at
+  the same shutter, against the settled held frames, and says what the hold is worth, whether the
+  disturbance is fast or slow, and the smallest loss it could have seen.
 - The journal records each hold's name, route, times and outcome, never its
   arguments or its token. A hold released while the stack runs (its cap,
   "Release now", its desktop lost) has a `hold_marked` event before the record

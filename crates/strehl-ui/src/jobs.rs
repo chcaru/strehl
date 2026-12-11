@@ -800,7 +800,7 @@ fn run_render(
             }
         }
     })();
-    match result {
+    let outcome = match result {
         Ok(outcome) => outcome,
         Err(_) if cancelled.load(Ordering::Relaxed) && job_directory.is_some() => {
             RenderOutcome::Cancelled {
@@ -811,7 +811,16 @@ fn run_render(
             directory: job_directory,
             message: format!("{error:#}"),
         },
+    };
+    match &outcome {
+        RenderOutcome::Cancelled { directory }
+        | RenderOutcome::Failed {
+            directory: Some(directory),
+            ..
+        } => discard_partial_record(directory),
+        _ => {}
     }
+    outcome
 }
 
 fn validate_settings(request: &RenderRequest) -> Result<()> {
@@ -1453,6 +1462,12 @@ fn publish_render_outputs(
     confidence_map: bool,
     cancelled: &AtomicBool,
 ) -> Result<()> {
+    // C8 step 7 (lane c8b): the engine writes the four-shot groups' record
+    // beside its `--out`, so a desktop render leaves it under the partial
+    // name; it is given its final name with the other outputs, or the
+    // stillness trace never finds it.
+    publish_group_record(partial, output, cancelled)
+        .context("Publishing the four-shot groups' record")?;
     if confidence_map {
         let directory = output
             .parent()
@@ -1465,6 +1480,36 @@ fn publish_render_outputs(
         .context("Publishing the requested confidence map")?;
     }
     publish_output(partial, output, cancelled)
+}
+
+/// The per-group record beside a partial output, under its final name: read
+/// whole and checked to be a record first. A render without one (not four
+/// shots) has nothing to publish.
+fn publish_group_record(partial: &Path, output: &Path, cancelled: &AtomicBool) -> Result<()> {
+    let from = strehl_cli::stillness_trace::record_path(partial);
+    if !from.is_file() {
+        return Ok(());
+    }
+    let bytes = crate::edit_workspace::read_bounded(&from, 64 * 1024 * 1024)?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&bytes).context("The engine's group record is not JSON")?;
+    ensure!(
+        record["version"].is_u64() && record["groups"].is_array(),
+        "The engine's group record is incomplete"
+    );
+    ensure!(
+        !cancelled.load(Ordering::Relaxed),
+        "Render cancelled before publication"
+    );
+    publish_no_replace(&from, &strehl_cli::stillness_trace::record_path(output))
+}
+
+/// A render that failed or was cancelled keeps no record under its partial
+/// name to be read as a finished render's (lane c8b).
+pub(crate) fn discard_partial_record(directory: &Path) {
+    let _ = fs::remove_file(strehl_cli::stillness_trace::record_path(
+        &directory.join("result.partial.tiff"),
+    ));
 }
 
 fn publish_linear_master(directory: &Path, cancelled: &AtomicBool) -> Result<()> {
@@ -2487,6 +2532,59 @@ pub(crate) mod tests {
         let round_trip: RenderSettings =
             serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
         assert_eq!(round_trip, settings);
+    }
+
+    /// Lane c8b (acceptance lane's finding): the engine writes the per-group
+    /// record beside the partial output; the render's finishing path gives
+    /// it its final name, where the stillness trace looks
+    /// (`record_path(run.output)`). A failed or cancelled render leaves no
+    /// partial record behind. Failed first: the record stayed at
+    /// `result.partial.four-shot-groups.json`.
+    #[test]
+    fn the_group_record_is_published_with_the_render_and_the_trace_reads_it() {
+        use strehl_cli::stillness_trace::{record_path, trace};
+        let directory = TestDirectory::new("group-record");
+        let partial = directory.path().join("result.partial.tiff");
+        let output = directory.path().join("result.tiff");
+        let cancelled = AtomicBool::new(false);
+        image::RgbImage::new(2, 2).save(&partial).unwrap();
+        let groups: Vec<serde_json::Value> = (1..=8u64)
+            .map(|p| {
+                serde_json::json!({"frame": p - 1, "plane": p, "captured_unix_ms": 1000 * p,
+                    "members": (2..=4u64).map(|m| serde_json::json!({"member": m,
+                        "offset": [0, 0], "residual": [0.01 * m as f64, 0.0],
+                        "position": [0.01 * m as f64, 0.0], "structure": 1.0, "gain": 1.0}))
+                        .collect::<Vec<_>>(),
+                    "verdict": "assembled"})
+            })
+            .collect();
+        fs::write(
+            record_path(&partial),
+            serde_json::to_vec(&serde_json::json!({"version": 1, "groups": groups})).unwrap(),
+        )
+        .unwrap();
+        publish_render_outputs(&partial, &output, false, &cancelled).unwrap();
+        assert!(output.exists());
+        assert!(!record_path(&partial).exists(), "no partial record left");
+        let record: serde_json::Value =
+            serde_json::from_slice(&fs::read(record_path(&output)).unwrap()).unwrap();
+        let t = trace(&record, None).unwrap();
+        assert_eq!(t.groups.len(), 8);
+        // A render that did not finish keeps no partial record.
+        let failed = TestDirectory::new("group-record-failed");
+        let stale = record_path(&failed.path().join("result.partial.tiff"));
+        fs::write(&stale, b"{\"version\":1,\"groups\":[]}").unwrap();
+        discard_partial_record(failed.path());
+        assert!(!stale.exists());
+        // A record that is not one is refused, not published.
+        let bad = TestDirectory::new("group-record-bad");
+        let partial = bad.path().join("result.partial.tiff");
+        image::RgbImage::new(2, 2).save(&partial).unwrap();
+        fs::write(record_path(&partial), b"{}").unwrap();
+        assert!(
+            publish_render_outputs(&partial, &bad.path().join("result.tiff"), false, &cancelled)
+                .is_err()
+        );
     }
 
     #[test]

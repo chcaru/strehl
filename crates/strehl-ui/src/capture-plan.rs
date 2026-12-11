@@ -2404,7 +2404,15 @@ fn advice_rows(
         });
     }
     if let Some(choice) = rule {
-        rule_row(ui, choice, e, editable, palette, out);
+        rule_row(
+            ui,
+            choice,
+            e,
+            rule_refusal(inputs.s, choice).is_none(),
+            editable,
+            palette,
+            out,
+        );
     }
     // Fix round 2026-12-09: the automatic path; the row above is by hand.
     ui.add_space(4.0);
@@ -2425,10 +2433,25 @@ fn advice_rows(
 /// ISO, the share of capture time collecting light, the stillness and
 /// when it was measured, the groups expected to be rebuilt, and the next
 /// best with its cost. Its button applies it (and holds it, as any row's).
+/// Why the exposure rule's "By capture time" is not offered now, or `None`
+/// when it is (lane ctl: the button and `use_exposure_rule` read this).
+pub(crate) fn rule_refusal(s: &Snapshot, choice: &super::exposure_rule::Choice) -> Option<String> {
+    if !(s.fresh() && s.host.editable && !s.pending) {
+        return Some("The camera is not ready for a change".into());
+    }
+    let c = &choice.chosen;
+    s.host
+        .exposure
+        .as_ref()
+        .is_some_and(|e| e.shutter == Some(c.shutter) && e.iso == Some(c.iso))
+        .then(|| "The rule's exposure is in use already".into())
+}
+
 fn rule_row(
     ui: &mut Ui,
     choice: &super::exposure_rule::Choice,
     e: &crate::capture_client::host::Exposure,
+    offered: bool,
     editable: bool,
     palette: &CapturePalette,
     out: &mut Vec<PlanIntent>,
@@ -2457,7 +2480,7 @@ fn rule_row(
                             ButtonKind::Plain
                         },
                         22.0,
-                        editable && !current,
+                        offered,
                         palette,
                     )
                 },

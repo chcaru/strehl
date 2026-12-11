@@ -289,8 +289,14 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
             }
         }),
     });
-    if let Some(groups) = p.four_shot_groups {
-        checks.push(four_shot_check(groups, &p.demoted, &p.rebuilt));
+    // The engine's four-shot line counts every group of the render from its
+    // per-group record; the per-plane lines only name them. Without the
+    // line (a render before it), the per-plane lines are counted.
+    let line = summary(p, "Four-shot groups").and_then(four_shot_counts);
+    match (line, p.four_shot_groups) {
+        (Some(counts), _) => checks.push(four_shot_check_counted(&counts, &p.demoted, &p.rebuilt)),
+        (None, Some(groups)) => checks.push(four_shot_check(groups, &p.demoted, &p.rebuilt)),
+        (None, None) => {}
     }
     checks.push(alignment_check(
         p.alignment.as_deref(),
@@ -522,9 +528,138 @@ pub(crate) fn coverage_check(plan: crate::pipeline::CoveragePlan) -> StackCheck 
     }
 }
 
-/// The four-shot row (Q29): planes assembled from four shots, and those
-/// stacked from their first member alone, each named with the engine's
-/// reason (X60): the first three, then a count by kind.
+/// What the engine's four-shot line (`four-shot groups :`, P4 step 1)
+/// counts, from its per-group record: every group of the render, once.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct FourShotCounts {
+    pub groups: usize,
+    /// Assembled from their four shots by the gather.
+    pub assembled: usize,
+    /// Refused by the gate and rebuilt from where their shots landed (N11).
+    pub rebuilt: usize,
+    /// The rebuilt groups by how many shots they carry, most first:
+    /// `(shots, groups)`.
+    pub rebuilt_by_shots: Vec<(usize, usize)>,
+    /// Folded as their first shot alone.
+    pub one_shot: usize,
+}
+
+/// Parse the four-shot line's counts ("52 groups: 30 assembled from four
+/// shots (...), 22 rebuilt from measured positions (18 from 4 shots, 3 from
+/// 3 shots, 1 from 2 shots), 0 folded as one shot; refused: ..."); `None`
+/// when it does not read so.
+pub(crate) fn four_shot_counts(line: &str) -> Option<FourShotCounts> {
+    let head = line.split(';').next()?;
+    let (groups, rest) = head.split_once(" groups: ")?;
+    let groups = groups.trim().parse().ok()?;
+    // Split at ", " outside parentheses.
+    let (mut parts, mut depth, mut start) = (Vec::new(), 0i32, 0usize);
+    let bytes = rest.as_bytes();
+    for (i, b) in bytes.iter().enumerate() {
+        match b {
+            b'(' => depth += 1,
+            b')' => depth -= 1,
+            b',' if depth == 0 => {
+                parts.push(rest[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(rest[start..].trim());
+    let lead = |prefix: &str| -> Option<(usize, &str)> {
+        parts.iter().find_map(|p| {
+            let (n, words) = p.split_once(' ')?;
+            words
+                .starts_with(prefix)
+                .then(|| n.parse().ok().map(|n| (n, &words[prefix.len()..])))
+                .flatten()
+        })
+    };
+    let (assembled, _) = lead("assembled from four shots")?;
+    let (rebuilt, detail) = lead("rebuilt from measured positions")?;
+    let (one_shot, _) = lead("folded as one shot")?;
+    let mut rebuilt_by_shots = Vec::new();
+    if let Some(inner) = detail
+        .trim()
+        .strip_prefix('(')
+        .and_then(|d| d.strip_suffix(')'))
+    {
+        for item in inner.split(", ") {
+            let (n, shots) = item.split_once(" from ")?;
+            let shots = shots.strip_suffix(" shots")?;
+            rebuilt_by_shots.push((shots.trim().parse().ok()?, n.trim().parse().ok()?));
+        }
+    }
+    (assembled + rebuilt + one_shot == groups).then_some(FourShotCounts {
+        groups,
+        assembled,
+        rebuilt,
+        rebuilt_by_shots,
+        one_shot,
+    })
+}
+
+/// The four-shot row from the engine's own counts ([`FourShotCounts`]):
+/// how many planes were assembled from four shots, rebuilt from where their
+/// shots landed (with how many shots they carry) and folded from one shot,
+/// each plane from one shot named with the engine's reason as
+/// [`four_shot_check`] names it. The per-plane lines only name planes; the
+/// numbers are the line's.
+pub(crate) fn four_shot_check_counted(
+    counts: &FourShotCounts,
+    demoted: &std::collections::BTreeMap<usize, String>,
+    rebuilt: &std::collections::BTreeSet<usize>,
+) -> StackCheck {
+    let mut fact = format!(
+        "{} of {} planes assembled from four shots",
+        counts.assembled, counts.groups
+    );
+    if counts.rebuilt > 0 {
+        let by: Vec<String> = counts
+            .rebuilt_by_shots
+            .iter()
+            .map(|(shots, n)| format!("{n} from {shots} shots"))
+            .collect();
+        fact.push_str(&format!(
+            " \u{b7} {} rebuilt from where their shots landed{}",
+            counts.rebuilt,
+            if by.is_empty() {
+                String::new()
+            } else {
+                format!(" ({})", by.join(", "))
+            }
+        ));
+    }
+    if counts.one_shot > 0 {
+        fact.push_str(&format!(" \u{b7} {} from one shot", counts.one_shot));
+        let single: Vec<String> = demoted
+            .iter()
+            .filter(|(f, _)| !rebuilt.contains(f))
+            .take(3)
+            .map(|(frame, why)| format!("plane {}: {why}", frame + 1))
+            .collect();
+        if !single.is_empty() {
+            fact.push_str(&format!(": {}", single.join("; ")));
+        }
+    }
+    StackCheck {
+        title: "Four-shot planes",
+        fact,
+        mark: Some(if counts.one_shot == 0 {
+            w::Mark::Fine
+        } else {
+            w::Mark::Look
+        }),
+    }
+}
+
+/// The four-shot row (Q29) of a render without the engine's four-shot line:
+/// planes assembled from four shots, and those stacked from their first
+/// member alone, each named with the engine's reason (X60): the first three,
+/// then a count by kind. A rebuilt plane counts as one from four shots
+/// here, whatever it carries; [`four_shot_check_counted`] says what it
+/// carries.
 pub(crate) fn four_shot_check(
     groups: usize,
     demoted: &std::collections::BTreeMap<usize, String>,

@@ -1345,26 +1345,39 @@ fn measured_groups() -> &'static MeasuredGroups {
     GROUPS.get_or_init(Default::default)
 }
 
-/// Whether this is the first time this process reports on the group `key`
-/// (its demotion is said once, not once per pass).
-fn first_report(key: &MeasurementKey) -> bool {
-    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<MeasurementKey>>> =
-        std::sync::OnceLock::new();
-    SEEN.get_or_init(Default::default)
-        .lock()
-        .unwrap()
-        .insert(key.clone())
+/// What a pass has said once (P4 counts reconciled, lane p4c). A render
+/// builds one [`StackGroups`] per pass (the lateral-colour preview, then the
+/// render), and each pass says each of its groups' demotion, rebuild and
+/// folded members once, even when a decode is repeated within it
+/// (`STREHL_AXIAL_CA`). Until 2026-12-11 these sets were the process's, so
+/// a group the preview had reported was not reported again by the render,
+/// and the desktop, which skips the preview's lines, never saw it: on the
+/// frontier product stack its Checks tab counted 19 rebuilt planes where
+/// the render rebuilt 22 (the 3 refused among the preview's 7 groups).
+#[derive(Default)]
+struct Said {
+    groups: std::sync::Mutex<std::collections::HashSet<MeasurementKey>>,
+    assemblies: std::sync::Mutex<std::collections::HashSet<PathBuf>>,
+    folds: std::sync::Mutex<std::collections::HashSet<PathBuf>>,
 }
 
-/// Whether this is the first time this process reports folding the
-/// members of the demoted group whose member 1 is `path`.
-fn first_fold_report(path: &Path) -> bool {
-    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<PathBuf>>> =
-        std::sync::OnceLock::new();
-    SEEN.get_or_init(Default::default)
-        .lock()
-        .unwrap()
-        .insert(path.to_path_buf())
+impl Said {
+    /// Whether this pass has not yet reported on the group `key`.
+    fn group(&self, key: &MeasurementKey) -> bool {
+        self.groups.lock().unwrap().insert(key.clone())
+    }
+
+    /// Whether this pass has not yet reported assembling the group whose
+    /// stacked frame is `path` from measured positions.
+    fn assembly(&self, path: &Path) -> bool {
+        self.assemblies.lock().unwrap().insert(path.to_path_buf())
+    }
+
+    /// Whether this pass has not yet reported folding the members of the
+    /// demoted group whose member 1 is `path`.
+    fn fold(&self, path: &Path) -> bool {
+        self.folds.lock().unwrap().insert(path.to_path_buf())
+    }
 }
 
 fn take_member_buffer() -> Option<Vec<u16>> {
@@ -1435,6 +1448,10 @@ pub struct StackGroups {
     /// run, made once (a pure function of the group's files, its gate
     /// verdict and the model) and dropped with the run.
     exact_plans: exact::Plans,
+    /// N11: each frame's rebuilt plane's variance scale over an assembled
+    /// plane's, for this run (its partial rebuilds read it; the fold reads
+    /// it from the parked group). Not under `measured-unscaled`.
+    n11_scales: std::sync::Mutex<HashMap<usize, f32>>,
     /// P4 step 2 (`STREHL_PIXEL_SHIFT_OFFSETS`): where a group's offsets
     /// come from when the witness cannot place its members.
     offsets: OffsetsMode,
@@ -1444,6 +1461,8 @@ pub struct StackGroups {
     /// Each base group's plane, id, target and capture time, by the path
     /// the stack folds it as.
     info: HashMap<PathBuf, report::GroupInfo>,
+    /// What this pass has said once ([`Said`]).
+    said: Said,
 }
 
 /// N11: a group's decoded members (the stacked frame excluded), each one's
@@ -1489,17 +1508,6 @@ type FieldMap = HashMap<Vec<PathBuf>, Vec<Option<crate::measured_assembly::Field
 fn measured_fields() -> &'static std::sync::Mutex<FieldMap> {
     static FIELDS: std::sync::OnceLock<std::sync::Mutex<FieldMap>> = std::sync::OnceLock::new();
     FIELDS.get_or_init(Default::default)
-}
-
-/// Whether this is the first time this process reports assembling the
-/// group whose stacked frame is `path` from measured positions.
-fn first_assembly_report(path: &Path) -> bool {
-    static SEEN: std::sync::OnceLock<std::sync::Mutex<std::collections::HashSet<PathBuf>>> =
-        std::sync::OnceLock::new();
-    SEEN.get_or_init(Default::default)
-        .lock()
-        .unwrap()
-        .insert(path.to_path_buf())
 }
 
 fn views_of<'a>(frames: [&'a strehl_raw::Frame; 4]) -> [MemberView<'a>; 4] {
@@ -2159,6 +2167,8 @@ impl StackGroups {
             measured_members: Default::default(),
             exact_members: Default::default(),
             exact_plans: Default::default(),
+            n11_scales: Default::default(),
+            said: Default::default(),
             offsets,
             records: Default::default(),
             info,
@@ -2499,7 +2509,7 @@ impl StackGroups {
         let (outcome, three, _rest) = match done {
             Ok(v) => v,
             Err(members) => {
-                if first_assembly_report(&frame.path) {
+                if self.said.assembly(&frame.path) {
                     eprintln!(
                         "pixel shift     : frame {index} NOT assembled from measured positions ({}): no member could be placed; folded as the default folds it",
                         crate::measured_assembly::ENV
@@ -2513,13 +2523,16 @@ impl StackGroups {
                 return Ok(());
             }
         };
-        crate::measured_assembly::record_scale(index, outcome.variance_scale());
+        // The plane's variance scale belongs to this run: kept for its
+        // partial rebuilds and carried to the fold on the parked group (not
+        // in a process-wide map by frame index, which another run read).
+        let noise_scales = self.n11_scale(index, outcome.variance_scale());
         self.record(index, &frame.path, |r| {
             r.verdict = Verdict::Rebuilt;
             r.members_used = outcome.placed;
             r.variance_scale = Some(outcome.variance_scale());
         });
-        if first_assembly_report(&frame.path) {
+        if self.said.assembly(&frame.path) {
             eprintln!("{}", outcome.report(index, why));
         }
         self.parked.lock().unwrap().insert(
@@ -2530,10 +2543,21 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
-                noise_scales: None,
+                noise_scales,
             },
         );
         Ok(())
+    }
+
+    /// N11: keep frame `index`'s plane variance scale for this run (not
+    /// under `measured-unscaled`, which gates every plane at the stack's
+    /// model) and return what the parked group carries to the fold.
+    fn n11_scale(&self, index: usize, scale: f32) -> Option<[f32; 3]> {
+        if self.assembly == crate::measured_assembly::Mode::Unscaled {
+            return None;
+        }
+        self.n11_scales.lock().unwrap().insert(index, scale);
+        Some([scale; 3])
     }
 
     /// N11: whether frame `index` (at `path`) is assembled from measured
@@ -2608,9 +2632,9 @@ impl StackGroups {
         let Some(fields) = measured_fields().lock().unwrap().get(&paths).cloned() else {
             return Ok(None);
         };
-        if crate::measured_assembly::recorded_scale(index).is_none() {
+        let Some(scale) = self.n11_scales.lock().unwrap().get(&index).copied() else {
             return Ok(None);
-        }
+        };
         let fits = crate::measured_assembly::fits_of_check(&m.check);
         let sign = self.assembly.sign();
         // Member 1 over the wanted rows and a margin the plan needs at most
@@ -2683,7 +2707,7 @@ impl StackGroups {
                 gains: [1.0; 4],
                 residuals: None,
                 keep: false,
-                noise_scales: None,
+                noise_scales: Some([scale; 3]),
             },
         );
         Ok(Some((first, valid)))
@@ -2790,7 +2814,7 @@ impl StackGroups {
         if replaced.is_some() {
             known = replaced;
         }
-        let report = first_report(&key);
+        let report = self.said.group(&key);
         if let Some(m) = &known
             && let Some(reason) = self.gate(index, m, report)
         {
@@ -2984,7 +3008,7 @@ impl StackGroups {
         // `STREHL_DEMOTED_NOISE` (default off) gates this plane at its samples.
         crate::demoted_noise::record_folded(index, folded.samples_per_site() as f32);
         recycle_members(members);
-        if first_fold_report(&first.path) {
+        if self.said.fold(&first.path) {
             eprintln!(
                 "{}",
                 crate::demoted_members::report(index, &placed, &folded)
@@ -3236,6 +3260,26 @@ impl StackGroups {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// Lane p4c: each pass says each group's demotion and rebuild once, even
+    /// when an earlier pass of the process (the lateral-colour preview) said
+    /// it already; the desktop reads only the render pass. Until 2026-12-11
+    /// the second pass stayed silent (19 rebuilt planes on the desktop's
+    /// Checks tab against 22 in the render, frontier product stack).
+    #[test]
+    fn each_pass_says_its_own_groups() {
+        let key = MeasurementKey {
+            members: ["a", "b", "c", "d"].map(PathBuf::from),
+            noise: "model".into(),
+        };
+        let (preview, render) = (Said::default(), Said::default());
+        assert!(preview.group(&key));
+        assert!(!preview.group(&key), "once within a pass");
+        assert!(render.group(&key), "and again in the next pass");
+        let path = Path::new("frame-000001.ARW");
+        assert!(preview.assembly(path) && !preview.assembly(path) && render.assembly(path));
+        assert!(preview.fold(path) && !preview.fold(path) && render.fold(path));
+    }
 
     #[test]
     fn the_stillness_scatter_removes_the_actuators_offsets_and_reads_the_motion() {
@@ -4312,6 +4356,8 @@ pub(crate) mod tests {
             measured_members: Default::default(),
             exact_members: Default::default(),
             exact_plans: Default::default(),
+            n11_scales: Default::default(),
+            said: Default::default(),
             offsets: OffsetsMode::Witness,
             records: Default::default(),
             info: HashMap::new(),

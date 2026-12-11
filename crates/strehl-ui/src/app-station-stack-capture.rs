@@ -27,6 +27,9 @@ pub(crate) struct CaptureEvents {
     trace_task: Option<Task<Option<strehl_cli::stillness_trace::Trace>>>,
     pub(crate) trace: Option<Arc<strehl_cli::stillness_trace::Trace>>,
     pub(crate) trace_error: Option<String>,
+    /// The stack's render left no per-group record (lane c8b: said plainly
+    /// rather than showing nothing).
+    pub(crate) trace_missing: bool,
     /// Fixtures only (`--capture-fixture plan+stack-trace`): the tab is drawn
     /// from a fabricated journal and record without a stack open.
     pub(crate) fixture: bool,
@@ -88,6 +91,9 @@ impl StrehlApp {
         self.stack_station.tab = super::station_stack::StationTab::Capture;
     }
 }
+
+/// What the tab says when the stack's render left no per-group record.
+pub(crate) const NO_RECORD: &str = "No stillness trace: this render left no record of its four-shot groups. Only a four-shot stack rendered by this version keeps one beside its photograph.";
 
 /// Reads a render's per-group record and the capture's journal into the
 /// stillness trace; `Ok(None)` when the render wrote no record.
@@ -189,6 +195,7 @@ impl CaptureEvents {
         self.trace_key = key.clone();
         self.trace = None;
         self.trace_error = None;
+        self.trace_missing = matches!(key, Some((_, None)));
         if let Some(task) = self.trace_task.take() {
             task.cancel();
         }
@@ -403,6 +410,16 @@ impl StrehlApp {
                 egui::RichText::new(format!("The stillness trace could not be read: {error}"))
                     .size(scale::SECONDARY)
                     .color(t.warn),
+            );
+        } else if events.trace_missing {
+            ui.add_space(6.0);
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(NO_RECORD)
+                        .size(scale::SECONDARY)
+                        .color(t.ink2),
+                )
+                .wrap(),
             );
         }
         ui.add_space(10.0);
@@ -703,5 +720,54 @@ fn trace_plot(
             )
             .wrap(),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Lane c8b: a stack whose render left no per-group record says so; one
+    /// that has it is read (once a second the file is looked at again).
+    #[test]
+    fn a_stack_without_a_record_says_so_and_one_with_it_is_read() {
+        let dir = std::env::temp_dir().join(format!(
+            "strehl-trace-missing-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let record = strehl_cli::stillness_trace::record_path(&dir.join("result.tiff"));
+        let mut events = CaptureEvents::default();
+        events.follow_trace(Some(&record), None);
+        assert!(events.trace_missing && events.trace.is_none());
+        assert!(NO_RECORD.starts_with("No stillness trace"));
+        let groups: Vec<serde_json::Value> = (1..=8u64)
+            .map(|p| {
+                serde_json::json!({"frame": p - 1, "plane": p, "captured_unix_ms": 1000 * p,
+                    "members": (2..=4u64).map(|m| serde_json::json!({"member": m,
+                        "offset": [0, 0], "residual": [0.01 * m as f64, 0.0],
+                        "position": [0.01 * m as f64, 0.0], "structure": 1.0, "gain": 1.0}))
+                        .collect::<Vec<_>>()})
+            })
+            .collect();
+        std::fs::write(
+            &record,
+            serde_json::to_vec(&serde_json::json!({"version": 1, "groups": groups})).unwrap(),
+        )
+        .unwrap();
+        events.trace_checked = None;
+        events.follow_trace(Some(&record), None);
+        assert!(!events.trace_missing);
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while events.trace.is_none() && std::time::Instant::now() < end {
+            events.poll_trace();
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert_eq!(events.trace.as_ref().map(|t| t.groups.len()), Some(8));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -794,3 +794,74 @@ within three sigmas (or 0.003), the calibration's placement equal to the engine'
 old fit reads member 3 low with colour and not without. On stillD itself (above, part 1): member offsets move
 by up to 0.03 photosite; the readings built on them barely (past a quarter 60 % -> 57 %, past half 7 % -> 7 %).
 `strehl stillness` tests: 38 passed; clippy and fmt of the CLI unchanged from the base line.
+
+The plants explain about half of the 0.02 seen on stillD (0.009 at stillD's own positions, up to 0.015); the
+rest is unexplained.
+
+## Round 3, the last merge: `impl/p4b` at 049163938 (c5b715cb6)
+
+The colour scales travel with the frame's group; the process-wide map is gone; exact plans are per run. The
+lane's tests (frame 0) are taken as they are and this lane's renumbering (a6fb69c7e) is dropped, at the root's
+request. MEASURED on c5b715cb6:
+
+- Renders (release `strehl-r6.exe` `a144af52...`): every switch off `8a3fde3a...` on the GPU and the CPU fold;
+  `exact` `1d26361e...` on both. VERIFIED, unchanged.
+- Desktop suite: 1797 passed, exit 0. Clippy and fmt: the base line's.
+- **CLI suite: not yet the base line.** `m194c ... independent_actual_writer_layout_and_power` failed in 4 of 4
+  full runs (the round's run and three `--lib --bins` runs under the GPU lock), `m194d ...
+  independent_candidate_layout_and_source_power` in 2 of 3; byte-freeze passed. Diagnostic (not committed): the
+  same tree with the exact tests moved off frame index 0 (`1 << 20`) gives the base line's 13 and no other in 2 of
+  2 runs. So state keyed by frame index still outlives a test's run in one process. Candidates, from the code and
+  not tested: `measured_assembly`'s N11 scale map (`record_scale`, process-wide by frame index), `demoted_noise`'s
+  fold map (`record_folded`), and `pixel_shift_cmd`'s process-wide `measured_groups` cache. For the p4b lane.
+
+### Open list (noted by the p4b lane, not fixed here)
+
+- **N11's per-frame scale** (`measured_assembly::record_scale` / `recorded_scale`, keyed by frame index,
+  process-wide, read only under `STREHL_PIXEL_SHIFT_ASSEMBLY=measured`) has the pattern the colour scales had.
+- **The stillness line reads every group the process measured**, not the run's.
+- **Does a shipped path run two stacks in one process? No** (VERIFIED by reading): the CLI's `stack` renders once
+  per process; the desktop runs each render as its own child process (`engine.rs`: "invokes it in an owned child
+  process"; `jobs.rs` spawns `stack`); `strehl follow` starts its closing stack as a child process. The only path
+  that renders several stacks in one process is `strehl session` (`session_cmd`, behind the `multi-stack`
+  feature, not in default builds). The test process is the other place it shows.
+
+### The frame-keyed state, closed (`impl/p4b` at 7d72cc605, merge 121e9313a)
+
+The leftover was the older refused-group rebuild's scale map (`measured_assembly::record_scale` /
+`recorded_scale`, process-wide, keyed by frame index); the scale now travels on the parked group
+(`StackGroups::n11_scales`). MEASURED on 121e9313a, p4b's tests on frame 0: CLI `--lib --bins` 598 passed, the base
+line's 13 failed, no other (one run under the GPU lock; the lane reports four). Earlier in this round: `impl/ctl` at
+2c28b944e (merge 13b85b432): desktop suite 1802 passed.
+
+Open list, from the p4b lane, left unchanged: `demoted_noise::folded` is keyed by frame index and never cleared,
+written only with `STREHL_DEMOTED_MEMBERS=fold` (off by default); `pixel_shift_cmd`'s `measured_groups` and
+`pixel_shift_offsets`' `windowed` are never cleared but keyed by member files. No shipped path renders two stacks
+in one process (above).
+
+## Round 3, the last merges and the final checks
+
+| Merge commit | Branch, head | Conflicts |
+| --- | --- | --- |
+| 6b522470b | `impl/ctl` 30dce1533 (the audit) | none; desktop 1804 passed |
+| dedcd26e5 | `impl/c8c` f37f66222 (the hold measurement held first; the record's final name; the reminder) | none in text. The control lane's operations meet held first: the operations are unchanged (they press the button's own code); the agent test and `stopping_cancels_the_probe_it_asked_for` now expect the `ask` hold asked for by hand after Start, Done, then the held phase's probe; `ctl/e2e-ctl.py` waits for `by_hand`, sends `done`, expects the held phase: against the demo host exit 0, 26 of 26 checks (`integration/round-3/e2e-ctl-result.json`) |
+| b00f14432 | `impl/ctl` 85a0acbd5 (the raw command refuses the hold runner's messages) | none; desktop 1809 passed |
+| 951ef6072 | `impl/p4c` 3c23a275b (one count of four-shot groups) | `StackGroups` gains p4b's `n11_scales` and p4c's `said`: both kept |
+
+### The final checks on 951ef6072 (MEASURED; lists in `integration/final-lists/`)
+
+| Check | Result |
+| --- | --- |
+| CLI `--lib --bins --tests` (p4b's tests on frame 0) | **pass**: 606 passed, the base line's 13 failed, no other; byte-freeze 5 passed |
+| CLI `--doc`, every target | the base line's failure and example error |
+| desktop suite | **pass**: 1811 passed |
+| host, default features | **pass**: 181 passed |
+| host, `--no-default-features` | **pass**: 181 passed on a rerun; the first run failed only `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` (4.28 s against a 4 s wall-clock limit), which passed alone three times: the load-sensitive test named in part 1 |
+| core / raw / edit / gpu tests | **pass**: 1116 / 56 / 222 / 7 |
+| clippy | **pass**: the base line's (core 44, cli 32; the rest clean) |
+| fmt | **pass**: the base line's files (less `survey-cmd.rs`) |
+| off-is-identical, `strehl-r8.exe` `37607b98...` | **pass**: `8a3fde3a...` GPU and CPU fold |
+| `exact` | **pass**: `1d26361e...` GPU and CPU fold |
+| Pi build (Windows, `--no-default-features --bins`) and the Linux cross-build (the deploy's command) | **pass**: exit 0, no warning; `strehl-capture-headless` `30336988...` |
+
+The capture folder's listing was unchanged by every render. No process of mine is left running.
