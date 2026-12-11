@@ -1,0 +1,5 @@
+{
+  "ok": false,
+  "refused": "no complete strehl-before-deploy-* folder in /root",
+  "dry": true
+}

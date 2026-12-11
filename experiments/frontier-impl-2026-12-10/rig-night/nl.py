@@ -25,7 +25,7 @@ import rigx  # noqa: E402
 import night  # noqa: E402
 import fr  # noqa: E402
 
-SCR = pathlib.Path('C:/strehl-scratch/impl/rig-night')
+SCR = pathlib.Path(os.environ.get('STREHL_RIG_SCR') or 'C:/strehl-scratch/impl/rig-night')  # session 2: rig-night2
 SCR.mkdir(parents=True, exist_ok=True)
 rigx.SCRATCH = SCR
 rigx.LOG = SCR / 'series.jsonl'
