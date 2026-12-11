@@ -111,7 +111,7 @@ fn the_check_takes_twenty_single_frames_and_puts_the_shots_back() {
     let mut sent = Vec::new();
     lamp.poll(&one, Instant::now(), &mut |c| {
         sent.push(c);
-        Ok(())
+        Ok(String::new())
     });
     assert_eq!(sent.len(), 1);
     assert!(matches!(sent[0], Command::CapturePositions { .. }));
@@ -155,24 +155,34 @@ fn only_the_checks_own_run_is_read_or_deleted() {
         std::fs::write(p.join("events.jsonl"), "").unwrap();
         p
     };
+    let mut ready = snapshot(ready(1, json!(null)));
+    let mut state = ready.state.clone();
+    state["capabilities"]["survey_kind"] = json!(true);
+    ready.set_state(state);
+    let asked = Step::Capture(37556).asked(&ready).unwrap();
+    let at = vec![37556u16; FRAMES];
     let check = run(
         "check",
-        json!({"capture_kind":"survey","planned_raws":FRAMES,"pixel_shift_shots":1}),
+        json!({"capture_kind":"survey","focus_positions":at,"planned_raws":FRAMES,"pixel_shift_shots":1}),
     );
     let stack = run(
         "stack",
-        json!({"capture_kind":"plan","planned_raws":312,"pixel_shift_shots":4}),
+        json!({"capture_kind":"plan","focus_positions":at,"planned_raws":312,"pixel_shift_shots":4}),
     );
     let positions = run(
         "positions",
-        json!({"capture_kind":"positions","planned_raws":36,"pixel_shift_shots":1}),
+        json!({"capture_kind":"positions","focus_positions":[37556,37570],"planned_raws":36,"pixel_shift_shots":1}),
     );
-    assert!(is_check_run(&check));
-    remove_run(&check);
+    let elsewhere = run(
+        "elsewhere",
+        json!({"capture_kind":"survey","focus_positions":vec![40000u16; FRAMES],"planned_raws":FRAMES,"pixel_shift_shots":1}),
+    );
+    assert_eq!(asked.judge(&check), Judgement::Mine);
+    assert!(own_run::remove(&check, Some(&asked)));
     assert!(!check.exists(), "the check's run is deleted");
-    for other in [&stack, &positions] {
-        assert!(!is_check_run(other), "{}", other.display());
-        remove_run(other);
+    for other in [&stack, &positions, &elsewhere] {
+        assert_ne!(asked.judge(other), Judgement::Mine, "{}", other.display());
+        assert!(!own_run::remove(other, Some(&asked)));
         assert!(other.exists(), "{} kept", other.display());
     }
 }

@@ -23,6 +23,7 @@ use strehl_capture::power::Outlet;
 use strehl_capture::session::{Command, PositionsKind};
 
 use super::focus_offsets::FocusOffsetSetting;
+use super::own_run::{self, Asked, OwnRun, Sight};
 use super::proof_picture::{self, Settings};
 use crate::capture_client::{Snapshot, host::HostPhase};
 
@@ -104,7 +105,7 @@ impl Step {
             },
         }
     }
-    fn done(&self, s: &Snapshot, sequence: Option<u64>) -> bool {
+    fn done(&self, s: &Snapshot, sight: Option<&Sight>) -> bool {
         let host = &s.host;
         let e = host.exposure.as_ref();
         let idle = !host.busy && !s.pending;
@@ -116,10 +117,7 @@ impl Step {
                     && e.and_then(|e| e.iso) == Some(*iso)
                     && e.and_then(|e| e.shutter) == Some(*shutter)
             }
-            Self::Sweep(_) => {
-                idle && sequence.is_some_and(|q| host.sequence_id == Some(q))
-                    && host.phase == HostPhase::Complete
-            }
+            Self::Sweep(_) => idle && sight == Some(&Sight::Complete),
             Self::Power(device, on) => {
                 let power = host.power.as_ref();
                 let outlet = power.map(|p| match device {
@@ -198,10 +196,12 @@ pub(crate) struct Sweep {
     steps: VecDeque<Step>,
     restore: VecDeque<Step>,
     sent: Option<Instant>,
-    sequence: Option<u64>,
-    folder: Option<PathBuf>,
+    /// The sweep's run, once sent (its folder once known to be it).
+    run: Option<OwnRun>,
     failure: Option<String>,
     frames: usize,
+    /// RAWs a plane the sweep sets (one).
+    shots: u64,
 }
 
 enum SweepPoll {
@@ -224,10 +224,10 @@ impl Sweep {
                 Step::Power(Outlet::Camera, false),
             ]),
             sent: None,
-            sequence: None,
-            folder: None,
+            run: None,
             failure: None,
             frames: 0,
+            shots: 1,
         }
     }
 
@@ -270,10 +270,10 @@ impl Sweep {
             steps,
             restore,
             sent: None,
-            sequence: None,
-            folder: None,
+            run: None,
             failure: None,
             frames: plan.positions.len(),
+            shots: g.shots,
         }
     }
 
@@ -281,17 +281,23 @@ impl Sweep {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
         mark: &mut Option<PathBuf>,
     ) -> SweepPoll {
-        // The run's folder, as soon as it is written.
-        if let (Some(q), Some(run)) = (self.sequence, &s.in_progress)
-            && s.host.sequence_id == Some(q)
-            && self.folder.as_ref() != Some(&run.folder)
-        {
-            self.folder = Some(run.folder.clone());
-            *mark = self.folder.clone();
-        }
+        // The run's folder, as soon as it is written and known to be the
+        // sweep's (lane g1: never another run).
+        let sight = self.run.as_mut().map(|r| {
+            let known = r.folder().is_some();
+            let sight = r.observe(s);
+            if !known && let Some(f) = r.folder() {
+                *mark = Some(f.to_owned());
+            }
+            sight
+        });
+        let folder = self
+            .run
+            .as_ref()
+            .and_then(|r| r.folder().map(Path::to_owned));
         let current = if self.failure.is_none() {
             self.steps.front().cloned()
         } else {
@@ -299,10 +305,10 @@ impl Sweep {
         }
         .or_else(|| self.restore.front().cloned());
         let Some(step) = current else {
-            return match (self.failure.take(), self.folder.clone()) {
+            return match (self.failure.take(), folder) {
                 (Some(f), folder) => {
-                    if let Some(run) = folder {
-                        let _ = std::fs::remove_dir_all(run);
+                    if let (Some(run), Some(r)) = (folder, &self.run) {
+                        own_run::remove(&run, Some(&r.asked));
                     }
                     SweepPoll::Failed(f)
                 }
@@ -312,43 +318,30 @@ impl Sweep {
             };
         };
         let in_restore = self.failure.is_some() || self.steps.is_empty();
+        let sweep = matches!(step, Step::Sweep(_)) && !in_restore;
+        let lost = match &sight {
+            Some(Sight::Lost(why) | Sight::Ended(why)) if sweep => Some(why.clone()),
+            _ => None,
+        };
         let limit = if matches!(step, Step::Sweep(_)) {
             STEP_TIMEOUT + Duration::from_secs(60) * self.frames as u32
         } else {
             STEP_TIMEOUT
         };
         if let Some(at) = self.sent {
-            if step.done(s, self.sequence) {
+            if step.done(s, sight.as_ref().filter(|_| sweep)) {
                 if in_restore {
                     self.restore.pop_front();
                 } else {
-                    if matches!(step, Step::Sweep(_)) {
-                        self.folder = s.host.last_receipt_run().or(self.folder.take());
-                        if let Some(run) = &self.folder {
-                            *mark = Some(run.clone());
-                        }
-                    }
                     self.steps.pop_front();
                 }
                 self.sent = None;
-            } else if let Some(why) = self
-                .sequence
-                .filter(|_| matches!(step, Step::Sweep(_)) && !in_restore)
-                .and_then(|q| s.run_refused(q))
-            {
-                // C6: a sweep the host refused never starts.
-                self.failure
-                    .get_or_insert(format!("the camera refused the guide frames: {why}"));
-                self.sent = None;
-            } else if now.duration_since(at) > limit
-                || (matches!(step, Step::Sweep(_))
-                    && self.sequence.is_some_and(|q| s.host.sequence_id == Some(q))
-                    && matches!(s.host.phase, HostPhase::Fault | HostPhase::Stopped))
-            {
-                let why = match &step {
-                    Step::Sweep(_) if s.host.phase == HostPhase::Stopped => {
+            } else if now.duration_since(at) > limit || lost.is_some() {
+                let why = match (&step, lost) {
+                    (Step::Sweep(_), _) if s.host.phase == HostPhase::Stopped => {
                         "the guide frames were stopped".to_string()
                     }
+                    (_, Some(why)) => format!("the guide frames did not arrive: {why}"),
                     _ => format!("the camera did not take {:?} in time", step.command()),
                 };
                 if in_restore {
@@ -364,11 +357,15 @@ impl Sweep {
             && s.fresh()
             && (s.host.editable || matches!(step, Step::Power(..)))
         {
-            if matches!(step, Step::Sweep(_)) && !in_restore {
-                self.sequence = Some(s.host.sequence_id.unwrap_or(0) + 1);
-            }
             match send(step.command()) {
-                Ok(()) => self.sent = Some(now),
+                Ok(request) => {
+                    self.sent = Some(now);
+                    if let (true, Step::Sweep(positions)) = (sweep, &step) {
+                        let asked =
+                            Asked::new(own_run::SURVEY, Some(positions.clone()), Some(self.shots));
+                        self.run = Some(OwnRun::sent(s, asked, request, now));
+                    }
+                }
                 Err(e) if in_restore => {
                     return SweepPoll::Stuck(format!(
                         "The camera's settings may not be back: {e:#}"
@@ -398,8 +395,9 @@ pub(crate) enum GuideFrames {
     Stack {
         plan: GuidePlan,
         before: PathBuf,
-        sequence: Option<u64>,
-        folder: Option<PathBuf>,
+        /// The stack's run, once Start was sent (its folder once known to be
+        /// the stack this Start began).
+        run: Option<OwnRun>,
         moved: bool,
         move_error: Option<String>,
         sent: Option<Instant>,
@@ -466,7 +464,7 @@ impl GuideFrames {
         &mut self,
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
     ) -> Option<PathBuf> {
         let mut mark = None;
         let state = std::mem::take(self);
@@ -476,8 +474,7 @@ impl GuideFrames {
                 SweepPoll::Done(Some(before)) => Self::Stack {
                     plan,
                     before,
-                    sequence: None,
-                    folder: None,
+                    run: None,
                     moved: false,
                     move_error: None,
                     sent: None,
@@ -493,14 +490,11 @@ impl GuideFrames {
             Self::Stack {
                 plan,
                 before,
-                sequence,
-                folder,
+                run,
                 moved,
                 move_error,
                 sent,
-            } => Self::poll_stack(
-                s, now, send, plan, before, sequence, folder, moved, move_error, sent,
-            ),
+            } => Self::poll_stack(s, now, send, plan, before, run, moved, move_error, sent),
             Self::After {
                 plan,
                 mut sweep,
@@ -552,54 +546,49 @@ impl GuideFrames {
     fn poll_stack(
         s: &Snapshot,
         now: Instant,
-        send: &mut dyn FnMut(Command) -> anyhow::Result<()>,
+        send: &mut dyn FnMut(Command) -> anyhow::Result<String>,
         plan: GuidePlan,
         before: PathBuf,
-        mut sequence: Option<u64>,
-        mut folder: Option<PathBuf>,
+        mut run: Option<OwnRun>,
         mut moved: bool,
         mut move_error: Option<String>,
         mut sent: Option<Instant>,
     ) -> Self {
-        let ours = sequence.is_some_and(|q| s.host.sequence_id == Some(q));
-        if sequence.is_none() {
-            if s.fresh() && !s.pending && !s.host.busy && s.host.editable {
-                let q = s.host.sequence_id.unwrap_or(0) + 1;
-                match send(Command::Start {
-                    keep_power_on: plan.power_down,
-                }) {
-                    Ok(()) => {
-                        sequence = Some(q);
-                        sent = Some(now);
-                    }
-                    Err(e) => {
-                        return Self::Failed(format!(
-                            "The stack did not start after the guide frames: {e:#}"
-                        ));
+        let mut sight = None;
+        match &mut run {
+            None => {
+                if s.fresh() && !s.pending && !s.host.busy && s.host.editable {
+                    match send(Command::Start {
+                        keep_power_on: plan.power_down,
+                    }) {
+                        Ok(request) => {
+                            // Lane g1: the guide frames go only into the
+                            // stack this Start began.
+                            let asked = Asked::new(own_run::STACK, None, None);
+                            run = Some(OwnRun::sent(s, asked, request, now));
+                            sent = Some(now);
+                        }
+                        Err(e) => {
+                            return Self::Failed(format!(
+                                "The stack did not start after the guide frames: {e:#}"
+                            ));
+                        }
                     }
                 }
             }
-        } else if ours && folder.is_none() {
-            folder = s
-                .in_progress
-                .as_ref()
-                .map(|r| r.folder.clone())
-                .or_else(|| {
-                    (!s.host.phase.active())
-                        .then(|| s.host.last_receipt_run())
-                        .flatten()
-                });
-        } else if let Some(why) = sequence.and_then(|q| s.run_refused(q)) {
-            // C6: refused (the disk cannot hold it, say): it never starts.
-            return Self::Failed(format!(
-                "The stack did not start after the guide frames: {why}"
-            ));
-        } else if !ours
-            && sent.is_some_and(|t| now.duration_since(t) > STEP_TIMEOUT)
-            && s.host.sequence_id < sequence
-        {
-            return Self::Failed("The stack did not start after the guide frames".into());
+            Some(r) => match r.observe(s) {
+                Sight::Lost(why) => {
+                    return Self::Failed(format!(
+                        "The stack did not start after the guide frames: {why}"
+                    ));
+                }
+                Sight::Waiting if sent.is_some_and(|t| now.duration_since(t) > STEP_TIMEOUT) => {
+                    return Self::Failed("The stack did not start after the guide frames".into());
+                }
+                other => sight = Some(other),
+            },
         }
+        let folder = run.as_ref().and_then(|r| r.folder().map(Path::to_owned));
         if let (false, Some(stack)) = (moved, &folder) {
             // Once, whatever the outcome: the stack matters more, and a
             // failure is said when the stack ends.
@@ -608,19 +597,18 @@ impl GuideFrames {
                 move_error = Some(format!("{e:#}"));
             }
         }
-        let ended = ours && !s.host.phase.active() && !s.host.busy && !s.pending;
+        let ended = matches!(sight, Some(Sight::Complete | Sight::Ended(_)));
         if !ended {
             return Self::Stack {
                 plan,
                 before,
-                sequence,
-                folder,
+                run,
                 moved,
                 move_error,
                 sent,
             };
         }
-        if s.host.phase == HostPhase::Complete && s.host.connected && folder.is_some() {
+        if sight == Some(Sight::Complete) && s.host.connected && folder.is_some() {
             let sweep = Sweep::new(&plan, plan.power_down);
             return Self::After {
                 plan,
@@ -669,6 +657,11 @@ pub(crate) fn collect(
     when: When,
     plan: &GuidePlan,
 ) -> anyhow::Result<()> {
+    anyhow::ensure!(
+        !own_run::is_stack(run),
+        "{} is a stack, not the guide frames' run: nothing was moved",
+        run.display()
+    );
     let mut files: Vec<PathBuf> = std::fs::read_dir(run)?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
@@ -732,7 +725,12 @@ pub(crate) fn collect(
             std::fs::copy(&from, guide.join(format!("{}-{extra}", when.name())))?;
         }
     }
-    std::fs::remove_dir_all(run)?;
+    // Lane g1: never a stack, whatever was handed in.
+    anyhow::ensure!(
+        own_run::remove(run, None),
+        "the sweep's folder {} was not removed: it is not a survey's run",
+        run.display()
+    );
     Ok(())
 }
 

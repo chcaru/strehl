@@ -89,16 +89,18 @@ impl Host {
     fn apply(&mut self, c: &Command) {
         self.sent.push(c.clone());
         let next = self.state.host.sequence_id.unwrap_or(0) + 1;
-        let run = |frames: usize, root: &std::path::Path, runs: &mut usize| {
+        let run = |frames: usize, root: &std::path::Path, runs: &mut usize, manifest: Value| {
             *runs += 1;
             let folder = root.join(format!("run-{runs}"));
             std::fs::create_dir_all(&folder).unwrap();
             for i in 1..=frames {
                 std::fs::write(folder.join(format!("frame-{i:06}.ARW.straw")), b"raw").unwrap();
             }
+            std::fs::write(folder.join("manifest.json"), manifest.to_string()).unwrap();
             std::fs::write(folder.join("events.jsonl"), b"{}\n").unwrap();
             folder.join(format!("frame-{frames:06}.ARW.straw"))
         };
+        let shots = self.state.host.shots();
         let state = match c {
             Command::PixelShift { shots } => {
                 with(&self.state, |v| v["shots_per_plane"] = json!(shots))
@@ -110,8 +112,12 @@ impl Host {
                 v["exposure"]["shutter"] = json!(shutter);
                 v["exposure"]["iso"] = json!(iso);
             }),
-            Command::CapturePositions { positions, .. } => {
-                let last = run(positions.len(), self.root.path(), &mut self.runs);
+            Command::CapturePositions {
+                positions, kind, ..
+            } => {
+                let manifest = json!({"capture_kind":kind.manifest_kind(),
+                    "focus_positions":positions,"pixel_shift_shots":shots});
+                let last = run(positions.len(), self.root.path(), &mut self.runs, manifest);
                 with(&self.state, |v| {
                     v["sequence_id"] = json!(next);
                     v["phase"] = json!("complete");
@@ -119,7 +125,9 @@ impl Host {
                 })
             }
             Command::Start { .. } => {
-                let last = run(3, self.root.path(), &mut self.runs);
+                let manifest = json!({"capture_kind":"plan","focus_positions":[1,2,3],
+                    "pixel_shift_shots":shots});
+                let last = run(3, self.root.path(), &mut self.runs, manifest);
                 let phase = self.stack_phase;
                 with(&self.state, |v| {
                     v["sequence_id"] = json!(next);
@@ -145,7 +153,7 @@ impl Host {
             let mut out = None;
             guide.poll(&self.state, now, &mut |c| {
                 out = Some(c);
-                Ok(())
+                Ok(String::new())
             });
             if let Some(c) = out {
                 self.apply(&c);
@@ -367,7 +375,7 @@ fn a_failed_first_sweep_starts_no_stack() {
                 anyhow::bail!("The camera is busy")
             }
             out = Some(c);
-            Ok(())
+            Ok(String::new())
         });
         if let Some(c) = out {
             h.apply(&c);

@@ -111,6 +111,52 @@ pub struct Snapshot {
     pub lens_restored: Option<(u16, u16)>,
     /// C8: the host's holds, when it has them ([`Worker::attach_holds`]).
     pub holds: Option<Arc<crate::hold::Holds>>,
+    /// Lane g1: the last captures clients asked for (`start`,
+    /// `capture_positions`), oldest first, at most [`CAPTURE_REQUESTS_KEPT`],
+    /// each with the run it started or why it started none.
+    pub capture_requests: std::collections::VecDeque<CaptureRequest>,
+}
+/// How many [`CaptureRequest`]s the state keeps.
+pub const CAPTURE_REQUESTS_KEPT: usize = 16;
+/// A capture a client asked for and what became of it (lane g1). A client
+/// finds its own run by its request's `id` instead of guessing the next
+/// sequence: a capture that fails before the host counts it leaves that
+/// number to the next run anyone starts. In the state as
+/// `capture_requests`.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize)]
+pub struct CaptureRequest {
+    /// The command request's `id`.
+    pub id: String,
+    /// The sequence the host gave the run it started, once counted.
+    pub sequence_id: Option<u64>,
+    /// That run's folder name (`stack-<ms>-<pid>`), as the PC's receiver
+    /// names it too.
+    pub run: Option<String>,
+    /// Why no run was started (the request ended before one was counted).
+    pub error: Option<String>,
+    /// The phase the run ended in (`complete`, `stopped`, `fault`, ...);
+    /// `None` while it runs.
+    pub ended: Option<String>,
+}
+impl CaptureRequest {
+    /// Neither started nor ended yet.
+    pub fn open(&self) -> bool {
+        self.sequence_id.is_none() && self.error.is_none()
+    }
+}
+/// Ends the newest capture request once the worker has finished with its
+/// command: the phase its run ended in, or why it started none.
+fn finish_request(v: &mut Snapshot, error: Option<String>) {
+    let phase = serde_json::to_value(&v.phase)
+        .ok()
+        .and_then(|p| p.as_str().map(str::to_owned));
+    if let Some(r) = v.capture_requests.back_mut() {
+        if r.open() {
+            r.error = Some(error.unwrap_or_else(|| "No capture was started".into()));
+        } else if r.sequence_id.is_some() && r.ended.is_none() {
+            r.ended = phase;
+        }
+    }
 }
 /// A capture's start: the camera and the light warming, then the approach
 /// move.
@@ -190,6 +236,7 @@ impl Default for Snapshot {
             travel_lens: None,
             lens_restored: None,
             holds: None,
+            capture_requests: std::collections::VecDeque::new(),
         }
     }
 }
@@ -353,6 +400,17 @@ impl Worker {
             .map_err(anyhow::Error::msg)
     }
     pub fn send(&self, revision: u64, action: Action) -> Result<()> {
+        self.send_request(revision, action, None)
+    }
+    /// [`Self::send`], for a capture a client asked for by `request` (its
+    /// command's id): the state's `capture_requests` say which run it
+    /// started (lane g1).
+    pub fn send_request(
+        &self,
+        revision: u64,
+        action: Action,
+        request: Option<String>,
+    ) -> Result<()> {
         let mut state = self.state.lock().unwrap();
         ensure!(
             state.revision == revision,
@@ -428,6 +486,17 @@ impl Worker {
         state.revision = next;
         state.command_pending = true;
         state.pending_revision = Some(next);
+        // Under the same lock as the send: the worker cannot count the run
+        // before its request is listed.
+        if let Some(id) = request {
+            state.capture_requests.push_back(CaptureRequest {
+                id,
+                ..Default::default()
+            });
+            while state.capture_requests.len() > CAPTURE_REQUESTS_KEPT {
+                state.capture_requests.pop_front();
+            }
+        }
         Ok(())
     }
     pub fn request_pause(&self) {
@@ -806,7 +875,8 @@ fn run(
                         v.pending_revision = None;
                         v.message =
                             "That command used an older state. Check the preview and try again."
-                                .into()
+                                .into();
+                        finish_request(v, Some(v.message.clone()));
                     });
                     continue;
                 }
@@ -1326,6 +1396,7 @@ fn run(
                 update(&s, |v| {
                     v.command_pending = false;
                     v.pending_revision = None;
+                    finish_request(v, result.as_ref().err().map(|e| format!("{e:#}")));
                 });
                 if let Some(reply) = scheduled_reply {
                     let _ = reply.send(
@@ -1891,6 +1962,15 @@ fn capture_program(
         v.failure = None;
         v.exposure_uncertain = false;
         v.sequence_id += 1;
+        // Lane g1: the request that asked for this run names it.
+        let sequence = v.sequence_id;
+        if let Some(r) = v.capture_requests.back_mut().filter(|r| r.open()) {
+            r.sequence_id = Some(sequence);
+            r.run = log
+                .directory
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned());
+        }
         v.completed = 0;
         v.capture_run = true;
         v.total = positions.len();

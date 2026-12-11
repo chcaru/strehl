@@ -264,9 +264,15 @@ fn the_desktops_own_work_blocks_start() {
     assert_eq!(checks(&s, &ui), [Check::Calibration]);
     let (_dir, mut ui) = workspace();
     ui.test_shot = TestShot::Capturing {
-        sequence: 3,
+        run: crate::capture_workspace::own_run::OwnRun::at(
+            3,
+            crate::capture_workspace::own_run::Asked::new(
+                crate::capture_workspace::own_run::TEST,
+                Some(vec![30000]),
+                None,
+            ),
+        ),
         deadline: Instant::now() + Duration::from_secs(60),
-        folder: None,
     };
     assert_eq!(checks(&s, &ui), [Check::TestShot]);
     let (_dir, mut ui) = workspace();
@@ -293,7 +299,10 @@ fn the_calibration_pass_and_its_proof_block_start() {
     assert_eq!(start_blockers(&s, &ui)[0].fix, Some(Fix::StopWaiting));
     let (_dir, mut ui) = workspace();
     ui.proof = super::super::measure::Proof::Base {
-        sequence: 3,
+        run: super::super::own_run::OwnRun::at(
+            3,
+            super::super::own_run::Asked::new(super::super::own_run::TEST, None, None),
+        ),
         since: Instant::now(),
     };
     assert_eq!(checks(&s, &ui), [Check::Calibration]);

@@ -87,6 +87,7 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
             camera_warm_up: true,
             sentinels: true,
             warm_up_wait: true,
+            run_request: true,
         }
     );
     // C1: the program's settings, both options off; no warmth before a
@@ -176,6 +177,20 @@ fn the_simulators_state_reads_typed_through_a_whole_capture() {
     let (_, host) = until(&session, |h| h.phase == HostPhase::Complete && !h.busy);
     assert_eq!(host.completed, 4);
     assert!(!host.phase.active());
+    // Lane g1: the Start is listed by its id with the run it began.
+    let request = host
+        .capture_requests
+        .iter()
+        .find(|r| r.id == "start-typed")
+        .unwrap();
+    assert_eq!(request.sequence_id, host.sequence_id);
+    assert_eq!(request.ended.as_deref(), Some("complete"));
+    assert_eq!(request.error, None);
+    let run = request.run.as_deref().unwrap();
+    assert!(
+        temp.path().join(run).join("manifest.json").is_file(),
+        "{run}"
+    );
 }
 
 /// An older host lacks the newer fields: it reads as "not supported", never
@@ -205,6 +220,8 @@ fn an_older_hosts_state_reads_with_its_newer_fields_absent() {
     assert!(!host.takes_manual_retakes() && host.retakes_in_hand().is_empty());
     assert!(host.pixel_shift_options.is_empty() && !host.offers_four_shot());
     assert!(host.schedule.is_none() && host.usb_speed_mbps.is_none());
+    // Lane g1: no run names; a caller falls back to the checked guess.
+    assert!(host.capture_requests.is_empty() && !host.capabilities.run_request);
     assert_eq!(host.shots(), 1);
     assert_eq!(
         HostState::parse(&Value::Null).unwrap(),
@@ -406,4 +423,40 @@ fn a_lower_bound_age_offers_the_warm_up_in_words() {
             .0
             .ends_with("; a stack waits about 13 min more before its first plane")
     );
+}
+
+/// Lane g1, a new host with an older desktop: the request an older desktop
+/// sends (the same five fields; the host refuses unknown ones) is taken
+/// as before, and what that desktop reads of the run (`sequence_id`,
+/// `phase`, the receipt's run) moves as before. The new `capture_requests`
+/// is only added beside them; such a desktop ignores it and keeps its own
+/// behaviour, the guessed sequence included (the fix is in the desktop).
+#[test]
+fn an_older_desktops_request_is_taken_and_its_fields_are_unchanged() {
+    let temp = tempfile::tempdir().unwrap();
+    let session = demo_session(temp.path());
+    send(&session, "connect-older-desktop", Command::Connect {});
+    let (state, _) = until(&session, |h| h.phase == HostPhase::Ready && !h.busy);
+    let before = state["sequence_id"].as_u64().unwrap();
+    // As an older desktop serialises it.
+    let old: CommandRequest = serde_json::from_value(json!({
+        "id": "older-desktop-test-shot",
+        "camera_revision": state["camera_revision"],
+        "plan_revision": state["plan_revision"],
+        "sequence_id": state["sequence_id"],
+        "command": {"op":"capture_positions","positions":[60600],"keep_power_on":true,"kind":"test"}
+    }))
+    .unwrap();
+    session.dispatch(old).unwrap();
+    let (state, host) = until(&session, |h| h.phase == HostPhase::Complete && !h.busy);
+    assert_eq!(
+        state["sequence_id"].as_u64(),
+        Some(before + 1),
+        "counted as before"
+    );
+    assert_eq!(state["phase"], "complete");
+    let listed = &host.capture_requests;
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, "older-desktop-test-shot");
+    assert_eq!(listed[0].sequence_id, Some(before + 1));
 }

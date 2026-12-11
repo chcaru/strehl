@@ -62,7 +62,7 @@ fn each_step_waits_for_the_last_and_the_camera_is_put_back() {
     let step = |proof: &mut ProofPicture, state: &Snapshot, sent: &mut Vec<Command>| {
         proof.poll(state, now, &mut |c| {
             sent.push(c);
-            Ok(())
+            Ok(String::new())
         })
     };
     step(&mut proof, &state, &mut sent);
@@ -159,7 +159,7 @@ fn a_refused_step_still_puts_the_camera_back() {
                 anyhow::bail!("The camera does not offer that aperture")
             }
             last = Some(c);
-            Ok(())
+            Ok(String::new())
         });
         if let Some(c) = last {
             state = apply(&state, &c);
@@ -210,12 +210,12 @@ fn a_real_raw_develops_for_the_canvas() {
 /// it predicted when it sent its capture (`sequence_id + 1`). If its own run
 /// never starts on the host (it fails before the host counts the sequence),
 /// the next run anyone starts takes that number. Here that run is a stack
-/// in a temporary library. At base e7b7bd752 the proof takes the stack's
-/// folder from `in_progress`, times out after `STEP_TIMEOUT`, and deletes
-/// the folder while the stack is still being captured. Ignored until the
-/// run identity is fixed; run it with `--ignored` to see it fail.
+/// in a temporary library. At base e7b7bd752 the proof took the stack's
+/// folder from `in_progress`, timed out after `STEP_TIMEOUT`, and deleted
+/// the folder while the stack was still being captured (this test failed
+/// there, exit 101). Lane g1: the stack is left alone, never marked as a
+/// test run, and the proof says its frame did not arrive.
 #[test]
-#[ignore = "documents a defect at base e7b7bd752 (review of lane c5): fails until the proof reads only the run it started"]
 fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
     let dir = tempfile::tempdir().unwrap();
     let stack = dir.path().join("library").join("stack-1796999999999-1");
@@ -231,12 +231,14 @@ fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
     let q = s.host.sequence_id.unwrap_or(0) + 1;
     let t0 = Instant::now();
     // The proof's capture was sent and is waiting for sequence `q`.
+    let step = Step::Capture(37556);
+    let run = OwnRun::sent(&s, step.asked().unwrap(), "proof-request".into(), t0);
+    assert_eq!(run.sequence(), Some(q));
     let mut proof = ProofPicture::Running {
-        steps: VecDeque::from([Step::Capture(37556)]),
+        steps: VecDeque::from([step]),
         restore: VecDeque::new(),
         sent: Some(t0),
-        sequence: Some(q),
-        folder: None,
+        run: Some(run),
         failure: None,
         line: String::new(),
     };
@@ -251,9 +253,10 @@ fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
         idle: Duration::ZERO,
         test: false,
     });
-    let mut send = |_c: Command| -> anyhow::Result<()> { Ok(()) };
+    let mut send = |_c: Command| -> anyhow::Result<String> { Ok(String::new()) };
+    let mut marked = Vec::new();
     for seconds in [1u64, 121, 122, 123] {
-        proof.poll(&capturing, t0 + Duration::from_secs(seconds), &mut send);
+        marked.extend(proof.poll(&capturing, t0 + Duration::from_secs(seconds), &mut send));
     }
     assert!(
         stack.join("frame-000001.ARW").is_file(),
@@ -261,4 +264,21 @@ fn a_stack_that_takes_the_proofs_sequence_is_never_deleted() {
         proof.stage(),
         proof.line()
     );
+    assert!(
+        marked.is_empty(),
+        "the stack was marked a test run: {marked:?}"
+    );
+    assert_eq!(proof.stage(), "failed");
+    let line = proof.line().unwrap();
+    assert!(
+        line.contains("did not arrive") && line.contains("it is a stack"),
+        "{line}"
+    );
+    // The stack ends: still nothing is read or removed.
+    let complete = with(&capturing, |v| {
+        v["phase"] = json!("complete");
+        v["busy"] = json!(false);
+    });
+    proof.poll(&complete, t0 + Duration::from_secs(200), &mut send);
+    assert!(stack.join("frame-000001.ARW").is_file());
 }

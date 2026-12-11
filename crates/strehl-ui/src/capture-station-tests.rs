@@ -386,17 +386,20 @@ fn the_station_proof_follows_a_real_run() {
 #[test]
 fn a_refused_proof_plane_fails_at_once() {
     use crate::capture_workspace::measure::Proof;
+    use crate::capture_workspace::own_run::{self, Asked, OwnRun};
+    // An older host (no named runs): the guessed sequence 3 (lane g1).
+    let proof_run = || OwnRun::at(3, Asked::new(own_run::TEST, Some(vec![37556]), Some(1)));
     let (_dir, mut ws, _inbox, s) = workspace(ready());
     let mut refused = s.clone();
     refused.command_error =
         Some("Stack needs up to 1.20 GB including headroom; only 0.50 GB is free".into());
     ws.proof = Proof::Base {
-        sequence: 3,
+        run: proof_run(),
         since: Instant::now(),
     };
     ws.poll_proof(&refused, Instant::now());
     match &ws.proof {
-        Proof::Failed(e) => assert!(e.contains("refused: Stack needs up to 1.20 GB"), "{e}"),
+        Proof::Failed(e) => assert!(e.contains("(Stack needs up to 1.20 GB"), "{e}"),
         other => panic!("{other:?}"),
     }
     let mut unanswered = s;
@@ -405,7 +408,7 @@ fn a_refused_proof_plane_fails_at_once() {
         crate::capture_client::NO_ACKNOWLEDGEMENT
     ));
     ws.proof = Proof::Base {
-        sequence: 3,
+        run: proof_run(),
         since: Instant::now(),
     };
     ws.poll_proof(&unanswered, Instant::now());
@@ -555,7 +558,10 @@ fn a_calibrations_survey_does_not_take_the_names() {
     ws.station.plan.stack_name = "Pronotum".into();
     ws.calibration = super::super::tools::Calibration::Capturing {
         restore_four: true,
-        sequence: 3,
+        run: super::super::own_run::OwnRun::at(
+            3,
+            super::super::own_run::Asked::new(super::super::own_run::SURVEY, None, None),
+        ),
         round: 0,
         arm: false,
         spacing: 12,

@@ -150,11 +150,9 @@ pub(crate) struct Compare {
 }
 
 /// Deletes a calibration's run (only a folder with a capture's journal and
-/// manifest: never anything else).
+/// manifest, never a stack: lane g1, [`super::own_run::remove`]).
 pub(crate) fn remove_run(run: &std::path::Path) {
-    if run.join("manifest.json").is_file() && run.join("events.jsonl").is_file() {
-        let _ = std::fs::remove_dir_all(run);
-    }
+    super::own_run::remove(run, None);
 }
 
 /// The cluster's spacing at sharp depth `w0` (see [`survey_grid`]).
@@ -444,12 +442,13 @@ pub(crate) enum Proof {
     #[default]
     Idle,
     /// A test run being taken: the base group, then the highlight group.
+    /// `run` finds the group's run (lane g1: only the run asked for).
     Base {
-        sequence: u64,
+        run: super::own_run::OwnRun,
         since: Instant,
     },
     Highlight {
-        sequence: u64,
+        run: super::own_run::OwnRun,
         base: std::path::PathBuf,
         since: Instant,
         base_seconds: f64,
