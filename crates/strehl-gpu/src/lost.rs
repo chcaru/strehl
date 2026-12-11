@@ -267,8 +267,21 @@ pub fn provoke_validation_error_for_test() {
 /// After the lost device is let go ([`crate::reset_after_loss`]): no device
 /// is current until a fresh one registers, so the flag is clear and a late
 /// callback of the old one (its generation retired here) changes nothing.
-pub(crate) fn forget_loss() {
-    GENERATION.fetch_add(1, Ordering::AcqRel);
+///
+/// `retired` is the let-go device's generation (`None`: the current one).
+/// X1 second review: when a fresh device registered after the old one was
+/// let go and before this call (another thread's `context::shared`, such as
+/// the group checks' release thread), that device is current and keeps its
+/// generation and flag; retiring it here would leave its lost callback and
+/// error handler marking nothing.
+pub(crate) fn forget_loss(retired: Option<u64>) {
+    let retired = retired.unwrap_or_else(|| GENERATION.load(Ordering::Acquire));
+    if GENERATION
+        .compare_exchange(retired, retired + 1, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        return;
+    }
     *REASON.lock().unwrap_or_else(|e| e.into_inner()) = None;
     *LOST_AT.lock().unwrap_or_else(|e| e.into_inner()) = None;
     LOST.store(false, Ordering::Release);
@@ -494,6 +507,38 @@ mod tests {
         assert!(lost_since().is_none());
         // A callback of the old device, late, changes nothing.
         mark(GENERATION.load(Ordering::Acquire) - 1, "late".into(), false);
+        assert!(device_lost().is_none());
+    }
+
+    /// X1 second review: a fresh device that registered between the old
+    /// device's release and `forget_loss` stays current, so its own loss is
+    /// still seen. (Before: `forget_loss` retired it too, and its callbacks
+    /// marked nothing.)
+    #[test]
+    fn a_device_registered_during_the_reset_keeps_its_handlers() {
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        let old = GENERATION.load(Ordering::Acquire);
+        mark(old, "the driver lost the device".into(), false);
+        assert!(device_lost().is_some());
+        // Another thread builds the fresh device first (what `register`
+        // does to the process-wide state).
+        let fresh = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
+        *REASON.lock().unwrap() = None;
+        *LOST_AT.lock().unwrap() = None;
+        LOST.store(false, Ordering::Release);
+        // Then the reset that let the old device go retires it.
+        forget_loss(Some(old));
+        assert_eq!(GENERATION.load(Ordering::Acquire), fresh);
+        mark(fresh, "the fresh device was lost".into(), false);
+        assert_eq!(
+            device_lost().map(|l| l.reason).as_deref(),
+            Some("the fresh device was lost"),
+            "the fresh device's loss is seen"
+        );
+        // Without a newer device, the retired generation is the current one.
+        forget_loss(Some(fresh));
+        assert!(device_lost().is_none());
+        mark(fresh, "late".into(), false);
         assert!(device_lost().is_none());
     }
 

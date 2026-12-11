@@ -5297,6 +5297,63 @@ mod record_wait_tests {
             "the record never ran: the pool's only thread waits for it"
         );
     }
+
+    /// X1 second review: the wait as `LumaTap` uses it (a bound on records
+    /// in flight while queuing, then a wait for none) at pool widths one,
+    /// two and many. Every record runs exactly once and the bound holds,
+    /// also when the records use the pool themselves (`par_iter`, as
+    /// `LumaReadback::read` does).
+    #[test]
+    fn records_run_once_within_the_bound_at_every_pool_width() {
+        use rayon::prelude::*;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::{Arc, Condvar, Mutex};
+        const RECORDS: usize = 40;
+        const BOUND: usize = 6;
+        for width in [1usize, 2, 8] {
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                let pool = rayon::ThreadPoolBuilder::new()
+                    .num_threads(width)
+                    .build()
+                    .expect("a pool");
+                let runs: Arc<Vec<AtomicUsize>> =
+                    Arc::new((0..RECORDS).map(|_| AtomicUsize::new(0)).collect());
+                let most = pool.install(|| {
+                    let busy = Arc::new((Mutex::new(0usize), Condvar::new()));
+                    let mut most = 0;
+                    for i in 0..RECORDS {
+                        super::wait_for_records(&busy, |n| n < BOUND);
+                        let mut n = busy.0.lock().unwrap_or_else(|e| e.into_inner());
+                        *n += 1;
+                        most = most.max(*n);
+                        drop(n);
+                        let (busy, runs) = (Arc::clone(&busy), Arc::clone(&runs));
+                        rayon::spawn(move || {
+                            let s: u64 =
+                                (0..1u64 << 14).into_par_iter().map(|x| x ^ i as u64).sum();
+                            std::hint::black_box(s);
+                            runs[i].fetch_add(1, Ordering::Relaxed);
+                            *busy.0.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                            busy.1.notify_all();
+                        });
+                    }
+                    super::wait_for_records(&busy, |n| n == 0);
+                    most
+                });
+                let counts: Vec<usize> = runs.iter().map(|r| r.load(Ordering::Relaxed)).collect();
+                let _ = tx.send((counts, most));
+            });
+            let (counts, most) = rx
+                .recv_timeout(std::time::Duration::from_secs(20))
+                .unwrap_or_else(|_| panic!("a pool of {width}: the wait never ended"));
+            assert!(
+                counts.iter().all(|&c| c == 1),
+                "a pool of {width}: {counts:?}"
+            );
+            assert!(most <= BOUND, "a pool of {width}: {most} records at once");
+        }
+    }
 }
 
 #[cfg(feature = "gpu")]
