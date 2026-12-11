@@ -93,6 +93,14 @@ pub(crate) struct CaptureRecord {
     pub lens: Option<String>,
     pub aperture: Option<f32>,
     pub shots: usize,
+    /// C8, lane c8b: the line in the stack's report for its holds (which
+    /// were applied, the settle, the releases, the marks), one per run of
+    /// holds (the capture, then retakes or a pass after it). Empty with no
+    /// hold (step 10).
+    pub holds: Vec<String>,
+    /// Whether every shot was held by every hold, when holds were applied:
+    /// `Some(false)` when any run of holds says it was not.
+    pub shot_held: Option<bool>,
 }
 
 impl CaptureRecord {
@@ -182,6 +190,220 @@ fn median(values: &mut [f64]) -> Option<f64> {
     }
     values.sort_by(f64::total_cmp);
     Some(values[values.len() / 2])
+}
+
+/// C8, lane c8b: one run of holds as its journal events tell it (the
+/// capture's, or retakes' after it), for the report's line.
+#[derive(Default)]
+struct HoldsRun {
+    /// Names in the order applied, with their route word.
+    applied: Vec<(String, String)>,
+    held_at: Option<u64>,
+    settled_at: Option<u64>,
+    /// (name, plane or none, reason).
+    marks: Vec<(String, Option<u64>, String)>,
+}
+
+/// Words for a hold's route.
+fn route_word(route: &str) -> &'static str {
+    match route {
+        "command" => "command",
+        "outlet" => "outlet",
+        "ask" => "by hand",
+        _ => "hold",
+    }
+}
+/// Words for how a hold ended.
+fn ended_words(ended: &str) -> &'static str {
+    match ended {
+        "capture_end" => "at the capture's end",
+        "cap" => "at its time limit",
+        "watchdog" => "by the watchdog",
+        "by_hand" => "by hand",
+        _ => "",
+    }
+}
+
+impl HoldsRun {
+    /// Takes a hold event: what it adds to the listed events, if anything
+    /// (`None` also for events that are not the holds').
+    fn read(&mut self, event: &str, d: &Value) -> Option<(Weight, Option<usize>, String)> {
+        let name = d["name"].as_str().unwrap_or("A hold").to_owned();
+        match event {
+            "hold_applied" => {
+                let route = d["route"].as_str().unwrap_or_default();
+                self.applied
+                    .push((name.clone(), route_word(route).to_owned()));
+                if let Some(t) = d["held_at_unix_ms"].as_u64() {
+                    self.held_at = Some(self.held_at.map_or(t, |h| h.max(t)));
+                }
+                match d["outcome"].as_str() {
+                    Some("failed") => Some((
+                        Weight::Look,
+                        None,
+                        format!(
+                            "{name} could not be applied: {}",
+                            d["failure"].as_str().unwrap_or("no reason given")
+                        ),
+                    )),
+                    Some("unknown") => Some((
+                        Weight::Note,
+                        None,
+                        format!("{name}: its check could not say whether it held"),
+                    )),
+                    Some("reminder") => Some((
+                        Weight::Note,
+                        None,
+                        format!("{name} is by hand: the scheduled stack listed the reminder"),
+                    )),
+                    _ => Some((
+                        Weight::Note,
+                        None,
+                        format!(
+                            "{name} held ({}){}",
+                            route_word(route),
+                            if d["adopted"] == true {
+                                ", kept from the calibration"
+                            } else {
+                                ""
+                            }
+                        ),
+                    )),
+                }
+            }
+            "holds_settled" => {
+                self.settled_at = d["settled_at_unix_ms"].as_u64();
+                Some((
+                    Weight::Note,
+                    None,
+                    match self.settle_s() {
+                        Some(s) if s > 0 => format!("First exposure {s} s after the holds"),
+                        _ => "First exposure straight after the holds".to_owned(),
+                    },
+                ))
+            }
+            "hold_marked" => {
+                let plane = d["from_plane"].as_u64();
+                let reason = d["reason"].as_str().unwrap_or_default().to_owned();
+                let why = match reason.as_str() {
+                    "cap" => "released at its time limit",
+                    "by_hand" => "released by hand",
+                    "failed" => "not applied",
+                    "desktop_lost" => "its desktop was lost",
+                    _ => "released",
+                };
+                self.marks.push((name.clone(), plane, reason));
+                Some((
+                    Weight::Look,
+                    plane.map(|p| p as usize),
+                    match plane {
+                        Some(p) => format!("{name} {why}: the stack is not held from plane {p}"),
+                        None => format!("{name} {why} after the last shot"),
+                    },
+                ))
+            }
+            "hold_released" => match d["ended"].as_str() {
+                Some("watchdog") => Some((
+                    Weight::Look,
+                    None,
+                    format!(
+                        "{name} was released by the watchdog, at a time the capture does not know"
+                    ),
+                )),
+                Some(e) => Some((
+                    Weight::Note,
+                    None,
+                    format!("{name} released {}", ended_words(e)),
+                )),
+                None => Some((Weight::Note, None, format!("{name} released"))),
+            },
+            "hold_release_failed" => Some((
+                Weight::Look,
+                None,
+                format!(
+                    "{name} could not be released: {}",
+                    d["release_failure"].as_str().unwrap_or("no reason given")
+                ),
+            )),
+            "holds_unreadable" => Some((
+                Weight::Look,
+                None,
+                format!(
+                    "The holds settings could not be read: {}",
+                    d["error"].as_str().unwrap_or("no reason given")
+                ),
+            )),
+            _ => None,
+        }
+    }
+    fn settle_s(&self) -> Option<u64> {
+        Some(
+            self.settled_at?
+                .saturating_sub(self.held_at?)
+                .div_ceil(1000),
+        )
+    }
+    /// The run's line and whether it was shot held (its `holds` event).
+    fn summary(&self, d: &Value) -> (String, bool) {
+        let held = d["held"].as_bool().unwrap_or(false);
+        let list = d["holds"].as_array().cloned().unwrap_or_default();
+        let names: Vec<String> = if self.applied.is_empty() {
+            list.iter()
+                .filter_map(|h| {
+                    Some(format!(
+                        "{} ({})",
+                        h["name"].as_str()?,
+                        route_word(h["route"].as_str().unwrap_or_default())
+                    ))
+                })
+                .collect()
+        } else {
+            self.applied
+                .iter()
+                .map(|(n, r)| format!("{n} ({r})"))
+                .collect()
+        };
+        let mut parts = vec![format!(
+            "{}{}",
+            if d["followup"] == true {
+                "Retakes after the capture: "
+            } else {
+                ""
+            },
+            names.join(", ")
+        )];
+        if let Some(s) = self.settle_s().filter(|s| *s > 0) {
+            parts.push(format!("settle {s} s"));
+        }
+        let mut ended: Vec<String> = list
+            .iter()
+            .filter_map(|h| {
+                let name = h["name"].as_str()?;
+                if h.get("release_failure").is_some_and(|f| !f.is_null()) {
+                    return Some(format!("{name} not released"));
+                }
+                let e = h["ended"].as_str()?;
+                Some(format!("{name} released {}", ended_words(e)))
+            })
+            .collect();
+        ended.dedup();
+        parts.extend(ended);
+        for (name, plane, reason) in &self.marks {
+            parts.push(match plane {
+                Some(p) => format!(
+                    "{name} marked from plane {p} ({})",
+                    reason.replace('_', " ")
+                ),
+                None => format!("{name} marked after the last shot"),
+            });
+        }
+        parts.push(if held {
+            "shot held".to_owned()
+        } else {
+            "not shot held".to_owned()
+        });
+        (parts.join(" \u{b7} "), held)
+    }
 }
 
 /// Read a capture folder's journal. `Ok(None)` when it has none.
@@ -298,9 +520,27 @@ pub(crate) fn read(text: &str) -> CaptureRecord {
     let mut kinds: BTreeMap<String, usize> = BTreeMap::new();
     let mut base_times: Vec<(f64, Option<usize>)> = Vec::new();
     let mut events: Vec<CaptureEvent> = Vec::new();
+    let mut holds = HoldsRun::default();
     for (at, e) in &parsed {
         let d = &e["data"];
         let event = e["event"].as_str().unwrap_or_default();
+        // C8, lane c8b: the holds' events make the report's line.
+        if let Some((weight, plane, text)) = holds.read(event, d) {
+            events.push(CaptureEvent {
+                at_s: *at,
+                plane,
+                weight,
+                text,
+            });
+            continue;
+        }
+        if event == "holds" {
+            let (line, held) = holds.summary(d);
+            record.holds.push(line);
+            record.shot_held = Some(record.shot_held.unwrap_or(true) && held);
+            holds = HoldsRun::default();
+            continue;
+        }
         let mut push = |weight: Weight, plane: Option<usize>, text: String| {
             events.push(CaptureEvent {
                 at_s: *at,

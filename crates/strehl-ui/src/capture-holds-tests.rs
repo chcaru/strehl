@@ -74,3 +74,46 @@ fn intents_become_hold_commands_by_name_only() {
         Some(Command::HoldReleaseNow { .. })
     ));
 }
+
+/// Lane c8b: the form makes only `ask` and `outlet` holds, and says what
+/// is wrong in words; a hold made here goes to the host as `hold_define`.
+#[test]
+fn the_form_makes_ask_and_outlet_holds_and_says_what_is_wrong() {
+    let mut form = Form::new();
+    // Failing inputs first.
+    assert!(form.draft().is_err(), "no name");
+    form.name = "Fan".into();
+    form.settle = "ten".into();
+    assert_eq!(form.draft().unwrap_err(), "The settle is a whole number");
+    form.settle = "30".into();
+    form.route = "command".into();
+    assert!(form.draft().is_err(), "never a command");
+    form.route = "outlet".into();
+    form.outlet = "my-plug".into();
+    assert!(
+        form.draft().unwrap_err().contains("Shelly"),
+        "a bad device id"
+    );
+    form.outlet = "shellyplugusg4-001122334455".into();
+    form.shutter = "1".into();
+    let draft = form.draft().unwrap();
+    let hold = draft.ui_hold().unwrap();
+    assert_eq!(hold.outlet.unwrap().id, "shellyplugusg4-001122334455");
+    assert_eq!(
+        hold.when,
+        strehl_capture::hold::When::Shutter {
+            shutter_at_least_s: 1.0
+        }
+    );
+    form.route = "ask".into();
+    let hold = form.draft().unwrap().ui_hold().unwrap();
+    assert_eq!(hold.line.as_deref(), Some("Fan?"), "a line by default");
+    let view = View::default();
+    match command(&view, HoldIntent::Define(form.draft().unwrap(), None)) {
+        Some(Command::HoldDefine { entry, previous }) => {
+            assert_eq!((entry.name.as_str(), previous), ("Fan", None));
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(command(&view, HoldIntent::Measure("Fan".into())).is_none());
+}

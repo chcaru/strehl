@@ -342,6 +342,37 @@ pub(crate) fn add_holds(s: &mut Snapshot, flight: bool) {
     s.set_state(state);
 }
 
+/// C8, lane c8b (`plan+holds-c8b`, `flight+holds-c8b`): the holds above
+/// with two made in the UI (an outlet and an `ask`), the watchdog's standing
+/// notice from the host and this desktop, and Heating kept standing for the
+/// calibration's review, still settling.
+pub(crate) fn add_holds_c8b(s: &mut Snapshot, flight: bool) {
+    add_holds(s, flight);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let mut state = s.state.clone();
+    state["capabilities"]["hold_define"] = json!(true);
+    state["capabilities"]["hold_stand"] = json!(true);
+    let h = &mut state["holds"];
+    for e in h["entries"].as_array_mut().unwrap() {
+        let ui = e["name"] == "Pump" || e["name"] == "Fridge";
+        e["defined"] = json!(if ui { "ui" } else { "file" });
+        if e["name"] == "Pump" {
+            e["outlet"] = json!({"id": "shellyplugusg4-001122334455"});
+        }
+    }
+    h["watchdog_warning"] = json!(strehl_capture::hold::WATCHDOG_IN_JOB);
+    if !flight {
+        h["active"] = json!([{"name":"Heating","route":"command","state":"held","test":false,
+            "standing":true,"outcome":"held","held_at_unix_ms": now - 30_000,
+            "settle_until_unix_ms": now + 90_000, "until_unix_ms": now + 29 * 60_000}]);
+    }
+    s.holds_desktop["watchdog_warning"] = json!(strehl_capture::hold::WATCHDOG_IN_JOB);
+    s.set_state(state);
+}
+
 /// Every lane's additions to the Capture step at once, for layout checks
 /// (`plan+all`, `flight+all`): the holds above, the lamp on for 12 min by
 /// the host's count, and 20 GB free on the PC, less than the plan needs.

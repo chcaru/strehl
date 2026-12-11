@@ -65,6 +65,7 @@ fn inputs<'a>(s: &'a Snapshot, blockers: &'a [Blocker]) -> PlanInputs<'a> {
         body_first: (false, None),
         proof_picture: (false, None),
         lamp: Default::default(),
+        holds: Default::default(),
         guide_frames: None,
         subject_depth: None,
         switches: Switches {

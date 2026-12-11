@@ -18,6 +18,39 @@ pub(crate) struct CaptureEvents {
     task: Option<Task<Option<CaptureRecord>>>,
     pub(crate) record: Option<Arc<CaptureRecord>>,
     pub(crate) error: Option<String>,
+    /// C8 step 7, lane c8b: the stillness trace from the render's per-group
+    /// record beside its output (and the capture's journal for its holds):
+    /// keyed by the record's path, its size and time, so a record written
+    /// when the render ends is read then. Looked at once a second at most.
+    trace_key: Option<(PathBuf, Option<(u64, std::time::SystemTime)>)>,
+    trace_checked: Option<std::time::Instant>,
+    trace_task: Option<Task<Option<strehl_cli::stillness_trace::Trace>>>,
+    pub(crate) trace: Option<Arc<strehl_cli::stillness_trace::Trace>>,
+    pub(crate) trace_error: Option<String>,
+}
+
+/// Reads a render's per-group record and the capture's journal into the
+/// stillness trace; `Ok(None)` when the render wrote no record.
+fn read_trace(
+    record: &std::path::Path,
+    capture: Option<&std::path::Path>,
+) -> anyhow::Result<Option<strehl_cli::stillness_trace::Trace>> {
+    use anyhow::Context;
+    if !record.is_file() {
+        return Ok(None);
+    }
+    anyhow::ensure!(
+        std::fs::metadata(record)?.len() <= 64 << 20,
+        "the per-group record is too large"
+    );
+    let value: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(record).context("reading the per-group record")?)
+            .context("the per-group record is not JSON")?;
+    let journal = capture
+        .map(|c| c.join(crate::run_events::FILE_NAME))
+        .filter(|j| j.is_file() && std::fs::metadata(j).is_ok_and(|m| m.len() <= 256 << 20))
+        .and_then(|j| std::fs::read_to_string(j).ok());
+    strehl_cli::stillness_trace::trace(&value, journal.as_deref()).map(Some)
 }
 
 impl CaptureEvents {
@@ -66,6 +99,68 @@ impl CaptureEvents {
     pub(crate) fn pending(&self) -> bool {
         self.task.is_some()
     }
+
+    /// Follow the render's per-group record (`record`) for the trace; at
+    /// most one look at the file a second.
+    pub(crate) fn follow_trace(
+        &mut self,
+        record: Option<&std::path::Path>,
+        capture: Option<&std::path::Path>,
+    ) {
+        let now = std::time::Instant::now();
+        let same_path = self.trace_key.as_ref().map(|(p, _)| p.as_path()) == record;
+        if same_path
+            && self
+                .trace_checked
+                .is_some_and(|t| now.duration_since(t) < std::time::Duration::from_secs(1))
+        {
+            return;
+        }
+        self.trace_checked = Some(now);
+        let key = record.map(|r| {
+            let stamp = std::fs::metadata(r)
+                .ok()
+                .and_then(|m| Some((m.len(), m.modified().ok()?)));
+            (r.to_path_buf(), stamp)
+        });
+        if key == self.trace_key {
+            return;
+        }
+        self.trace_key = key.clone();
+        self.trace = None;
+        self.trace_error = None;
+        if let Some(task) = self.trace_task.take() {
+            task.cancel();
+        }
+        if let Some((record, Some(_))) = key {
+            let capture = capture.map(std::path::Path::to_path_buf);
+            self.trace_task = Some(jobs::spawn_task("strehl-stillness-trace", move |_| {
+                read_trace(&record, capture.as_deref())
+            }));
+        }
+    }
+
+    /// Take a finished trace; true when something changed.
+    pub(crate) fn poll_trace(&mut self) -> bool {
+        let Some(task) = &self.trace_task else {
+            return false;
+        };
+        match task.receiver.try_recv() {
+            Ok(result) => {
+                self.trace_task = None;
+                match result {
+                    Ok(trace) => self.trace = trace.map(Arc::new),
+                    Err(error) => self.trace_error = Some(error),
+                }
+                true
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.trace_task = None;
+                true
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => false,
+        }
+    }
 }
 
 /// "+12:31" from the capture's start.
@@ -90,11 +185,19 @@ impl StrehlApp {
     /// Keep the Capture tab's record current; once a frame on the station.
     pub(super) fn stack_capture_tick(&mut self, ctx: &egui::Context) {
         let folder = self.stack_capture_folder();
+        // C8 step 7, lane c8b: the render's per-group record, beside its
+        // output.
+        let record = self
+            .expected_run
+            .as_ref()
+            .map(|run| strehl_cli::stillness_trace::record_path(&run.output));
         let events = &mut self.stack_station.capture;
         events.follow(folder.as_deref(), self.epoch);
-        if events.poll() {
+        events.follow_trace(record.as_deref(), folder.as_deref());
+        let traced = events.poll_trace();
+        if events.poll() || traced {
             ctx.request_repaint();
-        } else if events.pending() {
+        } else if events.pending() || events.trace_task.is_some() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
     }
@@ -216,6 +319,10 @@ impl StrehlApp {
         if let Some(rate) = record.planes_per_minute {
             facts.push(format!("{rate:.1} planes a minute"));
         }
+        // C8, lane c8b: the line for the stack's holds.
+        for line in &record.holds {
+            facts.push(format!("Holds: {line}"));
+        }
         for fact in facts {
             ui.add(
                 egui::Label::new(
@@ -224,6 +331,18 @@ impl StrehlApp {
                         .color(t.ink2),
                 )
                 .wrap(),
+            );
+        }
+        // C8 step 7, lane c8b: the stillness trace along the stack.
+        if let Some(trace) = events.trace.clone() {
+            ui.add_space(8.0);
+            trace_plot(ui, &t, &trace);
+        } else if let Some(error) = &events.trace_error {
+            ui.add_space(6.0);
+            ui.label(
+                egui::RichText::new(format!("The stillness trace could not be read: {error}"))
+                    .size(scale::SECONDARY)
+                    .color(t.warn),
             );
         }
         ui.add_space(10.0);
@@ -349,4 +468,180 @@ fn event_row(ui: &mut egui::Ui, t: &studio_theme::Tokens, event: &CaptureEvent) 
         hit
     };
     (hit.clicked()).then_some(event.plane).flatten()
+}
+
+/// C8 step 7, lane c8b: the stillness trace, drawn along the stack. Each
+/// group's shots, how far they landed from their usual places (photosites
+/// rms), against capture time; the usual level and the limit as hairlines;
+/// spans less still shaded; the spans each hold covered as ruled bands
+/// beneath; marks as ticks. Square and ruled; no allocation beyond the
+/// points on screen.
+fn trace_plot(
+    ui: &mut egui::Ui,
+    t: &studio_theme::Tokens,
+    trace: &strehl_cli::stillness_trace::Trace,
+) {
+    let points: Vec<(u64, f64, bool)> = trace
+        .groups
+        .iter()
+        .filter_map(|g| Some((g.at_unix_ms?, g.score?, g.less_still)))
+        .collect();
+    let lanes = {
+        let mut names: Vec<&str> = trace.spans.iter().map(|s| s.name.as_str()).collect();
+        names.dedup();
+        names.len()
+    };
+    let lane_h = 9.0;
+    let plot_h = 92.0;
+    let width = ui.available_width();
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(width, plot_h + 18.0 + lanes as f32 * (lane_h + 3.0)),
+        egui::Sense::hover(),
+    );
+    let painter = ui.painter_at(rect);
+    let label = |text: &str, pos: egui::Pos2, align: egui::Align2, color| {
+        painter.text(pos, align, text, egui::FontId::proportional(10.5), color);
+    };
+    label(
+        "Stillness along the stack",
+        rect.left_top(),
+        egui::Align2::LEFT_TOP,
+        t.ink2,
+    );
+    let plot = egui::Rect::from_min_size(
+        rect.left_top() + egui::vec2(0.0, 14.0),
+        egui::vec2(width, plot_h),
+    );
+    painter.rect_stroke(
+        plot,
+        0.0,
+        egui::Stroke::new(1.0_f32, t.ink3),
+        egui::StrokeKind::Inside,
+    );
+    if points.len() < 2 {
+        label(
+            "Too few measured groups to draw",
+            plot.center(),
+            egui::Align2::CENTER_CENTER,
+            t.ink3,
+        );
+    } else {
+        let (t0, t1) = points
+            .iter()
+            .fold((u64::MAX, 0u64), |(a, b), p| (a.min(p.0), b.max(p.0)));
+        let t1 = t1.max(t0 + 1);
+        let top = points
+            .iter()
+            .map(|p| p.1)
+            .chain(trace.limit)
+            .fold(0.05f64, f64::max)
+            * 1.15;
+        let x = |ms: u64| {
+            plot.left()
+                + 4.0
+                + (plot.width() - 8.0) * ((ms.saturating_sub(t0)) as f32 / (t1 - t0) as f32)
+        };
+        let y =
+            |v: f64| plot.bottom() - 2.0 - (plot.height() - 4.0) * (v / top).clamp(0.0, 1.0) as f32;
+        for run in &trace.less_still {
+            if let (Some(a), Some(b)) = (run.from_unix_ms, run.to_unix_ms) {
+                let r = egui::Rect::from_x_y_ranges(
+                    x(a).min(x(b))..=x(b).max(x(a) + 2.0),
+                    plot.y_range(),
+                );
+                painter.rect_filled(r, 0.0, t.warn.gamma_multiply(0.18));
+            }
+        }
+        for (value, color) in [(trace.baseline, t.ink3), (trace.limit, t.warn)] {
+            if let Some(v) = value {
+                painter.hline(
+                    plot.x_range(),
+                    y(v),
+                    egui::Stroke::new(1.0_f32, color.gamma_multiply(0.7)),
+                );
+            }
+        }
+        let line: Vec<egui::Pos2> = points.iter().map(|p| egui::pos2(x(p.0), y(p.1))).collect();
+        painter.add(egui::Shape::line(line, egui::Stroke::new(1.0_f32, t.ink2)));
+        for p in &points {
+            let c = egui::pos2(x(p.0), y(p.1));
+            painter.rect_filled(
+                egui::Rect::from_center_size(c, egui::vec2(3.0, 3.0)),
+                0.0,
+                if p.2 { t.warn } else { t.ink },
+            );
+        }
+        for m in &trace.marks {
+            if let Some(at) = m.at_unix_ms {
+                painter.vline(x(at), plot.y_range(), egui::Stroke::new(1.0_f32, t.bad));
+            }
+        }
+        let mut lane = 0usize;
+        let mut seen: Vec<&str> = Vec::new();
+        for span in &trace.spans {
+            let i = match seen.iter().position(|n| *n == span.name) {
+                Some(i) => i,
+                None => {
+                    seen.push(&span.name);
+                    lane = seen.len() - 1;
+                    lane
+                }
+            };
+            let top_y = plot.bottom() + 4.0 + i as f32 * (lane_h + 3.0);
+            let a = x(span.from_unix_ms.max(t0));
+            let b = x(span.to_unix_ms.unwrap_or(t1).min(t1));
+            let band = egui::Rect::from_x_y_ranges(a..=b.max(a + 2.0), top_y..=top_y + lane_h);
+            painter.rect_filled(band, 0.0, t.accent.gamma_multiply(0.35));
+            painter.rect_stroke(
+                band,
+                0.0,
+                egui::Stroke::new(1.0_f32, t.accent),
+                egui::StrokeKind::Inside,
+            );
+            label(
+                &format!("{} held", span.name),
+                band.left_center() + egui::vec2(3.0, 0.0),
+                egui::Align2::LEFT_CENTER,
+                t.ink,
+            );
+        }
+        let _ = lane;
+        label(
+            &format!("{top:.2} px"),
+            plot.right_top() + egui::vec2(-3.0, 2.0),
+            egui::Align2::RIGHT_TOP,
+            t.ink3,
+        );
+        if let Some(pos) = response.hover_pos()
+            && plot.contains(pos)
+            && let Some((i, _)) = points
+                .iter()
+                .enumerate()
+                .map(|(i, p)| (i, (x(p.0) - pos.x).abs()))
+                .min_by(|a, b| a.1.total_cmp(&b.1))
+        {
+            let g = trace
+                .groups
+                .iter()
+                .filter(|g| g.at_unix_ms.is_some() && g.score.is_some())
+                .nth(i);
+            if let Some(g) = g {
+                response.clone().on_hover_text(format!(
+                    "Plane {}: shots {:.2} photosite rms from their usual places",
+                    g.plane.map_or("?".into(), |p| p.to_string()),
+                    g.score.unwrap_or(0.0)
+                ));
+            }
+        }
+    }
+    for line in &trace.lines {
+        ui.add(
+            egui::Label::new(
+                egui::RichText::new(line)
+                    .size(scale::SECONDARY)
+                    .color(t.ink2),
+            )
+            .wrap(),
+        );
+    }
 }
