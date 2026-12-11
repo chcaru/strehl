@@ -146,8 +146,8 @@ Is anything held when the user walks away?
 
 ### 5. "Measure this hold"
 
-The helper's work. Its outputs are in `C:\strehl-scratch\impl\c8b-review\q5` (`chold.log`,
-`day.log`, `night.log`, `cross.py`).
+The helper's work. Its script and logs are kept in [c8b/](c8b/) (`cross.py`, `day.log`,
+`night.log`).
 
 - **The arithmetic of the verdict is sound** (`stillness-hold.rs:165-185`, `286-298`). The error is
   max(sd, rms of the stated errors) over √n, the band is two sigmas, inconclusive probes are
@@ -199,7 +199,8 @@ below).
   - The helper rendered the product stack `stack-1796903300319-8919` with p4b's release build. The
     cache and warp map were in scratch, and the capture folder was unchanged. That wrote a
     version-2 per-group record.
-  - c8b's `strehl stillness trace` on it, with `--capture`, exits 0: "nothing disturbed the stand
+  - c8b's `strehl stillness trace` on it, with `--capture`, exits 0 (`c8b/prod-v2.trace.txt`,
+    `.json`; the render script is `c8b/render.py`): "nothing disturbed the stand
     that the groups could see; 0.39 photosite rms over 52 groups". The journal predates holds, so
     it has no hold lines.
   - The desktop drawing could not be rendered. It sits on the Stack station's Capture tab, which
@@ -230,8 +231,7 @@ below).
 Renders were made from my build (scratch target) through `scripts/strehl-control.py screenshot`,
 with `--capture-settings` and `LOCALAPPDATA` in scratch, under the GPU queue and lock. Sizes:
 1440x4000 and 1060x4000 for the form; 1440x3400 and 1060x3400 for the rig rows; 1060x720 for plan
-and flight. PNGs are not committed (git ignores them); `C:\strehl-scratch\impl\c8b-review\ui`
-holds them until it is deleted.
+and flight. PNGs are not committed (git ignores them). The fixtures above reproduce them.
 
 - **The form** is square, ruled and of a piece with the rig values. It has hairline-boxed fields,
   square toggles, Save and Cancel at the right, and plain help lines. Defects:
@@ -308,3 +308,6 @@ holds them until it is deleted.
   the planner's cap warning after a long review (F2).
 - The host compiled for the Pi (`hold-sys.rs` `cfg(unix)`: `process_group`, `kill(-pgid, 0)`,
   `PR_SET_PDEATHSIG`), and the kill tests repeated there with the systemd timer.
+
+Scratch `C:\strehl-scratch\impl\c8b-review` (renders, both scratch targets, the helpers' outputs)
+is deleted after this commit; what is cited is in [c8b/](c8b/).
