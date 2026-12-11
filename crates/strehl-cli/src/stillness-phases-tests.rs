@@ -135,6 +135,23 @@ fn a_drift_is_judged_against_the_neighbours_on_both_sides() {
         -0.004,
     );
     let c = compare(&both, 0, 0.0);
+    // Since the root's ruling on the night series (unsettled baseline): a
+    // held phase after the release that differs from the one before it is
+    // not a baseline, so this drift (7 % over the run) reads as a loss
+    // against the held phase before alone, and the result says that a
+    // drift reads the same way. A drift within the errors still reads none.
+    assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
+    assert!(
+        c.lines.iter().any(|l| l.contains("slow drift")),
+        "{:?}",
+        c.lines
+    );
+    let small = run(
+        &[(H, 9, 1.0, 1.0), (R, 9, 1.0, 1.0), (H, 9, 1.0, 1.0)],
+        0.005,
+        -0.0001,
+    );
+    let c = compare(&small, 0, 0.0);
     assert_eq!(c.verdict, Verdict::NoDifference, "{:?}", c.lines);
     assert!(c.arms[0].alternated);
 }
@@ -200,7 +217,9 @@ fn the_held_phases_settle_is_left_out() {
     let with = compare(&phases, 0, 0.0);
     let without = compare(&phases, 100, 0.0);
     assert!(without.arms[0].settling >= 3, "{:?}", without.arms[0]);
-    assert!(without.arms[0].kept[1] < with.arms[0].kept[1]);
+    // Without the settle, the disturbed start makes the only held phase
+    // unlevelled: with no held phase before the release it is no baseline.
+    assert_eq!(with.verdict, Verdict::Inconclusive, "{:?}", with.lines);
     assert!(
         (without.arms[0].kept[1] - 0.9).abs() < 0.02,
         "{:?}",
@@ -236,4 +255,94 @@ fn a_held_phase_that_levels_off_short_of_the_earlier_level_offers_no_settle() {
     let c = compare(&back, 0, 0.0);
     assert!(c.settle_s.is_some(), "{:?}", c.lines);
     assert!(!c.lines.iter().any(|l| l.contains("had not settled")));
+}
+
+/// Phases from per-probe details: (kind, [(long, short) per probe]), 60 s a
+/// probe, scatter `noise`.
+fn series(plan: &[(Phase, Vec<(f64, f64)>)], noise: f64) -> Vec<PhaseGroups> {
+    let mut rng = Lcg(11);
+    let mut t = 1000u64;
+    plan.iter()
+        .map(|(kind, probes)| {
+            let start = t * 1000;
+            let mut groups = Vec::new();
+            for &(l, s) in probes {
+                groups.push(group(1.0, t, l, noise, &mut rng));
+                groups.push(group(0.125, t + 15, s, noise, &mut rng));
+                t += 60;
+            }
+            PhaseGroups {
+                kind: *kind,
+                start_unix_ms: Some(start),
+                groups,
+            }
+        })
+        .collect()
+}
+
+/// The night of 2026-12-10/11 in miniature: held 10 min, released 5 min
+/// (the furnace running), held 15 min while the stand recovers slowly and
+/// has not come back by the end. Judged with the unsettled held phase as a
+/// baseline the short arm's loss shrinks into its error and the word was
+/// "slow" (the rig lane's reading of the tool, MEASURED); judged against
+/// the settled held phase it is "fast", and the result says the stand was
+/// still unsettled at least fourteen minutes after the hold.
+#[test]
+fn an_unsettled_held_phase_after_the_release_is_not_a_baseline() {
+    let h1 = vec![(1.0, 1.0); 10];
+    let r = vec![(0.935, 0.953); 5];
+    let h2: Vec<(f64, f64)> = (0..15)
+        .map(|k| {
+            let v = 0.955 + 0.0017 * k as f64;
+            (v, v)
+        })
+        .collect();
+    let phases = series(&[(H, h1.clone()), (R, r.clone()), (H, h2.clone())], 0.006);
+    let c = compare(&phases, 0, 0.0);
+    assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
+    assert!((c.arms[0].kept[1] - 0.935).abs() < 0.01, "{:?}", c.arms[0]);
+    assert!((c.arms[1].kept[1] - 0.953).abs() < 0.01, "{:?}", c.arms[1]);
+    assert_eq!(c.speed.as_deref(), Some("fast"), "{:?}", c.lines);
+    assert!(c.arms[0].unsettled >= 14, "{:?}", c.arms[0]);
+    assert!(
+        c.arms[0].unsettled_at_least_s.unwrap() >= 14 * 60,
+        "{:?}",
+        c.arms[0]
+    );
+    assert!(
+        c.lines.iter().any(|l| l.contains("not a baseline")),
+        "{:?}",
+        c.lines
+    );
+    assert!(
+        c.lines
+            .iter()
+            .any(|l| l.contains("had not settled 14 min after the hold")),
+        "{:?}",
+        c.lines
+    );
+    assert!(c.settle_s.is_none());
+    // Control: a stand that comes back within the phase keeps it as a
+    // baseline from where it came back, and says when.
+    let back: Vec<(f64, f64)> = (0..15)
+        .map(|k| if k < 5 { (0.96, 0.96) } else { (1.0, 1.0) })
+        .collect();
+    let c = compare(
+        &series(&[(H, h1), (R, r.clone()), (H, back)], 0.006),
+        0,
+        0.0,
+    );
+    assert_eq!(c.speed.as_deref(), Some("fast"), "{:?}", c.lines);
+    assert!(c.arms[0].unsettled_at_least_s.is_none(), "{:?}", c.arms[0]);
+    assert!(c.arms[0].settled_after_s.is_some(), "{:?}", c.arms[0]);
+    // With no held phase before the release, the same never-recovering
+    // held phase is no baseline at all: inconclusive, no word.
+    let c = compare(&series(&[(R, r), (H, h2)], 0.006), 0, 0.0);
+    assert_eq!(c.verdict, Verdict::Inconclusive, "{:?}", c.lines);
+    assert!(c.speed.is_none());
+    assert!(
+        c.lines[0].contains("no settled held phase"),
+        "{:?}",
+        c.lines
+    );
 }

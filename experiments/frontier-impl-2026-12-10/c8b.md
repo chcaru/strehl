@@ -441,3 +441,95 @@ The readings against the root's acceptance lines:
    smallest size stated.
 5. Before pressing Close, copy the measure's detail files (`%TEMP%\strehl-hold-measure-*`; the probes' RAWs are
    deleted after each probe), so that the reading can be recomputed with `strehl stillness compare`.
+
+## Unsettled baseline
+
+The root's ruling after the night session of 2026-12-10/11 (record: `rig-night.md` on `impl/rig-night`). Worked in
+worktree `C:\strehl-scratch\impl\wt\c8c`, branch `impl/c8c`, from the integration head c5b715cb6.
+
+### The defect
+
+Tonight's furnace series ran held for 10 min (H1), released for 5 min with the furnace running (R), then held for
+15 min (H2). Judged in its own order, the tool said **"slow"**.
+
+H2 had not come back fourteen minutes after the furnace stopped, and the tool used it as a baseline. The short
+exposure's loss then fell inside its error. The settle line did say "had not settled", but the unsettled phase
+still set the number and the fast-or-slow word.
+
+Control (failing first, MEASURED): this tree with the new rule switched off, run on tonight's frames, read
+0.957 +- 0.018 at 1 s and 0.974 +- 0.018 at 1/8 s, and said "Only the long exposure loses ...: the disturbance is
+slow". The rig lane read the same with the earlier build.
+
+### The rule (`stillness-phases.rs`, `unsettled_baseline`)
+
+- **When there is a held phase before the first release.** Each block of a later held phase is compared with
+  the level before the release, using the blocks' own errors (group scatter). A block is used only from the
+  point where it has come back within two errors and stays there. The other blocks are left out.
+  - The scatter between blocks is not used here, because the unsettled blocks themselves inflate it.
+- **When no held phase comes before the release.** A later held phase counts only once it has levelled: no
+  earlier block may sit below its last block beyond error, because a rise through the phase means a recovery
+  still under way. Otherwise all of it is left out: nothing says what level it was settling towards.
+  - The check is one-sided. A two-sided version (every block agreeing within error) left out the steady held
+    phase of the desktop's own measure test: ordinary block-to-block scatter exceeds the blocks' own error. The
+    test then lost its fast-or-slow word (`a_measure_runs_released_held_released_and_finds_a_shared_loss`
+    failed, MEASURED), and the rule was narrowed.
+- **When no settled held frames remain,** the verdict is "inconclusive: no settled held phase to judge against:
+  the stand had not settled after the hold", and no fast-or-slow word is given. More generally, no word is
+  given when the short arm is inconclusive.
+- **The result says so in one plain sentence:** "The held phase after the release had not come back to the level
+  before it, so it is not a baseline: the loss is judged against the settled held frames only."
+  - That sentence also warns that a slow drift of the stand would read the same way and overstate the loss
+    (below).
+- **The settle.**
+  - When the phase ended unsettled: "The stand had not settled N min after the hold, when its held phase ended:
+    its settle is at least that long. No settle time is offered." N is the lower bound, from the phase's start
+    to its last group.
+  - When it came back within the phase, the line says about when. The frames before that are left out.
+  - The old settle offer is made only when nothing was left out.
+- **New fields in `ArmReading`** (all additive, serde default): `unsettled` (groups left out),
+  `unsettled_at_least_s`, `settled_after_s`.
+
+### Readings on real frames (MEASURED)
+
+`python -I c8b/unsettled.py <release strehl.exe> <scratch> c8b/unsettled`: exit 0, 174 commands, each exit 0.
+Captures were read only. Output in [c8b/unsettled/](c8b/unsettled/).
+
+| Series | 1 s / 3.2 s arm | Short arm | Words |
+| --- | --- | --- | --- |
+| **Tonight's furnace series, own order (H1, R, H2)** | **0.935 +- 0.004** | **0.953 +- 0.009** (1/8 s) | **helps, fast**; "had not settled 14 min after the hold"; H2 left out |
+| **Tonight's control, same layout** | **1.032 +- 0.027, no measurable difference** | 1.018 +- 0.008 | The headline reads no difference. The short arm alone reads "worse", as the rig lane found at this band (released 1.8 % stiller): one-arm noise, not a verdict |
+| **Series C (held 0, released 1, held 2)** | **0.896 +- 0.020** (was 0.920) | 0.881 +- 0.030 (was 0.899) | helps, fast, as before. Phase 2 is left out as unsettled ("had not settled 5 min after the hold"), which brings the reading to the review's 0.89/0.88 |
+| **The earlier night series (groups 0-9 held, 10-29 released)** | **0.946 +- 0.009** | (one arm) | helps; unchanged (no held phase after the release) |
+
+None of the four got worse. Tonight's furnace series now matches the reading against H1 (0.935 / 0.953) and says
+"fast".
+
+### Tests
+
+- `cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_hold stillness_trace stillness::`: 38
+  passed, exit 0 (rerun after the one-sided change: 9 `stillness_phases` passed; desktop `hold` filter 44 passed).
+  Before the fix the new test failed (MEASURED in the first
+  run).
+- New test `an_unsettled_held_phase_after_the_release_is_not_a_baseline`:
+  - tonight in miniature: held 10, released 5 (0.935 / 0.953), held 15, recovering without coming back. It must
+    read helps, fast, and "had not settled 14 min";
+  - the control: a held phase that comes back within itself is a baseline from that point, and says when;
+  - the planted series with no held phase before the release and a held phase that never recovers: it must read
+    "inconclusive", with no word.
+- **Changed by the rule, on purpose:**
+  - `a_drift_is_judged_against_the_neighbours_on_both_sides`: a 7 % drift over the run now reads "helps" against
+    the held phase before, with the drift warning. A drift within the errors still reads no difference.
+  - `the_held_phases_settle_is_left_out`: without the settle, the only held phase, unlevelled and with nothing
+    before it, now reads inconclusive.
+  - **This is the rule's cost:** it cannot tell a stand that has not settled from one that drifts. The root's
+    ruling puts the unsettled reading first.
+- The real-frame control above: the rule switched off by a mutation (`unsettled_baseline` not called), the
+  release build rebuilt ("Compiling strehl-cli" seen), then restored byte for byte and rebuilt.
+
+### For the root
+
+- **The desktop measure runs released, held, released.** It has no held phase before the first release. If the
+  stand needs longer than one held phase to settle (tonight: more than 14 min), the measure will read
+  "inconclusive" under this rule rather than a wrong word. To get a number on such a stand, the order would
+  need to be held, released, held, with a long first held phase. That changes what the owner sees, so it is not
+  made here.

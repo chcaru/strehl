@@ -1,0 +1,25 @@
+# night-furnace
+The hold helps: at 1 s, 0.94 +- 0.00 of the held detail kept with it released (a loss of 6 %).
+The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.
+The short exposure loses as much (0.95 kept at 0.125 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand had not settled 14 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered.
+arm 1 s: B1 0.9787 +- 0.0028, B2 0.9351 +- 0.0037, Helps, 2 pairs, 27 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.125 s: B1 0.9803 +- 0.0046, B2 0.9526 +- 0.0093, Helps, 2 pairs, 16 tiles, groups [5, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# night-control
+No measurable difference: at 1 s, 1.03 +- 0.03 of the held detail kept with it released. On these frames a loss of 9 % more would have read as one (two errors are 5 %). What the hold stops may not have been active while it was released: measure again while it is.
+arm 1 s: B1 1.0116 +- 0.0135, B2 1.0319 +- 0.0269, NoDifference, 4 pairs, 26 tiles, groups [5, 25], settling 0, smallest 0.0856
+arm 0.125 s: B1 1.0053 +- 0.0103, B2 1.0180 +- 0.0075, Worse, 3 pairs, 12 tiles, groups [5, 25], settling 0, smallest 0.0331
+
+# series-c
+The hold helps: at 3.2 s, 0.90 +- 0.02 of the held detail kept with it released (a loss of 10 %).
+The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.
+The short exposure loses as much (0.88 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand had not settled 5 min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered.
+arm 3.2 s: B1 0.9647 +- 0.0060, B2 0.8955 +- 0.0197, Helps, 2 pairs, 35 tiles, groups [6, 6], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 0.9685 +- 0.0084, B2 0.8810 +- 0.0299, Helps, 2 pairs, 17 tiles, groups [6, 6], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)
+
+# frontier-night
+The hold helps: at 3.2 s, 0.95 +- 0.01 of the held detail kept with it released (a loss of 5 %).
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 0.9877 +- 0.0034, B2 0.9455 +- 0.0090, Helps, 2 pairs, 37 tiles, groups [20, 10], settling 0, smallest 0.0000 (one phase of each kind: a slow drift between them is not in this error)

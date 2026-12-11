@@ -163,6 +163,21 @@ pub struct ArmReading {
     pub groups_used: [usize; 2],
     /// Held groups left out as settling.
     pub settling: usize,
+    /// Root's ruling on the night series (lane c8b, "unsettled baseline"):
+    /// held groups after a release left out because the stand had not come
+    /// back to the held level before the release (or, with no held phase
+    /// before it, had not levelled).
+    #[serde(default)]
+    pub unsettled: usize,
+    /// When the held phase after a release ended still unsettled: how long
+    /// after the hold its last group was taken, s (a lower bound on the
+    /// settle time).
+    #[serde(default)]
+    pub unsettled_at_least_s: Option<u64>,
+    /// When it came back within the phase: from about this long after the
+    /// hold, s.
+    #[serde(default)]
+    pub settled_after_s: Option<u64>,
     pub reasons: Vec<String>,
 }
 
@@ -191,11 +206,22 @@ fn var_of_mean(v: &[f64]) -> f64 {
     v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / ((v.len() - 1) * v.len()) as f64
 }
 
-/// A block: its kind, phase index, values per band.
+/// A block: its kind, phase index, values per band, its first and last
+/// groups' times.
 struct Block {
     kind: Phase,
     phase: usize,
     values: [Vec<f64>; 2],
+    first_ms: Option<u64>,
+    last_ms: Option<u64>,
+}
+impl Block {
+    fn mean(&self) -> f64 {
+        mean(&self.values[1])
+    }
+    fn se2(&self) -> f64 {
+        var_of_mean(&self.values[1])
+    }
 }
 
 /// Compares the phases (in time order). `plant_loss`: a control that
@@ -253,16 +279,30 @@ pub fn compare(phases: &[PhaseGroups], settle_s: u32, plant_loss: f64) -> Compar
             ),
         });
     }
+    // The unsettled baseline, in one plain sentence (root's ruling).
+    let unsettled = arms.first().filter(|a| a.unsettled > 0);
+    if let Some(a) = unsettled
+        && a.verdict != Verdict::Inconclusive
+    {
+        lines.push(
+            "The held phase after the release had not come back to the level before it, so it is not a baseline: the loss is judged against the settled held frames only. A slow drift of the stand (focus, temperature) would read the same way and overstate the loss.".into(),
+        );
+    }
     if let Some(a) = arms.first()
         && a.verdict != Verdict::Inconclusive
         && !a.alternated
+        && a.unsettled == 0
     {
         lines.push(
             "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.".into(),
         );
     }
     let speed = match (arms.first(), arms.last()) {
-        (Some(l), Some(s)) if arms.len() > 1 && l.verdict == Verdict::Helps => {
+        (Some(l), Some(s))
+            if arms.len() > 1
+                && l.verdict == Verdict::Helps
+                && s.verdict != Verdict::Inconclusive =>
+        {
             let speed = if s.verdict != Verdict::Helps {
                 "slow"
             } else if s.loss >= 0.5 * l.loss {
@@ -291,7 +331,20 @@ pub fn compare(phases: &[PhaseGroups], settle_s: u32, plant_loss: f64) -> Compar
         }
         _ => None,
     };
-    let settle = match (verdict == Verdict::Helps)
+    if let Some(a) = unsettled {
+        match (a.unsettled_at_least_s, a.settled_after_s) {
+            (Some(s), _) => lines.push(format!(
+                "The stand had not settled {} min after the hold, when its held phase ended: its settle is at least that long. No settle time is offered.",
+                s / 60
+            )),
+            (None, Some(s)) => lines.push(format!(
+                "The stand came back about {} min after the hold; its settle is about that long, and the frames before it are left out.",
+                s.div_ceil(60)
+            )),
+            _ => {}
+        }
+    }
+    let settle = match (verdict == Verdict::Helps && unsettled.is_none())
         .then(|| settle_after(phases, shutters.first().copied().flatten()))
         .flatten()
     {
@@ -373,6 +426,9 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
         tiles: 0,
         groups_used: [0, 0],
         settling,
+        unsettled: 0,
+        unsettled_at_least_s: None,
+        settled_after_s: None,
         reasons: Vec::new(),
     };
     let n = all.iter().map(|g| g.level.len()).min().unwrap_or(0);
@@ -420,9 +476,12 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
                 kind: p.kind,
                 phase: i,
                 values: [0, 1].map(|b| c.iter().map(|g| value(g, b, released)).collect()),
+                first_ms: c.first().and_then(|g| g.captured_unix_ms),
+                last_ms: c.last().and_then(|g| g.captured_unix_ms),
             });
         }
     }
+    unsettled_baseline(phases, &mut blocks, &mut reading);
     let held_mean: [f64; 2] = [0, 1].map(|b| {
         mean(
             &blocks
@@ -433,13 +492,18 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
         )
     });
     if held_mean[1].is_nan() || held_mean[1] <= 0.0 {
-        reading.reasons.push("no held group was read".into());
+        reading.reasons.push(if reading.unsettled > 0 {
+            "no settled held phase to judge against: the stand had not settled after the hold"
+                .into()
+        } else {
+            "no held group was read".into()
+        });
         return reading;
     }
     // Released phases and the held phases next to them in time.
     let phase_of = |kind: Phase| -> Vec<usize> {
         (0..phases.len())
-            .filter(|&i| phases[i].kind == kind && !groups[i].is_empty())
+            .filter(|&i| phases[i].kind == kind && blocks.iter().any(|k| k.phase == i))
             .collect()
     };
     let released = phase_of(Phase::Released);
@@ -460,9 +524,12 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
         neighbours.iter().map(|&i| groups[i].len()).sum(),
     ];
     if released.is_empty() || neighbours.is_empty() {
-        reading
-            .reasons
-            .push("it needs a released phase next to a held one".into());
+        reading.reasons.push(if reading.unsettled > 0 {
+            "no settled held phase to judge against: the stand had not settled after the hold"
+                .into()
+        } else {
+            "it needs a released phase next to a held one".into()
+        });
         return reading;
     }
     for (b, &held_b) in held_mean.iter().enumerate() {
@@ -529,6 +596,97 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
         Verdict::NoDifference
     };
     reading
+}
+
+/// Root's ruling on the night series (lane c8b): a held phase after a
+/// release that differs from the held phase before it beyond their errors
+/// is not a baseline. Its blocks are left out until they have come back
+/// within error of the held level before the release (and stay there).
+/// With no held phase before the release, a held phase after it counts only
+/// once levelled: no earlier block may sit below its last block beyond
+/// error (a rise through the phase is a recovery still under way), else all
+/// of it is left out (nothing says to what level it was settling). Errors are the blocks' own (group scatter), not the
+/// between-block scatter, which the unsettled blocks themselves inflate.
+fn unsettled_baseline(phases: &[PhaseGroups], blocks: &mut Vec<Block>, r: &mut ArmReading) {
+    let Some(first_release) = blocks
+        .iter()
+        .find(|k| k.kind == Phase::Released)
+        .map(|k| k.phase)
+    else {
+        return;
+    };
+    let before: Vec<f64> = blocks
+        .iter()
+        .filter(|k| k.kind == Phase::Held && k.phase < first_release)
+        .flat_map(|k| k.values[1].iter().copied())
+        .collect();
+    let reference = (before.len() >= 2).then(|| (mean(&before), var_of_mean(&before)));
+    let after: Vec<usize> = {
+        let mut v: Vec<usize> = blocks
+            .iter()
+            .filter(|k| k.kind == Phase::Held && k.phase > first_release)
+            .map(|k| k.phase)
+            .collect();
+        v.dedup();
+        v
+    };
+    let mut drop: Vec<usize> = Vec::new();
+    for p in after {
+        let idx: Vec<usize> = (0..blocks.len())
+            .filter(|&i| blocks[i].phase == p)
+            .collect();
+        let agrees =
+            |a: &Block, (m, se2): (f64, f64)| (a.mean() - m).abs() <= 2.0 * (a.se2() + se2).sqrt();
+        let settled_from = match reference {
+            Some(rf) => (0..idx.len()).find(|&k| idx[k..].iter().all(|&i| agrees(&blocks[i], rf))),
+            // No level from before the release: a stand still recovering
+            // rises through the phase, so an earlier block below the last
+            // one beyond error marks it unsettled (a block above it does
+            // not: that is not recovery).
+            None if idx.len() >= 2 => {
+                let last = &blocks[*idx.last().unwrap()];
+                idx[..idx.len() - 1]
+                    .iter()
+                    .all(|&i| {
+                        let b = &blocks[i];
+                        b.mean() >= last.mean() || agrees(b, (last.mean(), last.se2()))
+                    })
+                    .then_some(0)
+            }
+            // One block and nothing to compare it with: kept.
+            None => Some(0),
+        };
+        let start = phases[p].start_unix_ms;
+        match settled_from {
+            Some(0) => {}
+            Some(k) => {
+                drop.extend(&idx[..k]);
+                r.settled_after_s = r.settled_after_s.or_else(|| {
+                    Some(
+                        blocks[idx[k]]
+                            .first_ms?
+                            .saturating_sub(start?)
+                            .div_ceil(1000),
+                    )
+                });
+            }
+            None => {
+                drop.extend(&idx);
+                r.unsettled_at_least_s = r
+                    .unsettled_at_least_s
+                    .or_else(|| Some(blocks[*idx.last()?].last_ms?.saturating_sub(start?) / 1000));
+            }
+        }
+    }
+    if drop.is_empty() {
+        return;
+    }
+    r.unsettled = drop.iter().map(|&i| blocks[i].values[1].len()).sum();
+    let mut i = 0;
+    blocks.retain(|_| {
+        i += 1;
+        !drop.contains(&(i - 1))
+    });
 }
 
 /// What the held phase after a release says about the settle.
