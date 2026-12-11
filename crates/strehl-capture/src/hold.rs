@@ -2774,10 +2774,9 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
-            // Applied again: "you can put it back now" no longer holds
-            // (acceptance lane: the reminder stood through the next capture).
-            self.forget_reminder(&entry.name);
             if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
+                // Held already (standing): no reminder to put it back.
+                self.forget_reminder(&entry.name);
                 let mut data = json!({
                     "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                     "outcome": outcome, "on_fail": entry.on_fail, "adopted": true,
@@ -2820,6 +2819,12 @@ impl Holds {
             log.record("hold_applied", data)?;
             let failed = outcome == "failed";
             let applied = lease.is_some() || desktop.is_some();
+            if !failed {
+                // Applied again: "you can put it back now" no longer holds
+                // (acceptance lane: the reminder stood through the next
+                // capture). A hold that failed was not applied: it stays.
+                self.forget_reminder(&entry.name);
+            }
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let active = Active {
                 id: 0,
@@ -3141,7 +3146,6 @@ impl Holds {
     fn apply_standing(&self, list: Vec<HoldEntry>) {
         let next = self.inner.lock().unwrap().next.clone();
         for entry in list {
-            self.forget_reminder(&entry.name);
             let pending = self.inner.lock().unwrap().release_pending(&entry.name);
             let held_at = unix_ms();
             let Applied {
@@ -3158,6 +3162,10 @@ impl Holds {
             };
             let applied = lease.is_some() || desktop.is_some();
             let failed = outcome == "failed";
+            if !failed {
+                // Applied again: its reminder goes (not when it failed).
+                self.forget_reminder(&entry.name);
+            }
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let mut inner = self.inner.lock().unwrap();
             inner.ids += 1;

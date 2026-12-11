@@ -2100,3 +2100,32 @@ fn a_reminder_to_put_a_hold_back_goes_when_it_is_applied_again() {
     wait_for("Fan standing", || standing(&holds, "Fan").is_some());
     assert!(holds.public()["reminders"].as_array().unwrap().is_empty());
 }
+
+/// Final review: a by-hand hold that is not applied (its box not ticked,
+/// so the start fails it) has not been put in its quiet state again, so
+/// its reminder to put it back stays; for a capture and for a standing
+/// hold. Failed first: the reminder went before the hold was applied.
+#[test]
+fn a_reminder_stays_when_the_hold_is_not_applied_again() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    let mut log = journal(&rig, "j1");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    holds.end(&mut log).unwrap();
+    assert_eq!(holds.public()["reminders"], json!(["Fan"]));
+    // The next start without the tick: Fan fails (on_fail stop), nothing
+    // is applied, and the reminder stands.
+    holds.set_next(Vec::new(), false);
+    let mut log = journal(&rig, "j2");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_some());
+    holds.end(&mut log).unwrap();
+    assert_eq!(holds.public()["reminders"], json!(["Fan"]), "after a start");
+    // Kept standing without the tick: not applied either.
+    holds.set_next(Vec::new(), false);
+    holds.stand(&[]).unwrap();
+    wait_for("Fan's standing attempt", || {
+        standing(&holds, "Fan").is_some()
+    });
+    assert_eq!(holds.public()["reminders"], json!(["Fan"]), "after a stand");
+}
