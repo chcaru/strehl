@@ -779,3 +779,208 @@ fn a_field_designs_each_block_at_its_own_positions() {
     let c = grid.at(1600, 10);
     assert!((c.positions[3][0] - a.positions[3][0] - 0.1536).abs() < 2e-3);
 }
+
+// ------------------------------------------------------------------ the guard on a small subject
+
+/// The rule the review found diluted: a group falls back when more than 2 %
+/// of every judged tile of the frame disagrees (a member over
+/// [`GUARD_CHI`]).
+const OLD_GUARD_SHARE: f64 = 0.02;
+
+/// A plant for the guard: a black ground (2 DN, a 1.5 DN fixed pattern,
+/// noise) with one subject, a disk covering `share` of the frame at about
+/// 300 DN whose in-focus core (the disk's inner 0.63 of radius, 40 % of its
+/// area) carries texture and whose rim is smooth; member 3's subject moved
+/// a further `moved` photosite down (the ground did not move). The design
+/// is at the members' true places, as the windows would read them from the
+/// static frame.
+fn guard_plant(
+    share: f64,
+    moved: f64,
+    size: (usize, usize),
+    seed: u64,
+) -> (Vec<Vec<u16>>, [[f64; 2]; 4]) {
+    guard_plant_at(share, moved, size, seed, 4e5)
+}
+
+/// [`guard_plant`] with the core's texture power `strength` (its spectral
+/// density at zero frequency, DN^2 per unit frequency area).
+fn guard_plant_at(
+    share: f64,
+    moved: f64,
+    (w, h): (usize, usize),
+    seed: u64,
+    strength: f64,
+) -> (Vec<Vec<u16>>, [[f64; 2]; 4]) {
+    use rayon::prelude::*;
+    let pos = g29();
+    let radius = (share * (w * h) as f64 / std::f64::consts::PI).sqrt();
+    let core = 0.63 * radius;
+    let (cx, cy) = (w as f64 * 0.5, h as f64 * 0.5);
+    let tex = Scene::new(seed, 14, 0.30, 0.0, &|f| strength * (-f / 0.12).exp());
+    let mut frng = Lcg(4242);
+    let (bw, bh) = (w + 2 * MARGIN, h + 2 * MARGIN);
+    let fixed: Vec<f32> = (0..bw * bh).map(|_| (1.5 * frng.gauss()) as f32).collect();
+    let data = (0..4)
+        .map(|k| {
+            let mut v = vec![0u16; bw * bh];
+            v.par_chunks_mut(bw).enumerate().for_each(|(by, row)| {
+                let mut rng = Lcg(seed * 1_000_003 + (k * 100_000 + by) as u64);
+                for (bx, d) in row.iter_mut().enumerate() {
+                    let (x, y) = (bx as f64 - MARGIN as f64, by as f64 - MARGIN as f64);
+                    // Member k's photosite q sees member 1's q - pos; member
+                    // 3's subject a further `moved` down.
+                    let (sx, mut sy) = (x - pos[k][0], y - pos[k][1]);
+                    let rr = ((sx - cx).powi(2) + (sy - cy).powi(2)).sqrt();
+                    if k == 2 && rr < radius + 4.0 {
+                        sy -= moved;
+                    }
+                    let r = ((sx - cx).powi(2) + (sy - cy).powi(2)).sqrt();
+                    let inside = 0.5 * (1.0 - ((r - radius) / 3.0).tanh());
+                    let focus = 0.5 * (1.0 - ((r - core) / 6.0).tanh());
+                    let s = 2.0 + inside * (300.0 + focus * tex.at(sx, sy));
+                    let sigma = (0.4 * s.max(0.0) + 1.7).sqrt();
+                    let f = f64::from(fixed[by * bw + bx]);
+                    *d = (f64::from(BLACK) + s + f + sigma * rng.gauss())
+                        .round()
+                        .clamp(0.0, 65535.0) as u16;
+                }
+            });
+            v
+        })
+        .collect();
+    (data, pos)
+}
+
+fn guard_on(data: &[Vec<u16>], pos: &[[f64; 2]; 4], (w, h): (usize, usize)) -> GuardSummary {
+    let f = Frames {
+        data: data.to_vec(),
+        w,
+        h,
+    };
+    let views = f.views();
+    let m = Members {
+        views: &views,
+        clip: 60000.0,
+    };
+    let noise = crate::profile::noise_model_for(
+        "ILCE-7CR",
+        Some(100.0),
+        crate::noise::Levels {
+            black: BLACK,
+            white: 16383.0,
+        },
+    );
+    let grid = KernelGrid::uniform(design_group(pos, &ONES, &SETTINGS));
+    let g = guard(&m, &grid, &noise, 128);
+    if std::env::var("P4B_GUARD_PRINT").is_ok() {
+        let mut d: Vec<f32> = g.detail.iter().copied().filter(|v| v.is_finite()).collect();
+        d.sort_by(f32::total_cmp);
+        let top: Vec<f32> = g
+            .chi
+            .iter()
+            .map(|c| c.iter().copied().fold(0.0, f32::max))
+            .collect();
+        let mut t = top.clone();
+        t.sort_by(f32::total_cmp);
+        eprintln!(
+            "detail p50 {} p99 {} max {}; chi max p99 {} max {}",
+            d[d.len() / 2],
+            d[d.len() * 99 / 100],
+            d[d.len() - 1],
+            t[t.len() * 99 / 100],
+            t[t.len() - 1]
+        );
+    }
+    g.summary(GUARD_MIN_SAMPLES)
+}
+
+/// The failing input of the guard the review found (B2): a subject on a
+/// black ground covering 3 % of the frame, its in-focus core moved 0.3
+/// photosite in one member. Counted over every tile of the frame, the
+/// disagreeing tiles stay under 2 % and the group passes; judged against
+/// the tiles that can show a misplacement, and as a cluster, it falls back.
+/// The same plant unmoved does not.
+#[test]
+fn the_guard_catches_a_small_subject_that_moved_in_one_member() {
+    let size = (4096, 3072);
+    let (data, pos) = guard_plant(0.03, 0.3, size, 7);
+    let s = guard_on(&data, &pos, size);
+    eprintln!("3 % moved 0.3: {s:?}");
+    // The old rule: disagreeing tiles over every judged tile of the frame.
+    let old = s.disagree as f64 > OLD_GUARD_SHARE * s.tiles as f64;
+    assert!(!old, "the plant must pass the old guard: {s:?}");
+    assert!(s.falls_back(), "{s:?}");
+    let (still, pos) = guard_plant(0.03, 0.0, size, 7);
+    let s = guard_on(&still, &pos, size);
+    eprintln!("3 % unmoved: {s:?}");
+    assert!(!s.falls_back(), "{s:?}");
+}
+
+/// The guard's sweep (lane p4b, the root's third item): subjects covering
+/// 1, 3 and 10 % of a 9504 x 6336 frame, their cores moved 0.1, 0.2, 0.3
+/// and 0.5 photosite in member 3 (and unmoved), at two texture strengths,
+/// three seeds; the old rule (2 % of every judged tile) and the new one.
+/// With `P4B_GUARD_CROPS=dir`, the assembled plane over the subject's
+/// centre (512 x 512, red, green, blue `f32`, black subtracted) for every
+/// case of seed 0, and the unmoved one, as raw files.
+///
+///   cargo test --release -p strehl-core --lib guard_sweep -- --ignored --nocapture
+#[test]
+#[ignore = "guard sweep: minutes in release; run by hand"]
+fn guard_sweep() {
+    let size = (9504, 6336);
+    let crops = std::env::var("P4B_GUARD_CROPS").ok();
+    for strength in [4e5, 1e5] {
+        for share in [0.01, 0.03, 0.10] {
+            for moved in [0.0, 0.1, 0.2, 0.3, 0.5] {
+                for seed in 0..3u64 {
+                    let (data, pos) = guard_plant_at(share, moved, size, 11 + seed, strength);
+                    let s = guard_on(&data, &pos, size);
+                    let old = s.tiles > 0 && s.disagree as f64 > OLD_GUARD_SHARE * s.tiles as f64;
+                    eprintln!(
+                        "SWEEP strength {strength:.0e} share {share} moved {moved} seed {seed}: old {} new {} | measurable {} disagree {} ({} measurable) cluster {}",
+                        if old { "FALLS BACK" } else { "passes" },
+                        if s.falls_back() {
+                            "FALLS BACK"
+                        } else {
+                            "passes"
+                        },
+                        s.measurable,
+                        s.disagree,
+                        s.disagree_measurable,
+                        s.largest_cluster
+                    );
+                    if let (Some(dir), 0) = (&crops, seed) {
+                        let f = Frames {
+                            data: data.clone(),
+                            w: size.0,
+                            h: size.1,
+                        };
+                        let views = f.views();
+                        let m = Members {
+                            views: &views,
+                            clip: 60000.0,
+                        };
+                        let grid = KernelGrid::uniform(design_group(&pos, &ONES, &SETTINGS));
+                        let (y0, x0) = (size.1 / 2 - 256, size.0 / 2 - 256);
+                        let (rgb, _) = assemble_band(&m, &grid, y0, 512);
+                        let mut out = Vec::with_capacity(3 * 512 * 512 * 4);
+                        for c in &rgb {
+                            for y in 0..512 {
+                                for v in &c[y * size.0 + x0..y * size.0 + x0 + 512] {
+                                    out.extend_from_slice(&v.to_le_bytes());
+                                }
+                            }
+                        }
+                        std::fs::write(
+                            format!("{dir}/plant-{strength:.0e}-{share}-{moved}.f32"),
+                            out,
+                        )
+                        .unwrap();
+                    }
+                }
+            }
+        }
+    }
+}

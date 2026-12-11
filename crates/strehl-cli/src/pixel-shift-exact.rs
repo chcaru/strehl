@@ -45,8 +45,14 @@
 //!   ([`ea::GroupKernels::singular`]). Short of that the prior fills the
 //!   missing parity and the record says so (`filled`).
 //! - **Motion that is not one shift**: the leave-one-member-out guard
-//!   ([`ea::guard`]) finds a member over [`ea::GUARD_CHI`] times its
-//!   predicted noise in more than [`GUARD_SHARE`] of the judged tiles.
+//!   ([`ea::guard`]). Judged on the tiles that could show a misplacement
+//!   (detail enough that 0.2 photosite would add half a noise unit,
+//!   [`ea::GUARD_DETAIL`]): a cluster of at least [`ea::GUARD_CLUSTER`]
+//!   touching tiles where a member reads over [`ea::GUARD_CHI_DETAIL`] times
+//!   its predicted noise falls the group back however small a share of the
+//!   frame it is, as does more than [`GUARD_SHARE`] of those tiles
+//!   scattered; single scattered tiles do not
+//!   ([`ea::GuardSummary::falls_back`]).
 //!
 //! A member more than half a photosite off its place is not a fallback: its
 //! position is used as measured, its samples on the lattice they are on.
@@ -88,8 +94,9 @@ pub const FIELD_WINDOWS: usize = 6;
 /// Side of the guard's tiles, photosites.
 pub const GUARD_TILE: usize = 128;
 
-/// The share of judged tiles that may disagree before the group falls back.
-pub const GUARD_SHARE: f64 = 0.02;
+/// The share of judged tiles that may disagree before the group falls back
+/// (the core's rule, [`ea::GuardSummary::falls_back`]).
+pub const GUARD_SHARE: f64 = ea::GUARD_SHARE;
 
 /// A group kept between [`StackGroups::prepare_with`] and
 /// [`StackGroups::assemble_measured`] for this assembly.
@@ -143,6 +150,8 @@ pub struct ExactRecord {
     /// The guard: tiles judged, tiles that disagree, and per member the
     /// disagreeing tiles where it read the most.
     pub guard: Option<ea::GuardSummary>,
+    /// The guard's tiles (probes; not written to the record).
+    pub guard_map: Option<std::sync::Arc<ea::Guard>>,
     /// Site-colours estimated from their nearest samples (their support
     /// read a clipped sample) and those written pinned.
     pub nearest_sites: u64,
@@ -173,6 +182,9 @@ impl ExactRecord {
                 "tiles": g.tiles,
                 "disagree": g.disagree,
                 "culprit": g.culprit,
+                "measurable": g.measurable,
+                "disagree_measurable": g.disagree_measurable,
+                "largest_cluster": g.largest_cluster,
             })),
             "nearest_sites": self.nearest_sites,
             "pinned_sites": self.pinned_sites,
@@ -622,7 +634,8 @@ impl Plan {
         let g = ea::guard(&mv, &grid, noise, GUARD_TILE);
         let s = g.summary(ea::GUARD_MIN_SAMPLES);
         record.guard = Some(s);
-        if s.tiles > 0 && s.disagree as f64 > GUARD_SHARE * s.tiles as f64 {
+        record.guard_map = Some(std::sync::Arc::new(g));
+        if s.falls_back() {
             let culprit = (0..4).max_by_key(|&k| s.culprit[k]).unwrap_or(0);
             return fail(
                 record,

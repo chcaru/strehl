@@ -303,7 +303,16 @@ fn groups_cmd(capture: &str, outp: &str, windows: bool) -> Result<()> {
                 "windows_measured": e.windows_measured,
                 "designs": e.designs, "s2": e.s2, "noise_factor": e.noise_factor, "worst_gain": e.worst_gain,
                 "taps": e.taps, "filled": e.filled,
-                "guard": e.guard.map(|s| json!({"tiles": s.tiles, "disagree": s.disagree, "culprit": s.culprit})),
+                "guard": e.guard.map(|s| json!({"tiles": s.tiles, "disagree": s.disagree, "culprit": s.culprit,
+                    "measurable": s.measurable, "disagree_measurable": s.disagree_measurable,
+                    "largest_cluster": s.largest_cluster, "falls_back": s.falls_back()})),
+                "guard_map": e.guard_map.as_ref().map(|g| json!({
+                    "tx": g.tx, "ty": g.ty, "tile": g.tile,
+                    "chi_max": g.chi.iter().map(|c| { let v = c.iter().copied().fold(f32::NAN, f32::max); v.is_finite().then_some(v) }).collect::<Vec<_>>(),
+                    "argmax": g.chi.iter().map(|c| c.iter().enumerate().fold((0usize, f32::NEG_INFINITY), |a, (k, v)| if *v > a.1 { (k, *v) } else { a }).0).collect::<Vec<_>>(),
+                    "n_min": g.n.iter().map(|n| *n.iter().min().unwrap_or(&0)).collect::<Vec<_>>(),
+                    "detail": g.detail.iter().map(|v| v.is_finite().then_some(*v)).collect::<Vec<_>>(),
+                })),
             },
         }));
     }

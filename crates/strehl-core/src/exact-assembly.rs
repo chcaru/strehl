@@ -956,7 +956,37 @@ pub struct Guard {
     /// member's checked greens, and their count.
     pub chi: Vec<[f32; 4]>,
     pub n: Vec<[u32; 4]>,
+    /// Per tile: how much a member moved by [`GUARD_DELTA`] would add to
+    /// its [`Self::chi`] there, from member 1's green gradient (the mean of
+    /// `|grad|^2 GUARD_DELTA^2` over the model's variance); `NaN` without
+    /// samples. A tile of black ground reads near zero: it cannot show a
+    /// misplacement.
+    pub detail: Vec<f32>,
 }
+
+/// The movement a tile's [`Guard::detail`] is stated for, photosites.
+pub const GUARD_DELTA: f32 = 0.2;
+
+/// A tile can show a misplacement of [`GUARD_DELTA`] when its
+/// [`Guard::detail`] is at least this.
+pub const GUARD_DETAIL: f32 = 0.5;
+
+/// A tile with detail disagrees when a member's [`Guard::chi`] exceeds
+/// this. Set on real still groups (182 of six stacks): at 2.5 one group
+/// clusters (B6 plane 7, members 2 and 4 differing along the subject's
+/// edge), as at 3; at 2.0 two or three do, at 1.8 three to six.
+pub const GUARD_CHI_DETAIL: f32 = 2.5;
+
+/// The share of the tiles that can show a misplacement that may disagree,
+/// scattered, before the group falls back (with at least
+/// [`GUARD_CLUSTER`] of them).
+pub const GUARD_SHARE: f64 = 0.10;
+
+/// Disagreeing tiles that touch, at least this many, fall the group back.
+/// On 182 real still groups the largest cluster was 1 but for one group
+/// (4); on 27 still plants 3 (once, a strong texture over 10 % of the
+/// frame).
+pub const GUARD_CLUSTER: usize = 4;
 
 /// A tile disagrees when a member's [`Guard::chi`] exceeds this (the
 /// difference to its siblings' estimate over the noise the model predicts
@@ -976,19 +1006,44 @@ pub struct GuardSummary {
     pub disagree: usize,
     /// Per member: the disagreeing tiles where it read the most.
     pub culprit: [usize; 4],
+    /// Tiles with enough detail to show a misplacement
+    /// ([`Guard::detail`] at least [`GUARD_DETAIL`]), and those among them
+    /// where a member reads over [`GUARD_CHI_DETAIL`].
+    pub measurable: usize,
+    pub disagree_measurable: usize,
+    /// The largest group of disagreeing tiles that touch (eight
+    /// neighbours), tiles.
+    pub largest_cluster: usize,
+}
+
+impl GuardSummary {
+    /// Whether the group falls back: a cluster of at least
+    /// [`GUARD_CLUSTER`] disagreeing tiles that touch, however small a share
+    /// of the frame, or more than [`GUARD_SHARE`] of the tiles that can show
+    /// a misplacement disagreeing. Scattered single tiles do not.
+    pub fn falls_back(&self) -> bool {
+        self.largest_cluster >= GUARD_CLUSTER
+            || (self.measurable > 0
+                && self.disagree_measurable as f64 > GUARD_SHARE * self.measurable as f64
+                && self.disagree_measurable >= GUARD_CLUSTER)
+    }
 }
 
 impl Guard {
-    /// Count the tiles that disagree ([`GUARD_CHI`]) among those judged.
+    /// Count the tiles that disagree ([`GUARD_CHI`]) among those judged,
+    /// among those with detail, and their largest cluster.
     pub fn summary(&self, min_samples: u32) -> GuardSummary {
         let mut s = GuardSummary {
             tx: self.tx,
             ..Default::default()
         };
-        for (chi, n) in self.chi.iter().zip(&self.n) {
+        let mut flag = vec![false; self.chi.len()];
+        for (t, (chi, n)) in self.chi.iter().zip(&self.n).enumerate() {
             if n.iter().any(|c| *c < min_samples) {
                 continue;
             }
+            let measurable = self.detail.get(t).is_some_and(|d| *d >= GUARD_DETAIL);
+            s.measurable += usize::from(measurable);
             s.tiles += 1;
             let (k, top) =
                 chi.iter()
@@ -1002,9 +1057,49 @@ impl Guard {
                 s.disagree += 1;
                 s.culprit[k] += 1;
             }
+            if measurable && top > GUARD_CHI_DETAIL {
+                s.disagree_measurable += 1;
+                flag[t] = true;
+            }
         }
+        s.largest_cluster = largest_cluster(&flag, self.tx, self.ty);
         s
     }
+}
+
+/// The largest set of flagged cells of a `tx x ty` grid connected through
+/// their eight neighbours.
+fn largest_cluster(flag: &[bool], tx: usize, ty: usize) -> usize {
+    let mut seen = vec![false; flag.len()];
+    let mut best = 0;
+    let mut stack = Vec::new();
+    for start in 0..flag.len() {
+        if !flag[start] || seen[start] {
+            continue;
+        }
+        seen[start] = true;
+        stack.push(start);
+        let mut size = 0;
+        while let Some(c) = stack.pop() {
+            size += 1;
+            let (x, y) = ((c % tx) as isize, (c / tx) as isize);
+            for dy in -1..=1isize {
+                for dx in -1..=1isize {
+                    let (nx, ny) = (x + dx, y + dy);
+                    if nx < 0 || ny < 0 || nx >= tx as isize || ny >= ty as isize {
+                        continue;
+                    }
+                    let nc = ny as usize * tx + nx as usize;
+                    if flag[nc] && !seen[nc] {
+                        seen[nc] = true;
+                        stack.push(nc);
+                    }
+                }
+            }
+        }
+        best = best.max(size);
+    }
+    best
 }
 
 /// Rows of a member checked by [`guard`]: those whose index modulo
@@ -1023,10 +1118,12 @@ pub fn guard(m: &Members<'_>, grid: &KernelGrid, noise: &NoiseModel, tile: usize
     let (w, h) = (m.views[0].active[2], m.views[0].active[3]);
     let (tx, ty) = (w.div_ceil(tile), h.div_ceil(tile));
     let reach = grid.reach() + 4;
-    let rows: Vec<Vec<([f64; 4], [u32; 4])>> = (0..ty)
+    type Cell = ([f64; 4], [u32; 4], f64, u32);
+    let d2 = f64::from(GUARD_DELTA * GUARD_DELTA);
+    let rows: Vec<Vec<Cell>> = (0..ty)
         .into_par_iter()
         .map(|t| {
-            let mut sums = vec![([0f64; 4], [0u32; 4]); tx];
+            let mut sums: Vec<Cell> = vec![([0f64; 4], [0u32; 4], 0f64, 0u32); tx];
             let (ya, yb) = (t * tile, ((t + 1) * tile).min(h));
             for qy in ya..yb {
                 if qy % GUARD_EVERY > 1 {
@@ -1048,6 +1145,25 @@ pub fn guard(m: &Members<'_>, grid: &KernelGrid, noise: &NoiseModel, tile: usize
                     let plane = CfaPlane::rggb_at(x as usize, qy as usize);
                     // The member's cell parity: (1, 0) or (0, 1).
                     let j = if x.rem_euclid(2) == 1 { 0 } else { 1 };
+                    // The tile's detail: member 1's green gradient from the
+                    // four diagonal greens around this one.
+                    {
+                        let (a, b, c, d) = (
+                            m.at(0, x + 1, qy - 1),
+                            m.at(0, x + 1, qy + 1),
+                            m.at(0, x - 1, qy - 1),
+                            m.at(0, x - 1, qy + 1),
+                        );
+                        if [a, b, c, d].iter().all(|v| *v < m.clip) {
+                            let gx = f64::from(a + b - c - d) / 4.0;
+                            let gy = f64::from(b + d - a - c) / 4.0;
+                            let lvl = 0.25 * (a + b + c + d);
+                            let var = f64::from(noise.variance(plane, lvl.max(0.0)).max(1e-6));
+                            let cell = &mut sums[(x as usize / tile).min(tx - 1)];
+                            cell.2 += (gx * gx + gy * gy) * d2 / var;
+                            cell.3 += 1;
+                        }
+                    }
                     for mm in 0..4 {
                         let ap = &k.loo[mm][j];
                         if ap.taps.is_empty() {
@@ -1086,8 +1202,14 @@ pub fn guard(m: &Members<'_>, grid: &KernelGrid, noise: &NoiseModel, tile: usize
         .collect();
     let mut chi = Vec::with_capacity(tx * ty);
     let mut n = Vec::with_capacity(tx * ty);
+    let mut detail = Vec::with_capacity(tx * ty);
     for row in rows {
-        for (s, c) in row {
+        for (s, c, ds, dn) in row {
+            detail.push(if dn > 0 {
+                (ds / f64::from(dn)) as f32
+            } else {
+                f32::NAN
+            });
             chi.push(std::array::from_fn(|k| {
                 if c[k] > 0 {
                     (s[k] / f64::from(c[k])) as f32
@@ -1104,6 +1226,7 @@ pub fn guard(m: &Members<'_>, grid: &KernelGrid, noise: &NoiseModel, tile: usize
         ty,
         chi,
         n,
+        detail,
     }
 }
 
