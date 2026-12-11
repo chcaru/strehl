@@ -165,3 +165,24 @@ Fixed in 11:28:
 
 Re-armed as pid 78200. Part 3 restarted at 11:28: heater held off at 11:28:23, camera on 11:28:29, lamp
 11:28:38.
+
+### c. The dense stack, taken (MEASURED)
+
+**11:41:42 to 12:00:12**, after the heater had been held off since 11:28:23 (furnace last running before 11:18)
+and the camera had been on since 11:28:29.
+
+- 151 planes, 59524..60124 at step 4; f/8, ISO 100, 1 s, four-shot, no ladder. **604 RAWs, 29.39 GB**, all
+  complete.
+- 7.25 s a plane. The PC was busy with the three software lanes' renders: host load was not sampled by
+  `fr.dense`.
+- The thermostat read Off and idle at every read (`thermostat.jsonl`).
+
+| Run | Planes | Folder (`C:\strehl-scratch\impl\rig\caps\day2\`) | RAWs | GB |
+| --- | --- | --- | --- | --- |
+| 1 | 59524..59672 | `stack-1797018102476-643` | 152 | 7.351 |
+| 2 | 59676..59824 | `stack-1797018380337-643` | 152 | 7.386 |
+| 3 | 59828..59976 | `stack-1797018658269-643` | 152 | 7.417 |
+| 4 | 59980..60124 | `stack-1797018940501-643` | 148 | 7.241 |
+
+They are survey-kind runs: one consecutive sweep, split only by the host's admission. Rows in `caps\day2\captures.json`
+(tag `D2-dense`). Not stacked.
