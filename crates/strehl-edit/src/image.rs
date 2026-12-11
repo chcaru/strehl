@@ -89,15 +89,22 @@ impl DisplayBaseline {
         );
         Ok(())
     }
+    /// The tone placement: one gain from the colour's norm, applied to all
+    /// three channels. The norm is the luminance, floored at the smallest
+    /// luminance weight times the largest channel (finish.md D1): equal to
+    /// the luminance, bit for bit, for every colour without a negative
+    /// channel, and positive for a saturated blue or violet outside BT.709
+    /// whose luminance is not, which this rule used to render black. Black
+    /// is still returned when no channel is positive (the ground's noise).
     pub(crate) fn place(&self, v: [f32; 3]) -> [f32; 3] {
-        let l = crate::recipe::luma(v).max(0.0);
-        if l <= 0.0 {
+        let n = crate::recipe::luma(v).max(0.0722 * v[0].max(v[1]).max(v[2]));
+        if n <= 0.0 {
             return [0.0; 3];
         }
         let s = 1.0 / (self.white - self.black);
-        let y = (l - self.black) * s;
+        let y = (n - self.black) * s;
         let soft = 0.5 * (y + (y * y + 0.004 * 0.004).sqrt());
-        let gain = (soft / l).min(s) * self.exposure_gain;
+        let gain = (soft / n).min(s) * self.exposure_gain;
         v.map(|x| x * gain)
     }
 }
@@ -759,5 +766,93 @@ mod tests {
         let back: DisplayBaseline =
             serde_json::from_str(&serde_json::to_string(&with).unwrap()).unwrap();
         assert_eq!(back, with);
+    }
+
+    /// D1 (finish.md): a saturated blue of non-positive luminance is placed
+    /// and finished as a colour, not black, with the knee at the identity, in
+    /// every output space and in the HDR blend; the placement and the blend
+    /// are unchanged, bit for bit, wherever no channel is negative.
+    #[test]
+    fn a_blue_of_non_positive_luminance_is_not_rendered_black() {
+        use crate::OutputColorSpace::{DisplayP3, Rec2020, Srgb};
+        use crate::gamut::gamut_map;
+        let v = [-0.147f32, -0.006, 0.353];
+        assert!(
+            crate::recipe::luma(v) < 0.0,
+            "fixture has a positive luminance"
+        );
+        for space in [Srgb, DisplayP3, Rec2020] {
+            for g in [1e-4f32, 0.01, 0.3, 1.0, 2.5, 40.0, 1e4] {
+                let out = gamut_map(space.convert_from_linear_srgb(v.map(|c| c * g)), space);
+                assert!(out[2] > 0.0, "{space:?} gain {g}: {out:?}");
+            }
+            let hdr = crate::avif::hdr_gamut(
+                space.convert_from_linear_srgb(v.map(|c| c * 300.0)),
+                1000.0,
+                space,
+            );
+            assert!(hdr[2] > 0.0, "{space:?} HDR: {hdr:?}");
+        }
+        let baseline = DisplayBaseline {
+            black: 0.00009,
+            white: 0.39191,
+            contrast: 0.55,
+            exposure_gain: 1.0,
+            shoulder: Some(0.85),
+        };
+        let placed = baseline.place(v);
+        assert!(placed[2] > 0.0, "{placed:?}");
+        let image = LinearImage {
+            width: 1,
+            height: 1,
+            pixels: v.to_vec(),
+            origin: ImageOrigin::SceneLinear,
+            baseline: Some(baseline),
+            baked_recipe: None,
+        };
+        let recipe = DevelopmentRecipe::default();
+        let shown = image.display_sample(v, [0.5, 0.5], &recipe.prepare(), &GamutKnee::IDENTITY);
+        assert!(
+            shown[2] > 0.0,
+            "SDR view with the knee at identity: {shown:?}"
+        );
+        // No positive channel: still black.
+        assert_eq!(baseline.place([-0.01, -0.002, 0.0]), [0.0; 3]);
+        // The rule before D1, for the identity check below.
+        let old = |c: [f32; 3]| {
+            let l = crate::recipe::luma(c).max(0.0);
+            if l <= 0.0 {
+                return [0.0; 3];
+            }
+            let s = 1.0 / (baseline.white - baseline.black);
+            let y = (l - baseline.black) * s;
+            let soft = 0.5 * (y + (y * y + 0.004 * 0.004).sqrt());
+            let gain = (soft / l).min(s) * baseline.exposure_gain;
+            c.map(|x| x * gain)
+        };
+        let steps = [
+            0.0f32,
+            f32::MIN_POSITIVE,
+            1e-30,
+            1e-7,
+            3e-5,
+            0.00009,
+            0.004,
+            0.0722,
+            0.25,
+            0.5,
+            1.0,
+            3.7,
+            1e6,
+        ];
+        for &r in &steps {
+            for &g in &steps {
+                for &b in &steps {
+                    let c = [r, g, b];
+                    let bits = |p: [f32; 3]| p.map(f32::to_bits);
+                    assert_eq!(bits(baseline.place(c)), bits(old(c)), "{c:?}");
+                }
+            }
+        }
     }
 }

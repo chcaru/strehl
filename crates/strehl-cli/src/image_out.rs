@@ -1445,7 +1445,18 @@ fn gamut_map(v: [f32; 3]) -> [f32; 3] {
     }
     // The target grey. Clamped so that `t == 1` is always a valid escape: a
     // pixel whose luminance is itself outside the range still lands in range.
-    let y = luma709(v).clamp(0.0, 1.0);
+    // A colour with a negative channel takes the luminance floored at blue's
+    // weight times its largest channel (finish.md D1): a saturated blue or
+    // violet of non-positive luminance otherwise blends all the way to a
+    // grey of 0, black. Without a negative channel the luminance is at least
+    // that floor and the expression is the one it always was. The SDR view's
+    // copy (`strehl_edit::gamut`) does the same, so the two stay bit-equal.
+    let y = if lo < 0.0 {
+        luma709(v).max(0.0722 * hi)
+    } else {
+        luma709(v)
+    }
+    .clamp(0.0, 1.0);
     let mut t = 0.0f32;
     for c in 0..3 {
         if v[c] < 0.0 {
@@ -1517,7 +1528,13 @@ pub(crate) fn develop_pixel(lin: [f32; 3], dev: &Develop) -> [u16; 3] {
             // the placed value puts it on the far side of the cancellation,
             // where nothing divides it out again. It is `1.0` -- and therefore
             // bit-exact -- on every render that did not ask for an exposure.
-            let g = t.gain(luma709(v)) * dev.exposure_gain;
+            // The gain's norm is the luminance floored at blue's weight
+            // times the largest channel (finish.md D1): the luminance itself
+            // for any colour without a negative channel, and positive for a
+            // saturated blue or violet outside BT.709 whose luminance is
+            // not, which a gain of the luminance alone rendered black.
+            let n = luma709(v).max(0.0722 * v[0].max(v[1]).max(v[2]));
+            let g = t.gain(n) * dev.exposure_gain;
             let placed = [v[0] * g, v[1] * g, v[2] * g];
             // The body placement's compression above the body (Q47); none
             // without STREHL_TONE_BODY.
@@ -3380,6 +3397,90 @@ mod tests {
         let out = gamut_map(deep);
         let spread = out[0].max(out[1]).max(out[2]) - out[0].min(out[1]).min(out[2]);
         assert!(spread > 0.15, "a saturated colour flattened to {out:?}");
+    }
+
+    /// D1 (finish.md): a saturated blue of non-positive luminance is not
+    /// rendered black, with or without the knee, at any gain; and the new
+    /// norms are the old luminance, bit for bit, wherever no channel is
+    /// negative.
+    #[test]
+    fn a_blue_of_non_positive_luminance_is_not_rendered_black() {
+        // The product stack's example pixel: master (-0.147, -0.006, 0.353),
+        // luminance -0.0102; a hole before this fix.
+        let v = [-0.147f32, -0.006, 0.353];
+        assert!(luma709(v) < 0.0, "fixture has a positive luminance");
+        for g in [1e-4f32, 0.01, 0.3, 1.0, 2.5, 40.0, 1e4] {
+            let out = gamut_map(v.map(|c| c * g));
+            assert!(out[2] > 0.0, "gain {g}: {out:?}");
+            assert!(
+                out.iter().all(|c| (0.0..=1.0).contains(c)),
+                "gain {g}: {out:?}"
+            );
+        }
+        let tone = Tone {
+            black: 0.00009,
+            white: 0.39191,
+            contrast: 0.55,
+            shoulder: Some(0.85),
+            body: None,
+        };
+        for exposure_gain in [0.25f32, 1.0, 4.0] {
+            for srgb in [false, true] {
+                let plain = Develop {
+                    gamut_knee: None,
+                    matrix: None,
+                    srgb,
+                    tone: Some(tone),
+                    wants_tone: true,
+                    exposure_gain,
+                };
+                let kneed = Develop {
+                    gamut_knee: Some(strehl_edit::GamutKnee::new(1.44)),
+                    ..plain
+                };
+                for dev in [plain, kneed] {
+                    let out = develop_pixel(v, &dev);
+                    assert!(out[2] > 0, "{exposure_gain} {srgb}: {out:?}");
+                }
+            }
+        }
+        // No positive channel: still black (the ground's noise).
+        let plain = Develop {
+            gamut_knee: None,
+            matrix: None,
+            srgb: true,
+            tone: Some(tone),
+            wants_tone: true,
+            exposure_gain: 1.0,
+        };
+        assert_eq!(develop_pixel([-0.01, -0.002, 0.0], &plain), [0, 0, 0]);
+        // Without a negative channel the norm is the luminance exactly, over
+        // a grid that reaches down to the smallest normal values.
+        let steps = [
+            0.0f32,
+            f32::MIN_POSITIVE,
+            1e-30,
+            1e-7,
+            3e-5,
+            0.00009,
+            0.004,
+            0.0722,
+            0.25,
+            0.5,
+            1.0,
+            3.7,
+            1e6,
+        ];
+        for &r in &steps {
+            for &g in &steps {
+                for &b in &steps {
+                    let c = [r, g, b];
+                    let l = luma709(c);
+                    let n = l.max(0.0722 * r.max(g).max(b));
+                    assert_eq!(n.to_bits(), l.to_bits(), "{c:?}");
+                }
+            }
+        }
     }
 
     /// The measurement paths keep the per-channel clamp they always had.

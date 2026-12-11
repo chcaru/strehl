@@ -13,10 +13,12 @@ are 0; an HDR pixel is black when its three values are exactly 0. A hole is a br
 - holes, and holes split by the master's luminance sign / negative channel / in gamut;
 - bright pixels of non-positive luminance (the converse: every one of them is a hole on the baseline);
 - changed pixels (any channel's value differs), split into in gamut (must be 0) and with a negative channel;
-- keyed=: changed pixels where the staged sample is exactly zero (membership 1; must be 0), and the exact-zero
-  (16-bit or exact float) count over those pixels, before and after;
+- keyed=: changed pixels where the staged sample is exactly zero (membership 1; must be 0), the exact-zero
+  (16-bit or exact float) count over those pixels, before and after, and the holes that lie inside them (a
+  bright pixel the key blackens fully is black by the key, not by the placement);
 - ground=: the pixels the base build's key-on export renders 8-bit black and which are not bright (the ground the
-  key blackens): those that leave black, those over 4 codes (per million ground pixels), the largest code and the
+  key blackens): those that leave black (and of them those whose largest code is over 4, and the largest code), those
+  over 4 codes (per million ground pixels), the largest code and the
   mean code (8-bit, all three channels), before and after.
 """
 import json
@@ -59,9 +61,10 @@ z = lambda: {'holes': 0, 'neg_luma': 0, 'neg_channel': 0, 'in_gamut': 0}  # noqa
 n = {'bright': 0, 'bright_nonpos_luma': 0, 'base': z(), 'fix': z(), 'changed': 0, 'changed_in_gamut': 0,
      'changed_neg_channel': 0, 'changed_bright': 0, 'changed_dim': 0}
 if keyed is not None:
-    n.update({'keyed_px': 0, 'keyed_changed': 0, 'keyed_zero_base': 0, 'keyed_zero_fix': 0})
+    n.update({'keyed_px': 0, 'keyed_changed': 0, 'keyed_zero_base': 0, 'keyed_zero_fix': 0,
+                  'keyed_holes_base': 0, 'keyed_holes_fix': 0})
 if ground_src is not None:
-    n.update({'ground_px': 0, 'ground_leave_black': 0, 'ground_over4_base': 0, 'ground_over4_fix': 0,
+    n.update({'ground_px': 0, 'ground_leave_black': 0, 'ground_leave_over4': 0, 'ground_leave_max': 0, 'ground_over4_base': 0, 'ground_over4_fix': 0,
               'ground_max_base': 0, 'ground_max_fix': 0, 'ground_sum_base': 0, 'ground_sum_fix': 0})
 for ys in range(0, H, 256):
     ye = min(H, ys + 256)
@@ -104,11 +107,17 @@ for ys in range(0, H, 256):
         n['keyed_changed'] += int((k & changed).sum())
         n['keyed_zero_base'] += int((k & (bc == 0).all(axis=2)).sum())
         n['keyed_zero_fix'] += int((k & (fc == 0).all(axis=2)).sum())
+        n['keyed_holes_base'] += int((k & bright & black_b).sum())
+        n['keyed_holes_fix'] += int((k & bright & black_f).sum())
     if ground_src is not None:
         g8 = (np.asarray(ground_src[ys:ye, :, :3]).astype(np.uint32) + 128) // 257
         g = (g8 == 0).all(axis=2) & ~bright
         n['ground_px'] += int(g.sum())
-        n['ground_leave_black'] += int((g & black_b & ~black_f).sum())
+        leave = g & black_b & ~black_f
+        n['ground_leave_black'] += int(leave.sum())
+        lc = f8[leave].max(axis=1) if leave.any() else np.zeros(0, np.uint32)
+        n['ground_leave_over4'] += int((lc > 4).sum())
+        n['ground_leave_max'] = max(n['ground_leave_max'], int(lc.max()) if lc.size else 0)
         for name, c8 in (('base', b8), ('fix', f8)):
             gc = c8[g]
             n['ground_over4_' + name] += int((gc.max(axis=1) > 4).sum()) if gc.size else 0
@@ -119,4 +128,5 @@ if ground_src is not None and n['ground_px']:
     for name in ('base', 'fix'):
         n['ground_mean_' + name] = round(n.pop('ground_sum_' + name) / (3 * gp), 6)
         n['ground_over4_per_million_' + name] = round(1e6 * n['ground_over4_' + name] / gp, 2)
+    n['ground_leave_over4_per_million'] = round(1e6 * n['ground_leave_over4'] / gp, 2)
 print(json.dumps({'label': label, 'white': white, 'size': [W, H], **n}))
