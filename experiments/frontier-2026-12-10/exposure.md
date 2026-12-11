@@ -509,9 +509,13 @@ stack the block estimator also scatters least against the green witness: 0.017 /
 in x / y, against 0.024 / 0.029 for this script and 0.025 / 0.032 for a binned estimator in the engine
 ([reviews/p4a.md](../frontier-impl-2026-12-10/reviews/p4a.md), question 2). The engine's two block
 estimators (the one-step fit the probe uses and the iterated windows measurement built for P4) differ
-by a steady 0.02 photosite in x on members 3 and 4 of series D, beyond both their stated errors; which
-error is honest is open ([integration.md](../frontier-impl-2026-12-10/integration.md), "Round 3,
-part 1"). The ranges of the table stand to within these differences.
+by a steady 0.02 photosite in x on members 3 and 4 of series D, beyond both their stated errors
+([integration.md](../frontier-impl-2026-12-10/integration.md), "Round 3, part 1"). Settled later the
+same night on plants made from series D's own frames: the one-step fit is biased by lateral colour on
+members 3 and 4, reading 0.007 to 0.015 photosite low, about half of the 0.02; the rest is unexplained.
+The windows measurement returns the plants' truth within 0.0023, and the calibration now uses it (same
+record, "Round 3, after acceptance"; MEASURED). So the Rust row above inherits that bias on members 3
+and 4. The ranges of the table stand to within these differences.
 
 **Against the engine's verdicts on the 2 s product stack** (`rig/product-f8-log-extract.txt`; 52 groups, 22
 refused: 15 "offsets do not cover the four CFA parities", 4 "witness pairs misregistered", 2 "witness

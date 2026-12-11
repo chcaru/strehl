@@ -1260,10 +1260,31 @@ and rework ([c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md), "Rew
   frames of that series the furnace cost **0.90 +- 0.03** of B2 at 3.2 s against the settled stand
   (0.88 at 0.4 s); the comparison as built reads 0.920 +- 0.020 because its reference includes a phase
   still settling (reviews/c8b.md, "Step 6 after rework", questions 2 and 3).
-- **At 1 s on the rig.** A rig session on the night of 2026-12-11 measures this hold at 1 s (the
-  acceptance above).
-  **[Result: not available when this was written. The rig lane enters it here: released and held
-  B2 kept at 1 s with their errors, the settle, the thermostat log, the commit of its record.]**
+- **At 1 s on the rig** (filled in 2026-12-11; record
+  [rig-night.md](../../../experiments/frontier-impl-2026-12-10/rig-night.md), "The readings", on branch
+  `impl/rig-night`; the rule below from [c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md),
+  "Unsettled baseline" and "The measure runs held first", on `impl/c8c`). Night of 2026-12-10/11, 1 s
+  ISO 100 long arm and 1/8 s ISO 800 short arm at 56500, f/8, one probe a minute, the furnace's state
+  read every 20 s. MEASURED with `strehl stillness compare`:
+  - Furnace series, held 10 min (H1), released 5 min with the furnace running at every read (R), held
+    15 min (H2). R against H1: **0.935 +- 0.004** kept at 1 s and **0.953 +- 0.009** at 1/8 s, "helps",
+    "fast". So the loss at 1 s is smaller than the 0.89 of the acceptance above, which came from the
+    research night's series.
+  - Control, 30 probes with the heater held off throughout: **no measurable difference** at 1 s
+    (1.014 +- 0.009 for probes 10 to 14 against 0 to 9, smallest loss it could see 3.3 %). The short arm
+    alone read "worse" in one layout (released 1.8 to 2.3 % stiller), one-arm noise at that band, not a
+    verdict.
+  - **The stand had not come back 14 minutes after the furnace stopped** (by H2's end), in either arm
+    and by the record's own independent measure too; the day's `C-hold` series came back in about 8.
+  - **Between 01:09:30 and 01:13:30 of the control, with the heater off and the furnace never running,
+    something else shook the stand**: single groups lost up to 24 % at 1 s and 54 % at 1/8 s. The cause
+    is not known (UNVERIFIED).
+  - What this changes in step 6 (built on `impl/c8c`): judged in its own order the tool first said
+    "slow", because the unsettled H2 entered its baseline. Now a held phase that has not come back to
+    the level before the release is not a baseline; the loss is judged against settled held frames only;
+    with none left the reading is "inconclusive" and **no fast-or-slow word is given without a settled
+    baseline**. And the desktop's measure **runs held first** (held, released, held, each held phase
+    after the hold's settle wait); a first held phase still drifting is reported, with no number.
 - **Step 4 and step 5 on a Linux host.** The watchdog is a systemd timer whose service does not see
   `/home`, `/root`, `/run/user` or the host's `/tmp`. A host `command` hold must keep its programs, and
   the files they read, in `/usr/local/lib/strehl-capture/holds` (root-owned, 0755, created by the
