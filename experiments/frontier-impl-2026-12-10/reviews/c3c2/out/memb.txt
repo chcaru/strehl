@@ -1,0 +1,18 @@
+group  2 member 3: rust-own - py (y,x) +0.070 -0.047 | rust-on-py-windows - py +0.073 -0.052 | own - on-py +0.003 -0.005 | py spread 0.058 0.068 n 10 | rust windows-on-py spread 0.014 0.008 | own spread 0.012 0.008
+group  3 member 4: rust-own - py (y,x) +0.080 -0.022 | rust-on-py-windows - py +0.071 -0.024 | own - on-py -0.009 -0.002 | py spread 0.054 0.094 n 10 | rust windows-on-py spread 0.012 0.008 | own spread 0.010 0.006
+group  4 member 3: rust-own - py (y,x) +0.053 -0.032 | rust-on-py-windows - py +0.051 -0.038 | own - on-py -0.002 -0.006 | py spread 0.083 0.078 n 10 | rust windows-on-py spread 0.009 0.007 | own spread 0.006 0.005
+group  5 member 3: rust-own - py (y,x) -0.077 +0.072 | rust-on-py-windows - py -0.078 +0.071 | own - on-py -0.002 -0.001 | py spread 0.218 0.145 n 10 | rust windows-on-py spread 0.008 0.009 | own spread 0.007 0.006
+group  6 member 3: rust-own - py (y,x) +0.051 -0.034 | rust-on-py-windows - py +0.043 -0.037 | own - on-py -0.008 -0.003 | py spread 0.100 0.086 n 10 | rust windows-on-py spread 0.009 0.009 | own spread 0.007 0.006
+group  7 member 4: rust-own - py (y,x) -0.051 +0.011 | rust-on-py-windows - py -0.045 +0.008 | own - on-py +0.006 -0.003 | py spread 0.020 0.080 n 10 | rust windows-on-py spread 0.011 0.022 | own spread 0.003 0.005
+group  8 member 4: rust-own - py (y,x) +0.054 -0.021 | rust-on-py-windows - py +0.040 -0.018 | own - on-py -0.013 +0.002 | py spread 0.043 0.089 n 10 | rust windows-on-py spread 0.018 0.007 | own spread 0.012 0.002
+group 13 member 3: rust-own - py (y,x) -0.036 +0.053 | rust-on-py-windows - py -0.042 +0.053 | own - on-py -0.006 -0.000 | py spread 0.201 0.125 n 10 | rust windows-on-py spread 0.016 0.007 | own spread 0.014 0.004
+group 13 member 4: rust-own - py (y,x) +0.057 -0.020 | rust-on-py-windows - py +0.044 -0.019 | own - on-py -0.012 +0.000 | py spread 0.047 0.091 n 10 | rust windows-on-py spread 0.014 0.011 | own spread 0.010 0.004
+group 16 member 3: rust-own - py (y,x) +0.065 -0.036 | rust-on-py-windows - py +0.058 -0.047 | own - on-py -0.007 -0.012 | py spread 0.071 0.069 n 10 | rust windows-on-py spread 0.015 0.011 | own spread 0.009 0.009
+group 20 member 3: rust-own - py (y,x) +0.059 -0.015 | rust-on-py-windows - py +0.054 -0.018 | own - on-py -0.005 -0.002 | py spread 0.081 0.079 n 10 | rust windows-on-py spread 0.011 0.007 | own spread 0.007 0.005
+group 21 member 3: rust-own - py (y,x) -0.057 +0.043 | rust-on-py-windows - py -0.056 +0.043 | own - on-py +0.002 +0.000 | py spread 0.213 0.115 n 10 | rust windows-on-py spread 0.004 0.010 | own spread 0.002 0.006
+group 27 member 3: rust-own - py (y,x) +0.072 -0.045 | rust-on-py-windows - py +0.068 -0.046 | own - on-py -0.004 -0.000 | py spread 0.072 0.059 n 10 | rust windows-on-py spread 0.013 0.007 | own spread 0.007 0.004
+group 29 member 3: rust-own - py (y,x) -0.044 +0.066 | rust-on-py-windows - py -0.045 +0.061 | own - on-py -0.001 -0.005 | py spread 0.223 0.118 n 10 | rust windows-on-py spread 0.011 0.014 | own spread 0.007 0.009
+rust own windows - python: n 180 rms 0.028 over 0.05: 15 (8 %) largest 0.080
+rust on python windows - python: n 180 rms 0.026 over 0.05: 12 (7 %) largest 0.078
+rust own windows - rust on python windows: n 180 rms 0.007 over 0.05: 0 (0 %) largest 0.024
+exit 0

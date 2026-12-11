@@ -1,0 +1,154 @@
+== skirt 4,3
+long Some(1.0) s, short Some(0.25) s
+member 1: 747 tiles, L_long = 3.9772 L_short +3.01 DN (short offset equivalent +0.76 DN); short level range 5.2..611.8
+   short level      5..20    :  24 tiles, level ratio median 4.1683
+   short level     20..40    :  19 tiles, level ratio median 4.0503
+   short level     40..80    :  26 tiles, level ratio median 4.0254
+   short level     80..160   :  47 tiles, level ratio median 4.0040
+   short level    160..400   : 624 tiles, level ratio median 3.9878
+   short level    400..2000  :   7 tiles, level ratio median 3.9807
+member 2: 747 tiles, L_long = 4.0066 L_short +3.29 DN (short offset equivalent +0.82 DN); short level range 5.1..609.5
+   short level      5..20    :  24 tiles, level ratio median 4.2600
+   short level     20..40    :  19 tiles, level ratio median 4.1008
+   short level     40..80    :  26 tiles, level ratio median 4.0619
+   short level     80..160   :  47 tiles, level ratio median 4.0367
+   short level    160..400   : 625 tiles, level ratio median 4.0173
+   short level    400..2000  :   6 tiles, level ratio median 4.0126
+member 3: 747 tiles, L_long = 4.0375 L_short +2.63 DN (short offset equivalent +0.65 DN); short level range 5.2..603.8
+   short level      5..20    :  24 tiles, level ratio median 4.2306
+   short level     20..40    :  20 tiles, level ratio median 4.1167
+   short level     40..80    :  25 tiles, level ratio median 4.0844
+   short level     80..160   :  48 tiles, level ratio median 4.0651
+   short level    160..400   : 625 tiles, level ratio median 4.0464
+   short level    400..2000  :   5 tiles, level ratio median 4.0430
+member 4: 747 tiles, L_long = 4.1084 L_short +2.53 DN (short offset equivalent +0.62 DN); short level range 5.2..600.5
+   short level      5..20    :  24 tiles, level ratio median 4.2736
+   short level     20..40    :  21 tiles, level ratio median 4.1759
+   short level     40..80    :  25 tiles, level ratio median 4.1511
+   short level     80..160   :  47 tiles, level ratio median 4.1349
+   short level    160..400   : 625 tiles, level ratio median 4.1174
+   short level    400..2000  :   5 tiles, level ratio median 4.1152
+== skirt 5,4
+long Some(4.0) s, short Some(1.0) s
+member 1: 754 tiles, L_long = 4.1387 L_short +2.87 DN (short offset equivalent +0.69 DN); short level range 5.2..1664.2
+   short level      5..20    :  15 tiles, level ratio median 4.3278
+   short level     20..40    :  12 tiles, level ratio median 4.2349
+   short level     40..80    :  14 tiles, level ratio median 4.1728
+   short level     80..160   :  19 tiles, level ratio median 4.1576
+   short level    160..400   :  37 tiles, level ratio median 4.1464
+   short level    400..2000  : 657 tiles, level ratio median 4.1412
+member 2: 758 tiles, L_long = 4.1276 L_short +0.60 DN (short offset equivalent +0.15 DN); short level range 5.1..1672.0
+   short level      5..20    :  18 tiles, level ratio median 4.1485
+   short level     20..40    :  12 tiles, level ratio median 4.1398
+   short level     40..80    :  15 tiles, level ratio median 4.1338
+   short level     80..160   :  19 tiles, level ratio median 4.1274
+   short level    160..400   :  37 tiles, level ratio median 4.1261
+   short level    400..2000  : 657 tiles, level ratio median 4.1282
+member 3: 757 tiles, L_long = 4.0993 L_short +1.19 DN (short offset equivalent +0.29 DN); short level range 5.0..1670.8
+   short level      5..20    :  18 tiles, level ratio median 4.1841
+   short level     20..40    :  11 tiles, level ratio median 4.1261
+   short level     40..80    :  14 tiles, level ratio median 4.1119
+   short level     80..160   :  19 tiles, level ratio median 4.1054
+   short level    160..400   :  38 tiles, level ratio median 4.1008
+   short level    400..2000  : 657 tiles, level ratio median 4.1003
+member 4: 755 tiles, L_long = 4.0525 L_short +2.28 DN (short offset equivalent +0.56 DN); short level range 5.0..1688.7
+   short level      5..20    :  17 tiles, level ratio median 4.1786
+   short level     20..40    :  11 tiles, level ratio median 4.1058
+   short level     40..80    :  14 tiles, level ratio median 4.0656
+   short level     80..160   :  19 tiles, level ratio median 4.0628
+   short level    160..400   :  37 tiles, level ratio median 4.0576
+   short level    400..2000  : 657 tiles, level ratio median 4.0547
+== skirt 11,10
+long Some(1.0) s, short Some(0.25) s
+member 1: 747 tiles, L_long = 4.0109 L_short +4.64 DN (short offset equivalent +1.16 DN); short level range 5.1..624.9
+   short level      5..20    :  24 tiles, level ratio median 4.3102
+   short level     20..40    :  19 tiles, level ratio median 4.1217
+   short level     40..80    :  25 tiles, level ratio median 4.0810
+   short level     80..160   :  45 tiles, level ratio median 4.0574
+   short level    160..400   : 625 tiles, level ratio median 4.0262
+   short level    400..2000  :   9 tiles, level ratio median 4.0196
+member 2: 749 tiles, L_long = 4.0425 L_short +1.77 DN (short offset equivalent +0.44 DN); short level range 5.3..622.8
+   short level      5..20    :  26 tiles, level ratio median 4.1086
+   short level     20..40    :  18 tiles, level ratio median 4.0697
+   short level     40..80    :  26 tiles, level ratio median 4.0793
+   short level     80..160   :  45 tiles, level ratio median 4.0671
+   short level    160..400   : 625 tiles, level ratio median 4.0484
+   short level    400..2000  :   9 tiles, level ratio median 4.0469
+member 3: 749 tiles, L_long = 4.0617 L_short +3.24 DN (short offset equivalent +0.80 DN); short level range 5.1..620.5
+   short level      5..20    :  26 tiles, level ratio median 4.2311
+   short level     20..40    :  19 tiles, level ratio median 4.1303
+   short level     40..80    :  25 tiles, level ratio median 4.1107
+   short level     80..160   :  46 tiles, level ratio median 4.0974
+   short level    160..400   : 624 tiles, level ratio median 4.0723
+   short level    400..2000  :   9 tiles, level ratio median 4.0684
+member 4: 749 tiles, L_long = 4.0256 L_short +3.89 DN (short offset equivalent +0.97 DN); short level range 5.1..624.4
+   short level      5..20    :  26 tiles, level ratio median 4.2324
+   short level     20..40    :  18 tiles, level ratio median 4.1000
+   short level     40..80    :  24 tiles, level ratio median 4.0771
+   short level     80..160   :  47 tiles, level ratio median 4.0647
+   short level    160..400   : 625 tiles, level ratio median 4.0405
+   short level    400..2000  :   9 tiles, level ratio median 4.0306
+== skirt 3,10
+long Some(0.25) s, short Some(0.25) s
+member 1: 747 tiles, L_long = 0.9811 L_short +0.27 DN (short offset equivalent +0.28 DN); short level range 5.1..624.9
+   short level      5..20    :  24 tiles, level ratio median 0.9984
+   short level     20..40    :  19 tiles, level ratio median 0.9884
+   short level     40..80    :  25 tiles, level ratio median 0.9859
+   short level     80..160   :  45 tiles, level ratio median 0.9839
+   short level    160..400   : 625 tiles, level ratio median 0.9820
+   short level    400..2000  :   9 tiles, level ratio median 0.9820
+member 2: 749 tiles, L_long = 0.9814 L_short -0.30 DN (short offset equivalent -0.31 DN); short level range 5.3..622.8
+   short level      5..20    :  26 tiles, level ratio median 0.9513
+   short level     20..40    :  18 tiles, level ratio median 0.9694
+   short level     40..80    :  26 tiles, level ratio median 0.9778
+   short level     80..160   :  45 tiles, level ratio median 0.9796
+   short level    160..400   : 625 tiles, level ratio median 0.9804
+   short level    400..2000  :   9 tiles, level ratio median 0.9809
+member 3: 749 tiles, L_long = 0.9757 L_short +0.08 DN (short offset equivalent +0.09 DN); short level range 5.1..620.5
+   short level      5..20    :  26 tiles, level ratio median 0.9608
+   short level     20..40    :  19 tiles, level ratio median 0.9726
+   short level     40..80    :  25 tiles, level ratio median 0.9754
+   short level     80..160   :  46 tiles, level ratio median 0.9763
+   short level    160..400   : 624 tiles, level ratio median 0.9761
+   short level    400..2000  :   9 tiles, level ratio median 0.9753
+member 4: 749 tiles, L_long = 0.9638 L_short +0.17 DN (short offset equivalent +0.18 DN); short level range 5.1..624.4
+   short level      5..20    :  26 tiles, level ratio median 0.9624
+   short level     20..40    :  18 tiles, level ratio median 0.9651
+   short level     40..80    :  24 tiles, level ratio median 0.9649
+   short level     80..160   :  47 tiles, level ratio median 0.9650
+   short level    160..400   : 625 tiles, level ratio median 0.9643
+   short level    400..2000  :   9 tiles, level ratio median 0.9639
+== skirt 4,11
+long Some(1.0) s, short Some(1.0) s
+member 1: 768 tiles, L_long = 0.9729 L_short -0.41 DN (short offset equivalent -0.43 DN); short level range 5.1..2513.8
+   short level      5..20    :  18 tiles, level ratio median 0.9317
+   short level     20..40    :  12 tiles, level ratio median 0.9619
+   short level     40..80    :  14 tiles, level ratio median 0.9705
+   short level     80..160   :  19 tiles, level ratio median 0.9708
+   short level    160..400   :  39 tiles, level ratio median 0.9718
+   short level    400..2000  : 665 tiles, level ratio median 0.9725
+   short level   2000..20000 :   1 tiles, level ratio median 0.9719
+member 2: 764 tiles, L_long = 0.9727 L_short +0.36 DN (short offset equivalent +0.37 DN); short level range 5.3..2524.1
+   short level      5..20    :  14 tiles, level ratio median 1.0191
+   short level     20..40    :  12 tiles, level ratio median 0.9897
+   short level     40..80    :  14 tiles, level ratio median 0.9832
+   short level     80..160   :  19 tiles, level ratio median 0.9776
+   short level    160..400   :  38 tiles, level ratio median 0.9745
+   short level    400..2000  : 666 tiles, level ratio median 0.9730
+   short level   2000..20000 :   1 tiles, level ratio median 0.9720
+member 3: 768 tiles, L_long = 0.9699 L_short -0.17 DN (short offset equivalent -0.17 DN); short level range 5.2..2527.1
+   short level      5..20    :  18 tiles, level ratio median 0.9632
+   short level     20..40    :  12 tiles, level ratio median 0.9687
+   short level     40..80    :  14 tiles, level ratio median 0.9718
+   short level     80..160   :  18 tiles, level ratio median 0.9706
+   short level    160..400   :  38 tiles, level ratio median 0.9695
+   short level    400..2000  : 667 tiles, level ratio median 0.9697
+   short level   2000..20000 :   1 tiles, level ratio median 0.9691
+member 4: 768 tiles, L_long = 0.9835 L_short -0.53 DN (short offset equivalent -0.53 DN); short level range 5.2..2520.2
+   short level      5..20    :  18 tiles, level ratio median 0.9684
+   short level     20..40    :  12 tiles, level ratio median 0.9787
+   short level     40..80    :  14 tiles, level ratio median 0.9839
+   short level     80..160   :  19 tiles, level ratio median 0.9835
+   short level    160..400   :  38 tiles, level ratio median 0.9832
+   short level    400..2000  : 666 tiles, level ratio median 0.9829
+   short level   2000..20000 :   1 tiles, level ratio median 0.9832
