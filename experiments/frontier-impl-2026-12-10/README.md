@@ -6,7 +6,7 @@ to be built by delegation: the root session is architect and manager, lanes are 
 steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side items, the four-shot work),
 then a review with the owner. Section 12 of the plan records what the owner granted.
 
-## State of the machine and the rig at 06:15 on 2026-12-11
+## State of the machine and the rig at 05:50 on 2026-12-11
 
 Read this first. The on-rig acceptance session stopped at 05:38 and the rig is not as found.
 
