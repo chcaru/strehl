@@ -314,6 +314,10 @@ pub(crate) struct Snapshot {
     /// Test shots this desktop took (bounded): kept out of the lists even
     /// on a host whose manifests cannot say so.
     pub test_runs: BTreeSet<PathBuf>,
+    /// C8: the holds this desktop runs itself (`on: desktop`): its settings
+    /// file, their names, its error and what its start-up sweep released
+    /// (`strehl_capture::hold::desktop::Agent::status`). Never a program.
+    pub holds_desktop: Value,
 }
 impl Snapshot {
     pub fn fresh(&self) -> bool {
@@ -732,6 +736,13 @@ fn run(
     let mut stored_cache = StoredCache::new();
     let mut kind_cache = KindCache::new();
     let mut last_preview = None;
+    // C8: the holds this desktop runs when the host asks; its start-up
+    // sweep releases what a previous run of this desktop left held.
+    let holds = strehl_capture::hold::desktop::Agent::start(
+        strehl_capture::hold::desktop::AgentConfig::in_folder(&local_data().join("Strehl")),
+        strehl_capture::hold::desktop::http_poster(),
+    );
+    let mut holds_due = Instant::now();
     loop {
         let pace = Cadence::from_code(cadence.load(Ordering::Relaxed));
         match requests.recv_timeout(pace.interval()) {
@@ -838,8 +849,16 @@ fn run(
                 Ok(state) => {
                     let generation = state["preview"]["generation"].as_u64();
                     let available = state["preview"]["available"] == true;
+                    holds.observe(&state, &config.controller, &config.pairing_key);
+                    let holds_status = (holds_due <= Instant::now()).then(|| {
+                        holds_due = Instant::now() + Duration::from_secs(2);
+                        holds.status()
+                    });
                     {
                         let mut s = output.lock().unwrap();
+                        if let Some(status) = holds_status {
+                            s.holds_desktop = status;
+                        }
                         s.set_state(state);
                         s.online = true;
                         s.observed = Some(Instant::now());

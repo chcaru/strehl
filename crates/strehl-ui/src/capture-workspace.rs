@@ -42,6 +42,8 @@ pub(crate) mod glance;
 pub(crate) mod guide;
 #[path = "capture-guide-frames.rs"]
 pub(crate) mod guide_frames;
+#[path = "capture-holds.rs"]
+pub(crate) mod holds;
 #[path = "capture-live.rs"]
 pub(crate) mod live;
 #[path = "capture-measure.rs"]

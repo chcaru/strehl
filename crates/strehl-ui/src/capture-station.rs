@@ -595,6 +595,16 @@ impl CaptureWorkspace {
             fixture::add_program(&mut snapshot, warming);
         }
         let open = if open == "program" { "rig" } else { open };
+        // C8: `plan+holds` (the rig settings open), `plan+holds-schedule`,
+        // `flight+holds`.
+        if open.starts_with("holds") {
+            fixture::add_holds(&mut snapshot, which != Fixture::Plan);
+        }
+        let open = match open {
+            "holds" if which == Fixture::Plan => "rig",
+            "holds-schedule" => "schedule",
+            other => other,
+        };
         if which != Fixture::Plan && open == "done" {
             fixture::finish(&mut snapshot);
             self.station.review = true;
@@ -2039,6 +2049,16 @@ impl CaptureWorkspace {
                     Err(why) => self.error = Some(why),
                 }
             }
+            PlanIntent::Hold(intent) => self.hold(s, intent),
+        }
+    }
+
+    /// C8: a hold's command, by name only.
+    fn hold(&mut self, s: &Snapshot, intent: super::holds::HoldIntent) {
+        if let Some(view) = super::holds::View::read(s)
+            && let Some(command) = super::holds::command(&view, intent)
+        {
+            self.command(s, command);
         }
     }
 
@@ -2114,6 +2134,7 @@ impl CaptureWorkspace {
                     self.command(s, Command::SkipWarmUp {})
                 }
             }
+            FlightIntent::Hold(intent) => self.hold(s, intent),
             FlightIntent::AskStop => self.confirm = Some(Confirm::Stop),
             FlightIntent::Stop => {
                 self.confirm = None;

@@ -100,6 +100,15 @@ pub(crate) fn starting(s: &Snapshot) -> Option<(String, Option<f32>)> {
                 format!("Moving to the start: the approach ({elapsed:.0} s)"),
                 None,
             ),
+            // C8: the wait between the holds and the first exposure.
+            (Some("hold"), Some(total)) if total >= 0.5 => (
+                format!(
+                    "Holds applied, the stand settling: {:.0} of {:.0} s",
+                    elapsed.min(total),
+                    total
+                ),
+                Some((elapsed / total).clamp(0.0, 1.0) as f32),
+            ),
             _ => ("Starting".into(), None),
         });
     }
@@ -1502,6 +1511,9 @@ pub(crate) enum FlightIntent {
     /// Start the first plane now, without waiting out the camera's warm-up
     /// (C1, the by-hand override).
     StartNow,
+    /// C8: release a hold now, retry a failed release, or put the reminder
+    /// away (`capture-holds.rs`).
+    Hold(super::holds::HoldIntent),
 }
 
 /// The view's state across frames: where each feed row starts.
@@ -2315,6 +2327,10 @@ pub(crate) fn inspector(
         for line in &lines {
             health_row(ui, line, palette);
         }
+        // C8: what is held and until when, alerts and reminders.
+        let mut holds = Vec::new();
+        super::holds::flight_rows(ui, inputs.s, palette, &mut holds);
+        out.extend(holds.into_iter().map(FlightIntent::Hold));
         if inputs.ended {
             // U14: what became of the capture (stacked, queued, waiting for
             // its checks, or not stacked and why), not only "New capture".
