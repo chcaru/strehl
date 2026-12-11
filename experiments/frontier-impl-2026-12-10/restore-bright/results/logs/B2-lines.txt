@@ -1,0 +1,10 @@
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+reference crops : 770 candidate tiles predicted from the preview's 15 frames, to be captured during the fold
+reference crops : 250 of the 770 predicted tiles kept (751 not near clipping in the preview, at most 250; STREHL_REFERENCE_PREDICT=confident predicts as before)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+reference tiles : 4 of 5 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference crops : 2 of the planned tiles' reference crops captured during the fold (2483 captured from the preview's prediction; STREHL_REFERENCE_CAPTURE=off gathers them all again)
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (5 planned, 0 missing a reference frame, 4 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+exit 0 wall 21.0 s
