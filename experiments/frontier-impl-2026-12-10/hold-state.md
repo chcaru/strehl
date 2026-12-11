@@ -295,3 +295,52 @@ merge was a fast-forward.
   "Compiling" seen); `cargo test --locked -p strehl-ui` 1817 passed, 58 ignored, exit 0; clippy `-D warnings` on
   strehl-capture (both feature sets) and strehl-ui: exit 0; `cargo fmt --check` on both: exit 0; `node --check`
   on the phone page: exit 0.
+
+## Fourth reading: a woken desktop, and "release run" (2026-12-11)
+
+The review broke the ARGUED neighbour above: a hung desktop that woke during the next capture undid the hold
+another desktop had applied for it (fix a6453a463, reviewer's `reviews/hold-state/fight.py`). Its third reading
+found the same failure when the host had also restarted (fix 9fd29ca44).
+
+### The fail-safe rule, as it now stands
+
+A desktop that wakes releases nothing until it has read the host's state again. It counts as woken when its
+loop stalled for 10 s or more (hung, or the PC slept). If it reaches the host, it acts on what that state shows:
+
+- a hold applied by another desktop is dropped without its release being run;
+- a hold the host still lists as its own (held, releasing or unknown) is kept;
+- a hold no longer listed is released after `unwanted_after` (10 s).
+
+If it cannot reach the host within `lost_after` (30 s from waking), it runs its release with its old token. That
+is safe for the house: the appliance is put back, as it would be for a dead host. It is not safe for the picture:
+if another desktop has taken the hold over for a capture still running, that capture's appliance is released and
+the stack is not marked. The host cannot see it, and no desktop checks the appliance again during a capture.
+That is the right side to fail. The desktop cannot tell a dead host from one it merely cannot reach, and an
+appliance left off with nobody to put it back is the harm a hold must never cause; a stack wrongly unmarked
+costs a re-shoot. If the host restarted while the desktop slept, the takeover is tested before the restart
+(9fd29ca44): a hold the restarted host shows applied by another desktop is dropped without a release; any other
+hold is released at once, as R2 requires.
+
+### "Release now" reads released only when a check confirms it
+
+A release run with no token, exiting 0, says nothing of the appliance; a script that does nothing without a
+token would pass. The desktop now answers the host's `restore` with:
+
+- `released` only when its `check` reads the appliance released after the release program;
+- otherwise `release_run`, which the host shows as state `release_run`.
+
+The desktop's capture page and the control interface both use `held_line`, and the phone page uses `holdWord`.
+All three read it "Heating: release run, not confirmed".
+
+- **Failing first (MEASURED).**
+  - Host test `release_now_reads_released_only_when_a_check_confirms_it`, with the agent's change stashed:
+    "checked false: ... state released" (exit 101).
+  - Desktop test `a_release_run_without_a_check_does_not_read_released`, before the words were added:
+    "Heating" against "Heating: release run, not confirmed" (exit 101).
+- **The takeover after a restart (MEASURED).** On a6453a463,
+  `a_desktop_does_not_undo_a_hold_another_desktop_took_over` passed without the restart and failed with it ("the
+  other desktop's hold was undone"); it passes after 9fd29ca44.
+- **Process runs on the merged head, before the wording change (MEASURED).**
+  - `reviews/hold-state/fight.py`: the appliance stayed held through A's waking, 45 s of samples. B released it
+    at Stop; A's release (`was=running`) never ran.
+  - `plain.py`: exit 0.
