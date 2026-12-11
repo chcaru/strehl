@@ -650,7 +650,15 @@ impl CaptureWorkspace {
             } else {
                 0.0004
             };
-            self.lamp.last = Some(super::lamp::fixture_result(rms));
+            // The check was taken under the lamp as it is now (the fixture's
+            // outlet reads on): no switch since. Setting the switch-on time
+            // here also keeps the fixture from writing the lens memory.
+            let now = Instant::now();
+            self.light_on_since = Some(now);
+            self.light_seen = Some(true);
+            let mut result = super::lamp::fixture_result(rms);
+            result.light_since = Some(now);
+            self.lamp.last = Some(result);
         }
         // `plan+calibrated`: the pass done, its readout and the Depth lens
         // from RAW; `plan+calibrating`: the survey part-way, the lens from
