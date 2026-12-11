@@ -1,0 +1,171 @@
+{
+ "mode": "10",
+ "arg": "9",
+ "planes": [
+  {
+   "index": 9,
+   "plane": 1,
+   "target": 59560,
+   "sources": [
+    "stack-1797018102476-643/frame-000037.ARW",
+    "stack-1797018102476-643/frame-000038.ARW",
+    "stack-1797018102476-643/frame-000039.ARW",
+    "stack-1797018102476-643/frame-000040.ARW"
+   ]
+  },
+  {
+   "index": 19,
+   "plane": 2,
+   "target": 59600,
+   "sources": [
+    "stack-1797018102476-643/frame-000077.ARW",
+    "stack-1797018102476-643/frame-000078.ARW",
+    "stack-1797018102476-643/frame-000079.ARW",
+    "stack-1797018102476-643/frame-000080.ARW"
+   ]
+  },
+  {
+   "index": 29,
+   "plane": 3,
+   "target": 59640,
+   "sources": [
+    "stack-1797018102476-643/frame-000117.ARW",
+    "stack-1797018102476-643/frame-000118.ARW",
+    "stack-1797018102476-643/frame-000119.ARW",
+    "stack-1797018102476-643/frame-000120.ARW"
+   ]
+  },
+  {
+   "index": 39,
+   "plane": 4,
+   "target": 59680,
+   "sources": [
+    "stack-1797018380337-643/frame-000005.ARW",
+    "stack-1797018380337-643/frame-000006.ARW",
+    "stack-1797018380337-643/frame-000007.ARW",
+    "stack-1797018380337-643/frame-000008.ARW"
+   ]
+  },
+  {
+   "index": 49,
+   "plane": 5,
+   "target": 59720,
+   "sources": [
+    "stack-1797018380337-643/frame-000045.ARW",
+    "stack-1797018380337-643/frame-000046.ARW",
+    "stack-1797018380337-643/frame-000047.ARW",
+    "stack-1797018380337-643/frame-000048.ARW"
+   ]
+  },
+  {
+   "index": 59,
+   "plane": 6,
+   "target": 59760,
+   "sources": [
+    "stack-1797018380337-643/frame-000085.ARW",
+    "stack-1797018380337-643/frame-000086.ARW",
+    "stack-1797018380337-643/frame-000087.ARW",
+    "stack-1797018380337-643/frame-000088.ARW"
+   ]
+  },
+  {
+   "index": 69,
+   "plane": 7,
+   "target": 59800,
+   "sources": [
+    "stack-1797018380337-643/frame-000125.ARW",
+    "stack-1797018380337-643/frame-000126.ARW",
+    "stack-1797018380337-643/frame-000127.ARW",
+    "stack-1797018380337-643/frame-000128.ARW"
+   ]
+  },
+  {
+   "index": 79,
+   "plane": 8,
+   "target": 59840,
+   "sources": [
+    "stack-1797018658269-643/frame-000013.ARW",
+    "stack-1797018658269-643/frame-000014.ARW",
+    "stack-1797018658269-643/frame-000015.ARW",
+    "stack-1797018658269-643/frame-000016.ARW"
+   ]
+  },
+  {
+   "index": 89,
+   "plane": 9,
+   "target": 59880,
+   "sources": [
+    "stack-1797018658269-643/frame-000053.ARW",
+    "stack-1797018658269-643/frame-000054.ARW",
+    "stack-1797018658269-643/frame-000055.ARW",
+    "stack-1797018658269-643/frame-000056.ARW"
+   ]
+  },
+  {
+   "index": 99,
+   "plane": 10,
+   "target": 59920,
+   "sources": [
+    "stack-1797018658269-643/frame-000093.ARW",
+    "stack-1797018658269-643/frame-000094.ARW",
+    "stack-1797018658269-643/frame-000095.ARW",
+    "stack-1797018658269-643/frame-000096.ARW"
+   ]
+  },
+  {
+   "index": 109,
+   "plane": 11,
+   "target": 59960,
+   "sources": [
+    "stack-1797018658269-643/frame-000133.ARW",
+    "stack-1797018658269-643/frame-000134.ARW",
+    "stack-1797018658269-643/frame-000135.ARW",
+    "stack-1797018658269-643/frame-000136.ARW"
+   ]
+  },
+  {
+   "index": 119,
+   "plane": 12,
+   "target": 60000,
+   "sources": [
+    "stack-1797018940501-643/frame-000021.ARW",
+    "stack-1797018940501-643/frame-000022.ARW",
+    "stack-1797018940501-643/frame-000023.ARW",
+    "stack-1797018940501-643/frame-000024.ARW"
+   ]
+  },
+  {
+   "index": 129,
+   "plane": 13,
+   "target": 60040,
+   "sources": [
+    "stack-1797018940501-643/frame-000061.ARW",
+    "stack-1797018940501-643/frame-000062.ARW",
+    "stack-1797018940501-643/frame-000063.ARW",
+    "stack-1797018940501-643/frame-000064.ARW"
+   ]
+  },
+  {
+   "index": 139,
+   "plane": 14,
+   "target": 60080,
+   "sources": [
+    "stack-1797018940501-643/frame-000101.ARW",
+    "stack-1797018940501-643/frame-000102.ARW",
+    "stack-1797018940501-643/frame-000103.ARW",
+    "stack-1797018940501-643/frame-000104.ARW"
+   ]
+  },
+  {
+   "index": 149,
+   "plane": 15,
+   "target": 60120,
+   "sources": [
+    "stack-1797018940501-643/frame-000141.ARW",
+    "stack-1797018940501-643/frame-000142.ARW",
+    "stack-1797018940501-643/frame-000143.ARW",
+    "stack-1797018940501-643/frame-000144.ARW"
+   ]
+  }
+ ]
+}
