@@ -316,6 +316,18 @@ pub(crate) struct Snapshot {
     pub test_runs: BTreeSet<PathBuf>,
 }
 impl Snapshot {
+    /// C6 step 4: why the host refused the run a flow asked for, when it
+    /// did. `sequence` is the sequence the run would have been; the answer
+    /// has come back as an error (the host answers a run it cannot start,
+    /// such as one the PC disk cannot hold, with 409 and the reason) and the
+    /// host has not moved to it. A refused run never starts: a flow fails on
+    /// this at once rather than at its time limit.
+    pub fn run_refused(&self, sequence: u64) -> Option<&str> {
+        if self.pending || self.host.sequence_id.is_some_and(|q| q >= sequence) {
+            return None;
+        }
+        self.command_error.as_deref()
+    }
     pub fn fresh(&self) -> bool {
         self.online
             && self

@@ -588,7 +588,13 @@ pub(crate) fn footer_lines(s: &Snapshot, rows: &[StepRow]) -> (Option<String>, S
         .host
         .storage_required_bytes
         .map(|b| format!("needs up to {}", style::gigabytes(b)));
-    let disk = [free, needs]
+    // C6: what each RAW is counted at, from the receiver's stored sizes.
+    let per_raw = s
+        .host
+        .storage_frame_bytes
+        .filter(|_| s.host.storage_required_bytes.is_some())
+        .map(|b| format!("{:.0} MB a RAW", b as f64 / 1e6));
+    let disk = [free, needs, per_raw]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
@@ -3426,7 +3432,27 @@ fn footer(
                 };
                 ui.label(job);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    style::text(ui, &disk, 12.5, palette.ink2);
+                    // C6: a plan the disk cannot hold says so here and opens
+                    // the window with both remedies (compact, another disk).
+                    match super::preflight::capacity_error(s) {
+                        Some(why) => {
+                            let job = style::job(
+                                &format!("{disk} · does not fit"),
+                                12.5,
+                                palette.warn,
+                                0.0,
+                            );
+                            let r = ui
+                                .add(egui::Label::new(job).sense(Sense::click()))
+                                .on_hover_text(why);
+                            if r.clicked() {
+                                out.push(PlanIntent::Fix(Fix::ConnectionSettings));
+                            }
+                        }
+                        None => {
+                            style::text(ui, &disk, 12.5, palette.ink2);
+                        }
+                    }
                 });
             });
             ui.add_space(8.0);

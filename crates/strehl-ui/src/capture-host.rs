@@ -532,6 +532,10 @@ pub(crate) struct HostState {
     pub storage: Storage,
     pub storage_required_bytes: Option<u64>,
     pub storage_error: Option<String>,
+    /// C6: what one RAW of the plan is counted at on the PC disk, and from
+    /// what (`iso_history`, `any_iso`, `limit`). Absent from older hosts.
+    pub storage_frame_bytes: Option<u64>,
+    pub storage_frame_basis: Option<String>,
     pub raw_max_bytes: Option<u64>,
     pub shots_per_plane: Option<u64>,
     #[serde(deserialize_with = "lenient")]
@@ -605,6 +609,8 @@ pub(crate) const KNOWN_KEYS: &[&str] = &[
     "storage",
     "storage_required_bytes",
     "storage_error",
+    "storage_frame_bytes",
+    "storage_frame_basis",
     "raw_max_bytes",
     "shots_per_plane",
     "pixel_shift_options",

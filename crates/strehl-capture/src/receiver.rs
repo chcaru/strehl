@@ -74,6 +74,15 @@ pub struct Receiver {
     write_lock: tokio::sync::Mutex<()>,
     latest: Mutex<Value>,
     verdicts: Mutex<Verdicts>,
+    /// C6: stored sizes per camera model and ISO, and the file they are
+    /// kept in beside the settings ([`stored_sizes_path`]).
+    sizes: Mutex<crate::capacity::StoredSizes>,
+}
+/// Where a receiver whose settings are `config` keeps its
+/// [`crate::capacity::StoredSizes`]: `receiver.stored-sizes.json` beside
+/// `receiver.json`.
+pub fn stored_sizes_path(config: &Path) -> PathBuf {
+    config.with_extension("stored-sizes.json")
 }
 
 /// Group checks posted by this PC's checker while a capture runs, read by
@@ -174,11 +183,14 @@ impl Receiver {
         Ok(Arc::new(Self {
             lan: Lan::parse(&config.lan)?,
             config: Mutex::new(config),
-            config_path: path,
             runs: Mutex::new(runs),
             write_lock: tokio::sync::Mutex::new(()),
             latest: Mutex::new(json!({})),
             verdicts: Mutex::new(Verdicts::default()),
+            sizes: Mutex::new(crate::capacity::StoredSizes::load(&stored_sizes_path(
+                &path,
+            ))),
+            config_path: path,
         }))
     }
     pub fn bind(&self) -> SocketAddr {
@@ -280,7 +292,7 @@ async fn status(State(s): State<Arc<Receiver>>) -> Response {
         );
     }
     match fs2::available_space(&c.folder) {
-        Ok(free)=>Json(json!({"ok":true,"protocol":1,"raw_encodings":["identity",transport::ENCODING],"folder":c.folder,"compress_raw":c.compress_raw,"free_bytes":free,"max_raw_bytes":MAX_RAW,"latest":*s.latest.lock().unwrap(),"verdicts":1,"journal_append":1,"archive_format":archive::default_format()})).into_response(),
+        Ok(free)=>Json(json!({"ok":true,"protocol":1,"raw_encodings":["identity",transport::ENCODING],"folder":c.folder,"compress_raw":c.compress_raw,"free_bytes":free,"max_raw_bytes":MAX_RAW,"latest":*s.latest.lock().unwrap(),"stored_sizes":s.sizes.lock().unwrap().public(),"verdicts":1,"journal_append":1,"archive_format":archive::default_format()})).into_response(),
         Err(e)=>problem(StatusCode::SERVICE_UNAVAILABLE,e)
     }
 }
@@ -393,7 +405,8 @@ async fn run_capacity(State(s): State<Arc<Receiver>>, UrlPath(run): UrlPath<Stri
         let dest = runs.get(&run).context("Stack is not registered")?;
         ensure!(dest.folder().is_dir(), "Registered stack folder is missing");
         Ok(
-            json!({"ok":true,"folder":dest.folder(),"free_bytes":fs2::available_space(dest.folder())?}),
+            json!({"ok":true,"folder":dest.folder(),"free_bytes":fs2::available_space(dest.folder())?,
+                "stored_sizes":s.sizes.lock().unwrap().public()}),
         )
     })();
     match result {
@@ -513,6 +526,18 @@ async fn receive_file(
         "Unsupported RAW transport encoding"
     );
     let compressed = encoding == transport::ENCODING;
+    // C6: the camera model and ISO the RAW was taken with, when the sender
+    // says; a RAW without them, or with values out of bounds, is stored as
+    // ever and left out of the size history.
+    let taken = name
+        .ends_with(".ARW")
+        .then(|| {
+            let header = |h: &str| request.headers().get(h).and_then(|v| v.to_str().ok());
+            let model = header(crate::capacity::MODEL_HEADER)?.to_owned();
+            let iso: u64 = header(crate::capacity::ISO_HEADER)?.parse().ok()?;
+            Some((model, iso))
+        })
+        .flatten();
     ensure!(
         !compressed || name.ends_with(".ARW"),
         "Compression is only supported for RAW files"
@@ -719,8 +744,24 @@ async fn receive_file(
     receipts.sync_all()?;
     if name.ends_with(".ARW") {
         *s.latest.lock().unwrap() = receipt.clone();
+        if let Some((model, iso)) = taken {
+            record_size(s, &model, iso, receipt["storage_bytes"].as_u64());
+        }
     }
     Ok(receipt)
+}
+
+/// C6: one saved RAW into the size history, and the history to its file.
+/// Called under the write lock, so saves do not interleave. A failed save
+/// costs only history (admission falls back to wider bounds), never the
+/// receipt.
+fn record_size(s: &Receiver, model: &str, iso: u64, stored: Option<u64>) {
+    let mut sizes = s.sizes.lock().unwrap();
+    if stored.is_some_and(|n| sizes.record(model, iso, n))
+        && let Err(e) = sizes.save(&stored_sizes_path(&s.config_path))
+    {
+        eprintln!("Could not save the stored-size history: {e:#}");
+    }
 }
 
 /// Appends to a run's journal when the receiver's copy is exactly `offset`
@@ -1259,6 +1300,87 @@ mod tests {
             );
             std::fs::write(&file, &stored).unwrap();
         }
+    }
+
+    /// C6: a RAW sent with its camera model and ISO enters the receiver's
+    /// size history; one without them, a retry of a saved one and a journal
+    /// do not. The history is in the status and the run's capacity answer,
+    /// and a restarted receiver still has it.
+    #[tokio::test]
+    async fn stored_sizes_by_camera_and_iso_survive_a_restart() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("captures");
+        let config = temp.path().join("receiver.json");
+        save_json(
+            &config,
+            &json!({"bind":"127.0.0.1:0","lan":"10.0.0.0/24","key":"a".repeat(48),"folder":root,"compress_raw":false}),
+        )
+        .unwrap();
+        let s = Receiver::open(config.clone()).unwrap();
+        let run = "stack-sizes";
+        assert!(
+            create_run(State(s.clone()), UrlPath(run.into()))
+                .await
+                .status()
+                .is_success()
+        );
+        let request = |bytes: &[u8], taken: Option<(&str, &str)>| {
+            let sum: String = Sha256::digest(bytes)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect();
+            let mut b = Request::builder()
+                .header("x-content-sha256", sum)
+                .header(header::CONTENT_LENGTH, bytes.len());
+            if let Some((model, iso)) = taken {
+                b = b
+                    .header(crate::capacity::MODEL_HEADER, model)
+                    .header(crate::capacity::ISO_HEADER, iso);
+            }
+            b.body(Body::from(bytes.to_vec())).unwrap()
+        };
+        let small = vec![3u8; 4096];
+        let large = vec![5u8; 9000];
+        let iso100 = Some(("ILCE-7CR", "100"));
+        let long = "M".repeat(65);
+        for (name, bytes, taken) in [
+            ("frame-000001.ARW", &small, iso100),
+            ("frame-000002.ARW", &large, Some(("ILCE-7CR", "3200"))),
+            ("frame-000003.ARW", &large, None),
+            ("frame-000004.ARW", &large, Some(("ILCE-7CR", "auto"))),
+            ("frame-000005.ARW", &large, Some((long.as_str(), "100"))),
+            ("frame-000006.ARW", &small, iso100),
+            ("frame-000006.ARW", &small, iso100),
+        ] {
+            receive_file(&s, run, name, request(bytes, taken))
+                .await
+                .unwrap();
+        }
+        receive_file(&s, run, "manifest.json", request(b"{}", iso100))
+            .await
+            .unwrap();
+        let expected = json!({"ILCE-7CR":{"100":{"max_bytes":4096,"frames":2},"3200":{"max_bytes":9000,"frames":1}}});
+        let body = |r: Response| async move {
+            serde_json::from_slice::<Value>(
+                &axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap(),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            body(status(State(s.clone())).await).await["stored_sizes"],
+            expected
+        );
+        assert_eq!(
+            body(run_capacity(State(s.clone()), UrlPath(run.into())).await).await["stored_sizes"],
+            expected
+        );
+        drop(s);
+        let restarted = Receiver::open(config.clone()).unwrap();
+        assert_eq!(
+            body(status(State(restarted.clone())).await).await["stored_sizes"],
+            expected
+        );
+        assert!(stored_sizes_path(&config).is_file());
     }
 
     #[tokio::test]

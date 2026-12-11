@@ -1012,6 +1012,13 @@ impl CaptureWorkspace {
                     Err(e) => C::Failed(format!("{e:#}")),
                 }
             }
+            // C6: a survey the host refused never starts.
+            C::Capturing { sequence, .. } if s.run_refused(sequence).is_some() => {
+                C::Failed(format!(
+                    "The survey was refused: {}",
+                    s.run_refused(sequence).unwrap_or_default()
+                ))
+            }
             C::Capturing {
                 restore_four,
                 sequence,
