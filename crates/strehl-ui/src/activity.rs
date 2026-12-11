@@ -762,7 +762,21 @@ pub(crate) fn render_status(
     status.started = started;
     status.eta = eta;
     status.log = log;
+    // X1: no progress event for a minute is said, not shown as a bar that
+    // stopped moving; the estimate is dropped with it.
+    if !cancelling && let Some(quiet) = progress.stalled(Instant::now(), started) {
+        status.phase = stalled_phase(quiet);
+        status.eta = None;
+    }
     status
+}
+
+/// The words for a render with no progress event for `quiet`.
+pub(crate) fn stalled_phase(quiet: Duration) -> String {
+    format!(
+        "Stalled: no progress for {} s (the engine may have hung; Cancel stops it)",
+        quiet.as_secs()
+    )
 }
 
 pub(crate) fn plural(count: usize, one: &str, many: &str) -> String {

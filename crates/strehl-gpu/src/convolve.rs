@@ -3,7 +3,7 @@
 //! (`convolve.wgsl`), on the process's shared device. MEASURED on the CPU:
 //! 0.48 s a 9504 x 6336 channel at radius 32 (3,209 live taps), three to
 //! five channels a render.
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 
 use wgpu::util::DeviceExt;
 
@@ -16,14 +16,14 @@ struct Pipeline {
     pipeline: wgpu::ComputePipeline,
 }
 
-fn pipeline(device: &wgpu::Device) -> Result<&'static Pipeline, String> {
-    static PIPELINE: OnceLock<Pipeline> = OnceLock::new();
-    static BUILDING: Mutex<()> = Mutex::new(());
-    if let Some(p) = PIPELINE.get() {
-        return Ok(p);
-    }
-    let _guard = BUILDING.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(p) = PIPELINE.get() {
+/// The pipeline of the device `generation` (X1: a fresh device after a
+/// loss builds its own; the lost device's is leaked, one per loss).
+fn pipeline(device: &wgpu::Device, generation: u64) -> Result<&'static Pipeline, String> {
+    static PIPELINE: Mutex<Option<(u64, &'static Pipeline)>> = Mutex::new(None);
+    let mut slot = PIPELINE.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((g, p)) = *slot
+        && g == generation
+    {
         return Ok(p);
     }
     let (words, _) = strict::compile(SHADER)?;
@@ -72,8 +72,9 @@ fn pipeline(device: &wgpu::Device) -> Result<&'static Pipeline, String> {
         compilation_options: Default::default(),
         cache: None,
     });
-    let _ = PIPELINE.set(Pipeline { bgl, pipeline });
-    Ok(PIPELINE.get().expect("just set"))
+    let p: &'static Pipeline = Box::leak(Box::new(Pipeline { bgl, pipeline }));
+    *slot = Some((generation, p));
+    Ok(p)
 }
 
 /// `src` (`w x h`) convolved with the square kernel of radius `radius`
@@ -104,7 +105,7 @@ pub fn convolve(
     if n as u64 * 4 > binding {
         return Err("device convolution: image above the device's binding limit".into());
     }
-    let pipe = pipeline(device)?;
+    let pipe = pipeline(device, ctx.generation)?;
     // The live taps in (ky, kx) order, as the CPU loops them.
     let live: Vec<[u32; 4]> = taps
         .chunks(side)
@@ -187,15 +188,9 @@ pub fn convolve(
     }
     encoder.copy_buffer_to_buffer(&dst, 0, &readback, 0, bytes);
     let index = queue.submit([encoder.finish()]);
-    readback.slice(..).map_async(wgpu::MapMode::Read, |r| {
-        r.expect("map convolution read-back")
-    });
-    device
-        .poll(wgpu::PollType::Wait {
-            submission_index: Some(index),
-            timeout: None,
-        })
-        .map_err(|e| format!("device convolution wait: {e:?}"))?;
+    // A failed mapping (a lost device) shows as the read-back's error below.
+    readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
+    crate::lost::wait(device, Some(index), "device convolution wait")?;
     let out = {
         let view = readback
             .slice(..)

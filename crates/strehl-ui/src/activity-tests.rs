@@ -303,6 +303,89 @@ fn a_render_reports_its_stage_frames_and_time_left() {
     assert!(metadata_status(&crate::camera_metadata::CameraMetadata::default()).is_none());
 }
 
+/// X1: a render with no progress event for a minute says it has stalled
+/// instead of showing a bar that stopped; events, the end of the render,
+/// or Cancel clear it.
+#[test]
+fn a_render_without_progress_for_a_minute_is_reported_stalled() {
+    use crate::pipeline::{STALL_AFTER, Stage};
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    progress.frames_total = Some(52);
+    progress.frames_processed = Some(23);
+    let now = Instant::now();
+    let Some(long_ago) = now.checked_sub(STALL_AFTER + Duration::from_secs(15)) else {
+        return; // a clock too young to go back 75 s
+    };
+    // Control first: events within the minute are not a stall.
+    progress.last_progress = Some(now - Duration::from_secs(59));
+    assert_eq!(progress.stalled(now, Some(long_ago)), None);
+    let status = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        false,
+        Some(long_ago),
+        Some(Duration::from_secs(30)),
+        None,
+    );
+    assert_eq!(status.phase, progress.stage.title());
+    assert_eq!(status.eta, Some(Duration::from_secs(30)));
+    // A minute and more without one.
+    progress.last_progress = Some(long_ago);
+    let quiet = progress.stalled(now, None).expect("stalled");
+    assert!(quiet >= STALL_AFTER);
+    let status = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        false,
+        Some(long_ago),
+        Some(Duration::from_secs(30)),
+        None,
+    );
+    assert!(
+        status.phase.starts_with("Stalled: no progress for 7"),
+        "{}",
+        status.phase
+    );
+    assert_eq!(status.eta, None, "no estimate for a stalled render");
+    // Before the first event, the start stands in.
+    progress.last_progress = None;
+    assert!(progress.stalled(now, Some(long_ago)).is_some());
+    assert_eq!(progress.stalled(now, None), None);
+    // Cancelling says Stopping, not stalled.
+    let stopping = render_status(
+        "run",
+        "x",
+        None,
+        &progress,
+        true,
+        Some(long_ago),
+        None,
+        None,
+    );
+    assert_eq!(stopping.phase, "Stopping");
+    // An ended render is never stalled.
+    progress.last_progress = Some(long_ago);
+    progress.stage = Stage::Failed;
+    assert_eq!(progress.stalled(now, Some(long_ago)), None);
+}
+
+#[test]
+fn the_engine_progress_line_resets_the_stall_clock() {
+    let mut progress = crate::pipeline::PipelineProgress::default();
+    assert!(progress.last_progress.is_none());
+    progress.ingest("strehl stack -- an ordinary line\n");
+    assert!(
+        progress.last_progress.is_none(),
+        "only progress events count"
+    );
+    progress.ingest("STREHL_UI_PROGRESS event=stage name=alignment total=52\n");
+    assert!(progress.last_progress.is_some());
+}
+
 #[test]
 fn a_frame_costs_the_same_with_a_full_history() {
     let frame = |activities: &mut Activities| {

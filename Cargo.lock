@@ -4282,7 +4282,9 @@ dependencies = [
 name = "strehl-gpu"
 version = "0.1.0-alpha.6"
 dependencies = [
+ "ash",
  "bytemuck",
+ "libloading",
  "naga 30.0.1",
  "pollster",
  "rayon",

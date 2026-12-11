@@ -60,14 +60,14 @@ struct Pipelines {
     pipelines: Vec<wgpu::ComputePipeline>,
 }
 
-fn pipelines(device: &wgpu::Device) -> Result<&'static Pipelines, String> {
-    static PIPELINES: OnceLock<Pipelines> = OnceLock::new();
-    static BUILDING: Mutex<()> = Mutex::new(());
-    if let Some(p) = PIPELINES.get() {
-        return Ok(p);
-    }
-    let _guard = BUILDING.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(p) = PIPELINES.get() {
+/// The pipelines of the device `generation` (X1: a fresh device after a
+/// loss builds its own; the lost device's set is leaked, one per loss).
+fn pipelines(device: &wgpu::Device, generation: u64) -> Result<&'static Pipelines, String> {
+    static PIPELINES: Mutex<Option<(u64, &'static Pipelines)>> = Mutex::new(None);
+    let mut slot = PIPELINES.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((g, p)) = *slot
+        && g == generation
+    {
         return Ok(p);
     }
     let (words, _) = strict::compile(SHADER)?;
@@ -127,8 +127,9 @@ fn pipelines(device: &wgpu::Device) -> Result<&'static Pipelines, String> {
             })
         })
         .collect();
-    let _ = PIPELINES.set(Pipelines { bgl, pipelines });
-    Ok(PIPELINES.get().expect("just set"))
+    let p: &'static Pipelines = Box::leak(Box::new(Pipelines { bgl, pipelines }));
+    *slot = Some((generation, p));
+    Ok(p)
 }
 
 /// One group's device memory, reused by later groups (grown when a group
@@ -194,7 +195,10 @@ fn settled(device: &wgpu::Device, state: &std::sync::atomic::AtomicU8) -> u8 {
         if s != PENDING || std::time::Instant::now() >= deadline {
             return s;
         }
-        let _ = device.poll(wgpu::PollType::Poll);
+        // X1: a lost device ends the wait at once.
+        if crate::lost::poll_now(device, "group check mapping").is_err() {
+            return FAILED;
+        }
         std::thread::sleep(std::time::Duration::from_micros(100));
     }
 }
@@ -241,9 +245,7 @@ pub fn set_idle_release(idle: std::time::Duration) {
 /// Destroy the process's shared device, as a driver reset leaves it.
 #[doc(hidden)]
 pub fn lose_device_for_test() {
-    if let Ok(ctx) = context::shared() {
-        ctx.device.destroy();
-    }
+    crate::lost::lose_device_for_test();
 }
 
 fn take_slot() -> Slot {
@@ -306,7 +308,7 @@ fn let_go(slots: Vec<Slot>) -> usize {
     if n > 0
         && let Ok(ctx) = context::shared()
     {
-        let _ = ctx.device.poll(wgpu::PollType::Poll);
+        let _ = crate::lost::poll_now(&ctx.device, "group check release");
     }
     n
 }
@@ -435,7 +437,7 @@ impl Session {
             return Err("group check: nothing to register".into());
         }
         let ctx = context::shared()?;
-        let pipes = pipelines(&ctx.device)?;
+        let pipes = pipelines(&ctx.device, ctx.generation)?;
         let binding = ctx
             .limits
             .max_storage_buffer_binding_size
@@ -562,13 +564,10 @@ impl Session {
         // The members' samples into the upload buffer, once its last copy is
         // done and it is mapped again; the first submission copies them.
         if let Some(index) = slot.stage_copy.take()
-            && let Err(e) = device.poll(wgpu::PollType::Wait {
-                submission_index: Some(index),
-                timeout: None,
-            })
+            && let Err(e) = crate::lost::wait(&device, Some(index), "group check upload wait")
         {
             *slot = Slot::default();
-            return Err(format!("group check upload wait: {e:?}"));
+            return Err(e);
         }
         if settled(&device, &slot.stage_mapped) != MAPPED {
             *slot = Slot::default();
@@ -708,12 +707,7 @@ impl Session {
                     std::sync::atomic::Ordering::Release,
                 );
             });
-        device
-            .poll(wgpu::PollType::Wait {
-                submission_index: Some(index),
-                timeout: None,
-            })
-            .map_err(|e| format!("group check wait: {e:?}"))?;
+        crate::lost::wait(device, Some(index), "group check wait")?;
         match settled(device, &state) {
             MAPPED => {}
             FAILED => return Err("group check read-back: the device could not map it".into()),

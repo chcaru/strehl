@@ -92,6 +92,8 @@ mod fusion_calibrated;
 pub(crate) mod gatefloor;
 #[path = "merge_cmd/glint-layer.rs"]
 mod glint_layer;
+#[path = "merge_cmd/gpu-lost.rs"]
+pub(crate) mod gpu_lost;
 pub(crate) mod halo;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
@@ -5390,12 +5392,12 @@ fn finish_device_chunk(
     counter: &BandMerge,
     merged: &mut Option<BandMerge>,
     g: PlaneGeometry,
-) {
+) -> Result<()> {
     let device_null = gpu.null_levels();
     let first = merged.is_none();
     let total = match merged.as_mut() {
         Some(total) => {
-            gpu.absorb_chunk(total);
+            gpu.absorb_chunk(total).map_err(anyhow::Error::msg)?;
             total
         }
         None => {
@@ -5405,11 +5407,12 @@ fn finish_device_chunk(
                 colour_carry::band_planes(),
                 counter.config(),
             );
-            gpu.finish_chunk(&mut total);
+            gpu.finish_chunk(&mut total).map_err(anyhow::Error::msg)?;
             merged.insert(total)
         }
     };
     total.absorb_external_remainder(counter, &device_null, first);
+    Ok(())
 }
 
 /// `STREHL_DEVICE_FINISH=off`: read every total of a GPU fold back and
@@ -5518,7 +5521,7 @@ fn host_merge(
     acc: usize,
     partial: &BandMerge,
     g: PlaneGeometry,
-) -> BandMerge {
+) -> Result<BandMerge> {
     #[cfg(feature = "gpu")]
     {
         let mut full = BandMerge::new(
@@ -5528,9 +5531,9 @@ fn host_merge(
             partial.config(),
         );
         device.select_accumulator(acc);
-        device.finish_chunk(&mut full);
+        device.finish_chunk(&mut full).map_err(anyhow::Error::msg)?;
         full.absorb_external_remainder(partial, &device.null_levels(), true);
-        full
+        Ok(full)
     }
     #[cfg(not(feature = "gpu"))]
     {
@@ -5574,7 +5577,7 @@ fn finish_device_chunk_partial(
     merged: &mut Option<BandMerge>,
     g: PlaneGeometry,
     green_view: bool,
-) {
+) -> Result<()> {
     assert!(merged.is_none(), "a chunk is read into a new merge");
     let mut total = BandMerge::new_device_finish(
         g.width,
@@ -5583,9 +5586,11 @@ fn finish_device_chunk_partial(
         counter.config(),
         green_view,
     );
-    gpu.finish_chunk_partial(&mut total);
+    gpu.finish_chunk_partial(&mut total)
+        .map_err(anyhow::Error::msg)?;
     total.absorb_external_remainder(counter, &gpu.null_levels(), true);
     *merged = Some(total);
+    Ok(())
 }
 
 /// Why the GPU cannot also prepare frames for this render, or `None`.
@@ -6830,6 +6835,7 @@ impl BandWorker {
         let request = gpu_fold_requested()?;
         let may_attach = cfg!(feature = "gpu")
             && request != GpuFoldRequest::Off
+            && gpu_lost::forced_cpu().is_none()
             && !temporal_active
             && depth_guide::active().is_none()
             && BandMerge::new_released_refusal(cfg).is_none();
@@ -6856,6 +6862,11 @@ impl BandWorker {
         let request = gpu_fold_requested()?;
         if request == GpuFoldRequest::Off {
             return Ok("off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)".into());
+        }
+        // X1: after a lost device (twice, or once under STREHL_GPU_LOST=cpu)
+        // the rest of the render folds on the CPU, whatever was asked.
+        if let Some(why) = gpu_lost::forced_cpu() {
+            return Ok(format!("off ({why}); CPU fold, identical pixels"));
         }
         let outcome = if temporal_active {
             Err("the temporal-energy fold has no GPU implementation".to_string())
@@ -6886,6 +6897,12 @@ impl BandWorker {
     ) -> std::result::Result<String, String> {
         let full = self.domain.full;
         let r = self.domain.rect;
+        // X1 step 4: room on the device for this fold, before it allocates.
+        let estimate = strehl_gpu::GpuFold::estimate_bytes(
+            &self.merge,
+            prep_refusal.is_none().then_some((full.width, full.height)),
+        )?;
+        gpu_lost::room_refusal(estimate)?;
         let gpu = match prep_refusal {
             None => strehl_gpu::GpuFold::with_preparation(
                 &self.merge,
@@ -7425,7 +7442,11 @@ impl BandWorker {
     /// read into a new merge, later ones are absorbed as they are read
     /// (`absorb_chunk`, the same arithmetic as `absorb`), so the chunk never
     /// needs host totals of its own.
-    fn finish_chunk(&mut self, merged: &mut Option<BandMerge>, merged_alt: &mut Option<BandMerge>) {
+    fn finish_chunk(
+        &mut self,
+        merged: &mut Option<BandMerge>,
+        merged_alt: &mut Option<BandMerge>,
+    ) -> Result<()> {
         let g = self.domain.analysis();
         // Plan X4: the fused frames' counts, before anything reports them.
         #[cfg(feature = "gpu")]
@@ -7445,12 +7466,11 @@ impl BandWorker {
             // accumulator; `alt` only counts its frames.
             gpu.select_accumulator(1);
             match self.device_finish {
-                Some(view) => finish_device_chunk_partial(gpu, alt, merged_alt, g, view),
-                None => finish_device_chunk(gpu, alt, merged_alt, g),
+                Some(view) => finish_device_chunk_partial(gpu, alt, merged_alt, g, view)?,
+                None => finish_device_chunk(gpu, alt, merged_alt, g)?,
             }
             gpu.select_accumulator(0);
-            self.finish_chunk_main(merged);
-            return;
+            return self.finish_chunk_main(merged);
         }
         if let Some(alt) = self.alt.as_mut() {
             match merged_alt.as_mut() {
@@ -7466,10 +7486,10 @@ impl BandWorker {
                 }
             }
         }
-        self.finish_chunk_main(merged);
+        self.finish_chunk_main(merged)
     }
 
-    fn finish_chunk_main(&mut self, merged: &mut Option<BandMerge>) {
+    fn finish_chunk_main(&mut self, merged: &mut Option<BandMerge>) -> Result<()> {
         let g = self.domain.analysis();
         #[cfg(feature = "gpu")]
         if let Some(gpu) = self.gpu.as_mut() {
@@ -7477,12 +7497,12 @@ impl BandWorker {
             if self.device_finish.is_some() && self.alt.is_none() && self.finish_check {
                 // The chunk read whole before the device combines it.
                 gpu.select_accumulator(self.chunk_acc);
-                finish_device_chunk(gpu, &self.merge, &mut self.check_merged, g);
+                finish_device_chunk(gpu, &self.merge, &mut self.check_merged, g)?;
                 gpu.select_accumulator(0);
             }
             match self.device_finish {
                 Some(view) if merged.is_none() => {
-                    finish_device_chunk_partial(gpu, &self.merge, merged, g, view);
+                    finish_device_chunk_partial(gpu, &self.merge, merged, g, view)?;
                     // Later chunks fold into the second accumulator.
                     self.chunk_acc = 1;
                 }
@@ -7492,18 +7512,18 @@ impl BandWorker {
                     // into the first accumulator with the same operations.
                     gpu.select_accumulator(1);
                     let mut chunk = None;
-                    finish_device_chunk_partial(gpu, &self.merge, &mut chunk, g, view);
+                    finish_device_chunk_partial(gpu, &self.merge, &mut chunk, g, view)?;
                     let chunk = chunk.expect("read above");
                     merged
                         .as_mut()
                         .expect("matched above")
                         .absorb_device_finish(&chunk);
                     gpu.absorb_second_accumulator()
-                        .expect("the device absorbs a chunk");
+                        .map_err(anyhow::Error::msg)?;
                 }
-                None => finish_device_chunk(gpu, &self.merge, merged, g),
+                None => finish_device_chunk(gpu, &self.merge, merged, g)?,
             }
-            return;
+            return Ok(());
         }
         match merged.as_mut() {
             Some(total) => total.absorb(&self.merge),
@@ -7517,6 +7537,7 @@ impl BandWorker {
                 *merged = Some(std::mem::replace(&mut self.merge, fresh));
             }
         }
+        Ok(())
     }
 
     /// `STREHL_OPTICAL_RESTORE`: put this frame's half-stack in `merge`
@@ -9730,14 +9751,17 @@ fn run_pyramid_final(opts: &MergeOptions) -> Result<()> {
 /// render would have had from the start (its fold has no half-stacks and its
 /// own canonical chunks). One extra fold on a stack with no usable depth.
 fn run_pyramid_once(opts: &MergeOptions) -> Result<()> {
-    match run_pyramid_attempt(opts) {
+    // X1: a pass interrupted by a lost graphics device runs again as
+    // `STREHL_GPU_LOST` says (`gpu_lost::surviving`).
+    let attempt = || gpu_lost::surviving(|| run_pyramid_attempt(opts));
+    match attempt() {
         Err(e) if e.downcast_ref::<depth_guide::Unmeasured>().is_some() => {
             eprintln!(
                 "optical restore : the depth measured during the fold is unusable; rendering \
                  again without the restoration"
             );
             let _without = optical_restore::Without::new(format!("{e:#}"));
-            run_pyramid_attempt(opts)
+            attempt()
         }
         other => other,
     }
@@ -11258,7 +11282,7 @@ fn run_pyramid_prepared_with_sensor(
                     }
                     fold_trace::time(fold_trace::Step::Finish, || {
                         worker.finish_chunk(&mut merged, &mut merged_alt)
-                    });
+                    })?;
                 }
                 if let Some(acc) = merged.as_ref() {
                     progress.accumulator(
@@ -11405,8 +11429,8 @@ fn run_pyramid_prepared_with_sensor(
     {
         // A half-stack folded nothing: finish on the CPU as before.
         let odd = merged_alt.take().expect("checked above");
-        let host_odd = host_merge(dev, 1, &odd, g);
-        merge = host_merge(dev, 0, &merge, g);
+        let host_odd = host_merge(dev, 1, &odd, g)?;
+        merge = host_merge(dev, 0, &merge, g)?;
         merged_alt = Some(host_odd);
         drop_later(device.take());
     }
@@ -11443,8 +11467,8 @@ fn run_pyramid_prepared_with_sensor(
                 let even_planes = device_finish(dev, 0, &even_plan)?;
                 let odd_planes = device_finish(dev, 1, &odd_plan)?;
                 if finish_checked {
-                    let mut host_even = host_merge(dev, 0, &merge, g);
-                    let host_odd = host_merge(dev, 1, &odd, g);
+                    let mut host_even = host_merge(dev, 0, &merge, g)?;
+                    let host_odd = host_merge(dev, 1, &odd, g)?;
                     same_planes(
                         &host_even.finish(&mut ws),
                         &even_planes,

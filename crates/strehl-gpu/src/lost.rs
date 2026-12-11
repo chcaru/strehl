@@ -1,0 +1,371 @@
+//! X1 (frontier plan 2026-12-10, section 8.5): a lost graphics device ends
+//! a render cleanly instead of hanging it.
+//!
+//! At device creation ([`register`]) wgpu's device-lost callback and its
+//! uncaptured-error handler are installed. Both set one process-wide flag for
+//! the device that registered them and record why. Every blocking wait on
+//! the device ([`wait`], [`poll_now`]) checks the flag first and after, and
+//! waits in bounded slices ([`SLICE`]), so a thread waiting when the device
+//! is lost wakes within one slice and returns [`GpuLost`]'s message instead
+//! of blocking or panicking.
+//!
+//! wgpu 30 panics inside `Device::poll` when the driver reports the device
+//! lost (`handle_error_fatal`, "Error in Device::poll ... Parent device is
+//! lost"; `experiments/frontier-2026-12-10/rig/product-device-lost.log`).
+//! wgpu-core calls the lost callback before that panic (`handle_hal_error`
+//! loses the device first), so the flag is already set when it unwinds; the
+//! panic is contained here ([`contain`]), its default report replaced by one
+//! line, and the wait returns the error.
+//!
+//! None of this runs while the device is well: the handlers are called only
+//! on an error, a slice that the device finishes inside returns exactly as
+//! an unbounded wait would, and the checks are an atomic load.
+use std::cell::Cell;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, Once, OnceLock};
+use std::time::{Duration, Instant};
+
+/// Every message of a lost device begins with this.
+pub const LOST_PREFIX: &str = "GPU device lost";
+
+/// The longest a waiting thread sleeps in the driver before it looks at the
+/// flag again.
+pub(crate) const SLICE: Duration = Duration::from_millis(250);
+
+/// The device was lost (or reported an error nobody captured): why, as the
+/// message every wait on it returns.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GpuLost {
+    pub reason: String,
+}
+
+impl std::fmt::Display for GpuLost {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{LOST_PREFIX}: {}", self.reason)
+    }
+}
+
+impl std::error::Error for GpuLost {}
+
+static LOST: AtomicBool = AtomicBool::new(false);
+/// The device whose handlers may set [`LOST`]: a callback of an older device
+/// (dropped after a loss) changes nothing.
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+static REASON: Mutex<Option<String>> = Mutex::new(None);
+/// When the loss was first seen: the flag set, or the test hook's destroy
+/// ([`after_frame`]), whichever came first.
+static LOST_AT: Mutex<Option<Instant>> = Mutex::new(None);
+
+thread_local! {
+    /// Whether this thread is inside [`contain`].
+    static CONTAINING: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Install the handlers on a new device and make it the current one (its
+/// flag clear). Returns its generation.
+pub(crate) fn register(device: &wgpu::Device) -> u64 {
+    install_panic_filter();
+    let generation = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
+    *REASON.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    *LOST_AT.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    LOST.store(false, Ordering::Release);
+    device.set_device_lost_callback(move |reason, message| {
+        let why = match reason {
+            wgpu::DeviceLostReason::Destroyed => "the device was destroyed".to_owned(),
+            wgpu::DeviceLostReason::Unknown => "the driver lost the device".to_owned(),
+        };
+        mark(
+            generation,
+            if message.is_empty() {
+                why
+            } else {
+                format!("{why} ({})", message.trim())
+            },
+        );
+    });
+    device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
+        let kind = match &error {
+            wgpu::Error::OutOfMemory { .. } => "out of device memory",
+            wgpu::Error::Validation { .. } => "a device error nobody captured",
+            wgpu::Error::Internal { .. } => "an internal device error",
+        };
+        let text = error.to_string();
+        let first = text.lines().map(str::trim).find(|l| !l.is_empty());
+        mark(
+            generation,
+            match first {
+                Some(line) => format!("{kind}: {line}"),
+                None => kind.to_owned(),
+            },
+        );
+    }));
+    generation
+}
+
+fn mark(generation: u64, reason: String) {
+    if generation != GENERATION.load(Ordering::Acquire) {
+        return;
+    }
+    let mut slot = REASON.lock().unwrap_or_else(|e| e.into_inner());
+    if slot.is_none() {
+        *slot = Some(reason);
+    }
+    drop(slot);
+    LOST_AT
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_or_insert_with(Instant::now);
+    LOST.store(true, Ordering::Release);
+}
+
+/// How long ago the current device's loss was first seen (or destroyed by
+/// the test hook), or `None` while it is well.
+pub fn lost_since() -> Option<Duration> {
+    LOST_AT
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .map(|t| t.elapsed())
+}
+
+/// `STREHL_GPU_LOSE_AT=N[,M...]`, a test hook: destroy the process's device
+/// when a fold has folded its `N`-th frame (counted per fold from 1), then
+/// at the next listed count in a later fold, and so on. Each listed count is
+/// used once. Unset, nothing is destroyed; the per-frame cost is one atomic
+/// load.
+#[doc(hidden)]
+pub const LOSE_AT_ENV: &str = "STREHL_GPU_LOSE_AT";
+
+static LOSE_ARMED: AtomicBool = AtomicBool::new(false);
+
+fn lose_plan() -> &'static Mutex<std::collections::VecDeque<usize>> {
+    static PLAN: OnceLock<Mutex<std::collections::VecDeque<usize>>> = OnceLock::new();
+    PLAN.get_or_init(|| {
+        let plan: std::collections::VecDeque<usize> = std::env::var(LOSE_AT_ENV)
+            .ok()
+            .map(|v| {
+                v.split(',')
+                    .filter_map(|s| s.trim().parse::<usize>().ok())
+                    .filter(|&n| n > 0)
+                    .collect()
+            })
+            .unwrap_or_default();
+        LOSE_ARMED.store(!plan.is_empty(), Ordering::Release);
+        Mutex::new(plan)
+    })
+}
+
+/// Read the hook's plan (once per process); called at fold creation.
+pub(crate) fn arm_test_hook() {
+    let _ = lose_plan();
+}
+
+/// After a fold has folded its `folded`-th frame: the test hook's destroy.
+pub(crate) fn after_frame(device: &wgpu::Device, folded: usize) {
+    if !LOSE_ARMED.load(Ordering::Relaxed) {
+        return;
+    }
+    let mut plan = lose_plan().lock().unwrap_or_else(|e| e.into_inner());
+    if plan.front() != Some(&folded) {
+        return;
+    }
+    plan.pop_front();
+    if plan.is_empty() {
+        LOSE_ARMED.store(false, Ordering::Release);
+    }
+    drop(plan);
+    eprintln!(
+        "gpu test        : destroying the device after the fold's frame {folded} ({LOSE_AT_ENV})"
+    );
+    LOST_AT
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_or_insert_with(Instant::now);
+    device.destroy();
+}
+
+/// Destroy the process's current device, as a driver reset leaves it (for
+/// tests).
+#[doc(hidden)]
+pub fn lose_device_for_test() {
+    if let Ok(ctx) = crate::context::shared() {
+        LOST_AT
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get_or_insert_with(Instant::now);
+        ctx.device.destroy();
+    }
+}
+
+/// Mark the current device lost (a contained wgpu panic, a test).
+pub(crate) fn mark_current(reason: String) {
+    mark(GENERATION.load(Ordering::Acquire), reason);
+}
+
+/// Why the process's current device is lost, or `None` while it is well.
+pub fn device_lost() -> Option<GpuLost> {
+    if !LOST.load(Ordering::Acquire) {
+        return None;
+    }
+    let reason = REASON
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()
+        .unwrap_or_else(|| "no reason recorded".to_owned());
+    Some(GpuLost { reason })
+}
+
+/// `Err` with the lost device's message (naming `what` was waiting).
+pub(crate) fn check(what: &str) -> Result<(), String> {
+    if LOST.load(Ordering::Acquire) {
+        let lost = device_lost().expect("flag set");
+        Err(format!("{lost} (in {what})"))
+    } else {
+        Ok(())
+    }
+}
+
+/// Run `f`, turning a panic inside it into `Err` with its message. The
+/// panic hook prints one line instead of the default report.
+pub(crate) fn contain<R>(f: impl FnOnce() -> R) -> Result<R, String> {
+    let outer = CONTAINING.with(|c| c.replace(true));
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+    CONTAINING.with(|c| c.set(outer));
+    r.map_err(|payload| {
+        payload
+            .downcast_ref::<String>()
+            .cloned()
+            .or_else(|| payload.downcast_ref::<&str>().map(|s| (*s).to_owned()))
+            .unwrap_or_else(|| "a panic without a message".to_owned())
+    })
+}
+
+fn install_panic_filter() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        let previous = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            if CONTAINING.with(Cell::get) {
+                let message = info
+                    .payload()
+                    .downcast_ref::<String>()
+                    .map(String::as_str)
+                    .or_else(|| info.payload().downcast_ref::<&str>().copied())
+                    .unwrap_or("");
+                let first = message
+                    .lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" / ");
+                eprintln!(
+                    "gpu device      : contained a device panic, the wait returns an error: {first}"
+                );
+            } else {
+                previous(info);
+            }
+        }));
+    });
+}
+
+/// Wait for `index` (or everything submitted) to finish, in slices of
+/// [`SLICE`], checking the lost flag between them. A lost device, an error
+/// nobody captured, or a wgpu panic inside the poll is `Err`; so is any
+/// other poll error, named by `what`.
+pub(crate) fn wait(
+    device: &wgpu::Device,
+    index: Option<wgpu::SubmissionIndex>,
+    what: &str,
+) -> Result<(), String> {
+    loop {
+        check(what)?;
+        let polled = contain(|| {
+            device.poll(wgpu::PollType::Wait {
+                submission_index: index.clone(),
+                timeout: Some(SLICE),
+            })
+        });
+        match polled {
+            Ok(Ok(_)) => return check(what),
+            Ok(Err(wgpu::PollError::Timeout)) => {}
+            Ok(Err(e)) => {
+                check(what)?;
+                return Err(format!("{what}: {e:?}"));
+            }
+            Err(panic) => {
+                mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
+                return check(what);
+            }
+        }
+    }
+}
+
+/// Poll without blocking (mapping callbacks, freed memory), with the same
+/// containment as [`wait`].
+pub(crate) fn poll_now(device: &wgpu::Device, what: &str) -> Result<(), String> {
+    check(what)?;
+    match contain(|| device.poll(wgpu::PollType::Poll)) {
+        Ok(Ok(_)) => check(what),
+        Ok(Err(e)) => {
+            check(what)?;
+            Err(format!("{what}: {e:?}"))
+        }
+        Err(panic) => {
+            mark_current(format!("wgpu panicked in its poll: {}", one_line(&panic)));
+            check(what)
+        }
+    }
+}
+
+fn one_line(text: &str) -> String {
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" / ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_panic_inside_contain_is_an_error_with_its_message() {
+        install_panic_filter();
+        let r: Result<(), String> =
+            contain(|| panic!("Error in Device::poll: Parent device is lost"));
+        assert_eq!(
+            r.unwrap_err(),
+            "Error in Device::poll: Parent device is lost"
+        );
+        // Nested: the outer containment survives the inner one.
+        let r = contain(|| contain(|| panic!("inner")).unwrap_err());
+        assert_eq!(r.unwrap(), "inner");
+        assert!(!CONTAINING.with(Cell::get));
+    }
+
+    #[test]
+    fn only_the_current_generation_marks_the_flag() {
+        // The flag is process-wide; this test owns it (no device here).
+        let generation = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
+        *REASON.lock().unwrap() = None;
+        LOST.store(false, Ordering::Release);
+        mark(generation - 1, "an older device".into());
+        assert!(device_lost().is_none());
+        assert!(check("a wait").is_ok());
+        mark(generation, "the driver lost the device".into());
+        mark(generation, "a second reason is not kept".into());
+        let lost = device_lost().expect("marked");
+        assert_eq!(lost.reason, "the driver lost the device");
+        let e = check("the probe read-back").unwrap_err();
+        assert_eq!(
+            e,
+            "GPU device lost: the driver lost the device (in the probe read-back)"
+        );
+        assert!(e.starts_with(LOST_PREFIX));
+        // A later device starts well.
+        GENERATION.fetch_add(1, Ordering::AcqRel);
+        *REASON.lock().unwrap() = None;
+        LOST.store(false, Ordering::Release);
+        assert!(device_lost().is_none());
+    }
+}

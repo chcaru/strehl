@@ -456,8 +456,15 @@ impl HighlightUse {
     }
 }
 
+/// X1 (frontier plan 2026-12-10, section 8.5): a running render with no
+/// progress event for this long is reported as stalled, never shown as a
+/// progress bar that merely stopped.
+pub const STALL_AFTER: std::time::Duration = std::time::Duration::from_secs(60);
+
 #[derive(Debug, Default)]
 pub struct PipelineProgress {
+    /// When the engine's last progress event (`STREHL_UI_PROGRESS`) arrived.
+    pub(crate) last_progress: Option<std::time::Instant>,
     pub(crate) view: Option<ViewProgress>,
     pub(crate) view_observations_missing: bool,
     /// Inside the engine's lateral-CA preview pass (`--refine-ca`): a partial
@@ -656,6 +663,21 @@ impl PipelineProgress {
         self.discarding_line = false;
     }
 
+    /// How long a running render has gone without a progress event, once
+    /// that is [`STALL_AFTER`] or more; `None` while events arrive or after
+    /// the render ended. `started` stands in until the first event.
+    pub fn stalled(
+        &self,
+        now: std::time::Instant,
+        started: Option<std::time::Instant>,
+    ) -> Option<std::time::Duration> {
+        if self.stage > Stage::Rendering {
+            return None;
+        }
+        let since = now.saturating_duration_since(self.last_progress.or(started)?);
+        (since >= STALL_AFTER).then_some(since)
+    }
+
     pub fn mark_complete(&mut self) {
         self.finish();
         self.stage = Stage::Complete;
@@ -776,6 +798,7 @@ impl PipelineProgress {
             return;
         }
         if let Some(fields) = line.strip_prefix("STREHL_UI_PROGRESS ") {
+            self.last_progress = Some(std::time::Instant::now());
             self.progress_event(fields);
             return;
         }

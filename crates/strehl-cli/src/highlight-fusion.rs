@@ -692,10 +692,17 @@ const SHIFT_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
 /// as the fold would find it.
 fn await_shift(key: &str) -> Option<Measured<[f64; 2]>> {
     let deadline = std::time::Instant::now() + SHIFT_WAIT;
+    // X1: a pass that ends (a failed fold, a lost device) wakes its waiting
+    // decoders at once instead of after SHIFT_WAIT; their frames are not
+    // folded.
+    let pass_gen = PASS_GEN.load(std::sync::atomic::Ordering::SeqCst);
     let mut known = shifts().lock().unwrap_or_else(|e| e.into_inner());
     loop {
         if let Some(s) = known.get(key) {
             return Some(s.clone());
+        }
+        if PASS_GEN.load(std::sync::atomic::Ordering::SeqCst) != pass_gen {
+            return None;
         }
         if abandoned()
             .lock()
@@ -4272,6 +4279,9 @@ static PASS_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize
 pub(crate) fn end_pass() {
     PASS_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     *pass().write().unwrap_or_else(|e| e.into_inner()) = None;
+    // Under the shifts' lock, so a decoder about to wait sees the new pass.
+    drop(shifts().lock().unwrap_or_else(|e| e.into_inner()));
+    shift_published().notify_all();
 }
 
 /// Is `frame` its pass's first frame of companion `r`?
