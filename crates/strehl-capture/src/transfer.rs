@@ -1063,6 +1063,8 @@ impl PcCamera {
             }
         }
         recover_journal(&sink, &config.state_directory)?;
+        // The bridge's own check, so its failure is not the camera's.
+        crate::ptp::check_host_ram(&config.ram_directory)?;
         Ok(sink)
     }
     pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
