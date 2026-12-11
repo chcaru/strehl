@@ -436,6 +436,35 @@ mod tests {
         assert_eq!(quote_windows(r#"say "hi""#), r#""say \"hi\"""#);
         assert_eq!(quote_windows(""), r#""""#);
     }
+    /// Linux (review of c8a, R1): a contained program is killed when the
+    /// thread that started it ends (`PR_SET_PDEATHSIG` set between fork and
+    /// exec). The process lives on here, so this is the mechanism without
+    /// the owner's death; the owner dying ends every thread.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_contained_program_dies_with_the_thread_that_started_it() {
+        use std::os::unix::process::ExitStatusExt;
+        let mut child = std::thread::spawn(|| {
+            let started = spawn_contained(Command::new("sleep").arg("30")).unwrap();
+            assert!(started.contained());
+            started.child
+        })
+        .join()
+        .unwrap();
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let status = loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                break status;
+            }
+            if std::time::Instant::now() >= end {
+                let _ = child.kill();
+                let _ = child.wait();
+                panic!("the program outlived the thread that started it");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        };
+        assert_eq!(status.signal(), Some(9), "{status:?}");
+    }
     #[test]
     fn the_boot_clock_moves_forward() {
         let a = boot_ms();
