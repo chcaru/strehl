@@ -1,0 +1,52 @@
+Members accepted, and the worst accepted error (either axis), per content and exposure; final sweep, seeds 0-5 (1008 groups, 3024 members).
+arm 'before' = the lane's estimator before the review (settings_before_review); 'now' = the plan's settings.
+== before
+  coarse       L1500   n1: 126 of 126 accepted, worst accepted error 0.0103
+  coarse       L300    n1: 126 of 126 accepted, worst accepted error 0.0112
+  coarse       L300    n3: 126 of 126 accepted, worst accepted error 0.0112
+  coarse       L80     n1: 126 of 126 accepted, worst accepted error 0.0123
+  colour-fine  L1500   n1: 126 of 126 accepted, worst accepted error 0.1387
+  colour-fine  L300    n1: 126 of 126 accepted, worst accepted error 0.0676
+  colour-fine  L300    n3: 125 of 126 accepted, worst accepted error 0.5315
+  colour-fine  L80     n1: 126 of 126 accepted, worst accepted error 0.4071
+  colour-mid   L1500   n1: 126 of 126 accepted, worst accepted error 0.0397
+  colour-mid   L300    n1: 126 of 126 accepted, worst accepted error 0.0373
+  colour-mid   L300    n3: 126 of 126 accepted, worst accepted error 0.0263
+  colour-mid   L80     n1: 126 of 126 accepted, worst accepted error 0.0319
+  fine         L1500   n1: 123 of 126 accepted, worst accepted error 0.0759
+  fine         L300    n1: 126 of 126 accepted, worst accepted error 0.0595
+  fine         L300    n3: 124 of 126 accepted, worst accepted error 0.2548
+  fine         L80     n1: 123 of 126 accepted, worst accepted error 0.0440
+  lowc-fine    L1500   n1: 126 of 126 accepted, worst accepted error 0.0458
+  lowc-fine    L300    n1: 116 of 126 accepted, worst accepted error 0.4079
+  lowc-fine    L300    n3:   1 of 126 accepted, worst accepted error 0.1842
+  lowc-fine    L80     n1:  43 of 126 accepted, worst accepted error 0.7965
+  mid          L1500   n1: 126 of 126 accepted, worst accepted error 0.0367
+  mid          L300    n1: 126 of 126 accepted, worst accepted error 0.0340
+  mid          L300    n3: 126 of 126 accepted, worst accepted error 0.0314
+  mid          L80     n1: 126 of 126 accepted, worst accepted error 0.0329
+== now
+  coarse       L1500   n1: 126 of 126 accepted, worst accepted error 0.0013
+  coarse       L300    n1: 126 of 126 accepted, worst accepted error 0.0025
+  coarse       L300    n3: 126 of 126 accepted, worst accepted error 0.0067
+  coarse       L80     n1: 126 of 126 accepted, worst accepted error 0.0044
+  colour-fine  L1500   n1: 126 of 126 accepted, worst accepted error 0.0037
+  colour-fine  L300    n1: 126 of 126 accepted, worst accepted error 0.0097
+  colour-fine  L300    n3:  42 of 126 accepted, worst accepted error 0.0190
+  colour-fine  L80     n1: 113 of 126 accepted, worst accepted error 0.0150
+  colour-mid   L1500   n1: 126 of 126 accepted, worst accepted error 0.0023
+  colour-mid   L300    n1: 126 of 126 accepted, worst accepted error 0.0036
+  colour-mid   L300    n3: 126 of 126 accepted, worst accepted error 0.0126
+  colour-mid   L80     n1: 126 of 126 accepted, worst accepted error 0.0085
+  fine         L1500   n1: 123 of 126 accepted, worst accepted error 0.0035
+  fine         L300    n1: 126 of 126 accepted, worst accepted error 0.0078
+  fine         L300    n3:  64 of 126 accepted, worst accepted error 0.0193
+  fine         L80     n1: 118 of 126 accepted, worst accepted error 0.0174
+  lowc-fine    L1500   n1:  94 of 126 accepted, worst accepted error 0.0132
+  lowc-fine    L300    n1:   2 of 126 accepted, worst accepted error 0.0173
+  lowc-fine    L300    n3:   0 of 126 accepted, worst accepted error 0.0000
+  lowc-fine    L80     n1:   0 of 126 accepted, worst accepted error 0.0000
+  mid          L1500   n1: 126 of 126 accepted, worst accepted error 0.0014
+  mid          L300    n1: 126 of 126 accepted, worst accepted error 0.0039
+  mid          L300    n3: 126 of 126 accepted, worst accepted error 0.0112
+  mid          L80     n1: 126 of 126 accepted, worst accepted error 0.0090

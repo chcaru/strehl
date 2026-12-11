@@ -1,0 +1,94 @@
+== before: 6048 values, 5594 accepted
+  all accepted           n 5594 rms 0.0432 p95 0.0374 worst 0.7965 slope on offset +0.0315
+  coarse                 n 1008 rms 0.0043 p95 0.0087 worst 0.0123 slope on offset +0.0169
+  colour-fine            n 1006 rms 0.0411 p95 0.0495 worst 0.5315 slope on offset +0.0134
+  colour-mid             n 1008 rms 0.0103 p95 0.0213 worst 0.0397 slope on offset +0.0358
+  fine                   n  992 rms 0.0195 p95 0.0379 worst 0.2548 slope on offset +0.0521
+  lowc-fine              n  572 rms 0.1190 p95 0.3300 worst 0.7965 slope on offset +0.0265
+  mid                    n 1008 rms 0.0116 p95 0.0244 worst 0.0367 slope on offset +0.0429
+  L1500 n1               n 1506 rms 0.0157 p95 0.0310 worst 0.1387 slope on offset +0.0395
+  L300 n3               n 1256 rms 0.0334 p95 0.0271 worst 0.5315 slope on offset +0.0117
+  L300 n1               n 1492 rms 0.0291 p95 0.0437 worst 0.4079 slope on offset +0.0349
+  L80 n1               n 1340 rms 0.0743 p95 0.0934 worst 0.7965 slope on offset +0.0372
+  by |offset| from the nearest whole photosite (mean error, rms):
+    [0.0, 0.1): n 2134 signed mean +0.0035 rms 0.0304 worst 0.4853
+    [0.1, 0.2): n 1858 signed mean +0.0050 rms 0.0546 worst 0.5405
+    [0.2, 0.3): n  133 signed mean +0.0047 rms 0.0201 worst 0.1343
+    [0.3, 0.4): n  666 signed mean +0.0169 rms 0.0476 worst 0.7965
+    [0.4, 0.5): n  803 signed mean +0.0082 rms 0.0410 worst 0.6859
+  by planted residual r (rms, worst):
+    r 0.0: n  804 rms 0.0345 p95 0.0111 worst 0.4454 slope on offset -0.0062
+    r 0.1: n  802 rms 0.0461 p95 0.0174 worst 0.5094 slope on offset +0.0517
+    r 0.2: n  784 rms 0.0411 p95 0.0259 worst 0.5315 slope on offset +0.0500
+    r 0.3: n  800 rms 0.0282 p95 0.0378 worst 0.3578 slope on offset +0.0531
+    r 0.4: n  794 rms 0.0369 p95 0.0495 worst 0.5064 slope on offset +0.0421
+    r 0.5: n  802 rms 0.0540 p95 0.0429 worst 0.6859 slope on offset +0.0210
+    r 0.6: n  808 rms 0.0544 p95 0.0669 worst 0.7965 slope on offset +0.0224
+  refused members: {'fewer than five windows registered': 185, 'spread over the windows above the limit': 42}
+  accepted values off by 0.02 or more: 829
+    fine L1500 n1 r0.1 s0 m4x: err +0.0212 sigma nan spread 0.0011 windows 10/10
+    fine L1500 n1 r0.2 s0 m2y: err +0.0210 sigma nan spread 0.0014 windows 9/9
+    fine L1500 n1 r0.2 s1 m2y: err +0.0223 sigma nan spread 0.0013 windows 8/8
+    fine L1500 n1 r0.2 s1 m3y: err -0.0221 sigma nan spread 0.0025 windows 8/8
+    fine L1500 n1 r0.3 s0 m2x: err -0.0208 sigma nan spread 0.0020 windows 8/8
+    fine L1500 n1 r0.3 s0 m2y: err +0.0556 sigma nan spread 0.0011 windows 8/8
+    fine L1500 n1 r0.3 s0 m3y: err -0.0509 sigma nan spread 0.0015 windows 8/8
+    fine L1500 n1 r0.3 s0 m4y: err +0.0400 sigma nan spread 0.0030 windows 8/8
+    fine L1500 n1 r0.3 s1 m2y: err +0.0401 sigma nan spread 0.0026 windows 9/9
+    fine L1500 n1 r0.3 s1 m3y: err -0.0332 sigma nan spread 0.0024 windows 9/9
+    fine L1500 n1 r0.3 s1 m4y: err +0.0286 sigma nan spread 0.0035 windows 9/9
+    fine L1500 n1 r0.3 s2 m2y: err +0.0226 sigma nan spread 0.0024 windows 8/8
+== now: 6048 values, 4892 accepted
+  all accepted           n 4892 rms 0.0028 p95 0.0062 worst 0.0193 slope on offset +0.0001
+  coarse                 n 1008 rms 0.0014 p95 0.0031 worst 0.0067 slope on offset +0.0000
+  colour-fine            n  814 rms 0.0035 p95 0.0080 worst 0.0190 slope on offset +0.0005
+  colour-mid             n 1008 rms 0.0024 p95 0.0052 worst 0.0126 slope on offset +0.0001
+  fine                   n  862 rms 0.0034 p95 0.0077 worst 0.0193 slope on offset -0.0000
+  lowc-fine              n  192 rms 0.0049 p95 0.0098 worst 0.0173 slope on offset -0.0002
+  mid                    n 1008 rms 0.0024 p95 0.0056 worst 0.0112 slope on offset +0.0000
+  L1500 n1               n 1442 rms 0.0018 p95 0.0038 worst 0.0132 slope on offset +0.0002
+  L300 n3               n  968 rms 0.0041 p95 0.0081 worst 0.0193 slope on offset -0.0003
+  L300 n1               n 1264 rms 0.0018 p95 0.0035 worst 0.0173 slope on offset +0.0001
+  L80 n1               n 1218 rms 0.0033 p95 0.0073 worst 0.0174 slope on offset +0.0003
+  by |offset| from the nearest whole photosite (mean error, rms):
+    [0.0, 0.1): n 1864 signed mean +0.0000 rms 0.0028 worst 0.0193
+    [0.1, 0.2): n 1632 signed mean +0.0000 rms 0.0029 worst 0.0190
+    [0.2, 0.3): n  117 signed mean +0.0003 rms 0.0025 worst 0.0115
+    [0.3, 0.4): n  583 signed mean -0.0001 rms 0.0028 worst 0.0173
+    [0.4, 0.5): n  696 signed mean +0.0001 rms 0.0027 worst 0.0133
+  by planted residual r (rms, worst):
+    r 0.0: n  698 rms 0.0028 p95 0.0065 worst 0.0193 slope on offset -0.0011
+    r 0.1: n  700 rms 0.0027 p95 0.0064 worst 0.0174 slope on offset +0.0012
+    r 0.2: n  702 rms 0.0028 p95 0.0062 worst 0.0143 slope on offset -0.0004
+    r 0.3: n  706 rms 0.0029 p95 0.0064 worst 0.0152 slope on offset +0.0007
+    r 0.4: n  694 rms 0.0032 p95 0.0069 worst 0.0190 slope on offset -0.0003
+    r 0.5: n  702 rms 0.0026 p95 0.0055 worst 0.0132 slope on offset +0.0004
+    r 0.6: n  690 rms 0.0026 p95 0.0059 worst 0.0149 slope on offset -0.0002
+  refused members: {'fewer than five windows registered': 219, 'uncertainty above the limit': 258, 'spread over the windows above the limit': 101}
+  accepted values off by 0.02 or more: 0
+  fitted on seeds [0, 1]: SIGMA_SCALE 0.97 SIGMA_FLOOR 0.0001
+    train within 2 sigma 95.3 % of 1630
+    held out within 2 sigma 96.0 % of 3262
+      coarse               96.9 % of 672
+      colour-fine          95.4 % of 548
+      colour-mid           96.4 % of 672
+      fine                 95.8 % of 566
+      lowc-fine            97.0 % of 132
+      mid                  94.9 % of 672
+== witness (whole-frame fit, structure over 0.8): 5250 values
+  all                    n 5250 rms 0.0155 p95 0.0289 worst 0.4016 slope on offset +0.0327
+  coarse                 n 1008 rms 0.0045 p95 0.0089 worst 0.0135 slope on offset +0.0176
+  colour-fine            n  962 rms 0.0252 p95 0.0437 worst 0.4016 slope on offset +0.0165
+  colour-mid             n 1008 rms 0.0106 p95 0.0220 worst 0.0401 slope on offset +0.0359
+  fine                   n  984 rms 0.0180 p95 0.0390 worst 0.0761 slope on offset +0.0516
+  lowc-fine              n  280 rms 0.0146 p95 0.0303 worst 0.0620 slope on offset +0.0273
+  mid                    n 1008 rms 0.0117 p95 0.0246 worst 0.0367 slope on offset +0.0434
+  the fit's own se: median 0.0095; errors within 2 se 81.6 %
+  fitted on seeds [0, 1]: WITNESS_SIGMA_FLOOR 0.0045 WITNESS_SIGMA_SLOPE 0.070
+    train within 2 sigma 95.2 % of 1748; held out 95.7 % of 3502
+      coarse               100.0 % of 672
+      colour-fine          87.3 % of 636
+      colour-mid           100.0 % of 672
+      fine                 92.6 % of 660
+      lowc-fine            90.5 % of 190
+      mid                  99.7 % of 672

@@ -7,8 +7,9 @@ desktop's render settings (as experiments/frontier-2026-12-10/rig/render.py), a 
 capture under C:/strehl-scratch/impl/p4a/cache (the warp map and the group journal live there, never in the
 capture), then the KEY=VALUE arms. Outputs in C:/strehl-scratch/impl/p4a/out/<tag>/: log.txt, result.tiff,
 master.tiff (BT.709 linear), sha256.txt, result.four-shot-groups.json.
-The lock: C:/strehl-scratch/impl/locks/gpu.lock (mkdir succeeds only when free; owner.txt names the lane);
-removed when the render ends, also when it fails. CPU-fold arms (STREHL_GPU_FOLD=off) take it too.
+The lock: C:/strehl-scratch/impl/locks/gpu.lock (mkdir succeeds only when free; owner.txt names the lane),
+taken through the queue folder beside it (a ticket; no older ticket waiting); removed when the render ends,
+also when it fails. CPU-fold arms (STREHL_GPU_FOLD=off) take it too.
 """
 import hashlib
 import os
@@ -41,16 +42,30 @@ for kv in envs:
 master = out / 'master.tiff'
 cmd = [exe, 'stack', capture, '--merge', 'pyramid', '--srgb', '--out', str(out / 'result.tiff'),
        '--linear-master', str(master)]
-while True:
-    try:
-        LOCK.mkdir()
-        break
-    except FileExistsError:
-        age = time.time() - LOCK.stat().st_mtime
-        if age > 45 * 60:
-            print('gpu.lock older than 45 minutes; reporting, not breaking it', flush=True)
-            sys.exit(3)
+# The queue (the rework's contract): a ticket named by its time; the lock is
+# taken only when no older ticket (under 20 minutes old) waits; the ticket
+# goes once the lock is held.
+QUEUE = LOCK.parent / 'queue'
+QUEUE.mkdir(exist_ok=True)
+ticket = QUEUE / ('%s-p4a-rework.txt' % time.strftime('%Y%m%d%H%M%S'))
+ticket.write_text('p4a-rework %s\n' % tag)
+try:
+    while True:
+        now = time.time()
+        older = [t for t in QUEUE.iterdir()
+                 if t.name < ticket.name and now - t.stat().st_mtime < 20 * 60]
+        if not older:
+            try:
+                LOCK.mkdir()
+                break
+            except FileExistsError:
+                age = now - LOCK.stat().st_mtime
+                if age > 45 * 60:
+                    print('gpu.lock older than 45 minutes; reporting, not breaking it', flush=True)
+                    sys.exit(3)
         time.sleep(30)
+finally:
+    ticket.unlink(missing_ok=True)
 try:
     (LOCK / 'owner.txt').write_text('p4a %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
     t0 = time.time()
