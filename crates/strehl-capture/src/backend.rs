@@ -894,6 +894,10 @@ pub(crate) mod sim {
         pub stop_at: Option<(usize, Arc<AtomicU8>)>,
         /// Each verdict is pending for this many asks first.
         pub late: usize,
+        /// At its n-th capture, during the exposure: run this (C8 tests: a
+        /// hold released while a group is taken).
+        #[allow(clippy::type_complexity)]
+        pub during: Vec<(usize, Box<dyn FnMut() + Send>)>,
     }
 
     impl PcSim {
@@ -915,6 +919,7 @@ pub(crate) mod sim {
                 inject: Vec::new(),
                 stop_at: None,
                 late: 0,
+                during: Vec::new(),
             }
         }
         /// The tries of `plane` taken, in order.
@@ -971,6 +976,11 @@ pub(crate) mod sim {
             self.ordinal += 4;
             self.groups.push((plane, group));
             let n = self.groups.len();
+            for (at, during) in &mut self.during {
+                if *at == n {
+                    during();
+                }
+            }
             for (at, planes, shared) in &self.inject {
                 if *at == n {
                     let mut v = shared.lock().unwrap();

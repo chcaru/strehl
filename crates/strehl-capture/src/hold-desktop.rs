@@ -1,0 +1,573 @@
+//! C8 step 3: holds whose `command` runs on the desktop (`on: desktop`). The
+//! host owns the sequence and asks; this agent, inside the desktop process,
+//! runs the desktop's own programs from the desktop's own settings file and
+//! answers with an outcome. The programs and the token never leave this
+//! machine. A record per hold and a detached watchdog release it if the
+//! desktop dies; the agent's start-up sweep releases what a previous run
+//! left.
+use super::{
+    DEFAULT_TIMEOUT_S, Lease, Reading, Swept, Undo, WatchdogMode, check_argv, check_name,
+    ensure_watchdog, reading, run_program, sweep, undo,
+};
+use crate::session::{Command, CommandRequest};
+use anyhow::{Context, Result, ensure};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{
+    collections::HashMap,
+    ffi::OsString,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex, mpsc},
+    thread,
+    time::{Duration, Instant},
+};
+
+/// One hold this desktop runs: its programs, defined only here.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DesktopCommand {
+    /// The name the host's entry (`route: command`, `on: desktop`) has.
+    pub name: String,
+    pub hold: Vec<String>,
+    pub release: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub check: Vec<String>,
+    #[serde(default = "default_timeout")]
+    pub timeout_s: u32,
+}
+fn default_timeout() -> u32 {
+    DEFAULT_TIMEOUT_S
+}
+/// The desktop's holds file.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DesktopFile {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watchdog: Option<WatchdogMode>,
+    #[serde(default)]
+    pub holds: Vec<DesktopCommand>,
+}
+impl DesktopFile {
+    pub fn validate(&self) -> Result<()> {
+        ensure!(self.holds.len() <= 16, "At most 16 holds");
+        for (i, h) in self.holds.iter().enumerate() {
+            check_name(&h.name)?;
+            check_argv(&h.name, "hold", &h.hold)?;
+            check_argv(&h.name, "release", &h.release)?;
+            if !h.check.is_empty() {
+                check_argv(&h.name, "check", &h.check)?;
+            }
+            ensure!(
+                (1..=600).contains(&h.timeout_s),
+                "{}: timeout_s is 1 to 600",
+                h.name
+            );
+            ensure!(
+                !self.holds[..i].iter().any(|o| o.name == h.name),
+                "Two holds are named {:?}",
+                h.name
+            );
+        }
+        Ok(())
+    }
+    /// Reads `path`; a missing file is no holds.
+    pub fn load(path: &Path) -> Result<Self> {
+        let bytes = match std::fs::read(path) {
+            Ok(b) => b,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
+            Err(e) => return Err(e).with_context(|| format!("Read {}", path.display())),
+        };
+        ensure!(bytes.len() <= 256 * 1024, "{} is too large", path.display());
+        let file: Self =
+            serde_json::from_slice(&bytes).map_err(|e| super::parse_error(path, &e))?;
+        file.validate()
+            .with_context(|| format!("Holds in {}", path.display()))?;
+        Ok(file)
+    }
+}
+
+/// Where the desktop's holds live.
+#[derive(Clone, Debug)]
+pub struct AgentConfig {
+    pub settings: PathBuf,
+    pub records: PathBuf,
+    /// The program and arguments that run the watchdog (records appended).
+    pub watchdog: Vec<OsString>,
+    /// How often the agent tells the host it is here.
+    pub heartbeat: Duration,
+    /// A hold the host's state has not shown as held by this desktop for
+    /// this long (over fresh readings of it) is released (R2).
+    pub unwanted_after: Duration,
+    /// With no contact with the host (no state read, no call answered) for
+    /// this long, every hold is released (R2). Longer than the host's own
+    /// wait before it marks the stack (`HoldsConfig::desktop_fresh`).
+    pub lost_after: Duration,
+    /// A release this agent began on its own that failed is tried again
+    /// this often.
+    pub retry_every: Duration,
+}
+impl AgentConfig {
+    /// `holds.json` and `holds/` in `folder` (the desktop's settings
+    /// folder); this executable with [`super::WATCHDOG_ARG`] as the helper.
+    pub fn in_folder(folder: &Path) -> Self {
+        Self {
+            settings: folder.join("holds.json"),
+            records: folder.join("holds"),
+            watchdog: std::env::current_exe()
+                .map(|exe| vec![exe.into_os_string(), super::WATCHDOG_ARG.into()])
+                .unwrap_or_default(),
+            heartbeat: Duration::from_secs(4),
+            unwanted_after: Duration::from_secs(10),
+            lost_after: Duration::from_secs(30),
+            retry_every: Duration::from_secs(24),
+        }
+    }
+}
+
+/// Sends a command to the host; the default posts it over HTTP.
+pub type Poster = Arc<dyn Fn(&Observed, Command) -> Result<()> + Send + Sync>;
+
+/// The host's state as last read, and where to answer it.
+#[derive(Clone, Debug, Default)]
+pub struct Observed {
+    pub state: Value,
+    pub controller: String,
+    pub key: String,
+}
+
+/// A hold this desktop applied for a host.
+struct Held {
+    lease: Lease,
+    /// The host's `holds.boot` when it asked.
+    boot: Option<String>,
+    /// When a reading of the host's state last showed it held by us.
+    wanted: Instant,
+    /// A release begun here failed: tried again then.
+    retry_at: Option<Instant>,
+    /// The host's `boot` changed since it asked: it restarted.
+    host_restarted: bool,
+}
+
+struct Shared {
+    config: AgentConfig,
+    /// This agent's id: the host addresses its requests by it.
+    id: String,
+    held: Mutex<HashMap<String, Held>>,
+    startup: Vec<Swept>,
+    /// Requests answered: id and when, so a restarted host's reused ids
+    /// are told apart by their age.
+    answered: Mutex<HashMap<u64, Instant>>,
+    error: Mutex<Option<String>>,
+    /// Holds this agent released on its own, and why (for the status).
+    released: Mutex<Vec<Value>>,
+    poster: Poster,
+}
+/// The desktop side of the holds.
+pub struct Agent {
+    tx: mpsc::Sender<Observed>,
+    shared: Arc<Shared>,
+}
+
+/// Posts `command` to the host's `/api/command` with a fresh request id.
+pub fn http_poster() -> Poster {
+    let client = reqwest::blocking::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(2))
+        .timeout(Duration::from_secs(5))
+        .build()
+        .ok();
+    Arc::new(move |seen: &Observed, command: Command| {
+        let client = client.as_ref().context("No HTTP client")?;
+        let s = &seen.state;
+        let request = CommandRequest {
+            id: crate::lan::new_key()?,
+            camera_revision: s["camera_revision"].as_u64().unwrap_or(0),
+            plan_revision: s["plan_revision"].as_u64().unwrap_or(0),
+            sequence_id: s["sequence_id"].as_u64().unwrap_or(0),
+            command,
+        };
+        let response = client
+            .post(format!("{}/api/command", seen.controller))
+            .bearer_auth(&seen.key)
+            .json(&request)
+            .send()?;
+        ensure!(
+            response.status().is_success(),
+            "The host refused the hold's answer (HTTP {})",
+            response.status()
+        );
+        Ok(())
+    })
+}
+
+impl Agent {
+    /// Releases what a previous run of this desktop left (the start-up
+    /// sweep), then answers the host's requests as they appear.
+    pub fn start(config: AgentConfig, poster: Poster) -> Self {
+        let startup = sweep(&config.records);
+        let shared = Arc::new(Shared {
+            config,
+            id: crate::lan::new_key().unwrap_or_else(|_| format!("desktop-{}", std::process::id())),
+            held: Mutex::new(HashMap::new()),
+            startup,
+            answered: Mutex::new(HashMap::new()),
+            error: Mutex::new(None),
+            released: Mutex::new(Vec::new()),
+            poster,
+        });
+        let (tx, rx) = mpsc::channel::<Observed>();
+        let s = shared.clone();
+        let _ = thread::Builder::new()
+            .name("desktop-holds".into())
+            .spawn(move || run(s, rx));
+        Self { tx, shared }
+    }
+    /// The host's state after a poll.
+    pub fn observe(&self, state: &Value, controller: &str, key: &str) {
+        if state["capabilities"]["holds"] != true {
+            return;
+        }
+        let _ = self.tx.send(Observed {
+            state: state.clone(),
+            controller: controller.to_owned(),
+            key: key.to_owned(),
+        });
+    }
+    /// For the desktop's settings: where its holds are defined, which, and
+    /// what its start-up sweep released.
+    pub fn status(&self) -> Value {
+        let file = DesktopFile::load(&self.shared.config.settings);
+        let held: Vec<String> = self.shared.held.lock().unwrap().keys().cloned().collect();
+        json!({
+            "settings_file": self.shared.config.settings,
+            "names": file.as_ref().map(|f| f.holds.iter().map(|h| h.name.clone()).collect::<Vec<_>>()).unwrap_or_default(),
+            "error": file.err().map(|e| format!("{e:#}")).or_else(|| self.shared.error.lock().unwrap().clone()),
+            "held": held,
+            "released_here": *self.shared.released.lock().unwrap(),
+            "startup_sweep": self.shared.startup.iter().map(|s| json!({"name":s.name,"released":s.released,"failure":s.failure})).collect::<Vec<_>>(),
+        })
+    }
+    /// Runs one request (`hold` or `release`) now: (outcome, detail).
+    pub fn handle(&self, name: &str, action: &str, max_minutes: u32) -> (String, Option<String>) {
+        handle(&self.shared, name, action, max_minutes, None)
+    }
+    /// This agent's id, as the host knows it.
+    pub fn id(&self) -> &str {
+        &self.shared.id
+    }
+}
+
+/// Whether the host's state shows `name` held for this desktop: an
+/// applied hold of ours, or a request to us for it.
+fn wanted(state: &Value, id: &str, name: &str) -> bool {
+    let holds = &state["holds"];
+    holds["active"].as_array().into_iter().flatten().any(|a| {
+        a["name"] == name
+            && a["desktop"] == id
+            && matches!(a["state"].as_str(), Some("held" | "releasing"))
+    }) || holds["desktop_requests"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|r| r["name"] == name && r["desktop"] == id)
+}
+
+fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
+    let mut latest: Option<Observed> = None;
+    let mut beat = Instant::now() - Duration::from_secs(3600);
+    // The last contact with the host: a state read or a call it answered.
+    let mut contact = Instant::now();
+    let mut watchdog_checked = Instant::now() - Duration::from_secs(3600);
+    loop {
+        let mut fresh = false;
+        match rx.recv_timeout(Duration::from_millis(250)) {
+            Ok(seen) => {
+                latest = Some(seen);
+                fresh = true;
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => return,
+        }
+        while let Ok(seen) = rx.try_recv() {
+            latest = Some(seen);
+            fresh = true;
+        }
+        if fresh {
+            contact = Instant::now();
+            if let Some(seen) = &latest {
+                note_wanted(&shared, &seen.state);
+            }
+        }
+        release_unwanted(&shared, contact);
+        if watchdog_checked.elapsed() >= Duration::from_secs(5) {
+            watchdog_checked = Instant::now();
+            keep_watchdog(&shared);
+        }
+        let Some(seen) = latest.clone() else {
+            continue;
+        };
+        let names: Vec<String> = DesktopFile::load(&shared.config.settings)
+            .map(|f| f.holds.into_iter().map(|h| h.name).collect())
+            .unwrap_or_default();
+        let wanted = seen.state["holds"]["entries"]
+            .as_array()
+            .is_some_and(|e| e.iter().any(|h| h["on"] == "desktop"));
+        if (wanted || !shared.held.lock().unwrap().is_empty())
+            && beat.elapsed() >= shared.config.heartbeat
+        {
+            beat = Instant::now();
+            let result = (shared.poster)(
+                &seen,
+                Command::HoldDesktop {
+                    names,
+                    desktop: Some(shared.id.clone()),
+                },
+            );
+            if result.is_ok() {
+                contact = Instant::now();
+            }
+            *shared.error.lock().unwrap() = result.err().map(|e| format!("{e:#}"));
+        }
+        if !fresh {
+            continue;
+        }
+        let boot = seen.state["holds"]["boot"].as_str().map(str::to_owned);
+        for request in seen.state["holds"]["desktop_requests"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            let (Some(id), Some(name), Some(action)) = (
+                request["id"].as_u64(),
+                request["name"].as_str(),
+                request["action"].as_str(),
+            ) else {
+                continue;
+            };
+            // Asked of another desktop (two may define the same hold).
+            if request["desktop"].as_str().is_some_and(|d| d != shared.id) {
+                continue;
+            }
+            let age = Duration::from_secs_f64(request["age_s"].as_f64().unwrap_or(0.0).max(0.0));
+            {
+                let mut answered = shared.answered.lock().unwrap();
+                if answered
+                    .get(&id)
+                    .is_some_and(|t| t.elapsed() < age + Duration::from_secs(2))
+                {
+                    continue;
+                }
+                answered.insert(id, Instant::now());
+                answered.retain(|_, t| t.elapsed() < Duration::from_secs(3600));
+            }
+            let max_minutes = request["max_minutes"].as_u64().unwrap_or(90) as u32;
+            let (name, action) = (name.to_owned(), action.to_owned());
+            let (s, seen, boot) = (shared.clone(), seen.clone(), boot.clone());
+            let _ = thread::Builder::new()
+                .name("desktop-hold".into())
+                .spawn(move || {
+                    let (outcome, detail) = handle(&s, &name, &action, max_minutes, boot);
+                    let result = (s.poster)(
+                        &seen,
+                        Command::HoldResult {
+                            request: id,
+                            outcome,
+                            detail,
+                            desktop: Some(s.id.clone()),
+                        },
+                    );
+                    if let Err(e) = result {
+                        *s.error.lock().unwrap() = Some(format!("{e:#}"));
+                    }
+                });
+        }
+    }
+}
+
+/// A fresh reading of the host's state: each hold it shows held for this
+/// desktop is still wanted; one held for a host that has since restarted
+/// is not.
+fn note_wanted(shared: &Shared, state: &Value) {
+    let boot = state["holds"]["boot"].as_str();
+    let now = Instant::now();
+    let mut held = shared.held.lock().unwrap();
+    for (name, h) in held.iter_mut() {
+        if boot.is_some() && h.boot.is_some() && boot != h.boot.as_deref() {
+            h.host_restarted = true;
+            continue;
+        }
+        if wanted(state, &shared.id, name) {
+            h.wanted = now;
+        }
+    }
+}
+
+/// R2 (review of c8a: a killed host left a desktop's hold applied for 94
+/// minutes and through its restart): releases what this desktop holds for a
+/// host that no longer asks for it. That is, the host restarted (its
+/// `boot` changed), its state stopped showing the hold for
+/// `unwanted_after`, or it has not been reached for `lost_after`. The host
+/// marks its stack when the desktop stops calling, before this fires. A
+/// release that fails is tried again; the record stays for the watchdog.
+fn release_unwanted(shared: &Shared, contact: Instant) {
+    let now = Instant::now();
+    let due: Vec<(String, &'static str)> = {
+        let held = shared.held.lock().unwrap();
+        held.iter()
+            .filter(|(_, h)| h.retry_at.is_none_or(|t| t <= now))
+            .filter_map(|(name, h)| {
+                let why = if h.host_restarted {
+                    "the host restarted"
+                } else if contact.elapsed() >= shared.config.lost_after {
+                    "the host could not be reached"
+                } else if contact.saturating_duration_since(h.wanted)
+                    >= shared.config.unwanted_after
+                {
+                    "the host no longer holds it"
+                } else {
+                    return None;
+                };
+                Some((name.clone(), why))
+            })
+            .collect()
+    };
+    for (name, why) in due {
+        let Some(h) = shared.held.lock().unwrap().remove(&name) else {
+            continue;
+        };
+        let result = if h.lease.present() {
+            undo(&h.lease.record)
+        } else {
+            Ok(())
+        };
+        match result {
+            Ok(()) => {
+                h.lease.remove();
+                shared
+                    .released
+                    .lock()
+                    .unwrap()
+                    .push(json!({"name": name, "why": why}));
+            }
+            Err(e) => {
+                *shared.error.lock().unwrap() = Some(format!("{name} could not be released: {e}"));
+                let mut h = h;
+                h.retry_at = Some(now + shared.config.retry_every);
+                shared.held.lock().unwrap().insert(name, h);
+            }
+        }
+    }
+}
+
+/// While this desktop has hold records, a helper runs.
+fn keep_watchdog(shared: &Shared) {
+    let mode = DesktopFile::load(&shared.config.settings)
+        .ok()
+        .and_then(|f| f.watchdog)
+        .unwrap_or(WatchdogMode::Helper);
+    if mode == WatchdogMode::Helper && !shared.config.watchdog.is_empty() {
+        let _ = ensure_watchdog(&shared.config.watchdog, &shared.config.records);
+    }
+}
+
+fn handle(
+    shared: &Shared,
+    name: &str,
+    action: &str,
+    max_minutes: u32,
+    boot: Option<String>,
+) -> (String, Option<String>) {
+    let failed = |why: String| ("failed".to_owned(), Some(why));
+    match action {
+        "hold" => {
+            // R4: one record per hold. One not yet released (its release
+            // failing) is not applied again over it.
+            if shared.held.lock().unwrap().contains_key(name) {
+                return failed(format!(
+                    "{name} is still held on this desktop from before; its release has not succeeded yet"
+                ));
+            }
+            let file = match DesktopFile::load(&shared.config.settings) {
+                Ok(f) => f,
+                Err(e) => return failed(format!("{e:#}")),
+            };
+            let Some(cmd) = file.holds.iter().find(|h| h.name == name) else {
+                return failed(format!("this desktop has no hold named {name:?}"));
+            };
+            let timeout = Duration::from_secs(u64::from(cmd.timeout_s));
+            let deadline = Duration::from_secs(u64::from(max_minutes.clamp(1, 1440)) * 60 + 4 * 60);
+            let mut lease = match Lease::create_applying(
+                &shared.config.records,
+                name,
+                Undo::Command {
+                    release: cmd.release.clone(),
+                    check: cmd.check.clone(),
+                    timeout_s: cmd.timeout_s,
+                },
+                deadline,
+                Some(timeout),
+            ) {
+                Ok(l) => l,
+                Err(e) => return failed(format!("{e:#}")),
+            };
+            let mode = file.watchdog.unwrap_or(WatchdogMode::Helper);
+            if mode == WatchdogMode::Helper
+                && let Err(e) = ensure_watchdog(&shared.config.watchdog, &shared.config.records)
+            {
+                lease.remove();
+                return failed(format!("{e:#}"));
+            }
+            let ran = run_program(&cmd.hold, None, None, timeout);
+            let _ = lease.set_token(&ran.first_line);
+            let result = if !ran.ok() {
+                failed(ran.describe("hold", timeout))
+            } else if cmd.check.is_empty() {
+                ("held".into(), None)
+            } else {
+                let c = run_program(&cmd.check, None, Some(&lease.record.token), timeout);
+                match reading(&c) {
+                    Reading::Held => ("held".into(), None),
+                    Reading::Released => failed("`check` reads released after `hold`".into()),
+                    Reading::Unknown => ("unknown".into(), Some(c.describe("check", timeout))),
+                }
+            };
+            // Kept whatever `hold` did: the host asks for its release.
+            shared.held.lock().unwrap().insert(
+                name.to_owned(),
+                Held {
+                    lease,
+                    boot,
+                    wanted: Instant::now(),
+                    retry_at: None,
+                    host_restarted: false,
+                },
+            );
+            result
+        }
+        "release" => {
+            let held = shared.held.lock().unwrap().remove(name);
+            let Some(h) = held else {
+                // Released already: by this desktop's watchdog, its own
+                // release of a hold the host had stopped asking for, or its
+                // start-up sweep after a restart.
+                return ("released".into(), Some("watchdog".into()));
+            };
+            if !h.lease.present() {
+                h.lease.remove();
+                return ("released".into(), Some("watchdog".into()));
+            }
+            match undo(&h.lease.record) {
+                Ok(()) => {
+                    h.lease.remove();
+                    ("released".into(), None)
+                }
+                Err(why) => {
+                    shared.held.lock().unwrap().insert(name.to_owned(), h);
+                    failed(why)
+                }
+            }
+        }
+        _ => failed("unknown request".into()),
+    }
+}

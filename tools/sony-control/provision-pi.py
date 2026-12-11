@@ -145,6 +145,36 @@ TemporaryFileSystem=/tmp:rw,noswap,nodev,nosuid,size=128M /var/tmp:rw,noswap,nod
 
 [Install]
 WantedBy=multi-user.target''')
+    # C8 holds: the watchdog outside the capture process. Every 20 s it
+    # releases a hold record whose owner is gone or whose deadline passed
+    # (the records are in the headless state_directory's `holds` folder,
+    # /var/lib/strehl-capture here). It runs nothing while no hold is applied.
+    write('/etc/systemd/system/strehl-hold-watchdog.service','''[Unit]
+Description=Strehl Capture hold watchdog (one pass)
+
+[Service]
+Type=oneshot
+User=strehl
+Group=strehl
+WorkingDirectory=/opt/strehl-capture
+ExecStart=/opt/strehl-capture/strehl-capture-headless --hold-watchdog /var/lib/strehl-capture/holds --once
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/strehl-capture
+PrivateTmp=yes''')
+    write('/etc/systemd/system/strehl-hold-watchdog.timer','''[Unit]
+Description=Release Strehl Capture holds whose owner died
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=20s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target''')
+    link('/etc/systemd/system/timers.target.wants/strehl-hold-watchdog.timer','/etc/systemd/system/strehl-hold-watchdog.timer')
     cmdline=(root/'boot/firmware/cmdline.txt').read_text().strip()
     if 'usbcore.usbfs_memory_mb=' not in cmdline:cmdline+=' usbcore.usbfs_memory_mb=150'
     write('/boot/firmware/cmdline.txt',cmdline)

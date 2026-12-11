@@ -283,6 +283,48 @@ pub(crate) fn add_program(s: &mut Snapshot, warming: bool) {
     s.set_state(state);
 }
 
+/// C8: holds on the host (`plan+holds`, `plan+holds-schedule`,
+/// `flight+holds`): a command on the host, a command on this desktop and an
+/// `ask` hold; in flight one held, one failed release and a reminder.
+pub(crate) fn add_holds(s: &mut Snapshot, flight: bool) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let mut state = s.state.clone();
+    state["capabilities"]["holds"] = json!(true);
+    let mut holds = json!({
+        "entries": [
+            {"name":"Heating","route":"command","on":"host","enabled":true,"settle_s":120,"max_minutes":30,"on_fail":"stop","when":"always","has_check":true},
+            {"name":"Fan","route":"command","on":"desktop","enabled":true,"settle_s":0,"max_minutes":90,"on_fail":"continue","when":"always","desktop_connected":true},
+            {"name":"Pump","route":"outlet","enabled":false,"settle_s":10,"max_minutes":90,"on_fail":"stop","when":"always"},
+            {"name":"Fridge","route":"ask","line":"Fridge off?","enabled":true,"settle_s":0,"max_minutes":90,"on_fail":"stop","when":"always"},
+        ],
+        "settings_file": "/etc/strehl-capture/holds.json",
+        "active": [], "alerts": [], "reminders": [], "confirmed": [],
+        "plan": {"names":["Heating","Fan","Fridge"],"settle_s":120,
+            "caps":[{"name":"Heating","after_plane":212,"planned":300,"message":"Heating will be released after plane 212 of 300"}]},
+        "schedule_warnings": [
+            "Fan is run by a desktop: if none is connected at the start, it fails (the stack is shot and marked)",
+            "Fridge is by hand: the scheduled stack lists the reminder and proceeds",
+        ],
+        "test": {"name":"Heating","state":"done","hold":"held","released":true},
+    });
+    if flight {
+        holds["active"] = json!([
+            {"name":"Heating","route":"command","state":"held","test":false,"until_unix_ms": now + 38 * 60_000},
+            {"name":"Fan","route":"command","state":"failing","test":false},
+        ]);
+        holds["alerts"] =
+            json!([{"name":"Fan","message":"Fan could not be released: `release` exited with 4"}]);
+        holds["reminders"] = json!(["Fridge"]);
+        holds["test"] = Value::Null;
+    }
+    state["holds"] = holds;
+    s.holds_desktop = json!({"settings_file":"C:\\Users\\you\\AppData\\Local\\Strehl\\holds.json","names":["Fan"]});
+    s.set_state(state);
+}
+
 /// The host's state, the receiver and the pictures for `fixture`.
 pub(crate) fn snapshot(fixture: Fixture) -> Snapshot {
     snapshot_from(fixture, plan_state())

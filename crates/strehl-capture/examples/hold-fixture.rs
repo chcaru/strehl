@@ -1,0 +1,104 @@
+//! A hold that needs no hardware (C8 acceptance): `hold` and `release`
+//! write a state file, `check` reads it. Faults are switched by files
+//! beside it, so a test can change them while a capture runs.
+//!
+//! `hold-fixture hold <state> [ignored...]`: prints `TOKEN-SECRET-456
+//! was=<previous state>` as its first line and writes `held`.
+//! `hold-fixture release <state> [ignored...] <token>`: writes `released`
+//! and logs the token it got as its last argument and in
+//! `STREHL_HOLD_TOKEN`. `hold-fixture check <state>`: exit 0 held, 1
+//! released, 2 anything else.
+//!
+//! Fault files: `<state>.fail-hold` (hold exits 3), `<state>.hang-hold`
+//! (hold sleeps 120 s), `<state>.slow-hold` holding seconds (hold logs
+//! `hold started`, sleeps that long, then holds), `<state>.fail-release`
+//! holding a count (release
+//! exits 4 while it is above zero, counting down; `always` never stops),
+//! `<state>.check-lies` (check always reads released).
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+fn now_ms() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis()
+}
+fn beside(state: &Path, suffix: &str) -> PathBuf {
+    let mut name = state.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+fn log(state: &Path, line: &str) {
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(beside(state, ".log"))
+    {
+        let _ = writeln!(f, "{} {line}", now_ms());
+    }
+}
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.len() < 2 {
+        eprintln!("usage: hold-fixture <hold|release|check> <state> [...]");
+        std::process::exit(2);
+    }
+    let state = PathBuf::from(&args[1]);
+    let current = std::fs::read_to_string(&state).unwrap_or_else(|_| "running".into());
+    let current = current.trim();
+    match args[0].as_str() {
+        "hold" => {
+            if beside(&state, ".hang-hold").exists() {
+                std::thread::sleep(std::time::Duration::from_secs(120));
+            }
+            if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-hold")) {
+                log(&state, "hold started");
+                let s: u64 = s.trim().parse().unwrap_or(5);
+                std::thread::sleep(std::time::Duration::from_secs(s));
+            }
+            if beside(&state, ".fail-hold").exists() {
+                log(&state, "hold failed");
+                std::process::exit(3);
+            }
+            std::fs::write(&state, "held").unwrap();
+            log(&state, &format!("hold was={current}"));
+            println!("TOKEN-SECRET-456 was={current}");
+            println!("a second line that is not the token");
+        }
+        "release" => {
+            let fail = beside(&state, ".fail-release");
+            if let Ok(count) = std::fs::read_to_string(&fail) {
+                let count = count.trim();
+                if count == "always" {
+                    log(&state, "release failed");
+                    std::process::exit(4);
+                }
+                let n: u32 = count.parse().unwrap_or(0);
+                if n > 0 {
+                    std::fs::write(&fail, (n - 1).to_string()).unwrap();
+                    log(&state, "release failed");
+                    std::process::exit(4);
+                }
+            }
+            let token = args.last().cloned().unwrap_or_default();
+            let env = std::env::var("STREHL_HOLD_TOKEN").unwrap_or_default();
+            std::fs::write(&state, "released").unwrap();
+            log(&state, &format!("release arg=[{token}] env=[{env}]"));
+        }
+        "check" => {
+            if beside(&state, ".check-lies").exists() {
+                std::process::exit(1);
+            }
+            std::process::exit(match current {
+                "held" => 0,
+                "released" | "running" => 1,
+                _ => 2,
+            });
+        }
+        _ => std::process::exit(2),
+    }
+}

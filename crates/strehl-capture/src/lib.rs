@@ -3,6 +3,7 @@ pub mod backend;
 pub mod bounds;
 pub mod capacity;
 pub mod focus_offset;
+pub mod hold;
 pub mod journal;
 pub mod lan;
 pub mod model;

@@ -116,6 +116,89 @@ worker rechecks capture mode, exposure, aperture and receiver capacity. The
 scheduled stack can wake a powered-down A7CR. See the
 [Capture scheduling instructions](native-capture.md#schedule-one-stack).
 
+## Optional holds during capture
+
+A hold is something that shakes the stand (for example a heating system, a
+fan, a pump), put into a quiet state before each stack and put back after it. Strehl ships
+no driver for any appliance. Holds are defined only in a settings file on the
+machine that runs them, never over the network: on the Pi,
+`/etc/strehl-capture/holds.json` (beside `headless.json`, or the path in its
+`holds` field), which the service can read but not write. The desktop and the
+phone page can tick, order, test and release holds by name; they cannot change
+what a hold runs. No file means no holds, and then nothing is shown or run.
+
+```json
+{"holds": [
+  {"name": "Heating", "route": "command", "on": "host",
+   "hold": ["/usr/local/bin/heating-hold", "hold"],
+   "release": ["/usr/local/bin/heating-hold", "release"],
+   "check": ["/usr/local/bin/heating-hold", "check"],
+   "timeout_s": 20, "settle_s": 120, "max_minutes": 90,
+   "when": "always", "on_fail": "stop"}
+]}
+```
+
+- `route`: `command` (programs started directly, no shell; exit 0 is
+  success), `outlet` (`"outlet": {"id": "shellyplugusg4-…", "ip": "…"}`,
+  switched off for the hold and returned to how it was read; not for anything
+  that minds losing power) or `ask` (`"line": "Heating off?"`: a tick box before
+  Start and "you can put it back now" after).
+- The first line `hold` prints (up to 256 bytes) is the token: `release` gets
+  it as its last argument and in `STREHL_HOLD_TOKEN`, so it can put back
+  exactly what it found. `check`: exit 0 held, 1 released, else unknown.
+- `on: "desktop"` runs the command on the desktop; its programs are then in
+  the desktop's own `%LOCALAPPDATA%\Strehl\holds.json`
+  (`{"holds": [{"name": "Heating", "hold": [...], "release": [...]}]}`).
+- `when`: `"always"` or `{"shutter_at_least_s": 1.0}`, judged over every
+  shutter the stack uses (its own, a positions run's, its highlight groups');
+  `on_fail`: `stop` (the stack does not start) or `continue` (it starts and is
+  marked).
+- Holds go with every frame that ends up in a stack: the stack, its retakes,
+  and the retakes and exposure passes asked for after it (each applies the
+  holds again: hold, settle, frames, release). Test shots and calibration
+  surveys take none.
+- Release always happens: at the stack's end, stop or failure; at
+  `max_minutes` (the stack carries on and is marked from that shot); when the
+  process that applied it dies, through a record in the state folder's
+  `holds/` and a watchdog outside it (the `strehl-hold-watchdog.timer` on the
+  Pi, a detached helper on Windows and macOS) and at every start. A release
+  that fails is retried five times over two minutes, then stays an alert with
+  Retry; until it succeeds that hold is not applied again (a stack that needs
+  it fails it by its `on_fail`). A machine that never starts again releases
+  nothing, so a hold whose loss would matter should end by itself (a timed
+  hold the appliance keeps itself), with Strehl's release as the early exit.
+- `hold`, `release` and `check` die with the process that started them (on
+  Windows a job object, on Linux the parent-death signal and the service's
+  control group). If that process dies while `hold` runs, the watchdog waits
+  until `hold` would have timed out before it releases.
+- `release` can be run with an empty token: the process died before `hold`
+  printed its line. A script should then put back a safe default.
+- On the Pi the watchdog runs as the service's user with its own private
+  `/tmp`: keep any state a script needs in its token or under
+  `/var/lib/strehl-capture`, not in `/tmp`.
+- On Windows a `.bat` or `.cmd` program is run by `cmd.exe`; Rust refuses
+  arguments it cannot pass to it safely, so a token it cannot escape may make
+  `release` fail to start. Prefer an executable or a PowerShell host
+  (`["powershell.exe", "-NoProfile", "-File", "release.ps1"]`).
+- A hold run by a desktop: the desktop releases it by itself when its host no
+  longer asks for it: the host restarted, its state stopped showing the hold
+  for 10 s, or it could not be reached for 30 s. The host marks the stack when
+  that desktop has not called for 15 s. With two desktops whose files define
+  the same hold, the one connected longest runs it; the other does nothing.
+- Deadlines in hold records are kept on a clock that counts from boot
+  (Windows, Linux) and does not move when the wall clock is set; on macOS the
+  wall clock is used. After a restart every record's owner is gone and the
+  record is released for that alone.
+- On Windows the helper is started out of the starting program's job; when
+  that job forbids it, Windows' own process service (WMI) starts it. While
+  hold records remain it keeps the desktop's `Strehl.exe` open (at most 48 h),
+  so an install in place waits until they are released.
+- The journal records each hold's name, route, times and outcome, never its
+  arguments or its token. A hold released while the stack runs (its cap,
+  "Release now", its desktop lost) has a `hold_marked` event before the record
+  of the first shot it no longer held; the stack's `holds` event says
+  `held: true` only when no shot came after such a mark.
+
 ## File handling and failure behavior
 
 New stacks save `.ARW.straw` files by default. They retain the same CFA/Zstd bytes

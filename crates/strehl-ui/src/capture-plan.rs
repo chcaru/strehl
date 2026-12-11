@@ -264,6 +264,8 @@ pub(crate) enum PlanIntent {
     UseHighlight(Option<strehl_capture::model::Highlight>),
     /// Its aperture, the camera's FNumber value, where the host can set it.
     UseAperture(u64),
+    /// C8: a hold's tick, order, test or release (`capture-holds.rs`).
+    Hold(super::holds::HoldIntent),
 }
 
 /// One row of the step table.
@@ -1688,6 +1690,10 @@ fn rig_step(
         }
         if *open {
             editor.show(ui, &values, s.host.plan.as_ref(), palette, out);
+            // C8: "Hold during capture", where the host has holds.
+            let mut holds = Vec::new();
+            super::holds::rig_rows(ui, s, palette, &mut holds);
+            out.extend(holds.into_iter().map(PlanIntent::Hold));
         }
     });
 }
@@ -3432,6 +3438,10 @@ fn after_step(
     let s = inputs.s;
     let between = s.fresh() && !s.pending && !s.host.phase.active();
     step(ui, 0, true, palette, |ui| {
+        // C8: the holds' ticks and caps before Start; nothing with none.
+        let mut holds = Vec::new();
+        super::holds::plan_rows(ui, s, palette, &mut holds);
+        out.extend(holds.into_iter().map(PlanIntent::Hold));
         style::text(ui, "While it runs, and after", 13.0, palette.ink);
         if let Some(guide) = sw.guide_frames
             && style::option(

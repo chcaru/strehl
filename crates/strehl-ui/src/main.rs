@@ -279,6 +279,15 @@ fn parse_screenshot_ranges(value: &str) -> Option<Vec<[usize; 2]>> {
 }
 
 fn main() -> eframe::Result {
+    // C8: the hold watchdog, a detached helper the capture desktop starts
+    // before it applies a hold; it releases the hold if this process dies.
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == strehl_capture::hold::WATCHDOG_ARG)
+    {
+        let rest: Vec<_> = std::env::args_os().skip(2).collect();
+        std::process::exit(strehl_capture::hold::watchdog_main(&rest));
+    }
     if std::env::args_os()
         .nth(1)
         .is_some_and(|a| a == "--capture-receiver")

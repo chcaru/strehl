@@ -419,6 +419,11 @@ impl ScheduleUi {
             "The Pi keeps these marks and settings and starts the stack itself. Keep the Pi and this PC awake.",
             palette.ink3,
         );
+        // C8: holds a scheduled stack cannot rely on (a desktop's command
+        // with no desktop at the start; a hold by hand).
+        for warning in super::holds::schedule_warnings(s) {
+            note(ui, &warning, palette.warn);
+        }
         if !can_arm {
             note(
                 ui,

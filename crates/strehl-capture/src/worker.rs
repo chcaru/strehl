@@ -109,6 +109,8 @@ pub struct Snapshot {
     /// connect. The A7CR wakes its lens at 51,048 whatever it was before
     /// (MEASURED 2026-11-28 from 58,000 and from 40,000).
     pub lens_restored: Option<(u16, u16)>,
+    /// C8: the host's holds, when it has them ([`Worker::attach_holds`]).
+    pub holds: Option<Arc<crate::hold::Holds>>,
 }
 /// A capture's start: the camera and the light warming, then the approach
 /// move.
@@ -187,6 +189,7 @@ impl Default for Snapshot {
             lens_file: None,
             travel_lens: None,
             lens_restored: None,
+            holds: None,
         }
     }
 }
@@ -444,6 +447,17 @@ impl Worker {
         v.lens_travel = travel;
         v.lens_file = Some(path);
         v.travel_lens = lens;
+    }
+    /// C8: the holds every stack applies before its first exposure and
+    /// releases at its end.
+    pub fn attach_holds(&self, holds: Arc<crate::hold::Holds>) {
+        let mut v = self.state.lock().unwrap();
+        v.holds = Some(holds);
+        v.revision += 1;
+    }
+    /// C8: the holds, if attached.
+    pub fn holds(&self) -> Option<Arc<crate::hold::Holds>> {
+        self.state.lock().unwrap().holds.clone()
     }
     /// C1: the warm-up rule and sentinel planes the next stacks take.
     pub fn set_program(&self, program: ProgramSettings) {
@@ -1198,6 +1212,11 @@ fn run(
                                     && property(&current, "FNumber") == Some(recipe.aperture),
                                 "Scheduled exposure or pixel-shift mode was not confirmed"
                             );
+                            // C8: a scheduled stack proceeds past `ask` holds
+                            // with their reminder.
+                            if let Some(h) = s.lock().unwrap().holds.clone() {
+                                h.set_next(Vec::new(), true);
+                            }
                             run_stack(
                                 &mut camera,
                                 &s,
@@ -1770,6 +1789,14 @@ fn capture_program(
     let run_kind = explicit.as_ref().map(|e| e.kind);
     // A test shot or a survey: never checked on the PC, nor retaken.
     let test = run_kind.is_some_and(|k| k.not_a_stack());
+    // C8: holds go with stacks (a plan, a burst, retakes), not a test shot
+    // or a calibration survey.
+    let holds = if test {
+        None
+    } else {
+        s.lock().unwrap().holds.clone()
+    };
+    let mut hold_refused: Option<String> = None;
     ensure!(
         run_kind != Some(PositionsKind::Test)
             || explicit.as_ref().is_some_and(|e| e.positions.len() == 1),
@@ -1838,6 +1865,14 @@ fn capture_program(
     );
     c.prepare_stack(frames, crate::capacity::raw_limit(&status))?;
     let initial_exposure = status.clone();
+    // C8 (R3): `when` is judged over every shutter the run uses: its own,
+    // a positions run's per position, its highlight groups'. Unknown if
+    // any is.
+    let longest = crate::hold::longest_shutter(
+        std::iter::once(property(&initial_exposure, "ShutterSpeed"))
+            .chain(shutters.iter().flatten().map(|&v| Some(v)))
+            .chain(highlight.iter().flat_map(|h| h.shutters()).map(Some)),
+    );
     let cycle = property(&status, "ShutterSpeed")
         .and_then(|shutter| timing::initial_plane(shutter, plan.settle_ms, shots))
         .context("Cannot estimate timed shutter speed")?;
@@ -1868,11 +1903,17 @@ fn capture_program(
             .warm_up()
             .and_then(|rule| warmth_now(rule, rig, v))
             .map_or(Duration::ZERO, |w| Duration::from_secs_f64(w.wait_s));
+        // C8: the holds' settle comes after the warm-ups.
+        let hold_settle = v
+            .holds
+            .as_ref()
+            .filter(|_| !test)
+            .map_or(Duration::ZERO, |h| h.settle_for(longest));
         v.timing = Some(
             RunTiming::new(
                 positions.len(),
                 cycle,
-                timing::initial_setup(plan.settle_ms) + light.max(camera),
+                timing::initial_setup(plan.settle_ms) + light.max(camera) + hold_settle,
                 Instant::now(),
             )
             .with_tail(
@@ -1956,6 +1997,21 @@ fn capture_program(
         if !checkpoint(c, s, control, Phase::Capturing)? {
             return Ok(false);
         }
+        // C8 step 3: hold, settle, stack, release. A stack's holds go on
+        // after the warm-ups, so they last no longer than they must.
+        if let Some(h) = &holds {
+            let begun = h.begin(longest, &mut log)?;
+            if let Some(why) = begun.refused {
+                hold_refused = Some(why);
+                return Ok(false);
+            }
+            if !begun.names.is_empty() {
+                if !settle_holds(c, s, control, begun.settle, &begun.names)? {
+                    return Ok(false);
+                }
+                h.settled(&mut log)?;
+            }
+        }
         let prestart =
             u16::try_from(i32::from(positions[0]) - plan.direction() * i32::from(plan.approach))
                 .context("Shorten Approach; the first position is too close to the lens limit")?;
@@ -1989,6 +2045,7 @@ fn capture_program(
             initial: &initial_exposure,
             own_shutters: shutters.is_some(),
             rig: rig.or(managed.map(|(r, _)| r)),
+            holds: holds.as_deref(),
         };
         // Error correction (2026-11-20): the controller does not hold focus
         // for the PC's check. Groups still being checked are collected
@@ -2183,6 +2240,15 @@ fn capture_program(
         }
         Ok(true)
     })();
+    // C8 step 5: release always happens, the capture complete, stopped or
+    // failed, before anything else is tidied.
+    if let Some(h) = &holds
+        && let Err(e) = h.end(&mut log)
+    {
+        update(s, |v| {
+            v.message = format!("Release the holds by hand: {e:#}")
+        });
+    }
     // A stack stopped in its warm-up has used the owner's ask to wait too
     // (a run with no warm-up entry, such as a test shot, leaves it).
     if program.warm_up().is_some() {
@@ -2226,10 +2292,12 @@ fn capture_program(
             log.finish(
                 outcome,
                 completed,
-                if host {
-                    "RAWs saved on PC with matching SHA-256 and durable write acknowledgements"
-                } else {
-                    "Camera events acknowledged; RAW files not downloaded or verified"
+                match &hold_refused {
+                    Some(why) => why.as_str(),
+                    None if host => {
+                        "RAWs saved on PC with matching SHA-256 and durable write acknowledgements"
+                    }
+                    None => "Camera events acknowledged; RAW files not downloaded or verified",
                 },
             )?;
             c.sync_journal(&log.directory)?;
@@ -2241,12 +2309,16 @@ fn capture_program(
                 } else {
                     Phase::Stopped
                 },
-                format!(
-                    "{} · {completed} planes / {} RAWs on {}; metadata saved",
-                    if done { "Complete" } else { "Stopped" },
-                    completed as u64 * shots,
-                    if host { "PC" } else { "SD" }
-                ),
+                match hold_refused {
+                    // C8: a hold with `on_fail: stop` failed.
+                    Some(why) => format!("Not started · {why}"),
+                    None => format!(
+                        "{} · {completed} planes / {} RAWs on {}; metadata saved",
+                        if done { "Complete" } else { "Stopped" },
+                        completed as u64 * shots,
+                        if host { "PC" } else { "SD" }
+                    ),
+                },
             );
             Ok(())
         }
@@ -2274,6 +2346,44 @@ fn capture_program(
             Err(e)
         }
     }
+}
+
+/// C8: the wait between the holds and the first exposure, as a starting
+/// stage (`hold`), stopping or pausing as any wait does. `false`: stopped.
+fn settle_holds(
+    c: &mut dyn Camera,
+    s: &Shared,
+    control: &AtomicU8,
+    settle: Duration,
+    names: &[String],
+) -> Result<bool> {
+    let since = Instant::now();
+    update(s, |v| {
+        v.starting = Some(Starting {
+            stage: "hold",
+            since,
+            seconds: Some(settle.as_secs_f64()),
+            detail: None,
+        });
+        v.message = format!(
+            "Holding {} · settling {} s before the first exposure",
+            names.join(", "),
+            settle.as_secs()
+        );
+    });
+    let mut paused = Duration::ZERO;
+    while since.elapsed() < settle + paused {
+        let before = Instant::now();
+        if !checkpoint(c, s, control, Phase::Capturing)? {
+            update(s, |v| v.starting = None);
+            return Ok(false);
+        }
+        // Time spent paused does not count as settled.
+        paused += before.elapsed().saturating_sub(Duration::from_millis(5));
+        thread::sleep(Duration::from_millis(100));
+    }
+    update(s, |v| v.starting = None);
+    Ok(true)
 }
 
 /// The settle before a plane reached straight after the approach move.
@@ -2575,6 +2685,9 @@ struct Run<'a> {
     /// The studio outlets, for the lamp's history in each group's event
     /// (frontier C5 step 3); `None` without them.
     rig: Option<&'a RigPower>,
+    /// C8: the run's holds, when it took any: a hold released while the run
+    /// goes on is marked before the record of the next shot (R3).
+    holds: Option<&'a crate::hold::Holds>,
 }
 
 /// A group the PC is still checking (error correction), or a plane due to
@@ -2750,6 +2863,13 @@ fn take_group(
     );
     validate_capture(&response)?;
     s.lock().unwrap().exposure_uncertain = false;
+    // C8 (R3): a hold released since the last group's record (a cap, by
+    // hand, its desktop lost), this group's exposure included, is marked
+    // before this group's record, whatever the group (plane, retake,
+    // highlight, pass).
+    if let Some(h) = ctx.holds {
+        h.journal_marks(ordinal + 1, log)?;
+    }
     let mut response = response;
     if let Some(files) = response["files"].as_array_mut() {
         for file in files {
@@ -3493,6 +3613,10 @@ fn followup(
     c.sync_journal(&directory)?;
     let mut light_requested = false;
     let (mut taken, mut skipped) = (0usize, 0usize);
+    // C8 (R3): every frame that ends up in the stack is taken under its
+    // holds, these too: hold, settle, frames, release, as a capture does.
+    let holds = s.lock().unwrap().holds.clone();
+    let mut hold_refused: Option<String> = None;
     let result = (|| -> Result<bool> {
         if let Some((rig, warmup)) = managed {
             light_requested = true;
@@ -3502,6 +3626,22 @@ fn followup(
             }
             update(s, |v| v.starting = None);
         }
+        if let Some(h) = &holds {
+            let shutter = pass
+                .and_then(|p| p.tier.shutter)
+                .or_else(|| property(&record.initial, "ShutterSpeed"));
+            let begun = h.begin_followup(crate::hold::longest_shutter([shutter]), &mut log)?;
+            if let Some(why) = begun.refused {
+                hold_refused = Some(why);
+                return Ok(false);
+            }
+            if !begun.names.is_empty() {
+                if !settle_holds(c, s, control, begun.settle, &begun.names)? {
+                    return Ok(false);
+                }
+                h.settled(&mut log)?;
+            }
+        }
         let ctx = Run {
             s,
             control,
@@ -3510,6 +3650,7 @@ fn followup(
             initial: &record.initial,
             own_shutters: false,
             rig: managed.map(|(r, _)| r),
+            holds: holds.as_deref(),
         };
         let mut r = Retakes::default();
         let mut next = 0;
@@ -3602,6 +3743,14 @@ fn followup(
         }
         Ok(true)
     })();
+    // C8 step 5: release always happens, before anything else is tidied.
+    if let Some(h) = &holds
+        && let Err(e) = h.end(&mut log)
+    {
+        update(s, |v| {
+            v.message = format!("Release the holds by hand: {e:#}")
+        });
+    }
     // A pass leaves the camera at the capture's own shutter.
     if pass.is_some()
         && let Some(back) = property(&record.initial, "ShutterSpeed")
@@ -3627,10 +3776,11 @@ fn followup(
     });
     match result {
         Ok(done) => {
-            log.record(
-                "followup_finished",
-                json!({"outcome":if done {"complete"} else {"stopped"},"taken":taken,"skipped":skipped}),
-            )?;
+            let mut finished = json!({"outcome":if done {"complete"} else {"stopped"},"taken":taken,"skipped":skipped});
+            if let Some(why) = &hold_refused {
+                finished["message"] = json!(why);
+            }
+            log.record("followup_finished", finished)?;
             c.sync_journal(&directory)?;
             c.finish_transfers()?;
             update(s, |v| {
@@ -3640,20 +3790,24 @@ fn followup(
                 } else {
                     Phase::Complete
                 };
-                v.message = format!(
-                    "{} · {taken} plane{} retaken{}; RAWs saved on the PC",
-                    if done {
-                        "Retakes done"
-                    } else {
-                        "Retakes stopped"
-                    },
-                    if taken == 1 { "" } else { "s" },
-                    if skipped > 0 {
-                        format!(", {skipped} skipped (their newest try passed)")
-                    } else {
-                        String::new()
-                    }
-                );
+                v.message = match &hold_refused {
+                    // C8: a hold with `on_fail: stop` failed.
+                    Some(why) => format!("Retakes not started · {why}"),
+                    None => format!(
+                        "{} · {taken} plane{} retaken{}; RAWs saved on the PC",
+                        if done {
+                            "Retakes done"
+                        } else {
+                            "Retakes stopped"
+                        },
+                        if taken == 1 { "" } else { "s" },
+                        if skipped > 0 {
+                            format!(", {skipped} skipped (their newest try passed)")
+                        } else {
+                            String::new()
+                        }
+                    ),
+                };
             });
             Ok(())
         }
@@ -3940,6 +4094,9 @@ fn scan(
 #[cfg(test)]
 #[path = "worker-focus-tests.rs"]
 mod focus_tests;
+#[cfg(test)]
+#[path = "worker-hold-tests.rs"]
+mod hold_tests;
 #[cfg(test)]
 #[path = "worker-program-tests.rs"]
 mod program_tests;
