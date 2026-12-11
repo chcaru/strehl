@@ -468,3 +468,305 @@ mod tests {
         }
     }
 }
+
+/// Second review of lane p4a: planted groups made from a real RAW, with its
+/// real content, level and lateral colour left in.
+#[cfg(test)]
+mod review2 {
+    use super::*;
+
+    /// A windowed sinc (Blackman, half-width 12), normalised: the read of a
+    /// plane at fraction `t` past an integer position, taps at
+    /// `-11 ..= 12`. Independent of the estimator's own resampler.
+    fn sinc_taps(t: f64) -> [f64; 24] {
+        let mut w = [0f64; 24];
+        for (i, wi) in w.iter_mut().enumerate() {
+            let x = (i as f64 - 11.0) - t;
+            let s = if x.abs() < 1e-12 {
+                1.0
+            } else {
+                (std::f64::consts::PI * x).sin() / (std::f64::consts::PI * x)
+            };
+            let u = (x + 12.0) / 24.0;
+            let win = 0.42 - 0.5 * (std::f64::consts::TAU * u).cos()
+                + 0.08 * (2.0 * std::f64::consts::TAU * u).cos();
+            *wi = if x.abs() < 12.0 { s * win } else { 0.0 };
+        }
+        let sum: f64 = w.iter().sum();
+        w.map(|v| v / sum)
+    }
+
+    /// Bilinear demosaic of `f`'s active area into three planes (black
+    /// subtracted), then a Gaussian of 0.7 photosite on each. `grey`: every
+    /// plane is green's, scaled to its colour's mean (no colour detail, no
+    /// lateral colour): the control.
+    fn scene(f: &strehl_raw::Frame, grey: bool) -> (Vec<Vec<f32>>, usize, usize) {
+        let (w, h) = (f.active.width, f.active.height);
+        let at = |x: isize, y: isize| -> f32 {
+            let (x, y) = (x.clamp(0, w as isize - 1), y.clamp(0, h as isize - 1));
+            f32::from(f.data[(f.active.y + y as usize) * f.stride + f.active.x + x as usize])
+                - f.levels.black
+        };
+        let mut planes: Vec<Vec<f32>> = (0..3)
+            .map(|c| {
+                let mut p = vec![0f32; w * h];
+                p.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+                    for (x, o) in row.iter_mut().enumerate() {
+                        let (mut num, mut den) = (0f32, 0f32);
+                        for dy in -1isize..=1 {
+                            for dx in -1isize..=1 {
+                                let (xx, yy) = (x as isize + dx, y as isize + dy);
+                                if pixel_shift::cfa_colour(xx, yy) == c {
+                                    let k = ((2 - dx.abs()) * (2 - dy.abs())) as f32;
+                                    num += k * at(xx, yy);
+                                    den += k;
+                                }
+                            }
+                        }
+                        *o = num / den;
+                    }
+                });
+                p
+            })
+            .collect();
+        if grey {
+            let mean = |p: &[f32]| p.iter().map(|v| f64::from(*v)).sum::<f64>() / p.len() as f64;
+            let g = mean(&planes[1]);
+            for c in [0, 2] {
+                let s = (mean(&planes[c]) / g) as f32;
+                planes[c] = planes[1].iter().map(|v| v * s).collect();
+            }
+        }
+        let k: Vec<f32> = (-3..=3)
+            .map(|i: i32| (-(i * i) as f32 / (2.0 * 0.49)).exp())
+            .collect();
+        let ks: f32 = k.iter().sum();
+        for p in planes.iter_mut() {
+            let mut t = vec![0f32; w * h];
+            t.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+                for (x, o) in row.iter_mut().enumerate() {
+                    *o = (0..7)
+                        .map(|i| {
+                            k[i] * p[y * w
+                                + (x as isize + i as isize - 3).clamp(0, w as isize - 1) as usize]
+                        })
+                        .sum::<f32>()
+                        / ks;
+                }
+            });
+            p.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+                for (x, o) in row.iter_mut().enumerate() {
+                    *o = (0..7)
+                        .map(|i| {
+                            k[i] * t[(y as isize + i as isize - 3).clamp(0, h as isize - 1)
+                                as usize
+                                * w
+                                + x]
+                        })
+                        .sum::<f32>()
+                        / ks;
+                }
+            });
+        }
+        (planes, w, h)
+    }
+
+    /// A member of the plant: `f` with its active area replaced by the
+    /// scene seen at `shift` (photosite `q` sees the scene at `q - shift`,
+    /// each photosite its own colour), plus the noise model's variance
+    /// again as fresh noise.
+    fn member(
+        f: &strehl_raw::Frame,
+        planes: &[Vec<f32>],
+        (w, h): (usize, usize),
+        shift: [f64; 2],
+        noise: &strehl_core::noise::NoiseModel,
+        seed: u64,
+    ) -> strehl_raw::Frame {
+        let (fx, fy) = ((-shift[0]).floor(), (-shift[1]).floor());
+        let (wx, wy) = (sinc_taps(-shift[0] - fx), sinc_taps(-shift[1] - fy));
+        let (ix, iy) = (fx as isize, fy as isize);
+        let horiz: Vec<Vec<f32>> = planes
+            .iter()
+            .map(|p| {
+                let mut o = vec![0f32; w * h];
+                o.par_chunks_mut(w).enumerate().for_each(|(y, row)| {
+                    for (x, v) in row.iter_mut().enumerate() {
+                        let mut s = 0f64;
+                        for (t, wt) in wx.iter().enumerate() {
+                            let xx = (x as isize + ix + t as isize - 11).clamp(0, w as isize - 1)
+                                as usize;
+                            s += wt * f64::from(p[y * w + xx]);
+                        }
+                        *v = s as f32;
+                    }
+                });
+                o
+            })
+            .collect();
+        let mut out = f.clone();
+        let (ax, ay, stride) = (f.active.x, f.active.y, f.stride);
+        let black = f.levels.black;
+        out.data[ay * stride..(ay + h) * stride]
+            .par_chunks_mut(stride)
+            .enumerate()
+            .for_each(|(y, row)| {
+                let mut z = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (y as u64);
+                let mut normal = || {
+                    let mut u = || {
+                        z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                        let mut q = z;
+                        q = (q ^ (q >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                        q = (q ^ (q >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                        ((q ^ (q >> 31)) >> 11) as f64 / (1u64 << 53) as f64
+                    };
+                    let (u1, u2) = (u().max(1e-300), u());
+                    (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos()
+                };
+                for x in 0..w {
+                    let c = pixel_shift::cfa_colour(x as isize, y as isize);
+                    let mut s = 0f64;
+                    for (t, wt) in wy.iter().enumerate() {
+                        let yy =
+                            (y as isize + iy + t as isize - 11).clamp(0, h as isize - 1) as usize;
+                        s += wt * f64::from(horiz[c][yy * w + x]);
+                    }
+                    let var =
+                        f64::from(noise.variance(strehl_core::CfaPlane::G1, s.max(0.0) as f32));
+                    row[ax + x] = (f64::from(black) + s + var.max(0.0).sqrt() * normal())
+                        .round()
+                        .clamp(0.0, 65535.0) as u16;
+                }
+            });
+        out.path = std::path::PathBuf::from(format!("p4a-review2-{seed}"));
+        out
+    }
+
+    /// Planted groups from real RAWs (`P4AR_FRAMES`, `;`-separated paths):
+    /// for each, two sets of member offsets, with the frame's colour and
+    /// lateral colour left in and with a grey control, measured by the
+    /// plan's windows (iterated), by the lane's first block estimator on
+    /// lane c3c2's quarter-lit windows (a stand-in for `group_placement`:
+    /// the same Lucas-Kanade fit per window and the median), and by the
+    /// gate's own group check and witness (`measure_with_tiles`, `judge`).
+    ///
+    ///   P4AR_FRAMES=a.ARW.straw;b.ARW.straw cargo test --release -p strehl-cli --lib review2_real_frame_plant -- --ignored --nocapture
+    #[test]
+    #[ignore = "second review: needs real RAWs; minutes in release"]
+    fn review2_real_frame_plant() {
+        let paths = std::env::var("P4AR_FRAMES").expect("P4AR_FRAMES");
+        let base = [0.31, 0.17];
+        let sets: [[[f64; 2]; 3]; 2] = [
+            [[0.03, -1.10], [1.04, -1.13], [1.02, -0.26]],
+            [[0.05, -0.60], [0.62, -1.45], [1.45, 0.40]],
+        ];
+        for path in paths.split(';').filter(|p| !p.is_empty()) {
+            let f = strehl_raw::decode(std::path::Path::new(path)).expect("decode");
+            let noise = strehl_core::profile::noise_model_for(
+                &f.camera,
+                f.iso,
+                strehl_core::noise::Levels {
+                    black: f.levels.black,
+                    white: f.levels.white,
+                },
+            );
+            for grey in [false, true] {
+                let (planes, w, h) = scene(&f, grey);
+                for (si, set) in sets.iter().enumerate() {
+                    let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0])
+                        .chain(set.iter().copied())
+                        .collect();
+                    let frames: Vec<strehl_raw::Frame> = offs
+                        .iter()
+                        .enumerate()
+                        .map(|(k, o)| {
+                            member(
+                                &f,
+                                &planes,
+                                (w, h),
+                                [base[0] + o[0], base[1] + o[1]],
+                                &noise,
+                                1000 * si as u64 + k as u64 + if grey { 77 } else { 0 },
+                            )
+                        })
+                        .collect();
+                    let four = [&frames[0], &frames[1], &frames[2], &frames[3]];
+                    let v = views_of(four);
+                    let tag = format!(
+                        "{} {} set{si}",
+                        std::path::Path::new(path)
+                            .file_name()
+                            .unwrap()
+                            .to_string_lossy(),
+                        if grey { "grey" } else { "colour" }
+                    );
+                    let s = window_settings(&noise);
+                    let it = windows::measure(&v, &s);
+                    let mut blk_s = windows::settings_before_review(s.level_floor_dn);
+                    blk_s.quarters_lit = true;
+                    let blk = windows::measure(&v, &blk_s);
+                    let mut line = format!(
+                        "{tag}: {} windows at {:.0} DN;",
+                        it.windows.len(),
+                        it.level_dn
+                    );
+                    for (k, &t) in set.iter().enumerate() {
+                        let (a, b) = (&it.members[k], &blk.members[k]);
+                        line.push_str(&format!(
+                            " m{} truth ({:+.3}, {:+.3}) iterated err ({:+.4}, {:+.4}) sigma ({:.4}, {:.4}) {} | block err ({:+.4}, {:+.4});",
+                            k + 2,
+                            t[0],
+                            t[1],
+                            a.position[0] - t[0],
+                            a.position[1] - t[1],
+                            a.sigma[0],
+                            a.sigma[1],
+                            a.reason.unwrap_or("accepted"),
+                            b.position[0] - t[0],
+                            b.position[1] - t[1],
+                        ));
+                    }
+                    // The gate's own measurement and witness.
+                    let (m, _) = measure_with_tiles(four, &noise);
+                    let verdict = judge(&m, ResidualMode::Compensate);
+                    let c = &m.check;
+                    line.push_str(&format!(
+                        " gate fit offsets {:?} residuals {:?} structure {:?};",
+                        &c.offsets[1..],
+                        c.residual[1..]
+                            .iter()
+                            .map(|r| [(r[0] * 1e4).round() / 1e4, (r[1] * 1e4).round() / 1e4])
+                            .collect::<Vec<_>>(),
+                        c.precision[1..]
+                            .iter()
+                            .map(|p| (p * 1e3).round() / 1e3)
+                            .collect::<Vec<_>>()
+                    ));
+                    if let Some(wt) = &m.witness {
+                        for (p, &[a, b]) in wt.pair_members.iter().enumerate() {
+                            let truth = [
+                                offs[b][0] - offs[a][0] - (c.offsets[b].0 - c.offsets[a].0) as f64,
+                                offs[b][1] - offs[a][1] - (c.offsets[b].1 - c.offsets[a].1) as f64,
+                            ];
+                            let ps = wt.pair_shift[p];
+                            line.push_str(&format!(
+                                " WITNESS pair {}-{} truth ({:+.4}, {:+.4}) pair shift ({:+.4}, {:+.4});",
+                                a + 1,
+                                b + 1,
+                                truth[0],
+                                truth[1],
+                                ps[0],
+                                ps[1]
+                            ));
+                        }
+                    }
+                    line.push_str(&format!(
+                        " verdict: {}",
+                        verdict.as_deref().unwrap_or("pass")
+                    ));
+                    eprintln!("{line}");
+                }
+            }
+        }
+    }
+}

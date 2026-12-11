@@ -1,0 +1,7 @@
+f 0.05: witness over truth [0.915, 0.922, 0.922, 0.92]; 2 pi f / sin(2 pi f) = 1.017
+f 0.10: witness over truth [1.026, 1.088, 1.055, 1.053]; 2 pi f / sin(2 pi f) = 1.069
+f 0.15: witness over truth [1.075, 1.164, 1.15, 1.148]; 2 pi f / sin(2 pi f) = 1.165
+f 0.20: witness over truth [1.141, 1.569, 1.29, 1.289]; 2 pi f / sin(2 pi f) = 1.321
+f 0.25: witness over truth [1.269, 1.564, 1.538, 1.522]; 2 pi f / sin(2 pi f) = 1.571
+f 0.30: witness over truth [1.43, 2.479, 1.948, 1.896]; 2 pi f / sin(2 pi f) = 1.982
+f 0.35: witness over truth [1.745, 2.675, 2.616, 2.571]; 2 pi f / sin(2 pi f) = 2.718

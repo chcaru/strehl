@@ -1096,3 +1096,327 @@ fn sensor_effects_sweep() {
         }
     }
 }
+
+/// Second review of lane p4a: the normal distribution function (Abramowitz
+/// and Stegun 7.1.26 erf, error under 1.5e-7).
+fn review2_phi(x: f64) -> f64 {
+    let z = x / std::f64::consts::SQRT_2;
+    let t = 1.0 / (1.0 + 0.327_591_1 * z.abs());
+    let y = 1.0
+        - (((((1.061_405_429 * t - 1.453_152_027) * t) + 1.421_413_741) * t - 0.284_496_736) * t
+            + 0.254_829_592)
+            * t
+            * (-z * z).exp();
+    0.5 * (1.0 + if z >= 0.0 { y } else { -y })
+}
+
+/// A scene for the second review: signal DN (black subtracted) of colour
+/// `c` at scene point `(x, y)`.
+type Review2Scene = dyn Fn(usize, f64, f64) -> f64 + Sync;
+/// Where a member's photosite `(x, y)` looks: `(x, y) - shift(x, y)`.
+type Review2Shift = dyn Fn(f64, f64) -> [f64; 2] + Sync;
+
+/// One member of a second-review plant: photosite `q` sees
+/// `scene(colour(q), q - shift(q))`, plus `fixed` at the photosite itself,
+/// plus photon (0.4 DN/e-) and read (1.3 DN) noise.
+fn review2_member(
+    scene: &Review2Scene,
+    shift: &Review2Shift,
+    (w, h): (usize, usize),
+    fixed: Option<&[f32]>,
+    seed: u64,
+) -> Vec<u16> {
+    let (stride, bh) = (w + 2 * PAD, h + 2 * PAD);
+    let mut data = vec![0u16; stride * bh];
+    data.par_chunks_mut(stride)
+        .enumerate()
+        .for_each(|(by, row)| {
+            let mut rng = Rng(seed.wrapping_mul(1_000_003).wrapping_add(by as u64));
+            for (bx, d) in row.iter_mut().enumerate() {
+                let (x, y) = (bx as f64 - PAD as f64, by as f64 - PAD as f64);
+                let c = crate::pixel_shift::cfa_colour(
+                    bx as isize - PAD as isize,
+                    by as isize - PAD as isize,
+                );
+                let s = shift(x, y);
+                let v = scene(c, x - s[0], y - s[1]).max(0.0);
+                let sigma = (0.4 * v + 1.7).sqrt();
+                let f = fixed.map_or(0.0, |f| f64::from(f[by * stride + bx]));
+                *d = (f64::from(BLACK) + v + f + sigma * rng.normal())
+                    .round()
+                    .clamp(0.0, 65535.0) as u16;
+            }
+        });
+    data
+}
+
+/// The value of a band-limited texture (`Texture`'s waves, about a mean of
+/// zero; 1500 is the generator's reference level) at a scene point.
+fn review2_tex(t: &Texture, x: f64, y: f64) -> f64 {
+    t.waves
+        .iter()
+        .map(|&(fx, fy, a, p)| a * (std::f64::consts::TAU * (fx * x + fy * y) + p).cos())
+        .sum::<f64>()
+}
+
+/// Second review of lane p4a: content and conditions the rework's sweep
+/// did not use, through the plan's settings (`Estimator::Iterated`):
+/// blurred step edges, two gratings (insect scales, ommatidia), bright
+/// fine detail near white, strong texture near the level floor, a deep red
+/// subject (little green), a dark subject on black ground with a fixed
+/// pattern (this owner's normal picture) at three levels, and a non-rigid
+/// shear down the frame. Members sit at `[r, -0.8]`, `[1 - r, -1 - r / 2]`,
+/// `[1 + r / 2, -r]` (residuals across as well as down) for r = 0.1, 0.3,
+/// 0.5, two seeds. Per member: the error against the truth, the stated
+/// sigma, the verdict and its reason, and per window whether the iterated
+/// fit converged and in how many steps.
+///
+/// Results and the reading: `experiments/frontier-impl-2026-12-10/reviews/p4a.md`, second review.
+///
+///   cargo test --release -p strehl-core --lib review2_controls -- --ignored --nocapture
+#[test]
+#[ignore = "second review sweep: minutes in release; run by hand"]
+fn review2_controls() {
+    let size = SIZE;
+    let (w, h) = (size.0 as f64, size.1 as f64);
+    let blur = 0.72f64;
+    let mtf = |f: f64| (-2.0 * std::f64::consts::PI.powi(2) * blur * blur * f * f).exp();
+    let n = (size.0 + 2 * PAD) * (size.1 + 2 * PAD);
+    let mut frng = Rng(4242);
+    let fixed: Vec<f32> = (0..n).map(|_| (1.5 * frng.normal()) as f32).collect();
+    let mut rows: Vec<(String, f64, f64, f64, bool, &'static str)> = Vec::new();
+    let mut fit_stats = (0usize, 0usize, 0usize, 0usize); // windows tried, fitted, no start, max steps
+    let mut steps_hist = [0usize; 21];
+    for case in [
+        "edges",
+        "grating-3.2",
+        "grating-2.2",
+        "bright",
+        "nearfloor",
+        "deep-red",
+        "dark-40",
+        "dark-80",
+        "dark-160",
+        "shear",
+    ] {
+        for &r in &[0.1, 0.3, 0.5] {
+            for seed in 0..2u64 {
+                let s0 = 7919 * (case.len() as u64) + 31 * seed + (r * 100.0) as u64;
+                let tex = Texture::band(s0 + 1, 0.4);
+                let mid = Texture::band(s0 + 2, 0.2);
+                let mut er = Rng(s0 + 3);
+                // 40 blurred half-planes, amplitudes of 10 % of the level.
+                let edges: Vec<(f64, f64, f64, f64)> = (0..40)
+                    .map(|_| {
+                        let a = std::f64::consts::TAU * er.u();
+                        (
+                            a.cos(),
+                            a.sin(),
+                            er.u() * (w.max(h)),
+                            0.1 * (2.0 * er.u() - 1.0),
+                        )
+                    })
+                    .collect();
+                let theta: f64 = 20f64.to_radians() + 0.3 * seed as f64;
+                let level = [0.6, 1.0, 0.4];
+                let subject = move |x: f64, y: f64| {
+                    // A disk of radius 650 at the frame's centre, edge blurred.
+                    let d = ((x - w / 2.0).powi(2) + (y - h / 2.0).powi(2)).sqrt();
+                    review2_phi((650.0 - d) / 3.0)
+                };
+                let scene: Box<Review2Scene> = match case {
+                    "edges" => Box::new(move |c, x, y| {
+                        let e: f64 = edges
+                            .iter()
+                            .map(|&(nx, ny, d, a)| a * review2_phi((nx * x + ny * y - d) / blur))
+                            .sum();
+                        level[c] * 600.0 * (1.0 + e)
+                    }),
+                    "grating-3.2" | "grating-2.2" => {
+                        let f = if case == "grating-3.2" {
+                            1.0 / 3.2
+                        } else {
+                            1.0 / 2.2
+                        };
+                        let amp = 0.3 * mtf(f);
+                        Box::new(move |c, x, y| {
+                            let g =
+                                (std::f64::consts::TAU * f * (x * theta.cos() + y * theta.sin()))
+                                    .cos();
+                            level[c]
+                                * 600.0
+                                * (1.0 + amp * g + 0.2 * review2_tex(&tex, x, y) / 1500.0)
+                        })
+                    }
+                    "bright" => Box::new(move |c, x, y| {
+                        level[c] * 8000.0 * (1.0 + review2_tex(&tex, x, y) / 1500.0)
+                    }),
+                    "nearfloor" => Box::new(move |c, x, y| {
+                        level[c] * 55.0 * (1.0 + 2.0 * review2_tex(&mid, x, y) / 1500.0)
+                    }),
+                    "deep-red" => Box::new(move |c, x, y| {
+                        [600.0, 72.0, 30.0][c] * (1.0 + review2_tex(&tex, x, y) / 1500.0)
+                    }),
+                    "dark-40" | "dark-80" | "dark-160" => {
+                        let lv: f64 = case[5..].parse().unwrap();
+                        Box::new(move |c, x, y| {
+                            2.0 + subject(x, y)
+                                * level[c]
+                                * lv
+                                * (1.0 + 2.0 * review2_tex(&mid, x, y) / 1500.0)
+                        })
+                    }
+                    _ => Box::new(move |c, x, y| {
+                        level[c] * 300.0 * (1.0 + review2_tex(&mid, x, y) / 1500.0)
+                    }),
+                };
+                let shifts = [[r, -0.8], [1.0 - r, -1.0 - r / 2.0], [1.0 + r / 2.0, -r]];
+                let dark = case.starts_with("dark");
+                let g: Vec<Vec<u16>> = std::iter::once([0.0, 0.0])
+                    .chain(shifts)
+                    .enumerate()
+                    .map(|(k, sh)| {
+                        // Shear: member k's y shift grows down the frame by
+                        // 0.04 per member over the frame's height.
+                        let sh_fn: Box<Review2Shift> = if case == "shear" {
+                            Box::new(move |_, y| [sh[0], sh[1] + 0.04 * k as f64 * (y / h - 0.5)])
+                        } else {
+                            Box::new(move |_, _| sh)
+                        };
+                        review2_member(
+                            scene.as_ref(),
+                            sh_fn.as_ref(),
+                            size,
+                            dark.then_some(fixed.as_slice()),
+                            s0 * 11 + k as u64,
+                        )
+                    })
+                    .collect();
+                let p = measure(&views(&g, size), &SETTINGS);
+                let mut line = format!(
+                    "{case} r{r} s{seed}: {} windows at {:.0} DN;",
+                    p.windows.len(),
+                    p.level_dn
+                );
+                for f in &p.fits {
+                    for m in f.iter() {
+                        fit_stats.0 += 1;
+                        if let Some(m) = m {
+                            fit_stats.1 += 1;
+                            fit_stats.3 = fit_stats.3.max(m.steps);
+                            steps_hist[m.steps.min(20)] += 1;
+                        }
+                    }
+                }
+                for (k, m) in p.members.iter().enumerate() {
+                    // The shear's truth: the shift at the mean row of the
+                    // windows used (reported against the frame's centre too).
+                    let truth = shifts[k];
+                    let e = [m.position[0] - truth[0], m.position[1] - truth[1]];
+                    line.push_str(&format!(
+                        " m{} err ({:+.4}, {:+.4}) sigma ({:.4}, {:.4}) {};",
+                        k + 2,
+                        e[0],
+                        e[1],
+                        m.sigma[0],
+                        m.sigma[1],
+                        m.reason.unwrap_or("accepted")
+                    ));
+                    for (a, &ea) in e.iter().enumerate() {
+                        rows.push((
+                            case.to_string(),
+                            r,
+                            ea,
+                            m.sigma[a],
+                            m.accepted,
+                            m.reason.unwrap_or("accepted"),
+                        ));
+                    }
+                }
+                eprintln!("{line}");
+            }
+        }
+    }
+    eprintln!(
+        "FITS: {} member-windows with a window, {} with an iterated fit, most steps {}",
+        fit_stats.0, fit_stats.1, fit_stats.3
+    );
+    eprintln!("STEPS: fits by Gauss-Newton steps (index = steps): {steps_hist:?}");
+    let mut cases: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
+    cases.dedup();
+    for c in cases {
+        let sel: Vec<_> = rows.iter().filter(|r| r.0 == c).collect();
+        let acc: Vec<_> = sel.iter().filter(|r| r.4 && r.2.is_finite()).collect();
+        let rms = (acc.iter().map(|r| r.2 * r.2).sum::<f64>() / acc.len().max(1) as f64).sqrt();
+        let worst = acc.iter().map(|r| r.2.abs()).fold(0f64, f64::max);
+        let cover = acc.iter().filter(|r| r.2.abs() <= 2.0 * r.3).count();
+        let mut reasons: Vec<&str> = sel.iter().filter(|r| !r.4).map(|r| r.5).collect();
+        reasons.sort();
+        reasons.dedup();
+        eprintln!(
+            "SUMMARY {c}: {} of {} values accepted, rms {rms:.4}, worst {worst:.4}, within two sigmas {} | refused: {:?}",
+            acc.len(),
+            sel.len(),
+            cover,
+            reasons
+        );
+    }
+}
+
+/// Second review of lane p4a: where the green witness's scale comes from.
+/// A scene of two gratings of one frequency `f` (one across, one down),
+/// members at known positions; the witness (`witness_without_ptc`, the
+/// function the gate's group check calls) at the true whole-photosite
+/// offsets. Its pair shift over the truth is printed beside
+/// `2 pi f / sin(2 pi f)`: the over-read of a gradient taken as the
+/// difference of the diagonal greens one photosite either side.
+///
+///   cargo test --release -p strehl-core --lib review2_witness_scale_by_frequency -- --ignored --nocapture
+#[test]
+#[ignore = "second review: the witness's scale by frequency; run by hand"]
+fn review2_witness_scale_by_frequency() {
+    let size = (1536usize, 1024usize);
+    for &f in &[0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35] {
+        let amp = 300.0;
+        let scene = move |_c: usize, x: f64, y: f64| {
+            1500.0
+                + amp * (std::f64::consts::TAU * f * x + 0.3).cos()
+                + amp * (std::f64::consts::TAU * f * y + 1.1).cos()
+        };
+        // Pair 2-4 differs by 0.3 across and 0.15 down, pair 1-3 by -0.2
+        // across and 0.25 down (members at whole places (0,-1), (1,-1), (1,0)).
+        let shifts = [[0.0, 0.0], [0.05, -0.9], [0.8, -0.75], [0.35, 0.05]];
+        let g: Vec<Vec<u16>> = shifts
+            .iter()
+            .enumerate()
+            .map(|(k, &sh)| review2_member(&scene, &move |_, _| sh, size, None, 900 + k as u64))
+            .collect();
+        let v = views(&g, size);
+        let offsets = [(0, 0), (0, -1), (1, -1), (1, 0)];
+        let w = crate::pixel_shift::witness_without_ptc(
+            &v,
+            &offsets,
+            &[1.0; 4],
+            |s| 0.4 * s.max(0.0) + 1.7,
+            64,
+        );
+        let mut ratios = Vec::new();
+        for (p, &[a, b]) in w.pair_members.iter().enumerate() {
+            for ax in 0..2 {
+                let o = [offsets[a], offsets[b]];
+                let t = (shifts[b][ax] - [o[1].0, o[1].1][ax] as f64)
+                    - (shifts[a][ax] - [o[0].0, o[0].1][ax] as f64);
+                ratios.push(w.pair_shift[p][ax] / t);
+            }
+        }
+        let omega = std::f64::consts::TAU * f;
+        eprintln!(
+            "f {f:.2}: witness over truth {:?}; 2 pi f / sin(2 pi f) = {:.3}",
+            ratios
+                .iter()
+                .map(|r| (r * 1000.0).round() / 1000.0)
+                .collect::<Vec<_>>(),
+            omega / omega.sin()
+        );
+    }
+}
