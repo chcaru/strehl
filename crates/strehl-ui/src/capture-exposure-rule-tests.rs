@@ -75,14 +75,13 @@ fn probe(long_s: f64, short_s: f64, kept_b2: f64) -> Value {
 
 /// A probe whose B2 kept carries its own error `se` (tiles `kept_se` and
 /// members `kept_members_se`, in quadrature), in the shape `strehl
-/// stillness probe` writes. Its `kept_err` (with the CLI's floor, a
-/// constant of one stand) is three times that and is not read.
+/// stillness probe` writes, and states the same as its `kept_err`.
 fn probe_se(long_s: f64, short_s: f64, kept_b2: f64, se: f64) -> Value {
     json!({"kind": "stillness-probe", "measured_unix_ms": 1_000_000u64,
            "captured_unix_ms": 990_000u64, "long_s": long_s, "short_s": short_s,
            "probe": {"kept": [kept_b2.sqrt(), kept_b2], "kept_se": [0.6 * se, 0.6 * se],
                      "kept_members_se": [0.8 * se, 0.8 * se],
-                     "kept_err": [3.0 * se, 3.0 * se], "inconclusive": false, "reasons": []},
+                     "kept_err": [se, se], "inconclusive": false, "reasons": []},
            "long_placement": {"drift_rms": [0.03, 0.075], "unmeasured": false}})
 }
 
@@ -352,19 +351,15 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     // `probe.inconclusive: false` is a conclusive probe (the helper's).
     assert_eq!(inconclusive(&probe_se(4.0, 0.5, 0.6, 0.01)), None);
     assert!(c_reason_shown(&s, &p));
-    // A loss of 0.4 with a stated sigma of 0.25 (two sigmas 0.5) is not
-    // acted on; the same loss with sigma 0.15 (0.3) is.
+    // A loss of 0.4 with an error of 0.25 is within two errors, and is
+    // said so; it is not read as no loss: 4 s is not chosen.
     let noisy = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.25)), 4, 100).unwrap();
-    assert_eq!(noisy.chosen.shutter, code(4, 1));
+    assert_ne!(noisy.chosen.shutter, code(4, 1));
     assert!(
-        noisy
-            .stillness
-            .contains("loss 0.400 is within 2 errors (0.500)"),
+        noisy.stillness.contains("its loss is within 2 errors"),
         "{}",
         noisy.stillness
     );
-    let sure = decide_with(&s, &p, Some(&probe_se(4.0, 0.5, 0.6, 0.15)), 4, 100).unwrap();
-    assert_eq!(sure.chosen.shutter, code(16, 10));
     // A probe that states no error of its own is not used.
     let mut bare = probe(4.0, 0.5, 0.6);
     bare["probe"].as_object_mut().unwrap().remove("kept_se");
@@ -376,39 +371,35 @@ fn an_inconclusive_or_insignificant_probe_is_no_probe() {
     );
 }
 
-/// Rework 4: the sigma is the probe's own error (tiles and members) and
-/// this stand's measured floor, not the probe's `kept_err`, whose floor is
-/// a constant of the stand the CLI was fitted on. A loss of 0.08 at 4 s with
-/// an own error of 0.02 is acted on; on a stand whose repeat probes scatter
-/// 0.04 about each other it is within two errors, and is not.
+/// The error is one honest error: the probe's own (tiles and members) with
+/// this stand's floor once three repeat probes measure it; until then the
+/// error the probe states (`kept_err`, with its default floor), never less
+/// than its own (second rework, point 2).
 #[test]
-fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
+fn the_error_is_the_stated_one_until_the_stands_floor_is_measured() {
     let p = a7cr();
     let s = survey(10.0, 50_000.0);
-    let v = probe_se(4.0, 0.5, 0.92, 0.02);
-    // Control: no floor measured: acted on (3.2 s), and the plan says the
-    // floor is not measured.
-    let sure = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
-    assert_eq!(sure.chosen.shutter, code(32, 10), "{:?}", sure.chosen);
+    let mut v = probe_se(4.0, 0.5, 0.92, 0.02);
+    v["probe"]["kept_err"] = json!([0.05, 0.05]);
+    // No floor measured: the stated 0.05, and the plan says so.
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
     assert!(
-        sure.stillness
-            .starts_with("probe: 0.920 +- 0.020 of B2 kept at 4.0 s"),
+        c.stillness
+            .starts_with("probe: 0.920 +- 0.050 of B2 kept at 4.0 s"),
         "{}",
-        sure.stillness
+        c.stillness
     );
+    assert!(c.notes.iter().any(|n| n.contains("floor is not measured")));
+    // A stated error under the probe's own is not believed.
+    v["probe"]["kept_err"] = json!([0.001, 0.001]);
+    let c = decide_with(&s, &p, Some(&v), 4, 100).unwrap();
     assert!(
-        sure.notes
-            .iter()
-            .any(|n| n.contains("floor is not measured"))
+        c.stillness.starts_with("probe: 0.920 +- 0.020"),
+        "{}",
+        c.stillness
     );
-    // The CLI's kept_err is not read: a huge one changes nothing.
-    let mut loud = v.clone();
-    loud["probe"]["kept_err"] = json!([0.5, 0.5]);
-    assert_eq!(
-        decide_with(&s, &p, Some(&loud), 4, 100).unwrap().chosen,
-        sure.chosen
-    );
-    // This stand's repeat probes at 2 s scatter 0.04: the floor.
+    // This stand's repeat probes at 2 s scatter 0.04: the floor, with the
+    // probe's own error, replaces the stated one.
     let mut stand = still_stand();
     for (i, k) in [0.95, 0.91, 0.99].iter().enumerate() {
         let mut r = probe_se(2.0, 0.25, *k, 0.005);
@@ -417,10 +408,10 @@ fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
     }
     let f = stand.floor(&here()).unwrap();
     assert!((f - 0.0397).abs() < 1e-3, "{f}");
+    v["probe"]["kept_err"] = json!([0.5, 0.5]);
     let c = decide_on(&stand, &s, &p, Some(&v), 4, 100).unwrap();
-    assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
     assert!(
-        c.stillness.contains("within 2 errors (0.089)"),
+        c.stillness.starts_with("probe: 0.920 +- 0.044"),
         "{}",
         c.stillness
     );
@@ -1026,7 +1017,7 @@ fn the_rule_keeps_the_items_detail_line() {
     assert!(c.excluded_by_detail > 0);
     let row = c.rows().into_iter().find(|r| r[0] == "Detail").unwrap();
     assert!(
-        row[1].starts_with("0.981 of the B2 amplitude at today's 1.0 s"),
+        row[1].starts_with("0.981 +- 0.010 of the B2 amplitude at today's 1.0 s"),
         "{row:?}"
     );
     // Control: a still stand excludes nothing and takes the cap.
@@ -1340,4 +1331,50 @@ fn an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus() {
     stand.probes[0].lens = None;
     let c = decide_on(&stand, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert!(c.measure_offer && c.notes.iter().any(|n| n.contains("names no lens")));
+}
+
+/// A probe of `kept_b2` at 4 s against 1/2 s whose own error and stated
+/// error are both `err`.
+fn probe_err(kept_b2: f64, err: f64) -> Value {
+    let mut v = probe_se(4.0, 0.5, kept_b2, err);
+    v["probe"]["kept_err"] = json!([err, err]);
+    v
+}
+
+/// Second rework, point 2: the detail floor is judged on the lower bound.
+/// The review's case: 0.93 kept at 4 s against 1/2 s, today 1 s. With an
+/// error of 0.04 the estimate at 4 s is 0.969 of today's detail and the
+/// bound far under: nothing longer than today is justified.
+#[test]
+fn the_floor_is_judged_on_the_lower_bound() {
+    let p = a7cr();
+    let mut s = survey(10.0, 50_000.0);
+    s["advice"]["accept"]["code"] = json!(code(1, 1));
+    let c = decide_with(&s, &p, Some(&probe_err(0.93, 0.04)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(1, 1), "{:?}", c.chosen);
+    // The screen shows the estimate with its error, never "no loss", and
+    // says the measurement is not precise enough.
+    assert!(
+        c.stillness.starts_with("probe: 0.930 +- 0.040"),
+        "{}",
+        c.stillness
+    );
+    assert!(!c.stillness.contains("none assumed"));
+    let why = c.why_today.clone().unwrap();
+    assert!(
+        why.contains("not precise enough to justify a shutter longer than 1.0 s")
+            && why.contains("at 3.2 s the estimate keeps 0.978")
+            && why.contains("as little as 0.938"),
+        "{why}"
+    );
+    assert!(c.rows().iter().any(|r| r[0] == "Detail" && r[2] == why));
+    // Control: the same estimate measured to 0.01 justifies a longer
+    // shutter: at 2.5 s 0.985 - 0.010 is over the line; at 3.2 s 0.978 -
+    // 0.010 is not.
+    let c = decide_with(&s, &p, Some(&probe_err(0.93, 0.01)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(25, 10), "{:?}", c.chosen);
+    assert!(c.detail - c.detail_err.unwrap() >= 0.97 && c.why_today.is_none());
+    // A probe that measured no loss at all, to 0.01: 4 s.
+    let c = decide_with(&s, &p, Some(&probe_err(1.0, 0.01)), 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(4, 1));
 }

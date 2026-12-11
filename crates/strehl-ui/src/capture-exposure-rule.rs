@@ -326,7 +326,8 @@ pub(crate) enum Stillness {
         short_s: f64,
         kept: f64,
         err: f64,
-        /// The loss is past [`PROBE_SIGMAS`] errors.
+        /// The loss is past [`PROBE_SIGMAS`] errors (the probe's range does
+        /// not grow past such a loss).
         significant: bool,
         /// When its RAWs were taken ([`super::measure::probe_unix_ms`]).
         captured_unix_ms: Option<u64>,
@@ -358,11 +359,16 @@ pub(crate) fn inconclusive(v: &Value) -> Option<String> {
 }
 
 impl Stillness {
-    /// A measured probe with its error: the probe's own (`own_err`) and the
-    /// stand's floor when measured. The probe's reported `kept_err` is not
-    /// used: its floor is a constant of the stand it was fitted on.
+    /// A measured probe with one honest error: the probe's own
+    /// (`own_err`) with this stand's floor when it is measured, else the
+    /// error the probe states (`kept_err`, with its default floor), else its
+    /// own alone (second rework, point 2).
     fn measured(p: &super::stand::StandProbe, floor: Option<f64>, this_calibration: bool) -> Self {
-        let err = p.own_err.hypot(floor.unwrap_or(0.0));
+        let err = floor
+            .map(|f| p.own_err.hypot(f))
+            .or(p.stated_err)
+            .unwrap_or(p.own_err)
+            .max(p.own_err);
         Self::Probe {
             long_s: p.long_s,
             short_s: p.short_s,
@@ -394,17 +400,25 @@ impl Stillness {
         })?;
         Ok(Self::measured(&p, floor, true))
     }
-    /// `M_s(T)^2` in B2.
+    /// `M_s(T)^2` in B2: the probe's estimate (no gain claimed past 1),
+    /// whatever its error; nothing measured, 1 (second rework, point 2: a
+    /// loss within its error is not read as no loss).
     pub fn kept(&self, t: f64) -> f64 {
         match self {
             Self::Probe {
                 long_s,
                 short_s,
                 kept,
-                significant: true,
                 ..
-            } => (kept.ln() * t / (long_s - short_s)).exp(),
-            _ => 1.0,
+            } => (kept.min(1.0).ln() * t / (long_s - short_s)).exp(),
+            Self::NotMeasured => 1.0,
+        }
+    }
+    /// One honest error of the probe's `kept` (0 when nothing is measured).
+    pub fn err(&self) -> f64 {
+        match self {
+            Self::Probe { err, .. } => *err,
+            Self::NotMeasured => 0.0,
         }
     }
     /// The probe's long shutter (the rule extrapolates past it).
@@ -521,6 +535,12 @@ pub(crate) struct Choice {
     /// No stillness measured for these conditions: the plan offers to
     /// measure it (second rework, point 4).
     pub measure_offer: bool,
+    /// The error of `detail` when the chosen shutter is longer than today's
+    /// (judged on `detail - detail_err`), and why the choice stays at
+    /// today's shutter when only the measurement's precision holds it
+    /// (second rework, point 2).
+    pub detail_err: Option<f64>,
+    pub why_today: Option<String>,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -842,6 +862,13 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         ),
     };
     let detail_of = |c: &Candidate| (c.kept / reference).sqrt();
+    let today_t = today_s.unwrap_or_else(|| {
+        candidates
+            .iter()
+            .map(|c| c.seconds)
+            .fold(f64::INFINITY, f64::min)
+    });
+    let err = stillness.err();
     // With the step from the measured width (C2), its cost on the finest
     // band counts against the same line (rework 3).
     let step_kept = i.depth.as_ref().and_then(|d| {
@@ -849,9 +876,36 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         Some([half_step_kept(d.step, w), half_step_kept(d.today_step, w)])
     });
     let step_ratio = step_kept.map_or(1.0, |[a, b]| (a / b).min(1.0));
+    // Second rework, point 2: a shutter longer than today's is admitted only
+    // when its detail less one honest error is at the line.
+    let longer = |c: &Candidate| c.seconds > today_t * 1.02;
+    let admitted = |c: &Candidate| {
+        let r = detail_of(c) * step_ratio;
+        if longer(c) {
+            r - err >= DETAIL_LINE - 1e-9
+        } else {
+            r >= DETAIL_LINE - 1e-9
+        }
+    };
+    // A longer shutter whose estimate meets the line but not its bound: the
+    // measurement is too coarse to justify it.
+    let coarse = candidates
+        .iter()
+        .filter(|c| longer(c) && !admitted(c) && detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9)
+        .max_by(|a, b| a.seconds.total_cmp(&b.seconds))
+        .map(|c| (c.seconds, detail_of(c) * step_ratio));
     let total = candidates.len();
-    candidates.retain(|c| detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9);
+    candidates.retain(|c| admitted(c));
     let excluded_by_detail = total - candidates.len();
+    let why_today = match coarse {
+        Some((t, r)) if !candidates.iter().any(|c| longer(c)) => Some(format!(
+            "the stillness measurement (+- {err:.3}) is not precise enough to justify a shutter longer than {}: at {} the estimate keeps {r:.3} of its detail, and could keep as little as {:.3}",
+            seconds_words(today_t),
+            seconds_words(t),
+            r - err
+        )),
+        _ => None,
+    };
     if candidates.is_empty() {
         return Err(if step_ratio < DETAIL_LINE {
             format!(
@@ -886,6 +940,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .cloned();
     let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
     let detail = detail_of(&chosen) * step_ratio;
+    let detail_err = (longer(&chosen) && err > 0.0).then_some(err);
     let time = i.depth.as_ref().map(|d| {
         let count = |step: u16| super::plan::plane_count(d.bounds.0, d.bounds.1, step);
         let (planes, today_planes) = (count(d.step), count(d.today_step));
@@ -941,11 +996,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 if *significant {
                     String::new()
                 } else {
-                    format!(
-                        "; its loss {:.3} is within {PROBE_SIGMAS:.0} errors ({:.3}): none assumed",
-                        1.0 - kept,
-                        PROBE_SIGMAS * err
-                    )
+                    format!("; its loss is within {PROBE_SIGMAS:.0} errors")
                 },
                 if *this_calibration {
                     String::new()
@@ -1018,6 +1069,8 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         excluded_by_detail,
         time,
         measure_offer,
+        detail_err,
+        why_today,
     })
 }
 
@@ -1186,7 +1239,11 @@ impl Choice {
             },
             self.detail,
             self.detail_against,
-        )
+        ) + &self
+            .why_today
+            .as_ref()
+            .map(|w| format!(" Today's shutter: {w}."))
+            .unwrap_or_default()
     }
     /// The readout's rows (`measure::Pass::rows`).
     pub fn rows(&self) -> Vec<[String; 3]> {
@@ -1233,17 +1290,22 @@ impl Choice {
         // The detail line (rework 1).
         rows.push([
             "Detail".into(),
-            format!(
-                "{:.3} of the B2 amplitude at {}",
-                self.detail, self.detail_against
-            ),
-            if self.excluded_by_detail > 0 {
-                format!(
-                    "at least {DETAIL_LINE}: {} longer exposures excluded",
-                    self.excluded_by_detail
-                )
-            } else {
-                format!("at least {DETAIL_LINE}: nothing excluded")
+            match self.detail_err {
+                Some(e) => format!(
+                    "{:.3} +- {e:.3} of the B2 amplitude at {}",
+                    self.detail, self.detail_against
+                ),
+                None => format!(
+                    "{:.3} of the B2 amplitude at {}",
+                    self.detail, self.detail_against
+                ),
+            },
+            match (&self.why_today, self.excluded_by_detail) {
+                (Some(why), _) => why.clone(),
+                (None, 0) => format!("at least {DETAIL_LINE} after its error: nothing excluded"),
+                (None, n) => {
+                    format!("at least {DETAIL_LINE} after its error: {n} longer exposures excluded")
+                }
             },
         ]);
         // The capture time (rework 3): the rule does not change the step.
