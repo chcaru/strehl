@@ -1,0 +1,4 @@
+prod-gpu-off-1 after C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+prod-gpu-exact-1 after C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 STREHL_PIXEL_SHIFT_ASSEMBLY=exact
+prod-gpu-exact-2 after C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 STREHL_PIXEL_SHIFT_ASSEMBLY=exact
+prod-gpu-off-2 after C:/strehl-scratch/frontier/caps/stack-1796903300319-8919

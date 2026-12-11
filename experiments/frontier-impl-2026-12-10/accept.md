@@ -370,11 +370,105 @@ Comparisons: `accept/results-final/`, `accept/runs-final/`.
 
 No process of mine left running (demo host stopped by PID; instances shut down through the helper).
 
-## Part B (timed)
+## Part B (timed), 2026-12-11 05:50 to 06:44
 
-Not started: waiting for the root's word that the machine is quiet. The smoothness method to use is U63's
-input-to-frame-out trace (`docs/desktop-control.md` "Measure smoothness", `scripts/check-smoothness.py run` /
-`compare`, ABBA order, A/A runs first to calibrate the tolerance).
+**Conditions.** The root's word that the machine was quiet (the rig session over, no lane building or rendering).
+The GPU lock was free and taken for the renders (05:50:39 to about 06:28), again for the smoothness traces and
+the exact arm, and released at the end; `C:\strehl-scratch\impl\locks` holds only the empty queue. Before every
+run: time since the last keyboard or mouse input (`GetLastInputInfo`) over 21 hours each time; `Wow.exe` not
+running. **Load** (`accept/timed.py`: system busy CPU over the run minus the render's own): other processes used
+about 3.7 to 4.2 of the 32 logical processors throughout, steady across arms. Its largest parts: the kernel's I/O
+(`System`), **two `strehl-capture-headless.exe --demo` from the earlier c8a review (PIDs 82716, 76932) at about
+0.65 processor each, all the time**, Defender, the desktop compositor. Not mine; left alone. No run had another
+heavy process, so none was discarded. Builds: "before" = `bin/before` (fa2262834, as in part A); "after" = the
+payload's own `strehl-cli.exe` and `Strehl.exe` (`desktop-cf60f1419c3aadf9`, 80907831b).
+
+**Renders.** `accept/timed.py`: the desktop's default environment (as part A) plus `STREHL_FOLD_TRACE=1`, a fresh
+cache per run (each run solves its own warp map), every new switch at its default. Order (`part-b/schedule-b.txt`):
+GPU fold three repeats, alternating which arm goes first (B A, A B, B A per stack), then CPU fold **two repeats**
+(the hour's budget; A B then B A). All 20 runs exit 0. Seconds, mean (spread = largest minus smallest) [runs];
+"pass 1" is the lateral-colour preview pass, "pass 2" the render; "fold" is the trace's `s of fold`, "total" the
+engine's own `total` line. MEASURED (`part-b/runs.jsonl`, `part-b/summary.txt`):
+
+| Stack, fold | Measure | Before | After | After - before |
+| --- | --- | --- | --- | --- |
+| butterfly, GPU | wall | 78.98 (11.46) [86.1, 74.6, 76.2] | 77.14 (1.71) [77.9, 77.3, 76.2] | -1.84 |
+| | fold pass 1 / 2 | 10.21 (4.25) / 42.06 (2.26) | 9.33 (0.64) / 42.32 (0.71) | -0.88 / +0.26 |
+| | total pass 1 / 2 | 12.83 (4.70) / 52.37 (3.60) | 11.90 (0.70) / 52.17 (1.20) | -0.93 / -0.20 |
+| scarab, GPU | wall | 59.86 (0.87) [60.3, 59.9, 59.4] | 60.57 (0.51) [60.9, 60.5, 60.4] | **+0.71 (+1.2 %)** |
+| | fold pass 1 / 2 | 5.71 (0.28) / 25.93 (0.19) [26.0, 25.9, 25.9] | 5.79 (0.02) / 26.14 (0.37) [26.4, 26.0, 26.1] | +0.08 / +0.21 |
+| | total pass 1 / 2 | 8.10 (0.30) / 33.70 (0.20) [33.8, 33.7, 33.6] | 8.17 (0.20) / 34.13 (0.40) [34.4, 34.0, 34.0] | +0.07 / **+0.43 (+1.3 %)** |
+| butterfly, CPU | wall | 208.51 (3.18) | 208.84 (2.98) | +0.33 |
+| | fold pass 1 / 2 | 18.51 (0.51) / 158.12 (2.21) | 18.66 (0.36) / 158.00 (1.97) | +0.15 / -0.12 |
+| | total pass 1 / 2 | 20.30 (0.40) / 175.20 (1.80) | 20.75 (0.50) / 175.15 (2.30) | +0.45 / -0.05 |
+| scarab, CPU | wall | 260.84 (1.52) | 260.95 (2.55) | +0.11 |
+| | fold pass 1 / 2 | 20.18 (0.15) / 208.51 (1.02) | 20.18 (0.20) / 208.89 (1.59) | +0.00 / +0.38 |
+| | total pass 1 / 2 | 22.05 (0.30) / 220.55 (0.90) | 22.00 (0.60) / 220.65 (1.30) | -0.05 / +0.10 |
+
+(The butterfly's first GPU run, "before", was the slowest of its arm in pass 1 by 4 s: the first run of the
+session. Without it the GPU butterfly arms are equal within 1 s in every row.)
+
+**Where the scarab's GPU render pass spends the 0.43 s** (three runs each, all three "after" above all three
+"before" in pass 2's total): `collapse+write` 6.53 -> 6.70 s (+0.17; the line has 0.1 s resolution), the fold
++0.21 s, of which the fold thread's **probe collect** 2.04 -> 2.31 s (+0.27; before [2.07, 1.97, 2.09], after
+[2.31, 2.27, 2.36]: every after run above every before run). The butterfly shows the same step +0.14 s inside its
+scatter. On the decoder threads (off the critical path: the fold thread's wait for decodes did not change) the
+scarab's highlight planning used about 30 more CPU-seconds in total over the 32 threads (group measurements +8.6,
+companion decode +10.7, ratio fit +3.6 CPU-s); the butterfly's did not move outside its scatter.
+
+Attribution (ARGUED from the code and the step times; not isolated by an arm): the probe collect is a GPU
+read-back on the fold thread, which X1 now wraps (the read-backs return a `Result`, a lost device is detected
+there), so **X1's lost-device handling around the read-back** is the candidate for +0.27 s on 182 planes (1.5 ms a
+plane); it does not exist on the CPU fold, which shows nothing. `collapse+write` holds the develop (D1's two extra
+comparisons a pixel) and the outputs; +0.17 s is at that line's resolution. Ruled out by measurement: **loading
+the graphics driver's monitoring library** (`nvml.dll` load 1.4 ms, `nvmlInit_v2` 19.3 ms, memory query 0.03 ms,
+measured directly, once per pass); **the heartbeat** (a thread that wakes every 10 s and reads the process CPU
+time: nothing on any thread's path, and the CPU fold, where it prints three times as often, shows no cost);
+and, from the pass totals, **writing the per-group record** (written after the render's `total` line, so outside
+the pass numbers; it is inside the wall time, whose +0.71 s exceeds the passes' +0.50 s by 0.2 s: the record's
+0.5 MB and its journal reads are a candidate for that remainder, not isolated).
+The scarab's extra decoder CPU sits in highlight planning's group measurements, where p4a/p4b changed what is
+measured and recorded per group (sigma, capture times, the run-scoped rebuild state); it does not lengthen the
+render.
+
+**Verdict against rule 51.** With every new switch off, "after" costs nothing measurable on the CPU fold, either
+pass, either stack, and nothing outside the scatter on the butterfly's GPU fold. On the scarab's GPU fold the render
+pass is 0.43 s (1.3 %) slower and the whole render 0.7 s (1.2 %), just outside a scatter of 0.2 to 0.4 s, with
+three runs each; most of it is the probe read-back on the fold thread (+0.27 s), most likely X1's lost-device
+handling. Small, but real by this test. It is the owner's to accept, or X1's to trim (one check per chunk rather
+than per read-back, if that is how it is built: not read here).
+
+**Smoothness** (the method of `experiments/decisions-2026-12-07/ui.md`: `scripts/check-smoothness.py run`,
+offscreen, frame out = GPU done, interleaved A B B A A B; `accept/smooth.sh`). The harness can inject input only
+on two targets in Capture, the plane picture and the plane strip in flight, and the warm-up slider in the plan's
+rig settings; it rejects a pointer outside a target (`at must be within 0..1`). **So "scrolling the flight
+inspector" and "zooming the rail" could not be driven** without a product change; what was measured instead: the
+flight view (the default Capture script: drag the plane strip, zoom and pan the plane picture; every frame lays out
+the whole flight view, inspector included) at 1680x1050, and the plan view (`plan+program`, a pressed scrub across
+the warm-up slider; every frame lays out the plan column and the pre-flight strip) at 1440x1700. Before each run:
+idle over 21 h, `Wow.exe` absent, CPU 4 to 7 %. p95 in ms, means of the arm's runs (`part-b/smooth-table.txt`):
+
+| View, phase | Latency A / B | Frame time A / B | Update (CPU) p50 A / B | Update p95 A / B |
+| --- | --- | --- | --- | --- |
+| flight, scrub | 18.96 / 19.00 | 3.05 / 3.17 | 0.51 / 0.70 | 0.69 / 1.01 |
+| flight, zoom | 15.92 / 15.70 | 1.25 / 1.47 | 0.47 / 0.63 | 0.63 / 0.86 |
+| flight, pan | 17.27 / 17.39 | 1.26 / 1.47 | 0.45 / 0.62 | 0.59 / 0.86 |
+| plan, slider scrub | 17.40 / 17.46 | 1.56 / 1.68 | 0.69 / 0.82 | 0.94 / 1.10 |
+
+No frame over 16.7 ms in any run. `check-smoothness.py compare` (latency, frame time, interval at p95/p99):
+**PASS** (exit 0) for every before/after pair (flight 1-2, 4-3, 5-6; plan 1-2, 4-3) and for the A/A pairs
+(flight 1-4, plan 1-4). **But the update stage, the desktop's own layout and paint on the CPU, is measurably
+larger after, in every run**: flight +0.17 ms at p50 and +0.27 ms at p95 a frame (about +35 %; no run of one arm
+overlaps the other), plan +0.13 / +0.16 ms. The frame time rises by 0.1 to 0.2 ms at p95. Against a 16.7 ms frame
+that is invisible: latency, which the gate reads, is set by the 60 Hz grid and does not move. The plan's +0.13 ms
+is what laying out the pre-flight strip twice a frame (and its chip measures) costs here, among the round's other
+plan-column rows (ARGUED: not isolated). The flight's +0.17 ms is the flight inspector's new scroll area and the
+focus-keeping pass, and the hold and lamp rows' checks (ARGUED). Smooth by the gate; measurably heavier per frame.
+
+**For information: `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` against off** (product stack, GPU fold, the after build,
+order off, exact, exact, off; `part-b/exact-runs.jsonl`): render pass total 25.70 s (25.8, 25.6) off against 59.85 s
+(59.9, 59.8) exact, **x2.3, +34 s**; fold 18.98 against 42.68 s; preview pass 6.35 against 9.30 s; wall 37.9
+against 74.7 s. Far from the rule 51 bar if it is ever to be shipped.
 
 ## Files
 
