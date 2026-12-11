@@ -2754,7 +2754,10 @@ impl Holds {
                     a.phase = Phase::Released;
                     a.ended = Some(Ended::DesktopLost);
                     let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
-                    Self::note_unknown(&mut inner, &entry, desktop);
+                    // Dismissed while the capture ran: the owner has seen it.
+                    if !a.dismissed {
+                        Self::note_unknown(&mut inner, &entry, desktop);
+                    }
                     continue;
                 }
                 Ok(freed) => {
@@ -2953,7 +2956,9 @@ impl Holds {
                     a.phase = Phase::Released;
                     a.ended = Some(Ended::DesktopLost);
                     let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
-                    Self::note_unknown(&mut inner, &entry, desktop);
+                    if !a.dismissed {
+                        Self::note_unknown(&mut inner, &entry, desktop);
+                    }
                 }
                 Ok(freed) => {
                     a.phase = Phase::Released;
@@ -3928,6 +3933,92 @@ impl Holds {
         }) {
             a.dismissed = true;
         }
+        // Rig re-test: a hold still applied as far as this host knows, its
+        // desktop lost. Standing (no capture uses it): ended unknown and
+        // dismissed, nothing run. A capture's: it stays the capture's (a
+        // desktop that comes back keeps it); only its notice is dismissed.
+        for a in inner
+            .active
+            .iter_mut()
+            .filter(|a| a.entry.name == name && a.lost && a.phase == Phase::Held)
+        {
+            a.dismissed = true;
+            if a.standing {
+                a.phase = Phase::Released;
+                a.ended = Some(Ended::DesktopLost);
+            }
+        }
+    }
+    /// Rig re-test (the owner could not clear a desktop-lost hold): a
+    /// desktop that runs `name` (any that is connected: the relaunched one,
+    /// or a second instance beside a hung one) runs the hold's release
+    /// program itself, with the token it holds or none (a release is a
+    /// restore and is safe to run twice). On success the hold reads
+    /// released, because that desktop did release it; that is not a
+    /// confirmation of another desktop's release. In the background; the
+    /// outcome is in the state (`active`, `alerts`).
+    pub fn release_lost(self: &Arc<Self>, name: &str) -> Result<()> {
+        let entry = {
+            let inner = self.inner.lock().unwrap();
+            let from_active = inner
+                .active
+                .iter()
+                .find(|a| {
+                    a.entry.name == name
+                        && ((a.lost && a.phase == Phase::Held)
+                            || (a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+                })
+                .map(|a| a.entry.clone());
+            let from_alert = inner
+                .alerts
+                .iter()
+                .find(|al| al.unknown && al.name == name)
+                .and_then(|al| al.entry.clone());
+            from_active
+                .or(from_alert)
+                .with_context(|| format!("{name} is not in an unknown state"))?
+        };
+        ensure!(
+            self.desktop_for(name).is_some(),
+            "No desktop that runs {name} is connected; release it by hand and dismiss the notice"
+        );
+        self.in_background("capture-hold-restore", move |h| {
+            let Some(d) = h.desktop_for(&entry.name) else {
+                return;
+            };
+            let (r, _) = h.desktop_call(&entry, "restore", Some(&d));
+            let mut inner = h.inner.lock().unwrap();
+            let n = entry.name.clone();
+            if r.outcome == "released" {
+                let now = unix_ms();
+                for a in inner.active.iter_mut().filter(|a| {
+                    a.entry.name == n
+                        && ((a.lost && a.phase == Phase::Held)
+                            || (a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+                }) {
+                    a.phase = Phase::Released;
+                    a.ended = Some(Ended::ByHand);
+                    a.released_at = Some(now);
+                    a.dismissed = false;
+                }
+                inner.alerts.retain(|al| !(al.unknown && al.name == n));
+            } else {
+                let why = r.detail.unwrap_or_else(|| "no reason given".into());
+                let message = format!(
+                    "{n}: the desktop could not run its release ({why}); its state is still unknown. Release it by hand and dismiss this."
+                );
+                inner.alerts.retain(|al| !(al.unknown && al.name == n));
+                inner.alerts.push(Alert {
+                    name: n,
+                    message,
+                    unknown: true,
+                    entry: Some(entry.clone()),
+                    desktop: None,
+                    asked: Some(Instant::now()),
+                });
+            }
+        });
+        Ok(())
     }
     /// Lane hold-state: a desktop hold whose state is unknown is asked of a
     /// desktop that runs it once one is connected again (every 10 s at
@@ -4213,7 +4304,7 @@ impl Holds {
                     json!(a.phase)
                 };
                 json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
-                    "desktop_lost": a.lost,
+                    "desktop_lost": a.lost, "dismissed": a.dismissed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
