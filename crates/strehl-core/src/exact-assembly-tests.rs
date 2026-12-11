@@ -984,3 +984,260 @@ fn guard_sweep() {
         }
     }
 }
+
+// ------------------------------------------------------------ review plants
+
+/// A plant on a black ground (as [`guard_plant_at`]): `scene(k, x, y)` is the
+/// signal member `k` sees at member 1's scene point `(x, y)` (the caller moves
+/// what moves).
+fn review_frames(
+    (w, h): (usize, usize),
+    seed: u64,
+    scene: &(dyn Fn(usize, f64, f64) -> f64 + Sync),
+) -> (Vec<Vec<u16>>, [[f64; 2]; 4]) {
+    use rayon::prelude::*;
+    let pos = g29();
+    let mut frng = Lcg(4242);
+    let (bw, bh) = (w + 2 * MARGIN, h + 2 * MARGIN);
+    let fixed: Vec<f32> = (0..bw * bh).map(|_| (1.5 * frng.gauss()) as f32).collect();
+    let data = (0..4)
+        .map(|k| {
+            let mut v = vec![0u16; bw * bh];
+            v.par_chunks_mut(bw).enumerate().for_each(|(by, row)| {
+                let mut rng = Lcg(seed * 1_000_003 + (k * 100_000 + by) as u64);
+                for (bx, d) in row.iter_mut().enumerate() {
+                    let (x, y) = (bx as f64 - MARGIN as f64, by as f64 - MARGIN as f64);
+                    let s = 2.0 + scene(k, x - pos[k][0], y - pos[k][1]);
+                    let sigma = (0.4 * s.max(0.0) + 1.7).sqrt();
+                    let f = f64::from(fixed[by * bw + bx]);
+                    *d = (f64::from(BLACK) + s + f + sigma * rng.gauss())
+                        .round()
+                        .clamp(0.0, 65535.0) as u16;
+                }
+            });
+            v
+        })
+        .collect();
+    (data, pos)
+}
+
+/// Review of lane p4b's guard (root's questions after the rework): confined
+/// movements the lane's sweep did not plant. Each case prints whether the
+/// group falls back, the tiles with detail, the disagreeing ones, the largest
+/// cluster and the largest chi on any tile (detail or not).
+///
+///   cargo test --release -p strehl-core --lib review_guard_plants -- --ignored --nocapture
+#[test]
+#[ignore = "review plants: minutes in release; run by hand"]
+fn review_guard_plants() {
+    let size = (4096usize, 3072usize);
+    let (w, h) = (size.0 as f64, size.1 as f64);
+    let strong = Scene::new(21, 14, 0.30, 0.0, &|f| 4e5 * (-f / 0.12).exp());
+    let weak = Scene::new(21, 14, 0.30, 0.0, &|f| 1e5 * (-f / 0.12).exp());
+    let (sr, wr) = (&strong, &weak);
+    // A disk of `share` of the frame centred at (cx, cy), textured core, moved
+    // `dy` down / `dx` across in the members of `moved`.
+    let disk = |share: f64,
+                cx: f64,
+                cy: f64,
+                tex: &Scene,
+                moved: &[usize],
+                dx: f64,
+                dy: f64,
+                k: usize,
+                x: f64,
+                y: f64| {
+        let radius = (share * w * h / std::f64::consts::PI).sqrt();
+        let core = 0.63 * radius;
+        let (mut sx, mut sy) = (x, y);
+        if moved.contains(&k) && ((x - cx).powi(2) + (y - cy).powi(2)).sqrt() < radius + 4.0 {
+            sx -= dx;
+            sy -= dy;
+        }
+        let r = ((sx - cx).powi(2) + (sy - cy).powi(2)).sqrt();
+        let inside = 0.5 * (1.0 - ((r - radius) / 3.0).tanh());
+        let focus = 0.5 * (1.0 - ((r - core) / 6.0).tanh());
+        inside * (300.0 + focus * tex.at(sx, sy))
+    };
+    // A bar (an antenna, a leg): `half` photosites half-width, from (x0, y0)
+    // to (x1, y1), bright and textured along its length, moved in `moved`.
+    let bar = |x0: f64,
+               y0: f64,
+               x1: f64,
+               y1: f64,
+               half: f64,
+               edge: f64,
+               moved: &[usize],
+               dx: f64,
+               dy: f64,
+               k: usize,
+               x: f64,
+               y: f64| {
+        let (mut sx, mut sy) = (x, y);
+        let near = |px: f64, py: f64| {
+            let (vx, vy) = (x1 - x0, y1 - y0);
+            let t = (((px - x0) * vx + (py - y0) * vy) / (vx * vx + vy * vy)).clamp(0.0, 1.0);
+            ((px - x0 - t * vx).powi(2) + (py - y0 - t * vy).powi(2)).sqrt()
+        };
+        if moved.contains(&k) && near(x, y) < half + 6.0 {
+            sx -= dx;
+            sy -= dy;
+        }
+        let d = near(sx, sy);
+        let inside = 0.5 * (1.0 - ((d - half) / edge).tanh());
+        inside * (600.0 + strong.at(sx, sy))
+    };
+    let body =
+        |k: usize, x: f64, y: f64| disk(0.02, 0.35 * w, 0.5 * h, &strong, &[], 0.0, 0.0, k, x, y);
+    type Case<'a> = (&'a str, Box<dyn Fn(usize, f64, f64) -> f64 + Sync + 'a>);
+    let mut cases: Vec<Case> = Vec::new();
+    for &m in &[0.0, 0.1, 0.3] {
+        cases.push((
+            Box::leak(format!("disk 0.3 % strong, member 3 moved {m}").into_boxed_str()),
+            Box::new(move |k, x, y| disk(0.003, 0.5 * w, 0.5 * h, sr, &[2], 0.0, m, k, x, y)),
+        ));
+        cases.push((
+            Box::leak(format!("disk 30 % strong, member 3 moved {m}").into_boxed_str()),
+            Box::new(move |k, x, y| disk(0.30, 0.5 * w, 0.5 * h, sr, &[2], 0.0, m, k, x, y)),
+        ));
+        cases.push((
+            Box::leak(
+                format!("disk 3 % at the frame's left edge, member 3 moved {m}").into_boxed_str(),
+            ),
+            Box::new(move |k, x, y| disk(0.03, 0.0, 0.5 * h, sr, &[2], 0.0, m, k, x, y)),
+        ));
+        cases.push((
+            Box::leak(format!("disk 3 % strong, members 2 AND 3 moved {m}").into_boxed_str()),
+            Box::new(move |k, x, y| disk(0.03, 0.5 * w, 0.5 * h, sr, &[1, 2], 0.0, m, k, x, y)),
+        ));
+    }
+    for &m in &[0.0, 1.0] {
+        cases.push((
+            Box::leak(format!("disk 3 % weak, member 3 moved {m}").into_boxed_str()),
+            Box::new(move |k, x, y| disk(0.03, 0.5 * w, 0.5 * h, wr, &[2], 0.0, m, k, x, y)),
+        ));
+    }
+    for &m in &[0.0, 0.3, 0.5, 1.0, 2.0] {
+        cases.push((Box::leak(format!("vertical antenna 4 px wide, 1500 px long, member 3 moved across {m} (body still)").into_boxed_str()),
+            Box::new(move |k, x, y| body(k, x, y) + bar(0.6 * w, 0.2 * h, 0.62 * w, 0.2 * h + 1500.0, 2.0, 0.8, &[2], m, 0.0, k, x, y))));
+        cases.push((
+            Box::leak(
+                format!(
+                    "horizontal leg 6 px wide, 1500 px long, member 3 moved down {m} (body still)"
+                )
+                .into_boxed_str(),
+            ),
+            Box::new(move |k, x, y| {
+                body(k, x, y)
+                    + bar(
+                        0.5 * w,
+                        0.75 * h,
+                        0.5 * w + 1500.0,
+                        0.75 * h + 40.0,
+                        3.0,
+                        0.8,
+                        &[2],
+                        0.0,
+                        m,
+                        k,
+                        x,
+                        y,
+                    )
+            }),
+        ));
+    }
+    for &e in &[1.5, 2.5] {
+        for &m in &[0.0, 0.3] {
+            cases.push((Box::leak(format!("horizontal leg 6 px wide, edge {e} px, member 3 moved down {m} (body still)").into_boxed_str()),
+                Box::new(move |k, x, y| body(k, x, y) + bar(0.5 * w, 0.75 * h, 0.5 * w + 1500.0, 0.75 * h + 40.0, 3.0, e, &[2], 0.0, m, k, x, y))));
+        }
+    }
+    for &m in &[0.0, 0.5, 1.0] {
+        cases.push((
+            Box::leak(format!("disk 0.1 % strong, member 3 moved {m}").into_boxed_str()),
+            Box::new(move |k, x, y| disk(0.001, 0.5 * w, 0.5 * h, sr, &[2], 0.0, m, k, x, y)),
+        ));
+    }
+    for (name, f) in &cases {
+        let (data, pos) = review_frames(size, 3, f.as_ref());
+        let fr = Frames {
+            data: data.clone(),
+            w: size.0,
+            h: size.1,
+        };
+        let views = fr.views();
+        let m = Members {
+            views: &views,
+            clip: 60000.0,
+        };
+        let noise = crate::profile::noise_model_for(
+            "ILCE-7CR",
+            Some(100.0),
+            crate::noise::Levels {
+                black: BLACK,
+                white: 16383.0,
+            },
+        );
+        let grid = KernelGrid::uniform(design_group(&pos, &ONES, &SETTINGS));
+        let g = guard(&m, &grid, &noise, 128);
+        let s = g.summary(GUARD_MIN_SAMPLES);
+        let (mut top, mut top_detail) = (0f32, 0f32);
+        for (c, d) in g.chi.iter().zip(&g.detail) {
+            let v = c.iter().copied().fold(0.0, f32::max);
+            if v > top {
+                top = v;
+                top_detail = *d;
+            }
+        }
+        eprintln!(
+            "REVIEW {name}: {} | measurable {} disagree {} cluster {} | any tile: disagree {} of {}, largest chi {top:.2} (its detail {top_detail:.2})",
+            if s.falls_back() {
+                "FALLS BACK"
+            } else {
+                "passes"
+            },
+            s.measurable,
+            s.disagree_measurable,
+            s.largest_cluster,
+            s.disagree,
+            s.tiles
+        );
+    }
+}
+
+/// The review of the reworked guard: a subject with fewer tiles of detail
+/// than a cluster could never fall back (the cluster rule needs four, the
+/// share rule four). A subject of 0.1 % of the frame (one or two tiles with
+/// detail), moved a whole photosite in one member, passed. Now a disagreeing
+/// tile falls it back when there are too few for a cluster; the same subject
+/// unmoved passes; a group with no tile of detail is recorded as not judged.
+#[test]
+fn a_subject_too_small_for_a_cluster_is_still_judged() {
+    let size = (4096, 3072);
+    let (moved, pos) = guard_plant_at(0.001, 1.0, size, 7, 4e5);
+    let s = guard_on(&moved, &pos, size);
+    eprintln!("0.1 % moved 1.0: {s:?}");
+    assert!(s.measurable >= 1 && s.too_small_for_a_cluster(), "{s:?}");
+    assert!(
+        s.largest_cluster < GUARD_CLUSTER,
+        "the old rules cannot speak: {s:?}"
+    );
+    assert!(s.falls_back(), "{s:?}");
+    let (still, pos) = guard_plant_at(0.001, 0.0, size, 7, 4e5);
+    let s = guard_on(&still, &pos, size);
+    eprintln!("0.1 % unmoved: {s:?}");
+    assert!(!s.falls_back(), "{s:?}");
+    // Arithmetic of the rule.
+    let none = GuardSummary::default();
+    assert!(!none.judged() && !none.falls_back());
+    let big = GuardSummary {
+        measurable: 40,
+        disagree_measurable: 1,
+        largest_cluster: 1,
+        ..Default::default()
+    };
+    assert!(
+        big.judged() && !big.falls_back(),
+        "a single tile of many does not"
+    );
+}
