@@ -65,6 +65,25 @@ pub fn required_in_flight(frames: usize, in_flight: usize, bound: u64, limit: u6
         .and_then(|n| n.checked_add(HEADROOM))
         .ok_or_else(|| anyhow::anyhow!("Storage estimate overflow"))
 }
+/// What the run's check before a group counts (`PcCamera::prepare_capture`):
+/// the RAWs still to take as planned (at least this group) and the Pi's
+/// queue, and how many of them are in flight (the queue and this group),
+/// which [`required_in_flight`] counts at the camera's limit. `taken` is
+/// every RAW taken so far, retakes included.
+pub fn run_check_frames(
+    planned: usize,
+    taken: usize,
+    pending: usize,
+    shots: usize,
+) -> (usize, usize) {
+    // Not `(planned - taken + pending).max(shots)`: after retakes the plan
+    // says nothing is left, and the queue and this group were then counted
+    // as one group in flight.
+    (
+        planned.saturating_sub(taken).max(shots) + pending,
+        pending + shots,
+    )
+}
 /// [`check`] over [`required_in_flight`].
 pub fn check_in_flight(
     free: Option<u64>,
@@ -639,7 +658,14 @@ mod tests {
     /// starts at exactly the admission figure for `frames` RAWs. Returns the
     /// lowest free space the disk reached, the stopped run's queue
     /// delivered too (negative: the disk filled).
-    fn worst_run(frames: usize, every: usize, eager: bool, rework: bool, stored: u64) -> i128 {
+    fn worst_run(
+        frames: usize,
+        retakes: usize,
+        every: usize,
+        eager: bool,
+        rework: bool,
+        stored: u64,
+    ) -> i128 {
         const MAX_PENDING: usize = 8;
         let limit = crate::ptp::MEMBER_LIMIT;
         let shots = 4;
@@ -670,21 +696,23 @@ mod tests {
                 sizes.record(A7CR, 100, stored);
             };
         for group in 0.. {
-            if taken >= frames {
+            // Retakes (error correction) take groups past the plan.
+            if taken >= frames + retakes * shots {
                 break;
             }
             while queue + shots > MAX_PENDING || (eager && queue > 0) {
                 deliver(&mut queue, &mut free, &mut since, &mut sizes);
                 lowest = lowest.min(free);
             }
-            let remaining = frames - taken + queue;
+            let (remaining, flying) = run_check_frames(frames, taken, queue, shots);
+            let flying = if rework { flying } else { 0 };
             let ok = if group % every == 0 {
                 reading = free;
                 since = 0;
                 check_in_flight(
                     u64::try_from(reading).ok(),
                     remaining,
-                    in_flight(queue),
+                    flying,
                     bound(&sizes),
                     limit,
                 )
@@ -693,7 +721,7 @@ mod tests {
                 check_in_flight(
                     u64::try_from(reading - since).ok(),
                     remaining,
-                    in_flight(queue),
+                    flying,
                     bound(&sizes),
                     limit,
                 )
@@ -726,14 +754,19 @@ mod tests {
         let mut worst_lane = i128::MAX;
         for stored in [125_000_000, limit + 13_328] {
             for frames in (4..=64).step_by(4) {
-                for every in 1..=4 {
-                    for eager in [false, true] {
-                        let lowest = worst_run(frames, every, eager, true, stored);
-                        assert!(
-                            lowest >= i128::from(HEADROOM),
-                            "{frames} RAWs at {stored}, every {every}, eager {eager}: {lowest}"
-                        );
-                        worst_lane = worst_lane.min(worst_run(frames, every, eager, false, stored));
+                // Rework review: retaken groups past the plan's last count
+                // too (the group about to be taken is in flight).
+                for retakes in 0..=2 {
+                    for every in 1..=4 {
+                        for eager in [false, true] {
+                            let lowest = worst_run(frames, retakes, every, eager, true, stored);
+                            assert!(
+                                lowest >= i128::from(HEADROOM),
+                                "{frames} RAWs and {retakes} retakes at {stored}, every {every}, eager {eager}: {lowest}"
+                            );
+                            worst_lane = worst_lane
+                                .min(worst_run(frames, retakes, every, eager, false, stored));
+                        }
                     }
                 }
             }

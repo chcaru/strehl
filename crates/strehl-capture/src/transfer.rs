@@ -1148,11 +1148,10 @@ impl Camera for PcCamera {
         let pending = self.sink.report.lock().unwrap()["pending_frames"]
             .as_u64()
             .unwrap_or(0) as usize;
-        let remaining = self.planned_frames.saturating_sub(self.ordinal) + pending;
         // C6 rework: the RAWs in flight (the queue and this group) count at
         // the camera's limit, the rest at the history's bound.
-        let frames = remaining.max(shots);
-        let in_flight = pending + shots;
+        let (frames, in_flight) =
+            crate::capacity::run_check_frames(self.planned_frames, self.ordinal, pending, shots);
         // The receiver is asked at most every 5 s (asking on every plane
         // cost a round trip over the busy uplink before every shutter). In
         // between, every group is checked against that reading less what
