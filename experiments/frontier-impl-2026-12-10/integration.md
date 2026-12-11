@@ -921,3 +921,18 @@ both lanes. `strehl-sony-ptp` `fa00af42...`: the bridge is `strehl_capture::ptp:
 and camera-safe changed `ptp.rs` (`check_host_ram`, the bridge's own check of its RAM folder, now also run by the
 host before it starts the bridge, b0fddeab8). Whether the bridge's own path changed or only the library it links
 is not separated here (ARGUED from the diff).
+
+### Camera-safe's last commit (13d818396) and the second review (c93b80307)
+
+Merged: f87ba127e (`impl/camera-safe` at 13d818396: 545366094, the host cuts only what it is answerable for, and
+its record), 36fbde28a (`impl/review-camera` at c93b80307, the review's second pass). No conflicts. `git diff
+--stat 850be425b..36fbde28a -- crates tools scripts`: `strehl-capture` only (`headless.rs`, `hold.rs`,
+`worker.rs`, `power-fixture.rs`, two test files); the desktop and the engine unchanged, so the desktop suite
+(1816) and the render (`8a3fde3a...`) of 625fc01b4 stand (VERIFIED by the diff stat). At 36fbde28a (MEASURED):
+
+| Check | Result |
+| --- | --- |
+| host tests, default features / `--no-default-features` | **210 / 210 passed** (camera-safe alone 207, hold-state alone 187, base 184: the union is 184 + 3 + 23 = 210); `#[test]` names: the union of both lanes 203, the merge 203, none missing |
+| clippy `-D warnings` host, both feature sets; fmt | clean |
+| the Pi configuration (Windows) | exit 0, no warning |
+| the Linux cross-build | exit 0, no warning; `strehl-capture-headless` `27de0035...` (changed again: 545366094 is host code), `strehl-sony-ptp` `fa00af42...` (unchanged from 625fc01b4; changed from e74f4a401's `cdafa908...` by `ptp.rs`'s `check_host_ram`, above) |
