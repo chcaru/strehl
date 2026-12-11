@@ -120,3 +120,20 @@ expect to see, then what counts as a failure. "Stop" means: put everything back 
   complete, or frames were lost. In those cases run both rollbacks and say so.
 - Stop my desktop instance and the dead-man. Delete the scratch, including the copy of the owner's
   capture settings.
+
+## The root's answers (02:5x)
+
+1. A lane is adding the missing control operations (start, follow, read, cancel and close for "Measure this
+   hold"; Cancel for the probe and the lamp check). They come in the payload named at "go", spelled as the
+   helper spells them. If they are not ready, b3 and f are recorded "not run" and f's three phases are taken
+   by script and read with `strehl stillness compare`.
+2. The product removes its own helper frames by design: let it, and count them from the journals. Copy a
+   helper run's frames into the captures folder before removal where that does not get in the product's
+   way, the probe's and the measurement's above all. Every frame my own scripts take is kept.
+3. 30 s and 120 s are accepted for tonight because this session proves function. **The record must say that
+   tonight's evidence (session 1) puts the real settle of a heating hold above eleven minutes, so 120 s is
+   not a recommendation.**
+4. Add the new backup and delete none.
+5. At (f), re-read session 1's two series with the final build and put both readings side by side in the
+   record. Session 1's figures were read with my build of 2787e6e41, which has the settle fix. The "slow"
+   word came from the held, released, held order itself, not from the build.
