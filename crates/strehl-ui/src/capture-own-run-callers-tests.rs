@@ -916,9 +916,15 @@ fn a_probe_cancelled_mid_run_frees_start_at_once() {
         "the host is told to stop"
     );
     assert_eq!(ws.probe_put_back, Some(65544));
+    // Start does not fail silently: while the cancelled run is still on the
+    // host it says what it waits for (the open point of the re-check).
     let s = ws.connection.as_ref().unwrap().snapshot();
     if let Err(e) = ws.start_capture(&s) {
-        assert!(!format!("{e:#}").contains("probe"), "{e:#}");
+        let e = format!("{e:#}");
+        assert!(
+            !e.contains("probe") || e.contains("Waiting for the cancelled stillness probe"),
+            "{e}"
+        );
     }
     assert!(ws.cancel_still_probe().is_err(), "nothing to cancel");
 
@@ -1157,4 +1163,203 @@ fn the_lamp_check_leaves_the_lamp_as_it_found_it() {
         );
         drop(inbox);
     }
+}
+
+/// The simulator connected, four-shot, at 0.6 s (with 1/10 s on offer for
+/// the probe's short group), Start and End marked a few units apart; the
+/// desktop asked for the probe and has just sent its first run's request,
+/// which the simulator has not yet seen.
+fn probe_sent_not_started(
+    root: &Path,
+) -> (
+    strehl_capture::session::Session,
+    tempfile::TempDir,
+    CaptureWorkspace,
+    TestInbox,
+) {
+    let session = demo_session(root);
+    dispatch(&session, "cancel-connect", Command::Connect {}).unwrap();
+    demo_until(&session, |s| s["phase"] == "ready" && s["busy"] == false);
+    dispatch(
+        &session,
+        "cancel-four-shot",
+        Command::PixelShift { shots: 4 },
+    )
+    .unwrap();
+    demo_until(&session, |s| {
+        s["shots_per_plane"] == 4 && s["busy"] == false
+    });
+    dispatch(
+        &session,
+        "cancel-exposure",
+        Command::Exposure {
+            iso: 100,
+            shutter: 393226,
+        },
+    )
+    .unwrap();
+    demo_until(&session, |s| {
+        s["exposure"]["shutter"] == 393226 && s["busy"] == false
+    });
+    for (id, command) in [
+        ("cancel-focus-start", Command::Focus { target: 60500 }),
+        ("cancel-mark-start", Command::Mark { start: true }),
+        ("cancel-focus-end", Command::Focus { target: 60503 }),
+        ("cancel-mark-end", Command::Mark { start: false }),
+    ] {
+        dispatch(&session, id, command).unwrap();
+        demo_until(&session, |s| s["busy"] == false);
+    }
+    let state = demo_until(&session, |s| s["end_set"] == true && s["busy"] == false);
+    let at = state["position"].as_u64().unwrap() as u16;
+    let (dir, mut ws, inbox) = workspace(state.clone());
+    ws.pass.facts.busiest = Some(at);
+    ws.pass.facts.stillness_wanted = true;
+    host(&ws, state, None);
+    ws.poll_tools();
+    assert!(ws.still_probe.running(), "{:?}", ws.still_probe);
+    (session, dir, ws, inbox)
+}
+
+/// The requests the desktop has sent, delivered to the simulator now (as
+/// they would reach it over the wire); what it refused.
+fn deliver(session: &strehl_capture::session::Session, inbox: &TestInbox) -> Vec<String> {
+    deliver_logged(session, inbox, &mut Vec::new())
+}
+
+/// [`deliver`], keeping each request's id and command in `sent`.
+fn deliver_logged(
+    session: &strehl_capture::session::Session,
+    inbox: &TestInbox,
+    sent: &mut Vec<(String, Command)>,
+) -> Vec<String> {
+    let mut refused = Vec::new();
+    while let Some(request) = inbox.command() {
+        sent.push((request.id.clone(), request.command.clone()));
+        if let Err(e) = dispatch(session, &request.id, request.command.clone()) {
+            refused.push(format!("{:?}: {e:#}", request.command));
+        }
+    }
+    refused
+}
+
+/// The host's record of the Start among `sent`: it began a run and the
+/// run completed (a Start the host took but could not run is listed with
+/// its error: a silent failure for the owner).
+fn start_ran(state: &Value, sent: &[(String, Command)]) -> Result<(), String> {
+    let id = sent
+        .iter()
+        .find(|(_, c)| matches!(c, Command::Start { .. }))
+        .map(|(id, _)| id.clone())
+        .ok_or("no Start was sent")?;
+    let r = state["capture_requests"]
+        .as_array()
+        .and_then(|a| a.iter().find(|r| r["id"] == id.as_str()))
+        .ok_or_else(|| format!("the host lists no Start {id}: {state}"))?;
+    if r["error"].is_null() && r["ended"] == "complete" {
+        Ok(())
+    } else {
+        Err(format!("the Start did not run: {r}"))
+    }
+}
+
+/// Bridges the desktop and the simulator until the simulator has been idle
+/// for half a second; returns what it refused and what the desktop sent.
+fn settle(
+    session: &strehl_capture::session::Session,
+    root: &Path,
+    ws: &mut CaptureWorkspace,
+    inbox: &TestInbox,
+) -> (Vec<String>, Vec<Command>) {
+    let mut seen = std::collections::BTreeMap::new();
+    let mut sent = Vec::new();
+    let mut refused = Vec::new();
+    let end = Instant::now() + Duration::from_secs(20);
+    let mut quiet = 0;
+    while quiet < 25 {
+        assert!(Instant::now() < end, "{}", session.state());
+        refused.extend(bridge_logged(
+            session,
+            root,
+            ws,
+            inbox,
+            &mut seen,
+            &mut sent,
+            |_| true,
+        ));
+        let s = session.state();
+        let idle = s["busy"] == false && s["phase"] != "capturing" && s["phase"] != "starting";
+        quiet = if idle { quiet + 1 } else { 0 };
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    (refused, sent)
+}
+
+/// Review of the second rework (open point): a Cancel given before the host
+/// has started the probe's run sent no Stop, so the run still happened and
+/// left its folder. Against the host's own simulator: the request reaches
+/// the host after the Cancel; the run is still the desktop's own, stopped if
+/// seen running, its folder removed once the host is idle, and the plan's
+/// shutter put back.
+#[test]
+fn a_probe_cancelled_before_its_run_starts_leaves_nothing() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, _dir, mut ws, inbox) = probe_sent_not_started(root.path());
+    ws.cancel_still_probe().unwrap();
+    assert!(!ws.still_probe.running());
+    // Only now does the request reach the host, which takes the run.
+    deliver(&session, &inbox);
+    let (refused, _) = settle(&session, root.path(), &mut ws, &inbox);
+    assert!(refused.is_empty(), "{refused:?}");
+    let state = session.state();
+    let runs: Vec<String> = state["capture_requests"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|r| r["run"].as_str().map(str::to_owned))
+        .collect();
+    assert_eq!(runs.len(), 1, "the probe's one run: {state}");
+    assert!(
+        !root.path().join(&runs[0]).exists(),
+        "its folder is removed once the host is idle"
+    );
+    assert_eq!(state["exposure"]["shutter"], 393226, "the plan's shutter");
+}
+
+/// Review of the second rework (open point): Start pressed straight after
+/// such a Cancel either begins the capture or says plainly what it waits
+/// for, never fails silently on the host. Then, once the cancelled run has
+/// settled, Start begins the capture.
+#[test]
+fn start_straight_after_a_cancel_begins_or_says_what_it_waits_for() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, _dir, mut ws, inbox) = probe_sent_not_started(root.path());
+    ws.cancel_still_probe().unwrap();
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    let first = ws.start_capture(&s);
+    if let Err(e) = &first {
+        let e = format!("{e:#}");
+        assert!(
+            e.contains("Waiting for the cancelled stillness probe"),
+            "{e}"
+        );
+    }
+    let mut sent = Vec::new();
+    let mut refused = deliver_logged(&session, &inbox, &mut sent);
+    let (more, _) = settle(&session, root.path(), &mut ws, &inbox);
+    refused.extend(more);
+    assert!(refused.is_empty(), "the host refused nothing: {refused:?}");
+    if first.is_ok() {
+        // It said nothing: then the capture must have begun.
+        start_ran(&session.state(), &sent).unwrap();
+        return;
+    }
+    // Settled: Start now begins the capture.
+    let s = ws.connection.as_ref().unwrap().snapshot();
+    ws.start_capture(&s).unwrap();
+    let mut sent = Vec::new();
+    let refused = deliver_logged(&session, &inbox, &mut sent);
+    assert!(refused.is_empty(), "{refused:?}");
+    settle(&session, root.path(), &mut ws, &inbox);
+    start_ran(&session.state(), &sent).unwrap();
 }

@@ -296,6 +296,22 @@ pub(crate) struct CaptureWorkspace {
     /// receiver refuses a run whose folder is gone, and a failed upload
     /// stops the host's transfer queue).
     probe_remove_owed: Vec<PathBuf>,
+    /// The probe run a Cancel left on the host: its request may not have
+    /// reached the host, or the host may not have started it, so no Stop
+    /// could be sent. It stays the desktop's own: stopped when the host
+    /// starts it, its folder removed once the host is idle, and Start waits
+    /// for it (said plainly) until then or its limit.
+    probe_cancelled: Option<CancelledProbe>,
+}
+
+/// A cancelled probe run still to settle on the host.
+#[derive(Debug)]
+struct CancelledProbe {
+    run: own_run::OwnRun,
+    /// A Stop was sent for it.
+    stopped: bool,
+    /// Past this the run is let go (a host that never answers).
+    deadline: Instant,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -331,6 +347,7 @@ impl CaptureWorkspace {
             probe_found_light_off: false,
             probe_light_owed: false,
             probe_remove_owed: Vec::new(),
+            probe_cancelled: None,
             lamp: lamp::LampCheck {
                 setting: lamp_setting,
                 ..Default::default()
@@ -2827,6 +2844,7 @@ impl CaptureWorkspace {
                 return;
             }
         } else {
+            self.poll_probe_cancelled(s, now);
             self.poll_probe_put_back(s);
         }
         let host = &s.host;
@@ -3114,6 +3132,11 @@ impl CaptureWorkspace {
     /// the host manages power (point 7). One command a poll, each once the
     /// last is answered.
     fn poll_probe_put_back(&mut self, s: &Snapshot) {
+        // The plan's shutter and the light go back after a cancelled run
+        // has settled, not before the host takes it.
+        if self.probe_cancelled.is_some() {
+            return;
+        }
         if self.probe_put_back.is_none()
             && !self.probe_light_owed
             && self.probe_remove_owed.is_empty()
@@ -3155,6 +3178,32 @@ impl CaptureWorkspace {
             }
         }
     }
+    /// A run a Cancel left on the host: stopped once the host has started
+    /// it, its folder removed once the host is idle (judged the desktop's
+    /// own, as any probe run); let go when the host took nothing for it or
+    /// past its limit.
+    fn poll_probe_cancelled(&mut self, s: &Snapshot, now: Instant) {
+        let Some(mut c) = self.probe_cancelled.take() else {
+            return;
+        };
+        let host = &s.host;
+        let idle = !host.busy && !s.pending && !host.phase.active();
+        match c.run.observe(s) {
+            Sight::Lost(_) => {}
+            Sight::Complete | Sight::Ended(_) if idle => {
+                if let Some(dir) = c.run.folder() {
+                    measure::remove_run(dir);
+                }
+            }
+            _ if now > c.deadline => {}
+            Sight::Running if !c.stopped && host.phase.active() => {
+                self.command(s, Command::Stop {});
+                c.stopped = true;
+                self.probe_cancelled = Some(c);
+            }
+            _ => self.probe_cancelled = Some(c),
+        }
+    }
     /// Cancel the stillness probe (C1 second rework, point 6): while a run
     /// is taken the host is told to stop and the plan's shutter goes back
     /// once it is idle; while the frames are read the reading stops. Either
@@ -3167,14 +3216,24 @@ impl CaptureWorkspace {
                 run,
                 long_dir,
                 long,
+                deadline,
                 ..
             } => {
+                let mut stopped = false;
                 if let Some(s) = self.connection.as_ref().map(Connection::snapshot)
                     && s.fresh()
                     && s.host.phase.active()
                 {
                     self.command(&s, Command::Stop {});
+                    stopped = true;
                 }
+                // The run may not have started yet (its request in flight, or
+                // not yet taken by the host): it is followed until it settles.
+                self.probe_cancelled = Some(CancelledProbe {
+                    run: run.clone(),
+                    stopped,
+                    deadline,
+                });
                 // The long group's run is complete: it goes now. The run being
                 // taken goes once the host is idle (its RAWs may still be on
                 // their way to its folder).
@@ -4599,6 +4658,12 @@ impl CaptureWorkspace {
         anyhow::ensure!(
             !self.still_probe.running(),
             "The stillness probe is running"
+        );
+        // A cancelled probe's run may still start or end on the host: Start
+        // waits for it, and says so.
+        anyhow::ensure!(
+            self.probe_cancelled.is_none(),
+            "Waiting for the cancelled stillness probe's run to stop on the camera host; press Start again in a few seconds"
         );
         // A Start takes the camera as it stands: a shutter a cancelled
         // probe still owed is not put back over it.
