@@ -1,0 +1,24 @@
+== 1 dry run
+exit 0
+tree unchanged by the dry run: yes
+== 2 install
+exit 0
+service text identical to the source (after LF)
+== 3 again (idempotent)
+exit 0
+tree unchanged by the second run: yes
+== 4 rollback dry run
+exit 0
+unchanged: yes
+== 5 rollback --latest
+exit 0
+== 6 control: a unit systemd-analyze refuses
+  "refused": "systemd-analyze verify refused the units: /tmp/strehl-units-xkzeedpp/strehl-hold-watchdog.service:13: Unknown key 'ProtectSystm' in section [Service], ignoring.",
+exit 2
+unchanged after the refusal: yes
+== 7 control: RAWs waiting in RAM
+  "refused": "RAWs are waiting in the RAM folder",
+exit 2
+== 8 control: the unit sweeps another folder than state_directory
+  "refused": "strehl-hold-watchdog.service does not sweep /srv/strehl/holds, this host's hold records",
+exit 2

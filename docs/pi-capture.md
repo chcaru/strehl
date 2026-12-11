@@ -130,9 +130,9 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 ```json
 {"holds": [
   {"name": "Heating", "route": "command", "on": "host",
-   "hold": ["/usr/local/bin/heating-hold", "hold"],
-   "release": ["/usr/local/bin/heating-hold", "release"],
-   "check": ["/usr/local/bin/heating-hold", "check"],
+   "hold": ["/usr/local/lib/strehl-capture/holds/heating-hold", "hold"],
+   "release": ["/usr/local/lib/strehl-capture/holds/heating-hold", "release"],
+   "check": ["/usr/local/lib/strehl-capture/holds/heating-hold", "check"],
    "timeout_s": 20, "settle_s": 120, "max_minutes": 90,
    "when": "always", "on_fail": "stop"}
 ]}
@@ -180,6 +180,36 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 - On the Pi the watchdog runs as the service's user with its own private
   `/tmp`: keep any state a script needs in its token or under
   `/var/lib/strehl-capture`, not in `/tmp`.
+- **Where hold programs live on the Pi:** `/usr/local/lib/strehl-capture/holds`
+  (made by `deploy-pi.py` and `provision-pi.py`, owned by root, mode 0755; copy
+  a script there with `sudo install -m 0755 heating-hold
+  /usr/local/lib/strehl-capture/holds/`). Both services hide `/home`, `/root`
+  and `/run/user` and have private `/tmp` and `/var/tmp`, so the host refuses a
+  `command` hold whose program or any path argument (also `name=/path`) is
+  under one of them, with a sentence naming this folder; such a hold could be
+  applied and then never released after a crash. Files a program reads go
+  beside it (or in `/etc/strehl-capture`); what it writes goes in
+  `/var/lib/strehl-capture`.
+- **A Linux host runs a hold's program only from that folder.** The program of
+  each `hold`, `release` and `check` (the first word) must be a file in
+  `/usr/local/lib/strehl-capture/holds`, by the path as written and by its
+  real path (a link from elsewhere into the folder is refused), and neither the
+  file nor any folder from it up to the holds folder may be writable by the
+  service's user. Anything else (a program in the state folder, `sh` or
+  `python3` with a script as an argument) is refused when the holds file is
+  read, with a sentence naming the folder. Make the script executable and name
+  it directly; install it as above (`sudo install -m 0755`, owned by root).
+  Reason: whatever could make the host write a file must not thereby gain a
+  way to run a program. Windows desktop holds are not affected.
+- **The watchdog on the Pi is the timer.** Each pass of
+  `strehl-hold-watchdog.timer` (every 20 s) leaves a heartbeat,
+  `watchdog.heartbeat`, in the records folder. When the host's holds include
+  one the watchdog would release (a host `command` or an `outlet`, ticked or
+  applied) and no pass has been seen for 65 s, the host's state, the desktop
+  and the phone page show the standing notice that release after a crash is
+  not guaranteed (the timer is missing or stopped). It looks at start-up,
+  every 5 s and before each hold is applied, and the notice goes as soon as a
+  pass is seen.
 - On Windows a `.bat` or `.cmd` program is run by `cmd.exe`; Rust refuses
   arguments it cannot pass to it safely, so a token it cannot escape may make
   `release` fail to start. Prefer an executable or a PowerShell host
@@ -371,6 +401,30 @@ Sony ARM64 SimpleCli SDK directory, output directory and optional mounted Pi OS
 root for the linker's runtime-library search. It requires the AArch64 GNU C++
 toolchain, CMake, Rust 1.98 and the ARM64 Rust target. The Sony SDK is supplied
 separately by its owner; its runtime layout and notices are preserved.
+
+`tools/sony-control/deploy-pi.py` updates a running Pi from a build folder holding
+`strehl-capture-headless` and `strehl-sony-ptp`:
+
+```powershell
+python tools/sony-control/deploy-pi.py <pi> install <build folder> --dry-run --identity <key> --known-hosts <file>
+python tools/sony-control/deploy-pi.py <pi> install <build folder> --identity <key> --known-hosts <file>
+python tools/sony-control/deploy-pi.py <pi> rollback --latest --identity <key> --known-hosts <file>
+```
+
+It refuses while the host captures, has RAWs waiting, has a stack scheduled or
+has the camera connected. It keeps the previous binaries and units in
+`/root/strehl-before-deploy-<time>`, checks the hold watchdog's units
+(`tools/sony-control/systemd/`, the files `provision-pi.py` also writes) with
+`systemd-analyze verify`, installs or updates them, creates the hold programs'
+folder, enables `strehl-hold-watchdog.timer`, restarts the host only when a
+binary changed, waits for its answer and for the watchdog's first heartbeat, and
+puts everything back if a step fails. With the same build it changes nothing.
+`--dry-run` prints every action and changes nothing (it runs as the SSH user,
+without sudo). `rollback --latest` (or `rollback <backup folder>`) puts back the
+binaries and units of that backup and removes what that deploy added; an older
+backup folder holding only binaries puts back the binaries. `local install
+<build folder> --root <folder>` places the files under another root on a Linux
+machine, as root, for a test; it touches no service.
 
 `provision-pi.py` only configures an already mounted image on a Linux loop device.
 It installs Wi-Fi settings supplied through the local password form, SSH public

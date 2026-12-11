@@ -1,0 +1,12 @@
+after:
+old headless
+old ptp
+/tmp/strehl-lane-linux/altroot-fail/etc/systemd
+/tmp/strehl-lane-linux/altroot-fail/etc/systemd/system
+/tmp/strehl-lane-linux/altroot-fail/usr
+/tmp/strehl-lane-linux/altroot-fail/usr/local
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib/strehl-capture
+/tmp/strehl-lane-linux/altroot-fail/usr/local/lib/strehl-capture/holds
+strehl-before-deploy-1796976332
+strehl-deploy-1796976332.log

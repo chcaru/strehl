@@ -1,0 +1,15 @@
+[Unit]
+Description=Strehl Capture hold watchdog (one pass)
+
+[Service]
+Type=oneshot
+User=strehl
+Group=strehl
+WorkingDirectory=/opt/strehl-capture
+ExecStart=/opt/strehl-capture/strehl-capture-headless --hold-watchdog /var/lib/strehl-capture/holds --once
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/strehl-capture
+PrivateTmp=yes
