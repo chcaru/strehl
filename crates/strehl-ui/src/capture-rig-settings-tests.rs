@@ -713,3 +713,66 @@ fn dragging_the_warm_up_slider_sends_once_on_release() {
     // Not yet reported by the host: the slider keeps the sent value.
     assert!(texts(&out).iter().any(|(t, _)| t == "0.05 px/min"));
 }
+
+/// Frontier C5: this desktop's lamp settings. Hidden without them; the
+/// switches and the ripple's choice each send the whole setting with the
+/// one value changed.
+#[test]
+fn the_lamp_rows_send_the_lamp_setting() {
+    use super::super::lamp::LampSetting;
+    let ctx = egui::Context::default();
+    crate::theme::install(&ctx);
+    let s = snapshot(ready());
+    let plan = s.host.plan.clone();
+    let mut editor = RigEditor::default();
+    let hidden = RigValues::read(&s, 500, true);
+    let (out, _) = frame(&ctx, &mut editor, &hidden, plan.as_ref(), vec![]);
+    assert!(!texts(&out).iter().any(|(t, _)| t == "Lamp ripple"));
+    let v = RigValues {
+        lamp: Some(LampSetting::default()),
+        ..hidden
+    };
+    let (out, _) = frame(&ctx, &mut editor, &v, plan.as_ref(), vec![]);
+    let all = texts(&out);
+    let row = |label: &str| {
+        let r = all.iter().find(|(t, _)| t == label).unwrap().1;
+        Pos2::new(282.0 - 13.0, r.center().y)
+    };
+    assert_eq!(
+        click(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            row("Short groups off the lamp's ripple")
+        ),
+        [PlanIntent::SetLampSetting(LampSetting {
+            rung_rule: true,
+            ..LampSetting::default()
+        })]
+    );
+    assert_eq!(
+        click(
+            &ctx,
+            &mut editor,
+            &v,
+            plan.as_ref(),
+            row("Check the lamp in each calibration")
+        ),
+        [PlanIntent::SetLampSetting(LampSetting {
+            check_in_calibration: true,
+            ..LampSetting::default()
+        })]
+    );
+    let hz = all.iter().find(|(t, _)| t == "100 Hz").unwrap().1.center();
+    assert_eq!(
+        click(&ctx, &mut editor, &v, plan.as_ref(), hz),
+        [PlanIntent::SetLampSetting(LampSetting {
+            ripple_hz: 100.0,
+            ..LampSetting::default()
+        })]
+    );
+    // The chosen frequency is not a link: clicking it sends nothing.
+    let chosen = all.iter().find(|(t, _)| t == "120 Hz").unwrap().1.center();
+    assert!(click(&ctx, &mut editor, &v, plan.as_ref(), chosen).is_empty());
+}

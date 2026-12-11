@@ -154,10 +154,7 @@ fn lines_and_chips() {
         "{line}"
     );
     let chip = lamp.chip(now, State::Steady).unwrap();
-    assert_eq!(
-        (chip.label, chip.mark, chip.fix),
-        ("Lamp steady", Mark::Ok, None)
-    );
+    assert_eq!((chip.label, chip.mark, chip.fix), ("Lamp", Mark::Ok, None));
     lamp.last = Some(result(0.017, None));
     let line = lamp.line(now, State::NotSteady).unwrap();
     assert!(
@@ -168,10 +165,10 @@ fn lines_and_chips() {
     let chip = lamp.chip(now, State::NotSteady).unwrap();
     assert_eq!(
         (chip.label, chip.mark, chip.fix),
-        ("Lamp unsteady", Mark::Warn, Some(Fix::CheckLamp))
+        ("Lamp", Mark::Warn, Some(Fix::CheckLamp))
     );
     let chip = lamp.chip(now, State::Switched).unwrap();
-    assert_eq!(chip.label, "Lamp switched");
+    assert_eq!((chip.label, chip.mark), ("Lamp", Mark::Warn));
     assert!(chip.sentence.unwrap().contains("lens cap"));
     let v = lamp.public(now, State::NotSteady);
     assert_eq!(v["state"], "not_steady");

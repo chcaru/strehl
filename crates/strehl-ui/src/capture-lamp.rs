@@ -522,15 +522,16 @@ impl LampCheck {
     }
 
     /// The pre-flight strip's lamp chip, once a check has been made: a
-    /// warning when the lamp is not steady or was switched since; it never
-    /// blocks Start.
+    /// warning when the lamp is not steady or was switched since, its line
+    /// on hover (the label is one word: the strip is full); it never blocks
+    /// Start.
     pub fn chip(&self, now: Instant, state: State) -> Option<StripChip> {
         let line = self.line(now, state);
         let (label, mark) = match state {
             State::Unchecked => return None,
-            State::Steady => ("Lamp steady", Mark::Ok),
-            State::NotSteady => ("Lamp unsteady", Mark::Warn),
-            State::Switched => ("Lamp switched", Mark::Warn),
+            State::Steady => ("Lamp", Mark::Ok),
+            State::NotSteady => ("Lamp", Mark::Warn),
+            State::Switched => ("Lamp", Mark::Warn),
         };
         Some(StripChip {
             label,

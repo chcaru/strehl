@@ -1292,10 +1292,15 @@ fn lamp_rows(
             for hz in super::lamp::RIPPLES_HZ.iter().rev() {
                 let chosen = (lamp.ripple_hz - hz).abs() < 0.5;
                 let label = format!("{hz:.0} Hz");
+                // The chosen one in ink, the other dimmer and clickable.
+                let colour = if chosen { palette.ink } else { palette.ink3 };
+                let r = ui.add(
+                    egui::Label::new(style::job(&label, 12.5, colour, 0.0)).sense(Sense::click()),
+                );
                 let r = if chosen {
-                    style::text(ui, &label, 12.5, palette.ink)
+                    r
                 } else {
-                    style::link(ui, &label, true, palette)
+                    r.on_hover_cursor(egui::CursorIcon::PointingHand)
                 };
                 if !chosen && r.clicked() {
                     out.push(PlanIntent::SetLampSetting(super::lamp::LampSetting {
