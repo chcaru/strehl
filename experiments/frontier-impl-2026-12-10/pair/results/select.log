@@ -1,0 +1,14 @@
+ "top_level": 0.07538189075887201,
+ "tiles_total": 770,
+ "subject": 655,
+ "dark": 218,
+ "smooth": 218,
+ "lit_texture": 66,
+ "in_span": 32,
+ "in_span_lit": 32,
+ "thresholds": {
+  "level33": 0.04209681214392185,
+  "texture33": -34.21542629241944,
+  "texture67": 445.90821533203234
+ }
+}

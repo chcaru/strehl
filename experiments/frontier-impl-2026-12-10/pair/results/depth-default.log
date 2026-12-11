@@ -1,0 +1,14 @@
+  bs = np.sqrt(np.clip(CB[j, r].sum(1), 0, None) / CA[j, r].sum(1))
+in-span tiles 32 (near 15, far 17); through-focus sigma (power, bands B1/B2 of the lattices) median 20.8 units; predicted amplitude at the far tiles over the near ones 0.965
+pair: B=('B7', 'B2') over A=('B5', 'B6')
+  d  0.0- 2.5 n   7  pooled amp 0.900 [0.863, 1.156]  0.795 [0.766, 1.364]  0.729 [nan, nan]  0.678 [nan, nan]
+  d  2.5- 5.0 n   8  pooled amp 0.885 [0.880, 1.105]  0.793 [nan, nan]  0.717 [0.680, 1.213]  0.749 [nan, nan]
+  d  5.0- 7.5 n   7  pooled amp 0.891 [0.883, 0.927]  0.801 [0.784, 0.810]  0.780 [0.705, 0.837]  1.036 [0.623, 1.282]
+  d  7.5-10.0 n  10  pooled amp 0.889 [0.882, 0.950]  0.807 [0.799, 0.819]  0.766 [0.747, 0.784]  0.772 [0.592, 0.803]
+  far (d >= 5) over near (d < 5), pooled amplitude ratio B/A: 1.000 [0.981, 1.026]  1.011 [0.988, 1.043]  1.077 [nan, nan]  1.345 [nan, nan]
+null: B=('B6', 'B1') over A=('B5', 'B1')
+  d  0.0- 2.5 n   7  pooled amp 1.006 [0.903, 1.009]  1.029 [nan, nan]  1.085 [nan, nan]  1.185 [0.000, 1.187]
+  d  2.5- 5.0 n   8  pooled amp 1.036 [0.941, 1.046]  1.075 [0.761, 1.084]  1.153 [nan, nan]  1.405 [0.900, 1.466]
+  d  5.0- 7.5 n   7  pooled amp 1.020 [0.997, 1.028]  1.038 [1.024, 1.046]  1.087 [nan, nan]  1.207 [1.144, 1.352]
+  d  7.5-10.0 n  10  pooled amp 1.017 [0.985, 1.020]  1.040 [1.019, 1.041]  1.100 [1.087, 1.110]  1.308 [1.237, 1.434]
+  far (d >= 5) over near (d < 5), pooled amplitude ratio B/A: 0.994 [0.972, 1.017]  0.978 [0.958, 1.012]  0.970 [nan, nan]  0.940 [0.844, 1.080]

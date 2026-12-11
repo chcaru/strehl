@@ -1,0 +1,237 @@
+{
+ "B1": {
+  "master_sha256": "90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 9,
+   "rebuilt": 15,
+   "assembled": 8
+  },
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoffs": [
+   "R: cutoff 0.457 cycles/px (fitted 0.520, cube-root 0.512, fi",
+   "G: cutoff 0.512 cycles/px (fitted 0.440, cube-root 0.434, fi",
+   "B: cutoff 0.589 cycles/px (fitted 0.476, cube-root 0.479, fi"
+  ]
+ },
+ "B1-ex": {
+  "master_sha256": "1b6a46e452fcab5d14f00a296b855cb04ebc593c6aba3c52befbfd167d923f21",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 32
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B1-m1": {
+  "master_sha256": "67c65808d7441008bde4396040f0252c6f8c2b270d22f6982d81992aaaf8e6c5",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 32
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B1-nr": {
+  "master_sha256": "d5c1d56ff47379fdc7527584d94dc7fcba555ff4b1474f5c4a3fe4b014a6cdde",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 9,
+   "rebuilt": 15,
+   "assembled": 8
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B2": {
+  "master_sha256": "112e03287fcd96d09ff6869d3d6e2ca7bc881e63044ee30a3d585b8de13cfb26",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 5,
+   "rebuilt": 10
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (5 planned, 0 missing a reference frame, 4 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B2-ex": {
+  "master_sha256": "01ce88fec52e26ecb5d6194c1cc848d95740b8c458b25404dac26d38efe0bebe",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 14,
+   "rebuilt": 1
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (5 planned, 0 missing a reference frame, 4 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B2-m1": {
+  "master_sha256": "16a9badd6c9859f02dad597fb925cc1d5895d6d1e412f23fb7460bb4f948471b",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 15
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B2-nr": {
+  "master_sha256": "c8cc1c0a22e493c8d7b684f8f1c6f0f3fa087411576a87acc14888628d055b23",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 5,
+   "rebuilt": 10
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B3": {
+  "master_sha256": "491c474a9b50f785e939202bf6043163c0ad71616fba53c03b31246e57a0feb4",
+  "exit": 0,
+  "verdicts": {
+   "rebuilt": 12,
+   "assembled": 9
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (6 planned, 0 missing a reference frame, 5 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B4": {
+  "master_sha256": "c9cac272babbaf28ab16b1eb4ea600f1403cdad8221b4f8a1af9ef4f5aef953d",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 9,
+   "rebuilt": 12
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (7 planned, 0 missing a reference frame, 6 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B5": {
+  "master_sha256": "5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 10,
+   "rebuilt": 18,
+   "assembled": 4
+  },
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.66 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoffs": [
+   "R: cutoff 0.510 cycles/px (fitted 0.612, cube-root -, fit rm",
+   "G: cutoff 0.572 cycles/px (fitted 0.472, cube-root 0.504, fi",
+   "B: cutoff 0.658 cycles/px (fitted 0.544, cube-root -, fit rm"
+  ]
+ },
+ "B5-ex": {
+  "master_sha256": "25f17ea155565eaf111e4a68298e8a0c630f18670078c2c0b5d53df471d7ea50",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 31,
+   "rebuilt": 1
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B5-m1": {
+  "master_sha256": "f9d2ef164c48c69a94c5ffa82de1a0bce23379e8b777b258d7f33e13812a3220",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 32
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B5-nr": {
+  "master_sha256": "22ce54cbc87d7ec6f0d4ae7a98ec65cee607a09e24cb99259c921a66e002b76a",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 10,
+   "rebuilt": 18,
+   "assembled": 4
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B6": {
+  "master_sha256": "4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 7,
+   "rebuilt": 20,
+   "assembled": 5
+  },
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoffs": [
+   "R: cutoff 0.428 cycles/px (fitted 0.452, cube-root 0.442, fi",
+   "G: cutoff 0.480 cycles/px (fitted 0.436, cube-root 0.426, fi",
+   "B: cutoff 0.552 cycles/px (fitted 0.456, cube-root 0.452, fi"
+  ]
+ },
+ "B6-ex": {
+  "master_sha256": "1614d8ec90d538770422835279cb64602e277968223a3af4ef33e11d62a506fb",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 31,
+   "one shot": 1
+  },
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoffs": [
+   "R: cutoff 0.428 cycles/px (fitted 0.416, cube-root 0.407, fi",
+   "G: cutoff 0.480 cycles/px (fitted 0.452, cube-root 0.439, fi",
+   "B: cutoff 0.552 cycles/px (fitted 0.568, cube-root 0.782, fi"
+  ]
+ },
+ "B6-m1": {
+  "master_sha256": "8f42d1bb8f7772145215c83ce1fceaf5aceb4bd4091e763460c9d421346b45a2",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 32
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B6-nr": {
+  "master_sha256": "c1c660e77db97c8c10e11758578ed7b1841cb75cffa740d897e93afe8c4d7f93",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 7,
+   "rebuilt": 20,
+   "assembled": 5
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B7": {
+  "master_sha256": "03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 10,
+   "rebuilt": 5
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (7 planned, 0 missing a reference frame, 6 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B7-ex": {
+  "master_sha256": "7c09eb35a832b130dfa2bccf659261c37ee8f013feeab712737dabbcce53b300",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 15
+  },
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (7 planned, 0 missing a reference frame, 6 near clipping); at least 8 are needed to measure the system;",
+  "cutoffs": []
+ },
+ "B7-m1": {
+  "master_sha256": "e4501b3ecfc518c63271f9c8cfd4812d307e50160522aac5021102a645617114",
+  "exit": 0,
+  "verdicts": {
+   "one shot": 15
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ },
+ "B7-nr": {
+  "master_sha256": "6ce78e721d7e42a6c6f38ede659ce5c99da2b097312226fb67dfccde4f133fc7",
+  "exit": 0,
+  "verdicts": {
+   "assembled": 10,
+   "rebuilt": 5
+  },
+  "restoration": "no line",
+  "cutoffs": []
+ }
+}
