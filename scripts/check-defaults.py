@@ -3977,6 +3977,40 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane gate-windows diagnostic for the refinement's preview, read by gw-ca-probe.",
     ),
+    "STREHL_CA_PREVIEW_MEASURE": Declared(
+        kind="control",
+        default="mosaic (today); band under STREHL_PIXEL_SHIFT_OFFSETS=windows-first",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs ca_refine::preview_measure(): unset or empty -> Band under windows-first, else "
+            "Mosaic; `mosaic`, `rgb` or `band` choose; anything else refused. Mosaic is today's own-site "
+            "measurement (capture()); rgb and band measure the carried full colour (capture_rgb())."
+        ),
+        note="Lane gate-windows experiment knob for the refinement preview's measurement.",
+    ),
+    "STREHL_CA_PREVIEW_GROUPS": Declared(
+        kind="control",
+        default="unset (the preview folds the render's own groups)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "pixel-shift-cmd.rs StackGroups::for_ca_preview(): `member1` under windows-first folds every "
+            "group as its member 1 in the refinement preview (lane gate-windows round 2's withdrawn fix)."
+        ),
+        note="Lane gate-windows control arm, refuted by review at the master.",
+    ),
+    "STREHL_RESTORE_PLAN_LOG": Declared(
+        kind="diagnostic",
+        default="unset (nothing is logged)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs refuse_hot_tiles(): `1` logs the restoration's tiles, frames "
+            "and near-clip verdicts; changes no render (B5 today's master identical with it)."
+        ),
+        note="Lane gate-windows diagnostic for comparing the restoration's plan between arms.",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",
