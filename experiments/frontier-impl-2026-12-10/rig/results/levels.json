@@ -250,5 +250,61 @@
   "trend_pct_per_frame": -0.0789984280437135,
   "clip_max": 9.839281244440807e-07,
   "p999_max_dn": 5593.0
+ },
+ "stack-1796951208187-8919": {
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951208187-8919",
+  "frames_on_disk": 20,
+  "frames_read": 20,
+  "mean_median_dn": 2393.5604248046875,
+  "rel_min": 0.9720813092706275,
+  "rel_max": 1.0301278857603717,
+  "rel_rms_pct": 1.416092583444764,
+  "neighbour_step_rms_pct": 1.3709097473096454,
+  "neighbour_step_max_pct": 4.051887472525939,
+  "trend_pct_per_frame": -0.12938459644248745,
+  "clip_max": 1.6398802074068012e-08,
+  "p999_max_dn": 8133.0
+ },
+ "stack-1796951453426-8919": {
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951453426-8919",
+  "frames_on_disk": 20,
+  "frames_read": 20,
+  "mean_median_dn": 2317.0919189453125,
+  "rel_min": 0.9930673451055303,
+  "rel_max": 1.0082250632282803,
+  "rel_rms_pct": 0.41211919529937047,
+  "neighbour_step_rms_pct": 0.30801061336797975,
+  "neighbour_step_max_pct": 0.8763320848798051,
+  "trend_pct_per_frame": -0.04105877570320993,
+  "clip_max": 1.6398802074068012e-08,
+  "p999_max_dn": 7689.0
+ },
+ "stack-1796951535639-8919": {
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796951535639-8919",
+  "frames_on_disk": 84,
+  "frames_read": 11,
+  "mean_median_dn": 1581.8553466796875,
+  "rel_min": 0.9948416332402391,
+  "rel_max": 1.0034773928181366,
+  "rel_rms_pct": 0.22719527764630587,
+  "neighbour_step_rms_pct": 0.27297325311030785,
+  "neighbour_step_max_pct": 0.412569020984499,
+  "trend_pct_per_frame": -0.045608185573437265,
+  "clip_max": 8.691365099256045e-07,
+  "p999_max_dn": 5474.0
+ },
+ "stack-1796952361956-8919": {
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796952361956-8919",
+  "frames_on_disk": 128,
+  "frames_read": 8,
+  "mean_median_dn": 498.78564453125,
+  "rel_min": 0.9977967730219782,
+  "rel_max": 1.0041087338095551,
+  "rel_rms_pct": 0.22813468470279452,
+  "neighbour_step_rms_pct": 0.3975475755517246,
+  "neighbour_step_max_pct": 0.6311960787576898,
+  "trend_pct_per_frame": -0.0030114060968258914,
+  "clip_max": 0.0,
+  "p999_max_dn": 1730.0
  }
 }

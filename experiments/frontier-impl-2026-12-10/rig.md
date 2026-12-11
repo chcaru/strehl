@@ -195,3 +195,69 @@ reading row patterns there should expect faint bands (C5).
   connected session).
 - `rig.lock` deleted; dead-man pid 52596 stopped (it had not fired); `C:\strehl-scratch\frontier\rig\` and
   this lane's scratch other than `caps` deleted.
+
+## Second session (17:05 to 17:40), asked by the root
+
+The root asked for the equal-time pair again, back to back and in the opposite order. The rules were
+the same. Everything was set up again from scratch, because the first session's scratch had been
+deleted. 17:05:57 state as found, the same as the first session left it: camera and lamp off 0.0 W,
+managed power on, marks 55760 / 56780, step 8, heater Heat 21 C. Then `found.json`,
+`heater-found.json` and the lock. Dead-man trial `now` at 17:06 (exit 0; every step OK). The dead-man
+was then armed for 18:30 as **pid 81084**. I stopped it at 17:39 after the verified restore; it had not
+fired. Heater off 17:06:36, camera on 17:06:37, lamp on 17:06:48. The lamp had been off since 17:01:43.
+Logs: `results/series-2.jsonl`, `results/deadman-2.log`, `results/as-left-state-2.json`. Rows in
+`captures.json`.
+
+**Lamp check before the pair** (f/8, ISO 800, 0.4 s, 20 single RAWs at 23055). Both series are kept as
+fixtures:
+
+| Tag | Folder | Lamp on for | Median DN | Range | rms | Neighbour step rms (largest) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `s2-lamp-0` | `stack-1796951208187-8919` | 0 s (5 min after an off) | 2393.6 | 0.972 to 1.030 | 1.42 % | 1.37 % (4.05 %) |
+| `s2-lamp-4` | `stack-1796951453426-8919` | 4.1 min | 2317.1 | 0.993 to 1.008 | **0.41 %** | 0.31 % (0.88 %) |
+
+The second series was under 0.5 %, so the pair started. The first arm then waited in the host's camera
+warm-up rule until 17:20:24.
+
+**The pairs** were shot on the sub-slab 56220..56500 at f/8 and ISO 100. They went through the product
+path with no highlight ladder and the heater off. Capture time runs from the first capture to
+"finished" (MEASURED, `events.jsonl`):
+
+| Tag | Folder | Shutter, step | Planes / RAWs | Captured | Capture time | Mean DN | Load |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `B4-c1-3.2s-equal` | `stack-1796951535639-8919` | 3.2 s, 14 | 21 / 84 | 17:20:24-17:25:57 | 333.2 s | 1581.9 | 45 % |
+| `B5-today-1s` | `stack-1796952361956-8919` | 1 s, 9 | 32 / 128 | 17:26:05-17:29:54 | **229.4 s** | 498.8 | 95 % |
+| `B6-today-1s` | `stack-1796952647213-8919` | 1 s, 9 | 32 / 128 | 17:30:50-17:34:39 | 229.4 s | | 95 % |
+| `B7-c1-3.2s` | `stack-1796952883206-8919` | 3.2 s, 20 | 15 / 60 | 17:34:46-17:38:44 | 238.1 s | | 25 % |
+
+- **The 1 s arm's capture time is not stable.** B1 took 340.5 s (10.07 s a plane, 15:58, host load
+  100 %). B5 and B6 took 229.4 s each (7.17 s a plane). The 3.2 s arms take 15.8 to 15.9 s a plane
+  every time. So B1 / B3 are equal in time only because B1 ran slow. At today's later speed, **B4 / B5
+  are not equal time** (333 s against 229 s, 1.45 to 1). The 1 s arm's equal-time partner is the 3.2 s,
+  step 20 design (B2's): B6 / B7 read 229 s against 238 s, 4 % apart. Why the 1 s planes ran 2.9 s
+  slower at 15:58 is not established. The host load is the obvious candidate (UNVERIFIED).
+- B6 / B7 follow the first back-to-back pair's design and order (B1 1 s step 9, then B2 3.2 s step 20).
+  The B1 / B3 design did not fit the 22 GB allowance: 9.98 GB against 9.37 GB left. The B2 design also
+  matches B6 in time. So the four arms run 3.2 / 1 / 1 / 3.2 s back to back from 17:20 to 17:39. That
+  is an A B B A order whose middle pair repeats.
+- All six frame counts are complete. B4 and B6 / B7 were captured with no camera warm-up wait; B4
+  waited before it started. Lamp on 14 to 32 minutes. Heater off throughout (furnace off since 17:06:36).
+- Session 2 kept **21.39 GB** (allowance 22 GB). Everything now in `C:\strehl-scratch\impl\rig\caps` is
+  72 folders and 66.06 GB. Nothing of either session is left on D: (56 GB free at the end).
+
+**"error correction off: no check from the PC within 15 s".** These captures log it, once each at the
+first group: B1 `stack-1796946742382-8919`, B2 `stack-1796947486220-8919`, D
+`stack-1796949550043-8919`, B3 `stack-1796950545381-8919`, B4 `stack-1796951535639-8919`, B5
+`stack-1796952361956-8919`, B6 `stack-1796952647213-8919` and B7 `stack-1796952883206-8919`. Those are
+every plan-kind (product path) capture. None of the survey-kind captures (lamp series, C probes, flats)
+logs it. Not investigated.
+
+**As left (verified by reading back, 17:39:10 to 17:39:50).** `finish.py` (exit 0), `fr.py state`
+(exit 0) and `heater read` (exit 0) read as follows:
+
+- Lamp off 0.0 W. Camera off 0.0 W. Managed power on.
+- Heater Heat, target 21 C, furnace idle, indoor 21 C.
+- Plan start 55760, end 56780, step 8. The highlight ladder, subject, ROI and error correction (on,
+  max 2) equal `found.json`. Camera f/8, ISO 100, 3.2 s, four-shot, lens 23055 before power-off.
+- `rig.lock` deleted. Dead-man pid 81084 stopped. `C:\strehl-scratch\frontier\rig\` deleted. This
+  lane's scratch is only `caps`.
