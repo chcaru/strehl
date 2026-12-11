@@ -210,3 +210,50 @@ MEASURED: a trial merge of 938df521e with hold-state, resolved this way, passed 
 Not run: the desktop tests (no desktop file changed by me), WSL or Linux builds, the units' verify (unchanged).
 Every process started was stopped by its id by the lane's script; none left (`Win32_Process` by command line).
 Scratch deleted.
+
+## Second pass: 54105eb1a..29246395d (2026-12-11)
+
+**Verdict: ACCEPT**, with one choice left to the root (item 3 below). Host tests at 29246395d: `cargo test -p
+strehl-capture` exit 0, **205 passed** (MEASURED), including my stale-record case as the lane's
+`review_a_stale_record_does_not_cut_a_later_session`.
+
+1. **The adopted record (finding 1 reworked).**
+   - **How it works:** after its start-up sweep fails, B takes the dead run's record and its file lock.
+     While B lives, no watchdog can act on the record; if B dies too, the record has a dead owner again and is
+     undone (test `a_debt_left_by_a_host_that_died_too_is_still_paid`).
+   - **No gap and no double cut:** at every moment exactly one process holds the lock or none does, and a
+     record with no holder is a dead owner's, which the watchdog undoes. A dead run's record and B's own
+     record both cutting is idempotent (both say "off").
+   - **A connect pauses the retry, bounded:** the pause lasts only while a Connect, Recover, scheduled stack,
+     follow-up or Power on request runs. Each of those ends: bridge replies have timeouts and the USB wait is
+     30 s. A retry under way finishes before a connect starts (one mutex), so the connect then switches the
+     camera back on. ARGUED by reading.
+   - **The debt is dropped** when a request leaves the camera connected, or managed power is switched on by a
+     request. A restore at start does not drop it (right).
+2. **The bridge.** `ptp.rs` gains only a function: it is the host's copy of the bridge's own RAM-folder check
+   (`/run/strehl-raw`, tmpfs with noswap, no swap), run in the host before the bridge starts. The bridge's code
+   and its protocol are unchanged.
+   - `backend.rs` is the host's side. It changes only error classification: a missing bridge, a bridge that
+     will not start, and a wrong protocol version are now marked `BeforeCamera`. VERIFIED from the diff.
+   - The bridge binary's hash changes only because the shared library code changed.
+   - The host's check runs in the same sandbox as the bridge it starts, so it sees the same mounts.
+   - **The rig must prove:** after the deploy, one Connect, a four-shot group captured and downloaded, and a
+     Disconnect, with the new bridge.
+3. **Managed power restored at start (open, the root's choice).** It is now kept, so every host death or
+   restart with it on cuts the camera and the lamp: at the next start, by systemd's restart, or by the timer
+   within about 21 s. That includes clean stops: a deploy, `systemctl stop`, a reboot.
+   - **What the host knows before it cuts:** only the record. Nothing about the camera, which may be in a
+     by-hand use the host cannot see, such as a shot to the card or a firmware update from another computer,
+     since the host's camera is disconnected then.
+   - **Flows that cut:**
+     - a deploy or restart while the owner uses the camera by hand under managed power;
+     - a power outage, when the plugs stay on and the Pi reboots.
+   - A cut during a firmware update is the dangerous one. ARGUED; not seen on any flow in the record.
+   - **Options for the root:**
+     - keep it (the owner's word: never leave the camera on);
+     - or, on a clean stop with no camera connected to this host, remove the record (no cut), and cut only
+       after a crash.
+4. **Never managed, or no plug:** the state file is read at start and written only by a managed-power request,
+   which needs the plugs configured. With managed power never switched on, or no plug, there is no file, no
+   record, no plug switch: today's behaviour except item 4's words. VERIFIED by reading `keep_managed_power`
+   and `PowerPlan`.
