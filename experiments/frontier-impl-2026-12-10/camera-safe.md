@@ -251,9 +251,10 @@ with `--root` failed every unit on `sysinit.target` (the option hides the system
 
 - **The brief is not in this worktree.** `briefs/camera-safe.md` is on `main` at c68953fdb, after this lane's base.
   I read it from the main checkout and changed nothing there.
-- **Item 3 reads the dead run's record, not "managed power on" at the start.** Why: managed power is in memory
+- **Item 3 reads the dead run's record, not "managed power on" at the start.** Why: managed power was in memory
   and off at every start, so the literal rule could never fire; the record is left exactly when the dead run
-  had managed power on. Making managed power survive a restart would change what the owner sees: not done.
+  had managed power on. The root has since asked for managed power to be kept across restarts, and it is
+  (see "After the review").
 - **The clean reconnect also acts without managed power.** Why: the stuck state it clears (a faulted camera
   whose plug reads off, refusing Connect until a restart) arises precisely when managed power is off (after a
   restart, or a hand cut), and it switches nothing: it only lets go of a connection to an unpowered camera.
@@ -278,12 +279,89 @@ with `--root` failed every unit on `sysinit.target` (the option hides the system
 - **A plug that reads off is trusted.** A faulted camera is let go when its plug's last reading (under 20 s old)
   says off. A plug that misreported would make the host drop a faulted connection it could still use; Reconnect
   would then be needed, nothing worse (ARGUED).
-- **Managed power is needed for item 1.** A host death with managed power off (as after any restart, until it is
-  switched on again) leaves no record, so nothing cuts the camera; the hand cut then works with one Connect.
+- **Managed power is needed for item 1.** A host death with managed power off leaves no record, so nothing
+  cuts the camera; the hand cut then works with one Connect. Since the rework managed power is kept across
+  restarts, so it is off only when someone switched it off.
 - **A clean stop with managed power on** (`systemctl stop`, the deploy) also switches the camera and the light
   off, by the timer or the next start. Intended, but the deploy's restart now resets the camera's warm-up.
 - **On a Windows host** a watchdog helper process lives as long as managed power is on (the Pi uses the timer).
 - **The watchdog's log line** says `hold watchdog: Managed power (owner gone): released`: hold wording.
+
+## After the review (`reviews/camera-safe.md`, REWORK of one piece)
+
+`impl/review-camera` was merged (plain merge, 7a898e6cc: git's own message, without this lane's trailer lines;
+not rewritten). Three changes on top, each with a failing test first.
+
+### 1. A dead run's record never cuts a later live session (the review's finding 1; the root's ruling)
+
+The defect (MEASURED by the reviewer, and again here: the reviewer's test failed at 54105eb1a's code, "the
+live session was cut: [("Managed power", true)] [Switch.Set ... off]"): run A dies managing power; run B starts
+while the camera's plug does not answer, so B's start-up sweep cannot cut; the owner takes the camera back under
+B; the next watchdog pass undoes A's record and cuts B's live camera and lamp.
+
+The ruling, as built (`hold.rs`: `PowerDebt`, `adopt_power_records`, `Holds::{power_debt, pay_power_debt,
+camera_claim, camera_claim_end, drop_power_debt}`; `worker.rs` hooks):
+- What B's start-up sweep cannot undo, B adopts: it holds the record's lock, so a watchdog (which acts only on a
+  dead owner's record) leaves it alone while B lives. If B dies too, the record is a dead owner's again and is
+  undone at the next pass.
+- B retries the cut it owes on its clock (every retry interval; 24 s on the host), and never while a Connect,
+  Reconnect, camera Power on, scheduled stack or retakes request is under way (one in flight is waited for).
+- The debt is dropped when such a request ends with the camera connected, or when a request switches managed
+  power on. Its alert goes with it, and from then only B's own record stands. A restored managed power (below)
+  is not a request and does not drop it.
+- Tests: `review_a_stale_record_does_not_cut_a_later_session` (the reviewer's exact case: failed first, passes);
+  `a_debt_left_by_a_host_that_died_too_is_still_paid` (B dies too: the cut still happens; passes before and
+  after, the control); `the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back`;
+  `a_connect_takes_the_camera_back_and_drops_the_debt` (through the worker). My own start-up test had asserted
+  the defect ("the timer's pass gets it") and now asserts the ruling.
+
+### 2. b1130c958, read as a critic
+
+**I agree with it**, and the line it draws is right as far as it goes: a connect's own steps on the host and the
+PC (folders, queued transfers, the recovery journal) never ask the camera, so their failure must not cut it or
+blame it. Reading the real bridge's start (`backend.rs` `Native::connect_mode` and `configure`, `ptp.rs`
+`serve`), three more failures come before the camera and were still on the camera's side of the line:
+- **The bridge missing, unresolvable or not started.** Now `BeforeCamera` (test
+  `a_missing_bridge_is_a_failure_before_the_camera`: failed by mutation first, passes).
+- **A bridge of the wrong version** (its hello's protocol checks). Now `BeforeCamera` (ARGUED; no fake bridge).
+- **The bridge's own RAM-folder check** (`/run/strehl-raw` on tmpfs, no swap). The bridge runs it before USB and
+  exits without a word (its stderr is discarded), which the host read as "Sony bridge exited; inspect USB
+  connection": a cut and the words blaming the camera. The host now runs the same check first
+  (`ptp::check_host_ram`, Linux only), inside the steps marked `BeforeCamera`. ARGUED; not run on Linux.
+
+What stays on the camera's side, rightly: no camera on USB ("found 0"), the USB interface busy (an old bridge
+holding it; a power cycle frees it), the PTP session not opening, and every reply after the hello. One
+remains ambiguous and is left there: "Open A7CR USB failed; check udev permissions" can be the host's
+permissions or a camera still enumerating; the host sees only "Sony bridge exited" for both (UNVERIFIED).
+
+### 3. Managed power survives a host restart (the root's addition)
+
+Kept in `<state_directory>/managed-power.json` (`{"manage_power": true|false}`) whenever a request switches it,
+and restored at the next start with its record (`Worker::keep_managed_power`, called by the host after its holds
+are attached; a record that cannot be kept leaves it off and says so). Then item 3 holds at every start:
+the previous run's record is swept (the plugs switched off) or adopted as a debt, and B's own record stands.
+Test `managed_power_survives_a_restart` (control first: no file, off; on, kept and restored with its record;
+off, kept off). It failed with the restore disabled (mutation), passes.
+
+**What a restart still loses** (kept in memory only; not persisted in this lane): error correction (on, and
+its retakes a plane); the plan held by the host (both marks, step, settle, approach, capture timeout, the
+highlight ladder, the subject outline and its box); the preview survey and its suggested bounds; the sequence
+counter (run folders are named by time). Kept already: holds' ticks and order, holds made in the UI, the
+lens's travel ends, the warm-up seconds, the warm-up rule and sentinels, an armed schedule, pending transfers.
+The camera's own settings (exposure, aperture, pixel shift) stay in the camera.
+
+### Proof of the rework (MEASURED, at b0fddeab8, the code of the head)
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo test -p strehl-capture`, and `--no-default-features` | 0, 0 | **205 passed** each (199 at the review's b1130c958; +6) |
+| clippy `-D warnings`, both feature sets; fmt `strehl-capture`, `strehl-ui` | 0, 0; 0, 0 | clean |
+| the Pi configuration (`--no-default-features --bins`); release host | 0, 0 | no warning |
+| Linux in WSL: the deploy's cross-build; clippy aarch64 and x86_64 | 0; 0, 0 | no warning; `strehl-capture-headless` `9700df6d...`, **`strehl-sony-ptp` `fa00af42...` (changed: `ptp.rs` gained `check_host_ram`, so a deploy now swaps the bridge too)** |
+| units in WSL: as they are; program path at the cross-built host; broken control | 1, 0, 1 | as before (only the missing `/opt` program; clean; the control fails) |
+| `cargo test -p strehl-ui` (GPU lock) | 101, then 0 | 1813 + the load-sensitive `frame_trace` timing test failed once; the whole suite again: **1814 passed**, 58 ignored |
+| demo `kill`, `d2`, `handcut`, `restart`, `unmanaged` (debug host of the head) | 0 each | kill: both plugs off +0.30 s (the helper's 5 s pass); d2: off at +4.89 s, one Connect after the restart; handcut: let go 1.9 s after the cut, one Connect; restart: start-up sweep +0.01 s, and the restarted host's own record stands (managed power restored); unmanaged: no switch request |
+| failing first, by test or mutation on the committed tree | 101 each | the reviewer's case (cut seen); restore disabled ("restored"); bridge error not marked (`BeforeCamera` missing) |
 
 ## The root's ruling: "Shut down camera" on a camera that does not answer
 
