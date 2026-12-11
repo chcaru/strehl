@@ -78,6 +78,9 @@ pub fn reset_after_loss() {
     crate::group_check::release_slots();
     let old = SHARED.lock().unwrap_or_else(|e| e.into_inner()).take();
     drop(old);
+    // The next pass starts well: the old device's loss is not counted again
+    // before the fresh device is built, and its late callbacks change nothing.
+    crate::lost::forget_loss();
 }
 
 /// Remove the files beside `kept` that share its name up to the last `-`

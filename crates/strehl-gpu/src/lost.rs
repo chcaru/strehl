@@ -264,6 +264,16 @@ pub fn provoke_validation_error_for_test() {
     }
 }
 
+/// After the lost device is let go ([`crate::reset_after_loss`]): no device
+/// is current until a fresh one registers, so the flag is clear and a late
+/// callback of the old one (its generation retired here) changes nothing.
+pub(crate) fn forget_loss() {
+    GENERATION.fetch_add(1, Ordering::AcqRel);
+    *REASON.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    *LOST_AT.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    LOST.store(false, Ordering::Release);
+}
+
 /// Mark the current device lost (a contained wgpu panic, a test).
 pub(crate) fn mark_current(reason: String) {
     mark(GENERATION.load(Ordering::Acquire), reason, false);
@@ -470,8 +480,29 @@ mod tests {
         );
     }
 
+    /// X1 review: after `reset_after_loss` the device is no longer reported
+    /// lost, so the pass that follows starts on a fresh device instead of
+    /// counting the old loss again (found by the STREHL_GPU_LOSE_AT=0 render:
+    /// the retry was counted as a second loss and went to the CPU).
+    #[test]
+    fn a_reset_clears_the_loss_before_the_fresh_device_is_built() {
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        mark_current("the driver lost the device".into());
+        assert!(device_lost().is_some());
+        crate::reset_after_loss();
+        assert!(device_lost().is_none(), "{:?}", device_lost());
+        assert!(lost_since().is_none());
+        // A callback of the old device, late, changes nothing.
+        mark(GENERATION.load(Ordering::Acquire) - 1, "late".into(), false);
+        assert!(device_lost().is_none());
+    }
+
+    /// The tests that move the process-wide flag run one at a time.
+    static SERIAL: Mutex<()> = Mutex::new(());
+
     #[test]
     fn only_the_current_generation_marks_the_flag() {
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
         // The flag is process-wide; this test owns it (no device here).
         let generation = GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
         *REASON.lock().unwrap() = None;
