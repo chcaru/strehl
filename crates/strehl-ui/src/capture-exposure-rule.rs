@@ -22,9 +22,11 @@
 //! candidates within 3 % of it, the shortest shutter.
 //!
 //! Nothing here assumes a camera or a rig. What is true of the camera body
-//! (read noise, gain, the low-noise ISO, the cadence) is its data profile
-//! (`profiles/<model>.json`, or the user's own `capture-camera.json` beside
-//! `capture.json`); without one the rule keeps the ISO as set and takes a
+//! (read noise, gain, the low-noise ISO, the cadence) is the `exposure`
+//! table of its data profile (strehl-core's `profiles/<model>.toml`, one per
+//! camera model, read by `strehl_core::profile::data_document`; or the
+//! user's own `capture-camera.toml` of the same form beside `capture.json`);
+//! without one the rule keeps the ISO as set and takes a
 //! group as `4 T + 4 s`. What is true of the stand (how still it is, the
 //! longest shutter its stillness was measured at, how much one probe
 //! scatters about the next) is this rig's own record ([`super::stand`]);
@@ -36,11 +38,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use strehl_cli::survey_cmd::{code_seconds, effective_seconds};
 
-/// The user's own profile, beside `capture.json` (by hand, no driver).
-pub(crate) const PROFILE_FILE: &str = "capture-camera.json";
-
-/// The profiles that ship, by the camera's model name.
-const SHIPPED: [(&str, &str); 1] = [("ILCE-7CR", include_str!("../profiles/ilce-7cr.json"))];
+/// The user's own profile, beside `capture.json` (by hand, no driver): a
+/// camera data profile in the shipped profiles' form (TOML).
+pub(crate) const PROFILE_FILE: &str = "capture-camera.toml";
 
 /// Candidates within this share of the best are ties: the shortest shutter
 /// of them is taken (less exposed to one disturbance, less drift between a
@@ -244,7 +244,7 @@ pub(crate) fn parse_profile(
     text: &str,
     model: Option<&str>,
 ) -> Result<Option<ExposureProfile>, String> {
-    let doc: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let doc: Value = strehl_core::profile::data_document(text)?;
     if let (Some(want), Some(m)) = (model, doc["model"].as_str())
         && want != m
     {
@@ -287,10 +287,8 @@ pub(crate) fn profile_for(model: Option<&str>, capture_json: &Path) -> (Profile,
         }
     }
     let shipped = model.and_then(|m| {
-        SHIPPED
-            .iter()
-            .find(|(name, _)| *name == m)
-            .and_then(|(name, text)| Some((*name, parse_profile(text, Some(name)).ok()??)))
+        let text = strehl_core::profile::shipped_data_profile(m)?;
+        Some((m, parse_profile(text, Some(m)).ok()??))
     });
     match shipped {
         Some((name, exposure)) => (

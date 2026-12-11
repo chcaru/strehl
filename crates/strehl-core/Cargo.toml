@@ -13,8 +13,13 @@ thiserror.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
 sha2 = "=0.11.0"
-# P6: the camera's data profile (filled-sites map) is JSON.
+# P6: the filled-sites map; and the parsed camera data profile handed to
+# its readers as JSON values.
 serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
+# The camera data profiles (`profiles/<model>.toml`; SYNTHESIS 4.1: camera
+# profiles are a TOML table). The same version the RAW decoder already
+# builds with (rawler), so nothing new enters the build.
+toml = "=0.8.23"
 
 [features]
 # Isolated first-two-band temporal E/full-F experiment; no default path.

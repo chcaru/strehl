@@ -301,9 +301,11 @@ collects per second of capture time; `capture.tools.calibration.exposure_rule` r
 `choice` (chosen and next candidate, the stillness used, the expected displaced groups,
 the profile) and its readout `rows`, or an `error` saying why there is none, and is null
 with the switch off. `capture.tools.calibration.plan_settings` is the file as read. A
-camera's exposure profile is `crates/strehl-ui/profiles/<model>.json`, or the user's own
-`capture-camera.json` beside `capture.json` (same `exposure` section, with its `model`):
-what is true of the camera body only. What is true of the stand (the stillness probes,
+camera's exposure profile is the `exposure` table of its data profile,
+`crates/strehl-core/profiles/<model>.toml` (one TOML document per camera model, read by
+`strehl_core::profile::data_document` for the engine and the desktop), or the user's own
+`capture-camera.toml` beside `capture.json` (the same form: its `model` and an `exposure`
+table): what is true of the camera body only. What is true of the stand (the stillness probes,
 hence its stillness, the longest shutter measured and the probe's error floor) is kept in
 `capture-lens-memory.json` under `stand`, written once a probe is conclusive; a rig with
 none keeps the calibration's 1.3 s and the readout's "Assumed" row says so. The

@@ -223,19 +223,19 @@ fn the_profile_is_data_with_a_by_hand_file_and_a_default() {
     assert_eq!(other.exposure.isos(&ISOS, Some(800)), vec![800]);
     assert!((other.exposure.cadence.seconds(1.0, 4) - 8.0).abs() < 1e-9);
     // The user's own, for their camera; another camera's file is not used.
-    let mine = r#"{"model":"ILCE-7RM5","exposure":{"cadence":{"overhead_s_per_shot":0.5}}}"#;
+    let mine = "model = \"ILCE-7RM5\"\n[exposure.cadence]\noverhead_s_per_shot = 0.5\n";
     std::fs::write(dir.path().join(PROFILE_FILE), mine).unwrap();
     let (by_hand, error) = profile_for(Some("ILCE-7RM5"), &json);
     assert_eq!(error, None);
     assert!(matches!(by_hand.from, ProfileFrom::ByHand(_)));
     assert_eq!(by_hand.exposure.cadence.overhead_s_per_shot, 0.5);
-    assert_eq!(by_hand.label(), "your profile (capture-camera.json)");
+    assert_eq!(by_hand.label(), "your profile (capture-camera.toml)");
     let (shipped, _) = profile_for(Some("ILCE-7CR"), &json);
     assert_eq!(shipped.from, ProfileFrom::Shipped("ILCE-7CR".into()));
     // A file that does not read says so and is not used.
     std::fs::write(
         dir.path().join(PROFILE_FILE),
-        r#"{"exposure":{"cadence":{"overhead_s_per_shot":-1}}}"#,
+        "[exposure.cadence]\noverhead_s_per_shot = -1\n",
     )
     .unwrap();
     let (fallback, error) = profile_for(Some("ILCE-7CR"), &json);
@@ -937,7 +937,11 @@ fn nothing_of_one_stand_without_its_measurement() {
             .iter()
             .any(|n| n.contains("stillness is not measured"))
     );
-    assert!(!include_str!("../profiles/ilce-7cr.json").contains("shutter_max_s"));
+    assert!(
+        !strehl_core::profile::shipped_data_profile("ILCE-7CR")
+            .unwrap()
+            .contains("shutter_max_s")
+    );
     // Probed to 4 s: up to 4 s.
     let c = decide_with(&survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(4, 1));

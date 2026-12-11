@@ -116,7 +116,9 @@ fn attach_with(
         Some(Err(e)) => {
             Err(anyhow::Error::msg(e)).with_context(|| format!("{camera}'s data profile"))
         }
-        Some(Ok(map)) => match map.for_active(area) {
+        // The factors at the frames' ISO (the profile's `by_iso`; the review
+        // of lane p6: lower from ISO 400).
+        Some(Ok(map)) => match map.for_active_at(area, noise.iso) {
             Ok(sites) => {
                 if say {
                     eprintln!(
@@ -191,5 +193,19 @@ mod tests {
         let a7c2 = strehl_core::profile::noise_model_for("ILCE-7CM2", Some(100.0), levels());
         let none = attach_with(Mode::Noise, a7c2, "ILCE-7CM2", A7CR_ACTIVE, false).unwrap();
         assert!(none.filled_sites().is_none());
+    }
+
+    /// Integration (round 2): the map attached to a model carries the
+    /// variance factors of the model's ISO (the profile's `by_iso`).
+    #[test]
+    fn the_attached_map_has_the_factors_of_the_frames_iso() {
+        let at = |iso: f32| {
+            let base = strehl_core::profile::noise_model_for("ILCE-7CR", Some(iso), levels());
+            let on = attach_with(Mode::Noise, base, "ILCE-7CR", A7CR_ACTIVE, false).unwrap();
+            let s = on.filled_sites().unwrap().clone();
+            (s.variance_factor(), s.read_variance_factor())
+        };
+        assert_eq!(at(100.0), (0.59, 0.79));
+        assert_eq!(at(1600.0), (0.537, 0.537));
     }
 }

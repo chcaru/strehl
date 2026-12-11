@@ -42,12 +42,30 @@ pub struct FilledSitesMap {
     pub variance_factor: f32,
     /// The same ratio for the read-noise part, measured on darks.
     pub read_variance_factor: f32,
+    /// The factors from higher ISOs on (`[[filled_sites.by_iso]]` in the
+    /// profile), ascending by `from_iso`; [`Self::variance_factor`] and
+    /// [`Self::read_variance_factor`] hold below the first. Empty: one pair
+    /// for every ISO.
+    pub by_iso: Vec<IsoFactors>,
     /// Correlation of a filled site's temporal residual with the same plane's
     /// sites one, two, ... sites along its row (same row, so also filled).
     pub along_row: Vec<f32>,
     /// Correlation with the same plane's sites one, two, ... rows of that
     /// plane above or below (plain rows).
     pub across_rows: Vec<f32>,
+}
+
+/// The filled sites' variance factors from one ISO up (the review of lane
+/// p6: 0.59 at ISO 100, about 0.54 from ISO 400, where the ILCE-7CR's second
+/// conversion gain starts).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IsoFactors {
+    /// The least ISO these factors hold at.
+    pub from_iso: f32,
+    /// Photon variance factor (see [`FilledSitesMap::variance_factor`]).
+    pub variance_factor: f32,
+    /// Read variance factor (see [`FilledSitesMap::read_variance_factor`]).
+    pub read_variance_factor: f32,
 }
 
 /// Why a map cannot be used.
@@ -78,10 +96,29 @@ impl FilledSitesMap {
         if lo > hi || lo < ay || hi >= ay + ah {
             return bad(format!("measured rows {lo}..{hi} outside the active area"));
         }
-        for k in [self.variance_factor, self.read_variance_factor] {
+        for k in [self.variance_factor, self.read_variance_factor]
+            .into_iter()
+            .chain(
+                self.by_iso
+                    .iter()
+                    .flat_map(|f| [f.variance_factor, f.read_variance_factor]),
+            )
+        {
             if !(k.is_finite() && k > 0.0) {
                 return bad(format!("variance factor {k}"));
             }
+        }
+        for w in self.by_iso.windows(2) {
+            if w[0].from_iso >= w[1].from_iso {
+                return bad(format!("by_iso not ascending at ISO {}", w[1].from_iso));
+            }
+        }
+        if self
+            .by_iso
+            .iter()
+            .any(|f| !(f.from_iso.is_finite() && f.from_iso > 0.0))
+        {
+            return bad("by_iso with an ISO that is not positive".into());
         }
         if self
             .along_row
@@ -115,6 +152,39 @@ impl FilledSitesMap {
     /// frame's active area (`[x, y, width, height]` in the decoder's buffer)
     /// must be the one the map was measured in.
     pub fn for_active(&self, active: [usize; 4]) -> Result<FilledSites, FilledSitesError> {
+        self.for_active_with(active, self.variance_factor, self.read_variance_factor)
+    }
+
+    /// The photon and read variance factors at `iso`: those of the last
+    /// [`Self::by_iso`] entry whose `from_iso` is at most `iso`, else the
+    /// map's own.
+    pub fn factors_at(&self, iso: f32) -> (f32, f32) {
+        self.by_iso
+            .iter()
+            .rev()
+            .find(|f| f.from_iso <= iso)
+            .map_or((self.variance_factor, self.read_variance_factor), |f| {
+                (f.variance_factor, f.read_variance_factor)
+            })
+    }
+
+    /// [`Self::for_active`] with the factors for frames taken at `iso`
+    /// ([`Self::factors_at`]).
+    pub fn for_active_at(
+        &self,
+        active: [usize; 4],
+        iso: f32,
+    ) -> Result<FilledSites, FilledSitesError> {
+        let (k, k_r) = self.factors_at(iso);
+        self.for_active_with(active, k, k_r)
+    }
+
+    fn for_active_with(
+        &self,
+        active: [usize; 4],
+        variance_factor: f32,
+        read_variance_factor: f32,
+    ) -> Result<FilledSites, FilledSitesError> {
         self.validate()?;
         if active != self.active_area {
             return Err(FilledSitesError::OtherGeometry {
@@ -132,8 +202,8 @@ impl FilledSitesMap {
             active_y: ay,
             filled,
             measured: [self.measured_rows[0] - ay, self.measured_rows[1] - ay],
-            variance_factor: self.variance_factor,
-            read_variance_factor: self.read_variance_factor,
+            variance_factor,
+            read_variance_factor,
             along_row: self.along_row.clone(),
             across_rows: self.across_rows.clone(),
         })
@@ -248,6 +318,7 @@ mod tests {
             rows: vec![11, 17, 23, 41],
             variance_factor: 0.5,
             read_variance_factor: 0.8,
+            by_iso: Vec::new(),
             along_row: vec![0.1],
             across_rows: vec![0.2],
         }

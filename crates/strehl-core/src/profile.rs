@@ -268,10 +268,12 @@ pub struct CameraProfile {
     pub measured_gain_divisor: Option<f32>,
     /// The PRNU M71 measured on this body, when one exists.
     pub measured_prnu: Option<Prnu>,
-    /// The sites this body fills in before it writes the RAW (frontier plan
-    /// P6): the body's data-profile JSON (`profiles/<model>.json`), whose
-    /// `filled_sites` entry [`filled_sites_map`] parses. `None`: no map, and
-    /// the body behaves as before.
+    /// The body's data profile (`profiles/<model>.toml`, one TOML document
+    /// per camera model; SYNTHESIS 4.1): measured facts of the body that the
+    /// engine and the desktop both read, through [`data_document`]. Its
+    /// `filled_sites` table (frontier plan P6) is what [`filled_sites_map`]
+    /// parses; its `exposure` table is the desktop's exposure rule's (plan
+    /// C1). `None`: no data profile, and the body behaves as before.
     pub data: Option<&'static str>,
 }
 
@@ -429,7 +431,7 @@ const A7CR: CameraProfile = CameraProfile {
     second_base_iso: 400.0,
     measured_gain_divisor: Some(A7CR_MEASURED_GAIN_DIVISOR),
     measured_prnu: None,
-    data: Some(include_str!("../profiles/ilce-7cr.json")),
+    data: Some(include_str!("../profiles/ilce-7cr.toml")),
 };
 
 /// A7CR green photon-transfer gain at ISO 100, MEASURED 2026-11-14: weighted
@@ -447,6 +449,22 @@ pub fn by_model(model: &str) -> Option<&'static CameraProfile> {
     PROFILES.iter().copied().find(|p| p.model == model)
 }
 
+/// A camera data profile (`profiles/<model>.toml`, or a user's own file of
+/// the same form), parsed, as JSON values for its readers: the `model`
+/// string, the `filled_sites` table ([`parse_filled_sites_value`]) and the
+/// `exposure` table (the desktop's exposure rule). The one parser of the
+/// format, for the engine and the desktop.
+pub fn data_document(text: &str) -> Result<serde_json::Value, String> {
+    let table: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
+    serde_json::to_value(table).map_err(|e| e.to_string())
+}
+
+/// The data profile that ships for `model`, as text ([`data_document`]
+/// parses it); `None` for a body without one.
+pub fn shipped_data_profile(model: &str) -> Option<&'static str> {
+    by_model(model)?.data
+}
+
 /// The filled-sites map of a body's data profile (frontier plan P6), parsed
 /// and checked. `None` when the body has no profile or its profile has no
 /// `filled_sites` entry; `Some(Err)` when the entry is malformed.
@@ -457,14 +475,26 @@ pub fn filled_sites_map(
     parse_filled_sites(text).transpose()
 }
 
-/// Parse the `filled_sites` entry of a data-profile JSON document:
+/// Parse the `filled_sites` table of a data-profile document (TOML text,
+/// [`data_document`]):
 ///
 /// ```text
-/// {"model": "...", "filled_sites": {"colour": "B", "buffer": [w, h],
-///  "active_area": [x, y, w, h], "measured_rows": [first, last],
-///  "rows": [...], "variance_factor": k, "read_variance_factor": k_r,
-///  "neighbour_correlation": {"blue_along_row": [...], "blue_across_rows": [...]},
-///  ...}}
+/// model = "..."
+/// [filled_sites]
+/// colour = "B"
+/// buffer = [w, h]
+/// active_area = [x, y, w, h]
+/// measured_rows = [first, last]
+/// rows = [...]
+/// variance_factor = k
+/// read_variance_factor = k_r
+/// [[filled_sites.by_iso]]          # optional, ascending
+/// from_iso = 400
+/// variance_factor = k
+/// read_variance_factor = k_r       # optional: k
+/// [filled_sites.neighbour_correlation]
+/// blue_along_row = [...]
+/// blue_across_rows = [...]
 /// ```
 ///
 /// Rows are sensor rows (rows of the decoder's full buffer). The read
@@ -474,10 +504,17 @@ pub fn filled_sites_map(
 pub fn parse_filled_sites(
     text: &str,
 ) -> Result<Option<crate::filled_sites::FilledSitesMap>, crate::filled_sites::FilledSitesError> {
-    use crate::filled_sites::{FilledSitesError, FilledSitesMap};
+    let doc = data_document(text).map_err(crate::filled_sites::FilledSitesError::Invalid)?;
+    parse_filled_sites_value(&doc)
+}
+
+/// [`parse_filled_sites`] on a document already parsed ([`data_document`]).
+pub fn parse_filled_sites_value(
+    doc: &serde_json::Value,
+) -> Result<Option<crate::filled_sites::FilledSitesMap>, crate::filled_sites::FilledSitesError> {
+    use crate::filled_sites::{FilledSitesError, FilledSitesMap, IsoFactors};
     use serde_json::Value;
     let bad = |m: &str| FilledSitesError::Invalid(m.to_string());
-    let doc: Value = serde_json::from_str(text).map_err(|e| bad(&e.to_string()))?;
     let Some(fs) = doc.get("filled_sites") else {
         return Ok(None);
     };
@@ -533,6 +570,24 @@ pub fn parse_filled_sites(
         .get("variance_factor")
         .and_then(Value::as_f64)
         .ok_or_else(|| bad("variance_factor"))? as f32;
+    let by_iso = match fs.get("by_iso") {
+        None => Vec::new(),
+        Some(v) => v
+            .as_array()
+            .ok_or_else(|| bad("by_iso"))?
+            .iter()
+            .map(|e| {
+                let num = |key: &str| e.get(key).and_then(Value::as_f64).map(|x| x as f32);
+                let from_iso = num("from_iso").ok_or_else(|| bad("by_iso: from_iso"))?;
+                let k = num("variance_factor").ok_or_else(|| bad("by_iso: variance_factor"))?;
+                Ok(IsoFactors {
+                    from_iso,
+                    variance_factor: k,
+                    read_variance_factor: num("read_variance_factor").unwrap_or(k),
+                })
+            })
+            .collect::<Result<Vec<_>, FilledSitesError>>()?,
+    };
     let map = FilledSitesMap {
         plane,
         buffer,
@@ -544,6 +599,7 @@ pub fn parse_filled_sites(
             .get("read_variance_factor")
             .and_then(Value::as_f64)
             .map_or(variance_factor, |k| k as f32),
+        by_iso,
         along_row: floats(corr.and_then(|c| c.get("blue_along_row")))?,
         across_rows: floats(corr.and_then(|c| c.get("blue_across_rows")))?,
     };
@@ -1121,15 +1177,65 @@ mod tests {
     #[test]
     fn a_map_shifted_by_one_row_is_refused() {
         let text = by_model("ILCE-7CR").unwrap().data.unwrap();
-        let mut doc: serde_json::Value = serde_json::from_str(text).unwrap();
+        let mut doc = data_document(text).unwrap();
         let rows = doc["filled_sites"]["rows"].as_array_mut().unwrap();
         for r in rows.iter_mut() {
             *r = serde_json::json!(r.as_u64().unwrap() + 1);
         }
-        let err = parse_filled_sites(&doc.to_string()).unwrap_err();
+        let err = parse_filled_sites_value(&doc).unwrap_err();
         assert!(err.to_string().contains("not a row of B"), "{err}");
         // no entry: no map, not an error
-        assert!(parse_filled_sites("{\"model\": \"X\"}").unwrap().is_none());
-        assert!(parse_filled_sites("not json").is_err());
+        assert!(parse_filled_sites("model = \"X\"").unwrap().is_none());
+        assert!(parse_filled_sites("not toml {").is_err());
+    }
+
+    /// Integration (round 2): the filled rows' variance factors by ISO (the
+    /// review of lane p6, finding 3): 0.59 / 0.79 below ISO 400, 0.537 for
+    /// both from ISO 400; the map attached at a frame's ISO carries that
+    /// ISO's factors, and the base factors are those that applied before.
+    #[test]
+    fn the_filled_rows_variance_is_read_by_iso() {
+        let m = filled_sites_map("ILCE-7CR").unwrap().unwrap();
+        assert_eq!(m.by_iso.len(), 1);
+        assert_eq!(m.factors_at(100.0), (0.59, 0.79));
+        assert_eq!(m.factors_at(320.0), (0.59, 0.79));
+        assert_eq!(m.factors_at(400.0), (0.537, 0.537));
+        assert_eq!(m.factors_at(6400.0), (0.537, 0.537));
+        let area = [32, 20, 9504, 6336];
+        assert_eq!(m.for_active_at(area, 100.0), m.for_active(area));
+        let s = m.for_active_at(area, 1600.0).unwrap();
+        assert_eq!(
+            (s.variance_factor(), s.read_variance_factor()),
+            (0.537, 0.537)
+        );
+        // Out of order, or a factor that is not positive: refused.
+        let text = by_model("ILCE-7CR").unwrap().data.unwrap();
+        let mut doc = data_document(text).unwrap();
+        doc["filled_sites"]["by_iso"] = serde_json::json!([
+            {"from_iso": 800, "variance_factor": 0.5},
+            {"from_iso": 400, "variance_factor": 0.5}
+        ]);
+        assert!(parse_filled_sites_value(&doc).is_err());
+        doc["filled_sites"]["by_iso"] =
+            serde_json::json!([{"from_iso": 400, "variance_factor": 0.0}]);
+        assert!(parse_filled_sites_value(&doc).is_err());
+    }
+
+    /// Integration (round 2): one data profile per camera model, TOML, read by
+    /// one parser for the engine and the desktop. The ILCE-7CR's carries the
+    /// filled rows (P6) and the exposure facts (C1).
+    #[test]
+    fn the_data_profile_is_one_toml_document() {
+        let text = shipped_data_profile("ILCE-7CR").unwrap();
+        let doc = data_document(text).unwrap();
+        assert_eq!(doc["model"], "ILCE-7CR");
+        assert!(doc["filled_sites"].is_object());
+        assert_eq!(doc["exposure"]["base_iso"], 100);
+        assert_eq!(doc["exposure"]["sensor"].as_array().unwrap().len(), 7);
+        assert!(shipped_data_profile("ILCE-7CM2").is_none());
+        assert!(
+            data_document("{\"model\": \"X\"}").is_err(),
+            "JSON is not the format"
+        );
     }
 }
