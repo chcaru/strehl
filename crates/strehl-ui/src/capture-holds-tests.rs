@@ -181,3 +181,48 @@ fn a_hold_whose_desktop_was_lost_reads_unknown_and_its_notice_is_dismissed() {
         Some(Command::HoldDismiss { .. })
     ));
 }
+
+/// Rig re-test of hold-state: from a relaunched desktop, a standing hold
+/// whose desktop was lost (shown "unknown", no notice yet) can be
+/// dismissed, and released now when a desktop that runs it is connected;
+/// Release now is not offered when none is. Failed first on 696f7c774:
+/// Dismiss refused ("That hold has no reminder to put it back"), and no
+/// release was offered at all.
+#[test]
+fn a_lost_hold_offers_release_now_and_dismiss() {
+    let state = |connected: bool| {
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true,
+                "desktop_connected":connected}],
+            "active":[{"name":"Heating","route":"command","state":"unknown","test":false,
+                "standing":true,"desktop_lost":true,"until_unix_ms":1}],
+            "alerts":[], "reminders":[]})
+    };
+    let local = Local::default();
+    let v = View::read(&snapshot(state(true), true)).unwrap();
+    assert_eq!(v.lost_names(), vec!["Heating".to_owned()]);
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::Dismiss("Heating".into())),
+        Ok(())
+    );
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())),
+        Ok(())
+    );
+    assert!(matches!(
+        command(&v, HoldIntent::ReleaseLost("Heating".into())),
+        Some(Command::HoldReleaseLost { .. })
+    ));
+    // No desktop that runs it: Release now is not offered; Dismiss is.
+    let v = View::read(&snapshot(state(false), true)).unwrap();
+    assert!(shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())).is_err());
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::Dismiss("Heating".into())),
+        Ok(())
+    );
+    // Control: a held hold offers neither.
+    let mut held = state(true);
+    held["active"][0]["state"] = json!("held");
+    let v = View::read(&snapshot(held, true)).unwrap();
+    assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_err());
+    assert!(shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())).is_err());
+}

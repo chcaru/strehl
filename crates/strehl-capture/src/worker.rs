@@ -111,6 +111,10 @@ pub struct Snapshot {
     /// camera and has not powered it off since; mirrored in its
     /// managed-power record ([`crate::hold::Holds::set_power_engaged`]).
     pub camera_engaged: bool,
+    /// The start found the camera's plug on by hand ([`PLUG_ON_BY_HAND`]);
+    /// the line goes when the plug reads off, when this host powers the
+    /// camera and when managed power is switched off (the rig, 2026-12-11).
+    pub plug_on_by_hand: bool,
     /// H29: the lens the kept travel ends and position belong to (the
     /// camera's `LensName`); `None` for files written before it was kept.
     pub travel_lens: Option<String>,
@@ -254,6 +258,18 @@ fn shut_down_camera(
 }
 /// The ruling (second review): what a start says of a camera plug found on
 /// that this host was not answerable for.
+/// What the state says with nothing connected and nothing to report.
+pub const IDLE_MESSAGE: &str = "Connect the camera by USB in Remote Shoot mode.";
+/// The plug-on-by-hand line goes; the message too while it is still that line.
+fn clear_by_hand(v: &mut Snapshot) {
+    if v.plug_on_by_hand {
+        v.plug_on_by_hand = false;
+        if v.message == PLUG_ON_BY_HAND {
+            v.message = IDLE_MESSAGE.into();
+        }
+        v.revision += 1;
+    }
+}
 pub const PLUG_ON_BY_HAND: &str =
     "The camera's plug is on and was not switched on by Strehl: it is left on.";
 /// Marks whether this host is answerable for the camera, in the state and in
@@ -262,6 +278,9 @@ fn set_engaged(s: &Shared, engaged: bool) {
     let holds = {
         let mut v = s.lock().unwrap();
         v.camera_engaged = engaged;
+        if engaged {
+            clear_by_hand(&mut v);
+        }
         v.holds.clone()
     };
     if let Some(h) = holds {
@@ -417,7 +436,7 @@ impl Default for Snapshot {
             position: None,
             status: Value::Null,
             identity: Value::Null,
-            message: "Connect the camera by USB in Remote Shoot mode.".into(),
+            message: IDLE_MESSAGE.into(),
             preview: None,
             preview_generation: 0,
             preview_at: None,
@@ -456,6 +475,7 @@ impl Default for Snapshot {
             lens_file: None,
             managed_power_file: None,
             camera_engaged: false,
+            plug_on_by_hand: false,
             travel_lens: None,
             lens_restored: None,
             holds: None,
@@ -790,6 +810,7 @@ impl Worker {
         let mut v = self.state.lock().unwrap();
         if unanswered {
             v.message = PLUG_ON_BY_HAND.into();
+            v.plug_on_by_hand = true;
         }
         match guarded {
             Ok(()) => v.manage_power = true,
@@ -1382,7 +1403,12 @@ fn run(
                                     holds.set_power_engaged(s.lock().unwrap().camera_engaged);
                                 }
                             }
-                            update(&s, |v| v.manage_power = enabled);
+                            update(&s, |v| {
+                                v.manage_power = enabled;
+                                if !enabled {
+                                    clear_by_hand(v);
+                                }
+                            });
                             // The root's addition: kept across restarts.
                             let file = s.lock().unwrap().managed_power_file.clone();
                             if let Some(file) = file
@@ -1925,6 +1951,15 @@ fn run(
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
             Err(mpsc::RecvTimeoutError::Timeout) => {
+                // The by-hand line follows the plug (the status thread's
+                // reading; no request).
+                if s.lock().unwrap().plug_on_by_hand
+                    && power
+                        .as_deref()
+                        .is_some_and(|rig| rig.status()["camera"]["on"] == false)
+                {
+                    clear_by_hand(&mut s.lock().unwrap());
+                }
                 if let Some(c) = camera.as_mut() {
                     if s.lock().unwrap().phase == Phase::Fault {
                         // Camera-safe: a faulted camera whose plug now reads

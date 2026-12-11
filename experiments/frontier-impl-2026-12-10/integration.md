@@ -945,3 +945,21 @@ Merged 04a9dd9ae and e75a0adfb, no conflicts; `git diff --stat a25d194d0..e75a0a
 configuration exit 0 with no warning, the Linux cross-build exit 0 with no warning: `strehl-capture-headless`
 `9521f8a7...`, `strehl-sony-ptp` `fa00af42...` (unchanged), in
 `target/wsl-cross/aarch64-unknown-linux-gnu/release/` of this worktree.
+
+### The rig re-test's two fixes and the hold reviewer's fix
+
+Merged df5e64da4 (`impl/camera-safe` b6bf79b5d: 7264bca04, the plug-on-by-hand line clears when the plug reads
+off), 40620e83e (`impl/hold-state` faa993d55: Release now and Dismiss for a hold whose desktop was lost) and
+9f312011b (`impl/review-day2` 7cee34836: a6453a463, a desktop that wakes does not undo another's hold, and the
+review). No conflicts (camera-safe touched `worker.rs`, hold-state `hold.rs` and the desktop). Outside
+`strehl-capture` and `strehl-ui` only `docs/desktop-control.md` and `scripts/strehl-control.py` changed, so no
+render (the engine did not change). MEASURED at 9f312011b:
+
+| Check | Result |
+| --- | --- |
+| host tests, default features | 214 passed (camera-safe alone 212, hold-state alone 213: the union) |
+| host tests, `--no-default-features` | first run 213 passed, 1 failed: `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.05 s" against its 4 s wall-clock limit: the load-sensitive test named before); alone three runs passed (11-12 s); the whole suite twice more: **214 passed** each |
+| desktop tests | 1817 passed |
+| clippy host (both) and desktop; fmt both | clean |
+| the Pi configuration; the Linux cross-build | exit 0, no warning each |
+| Pi binaries (`target/wsl-cross/aarch64-unknown-linux-gnu/release/`) | `strehl-capture-headless` `e899e438...`, `strehl-sony-ptp` `fa00af42...` (unchanged) |
