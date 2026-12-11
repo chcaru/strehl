@@ -2797,21 +2797,15 @@ impl CaptureWorkspace {
                         "The camera's shutters do not allow an eighth of the plan's".into(),
                     ),
                     Some((plan, long, short)) => {
-                        // Lane g1: the run is the one this request started,
-                        // judged by its manifest (two four-shot test groups
-                        // at the busiest position) before it is read.
-                        let asked = own_run::Asked::new(own_run::TEST, Some(vec![at, at]), Some(4));
-                        match s
-                            .request(Command::CapturePositions {
-                                positions: vec![at, at],
-                                keep_power_on: true,
-                                kind: PositionsKind::Test,
-                                shutters: Some(vec![long, short]),
-                            })
-                            .and_then(|r| self.submit_capture(r))
-                        {
-                            Ok(request) => P::Capturing {
-                                run: own_run::OwnRun::sent(s, asked, request, now),
+                        // C1 second rework, point 5: the long group first,
+                        // as a run of its own (a test shot is one focus
+                        // position on every host).
+                        match self.send_probe_run(s, at, long, now) {
+                            Ok(run) => P::Capturing {
+                                run,
+                                long_dir: None,
+                                at,
+                                short,
                                 long: plan,
                                 since: now,
                             },
@@ -2822,6 +2816,9 @@ impl CaptureWorkspace {
             }
             P::Capturing {
                 mut run,
+                long_dir,
+                at,
+                short,
                 long,
                 since,
             } => {
@@ -2833,33 +2830,91 @@ impl CaptureWorkspace {
                         ws.command(s, Command::Exposure { iso, shutter: long });
                     }
                 };
+                // The long run's folder goes with a probe that fails.
+                let drop_long = |dir: &Option<PathBuf>| {
+                    if let Some(d) = dir {
+                        measure::remove_run(d);
+                    }
+                };
                 match sight {
+                    // The long group's run is in: the short group's next.
+                    Sight::Complete if !host.busy && long_dir.is_none() => {
+                        match run.folder().map(Path::to_owned) {
+                            None => {
+                                put_back(self);
+                                P::Failed("The probe's folder was not reported".into())
+                            }
+                            Some(dir) => {
+                                if let Some(c) = &self.connection {
+                                    c.mark_test_run(dir.clone());
+                                }
+                                match self.send_probe_run(s, at, short, now) {
+                                    Ok(run) => P::Capturing {
+                                        run,
+                                        long_dir: Some(dir),
+                                        at,
+                                        short,
+                                        long,
+                                        since: now,
+                                    },
+                                    Err(e) => {
+                                        put_back(self);
+                                        measure::remove_run(&dir);
+                                        P::Failed(format!("{e:#}"))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Sight::Complete if !host.busy => {
                         put_back(self);
-                        match (run.folder().map(Path::to_owned), &self.engine) {
-                            (None, _) => P::Failed("The probe's folder was not reported".into()),
-                            (_, None) => P::Failed("The Strehl engine was not found".into()),
-                            (Some(run), Some(engine)) => {
+                        match (
+                            long_dir.clone(),
+                            run.folder().map(Path::to_owned),
+                            &self.engine,
+                        ) {
+                            (_, None, _) => {
+                                drop_long(&long_dir);
+                                P::Failed("The probe's folder was not reported".into())
+                            }
+                            (_, Some(short_dir), None) => {
+                                drop_long(&long_dir);
+                                measure::remove_run(&short_dir);
+                                P::Failed("The Strehl engine was not found".into())
+                            }
+                            (Some(long_dir), Some(short_dir), Some(engine)) => {
                                 if let Some(c) = &self.connection {
-                                    c.mark_test_run(run.clone());
+                                    c.mark_test_run(short_dir.clone());
                                 }
-                                match tools::EngineJob::start(engine, measure::probe_args(&run)) {
+                                match tools::EngineJob::start(
+                                    engine,
+                                    measure::probe_pair_args(&long_dir, &short_dir),
+                                ) {
                                     Ok(job) => P::Measuring {
-                                        run,
+                                        runs: vec![long_dir, short_dir],
                                         job: Box::new(job),
                                     },
-                                    Err(e) => P::Failed(format!("{e:#}")),
+                                    Err(e) => {
+                                        measure::remove_run(&long_dir);
+                                        measure::remove_run(&short_dir);
+                                        P::Failed(format!("{e:#}"))
+                                    }
                                 }
+                            }
+                            (None, Some(_), Some(_)) => {
+                                unreachable!("the long run's folder is kept before the short run")
                             }
                         }
                     }
                     Sight::Ended(_) if !host.busy => {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed("The stillness probe did not finish".into())
                     }
                     // Nothing at its place is read or removed.
                     Sight::Lost(why) => {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed(format!(
                             "The stillness probe's frames did not arrive: {why}"
                         ))
@@ -2869,15 +2924,25 @@ impl CaptureWorkspace {
                         > Duration::from_secs_f64(exposure_rule::PROBE_LIMIT_S) =>
                     {
                         put_back(self);
+                        drop_long(&long_dir);
                         P::Failed("The stillness probe took too long".into())
                     }
-                    _ => P::Capturing { run, long, since },
+                    _ => P::Capturing {
+                        run,
+                        long_dir,
+                        at,
+                        short,
+                        long,
+                        since,
+                    },
                 }
             }
-            P::Measuring { run, mut job } => match job.poll() {
-                None => P::Measuring { run, job },
+            P::Measuring { runs, mut job } => match job.poll() {
+                None => P::Measuring { runs, job },
                 Some(result) => {
-                    measure::remove_run(&run);
+                    for run in &runs {
+                        measure::remove_run(run);
+                    }
                     match result {
                         Ok(v) if v["probe"].is_object() => {
                             // The stand's record keeps a conclusive probe
@@ -2906,6 +2971,27 @@ impl CaptureWorkspace {
             },
             other => other,
         };
+    }
+    /// One of the probe's runs: one four-shot group at `at` and `shutter`,
+    /// a test shot of one focus position (C1 second rework, point 5),
+    /// tracked as the desktop's own (lane g1).
+    fn send_probe_run(
+        &mut self,
+        s: &Snapshot,
+        at: u16,
+        shutter: u64,
+        now: Instant,
+    ) -> anyhow::Result<own_run::OwnRun> {
+        let asked = own_run::Asked::new(own_run::TEST, Some(vec![at]), Some(4));
+        let request = s
+            .request(Command::CapturePositions {
+                positions: vec![at],
+                keep_power_on: true,
+                kind: PositionsKind::Test,
+                shutters: Some(vec![shutter]),
+            })
+            .and_then(|r| self.submit_capture(r))?;
+        Ok(own_run::OwnRun::sent(s, asked, request, now))
     }
     fn check_proof(&mut self, base: PathBuf, others: Vec<PathBuf>, seconds: f64) -> measure::Proof {
         let Some(engine) = &self.engine else {

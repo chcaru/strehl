@@ -413,16 +413,25 @@ impl Facts {
 pub(crate) enum StillProbe {
     #[default]
     Idle,
+    /// One of the probe's two runs: a test shot is one focus position on
+    /// every host, so the long group and the short group are two runs, the
+    /// long one first (C1 second rework, point 5).
     Capturing {
         /// Its run, found by the request (lane g1: a helper capture reads
         /// or removes only the run it started).
         run: super::own_run::OwnRun,
+        /// The long run's folder, once taken: this run is the short one.
+        long_dir: Option<std::path::PathBuf>,
+        /// Where, and the short group's shutter.
+        at: u16,
+        short: u64,
         /// The plan's shutter, put back after the short group.
         long: u64,
         since: Instant,
     },
     Measuring {
-        run: std::path::PathBuf,
+        /// The long run's folder and the short run's.
+        runs: Vec<std::path::PathBuf>,
         job: Box<super::tools::EngineJob>,
     },
     Failed(String),
@@ -445,6 +454,22 @@ pub(crate) fn probe_shutters(offered: &[u64], long: u64) -> Option<(u64, u64)> {
         .min_by(|a, b| (a.1 / t).log2().abs().total_cmp(&(b.1 / t).log2().abs()))?
         .0;
     (shutter_seconds(short)? < shutter_seconds(long)? * 0.75).then_some((long, short))
+}
+
+/// `strehl stillness probe`'s arguments for a probe taken as two runs:
+/// the long group's run and the short group's.
+pub(crate) fn probe_pair_args(
+    long: &std::path::Path,
+    short: &std::path::Path,
+) -> Vec<std::ffi::OsString> {
+    vec![
+        "stillness".into(),
+        "probe".into(),
+        "--long".into(),
+        long.as_os_str().to_owned(),
+        "--short".into(),
+        short.as_os_str().to_owned(),
+    ]
 }
 
 /// `strehl stillness probe`'s arguments for a probe run.

@@ -1912,10 +1912,12 @@ pub enum StillnessAction {
 pub struct ProbeArgs {
     /// A run with the probe's two groups.
     pub dir: Option<PathBuf>,
-    /// The long exposure's frames, by hand (repeat or list).
+    /// The long exposure's frames, by hand (repeat or list); or one run
+    /// folder, whose last complete group is the long exposure (the probe
+    /// taken as two runs of one focus position each).
     #[arg(long, num_args = 1..)]
     pub long: Vec<PathBuf>,
-    /// The short exposure's frames, by hand.
+    /// The short exposure's frames, by hand; or one run folder.
     #[arg(long, num_args = 1..)]
     pub short: Vec<PathBuf>,
     /// In a run with more groups: the long group is the last taken at the
@@ -2230,10 +2232,27 @@ pub fn run_probe(args: &ProbeArgs) -> Result<ProbeReport> {
                 !args.long.is_empty() && !args.short.is_empty(),
                 "give a run, or the frames with --long and --short"
             );
-            (args.long.clone(), args.short.clone(), None, None)
+            let (long, long_s) = frames_or_run(&args.long)?;
+            let (short, short_s) = frames_or_run(&args.short)?;
+            (long, short, long_s, short_s)
         }
     };
     finish_probe(args, long, short, long_s, short_s)
+}
+
+/// `--long` / `--short`: the frames as given, or, for one run folder, its
+/// last complete group and that group's recorded shutter.
+fn frames_or_run(paths: &[PathBuf]) -> Result<(Vec<PathBuf>, Option<f64>)> {
+    match paths {
+        [dir] if dir.is_dir() => {
+            let group = run_groups(dir)?
+                .into_iter()
+                .last()
+                .with_context(|| format!("{}: no complete group", dir.display()))?;
+            Ok((group.files, group.shutter_s))
+        }
+        _ => Ok((paths.to_vec(), None)),
+    }
 }
 
 fn finish_probe(
