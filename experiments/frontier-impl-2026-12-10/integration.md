@@ -794,3 +794,34 @@ within three sigmas (or 0.003), the calibration's placement equal to the engine'
 old fit reads member 3 low with colour and not without. On stillD itself (above, part 1): member offsets move
 by up to 0.03 photosite; the readings built on them barely (past a quarter 60 % -> 57 %, past half 7 % -> 7 %).
 `strehl stillness` tests: 38 passed; clippy and fmt of the CLI unchanged from the base line.
+
+The plants explain about half of the 0.02 seen on stillD (0.009 at stillD's own positions, up to 0.015); the
+rest is unexplained.
+
+## Round 3, the last merge: `impl/p4b` at 049163938 (c5b715cb6)
+
+The colour scales travel with the frame's group; the process-wide map is gone; exact plans are per run. The
+lane's tests (frame 0) are taken as they are and this lane's renumbering (a6fb69c7e) is dropped, at the root's
+request. MEASURED on c5b715cb6:
+
+- Renders (release `strehl-r6.exe` `a144af52...`): every switch off `8a3fde3a...` on the GPU and the CPU fold;
+  `exact` `1d26361e...` on both. VERIFIED, unchanged.
+- Desktop suite: 1797 passed, exit 0. Clippy and fmt: the base line's.
+- **CLI suite: not yet the base line.** `m194c ... independent_actual_writer_layout_and_power` failed in 4 of 4
+  full runs (the round's run and three `--lib --bins` runs under the GPU lock), `m194d ...
+  independent_candidate_layout_and_source_power` in 2 of 3; byte-freeze passed. Diagnostic (not committed): the
+  same tree with the exact tests moved off frame index 0 (`1 << 20`) gives the base line's 13 and no other in 2 of
+  2 runs. So state keyed by frame index still outlives a test's run in one process. Candidates, from the code and
+  not tested: `measured_assembly`'s N11 scale map (`record_scale`, process-wide by frame index), `demoted_noise`'s
+  fold map (`record_folded`), and `pixel_shift_cmd`'s process-wide `measured_groups` cache. For the p4b lane.
+
+### Open list (noted by the p4b lane, not fixed here)
+
+- **N11's per-frame scale** (`measured_assembly::record_scale` / `recorded_scale`, keyed by frame index,
+  process-wide, read only under `STREHL_PIXEL_SHIFT_ASSEMBLY=measured`) has the pattern the colour scales had.
+- **The stillness line reads every group the process measured**, not the run's.
+- **Does a shipped path run two stacks in one process? No** (VERIFIED by reading): the CLI's `stack` renders once
+  per process; the desktop runs each render as its own child process (`engine.rs`: "invokes it in an owned child
+  process"; `jobs.rs` spawns `stack`); `strehl follow` starts its closing stack as a child process. The only path
+  that renders several stacks in one process is `strehl session` (`session_cmd`, behind the `multi-stack`
+  feature, not in default builds). The test process is the other place it shows.
