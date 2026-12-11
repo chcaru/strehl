@@ -963,6 +963,42 @@ fn a_probe_cancelled_mid_run_frees_start_at_once() {
     }
 }
 
+/// Review of the second rework: Cancel while the probe's run is being taken
+/// does not remove that run's folder under the host, which is still sending
+/// its RAWs (the receiver refuses a registered run whose folder is missing,
+/// and a failed upload stops the host's transfer queue until it reconnects).
+/// The folder goes once the host is idle.
+#[test]
+fn a_cancelled_probe_run_is_removed_only_once_the_host_is_idle() {
+    let (dir, mut ws, inbox) = workspace(probe_ready(true));
+    ws.pass.facts.busiest = Some(37556);
+    ws.pass.facts.stillness_wanted = true;
+    ws.poll_tools();
+    let request = inbox.command().expect("the probe is sent");
+    let run = write_run(dir.path(), "stack-3-probe", "test", &[37556], 4);
+    let name = run.file_name().unwrap().to_str().unwrap().to_owned();
+    let mine = json!([{"id":request.id,"sequence_id":3,"run":name,"error":null,"ended":null}]);
+    host(
+        &ws,
+        at_three(&probe_ready(true), "capturing", &run, mine.clone()),
+        Some(&run),
+    );
+    ws.poll_tools();
+    assert!(ws.still_probe.running());
+    ws.cancel_still_probe().unwrap();
+    assert!(!ws.still_probe.running(), "Start is free at once");
+    assert!(sent(&inbox).iter().any(|c| matches!(c, Command::Stop {})));
+    assert!(
+        run.exists(),
+        "not removed while the host is still taking it"
+    );
+    let mut stopped = at_three(&probe_ready(true), "stopped", &run, mine);
+    stopped["capture_requests"][0]["ended"] = json!("stopped");
+    host(&ws, stopped, None);
+    ws.poll_tools();
+    assert!(!run.exists(), "removed once the host is idle");
+}
+
 /// C1 second rework, point 6: the lamp check's reading has a limit and a
 /// Cancel; while its frames are taken, Cancel stops the host and the
 /// camera's shots are put back.

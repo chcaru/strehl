@@ -279,6 +279,11 @@ pub(crate) struct CaptureWorkspace {
     /// probe's runs); once the probe is over the light is owed off again.
     probe_found_light_off: bool,
     pub(crate) probe_light_owed: bool,
+    /// The folder of a probe run cancelled while it was taken: removed once
+    /// the host is idle, not under it while it still sends its RAWs (the
+    /// receiver refuses a run whose folder is gone, and a failed upload
+    /// stops the host's transfer queue).
+    probe_remove_owed: Vec<PathBuf>,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -313,6 +318,7 @@ impl CaptureWorkspace {
             probe_put_back: None,
             probe_found_light_off: false,
             probe_light_owed: false,
+            probe_remove_owed: Vec::new(),
             lamp: lamp::LampCheck {
                 setting: lamp_setting,
                 ..Default::default()
@@ -3076,12 +3082,18 @@ impl CaptureWorkspace {
     /// the host manages power (point 7). One command a poll, each once the
     /// last is answered.
     fn poll_probe_put_back(&mut self, s: &Snapshot) {
-        if self.probe_put_back.is_none() && !self.probe_light_owed {
+        if self.probe_put_back.is_none()
+            && !self.probe_light_owed
+            && self.probe_remove_owed.is_empty()
+        {
             return;
         }
         let host = &s.host;
         if host.busy || s.pending || !host.editable || host.phase.active() {
             return;
+        }
+        for dir in std::mem::take(&mut self.probe_remove_owed) {
+            measure::remove_run(&dir);
         }
         if let Some(shutter) = self.probe_put_back {
             match host
@@ -3131,12 +3143,14 @@ impl CaptureWorkspace {
                 {
                     self.command(&s, Command::Stop {});
                 }
-                for dir in long_dir
-                    .iter()
-                    .chain(run.folder().map(Path::to_owned).iter())
-                {
+                // The long group's run is complete: it goes now. The run being
+                // taken goes once the host is idle (its RAWs may still be on
+                // their way to its folder).
+                if let Some(dir) = &long_dir {
                     measure::remove_run(dir);
                 }
+                self.probe_remove_owed
+                    .extend(run.folder().map(Path::to_owned));
                 self.probe_put_back = Some(long);
                 self.probe_light_owed = self.probe_found_light_off;
             }
