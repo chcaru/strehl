@@ -1260,8 +1260,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         let gain = fk / f1;
         // Iterated: from MIN_FEW_WINDOWS when the windows agree.
         let few = iterated
-            && windows_used >= MIN_FEW_WINDOWS
-            && windows_used < MIN_WINDOWS
+            && (MIN_FEW_WINDOWS..MIN_WINDOWS).contains(&windows_used)
             && placed >= windows_used;
         let agree = few
             && chi2

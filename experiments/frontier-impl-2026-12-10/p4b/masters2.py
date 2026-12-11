@@ -4,7 +4,8 @@
   python masters2.py equal <1 s master> <3.2 s master> <out.json>          # the equal-time pair, one arm
 
 Tiles of 256 px on a grid every 192 px, level 5 to 60 % of the reference's 99.9th percentile. Flat tiles: the 60
-with the least fine-detail power over their level (by the reference); textured: the 60 with the most. Ring power per
+with the least fine-detail power over their level (ranked on the mean of the two masters); textured: the 60 with
+the most. Ring power per
 channel (R, G, B) of the mean-removed, Hann-windowed tile, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50
 cycles/px.
 
@@ -32,8 +33,11 @@ def load(p):
     return tifffile.imread(p).astype(np.float32)[..., :3]
 
 
-def tiles(ref):
-    lum = ref.mean(2)
+def tiles(ref, arm=None):
+    """Flat and textured tiles, ranked on the mean of both masters when `arm`
+    is given (a ranking on one arm alone favours tiles where that arm's noise
+    or aliasing reads as detail)."""
+    lum = ref.mean(2) if arm is None else 0.5 * (ref.mean(2) + arm.mean(2))
     h, w = lum.shape
     top = np.percentile(lum, 99.9)
     cand = []
@@ -69,7 +73,7 @@ def power(img, y, x):
 
 def cmd_pair(ref_p, arm_p, out_p):
     ref, arm = load(ref_p), load(arm_p)
-    flat, tex = tiles(ref)
+    flat, tex = tiles(ref, arm)
     res = {'rings': RINGS}
     fp = {k: [] for k in ('ref', 'arm')}
     for _, y, x in flat:

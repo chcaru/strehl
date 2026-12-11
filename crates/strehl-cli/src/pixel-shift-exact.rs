@@ -1196,9 +1196,9 @@ mod tests {
         assert!(e.windows_measured);
         assert_eq!(r.verdict, Verdict::Assembled);
         assert_eq!(e.error_from, "windows");
-        for k in 1..4 {
-            for a in 0..2 {
-                assert!((e.positions[k][a] - pos[k][a]).abs() < 0.02, "{e:?}");
+        for (got, want) in e.positions.iter().zip(&pos).skip(1) {
+            for (g, w) in got.iter().zip(want) {
+                assert!((g - w).abs() < 0.02, "{e:?}");
             }
         }
         assert!(
