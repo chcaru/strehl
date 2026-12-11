@@ -89,10 +89,10 @@ stand's measured cap. Or C1 is restated as the stillness guard it is.
 
 - Nothing in the root's list is contradicted by its review. Qualifications are in the table's last
   column (rows 3, 7, 8, 11, 12, 13, 15).
-- Open, found while reading: the engine's two block estimators (the one-step fit behind the stillness
-  probe and the iterated windows measurement behind `exact`) differ by a steady 0.02 photosite in x on
-  members 3 and 4 of `stillD`, beyond both stated errors (`integration.md`, "Round 3, part 1"). Recorded
-  in `exposure.md` 498; not settled.
+- Found while reading: the engine's two block estimators (the one-step fit behind the stillness probe
+  and the iterated windows measurement behind `exact`) differ by a steady 0.02 photosite in x on members
+  3 and 4 of `stillD`, beyond both stated errors (`integration.md`, "Round 3, part 1"). Settled later
+  that night (section 6 below).
 - The `C-hold` series has one furnace start and one stop, not the two of each that the round asked
   for; the plan says so.
 
@@ -108,3 +108,20 @@ stand's measured cap. Or C1 is restated as the stillness guard it is.
 
 Not touched: `experiments/frontier-impl-2026-12-10/README.md`, `docs/agents/milestone-ledger.md`,
 anything under `crates/`. No push.
+
+## 6. The night's results, folded in (second request of the root)
+
+Merged main (370a3a9c2) into `impl/docs` first (merge 4250999ea). Then two commits: 5c6ad5835 (plan,
+`capture.md`, `exposure.md`) and 7b7db4aaa (the milestone ledger), and this record's.
+
+| Addition | Files and lines (that head) | Source, read | Against the root's wording |
+| --- | --- | --- | --- |
+| C8 step 6 at 1 s: 0.935 +- 0.004 (1 s), 0.953 +- 0.009 (1/8 s) against H1; control no difference; not back 14 min after the stop; a shake 01:09:30 to 01:13:30 with the furnace off; held first, settled baselines only, no word without one | `capture.md` 1263 (the marked place); plan 14 row 14 | `rig-night.md` on `impl/rig-night`, "The readings"; `c8b.md` on `impl/c8c`, "Unsettled baseline", "The measure runs held first" | Supported. The control's "no measurable difference" is the 1 s arm's headline; the short arm alone read "worse" in one layout (one-arm noise, both records say so) |
+| The rendered equal-time pair, its controls, table, depth, replicate, limits; restoration refused; noise gap from one-shot groups | plan 14 rows 16 and 17, section 14.2 (line 1388) | `pair.md` on `impl/pair` | Mostly supported. The record says the restoration is refused on every **3.2 s** render of the pair (and on two 1 s renders under `exact`), not on "every full-exposure render"; that the 3.2 s arm is the full exposure is mine (ARGUED from the plan's 1.4). "Most of the noise gap" is ARGUED in the record (the light gives 0.70 to 0.73 of a ratio of 0.32 to 0.36; the exact renders read the light's) |
+| D1 beyond holes: at most one 8-bit code (83 is 16-bit); what a default run newly writes; default masters identical on three stacks, both folds | plan 14 row 18 | `accept.md` on `impl/accept`, sections 2 and 3, "D1 beyond holes", "The final head" | Supported |
+| The calibration's old fit biased by lateral colour (0.007 to 0.015, about half of 0.02); the Checks tab's 19 against 22 (once per process); two frame-keyed maps gone | plan 14 rows 19 and 20; `exposure.md` 513 | `integration.md` (integration worktree, read only), "Round 3, after acceptance", "Round 3, the last merge", "The frame-keyed state, closed"; `p4a.md` on `impl/p4c`, "Counts reconciled" | Supported. One frame-keyed map remains (`demoted_noise::folded`, behind a switch off by default) |
+| Milestone ledger | `docs/agents/milestone-ledger.md`, section "Frontier implementation of 2026-12-10" | lane table on main (370a3a9c2), branch heads | `accept` already had a row (`frontier-impl-accept-2026-12-10`); it is marked in progress and no second row was added. `p4b`'s head is 7d72cc605 on its branch (the table says 049163938). The heads of `ctl`, `c8c`, `p4c`, `pair` are the branches' (the table has none); none of those four has a review file on its branch |
+
+Checks: added lines outside tables under about 104 columns and free of dashes (checked with `awk` and
+`grep`); the ledger keeps its CRLF endings and one final newline; `python scripts/corpus_lint.py` exits 1
+with the same 16 violations as before the change (compared by file and rule), none new.
