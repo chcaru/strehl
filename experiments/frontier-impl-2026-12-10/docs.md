@@ -146,3 +146,8 @@ with the same 16 violations as before the change (compared by file and rule), no
   `reviews/x1.md`). The pair's detail with the restoration off is 1.01 to 1.04 over both pairs (1.02
   to 1.03 is the primary pair's rings 2 and 3). And `accept.md` dates its last two sections 07:00 to
   08:20 and 08:40 to 09:55, later than the clock's 07:38 and its commit at 07:33.
+- Last refresh: the records copied again from `impl/integration` at bb14d439c (only `integration.md`
+  changed; this file kept as written here). The README's waiting line filled from `integration.md`,
+  "Closing": the record says the three new host tests come from the final review's fixes and tests (one
+  with the reminder fix, two that pin hold removal), not three hold-removal tests. A dated correction
+  line heads `accept.md` for its two section times.

@@ -865,3 +865,33 @@ in one process (above).
 | Pi build (Windows, `--no-default-features --bins`) and the Linux cross-build (the deploy's command) | **pass**: exit 0, no warning; `strehl-capture-headless` `30336988...` |
 
 The capture folder's listing was unchanged by every render. No process of mine is left running.
+
+## Closing: the merges after acceptance and the closing checks (2026-12-11)
+
+Merged without cargo (the machine was running timings), in order: `origin/main` 0b0756843 (12da64634),
+`impl/rr-final` 0f25865c9 (4cb2a0113), `impl/rig-night` be8bb52d8 (c8f6aa30c), `impl/accept` 5fc9596dd
+(d35c07a5d), `impl/pair` 07ddeaac2 (325eed90b), `impl/docs` 4b4efc1b4 (b861f17b8); then `impl/rr-final` at
+b70d8e2ec (10f68361e) and `impl/accept` at 14e42d1e5 (5f2e63495). One conflict: `docs/agents/milestone-ledger.md`,
+the frontier-impl rows: docs' block kept (all 16 earlier rows and 10 new, every ID present); for the x1 row docs'
+DONE state with this branch's "built:" description appended. All 21 Markdown files that came in end with exactly
+one newline; two files over 1 MB came in (`pair/crops/default-far.png` 1.25 MB, `pair/crops/nr-far.png` 1.22 MB).
+
+**Scope, VERIFIED by the diff stat.** `git diff --stat 80907831b..5f2e63495 -- crates tools scripts`: only
+`strehl-capture` (`hold.rs`, `hold-tests.rs`) and `strehl-ui` (`agent-interface.rs`, `capture-hold-measure.rs`
+and its tests): the three rr-final fixes (9ace379d4, ae710d75a, 51fdee482) and the tests-only 010452a63
+(`git diff --stat b861f17b8..HEAD -- crates tools scripts`: `hold-tests.rs` only). The checks are scoped to those
+two crates, plus one render tying the engine to this head.
+
+**Head 5f2e63495. Results (MEASURED; `--locked`, no `-q`, exit codes before any filter, "Compiling" or
+"Checking" seen in each):**
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo test -p strehl-capture` | 0 | 184 passed (181 at 80907831b; +3 from the fixes) |
+| `cargo test -p strehl-capture --no-default-features` | 0 | 184 passed |
+| `cargo test -p strehl-ui` (under the GPU lock) | 0 | 1813 passed, 58 ignored (1811 at 80907831b) |
+| clippy `-D warnings` strehl-capture, both feature sets; strehl-ui | 0, 0, 0 | clean (the base line's) |
+| `cargo fmt --check` strehl-capture, strehl-ui | 0, 0 | clean |
+| the Pi configuration (`--no-default-features --bins`, Windows) | 0 | no warning |
+| the Linux cross-build (the deploy's command) | 0 | no warning; `strehl-capture-headless` `bf3c2fb1...`, `strehl-sony-ptp` `cdafa908...` |
+| the product stack at defaults, GPU fold, fresh cache (release `strehl.exe` `7ebdb51c...`) | 0 | master **`8a3fde3a...`**; "gpu fold : ON"; the capture folder's listing unchanged |

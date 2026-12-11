@@ -70,7 +70,7 @@ these records into code that exists only on the code branch do not resolve on ma
 | `rig` | Day sessions of 2026-12-10 | 8208094be | done; merged in round 1 |
 | `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done, rig restored 02:29; session 2 stopped at 05:38 (`rig-session2.md`); see below |
 | `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | this branch | done |
-| `integrate` | One branch for every reviewed lane | **[final head and check counts: waiting for the root's next message]** | every reviewed lane merged |
+| `integrate` | One branch for every reviewed lane | bb14d439c (code at 5f2e63495) | every reviewed lane merged; closing checks below |
 
 Details of the late lanes, from their records:
 
@@ -93,6 +93,14 @@ Details of the late lanes, from their records:
   failed four times on the scarab; the sweep's code is unchanged from the installed build and the subject
   is deeper than the sweep, so it is ARGUED not to be a regression (the old build was not run on it).
   Not run: c2, c3, d3, d4, f, g, g2.
+- **`integrate`** (`integration.md`, "Closing"). Head bb14d439c; the code is at 5f2e63495 and the
+  commit after it adds only the closing record. Since 80907831b only the capture host and the desktop
+  changed (VERIFIED by the diff stat), so the closing checks are scoped to them: host tests 184 passed
+  with default features and 184 without (181 at 80907831b; three more from the final review's fixes and
+  tests); desktop tests 1813 passed (1811 before); clippy and fmt clean on both; the Pi configuration and
+  the Linux cross-build exit 0 with no warning; the product stack's master `8a3fde3a...` on the GPU fold
+  at this head. The full check set (CLI 606 passed plus the base line's 13 private-corpus failures; core,
+  raw, edit and gpu at the base line) ran at 80907831b, and the engine has not changed since. MEASURED.
 - **`pair`** (`pair.md`). Not independently reviewed. One subject; a second is owed. Control (c) was not
   run: the quarter-shutter RAWs no longer exist.
 
@@ -129,7 +137,8 @@ Decisions that are the owner's, collected from the lanes and reviews:
     `C:\strehl-scratch\impl\wt\c8a\target`): see item 21.
 11. **The measured step and the longer exposure as defaults.** The rendered pair at equal capture time
     (one subject): the 3.2 s arm carries 0.32 to 0.36 of the 1 s arm's noise power as shipped; its
-    detail is 0.89 to 0.91 as shipped and 1.01 to 1.04 with the restoration off on both arms; no
+    detail is 0.89 to 0.91 as shipped and 1.01 to 1.04 with the restoration off on both arms, over
+    both pairs (1.02 to 1.03 on the primary pair); no
     softness between the coarse planes (far over near at least 0.98). MEASURED (`pair.md`). Plan
     section 10 still asks for P4's gate work and a rendered pair before C1's default; a second subject
     is owed. Plan section 14.2.
@@ -158,9 +167,9 @@ Open points that are not decisions:
 20. The rest of the on-rig acceptance (c2, c3, d3, d4, e, f, g, g2) and the install wait for the owner.
 21. Five leftover demo-host processes from the c8a review (IDs 82716, 82684, 76932, 69404, 31332) wait
     for the owner's word; two use about two thirds of a processor each (MEASURED, `accept.md`).
-22. X1's stated limits (`reviews/x1.md`, ARGUED): the heartbeat cannot tell a driver call that hangs
-    while it spins a core from a working render, and a healthy render held up by a slow disk can read
-    as stalled.
+22. X1's stated limits (`reviews/x1.md`, ARGUED): the heartbeat counts only CPU work, so a healthy
+    render slowed by a slow disk can be wrongly called stalled; and it cannot see a hang that keeps
+    spinning.
 
 Earlier open points: an extension tube fools a probe record's "same conditions" test; a host restart
 loses error correction, managed power, the plan step and the subject; capture is about 40 % slower per

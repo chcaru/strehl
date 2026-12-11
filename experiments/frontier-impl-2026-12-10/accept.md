@@ -1,5 +1,10 @@
 # Lane accept: the integration branch against the build the owner runs
 
+**Correction (2026-12-11, lane docs).** The times in the headings of "Part B follow-up" (07:00 to
+08:20) and "Desktop per-frame growth" (about 08:40 to 09:55) are wrong: this record's last version was
+committed at 07:33 on 2026-12-11 (14e42d1e5), and that commit time is the reliable one. The lane's own
+text below is unchanged.
+
 Brief: the root's message of 2026-12-11 (part A untimed; part B timed, when the root says the machine is quiet).
 "After" is `impl/accept` at **71a2ada52** (= `impl/integration`'s candidate head). "Before" is `impl/accept-base`
 at **main fa2262834** (main has had only documents since the installed build). Scripts are in `accept/` beside
