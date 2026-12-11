@@ -78,8 +78,8 @@ impl DesktopFile {
             Err(e) => return Err(e).with_context(|| format!("Read {}", path.display())),
         };
         ensure!(bytes.len() <= 256 * 1024, "{} is too large", path.display());
-        let file: Self = serde_json::from_slice(&bytes)
-            .with_context(|| format!("Read the holds in {}", path.display()))?;
+        let file: Self =
+            serde_json::from_slice(&bytes).map_err(|e| super::parse_error(path, &e))?;
         file.validate()
             .with_context(|| format!("Holds in {}", path.display()))?;
         Ok(file)

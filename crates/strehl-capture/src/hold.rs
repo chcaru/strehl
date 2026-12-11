@@ -364,12 +364,32 @@ impl HoldFile {
             Err(e) => return Err(e).with_context(|| format!("Read {}", path.display())),
         };
         ensure!(bytes.len() <= 256 * 1024, "{} is too large", path.display());
-        let file: Self = serde_json::from_slice(&bytes)
-            .with_context(|| format!("Read the holds in {}", path.display()))?;
+        let file: Self = serde_json::from_slice(&bytes).map_err(|e| parse_error(path, &e))?;
         file.validate()
             .with_context(|| format!("Holds in {}", path.display()))?;
         Ok(file)
     }
+}
+
+/// A holds file's parse error without the text it quotes. serde names the
+/// offending value (`invalid type: string "..."`), which may be a program's
+/// argument carrying a key, and this error reaches the journal and the
+/// network (review of c8a). Unknown and missing fields name only a key.
+pub(crate) fn parse_error(path: &Path, e: &serde_json::Error) -> anyhow::Error {
+    use serde_json::error::Category;
+    let message = e.to_string();
+    let what = if message.starts_with("unknown field") || message.starts_with("missing field") {
+        message
+    } else {
+        let what = match e.classify() {
+            Category::Data => "a field has the wrong type or value",
+            Category::Syntax => "it is not valid JSON",
+            Category::Eof => "it ends too early",
+            Category::Io => "it could not be read",
+        };
+        format!("{what} at line {} column {}", e.line(), e.column())
+    };
+    anyhow::anyhow!("Read the holds in {}: {what}", path.display())
 }
 
 /// The settings the network may change (step 4): order and enabled ticks,
@@ -1161,6 +1181,15 @@ struct Inner {
     /// What the start-up sweep did (names and outcomes).
     startup: Vec<Value>,
     ids: u64,
+    /// A capture's [`Holds::begin`] is applying its holds: no test starts
+    /// meanwhile (review of c8a: a test overlapping a start released the
+    /// capture's hold).
+    starting: bool,
+}
+impl Inner {
+    fn testing(&self) -> bool {
+        self.test.as_ref().is_some_and(|t| t["state"] == "testing")
+    }
 }
 /// The capture host's holds: settings, the sequence's steps, release with
 /// retries and alerts, the desktop link and the public state.
@@ -1261,6 +1290,7 @@ impl Holds {
                 test: None,
                 startup,
                 ids: 0,
+                starting: false,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
@@ -1753,6 +1783,16 @@ impl Holds {
     pub fn begin(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
         let (list, error, next) = {
             let mut inner = self.inner.lock().unwrap();
+            // A test applies and releases the same holds: the capture waits
+            // for it rather than have its hold undone by the test's release.
+            if inner.testing() {
+                return Ok(Begun {
+                    refused: Some(
+                        "A hold is being tested; start again when its test is done".into(),
+                    ),
+                    ..Begun::default()
+                });
+            }
             let mut next = std::mem::take(&mut inner.next);
             if next
                 .at
@@ -1766,9 +1806,23 @@ impl Holds {
             );
             inner.active.retain(|a| a.phase == Phase::Failing);
             inner.marks.clear();
+            inner.starting = true;
             let (list, error) = Self::effective(&mut inner, &self.config.settings);
             (list, error, next)
         };
+        let begun = self.apply_all(list, error, &next, shutter_s, log);
+        self.inner.lock().unwrap().starting = false;
+        begun
+    }
+    /// [`Holds::begin`]'s applying, in order, with `starting` set.
+    fn apply_all(
+        &self,
+        list: Vec<(HoldEntry, bool)>,
+        error: Option<String>,
+        next: &NextStart,
+        shutter_s: Option<f64>,
+        log: &mut Journal,
+    ) -> Result<Begun> {
         if let Some(e) = error {
             log.record("holds_unreadable", json!({"error": e}))?;
             return Ok(Begun {
@@ -1784,7 +1838,7 @@ impl Holds {
         let mut begun = Begun::default();
         for entry in applicable {
             let held_at = unix_ms();
-            let (outcome, failure, lease) = self.apply(&entry, &next);
+            let (outcome, failure, lease) = self.apply(&entry, next);
             let mut data = json!({
                 "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                 "outcome": outcome, "on_fail": entry.on_fail,
@@ -1993,7 +2047,24 @@ impl Holds {
     /// Retry from a standing alert, in the background: the alert clears
     /// once the release succeeds.
     pub fn retry(self: &Arc<Self>, name: &str) -> Result<()> {
-        self.failing_by_name(name)?;
+        if self.failing_by_name(name).is_err() {
+            // An alert the start-up sweep raised (review of c8a): no hold of
+            // this run is failing; its record is still on disk. Sweep again.
+            ensure!(
+                self.inner
+                    .lock()
+                    .unwrap()
+                    .alerts
+                    .iter()
+                    .any(|a| a.name == name),
+                "{name} has no failed release"
+            );
+            let me = self.clone();
+            thread::Builder::new()
+                .name("capture-hold-retry".into())
+                .spawn(move || me.sweep_again())?;
+            return Ok(());
+        }
         let me = self.clone();
         let name = name.to_owned();
         thread::Builder::new()
@@ -2002,6 +2073,30 @@ impl Holds {
                 me.retry_due(true, Some(&name));
             })?;
         Ok(())
+    }
+    /// Retry of a start-up alert: the records a previous run left are swept
+    /// again; an alert clears once its record is released.
+    fn sweep_again(&self) {
+        let swept = sweep(&self.config.records);
+        let mut inner = self.inner.lock().unwrap();
+        for s in swept {
+            let failing = inner
+                .active
+                .iter()
+                .any(|a| a.entry.name == s.name && a.phase == Phase::Failing);
+            if s.released && !failing {
+                inner.alerts.retain(|a| a.name != s.name);
+            } else if let (false, Some(al)) = (
+                s.released,
+                inner.alerts.iter_mut().find(|a| a.name == s.name),
+            ) {
+                al.message = format!(
+                    "{} could not be released after a restart: {}",
+                    s.name,
+                    s.failure.unwrap_or_default()
+                );
+            }
+        }
     }
     /// The "You can put it back now" reminder was seen.
     pub fn dismiss(&self, name: &str) {
@@ -2013,9 +2108,10 @@ impl Holds {
         let entry = {
             let mut inner = self.inner.lock().unwrap();
             ensure!(
-                !Self::any_active(&inner),
+                !Self::any_active(&inner) && !inner.starting,
                 "A hold is applied; test between captures"
             );
+            ensure!(!inner.testing(), "A hold is being tested already");
             let (list, error) = Self::effective(&mut inner, &self.config.settings);
             if let Some(e) = error {
                 bail!("The holds settings cannot be read: {e}");

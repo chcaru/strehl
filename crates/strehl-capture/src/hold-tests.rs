@@ -581,6 +581,46 @@ fn the_start_up_sweep_releases_what_a_previous_run_left() {
     assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
 }
 
+/// Review of c8a: a record the start-up sweep cannot release is a standing
+/// alert whose Retry sweeps again and clears it once the release succeeds.
+#[test]
+fn a_start_up_alert_is_cleared_by_retry() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    let config = rig.config();
+    let release = vec![
+        fixture(),
+        "release".into(),
+        rig.state("heating").to_string_lossy().into(),
+    ];
+    {
+        let mut lease = Lease::create(
+            &config.records,
+            "Heating",
+            Undo::Command {
+                release,
+                check: vec![],
+                timeout_s: 10,
+            },
+            Duration::from_secs(3600),
+        )
+        .unwrap();
+        lease.set_token("T").unwrap();
+        std::fs::write(rig.state("heating"), "held").unwrap();
+        drop(lease); // the power goes
+    }
+    std::fs::write(rig.state("heating.fail-release"), "always").unwrap();
+    let holds = Arc::new(Holds::open_for_test(config));
+    assert_eq!(rig.read("heating"), "held");
+    assert_eq!(holds.public()["alerts"][0]["name"], "Heating");
+    std::fs::remove_file(rig.state("heating.fail-release")).unwrap();
+    holds.retry("Heating").unwrap();
+    wait_for("the alert to clear", || {
+        holds.public()["alerts"].as_array().unwrap().is_empty()
+    });
+    assert_eq!(rig.read("heating"), "released");
+    assert!(holds.retry("Heating").is_err(), "nothing left to retry");
+}
+
 /// Step 4, a security requirement: no command creates a hold or changes
 /// what one runs; the commands file is never written; the state and the
 /// journal show no program.
@@ -923,4 +963,85 @@ fn an_outlet_hold_switches_off_and_returns_the_plug_to_how_it_was() {
     assert_eq!(writes.load(Ordering::SeqCst), 2, "one off, one back on");
     let _ = stop.send(());
     server.join().unwrap();
+}
+
+/// Review of c8a: a capture started while a hold is being tested waits for
+/// the test, so the test's release cannot undo the capture's hold; and one
+/// test runs at a time.
+#[test]
+fn a_start_during_a_test_is_refused_and_tests_do_not_overlap() {
+    let rig = rig_with(|d| {
+        vec![command_entry(
+            "Heating",
+            &d.join("heating"),
+            json!({"timeout_s": 3, "check": []}),
+        )]
+    });
+    // The test's `hold` takes until its timeout: the test is still running
+    // when the capture starts.
+    std::fs::write(rig.state("heating.hang-hold"), "").unwrap();
+    let holds = rig.holds();
+    holds.test("Heating").unwrap();
+    assert!(holds.test("Heating").is_err(), "one test at a time");
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let journal_root = rig.dir.path().join("j");
+    let mut log = Journal::create(
+        &journal_root,
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(
+        begun
+            .refused
+            .as_deref()
+            .is_some_and(|r| r.contains("tested")),
+        "{begun:?}"
+    );
+    assert!(holds.public()["active"].as_array().unwrap().is_empty());
+    wait_for("the test", || holds.public()["test"]["state"] == "done");
+    std::fs::remove_file(rig.state("heating.hang-hold")).unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert_eq!(rig.read("heating"), "held");
+    holds.end(&mut log).unwrap();
+    assert_eq!(rig.read("heating"), "released");
+}
+
+/// Review of c8a: a typing slip in a holds file does not put an argument
+/// into the error the journal and the network carry.
+#[test]
+fn a_settings_parse_error_quotes_no_argument() {
+    let rig = Rig::new(vec![]);
+    std::fs::write(
+        &rig.settings,
+        r#"{"holds":[{"name":"Heating","route":"command","hold":"prog --key=SECRET-ARG-123","release":["prog"]}]}"#,
+    )
+    .unwrap();
+    let e = format!("{:#}", HoldFile::load(&rig.settings).unwrap_err());
+    assert!(!e.contains("SECRET-ARG") && e.contains("line 1"), "{e}");
+    let desk = rig.dir.path().join("desk.json");
+    std::fs::write(
+        &desk,
+        r#"{"holds":[{"name":"Fan","hold":"prog --key=SECRET-ARG-123","release":["prog"]}]}"#,
+    )
+    .unwrap();
+    let e = format!("{:#}", desktop::DesktopFile::load(&desk).unwrap_err());
+    assert!(!e.contains("SECRET-ARG"), "{e}");
+    // A misspelt field is still named.
+    std::fs::write(
+        &rig.settings,
+        r#"{"holds":[{"name":"Fan","route":"ask","line":"x","settle":3}]}"#,
+    )
+    .unwrap();
+    let e = format!("{:#}", HoldFile::load(&rig.settings).unwrap_err());
+    assert!(e.contains("unknown field `settle`"), "{e}");
 }
