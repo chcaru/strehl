@@ -289,10 +289,10 @@ of the base group (and of the highlight group when the plan has them) checked by
 `strehl pixel-shift` and then deleted; a finished pass takes one by itself.
 `capture.tools.calibration.proof` reports `running`, `error`, the `results` (verdict,
 reason, `retake`, `local_px` against `limit_px`, `residual_px`, `seconds`) and their
-`line`. `measure_stillness` (frontier C3) takes the stillness probe at the busiest
+`line`. `measure_stillness` (capture item C3) takes the stillness probe at the busiest
 position: two four-shot groups, the plan's shutter and the offered one nearest an
 eighth of it, read by `strehl stillness probe` and then deleted; with
-`capture-frontier.json`'s `stillness_probe` on, a finished pass takes one after its
+`capture-plan.json`'s `plan.stillness_probe` on, a finished pass takes one after its
 proof plane. `capture.tools.calibration.stillness` reports `running`, `wanted`,
 `error`, the `probe` JSON when measured since the pass began, and its readout `row`.
 A finished pass keeps its survey's RAWs until Start, New capture or the next

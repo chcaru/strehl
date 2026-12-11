@@ -108,7 +108,7 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
                 "glint":(0..c * r).map(|t| if (t * 7919) % 53 == 0 { 2.0 + 40.0 * ((t % 97) as f64 / 97.0) } else { 0.3 }).collect::<Vec<_>>(),
                 "long_s":1.0},
             "step":{"width":45.0,"width_p10":35.0,"width_p90":59.0,"suggested_step":6,"positions":25,"spacing":9.0,"width_low":false,
-                // Frontier C2's measurement (the dense f/8 stack's figures).
+                // C2's measurement (the dense f/8 stack's figures).
                 "coherent":{"positions":25,"step":9.0,"tiles":24,"tiles_considered":61,
                     "bands":[{"lo":0.06,"hi":0.12,"width":70.0,"width_planes":7.8,"snr":40.0,"signal":true},
                              {"lo":0.12,"hi":0.18,"width":52.0,"width_planes":5.8,"snr":9.0,"signal":true},
@@ -158,7 +158,7 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
         },
         proofs_wanted: usize::from(surveyed),
         survey_run: None,
-        // Frontier C3's probe, as `strehl stillness probe` writes it.
+        // C3's probe, as `strehl stillness probe` writes it.
         stillness: surveyed.then(|| {
             json!({"kind":"stillness-probe","measured_unix_ms":1_796_906_514_061u64,
                 "long_s":3.2,"short_s":0.4,

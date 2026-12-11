@@ -147,7 +147,7 @@ pub(crate) enum AgentCommand {
     Prove {
         count: usize,
     },
-    /// Frontier C3: the stillness probe at the calibration's busiest
+    /// C3: the stillness probe at the calibration's busiest
     /// position, two four-shot groups (the plan's shutter and an eighth of
     /// it) read by `strehl stillness probe`, the run deleted
     /// (`capture.tools.calibration.stillness`). Takes RAWs.

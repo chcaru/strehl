@@ -371,7 +371,7 @@ pub(crate) struct Facts {
     /// The survey's run, kept until Start, New capture or the next
     /// calibration (the owner's decision 2): the core sample reads it.
     pub survey_run: Option<std::path::PathBuf>,
-    /// Frontier C3: the stillness probe's `strehl stillness probe` JSON (its
+    /// C3: the stillness probe's `strehl stillness probe` JSON (its
     /// `measured_unix_ms` says when), and whether one is asked for.
     pub stillness: Option<Value>,
     pub stillness_wanted: bool,
@@ -387,7 +387,7 @@ impl Facts {
     }
 }
 
-/// Frontier C3: the stillness probe after a calibration (spec 1): a test run
+/// C3: the stillness probe after a calibration (spec 1): a test run
 /// at the busiest position of two four-shot groups, the plan's shutter and
 /// the offered shutter nearest an eighth of it, then `strehl stillness
 /// probe` on it; the run deleted once read.
@@ -1437,7 +1437,7 @@ impl Pass {
                 ),
             ]);
         }
-        // Frontier C2 and C3: additive rows (absent unless measured).
+        // C2 and C3: additive rows (absent unless measured).
         if let Some(row) = coherent_row(v, measured_bounds(v, None)) {
             rows.push(row);
         }
@@ -1680,7 +1680,7 @@ mod tests {
     }
 
     #[test]
-    fn frontier_c2_step_is_used_only_behind_its_switch_and_not_when_held() {
+    fn c2_step_is_used_only_behind_its_switch_and_not_when_held() {
         use super::super::plan::PlanIntent;
         let survey = json!({"step":{"width":48.0,
             "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
@@ -1723,7 +1723,7 @@ mod tests {
     }
 
     #[test]
-    fn frontier_c3_probe_shutters_row_and_age() {
+    fn c3_probe_shutters_row_and_age() {
         let offered = vec![
             code(4, 1),
             code(32, 10),

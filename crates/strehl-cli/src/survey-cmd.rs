@@ -71,7 +71,7 @@ pub struct SurveyArgs {
     #[arg(long, default_value_t = 4)]
     pub decodes: usize,
     /// Also measure the dense cluster's through-focus coherent width per
-    /// band and the step it supports (frontier plan C2): `step.coherent`.
+    /// band and the step it supports: `step.coherent`.
     #[arg(long)]
     pub coherent_width: bool,
 }
@@ -1765,7 +1765,7 @@ pub struct StepJson {
     pub span_widths: Option<f64>,
     /// [`Self::span_widths`] is under the minimum.
     pub width_low: bool,
-    /// Frontier C2 (`--coherent-width`): the cluster's coherent width per
+    /// C2 (`--coherent-width`): the cluster's coherent width per
     /// band, the finest band with signal and the step offered (0.45 of
     /// its width); or why it could not be measured. Absent without the flag.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2144,7 +2144,7 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
     } else {
         step_from(&[], &[], &[], "no long positions".into())
     };
-    // Frontier C2: the dense cluster's coherent width (its own decodes).
+    // C2: the dense cluster's coherent width (its own decodes).
     let mut step = step;
     if args.coherent_width {
         let planes: Vec<crate::coherent_width::Plane> = plan

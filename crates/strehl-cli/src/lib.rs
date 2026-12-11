@@ -234,13 +234,13 @@ enum Command {
     /// which group the render keeps, joined from the journal (survey C16).
     RunReport(run_report_cmd::RunReportArgs),
 
-    /// How still the stand was, from RAWs (frontier plan C3): a long
+    /// How still the stand was, from RAWs: a long
     /// exposure against a short one of the same scene, or every group of a
     /// series at one position; the members' offsets beside.
     Stillness(stillness::StillnessArgs),
 
     /// The through-focus coherent width per band from a focus series of
-    /// RAWs, and the step it supports (frontier plan C2).
+    /// RAWs, and the step it supports.
     CoherentWidth(coherent_width::CoherentWidthArgs),
 
     /// Store a finished capture in the calibrated format: every sample kept
@@ -1148,10 +1148,10 @@ pub mod aperture_check_cmd;
 // Survey 2026-12-05 C16: a capture's groups in one table.
 #[path = "run-report-cmd.rs"]
 pub mod run_report_cmd;
-// Frontier plan C3 (2026-12-10): stillness measured from RAWs.
+// Capture item C3 (2026-12-10): stillness measured from RAWs.
 #[path = "stillness-cmd.rs"]
 pub mod stillness;
-// Frontier plan C2 (2026-12-10): the through-focus coherent width.
+// Capture item C2 (2026-12-10): the through-focus coherent width.
 #[path = "coherent-width.rs"]
 pub mod coherent_width;
 

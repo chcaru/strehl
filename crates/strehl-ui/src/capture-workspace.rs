@@ -36,8 +36,6 @@ pub(crate) mod flight;
 pub(crate) mod focus_offsets;
 #[path = "capture-follow.rs"]
 pub(crate) mod follow;
-#[path = "capture-frontier-settings.rs"]
-pub(crate) mod frontier_settings;
 #[path = "capture-glance.rs"]
 pub(crate) mod glance;
 #[path = "capture-guide.rs"]
@@ -50,6 +48,8 @@ pub(crate) mod live;
 pub(crate) mod measure;
 #[path = "capture-plan.rs"]
 pub(crate) mod plan;
+#[path = "capture-plan-settings.rs"]
+pub(crate) mod plan_settings;
 #[path = "capture-plane-view.rs"]
 pub(crate) mod plane_view;
 #[path = "capture-planes.rs"]
@@ -243,8 +243,9 @@ pub(crate) struct CaptureWorkspace {
     proof_tries: u32,
     /// V5: the owner's focus offsets by aperture (on, the measured table).
     pub(crate) focus_offsets: focus_offsets::FocusOffsetSetting,
-    /// Frontier C2 and C3 switches (off), and the stillness probe.
-    pub(crate) frontier: frontier_settings::FrontierSettings,
+    /// The planner's switches (`capture-plan.json`, all off), and the
+    /// stillness probe (C3).
+    pub(crate) plan_settings: plan_settings::PlanSettings,
     pub(crate) still_probe: measure::StillProbe,
 }
 impl CaptureWorkspace {
@@ -254,17 +255,16 @@ impl CaptureWorkspace {
         let (offsets, offsets_error) = focus_offsets::FocusOffsetSetting::load(
             &focus_offsets::FocusOffsetSetting::path(&path),
         );
-        let (frontier, frontier_error) = frontier_settings::FrontierSettings::load(
-            &frontier_settings::FrontierSettings::path(&path),
-        );
+        let (plan_settings, plan_settings_error) =
+            plan_settings::PlanSettings::load(&plan_settings::PlanSettings::path(&path));
         let error = loaded
             .as_ref()
             .err()
             .map(|e| format!("{e:#}"))
             .or(offsets_error)
-            .or(frontier_error);
+            .or(plan_settings_error);
         Self {
-            frontier,
+            plan_settings,
             still_probe: measure::StillProbe::Idle,
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
@@ -616,9 +616,9 @@ impl CaptureWorkspace {
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
-            // Frontier C2, behind its switch: the column's step marker is
-            // the step the pass sets.
-            if self.frontier.plan_step == frontier_settings::StepRule::CoherentWidth
+            // C2, behind its switch: the column's step marker is the step
+            // the pass sets.
+            if self.plan_settings.coherent_step()
                 && let Some(step) = survey["step"]["coherent"]["step_offered"]
                     .as_u64()
                     .and_then(|s| u16::try_from(s).ok())
@@ -1072,7 +1072,13 @@ impl CaptureWorkspace {
                     let run = host.last_receipt_run();
                     match (run, &self.engine) {
                         (Some(run), Some(engine)) => {
-                            let args = tools::measure_args(survey, &run);
+                            // C2: the coherent width only behind its switch
+                            // (off: the survey does the work it did before).
+                            let args = tools::measure_args(
+                                survey,
+                                &run,
+                                self.plan_settings.coherent_step(),
+                            );
                             match tools::EngineJob::start(engine, args) {
                                 Ok(job) => C::Measuring {
                                     restore_four,
@@ -1886,13 +1892,13 @@ impl CaptureWorkspace {
                         let body = self.body_first_fill(s);
                         let (mut intents, mut set, mut kept) =
                             measure::fill_with(survey, self.held, marks, body);
-                        // Frontier C2, behind its switch (off: unchanged).
-                        if self.frontier.plan_step == frontier_settings::StepRule::CoherentWidth {
+                        // C2, behind its switch (off: unchanged).
+                        if self.plan_settings.coherent_step() {
                             measure::coherent_step(survey, self.held, &mut intents, &mut set);
                         }
-                        // Frontier C3, behind its switch: the stillness probe
-                        // follows the proof plane.
-                        if self.frontier.stillness_probe {
+                        // C3, behind its switch: the stillness probe follows
+                        // the proof plane.
+                        if self.plan_settings.plan.stillness_probe {
                             self.pass.facts.stillness_wanted = true;
                         }
                         self.fill_queue.extend(intents);
@@ -2428,9 +2434,9 @@ impl CaptureWorkspace {
             self.proof_base_shutter = None;
         }
     }
-    /// Asks for the stillness probe (frontier C3) at the busiest position
+    /// Asks for the stillness probe (C3) at the busiest position
     /// once the camera is ready: the next lanes' "Measure this hold" and the
-    /// calibration (behind `capture-frontier.json`'s `stillness_probe`).
+    /// calibration (behind `capture-plan.json`'s `plan.stillness_probe`).
     pub fn measure_stillness(&mut self) -> anyhow::Result<()> {
         anyhow::ensure!(self.engine.is_some(), "The Strehl engine was not found");
         anyhow::ensure!(
@@ -2441,7 +2447,7 @@ impl CaptureWorkspace {
         self.pass.facts.stillness_wanted = true;
         Ok(())
     }
-    /// Advances the stillness probe (frontier C3 spec 1): after the proof
+    /// Advances the stillness probe (C3 spec 1): after the proof
     /// plane, a test run of two four-shot groups at the busiest position, the
     /// plan's shutter and the offered one nearest an eighth of it (ISO as
     /// set: the host takes one ISO a run), read by `strehl stillness probe`;
@@ -2746,7 +2752,7 @@ impl CaptureWorkspace {
                         "retake":p.retake,"local_px":p.local_px,"limit_px":p.limit_px,"residual_px":p.residual_px,
                         "seconds":p.seconds})).collect::<Vec<_>>(),
                     "line":measure::proof_line(&self.pass.facts.proofs)},
-                // Frontier C3: the probe (its JSON) when measured since the
+                // C3: the probe (its JSON) when measured since the
                 // pass began (C1 treats an older one as absent).
                 "stillness":{"running":self.still_probe.running(),"wanted":self.pass.facts.stillness_wanted,
                     "error":match &self.still_probe { measure::StillProbe::Failed(e) => Some(e.clone()), _ => None },
