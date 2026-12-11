@@ -966,6 +966,23 @@ fn nothing_of_one_stand_without_its_measurement() {
     assert_eq!(probe_long(&c, &s, Some(100), 0.2, code(1, 1)), code(1, 1));
 }
 
+/// Review of the rework: a stand measured only at short shutters (a probe
+/// run at the plan's 1/4 s with the rule off) does not cap the rule under
+/// the calibration's own 1.3 s, which a rig that measured nothing gets.
+#[test]
+fn a_short_measured_range_does_not_cap_under_the_calibrations_own() {
+    let mut short = probe_se(0.25, 1.0 / 30.0, 1.0, 0.005);
+    short["captured_unix_ms"] = json!(500_000u64);
+    let mut stand = super::super::stand::StandData::default();
+    assert!(stand.record(&short));
+    let none = super::super::stand::StandData::default();
+    let s = survey(10.0, 50_000.0);
+    let unmeasured = decide_on(&none, &s, &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(unmeasured.chosen.shutter, code(13, 10));
+    let c = decide_on(&stand, &s, &a7cr(), None, 4, 100).unwrap();
+    assert_eq!(c.chosen.shutter, code(13, 10), "{:?}", c.chosen);
+}
+
 /// Rework 1: a floor on detail. The rule never chooses a shutter whose
 /// measured kept detail (B2 amplitude) is under 0.97 of the as-today
 /// choice's, the item's lit-texture line. The lane's case: 0.6 kept at 4 s

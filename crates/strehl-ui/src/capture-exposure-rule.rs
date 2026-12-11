@@ -712,7 +712,12 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .into_iter()
         .chain(stillness.probed_to())
         .max_by(f64::total_cmp);
-    let shutter_max_s = measured_max.unwrap_or(super::measure::LONG_MAX_S);
+    // Never under the calibration's own cap, as the calibration's long
+    // frames (`long_max_s`): a stand measured only at short shutters does
+    // not cap the rule under what a rig that measured nothing gets.
+    let shutter_max_s = measured_max.map_or(super::measure::LONG_MAX_S, |m| {
+        m.max(super::measure::LONG_MAX_S)
+    });
     if measured_max.is_none() {
         notes.push(format!(
             "this rig's stillness is not measured: the shutter stays within the calibration's {} (a stillness probe measures it)",
