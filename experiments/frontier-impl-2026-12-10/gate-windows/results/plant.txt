@@ -1,0 +1,131 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli)
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+warning: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+warning: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+warning: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+warning: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+warning: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+warning: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+warning: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+warning: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\gate-windows\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+warning: `strehl-cli` (lib test) generated 13 warnings (run `cargo fix --lib -p strehl-cli --tests` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12m 00s
+     Running unittests src\lib.rs (target\release\deps\strehl_cli-3511135c548c5ae4.exe)
+
+running 2 tests
+test pixel_shift_cmd::offsets::tests::windows_first_measures_every_group_and_its_pair_test_reads_the_windows ... ok
+frame-000105.ARW.straw whole d 0.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.045, -0.109], [0.032, -0.235]] local 0.176 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.130) truth (+1.040, -1.130) sigma (0.0008, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.179 backstop 0.017 -> pass
+frame-000105.ARW.straw whole d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.332, -0.116], [0.032, -0.235]] local 0.188 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.339, -1.130) truth (+1.340, -1.130) sigma (0.0009, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.212 backstop 0.055 -> pass
+frame-000105.ARW.straw middle d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.104, -0.101], [0.032, -0.235]] local 0.176 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.130) truth (+1.340, -1.130) sigma (0.0008, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.179 backstop 0.017 -> pass
+frame-000105.ARW.straw subject d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.049, -0.109], [0.032, -0.235]] local 0.273 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.297, -1.130) truth (+1.340, -1.130) sigma (0.0349, 0.0012) spread (0.197, 0.003) spread over the windows above the limit; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; -> not placed by the windows; the witness's stands: pass
+frame-000105.ARW.straw small d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.045, -0.109], [0.032, -0.235]] local 0.330 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.129) truth (+1.340, -1.130) sigma (0.0010, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.328 backstop 0.032 -> pass
+frame-000105.ARW.straw whole d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.52, -0.121], [0.032, -0.235]] local 0.237 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.539, -1.130) truth (+1.540, -1.130) sigma (0.0009, 0.0010) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (2, -1), (1, 0)] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+frame-000105.ARW.straw middle d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.143, -0.096], [0.032, -0.235]] local 0.176 -> pass | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.130) truth (+1.540, -1.130) sigma (0.0008, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.179 backstop 0.017 -> pass
+frame-000105.ARW.straw subject d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.051, -0.109], [0.032, -0.235]] local 0.374 -> witness pairs misregistered by 0.284 photosite after residual compensation | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.469, -1.130) truth (+1.540, -1.130) sigma (0.0578, 0.0012) spread (0.326, 0.003) spread over the windows above the limit; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; -> not placed by the windows; the witness's stands: witness pairs misregistered by 0.284 photosite after residual compensation
+frame-000105.ARW.straw small d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.045, -0.109], [0.032, -0.235]] local 0.538 -> witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.129) truth (+1.540, -1.130) sigma (0.0010, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.539 backstop 0.052 -> witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+frame-000105.ARW.straw whole d 1.0: witness offsets [(0, -1), (2, -1), (1, 0)] residual [[0.031, -0.085], [0.039, -0.113], [0.032, -0.235]] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+2.039, -1.130) truth (+2.040, -1.130) sigma (0.0009, 0.0010) spread (0.004, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (2, -1), (1, 0)] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+frame-000105.ARW.straw middle d 1.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.237, -0.083], [0.032, -0.235]] local 0.176 -> witness pairs misregistered by 0.207 photosite after residual compensation | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.130) truth (+2.040, -1.130) sigma (0.0008, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.179 backstop 0.017 -> pass
+frame-000105.ARW.straw subject d 1.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.057, -0.109], [0.032, -0.235]] local 0.760 -> witness pairs misregistered by 0.535 photosite after residual compensation | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.899, -1.130) truth (+2.040, -1.130) sigma (0.1158, 0.0013) spread (0.650, 0.004) spread over the windows above the limit; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; -> not placed by the windows; the witness's stands: witness pairs misregistered by 0.535 photosite after residual compensation
+frame-000105.ARW.straw small d 1.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.031, -0.085], [0.045, -0.109], [0.032, -0.235]] local 1.062 -> witness tiles disagree locally by 1.06 px at p99 (limit 0.51): motion, a focus slip or a wrong member | windows m2 at (+0.030, -1.099) truth (+0.030, -1.100) sigma (0.0009, 0.0010) spread (0.003, 0.002) accepted; m3 at (+1.039, -1.129) truth (+2.040, -1.130) sigma (0.0010, 0.0011) spread (0.003, 0.003) accepted; m4 at (+1.021, -0.259) truth (+1.020, -0.260) sigma (0.0008, 0.0011) spread (0.001, 0.003) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 1.062 backstop 0.098 -> witness tiles disagree locally by 1.06 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+frame-000061.ARW.straw whole d 0.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.05, -0.1], [0.041, -0.222]] local 0.186 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.039, -1.128) truth (+1.040, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.187 backstop 0.016 -> pass
+frame-000061.ARW.straw whole d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.328, -0.113], [0.041, -0.222]] local 0.213 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.339, -1.128) truth (+1.340, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.007) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.208 backstop 0.050 -> pass
+frame-000061.ARW.straw middle d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.114, -0.088], [0.041, -0.222]] local 0.186 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.039, -1.128) truth (+1.340, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.187 backstop 0.016 -> pass
+frame-000061.ARW.straw subject d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.22, -0.137], [0.041, -0.222]] local 0.279 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.187, -1.128) truth (+1.340, -1.130) sigma (0.0506, 0.0018) spread (0.223, 0.007) spread over the windows above the limit; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; -> not placed by the windows; the witness's stands: pass
+frame-000061.ARW.straw small d 0.3: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.058, -0.101], [0.041, -0.222]] local 0.321 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.038, -1.127) truth (+1.340, -1.130) sigma (0.0011, 0.0019) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.324 backstop 0.048 -> pass
+frame-000061.ARW.straw whole d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.51, -0.122], [0.041, -0.222]] local 0.253 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.539, -1.128) truth (+1.540, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (2, -1), (1, 0)] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+frame-000061.ARW.straw middle d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.156, -0.081], [0.041, -0.222]] local 0.186 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.039, -1.128) truth (+1.540, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.187 backstop 0.016 -> pass
+frame-000061.ARW.straw subject d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.331, -0.161], [0.041, -0.222]] local 0.424 -> pass | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.290, -1.128) truth (+1.540, -1.130) sigma (0.0839, 0.0018) spread (0.363, 0.007) spread over the windows above the limit; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; -> not placed by the windows; the witness's stands: pass
+frame-000061.ARW.straw small d 0.5: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.063, -0.102], [0.041, -0.222]] local 0.541 -> witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.038, -1.127) truth (+1.540, -1.130) sigma (0.0011, 0.0019) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.538 backstop 0.081 -> witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+frame-000061.ARW.straw whole d 1.0: witness offsets [(0, -1), (2, -1), (1, 0)] residual [[0.034, -0.08], [0.042, -0.105], [0.041, -0.222]] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+2.038, -1.128) truth (+2.040, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.007) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (2, -1), (1, 0)] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+frame-000061.ARW.straw middle d 1.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.256, -0.063], [0.041, -0.222]] local 0.187 -> witness pairs misregistered by 0.232 photosite after residual compensation | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.039, -1.128) truth (+2.040, -1.130) sigma (0.0010, 0.0018) spread (0.003, 0.006) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 0.187 backstop 0.016 -> pass
+frame-000061.ARW.straw subject d 1.0: witness offsets [(0, -1), (2, -1), (1, 0)] residual [[0.034, -0.08], [-0.304, -0.181], [0.041, -0.222]] local NaN -> offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.542, -1.127) truth (+2.040, -1.130) sigma (0.1673, 0.0018) spread (0.714, 0.007) spread over the windows above the limit; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; -> not placed by the windows; the witness's stands: offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite
+frame-000061.ARW.straw small d 1.0: witness offsets [(0, -1), (1, -1), (1, 0)] residual [[0.034, -0.08], [0.075, -0.104], [0.041, -0.222]] local 1.076 -> witness tiles disagree locally by 1.08 px at p99 (limit 0.51): motion, a focus slip or a wrong member | windows m2 at (+0.030, -1.098) truth (+0.030, -1.100) sigma (0.0010, 0.0013) spread (0.003, 0.005) accepted; m3 at (+1.038, -1.127) truth (+2.040, -1.130) sigma (0.0011, 0.0019) spread (0.003, 0.005) accepted; m4 at (+1.020, -0.259) truth (+1.020, -0.260) sigma (0.0015, 0.0014) spread (0.003, 0.005) accepted; offsets [(0, -1), (1, -1), (1, 0)] local 1.069 backstop 0.152 -> witness tiles disagree locally by 1.07 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+test pixel_shift_cmd::offsets::review2::gate_windows_planted_controls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 643 filtered out; finished in 18.36s
+

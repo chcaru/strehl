@@ -1,0 +1,11 @@
+prod-gpu groups 52 witness {'assembled': 30, 'rebuilt': 22, 'one shot': 0} windows {'assembled': 36, 'rebuilt': 16, 'one shot': 0} placed 52
+  transitions {'rebuilt -> assembled': 6, 'rebuilt -> rebuilt': 16, 'assembled -> assembled': 30}
+  refusals witness {'offsets': 15, 'witness pairs misregistered by': 4, 'witness tiles disagree locally by': 2, 'offsets unmeasurable': 1}
+  refusals windows {'offsets': 13, 'witness tiles disagree locally by': 3}
+  k 1.351 +- 0.005 (97 values); residual both {'n': 30, 'median': 0.012303936799661411, 'p90': 0.02054387118187499, 'max': 0.023220459633079983}; changed->assembled {'n': 6, 'median': 0.017421662070547253, 'p90': 0.022645261501137597, 'max': 0.023789437788518268}
+  plane 1 frame 0: rebuilt (offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA ) -> assembled () residual 0.014 pairdiff 0.416 sigma 0.0017 spread 0.006 local 0.296
+  plane 5 frame 4: rebuilt (witness pairs misregistered by 0.208 photosite after residua) -> assembled () residual 0.024 pairdiff 0.54 sigma 0.0016 spread 0.006 local 0.402
+  plane 21 frame 20: rebuilt (offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA ) -> assembled () residual 0.022 pairdiff 0.508 sigma 0.0018 spread 0.009 local 0.39
+  plane 22 frame 21: rebuilt (offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA ) -> assembled () residual 0.015 pairdiff 0.432 sigma 0.0026 spread 0.014 local 0.314
+  plane 26 frame 25: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.02 pairdiff 0.384 sigma 0.003 spread 0.011 local 0.273
+  plane 33 frame 32: rebuilt (witness pairs misregistered by 0.226 photosite after residua) -> assembled () residual 0.007 pairdiff 0.261 sigma 0.0046 spread 0.01 local 0.217
