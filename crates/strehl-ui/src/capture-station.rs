@@ -680,10 +680,12 @@ impl CaptureWorkspace {
         // from RAW; `plan+calibrating`: the survey part-way, the lens from
         // the live sweep (spec 9, S2).
         // `plan+lens-cover|light|glints|still`: calibrated, with that lens on.
+        // `plan+readout`: calibrated, the readout's rows open under the card.
         let lens = open.strip_prefix("lens-");
         if which == Fixture::Plan
-            && (matches!(open, "calibrated" | "calibrating") || lens.is_some())
+            && (matches!(open, "calibrated" | "calibrating" | "readout") || lens.is_some())
         {
+            self.station.plan.calibration_details = open == "readout";
             let done = open != "calibrating";
             self.pass = super::measure::Pass {
                 stage: if done {
@@ -699,6 +701,21 @@ impl CaptureWorkspace {
                 finished: done.then(|| fixture::earlier(3)),
                 ..Default::default()
             };
+            // C1's readout (its switch on): the survey's full exposure and
+            // ISO for the fixture's body, then the rule.
+            if self.plan_settings.by_capture_time()
+                && let Some(v) = self.pass.facts.survey.as_mut()
+            {
+                v["advice"] = serde_json::json!({"accept":{"s":1.29,"code":65537},
+                    "suggested":"accept","from_s":1.0});
+                v["shutters"]["iso"] = serde_json::json!(100);
+                v["levels"] = serde_json::json!([512.0, 15360.0]);
+                v["body"]["g"]["p25"] = serde_json::json!(0.004);
+            }
+            if done {
+                let snapshot = self.station_snapshot();
+                self.refresh_exposure_rule(&snapshot);
+            }
             if let Some(survey) = self.pass.facts.survey.clone() {
                 self.calibration =
                     Calibration::Done(serde_json::json!({"width":45.0,"suggested_step":6,
@@ -1535,9 +1552,9 @@ impl CaptureWorkspace {
                     // calibration's values never replace them.
                     match &intent {
                         PlanIntent::SetStep(_) => self.held.step = true,
-                        PlanIntent::UseAdvice { .. } | PlanIntent::SetHighlight(_) => {
-                            self.held.exposure = true
-                        }
+                        PlanIntent::UseAdvice { .. }
+                        | PlanIntent::UseExposure { .. }
+                        | PlanIntent::SetHighlight(_) => self.held.exposure = true,
                         PlanIntent::SetAperture(_) | PlanIntent::UseAperture(_) => {
                             self.held.aperture = true
                         }
@@ -1758,8 +1775,28 @@ impl CaptureWorkspace {
                 ladder,
                 every,
             } => {
-                // The exposure now, its highlight plan once the camera has it.
                 let iso = s.host.exposure.as_ref().and_then(|e| e.iso).unwrap_or(100);
+                self.apply_plan(
+                    s,
+                    PlanIntent::UseExposure {
+                        iso,
+                        shutter,
+                        highlight,
+                        ladder,
+                        every,
+                    },
+                );
+            }
+            // C1: the advice at an ISO of its own (`UseAdvice` keeps the
+            // camera's).
+            PlanIntent::UseExposure {
+                iso,
+                shutter,
+                highlight,
+                ladder,
+                every,
+            } => {
+                // The exposure now, its highlight plan once the camera has it.
                 self.command(s, Command::Exposure { iso, shutter });
                 if s.host.capabilities.exposure_tiers {
                     let shots = s.host.shots() as u8;
@@ -1940,7 +1977,16 @@ impl CaptureWorkspace {
                     };
                     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                     let body = self.body_first_fill(s);
-                    let (intents, _, _) = super::measure::fill_with(&survey, only, marks, body);
+                    // The planner's switches as at the pass's end (off:
+                    // exactly `fill_with`).
+                    let (intents, _, _) = super::measure::plan_fill(
+                        &survey,
+                        only,
+                        marks,
+                        body,
+                        &self.plan_settings,
+                        self.pass.facts.exposure_rule.as_ref(),
+                    );
                     // V5: bounds measured at another aperture, moved to
                     // where those planes are in focus now.
                     let units = self.calibration_focus_offset(s);

@@ -181,25 +181,82 @@ pub fn fft(x: &mut [C64]) {
     }
 }
 
-/// 2-D FFT of an `n` x `n` row-major block.
-fn fft2(x: &mut [C64], n: usize) {
+/// In-place FFT of a length `2^k` or `3 2^k` (numpy's convention); a power
+/// of two is [`fft`] itself. Shared with `coherent_width` and `stillness`.
+pub fn fft_any(x: &mut [C64]) {
+    let n = x.len();
+    if n.is_power_of_two() {
+        fft(x);
+        return;
+    }
+    assert!(
+        n.is_multiple_of(3) && (n / 3).is_power_of_two(),
+        "fft_any: length {n}"
+    );
+    let m = n / 3;
+    let mut parts: [Vec<C64>; 3] = std::array::from_fn(|r| (0..m).map(|j| x[3 * j + r]).collect());
+    for p in &mut parts {
+        fft(p);
+    }
+    for (k, out) in x.iter_mut().enumerate() {
+        let mut acc = C64::default();
+        for (r, p) in parts.iter().enumerate() {
+            let ang = -2.0 * std::f64::consts::PI * (r * k) as f64 / n as f64;
+            let (c, s) = (ang.cos(), ang.sin());
+            let v = p[k % m];
+            acc.re += v.re * c - v.im * s;
+            acc.im += v.re * s + v.im * c;
+        }
+        *out = acc;
+    }
+}
+
+/// 2-D FFT of an `n` x `n` row-major block ([`fft_any`] lengths);
+/// `inverse` uses the conjugate trick and scales by `1 / n^2`.
+pub fn fft2_any(x: &mut [C64], n: usize, inverse: bool) {
+    if inverse {
+        for v in x.iter_mut() {
+            v.im = -v.im;
+        }
+    }
     for row in x.chunks_mut(n) {
-        fft(row);
+        fft_any(row);
     }
     let mut col = vec![C64::default(); n];
     for c in 0..n {
         for r in 0..n {
             col[r] = x[r * n + c];
         }
-        fft(&mut col);
+        fft_any(&mut col);
         for r in 0..n {
             x[r * n + c] = col[r];
         }
     }
+    if inverse {
+        let s = 1.0 / (n * n) as f64;
+        for v in x.iter_mut() {
+            v.re *= s;
+            v.im *= -s;
+        }
+    }
+}
+
+/// 2-D FFT of an `n` x `n` row-major block.
+fn fft2(x: &mut [C64], n: usize) {
+    fft2_any(x, n, false);
+}
+
+/// numpy's `hanning(n)` as an `n` x `n` separable window, row-major.
+pub fn hann2(n: usize) -> Vec<f64> {
+    // 0.5 - 0.5 cos(2 pi k / (n - 1)).
+    let h: Vec<f64> = (0..n)
+        .map(|k| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (n as f64 - 1.0)).cos())
+        .collect();
+    (0..n * n).map(|i| h[i / n] * h[i % n]).collect()
 }
 
 /// numpy's `fftfreq(n)[k]`.
-fn freq(k: usize, n: usize) -> f64 {
+pub fn freq(k: usize, n: usize) -> f64 {
     if k < n.div_ceil(2) {
         k as f64 / n as f64
     } else {
@@ -238,11 +295,7 @@ impl Spectrum {
                 };
             }
         }
-        // numpy's hanning(n): 0.5 - 0.5 cos(2 pi k / (n - 1)).
-        let h: Vec<f64> = (0..n)
-            .map(|k| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (n as f64 - 1.0)).cos())
-            .collect();
-        let window: Vec<f64> = (0..n * n).map(|i| h[i / n] * h[i % n]).collect();
+        let window = hann2(n);
         let window_sq = window.iter().map(|w| w * w).sum();
         Self {
             ring,

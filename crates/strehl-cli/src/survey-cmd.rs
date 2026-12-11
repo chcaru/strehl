@@ -70,6 +70,10 @@ pub struct SurveyArgs {
     /// Exposures decoded at once.
     #[arg(long, default_value_t = 4)]
     pub decodes: usize,
+    /// Also measure the dense cluster's through-focus coherent width per
+    /// band and the step it supports: `step.coherent`.
+    #[arg(long)]
+    pub coherent_width: bool,
     /// C5 rung rule (off unless given): the lamp's ripple frequency in Hz,
     /// twice the mains frequency (120 on 60 Hz mains, 100 on 50 Hz). The
     /// highlight rungs then prefer shutters that hold whole ripple periods
@@ -1041,6 +1045,9 @@ pub struct PairResult {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
 pub struct Level {
+    /// The lower quartile (capture item C1: the electrons a second of the
+    /// body's darker tones; additive).
+    pub p25: f64,
     pub p50: f64,
     pub p99: f64,
     pub p999: f64,
@@ -1422,6 +1429,7 @@ pub fn census_with(
     let levels_c = PerColour::from_fn(|c| {
         let v = as_values(&body_hist[c], black, range, 1.0);
         Level {
+            p25: weighted_percentile(&v, 0.25).unwrap_or(0.0),
             p50: weighted_percentile(&v, 0.5).unwrap_or(0.0),
             p99: weighted_percentile(&v, 0.99).unwrap_or(0.0),
             p999: weighted_percentile(&v, 0.999).unwrap_or(0.0),
@@ -1934,6 +1942,11 @@ pub struct StepJson {
     pub span_widths: Option<f64>,
     /// [`Self::span_widths`] is under the minimum.
     pub width_low: bool,
+    /// C2 (`--coherent-width`): the cluster's coherent width per
+    /// band, the finest band with signal and the step offered (0.45 of
+    /// its width); or why it could not be measured. Absent without the flag.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coherent: Option<Value>,
 }
 
 /// The step from per-position tile energies (focus order) over the tiles
@@ -1972,6 +1985,7 @@ pub fn step_from(
         span_widths: crate::focus_step_cmd::span_widths(positions, width),
         width_low: crate::focus_step_cmd::span_widths(positions, width)
             .is_some_and(|s| s < crate::focus_step_cmd::MIN_SPAN_WIDTHS),
+        coherent: None,
     }
 }
 
@@ -2307,6 +2321,26 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
     } else {
         step_from(&[], &[], &[], "no long positions".into())
     };
+    // C2: the dense cluster's coherent width (its own decodes).
+    let mut step = step;
+    if args.coherent_width {
+        let planes: Vec<crate::coherent_width::Plane> = plan
+            .dense
+            .iter()
+            .map(|s| crate::coherent_width::Plane {
+                focus: s.focus as f64,
+                path: s.path.clone(),
+            })
+            .collect();
+        step.coherent = Some(
+            match crate::coherent_width::measure(&planes, args.decodes, true) {
+                Ok(c) => serde_json::to_value(&c)?,
+                Err(e) => {
+                    serde_json::json!({"error": format!("{e:#}"), "notes": [format!("{e:#}")]})
+                }
+            },
+        );
+    }
 
     // 3. Body and census from the pairs.
     let mut frame_levels: Option<[f32; 2]> = None;

@@ -71,6 +71,12 @@ pub(crate) struct PassView {
     pub resumable: bool,
     /// The subject's last calibration, for the idle state.
     pub last: Option<String>,
+    /// C1, behind `plan.exposure`: the exposure rule's choice or why none
+    /// (absent with the switch off).
+    pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
+    /// C1 rework 5, behind `plan.exposure`: what the rule adds to a
+    /// calibration, said before it starts.
+    pub calibration_cost: Option<String>,
 }
 
 /// The test shot as the plan shows it.
@@ -204,6 +210,15 @@ pub(crate) enum PlanIntent {
         /// Highlight groups on every `every`-th plane (2 as before; 1 for
         /// "Body first", whose groups carry the body's clipped sites at
         /// their own focus).
+        every: u16,
+    },
+    /// C1: the exposure rule's choice, [`PlanIntent::UseAdvice`] at an ISO
+    /// of its own (the camera's ISO code).
+    UseExposure {
+        iso: u64,
+        shutter: u64,
+        highlight: Option<u64>,
+        ladder: Vec<u64>,
         every: u16,
     },
     /// Plan S4: mark Start and End at the subject's sharp range.
@@ -1018,6 +1033,10 @@ fn calibrate_step(
                     "Measures the range, the sharp depth and the light: about 8 to 10 minutes on a deep subject, single RAWs not kept as a stack.",
                     palette,
                 );
+                // C1 rework 5: what the exposure rule adds, before it is spent.
+                if let Some(cost) = &p.calibration_cost {
+                    note(ui, cost, palette);
+                }
                 if let Some(last) = &p.last {
                     style::text(ui, last, 11.5, palette.ink3);
                 }
@@ -1039,6 +1058,9 @@ fn calibrate_step(
                 });
             }
             "done" => {
+                if let Some(cost) = &p.calibration_cost {
+                    note(ui, cost, palette);
+                }
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing.x = 12.0;
                     search_link(ui, editable && inputs.engine && p.available, palette, out);
@@ -1238,8 +1260,11 @@ pub(crate) fn differing(
     if v.step.is_some_and(|cal| cal != step) {
         fields.push("step");
     }
+    let exposure = host.exposure.as_ref();
     if let Some(cal) = v.shutter
-        && host.exposure.as_ref().and_then(|e| e.shutter) != Some(cal)
+        && (exposure.and_then(|e| e.shutter) != Some(cal)
+            || v.iso
+                .is_some_and(|iso| exposure.and_then(|e| e.iso) != Some(iso)))
     {
         fields.push("exposure");
     }
@@ -2273,6 +2298,16 @@ fn advice_rows(
             ),
         );
     }
+    // C1: with the rule on, its row is the suggestion.
+    let rule = match &inputs.pass.exposure_rule {
+        Some(Ok(choice)) => Some(choice),
+        _ => None,
+    };
+    let suggested = if rule.is_some() {
+        "by_capture_time"
+    } else {
+        suggested
+    };
     rows.sort_by_key(|r| r.0 != suggested);
     if advice["body_first"].is_object() || inputs.body_first.0 {
         rows.push(body_first_row(advice, e, inputs.body_first.1));
@@ -2338,6 +2373,9 @@ fn advice_rows(
             });
         });
     }
+    if let Some(choice) = rule {
+        rule_row(ui, choice, e, editable, palette, out);
+    }
     // Fix round 2026-12-09: the automatic path; the row above is by hand.
     ui.add_space(4.0);
     let on = inputs.body_first.0;
@@ -2351,6 +2389,63 @@ fn advice_rows(
     ) {
         out.push(PlanIntent::SetBodyFirst(!on));
     }
+}
+
+/// C1 spec 8: the exposure rule's choice as one more ruled row: shutter,
+/// ISO, the share of capture time collecting light, the stillness and
+/// when it was measured, the groups expected to be rebuilt, and the next
+/// best with its cost. Its button applies it (and holds it, as any row's).
+fn rule_row(
+    ui: &mut Ui,
+    choice: &super::exposure_rule::Choice,
+    e: &crate::capture_client::host::Exposure,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    const CHOICE: f32 = 124.0;
+    let c = &choice.chosen;
+    let current = e.shutter == Some(c.shutter) && e.iso == Some(c.iso);
+    let now_ms = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64);
+    ui.add_space(4.0);
+    ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let r = ui
+            .allocate_ui_with_layout(
+                egui::vec2(CHOICE, 22.0),
+                egui::Layout::left_to_right(egui::Align::Min),
+                |ui| {
+                    ui.set_min_width(CHOICE);
+                    style::button(
+                        ui,
+                        "By capture time",
+                        if current {
+                            ButtonKind::On
+                        } else {
+                            ButtonKind::Plain
+                        },
+                        22.0,
+                        editable && !current,
+                        palette,
+                    )
+                },
+            )
+            .inner;
+        if r.clicked() {
+            out.push(choice.intent());
+        }
+        let text = format!(
+            "{} {}",
+            if current { "In use." } else { "Suggested." },
+            choice.line(now_ms)
+        );
+        ui.vertical(|ui| {
+            ui.set_max_width(ui.available_width());
+            ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
+        });
+    });
 }
 
 /// One advice row's key, name, words, base, first highlight shutter, the

@@ -29,6 +29,8 @@ pub(crate) mod aperture;
 pub(crate) mod auto_subject;
 #[path = "capture-core.rs"]
 pub(crate) mod core_sample;
+#[path = "capture-exposure-rule.rs"]
+pub(crate) mod exposure_rule;
 #[path = "capture-fixture.rs"]
 pub(crate) mod fixture;
 #[path = "capture-flight.rs"]
@@ -55,6 +57,8 @@ pub(crate) mod measure;
 pub(crate) mod own_run;
 #[path = "capture-plan.rs"]
 pub(crate) mod plan;
+#[path = "capture-plan-settings.rs"]
+pub(crate) mod plan_settings;
 #[path = "capture-plane-view.rs"]
 pub(crate) mod plane_view;
 #[path = "capture-planes.rs"]
@@ -71,6 +75,8 @@ pub(crate) mod reuse;
 pub(crate) mod rig_settings;
 #[path = "capture-schedule.rs"]
 mod schedule_ui;
+#[path = "capture-stand.rs"]
+pub(crate) mod stand;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
 #[path = "capture-stillness.rs"]
@@ -256,6 +262,13 @@ pub(crate) struct CaptureWorkspace {
     pub(crate) focus_offsets: focus_offsets::FocusOffsetSetting,
     /// Frontier C5: the lamp check, its last result and the lamp settings.
     pub(crate) lamp: lamp::LampCheck,
+    /// The planner's switches (`capture-plan.json`, all off), and the
+    /// stillness probe (C3).
+    pub(crate) plan_settings: plan_settings::PlanSettings,
+    pub(crate) still_probe: measure::StillProbe,
+    /// C1 rework 5: what the exposure rule adds to a calibration (with its
+    /// switch on), kept until the stand's record changes.
+    calibration_cost: Option<String>,
 }
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
@@ -265,17 +278,35 @@ impl CaptureWorkspace {
             &focus_offsets::FocusOffsetSetting::path(&path),
         );
         let (lamp_setting, lamp_error) = lamp::LampSetting::load(&lamp::LampSetting::path(&path));
+        let (plan_settings, plan_settings_error) =
+            plan_settings::PlanSettings::load(&plan_settings::PlanSettings::path(&path));
         let error = loaded
             .as_ref()
             .err()
             .map(|e| format!("{e:#}"))
             .or(offsets_error)
-            .or(lamp_error);
+            .or(lamp_error)
+            .or(plan_settings_error);
+        let calibration_cost = plan_settings
+            .by_capture_time()
+            .then(|| {
+                let stand =
+                    measure::LensMemory::load(&path.with_file_name("capture-lens-memory.json"))
+                        .stand;
+                exposure_rule::calibration_cost(
+                    stand.longest_s(),
+                    plan_settings.plan.stillness_probe,
+                )
+            })
+            .flatten();
         Self {
             lamp: lamp::LampCheck {
                 setting: lamp_setting,
                 ..Default::default()
             },
+            calibration_cost,
+            plan_settings,
+            still_probe: measure::StillProbe::Idle,
             focus_offsets: offsets,
             config: loaded.unwrap_or_default(),
             path,
@@ -620,9 +651,44 @@ impl CaptureWorkspace {
         );
         v.proving = self.proof.running();
         v.held = self.held;
+        // C2 under ruling 2: with its switch off the plan does not use the
+        // coherent width, so the readout does not show it (a survey run
+        // with the switch on may still carry it).
+        if !self.plan_settings.coherent_step() {
+            v.rows.retain(|r| r[0] != "Coherent width");
+        }
+        // C1 rework 5: what the rule adds to a calibration (computed when
+        // the workspace opens and when the stand's record changes).
+        if self.plan_settings.by_capture_time() {
+            v.calibration_cost = self.calibration_cost.clone();
+        }
         if let Some(survey) = &self.pass.facts.survey {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
+            // C2, behind its switch: the column's step marker is the step
+            // the pass sets.
+            if self.plan_settings.coherent_step()
+                && let Some(step) = survey["step"]["coherent"]["step_offered"]
+                    .as_u64()
+                    .and_then(|s| u16::try_from(s).ok())
+                && v.values.step.is_some()
+            {
+                v.values.step = Some(step);
+            }
+            // C1, behind its switch: the exposure marker is the rule's
+            // choice (not with Body first, the owner's choice for the
+            // session).
+            if self.plan_settings.by_capture_time()
+                && !self.body_first_on
+                && let Some(Ok(choice)) = &self.pass.facts.exposure_rule
+                && v.values.shutter.is_some()
+            {
+                v.values.shutter = Some(choice.chosen.shutter);
+                v.values.iso = Some(choice.chosen.iso);
+            }
+            if self.plan_settings.by_capture_time() {
+                v.exposure_rule = self.pass.facts.exposure_rule.clone();
+            }
             let outline = format!(
                 "{:?}",
                 s.host
@@ -950,6 +1016,7 @@ impl CaptureWorkspace {
         self.poll_proof(&s, now);
         if self.lamp.wanted
             && !self.lamp.running()
+            && !self.still_probe.running()
             && !self.calibrating()
             && !self.proof.running()
             && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
@@ -966,6 +1033,7 @@ impl CaptureWorkspace {
                 self.lamp.wanted = false;
             }
         }
+        self.poll_still_probe(&s, now);
         self.poll_core();
         // One filled value a frame, each once the camera is ready for it,
         // and not in a poll that already sent something (the outline or a
@@ -1127,7 +1195,13 @@ impl CaptureWorkspace {
                     let run = run.folder().map(Path::to_owned);
                     match (run, &self.engine) {
                         (Some(run), Some(engine)) => {
-                            let mut args = tools::measure_args(survey, &run);
+                            // C2: the coherent width only behind its switch
+                            // (off: the survey does the work it did before).
+                            let mut args = tools::measure_args(
+                                survey,
+                                &run,
+                                self.plan_settings.coherent_step(),
+                            );
                             // Frontier C5: the rung rule, when the owner set it.
                             if survey {
                                 args.extend(self.lamp.setting.survey_args());
@@ -1837,8 +1911,13 @@ impl CaptureWorkspace {
                         .as_ref()
                         .map(|e| e.shutter_options.clone())
                         .unwrap_or_default();
-                    let pair =
-                        measure::survey_shutters(&options, shutters.0, top).unwrap_or(shutters);
+                    let pair = measure::survey_shutters_within(
+                        &options,
+                        shutters.0,
+                        top,
+                        self.long_max_s(),
+                    )
+                    .unwrap_or(shutters);
                     self.start_survey(s, position, pair, now)
                 }
                 C::Failed(why) => P::Failed(format!("The test pair: {why}")),
@@ -1948,11 +2027,26 @@ impl CaptureWorkspace {
                     // Rule 2: the calibration's values fill what the owner
                     // has not set.
                     self.pass.aperture_left = f_now;
+                    // C1, behind its switch: the rule's choice (nothing off).
+                    self.refresh_exposure_rule(s);
                     if let Some(survey) = &self.pass.facts.survey {
                         let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
                         let body = self.body_first_fill(s);
-                        let (intents, mut set, mut kept) =
-                            measure::fill_with(survey, self.held, marks, body);
+                        // With every switch off exactly `fill_with`; C2's step
+                        // and C1's exposure behind theirs.
+                        let (intents, mut set, mut kept) = measure::plan_fill(
+                            survey,
+                            self.held,
+                            marks,
+                            body,
+                            &self.plan_settings,
+                            self.pass.facts.exposure_rule.as_ref(),
+                        );
+                        // C3, behind its switch: the stillness probe follows
+                        // the proof plane.
+                        if self.plan_settings.plan.stillness_probe {
+                            self.pass.facts.stillness_wanted = true;
+                        }
                         self.fill_queue.extend(intents);
                         // The aperture the pass left, said with the rest.
                         if self.held.aperture {
@@ -2024,6 +2118,12 @@ impl CaptureWorkspace {
             &options,
             s.host.lens_travel.range(),
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
+            // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
+            if self.plan_settings.by_capture_time() {
+                measure::ARM_LONG_MAX_S.max(self.long_max_s())
+            } else {
+                measure::ARM_LONG_MAX_S
+            },
         );
         if arms.is_empty() {
             return fail(&mut self.pass, "no shutter for the other apertures");
@@ -2502,6 +2602,278 @@ impl CaptureWorkspace {
             self.proof_base_shutter = None;
         }
     }
+    /// C1 spec 5: the calibration's long shutter at most: with the rule on,
+    /// the longest shutter this rig measured its stand's stillness at (not
+    /// under 1.3 s); else, and on a rig that measured none, 1.3 s as before.
+    fn long_max_s(&self) -> f64 {
+        if !self.plan_settings.by_capture_time() {
+            return measure::LONG_MAX_S;
+        }
+        self.stand()
+            .longest_s()
+            .map_or(measure::LONG_MAX_S, |l| l.max(measure::LONG_MAX_S))
+    }
+    /// This rig's record of its stand (the lens memory's `stand`).
+    pub(crate) fn stand(&self) -> stand::StandData {
+        measure::LensMemory::load(&self.lens_memory_path()).stand
+    }
+    /// C1: the exposure rule's choice from the pass's survey, the camera's
+    /// shutters, ISOs and shots a plane, its data profile, and the
+    /// stillness probe measured since the pass began (an older one is
+    /// absent: C3 spec 5). Nothing with the switch off.
+    pub(crate) fn refresh_exposure_rule(&mut self, s: &Snapshot) {
+        if !self.plan_settings.by_capture_time() {
+            self.pass.facts.exposure_rule = None;
+            return;
+        }
+        let Some(survey) = &self.pass.facts.survey else {
+            self.pass.facts.exposure_rule = None;
+            return;
+        };
+        let (profile, error) =
+            exposure_rule::profile_for(s.host.camera_model.as_deref(), &self.path);
+        let e = s.host.exposure.as_ref();
+        let shutters = e.map(|e| e.shutter_options.clone()).unwrap_or_default();
+        let isos = e.map(|e| e.iso_options.clone()).unwrap_or_default();
+        let since = self
+            .pass
+            .started
+            .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()));
+        let probe = since.and_then(|t| self.pass.facts.stillness_since(t));
+        let stand = self.stand();
+        // The pass takes single RAWs; the stack takes what the camera took
+        // before it.
+        let shots = if self.pass.four_before || s.host.shots_per_plane == Some(4) {
+            4
+        } else {
+            s.host.shots()
+        };
+        let mut result = exposure_rule::decide(&exposure_rule::Inputs {
+            survey,
+            shutters: &shutters,
+            isos: &isos,
+            iso_now: e.and_then(|e| e.iso),
+            shots,
+            profile: &profile,
+            probe,
+            stand: &stand,
+            depth: exposure_rule::depth_for(
+                survey,
+                s.host.bounds_set().then(|| s.host.plan_bounds()),
+                self.held,
+                s.host.plan.as_ref().map(|p| (p.start, p.end, p.step)),
+                self.plan_settings.coherent_step(),
+            ),
+        });
+        if let (Ok(choice), Some(error)) = (&mut result, error) {
+            choice.notes.push(error);
+        }
+        self.pass.facts.exposure_rule = Some(result);
+        self.pass.facts.revision += 1;
+    }
+    /// C1: the rule again once the stillness probe is in (the stillness
+    /// limit holds it). A changed choice is applied unless the owner holds
+    /// the exposure or has "Body first" on.
+    fn rule_after_probe(&mut self, s: &Snapshot) {
+        if !self.plan_settings.by_capture_time() {
+            return;
+        }
+        let chosen = |r: &Option<Result<exposure_rule::Choice, String>>| match r {
+            Some(Ok(c)) => Some((c.chosen.shutter, c.chosen.iso)),
+            _ => None,
+        };
+        let before = chosen(&self.pass.facts.exposure_rule);
+        self.refresh_exposure_rule(s);
+        let Some(Ok(choice)) = &self.pass.facts.exposure_rule else {
+            return;
+        };
+        if self.held.exposure
+            || self.body_first_on
+            || self.pass.finished.is_none()
+            || before == chosen(&self.pass.facts.exposure_rule)
+        {
+            return;
+        }
+        let (intent, words) = (choice.intent(), choice.words());
+        self.fill_queue.push_back(intent);
+        if let Some((set, _)) = &mut self.pass.applied {
+            match set.iter_mut().find(|w| w.starts_with("the exposure")) {
+                Some(w) => *w = words,
+                None => set.push(words),
+            }
+        }
+    }
+    /// Asks for the stillness probe (C3) at the busiest position
+    /// once the camera is ready: the next lanes' "Measure this hold" and the
+    /// calibration (behind `capture-plan.json`'s `plan.stillness_probe`).
+    pub fn measure_stillness(&mut self) -> anyhow::Result<()> {
+        anyhow::ensure!(self.engine.is_some(), "The Strehl engine was not found");
+        anyhow::ensure!(
+            self.pass.facts.busiest.is_some(),
+            "Calibrate first: the probe is taken at the busiest position"
+        );
+        anyhow::ensure!(!self.still_probe.running(), "A stillness probe is running");
+        self.pass.facts.stillness_wanted = true;
+        Ok(())
+    }
+    /// Advances the stillness probe (C3 spec 1): after the proof
+    /// plane, a test run of two four-shot groups at the busiest position, the
+    /// plan's shutter and the offered one nearest an eighth of it (ISO as
+    /// set: the host takes one ISO a run), read by `strehl stillness probe`;
+    /// the plan's shutter put back and the run deleted once read.
+    fn poll_still_probe(&mut self, s: &Snapshot, now: Instant) {
+        use measure::StillProbe as P;
+        if self.connection.as_ref().is_some_and(Connection::is_fixture) || !s.fresh() {
+            return;
+        }
+        let host = &s.host;
+        let idle = !host.busy && host.editable && !s.pending && !host.phase.capturing();
+        let state = std::mem::take(&mut self.still_probe);
+        self.still_probe = match state {
+            P::Idle | P::Failed(_)
+                if self.pass.facts.stillness_wanted
+                    && idle
+                    && !self.calibrating()
+                    && !self.proof.running()
+                    && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
+                    && self.fill_queue.is_empty()
+                    && self.station.mark_at.is_none()
+                    && self.station.mark_queue.is_empty()
+                    && self.pending_highlight.is_none()
+                    && !self.lamp.running()
+                    && host.shots_per_plane == Some(4) =>
+            {
+                self.pass.facts.stillness_wanted = false;
+                let at = self.pass.facts.busiest.unwrap_or(0);
+                // C1, with the rule on: the probe may run past the plan's
+                // shutter to measure the stand further (rework 4); the
+                // plan's shutter is put back after it.
+                let rule = match &self.pass.facts.exposure_rule {
+                    Some(Ok(c)) if self.plan_settings.by_capture_time() => Some(c),
+                    _ => None,
+                };
+                let cap = self.long_max_s();
+                let pair = host.exposure.as_ref().and_then(|e| {
+                    let plan = e.shutter?;
+                    let long = rule.map_or(plan, |c| {
+                        exposure_rule::probe_long(c, &e.shutter_options, e.iso, cap, plan)
+                    });
+                    let (long, short) = measure::probe_shutters(&e.shutter_options, long)?;
+                    Some((plan, long, short))
+                });
+                match pair {
+                    None => P::Failed(
+                        "The camera's shutters do not allow an eighth of the plan's".into(),
+                    ),
+                    Some((plan, long, short)) => {
+                        // Lane g1: the run is the one this request started,
+                        // judged by its manifest (two four-shot test groups
+                        // at the busiest position) before it is read.
+                        let asked = own_run::Asked::new(own_run::TEST, Some(vec![at, at]), Some(4));
+                        match s
+                            .request(Command::CapturePositions {
+                                positions: vec![at, at],
+                                keep_power_on: true,
+                                kind: PositionsKind::Test,
+                                shutters: Some(vec![long, short]),
+                            })
+                            .and_then(|r| self.submit_capture(r))
+                        {
+                            Ok(request) => P::Capturing {
+                                run: own_run::OwnRun::sent(s, asked, request, now),
+                                long: plan,
+                                since: now,
+                            },
+                            Err(e) => P::Failed(format!("{e:#}")),
+                        }
+                    }
+                }
+            }
+            P::Capturing {
+                mut run,
+                long,
+                since,
+            } => {
+                let sight = run.observe(s);
+                // The camera keeps the short group's shutter: the plan's goes
+                // back once the run is over, however it ended.
+                let put_back = |ws: &mut Self| {
+                    if let Some(iso) = host.exposure.as_ref().and_then(|e| e.iso) {
+                        ws.command(s, Command::Exposure { iso, shutter: long });
+                    }
+                };
+                match sight {
+                    Sight::Complete if !host.busy => {
+                        put_back(self);
+                        match (run.folder().map(Path::to_owned), &self.engine) {
+                            (None, _) => P::Failed("The probe's folder was not reported".into()),
+                            (_, None) => P::Failed("The Strehl engine was not found".into()),
+                            (Some(run), Some(engine)) => {
+                                if let Some(c) = &self.connection {
+                                    c.mark_test_run(run.clone());
+                                }
+                                match tools::EngineJob::start(engine, measure::probe_args(&run)) {
+                                    Ok(job) => P::Measuring {
+                                        run,
+                                        job: Box::new(job),
+                                    },
+                                    Err(e) => P::Failed(format!("{e:#}")),
+                                }
+                            }
+                        }
+                    }
+                    Sight::Ended(_) if !host.busy => {
+                        put_back(self);
+                        P::Failed("The stillness probe did not finish".into())
+                    }
+                    // Nothing at its place is read or removed.
+                    Sight::Lost(why) => {
+                        put_back(self);
+                        P::Failed(format!(
+                            "The stillness probe's frames did not arrive: {why}"
+                        ))
+                    }
+                    // Eight exposures of at most a few seconds: five minutes is lost.
+                    _ if now.duration_since(since) > Duration::from_secs(300) => {
+                        put_back(self);
+                        P::Failed("The stillness probe took too long".into())
+                    }
+                    _ => P::Capturing { run, long, since },
+                }
+            }
+            P::Measuring { run, mut job } => match job.poll() {
+                None => P::Measuring { run, job },
+                Some(result) => {
+                    measure::remove_run(&run);
+                    match result {
+                        Ok(v) if v["probe"].is_object() => {
+                            // The stand's record keeps a conclusive probe
+                            // (C1 rework 4: the stand's facts are measured).
+                            let path = self.lens_memory_path();
+                            let mut memory = measure::LensMemory::load(&path);
+                            if memory.stand.record(&v) {
+                                let _ = memory.save(&path);
+                                if self.plan_settings.by_capture_time() {
+                                    self.calibration_cost = exposure_rule::calibration_cost(
+                                        memory.stand.longest_s(),
+                                        self.plan_settings.plan.stillness_probe,
+                                    );
+                                }
+                            }
+                            self.pass.facts.stillness = Some(v);
+                            self.pass.facts.revision += 1;
+                            // C1: the stillness limit holds the rule.
+                            self.rule_after_probe(s);
+                            P::Idle
+                        }
+                        Ok(_) => P::Failed("The stillness probe could not be read".into()),
+                        Err(e) => P::Failed(format!("{e:#}")),
+                    }
+                }
+            },
+            other => other,
+        };
+    }
     fn check_proof(&mut self, base: PathBuf, others: Vec<PathBuf>, seconds: f64) -> measure::Proof {
         let Some(engine) = &self.engine else {
             return measure::Proof::Failed("The Strehl engine was not found".into());
@@ -2527,7 +2899,7 @@ impl CaptureWorkspace {
         };
         let Some(pair) = e
             .shutter
-            .and_then(|c| measure::test_shutters(&e.shutter_options, c))
+            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s()))
         else {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };
@@ -2686,6 +3058,21 @@ impl CaptureWorkspace {
                         "retake":p.retake,"local_px":p.local_px,"limit_px":p.limit_px,"residual_px":p.residual_px,
                         "seconds":p.seconds})).collect::<Vec<_>>(),
                     "line":measure::proof_line(&self.pass.facts.proofs)},
+                // C3: the probe (its JSON) when measured since the
+                // pass began (C1 treats an older one as absent).
+                "stillness":{"running":self.still_probe.running(),"wanted":self.pass.facts.stillness_wanted,
+                    "error":match &self.still_probe { measure::StillProbe::Failed(e) => Some(e.clone()), _ => None },
+                    "probe":self.pass.started
+                        .and_then(|i| std::time::SystemTime::now().checked_sub(i.elapsed()))
+                        .and_then(|t| self.pass.facts.stillness_since(t)).cloned(),
+                    "row":self.pass.facts.stillness.as_ref().and_then(measure::stillness_row)},
+                // C1: the exposure rule's choice or why none (null with the
+                // switch off), and the planner's switches.
+                "exposure_rule":match &self.pass.facts.exposure_rule {
+                    Some(Ok(c)) => json!({"choice":c,"rows":c.rows()}),
+                    Some(Err(e)) => json!({"error":e}),
+                    None => Value::Null},
+                "plan_settings":self.plan_settings,
                 "light_on_seconds":self.light_on_for(now).map(|d| d.as_secs_f64())},
             "focus_step":self.step_report.public(),
             "compact_estimate":self.compact_estimate.public(),
@@ -3754,6 +4141,10 @@ impl CaptureWorkspace {
             "A proof is being taken"
         );
         anyhow::ensure!(!s.host.phase.active(), "A capture is running");
+        anyhow::ensure!(
+            !self.still_probe.running(),
+            "The stillness probe is running"
+        );
         let since = self.light_on_since;
         self.lamp.start(&s, since)
     }
@@ -3807,6 +4198,12 @@ impl CaptureWorkspace {
         // Review of lane g1: the lamp check holds the camera at one RAW a
         // plane until it puts it back, as the proof picture holds f/22.
         anyhow::ensure!(!self.lamp.running(), "The lamp is being checked");
+        // Integration (round 2): the stillness probe holds the camera's
+        // shutter at its pair until it puts the plan's back.
+        anyhow::ensure!(
+            !self.still_probe.running(),
+            "The stillness probe is running"
+        );
         if self.guide_frames_on {
             // V5: the frames at their planes' focus for their aperture.
             let plan = guide_frames::plan(s)?

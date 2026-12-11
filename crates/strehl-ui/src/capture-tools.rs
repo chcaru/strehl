@@ -46,10 +46,20 @@ pub(crate) struct EngineJob {
 
 /// What reads a calibration's capture: plan X1's two-shutter survey is
 /// read by `strehl survey` (subject, depth, step, levels, census), a
-/// single-shutter one by `focus-step`.
-pub fn measure_args(survey: bool, run: &Path) -> Vec<OsString> {
-    let command = if survey { "survey" } else { "focus-step" };
-    vec![command.into(), run.as_os_str().to_owned()]
+/// single-shutter one by `focus-step`. With `coherent` (C2's switch,
+/// `capture-plan.json`'s `plan.step`) the survey also measures the dense
+/// cluster's coherent width (`step.coherent`): about 25 more decodes, so
+/// only when the plan uses it.
+pub fn measure_args(survey: bool, run: &Path, coherent: bool) -> Vec<OsString> {
+    if survey {
+        let mut args = vec!["survey".into(), run.as_os_str().to_owned()];
+        if coherent {
+            args.push("--coherent-width".into());
+        }
+        args
+    } else {
+        vec!["focus-step".into(), run.as_os_str().to_owned()]
+    }
 }
 
 /// The engine's command line for a job: its arguments, then `--json <file>`
@@ -576,8 +586,10 @@ mod tests {
         let json = Path::new(r"C:\Temp\strehl-capture-tool-1.json");
         let folder = run.as_os_str().to_owned();
         for args in [
-            measure_args(true, run),
-            measure_args(false, run),
+            measure_args(true, run, false),
+            measure_args(true, run, true),
+            measure_args(false, run, false),
+            super::super::measure::probe_args(run),
             vec!["focus-step".into(), folder.clone()],
             vec!["compact".into(), folder.clone()],
             vec!["compact".into(), folder, "--apply".into()],
@@ -591,6 +603,24 @@ mod tests {
             json,
         );
         assert!(strehl_cli::command_line_error(&broken).is_some());
+    }
+
+    /// C2's measurement is asked for only behind its switch: off, the survey
+    /// is the base commit's command line (no extra decodes).
+    #[test]
+    fn the_coherent_width_is_measured_only_behind_its_switch() {
+        let run = Path::new(r"D:\StrehlCaptures\stack-1-2");
+        let has = |args: Vec<OsString>| args.iter().any(|a| a == "--coherent-width");
+        assert_eq!(
+            measure_args(true, run, false),
+            vec![OsString::from("survey"), run.as_os_str().to_owned()]
+        );
+        assert!(!has(measure_args(true, run, false)));
+        assert!(has(measure_args(true, run, true)));
+        assert!(
+            !has(measure_args(false, run, true)),
+            "focus-step has no width"
+        );
     }
 
     /// A stand-in engine that runs until killed (Windows `cmd`): the

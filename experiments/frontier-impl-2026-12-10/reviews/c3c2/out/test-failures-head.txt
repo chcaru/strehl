@@ -1,0 +1,14 @@
+test merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls ... FAILED
+test merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault ... FAILED
+test result: FAILED. 527 passed; 13 failed; 26 ignored; 0 measured; 0 filtered out; finished in 80.03s

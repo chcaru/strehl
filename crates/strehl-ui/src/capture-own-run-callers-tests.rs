@@ -294,6 +294,80 @@ fn the_lamp_check_reads_only_its_own_run() {
     }
 }
 
+/// Integration (round 2): the stillness probe (C3, lane c3c2/c1) is a
+/// helper capture too. Old host: a stack at its number; named host: another
+/// desktop's identical probe at its number. Neither is read, marked or
+/// removed, and the plan's shutter goes back. Control: its own run is found
+/// (and reaches the engine step, which this test has no engine for).
+#[test]
+fn the_stillness_probe_reads_only_its_own_run() {
+    let probe_state = |named: bool| {
+        let mut v = ready(4, named);
+        // The plan's 1/8 s and an offered 1/60 s: the probe's pair.
+        v["exposure"]["shutter_options"] = json!([65544, 65596]);
+        v
+    };
+    for (named, own) in [(false, false), (true, false), (false, true), (true, true)] {
+        let (dir, mut ws, inbox) = workspace(probe_state(named));
+        ws.pass.facts.busiest = Some(37556);
+        ws.pass.facts.stillness_wanted = true;
+        ws.poll_tools();
+        let request = inbox.command().expect("the probe is sent");
+        assert!(matches!(
+            request.command,
+            Command::CapturePositions {
+                kind: PositionsKind::Test,
+                ..
+            }
+        ));
+        assert!(ws.still_probe.running(), "named {named}");
+        let (run, requests) = if own {
+            let run = write_run(dir.path(), "stack-3-probe", "test", &[37556, 37556], 4);
+            let name = run.file_name().unwrap().to_str().unwrap().to_owned();
+            (
+                run,
+                json!([{"id":request.id,"sequence_id":3,"run":name,"error":null,"ended":"complete"}]),
+            )
+        } else if named {
+            let other = write_run(dir.path(), "stack-3-other", "test", &[37556, 37556], 4);
+            let requests = failed_and_taken(&request.id, &other, Some("complete"));
+            (other, requests)
+        } else {
+            let other = write_run(dir.path(), "stack-3-owner", "plan", &[], 4);
+            let requests = failed_and_taken(&request.id, &other, Some("complete"));
+            (other, requests)
+        };
+        host(
+            &ws,
+            at_three(&probe_state(named), "complete", &run, requests),
+            None,
+        );
+        ws.poll_tools();
+        let failure = match &ws.still_probe {
+            measure::StillProbe::Failed(w) => w.clone(),
+            other => panic!("named {named} own {own}: {other:?}"),
+        };
+        // The plan's shutter is put back either way.
+        let back = std::iter::from_fn(|| inbox.command())
+            .any(|r| matches!(r.command, Command::Exposure { shutter: 65544, .. }));
+        assert!(
+            back,
+            "named {named} own {own}: the plan's shutter goes back"
+        );
+        assert!(intact(&run), "named {named} own {own}");
+        if own {
+            assert!(failure.contains("engine was not found"), "{failure}");
+            // (Its run is marked a test run once the engine starts on it.)
+        } else {
+            assert!(
+                failure.contains("did not arrive"),
+                "named {named}: {failure}"
+            );
+            assert!(!marked(&ws).contains(&run), "named {named}");
+        }
+    }
+}
+
 /// Guide frames: a sweep whose number a stack took (old host), and a Start
 /// whose number another desktop's survey took (named host): the first
 /// sweep's frames are not moved into a run that is not the stack.

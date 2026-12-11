@@ -1,0 +1,1287 @@
+//! C1 of the image-quality plan (`docs/proposals/2026-12-image-quality-frontier/capture.md`):
+//! expose by capture time. Behind `capture-plan.json`'s `plan.exposure =
+//! by-capture-time`; off (`as-today`, the default) nothing here runs.
+//!
+//! A stack is photon-limited and the camera collects nothing between
+//! exposures. Per scene point and band, what a stack holds per second of
+//! capture is proportional to (DERIVED, `experiments/frontier-2026-12-10/exposure.md` section 3)
+//!
+//! ```text
+//! Q(T, ISO) = M_s(T)^2 * d(T) / (1 + r(ISO)^2 / (e T))
+//! ```
+//!
+//! with `d(T)` the share of capture time the shutter is open (the camera's
+//! cadence), `M_s(T)^2` the power kept through the motion inside one
+//! exposure (this rig's stillness probes), `r` the read noise
+//! at the ISO and `e` the electrons a second the body's lower quartile
+//! delivers. The focus step is not in it. Candidates are every offered
+//! shutter at the base ISO up to the full exposure (the body's top at 0.8 of
+//! full scale) and the shutter cap, and the same at the low-noise ISOs where
+//! the body's top stays under 0.8 there; ISOs between the base and the
+//! low-noise switch are never candidates. The largest `Q` wins; among
+//! candidates within 3 % of it, the shortest shutter.
+//!
+//! Nothing here assumes a camera or a rig. What is true of the camera body
+//! (read noise, gain, the low-noise ISO, the cadence) is its data profile
+//! (`profiles/<model>.json`, or the user's own `capture-camera.json` beside
+//! `capture.json`); without one the rule keeps the ISO as set and takes a
+//! group as `4 T + 4 s`. What is true of the stand (how still it is, the
+//! longest shutter its stillness was measured at, how much one probe
+//! scatters about the next) is this rig's own record ([`super::stand`]);
+//! without one the shutter stays within the calibration's 1.3 s, no
+//! stillness curve is assumed, and the plan says so.
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use strehl_cli::survey_cmd::{code_seconds, effective_seconds};
+
+/// The user's own profile, beside `capture.json` (by hand, no driver).
+pub(crate) const PROFILE_FILE: &str = "capture-camera.json";
+
+/// The profiles that ship, by the camera's model name.
+const SHIPPED: [(&str, &str); 1] = [("ILCE-7CR", include_str!("../profiles/ilce-7cr.json"))];
+
+/// Candidates within this share of the best are ties: the shortest shutter
+/// of them is taken (less exposed to one disturbance, less drift between a
+/// group's members).
+pub(crate) const TIE: f64 = 0.03;
+
+/// The item's line on lit texture (C1 acceptance): signal amplitude not
+/// below 0.97 of the as-today plan's. The rule never chooses a shutter whose
+/// measured kept detail (B2 amplitude, `sqrt(M_s^2)`) is under this share of
+/// the as-today shutter's on the same stand (rework 1).
+pub(crate) const DETAIL_LINE: f64 = 0.97;
+
+/// Highlight groups every second plane, as today's plan takes them.
+pub(crate) const EVERY: u16 = 2;
+
+/// One ISO's measured gain and read noise.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct SensorPoint {
+    pub iso: u64,
+    pub gain_dn_per_e: f64,
+    pub read_noise_e: f64,
+}
+
+/// What one exposure costs in capture time.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Cadence {
+    /// A four-shot group takes `4 T + 4 overhead_s_per_shot`, ...
+    pub overhead_s_per_shot: f64,
+    /// ... and at least this.
+    #[serde(default)]
+    pub group_floor_s: f64,
+    /// A single RAW takes `T + single_overhead_s` (the per-shot overhead when
+    /// absent).
+    #[serde(default)]
+    pub single_overhead_s: Option<f64>,
+}
+
+impl Cadence {
+    /// Seconds a plane's base exposure takes with `shots` a plane.
+    pub fn seconds(&self, t: f64, shots: u64) -> f64 {
+        if shots >= 2 {
+            let n = shots as f64;
+            (n * t + n * self.overhead_s_per_shot).max(self.group_floor_s)
+        } else {
+            t + self.single_overhead_s.unwrap_or(self.overhead_s_per_shot)
+        }
+    }
+    /// The share of capture time the shutter is open, `d(T)`.
+    #[cfg(test)]
+    pub fn duty(&self, t: f64, shots: u64) -> f64 {
+        let n = shots.max(1) as f64;
+        let total = self.seconds(t, shots);
+        if total > 0.0 { n * t / total } else { 0.0 }
+    }
+}
+
+/// The exposure part of a camera's data profile.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ExposureProfile {
+    #[serde(default)]
+    pub source: String,
+    /// The analogue base ISO; `None`: the ISO as set is the only one.
+    #[serde(default)]
+    pub base_iso: Option<u64>,
+    /// Where the low-noise conversion gain starts.
+    #[serde(default)]
+    pub low_noise_from_iso: Option<u64>,
+    #[serde(default)]
+    pub black_dn: Option<f64>,
+    #[serde(default)]
+    pub white_dn: Option<f64>,
+    /// Gain and read noise per ISO; empty: no gain data.
+    #[serde(default)]
+    pub sensor: Vec<SensorPoint>,
+    pub cadence: Cadence,
+}
+
+impl ExposureProfile {
+    /// No profile for this camera (C1 spec 1): ISO as set, a group `4 T + 4 s`.
+    pub fn conservative() -> Self {
+        Self {
+            source: "no profile for this camera: the ISO as set, a group as 4 T + 4 s".into(),
+            base_iso: None,
+            low_noise_from_iso: None,
+            black_dn: None,
+            white_dn: None,
+            sensor: Vec::new(),
+            cadence: Cadence {
+                overhead_s_per_shot: 1.0,
+                group_floor_s: 0.0,
+                single_overhead_s: None,
+            },
+        }
+    }
+    /// Gain at `iso`, DN per electron: the table's, linear in ISO between
+    /// its points and proportional to ISO past its ends.
+    pub fn gain(&self, iso: u64) -> Option<f64> {
+        let mut s: Vec<&SensorPoint> = self.sensor.iter().collect();
+        s.sort_by_key(|p| p.iso);
+        let x = iso as f64;
+        if let Some(p) = s.iter().find(|p| p.iso == iso) {
+            return Some(p.gain_dn_per_e);
+        }
+        let below = s.iter().rev().find(|p| p.iso < iso);
+        let above = s.iter().find(|p| p.iso > iso);
+        match (below, above) {
+            (Some(a), Some(b)) => {
+                let w = (x - a.iso as f64) / (b.iso as f64 - a.iso as f64);
+                Some(a.gain_dn_per_e + w * (b.gain_dn_per_e - a.gain_dn_per_e))
+            }
+            (Some(p), None) | (None, Some(p)) => Some(p.gain_dn_per_e * x / p.iso as f64),
+            (None, None) => None,
+        }
+    }
+    /// Read noise at `iso`, electrons: the table's, else its nearest ISO on
+    /// the same side of the low-noise switch.
+    pub fn read_noise(&self, iso: u64) -> Option<f64> {
+        let low = |i: u64| self.low_noise_from_iso.is_some_and(|l| i >= l);
+        self.sensor
+            .iter()
+            .filter(|p| low(p.iso) == low(iso))
+            .min_by(|a, b| {
+                let d = |p: &SensorPoint| ((p.iso as f64) / (iso as f64)).ln().abs();
+                d(a).total_cmp(&d(b))
+            })
+            .map(|p| p.read_noise_e)
+    }
+    /// The ISOs the rule may use (C1 spec 2), as the camera's codes: the
+    /// base and the low-noise ones of the table that the camera offers
+    /// (`offered`; all of them when the camera lists none); without gain
+    /// data, the ISO as set. ISOs between the base and the low-noise switch
+    /// are never among them.
+    pub fn isos(&self, offered: &[u64], as_set: Option<u64>) -> Vec<u64> {
+        let Some(base) = self.base_iso.filter(|_| !self.sensor.is_empty()) else {
+            return as_set
+                .filter(|c| iso_value(*c).is_some())
+                .into_iter()
+                .collect();
+        };
+        let mut v: Vec<u64> = std::iter::once(base)
+            .chain(
+                self.sensor
+                    .iter()
+                    .map(|p| p.iso)
+                    .filter(|&i| self.low_noise_from_iso.is_some_and(|l| i >= l)),
+            )
+            .filter_map(|i| {
+                if offered.is_empty() {
+                    return Some(i);
+                }
+                // The plain code first (Sony marks extended ISOs in the
+                // high bits).
+                offered
+                    .iter()
+                    .copied()
+                    .filter(|&c| iso_value(c) == Some(i))
+                    .min()
+            })
+            .collect();
+        v.sort_unstable_by_key(|&c| (iso_value(c), c));
+        v.dedup();
+        v
+    }
+}
+
+/// Where the profile came from.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum ProfileFrom {
+    Shipped(String),
+    ByHand(PathBuf),
+    Conservative,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Profile {
+    pub from: ProfileFrom,
+    pub exposure: ExposureProfile,
+}
+
+impl Profile {
+    pub fn label(&self) -> String {
+        match &self.from {
+            ProfileFrom::Shipped(m) => format!("{m} profile"),
+            ProfileFrom::ByHand(p) => format!(
+                "your profile ({})",
+                p.file_name()
+                    .map_or_else(String::new, |f| f.to_string_lossy().into_owned())
+            ),
+            ProfileFrom::Conservative => "no camera profile".into(),
+        }
+    }
+}
+
+/// The `exposure` section of a data-profile document for `model` (a
+/// document without a `model` fits any camera). `Ok(None)`: another
+/// camera's.
+pub(crate) fn parse_profile(
+    text: &str,
+    model: Option<&str>,
+) -> Result<Option<ExposureProfile>, String> {
+    let doc: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    if let (Some(want), Some(m)) = (model, doc["model"].as_str())
+        && want != m
+    {
+        return Ok(None);
+    }
+    if doc["model"].is_string() && model.is_none() {
+        return Ok(None);
+    }
+    let section = doc.get("exposure").ok_or("no \"exposure\" section")?;
+    let p: ExposureProfile = serde_json::from_value(section.clone()).map_err(|e| e.to_string())?;
+    if !(p.cadence.overhead_s_per_shot.is_finite() && p.cadence.overhead_s_per_shot >= 0.0)
+        || p.sensor
+            .iter()
+            .any(|s| !(s.gain_dn_per_e > 0.0 && s.read_noise_e >= 0.0 && s.iso > 0))
+    {
+        return Err("a value is out of range".into());
+    }
+    Ok(Some(p))
+}
+
+/// The profile for the camera `model`: the user's own beside `capture_json`
+/// when it is for this camera, else the shipped one, else the conservative
+/// default. The error names a by-hand file that cannot be read.
+pub(crate) fn profile_for(model: Option<&str>, capture_json: &Path) -> (Profile, Option<String>) {
+    let mine = capture_json.with_file_name(PROFILE_FILE);
+    let mut error = None;
+    if let Ok(text) = std::fs::read_to_string(&mine) {
+        match parse_profile(&text, model) {
+            Ok(Some(exposure)) => {
+                return (
+                    Profile {
+                        from: ProfileFrom::ByHand(mine),
+                        exposure,
+                    },
+                    None,
+                );
+            }
+            Ok(None) => {}
+            Err(e) => error = Some(format!("{}: {e}; not used", mine.display())),
+        }
+    }
+    let shipped = model.and_then(|m| {
+        SHIPPED
+            .iter()
+            .find(|(name, _)| *name == m)
+            .and_then(|(name, text)| Some((*name, parse_profile(text, Some(name)).ok()??)))
+    });
+    match shipped {
+        Some((name, exposure)) => (
+            Profile {
+                from: ProfileFrom::Shipped(name.to_string()),
+                exposure,
+            },
+            error,
+        ),
+        None => (
+            Profile {
+                from: ProfileFrom::Conservative,
+                exposure: ExposureProfile::conservative(),
+            },
+            error,
+        ),
+    }
+}
+
+/// The motion inside one exposure, `M_s(T)^2` in B2 (the finest band the
+/// probe reads; R1's cutoff is not built), from this rig's own
+/// measurement ([`super::stand`]).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Stillness {
+    /// Nothing measured on this rig: no loss assumed, and the shutter held
+    /// to the calibration's own cap ([`super::measure::LONG_MAX_S`]).
+    NotMeasured,
+    /// A probe's B2 kept at `long_s` against `short_s`, with its error
+    /// (the probe's own and, when measured, the stand's floor). Blur
+    /// variance is taken to grow in proportion to the exposure (a drift), so
+    /// `M_s(T)^2 = kept^(T / (long_s - short_s))`. A loss within
+    /// [`PROBE_SIGMAS`] of the error is no loss.
+    Probe {
+        long_s: f64,
+        short_s: f64,
+        kept: f64,
+        err: f64,
+        /// The loss is past [`PROBE_SIGMAS`] errors.
+        significant: bool,
+        /// When its RAWs were taken ([`super::measure::probe_unix_ms`]).
+        captured_unix_ms: Option<u64>,
+        /// The long group's member drift (x, y), when placed.
+        drift: Option<[f64; 2]>,
+        /// This calibration's probe (else the stand's newest, from an
+        /// earlier one).
+        this_calibration: bool,
+    },
+}
+
+/// The probe's loss must exceed this many of its errors before the rule
+/// acts on it.
+pub(crate) const PROBE_SIGMAS: f64 = 2.0;
+
+/// Why a probe says nothing about motion: `strehl stillness probe` sets
+/// `probe.inconclusive` when its bands do not fit motion (a flat loss: a
+/// focus change or a level offset between the exposures; tiles that
+/// disagree; a blurred short group), with the reasons in `probe.reasons`.
+/// The first reason is given, as the Stillness row gives it.
+pub(crate) fn inconclusive(v: &Value) -> Option<String> {
+    (v["probe"]["inconclusive"].as_bool() == Some(true)).then(|| {
+        v["probe"]["reasons"][0]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .unwrap_or("its bands do not fit motion")
+            .to_string()
+    })
+}
+
+impl Stillness {
+    /// A measured probe with its error: the probe's own (`own_err`) and the
+    /// stand's floor when measured. The probe's reported `kept_err` is not
+    /// used: its floor is a constant of the stand it was fitted on.
+    fn measured(p: &super::stand::StandProbe, floor: Option<f64>, this_calibration: bool) -> Self {
+        let err = p.own_err.hypot(floor.unwrap_or(0.0));
+        Self::Probe {
+            long_s: p.long_s,
+            short_s: p.short_s,
+            kept: p.kept,
+            err,
+            significant: 1.0 - p.kept > PROBE_SIGMAS * err,
+            captured_unix_ms: Some(p.captured_unix_ms),
+            drift: p.drift,
+            this_calibration,
+        }
+    }
+    /// From this calibration's `strehl stillness probe` JSON. `Err` says why
+    /// it is not used: it is inconclusive, does not read, or states no
+    /// error of its own.
+    pub fn from_probe(v: &Value, floor: Option<f64>) -> Result<Self, String> {
+        if let Some(why) = inconclusive(v) {
+            return Err(format!("the probe was inconclusive ({why})"));
+        }
+        let read = v["long_s"].as_f64().is_some() && v["probe"]["kept"][1].as_f64().is_some();
+        if !read {
+            return Err("the probe did not read".into());
+        }
+        let p = super::stand::StandProbe::from_json(v).ok_or_else(|| {
+            if v["probe"]["kept_se"][1].as_f64().is_none() {
+                "the probe states no error".to_string()
+            } else {
+                "the probe did not read".to_string()
+            }
+        })?;
+        Ok(Self::measured(&p, floor, true))
+    }
+    /// `M_s(T)^2` in B2.
+    pub fn kept(&self, t: f64) -> f64 {
+        match self {
+            Self::Probe {
+                long_s,
+                short_s,
+                kept,
+                significant: true,
+                ..
+            } => (kept.ln() * t / (long_s - short_s)).exp(),
+            _ => 1.0,
+        }
+    }
+    /// The probe's long shutter (the rule extrapolates past it).
+    pub fn probed_to(&self) -> Option<f64> {
+        match self {
+            Self::NotMeasured => None,
+            Self::Probe { long_s, .. } => Some(*long_s),
+        }
+    }
+}
+
+/// `erfc(x)` (Abramowitz and Stegun 7.1.26, error under 1.5e-7).
+fn erfc(x: f64) -> f64 {
+    if x < 0.0 {
+        return 2.0 - erfc(-x);
+    }
+    let t = 1.0 / (1.0 + 0.327_591_1 * x);
+    let poly = t
+        * (0.254_829_592
+            + t * (-0.284_496_736
+                + t * (1.421_413_741 + t * (-1.453_152_027 + t * 1.061_405_429))));
+    poly * (-x * x).exp()
+}
+
+/// The rms (x, y) of a group's second, third and fourth shot against the
+/// first, from the members' drift about the group's mean (`drift`, the
+/// probe's unit) taken as a random walk between shots (ARGUED): a walk of
+/// step variance `v` puts four points `0.625 v` about their mean, and the
+/// k-th shot `k v` from the first. `scale` is the step's growth from the
+/// probe's shot interval to the plan's (variance in proportion to time).
+pub(crate) fn member_rms(drift: [f64; 2], scale: f64) -> [[f64; 2]; 3] {
+    let step = |d: f64| d / 0.625f64.sqrt() * scale.max(0.0).sqrt();
+    [1.0f64, 2.0, 3.0].map(|k| [step(drift[0]) * k.sqrt(), step(drift[1]) * k.sqrt()])
+}
+
+/// The share of four-shot groups with a member past a quarter and past
+/// half a photosite from its place on either axis, each member's
+/// displacement Gaussian with the given rms (x, y) (ARGUED).
+pub(crate) fn placement_shares(members: &[[f64; 2]; 3]) -> [f64; 2] {
+    let past = |q: f64| {
+        let mut none = 1.0;
+        for m in members {
+            for s in m {
+                let p = erfc(q / (s.max(1e-6) * std::f64::consts::SQRT_2));
+                none *= 1.0 - p;
+            }
+        }
+        1.0 - none
+    };
+    [past(0.25), past(0.5)]
+}
+
+/// One candidate exposure and its terms.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct Candidate {
+    /// The camera's shutter code and ISO.
+    pub shutter: u64,
+    pub iso: u64,
+    /// Effective seconds.
+    pub seconds: f64,
+    /// The highlight groups' seconds a plane (taken every [`EVERY`]
+    /// planes), counted in `duty`.
+    pub rungs_s: f64,
+    /// `M_s(T)^2` in B2, `d(T)` (the base's open shutter over the plane's
+    /// whole time, highlight groups included), and `1 / (1 + r^2 / (e T))`
+    /// (1 without gain data).
+    pub kept: f64,
+    pub duty: f64,
+    pub read: f64,
+    pub q: f64,
+}
+
+/// The rule's choice and what the readout says of it.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct Choice {
+    pub chosen: Candidate,
+    /// The best other candidate, and its `Q` against the chosen one's
+    /// (percent).
+    pub next: Option<Candidate>,
+    pub next_pct: Option<f64>,
+    pub candidates: usize,
+    /// The full exposure (body's top at 0.8 of full scale), seconds at the
+    /// base ISO (or the ISO as set), and that ISO.
+    pub full_s: f64,
+    pub full_iso: u64,
+    /// Electrons a second of the body's lower quartile (green).
+    pub electrons_per_s: Option<f64>,
+    /// The stillness used, in words, and when the probe's RAWs were taken.
+    pub stillness: String,
+    pub stillness_unix_ms: Option<u64>,
+    /// The chosen shutter is past the probe's.
+    pub extrapolated: bool,
+    /// Expected share of groups with a member past a quarter and past half
+    /// a photosite (four-shot only), and from what.
+    pub shares: Option<[f64; 2]>,
+    pub shares_from: String,
+    pub profile: String,
+    /// Shots a plane the cadence was taken for.
+    pub shots: u64,
+    /// The highlight groups at the chosen ISO, as the survey advised them.
+    pub highlight: Option<u64>,
+    pub ladder: Vec<u64>,
+    pub every: u16,
+    pub notes: Vec<String>,
+    /// The chosen shutter's kept B2 amplitude against `detail_against` (the
+    /// as-today shutter) on this stand, and how many candidates the detail
+    /// line excluded (rework 1). With the step from the measured width the
+    /// step's cost on the finest band is in `detail` too (rework 3).
+    pub detail: f64,
+    pub detail_against: String,
+    pub excluded_by_detail: usize,
+    /// The capture time with the choice and as today (rework 3).
+    pub time: Option<CaptureTime>,
+}
+
+/// The plan's range and steps (rework 3). The rule does not change the
+/// step: `plan.step` does.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Depth {
+    pub bounds: (u16, u16),
+    /// The step the plan takes, and the as-today step (the sharp-depth
+    /// rule's, or the owner's when held).
+    pub step: u16,
+    pub today_step: u16,
+    /// C2's measured coherent width of the finest band with signal (lens
+    /// units), when `plan.step` takes the step from it.
+    pub width: Option<f64>,
+}
+
+/// The plan's depth from the survey as the fill sets it: the owner's held
+/// bounds and step (`plan`, the host's start, end and step) or the
+/// calibration's, and with `coherent` (C2's switch) the step offered from
+/// the measured width.
+pub(crate) fn depth_for(
+    survey: &Value,
+    marks: Option<(u16, u16)>,
+    held: super::measure::Held,
+    plan: Option<(u16, u16, u16)>,
+    coherent: bool,
+) -> Option<Depth> {
+    let c = super::measure::calibrated(survey, marks);
+    let bounds = if held.bounds {
+        plan.map(|p| (p.0, p.1))?
+    } else {
+        c.bounds?
+    };
+    let today_step = if held.step { plan?.2 } else { c.step? };
+    let offered = survey["step"]["coherent"]["step_offered"]
+        .as_u64()
+        .and_then(|v| u16::try_from(v).ok());
+    let width = survey["step"]["coherent"]["width"]
+        .as_f64()
+        .filter(|w| *w > 0.0);
+    let (step, width) = match (coherent, held.step, offered) {
+        (true, false, Some(o)) => (o, width),
+        (true, true, _) => (today_step, width),
+        _ => (today_step, None),
+    };
+    Some(Depth {
+        bounds,
+        step: step.max(1),
+        today_step: today_step.max(1),
+        width,
+    })
+}
+
+/// What the finest band keeps of its amplitude at half a step from focus,
+/// for a coherent width `width` (C2's mechanism, fusion.md 5.9).
+pub(crate) fn half_step_kept(step: u16, width: f64) -> f64 {
+    (-(f64::from(step) / (2.0 * width)).powi(2) / 2.0).exp()
+}
+
+/// The capture time with the choice and as today (rework 3).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub(crate) struct CaptureTime {
+    pub planes: usize,
+    pub step: u16,
+    pub seconds: f64,
+    /// The as-today plan: its exposure at its step.
+    pub today_shutter: Option<u64>,
+    pub today_planes: usize,
+    pub today_step: u16,
+    pub today_seconds: Option<f64>,
+    /// With `plan.step` on: the measured width, and what the finest band
+    /// keeps at half the plan's step and at half today's.
+    pub width: Option<f64>,
+    pub step_kept: Option<[f64; 2]>,
+}
+
+/// What the rule reads.
+pub(crate) struct Inputs<'a> {
+    /// `strehl survey`'s JSON.
+    pub survey: &'a Value,
+    /// The camera's offered shutters and ISOs, and its ISO now.
+    pub shutters: &'a [u64],
+    pub isos: &'a [u64],
+    pub iso_now: Option<u64>,
+    /// Shots a plane the stack will take (4 for a four-shot group).
+    pub shots: u64,
+    pub profile: &'a Profile,
+    /// The stillness probe measured since the calibration began (an older
+    /// one is absent: C3 spec 5).
+    pub probe: Option<&'a Value>,
+    /// This rig's own record of its stand (the lens memory's `stand`).
+    pub stand: &'a super::stand::StandData,
+    /// The plan's range and steps, for the capture time (rework 3).
+    pub depth: Option<Depth>,
+}
+
+/// The ISO number of a camera ISO code (Sony's low 24 bits); `None` for
+/// ISO AUTO and zero.
+pub(crate) fn iso_value(code: u64) -> Option<u64> {
+    let v = code & 0x00ff_ffff;
+    (v != 0 && v != 0x00ff_ffff).then_some(v)
+}
+
+fn effective(code: u64) -> Option<f64> {
+    code_seconds(code).map(effective_seconds)
+}
+
+/// The offered code nearest `want` seconds (in stops).
+fn nearest(offered: &[u64], want: f64) -> Option<u64> {
+    offered
+        .iter()
+        .filter_map(|&c| Some((c, effective(c)?)))
+        .min_by(|a, b| {
+            (a.1 / want)
+                .ln()
+                .abs()
+                .total_cmp(&(b.1 / want).ln().abs())
+                .then(a.1.total_cmp(&b.1))
+        })
+        .map(|(c, _)| c)
+}
+
+/// The rule (C1 spec 2 and 3). `Err` says why there is no choice (the plan
+/// then keeps today's).
+pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
+    let survey = i.survey;
+    let p = &i.profile.exposure;
+    let mut notes = Vec::new();
+    let accept_s = survey["advice"]["accept"]["s"]
+        .as_f64()
+        .filter(|s| s.is_finite() && *s > 0.0)
+        .ok_or("the calibration measured no full exposure")?;
+    let survey_iso = survey["shutters"]["iso"]
+        .as_u64()
+        .and_then(iso_value)
+        .or_else(|| i.iso_now.and_then(iso_value))
+        .ok_or("the survey's ISO is not known")?;
+    // The full exposure at the ISO code `iso`: the survey's, scaled by the
+    // ISO.
+    let full_at =
+        |iso: u64| accept_s * survey_iso as f64 / iso_value(iso).unwrap_or(survey_iso) as f64;
+    // e: the body's lower quartile (green) in electrons a second.
+    let levels = survey["levels"]
+        .as_array()
+        .and_then(|l| Some((l.first()?.as_f64()?, l.get(1)?.as_f64()?)))
+        .or_else(|| Some((p.black_dn?, p.white_dn?)));
+    let quartile = survey["body"]["g"]["p25"].as_f64().or_else(|| {
+        let m = survey["body"]["g"]["p50"].as_f64();
+        if m.is_some() {
+            notes.push("the survey has no lower quartile: its median is used".into());
+        }
+        m
+    });
+    let long_s = survey["shutters"]["long_effective_s"].as_f64();
+    let electrons = match (levels, quartile, long_s, p.gain(survey_iso)) {
+        (Some((black, white)), Some(q), Some(t), Some(g))
+            if white > black && t > 0.0 && g > 0.0 =>
+        {
+            // A quartile at black (noise about it) is held to one DN.
+            let dn = (q * (white - black)).max(1.0);
+            if q * (white - black) < 1.0 {
+                notes.push("the body's lower quartile is at black: one DN is assumed".into());
+            }
+            Some(dn / g / t)
+        }
+        (_, _, _, None) => {
+            notes.push("no gain data: read noise is left out".into());
+            None
+        }
+        _ => {
+            notes.push("the body's level is not known: read noise is left out".into());
+            None
+        }
+    };
+    // The stand, as this rig measured it: this calibration's probe, else the
+    // stand's newest; its error with the stand's floor when measured. The
+    // longest shutter measured is the cap; nothing measured, the
+    // calibration's own (C1 spec 5, rework 4).
+    let floor = i.stand.floor();
+    let (stillness, unused) = match i.probe.map(|v| Stillness::from_probe(v, floor)) {
+        Some(Ok(s)) => (s, None),
+        other => (
+            i.stand.newest().map_or(Stillness::NotMeasured, |p| {
+                Stillness::measured(p, floor, false)
+            }),
+            other.and_then(Result::err),
+        ),
+    };
+    let measured_max = i
+        .stand
+        .longest_s()
+        .into_iter()
+        .chain(stillness.probed_to())
+        .max_by(f64::total_cmp);
+    let shutter_max_s = measured_max.unwrap_or(super::measure::LONG_MAX_S);
+    if measured_max.is_none() {
+        notes.push(format!(
+            "this rig's stillness is not measured: the shutter stays within the calibration's {} (a stillness probe measures it)",
+            seconds_words(super::measure::LONG_MAX_S)
+        ));
+    }
+    if floor.is_none() && matches!(stillness, Stillness::Probe { .. }) {
+        notes.push(format!(
+            "this stand's probe floor is not measured ({} probes at the same shutters measure it): the probe's own error is used, which can only shorten the shutter",
+            super::stand::FLOOR_REPEATS
+        ));
+    }
+    let shots = i.shots.max(1);
+    let isos = p.isos(i.isos, i.iso_now.or(Some(survey_iso)));
+    // The survey's highlight groups (C1 spec 7) for a base at `iso` and
+    // `t` seconds: the ladder's rungs (or its one short shutter) moved to the
+    // ISO, nearest offered, any not shorter than the base dropped.
+    let advice = &survey["advice"];
+    let rungs_at = |iso: u64, t: f64| -> Vec<u64> {
+        if advice["suggested"].as_str() != Some("highlight_pass") {
+            return Vec::new();
+        }
+        let ladder = super::measure::ladder_codes(advice);
+        let rungs: Vec<u64> = if ladder.len() >= 2 {
+            ladder
+        } else {
+            advice["highlight_pass"]["short_code"]
+                .as_u64()
+                .into_iter()
+                .collect()
+        };
+        let at = iso_value(iso).unwrap_or(survey_iso) as f64;
+        let mut mapped: Vec<u64> = Vec::new();
+        for r in rungs {
+            let Some(rt) = effective(r) else { continue };
+            let Some(code) = nearest(i.shutters, rt * survey_iso as f64 / at) else {
+                continue;
+            };
+            if effective(code).is_some_and(|x| x < t * 0.99) && !mapped.contains(&code) {
+                mapped.push(code);
+            }
+        }
+        mapped
+    };
+    let mut candidates = Vec::new();
+    for &iso in &isos {
+        let full = full_at(iso);
+        let read_e = iso_value(iso).and_then(|v| p.read_noise(v));
+        for &code in i.shutters {
+            let Some(t) = effective(code) else { continue };
+            if t > full * 1.02 || t > shutter_max_s * 1.02 {
+                continue;
+            }
+            let kept = stillness.kept(t);
+            // Rework 2: the highlight groups' time is part of what a plane
+            // costs (their light is not the base's).
+            let rungs_s = rungs_at(iso, t)
+                .iter()
+                .filter_map(|&r| effective(r))
+                .map(|r| p.cadence.seconds(r, shots))
+                .sum::<f64>()
+                / f64::from(EVERY);
+            let duty = shots as f64 * t / (p.cadence.seconds(t, shots) + rungs_s);
+            let read = match (electrons, read_e) {
+                (Some(e), Some(r)) if e > 0.0 => 1.0 / (1.0 + r * r / (e * t)),
+                _ => 1.0,
+            };
+            candidates.push(Candidate {
+                shutter: code,
+                iso,
+                seconds: t,
+                rungs_s,
+                kept,
+                duty,
+                read,
+                q: kept * duty * read,
+            });
+        }
+    }
+    let best = candidates
+        .iter()
+        .map(|c| c.q)
+        .fold(f64::NEG_INFINITY, f64::max);
+    if candidates.is_empty() || !best.is_finite() || best <= 0.0 {
+        return Err(format!(
+            "no offered shutter up to the full exposure ({:.2} s) and the {:.1} s cap",
+            full_at(isos.first().copied().unwrap_or(survey_iso)),
+            shutter_max_s
+        ));
+    }
+    // Rework 1: the detail line against the as-today shutter on this stand
+    // (else against the shortest candidate, the most detail on offer).
+    let today_s = super::measure::calibrated(survey, None)
+        .shutter
+        .and_then(effective);
+    let (reference, detail_against) = match today_s {
+        Some(t) => (stillness.kept(t), format!("today's {}", seconds_words(t))),
+        None => (
+            candidates.iter().map(|c| c.kept).fold(0.0, f64::max),
+            "the shortest shutter".to_string(),
+        ),
+    };
+    let detail_of = |c: &Candidate| (c.kept / reference).sqrt();
+    // With the step from the measured width (C2), its cost on the finest
+    // band counts against the same line (rework 3).
+    let step_kept = i.depth.as_ref().and_then(|d| {
+        let w = d.width?;
+        Some([half_step_kept(d.step, w), half_step_kept(d.today_step, w)])
+    });
+    let step_ratio = step_kept.map_or(1.0, |[a, b]| (a / b).min(1.0));
+    let total = candidates.len();
+    candidates.retain(|c| detail_of(c) * step_ratio >= DETAIL_LINE - 1e-9);
+    let excluded_by_detail = total - candidates.len();
+    if candidates.is_empty() {
+        return Err(if step_ratio < DETAIL_LINE {
+            format!(
+                "the step from the measured width alone keeps {step_ratio:.3} of the detail at today's step, under {DETAIL_LINE}"
+            )
+        } else {
+            format!(
+                "no shutter keeps {DETAIL_LINE} of the detail at {detail_against} on this stand"
+            )
+        });
+    }
+    let best = candidates
+        .iter()
+        .map(|c| c.q)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let chosen = candidates
+        .iter()
+        .filter(|c| c.q >= best * (1.0 - TIE))
+        .min_by(|a, b| {
+            // At one shutter, the lowest ISO: more headroom for what
+            // the ladder carries, for a gain inside the tie.
+            a.seconds
+                .total_cmp(&b.seconds)
+                .then(iso_value(a.iso).cmp(&iso_value(b.iso)))
+        })
+        .cloned()
+        .expect("the best is a candidate");
+    let next = candidates
+        .iter()
+        .filter(|c| (c.shutter, c.iso) != (chosen.shutter, chosen.iso))
+        .max_by(|a, b| a.q.total_cmp(&b.q).then(b.seconds.total_cmp(&a.seconds)))
+        .cloned();
+    let next_pct = next.as_ref().map(|n| 100.0 * (n.q / chosen.q - 1.0));
+    let detail = detail_of(&chosen) * step_ratio;
+    let time = i.depth.as_ref().map(|d| {
+        let count = |step: u16| super::plan::plane_count(d.bounds.0, d.bounds.1, step);
+        let (planes, today_planes) = (count(d.step), count(d.today_step));
+        let plane = |t: f64, rungs: f64| p.cadence.seconds(t, shots) + rungs;
+        let today_iso = i.iso_now.unwrap_or(survey_iso);
+        let today_seconds = today_s.map(|t| {
+            let rungs = rungs_at(today_iso, t)
+                .iter()
+                .filter_map(|&r| effective(r))
+                .map(|r| p.cadence.seconds(r, shots))
+                .sum::<f64>()
+                / f64::from(EVERY);
+            today_planes as f64 * plane(t, rungs)
+        });
+        CaptureTime {
+            planes,
+            step: d.step,
+            seconds: planes as f64 * plane(chosen.seconds, chosen.rungs_s),
+            today_shutter: super::measure::calibrated(survey, None).shutter,
+            today_planes,
+            today_step: d.today_step,
+            today_seconds,
+            width: d.width,
+            step_kept,
+        }
+    });
+    let (stillness_words, stillness_unix_ms) = match &stillness {
+        Stillness::NotMeasured => (
+            format!(
+                "not measured on this rig: no loss assumed within {}{}",
+                seconds_words(shutter_max_s),
+                unused
+                    .as_deref()
+                    .map(|w| format!("; {w}"))
+                    .unwrap_or_default()
+            ),
+            None,
+        ),
+        Stillness::Probe {
+            long_s,
+            short_s,
+            kept,
+            err,
+            significant,
+            captured_unix_ms,
+            this_calibration,
+            ..
+        } => (
+            format!(
+                "probe: {kept:.3} +- {err:.3} of B2 kept at {} against {}{}{}{}",
+                seconds_words(*long_s),
+                seconds_words(*short_s),
+                if *significant {
+                    String::new()
+                } else {
+                    format!(
+                        "; its loss {:.3} is within {PROBE_SIGMAS:.0} errors ({:.3}): none assumed",
+                        1.0 - kept,
+                        PROBE_SIGMAS * err
+                    )
+                },
+                if *this_calibration {
+                    ""
+                } else {
+                    " (an earlier calibration's)"
+                },
+                unused
+                    .as_deref()
+                    .map(|w| format!("; this calibration's: {w}"))
+                    .unwrap_or_default()
+            ),
+            *captured_unix_ms,
+        ),
+    };
+    let extrapolated = stillness
+        .probed_to()
+        .is_some_and(|l| chosen.seconds > l * 1.02);
+    let (shares, shares_from) = match (&stillness, shots >= 4) {
+        (_, false) => (None, "single shots: no group to place".into()),
+        (
+            Stillness::Probe {
+                long_s,
+                drift: Some(d),
+                ..
+            },
+            true,
+        ) => {
+            let interval = |t: f64| p.cadence.seconds(t, 4) / 4.0;
+            let scale = interval(chosen.seconds) / interval(*long_s);
+            (
+                Some(placement_shares(&member_rms(*d, scale))),
+                format!(
+                    "from the probe's long group ({} s), as a random walk between shots",
+                    seconds_words(*long_s)
+                ),
+            )
+        }
+        _ => (None, "not measured on this rig".into()),
+    };
+    // The survey's highlight groups, at the chosen ISO (C1 spec 7).
+    let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
+    let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
+    Ok(Choice {
+        full_s: full_at(isos[0]),
+        full_iso: iso_value(isos[0]).unwrap_or(survey_iso),
+        chosen,
+        next,
+        next_pct,
+        candidates: candidates.len(),
+        electrons_per_s: electrons,
+        stillness: stillness_words,
+        stillness_unix_ms,
+        extrapolated,
+        shares,
+        shares_from,
+        profile: i.profile.label(),
+        shots,
+        highlight,
+        ladder,
+        every: EVERY,
+        notes,
+        detail,
+        detail_against,
+        excluded_by_detail,
+        time,
+    })
+}
+
+/// The stillness probe's long shutter with the rule on (rework 4): the
+/// stand's measured range grows by probing past it, at most twice the
+/// longest shutter measured (`cap`) and never past the full exposure at
+/// the camera's ISO; the plan's shutter when that is longer.
+pub(crate) fn probe_long(
+    choice: &Choice,
+    offered: &[u64],
+    iso_now: Option<u64>,
+    cap: f64,
+    plan: u64,
+) -> u64 {
+    let iso = iso_now.and_then(iso_value).unwrap_or(choice.full_iso);
+    let full = choice.full_s * choice.full_iso as f64 / iso as f64;
+    let target = full.min(2.0 * cap);
+    let plan_s = effective(plan).unwrap_or(0.0);
+    offered
+        .iter()
+        .filter_map(|&c| Some((c, effective(c)?)))
+        .filter(|(_, t)| *t <= target * 1.02 && *t > plan_s * 1.02)
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .map_or(plan, |(c, _)| c)
+}
+
+/// Rework 5: what the rule adds to a calibration, said before it starts.
+/// With the rule on the survey's long frames may run to the longest
+/// shutter this stand was measured at (`longest`, not under the
+/// calibration's 1.3 s), and with the probe on it may run at up to twice
+/// that. Upper bounds: a bright subject's survey stays short. `None` when
+/// it adds nothing.
+pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<String> {
+    let base = super::measure::LONG_MAX_S;
+    let cap = longest.map_or(base, |l| l.max(base));
+    let frames = super::tools::SURVEY_PLANES + super::tools::SPREAD_PLANES;
+    let survey = frames as f64 * (cap - base);
+    let mut parts = Vec::new();
+    if survey >= 1.0 {
+        parts.push(format!(
+            "on a dim subject the survey's {frames} long frames may run to {} instead of {}: up to about {survey:.0} s more",
+            seconds_words(cap),
+            seconds_words(base)
+        ));
+    }
+    if probe {
+        // Two four-shot groups, at most twice the longest measured and an
+        // eighth of it, by the conservative cadence (4 T + 4 s).
+        let cadence = ExposureProfile::conservative().cadence;
+        let t = 2.0 * cap;
+        let secs = cadence.seconds(t, 4) + cadence.seconds(t / 8.0, 4);
+        parts.push(format!(
+            "the stillness probe may run at up to {} to measure the stand further: up to about {secs:.0} s",
+            seconds_words(t)
+        ));
+    }
+    (!parts.is_empty()).then(|| format!("Exposure by capture time: {}.", parts.join("; ")))
+}
+
+/// "3.2 s" or "1/4 s".
+pub(crate) fn seconds_words(s: f64) -> String {
+    if s >= 0.3 {
+        format!("{s:.1} s")
+    } else {
+        format!("1/{:.0} s", 1.0 / s)
+    }
+}
+
+impl Choice {
+    /// The plan intent that applies it.
+    pub fn intent(&self) -> super::plan::PlanIntent {
+        super::plan::PlanIntent::UseExposure {
+            iso: self.chosen.iso,
+            shutter: self.chosen.shutter,
+            highlight: self.highlight,
+            ladder: self.ladder.clone(),
+            every: self.every,
+        }
+    }
+    /// The words a fill says it set.
+    pub fn words(&self) -> String {
+        format!(
+            "the exposure by capture time, {} at {}{}",
+            super::style::shutter_label(self.chosen.shutter),
+            super::style::iso_label(self.chosen.iso),
+            if self.highlight.is_some() {
+                " with highlight groups"
+            } else {
+                ""
+            }
+        )
+    }
+    /// The Exposure step's line (C1 spec 8): shutter, ISO, the share of
+    /// capture time collecting light, the stillness and when, the groups
+    /// expected to be rebuilt, the next-best candidate and its cost.
+    pub fn line(&self, now_unix_ms: u64) -> String {
+        let c = &self.chosen;
+        let when = self
+            .stillness_unix_ms
+            .map(|t| {
+                let min = now_unix_ms.saturating_sub(t) / 60_000;
+                format!(", {min} min ago")
+            })
+            .unwrap_or_default();
+        let shares = self
+            .shares
+            .map(|[q, h]| {
+                format!(
+                    " About {:.0} % of groups expected with a shot past a quarter photosite and \
+                     {:.0} % past half (rebuilt by the engine today).",
+                    100.0 * q,
+                    100.0 * h
+                )
+            })
+            .unwrap_or_default();
+        let next = match (&self.next, self.next_pct) {
+            (Some(n), Some(pct)) => format!(
+                " Next: {} at {}, {:+.0} %.",
+                super::style::shutter_label(n.shutter),
+                super::style::iso_label(n.iso),
+                pct
+            ),
+            _ => String::new(),
+        };
+        let time = self
+            .time
+            .as_ref()
+            .map(|t| {
+                format!(
+                    " Capture {} at step {}{}.",
+                    super::style::minutes(t.seconds),
+                    t.step,
+                    t.today_seconds
+                        .map(|x| format!(", as today {}", super::style::minutes(x)))
+                        .unwrap_or_default()
+                )
+            })
+            .unwrap_or_default();
+        let assumed = if self.notes.is_empty() {
+            String::new()
+        } else {
+            format!(" Assumed: {}.", self.notes.join("; "))
+        };
+        format!(
+            "{} at {}: the shutter open {:.0} % of the capture time. Stillness {:.3} of B2 kept \
+             ({}{when}{}); detail {:.3} of that at {}.{time}{shares}{next}{assumed}",
+            super::style::shutter_label(c.shutter),
+            super::style::iso_label(c.iso),
+            100.0 * c.duty,
+            c.kept,
+            self.stillness,
+            if self.extrapolated {
+                ", extrapolated past the probe"
+            } else {
+                ""
+            },
+            self.detail,
+            self.detail_against,
+        )
+    }
+    /// The readout's rows (`measure::Pass::rows`).
+    pub fn rows(&self) -> Vec<[String; 3]> {
+        let c = &self.chosen;
+        let mut rows = vec![[
+            "By capture time".into(),
+            format!(
+                "{} at {}: shutter open {:.0} % of the time",
+                super::style::shutter_label(c.shutter),
+                super::style::iso_label(c.iso),
+                100.0 * c.duty
+            ),
+            format!(
+                "{}; full exposure {} at ISO {}; {} candidates",
+                self.profile,
+                seconds_words(self.full_s),
+                self.full_iso,
+                self.candidates
+            ),
+        ]];
+        rows.push([
+            "Kept in motion".into(),
+            format!(
+                "{:.3} of B2 at {}{}",
+                c.kept,
+                seconds_words(c.seconds),
+                if self.extrapolated {
+                    ", past the probe"
+                } else {
+                    ""
+                }
+            ),
+            match self.shares {
+                Some([q, h]) => format!(
+                    "{}; a shot past 1/4 / 1/2 photosite in about {:.0} / {:.0} % of groups ({})",
+                    self.stillness,
+                    100.0 * q,
+                    100.0 * h,
+                    self.shares_from
+                ),
+                None => self.stillness.clone(),
+            },
+        ]);
+        // The detail line (rework 1).
+        rows.push([
+            "Detail".into(),
+            format!(
+                "{:.3} of the B2 amplitude at {}",
+                self.detail, self.detail_against
+            ),
+            if self.excluded_by_detail > 0 {
+                format!(
+                    "at least {DETAIL_LINE}: {} longer exposures excluded",
+                    self.excluded_by_detail
+                )
+            } else {
+                format!("at least {DETAIL_LINE}: nothing excluded")
+            },
+        ]);
+        // The capture time (rework 3): the rule does not change the step.
+        if let Some(t) = &self.time {
+            let today = match (t.today_seconds, t.today_shutter) {
+                (Some(secs), Some(sh)) => format!(
+                    "; as today ({} at step {}): {}",
+                    super::style::shutter_label(sh),
+                    t.today_step,
+                    super::style::minutes(secs)
+                ),
+                _ => String::new(),
+            };
+            rows.push([
+                "Capture time".into(),
+                format!(
+                    "{} for {} planes at step {} with {}{today}",
+                    super::style::minutes(t.seconds),
+                    t.planes,
+                    t.step,
+                    super::style::shutter_label(c.shutter)
+                ),
+                match (t.width, t.step_kept) {
+                    (Some(w), Some([a, b])) => format!(
+                        "step {} from the measured width ({w:.0} units): the finest band keeps {a:.3} at half a step, {b:.3} at today's step {}; with the motion, {:.3} of today's detail",
+                        t.step, t.today_step, self.detail
+                    ),
+                    _ => "the step is the plan's (plan.step); a longer shutter makes a longer capture".into(),
+                },
+            ]);
+        }
+        // What the rule had to assume, said (rework 4).
+        if !self.notes.is_empty() {
+            rows.push([
+                "Assumed".into(),
+                self.notes.join("; "),
+                "what was not measured, and what was used instead".into(),
+            ]);
+        }
+        if let (Some(n), Some(pct)) = (&self.next, self.next_pct) {
+            rows.push([
+                "Next best".into(),
+                format!(
+                    "{} at {}: {pct:+.1} %",
+                    super::style::shutter_label(n.shutter),
+                    super::style::iso_label(n.iso)
+                ),
+                format!(
+                    "light a capture second against the choice; within {:.0} % the shorter is taken",
+                    100.0 * TIE
+                ),
+            ]);
+        }
+        rows
+    }
+}
+
+/// Puts the rule's choice in a pass's fill (`measure::fill_with`'s output)
+/// in place of the survey's advice: its intent for `UseAdvice`, its words
+/// for the exposure's. Nothing when the fill set no exposure (held, or no
+/// advice).
+pub(crate) fn apply(
+    choice: &Choice,
+    intents: &mut [super::plan::PlanIntent],
+    set: &mut [String],
+) -> bool {
+    let Some(at) = intents
+        .iter()
+        .position(|i| matches!(i, super::plan::PlanIntent::UseAdvice { .. }))
+    else {
+        return false;
+    };
+    intents[at] = choice.intent();
+    if let Some(w) = set.iter_mut().find(|w| w.starts_with("the exposure")) {
+        *w = choice.words();
+    }
+    true
+}
+
+#[cfg(test)]
+#[path = "capture-exposure-rule-tests.rs"]
+mod tests;

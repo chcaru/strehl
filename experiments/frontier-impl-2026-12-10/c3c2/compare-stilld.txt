@@ -1,0 +1,11 @@
+tiles: Rust 32, Python 45
+per group, Rust - Python: B1 rms 0.0002 max 0.0005 | B2 rms 0.0001 max 0.0002
+Rust   furnace on (groups 11-29) over settled off (3-9): B1 0.9772 +- 0.0034  B2 0.9100 +- 0.0109
+Python furnace on (groups 11-29) over settled off (3-9): B1 0.9771 +- 0.0034  B2 0.9100 +- 0.0109
+difference Rust - Python: B1 +0.0001  B2 -0.0001  (in units of the Python error: 0.02, -0.00)
+the differences over the Python median's own standard error (its windows' spread / sqrt(n)): median |z| 0.78, share |z| < 2 0.76, < 3 0.84; the Python error itself: median 0.028 photosite
+member 2: Rust - Python (y, x) rms 0.019 0.012, largest 0.032 0.025 photosite
+member 3: Rust - Python (y, x) rms 0.040 0.033, largest 0.077 0.072 photosite
+member 4: Rust - Python (y, x) rms 0.034 0.017, largest 0.080 0.038 photosite
+all members and axes: rms 0.028, median |d| 0.016, largest 0.080, share within 0.05 0.92, within 0.10 1.00 (n 180)
+mean difference (y, x): +0.010 +0.006

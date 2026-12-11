@@ -461,6 +461,9 @@ impl StrehlApp {
             Prove { count } => {
                 self.capture.prove(count)?;
             }
+            MeasureStillness {} => {
+                self.capture.measure_stillness()?;
+            }
             ResumeCalibration {} => {
                 self.capture.resume_pass()?;
             }

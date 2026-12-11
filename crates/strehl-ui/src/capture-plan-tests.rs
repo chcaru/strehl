@@ -146,6 +146,7 @@ fn the_review_card_names_what_the_plan_holds_against_the_calibration() {
         bounds: Some((56_791, 59_903)),
         step: Some(14),
         shutter: Some(65546),
+        iso: None,
     };
     let card = review_card(&i).unwrap();
     let fields: Vec<&str> = card.differs.iter().map(|d| d.field).collect();
@@ -187,6 +188,7 @@ fn the_review_card_names_what_the_plan_holds_against_the_calibration() {
         bounds: Some((56_791, 59_903)),
         step: Some(14),
         shutter: Some(65546),
+        iso: None,
     };
     let card = review_card(&i).unwrap();
     assert!(card.differs.is_empty(), "{:?}", card.differs);
@@ -225,6 +227,7 @@ fn marks_that_fit_the_in_focus_range_stay_on_the_card() {
         bounds: Some((37_087, 37_783)),
         step: Some(6),
         shutter: Some(65544),
+        iso: None,
     };
     assert_eq!(
         differing(&s, 7, &i.calibration.result, i.pass.values),

@@ -169,9 +169,11 @@ pub(crate) fn cluster_window(busiest: f64, w0: f64) -> (f64, f64) {
 /// The arms against the survey at `reference`: for each aperture the
 /// camera offers, nine positions around the busiest moved by the lens's
 /// focus offset (`offset(f)`, lens units from the reference to `f`), at the
-/// survey's long shutter scaled by the light (at most
-/// [`ARM_LONG_MAX_S`]). `at` is the busiest position and the sharp depth
-/// the survey's cluster was spaced for.
+/// survey's long shutter scaled by the light (at most `max` seconds:
+/// [`ARM_LONG_MAX_S`], or C1's shutter cap when longer). `at` is the
+/// busiest position and the sharp depth the survey's cluster was spaced
+/// for.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn arms(
     reference: u64,
     compare: &[u64],
@@ -180,6 +182,7 @@ pub(crate) fn arms(
     options: &[u64],
     reach: (u16, u16),
     offset: impl Fn(u64) -> f64,
+    max: f64,
 ) -> Vec<Arm> {
     let (near, far) = (f64::from(reach.0), f64::from(reach.1.max(reach.0)));
     let spacing = ARM_SPACING_CLUSTERS * cluster_spacing(w0);
@@ -191,7 +194,7 @@ pub(crate) fn arms(
         .filter(|f| **f != reference && **f > 0)
         .filter_map(|&f| {
             let k = (f as f64 / reference as f64).powi(2);
-            let shutter = nearest(options, t * k, ARM_LONG_MAX_S)?;
+            let shutter = nearest(options, t * k, max)?;
             let centre = busiest + offset(f);
             let positions: Vec<u16> = (0..ARM_POSITIONS)
                 .map(|i| {
@@ -369,6 +372,217 @@ pub(crate) struct Facts {
     /// The survey's run, kept until Start, New capture or the next
     /// calibration (the owner's decision 2): the core sample reads it.
     pub survey_run: Option<std::path::PathBuf>,
+    /// C3: the stillness probe's `strehl stillness probe` JSON (its
+    /// `captured_unix_ms` says when; see [`probe_unix_ms`]), and whether one
+    /// is asked for.
+    pub stillness: Option<Value>,
+    pub stillness_wanted: bool,
+    /// C1, behind `plan.exposure`: the exposure rule's choice, or why there
+    /// is none (absent with the switch off).
+    pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
+}
+
+/// When a stillness probe's RAWs were taken (Unix ms): its
+/// `captured_unix_ms` (the latest RAW's write time), else, for a probe that
+/// does not carry it, `measured_unix_ms` (when it was analysed). A probe of
+/// old RAWs analysed now is as old as its RAWs.
+pub(crate) fn probe_unix_ms(v: &Value) -> Option<u64> {
+    v["captured_unix_ms"]
+        .as_u64()
+        .or_else(|| v["measured_unix_ms"].as_u64())
+}
+
+impl Facts {
+    /// The stillness probe if its RAWs were taken at or after `since` (C1
+    /// treats a probe older than the session as absent; C3 spec 5).
+    pub fn stillness_since(&self, since: std::time::SystemTime) -> Option<&Value> {
+        let v = self.stillness.as_ref()?;
+        let at = std::time::UNIX_EPOCH + Duration::from_millis(probe_unix_ms(v)?);
+        (at >= since).then_some(v)
+    }
+}
+
+/// C3: the stillness probe after a calibration (spec 1): a test run
+/// at the busiest position of two four-shot groups, the plan's shutter and
+/// the offered shutter nearest an eighth of it, then `strehl stillness
+/// probe` on it; the run deleted once read.
+#[derive(Debug, Default)]
+pub(crate) enum StillProbe {
+    #[default]
+    Idle,
+    Capturing {
+        /// Its run, found by the request (lane g1: a helper capture reads
+        /// or removes only the run it started).
+        run: super::own_run::OwnRun,
+        /// The plan's shutter, put back after the short group.
+        long: u64,
+        since: Instant,
+    },
+    Measuring {
+        run: std::path::PathBuf,
+        job: Box<super::tools::EngineJob>,
+    },
+    Failed(String),
+}
+
+impl StillProbe {
+    pub fn running(&self) -> bool {
+        matches!(self, Self::Capturing { .. } | Self::Measuring { .. })
+    }
+}
+
+/// The probe's two shutters: the plan's `long` and the offered shutter
+/// nearest an eighth of it (three stops), if it is shorter.
+pub(crate) fn probe_shutters(offered: &[u64], long: u64) -> Option<(u64, u64)> {
+    use strehl_capture::timing::shutter_seconds;
+    let t = shutter_seconds(long)? / 8.0;
+    let short = offered
+        .iter()
+        .filter_map(|&c| Some((c, shutter_seconds(c)?)))
+        .min_by(|a, b| (a.1 / t).log2().abs().total_cmp(&(b.1 / t).log2().abs()))?
+        .0;
+    (shutter_seconds(short)? < shutter_seconds(long)? * 0.75).then_some((long, short))
+}
+
+/// `strehl stillness probe`'s arguments for a probe run.
+pub(crate) fn probe_args(run: &std::path::Path) -> Vec<std::ffi::OsString> {
+    vec![
+        "stillness".into(),
+        "probe".into(),
+        run.as_os_str().to_owned(),
+    ]
+}
+
+/// The readout's row for a stillness probe (C3 spec 3 and 4): what the long
+/// exposure kept and the one blur that fits, and the members' drift.
+pub(crate) fn stillness_row(v: &Value) -> Option<[String; 3]> {
+    let p = &v["probe"];
+    let (b1, b2, blur) = (
+        p["kept"][0].as_f64()?,
+        p["kept"][1].as_f64()?,
+        p["blur_px"].as_f64()?,
+    );
+    let drift = v["long_placement"]["drift_rms"]
+        .as_array()
+        .and_then(|d| Some((d.first()?.as_f64()?, d.get(1)?.as_f64()?)))
+        .map(|(x, y)| format!("; shots drift {:.2} px", x.hypot(y)))
+        .unwrap_or_default();
+    let past = v["long_placement"]["past_half"]
+        .as_array()
+        .filter(|a| !a.is_empty())
+        .map(|a| format!(", {} past half a photosite", a.len()))
+        .unwrap_or_default();
+    let shutters = match (v["long_s"].as_f64(), v["short_s"].as_f64()) {
+        (Some(l), Some(s)) => format!("{} against {}", seconds_label(l), seconds_label(s)),
+        _ => "long against short".into(),
+    };
+    // One probe's error (`kept_err`; absent in probes before the rework).
+    let err = match (p["kept_err"][0].as_f64(), p["kept_err"][1].as_f64()) {
+        (Some(e1), Some(e2)) => format!(" (+-{e1:.3} / {e2:.3})"),
+        _ => String::new(),
+    };
+    let what = if p["inconclusive"].as_bool() == Some(true) {
+        let why = p["reasons"][0]
+            .as_str()
+            .unwrap_or("the bands do not fit motion");
+        format!("inconclusive, not motion: {why}; {b1:.3} / {b2:.3} of B1 / B2 kept{err}")
+    } else {
+        let blur = match (p["blur_px_lo"].as_f64(), p["blur_px_hi"].as_f64()) {
+            (Some(lo), Some(hi)) if lo <= 0.0 => {
+                format!("no blur resolved (under {hi:.2} px rms)")
+            }
+            (Some(lo), Some(hi)) => format!("blur {blur:.2} px rms ({lo:.2} to {hi:.2})"),
+            _ => format!("blur {blur:.2} px rms"),
+        };
+        format!("{blur}: {b1:.3} / {b2:.3} of B1 / B2 kept{err}")
+    };
+    // Without the camera's noise model the folds are read from the frames
+    // and the blur can read low (`stillness::ALIAS_RESIDUAL_NO_PROFILE`).
+    let model = if p["noise_model"].as_bool() == Some(false) {
+        "; no noise model for this camera: may read stiller"
+    } else {
+        ""
+    };
+    Some([
+        "Stillness".into(),
+        format!("{what}{drift}{past}"),
+        format!(
+            "RAWs, {shutters}, {} tiles{model}",
+            p["tiles"].as_u64().unwrap_or(0)
+        ),
+    ])
+}
+
+/// The readout's row for the survey's coherent width (C2 spec 2): the
+/// finest band with signal, its width and the step it supports, and the
+/// planes that step gives over the measured bounds.
+pub(crate) fn coherent_row(survey: &Value, bounds: Option<(u16, u16)>) -> Option<[String; 3]> {
+    let c = &survey["step"]["coherent"];
+    if !c.is_object() {
+        return None;
+    }
+    let band = c["finest_band"]
+        .as_u64()
+        .and_then(|b| c["bands"].get(b as usize))
+        .and_then(|b| Some((b["lo"].as_f64()?, b["hi"].as_f64()?)));
+    let (Some(w), Some(step), Some((lo, hi))) =
+        (c["width"].as_f64(), c["step_offered"].as_u64(), band)
+    else {
+        return Some([
+            "Coherent width".into(),
+            "not measured".into(),
+            c["notes"][0]
+                .as_str()
+                .unwrap_or("no band with signal in the cluster")
+                .to_owned(),
+        ]);
+    };
+    let planes = bounds
+        .map(|(a, b)| {
+            format!(
+                ", {} planes over Start to End",
+                (b.abs_diff(a) as u64) / step.max(1) + 1
+            )
+        })
+        .unwrap_or_default();
+    Some([
+        "Coherent width".into(),
+        format!("{w:.0} units: step {step} (0.45 of it){planes}"),
+        format!(
+            "{lo:.2}-{hi:.2} cycles/px, {} tiles, {} RAWs",
+            c["tiles"].as_u64().unwrap_or(0),
+            c["positions"].as_u64().unwrap_or(0)
+        ),
+    ])
+}
+
+/// C2 behind its switch: the step a finished pass sets becomes the survey's
+/// `step.coherent.step_offered` (when measured and the step is not held),
+/// in the intents and in the readout's words. Off, nothing changes.
+pub(crate) fn coherent_step(
+    survey: &Value,
+    held: Held,
+    intents: &mut [super::plan::PlanIntent],
+    set: &mut [String],
+) -> Option<u16> {
+    use super::plan::PlanIntent;
+    if held.step {
+        return None;
+    }
+    let step = u16::try_from(survey["step"]["coherent"]["step_offered"].as_u64()?).ok()?;
+    let mut done = false;
+    for i in intents.iter_mut() {
+        if let PlanIntent::SetStep(s) = i {
+            *s = step;
+            done = true;
+        }
+    }
+    for w in set.iter_mut() {
+        if w.starts_with("Step ") {
+            *w = format!("Step {step} (coherent width)");
+        }
+    }
+    done.then_some(step)
 }
 
 /// One proof plane (spec 5.8): a four-shot group exactly as the plan stands
@@ -529,6 +743,10 @@ pub(crate) struct LensMemory {
     /// it here and deletes it (the run outlived the desktop that kept it).
     #[serde(default)]
     pub kept_survey: Option<std::path::PathBuf>,
+    /// What this rig measured of its stand (C1, C3): its stillness probes.
+    /// Not written while empty.
+    #[serde(default, skip_serializing_if = "super::stand::StandData::is_empty")]
+    pub stand: super::stand::StandData,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -668,6 +886,8 @@ pub(crate) struct Calibrated {
     pub bounds: Option<(u16, u16)>,
     pub step: Option<u16>,
     pub shutter: Option<u64>,
+    /// C1: the ISO the exposure rule chose (absent as today: the camera's).
+    pub iso: Option<u64>,
 }
 
 /// The bounds a calibration gives against the marks the host holds (low,
@@ -702,6 +922,7 @@ pub(crate) fn calibrated(survey: &Value, marks: Option<(u16, u16)>) -> Calibrate
             Some(k @ ("protect" | "accept")) => advice[k]["code"].as_u64(),
             _ => None,
         },
+        iso: None,
     }
 }
 
@@ -927,6 +1148,38 @@ pub(crate) fn fill_with(
         }
     }
     set.extend(note);
+    (intents, set, kept)
+}
+
+/// A pass's fill under the planner's switches (`capture-plan.json`): with
+/// every switch off exactly [`fill_with`]. C2 (`plan.step`) puts the
+/// coherent width's step in; C1 (`plan.exposure`) puts the exposure rule's
+/// choice (`rule`, computed by the workspace) in place of the survey's
+/// advice, unless the owner holds the exposure or "Body first" is on (the
+/// owner's own choice for the session), and says why when it has none.
+pub(crate) fn plan_fill(
+    survey: &Value,
+    held: Held,
+    marks: Option<(u16, u16)>,
+    body: Option<BodyFirstFill>,
+    switches: &super::plan_settings::PlanSettings,
+    rule: Option<&Result<super::exposure_rule::Choice, String>>,
+) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
+    let body_on = body.is_some();
+    let (mut intents, mut set, kept) = fill_with(survey, held, marks, body);
+    if switches.coherent_step() {
+        coherent_step(survey, held, &mut intents, &mut set);
+    }
+    if switches.by_capture_time() && !held.exposure {
+        match rule {
+            _ if body_on => set.push("not by capture time: Body first is on".into()),
+            Some(Ok(choice)) => {
+                super::exposure_rule::apply(choice, &mut intents, &mut set);
+            }
+            Some(Err(why)) => set.push(format!("not by capture time: {why}")),
+            None => {}
+        }
+    }
     (intents, set, kept)
 }
 
@@ -1268,6 +1521,23 @@ impl Pass {
                 ),
             ]);
         }
+        // C2 and C3: additive rows (absent unless measured).
+        if let Some(row) = coherent_row(v, measured_bounds(v, None)) {
+            rows.push(row);
+        }
+        if let Some(row) = self.facts.stillness.as_ref().and_then(stillness_row) {
+            rows.push(row);
+        }
+        // C1, behind its switch: the exposure rule's choice, or why none.
+        match &self.facts.exposure_rule {
+            Some(Ok(choice)) => rows.extend(choice.rows()),
+            Some(Err(why)) => rows.push([
+                "By capture time".into(),
+                "not used".into(),
+                format!("{why}: the exposure as today"),
+            ]),
+            None => {}
+        }
         let top = v["body"]["top"].as_f64().filter(|t| *t > 0.0);
         let long = v["shutters"]["long_effective_s"].as_f64();
         if let (Some(top), Some(long)) = (top, long) {
@@ -1437,10 +1707,18 @@ pub(crate) fn nearest(options: &[u64], want: f64, max: f64) -> Option<u64> {
 
 /// The test pair's shutters: the camera's, at most 1.3 s, and five stops
 /// under it.
+#[cfg(test)]
 pub(crate) fn test_shutters(options: &[u64], current: u64) -> Option<(u64, u64)> {
-    let t = seconds(current)?.min(LONG_MAX_S);
-    let long = nearest(options, t, LONG_MAX_S)?;
-    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), LONG_MAX_S)?;
+    test_shutters_within(options, current, LONG_MAX_S)
+}
+
+/// [`test_shutters`] with the long shutter at most `max` seconds (C1 spec
+/// 5: the stand's longest measured shutter with the rule on, else
+/// [`LONG_MAX_S`]).
+pub(crate) fn test_shutters_within(options: &[u64], current: u64, max: f64) -> Option<(u64, u64)> {
+    let t = seconds(current)?.min(max);
+    let long = nearest(options, t, max)?;
+    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), max)?;
     Some((long, short))
 }
 
@@ -1448,15 +1726,26 @@ pub(crate) fn test_shutters(options: &[u64], current: u64) -> Option<(u64, u64)>
 /// (spec 4.2): the long puts the top nearest [`BODY_TARGET`], at most
 /// 1.3 s; the short is five stops under it. A top that is not measured, or
 /// at the pin, keeps the test's long shutter (`None`: keep the test's pair).
+#[cfg(test)]
 pub(crate) fn survey_shutters(
     options: &[u64],
     test_long: u64,
     top: Option<f64>,
 ) -> Option<(u64, u64)> {
+    survey_shutters_within(options, test_long, top, LONG_MAX_S)
+}
+
+/// [`survey_shutters`] with the long shutter at most `max` seconds.
+pub(crate) fn survey_shutters_within(
+    options: &[u64],
+    test_long: u64,
+    top: Option<f64>,
+    max: f64,
+) -> Option<(u64, u64)> {
     let t = seconds(test_long)?;
     let top = top.filter(|v| v.is_finite() && *v > 0.0 && *v < 0.98)?;
-    let long = nearest(options, t * BODY_TARGET / top, LONG_MAX_S)?;
-    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), LONG_MAX_S)?;
+    let long = nearest(options, t * BODY_TARGET / top, max)?;
+    let short = nearest(options, seconds(long)? / 2f64.powf(SHORT_STOPS), max)?;
     Some((long, short))
 }
 
@@ -1501,6 +1790,140 @@ mod tests {
     /// Sony codes: numerator << 16 | denominator.
     fn code(n: u64, d: u64) -> u64 {
         (n << 16) | d
+    }
+
+    #[test]
+    fn c2_step_is_used_only_behind_its_switch_and_not_when_held() {
+        use super::super::plan::PlanIntent;
+        let survey = json!({"step":{"width":48.0,
+            "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
+                "finest_band":2,"width":44.0,"step_offered":19}}});
+        // Off (the caller does not call it): the fill is as it was.
+        let (intents, set, _) = fill(&survey, Held::default(), None);
+        assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
+        // On: the coherent step replaces it, in the intents and the words.
+        let (mut on, mut words) = (intents.clone(), set.clone());
+        assert_eq!(
+            coherent_step(&survey, Held::default(), &mut on, &mut words),
+            Some(19)
+        );
+        assert!(on.contains(&PlanIntent::SetStep(19)));
+        assert!(!on.contains(&PlanIntent::SetStep(step_for(48.0))));
+        assert!(words.iter().any(|w| w == "Step 19 (coherent width)"));
+        // Held: nothing changes.
+        let held = Held {
+            step: true,
+            ..Held::default()
+        };
+        let (mut h, mut hw, _) = fill(&survey, held, None);
+        assert_eq!(coherent_step(&survey, held, &mut h, &mut hw), None);
+        assert!(!h.iter().any(|i| matches!(i, PlanIntent::SetStep(_))));
+        // Without a measured width: nothing.
+        let none = json!({"step":{"width":48.0,"coherent":{"error":"too few planes","notes":["too few planes"]}}});
+        let (mut n, mut nw) = (intents.clone(), set.clone());
+        assert_eq!(coherent_step(&none, Held::default(), &mut n, &mut nw), None);
+        assert_eq!(n, intents);
+        // The readout row says what was measured, or why not.
+        let row = coherent_row(&survey, Some((1000, 1190))).unwrap();
+        assert_eq!(row[0], "Coherent width");
+        assert!(
+            row[1].contains("44 units: step 19") && row[1].contains("11 planes"),
+            "{row:?}"
+        );
+        assert!(row[2].starts_with("0.18-0.26 cycles/px"));
+        assert_eq!(coherent_row(&none, None).unwrap()[1], "not measured");
+        assert!(coherent_row(&json!({"step":{"width":48.0}}), None).is_none());
+    }
+
+    #[test]
+    fn c3_probe_shutters_row_and_age() {
+        let offered = vec![
+            code(4, 1),
+            code(32, 10),
+            code(1, 1),
+            code(4, 10),
+            code(1, 3),
+            code(1, 4),
+            code(1, 8),
+        ];
+        // 3.2 s: an eighth is 0.4 s.
+        assert_eq!(
+            probe_shutters(&offered, code(32, 10)),
+            Some((code(32, 10), code(4, 10)))
+        );
+        // 1 s: 1/8.
+        assert_eq!(
+            probe_shutters(&offered, code(1, 1)),
+            Some((code(1, 1), code(1, 8)))
+        );
+        // Nothing shorter on offer: no probe.
+        assert_eq!(probe_shutters(&[code(1, 8)], code(1, 8)), None);
+        let args = probe_args(std::path::Path::new("run"));
+        assert_eq!(
+            args[..2],
+            ["stillness".into(), "probe".into()] as [std::ffi::OsString; 2]
+        );
+        let v = json!({"measured_unix_ms": 2_000_000u64, "long_s":3.2, "short_s":0.4,
+            "probe":{"tiles":32,"kept":[0.977,0.910],"blur_px":0.23},
+            "long_placement":{"drift_rms":[0.05,0.2],"past_half":[4]}});
+        let row = stillness_row(&v).unwrap();
+        assert_eq!(row[0], "Stillness");
+        assert!(
+            row[1].starts_with("blur 0.23 px rms: 0.977 / 0.910"),
+            "{row:?}"
+        );
+        assert!(row[1].contains("1 past half a photosite"));
+        assert!(row[2].contains("32 tiles"));
+        // A reworked probe: its error and interval, an unresolved blur, an
+        // inconclusive one, and no noise model said.
+        let mut r = v.clone();
+        r["probe"]["kept_err"] = json!([0.013, 0.043]);
+        r["probe"]["blur_px"] = json!(0.27);
+        r["probe"]["blur_px_lo"] = json!(0.06);
+        r["probe"]["blur_px_hi"] = json!(0.37);
+        r["probe"]["noise_model"] = json!(true);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with(
+                "blur 0.27 px rms (0.06 to 0.37): 0.977 / 0.910 of B1 / B2 kept (+-0.013 / 0.043)"
+            ),
+            "{row:?}"
+        );
+        assert!(!row[2].contains("noise model"), "{row:?}");
+        r["probe"]["blur_px_lo"] = json!(0.0);
+        r["probe"]["noise_model"] = json!(false);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with("no blur resolved (under 0.37 px rms)"),
+            "{row:?}"
+        );
+        assert!(row[2].contains("may read stiller"), "{row:?}");
+        r["probe"]["inconclusive"] = json!(true);
+        r["probe"]["reasons"] = json!(["the bands lost alike"]);
+        let row = stillness_row(&r).unwrap();
+        assert!(
+            row[1].starts_with("inconclusive, not motion: the bands lost alike;")
+                && !row[1].contains("blur"),
+            "{row:?}"
+        );
+        let facts = Facts {
+            stillness: Some(v),
+            ..Facts::default()
+        };
+        let t = |ms: u64| std::time::UNIX_EPOCH + Duration::from_millis(ms);
+        // A probe without `captured_unix_ms`: its analysis time.
+        assert!(facts.stillness_since(t(1_999_000)).is_some());
+        assert!(facts.stillness_since(t(2_000_001)).is_none());
+        // A probe of RAWs taken before the pass began, analysed after it:
+        // absent (it would pass by `measured_unix_ms`).
+        let mut old = facts.stillness.clone().unwrap();
+        old["captured_unix_ms"] = json!(1_500_000u64);
+        let facts = Facts {
+            stillness: Some(old),
+            ..Facts::default()
+        };
+        assert!(facts.stillness_since(t(1_999_000)).is_none());
+        assert!(facts.stillness_since(t(1_500_000)).is_some());
     }
 
     fn options() -> Vec<u64> {
