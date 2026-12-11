@@ -3965,37 +3965,6 @@ REGISTRY: dict[str, Declared] = {
             "0.93 -> 0.79) and is an experiment arm."
         ),
     ),
-    "STREHL_RESTORE_REPLAN": Declared(
-        kind="control",
-        default="off (fewer than MIN_TILES planned tiles clear of clipping refuse the restoration, as before)",
-        verified="code",
-        backend="pyramid",
-        evidence=(
-            "merge_cmd/optical-restore.rs replan()/replan_from(): unset, empty, `off` or `0` -> false; "
-            "`on` or `1` -> On; `spares` -> Spares (an experiment control: the first plan set aside "
-            "on every stack); anything else refused. Off: plan_tiles() keeps no spares and "
-            "refuse_hot_tiles() never calls widen_plan(), so the plan and the test are as before. "
-            "On: only when fewer than MIN_TILES (8) planned tiles are clear of clipping, the spare "
-            "tiles (at least SPARE_SHARE = 0.10 of cells confident, two folded frames at focus) "
-            "clear of clipping are added, best first, up to MAX_TILES."
-        ),
-        note=(
-            "Lane restore-bright (experiments/frontier-impl-2026-12-10/restore-bright.md): the "
-            "restoration was refused on every 3.2 s render of the equal-time pair. Off by the lane "
-            "contract until reviewed and owner-accepted; rule 51 timing owed."
-        ),
-    ),
-    "STREHL_RESTORE_SPARE_SHARE": Declared(
-        kind="control",
-        default="0.10 (SPARE_SHARE; read only under STREHL_RESTORE_REPLAN on or spares)",
-        verified="code",
-        backend="pyramid",
-        evidence=(
-            "merge_cmd/optical-restore.rs spare_share(): unset -> SPARE_SHARE (0.10); a number in "
-            "0.01-0.5 replaces it; anything else refused."
-        ),
-        note="Lane restore-bright experiment knob for the spare tiles' floor.",
-    ),
     "STREHL_CA_PREVIEW_DUMP": Declared(
         kind="diagnostic",
         default="unset (nothing is written)",
@@ -4007,18 +3976,6 @@ REGISTRY: dict[str, Declared] = {
             "changes no render (lane gate-windows: B5 and g masters identical with and without it)."
         ),
         note="Lane gate-windows diagnostic for the refinement's preview, read by gw-ca-probe.",
-    ),
-    "STREHL_RESTORE_PLAN_REPORT": Declared(
-        kind="diagnostic",
-        default="unset (nothing is written)",
-        verified="code",
-        backend="pyramid",
-        evidence=(
-            "merge_cmd/optical-restore.rs plan_report(): when set, writes every grid tile's share of "
-            "confident cells, focus, frames, planned/spare rank and its merged crop's largest sample "
-            "and count over the near-clip level as JSON; changes no render."
-        ),
-        note="Lane restore-bright experiment hook for the restoration's tile plan.",
     ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",

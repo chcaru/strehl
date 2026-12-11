@@ -1,9 +1,0 @@
-     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
-test result: FAILED. 604 passed; 13 failed; 29 ignored; 0 measured; 0 filtered out; finished in 58.11s
-     Running unittests src\main.rs (target\debug\deps\strehl-5dfefc6278c397a7.exe)
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running unittests src\bin\strehl-common-input.rs (target\debug\deps\strehl_common_input-7bc46693d8493939.exe)
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-     Running tests\byte-freeze.rs (target\debug\deps\byte_freeze-16695f55e7b0e493.exe)
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 465.13s
-exit 101
