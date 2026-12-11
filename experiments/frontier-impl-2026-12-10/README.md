@@ -8,58 +8,77 @@ then a review with the owner. Section 12 of the plan records what the owner gran
 
 ## Lanes
 
-State as of 2026-12-10 21:35. Each lane has a record `<lane>.md` and a review `reviews/<lane>.md` on
-its branch `impl/<lane>`; merged lanes are on `impl/integration`.
+State as of 2026-12-11 03:15. Each lane has a record `<lane>.md` and a review `reviews/<lane>.md` on
+its branch `impl/<lane>`. Reviewed lanes are merged on `impl/integration` (worktree
+`C:\strehl-scratch\impl\wt\integration`), not on main. Nothing is installed and nothing is deployed.
 
 | Lane | Item | Head | State |
 | --- | --- | --- | --- |
 | `d1` | D1 black holes in saturated lights | 7dfa11d6c | reviewed ACCEPT; merged in round 2 |
-| `c6` | C6 storage admission | dc364b155 | reviewed, reworked by the reviewer; merged in round 1 |
+| `c6` | C6 storage admission | dc364b155 | reviewed, reworked by the reviewer, that rework re-reviewed (`rr-lanes`); merged |
 | `c5` | C5 lamp steadiness, lamp history, rung rule | f2a031db1 | reviewed ACCEPT WITH FIXES; merged in round 1 |
-| `c8a` | C8 holds: the core | bd50bd33b | REWORK, reworked, second review ACCEPT WITH FIXES; merged in round 1 |
+| `c8a` | C8 holds: the core | bd50bd33b | reworked, second review ACCEPT WITH FIXES; merged in round 1 |
 | `p6` | P6 the filled blue rows | 1a0dc6162 | reviewed ACCEPT WITH FIXES; merged in round 1 |
-| `c3c2` | C3 stillness from RAWs; C2 the measured step | e9dc36a33 | REWORK, reworked, second review ACCEPT WITH FIXES; merged in round 2 inside `c1` |
-| `c1` | C1 the exposure rule behind `plan.exposure` | c460a7740 | reviewed, reworked by the reviewer; merged in round 2 |
-| `g1` | A run is read or removed only by its caller (found in the c5 review) | d0444b072 | reviewed ACCEPT WITH FIXES; merged in round 2 |
-| `p4-proto` | P4 step 8: the prototype's failure (Python) | cf69738f7 | reviewed ACCEPT WITH FIXES; merged into `p4b` |
-| `p4a` | P4 steps 1, 2, 6: the group report, offsets, the rebuilt red | 396df021d | reworked (estimator), second review ACCEPT WITH FIXES; goes in with `p4b` |
-| `p4b` | P4 steps 3 to 5: the exact assembly | in progress | bars 1 to 5 reviewed ACCEPT WITH FIXES; the run on real stacks (bar 6) in progress |
-| `x1` | X1 a lost graphics device; the one-plane hang (h1) | in progress | two reviews ACCEPT WITH FIXES; a 21.9 s stop after a loss being traced |
-| `c8b` | C8 steps 6 to 8 and what the reviews left | in progress | started from integration round 2 |
-| `rig` | Day session of 2026-12-10: raw frames with the installed host | 8208094be | done; rig restored and verified; merged in round 1 |
-| `integrate` | One branch for every reviewed lane | 59527213e | rounds 1 and 2 done; round 3 = `x1`, `p4b` (with `p4a`), `c8b`, one shared offsets function |
-| `accept` | Off-is-identical, rule 51 timings, the Pi compile check, install | | waiting on round 3 |
-| `rig` | On-rig acceptance of the built items | | waiting on a deploy |
+| `c3c2` | C3 stillness from RAWs; C2 the measured step | e9dc36a33 | reworked, second review ACCEPT WITH FIXES; merged inside `c1`; its capture request fixed in `rr-lanes` |
+| `c1` | C1 the exposure rule behind `plan.exposure` | c460a7740 | reviewed, reworked twice, re-checked (`rr-lanes`); merged |
+| `g1` | A run is read or removed only by its caller | d0444b072 | reviewed ACCEPT WITH FIXES; merged in round 2 |
+| `x1` | X1 a lost graphics device; the one-plane hang (h1) | 1bff45d3c | two reviews ACCEPT WITH FIXES; merged in round 3 |
+| `p4-proto` | P4 step 8: the prototype's failure (Python) | cf69738f7 | reviewed; merged inside `p4b` |
+| `p4a` | P4 steps 1, 2, 6: group report, offsets, the rebuilt red | 396df021d | estimator reworked, second review ACCEPT WITH FIXES; merged inside `p4b` |
+| `p4b` | P4 steps 3 to 5: the exact assembly | 049163938 | bars 1 to 6 reviewed, guard re-checked; merged in round 3; one state leak between runs still open |
+| `c8b` | C8 steps 6 to 8 and what the reviews left | 2787e6e41 | reviewed twice; merged in round 3; a verdict fix in progress on `impl/c8c` |
+| `rr-integ` | Independent review of the integration's own code | abdaaba94 | ACCEPT WITH FIXES; merged in round 3 |
+| `rr-lanes` | Independent review of reviewer-written reworks (c6, c1); the probe's capture path | 86eb3f406 | ACCEPT WITH FIXES; merged in round 3 |
+| `linux` | First Linux build and tests of the host on the Pi; deploy and watchdog | 9c3b6fc84 | reviewed ACCEPT WITH FIXES; merged in round 3 |
+| `docs` | Corrections to the research record, the plan and the specifications | 473c9be5b | done; merges to main at the end |
+| `rig` | Day sessions of 2026-12-10 | 8208094be | done; merged in round 1 |
+| `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | 5bb86f16b | session 1 done, rig restored 02:29; session 2 prepared, waiting for the final build |
+| `integrate` | One branch for every reviewed lane | 5846fd7aa | rounds 1 to 3 done; waiting for `ctl`, `c8c`, `p4c` and the `p4b` leak |
+| `accept` | Default pixels, rule 51 timings, the desktop | d5035fc03 | part A passed (default masters identical on three stacks, both folds); timings not run |
+| `pair` | The rendered equal-time pair (1 s fine step against 3.2 s coarse step) | | in progress |
+| `ctl` | Control operations for the new buttons | | in progress |
+| `p4c` | Three group counts that disagree in the desktop | | in progress |
 
-Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Each lane's brief is in `briefs/`.
+Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Each lane's brief is in `briefs/`
+(later lanes were briefed in their prompts).
 
 ## For the owner at the review after step 2
 
 Decisions that are the owner's, collected from the lanes and reviews:
 
-1. **The lamp check in every calibration** (C5): built, off by default; it adds twenty frames.
-2. **The ground key and dim violet glints** (D1): the remaining black pits (603 on one butterfly
-   picture) are the ground key's own doing, inside the wing. Giving the key D1's rule would lift specks
-   on the true ground. A key by connection to the ground is a new item, not built.
-3. **The default gate's scale** (P4): today's witness reads 1.28 to 1.32 times too high, by a factor
-   that depends on content, and refuses 4 of 52 groups on the product stack for that reason alone. The
-   default is unchanged. The exact assembly does not use it.
-4. **C1's cost with its switch on**: a dim subject's calibration is about 100 s longer, and a longer
-   shutter means a longer capture unless the step is coarsened (`plan.step`).
-5. **Error correction is off for a capture with no desktop open** (found on the rig): a capture from
-   the phone page or a schedule runs without it and the phone page does not say so. Not fixed.
-6. **Install order**: the desktop no later than the Pi host (lane `g1`).
-7. **Five test processes** left by a review (`strehl-capture-headless.exe`, started 17:58 to 18:00 from
-   `C:\strehl-scratch\impl\wt\c8a\target`): the root asked whether to stop them and has not.
+1. **C1 cannot lengthen an exposure at base ISO.** Today's calibration already takes the full
+   exposure, and the rule's candidates are capped at 1.02 times it. As built it only shortens the
+   shutter when the stand is measurably moving. Either let it expose for the body and leave the lights
+   to the highlight groups, or restate C1 as a stillness guard. Plan section 14.1 on `impl/docs`.
+2. **The furnace.** It costs 5 to 10 % of the detail while it runs (0.935 ± 0.004 at 1 s at night,
+   about 0.90 at 3.2 s by day), as much in a short exposure, and the stand had not recovered 14 minutes
+   after it stopped. A heating hold is worth having; its settle wait should come from this evidence.
+3. **The exact assembly (P4)** is off. It cuts noise to 0.4 to 0.86 times and removes false colour
+   detail, but with restoration on the picture measures slightly softer, because the restoration gates
+   on one frame's modelled noise. It cannot be a default before that restoration item is done.
+4. **The default gate's scale (P4):** today's witness reads 1.28 to 1.32 times too high, by a factor
+   that depends on content, and refuses good groups for that alone. The default is unchanged.
+5. **D1 beyond holes:** the fix also changes colours of positive luminance that have a negative
+   channel (175 pixels by up to 83 codes on the product stack, 3,619 by up to 21 on the butterfly).
+   It is the specified formula. Crops are in the `accept` record.
+6. **The ground key and dim violet glints (D1):** the remaining black pits inside a wing are the
+   ground key's own doing. A key by connection to the ground is a new item, not built.
+7. **The lamp check in every calibration (C5):** built, off by default; it adds twenty frames.
+8. **Plug holds made in the UI** can address any plug of that model on the network, for up to 24 h.
+9. **Error correction is off for a capture with no desktop open**, and the phone page does not say
+   so. Not fixed.
+10. **Five test processes** left by a review (`strehl-capture-headless.exe`, from
+    `C:\strehl-scratch\impl\wt\c8a\target`): the root asked whether to stop them and has not.
 
-Open points that are not decisions: the Linux build of the host has never been compiled; the rendered
-equal-time pair for C1 needs a second subject; the probe's error floors are this stand's constants;
-capture is about 40 % slower per plane when the PC is fully loaded (one observation, cause not
-verified); a one-plane stack hung on the GPU fold (fixed in `x1`); `exposure.md` in the research
-record lost its sections 2 and 3 in efc56c722 (2725068df last had them) and several of its figures
-are corrected by the reviews (furnace blur 0.25 px; one probe ±0.025; the rebuilt red 0.07 px, not
-0.47; 520 of 3168 filled rows); the owner's `capture-lens-memory.json` had its lamp times rewritten
-by test instances at 16:38 and 18:04 and corrected by the root at 18:33.
+Open points that are not decisions: the stillness probe cannot see a disturbance faster than its short
+exposure; an extension tube fools a probe record's "same conditions" test; a host restart loses error
+correction, managed power, the plan step and the subject; the equal-time pair needs a second subject;
+an unexplained shake at 01:09 to 01:13 on 2026-12-11 with the furnace off; capture is about 40 % slower
+per plane when the PC is fully loaded (one observation); the refused-group rebuild that already ships
+keeps per-frame state for the life of the process (only a `multi-stack` session runs two stacks in one
+process); what is proven only on Windows, only against the demo host or only on kept frames is listed
+in `integration.md`; the owner's `capture-lens-memory.json` had its lamp times rewritten by test
+instances at 16:38 and 18:04 on 2026-12-10 and corrected by the root at 18:33.
 
 ## The contract for every lane
 
