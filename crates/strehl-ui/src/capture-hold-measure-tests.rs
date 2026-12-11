@@ -91,6 +91,7 @@ fn run(route: &str, released: (f64, f64)) -> (HoldMeasure, Vec<Do>) {
                     })
                 }
                 Do::Release => hold = None,
+                Do::CancelProbe => panic!("a finished measure cancels no probe"),
             }
         }
         all.extend(todo);
@@ -213,6 +214,27 @@ fn stopping_releases_only_what_it_applied_and_the_detail_files_go_with_it() {
     let dir = m.dir().to_owned();
     drop(m);
     assert!(!dir.exists());
+}
+
+/// Lane ctl: Stop with a probe asked for and not yet read cancels that probe
+/// (Start is not held for frames nobody reads); with none asked, nothing.
+#[test]
+fn stopping_cancels_the_probe_it_asked_for() {
+    let dir = std::env::temp_dir().join(format!("strehl-hold-measure-test-cancel-{}", unix_ms()));
+    let mut m = HoldMeasure::in_dir(&entry("ask"), dir);
+    let t0 = Instant::now();
+    m.start(t0, 1);
+    let seen = Seen {
+        now: t0,
+        now_ms: 2,
+        probe_free: true,
+        probe: None,
+        probe_failed: None,
+        hold: None,
+    };
+    assert!(matches!(m.step(&seen).as_slice(), [Do::Probe(_)]));
+    assert_eq!(m.stop(), vec![Do::CancelProbe]);
+    assert!(m.stop().is_empty(), "once");
 }
 
 /// Integration (round 3): "Measure this hold" takes its frames through the

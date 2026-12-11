@@ -319,6 +319,45 @@ def positive_timeout(value):
     return seconds
 
 
+# Capture's controls (lane ctl): each helper command is one revision-bound
+# request for the operation the button runs, sent once, as `shutdown` is.
+CAPTURE_OPERATIONS = {
+    "cancel-stillness-probe": "cancel_stillness_probe",
+    "cancel-lamp-check": "cancel_lamp_check",
+}
+HOLD_MEASURE_OPERATIONS = {
+    "open": "hold_measure_open",
+    "start": "hold_measure_start",
+    "done": "hold_measure_done",
+    "stop": "hold_measure_stop",
+    "close": "hold_measure_close",
+}
+
+
+def revision_bound(args, info, command):
+    """Take one fresh snapshot, then send `command` once at its revision; never retried."""
+    reply, status = invoke(args, info["session"])
+    if status != 0:
+        return reply, status
+    data = reply.get("data")
+    revision = data.get("revision") if isinstance(data, dict) else None
+    if type(revision) is not int or revision < 0:
+        raise ControlError(f"Snapshot lacks a valid workspace revision; {command['operation']} was not sent")
+    request = {"expected_revision": revision, "command": command}
+    return invoke(args, info["session"], request_bytes=json.dumps(request).encode("utf-8"))
+
+
+def hold_measure_state(args, info):
+    """Read `capture.tools.hold_measure` and why Measure is not offered, from one snapshot."""
+    reply, status = invoke(args, info["session"])
+    if status != 0:
+        return reply, status
+    data = reply.get("data") if isinstance(reply.get("data"), dict) else {}
+    tools = ((data.get("result") or {}).get("capture") or {}).get("tools") or {}
+    return {"data": {"revision": data.get("revision"), "hold_measure": tools.get("hold_measure"),
+                     "refused": tools.get("hold_measure_refused")}}, 0
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--exe", required=True, type=Path, help="packaged Strehl executable")
@@ -379,6 +418,16 @@ def parser():
     call.add_argument("--request", required=True, help="JSON request file, or '-' for stdin")
     commands.add_parser("shutdown", aliases=["stop"],
                         help="snapshot once, then request idle headless shutdown once")
+    commands.add_parser("cancel-stillness-probe",
+                        help="snapshot once, then press the stillness probe's Cancel once")
+    commands.add_parser("cancel-lamp-check",
+                        help="snapshot once, then press the lamp check's Cancel once")
+    measure = commands.add_parser(
+        "hold-measure", help="'Measure this hold': read its state, or press one of its buttons once")
+    measure.add_argument("action", choices=["state", *HOLD_MEASURE_OPERATIONS],
+                         help="state reads capture.tools.hold_measure; open NAME, start, done, stop "
+                              "and close each press that button once after one snapshot")
+    measure.add_argument("name", nargs="?", help="the hold to measure (open only), as the host lists it")
     return result
 
 
@@ -387,6 +436,8 @@ def main(argv=None):
     args = cli.parse_args(argv)
     if args.command != "screenshot" and args.session_file is None:
         cli.error("--session-file is required for this command")
+    if args.command == "hold-measure" and (args.name is not None) != (args.action == "open"):
+        cli.error("hold-measure open needs the hold's NAME; the other actions take none")
     try:
         args.exe = args.exe.resolve(strict=True)
         if not args.exe.is_file():
@@ -399,6 +450,15 @@ def main(argv=None):
         info = publication(args.session_file)
         if args.command == "call":
             reply, status = invoke(args, info["session"], request_path=args.request)
+        elif args.command in CAPTURE_OPERATIONS:
+            reply, status = revision_bound(args, info, {"operation": CAPTURE_OPERATIONS[args.command]})
+        elif args.command == "hold-measure" and args.action == "state":
+            reply, status = hold_measure_state(args, info)
+        elif args.command == "hold-measure":
+            command = {"operation": HOLD_MEASURE_OPERATIONS[args.action]}
+            if args.action == "open":
+                command["name"] = args.name
+            reply, status = revision_bound(args, info, command)
         else:
             reply, status = invoke(args, info["session"])
             if args.command in ("shutdown", "stop") and status == 0:

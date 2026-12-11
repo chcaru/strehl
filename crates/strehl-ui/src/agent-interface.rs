@@ -156,6 +156,32 @@ pub(crate) enum AgentCommand {
     /// it) read by `strehl stillness probe`, the run deleted
     /// (`capture.tools.calibration.stillness`). Takes RAWs.
     MeasureStillness {},
+    /// Lane ctl: the stillness probe's Cancel. While a run is taken the host
+    /// is told to stop and the plan's shutter goes back once it is idle;
+    /// while the frames are read the reading stops. The probe's runs are
+    /// removed. Refused when no probe runs.
+    CancelStillnessProbe {},
+    /// Lane ctl: the lamp check's Cancel. While its frames are taken the
+    /// host is told to stop and the camera's shots are put back; while they
+    /// are read the reading stops. Refused when no check runs.
+    CancelLampCheck {},
+    /// Lane ctl, C8 step 6: a hold row's "Measure" for the hold `name`
+    /// (`capture.holds.entries[].name`): its explanation, waiting for
+    /// `hold_measure_start`. Nothing is taken yet. Refused, with the reason,
+    /// where the button is not offered (`capture.tools.hold_measure_refused`).
+    HoldMeasureOpen {
+        name: String,
+    },
+    /// The measure's Start: probes with the hold released, then held, then
+    /// released, five minutes each (`capture.tools.hold_measure`). Takes RAWs.
+    HoldMeasureStart {},
+    /// The measure's Done: an `ask` hold was set in its quiet state, or put
+    /// back, by hand (`capture.tools.hold_measure.by_hand`).
+    HoldMeasureDone {},
+    /// The measure's Stop: whatever it applied is released.
+    HoldMeasureStop {},
+    /// Cancel on the explanation, or Close on a finished or stopped measure.
+    HoldMeasureClose {},
     /// Pin a tile of the survey's 64 px grid for its core sample (three
     /// survey frames at 100 % and its contrast against focus), read from
     /// the kept survey.
@@ -543,7 +569,8 @@ impl AgentCommand {
             Self::StartCapture {
                 subject: Some(name),
                 ..
-            } => text_bound(name, 160, false),
+            }
+            | Self::HoldMeasureOpen { name } => text_bound(name, 160, false),
             Self::SetSubjectMeta {
                 notes,
                 optics,
