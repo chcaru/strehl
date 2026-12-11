@@ -105,3 +105,28 @@ Last night's killed run is back in `caps`.
   night's build); last night's own backup holds the build before that.
 - Desktop: `pwsh -File experiments/frontier-impl-2026-12-10/rig-night/desktop-rollback.ps1`, back to
   `desktop-83f6ca522ea01536`.
+
+## Clock times of part 2 and the plug cuts (added after the root's request)
+
+| Case | Times (local, 2026-12-11) |
+| --- | --- |
+| e | 10:26:00 first try failed 10:27:16 (far end); 10:28:3x try failed ("lens did not reach"); 10:28:39 retry: sweep, test, survey, compare, **done 10:40:55** |
+| c3 | in that calibration's survey, 10:31 to 10:40 |
+| g | Start 10:41:37, complete 10:46:23 (holds released 10:46:23), developed by 10:47 |
+| f | start 10:47:25; held to 10:54:45; released 10:54:45 to 10:59:52; held to 11:07:05 (verdict) |
+| c2 | 11:07:27 to 11:08:24 |
+| g2 | stack checked on D: at 11:07:2x and 11:08:30 |
+| d3 | holds stood 11:08:58; desktop killed 11:09:19.7; heater released by its watchdog 11:09:29; stale "held" shown through 11:11:36; release standing 11:11:43, failing; alert 11:14:27; record gone at the host restart 11:15 |
+| d2 | Test line stood 11:14:46; host SIGKILL 11:15:00; released 11:15:05; camera fault seen 11:15:16; **plug cut 11:15:30**; host restart 11:16:2x; connected; frame 11:16:39 |
+| d4 | holds stood 11:16:45 to 11:16:51; reboot asked 11:17:06; host back 11:17:22 (Test line released by its start-up sweep); Heating released 11:17:35; frame 11:18:01 |
+
+**How the camera's plug was cut.** Both times (10:21:00 at the part-1 connect refusal, and 11:15:30 in d2) it was
+`python experiments/frontier-impl-2026-12-10/rig-night/day2.py plug camera off`. That is an HTTP RPC from this PC
+straight to the camera's Shelly plug: `Shelly.GetDeviceInfo` checks the device id against `bench.py`'s role, then
+`Switch.Set` with `on=false`, then `Switch.GetStatus` reads it back (output false, 0 W). The permission system
+refused nothing. The same call, with the plug already off, ran first at 10:16:43 as the permission check.
+
+**The report of parts 1 and 2** was refused by the hand-back tool (one report per run) and sent to the root by
+message instead. Its content is this record's part 1 and part 2 tables, with the decisions asked: keep or roll
+back given d2 and d3, and part 3. The root's answer: keep for now, re-test d2 and d3 on a new build about 15:30,
+and roll both back by 17:15 if they do not pass.
