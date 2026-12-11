@@ -825,3 +825,16 @@ request. MEASURED on c5b715cb6:
   process"; `jobs.rs` spawns `stack`); `strehl follow` starts its closing stack as a child process. The only path
   that renders several stacks in one process is `strehl session` (`session_cmd`, behind the `multi-stack`
   feature, not in default builds). The test process is the other place it shows.
+
+### The frame-keyed state, closed (`impl/p4b` at 7d72cc605, merge 121e9313a)
+
+The leftover was the older refused-group rebuild's scale map (`measured_assembly::record_scale` /
+`recorded_scale`, process-wide, keyed by frame index); the scale now travels on the parked group
+(`StackGroups::n11_scales`). MEASURED on 121e9313a, p4b's tests on frame 0: CLI `--lib --bins` 598 passed, the base
+line's 13 failed, no other (one run under the GPU lock; the lane reports four). Earlier in this round: `impl/ctl` at
+2c28b944e (merge 13b85b432): desktop suite 1802 passed.
+
+Open list, from the p4b lane, left unchanged: `demoted_noise::folded` is keyed by frame index and never cleared,
+written only with `STREHL_DEMOTED_MEMBERS=fold` (off by default); `pixel_shift_cmd`'s `measured_groups` and
+`pixel_shift_offsets`' `windowed` are never cleared but keyed by member files. No shipped path renders two stacks
+in one process (above).
