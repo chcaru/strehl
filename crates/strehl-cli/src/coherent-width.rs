@@ -76,7 +76,7 @@ use rayon::prelude::*;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 
-use crate::aperture_check_cmd::{C64, fft};
+use crate::aperture_check_cmd::{C64, fft2_any, freq, hann2};
 use crate::stillness::{FramePowers, frame_powers};
 
 /// The tile (photosites, as the stillness unit's 256 px tiles) and the crop
@@ -102,6 +102,13 @@ pub const TILE_SNR: f64 = 16.0;
 pub const LEVEL_MIN: f64 = 40.0;
 /// At most this many tiles, the strongest in the finest band.
 pub const MAX_TILES: usize = 24;
+/// Fewer fitted tiles than this: the width is reported, no step is offered
+/// (review of lane c3c2, finding 6: a 25-plane cluster qualified 3 tiles and
+/// still offered a step). On the dense f/8 stack, random subsets of the 24
+/// tiles put the step more than a lens unit from the 24 tiles' step in 33 %
+/// of draws of 3 tiles, 7 % of 8, 2.5 % of 10 and 1 % of 12 (MEASURED, the
+/// lane's record, "Rework after review").
+pub const MIN_TILES: usize = 10;
 /// The midpoint window, in steps, and the fewest pairs a group needs.
 const M_WINDOW: f64 = 2.0;
 const MIN_PAIRS: usize = 4;
@@ -122,78 +129,16 @@ const TRUSTED_SHARE: f64 = 0.1;
 
 // ------------------------------------------------------------------ FFT
 
-/// In-place FFT of a length `2^k` or `3 2^k` (numpy's convention).
-pub fn fft_any(x: &mut [C64]) {
-    let n = x.len();
-    if n.is_power_of_two() {
-        fft(x);
-        return;
-    }
-    assert!(
-        n.is_multiple_of(3) && (n / 3).is_power_of_two(),
-        "fft_any: length {n}"
-    );
-    let m = n / 3;
-    let mut parts: [Vec<C64>; 3] = std::array::from_fn(|r| (0..m).map(|j| x[3 * j + r]).collect());
-    for p in &mut parts {
-        fft(p);
-    }
-    for (k, out) in x.iter_mut().enumerate() {
-        let mut acc = C64::default();
-        for (r, p) in parts.iter().enumerate() {
-            let ang = -2.0 * std::f64::consts::PI * (r * k) as f64 / n as f64;
-            let (c, s) = (ang.cos(), ang.sin());
-            let v = p[k % m];
-            acc.re += v.re * c - v.im * s;
-            acc.im += v.re * s + v.im * c;
-        }
-        *out = acc;
-    }
-}
+// The FFT, its 2-D form, `fftfreq` and the Hann window are the aperture
+// check's (`aperture_check_cmd`), shared with the stillness unit.
+pub use crate::aperture_check_cmd::fft_any;
 
-/// 2-D FFT of an `n` x `n` block; `inverse` uses the conjugate trick and
-/// scales by `1 / n^2`.
 fn fft2(x: &mut [C64], n: usize, inverse: bool) {
-    if inverse {
-        for v in x.iter_mut() {
-            v.im = -v.im;
-        }
-    }
-    for row in x.chunks_mut(n) {
-        fft_any(row);
-    }
-    let mut col = vec![C64::default(); n];
-    for c in 0..n {
-        for r in 0..n {
-            col[r] = x[r * n + c];
-        }
-        fft_any(&mut col);
-        for r in 0..n {
-            x[r * n + c] = col[r];
-        }
-    }
-    if inverse {
-        let s = 1.0 / (n * n) as f64;
-        for v in x.iter_mut() {
-            v.re *= s;
-            v.im *= -s;
-        }
-    }
-}
-
-fn freq(k: usize, n: usize) -> f64 {
-    if k < n.div_ceil(2) {
-        k as f64 / n as f64
-    } else {
-        k as f64 / n as f64 - 1.0
-    }
+    fft2_any(x, n, inverse);
 }
 
 fn hann(n: usize) -> Vec<f64> {
-    let h: Vec<f64> = (0..n)
-        .map(|k| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (n as f64 - 1.0)).cos())
-        .collect();
-    (0..n * n).map(|i| h[i / n] * h[i % n]).collect()
+    hann2(n)
 }
 
 /// The tile window's tables: the bins inside the rings (index, ring), the
@@ -883,6 +828,23 @@ fn band_snr_parts(p: &FramePowers, t: usize, band: usize) -> (f64, f64) {
     (s, a - s)
 }
 
+/// The step offered for a width read from `tiles` fitted tiles:
+/// [`STEP_SHARE`] of it rounded down to whole lens units, none below
+/// [`MIN_TILES`] tiles (and the reason, for the report's notes).
+pub fn offered_step(width: Option<f64>, tiles: usize) -> (Option<u32>, Option<String>) {
+    match width {
+        None => (None, None),
+        Some(_) if tiles < MIN_TILES => (
+            None,
+            Some(format!(
+                "no step offered: only {tiles} tile{} gave a width ({MIN_TILES} needed); the plan keeps its own step",
+                if tiles == 1 { "" } else { "s" }
+            )),
+        ),
+        Some(w) => (Some((STEP_SHARE * w).floor().max(1.0) as u32), None),
+    }
+}
+
 /// The coherent widths of a focus series (planes in any order; sorted by
 /// focus here). `decodes` frames are decoded at once.
 pub fn measure(planes: &[Plane], decodes: usize, register_planes: bool) -> Result<CoherentWidth> {
@@ -1025,6 +987,8 @@ pub fn measure(planes: &[Plane], decodes: usize, register_planes: bool) -> Resul
     let mut kap: Vec<f64> = fits.iter().filter_map(|f| f.kappa).collect();
     kap.sort_by(f64::total_cmp);
     let mut notes = Vec::new();
+    let (step_offered, refused) = offered_step(width, fits.len());
+    notes.extend(refused);
     if !no_signal.is_empty() {
         notes.push(format!(
             "no signal in {}: the width is the next band down's",
@@ -1043,7 +1007,7 @@ pub fn measure(planes: &[Plane], decodes: usize, register_planes: bool) -> Resul
         rings,
         finest_band,
         width,
-        step_offered: width.map(|w| (STEP_SHARE * w).floor().max(1.0) as u32),
+        step_offered,
         no_signal,
         kappa_median: kap.get(kap.len() / 2).copied(),
         bands,
@@ -1139,6 +1103,9 @@ pub fn run(args: &CoherentWidthArgs) -> Result<()> {
         r.step_offered.map_or("-".into(), |s| s.to_string()),
         r.kappa_median.map_or("-".into(), |k| format!("{k:.2}"))
     );
+    for n in &r.notes {
+        eprintln!("{n}");
+    }
     let text = serde_json::to_string_pretty(&r)?;
     match &args.json {
         Some(p) => {
