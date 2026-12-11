@@ -68,8 +68,11 @@ pub struct MemberRecord {
     /// windowed position, else [`windows::witness_sigma`] (none when the
     /// fit is not measurable). Added in version 2.
     pub sigma: Option<[f64; 2]>,
-    /// When the capture recorded this member (`events.jsonl` `unix_ms`).
-    /// Added in version 2.
+    /// When the host had this member's file: the binding event's `unix_ms`
+    /// less the camera's seconds after it (`camera_reply` per-file `seconds`
+    /// against `camera_seconds`; DERIVED, to the millisecond), or the
+    /// event's time where the reply lacks them. Differences between
+    /// members give the intervals within a group. Added in version 2.
     pub captured_unix_ms: Option<u64>,
 }
 
@@ -84,8 +87,8 @@ pub struct GroupRecord {
     pub target: Option<u64>,
     /// When the capture recorded member 1 (`events.jsonl` `unix_ms`).
     pub captured_unix_ms: Option<u64>,
-    /// When it recorded each member, 1-4 (member 1's is
-    /// `captured_unix_ms`); empty when the group's files are unknown.
+    /// When the host had each member's file, 1-4 ([`file_times`]); empty
+    /// when the group's files are unknown.
     pub members_unix_ms: Vec<Option<u64>>,
     /// Member 1's file.
     pub member1: PathBuf,
@@ -240,28 +243,63 @@ pub(crate) struct GroupInfo {
     pub group_id: String,
     pub target: Option<u64>,
     pub captured_unix_ms: Option<u64>,
-    /// Each member's, in member order.
+    /// When the host had each member's file ([`file_times`]), in member
+    /// order.
     pub members_unix_ms: Vec<Option<u64>>,
+}
+
+/// Per file name (`response.files[].name`) in the capture journal's
+/// events: the binding event's `unix_ms`, and when the host had the file
+/// (that time less the camera's seconds after the file: `camera_reply`'s
+/// per-file `seconds` from the capture command against the group's
+/// `camera_seconds`; the event's time where the reply lacks them).
+fn file_times(events: &[Value]) -> (HashMap<String, u64>, HashMap<String, u64>) {
+    let mut at: HashMap<String, u64> = HashMap::new();
+    let mut ready: HashMap<String, u64> = HashMap::new();
+    for e in events {
+        let Some(ms) = e["unix_ms"].as_u64() else {
+            continue;
+        };
+        let response = &e["data"]["response"];
+        let total = response["camera_seconds"].as_f64();
+        let seconds: HashMap<&str, f64> = response["camera_reply"]["files"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|f| Some((f["path"].as_str()?, f["seconds"].as_f64()?)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        let Some(files) = response["files"].as_array() else {
+            continue;
+        };
+        for f in files {
+            let Some(name) = f["name"].as_str() else {
+                continue;
+            };
+            at.entry(name.to_string()).or_insert(ms);
+            let after = f["path"]
+                .as_str()
+                .and_then(|p| seconds.get(p))
+                .zip(total)
+                .map(|(s, t)| t - s)
+                .filter(|d| (0.0..3600.0).contains(d));
+            let t = match after {
+                Some(d) => ms.saturating_sub((d * 1000.0).round() as u64),
+                None => ms,
+            };
+            ready.entry(name.to_string()).or_insert(t);
+        }
+    }
+    (at, ready)
 }
 
 /// Each base group's [`GroupInfo`] by the path the stack folds it as.
 pub(crate) fn group_info(dir: &Path, base: &[RecordedGroup]) -> HashMap<PathBuf, GroupInfo> {
     // When the capture recorded each file (the event's `unix_ms`).
-    let mut at: HashMap<String, u64> = HashMap::new();
-    if let Ok(events) = jsonl(&dir.join("events.jsonl")) {
-        for e in events {
-            let Some(ms) = e["unix_ms"].as_u64() else {
-                continue;
-            };
-            if let Some(files) = e["data"]["response"]["files"].as_array() {
-                for f in files {
-                    if let Some(name) = f["name"].as_str() {
-                        at.entry(name.to_string()).or_insert(ms);
-                    }
-                }
-            }
-        }
-    }
+    let (at, ready) = jsonl(&dir.join("events.jsonl"))
+        .map(|e| file_times(&e))
+        .unwrap_or_default();
     base.iter()
         .filter_map(|g| {
             let f = g.files.iter().find(|f| f.durable).or(g.files.first())?;
@@ -273,7 +311,11 @@ pub(crate) fn group_info(dir: &Path, base: &[RecordedGroup]) -> HashMap<PathBuf,
                     group_id: g.group_id.clone(),
                     target: g.target,
                     captured_unix_ms: at.get(&first.name).copied(),
-                    members_unix_ms: g.files.iter().map(|f| at.get(&f.name).copied()).collect(),
+                    members_unix_ms: g
+                        .files
+                        .iter()
+                        .map(|f| ready.get(&f.name).copied())
+                        .collect(),
                 },
             ))
         })
@@ -439,6 +481,37 @@ impl StackGroups {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Per-member capture times from the journal's shape (as the frontier
+    /// round's product stack records it): the event's time less the
+    /// camera's seconds after each file; the event's time without them.
+    #[test]
+    fn member_times_come_from_the_cameras_seconds() {
+        let e = json!({"unix_ms": 10_000u64, "data": {"response": {
+            "camera_seconds": 11.0,
+            "camera_reply": {"files": [
+                {"path": "/r/g-01.ARW", "seconds": 3.25},
+                {"path": "/r/g-02.ARW", "seconds": 5.75},
+                {"path": "/r/g-03.ARW", "seconds": 8.25},
+                {"path": "/r/g-04.ARW", "seconds": 11.0},
+            ]},
+            "files": [
+                {"name": "f1.ARW", "path": "/r/g-01.ARW"},
+                {"name": "f2.ARW", "path": "/r/g-02.ARW"},
+                {"name": "f3.ARW", "path": "/r/g-03.ARW"},
+                {"name": "f4.ARW", "path": "/r/g-04.ARW"},
+                {"name": "f5.ARW", "path": "/r/unknown.ARW"},
+            ],
+        }}});
+        let (at, ready) = file_times(&[e]);
+        assert_eq!(at["f1.ARW"], 10_000);
+        assert_eq!(at["f4.ARW"], 10_000);
+        assert_eq!(ready["f1.ARW"], 2_250);
+        assert_eq!(ready["f2.ARW"], 4_750);
+        assert_eq!(ready["f3.ARW"], 7_250);
+        assert_eq!(ready["f4.ARW"], 10_000);
+        assert_eq!(ready["f5.ARW"], 10_000);
+    }
 
     /// Lane p4a's rework, item 5: what a stillness trace needs is in the
     /// record (version 2): every member's capture time and stated
