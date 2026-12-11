@@ -1,0 +1,6 @@
+Stillness from RAWs: the long exposure kept 0.977 of B1 and 0.941 of B2 against the short (+-0.011 / 0.032, one probe's error: tiles, members and the stand's floor; 17 tiles, 4 members)
+Level offset between the exposures: the short frames' levels corrected by +3.68 to +4.57 DN (uncorrected the bands read 0.971 / 0.934)
+One blur of 0.22 px rms (two-sigma 0.05 to 0.31) fits both bands; it keeps 0.78 of the power at 0.35 cycles/px
+Aliasing: the lattices' folds remove 0 % / 15 % of the short frames' B1 / B2 cross; modelled (without the model the blur would read 0.21 px); with the camera's noise model the fold model leaves under 2 % of the blur from 0.2 px up and reads up to 8 % high at 0.1 px (synthetic lenses to 0.55 and 0.75 cycles/px); detail beyond 0.35 cycles/px folded across both axes is not modelled
+Members of the long group: drift 0.24 px rms (x 0.10, y 0.21), worst 0.53 px; members 1 and 2 share a photosite parity; member 2 more than half a photosite from its place
+Members of the short group: drift 0.13 px rms (x 0.03, y 0.12), worst 0.25 px
