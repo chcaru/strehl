@@ -46,6 +46,19 @@ fn noise_of(f: &strehl_raw::Frame) -> strehl_core::noise::NoiseModel {
     )
 }
 
+/// The stack's window settings, with `P4A_ESTIMATOR=binned|luma|block` to
+/// compare estimators (the windowed gate always uses the stack's).
+fn settings_of(noise: &strehl_core::noise::NoiseModel) -> windows::Settings {
+    let mut s = ps::window_settings(noise);
+    match std::env::var("P4A_ESTIMATOR").ok().as_deref() {
+        Some("binned") => s.estimator = windows::Estimator::Binned,
+        Some("luma") => s.estimator = windows::Estimator::Luma,
+        Some("block") => s.estimator = windows::Estimator::Block,
+        _ => {}
+    }
+    s
+}
+
 fn placement_json(p: &windows::Placement) -> serde_json::Value {
     json!({
         "windows": p.windows,
@@ -94,7 +107,7 @@ fn main() -> Result<()> {
         let g = groups.get(gi).context("no such group")?;
         let first = strehl_raw::decode(&g.files[0].path)?;
         let noise = noise_of(&first);
-        let settings = ps::window_settings(&noise);
+        let settings = settings_of(&noise);
         let mut rows = Vec::new();
         for plan in [
             [(0, -1), (1, -1), (1, 0)],
@@ -149,7 +162,7 @@ fn main() -> Result<()> {
             view(&frames[2]),
             view(&frames[3]),
         ];
-        let p = windows::measure(&v, &ps::window_settings(&noise));
+        let p = windows::measure(&v, &settings_of(&noise));
         let windowed = if failed {
             let (m2, _) = ps::measure_windows(four, &noise, ps::ResidualMode::Compensate, &m);
             m2.map(|m2| ps::judge(&m2, ps::ResidualMode::Compensate))

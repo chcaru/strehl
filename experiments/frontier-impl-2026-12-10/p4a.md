@@ -26,12 +26,19 @@ record cites is in `p4a/` beside it.
   motion) is not measured again. Design choice, from the brief ("unmeasurable and the like") and its acceptance line
   that the product stack's verdicts must not change: the plan's step 2 also lists "offsets that do not cover the
   parities", which would re-measure every slip.
-- The measurement (`strehl_core::pixel_shift_windows::measure`) is the round's `rig/memberstack.py`: members binned 2 x 2
-  from the active origin; candidate windows of 256 x 256 cells every 128 cells, 64 in from the edges, scored by
-  fine-detail variance over mean on member 1; set aside under the level floor and where any member has a photosite
-  near white; ten best, no two overlapping by more than half; each member registered to member 1 per window by
-  cross-correlation (ca_refine's: Hann window, mean removed, peak refined to 1/400 cell); position = median over
-  windows, spread = robust standard deviation (1.4826 MAD) per axis.
+- The measurement is one function, `strehl_core::pixel_shift_windows::measure(&[MemberView; 4], &Settings) ->
+  Placement` (per member: position [x, y], spread [x, y], gain, accepted, and a reason when not accepted). Windows are
+  chosen as the round's `rig/memberstack.py` chooses them: members binned 2 x 2 from the active origin; candidates of
+  256 x 256 cells (512 photosites) every 128 cells, 64 in from the edges, scored by fine-detail variance over mean on
+  member 1; set aside under the level floor and where any member has a photosite near white; ten best, no two
+  overlapping by more than half. **Each member is then registered on each window by `Estimator::Block`**: the group
+  check's own unbinned registration (`pixel_shift::Reference::new_in` on the window, Lucas-Kanade on white-balanced
+  8 x 8 block luma, search 3, every second position; a window whose fit's structure is under 0.5 is set aside), the
+  method of lane c3c2's `stillness::group_placement`. Position = median over windows, spread = robust standard
+  deviation (1.4826 MAD) per axis. Two other estimators stay as settings for comparison: `Binned` (memberstack's
+  cross-correlation of the binned windows, ca_refine's Hann window and 1/400-cell peak) and `Luma` (the binned
+  estimate refined on a colour-blind `[1, 2, 1]` luma at photosite resolution). The method changed during the lane,
+  after the root relayed a reviewer's finding that the binned estimate is the noisy one; numbers for all three below.
 - Level floor from the injected noise model (`window_settings`): the signal at which the first green plane's shot
   variance is ten times its read variance (44 DN at ISO 100 on the A7CR; memberstack used 40).
 - Accepted when every member has at least 5 windows and both spreads under 0.05 photosite (the plan's number). Then
@@ -47,7 +54,7 @@ record cites is in `p4a/` beside it.
   fold's critical path; only groups the witness failed on pay.
 - A line per re-measured group: `pixel shift     : frame N offsets from its own windows (...): placed|NOT placed from
   10 windows at L DN: m2 (x, y) +- (sx, sy), ... (witness: <reason>)`.
-- `Settings::refine` (off): an optional photosite-resolution refinement; see "What is not settled" below.
+- The estimators are compared under "Step 2: which estimator" below.
 
 ### Step 1: the line and the record
 
@@ -101,67 +108,68 @@ Builds: `cargo build --locked --release -p strehl-cli --bin strehl` (NASM from `
 the same worktree before any edit and kept as `strehl-base.exe`. Kept-stack folders are read only; every render ran
 with a private `STREHL_CACHE_DIR` under the lane's scratch (`p4a/render.py`).
 
-### Step 2: the window positions (MEASURED, `p4a-windows-probe`, `p4a/compare.py`)
+### Step 2: which estimator, on the planted control (MEASURED)
+
+The plant that binds is a physical one: a band-limited scene sampled through the CFA at known sub-photosite member
+positions (0.13, -0.93), (1.08, -1.21), (0.87, 0.06), with photon and read noise
+(`cargo test --locked -p strehl-core --lib pixel_shift_windows`, 6 passed, exit 0). Worst error over members and axes:
+
+| Estimator | Scene detail to 0.2 cycles/photosite | Detail to 0.4 cycles/photosite (the optics' cutoff is 0.41-0.46) |
+| --- | --- | --- |
+| `Block` (the default) | 0.014 | 0.023 |
+| `Binned` (memberstack) | 0.000 | 0.29 (aliasing: the binned planes sample every two photosites) |
+| `Luma` | 0.001 | 0.001 |
+
+So `Block` passes the 0.02 bar on the first plant and misses it by 0.003 on the second (the one linear step from the
+nearest whole offset leaves a little); the test's bound there is 0.03, and the test says why. `Binned` fails the
+second by a factor of fourteen.
+
+A plant made from one real frame by moving its buffer (`p4a-windows-probe --plant`): even offsets (2, 0), (0, 2),
+(-2, -2) read exactly (0.0000) by `Block` and `Luma`, within 0.0075 by `Binned`. Odd offsets, the camera's own, are not
+a physical plant: moving a mosaic by one photosite puts each value on a site of another colour, which a real member
+never sees. Read anyway: `Binned` 0.055 off, `Block` fails (0.26, or no structure: its white balance weights each value
+by the wrong colour), `Luma` (colour-blind) exact. This plant can test whole-cell offsets only.
+
+The other controls (same test run): the failing input (dark ground with a 3 DN fixed pattern, the same at each
+photosite of every member, beside a lit subject): windows by variance over the squared mean with no floor all land on
+the dark ground and read every member at (0.00, 0.00) +- 0.007, a photosite from the plant; variance over mean above
+the floor reads the plant within 0.03. A frame of dark ground alone: no window clears the floor, nothing accepted
+(refused by its level). A flat lit frame: spreads of 20 to 70 photosites, refused by its spread. A photosite at white
+in one member's best window sets that window aside.
+
+### Step 2: the stacks (MEASURED, `p4a-windows-probe`, `P4A_ESTIMATOR=`, `p4a/compare.py`)
 
 `cargo run --release -p strehl-cli --example p4a-windows-probe -- <capture> <out.json>` on the four chunks of the 1 s
-dense stack and on the 2 s product stack, exit 0 each; then
-`python p4a/compare.py rig/results-memberstack-<stack>.json <out.json>...`.
+dense stack and on the 2 s product stack, exit 0 each; `python p4a/compare.py rig/results-memberstack-<stack>.json
+<out.json>...` (`results/compare-*.txt` binned, `results/block-compare-*.txt` block). Against `memberstack.py`, every
+member value of the 121 dense groups (726 values):
 
-- Dense stack, 121 groups: every member of every group within 0.010 photosite of `memberstack.py` (median of the
-  largest difference per group 0.0075; 121 of 121 under 0.02). Product stack, 52 groups: 51 under 0.02, 52 under 0.05.
-  PASS (acceptance: within 0.05).
-- The witness on the dense stack, as the engine logged it (engine-pair.md 4) and as the probe reproduces it: 14 pass,
-  65 unmeasurable, 17 parities with nothing measured off zero, 14 slips, 3 misregistered, 8 local. 82 groups are
-  witness failures. With `windows`:
+| Estimator | rms difference | 90th percentile | largest | values over 0.05 | spread over windows, median / 90th pct |
+| --- | --- | --- | --- | --- | --- |
+| `Block` | 0.027 | 0.044 | 0.102 | 6.5 % | 0.019 / 0.037 |
+| `Binned` | 0.0046 | 0.008 | 0.010 | 0 % | 0.022 / 0.044 |
 
-  | After the windows (82 groups the witness could not place) | Groups |
-  | --- | --- |
-  | Placed, gate passes: assembled from four shots | 56 |
-  | Placed, gate refuses as a member past half a photosite (a slip): N11 rebuilds from the windows' positions | 8 |
-  | Placed, gate refuses as witness pairs misregistered: N11 rebuilds | 2 |
-  | NOT placed: a member's spread over windows 0.052 to 0.078 photosite (limit 0.05); stays as the witness said | 16 |
+`Binned` is the Python's method and agrees with it; `Block` differs from it as the reviewer's unbinned estimator does
+(up to 0.08, 8 % over 0.05 there). Per the root's note the 0.05 bar against the Python is not chased; the plant decides,
+and the plant prefers `Block` to `Binned`. `Luma` on two chunks: 0.046 median largest difference and larger spreads (it
+placed 22 of the 46 witness failures there; `Binned` 42): not used.
 
-  So 66 of 82 are placed; 16 stay "unmeasurable" (11) or "offsets read as zeros" (5) and fold as one shot, as today.
-  FAIL against "no group is unmeasurable" at the plan's 0.05 limit. All 16 sit between 0.052 and 0.078, always one
-  member (mostly member 3); at a limit of 0.08 every group would be placed. Not changed: the limit is the plan's.
-- Product stack (22 of 52 refused today: 15 parities, 4 misregistered, 2 local, 1 unmeasurable): the windows touch
-  only the unmeasurable group (plane 26). They place it (m2 (0.00, -1.035), m3 (0.998, -1.045), m4 (1.075, -0.383),
-  spreads 0.007 to 0.033, ten windows) and the gate then passes it. So 21 refused, not 22: the 21 verdicts the witness
-  reached by measuring are unchanged; the one it could not reach changes. FAIL against the brief's "windows must not
-  change them", read literally; the root decides (below). The round's instrument agrees with these positions within
-  0.0075.
+What the gate then does on the dense stack (82 witness failures: 65 unmeasurable, 17 offsets read as zeros):
 
-### Step 2: controls (MEASURED, `cargo test --locked -p strehl-core --lib pixel_shift_windows`, 6 passed, exit 0)
+| After the windows | `Block` (the default) | `Binned` |
+| --- | --- | --- |
+| Placed, gate passes: assembled from four shots | 67 | 56 |
+| Placed, a member past half a photosite (a slip): refused, N11 rebuilds from these positions | 7 | 8 |
+| Placed, witness pairs misregistered / tiles disagree locally: refused, N11 rebuilds | 0 / 1 | 2 / 0 |
+| NOT placed (a member's spread over 0.05, or under five windows registered): one shot, as today | 7 | 16 |
 
-- Planted, synthetic: a band-limited scene (64 random cosines to 0.2 cycles a photosite under the rig's 0.72 px blur,
-  photon and read noise) sampled at members (0.13, -0.93), (1.08, -1.21), (0.87, 0.06): read back exactly (to the
-  1/400-cell grid), accepted. PASS (0.02).
-- The failing input: dark ground with a fixed pattern (3 DN rms, the same at each photosite of every member) beside a
-  lit subject. Windows by variance over the squared mean, no floor: all four on the dark ground, every member read at
-  (0.00, 0.00) +- 0.007 (the plant is a photosite away). Variance over mean above the floor: within 0.03 of the plant.
-  A frame of dark ground alone: no window clears the floor, nothing accepted (refused by its level). A flat lit frame:
-  spreads of 20 to 70 photosites, refused by its spread. A photosite at white in one member's best window sets that
-  window aside.
-- Planted, real frame (`p4a-windows-probe --plant`, member 1 of a dense group and of a product group moved by whole
-  photosites): even offsets (2, 0), (0, 2), (-2, -2) read within 0.0025 to 0.0075; odd offsets, the camera's own
-  (0, -1), (1, -1), (1, 0), read up to 0.055 photosite off (dense) and 0.0475 (product), and two of the six plants were
-  not accepted (spread over 0.05). FAIL against 0.02 for odd offsets. The cause is the binning: the binned planes
-  sample every two photosites, and a one-photosite move is half a cell, where the detail above a quarter cycle a
-  photosite aliases. The plan's own caveat ("good to about 0.1") is this.
+FAIL against "no group is unmeasurable": 7 groups stay unmeasurable or read as zeros under `Block`.
 
-### What is not settled: a photosite-resolution refinement (built, off)
-
-`Settings::refine` refines each window's binned estimate at photosite resolution (member k read at the rounded
-estimate, the window's four 256-photosite quadrants registered on a `[1,2,1] x [1,2,1]` luma that has no CFA
-alternation and needs no decimation). MEASURED: the synthetic plant with detail to 0.4 cycles a photosite reads 0.29
-off binned and 0.001 refined (test `detail_above_the_binned_nyquist_needs_the_refinement`); the real-frame plants read
-exactly (0.0000) refined. But on real dense groups the refined positions differ from the binned (and from
-`memberstack.py`) by 0.04 at the median and up to 0.09, mostly in member 3's y, and their spreads over windows are
-larger: on the first two chunks it placed 22 of 46 witness failures where the binned measurement places 42. Either the binned estimate is
-biased by aliasing on real detail (the plants say it can be), or the refinement is disturbed by colour detail (its
-kernel weights the colours differently at each parity in shape, not in sum). Which is nearer the truth on real groups
-is not settled; it would take a real plant with sub-photosite motion (the rig). So the engine uses the plan's binned
-measurement, and the refinement stays a setting with its tests.
+Product stack (22 of 52 refused today: 15 parities, 4 misregistered, 2 local, 1 unmeasurable; the probe's witness
+reproduces the engine's 22): the windows touch only the unmeasurable group (plane 26). Both estimators place it and
+the gate then passes it. So 21 refused, not 22: the 21 verdicts the witness reached by measuring are unchanged; the one
+it could not reach changes. FAIL against the brief's "windows must not change them" read literally; the root decides.
+Every product group's `Block` position is within 0.10 of the Python (42 of 52 within 0.05).
 
 ### Step 1: the line and the record
 
@@ -195,7 +203,11 @@ correction from one plane, and applies it. Renders of `stillD` group 0 (assemble
 | `STREHL_REFINE_CA=off` | none | 0.066 px rms, mean (-0.029, +0.015) | 0.150 | 0.130 |
 
 `python p4a/measure-red.py A B` (40 tiles of 256 px; control A against A reads 0.000 in every channel). Blue shows the
-same, smaller (0.240 against 0.105). RENDER_MEAS
+same, smaller (0.240 against 0.105). The same group rendered twice, assembled
+(default) and rebuilt (`STREHL_PIXEL_SHIFT_ASSEMBLY=measured`, which rebuilds a passing group): green agrees within
+0.027 px rms, red differs by 0.175 px rms (red less green 0.175), and the two renders' fits differ (+0.119, -0.257) px,
++39.9 ppm, rms 1.546 against (-0.163, -0.245) px, +229.0 ppm, rms 1.080 (`results/red-meas.json`,
+`results/log-sD-p0-*.txt`). So the rebuild changes what a one-plane preview fits, and the fit moves red.
 
 **Cause.** The red displacement the round measured between rebuilt and assembled planes is the lateral-colour
 refinement fitted separately in each one-group render: a different red translation and scale for each plane, applied

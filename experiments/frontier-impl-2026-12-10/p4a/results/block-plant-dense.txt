@@ -1,0 +1,4 @@
+plant [(0, -1), (1, -1), (1, 0)]: measured [[NaN, NaN], [0.7376950457176508, -1.0504671343002985], [NaN, NaN]]; error [[NaN, NaN], [-0.26230495428234923, -0.05046713430029848], [NaN, NaN]]; worst 0.2623 photosite; accepted false; 10 windows at 230 DN
+plant [(1, 0), (1, 1), (0, 1)]: measured [[NaN, NaN], [0.7376950457176508, 0.9495328656997015], [NaN, NaN]]; error [[NaN, NaN], [-0.26230495428234923, -0.05046713430029848], [NaN, NaN]]; worst 0.2623 photosite; accepted false; 10 windows at 230 DN
+plant [(2, 0), (0, 2), (-2, -2)]: measured [[2.0, 0.0], [0.0, 2.0], [-2.0, -2.0]]; error [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]; worst 0.0000 photosite; accepted true; 10 windows at 230 DN
+wrote v4/plant-dense.json

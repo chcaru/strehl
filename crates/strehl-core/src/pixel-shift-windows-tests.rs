@@ -215,7 +215,7 @@ fn detail_above_the_binned_nyquist_needs_the_refinement() {
     let fixed = vec![0f32; (SIZE.0 + 2 * PAD) * (SIZE.1 + 2 * PAD)];
     let g = group(&tex, SHIFTS, SIZE, &|_, _| true, 0.0, &fixed, 61);
     let fine = Settings {
-        refine: true,
+        estimator: Estimator::Luma,
         ..SETTINGS
     };
     let p = measure(&views(&g, SIZE), &fine);
@@ -233,10 +233,28 @@ fn detail_above_the_binned_nyquist_needs_the_refinement() {
     eprintln!("detail to 0.4 cycles: worst error refined {refined:.4}, binned {binned:.4}; {p:?}");
     assert!(binned > 0.1, "{binned}");
     assert!(refined < 0.02, "{refined}");
+    // The plan's estimator, the group check's block registration.
+    let block = measure(&views(&g, SIZE), &SETTINGS);
+    let bw = block
+        .members
+        .iter()
+        .zip(SHIFTS)
+        .flat_map(|(m, s)| [(m.position[0] - s[0]).abs(), (m.position[1] - s[1]).abs()])
+        .fold(0f64, f64::max);
+    eprintln!("detail to 0.4 cycles: block estimator worst error {bw:.4}; {block:?}");
+    // MEASURED 0.0226 here (0.014 on detail to 0.2 cycles): the one
+    // linear step from the nearest whole offset leaves a little; under
+    // the binned 0.29 by a factor of ten.
+    assert!(bw < 0.03 && block.accepted(), "{bw}");
     assert!(p.accepted());
-    // Off (the plan's settings), the binned planes alone: the position is
-    // the binned estimate.
-    let off = measure(&views(&g, SIZE), &SETTINGS);
+    // The binned planes alone: the position is the binned estimate.
+    let off = measure(
+        &views(&g, SIZE),
+        &Settings {
+            estimator: Estimator::Binned,
+            ..SETTINGS
+        },
+    );
     for (a, b) in off.members.iter().zip(&p.members) {
         assert_eq!(a.position, b.binned);
     }

@@ -1,0 +1,21 @@
+groups matched: 52
+  largest member difference under 0.02 photosite: 0 of 52
+  largest member difference under 0.05 photosite: 42 of 52
+  largest member difference under 0.10 photosite: 52 of 52
+  median of the largest difference: 0.0405
+  the 12 largest:
+   0.067 group ptp-9792-820 plane 35 witness-failed False worst (3, 'y', -0.46658296291532614, -0.4) accepted [True, True, True] spreads [0.00747233132124104, 0.011334426958040142, 0.01344736625430581]
+   0.066 group ptp-9792-832 plane 43 witness-failed False worst (3, 'y', -0.4263614803313818, -0.36) accepted [True, True, True] spreads [0.009638309870791539, 0.015154441382481756, 0.024212911725402804]
+   0.062 group ptp-9792-805 plane 25 witness-failed False worst (3, 'x', 1.2678895704553752, 1.3299999999999998) accepted [True, True, True] spreads [0.01557829669994902, 0.006313792236300094, 0.014285943890997979]
+   0.060 group ptp-9792-804 plane 24 witness-failed False worst (3, 'y', -0.5003546198049805, -0.44) accepted [True, True, True] spreads [0.01632675436544976, 0.018024837134838673, 0.02747582104532034]
+   0.058 group ptp-9792-846 plane 52 witness-failed False worst (3, 'x', 0.697659675247819, 0.64) accepted [True, True, True] spreads [0.008724401544194179, 0.02004365019751991, 0.01449869197795017]
+   0.057 group ptp-9792-819 plane 34 witness-failed False worst (3, 'x', 1.1232562539924356, 1.1800000000000002) accepted [True, True, True] spreads [0.008213967868696638, 0.011514274880109407, 0.010712756152351855]
+   0.055 group ptp-9792-810 plane 28 witness-failed False worst (4, 'y', 0.49509851275430605, 0.44) accepted [True, True, True] spreads [0.013991292514069881, 0.0077147774995984355, 0.01147842245877199]
+   0.052 group ptp-9792-834 plane 44 witness-failed False worst (4, 'y', 0.5315854800501127, 0.48) accepted [True, True, True] spreads [0.009737403095544857, 0.014483427994073915, 0.017097104296218163]
+   0.051 group ptp-9792-822 plane 36 witness-failed False worst (4, 'y', 0.431074656143228, 0.38) accepted [True, True, True] spreads [0.006108657214223822, 0.014062739534984551, 0.007477255884106466]
+   0.051 group ptp-9792-772 plane 3 witness-failed False worst (3, 'y', -0.41085069193320334, -0.36) accepted [True, True, True] spreads [0.009250106077734965, 0.014650359497943792, 0.024445786215626295]
+   0.049 group ptp-9792-831 plane 42 witness-failed False worst (4, 'y', -0.48936935538928283, -0.44) accepted [True, True, True] spreads [0.014326687791248785, 0.0300869889277016, 0.016940688932419106]
+   0.047 group ptp-9792-843 plane 50 witness-failed False worst (4, 'x', 0.8374628138197914, 0.79) accepted [True, True, True] spreads [0.00591914023171971, 0.010163832107138891, 0.015621481248151051]
+groups the witness could not place: 1; of them positions within 0.05 of the instrument: 1
+witness verdicts: {'offsets ': 15, 'witness pairs misregistered': 4, 'pass': 30, 'witness tiles disagree locally': 2, 'offsets unmeasurable': 1}
+after the windows (groups the witness could not place): {'pass': 1}

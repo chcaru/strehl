@@ -27,18 +27,21 @@
 //! 3. Each member is registered to member 1 on every kept window by
 //!    cross-correlation ([`crate::ca_refine::spectrum_shift`]: mean removed,
 //!    Hann window, peak refined to 1/400 cell).
-//! 4. An option, off in the plan's settings ([`Settings::refine`]): the
-//!    binned planes sample every two photosites, and detail above a quarter
-//!    cycle a photosite aliases there. MEASURED: a real frame moved by one
-//!    photosite reads up to 0.055 photosite off binned; a synthetic plant
-//!    with detail to 0.4 cycles a photosite reads 0.29 off. The option
-//!    refines each window's binned estimate at photosite resolution: member
-//!    `k` read at the rounded estimate, the window's four quadrants
-//!    registered on a luma with no CFA alternation and no decimation
-//!    (`refine`), the remainder added. It reads both plants within 0.002;
-//!    on the real dense stack its spreads over windows are larger than the
-//!    binned estimate's and it places fewer groups (lane p4a's record), so
-//!    which is nearer the truth on real groups is not settled.
+//! 4. Estimators ([`Estimator`]). The plan's settings use [`Estimator::Block`],
+//!    the group check's own unbinned Lucas-Kanade registration on each
+//!    window, not the binned cross-correlation of steps 1 and 3 (kept as
+//!    [`Estimator::Binned`]; its windows' choice is unchanged). A
+//!    reviewer of lane c3c2 found the binned estimate the noisy one (single
+//!    values up to 0.08 photosite from an unbinned estimator that agrees
+//!    with itself to 0.007); on the frontier dense stack the block estimate
+//!    places 75 of the 82 groups the witness could not, the binned 66
+//!    (lane p4a's record). The binned planes sample every two photosites,
+//!    and detail above a quarter cycle a photosite aliases there: a
+//!    synthetic plant with detail to 0.4 cycles a photosite reads 0.29 off
+//!    binned. A third, [`Estimator::Luma`], refines each window's binned
+//!    estimate on a colour-blind `[1, 2, 1]` luma at photosite resolution
+//!    (`refine`): it reads that plant within 0.002, but its spreads on real
+//!    groups are larger than either other's and it places fewer groups.
 //! 5. A member's position is the median over the windows; its spread is the
 //!    robust standard deviation over the windows (1.4826 times the median
 //!    absolute deviation), per axis. A position is accepted when there are at
@@ -88,22 +91,38 @@ pub struct Settings {
     /// photosites.
     pub accept_spread: f64,
     pub score: Score,
-    /// Whether each window's binned estimate is refined at photosite
-    /// resolution ([`refine`]); off reads the binned planes alone, as the
-    /// round's instrument did.
-    pub refine: bool,
+    /// How each window registers a member ([`Estimator`]).
+    pub estimator: Estimator,
+}
+
+/// How a window registers a member against member 1.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Estimator {
+    /// Cross-correlation of the 2 x 2 binned planes, as the round's
+    /// instrument (`rig/memberstack.py`) did.
+    Binned,
+    /// The binned estimate refined on a `[1, 2, 1]` luma at photosite
+    /// resolution ([`refine`]).
+    Luma,
+    /// The group check's own registration ([`crate::pixel_shift::Reference`]:
+    /// Lucas-Kanade on white-balanced 8 x 8 block luma, no decimation, no
+    /// CFA alternation) on the window, search 3, every second position; a
+    /// window whose fit's structure is under 0.5 is set aside for that
+    /// member. Unbinned, as the stillness probe's `group_placement`
+    /// (lane c3c2) measures.
+    Block,
 }
 
 /// The plan's settings: ten windows, positions accepted under 0.05
-/// photosite of spread, the binned planes alone (no [`Settings::refine`]);
-/// the level floor comes from the noise model ([`level_floor_dn`]).
+/// photosite of spread, the unbinned block estimator; the level floor comes
+/// from the noise model ([`level_floor_dn`]).
 pub const fn settings(level_floor_dn: f32) -> Settings {
     Settings {
         windows: 10,
         level_floor_dn,
         accept_spread: 0.05,
         score: Score::OverMean,
-        refine: false,
+        estimator: Estimator::Block,
     }
 }
 
@@ -126,12 +145,14 @@ pub struct MemberPosition {
     pub position: [f64; 2],
     /// Robust standard deviation over the windows, photosites `[x, y]`.
     pub spread: [f64; 2],
-    /// The median of the binned estimates alone (before [`refine`]).
+    /// The median of the binned estimates alone (whatever the estimator).
     pub binned: [f64; 2],
     /// The member's flux over member 1's, summed over the windows.
     pub gain: f64,
     /// Whether the position is accepted (see the module).
     pub accepted: bool,
+    /// Why it is not, when it is not.
+    pub reason: Option<&'static str>,
 }
 
 /// What the windows measured for one group.
@@ -281,6 +302,12 @@ fn candidates(m: &MemberView<'_>, s: &Settings) -> Vec<(f64, usize, usize, f64)>
     out
 }
 
+/// The block estimator's search radius, position step and least structure
+/// (as the stillness probe's `group_placement`).
+const BLOCK_SEARCH: isize = 3;
+const BLOCK_STEP: usize = 2;
+const BLOCK_STRUCTURE: f64 = 0.5;
+
 /// Side of the refinement tiles, photosites: a window's four quadrants.
 const REFINE: usize = crate::ca_refine::SHIFT_TILE;
 
@@ -382,6 +409,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         binned: [f64::NAN; 2],
         gain: f64::NAN,
         accepted: false,
+        reason: Some("no window above the level floor and unclipped in every member"),
     };
     let same = m[1..].iter().all(|k| k.active[2..] == m[0].active[2..]);
     let mut chosen: Vec<(usize, usize, f64, Vec<f32>)> = Vec::new();
@@ -425,8 +453,24 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         .flat_map(|k| (0..chosen.len()).map(move |w| (k, w)))
         .collect();
     let bal = [1.0f32; 3];
-    // Per pair: the refined position, the binned one, and the two fluxes.
-    let shifts: Vec<([f64; 2], [f64; 2], f64, f64)> = pairs
+    // The group check's reference on each window, for the block estimator.
+    let references: Vec<Option<crate::pixel_shift::Reference>> = chosen
+        .par_iter()
+        .map(|(cy, cx, _, _)| {
+            (s.estimator == Estimator::Block).then(|| {
+                let roi = [
+                    (2 * cx) as isize,
+                    (2 * cy) as isize,
+                    (2 * WINDOW) as isize,
+                    (2 * WINDOW) as isize,
+                ];
+                crate::pixel_shift::Reference::new_in(&m[0], BLOCK_SEARCH, roi)
+            })
+        })
+        .collect();
+    // Per pair: the window's position (`None`: set aside), the binned one,
+    // and the two fluxes.
+    let shifts: Vec<(Option<[f64; 2]>, [f64; 2], f64, f64)> = pairs
         .par_iter()
         .map(|&(k, w)| {
             let (cy, cx, _, a) = &chosen[w];
@@ -437,17 +481,31 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
             // The registering shift moves member k onto member 1; the
             // member's photosite p + o sees member 1's p, so o = -2 shift.
             let binned = [-2.0 * sx, -2.0 * sy];
-            let refined = if s.refine {
-                refine(&m[0], &m[k], &bal, [2 * cx, 2 * cy], binned).unwrap_or(binned)
-            } else {
-                binned
+            let position = match s.estimator {
+                Estimator::Binned => Some(binned),
+                Estimator::Luma => {
+                    Some(refine(&m[0], &m[k], &bal, [2 * cx, 2 * cy], binned).unwrap_or(binned))
+                }
+                Estimator::Block => {
+                    let fit = references[w]
+                        .as_ref()
+                        .expect("built for the block estimator")
+                        .register(&m[k], BLOCK_STEP);
+                    (fit.structure >= BLOCK_STRUCTURE && fit.residual.iter().all(|r| r.is_finite()))
+                        .then(|| {
+                            [
+                                fit.offset.0 as f64 + fit.residual[0],
+                                fit.offset.1 as f64 + fit.residual[1],
+                            ]
+                        })
+                }
             };
-            (refined, binned, flux(&b), flux(a))
+            (position, binned, flux(&b), flux(a))
         })
         .collect();
     let members: [MemberPosition; 3] = std::array::from_fn(|i| {
         let k = i + 1;
-        let mine: Vec<&([f64; 2], [f64; 2], f64, f64)> = pairs
+        let mine: Vec<&(Option<[f64; 2]>, [f64; 2], f64, f64)> = pairs
             .iter()
             .zip(&shifts)
             .filter(|((kk, _), _)| *kk == k)
@@ -457,7 +515,7 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
         let mut spread = [0f64; 2];
         let mut binned = [0f64; 2];
         for a in 0..2 {
-            let mut v: Vec<f64> = mine.iter().map(|s| s.0[a]).collect();
+            let mut v: Vec<f64> = mine.iter().filter_map(|s| s.0.map(|p| p[a])).collect();
             let med = median(&mut v);
             let mut dev: Vec<f64> = v.iter().map(|x| (x - med).abs()).collect();
             position[a] = med;
@@ -468,17 +526,24 @@ pub fn measure(m: &[MemberView<'_>; 4], s: &Settings) -> Placement {
             .iter()
             .fold((0f64, 0f64), |(a, b), s| (a + s.2, b + s.3));
         let gain = fk / f1;
-        let accepted = mine.len() >= MIN_WINDOWS
-            && spread.iter().all(|v| *v < s.accept_spread)
-            && position.iter().all(|v| v.is_finite())
-            && gain.is_finite()
-            && gain > 0.0;
+        let placed = mine.iter().filter(|s| s.0.is_some()).count();
+        let reason = if placed < MIN_WINDOWS {
+            Some("fewer than five windows registered")
+        } else if !spread.iter().all(|v| *v < s.accept_spread) {
+            Some("spread over the windows above the limit")
+        } else if !(position.iter().all(|v| v.is_finite()) && gain.is_finite() && gain > 0.0) {
+            Some("no finite position or gain")
+        } else {
+            None
+        };
+        let accepted = reason.is_none();
         MemberPosition {
             position,
             spread,
             binned,
             gain,
             accepted,
+            reason,
         }
     });
     let level_dn = chosen.iter().map(|c| c.2).sum::<f64>() / chosen.len() as f64 / 4.0;
