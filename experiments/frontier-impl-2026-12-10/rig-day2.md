@@ -312,3 +312,9 @@ the host retried it ("`check` still reads held after `release`"), and the retrie
 14:09:58, after I had put it to Heat. The fix: the wrapper's `check` now answers "released" for a token of "0" when
 the heater reads Off, and "unknown" otherwise. That was the test's set-up, not the product. Step 7 was then run
 with the heater at Heat.
+| 8 | Start 14:15:39, holds 14:29:12, settled 14:31:29, first frame 14:31:40, end 14:32:43 | **pass**, with one note. A 5-plane stack (56300..56380, step 20) from the desktop with both holds. The host waited for the camera's warm-up (about 13 min; managed power had cycled the camera after step 4). Then Test line and Heating were applied (heater Off, token Heat), settled 137 s, 5 planes taken (20 RAWs plus the ladder's, 44 files), both released at the end (heater back to Heat at 14:32:41, test log "release"). Camera and lamp off after. Thermostat Heat 21 C. **Note:** this stack logged `error_correction_off` ("no check from the PC within 15 s") at its group 1, though the relaunched desktop's checker followed it and relayed verdicts. Step 4's stack had error correction on throughout. The PC was busy with other lanes' renders (UNVERIFIED as the cause). |
+
+Part 3 is complete: c, b and a twice (above). Rig at 14:33: camera plug off, lamp plug off, thermostat Heat 21 C,
+host settings restored (marks 55760 / 56780, step 8, error correction on (2), managed power on, subject 22642).
+`holds.json` and the test program are still on the Pi for the re-test of step 7 on the next build. The dead-man is
+armed for 18:00.
