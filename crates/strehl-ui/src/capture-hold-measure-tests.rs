@@ -1,5 +1,5 @@
 //! Lane c8b: "Measure this hold"'s stages on what the workspace sees, the
-//! rework's phases at one shutter (released, held, released).
+//! rework's phases at one shutter (held, released, held).
 use super::*;
 use serde_json::json;
 use strehl_cli::stillness_hold::Verdict;
@@ -361,4 +361,74 @@ fn held_first_reads_the_loss_where_released_first_has_no_baseline() {
     assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
     assert!((c.arms[0].kept[1] - 0.93).abs() < 0.02, "{:?}", c.arms[0]);
     assert_eq!(c.speed.as_deref(), Some("fast"), "{:?}", c.lines);
+}
+
+/// Final review: the control interface's account of the time left counts a
+/// held phase at its own length (its settle wait and five minutes), as the
+/// stage machine runs it. Failed first: a held phase read 0 s left once
+/// five minutes had passed, its settle wait still to run, and the whole
+/// measure left out both settle waits.
+#[test]
+fn public_time_left_counts_the_held_phases_settle() {
+    let mut e = entry("command");
+    e.settle_s = 120;
+    let t0 = Instant::now();
+    let mut m = HoldMeasure::in_dir(&e, std::env::temp_dir().join("strehl-never-made"));
+    let full = 3 * 300 + 2 * 120;
+    assert_eq!(m.public(t0)["left_seconds"], json!(full));
+    m.stage = Stage::Measuring;
+    m.phases.push(PhaseRec {
+        kind: Phase::Held,
+        since: t0,
+        start_ms: 0,
+        probes: Vec::new(),
+    });
+    let v = m.public(t0 + Duration::from_secs(330));
+    assert_eq!(v["phase"]["left_seconds"], json!(90.0), "{v}");
+    assert_eq!(v["left_seconds"], json!(90 + 300 + 420), "{v}");
+}
+
+/// Final review: an `ask` hold set in its quiet state by hand and then
+/// stopped in its held phase is still in that state: the measure says it
+/// can be put back, as it does when it finishes held. Failed first: only a
+/// finished measure said so.
+#[test]
+fn a_stopped_ask_measure_in_its_held_phase_says_put_it_back() {
+    let t0 = Instant::now();
+    let mut m = HoldMeasure::in_dir(
+        &entry("ask"),
+        std::env::temp_dir().join("strehl-never-made"),
+    );
+    m.stage = Stage::Measuring;
+    m.phases.push(PhaseRec {
+        kind: Phase::Held,
+        since: t0,
+        start_ms: 0,
+        probes: Vec::new(),
+    });
+    assert!(m.stop().is_empty(), "nothing was applied by the host");
+    let lines = m.view(t0).lines;
+    assert!(
+        lines.iter().any(|l| l == "You can put Heating back now."),
+        "{lines:?}"
+    );
+    // Stopped in a released phase: nothing to put back.
+    let mut m = HoldMeasure::in_dir(
+        &entry("ask"),
+        std::env::temp_dir().join("strehl-never-made"),
+    );
+    m.stage = Stage::Measuring;
+    m.phases.push(PhaseRec {
+        kind: Phase::Released,
+        since: t0,
+        start_ms: 0,
+        probes: Vec::new(),
+    });
+    m.stop();
+    assert!(
+        !m.view(t0)
+            .lines
+            .iter()
+            .any(|l| l.contains("put Heating back"))
+    );
 }
