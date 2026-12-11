@@ -373,8 +373,8 @@ pub(crate) fn health(s: &Snapshot, progress: Option<&Progress>, checking: bool) 
             if t.asked > 0 {
                 text.push_str(&format!(" · {} being retaken", t.asked));
             }
-            if t.single_shot() > 0 {
-                text.push_str(&format!(" · {} stacked from one shot", t.single_shot()));
+            if let Some(words) = t.refused_words() {
+                text.push_str(&format!(" · {words}"));
             }
             if t.incomplete > 0 {
                 text.push_str(&format!(" · {} incomplete", t.incomplete));
