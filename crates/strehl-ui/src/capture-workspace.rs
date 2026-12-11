@@ -1014,9 +1014,12 @@ impl CaptureWorkspace {
         }
         self.poll_pass(&s, now);
         self.poll_proof(&s, now);
+        // Not while guide frames run: they send the stack's Start from their
+        // own poll once their sweep is done (review of the integration).
         if self.lamp.wanted
             && !self.lamp.running()
             && !self.still_probe.running()
+            && !self.guide_frames.running()
             && !self.calibrating()
             && !self.proof.running()
             && self.pass.facts.proofs.len() >= self.pass.facts.proofs_wanted
@@ -2741,6 +2744,7 @@ impl CaptureWorkspace {
                     && self.station.mark_queue.is_empty()
                     && self.pending_highlight.is_none()
                     && !self.lamp.running()
+                    && !self.guide_frames.running()
                     && host.shots_per_plane == Some(4) =>
             {
                 self.pass.facts.stillness_wanted = false;
@@ -4144,6 +4148,10 @@ impl CaptureWorkspace {
         anyhow::ensure!(
             !self.still_probe.running(),
             "The stillness probe is running"
+        );
+        anyhow::ensure!(
+            !self.guide_frames.running(),
+            "Guide frames are being taken; the stack follows them"
         );
         let since = self.light_on_since;
         self.lamp.start(&s, since)
