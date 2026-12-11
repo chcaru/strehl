@@ -343,7 +343,16 @@ fn accumulate(
                         continue;
                     }
                     let r = m[p] / sv - 1.0;
-                    let v = noise.variance(plane, sv) / (sv * sv) * hp;
+                    // P6 (`STREHL_FILLED_SITES=noise`): a filled site's own
+                    // variance; exactly `noise.variance` without a map.
+                    let var = match noise.filled_sites() {
+                        Some(f) if f.sensor_row_is_filled(y) => {
+                            let ax = (2 * i + dx).saturating_sub(frame.active.x);
+                            noise.variance_at(plane, ax, y - frame.active.y, sv)
+                        }
+                        _ => noise.variance(plane, sv),
+                    };
+                    let v = var / (sv * sv) * hp;
                     let wgt = hp / e[p].max(v);
                     if wgt.is_finite() {
                         nrow[2 * i + dx] += wgt * r;

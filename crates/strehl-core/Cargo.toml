@@ -13,6 +13,8 @@ thiserror.workspace = true
 anyhow.workspace = true
 rayon.workspace = true
 sha2 = "=0.11.0"
+# P6: the camera's data profile (filled-sites map) is JSON.
+serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
 
 [features]
 # Isolated first-two-band temporal E/full-F experiment; no default path.
@@ -32,9 +34,8 @@ alignment-sinc-peak = []
 # Original-CFA finest-band cue; explicit source opt-in only.
 native-green-cue = []
 
-# Existing locked package, used only for experiment/test receipts.
+# serde_json (a normal dependency above) also serves the experiment/test receipts.
 [dev-dependencies]
-serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
 
 # Bounded REA-a7c2-c numerical diagnostic, not a production path.
 [[example]]

@@ -26,6 +26,8 @@ pub mod demosaic;
 pub mod portable_math;
 pub mod edgeaware;
 pub mod election_coherence;
+#[path = "filled-sites.rs"]
+pub mod filled_sites;
 pub mod flat_ratio;
 pub mod focus;
 // Capture calibration spec 5.1 (2026-11-27): fine detail against its own

@@ -290,7 +290,17 @@ fn fold_with(
                         continue;
                     }
                     let c = cfa_colour(x as isize, y as isize);
-                    let var = noise.variance(CfaPlane::rggb_at(x, y), v1);
+                    let site = CfaPlane::rggb_at(x, y);
+                    let var = noise.variance(site, v1);
+                    let filled = noise.filled_sites().is_some();
+                    // P6 (`STREHL_FILLED_SITES=noise`): this site's own
+                    // variance; the other member's (taken per member below)
+                    // at its nearest site. Without a map: 2 var, as before.
+                    let var1 = if filled {
+                        noise.variance_at(site, x, y, v1)
+                    } else {
+                        var
+                    };
                     let tol = sigma * (2.0 * var).sqrt();
                     let (mut acc, mut n) = (v1, 1u32);
                     for (u, &(k, i, f, wb, inv)) in used.iter().enumerate() {
@@ -309,6 +319,15 @@ fn fold_with(
                             continue;
                         }
                         stats.reached[k] += 1;
+                        let tol = if filled {
+                            let (nx, ny) = (
+                                (px + isize::from(f[0] >= 0.5)) as usize,
+                                (py + isize::from(f[1] >= 0.5)) as usize,
+                            );
+                            sigma * (var1 + noise.variance_at(site, nx, ny, v1)).sqrt()
+                        } else {
+                            tol
+                        };
                         if (e - v1).abs() <= tol {
                             stats.admitted[k] += 1;
                             acc += e;

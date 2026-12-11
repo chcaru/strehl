@@ -3433,9 +3433,11 @@ fn run_estimator(opts: &MergeOptions) -> Result<()> {
     // entry for, which the writer reports rather than papers over.
     let xyz_to_cam = first.xyz_to_cam_rgb_with_source();
     let frame_bytes = first.allocated_bytes();
+    let active = first.active;
     drop(first);
 
     let noise = calibrated_noise(profile::noise_model_for(&camera, iso, levels), &paths);
+    let noise = crate::filled_sites::attach(noise, &camera, active)?;
     let middle = (paths.len() / 2) as u16;
 
     for (label, roi) in [
@@ -9824,9 +9826,13 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     if let Some(provenance) = sensor_provenance.as_mut() {
         provenance.bind_first(&first);
     }
+    let active = first.active;
     drop(first);
 
     let noise = calibrated_noise(profile::noise_model_for(&camera, iso, levels), &paths);
+    // `STREHL_FILLED_SITES=noise` (P6): the body's filled-sites map; off, the
+    // model is untouched.
+    let noise = crate::filled_sites::attach(noise, &camera, active)?;
     // `STREHL_SELF_FLAT`: the response maps, built from every raw frame of
     // the stack before the fold (cached for a second pass over the stack).
     let _self_flat =

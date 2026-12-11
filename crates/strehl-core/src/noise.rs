@@ -61,7 +61,10 @@
 //! it. Stated here as an open gap because a promise in the present tense reads
 //! as a shipped feature to everyone who did not write it.
 
+use std::sync::Arc;
+
 use crate::CfaPlane;
+use crate::filled_sites::FilledSites;
 
 /// Black and white levels for one CFA plane, in DN.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -227,6 +230,10 @@ pub struct NoiseModel {
     /// The measured fixed pattern, when a caller has opted in. `None` on the
     /// default path, and every pre-M90 method ignores it either way.
     prnu: Option<Prnu>,
+    /// The sites the camera fills in (P6), when a caller has opted in
+    /// (`STREHL_FILLED_SITES=noise`). `None` on the default path; only the
+    /// `*_at` entry points and [`Self::mean_variance_scale`] read it.
+    filled: Option<Arc<FilledSites>>,
     pub iso: f32,
     pub provenance: Provenance,
 }
@@ -236,8 +243,64 @@ impl NoiseModel {
         Self {
             planes,
             prnu: None,
+            filled: None,
             iso,
             provenance,
+        }
+    }
+
+    /// Attach the map of sites the camera fills in (P6).
+    ///
+    /// **This changes nothing on its own**, like [`Self::with_prnu`]: every
+    /// method that existed before ignores it. Only [`Self::variance_at`],
+    /// [`Self::sigma_at`] and [`Self::mean_variance_scale`] read it, and a
+    /// consumer calls them only where it knows the photosite.
+    #[must_use]
+    pub fn with_filled_sites(mut self, sites: FilledSites) -> Self {
+        self.filled = Some(Arc::new(sites));
+        self
+    }
+
+    /// The attached map of filled sites, if any.
+    pub fn filled_sites(&self) -> Option<&FilledSites> {
+        self.filled.as_deref()
+    }
+
+    /// Variance in DN^2 of the single sample of plane `p` at active-area
+    /// `(x, y)`. On a filled site its photon term is scaled by the map's
+    /// photon factor and its read term by the read factor,
+    /// `k g S + k_r (RN_e g)^2`. Exactly [`Self::variance`] with no map
+    /// attached, and for every site the map does not list.
+    pub fn variance_at(&self, p: CfaPlane, x: usize, y: usize, signal_dn: f32) -> f32 {
+        match &self.filled {
+            Some(f) if p == f.plane() && f.is_filled(x, y) => self.filled_variance(p, f, signal_dn),
+            _ => self.variance(p, signal_dn),
+        }
+    }
+
+    fn filled_variance(&self, p: CfaPlane, f: &FilledSites, signal_dn: f32) -> f32 {
+        let n = self.plane(p);
+        let read = n.read_floor_dn();
+        f.variance_factor() * n.gain_dn_per_e * signal_dn.max(0.0)
+            + f.read_variance_factor() * read * read
+    }
+
+    /// Standard deviation in DN of the single sample at active `(x, y)`.
+    pub fn sigma_at(&self, p: CfaPlane, x: usize, y: usize, signal_dn: f32) -> f32 {
+        self.variance_at(p, x, y, signal_dn).sqrt()
+    }
+
+    /// The variance scale of the mean of plane `p`'s samples at level
+    /// `signal_dn` over active rows `y0..=y1` of one exposure, against as many
+    /// independent plain samples ([`FilledSites::mean_scale`], with a filled
+    /// site's ratio at that level); exactly 1 with no map attached.
+    pub fn mean_variance_scale(&self, p: CfaPlane, y0: usize, y1: usize, signal_dn: f32) -> f32 {
+        match &self.filled {
+            Some(f) if p == f.plane() => {
+                let k = self.filled_variance(p, f, signal_dn) / self.variance(p, signal_dn);
+                f.mean_scale(p, y0, y1, k)
+            }
+            _ => 1.0,
         }
     }
 

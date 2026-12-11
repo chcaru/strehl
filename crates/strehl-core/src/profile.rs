@@ -61,6 +61,7 @@
 //! enough to build one. **Scoped, not built** — see
 //! `docs/research/M48-read-noise-measured.md`.
 
+use crate::CfaPlane;
 use crate::noise::{Levels, NoiseModel, PlaneNoise, Prnu, Provenance};
 
 /// Which **measured** corrections to apply when building a [`NoiseModel`].
@@ -267,6 +268,11 @@ pub struct CameraProfile {
     pub measured_gain_divisor: Option<f32>,
     /// The PRNU M71 measured on this body, when one exists.
     pub measured_prnu: Option<Prnu>,
+    /// The sites this body fills in before it writes the RAW (frontier plan
+    /// P6): the body's data-profile JSON (`profiles/<model>.json`), whose
+    /// `filled_sites` entry [`filled_sites_map`] parses. `None`: no map, and
+    /// the body behaves as before.
+    pub data: Option<&'static str>,
 }
 
 impl CameraProfile {
@@ -373,6 +379,7 @@ const A7C2: CameraProfile = CameraProfile {
     second_base_iso: 400.0,
     measured_gain_divisor: Some(A7C2_MEASURED_GAIN_DIVISOR),
     measured_prnu: Some(Prnu::A7C2_MEASURED),
+    data: None,
 };
 
 /// `100 / 0.224103`, from M71 §6.1's between-group green photon transfer.
@@ -422,6 +429,7 @@ const A7CR: CameraProfile = CameraProfile {
     second_base_iso: 400.0,
     measured_gain_divisor: Some(A7CR_MEASURED_GAIN_DIVISOR),
     measured_prnu: None,
+    data: Some(include_str!("../profiles/ilce-7cr.json")),
 };
 
 /// A7CR green photon-transfer gain at ISO 100, MEASURED 2026-11-14: weighted
@@ -437,6 +445,110 @@ const PROFILES: [&CameraProfile; 2] = [&A7C2, &A7CR];
 
 pub fn by_model(model: &str) -> Option<&'static CameraProfile> {
     PROFILES.iter().copied().find(|p| p.model == model)
+}
+
+/// The filled-sites map of a body's data profile (frontier plan P6), parsed
+/// and checked. `None` when the body has no profile or its profile has no
+/// `filled_sites` entry; `Some(Err)` when the entry is malformed.
+pub fn filled_sites_map(
+    model: &str,
+) -> Option<Result<crate::filled_sites::FilledSitesMap, crate::filled_sites::FilledSitesError>> {
+    let text = by_model(model)?.data?;
+    parse_filled_sites(text).transpose()
+}
+
+/// Parse the `filled_sites` entry of a data-profile JSON document:
+///
+/// ```text
+/// {"model": "...", "filled_sites": {"colour": "B", "buffer": [w, h],
+///  "active_area": [x, y, w, h], "measured_rows": [first, last],
+///  "rows": [...], "variance_factor": k, "read_variance_factor": k_r,
+///  "neighbour_correlation": {"blue_along_row": [...], "blue_across_rows": [...]},
+///  ...}}
+/// ```
+///
+/// Rows are sensor rows (rows of the decoder's full buffer). The read
+/// factor defaults to the photon factor when absent. Fields beyond
+/// these (provenance, other correlations) are carried in the file and ignored
+/// here. `Ok(None)` when the document has no `filled_sites`.
+pub fn parse_filled_sites(
+    text: &str,
+) -> Result<Option<crate::filled_sites::FilledSitesMap>, crate::filled_sites::FilledSitesError> {
+    use crate::filled_sites::{FilledSitesError, FilledSitesMap};
+    use serde_json::Value;
+    let bad = |m: &str| FilledSitesError::Invalid(m.to_string());
+    let doc: Value = serde_json::from_str(text).map_err(|e| bad(&e.to_string()))?;
+    let Some(fs) = doc.get("filled_sites") else {
+        return Ok(None);
+    };
+    let usizes = |v: Option<&Value>, what: &str| -> Result<Vec<usize>, FilledSitesError> {
+        v.and_then(Value::as_array)
+            .ok_or_else(|| bad(what))?
+            .iter()
+            .map(|x| x.as_u64().map(|x| x as usize).ok_or_else(|| bad(what)))
+            .collect()
+    };
+    let floats = |v: Option<&Value>| -> Result<Vec<f32>, FilledSitesError> {
+        match v {
+            None => Ok(Vec::new()),
+            Some(v) => v
+                .as_array()
+                .ok_or_else(|| bad("correlations"))?
+                .iter()
+                .map(|x| {
+                    x.as_f64()
+                        .map(|x| x as f32)
+                        .ok_or_else(|| bad("correlations"))
+                })
+                .collect(),
+        }
+    };
+    let fixed = |v: Vec<usize>, what: &str| -> Result<Vec<usize>, FilledSitesError> {
+        Ok(v).and_then(|v| if v.is_empty() { Err(bad(what)) } else { Ok(v) })
+    };
+    let plane = match fs.get("colour").and_then(Value::as_str) {
+        Some("B") => CfaPlane::B,
+        Some("R") => CfaPlane::R,
+        Some("G1") => CfaPlane::G1,
+        Some("G2") => CfaPlane::G2,
+        _ => return Err(bad("colour")),
+    };
+    let buffer = fixed(usizes(fs.get("buffer"), "buffer")?, "buffer")?;
+    let area = fixed(usizes(fs.get("active_area"), "active_area")?, "active_area")?;
+    let measured = fixed(
+        usizes(fs.get("measured_rows"), "measured_rows")?,
+        "measured_rows",
+    )?;
+    let (Ok(buffer), Ok(active_area), Ok(measured_rows)) = (
+        <[usize; 2]>::try_from(buffer),
+        <[usize; 4]>::try_from(area),
+        <[usize; 2]>::try_from(measured),
+    ) else {
+        return Err(bad(
+            "buffer, active_area or measured_rows has the wrong length",
+        ));
+    };
+    let corr = fs.get("neighbour_correlation");
+    let variance_factor = fs
+        .get("variance_factor")
+        .and_then(Value::as_f64)
+        .ok_or_else(|| bad("variance_factor"))? as f32;
+    let map = FilledSitesMap {
+        plane,
+        buffer,
+        active_area,
+        measured_rows,
+        rows: usizes(fs.get("rows"), "rows")?,
+        variance_factor,
+        read_variance_factor: fs
+            .get("read_variance_factor")
+            .and_then(Value::as_f64)
+            .map_or(variance_factor, |k| k as f32),
+        along_row: floats(corr.and_then(|c| c.get("blue_along_row")))?,
+        across_rows: floats(corr.and_then(|c| c.get("blue_across_rows")))?,
+    };
+    map.validate()?;
+    Ok(Some(map))
 }
 
 /// The noise model to use when the body is unprofiled, or when the file did not
@@ -984,5 +1096,40 @@ mod tests {
                 m.sigma(CfaPlane::G1, s).to_bits()
             );
         }
+    }
+
+    #[test]
+    fn the_a7cr_data_profile_carries_its_filled_rows() {
+        let m = filled_sites_map("ILCE-7CR").expect("a map").expect("valid");
+        assert_eq!(m.plane, CfaPlane::B);
+        assert_eq!(m.rows.len(), 520);
+        assert_eq!(m.active_area, [32, 20, 9504, 6336]);
+        assert_eq!(m.measured_rows, [49, 6327]);
+        // every row is a blue row, sensor row modulo 6 equal to 3 (P6)
+        assert!(m.rows.iter().all(|r| r % 6 == 3));
+        assert!((m.variance_factor - 0.59).abs() < 1e-6);
+        assert!((m.read_variance_factor - 0.79).abs() < 1e-6);
+        let s = m.for_active([32, 20, 9504, 6336]).expect("this geometry");
+        assert_eq!(s.rows(), 520);
+        assert!(s.sensor_row_is_filled(75) && !s.sensor_row_is_filled(77));
+        assert!(s.is_filled(1, 75 - 20) && !s.is_filled(0, 75 - 20));
+        // another body has no map; an unknown body has no profile at all
+        assert!(filled_sites_map("ILCE-7CM2").is_none());
+        assert!(filled_sites_map("NO-SUCH-BODY").is_none());
+    }
+
+    #[test]
+    fn a_map_shifted_by_one_row_is_refused() {
+        let text = by_model("ILCE-7CR").unwrap().data.unwrap();
+        let mut doc: serde_json::Value = serde_json::from_str(text).unwrap();
+        let rows = doc["filled_sites"]["rows"].as_array_mut().unwrap();
+        for r in rows.iter_mut() {
+            *r = serde_json::json!(r.as_u64().unwrap() + 1);
+        }
+        let err = parse_filled_sites(&doc.to_string()).unwrap_err();
+        assert!(err.to_string().contains("not a row of B"), "{err}");
+        // no entry: no map, not an error
+        assert!(parse_filled_sites("{\"model\": \"X\"}").unwrap().is_none());
+        assert!(parse_filled_sites("not json").is_err());
     }
 }
