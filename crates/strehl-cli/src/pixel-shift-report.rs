@@ -190,6 +190,11 @@ impl GroupRecord {
             "group_id": self.group_id,
             "target": self.target,
             "captured_unix_ms": self.captured_unix_ms,
+            // Member 1's own time on the members' clock (version 2, added
+            // in review): `captured_unix_ms` above is the binding event's,
+            // which on a four-shot group is when the last member arrived,
+            // so members 2-4's times fall before it.
+            "member1_captured_unix_ms": self.members_unix_ms.first().copied().flatten(),
             "member1": self.member1,
             "measured_by": self.measured_by,
             "members": self.members.iter().enumerate().map(|(i, m)| json!({
@@ -565,7 +570,8 @@ mod tests {
             plane: 7,
             group_id: "g7".into(),
             target: Some(1234),
-            captured_unix_ms: Some(1000),
+            // The binding event's time: when the last member arrived.
+            captured_unix_ms: Some(2200),
             members_unix_ms: vec![Some(1000), Some(1400), Some(1800), Some(2200)],
         };
         let mut r = GroupRecord::new(3, Path::new("m1.ARW"), Some(&info));
@@ -603,12 +609,14 @@ mod tests {
         ] {
             assert!(members[0].get(k).is_some(), "{k}");
         }
-        assert_eq!(j["captured_unix_ms"], 1000);
+        assert_eq!(j["captured_unix_ms"], 2200);
         let times: Vec<u64> = members
             .iter()
             .map(|m| m["captured_unix_ms"].as_u64().unwrap())
             .collect();
         assert_eq!(times, [1400, 1800, 2200]);
+        // Member 1's own time, on the same clock as members 2-4.
+        assert_eq!(j["member1_captured_unix_ms"], 1000);
         // Members 2 and 3 measurable: the witness model; member 4 not.
         let s2 = members[0]["sigma"].as_array().unwrap();
         let want = windows::witness_sigma([0.2, -0.1], 0.95).unwrap();

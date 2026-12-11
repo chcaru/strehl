@@ -247,3 +247,151 @@ fixed). I did not see the cut on screen, because the row ran below the fold; it 
 - A fixed pattern on ground above the level floor, and a plant with non-rigid (row-dependent) motion. Both matter for
   findings 2 and 5.
 - Desktop smoothness: the change is one text row.
+
+## Second review: the rework (94bdcf456)
+
+The same reviewer, on the rework's five commits (1be7ccc49 to 94bdcf456). I used my own planted groups, not the
+rework's, plus planted groups built from the real RAWs of three of the seven dim dense groups. Evidence:
+`reviews/p4a/second/`. Two ignored tests hold the plants: `review2_controls` and
+`review2_witness_scale_by_frequency` in `pixel-shift-windows-tests.rs`, and `review2_real_frame_plant` in
+`pixel-shift-offsets.rs`.
+
+### Verdict: ACCEPT WITH FIXES
+
+I made one fix. The version 2 record had no capture time for member 1 on the same clock as members 2 to 4 (finding 5
+below). The record now has `member1_captured_unix_ms`, and the lane's own test no longer hides the gap.
+
+**Lane p4b: yes for the windows, no for the witness.** A member that `pixel_shift_windows::measure` accepts with the
+plan's settings has a position and a `sigma` that p4b can use. Over all my plants that is 230 accepted values: none
+off by more than 0.016 photosite, and about 97 % within two sigmas. p4b must not take any position or `sigma` from
+the witness or its whole-frame fit (finding 4).
+
+Under `windows` the stack measures only the groups the witness failed to place. So for a real-stack run p4b must
+call `measure` on every group itself.
+
+### Findings
+
+1. **The bias is gone, and the sigma is honest, on content the rework did not use.** MEASURED (`review2_controls`).
+   The groups were:
+   - blurred step edges;
+   - gratings with periods of 3.2 and 2.2 photosites (like scales and ommatidia);
+   - fine detail at 6000 to 8000 DN;
+   - strong texture at 41 DN, at the level floor;
+   - a deep red subject (green 12 % of red);
+   - a dark textured disk on black ground with a fixed pattern, at 40, 80 and 160 DN;
+   - a shear: member k's shift varies down the frame by 0.04 k photosite.
+
+   Members had residuals across as well as down, at 0.1, 0.3 and 0.5, with two seeds each. Results:
+   - 158 of 360 values were accepted: rms 0.0033, worst 0.016.
+   - The slope of the error on the residual is +0.002, and the signed error per residual level is within 0.0007.
+   - 97.5 % of errors fall within two sigmas, and 100 % within three.
+   - On the planted groups made from the real frames (below), 72 values all accepted: worst 0.0039, 96 % within two
+     sigmas.
+2. **Convergence.** MEASURED and from the code. The fit iterates until its step is under 1e-4, at most 20 steps.
+   Accepted fits took 3 steps most often (514 of 1093) and 3 to 8 steps in 87 %. 22 fits took 12 or more steps, and
+   the most was 19. A fit that has not converged by step 20, or that leaves ±3.5 photosites, returns nothing, and
+   that window is set aside for that member. 98 of 1191 member-windows had no fit. The counts do not separate a
+   failed block start from a failed iteration. With fewer than five windows left the member is refused "fewer than
+   five windows registered"; the words do not say that a fit failed to converge.
+3. **The seven dim dense groups: the windows are right, and c3c2's kind of fit is the biased one.** MEASURED
+   (`review2_real_frame_plant`). I took the real member 1 of dense-a plane 23, dense-b plane 4 and dense-c plane 26,
+   demosaiced it bilinearly and blurred it by 0.7 photosite. That keeps the frame's real content, level (about 320
+   DN) and lateral colour. I then resampled it through the CFA at known positions, with my own windowed sinc (not
+   the estimator's kernel), and added noise from the noise model. There were two sets of positions, including
+   members 0.38 to 0.45 from whole photosites across.
+   - The windows read every member within 0.0039, with sigmas of 0.0008 to 0.0021.
+   - As a stand-in for lane c3c2's `group_placement` I used the same one-step block fit and median, on quarter-lit
+     windows. It read up to 0.015 off with the frame's colour, mostly negative across: the same sign as the real
+     disagreement, where c3c2 reads lower across. With the colour removed (grey control) it read within 0.009.
+
+   So the direction of the rework's argument is now tested. On real groups the iterated windows are closer to the
+   truth, and the difference is colour. The size is reproduced only up to 0.015 of the 0.01 to 0.055 seen on the
+   real groups. The rest is not explained: my scene is softer in colour detail than the real one, and real groups
+   can move non-rigidly. A `sigma` of 0.005 or less on those groups is believable for rigid motion. Plants from the
+   very same frames give 0.001 to 0.002, with errors inside two of them. Caveats: the stand-in is not c3c2's binary,
+   and it uses windows that do not overlap.
+4. **The witness's scale comes from its gradient, depends on content, and is not a constant.** MEASURED
+   (`review2_witness_scale_by_frequency`: two gratings of one frequency, known positions, the core witness the gate
+   calls). The witness takes the green gradient from the diagonal greens one photosite either side. For detail at
+   frequency f that reads sin(2 pi f) / (2 pi f) of the true gradient, so the pair shift reads 2 pi f / sin(2 pi f)
+   of the truth:
+
+   | f, cycles a photosite | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.35 |
+   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | Witness over truth (three pair axes) | 0.92 | 1.05-1.09 | 1.15-1.16 | 1.29 | 1.52-1.54 | 1.90-1.95 | 2.57-2.62 |
+   | 2 pi f / sin(2 pi f) | 1.02 | 1.07 | 1.17 | 1.32 | 1.57 | 1.98 | 2.72 |
+
+   The real stacks' 1.28 to 1.32 is that ratio for their mix of detail. My softened real-frame plants read about 1.2.
+   It will differ from subject to subject.
+
+   On the same real-frame plants the gate's whole-frame fit read residuals at 0.82 to 0.90 of the truth (errors
+   0.02 to 0.06). For a member truly 0.4 from its whole photosite (0.6 from the other) it picked the wrong whole
+   photosite and refused the group as "a shot slipped by a whole photosite", on all 6 such plants (3 frames, colour
+   and grey). The cause is DERIVED from `pixel_shift::fit_with`, not tested: the loop rounds the uncorrected,
+   attenuated step, then divides the residual by the attenuation, which carries it past 0.5. Some of the product
+   stack's "slip" refusals with a member at 0.44 to 0.48 (the plan's evidence item 2) are probably this.
+
+   The root's reading holds: p4b must not take positions from the witness or its fit. `witness_sigma` (0.0045 plus
+   7 % of the residual) is a model of the population, not of these errors.
+5. **The record lacked member 1's own time (fixed).** MEASURED on my render of the product stack. Version 2's
+   per-member `captured_unix_ms` is right. But the group's `captured_unix_ms` is the binding event's time, which is
+   when the last member arrived. So members 2 to 4 read 5.4, 2.9 and 0.3 s before it, and a trace that used it as
+   member 1's time would get negative intervals. The lane's test hid this, because its fixture gave the event and
+   member 1 the same time. I added the group field `member1_captured_unix_ms` (an addition; version 1 and version 2
+   fields are unchanged) and made the fixture's event time 2200, the last member's. The test now checks both.
+
+   Otherwise the record has everything a stillness trace needs, and every version 1 field is unchanged.
+   - Per member: `sigma` (151 of 156 members on the product stack; null for the 5 the gate calls unmeasurable) and
+     `captured_unix_ms`.
+   - Per group: `witness.pair_members`.
+   - Per windowed group: per member `sigma`, `reason` and `windows_used`, and the per-window `fits`.
+
+   No reader of the file exists in the tree (the desktop reads only the log line), so nothing breaks on version 2.
+6. **The refusal rule.** MEASURED, same sweep.
+   - *Wrongly accepted:* nothing found. Gratings, step edges, the shear, the deep red subject, the fixed pattern on
+     black ground and content at the level floor were all either right within 0.016 or refused.
+   - *Wrongly refused:* the dark subject on black ground, this owner's normal picture. At 80 and 160 DN the windows
+     read every member within 0.003, with sigmas of about 0.002. The members were still refused, "fewer than five
+     windows", because only 2 to 4 windows of 512 photosites fit inside the subject with every quarter lit and no
+     overlap. My frame is 5 MP. On the 61 MP sensor this applies to a subject with less than about 1.3 to 2 MP of lit
+     textured area: a few per cent of the frame (DERIVED).
+   - A subject under the 44 DN floor (40 DN) is refused by level.
+   - The gratings were mostly refused at sigmas of 0.008 to 0.011, just over the limit. Their errors were 0.02 or
+     less.
+   - Step edges are refused rightly (errors 0.03 to 0.13).
+
+   Every refusal falls back to today's witness path, so it does no harm; it only loses value. Two possible relaxations
+   are fewer windows when the sigma is small, or c3c2's half overlap. Neither is tested.
+7. **Cost and place (rule 51).** From the code. `pixel-shift-cmd.rs` is unchanged by the rework, so the dispatch is
+   the same as before. Windows run only with `STREHL_PIXEL_SHIFT_OFFSETS=windows`, only for groups the witness failed
+   to place, on the decoder thread (one thread under decode-ahead), once per process. Per window and member there are
+   up to 20 Gauss-Newton steps (typically 3 to 5). Each step reads 256 x 256 positions through 12 x 12 taps.
+
+   With the switch off, two things are added, both report only: `events.jsonl` is parsed once more per stack for the
+   camera's per-file seconds, and `witness_sigma` is computed per member per group. Nothing is per site, nothing is on
+   the fold. No timings were taken.
+8. **Off is identical.** VERIFIED. I built the rework's head (`strehl.exe` SHA-256 `5edafee7...`; my changes are test
+   code only, under `cfg(test)`). I rendered the product stack with fresh caches through the GPU queue. The master
+   SHA-256 was `8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` on the GPU fold, the base's, and
+   the same on the CPU fold (`STREHL_GPU_FOLD=off`), both exit 0. The capture folder's newest file is still from 04:00.
+
+### Checks
+
+- Release tests: strehl-core `pixel_shift` 23 passed, 5 ignored; strehl-cli `pixel_shift` 30 passed, 5 ignored,
+  including the amended `the_record_carries_what_a_stillness_trace_needs`. Both exit 0.
+- Clippy `-D warnings` on strehl-core (all targets) and strehl-cli (lib, tests): no lint in the `pixel-shift*`
+  files. The other files' lints are the base's.
+- `rustfmt --edition 2024 --check` passes on every file I changed.
+- I did not re-run the rework's own sweeps; I used mine instead.
+
+### Labels for the rework's headline claims
+
+| Claim | Label |
+| --- | --- |
+| Bias fixed, no trend with offset | VERIFIED on other content (finding 1) |
+| 96 % of held-out errors within two sigmas | VERIFIED (97.5 % mine; 96 % on real-frame plants) |
+| Weak dim texture refused | Consistent: nothing wrongly accepted in my sweep |
+| The 7 dim groups measured, the windows right against c3c2 | VERIFIED in direction, and in size up to 0.015 (finding 3) |
+| The witness reads about 1.3 times too high | VERIFIED as a mechanism; content-dependent (finding 4) |
+| Record version 2 holds what a trace needs | VERIFIED after the fix (finding 5) |
+| Off identical, both folds | VERIFIED (finding 8) |
