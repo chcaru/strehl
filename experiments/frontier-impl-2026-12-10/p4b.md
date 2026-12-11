@@ -1,0 +1,292 @@
+# Lane p4b: P4 steps 3 to 5, the exact assembly of a four-shot group (record)
+
+Branch `impl/p4b`, base 5dc59a375 (head of `impl/p4a` with `impl/p4-proto` merged). Specification:
+`docs/proposals/2026-12-image-quality-frontier/before-the-fold.md`, P4 steps 3 to 5. Brief: `briefs/p4b.md` (main
+checkout). Scratch was `C:\strehl-scratch\impl\p4b\` (deleted at the end); what this record cites is in `p4b/`.
+
+## What was built
+
+| Piece | Files | Switch, default |
+| --- | --- | --- |
+| The kernel: design, application, guard | `crates/strehl-core/src/exact-assembly.rs`, `-tests.rs` | none (a library) |
+| The value `exact` | `crates/strehl-cli/src/measured-assembly.rs` (`Mode::Exact`, `Mode::exact`) | `STREHL_PIXEL_SHIFT_ASSEMBLY = exact`; default stays `refused` |
+| The exact assembly in the stack | `crates/strehl-cli/src/pixel-shift-exact.rs` (child of `pixel-shift-cmd.rs`) | the same switch |
+| N11's fields with the tiles' scatter | `measured-assembly.rs` (`field_fits`, `FieldFit`; `measure_fields` now maps it, same fields) | none |
+| The four-shot line and record | `pixel-shift-report.rs` (`GroupRecord::exact`, the line's counts) | none (fields added) |
+| Probe and evidence scripts | `p4b/exact-probe.rs` (example `p4b-exact-probe`), `p4b/bars.py`, `p4b/render.py`, `p4b/masters.py` | none |
+
+### The kernel (`strehl_core::exact_assembly`)
+
+- `w = inv(C + s2 I) c` with `sum(w) = 1` (ordinary kriging, a bordered solve), `C[i, j] = k(p_i - p_j)`, `c[i] = k(p_i - q)`,
+  over every sample of the colour within a radius of the output site, all four members. `k` is the Hankel transform of
+  the prototype's prior (`PRIOR_F`, `PRIOR_S`, nothing above `FCUT = 0.47`), tabulated once a process on the prototype's
+  own grids (4001 frequencies, 6401 distances to 16 photosites, trapezoid, linear interpolation), with a Bessel `J0` of
+  this file (series below 16, asymptotic above; within 2e-10 of scipy at the tested points). The table is built on
+  plain scoped threads, not the rayon pool: built inside a `OnceLock` that rayon tasks also read, a pool worker waiting
+  on its own loop could steal such a task and wait on the lock it holds. This lane's first CLI test hung exactly so.
+- `SETTINGS`: `s2 = 0.03` (the review's rule: the largest `s2` with transfer at least 0.99 to 0.35 cycles a photosite at
+  the nominal places), radius red 2.5, green 3.5, blue 2.5 (the review: green at 2.5 is up to 40 % over the bound; red
+  is noisier at 3.5), prior `Scene`.
+- Per group, colour and output parity one design (`design_group`), 12 a group; with gains folded into the weights
+  (`Applied`). Where a member's position varies across the frame, one set a 512-photosite block (`KernelGrid::by_blocks`,
+  positions at the block centre quantised to 1/1024 photosite, blocks with equal positions share a design).
+- Noise: `sum w^2` per parity; `noise_factor(c)` = the mean over parities over the same design's at the nominal places
+  (1.00 for a perfect group, by construction).
+- Near a lost parity (step 5): `s2` raised along `[0.1, 0.3, 1.0]` until every parity's gain is at most 4 times the
+  nominal mean (the specification's 4); `singular` when no step gets there. Design choice: a limit of 2 (the prototype
+  record's) raised `s2` for g29, the worst real group of `stillD`, and its red error at 0.30-0.35 cycles from 7e-4 to
+  1.3e-2 on an even ring of sinusoids; 4 does not.
+- Clipped samples: a site-colour whose support reads a sample at or over the clip level takes its nearest samples (one
+  red or blue, the mean of two greens: the nominal assembly) and is written pinned when one of those is clipped. The
+  clip level is N11's (container maximum less 2, black subtracted).
+- The guard: each member's greens predicted from the other three members' greens by the same design (leave one member
+  out, 8 designs a group), `e^2` over the injected model's variance of the difference, every 16th row pair, per tile of
+  128 photosites. A tile disagrees when a member reads over `GUARD_CHI = 3`. Design choice: an absolute level, not a
+  ratio to the tile's median member: with one member moved, its siblings' predictions read it too and the median rises
+  with it (the planted test: moved member 9.2, siblings 4.3 and 5.0, member 1 1.9).
+
+### In the stack (`pixel_shift_cmd`'s `exact` module)
+
+Every four-shot group whose members the measurement placed goes to the exact assembly, whatever the gate said of a slip,
+a misregistration or photosites leaving the buffer (the kernel reflects at the frame's edges and needs no margin beyond
+the virtual group's one photosite). The gate's refusal and the first-order correction are not used. Each fallback goes
+to what `refused` does with the group (a passing one assembled at its offsets with residuals compensated, a refused one
+rebuilt by N11 and listed as demoted), and the record says which and why:
+
+| Fallback | Test |
+| --- | --- |
+| At its places: every member within 0.01 photosite of whole and the gate passed it | `groups_it_does_not_take_go_as_refused_sends_them` |
+| A member not placed (structure, non-finite, over `MAX_SHIFT`) | same |
+| A gate reason positions do not answer (the witness's local test, levels that disagree, unmeasurable, other) | same |
+| A position error over `POSITION_ERROR = 0.05` photosite, or none measurable | `a_position_not_known_well_enough_falls_back` |
+| Members nearly coincident (`singular`) | core `near_coincident_members_raise_the_regulariser_and_say_so` |
+| Members disagree after assembly in over `GUARD_SHARE = 2 %` of judged tiles | `motion_in_part_of_a_group_falls_back_to_todays_path`; core guard test |
+| Clipped samples (per site, not per group) | core `a_clipped_sample_is_not_spread_into_its_neighbours` |
+| A member more than half a photosite off: not a fallback, its own lattice | `a_slipped_member_is_assembled_on_its_own_lattice`, core `a_member_a_whole_photosite_off_...` |
+
+The position error, derived from the measurement's own error as the brief asks: from the windows (when they placed the
+group) 1.2533 times the larger spread over the root of the windows' count (the standard error of a median); otherwise
+from N11's twelve tile fits, their rms about the placement used over the root of their count, at least 3 tiles. On
+`stillD` it reads 0.017 photosite at the median, 0.045 at the largest (below). The root's note of the review of
+`impl/p4a`: the windows' spread is not yet an honest error and its scale will change; the gate is written against the
+stated error as a quantity, and when the reworked measurement adds an uncertainty field the windows branch should read
+it in place of `1.2533 * spread / sqrt(n)` (one line, `Plan::build`).
+
+Where it runs (rule 51): the decision and the designs once a process per group (`plans()`, by the group's files), on
+the decoder thread that decoded it; the guard and the assembly on the shared pool from that thread, as N11's rebuild
+runs; nothing per site listed or sorted; nothing on the fold's critical path beyond what N11 already puts there. The
+result is the virtual group N11 parks (`OUTPUT_OFFSETS`, gains 1, no residual), so the GPU fold and the CPU fold read
+the same samples and the device does its per-pixel gather as for any group. **Not on the device:** the per-pixel
+kernel itself runs on the CPU decoder threads (two groups at a time, each holding four output buffers). The brief asks
+for the per-pixel work on the device where the fold runs there. That is a decision for the root (below). Off, nothing
+of this runs: `exact_members` stays empty and no plan is made.
+
+The plane's noise (step 4): `measured_assembly::record_scale(index, noise_factor[green])`, which the fold already reads
+for N11's rebuilt planes (`demoted_noise::frame_model`): one injected model, scaled per frame.
+
+Under `exact` every four-shot group is decoded whole (`assembles_measured`), never assembled over rows
+(`assemble_measured_rows` returns `None`): the restoration's partial decodes then decode whole.
+
+P6's `assemble` value of `STREHL_FILLED_SITES` (not built): its place is `Plan::build` / `exact_assembly::design_at`,
+whose member filter extends to a site filter: a site the map marks as filled is left out of the designs that would read
+it, as a clipped sample is left out per site in `assemble_band`.
+
+### New public items and fields
+
+- `strehl_core::exact_assembly::{FCUT, PRIOR_F, PRIOR_S, Prior, Settings, SETTINGS, NOMINAL_TOLERANCE, NOMINAL,
+  bessel_j0, autocorrelation, Tap, Design, design_at, design, Applied, ColourKernels, GroupKernels, nominal_gains,
+  design_group, BLOCK, KernelGrid, Members, BandStats, assemble_band, Guard, GuardSummary, GUARD_CHI,
+  GUARD_MIN_SAMPLES, GUARD_EVERY, guard}`.
+- `strehl_cli::measured_assembly::{Mode::Exact, Mode::exact, FieldFit, field_fits}`.
+- `strehl_cli::pixel_shift_cmd::{ExactRecord, decide_exact, POSITION_ERROR, GUARD_SHARE}`.
+- Record (`*.four-shot-groups.json`, schema version unchanged, a field added): `groups[].exact`, null unless `exact`:
+  `used`, `fallback`, `positions` (members 1-4, `[x, y]`), `gains`, `position_error` (members 2-4), `error_from`
+  (`windows` | `tiles`), `field_px` (members 2-4), `designs`, `s2` `[r, g, b]`, `noise_factor` `[r, g, b]`,
+  `worst_gain` `[r, g, b]` (worst parity over the nominal mean), `taps` `[r, g, b]`, `filled`, `guard` (`tiles`,
+  `disagree`, `culprit` per member), `nearest_sites`, `pinned_sites`. An exactly assembled group has `verdict`
+  `assembled`, `members_used` 4, `compensated` false, `variance_scale` its green noise factor.
+- The four-shot line: "A assembled from four shots (E exactly from where the shots landed, ...)" and "; not assembled
+  exactly (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): n <kind>, ...". A group assembled exactly prints "pixel shift     : frame
+  N assembled EXACTLY from where its shots landed (...)" once a process; a fallback "... NOT assembled exactly (...)".
+
+## Commands and results
+
+Builds: `cargo build --locked --release -p strehl-cli --bin strehl --example p4b-exact-probe` (NASM from
+`%LOCALAPPDATA%\bin\NASM`, `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`), "Compiling strehl-core / strehl-cli" seen, exit
+0. Binaries copied to scratch: `strehl` SHA-256 `5a47d941...`, probe `36b9f2a5...`, built from the tree of commit
+5de61e906 less two edits made after the build: clippy's loop rewrites in `pixel-shift-exact.rs` and a removed debug
+print (no change to what runs: ARGUED). Scratch: `C:\strehl-scratch\impl\p4b\`; kept results in `p4b/results/`.
+
+### Bar 1: the plant (MEASURED, `bars.py plant`, `results/bar1.txt`, `bar1.json`)
+
+The prototype's planted control (`kernel.py cmd_plant`) with the engine's weights: truths from `stillD` group 1's
+tiles (6 textured, 12 flat; the Rust probe's crops), the prototype's ten groups (0, 2, 5, 10, 12, 16, 21, 25, 27, 29) at
+`memberstack.py`'s positions (independent of lane p4a's estimator), model noise, the prototype's score
+(`ea.score_arm`). The engine's weights are exported by `p4b-exact-probe design` (production settings: s2 0.03, R 2.5 /
+3.5 / 2.5) and applied in Python. Exit 0.
+
+| Arm | Registered, green | Registered, red | Flat noise over nominal, green / red | Noise-free error / signal, largest, 0.30-0.35, green / red |
+| --- | --- | --- | --- | --- |
+| nominal assembly (control) | 1.40 / 3.03 / 3.37 / 2.72 / 1.93 | 0.99 / 1.11 / 1.22 / 1.42 / 1.76 | 1 / 1 | 0.62 / 1.3 |
+| Fourier prototype | 0.91 / 0.92 / 0.91 / 0.92 / 0.93 | 0.91 / 0.91 / 0.91 / 0.91 / 0.92 | 1.00-1.02 / 1.07-1.11 | 2.1e-4 / 4.0e-3 |
+| **engine kernel** | **0.92 / 0.92 / 0.91 / 0.92 / 0.93** | **0.91 / 0.91 / 0.91 / 0.91 / 0.92** | 1.02-1.11 / 1.09-1.26 | **2.5e-5 / 1.3e-3** |
+| members 2 and 3 swapped in g29 (must fail) | 5.35 / 8.70 / 12.7 / 9.48 / 5.65 | 1.16 / 1.41 / 1.55 / 1.59 / 1.89 | | 0.48 / 2.3 |
+| flat prior, s2 1e-4 (must fail) | 0.93 / 0.93 / 0.91 / 0.92 / 0.92 | 1.02 / 0.97 / 1.02 / 0.98 / 0.95 | 1.10-1.24 / 1.11-1.42 | 1.7e-5 / 1.0e-2 |
+
+Against the plant's floor of 0.92 (the prototype reads 0.91-0.93): the engine's kernel reads 0.91-0.93 in every ring
+and both colours. **PASS.** Controls: swapped members fail grossly; the flat prior fails red's floor by 0.03 to 0.11
+and is noisier in both colours (it is not the score, it is the design). One member's position told 0.1 photosite wrong
+(g29, member 3, its samples where they are) is invisible to the pair score, as the review found, so it is judged on the
+noise-free error against the truth: green 1.9e-4 / 1.1e-3 / 1.6e-3 / 2.7e-3 / 5.8e-3 against 3.8e-7 / 5.7e-7 / 1.5e-6
+/ 2.7e-6 / 2.5e-5 told right (230 to 2000 times), red 3.4e-5 to 2.3e-2 against 8.8e-6 to 9.3e-4 (4 to 30 times):
+fails, as it must. The kernel is noisier than the Fourier prototype (finite support), as the review measured for its
+Python form; bar 3 says the noise is the design's own.
+
+Exact ring plants in Rust (core tests, `a_planted_scene_at_real_positions_is_recovered_and_the_controls_fail`, exit 0):
+an even ring of sinusoids at g00, g10, g18, g26, g29's positions reads at most 7.3e-4 (red, g29) and 3.5e-5 (green,
+g29) at 0.30-0.35; 0.1 photosite wrong raises it more than ten times; swapped members over 1e-2; the flat prior's green
+worst-parity gain over 1.3 times nominal where the scene prior's is lower.
+
+### Bar 2: agreement with the prototype (MEASURED, `bars.py weights`, `bars.py planes`)
+
+- **Weights**: the Rust design against `kernel.design` for the 30 `stillD` groups, the nominal places, a member 0.1
+  from another's parity, and g29 with a member told 0.1 off or two swapped; every colour and parity. Production
+  settings: 15,982 taps, largest difference 2.3e-10 (weights and gains), no tap in one design only. The prototype's
+  settings (s2 0.01, R 2.5): 11,192 taps, 1.3e-9. The flat prior: 1.3e-10. Tolerance stated: 1e-6. **PASS.**
+- **Planes**: the probe cut the members of every `stillD` group at 8 textured and 12 flat tiles of 480 photosites and
+  assembled them with `exact_assembly::assemble_band` (the render's application, clipping off); `kernel.apply` on the
+  same crops at the same positions: largest difference 5.3e-3 DN, 5.8e-6 of the mean signal, over 30 groups, 20
+  tiles, 3 colours, the central 384 photosites. Tolerance stated: 1e-4 of the signal. **PASS.**
+- Pair readings: not repeated (the review: the pair score is blind to noise and to a common softening; the two lines
+  above are the stronger form the review proposed).
+
+### Bar 3: noise (MEASURED, `bars.py noise`, `results/bar3*.json`)
+
+`stillD`'s 12 flat tiles, every pair of the 30 groups (435): the variance of the difference of the two exactly
+assembled planes over that of the two nominal assemblies of the same crops, over the ratio the designs predict (sum w^2
+averaged over parities, against 1 for red and blue and 1/2 for green). Fixed pattern and scene cancel in each
+difference; the model's level cancels in the ratio.
+
+| Colour | Median | 5th-95th percentile over pair-tiles | Per tile, median over pairs | Worst pair, pooled over tiles |
+| --- | --- | --- | --- | --- |
+| red | 1.0004 | 0.986-1.019 | 0.999-1.001 | 0.974 / 1.042 |
+| green | 1.0067 | 0.955-1.113 | 1.004-1.013, and 1.031 on one tile | 0.921 / 1.274 |
+| blue | 0.9944 | 0.983-1.008 | 0.992-0.997 | 0.974 / 1.032 |
+
+Within 1 % at the median in every colour: **PASS.** The worst case over the series: green, one "flat" tile (centre
+4992, 7296, at 1117 DN) carries structure and reads 1.03 at its median and up to 2.4 on single pairs; the worst pooled
+pair is (g02, g10) at 1.27. The Rust flat-field test (`flat_tile_noise_is_the_designs_prediction`, 800 x 800, g29 and
+g18 positions) holds within 1 % for every colour (exit 0).
+
+### Bar 4: continuity at 0.01 photosite (MEASURED, core test, exit 0)
+
+`kernel_and_nominal_assembly_agree_at_the_nominal_tolerance`: members moved 0.01 photosite in random directions from
+their places, a plant at the prior's signal-to-noise (the series' level), the same noise in both arms, the kernel less
+the nominal assembly of the same samples, difference power over one nominal plane's noise power in each ring to 0.35
+cycles (direct DFT of the central 64 x 64): largest over rings, colours and two seeds **0.027** (bar: under 0.1,
+**PASS**). The failing input: at 0.03 photosite green reads 0.20 / 0.18 / 0.23 / 0.12 / 0.06. The engine assembles a
+group within 0.01 at its places as today, with its residuals compensated, which agrees with the kernel better than the
+uncompensated nominal assembly measured here (ARGUED).
+
+### Bar 5: GPU fold and CPU fold (MEASURED, `render.py`, `results/shas.txt`)
+
+The 2 s product stack (`stack-1796903300319-8919`, 52 groups), lane p4a's desktop settings:
+
+| Arm | GPU fold | CPU fold (`STREHL_GPU_FOLD=off`) |
+| --- | --- | --- |
+| switches at their defaults | `8a3fde3a...` | `8a3fde3a...` |
+| `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | `09c60107...` | `09c60107...` |
+
+The folds agree today to the byte, and with the switch on they agree to the byte as well: **PASS**. Off is
+byte-identical to the start of this lane and to lane p4a's base build (`8a3fde3a...`, p4a's record), GPU fold and CPU
+fold: **off is identical, PASS**. The two exact renders also wrote identical per-group records (the same render twice,
+assembled the same).
+
+### Bar 6: P4's acceptance lines on the kept stacks (partly run; held by the root)
+
+The root asked for bar 6 after the reworked `impl/p4a` is merged. What was run before that, on the witness
+measurement alone (independent of the rework):
+
+- `stillD` (`p4b-exact-probe groups`, `results/groups-stillD.txt`): **29 of 30 groups assembled exactly** (the line: at
+  least 28). Six of them the gate refuses today (groups 2, 7 and 13
+  misregistered; 4, 5 and 21 slips). The one not taken, g29, the witness's local test refuses (0.89 px at p99). Position
+  error from the tiles 0.017 photosite at the median, 0.045 at the largest; noise factor over the nominal places
+  1.04 / 1.05 / 1.04 (red / green / blue) at the median, 1.17 / 1.19 / 1.17 at the largest; no field kept, no parity
+  filled; the guard at most 4 of 3,750 tiles (g12, the blurred member; 0.1 %).
+- The 2 s product stack, rendered (`results/product-exact-lines.txt`): **43 of 52 assembled exactly**, 9 rebuilt by N11
+  (today: 30 assembled, 22 rebuilt). Not taken: 4 a member not placed, 4 a position error over 0.05 (0.052 to 0.070
+  from the tiles), 1 refused for other than positions. Masters, exact against default, both GPU fold
+  (`masters.py`; controls: the master against itself reads 1.000, against a [1 2 1] blur of itself 0.81 / 0.45 / 0.14
+  / 0.01 on flat tiles and 0.83 / 0.44 / 0.17 / 0.03 on textured): **flat tiles first**, R 1.10 / 1.09 / 1.05 / 1.02,
+  G 1.02 / 1.02 / 1.03 / 1.02, B 1.10 / 1.08 / 1.03 / 1.01 in 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px;
+  textured tiles R 1.01 / 1.02 / 1.08 / 1.19, G 1.02 / 1.05 / 1.10 / 1.20, B 1.04 / 1.04 / 1.09 / 1.19. Red and blue
+  signal in 0.15-0.50 not lower: holds on the textured tiles; in 0.15-0.25 the rise is under the flat tiles' noise rise,
+  so there it is not shown to be signal. Native crops of the formerly rebuilt groups: not inspected.
+- Not run: the 1 s dense stack (its groups need the windows measurement), the equal-time pair, today's product stack
+  (`D-product`), `stillD`'s plane-pair and red-shift lines (they need one-group renders), rule 51 timings (the
+  `accept` lane's).
+
+## Tests, lint, format
+
+- `cargo test --locked -p strehl-core`: 882 passed, 6 ignored (lib) and every other target, exit 0; among them the 12
+  `exact_assembly` tests.
+- `cargo test --locked -p strehl-cli --lib pixel_shift_cmd::exact`: 6 passed; `-- measured_assembly pixel_shift`: 56
+  passed, 3 ignored, exit 0. The whole `--lib`: 516 passed, 20 failed, 26 ignored (exit 101): 18 are research tests of
+  `experiments/` (m194*, native-green-probe, native-parallel-writeback) that need inputs a root provides ("root
+  provides a fresh output directory"); the other two (`placement_check_through_the_render`,
+  `lookahead_preparation_folds_bit_identically_to_the_serial_fold`) pass when run alone (`--test-threads 1`, exit 0
+  for those two), so they meet another test's state when run side by side. Not checked at the base (ARGUED
+  pre-existing: none touches pixel shift).
+- `cargo clippy --locked -p strehl-core --all-targets --no-deps -- -D warnings` and `-p strehl-cli --lib --tests
+  --example p4b-exact-probe`: exit 101 on lints in files this lane did not touch (as p4a recorded); none in this lane's
+  files after its fixes.
+- `rustfmt --edition 2024 --check` on this lane's files and on `pixel-shift-cmd.rs`, `pixel-shift-report.rs`,
+  `measured-assembly.rs`: exit 0. `cargo fmt --check` fails at the base in other files.
+
+## Acceptance lines
+
+| Bar or line | Result |
+| --- | --- |
+| 1. Plant against the floor 0.92, three controls fail | PASS: 0.91-0.93 both colours; swap, flat prior and 0.1 photosite (noise-free error) fail |
+| 2. Weights and planes agree with the prototype | PASS: weights 2.3e-10 (bar 1e-6), planes 5.8e-6 of the signal (bar 1e-4) |
+| 3. Flat-tile noise within 1 % of the kernel's prediction | PASS at the median (1.000 / 1.007 / 0.994); worst one tile 1.031, worst pair 1.27 (green, a tile with structure) |
+| 4. Continuity at 0.01: under a tenth of the sensor noise | PASS: 0.027 (0.23 at 0.03) |
+| 5. GPU fold = CPU fold with the switch on | PASS: byte-identical (`09c60107...`) |
+| Off identical, GPU and CPU fold | PASS: `8a3fde3a...` both |
+| 6. `stillD` at least 28 of 30 from four shots | 29 of 30 (probe, witness positions) |
+| 6. `stillD` noise within 1.1 of design; pair differences; red shift | noise: bar 3; the rest not run (held) |
+| 6. 1 s dense stack at least 115 of 121; render no worse than first shots | not run (held for the reworked windows) |
+| 6. Equal-time pair | not run (held) |
+| 6. 2 s product stack: red and blue not lower, the line before and after, no fringe | line 30 -> 43 assembled; red/blue higher on textured tiles, not separated from noise at 0.15-0.25; crops not inspected |
+| Rule 51 timings | not run (the `accept` lane's) |
+
+## Not done, and why
+
+- Bar 6 on the dense stack, the equal-time pair, today's product stack and the one-group renders of `stillD`: held by
+  the root until the reworked `impl/p4a` is merged and reviewed.
+- The per-pixel kernel on the device (see the decision below).
+- The windows' branch of the position error reads the present spread; when the reworked measurement adds an
+  uncertainty it should read that (`Plan::build`).
+- Fields: the stack uses N11's twelve-tile affine fields; none was kept on `stillD`. A field over windows spread across
+  the frame (the review's question 5) is not built.
+- No desktop work: the desktop's switch list (`strehl-ui` `jobs.rs`) was not given `exact`.
+
+## Risks
+
+- The tile-scatter position error is a weak, conservative estimator; it refused 4 of 52 product groups at 0.052 to
+  0.070 and reads up to 0.045 on `stillD`, close to its limit.
+- The guard's level (3 times the predicted noise, 2 % of tiles) is set on `stillD` (largest 0.1 %) and one plant; a
+  bright, very textured subject with model error could trip it (it falls back, it does not damage).
+- Exact mode raises flat-tile noise in the master by 2 to 10 % on the product stack (more groups of four shots, each
+  at its kernel's noise; step 4 tells the fold).
+- Decoding every four-shot group whole under `exact` costs the restoration's partial decodes.
+
+## Decisions for the root
+
+1. **Rule 51, the device.** The kernel runs on the CPU decoder threads and writes N11's virtual group, which both folds
+   gather on their own device or CPU; the brief asks for the per-pixel work on the device where the fold runs there.
+   Port the kernel to the GPU fold before `exact` can ship, or accept the N11-like CPU stage after the `accept` lane's
+   timings.
+2. **The gain limit for a lost parity**: 4 (the specification's) rather than the prototype record's 2, which traded
+   g29's red error (7e-4 to 1.3e-2) for noise.
+3. **The fallback for refused groups** is today's `refused` path; a second value (fallback to `measured`) was not made.
