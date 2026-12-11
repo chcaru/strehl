@@ -387,3 +387,48 @@ fn public_time_left_counts_the_held_phases_settle() {
     assert_eq!(v["phase"]["left_seconds"], json!(90.0), "{v}");
     assert_eq!(v["left_seconds"], json!(90 + 300 + 420), "{v}");
 }
+
+/// Final review: an `ask` hold set in its quiet state by hand and then
+/// stopped in its held phase is still in that state: the measure says it
+/// can be put back, as it does when it finishes held. Failed first: only a
+/// finished measure said so.
+#[test]
+fn a_stopped_ask_measure_in_its_held_phase_says_put_it_back() {
+    let t0 = Instant::now();
+    let mut m = HoldMeasure::in_dir(
+        &entry("ask"),
+        std::env::temp_dir().join("strehl-never-made"),
+    );
+    m.stage = Stage::Measuring;
+    m.phases.push(PhaseRec {
+        kind: Phase::Held,
+        since: t0,
+        start_ms: 0,
+        probes: Vec::new(),
+    });
+    assert!(m.stop().is_empty(), "nothing was applied by the host");
+    let lines = m.view(t0).lines;
+    assert!(
+        lines.iter().any(|l| l == "You can put Heating back now."),
+        "{lines:?}"
+    );
+    // Stopped in a released phase: nothing to put back.
+    let mut m = HoldMeasure::in_dir(
+        &entry("ask"),
+        std::env::temp_dir().join("strehl-never-made"),
+    );
+    m.stage = Stage::Measuring;
+    m.phases.push(PhaseRec {
+        kind: Phase::Released,
+        since: t0,
+        start_ms: 0,
+        probes: Vec::new(),
+    });
+    m.stop();
+    assert!(
+        !m.view(t0)
+            .lines
+            .iter()
+            .any(|l| l.contains("put Heating back"))
+    );
+}

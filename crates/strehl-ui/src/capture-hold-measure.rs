@@ -574,7 +574,8 @@ impl HoldMeasure {
         if let Some(e) = &self.error {
             lines.push(e.clone());
         }
-        if self.stage == Stage::Done
+        // Finished, or stopped, with an `ask` hold still set by hand.
+        if matches!(self.stage, Stage::Done | Stage::Failed)
             && self.route == "ask"
             && self.phases.last().is_some_and(|p| p.kind == Phase::Held)
         {
