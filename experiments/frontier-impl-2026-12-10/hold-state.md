@@ -340,7 +340,16 @@ All three read it "Heating: release run, not confirmed".
 - **The takeover after a restart (MEASURED).** On a6453a463,
   `a_desktop_does_not_undo_a_hold_another_desktop_took_over` passed without the restart and failed with it ("the
   other desktop's hold was undone"); it passes after 9fd29ca44.
-- **Process runs on the merged head, before the wording change (MEASURED).**
+- **Process runs, before and again after the wording change (MEASURED).**
   - `reviews/hold-state/fight.py`: the appliance stayed held through A's waking, 45 s of samples. B released it
     at Stop; A's release (`was=running`) never ran.
   - `plain.py`: exit 0.
+  - `rig-retest.py` with the real desktop, after the change only (its holds file has a `check`): exit 0. Dismiss
+    read `dismissed`; Release now read `released`, ended `by_hand`, one release run.
+- **Checks.**
+  - `cargo test --locked -p strehl-capture`: 215 passed, and 215 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1818 passed, 58 ignored.
+  - Each run exited 0 and showed "Compiling".
+  - clippy `-D warnings` (both capture feature sets, ui), `cargo fmt --check` and `node --check`: exit 0.
+- **Not run.** The restart case at process level (a hung instance, a second instance and a host restart at
+  once); it is covered at agent level only.
