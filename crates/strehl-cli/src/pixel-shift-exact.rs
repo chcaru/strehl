@@ -640,9 +640,10 @@ impl Plan {
             return fail(
                 record,
                 format!(
-                    "members disagree after assembly in {} of {} tiles (member {} most): motion that is not one shift",
-                    s.disagree,
-                    s.tiles,
+                    "members disagree after assembly in {} of {} tiles with detail, a cluster of {} (member {} most): motion that is not one shift",
+                    s.disagree_measurable,
+                    s.measurable,
+                    s.largest_cluster,
                     culprit + 1
                 ),
             );

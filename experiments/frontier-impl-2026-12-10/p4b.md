@@ -455,3 +455,115 @@ on the GPU fold and on the CPU fold (`STREHL_GPU_FOLD=off`), exit 0 both: the ba
    arm) is the restoration's lane's question; until then `exact` should not be a default.
 2. **The witness's local test** is no longer a fallback under `exact`; the guard decides.
 3. Rule 51 as before: the kernel and now the windows measurement of every group run on the decoder threads.
+
+## The guard
+
+The review of bar 6 (`reviews/p4b.md`, "Bar 6", finding B2) found the guard that replaced the witness's local test
+diluted: it counted disagreeing tiles over all 3,750 tiles of the frame and fell back at 2 % (75 tiles), while a
+focus plane's subject on a black ground covers a few per cent. The root asked for a count against the tiles that can
+show a misplacement, clusters that fall a group back however small, and thresholds from evidence on both sides.
+
+### What changed (`strehl_core::exact_assembly`)
+
+- `Guard::detail` per tile: how much a member moved by `GUARD_DELTA` = 0.2 photosite would add to its chi there, from
+  member 1's green gradient (the four diagonal greens around each checked green) over the model's variance.
+- `GuardSummary` gains `measurable` (tiles with `detail` at least `GUARD_DETAIL` = 0.5), `disagree_measurable` (those
+  where a member reads over `GUARD_CHI_DETAIL` = 2.5) and `largest_cluster` (disagreeing measurable tiles touching
+  through eight neighbours). `disagree` and `tiles` keep their meaning (every judged tile, chi over 3).
+- `GuardSummary::falls_back`: a cluster of at least `GUARD_CLUSTER` = 4 tiles, however small a share of the frame; or
+  more than `GUARD_SHARE` = 10 % of the measurable tiles disagreeing, at least four of them. Single scattered tiles do
+  not. The stack's `Plan::build` calls it; the record's `guard` object gains the three fields.
+- Tests: `the_guard_catches_a_small_subject_that_moved_in_one_member` (written first; it failed on the old rule,
+  which passed the plant: 12 disagreeing tiles of 768, under 2 %) and the ignored sweep `guard_sweep`.
+
+### The thresholds, from evidence
+
+**False alarms: real still groups.** `p4b-exact-probe groups` on D, the 2 s product stack, B6, B7 and dense chunk 1
+(182 groups; `guardmaps.py`, `results3/guard-real-groups.txt`). Tiles with detail per group: median 38 (detail at
+least 1), 43 to 82 with detail at least 0.5; their detail median 1.3 to 2.5, the groups' largest 3 to 16. Groups sent
+back by trial thresholds: chi 3.0 or 2.5, any detail floor 0.25-1, any cluster 2-4: **one** (below); chi 2.0: two or
+three; 1.8: three to six; 1.6: four to twelve. So chi 2.5 is the lowest level with the false-alarm side unchanged.
+
+**Detection: planted groups** (`guard_sweep`, release, exit 0, `results3/guard-sweep.txt`). A 9504 x 6336 frame, black
+ground (2 DN, a 1.5 DN fixed pattern, photon and read noise), one disk subject covering 1, 3 or 10 % of the frame at
+about 300 DN, its in-focus core (40 % of its area) textured, the rim smooth; member 3's subject moved 0.1 to 0.5
+photosite down, the ground not; three seeds; two texture strengths (the strong one's core detail 2.5 to 4, like the
+real product stacks' subjects; the weak one half its amplitude, detail about 1, like the dim end of the dense stack).
+
+| Texture | Subject | 0 (still) | 0.1 | 0.2 | 0.3 | 0.5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| strong | 1 % | 0 of 3 back | 3 of 3 | 3 | 3 | 3 |
+| strong | 3 % | 0 | 3 | 3 | 3 | 3 |
+| strong | 10 % | 0 (one reads a cluster of 3) | 3 | 3 | 3 | 3 |
+| weak | 1 % | 0 | 0 | 0 | 0 | 2 of 3 |
+| weak | 3 % | 0 | 0 | 0 | 0 | 3 |
+| weak | 10 % | 0 | 0 | 0 | 0 | 3 |
+| old rule, any | 1 %, 3 % | 0 | 0 | 0 | 0 | 0 |
+| old rule, strong | 10 % | 0 | 0 | 3 | 3 | 3 |
+
+Counts are from the run at chi 2.5, detail 0.5, cluster 3 and the share rule at 2 %, re-read for cluster 4 and 10 %
+from the printed clusters (`guard-sweep.txt`): the one still plant with a cluster of 3 passes at 4, and every moved
+case caught at 3 is caught at 4 (the smallest cluster among them 5, or a share over 10 % with at least four tiles).
+
+**The smallest movement caught** depends on the subject's detail, not its size: on a subject as detailed as the
+product stacks' (core detail 2.5 to 4), **0.1 photosite** at 1, 3 and 10 % of the frame; on a subject with half that
+contrast, **0.5**, not 0.3. **Just below** (weak texture, 3 %, 0.3 photosite, uncaught): the assembled plane's crop
+over the subject's core (`results3/crops/plant-1e5-0.03-0.3.png` against the still plant `plant-1e5-0.03-0.png`, 384
+px, no resampling, one transform; difference amplified eight times in `-minus-still.png`) shows no doubling or zipper
+that the eye finds at native size; the difference is 9.2 DN rms against the texture's 78 DN rms (12 %), a faint
+low-contrast echo of the texture. At 0.5 (caught) it is 15.2 DN.
+
+### The one real group that falls back
+
+B6 plane 7 (frame 6; the witness calls it "offsets unmeasurable", so today it is rebuilt from measured positions): 10 of
+its 23 tiles with detail disagree (chi 3.1 to 5.3), in a run of tiles along the subject from (6016, 896) to (8448,
+4224) photosites, members 2 and 4 in turn, the largest cluster 4. Its windows place the members with scatter 0.017 /
+0.014 / 0.003 and sigma 0.005 / 0.004 / 0.002 photosite, and its neighbours (planes 6 and 8) read no disagreeing tile.
+The excess there is what a misplacement of about 0.25-0.3 photosite at that detail would give. So the shots genuinely
+differ there: not noise (a still group reads at most one tile over 3); whether the subject moved or a member is blurred
+or lit differently there is not settled (ARGUED). Falling back is the conservative answer either way.
+
+### The stacks again (the new guard, `strehl.exe` `279a6f5f...`, exact arm, fresh caches)
+
+Every render exit 0, through the GPU queue (`newguard.py`, against the records before the new guard in
+`results2/records`):
+
+| Stack | Assembled exactly | Before the new guard | Newly falls back |
+| --- | --- | --- | --- |
+| 2 s product | 52 of 52 | 52 | none (master `1d26361e...`, the same bytes as before) |
+| D | 52 of 52 | 52 | none (`5e850f36...`, the same) |
+| 1 s dense, four chunks | 121 of 121 | 121 | none (the four masters the same bytes) |
+| B5 | 31 of 32 | 31 | none (the one is member 4's windows, as before) |
+| B6 | 31 of 32 | 32 | **plane 7**: a cluster of 4 of 23 tiles with detail (above): a real disagreement between shots |
+| B7 | 15 of 15 | 15 | none |
+
+302 of 304 groups. The render's fallback line still counted every tile ("10 of 3750 tiles"); its words now give the
+tiles with detail and the cluster (after the render; text only).
+
+### Off is identical (after the guard)
+
+The 2 s product stack, every switch at its default, fresh caches, the build `279a6f5f...` (from 91ed92b28 less the
+fallback line's words and the record's three added guard fields, which the default never writes): master
+`8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78` on the GPU fold and on the CPU fold, exit 0: the
+base's bytes.
+
+### Tests (after the guard)
+
+`cargo test --locked --release -p strehl-core --lib the_guard`: 5 passed, exit 0 (among them the new test);
+`guard_sweep --ignored` exit 0; `cargo test --locked -p strehl-cli --lib -- pixel_shift_cmd::exact`: 7 passed, exit 0.
+Clippy `-D warnings` on `strehl-core --all-targets` and `strehl-cli --lib --tests --example p4b-exact-probe`: no lint
+in this lane's files. `rustfmt --edition 2024 --check` on the changed files: exit 0.
+
+### Rulings recorded
+
+- **Red and blue at 0.15-0.25 cycles/px.** The reviewer measured it with the truth in hand (`reviews/p4b.md`, Bar 6,
+  question 2). On a plant, the exact kernel returns red within 0.2 % at 0.15-0.25 (output power over truth 1.000 to
+  1.002, transfer 1.000 to 1.001), while the default's paths do not: first-order compensation overshoots (1.12 to 1.15),
+  a one-shot colour-difference demosaic carries green's detail into red (1.72 of the truth's power where red shares
+  green's detail, 0.89 and a transfer of 0.67 where red has its own). On B5/B6 with the restoration off, exact's red
+  detail that repeats between captures is 0.80 of the default's at 0.15-0.25, and the default's surplus is all
+  coherent with green (red-green coherence 0.826 default, 0.735 exact on B6; 0.843 against 0.803 on D). So the
+  0.67 to 0.96 is the removal of green detail that the default path copies into red and blue: a finding about the
+  default path, not a loss in the kernel.
+- **`exact` cannot become a default before the restoration's items are done** (its noise gate keys on one frame's
+  modelled noise and so lifts the cleaner exact planes less, or not at all; the review's finding B1).
