@@ -273,6 +273,53 @@ simulator (saves no RAW to a PC). "Accept" = shown in this lane's part A. Source
 
 Default pixels: no failure; nothing to bisect.
 
+## D1 beyond holes
+
+The root accepted the floor pixels as the rule (a colour outside the gamut is brought in at its own luminance; the
+old path's clip of the negative channel added light) and asked what a viewer sees.
+
+**Method.** The product stack and the butterfly re-rendered at defaults, GPU fold, before and after (the arms of
+section 2 again, exit 0 each). `accept/d1_beyond_holes.py`: a **floor pixel** is a changed photograph pixel whose
+master luminance is positive (holes, luminance <= 0, are excluded). Patches are 8-connected components of the
+floor mask. Crops (`accept/d1-crops/`): 160 x 160 native pixels around the floor pixels of largest change (at
+least 400 px apart), plus one around the butterfly's largest patch; the name `<stack>-engine-<n>-x<X>-y<Y>` gives
+the origin. One display transform for before and after: the photograph's 16-bit sRGB codes / 257, rounded, to 8
+bits (nothing else; the file is already display-encoded). `-diff.png` is a map: filled holes dark red (90, 0, 0),
+floor pixels grey scaled so the stack's largest floor change is white, unchanged black. MEASURED (numbers,
+`accept/results/d1crops-*.json`); VERIFIED by eye (crops at 100 % and at x2 nearest neighbour).
+
+| | Product stack | Butterfly |
+| --- | --- | --- |
+| Floor pixels | 175 | 3,619 |
+| Change, 16-bit codes: largest / median | 83 / 26 | 21 / 8 |
+| Change in 8-bit codes (the displayed and exported unit) | 144 none, 31 by 1 | 3,359 none, 260 by 1 |
+| Direction | 171 darker, 4 brighter | 3,460 darker, 159 brighter |
+| Isolated pixels / pixels in patches of 2 or more | 63 / 112 (41 patches) | 226 / 3,393 (424 patches) |
+| Largest patch | 7 px (x 8291..8293, y 4697..4701) | 110 px (x 3932..3943, y 3571..3589) |
+| In one connected piece with a filled hole / apart from any hole | 119 / 56 | 2,244 / 1,375 |
+
+Crops (largest change first): product `prod-engine-1-x8127-y4787` (the cluster of holes on the blue-green scales;
+the pixel of largest change, 83 codes, reads (0, 117, 202) in 8 bits before and after) and
+`prod-engine-2-x7802-y5586` (violet-blue glints beside the dark wing); butterfly `bfly-engine-1-x8210-y142`,
+`-2-x6240-y1685`, `-3-x4374-y1726`, `-4-x5133-y1732` (each pixel of largest change: 21 codes, 0 in 8 bits) and
+`bfly-engine-patch-x3857-y3500` (the 110-pixel patch: 202 floor pixels in the crop, 12 change by one 8-bit code).
+
+**What a viewer sees.** In every crop the visible difference is the holes: black pits in saturated blue and violet
+glints are gone, filled with the glint's colour. **The floor pixels are not visible at 100 %**: none changes by
+more than one 8-bit code, and at the pixel of largest change on each stack the 8-bit value is the same before and
+after. They are not specks that were too bright, and they do not darken visibly. They are the rims of the same
+saturated blue and violet glints (most lie in one piece with a filled hole; the rest are on the edges of other
+such glints), whose 16-bit value drops by a fraction of an 8-bit step. The 16-bit TIFF carries the change; no
+display or 8-bit export shows more than one code of it.
+
+**The d1 review's claim** ("pixels that were never holes ... each by exactly 1 code", `reviews/d1.md` section 5)
+and mine agree; the units differ. The review counted 8-bit codes in the desktop's SDR export with the ground key
+off: 31 on prod and 241 on bfly8, each by 1 code. Here, in the 16-bit photograph, the same kind of pixel moves by up
+to 83 (prod) and 21 (butterfly) 16-bit codes, which is 0.32 and 0.08 of an 8-bit code. Rounded to 8 bits, 31 on prod
+change by exactly 1 (the review's number exactly), and 260 on the butterfly (the review: 241; its arm was the
+desktop's export with the key off, mine the engine's photograph with the key on, so the sets differ a little).
+"At most one code" is true in 8 bits and not in 16 bits; both measurements are right.
+
 ## Part B (timed)
 
 Not started: waiting for the root's word that the machine is quiet. The smoothness method to use is U63's
