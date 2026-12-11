@@ -1,0 +1,139 @@
+== case none
+  a-green-free         all pairs 1.41 / 3.01 / 3.39 / 2.73 / 1.89
+  a-green-limit1       all pairs 1.41 / 3.01 / 3.39 / 2.73 / 1.89
+  a-green-matched      all pairs 0.98 / 1.01 / 1.03 / 1.01 / 1.09
+  a-red-free           all pairs 0.99 / 1.10 / 1.20 / 1.36 / 1.68
+  a-red-limit1         all pairs 0.99 / 1.10 / 1.20 / 1.36 / 1.68
+  a-red-matched        all pairs 0.95 / 1.00 / 1.11 / 1.31 / 1.66
+  c-green-free         all pairs 0.91 / 0.92 / 0.93 / 0.92 / 0.92
+  c-green-limit1       all pairs 0.91 / 0.92 / 0.93 / 0.92 / 0.92
+  c-green-matched      all pairs 0.91 / 0.92 / 0.93 / 0.92 / 0.92
+  c-red-free           all pairs 0.92 / 0.91 / 0.92 / 0.91 / 0.92
+  c-red-limit1         all pairs 0.92 / 0.91 / 0.92 / 0.91 / 0.92
+  c-red-matched        all pairs 0.92 / 0.91 / 0.91 / 0.91 / 0.92
+  k-green-free         all pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  k-green-limit1       all pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  k-green-matched      all pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  k-red-free           all pairs 0.92 / 0.91 / 0.91 / 0.91 / 0.92
+  k-red-limit1         all pairs 0.92 / 0.91 / 0.91 / 0.91 / 0.92
+  k-red-matched        all pairs 0.92 / 0.91 / 0.91 / 0.91 / 0.92
+== case y0.1
+  a-green-free         pairs with the modified group 1.25 / 2.50 / 2.76 / 2.30 / 1.65 | other pairs 1.41 / 3.15 / 3.52 / 2.79 / 1.96
+  a-green-limit1       pairs with the modified group 1.25 / 2.50 / 2.76 / 2.30 / 1.65 | other pairs 1.41 / 3.15 / 3.52 / 2.79 / 1.96
+  a-green-matched      pairs with the modified group 0.94 / 0.98 / 1.00 / 0.99 / 1.06 | other pairs 0.98 / 1.03 / 1.04 / 1.00 / 1.11
+  a-red-free           pairs with the modified group 0.97 / 1.07 / 1.17 / 1.32 / 1.64 | other pairs 1.01 / 1.11 / 1.22 / 1.39 / 1.70
+  a-red-limit1         pairs with the modified group 0.97 / 1.07 / 1.17 / 1.32 / 1.64 | other pairs 1.01 / 1.11 / 1.22 / 1.39 / 1.70
+  a-red-matched        pairs with the modified group 0.95 / 1.01 / 1.10 / 1.28 / 1.63 | other pairs 0.97 / 1.00 / 1.11 / 1.33 / 1.68
+  c-green-free         pairs with the modified group 0.90 / 0.94 / 0.95 / 0.94 / 0.93 | other pairs 0.90 / 0.93 / 0.92 / 0.91 / 0.93
+  c-green-limit1       pairs with the modified group 0.90 / 0.94 / 0.95 / 0.94 / 0.93 | other pairs 0.90 / 0.93 / 0.92 / 0.91 / 0.93
+  c-green-matched      pairs with the modified group 0.90 / 0.94 / 0.95 / 0.94 / 0.93 | other pairs 0.90 / 0.93 / 0.92 / 0.91 / 0.93
+  c-red-free           pairs with the modified group 0.92 / 0.93 / 0.92 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  c-red-limit1         pairs with the modified group 0.92 / 0.93 / 0.92 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  c-red-matched        pairs with the modified group 0.92 / 0.92 / 0.91 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  k-green-free         pairs with the modified group 0.90 / 0.95 / 0.95 / 0.94 / 0.93 | other pairs 0.91 / 0.93 / 0.92 / 0.92 / 0.92
+  k-green-limit1       pairs with the modified group 0.90 / 0.95 / 0.95 / 0.94 / 0.93 | other pairs 0.91 / 0.93 / 0.92 / 0.92 / 0.92
+  k-green-matched      pairs with the modified group 0.90 / 0.94 / 0.94 / 0.94 / 0.93 | other pairs 0.91 / 0.93 / 0.92 / 0.92 / 0.92
+  k-red-free           pairs with the modified group 0.93 / 0.93 / 0.91 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  k-red-limit1         pairs with the modified group 0.93 / 0.93 / 0.91 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  k-red-matched        pairs with the modified group 0.92 / 0.93 / 0.91 / 0.92 / 0.93 | other pairs 0.93 / 0.91 / 0.90 / 0.91 / 0.92
+  noise-free c-green                error/signal unregistered 1.2e-04 / 5.3e-04 / 6.5e-04 / 8.3e-04 / 1.4e-03  registered 4.8e-06 / 2.3e-05 / 2.9e-05 / 3.8e-05 / 2.0e-04  shift [-0.02, 0.0]
+  noise-free c-red                  error/signal unregistered 1.2e-04 / 6.2e-04 / 9.9e-04 / 2.3e-03 / 1.5e-02  registered 1.5e-05 / 9.9e-05 / 2.8e-04 / 1.6e-03 / 1.6e-02  shift [-0.02, 0.0]
+  noise-free k-green                error/signal unregistered 9.5e-05 / 4.5e-04 / 5.9e-04 / 8.0e-04 / 1.3e-03  registered 2.3e-06 / 1.4e-05 / 2.2e-05 / 3.1e-05 / 1.1e-04  shift [-0.02, 0.0]
+  noise-free k-red                  error/signal unregistered 1.8e-04 / 7.0e-04 / 1.1e-03 / 2.8e-03 / 1.9e-02  registered 3.9e-05 / 1.3e-04 / 3.9e-04 / 2.2e-03 / 1.9e-02  shift [-0.02, 0.0]
+  noise-free c-true-positions-green error/signal unregistered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  registered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  shift [0.0, 0.0]
+  noise-free c-true-positions-red   error/signal unregistered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  registered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  shift [0.0, 0.0]
+== case x0.1
+  a-green-free         pairs with the modified group 1.31 / 2.53 / 2.75 / 2.28 / 1.66 | other pairs 1.43 / 3.11 / 3.50 / 2.84 / 1.94
+  a-green-limit1       pairs with the modified group 1.31 / 2.53 / 2.75 / 2.28 / 1.66 | other pairs 1.43 / 3.11 / 3.50 / 2.84 / 1.94
+  a-green-matched      pairs with the modified group 0.97 / 0.99 / 0.99 / 0.98 / 1.05 | other pairs 0.99 / 1.01 / 1.04 / 1.01 / 1.09
+  a-red-free           pairs with the modified group 0.97 / 1.07 / 1.12 / 1.33 / 1.60 | other pairs 0.99 / 1.10 / 1.20 / 1.37 / 1.67
+  a-red-limit1         pairs with the modified group 0.97 / 1.07 / 1.12 / 1.33 / 1.60 | other pairs 0.99 / 1.10 / 1.20 / 1.37 / 1.67
+  a-red-matched        pairs with the modified group 0.95 / 1.02 / 1.05 / 1.29 / 1.59 | other pairs 0.95 / 1.00 / 1.11 / 1.31 / 1.65
+  c-green-free         pairs with the modified group 0.94 / 0.93 / 0.93 / 0.94 / 0.94 | other pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  c-green-limit1       pairs with the modified group 0.94 / 0.93 / 0.93 / 0.94 / 0.94 | other pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  c-green-matched      pairs with the modified group 0.94 / 0.93 / 0.92 / 0.94 / 0.94 | other pairs 0.92 / 0.92 / 0.93 / 0.92 / 0.92
+  c-red-free           pairs with the modified group 0.92 / 0.92 / 0.90 / 0.92 / 0.91 | other pairs 0.91 / 0.90 / 0.91 / 0.90 / 0.90
+  c-red-limit1         pairs with the modified group 0.92 / 0.92 / 0.90 / 0.92 / 0.91 | other pairs 0.91 / 0.90 / 0.91 / 0.90 / 0.90
+  c-red-matched        pairs with the modified group 0.91 / 0.92 / 0.89 / 0.92 / 0.91 | other pairs 0.91 / 0.90 / 0.90 / 0.90 / 0.90
+  k-green-free         pairs with the modified group 0.96 / 0.92 / 0.92 / 0.93 / 0.94 | other pairs 0.93 / 0.92 / 0.93 / 0.92 / 0.92
+  k-green-limit1       pairs with the modified group 0.96 / 0.92 / 0.92 / 0.93 / 0.94 | other pairs 0.93 / 0.92 / 0.93 / 0.92 / 0.92
+  k-green-matched      pairs with the modified group 0.95 / 0.92 / 0.91 / 0.93 / 0.94 | other pairs 0.93 / 0.92 / 0.93 / 0.92 / 0.92
+  k-red-free           pairs with the modified group 0.93 / 0.92 / 0.90 / 0.92 / 0.90 | other pairs 0.92 / 0.90 / 0.91 / 0.91 / 0.90
+  k-red-limit1         pairs with the modified group 0.93 / 0.92 / 0.90 / 0.92 / 0.90 | other pairs 0.92 / 0.90 / 0.91 / 0.91 / 0.90
+  k-red-matched        pairs with the modified group 0.93 / 0.92 / 0.90 / 0.92 / 0.90 | other pairs 0.92 / 0.90 / 0.91 / 0.90 / 0.90
+  noise-free c-green                error/signal unregistered 1.2e-04 / 2.5e-04 / 5.4e-04 / 9.6e-04 / 1.3e-03  registered 5.1e-06 / 1.1e-05 / 2.5e-05 / 6.0e-05 / 2.2e-04  shift [0.0, -0.02]
+  noise-free c-red                  error/signal unregistered 1.2e-04 / 2.9e-04 / 6.3e-04 / 1.9e-03 / 8.8e-03  registered 2.6e-05 / 8.7e-05 / 2.7e-04 / 1.3e-03 / 8.0e-03  shift [0.0, -0.02]
+  noise-free k-green                error/signal unregistered 1.4e-04 / 2.4e-04 / 5.0e-04 / 9.4e-04 / 1.3e-03  registered 9.5e-06 / 9.3e-06 / 1.7e-05 / 4.8e-05 / 1.4e-04  shift [0.0, -0.02]
+  noise-free k-red                  error/signal unregistered 8.1e-05 / 2.9e-04 / 6.1e-04 / 1.4e-03 / 5.7e-03  registered 4.1e-05 / 1.1e-04 / 2.3e-04 / 8.1e-04 / 5.4e-03  shift [0.0, -0.02]
+  noise-free c-true-positions-green error/signal unregistered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  registered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  shift [0.0, 0.0]
+  noise-free c-true-positions-red   error/signal unregistered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  registered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  shift [0.0, 0.0]
+== case y0.05
+  a-green-free         pairs with the modified group 1.30 / 2.47 / 2.79 / 2.27 / 1.65 | other pairs 1.44 / 3.15 / 3.54 / 2.85 / 1.98
+  a-green-limit1       pairs with the modified group 1.30 / 2.47 / 2.79 / 2.27 / 1.65 | other pairs 1.44 / 3.15 / 3.54 / 2.85 / 1.98
+  a-green-matched      pairs with the modified group 0.98 / 0.96 / 1.01 / 0.98 / 1.04 | other pairs 0.98 / 1.02 / 1.05 / 1.02 / 1.12
+  a-red-free           pairs with the modified group 0.97 / 1.04 / 1.18 / 1.33 / 1.63 | other pairs 0.99 / 1.12 / 1.23 / 1.37 / 1.72
+  a-red-limit1         pairs with the modified group 0.97 / 1.04 / 1.18 / 1.33 / 1.63 | other pairs 0.99 / 1.12 / 1.23 / 1.37 / 1.72
+  a-red-matched        pairs with the modified group 0.94 / 0.97 / 1.12 / 1.29 / 1.62 | other pairs 0.95 / 1.00 / 1.13 / 1.32 / 1.70
+  c-green-free         pairs with the modified group 0.96 / 0.96 / 0.98 / 0.94 / 0.92 | other pairs 0.91 / 0.93 / 0.93 / 0.92 / 0.93
+  c-green-limit1       pairs with the modified group 0.96 / 0.96 / 0.98 / 0.94 / 0.92 | other pairs 0.91 / 0.93 / 0.93 / 0.92 / 0.93
+  c-green-matched      pairs with the modified group 0.96 / 0.96 / 0.98 / 0.94 / 0.92 | other pairs 0.91 / 0.93 / 0.93 / 0.92 / 0.93
+  c-red-free           pairs with the modified group 0.91 / 0.90 / 0.93 / 0.91 / 0.92 | other pairs 0.91 / 0.91 / 0.92 / 0.91 / 0.94
+  c-red-limit1         pairs with the modified group 0.91 / 0.90 / 0.93 / 0.91 / 0.92 | other pairs 0.91 / 0.91 / 0.92 / 0.91 / 0.94
+  c-red-matched        pairs with the modified group 0.91 / 0.90 / 0.93 / 0.91 / 0.92 | other pairs 0.91 / 0.91 / 0.92 / 0.90 / 0.94
+  k-green-free         pairs with the modified group 0.97 / 0.97 / 0.98 / 0.95 / 0.92 | other pairs 0.91 / 0.92 / 0.93 / 0.93 / 0.93
+  k-green-limit1       pairs with the modified group 0.97 / 0.97 / 0.98 / 0.95 / 0.92 | other pairs 0.91 / 0.92 / 0.93 / 0.93 / 0.93
+  k-green-matched      pairs with the modified group 0.97 / 0.96 / 0.97 / 0.95 / 0.92 | other pairs 0.91 / 0.92 / 0.92 / 0.93 / 0.93
+  k-red-free           pairs with the modified group 0.92 / 0.91 / 0.93 / 0.91 / 0.93 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.94
+  k-red-limit1         pairs with the modified group 0.92 / 0.91 / 0.93 / 0.91 / 0.93 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.94
+  k-red-matched        pairs with the modified group 0.92 / 0.91 / 0.93 / 0.91 / 0.92 | other pairs 0.92 / 0.92 / 0.92 / 0.90 / 0.94
+  noise-free c-green                error/signal unregistered 2.9e-05 / 1.3e-04 / 1.6e-04 / 2.1e-04 / 4.4e-04  registered 1.0e-05 / 4.9e-05 / 6.1e-05 / 9.9e-05 / 3.0e-04  shift [-0.02, 0.0]
+  noise-free c-red                  error/signal unregistered 3.3e-05 / 1.6e-04 / 2.5e-04 / 5.8e-04 / 4.0e-03  registered 1.0e-05 / 5.6e-05 / 1.2e-04 / 5.7e-04 / 4.7e-03  shift [-0.02, 0.0]
+  noise-free k-green                error/signal unregistered 2.4e-05 / 1.2e-04 / 1.5e-04 / 2.0e-04 / 3.2e-04  registered 1.4e-05 / 6.1e-05 / 7.0e-05 / 1.0e-04 / 2.0e-04  shift [-0.02, 0.0]
+  noise-free k-red                  error/signal unregistered 5.7e-05 / 1.7e-04 / 2.9e-04 / 7.3e-04 / 4.8e-03  registered 2.0e-05 / 7.4e-05 / 1.6e-04 / 7.7e-04 / 5.5e-03  shift [-0.02, 0.0]
+  noise-free c-true-positions-green error/signal unregistered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  registered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.2e-06 / 1.3e-04  shift [0.0, 0.0]
+  noise-free c-true-positions-red   error/signal unregistered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  registered 3.2e-06 / 1.1e-05 / 2.1e-05 / 9.0e-05 / 8.4e-04  shift [0.0, 0.0]
+== case parity
+  a-green-free         pairs with the modified group 2.58 / 8.71 / 10.08 / 7.43 / 4.16 | other pairs 1.11 / 1.57 / 1.70 / 1.46 / 1.32
+  a-green-limit1       pairs with the modified group 2.58 / 8.71 / 10.08 / 7.43 / 4.16 | other pairs 1.11 / 1.57 / 1.70 / 1.46 / 1.32
+  a-green-matched      pairs with the modified group 0.96 / 0.99 / 1.01 / 0.96 / 1.05 | other pairs 0.98 / 1.01 / 1.03 / 1.00 / 1.09
+  a-red-free           pairs with the modified group 1.10 / 1.44 / 1.52 / 1.65 / 2.14 | other pairs 0.97 / 1.03 / 1.14 / 1.30 / 1.56
+  a-red-limit1         pairs with the modified group 1.10 / 1.44 / 1.52 / 1.65 / 2.14 | other pairs 0.97 / 1.03 / 1.14 / 1.30 / 1.56
+  a-red-matched        pairs with the modified group 0.97 / 1.02 / 1.19 / 1.48 / 2.09 | other pairs 0.96 / 1.00 / 1.11 / 1.27 / 1.54
+  c-green-free         pairs with the modified group 2.50 / 8.38 / 9.62 / 6.70 / 3.45 | other pairs 0.92 / 0.92 / 0.92 / 0.92 / 0.91
+  c-green-limit1       pairs with the modified group 2.50 / 8.38 / 9.62 / 6.70 / 3.45 | other pairs 0.92 / 0.92 / 0.92 / 0.92 / 0.91
+  c-green-matched      pairs with the modified group 0.98 / 1.00 / 1.17 / 1.82 / 1.72 | other pairs 0.92 / 0.92 / 0.92 / 0.92 / 0.91
+  c-red-free           pairs with the modified group 1.03 / 1.21 / 1.32 / 1.40 / 1.55 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  c-red-limit1         pairs with the modified group 1.03 / 1.21 / 1.32 / 1.40 / 1.55 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  c-red-matched        pairs with the modified group 0.99 / 1.03 / 1.15 / 1.33 / 1.57 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  k-green-free         pairs with the modified group 1.86 / 3.32 / 3.92 / 2.75 / 2.12 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  k-green-limit1       pairs with the modified group 1.86 / 3.32 / 3.92 / 2.75 / 2.12 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  k-green-matched      pairs with the modified group 1.79 / 2.65 / 2.70 / 1.54 / 1.29 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.91
+  k-red-free           pairs with the modified group 4.41 / 7.27 / 6.45 / 5.14 / 5.13 | other pairs 0.93 / 0.92 / 0.92 / 0.91 / 0.91
+  k-red-limit1         pairs with the modified group 4.41 / 7.27 / 6.45 / 5.14 / 5.13 | other pairs 0.93 / 0.92 / 0.92 / 0.91 / 0.91
+  k-red-matched        pairs with the modified group 1.62 / 1.49 / 1.26 / 0.91 / 0.60 | other pairs 0.92 / 0.92 / 0.92 / 0.91 / 0.90
+  noise-free c-green                error/signal unregistered 1.1e-02 / 4.9e-02 / 5.7e-02 / 5.9e-02 / 8.2e-02  registered 6.7e-04 / 7.6e-03 / 1.2e-02 / 2.3e-02 / 5.3e-02  shift [0.24, 0.0]
+  noise-free c-red                  error/signal unregistered 7.5e-03 / 3.5e-02 / 5.7e-02 / 1.2e-01 / 6.1e-01  registered 4.3e-04 / 5.0e-03 / 1.8e-02 / 6.9e-02 / 5.0e-01  shift [0.2, 0.0]
+  noise-free k-green                error/signal unregistered 5.1e-03 / 1.4e-02 / 2.0e-02 / 2.9e-02 / 5.7e-02  registered 6.6e-04 / 2.2e-03 / 4.7e-03 / 8.8e-03 / 2.6e-02  shift [0.12, 0.0]
+  noise-free k-red                  error/signal unregistered 3.7e-02 / 4.2e-01 / 1.3e+00 / 4.4e+00 / 2.1e+01  registered 2.1e-02 / 2.8e-01 / 8.8e-01 / 3.6e+00 / 1.9e+01  shift [0.34, -0.08]
+  noise-free c-true-positions-green error/signal unregistered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.3e-06 / 1.3e-04  registered 7.1e-08 / 4.1e-07 / 9.7e-07 / 8.3e-06 / 1.3e-04  shift [0.0, 0.0]
+  noise-free c-true-positions-red   error/signal unregistered 3.4e-07 / 1.8e-06 / 4.3e-06 / 3.6e-05 / 5.5e-04  registered 3.4e-07 / 1.8e-06 / 4.3e-06 / 3.6e-05 / 5.5e-04  shift [0.0, 0.0]
+== case drift
+  a-green-free         all pairs 1.43 / 3.00 / 3.38 / 2.71 / 1.97 | pairs drifting > 1 px 1.28 / 1.87 / 1.97 / 1.68 / 1.63
+  a-green-limit1       all pairs 288.75 / 456.46 / 338.54 / 144.11 / 38.07 | pairs drifting > 1 px 1125.19 / 1750.43 / 1268.79 / 525.77 / 130.21
+  a-green-matched      all pairs 1.00 / 1.04 / 1.04 / 1.00 / 1.17 | pairs drifting > 1 px 1.05 / 1.07 / 1.07 / 1.03 / 1.30
+  a-red-free           all pairs 1.00 / 1.10 / 1.21 / 1.38 / 1.67 | pairs drifting > 1 px 0.96 / 1.02 / 1.15 / 1.34 / 1.62
+  a-red-limit1         all pairs 32.61 / 28.11 / 15.50 / 6.16 / 2.87 | pairs drifting > 1 px 123.97 / 103.86 / 55.21 / 18.98 / 5.94
+  a-red-matched        all pairs 0.96 / 1.01 / 1.12 / 1.32 / 1.64 | pairs drifting > 1 px 0.95 / 1.02 / 1.14 / 1.32 / 1.58
+  c-green-free         all pairs 0.97 / 0.99 / 0.97 / 0.94 / 0.93 | pairs drifting > 1 px 1.03 / 1.03 / 0.99 / 0.94 / 0.93
+  c-green-limit1       all pairs 99.08 / 176.74 / 139.18 / 64.13 / 18.57 | pairs drifting > 1 px 736.82 / 1319.18 / 1037.63 / 474.83 / 133.18
+  c-green-matched      all pairs 0.97 / 0.98 / 0.96 / 0.94 / 0.93 | pairs drifting > 1 px 1.00 / 0.99 / 0.96 / 0.93 / 0.93
+  c-red-free           all pairs 0.92 / 0.91 / 0.90 / 0.91 / 0.91 | pairs drifting > 1 px 0.90 / 0.89 / 0.91 / 0.92 / 0.91
+  c-red-limit1         all pairs 11.01 / 10.22 / 6.22 / 2.83 / 1.42 | pairs drifting > 1 px 76.58 / 70.78 / 40.82 / 15.28 / 4.75
+  c-red-matched        all pairs 0.92 / 0.90 / 0.90 / 0.91 / 0.91 | pairs drifting > 1 px 0.90 / 0.89 / 0.91 / 0.92 / 0.91
+  k-green-free         all pairs 0.97 / 0.99 / 0.96 / 0.94 / 0.93 | pairs drifting > 1 px 1.01 / 1.02 / 0.98 / 0.94 / 0.92
+  k-green-limit1       all pairs 87.69 / 152.74 / 117.30 / 55.59 / 16.36 | pairs drifting > 1 px 651.38 / 1139.21 / 873.48 / 410.83 / 116.66
+  k-green-matched      all pairs 0.96 / 0.98 / 0.96 / 0.94 / 0.93 | pairs drifting > 1 px 0.99 / 0.99 / 0.96 / 0.93 / 0.92
+  k-red-free           all pairs 0.93 / 0.91 / 0.91 / 0.91 / 0.91 | pairs drifting > 1 px 0.92 / 0.89 / 0.91 / 0.92 / 0.91
+  k-red-limit1         all pairs 10.56 / 9.61 / 5.69 / 2.61 / 1.36 | pairs drifting > 1 px 73.19 / 66.14 / 36.79 / 13.65 / 4.29
+  k-red-matched        all pairs 0.93 / 0.91 / 0.91 / 0.91 / 0.91 | pairs drifting > 1 px 0.92 / 0.89 / 0.91 / 0.92 / 0.90
+exit 0
