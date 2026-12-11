@@ -397,7 +397,9 @@ finished measure offered), `release_standing` (no name), and `define`, the form'
 holds' rows do not offer that button (the rows and the operation read one test). A
 `command` hold, or any hold of a settings file, is never defined, changed or removed
 through the interface, and no program or argument is ever taken (the form has no such
-field; the host refuses the same through `capture_command`). The host's answer to the
+field; the host refuses the same through `capture_command`). `capture_command` refuses
+`hold_desktop` and `hold_result`, the desktop hold runner's own reports to the host, which
+would let a caller make the host believe a hold was applied or released. The host's answer to the
 request it sends arrives as for any capture command (`capture.command_error`).
 
 `use_exposure_rule` is the exposure rule's "By capture time" (frontier C1, with
