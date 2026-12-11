@@ -200,7 +200,11 @@ Windows desktop holds are unchanged.
   Linux-only).
 - clippy both feature sets: exit 0.
 - fmt: exit 0.
-- Linux results are in the commit message.
+- **WSL native (x86_64, as root, serial, `--no-default-features`):** 179 passed, 1 failed, exit 101. The
+  failure is `a_lower_bound_age_is_not_held`, the lane's known WSL-only case ("Checks of this round"; it passes
+  on the Pi).
+- **Linux clippy `-D warnings`:** aarch64 and x86_64, exit 0 each.
+- **Not run on the Pi:** a rig session was using it.
 
 ## Not checked
 
