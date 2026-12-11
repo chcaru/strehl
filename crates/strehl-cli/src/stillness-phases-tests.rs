@@ -207,3 +207,33 @@ fn the_held_phases_settle_is_left_out() {
         without.arms[0]
     );
 }
+
+/// Review of c8b: a held phase whose detail levels off below the level the
+/// stand had before the release (series C: about 0.95 for five minutes
+/// after the furnace stopped, back to 1.00 only some eight minutes after)
+/// has not settled; no settle time is offered from its own plateau. The
+/// control: a held phase that comes back to the earlier level offers one.
+#[test]
+fn a_held_phase_that_levels_off_short_of_the_earlier_level_offers_no_settle() {
+    let phases = run(
+        &[(H, 9, 1.0, 1.0), (R, 9, 0.89, 0.88), (H, 9, 0.95, 0.95)],
+        0.01,
+        0.0,
+    );
+    let c = compare(&phases, 0, 0.0);
+    assert_eq!(c.verdict, Verdict::Helps, "{:?}", c.lines);
+    assert_eq!(c.settle_s, None, "{:?}", c.lines);
+    assert!(
+        c.lines.iter().any(|l| l.contains("had not settled")),
+        "{:?}",
+        c.lines
+    );
+    let back = run(
+        &[(H, 9, 1.0, 1.0), (R, 9, 0.89, 0.88), (H, 9, 1.0, 1.0)],
+        0.01,
+        0.0,
+    );
+    let c = compare(&back, 0, 0.0);
+    assert!(c.settle_s.is_some(), "{:?}", c.lines);
+    assert!(!c.lines.iter().any(|l| l.contains("had not settled")));
+}

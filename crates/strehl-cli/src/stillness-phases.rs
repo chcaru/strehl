@@ -235,7 +235,7 @@ pub fn compare(phases: &[PhaseGroups], settle_s: u32, plant_loss: f64) -> Compar
                 100.0 * a.loss
             ),
             Verdict::Worse => format!(
-                "The stand was less still with the hold applied: at {}, {}.",
+                "The stand was less still with the hold applied: at {}, {}. That can also mean it was still settling from before the hold, when a released phase came first: measure again with a longer settle.",
                 words(a.shutter_s),
                 kept(a)
             ),
@@ -291,14 +291,24 @@ pub fn compare(phases: &[PhaseGroups], settle_s: u32, plant_loss: f64) -> Compar
         }
         _ => None,
     };
-    let settle = (verdict == Verdict::Helps)
+    let settle = match (verdict == Verdict::Helps)
         .then(|| settle_after(phases, shutters.first().copied().flatten()))
-        .flatten();
-    if let Some(s) = settle {
-        lines.push(format!(
-            "The stand settles in about {s} s after the hold; offered as its settle time."
-        ));
-    }
+        .flatten()
+    {
+        Some(Settle::After(s)) => {
+            lines.push(format!(
+                "The stand settles in about {s} s after the hold; offered as its settle time."
+            ));
+            Some(s)
+        }
+        Some(Settle::NotWithin(kept)) => {
+            lines.push(format!(
+                "The stand had not settled by the end of the held phase: its last groups kept {kept:.2} of the detail it had before the hold was released. Its settle is longer than one phase; no settle time is offered. Measure with longer phases to find it."
+            ));
+            None
+        }
+        None => None,
+    };
     Comparison {
         verdict,
         speed,
@@ -521,11 +531,25 @@ fn arm(phases: &[PhaseGroups], shutter: Option<f64>, settle_s: u32, plant: f64) 
     reading
 }
 
+/// What the held phase after a release says about the settle.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Settle {
+    /// Seconds from the hold to the settled level, rounded up to 10 s.
+    After(u32),
+    /// The phase ended below the held phase before the release by more
+    /// than two group sigmas: this share of that level at its end. The
+    /// stand had not settled within the phase (review of c8b: series C's
+    /// stand took about eight minutes after the furnace stopped, while the
+    /// rule read its own five-minute plateau as settled and offered 90 s).
+    NotWithin(f64),
+}
 /// The settle after the hold: in the first held phase that follows a
 /// released one and has a start, the time from its start to the first
 /// group from which every later group is within two group sigmas of the
-/// later half's mean (B2, the arm `shutter`). Rounded up to 10 s.
-fn settle_after(phases: &[PhaseGroups], shutter: Option<f64>) -> Option<u32> {
+/// later half's mean (B2, the arm `shutter`). Rounded up to 10 s. When a
+/// held phase came before the release, the later half must also have come
+/// back to its level, or the settle is longer than the phase.
+fn settle_after(phases: &[PhaseGroups], shutter: Option<f64>) -> Option<Settle> {
     let (groups, _) = arm_groups(phases, shutter, 0);
     let i = (1..phases.len()).find(|&i| {
         phases[i].kind == Phase::Held
@@ -552,10 +576,26 @@ fn settle_after(phases: &[PhaseGroups], shutter: Option<f64>) -> Option<u32> {
     let late = &v[v.len() / 2..];
     let m = mean(late);
     let sd = (var_of_mean(late) * late.len() as f64).sqrt();
+    // The held phase before the release, when there is one: the level the
+    // stand had before the disturbance.
+    if let Some(j) = (0..i - 1)
+        .rev()
+        .find(|&j| phases[j].kind == Phase::Held && groups[j].len() >= 2)
+    {
+        let before: Vec<f64> = groups[j]
+            .iter()
+            .map(|g| tiles.iter().map(|&t| f64::from(g.cross[t][1])).sum())
+            .collect();
+        let m0 = mean(&before);
+        let sd0 = (var_of_mean(&before) * before.len() as f64).sqrt();
+        if m0 > 0.0 && m < m0 - 2.0 * sd.max(sd0) {
+            return Some(Settle::NotWithin(m / m0));
+        }
+    }
     let first = (0..v.len()).find(|&k| v[k..].iter().all(|x| (x - m).abs() <= 2.0 * sd))?;
     let t = gs[first].captured_unix_ms?;
     let s = t.saturating_sub(start).div_ceil(1000);
-    Some((s.div_ceil(10) * 10) as u32)
+    Some(Settle::After((s.div_ceil(10) * 10) as u32))
 }
 
 // ------------------------------------------------------------------ CLI

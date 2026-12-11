@@ -311,3 +311,213 @@ and flight. PNGs are not committed (git ignores them). The fixtures above reprod
 
 Scratch `C:\strehl-scratch\impl\c8b-review` (renders, both scratch targets, the helpers' outputs)
 is deleted after this commit; what is cited is in [c8b/](c8b/).
+
+## Step 6 after rework (8d2c0a061)
+
+### Verdict
+
+**ACCEPT WITH FIXES for the comparison itself. Step 6 cannot yet run against a host.**
+
+- **The comparison is what was ruled, with one difference in its error, and its numbers reproduce.**
+- **I made two fixes, S1 and S2 (below).**
+- **"Measure this hold" gets its frames through the stillness probe's request, which every host
+  refuses.** Measured against the demo host. The fix belongs to `impl/rr-lanes`; my end-to-end test
+  `c8b/e2e-measure.py` fails today for exactly that reason.
+- **The desktop's order cannot see an eight-minute settle.** It runs released, held, released, five
+  minutes each, and series C's stand took about eight minutes to settle after the furnace stopped.
+  Its held reading and any settle it offers are therefore not trustworthy for a hold like this one.
+  The night should use the scripted series below.
+
+Scripts and outputs are in [c8b/step6/](c8b/step6/) (`series.py`, `series.txt`, `nulls.py`,
+`compare-*.json`, `after-fix-*`).
+
+### Fixes
+
+- **S1. The offered settle was read from a plateau that had not settled.** The rule took the held
+  phase's own second half as "settled". On series C that phase levelled off at 0.95 of the detail the
+  stand had before the release, so it offered 90 s; the stand actually took about eight minutes
+  (below).
+  - Now, when a held phase came before the release, the held phase after it must come back to that
+    level within two group sigmas.
+  - If it does not, no settle is offered, and the line reads: "The stand had not settled by the end
+    of the held phase: its last groups kept 0.95 of the detail it had before the hold was released.
+    Its settle is longer than one phase; no settle time is offered. Measure with longer phases to
+    find it."
+  - Series C now gives that line (`after-fix-day-measure.txt`).
+  - New test `a_held_phase_that_levels_off_short_of_the_earlier_level_offers_no_settle`, with a
+    control that does come back. With the guard disabled the test fails (exit 101).
+  - Limit: in the desktop's released-held-released order there is no earlier held phase, so the
+    guard cannot fire there.
+- **S2. "Less still with the hold applied" now says it can also be settling.** The line adds: "That
+  can also mean it was still settling from before the hold, when a released phase came first:
+  measure again with a longer settle." On 0 against 2 it reads that way
+  (`after-fix-day-off-0-vs-2.txt`).
+
+Checks after the fixes:
+
+- `cargo test --locked -p strehl-cli --lib -- stillness_phases stillness_hold stillness_trace
+  stillness::`: 36 passed, exit 0.
+- `rustfmt --edition 2024 --check` on both files: exit 0.
+- `cargo clippy -p strehl-cli --lib --tests --no-deps`: no finding in `stillness-phases.rs` (the
+  crate's base lints remain elsewhere).
+- `cargo test --locked -p strehl-ui --bin strehl-ui -- hold`: 41 passed.
+
+### 1. Is the comparison what was ruled? (MEASURED and by reading)
+
+Yes:
+
+- one shutter across phases, each arm separately;
+- the detail that repeats: the cross power of each member's two green lattices, whose noise is
+  independent;
+- each released phase judged against the held phases on both sides in time.
+
+The error differs from the ruling. It is the scatter between half-phase blocks of one kind, taken in
+consecutive pairs, not the scatter between phases. In the A-B-A reading, three of the four pairs lie
+inside one phase, so a difference between two phases of one kind counts only a quarter.
+
+Reproduced: `phases.py` with a release build of this head writes `phases.txt` byte-identical to the
+lane's (59 commands, all exit 0):
+
+| Reading | Kept | Verdict |
+| --- | --- | --- |
+| Series C, held 0, released 1, held 2 | 0.920 ± 0.020 (short 0.899) | helps, fast |
+| Night | 0.946 ± 0.009 | helps |
+| 2 against 3 | 1.034 ± 0.032 | no difference |
+| 0 against 2 | 1.057 ± 0.012 | worse |
+
+### 2. Why 0.920 against my 0.88 to 0.89, and is ± 0.020 honest?
+
+Group by group, at 3.2 s, B2 relative to phase 0's mean (`series.txt`, 44 tiles clear in all 24
+groups):
+
+| Phase | Furnace | Detail |
+| --- | --- | --- |
+| 0 | off | 1.000, sd 0.007 |
+| 1 | on | 0.898 (0.82 to 0.93) |
+| 2 | off | 0.951 |
+| 3 | idle | 0.991 |
+
+- The comparison judges phase 1 against the mean of phases 0 and 2.
+- Phase 2 is still recovering, so that reference is lower and the reading higher (0.92).
+- Against the settled stand (phase 0) the furnace's cost is **0.90 kept** (short arm 0.88). That is
+  the better estimate of what the hold is worth, and agrees with my first figure.
+- ± 0.020 understates the error when the two neighbours differ by 5 to 6 %. The reference itself is
+  uncertain by about half that difference (± 0.028), so an honest error is about ± 0.03.
+- "Helps" stands either way: a loss of 8 to 10 % against two errors of about 6 %.
+
+### 3. Phase 0 against phase 2: an after-effect, not drift (MEASURED from the frames)
+
+Per group against time (`series.txt`, furnace state from `C-hold-thermostat.jsonl`):
+
+- **Phase 0** is flat: 0.992 to 1.010.
+- **The furnace runs** (phase 1): 0.82 to 0.93.
+- **The furnace stops at about 685 s:**
+  - the first group, inside the fan's run-on, reads 0.90;
+  - for the rest of phase 2 (60 to 300 s after the stop): 0.94 to 0.97;
+  - phase 3 climbs 0.98, 0.95, 0.99, 0.99, 1.00, 1.04 and is back within phase 0's scatter from
+    about 460 s after the stop.
+- The 0.4 s arm has the same shape.
+
+A dip that follows the furnace and comes back is an after-effect. A slow drift of focus or position
+would not return, and phase 0 shows none. Each probe moves the lens and comes back to the same
+position, so a lens creep would not reset either. ARGUED from the shape; one stop only.
+
+On the root's plan:
+
+- **Recording 0 against 2 as a settle finding is supported.**
+- **The adjacent null (2 against 3) is weak.** Phase 3's first half is still recovering (0.973), so
+  it reads "no difference" only because its error is 0.03.
+- **Settled nulls are cleaner:**
+  - null-A, A-B-A on frames with no furnace and at least seven minutes after one: phase 0's first
+    three probes, its last three, then phase 3's last three. Reads **1.002 ± 0.010**, no difference.
+  - null-B, phase 0 against phase 3's last three: **1.001 ± 0.010**.
+- **The settle the evidence suggests for this hold:** about 8 minutes (480 s, rounded up to 600 s for
+  margin) after the furnace is held off, at 3.2 s and 0.4 s alike. That is from one furnace stop on
+  one afternoon (MEASURED once).
+- **The tool's words.** "Less still with phase 2" (the measure's "less still with the hold applied")
+  would have told a user the hold made things worse, when the stand was still recovering from what
+  ran before it. Qualified (S2). The 90 s it offered as a settle would have been wrong by a factor of
+  five (S1).
+
+### 4. Planted losses at my sizes (MEASURED, null-A, `compare-null-A-plant-*.json`)
+
+| Planted | 3.2 s | 0.4 s |
+| --- | --- | --- |
+| 3 % | 0.972 ± 0.010, **helps** | 0.972 ± 0.018, no difference |
+| 5 % | helps | helps |
+| 8 % | helps | helps |
+| 12 % | helps | helps |
+
+On settled frames with three blocks a phase, the 3.2 s arm finds a 3 % loss.
+
+The plant multiplies the released groups' values. It tests the threshold and the arithmetic, not the
+camera chain.
+
+### 5. The trace fixture and the record's explanation
+
+Both are present.
+
+- `--capture-fixture plan+stack-trace --route stack`, rendered by me at 1440x940 and 1060x720, from
+  this head's build under the GPU lock, with settings in scratch. VERIFIED by inspection:
+  - the plot is square and ruled;
+  - the shaded less-still span is there, with the cap's mark at plane 41 and the "Heating held"
+    band;
+  - the "Holds:" line is there;
+  - "The trace shows how far the shots of a group moved between exposures, not blur within one
+    exposure ..." is there;
+  - "Read from the per-group record, version 2 ..." is there;
+  - everything fits at both widths.
+- The record's "Rework" section explains the version 1 / version 2 difference (null sigmas, group
+  35, the window's margin).
+
+### 6. Processes
+
+None of the lane's are running (`Win32_Process` query). My three helpers from the c8a review are
+still running: 82684, 69404, 31332.
+
+### The root's added question: does the measure reach a host?
+
+**No.** It takes its frames through `measure_stillness`, which asks for
+`capture_positions {positions: [at, at], kind: "test", shutters: [long, short]}`
+(`capture-workspace.rs`, around line 2801). That is the same request as the calibration's probe, and
+the host refuses it.
+
+- Against the demo host (`strehl-capture-headless --demo`, my own port and folder):
+  `{"error":"A test shot is one focus position"}`. MEASURED.
+- `c8b/e2e-measure.py` is marked **EXPECTED TO FAIL TODAY**. It exits 1 with
+  `expected_today: true` now. Once `impl/rr-lanes` is merged it must exit 0: the run accepted, two
+  groups journalled, `capture_kind: test`.
+- No verdict can be produced end to end on the demo even then. The demo keeps its RAWs on the
+  simulated card, so the desktop never reads frames. The full chain runs only on the rig, with the
+  camera saving to the PC.
+
+### The night's procedure for step 6
+
+The desktop's measure cannot run until the probe request is fixed. Even then its fixed released,
+held, released order of five minutes each is shorter than this stand's settle. Use the rig lane's
+scripted series (`hold.py`, as series C), with the furnace's switch times logged.
+
+1. **Shutter: 1 s** (the acceptance figure), ISO 100, f/8, one focus position. Keep the short arm
+   (0.125 s, ISO 800) for "fast or slow".
+2. **Phases, one probe every 60 s:**
+
+   | Phase | State | Length |
+   | --- | --- | --- |
+   | H1 | heating held off | 10 min; the reference, after any earlier run has settled |
+   | R | released while the furnace runs | 5 min; the thermostat log must show it running at every read, or repeat |
+   | H2 | held off | 15 min; the settle, about 8 min, then a settled stretch |
+   | R2 | released again, if the furnace runs | optional |
+
+3. **Control the same night:** the same series with the furnace idle throughout. Expect no
+   difference, with its stated band.
+4. **Keep:**
+   - every RAW of both arms (or at least each group's `strehl stillness powers` JSON);
+   - the thermostat log every 20 s;
+   - the switch times;
+   - `captures.json`.
+5. **Compute** with `strehl stillness compare`:
+   - R against H1 alone: the cost against a settled stand. Acceptance: 0.89 ± 0.02 kept.
+   - R against H1 and H2's last 7 minutes.
+   - H2 group by group: the settle.
+
+   Report the settle and whether the tool's offered settle and its words agree.

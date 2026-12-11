@@ -1,0 +1,58 @@
+# arm long: 24 groups, 44 tiles, B2 relative to phase 0 mean
+        0 s  phase 0 (off)  furnace state 0  B2 0.995
+       61 s  phase 0 (off)  furnace state 0  B2 1.002
+      120 s  phase 0 (off)  furnace state 0  B2 0.996
+      180 s  phase 0 (off)  furnace state 0  B2 0.992
+      240 s  phase 0 (off)  furnace state 0  B2 1.005
+      301 s  phase 0 (off)  furnace state 0  B2 1.010
+      342 s  phase 1 ( on)  furnace state 1  B2 0.821
+      403 s  phase 1 ( on)  furnace state 1  B2 0.933
+      463 s  phase 1 ( on)  furnace state 1  B2 0.925
+      523 s  phase 1 ( on)  furnace state 1  B2 0.874
+      583 s  phase 1 ( on)  furnace state 1  B2 0.925
+      643 s  phase 1 ( on)  furnace state 1  B2 0.909
+      685 s  phase 2 (off)  furnace state 0  B2 0.903
+      746 s  phase 2 (off)  furnace state 0  B2 0.974
+      806 s  phase 2 (off)  furnace state 0  B2 0.958
+      866 s  phase 2 (off)  furnace state 0  B2 0.966
+      925 s  phase 2 (off)  furnace state 0  B2 0.958
+      986 s  phase 2 (off)  furnace state 0  B2 0.944
+     1026 s  phase 3 ( on)  furnace state 0  B2 0.977
+     1086 s  phase 3 ( on)  furnace state 0  B2 0.946
+     1146 s  phase 3 ( on)  furnace state 0  B2 0.994
+     1206 s  phase 3 ( on)  furnace state 0  B2 0.993
+     1266 s  phase 3 ( on)  furnace state 0  B2 1.000
+     1326 s  phase 3 ( on)  furnace state 0  B2 1.037
+  phase 0: mean 1.000  sd 0.007  first half 0.998  second half 1.002
+  phase 1: mean 0.898  sd 0.043  first half 0.893  second half 0.902
+  phase 2: mean 0.951  sd 0.025  first half 0.945  second half 0.956
+  phase 3: mean 0.991  sd 0.030  first half 0.973  second half 1.010
+# arm short: 24 groups, 20 tiles, B2 relative to phase 0 mean
+        0 s  phase 0 (off)  furnace state 0  B2 0.996
+       61 s  phase 0 (off)  furnace state 0  B2 0.995
+      121 s  phase 0 (off)  furnace state 0  B2 0.998
+      181 s  phase 0 (off)  furnace state 0  B2 1.002
+      240 s  phase 0 (off)  furnace state 0  B2 1.012
+      301 s  phase 0 (off)  furnace state 0  B2 0.998
+      343 s  phase 1 ( on)  furnace state 1  B2 0.758
+      403 s  phase 1 ( on)  furnace state 1  B2 0.934
+      462 s  phase 1 ( on)  furnace state 1  B2 0.919
+      522 s  phase 1 ( on)  furnace state 1  B2 0.856
+      583 s  phase 1 ( on)  furnace state 1  B2 0.918
+      642 s  phase 1 ( on)  furnace state 1  B2 0.906
+      685 s  phase 2 (off)  furnace state 0  B2 0.923
+      746 s  phase 2 (off)  furnace state 0  B2 0.982
+      806 s  phase 2 (off)  furnace state 0  B2 0.976
+      867 s  phase 2 (off)  furnace state 0  B2 0.990
+      925 s  phase 2 (off)  furnace state 0  B2 0.952
+      986 s  phase 2 (off)  furnace state 0  B2 0.932
+     1026 s  phase 3 ( on)  furnace state 0  B2 0.963
+     1086 s  phase 3 ( on)  furnace state 0  B2 0.982
+     1146 s  phase 3 ( on)  furnace state 0  B2 0.993
+     1206 s  phase 3 ( on)  furnace state 0  B2 0.959
+     1266 s  phase 3 ( on)  furnace state 0  B2 1.040
+     1325 s  phase 3 ( on)  furnace state 0  B2 1.025
+  phase 0: mean 1.000  sd 0.006  first half 0.996  second half 1.004
+  phase 1: mean 0.882  sd 0.066  first half 0.870  second half 0.893
+  phase 2: mean 0.959  sd 0.028  first half 0.961  second half 0.958
+  phase 3: mean 0.994  sd 0.033  first half 0.979  second half 1.008

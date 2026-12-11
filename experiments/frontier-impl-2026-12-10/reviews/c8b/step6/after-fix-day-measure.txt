@@ -1,0 +1,5 @@
+The hold helps: at 3.2 s, 0.92 +- 0.02 of the held detail kept with it released (a loss of 8 %).
+The short exposure loses as much (0.90 kept at 0.4 s): the disturbance is fast; a shorter shutter will not escape it.
+The stand had not settled by the end of the held phase: its last groups kept 0.95 of the detail it had before the hold was released. Its settle is longer than one phase; no settle time is offered. Measure with longer phases to find it.
+arm 3.2 s: B1 0.9772 +- 0.0074, B2 0.9203 +- 0.0196, Helps, 4 pairs, 35 tiles, groups [6, 12], settling 0, smallest 0.0000
+arm 0.4 s: B1 0.9722 +- 0.0066, B2 0.8992 +- 0.0234, Helps, 4 pairs, 17 tiles, groups [6, 12], settling 0, smallest 0.0000

@@ -1,0 +1,4 @@
+The stand was less still with the hold applied: at 3.2 s, 1.06 +- 0.01 of the held detail kept with it released. That can also mean it was still settling from before the hold, when a released phase came first: measure again with a longer settle.
+Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart.
+arm 3.2 s: B1 1.0264 +- 0.0034, B2 1.0570 +- 0.0122, Worse, 2 pairs, 35 tiles, groups [6, 6], settling 0, smallest 0.0813 (one phase of each kind: a slow drift between them is not in this error)
+arm 0.4 s: B1 1.0078 +- 0.0041, B2 1.0421 +- 0.0134, Worse, 2 pairs, 17 tiles, groups [6, 6], settling 0, smallest 0.0690 (one phase of each kind: a slow drift between them is not in this error)
