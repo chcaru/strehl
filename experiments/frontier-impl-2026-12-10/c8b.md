@@ -533,3 +533,56 @@ None of the four got worse. Tonight's furnace series now matches the reading aga
   "inconclusive" under this rule rather than a wrong word. To get a number on such a stand, the order would
   need to be held, released, held, with a long first held phase. That changes what the owner sees, so it is not
   made here.
+
+## Two defects found by the acceptance lane (same branch, `impl/c8c`)
+
+### 1. The stillness trace never found its record in the desktop
+
+- **Cause.** The engine writes the per-group record beside its `--out`. A desktop render's out is
+  `result.partial.tiff`, so the record was `result.partial.four-shot-groups.json`. The trace looks for
+  `result.four-shot-groups.json`, beside the run's output. The desktop renames its outputs when a render
+  completes, and the record was not one of them.
+- **Fix (`jobs.rs`).** `publish_render_outputs`, the render's finishing path, now publishes the record with the
+  other outputs (`publish_group_record`). It reads the record whole, requires `version` and `groups`, and gives it
+  its final name without replacing anything, as the TIFFs are published.
+  - A record that is not a record fails the render, as a bad confidence map does.
+  - A render without one (not four-shot) has nothing to publish.
+- **Failed and cancelled renders.** `discard_partial_record` removes the partial record when a render fails or is
+  cancelled, so no partial record is left to be read as a finished render's.
+- **No record.** The Stack station's Capture tab now says so plainly when the stack's render left no record (the
+  new `CaptureEvents.trace_missing`): "No stillness trace: this render left no record of its four-shot groups.
+  Only a four-shot stack rendered by this version keeps one beside its photograph." Before, it showed nothing.
+- **Tests.**
+  - `jobs::tests::the_group_record_is_published_with_the_render_and_the_trace_reads_it`: a partial TIFF and a
+    partial record go through `publish_render_outputs`; the record then sits at `record_path(output)` and
+    `stillness_trace::trace` reads it. The test also checks that a failed render's partial record is discarded
+    and that an empty `{}` record is refused.
+  - `app::station_stack_capture::tests::a_stack_without_a_record_says_so_and_one_with_it_is_read`.
+
+### 2. A stale "you can put it back now"
+
+- **Cause.** After an `ask` hold was released, the reminder stood until it was dismissed, including through the
+  next capture that held the same hold again.
+- **Fix.**
+  - On the host (`hold.rs`, `forget_reminder`), a hold's reminder is cleared whenever that hold is applied again:
+    by a capture's start (taken over or applied) or as a standing hold.
+  - On the desktop (`capture-holds.rs` `View::read`), no reminder is shown for a hold that is held or being
+    released, so the screen never asks for two opposite things, even against a host without this fix.
+- **Tests.**
+  - `hold::tests::a_reminder_to_put_a_hold_back_goes_when_it_is_applied_again`: released, reminder; applied
+    again, none; released again, one; stood for a calibration, none.
+  - `holds::tests::a_held_hold_shows_no_reminder_to_put_it_back`: the control shows it while the hold is
+    released.
+
+### Controls (failing first, MEASURED)
+
+`python -I c8b/mutations.py <wt> fixes`: four mutations, each caught (exit 101, "Compiling" seen, each file
+restored byte for byte):
+
+- the record keeps its partial name;
+- `trace_missing` is never set;
+- `forget_reminder` does nothing;
+- the desktop's reminder filter is off.
+- After both fixes: `cargo test --locked -p strehl-capture` 181 passed; `cargo test --locked -p strehl-ui` 1800
+  passed, 57 ignored; clippy `-D warnings` on both crates exit 0; `cargo fmt -p strehl-ui -p strehl-capture --
+  --check` exit 0 ("Compiling" seen for both crates).
