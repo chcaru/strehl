@@ -5,7 +5,7 @@ import os
 import pathlib
 import sys
 
-SCR = pathlib.Path('C:/strehl-scratch/impl/p4-proto')
+SCR = pathlib.Path(os.environ.get('P4_SCRATCH', 'C:/strehl-scratch/impl/p4-proto'))   # override for a re-run
 os.environ['AUDIT_SCRATCH'] = str(SCR / 'audit-tmp')
 HERE = pathlib.Path(__file__).resolve().parent
 RIG = HERE.parents[1] / 'frontier-2026-12-10' / 'rig'
