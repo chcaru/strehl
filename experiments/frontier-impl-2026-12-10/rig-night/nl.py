@@ -38,6 +38,10 @@ fr.SCR = SCR
 
 import day  # noqa: E402  (sets fr.KEEP / fr.CAPS to the caps folder)
 
+if os.environ.get('STREHL_RIG_KEEP'):           # lane rig-day2: C:/strehl-scratch/impl/rig/caps/day2
+    day.KEEP = fr.KEEP = pathlib.Path(os.environ['STREHL_RIG_KEEP'])
+    fr.KEEP.mkdir(parents=True, exist_ok=True)
+    fr.CAPS = fr.KEEP / 'captures.json'
 KEEP = day.KEEP
 CAPS = fr.CAPS
 HEARTBEAT = SCR / 'heartbeat.txt'

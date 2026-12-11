@@ -1,0 +1,107 @@
+# Lane rig-day2 (2026-12-11): recover the rig, final build, the rest of the acceptance
+
+Brief: [briefs/rig-day2.md](briefs/rig-day2.md). Worktree `C:\strehl-scratch\impl\wt\rig-day2`, branch
+`impl/rig-day2` (e74f4a401). Scripts are in [rig-night/](rig-night/): `day2.py` (direct plug, the owner's
+settings), `deadman2.py`, `s2.py`, `desk.py`, `pi.py`, `heating_hold.py`. Logs are in
+[rig-night/results/day2/](rig-night/results/day2/). Captures are in `C:\strehl-scratch\impl\rig\caps\day2\`.
+Labels: MEASURED (seen today), VERIFIED (read in code), ARGUED.
+
+## Part 1: recover and install (10:15 to 10:25)
+
+**Found** (10:15, reads):
+
+- The Pi had been up 17 min. Host MainPID 650, running last night's build (3033698822f0 / cdafa90821cc). Watchdog
+  timer active, no `holds.json`, programs folder empty.
+- Host settings lost: no marks, step 1, error correction off, managed power off, no subject, no highlight ladder.
+- Camera plug off and lamp plug off, both read directly from the plugs. Thermostat Heat 21 C, idle.
+- PC: receiver pid 82996 alone, from `desktop-83f6ca522ea01536`. C: 268 GB free, D: 56 GB.
+
+**Dead-man** (`deadman2.py`; MEASURED):
+
+- Before anything else was switched, a direct `Switch.Set off` to the camera plug was tried. The plug was
+  already off. It was permitted, and the plug read back off.
+- The trial `now` ran at 10:16. Every step was OK except the host settings, which the host refuses without a
+  connected camera. That step now connects the camera first, or skips if the settings already match.
+- Armed as pid 82696 with a stale limit of 360 s and a deadline of 18:00. After part 2 it was re-armed as
+  **pid 78044**, deadline 18:00 only, to hold the rig while I wait for the root.
+
+**Builds** (from e74f4a401, MEASURED):
+
+- `package-desktop.ps1`: exit 0, `desktop-a0bfbfdf3e1a67af`.
+- `strehl-raw-archive`: exit 0, 1d10f8e3b9a1….
+- Host cross-build: exit 0, "Compiling strehl-capture".
+
+**Host deploy** (`deploy-pi.py install`):
+
+- The dry run listed only the host binary to replace (3033698822f0 → bf3c2fb11c3d). The bridge was unchanged.
+- Install: exit 0. Backup `/root/strehl-before-deploy-1797013042`. Heartbeat present.
+
+**Desktop in place:**
+
+- The kept copy `Strehl-backup-20261211-pre-acceptance` already holds `desktop-83f6ca522ea01536`, the
+  installed build (hashes equal), so it is the backup.
+- Install: receiver stopped by path, `source` removed, the payload copied, hashes verified.
+- The new build `desktop-a0bfbfdf3e1a67af` runs as receiver pid 55788 and answers.
+
+**A surprise while restoring the host settings** (MEASURED):
+
+- The camera powered on but would not connect: "Receiver refused the request; retained RAWs have not been
+  discarded: 409 … /api/runs/stack-1796995132082-21293".
+- The host's `active-journal.json` still named last night's killed run, which I had moved off D:.
+- I cut the camera plug first. Then I put the run folder back on D: (my own capture), and the camera connected
+  at once. When the host's journal moved on to a later run, I moved the folder back to the caps folder.
+- **Moving a killed run's folder off D: blocks the next connect; the host's message names the run.**
+
+**Host settings restored** (`day2.py settings`, read back):
+
+- Marks 55760 / 56780, step 8, error correction on (2), managed power on.
+- Subject 22642: the outline taken from a kept manifest of the same subject.
+- Highlight ladder as on 2026-12-10.
+
+**Part 1.4:** the camera was powered on through the host (managed power does not wake the camera for a survey
+run). It connected, and one RAW reached the new receiver ("RAW verified and saved on PC"). Camera off: plug
+read 0 W.
+
+## Part 2
+
+Holds: `pi.py place` installed "Test line" (host, settle 30 s) and "Heating" (desktop, settle 120 s). Both
+settle times only prove function. **The evidence of 2026-12-11 night puts a heating hold's real settle above
+eleven minutes, and today's measurement put it at about 5 min. Neither supports 120 s as a recommendation.**
+
+The session desktop was the installed exe, headless, with its own `--capture-settings`: copies of the owner's
+`capture.json` and lens memory.
+
+| Case | Result | What was seen (MEASURED) |
+| --- | --- | --- |
+| e | **pass** | With the lens moved inside the subject (58500), the sweep covered it: window 55500..61500, in focus 56247..61288. The pass completed: "In focus 56,112 – 61,332, and past an end"; step 15; f/8 kept (×1.18 over f/5.6). Holds were applied at its start (10:26) and stood through it. Two failures first: lens at 59100 gave "still in focus at the far end" (seed 56100 after its half-window move), and calibrating right after my own lens move gave "The lens did not reach its position" (second time this happens; it passed on retry). |
+| c3 | **pass** | The survey's `advice.rung_rule`: ripple 120 Hz, short group 1/15 s, `short_moved_from` null, i.e. nothing moved. No line in the plan, as designed when nothing moves. |
+| g | **pass**, with two findings | 20 planes at 1 s from Start: holds adopted, error correction on (2 retakes taken, no `error_correction_off`), complete with 168 RAWs. The desktop developed it (`result.tiff`, `result.four-shot-groups.json` under its final name). `strehl stillness trace` on that record: "nothing disturbed the stand … 0.14 photosite rms", with both "Held by … released at 10:46" lines. **Finding 1:** the render's group line reads "20 groups: 0 assembled from four shots, 9 rebuilt from measured positions, 11 folded as one shot; refused: 19 offsets unmeasurable". **Finding 2:** the Checks summary says "20 stacked from one shot". The two do not agree (9 rebuilt). |
+| f | **pass** | "Measure this hold", Heating: held 10:47 to 10:54, released 10:54:45 to 10:59:52 (5 min 7 s; furnace running at the release read and at reads at 10:57:03 and 10:59:03), held to 11:07. Verdict "helps": at 1 s 0.962 ± 0.005 kept, at 1/8 s 0.949 ± 0.015; "fast"; "The stand came back about 5 min after the hold"; settled after 288 s. Its own long/short probe read "no measurable difference" (1.00 / 1.00), as designed. Full state: `measure-follow.log`. |
+| c2 | **pass** | Warm lamp (on 21 min): "Lamp steady to 0.26 % rms over 20 frames, largest step 0.88 %". |
+| g2 | **pass** | The g stack (168 files) was still on D: after the measurement's 42 probes and the lamp check. |
+| d3 | **fail** | Both holds stood with the camera idle; then I killed my desktop. Its watchdog released the heater 9.6 s later (thermostat to Heat, furnace running). **But the host and the relaunched desktop went on showing "Heating held until 12:08", settled.** On "release standing" the host could not release it ("the desktop that holds it is not connected") and after its retries raised the alert "Heating could not be released"; `dismiss` does not apply. The stale record went only with the next host restart. A stack started in that state would have believed the heater was off. |
+| d2 | **fail** (camera) | Test line stood, camera idle and connected, host idle (no pending frames). SIGKILL of MainPID: systemd restarted the host, and the start-up sweep released the hold **5 s** after the kill. **The camera did not come back: "USB write failed: -7, 0 bytes"**, as last night, so the cause is not a download in flight. After the plug cut the host still read `fault`, connected, and refused power-on and connect. It needed the plug cut **and** a host restart; then the camera connected and took a frame. |
+| d4 | **pass** | Both holds stood, camera idle; Pi rebooted. Heating released by the desktop on lost contact after **29 s**. The host was back about 16 s after the reboot, and its start-up sweep released Test line. The camera connected at the first try and took a frame. No watchdog warning. |
+
+## As left (11:18, read back)
+
+- Camera plug **off**, lamp plug **off** (read directly). Thermostat Heat 21 C.
+- Host bf3c2fb11c3d, settings restored (marks, step 8, error correction 2, managed power on, subject 22642,
+  ladder).
+- `holds.json` and the test program removed.
+- Receiver `desktop-a0bfbfdf3e1a67af` running alone. My session desktop is closed. The dead-man is armed for 18:00.
+
+Captures: `caps\day2` (rows in its `captures.json`):
+
+- the frame at part 1.4;
+- the g stack, 6.9 GB;
+- the frames after d2 and d4.
+
+Last night's killed run is back in `caps`.
+
+## Rollback (not run)
+
+- Host: `deploy-pi.py 10.0.0.178 rollback --latest` with the SSH options. It puts back 3033698822f0 (last
+  night's build); last night's own backup holds the build before that.
+- Desktop: `pwsh -File experiments/frontier-impl-2026-12-10/rig-night/desktop-rollback.ps1`, back to
+  `desktop-83f6ca522ea01536`.
