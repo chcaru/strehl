@@ -294,7 +294,7 @@ impl CaptureWorkspace {
                     measure::LensMemory::load(&path.with_file_name("capture-lens-memory.json"))
                         .stand;
                 exposure_rule::calibration_cost(
-                    stand.longest_s(),
+                    stand.longest_s(None),
                     plan_settings.plan.stillness_probe,
                 )
             })
@@ -1915,7 +1915,7 @@ impl CaptureWorkspace {
                         &options,
                         shutters.0,
                         top,
-                        self.long_max_s(),
+                        self.long_max_s(s),
                     )
                     .unwrap_or(shutters);
                     self.start_survey(s, position, pair, now)
@@ -2120,7 +2120,7 @@ impl CaptureWorkspace {
             |f| offsets.between(lens.as_deref(), Some(reference), Some(f)),
             // C1 spec 5: the arms' cap follows the shutter cap (off: 4 s).
             if self.plan_settings.by_capture_time() {
-                measure::ARM_LONG_MAX_S.max(self.long_max_s())
+                measure::ARM_LONG_MAX_S.max(self.long_max_s(s))
             } else {
                 measure::ARM_LONG_MAX_S
             },
@@ -2605,13 +2605,22 @@ impl CaptureWorkspace {
     /// C1 spec 5: the calibration's long shutter at most: with the rule on,
     /// the longest shutter this rig measured its stand's stillness at (not
     /// under 1.3 s); else, and on a rig that measured none, 1.3 s as before.
-    fn long_max_s(&self) -> f64 {
+    fn long_max_s(&self, s: &Snapshot) -> f64 {
         if !self.plan_settings.by_capture_time() {
             return measure::LONG_MAX_S;
         }
         self.stand()
-            .longest_s()
+            .longest_s(Some(&self.plan_conditions(s)))
             .map_or(measure::LONG_MAX_S, |l| l.max(measure::LONG_MAX_S))
+    }
+    /// The lens, aperture and focus (the busiest position) the plan and its
+    /// probe are made in (C1 second rework, point 4).
+    pub(crate) fn plan_conditions(&self, s: &Snapshot) -> stand::Conditions {
+        stand::Conditions {
+            lens: s.host.lens_travel.lens.clone(),
+            focus: self.pass.facts.busiest,
+            f_number: s.host.exposure.as_ref().and_then(|e| e.f_number),
+        }
     }
     /// This rig's record of its stand (the lens memory's `stand`).
     pub(crate) fn stand(&self) -> stand::StandData {
@@ -2657,6 +2666,10 @@ impl CaptureWorkspace {
             profile: &profile,
             probe,
             stand: &stand,
+            conditions: self.plan_conditions(s),
+            now_unix_ms: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_millis() as u64),
             depth: exposure_rule::depth_for(
                 survey,
                 s.host.bounds_set().then(|| s.host.plan_bounds()),
@@ -2752,7 +2765,7 @@ impl CaptureWorkspace {
                     Some(Ok(c)) if self.plan_settings.by_capture_time() => Some(c),
                     _ => None,
                 };
-                let cap = self.long_max_s();
+                let cap = self.long_max_s(s);
                 let pair = host.exposure.as_ref().and_then(|e| {
                     let plan = e.shutter?;
                     let long = rule.map_or(plan, |c| {
@@ -2851,11 +2864,11 @@ impl CaptureWorkspace {
                             // (C1 rework 4: the stand's facts are measured).
                             let path = self.lens_memory_path();
                             let mut memory = measure::LensMemory::load(&path);
-                            if memory.stand.record(&v) {
+                            if memory.stand.record(&v, &self.plan_conditions(s)) {
                                 let _ = memory.save(&path);
                                 if self.plan_settings.by_capture_time() {
                                     self.calibration_cost = exposure_rule::calibration_cost(
-                                        memory.stand.longest_s(),
+                                        memory.stand.longest_s(None),
                                         self.plan_settings.plan.stillness_probe,
                                     );
                                 }
@@ -2899,7 +2912,7 @@ impl CaptureWorkspace {
         };
         let Some(pair) = e
             .shutter
-            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s()))
+            .and_then(|c| measure::test_shutters_within(&e.shutter_options, c, self.long_max_s(s)))
         else {
             return measure::Stage::Failed("The camera's shutters are not known".into());
         };

@@ -168,6 +168,9 @@ pub(crate) enum PlanIntent {
     MarkEnd,
     /// The calibration pass (spec 4).
     Calibrate,
+    /// C1, second rework: the stillness probe at the busiest position, when
+    /// nothing measured holds for this lens, aperture and focus.
+    MeasureStillness,
     StopCalibration,
     /// Take this many proof planes (spec 5.8).
     Prove(usize),
@@ -2444,6 +2447,14 @@ fn rule_row(
         ui.vertical(|ui| {
             ui.set_max_width(ui.available_width());
             ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
+            // Second rework, point 4: nothing measured holds here.
+            if choice.measure_offer
+                && style::link(ui, "Measure stillness", editable, palette)
+                    .on_hover_text("Two four-shot groups at the busiest position, the plan's shutter and an eighth of it, read on this PC and deleted")
+                    .clicked()
+            {
+                out.push(PlanIntent::MeasureStillness);
+            }
         });
     });
 }

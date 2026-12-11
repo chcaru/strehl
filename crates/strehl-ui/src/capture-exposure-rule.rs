@@ -518,6 +518,9 @@ pub(crate) struct Choice {
     pub excluded_by_detail: usize,
     /// The capture time with the choice and as today (rework 3).
     pub time: Option<CaptureTime>,
+    /// No stillness measured for these conditions: the plan offers to
+    /// measure it (second rework, point 4).
+    pub measure_offer: bool,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -612,6 +615,11 @@ pub(crate) struct Inputs<'a> {
     pub stand: &'a super::stand::StandData,
     /// The plan's range and steps, for the capture time (rework 3).
     pub depth: Option<Depth>,
+    /// The lens, aperture and focus the plan is made in: an earlier probe
+    /// counts only where it matches (second rework, point 4).
+    pub conditions: super::stand::Conditions,
+    /// Now (Unix ms), for the age of an earlier probe.
+    pub now_unix_ms: u64,
 }
 
 /// The ISO number of a camera ISO code (Sony's low 24 bits); `None` for
@@ -696,19 +704,26 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     // stand's newest; its error with the stand's floor when measured. The
     // longest shutter measured is the cap; nothing measured, the
     // calibration's own (C1 spec 5, rework 4).
-    let floor = i.stand.floor();
+    let floor = i.stand.floor(&i.conditions);
     let (stillness, unused) = match i.probe.map(|v| Stillness::from_probe(v, floor)) {
         Some(Ok(s)) => (s, None),
         other => (
-            i.stand.newest().map_or(Stillness::NotMeasured, |p| {
-                Stillness::measured(p, floor, false)
-            }),
+            i.stand
+                .newest(&i.conditions)
+                .map_or(Stillness::NotMeasured, |p| {
+                    Stillness::measured(p, floor, false)
+                }),
             other.and_then(Result::err),
         ),
     };
+    // Second rework, point 4: records from another lens, aperture or
+    // magnification are not used; the plan says why and offers to measure.
+    let why_none = matches!(stillness, Stillness::NotMeasured)
+        .then(|| i.stand.why_none(&i.conditions))
+        .flatten();
     let measured_max = i
         .stand
-        .longest_s()
+        .longest_s(Some(&i.conditions))
         .into_iter()
         .chain(stillness.probed_to())
         .max_by(f64::total_cmp);
@@ -719,10 +734,16 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         m.max(super::measure::LONG_MAX_S)
     });
     if measured_max.is_none() {
-        notes.push(format!(
-            "this rig's stillness is not measured: the shutter stays within the calibration's {} (a stillness probe measures it)",
-            seconds_words(super::measure::LONG_MAX_S)
-        ));
+        notes.push(match &why_none {
+            Some(why) => format!(
+                "no stillness measured for this lens, aperture and focus (the stand's record: {why}): the shutter stays within the calibration's {}; measure it with the stillness probe",
+                seconds_words(super::measure::LONG_MAX_S)
+            ),
+            None => format!(
+                "this rig's stillness is not measured: the shutter stays within the calibration's {}; measure it with the stillness probe",
+                seconds_words(super::measure::LONG_MAX_S)
+            ),
+        });
     }
     if floor.is_none() && matches!(stillness, Stillness::Probe { .. }) {
         notes.push(format!(
@@ -927,9 +948,14 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                     )
                 },
                 if *this_calibration {
-                    ""
+                    String::new()
                 } else {
-                    " (an earlier calibration's)"
+                    format!(
+                        " (an earlier calibration's{})",
+                        captured_unix_ms
+                            .map(|t| format!(", taken {} ago", age_words(i.now_unix_ms, t)))
+                            .unwrap_or_default()
+                    )
                 },
                 unused
                     .as_deref()
@@ -957,13 +983,14 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             (
                 Some(placement_shares(&member_rms(*d, scale))),
                 format!(
-                    "from the probe's long group ({} s), as a random walk between shots",
+                    "from the probe's long group ({}), as a random walk between shots",
                     seconds_words(*long_s)
                 ),
             )
         }
         _ => (None, "not measured on this rig".into()),
     };
+    let measure_offer = matches!(stillness, Stillness::NotMeasured);
     // The survey's highlight groups, at the chosen ISO (C1 spec 7).
     let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
     let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
@@ -990,6 +1017,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         detail_against,
         excluded_by_detail,
         time,
+        measure_offer,
     })
 }
 
@@ -1047,6 +1075,16 @@ pub(crate) fn calibration_cost(longest: Option<f64>, probe: bool) -> Option<Stri
         ));
     }
     (!parts.is_empty()).then(|| format!("Exposure by capture time: {}.", parts.join("; ")))
+}
+
+/// "40 min", "3 h", "2 days": how long ago `then` was.
+pub(crate) fn age_words(now_unix_ms: u64, then_unix_ms: u64) -> String {
+    let m = now_unix_ms.saturating_sub(then_unix_ms) / 60_000;
+    match m {
+        0..=89 => format!("{m} min"),
+        90..=2879 => format!("{} h", (m + 30) / 60),
+        _ => format!("{} days", (m + 720) / 1440),
+    }
 }
 
 /// "3.2 s" or "1/4 s".

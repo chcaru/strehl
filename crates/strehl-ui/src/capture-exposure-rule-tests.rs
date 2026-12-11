@@ -86,6 +86,18 @@ fn probe_se(long_s: f64, short_s: f64, kept_b2: f64, se: f64) -> Value {
            "long_placement": {"drift_rms": [0.03, 0.075], "unmeasured": false}})
 }
 
+/// The lens, aperture and focus the tests' plans and probes are made in.
+fn here() -> super::super::stand::Conditions {
+    super::super::stand::Conditions {
+        lens: Some("Test macro lens".into()),
+        focus: Some(37_556),
+        f_number: Some(800),
+    }
+}
+
+/// Now in the tests: a day after the stand's probes.
+const NOW_MS: u64 = 500_000 + 86_400_000;
+
 /// A stand this rig measured still at 4 s against 1/2 s (an earlier
 /// calibration's probe), its long group drifting 0.08 / 0.20 photosite.
 fn still_stand() -> super::super::stand::StandData {
@@ -93,7 +105,7 @@ fn still_stand() -> super::super::stand::StandData {
     v["captured_unix_ms"] = json!(500_000u64);
     v["long_placement"]["drift_rms"] = json!([0.08, 0.20]);
     let mut stand = super::super::stand::StandData::default();
-    assert!(stand.record(&v));
+    assert!(stand.record(&v, &here()));
     stand
 }
 
@@ -126,6 +138,8 @@ fn decide_on(
         probe,
         stand,
         depth: None,
+        conditions: here(),
+        now_unix_ms: NOW_MS,
     })
 }
 
@@ -286,7 +300,8 @@ fn the_stillness_limit_holds_the_rule() {
     let broken = json!({"long_s": 4.0});
     let c = decide_with(&s, &p, Some(&broken), 4, 100).unwrap();
     assert!(
-        c.stillness.contains("(an earlier calibration's)")
+        c.stillness
+            .contains("(an earlier calibration's, taken 24 h ago)")
             && c.stillness.ends_with("the probe did not read"),
         "{}",
         c.stillness
@@ -398,9 +413,9 @@ fn the_sigma_is_the_probes_own_error_and_the_stands_floor() {
     for (i, k) in [0.95, 0.91, 0.99].iter().enumerate() {
         let mut r = probe_se(2.0, 0.25, *k, 0.005);
         r["captured_unix_ms"] = json!(600_000u64 + i as u64);
-        assert!(stand.record(&r));
+        assert!(stand.record(&r, &here()));
     }
-    let f = stand.floor().unwrap();
+    let f = stand.floor(&here()).unwrap();
     assert!((f - 0.0397).abs() < 1e-3, "{f}");
     let c = decide_on(&stand, &s, &p, Some(&v), 4, 100).unwrap();
     assert_eq!(c.chosen.shutter, code(4, 1), "{:?}", c.chosen);
@@ -430,7 +445,8 @@ fn without_a_probe_the_stands_own_record() {
     let c = decide_with(&survey(3.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
     assert!(
         c.stillness.starts_with("probe: 1.000")
-            && c.stillness.contains("(an earlier calibration's)"),
+            && c.stillness
+                .contains("(an earlier calibration's, taken 24 h ago)"),
         "{}",
         c.stillness
     );
@@ -974,7 +990,7 @@ fn a_short_measured_range_does_not_cap_under_the_calibrations_own() {
     let mut short = probe_se(0.25, 1.0 / 30.0, 1.0, 0.005);
     short["captured_unix_ms"] = json!(500_000u64);
     let mut stand = super::super::stand::StandData::default();
-    assert!(stand.record(&short));
+    assert!(stand.record(&short, &here()));
     let none = super::super::stand::StandData::default();
     let s = survey(10.0, 50_000.0);
     let unmeasured = decide_on(&none, &s, &a7cr(), None, 4, 100).unwrap();
@@ -1029,6 +1045,8 @@ fn the_rule_keeps_the_items_detail_line() {
         probe: Some(&shaky),
         stand: &still_stand(),
         depth: None,
+        conditions: here(),
+        now_unix_ms: NOW_MS,
     })
     .unwrap_err();
     assert!(
@@ -1108,6 +1126,8 @@ fn the_plan_says_what_the_choice_costs_in_time() {
             probe: None,
             stand: &still_stand(),
             depth,
+            conditions: here(),
+            now_unix_ms: NOW_MS,
         })
     };
     let depth = |step: u16, width: Option<f64>| Depth {
@@ -1234,4 +1254,90 @@ fn the_calibrations_added_time_is_shown_before_it_starts() {
         ws.pass_view(&s, std::time::Instant::now()).calibration_cost,
         None
     );
+}
+
+/// Second rework, point 4: an earlier probe is used only for the conditions
+/// it was taken in. A record from another lens (and an old record that
+/// names none) is not used: the plan says the stillness is assumed and
+/// offers to measure it; reading the file does not fail.
+#[test]
+fn an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("capture-plan.json"),
+        r#"{"plan":{"exposure":"by-capture-time"}}"#,
+    )
+    .unwrap();
+    let other = json!({"entries": [], "stand": {"probes": [
+        {"long_s": 4.0, "short_s": 0.5, "kept": 0.9, "own_err": 0.005,
+         "captured_unix_ms": 500_000u64, "drift": [0.08, 0.2],
+         "lens": "Another lens", "focus": 37_556, "f_number": 560}]}});
+    std::fs::write(
+        dir.path().join("capture-lens-memory.json"),
+        other.to_string(),
+    )
+    .unwrap();
+    let mut ws =
+        crate::capture_workspace::CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    ws.load_fixture("plan+readout").unwrap();
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, std::time::Instant::now());
+    let row = v.rows.iter().find(|r| r[0] == "Kept in motion").unwrap();
+    assert!(row[2].starts_with("not measured"), "{row:?}");
+    let assumed = v.rows.iter().find(|r| r[0] == "Assumed").unwrap();
+    assert!(
+        assumed[1].contains(
+            "the stand's record: this calibration's lens, aperture or focus is not known"
+        ) && assumed[1].contains("measure it with the stillness probe"),
+        "{assumed:?}"
+    );
+    let Some(Ok(choice)) = &v.exposure_rule else {
+        panic!("{:?}", v.exposure_rule)
+    };
+    assert!(choice.measure_offer, "the plan offers to measure");
+    // The same record where it holds is used, with its age.
+    let mut stand = still_stand();
+    let c = decide_on(&stand, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert!(
+        !c.measure_offer && c.stillness.contains("taken 24 h ago"),
+        "{}",
+        c.stillness
+    );
+    // Another aperture, or another magnification: not used.
+    for other in [
+        super::super::stand::Conditions {
+            f_number: Some(560),
+            ..here()
+        },
+        super::super::stand::Conditions {
+            focus: Some(37_556 - 1_001),
+            ..here()
+        },
+    ] {
+        let sv = survey(10.0, 50_000.0);
+        let sh = shutters();
+        let c = decide(&Inputs {
+            survey: &sv,
+            shutters: &sh,
+            isos: &ISOS,
+            iso_now: Some(100),
+            shots: 4,
+            profile: &a7cr(),
+            probe: None,
+            stand: &stand,
+            depth: None,
+            conditions: other.clone(),
+            now_unix_ms: NOW_MS,
+        })
+        .unwrap();
+        assert!(
+            c.measure_offer && c.stillness.starts_with("not measured"),
+            "{other:?}"
+        );
+    }
+    // An old record (no conditions) counts as assumed; reading it does not
+    // fail, and the rest of the lens memory loads.
+    stand.probes[0].lens = None;
+    let c = decide_on(&stand, &survey(10.0, 50_000.0), &a7cr(), None, 4, 100).unwrap();
+    assert!(c.measure_offer && c.notes.iter().any(|n| n.contains("names no lens")));
 }
