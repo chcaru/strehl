@@ -6,6 +6,12 @@ Brief: [briefs/gate-windows.md](briefs/gate-windows.md). Worktree `C:\strehl-scr
 
 ## The answer
 
+**Round 2 (at the end) fixed both downstream effects behind the arm.** With them, on 1 s stacks windows-first halves
+the noise power end to end, with detail over noise doubled. The refinement's fit is better than today's on every stack.
+B5 is restored again under lane restore-bright's replan rule. The looser planted case changes the picture by under a
+third of a sample's noise. What is left before a default is the rule 51 timing and review. Round 1's answer, as it
+stood:
+
 **Not default yet. Make it default together with two fixes downstream of the gate, then the owed rule 51 timing.**
 
 The gate change itself is right and it pays where groups fail today:
@@ -307,3 +313,204 @@ with those filters, exit 0, "Compiling strehl-ui" seen. No count and no pixel ch
 - If the owner, on the phone set, prefers A's grain: the decision is taste, not measurement. Today's A carries the
   one-shot planes' noise and demosaic texture.
 - If the low-detail moved-region case matters: add the whole-frame-fit consistency check before default.
+
+## Round 2: the two downstream effects fixed, the looser verdict, end to end
+
+The root accepted "not default yet" and asked for four things. They are below, in its order. Everything is still behind
+`STREHL_PIXEL_SHIFT_OFFSETS=windows-first` (off). Branch head before this round: 5a2d715e5. Merged lane restore-bright
+(`impl/restore-bright`, code 30b8a935d, record a1774976f) as 925a1d3ce, without conflict. Build for this round: `cargo
+build --locked --release -p strehl-cli --bin strehl` from the tree of commit 5e0082cf1, exit 0, "Compiling strehl-cli"
+seen. `strehl.exe` SHA-256 `f7ad3ababda211f3...` made the renders below. Commit d6e729306 afterwards only puts back
+formatting a rustfmt sweep had changed in `merge_cmd.rs`; it changes no code. The probe `gw-ca-probe.exe` is
+`59d361d6ac2d5583...`. The diagnostic renders of items 1 and 2 used the build before the fix (`5ea3b113cfc2c5d6...`).
+Every render went through the GPU queue with a fresh private cache, exit 0, no retry
+(`gate-windows/results/round2/renders.txt`).
+
+New in the code (all off unless named):
+- `strehl_core::ca_refine::measure_mosaic_report` (a diagnostic: the measurement's gate threshold and every tile's
+  green gradient and red and blue shift; changes nothing `measure_mosaic` computes; test
+  `the_report_lists_the_tiles_the_fit_measures`).
+- `STREHL_CA_PREVIEW_DUMP=<path>` (diagnostic, declared in `scripts/check-defaults.py`): the refinement preview's
+  mosaic written as f32, its size beside it.
+- `StackGroups::for_ca_preview` (the fix of item 1): under windows-first with `STREHL_CA_COMPONENTS` off, the
+  refinement's preview pass folds every group as its member 1.
+- The example `gw-ca-probe` (`gate-windows/ca-probe.rs`): `report` and `plant` on a dumped mosaic.
+- The planted control test prints, per planted group, what the move does to member 3's samples and lane p4b's guard's
+  verdict (item 3).
+
+### Off is still today (VERIFIED)
+
+The round's build at defaults, GPU fold and CPU fold, fresh caches:
+
+| Stack | GPU | CPU |
+| --- | --- | --- |
+| Product, `stack-1796903300319-8919` | `8a3fde3a14b047e7...` | `8a3fde3a14b047e7...` |
+| Butterfly, `stack-1796648455445-2293` | `3b5c42fe67c6f4eb...` | `3b5c42fe67c6f4eb...` |
+| Green scarab, `stack-1796268703331-23913` | `7b7dcaf45b40036c...` | `7b7dcaf45b40036c...` |
+
+The dump hook leaves pixels alone too: B5 and g with `STREHL_CA_PREVIEW_DUMP` set write the same masters as without it
+(`5b975253...`, `327e359d...`, and under windows-first `bb72763c...`, `f7daed87...`).
+
+### 1. The lateral-colour refinement's collapse: cause and fix
+
+**What happened (MEASURED, `gw-ca-probe report` on the dumped previews, `results/round2/ca-*.json`).** The gate passed
+as many tiles in both previews: B5 718 of 888 (witness) and 720 of 888 (windows-first). After the gate, the per-tile
+red shift falls inside 3 px on 655 of the witness's tiles but on only 119 of the windows-first's. On the 113 tiles
+both kept, the two previews' per-tile shifts differ by 1.80 px rms. The tiles were not starved. Their red-against-green
+reading scattered, and the trimmed fit then kept all 119 at rms 1.78 px.
+
+**Why (the mechanism ARGUED; its signature MEASURED).** The preview measures red against green on the fused mosaic's own
+sites, on this subject's fine, aliased scale texture. In today's preview most planes are one shot or rebuilt (B5: 7 of 8
+preview planes; g: 4 of 4), so red and green at a tile come from one exposure's lattice. When the windows assemble the
+group, red at a site comes from one member and green is the mean of two others, each with its own sway residual and its
+own aliasing. On fine texture their gradient patterns no longer line up tile by tile. Signature: the windows-first
+preview's red plane carries 0.62 of the witness preview's high-frequency spread at one place (green 1.04 to 1.05), and
+the same collapse on case g (672 -> 114 tiles, rms 0.31 -> 1.39). Today's product stack shows the same collapse already
+(its preview is mostly assembled: 166 tiles, rms 1.20), so this is not new to the windows. The windows make every stack
+look like the product stack.
+
+**Was today's fit right?** On B5 and g, today's fit was "right" in the sense the plant below checks: it reads a planted
+red displacement at the same gain as the fix and without cross-talk. On the product stack it is not: 166 tiles, rms 1.20
+px, cross-talk 0.17 px and 19 ppm on the plant, and a scale of +113 ppm where the four captures measured from member
+1 read +450 to +453 ppm. Today's product correction therefore rests on the assembled-preview failure this lane
+exposed.
+
+**The independent reference: a planted red displacement recovered** (`gw-ca-probe plant`: red's own sites resampled,
+Lanczos-3 on the red plane, by a known translation or scale; green and blue untouched; the recovered part is the fit
+on the planted mosaic less the fit on a zero plant through the same resampler). Controls: on a synthetic mosaic (one
+band-limited scene in all channels) a 0.5 px plant is recovered as 0.498 px (MEASURED), and a zero plant reads
+exactly the base. On the real previews (MEASURED; plants 0.5 px across, 0.5 px down, 300 ppm):
+
+| Preview | Tiles kept / measured, rms | Across 0.5 -> | Down -0.5 -> | 300 ppm -> |
+| --- | --- | --- | --- | --- |
+| B5, today (witness) | 623 / 655, 0.339 | 0.249 (cross 0.007) | -0.252 (0.000) | 184 ppm (0.013, -0.024 px) |
+| B5, windows-first before the fix | 119 / 119, 1.779 | 0.239 (cross 0.075) | -0.304 (0.078) | 140 ppm (0.182 px) |
+| **B5, windows-first with the fix** | **692 / 706, 0.238** | **0.256 (0.002)** | **-0.266 (0.000)** | **205 ppm (0.011 px)** |
+| g, today | 655 / 672, 0.310 | 0.252 (0.003) | -0.259 (0.003) | 195 ppm (0.010 px) |
+| g, windows-first before | 114 / 114, 1.388 | 0.282 (0.166) | -0.248 (0.082) | 251 ppm (0.169 px) |
+| **g, windows-first with the fix** | **689 / 704, 0.249** | **0.256 (0.000)** | **-0.266 (0.004)** | **209 ppm (0.015 px)** |
+| Product, today | 166 / 166, 1.197 | 0.371 (0.031) | -0.385 (0.009) | 220 ppm (0.168 px) |
+| **Product, windows-first with the fix** | **614 / 645, 0.230** | **0.264 (0.002)** | **-0.277 (0.001)** | **214 ppm (0.018 px)** |
+
+With the fix, the tile count and the rms are better than today's on every stack (B6 too: today 581 of 603 at 0.443,
+with the fix 691 of 704 at 0.243). The planted displacement is recovered at today's gain with no cross-talk, and the
+fitted red agrees across the four captures (B5, B6, g and the product stack: translation within 0.02 px, scale +450
+to +453 ppm). Red against green between today's master and the fixed windows-first master now moves 0.108 px rms on
+B5's changed tiles and 0.091 px on g's, where before the fix it moved 0.90 and 0.57. On the product stack it moves
+0.356 px, because the fix replaces today's failed fit there.
+
+**A pre-existing limit, not this lane's** (MEASURED, flagged for the refinement's owner): on real previews the
+measurement reads about half of a planted red displacement (gain 0.50 to 0.55 on one-shot previews, 0.74 to 0.77 on
+the product's assembled one), and 1.00 on the synthetic mosaic. A Gaussian blur of B5's preview (sigma 1.5 plane px)
+still reads 0.57. So the refinement corrects only part of the red displacement it is shown. Not run down here. It is
+the same with and without the windows.
+
+**The fix** (commit in this round): `StackGroups::for_ca_preview`. Under windows-first with `STREHL_CA_COMPONENTS` off,
+the refinement's preview folds every group as its member 1 (`GroupMode::Member1`, the witness offsets, no
+assembly). The lateral colour is the lens's. The correction it measures is applied to every frame of the full render
+alike, assembled or not. With `STREHL_CA_COMPONENTS` on the preview keeps its groups, because that mode needs measured
+green at every site to split red and blue into their own bands. A side effect: the preview decodes one file per
+group instead of four. Not timed (rule 51 owed).
+
+### 2. The restoration lost on B5: which tile, and does the replan rule cover it
+
+**Which tile (MEASURED, `STREHL_RESTORE_PLAN_REPORT`, `results/round2/restore-plan-b5-*.json`).** Today's plan has 8
+tiles and windows-first's has 7. The one lost is the 128 plane-px tile at plane (2944, 384) (sensor (5888, 768)), in
+focus between frames 12 and 13. A tile is planned when at least half its depth cells carry a confident focus peak.
+Under the witness 64 of 128 cells did (share 0.500, planned last, rank 7); under windows-first 63 did (0.492), so it
+was not planned. Frames 12 and 13 are among the groups the windows assemble (both rebuilt today). The depth map's peak
+confidence moved one cell at the threshold. No tile was refused for clipping in either arm.
+
+**The replan rule covers it, as written** (MEASURED). With `STREHL_RESTORE_REPLAN=on` the restoration finds "7 of 7
+planned tiles clear of clipping (fewer than 8); 26 of 26 spare tiles ... added clear of clipping, 33 clear in all" and
+restores (target sigma 0.70 px). The rule fires because fewer than 8 planned tiles are clear, which is this case. No
+threshold was lowered, and no extension is needed.
+
+One difference follows, and it shows in item 4. Today's B5 restoration measured the system on 8 tiles: green cutoff
+0.572 cycles/px, fit rms 0.0036, target sigma 0.66 px. The replanned one measured it on 33: cutoff 0.488, fit rms
+0.0008, target sigma 0.70. Today's B5 reading is the high end of the 0.480 to 0.572 range lane restore-bright
+measured across the pair's first plans. B6 today, and every windows-first render, read sigma 0.70.
+
+### 3. The looser verdict: what the accepted group does, and the guard
+
+The planted group a windows-first gate accepts and the witness refuses: member 3's middle ninth (a low-detail area)
+moved by a whole photosite. MEASURED (`gate_windows_planted_controls`, `results/round2/plant-guard.txt`): the move
+changes member 3's samples in that ninth by 6.5 DN rms at 1391 DN on the product frame and 4.4 DN at 659 DN on the B5
+frame. That is **0.27 to 0.28 of one sample's noise sigma**, on the quarter of the sites member 3 supplies. For
+comparison, the same move on the subject ninth is 1.17 to 1.33 sigma, and on the best window alone 3.4 to 4.2 sigma.
+Accepted, the group puts these samples where the unmoved ones belong, so the error in the picture is under a third of
+the noise of those sites before folding (DERIVED from the sample change). It is too small to see (ARGUED), which is why
+no structure-based test sees it.
+
+**Lane p4b's guard** (the exact assembly's leave-one-out residual by 128-photosite tile, run on each planted group at
+the windows' positions; MEASURED). For the middle ninth at 1 photosite it **passes**: 3750 tiles judged, 37 to 40
+measurable, 0 disagreeing, largest cluster 0. It judged, so "could not judge" does not apply. The guard does catch
+every planted move that carries detail: the subject ninth at 1 photosite (clusters of 11 and 18), the subject ninth at
+0.5 on the product frame (cluster 9), and the best window at 0.5 and 1 (clusters 4 to 6). The witness and the local
+test catch the same groups. **So sending this group to today's path would buy nothing visible.** Moving every group
+whose guard "could not judge" to today's path would not reach it either: the guard judged it. Recommendation: do not
+add the rule for this case. If a reviewer wants the windows to see whole-frame inconsistency anyway, the check to add
+is the windows against the whole-frame fit's residuals (item 2 of round 1), not the guard.
+
+### 4. End to end, as shipped plus the fixes
+
+Arms: **A** = today (every switch at its default). **B** = `STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+STREHL_RESTORE_REPLAN=on`, with this round's preview fix (on by itself under windows-first). Everything else as
+shipped: restoration on, refinement on, the desktop's environment. GPU fold. The B5 windows-first master is the same on
+the CPU fold (`dd0411d1...` both).
+
+| Stack | A master | B master | Fates A -> B | Refinement A -> B | Restoration A -> B |
+| --- | --- | --- | --- | --- | --- |
+| B5 | `5b975253...` | `dd0411d1...` | 4/18/10 -> 25/7/0 | 623 tiles 0.339 px -> 692, 0.238 | 8 tiles, sigma 0.66 -> 33, 0.70 |
+| B6 | `4fda7045...` | `e71466b0...` | (pair's replicate) | 581, 0.443 -> 691, 0.243 | sigma 0.70 -> 0.70 |
+| Case g | `327e359d...` | `9da51bff...` | 0/9/11 -> 20/0/0 | 655, 0.310 -> 689, 0.249 | on -> on (0.70) |
+| Product | `8a3fde3a...` | `d8b21fc8...` | 30/22/0 -> 36/16/0 | 166, 1.197 -> 614, 0.230 | on -> on (0.70) |
+
+**The numbers.** Two captures of one plan (B5 and B6, the pair lane's instrument, `scripts/replicate.py`,
+`results/round2/replicate-b5b6.txt`). Controls first: white noise added to one capture reads as predicted (smooth
+tiles 1.116 / 1.270 / 1.501 / 2.047 against 1.119 / 1.268 / 1.501 / 2.049) and leaves the cross power (1.00 to
+1.03). The flat-ROI control is the smooth tiles: they carry almost no shared detail (C/N 0.25 and 0.018 in the first
+two rings, A), and the detail measure reads 1.005 and 0.960 there. Then B over A, median [95 %], rings
+0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px:
+
+| Tiles | Noise power | Detail amplitude | Detail over noise |
+| --- | --- | --- | --- |
+| Smooth (219, control) | 0.448, 0.446, 0.451, 0.664 | 1.005, 0.960, -, - | 2.30, 1.77, 1.09, 0.55 |
+| Lit texture (66) | **0.503, 0.497, 0.415, 0.475** | **0.976 [0.971, 0.986], 0.983 [0.976, 1.001], 1.021 [1.007, 1.055], 1.084 [1.018, 1.124]** | **1.97, 2.06, 2.10, 1.83** |
+| All subject (656) | 0.454, 0.443, 0.455, 0.662 | 0.999, 0.976, 0.785, 0.577 (no shared detail in the last two) | 2.20, 2.02, 1.48, 0.70 |
+
+End to end on 1 s stacks, windows-first halves the noise power on textured tiles. Detail over noise doubles in every
+ring. Fine detail is 2 to 8 % higher. Coarse detail is 1.7 to 2.4 % lower (the first ring's interval excludes 1).
+Isolated (round 1, restoration off in both) every ring was higher, by 2 to 14 %. The difference is the restoration's
+own measurement: today B5 restores to a 0.66 px target and the replan to 0.70 (item 2), a smaller boost at coarse
+scales. ARGUED, from the two targets and the isolated result; not separated by a render.
+
+Single capture, in the audit's units (`scripts/masters-gw.py`, `results/round2/masters-*.txt`). Noise is read first,
+on flat tiles, B over A in the 0.15-0.30 ring (R / G / B): **B5 0.491 / 0.522 / 0.489**, **g 0.426 / 0.495 /
+0.418**, product 0.985 / 0.963 / 0.968. Single-capture "detail" reads 0.39 to 0.72 on B5 and g for the reason
+round 1 gave: in-focus one-shot planes in A carry noise and demosaic products that the flat-tile fit does not hold.
+The replicate above is the detail measure, and g has no repeat. On the product stack detail is 0.98 to 1.07
+everywhere, and chroma detail 0.99 to 1.01 on unchanged tiles.
+
+**Pictures** (same places as round 1's places 1 and 2, and on case g the best 400 px window by the same score from
+the counts and A's depth map, fixed before looking; A left, B right, native pixels, one display transform per stack:
+A's green 99.5th percentile to white, sRGB curve):
+- `gate-windows/crops-e2e/place-1-b5.png`, `place-2-b5.png`, `place-3-g.png`; overviews `overview-b5.png`,
+  `overview-g.png`.
+
+Looked at: both sides restored now. B is visibly cleaner in the scale texture, with no visible loss of edge.
+
+### Tests and lint (this round)
+
+- `cargo test --locked -p strehl-core --lib -- ca_refine`: 9 passed, exit 0, "Compiling strehl-core" seen (new:
+  `the_report_lists_the_tiles_the_fit_measures`).
+- `cargo test --locked -p strehl-cli --lib -- pixel_shift optical_restore ca_refine`: 65 passed, 7 ignored, exit 0,
+  "Compiling strehl-cli" seen.
+- `cargo test --locked --release -p strehl-cli --lib -- gate_windows_planted_controls --include-ignored --nocapture`
+  with `GW_FRAMES`: 1 passed, exit 0 (`results/round2/plant-guard.txt`).
+- `cargo clippy --locked -p strehl-core --all-targets --no-deps -- -D warnings` and the same for `strehl-cli`: exit
+  101 each, on earlier findings in other files only. Nothing in `ca-refine.rs`, `pixel-shift-*.rs` or the probe.
+  `rustfmt --edition 2024 --check` on the changed files other than `merge_cmd.rs`: exit 0. `merge_cmd.rs` is left as
+  it was outside the two edits. `cargo check --locked -p strehl-cli` after the restore: exit 0.
+- `python scripts/check-defaults.py`: `STREHL_CA_PREVIEW_DUMP` declared. The script still fails on 27 undeclared
+  switches and one quality switch off, all from before this lane.

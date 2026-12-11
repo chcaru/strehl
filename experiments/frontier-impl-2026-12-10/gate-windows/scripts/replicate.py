@@ -1,7 +1,10 @@
 """Lane gate-windows: detail and noise from two captures of one plan (B5 and B6, 1 s at step 9, session 2), each
 rendered under both estimators, with lane pair's instrument (`../../pair/scripts/masters.py`, imported, not copied).
 
-  python replicate.py <out.json>
+  python replicate.py <out.json> [A capture 1 tag, A capture 2 tag, B capture 1 tag, B capture 2 tag, tiles dir]
+
+Defaults: the isolated renders (b5-wit-iso b6-wit-iso b5-win-iso b6-win-iso, tiles). End to end (as shipped plus the
+fixes): b5-wit-dbg b6-wit-gpu b5-win-fix b6-win-fix tiles-e2e.
 
 Why: on one capture, the witness arm's one-shot and rebuilt planes carry demosaicing products and their own noise in
 the in-focus tiles, which a noise fit on flat (out-of-focus, many-plane) tiles does not hold, so "ring power less
@@ -35,6 +38,9 @@ M.SCR = pathlib.Path('C:/strehl-scratch/impl/gate-windows')
 M.OUT = M.SCR / 'out'
 M.TIL = M.SCR / 'tiles'
 TAGS = ('b5-wit-iso', 'b6-wit-iso', 'b5-win-iso', 'b6-win-iso')
+if len(sys.argv) >= 7:
+    TAGS = tuple(sys.argv[2:6])
+    M.TIL = M.SCR / sys.argv[6]
 
 
 def select():
@@ -85,7 +91,7 @@ def main(out):
     cls['subject'] = np.ones(len(tiles), bool)
     res = dict(meta=sel['meta'], rings=M.RINGS)
     print('rings', M.RINGS, 'classes', {k: int(v.sum()) for k, v in cls.items()})
-    print('windows-first (B) over witness (A), each arm the captures B5 and B6, restoration and CA refinement off:')
+    print('windows-first (B) over witness (A), each arm the captures B5 and B6: %s' % (TAGS,))
     M.arm_compare('windows_over_witness', (TAGS[0], TAGS[1]), (TAGS[2], TAGS[3]), cls, res)
     # The controls first in the record, run here after: lane pair's plants on the witness arm's two captures (white
     # noise added to one: N rises as expected, C does not move; a [1 2 1] blur on both: C reads the squared transfer).
