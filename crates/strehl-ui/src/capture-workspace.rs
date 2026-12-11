@@ -2809,10 +2809,12 @@ impl CaptureWorkspace {
         Ok(())
     }
     /// Advances the stillness probe (C3 spec 1): after the proof
-    /// plane, a test run of two four-shot groups at the busiest position, the
-    /// plan's shutter and the offered one nearest an eighth of it (ISO as
-    /// set: the host takes one ISO a run), read by `strehl stillness probe`;
-    /// the plan's shutter put back and the run deleted once read.
+    /// plane, two test runs of one four-shot group each at the busiest
+    /// position (`send_probe_run`), the plan's shutter and then the offered
+    /// one nearest an eighth of it (ISO as set), read by `strehl stillness
+    /// probe --long --short`; the plan's shutter put back and the runs
+    /// deleted once read. "Measure this hold" takes its frames through here
+    /// too (`hold_measure_do`, `Do::Probe`).
     fn poll_still_probe(&mut self, s: &Snapshot, now: Instant) {
         use measure::StillProbe as P;
         if self.connection.as_ref().is_some_and(Connection::is_fixture) {
