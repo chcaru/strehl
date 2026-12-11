@@ -1261,9 +1261,12 @@ and rework ([c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md), "Rew
   (0.88 at 0.4 s); the comparison as built reads 0.920 +- 0.020 because its reference includes a phase
   still settling (reviews/c8b.md, "Step 6 after rework", questions 2 and 3).
 - **At 1 s on the rig** (filled in 2026-12-11; record
-  [rig-night.md](../../../experiments/frontier-impl-2026-12-10/rig-night.md), "The readings", on branch
-  `impl/rig-night`; the rule below from [c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md),
-  "Unsettled baseline" and "The measure runs held first", on `impl/c8c`). Night of 2026-12-10/11, 1 s
+  [rig-night.md](../../../experiments/frontier-impl-2026-12-10/rig-night.md), "The readings"; the
+  rule below from
+  [c8b.md](../../../experiments/frontier-impl-2026-12-10/c8b.md), "Unsettled baseline" and "The
+  measure runs held first"). Session 2's re-read with the final build is in
+  [rig-session2.md](../../../experiments/frontier-impl-2026-12-10/rig-session2.md). Night of
+  2026-12-10/11, 1 s
   ISO 100 long arm and 1/8 s ISO 800 short arm at 56500, f/8, one probe a minute, the furnace's state
   read every 20 s. MEASURED with `strehl stillness compare`:
   - Furnace series, held 10 min (H1), released 5 min with the furnace running at every read (R), held

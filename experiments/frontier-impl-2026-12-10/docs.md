@@ -125,3 +125,29 @@ Merged main (370a3a9c2) into `impl/docs` first (merge 4250999ea). Then two commi
 Checks: added lines outside tables under about 104 columns and free of dashes (checked with `awk` and
 `grep`); the ledger keeps its CRLF endings and one final newline; `python scripts/corpus_lint.py` exits 1
 with the same 16 violations as before the change (compared by file and rule), none new.
+
+## 7. The closing round (third request of the root)
+
+- Merged `origin/main` (0b0756843) into `impl/docs` (5667bbc47); no conflict.
+- Copied `experiments/frontier-impl-2026-12-10/` from `impl/integration` (5f2e63495), the README
+  excepted: 1172 files, about 41 MB, 81 images among them, all staged from the commit. Files over 1 MB:
+  `pair/crops/default-far.png`, `pair/crops/nr-far.png`, `integration/plan-all-1440-tall.png`,
+  `pair/crops/default-head.png`, `pair/crops/nr-head.png` (1.0 to 1.25 MB). Nothing under `crates`,
+  `tools` or `scripts` changed.
+- The README's lane table and owner list rewritten to the final state; the machine section kept, with a
+  line that it is unchanged at 07:38 (from `Get-Date`) and waits for the owner. One line waits for the
+  root: the integration's final head and check counts.
+- The ledger's rows for `accept`, `rig-night` and `rr-final` closed; the note on rows allocated after the
+  fact kept and stated as a departure from allocating before dispatch.
+- Plan section 14 and `capture.md` now cite the records in this folder, not their branches; the pair
+  is marked as not independently reviewed.
+- Against the root's wording, the records differ in two places. X1's second limit: the heartbeat does not
+  miss a render blocked on a slow disk; such a healthy render can be called stalled (a false alarm,
+  `reviews/x1.md`). The pair's detail with the restoration off is 1.01 to 1.04 over both pairs (1.02
+  to 1.03 is the primary pair's rings 2 and 3). And `accept.md` dates its last two sections 07:00 to
+  08:20 and 08:40 to 09:55, later than the clock's 07:38 and its commit at 07:33.
+- Last refresh: the records copied again from `impl/integration` at bb14d439c (only `integration.md`
+  changed; this file kept as written here). The README's waiting line filled from `integration.md`,
+  "Closing": the record says the three new host tests come from the final review's fixes and tests (one
+  with the reminder fix, two that pin hold removal), not three hold-removal tests. A dated correction
+  line heads `accept.md` for its two section times.
