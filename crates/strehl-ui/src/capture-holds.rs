@@ -274,7 +274,7 @@ pub(crate) fn rig_rows(
     if view.entries.is_empty() {
         wrapped(
             ui,
-            "None. A hold is something that shakes the stand (a heating system, a fan, a pump), put into a quiet state before each capture and put back after it, by a command, an outlet or by hand.",
+            "None. A hold is something that shakes the stand, put into a quiet state before each capture and put back after it, by a command, an outlet or by hand.",
             11.5,
             palette.ink3,
         );
@@ -375,7 +375,7 @@ pub(crate) fn rig_rows(
     if let Some(f) = desktop["settings_file"].as_str() {
         defined += &format!(", and {f} on this desktop for the commands it runs");
     }
-    defined += ". A hold whose loss would matter should end by itself (a thermostat's own timed hold), with Strehl's release as the early exit. An outlet hold cuts power: not for anything that minds losing it.";
+    defined += ". A hold whose loss would matter should end by itself (a timed hold the appliance keeps itself), with Strehl's release as the early exit. An outlet hold cuts power: not for anything that minds losing it.";
     wrapped(ui, &defined, 11.5, palette.ink3);
     if let Some(e) = desktop["error"].as_str() {
         wrapped(

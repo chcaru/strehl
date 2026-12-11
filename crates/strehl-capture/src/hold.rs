@@ -37,6 +37,8 @@ use std::{
 
 #[path = "hold-desktop.rs"]
 pub mod desktop;
+#[path = "hold-sys.rs"]
+pub mod sys;
 
 /// The environment variable `release` (and `check`) receive the token in.
 pub const TOKEN_ENV: &str = "STREHL_HOLD_TOKEN";
@@ -127,6 +129,17 @@ impl When {
             }
         }
     }
+}
+/// The longest of a run's shutters (the camera's property values) in
+/// seconds, for [`When::applies`]: a run takes a hold when any shutter it
+/// uses reaches the threshold (review of c8a). `None` (every hold applies)
+/// when any is unknown.
+pub fn longest_shutter(shutters: impl IntoIterator<Item = Option<u64>>) -> Option<f64> {
+    let mut longest = 0.0f64;
+    for shutter in shutters {
+        longest = longest.max(shutter.and_then(crate::timing::shutter_seconds)?);
+    }
+    Some(longest)
 }
 /// How the network sees a [`When`].
 fn when_json(when: &When) -> Value {
@@ -448,7 +461,9 @@ fn first_line(bytes: &[u8]) -> String {
     text[..cut].to_owned()
 }
 /// Runs `argv` directly (no shell) with `extra` as its last argument and the
-/// token in [`TOKEN_ENV`]; kills it at `timeout`.
+/// token in [`TOKEN_ENV`]; kills it at `timeout`. The program is contained
+/// ([`sys::spawn_contained`]): if this process dies while it runs, it dies
+/// too, and at its timeout what it started is killed with it (Windows).
 pub fn run_program(
     argv: &[String],
     extra: Option<&str>,
@@ -477,17 +492,12 @@ pub fn run_program(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-    }
-    let mut child = match command.spawn() {
+    let mut proc = match sys::spawn_contained(&mut command) {
         Ok(c) => c,
         Err(e) => return not_started(format!("{:?}", e.kind())),
     };
     let (tx, rx) = mpsc::channel();
-    if let Some(mut out) = child.stdout.take() {
+    if let Some(mut out) = proc.child.stdout.take() {
         thread::spawn(move || {
             let mut line = Vec::new();
             let mut buf = [0u8; 512];
@@ -513,23 +523,26 @@ pub fn run_program(
     }
     let end = Instant::now() + timeout;
     let (code, timed_out) = loop {
-        match child.try_wait() {
-            Ok(Some(status)) => break (status.code(), false),
+        match proc.child.try_wait() {
+            Ok(Some(status)) => {
+                proc.finished();
+                break (status.code(), false);
+            }
             Ok(None) if Instant::now() >= end => {
-                let _ = child.kill();
-                let _ = child.wait();
+                proc.kill();
                 break (None, true);
             }
             Ok(None) => thread::sleep(Duration::from_millis(20)),
             Err(_) => {
-                let _ = child.kill();
+                proc.kill();
                 break (None, false);
             }
         }
     };
-    let bytes = rx
-        .recv_timeout(Duration::from_millis(500))
-        .unwrap_or_default();
+    // The reader sends at the first line's end or at end of output. Under
+    // load it can lag the exit; a short wait here lost the token once
+    // (rework of c8a: `release` got an empty token on a loaded machine).
+    let bytes = rx.recv_timeout(Duration::from_secs(5)).unwrap_or_default();
     Ran {
         code,
         timed_out,
@@ -686,12 +699,32 @@ pub struct Record {
     /// What `hold` printed: handed to `release`. Never leaves this machine.
     pub token: String,
     pub created_unix_ms: u64,
-    /// After this a watchdog releases the hold whether or not its owner
-    /// lives: the cap and the release's retries, with a margin.
+    /// The deadline on the wall clock, for a person reading the file. Not
+    /// used: a clock change would move it (review of c8a).
     pub deadline_unix_ms: u64,
     pub owner_pid: u32,
+    /// When it was written, on [`sys::boot_ms`]'s clock.
+    #[serde(default)]
+    pub created_boot_ms: u64,
+    /// After this ([`sys::boot_ms`]'s clock) a watchdog releases the hold
+    /// whether or not its owner lives: the cap and the release's retries,
+    /// with a margin. Consulted only while the owner lives, so always on
+    /// the same boot. 0: none.
+    #[serde(default)]
+    pub deadline_boot_ms: u64,
+    /// While `hold` runs: until when it may still be running. A watchdog
+    /// that finds the owner gone waits until then before it releases, so a
+    /// `hold` that outlived its owner cannot apply the hold after the
+    /// release (review of c8a, R1; where the program is contained it died
+    /// with its owner and the wait only delays the release). After a restart
+    /// the boot clock starts again below `created_boot_ms`, and there is no
+    /// wait.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applying_until_boot_ms: Option<u64>,
 }
 const RECORD_SCHEMA: &str = "strehl-hold-record-v1";
+/// How long past a `hold`'s timeout a watchdog still waits for it.
+const APPLY_MARGIN: Duration = Duration::from_secs(10);
 
 fn unix_ms() -> u64 {
     now_ms() as u64
@@ -746,6 +779,19 @@ pub struct Lease {
 impl Lease {
     /// Writes the record, locked, before anything is held.
     pub fn create(dir: &Path, name: &str, undo: Undo, deadline: Duration) -> Result<Self> {
+        Self::create_applying(dir, name, undo, deadline, None)
+    }
+    /// [`Lease::create`] before a `hold` program that may run for up to
+    /// `program_timeout`: a watchdog that finds the owner gone waits that
+    /// long (and a margin) before it releases. [`Lease::set_token`] ends
+    /// the wait.
+    pub fn create_applying(
+        dir: &Path,
+        name: &str,
+        undo: Undo,
+        deadline: Duration,
+        program_timeout: Option<Duration>,
+    ) -> Result<Self> {
         records_dir(dir)?;
         static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -759,6 +805,7 @@ impl Lease {
             .context("Create the hold's lock")?;
         lock.try_lock()
             .map_err(|e| anyhow::anyhow!("Lock the hold record: {e}"))?;
+        let boot = sys::boot_ms();
         let record = Record {
             schema: RECORD_SCHEMA.into(),
             id,
@@ -768,6 +815,10 @@ impl Lease {
             created_unix_ms: now,
             deadline_unix_ms: now + deadline.as_millis() as u64,
             owner_pid: std::process::id(),
+            created_boot_ms: boot,
+            deadline_boot_ms: boot + deadline.as_millis() as u64,
+            applying_until_boot_ms: program_timeout
+                .map(|t| boot + (t + APPLY_MARGIN).as_millis() as u64),
         };
         write_record(dir, &record)?;
         Ok(Self {
@@ -776,9 +827,10 @@ impl Lease {
             lock: Some(lock),
         })
     }
-    /// Keeps the token `hold` printed.
+    /// Keeps the token `hold` printed; `hold` has returned.
     pub fn set_token(&mut self, token: &str) -> Result<()> {
         self.record.token = token.to_owned();
+        self.record.applying_until_boot_ms = None;
         write_record(&self.dir, &self.record)
     }
     /// Whether the record is still on disk (a watchdog removes it after its
@@ -878,9 +930,20 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         let Ok(record) = read_record(path) else {
             continue;
         };
+        let now = sys::boot_ms();
         let why = if owner_gone {
+            // Its `hold` may still be running (an owner killed mid-`hold`
+            // whose program was not contained): wait until it would have
+            // timed out, so it cannot apply the hold after this release.
+            // A restart puts the clock below the record's start: no wait.
+            if record
+                .applying_until_boot_ms
+                .is_some_and(|until| (record.created_boot_ms..until).contains(&now))
+            {
+                continue;
+            }
             "owner gone"
-        } else if unix_ms() >= record.deadline_unix_ms {
+        } else if record.deadline_boot_ms > 0 && now >= record.deadline_boot_ms {
             "deadline"
         } else {
             continue;
@@ -912,6 +975,17 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         }
     }
     done
+}
+/// The names of the holds whose records are in `dir`.
+fn record_names(dir: &Path) -> Vec<String> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .filter_map(|p| read_record(&p).ok().map(|r| r.name))
+        .collect()
 }
 fn has_records(dir: &Path) -> bool {
     std::fs::read_dir(dir).is_ok_and(|entries| {
@@ -962,7 +1036,9 @@ pub fn watchdog_main(args: &[OsString]) -> i32 {
     if records_dir(&dir).is_err() {
         return 1;
     }
-    // One helper at a time; one more started meanwhile leaves.
+    // One helper sweeps at a time. One more started meanwhile stands by
+    // while records remain and takes over if the first dies (review of
+    // c8a: a helper inside a job died with its starter).
     let Ok(guard) = OpenOptions::new()
         .create(true)
         .truncate(false)
@@ -971,14 +1047,17 @@ pub fn watchdog_main(args: &[OsString]) -> i32 {
     else {
         return 1;
     };
-    if guard.try_lock().is_err() {
-        return 0;
-    }
     let every = std::env::var("STREHL_HOLD_WATCHDOG_EVERY_MS")
         .ok()
         .and_then(|v| v.parse().ok())
         .map_or(Duration::from_secs(5), Duration::from_millis);
     let end = Instant::now() + Duration::from_secs(48 * 3600);
+    while guard.try_lock().is_err() {
+        if !has_records(&dir) || Instant::now() >= end {
+            return 0;
+        }
+        thread::sleep(every);
+    }
     loop {
         report(sweep(&dir));
         if !has_records(&dir) {
@@ -995,8 +1074,40 @@ pub fn watchdog_main(args: &[OsString]) -> i32 {
         thread::sleep(every);
     }
 }
+/// Whether a helper is sweeping `dir` now (it holds `watchdog.lock`).
+pub fn watchdog_running(dir: &Path) -> bool {
+    let Ok(f) = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join("watchdog.lock"))
+    else {
+        return false;
+    };
+    match f.try_lock() {
+        Ok(()) => {
+            let _ = f.unlock();
+            false
+        }
+        Err(_) => true,
+    }
+}
+/// Starts a helper for `dir` when it has records and none is sweeping it:
+/// before a hold, and every few seconds while this process holds one, so a
+/// helper that was killed is replaced (review of c8a).
+pub fn ensure_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
+    if !has_records(dir) || watchdog_running(dir) {
+        return Ok(());
+    }
+    spawn_watchdog(watchdog, dir)
+}
 /// Starts the detached helper (`watchdog` program and arguments, the
-/// records folder appended). It outlives this process.
+/// records folder appended). It outlives this process. On Windows it is
+/// started out of this process's job; where the job forbids that (or the
+/// helper still lands in a job) Windows' own process service starts it
+/// instead ([`sys::spawn_outside_jobs`]), and only if that fails too is it
+/// left in the job, standing by (review of c8a, MEASURED there: a helper in
+/// a kill-on-close job died with the host).
 pub fn spawn_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
     let program = watchdog.first().context("No watchdog program")?;
     let build = |breakaway: bool| {
@@ -1021,15 +1132,36 @@ pub fn spawn_watchdog(watchdog: &[OsString], dir: &Path) -> Result<()> {
         }
         c
     };
-    let mut child = match build(true).spawn() {
-        Ok(c) => c,
-        Err(_) => build(false).spawn().context("Start the hold watchdog")?,
+    let reap = |mut child: std::process::Child| {
+        let _ = thread::Builder::new()
+            .name("hold-watchdog-reaper".into())
+            .spawn(move || {
+                let _ = child.wait();
+            });
     };
-    thread::Builder::new()
-        .name("hold-watchdog-reaper".into())
-        .spawn(move || {
-            let _ = child.wait();
-        })?;
+    // `Some(true)`: started and in no job; `Some(false)`: started but in a
+    // job (it stands by); `None`: breaking away was refused.
+    let started = build(true).spawn().ok().map(|child| {
+        let free = !sys::in_job(&child);
+        reap(child);
+        free
+    });
+    if started == Some(true) {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    {
+        let mut argv = watchdog.to_vec();
+        argv.push(dir.as_os_str().to_owned());
+        match sys::spawn_outside_jobs(&argv) {
+            Ok(_) => return Ok(()),
+            Err(e) => eprintln!("hold watchdog: could not start it outside this job: {e:#}"),
+        }
+    }
+    // Last resort: in the job. It dies with it if the job kills on close.
+    if started.is_none() {
+        reap(build(false).spawn().context("Start the hold watchdog")?);
+    }
     Ok(())
 }
 
@@ -1045,6 +1177,24 @@ pub enum Ended {
     Cap,
     Watchdog,
     ByHand,
+}
+impl Ended {
+    /// The journal's word.
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::CaptureEnd => "capture_end",
+            Self::Cap => "cap",
+            Self::Watchdog => "watchdog",
+            Self::ByHand => "by_hand",
+        }
+    }
+}
+/// One release to run: taken under the lock, run outside it.
+struct Work {
+    id: u64,
+    entry: HoldEntry,
+    lease: Option<Lease>,
+    desktop: Option<String>,
 }
 /// Where the host's holds live and how they are released.
 #[derive(Clone, Debug)]
@@ -1117,12 +1267,42 @@ struct Active {
     next_retry: Option<Instant>,
     /// A test's, not a capture's.
     test: bool,
+    /// `on: desktop`: the desktop that ran `hold` (its release goes there).
+    desktop: Option<String>,
+    /// That desktop stopped calling while the hold was applied: the stack
+    /// was marked, as the desktop releases a hold whose host it lost.
+    lost: bool,
+    /// `Releasing` for a retry of a failed release (not an applied hold).
+    retrying: bool,
+    /// The capture (or retakes) that applied it: [`Holds::end`] reports
+    /// only its own run's holds, not an earlier run's still retrying.
+    run: u64,
 }
-/// A hold released mid-capture: the stack is marked from the next plane.
+/// What applying one hold came to.
+struct Applied {
+    outcome: &'static str,
+    failure: Option<String>,
+    lease: Option<Lease>,
+    /// `on: desktop`: the desktop asked.
+    desktop: Option<String>,
+}
+impl Applied {
+    fn failed(why: impl Into<String>) -> Self {
+        Self {
+            outcome: "failed",
+            failure: Some(why.into()),
+            lease: None,
+            desktop: None,
+        }
+    }
+}
+/// A hold released (or possibly released) mid-capture: every shot recorded
+/// after its `hold_marked` event is not held by it.
 #[derive(Clone, Debug)]
 pub struct Mark {
     pub name: String,
-    pub ended: Ended,
+    /// `cap`, `by_hand` or `desktop_lost`.
+    pub reason: &'static str,
     pub failure: Option<String>,
 }
 /// A standing alert: a release that failed through its retries.
@@ -1142,6 +1322,9 @@ struct NextStart {
 #[derive(Clone, Debug, Serialize)]
 struct DesktopRequest {
     id: u64,
+    /// The desktop asked: only it answers (two desktops may define the
+    /// same hold; one runs it).
+    desktop: String,
     name: String,
     /// `hold` or `release`.
     action: &'static str,
@@ -1156,13 +1339,28 @@ pub struct DesktopReply {
     pub outcome: String,
     pub detail: Option<String>,
 }
+/// One connected desktop's calls.
+struct DesktopSeen {
+    first: Instant,
+    last: Instant,
+    names: Vec<String>,
+}
 #[derive(Default)]
 struct DesktopLink {
-    seen: Option<Instant>,
-    names: Vec<String>,
+    /// By the id each desktop's agent gives itself.
+    desktops: HashMap<String, DesktopSeen>,
     next_id: u64,
     requests: Vec<DesktopRequest>,
     replies: HashMap<u64, DesktopReply>,
+}
+/// A desktop's id: what its agent chose, 1 to 80 letters, digits or `-`
+/// (an agent that sent none is `""`).
+fn check_desktop_id(id: &str) -> Result<()> {
+    ensure!(
+        id.len() <= 80 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'),
+        "Invalid desktop id"
+    );
+    Ok(())
 }
 struct Loaded {
     file: HoldFile,
@@ -1185,10 +1383,29 @@ struct Inner {
     /// meanwhile (review of c8a: a test overlapping a start released the
     /// capture's hold).
     starting: bool,
+    /// Holds whose `hold_marked` was journalled before a shot this run:
+    /// the run was not shot held by them.
+    marked: Vec<String>,
+    /// The holds were begun for retakes or a pass after the capture.
+    followup: bool,
+    /// When the clock last made sure a watchdog helper runs.
+    watchdog_checked: Option<Instant>,
+    /// Counts the runs [`Holds::begin`] began.
+    run: u64,
 }
 impl Inner {
     fn testing(&self) -> bool {
         self.test.as_ref().is_some_and(|t| t["state"] == "testing")
+    }
+    /// An earlier release of `name` has not succeeded yet (retrying, an
+    /// alert, or a record a previous run left): applying it again would
+    /// leave two records of one hold, and the old one's release would undo
+    /// the new one mid-capture (review of c8a, R4).
+    fn release_pending(&self, name: &str) -> bool {
+        self.active
+            .iter()
+            .any(|a| a.entry.name == name && (a.phase == Phase::Failing || a.retrying))
+            || self.alerts.iter().any(|a| a.name == name)
     }
 }
 /// The capture host's holds: settings, the sequence's steps, release with
@@ -1199,6 +1416,9 @@ pub struct Holds {
     desktop: Mutex<DesktopLink>,
     replied: Condvar,
     plugs: Option<PlugSwitch>,
+    /// Chosen at each start: a desktop that sees it change knows the host
+    /// restarted and releases what it held for the old one (R2).
+    boot: String,
 }
 
 /// What [`Holds::begin`] came to.
@@ -1291,11 +1511,17 @@ impl Holds {
                 startup,
                 ids: 0,
                 starting: false,
+                marked: Vec::new(),
+                followup: false,
+                watchdog_checked: None,
+                run: 0,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
             plugs,
             config,
+            boot: crate::lan::new_key()
+                .unwrap_or_else(|_| format!("{}-{}", std::process::id(), unix_ms())),
         }
     }
     #[cfg(test)]
@@ -1401,24 +1627,41 @@ impl Holds {
         inner
             .active
             .iter()
-            .any(|a| matches!(a.phase, Phase::Held | Phase::Releasing))
+            .any(|a| a.phase == Phase::Held || (a.phase == Phase::Releasing && !a.retrying))
     }
 
     // ----- the desktop link -----
 
-    /// A desktop said it is connected and runs these holds.
-    pub fn desktop_seen(&self, names: Vec<String>) -> Result<()> {
+    /// Desktop `desktop` said it is connected and runs these holds.
+    pub fn desktop_seen(&self, desktop: &str, names: Vec<String>) -> Result<()> {
+        check_desktop_id(desktop)?;
         ensure!(names.len() <= 16, "At most 16 holds");
         for n in &names {
             check_name(n)?;
         }
         let mut d = self.desktop.lock().unwrap();
-        d.seen = Some(Instant::now());
-        d.names = names;
+        let now = Instant::now();
+        d.desktops
+            .retain(|_, s| now.duration_since(s.last) < Duration::from_secs(600));
+        ensure!(d.desktops.len() < 16, "Too many desktops");
+        let seen = d.desktops.entry(desktop.to_owned()).or_insert(DesktopSeen {
+            first: now,
+            last: now,
+            names: Vec::new(),
+        });
+        seen.last = now;
+        seen.names = names;
         Ok(())
     }
-    /// A desktop's answer to request `id`.
-    pub fn desktop_reply(&self, id: u64, outcome: &str, detail: Option<String>) -> Result<()> {
+    /// Desktop `desktop`'s answer to request `id` (only the desktop asked
+    /// may answer it).
+    pub fn desktop_reply(
+        &self,
+        desktop: &str,
+        id: u64,
+        outcome: &str,
+        detail: Option<String>,
+    ) -> Result<()> {
         ensure!(
             matches!(outcome, "held" | "released" | "unknown" | "failed"),
             "Unknown hold outcome"
@@ -1429,10 +1672,14 @@ impl Holds {
         );
         let mut d = self.desktop.lock().unwrap();
         ensure!(
-            d.requests.iter().any(|r| r.id == id),
+            d.requests
+                .iter()
+                .any(|r| r.id == id && r.desktop == desktop),
             "That hold request is no longer waiting"
         );
-        d.seen = Some(Instant::now());
+        if let Some(s) = d.desktops.get_mut(desktop) {
+            s.last = Instant::now();
+        }
         d.replies.insert(
             id,
             DesktopReply {
@@ -1445,25 +1692,64 @@ impl Holds {
     }
     /// Whether a desktop that runs `name` is connected now.
     pub fn desktop_connected(&self, name: &str) -> bool {
-        let d = self.desktop.lock().unwrap();
-        d.seen
-            .is_some_and(|t| t.elapsed() < self.config.desktop_fresh)
-            && d.names.iter().any(|n| n == name)
+        self.desktop_for(name).is_some()
     }
-    fn desktop_call(&self, entry: &HoldEntry, action: &'static str) -> DesktopReply {
+    /// The desktop that runs `name` when one is asked: of those connected
+    /// that define it, the one connected longest. Two desktops defining the
+    /// same hold therefore never both run it.
+    fn desktop_for(&self, name: &str) -> Option<String> {
+        let d = self.desktop.lock().unwrap();
+        d.desktops
+            .iter()
+            .filter(|(_, s)| {
+                s.last.elapsed() < self.config.desktop_fresh && s.names.iter().any(|n| n == name)
+            })
+            .min_by_key(|(id, s)| (s.first, (*id).clone()))
+            .map(|(id, _)| id.clone())
+    }
+    /// Whether `desktop` called recently.
+    fn desktop_fresh(&self, desktop: &str) -> bool {
+        self.desktop
+            .lock()
+            .unwrap()
+            .desktops
+            .get(desktop)
+            .is_some_and(|s| s.last.elapsed() < self.config.desktop_fresh)
+    }
+    /// Asks a desktop to `hold` (the one [`Holds::desktop_for`] picks) or to
+    /// `release` (`to`: the one that held it). The reply, and the desktop.
+    fn desktop_call(
+        &self,
+        entry: &HoldEntry,
+        action: &'static str,
+        to: Option<&str>,
+    ) -> (DesktopReply, Option<String>) {
         let failed = |why: &str| DesktopReply {
             outcome: "failed".into(),
             detail: Some(why.into()),
         };
-        if !self.desktop_connected(&entry.name) {
-            return failed("no desktop that runs this hold is connected");
-        }
+        let desktop = match to {
+            Some(d) if self.desktop_fresh(d) => d.to_owned(),
+            Some(d) => {
+                return (
+                    failed("the desktop that holds it is not connected"),
+                    Some(d.to_owned()),
+                );
+            }
+            None => match self.desktop_for(&entry.name) {
+                Some(d) => d,
+                None => {
+                    return (failed("no desktop that runs this hold is connected"), None);
+                }
+            },
+        };
         let wait = Duration::from_secs(u64::from(entry.timeout_s) * 2 + 15);
         let mut d = self.desktop.lock().unwrap();
         d.next_id += 1;
         let id = d.next_id;
         d.requests.push(DesktopRequest {
             id,
+            desktop: desktop.clone(),
             name: entry.name.clone(),
             action,
             max_minutes: entry.max_minutes,
@@ -1473,12 +1759,12 @@ impl Holds {
         loop {
             if let Some(reply) = d.replies.remove(&id) {
                 d.requests.retain(|r| r.id != id);
-                return reply;
+                return (reply, Some(desktop));
             }
             let now = Instant::now();
             if now >= end {
                 d.requests.retain(|r| r.id != id);
-                return failed("the desktop did not answer in time");
+                return (failed("the desktop did not answer in time"), Some(desktop));
             }
             d = self.replied.wait_timeout(d, end - now).unwrap().0;
         }
@@ -1486,38 +1772,42 @@ impl Holds {
 
     // ----- applying and releasing one hold -----
 
-    /// Applies `entry`: (outcome, failure, lease).
-    fn apply(
-        &self,
-        entry: &HoldEntry,
-        next: &NextStart,
-    ) -> (&'static str, Option<String>, Option<Lease>) {
+    /// Applies `entry`.
+    fn apply(&self, entry: &HoldEntry, next: &NextStart) -> Applied {
         let deadline = Duration::from_secs(u64::from(entry.max_minutes) * 60)
             + self.config.retry_every * (self.config.retries + 1)
             + Duration::from_secs(60);
+        let done = |outcome, failure, lease| Applied {
+            outcome,
+            failure,
+            lease,
+            desktop: None,
+        };
         match entry.route {
             RouteKind::Ask => {
                 if next.confirmed.contains(&entry.name) {
-                    ("held", None, None)
+                    done("held", None, None)
                 } else if next.scheduled {
-                    ("reminder", None, None)
+                    done("reminder", None, None)
                 } else {
-                    (
-                        "failed",
-                        Some(format!(
-                            "\"{}\" was not ticked before the start",
-                            entry.line.as_deref().unwrap_or(&entry.name)
-                        )),
-                        None,
-                    )
+                    Applied::failed(format!(
+                        "\"{}\" was not ticked before the start",
+                        entry.line.as_deref().unwrap_or(&entry.name)
+                    ))
                 }
             }
             RouteKind::Command if entry.on == Side::Desktop => {
-                let r = self.desktop_call(entry, "hold");
-                match r.outcome.as_str() {
-                    "held" => ("held", None, None),
-                    "unknown" => ("unknown", r.detail, None),
-                    _ => ("failed", r.detail, None),
+                let (r, desktop) = self.desktop_call(entry, "hold", None);
+                let (outcome, failure) = match r.outcome.as_str() {
+                    "held" => ("held", None),
+                    "unknown" => ("unknown", r.detail),
+                    _ => ("failed", r.detail),
+                };
+                Applied {
+                    outcome,
+                    failure,
+                    lease: None,
+                    desktop,
                 }
             }
             RouteKind::Command => {
@@ -1527,55 +1817,62 @@ impl Holds {
                     check: entry.check.clone(),
                     timeout_s: entry.timeout_s,
                 };
-                let mut lease =
-                    match Lease::create(&self.config.records, &entry.name, undo, deadline) {
-                        Ok(l) => l,
-                        Err(e) => return ("failed", Some(format!("{e:#}")), None),
-                    };
+                let mut lease = match Lease::create_applying(
+                    &self.config.records,
+                    &entry.name,
+                    undo,
+                    deadline,
+                    Some(timeout),
+                ) {
+                    Ok(l) => l,
+                    Err(e) => return Applied::failed(format!("{e:#}")),
+                };
                 if self.watchdog_mode() == WatchdogMode::Helper
-                    && let Err(e) = spawn_watchdog(&self.config.watchdog, &self.config.records)
+                    && let Err(e) = ensure_watchdog(&self.config.watchdog, &self.config.records)
                 {
                     // Nothing is held yet: the record goes.
                     lease.remove();
-                    return ("failed", Some(format!("{e:#}")), None);
+                    return Applied::failed(format!("{e:#}"));
                 }
                 let ran = run_program(&entry.hold, None, None, timeout);
                 let _ = lease.set_token(&ran.first_line);
                 if !ran.ok() {
-                    return ("failed", Some(ran.describe("hold", timeout)), Some(lease));
+                    return done("failed", Some(ran.describe("hold", timeout)), Some(lease));
                 }
                 if !entry.check.is_empty() {
                     let c = run_program(&entry.check, None, Some(&lease.record.token), timeout);
                     match reading(&c) {
                         Reading::Held => {}
                         Reading::Released => {
-                            return (
+                            return done(
                                 "failed",
                                 Some("`check` reads released after `hold`".into()),
                                 Some(lease),
                             );
                         }
                         Reading::Unknown => {
-                            return ("unknown", Some(c.describe("check", timeout)), Some(lease));
+                            return done(
+                                "unknown",
+                                Some(c.describe("check", timeout)),
+                                Some(lease),
+                            );
                         }
                     }
                 }
-                ("held", None, Some(lease))
+                done("held", None, Some(lease))
             }
             RouteKind::Outlet => {
                 let Some(plug) = entry.outlet.clone() else {
-                    return ("failed", Some("no outlet".into()), None);
+                    return Applied::failed("no outlet");
                 };
                 let (Some(switch), Some(lan)) = (&self.plugs, &self.config.lan) else {
-                    return (
-                        "failed",
-                        Some("outlet holds need the capture LAN in the host's settings".into()),
-                        None,
+                    return Applied::failed(
+                        "outlet holds need the capture LAN in the host's settings",
                     );
                 };
                 let was_on = match switch.read(&plug) {
                     Ok(on) => on,
-                    Err(e) => return ("failed", Some(format!("{e:#}")), None),
+                    Err(e) => return Applied::failed(format!("{e:#}")),
                 };
                 let undo = Undo::Outlet {
                     plug: plug.clone(),
@@ -1585,26 +1882,26 @@ impl Holds {
                 let mut lease =
                     match Lease::create(&self.config.records, &entry.name, undo, deadline) {
                         Ok(l) => l,
-                        Err(e) => return ("failed", Some(format!("{e:#}")), None),
+                        Err(e) => return Applied::failed(format!("{e:#}")),
                     };
                 let _ = lease.set_token(if was_on { "on" } else { "off" });
                 if self.watchdog_mode() == WatchdogMode::Helper
-                    && let Err(e) = spawn_watchdog(&self.config.watchdog, &self.config.records)
+                    && let Err(e) = ensure_watchdog(&self.config.watchdog, &self.config.records)
                 {
                     lease.remove();
-                    return ("failed", Some(format!("{e:#}")), None);
+                    return Applied::failed(format!("{e:#}"));
                 }
                 if let Err(e) = switch.set(&plug, false) {
-                    return ("failed", Some(format!("{e:#}")), Some(lease));
+                    return done("failed", Some(format!("{e:#}")), Some(lease));
                 }
                 match switch.read(&plug) {
-                    Ok(false) => ("held", None, Some(lease)),
-                    Ok(true) => (
+                    Ok(false) => done("held", None, Some(lease)),
+                    Ok(true) => done(
                         "failed",
                         Some("the outlet reads on after the hold".into()),
                         Some(lease),
                     ),
-                    Err(e) => ("unknown", Some(format!("{e:#}")), Some(lease)),
+                    Err(e) => done("unknown", Some(format!("{e:#}")), Some(lease)),
                 }
             }
         }
@@ -1614,11 +1911,16 @@ impl Holds {
         &self,
         entry: &HoldEntry,
         lease: &mut Option<Lease>,
+        desktop: Option<&str>,
     ) -> std::result::Result<bool, String> {
         match entry.route {
             RouteKind::Ask => Ok(false),
             RouteKind::Command if entry.on == Side::Desktop => {
-                let r = self.desktop_call(entry, "release");
+                let Some(desktop) = desktop else {
+                    // No desktop was ever asked to hold it.
+                    return Ok(false);
+                };
+                let (r, _) = self.desktop_call(entry, "release", Some(desktop));
                 match r.outcome.as_str() {
                     "released" | "unknown" => Ok(r.detail.as_deref() == Some("watchdog")),
                     _ => Err(r
@@ -1641,32 +1943,46 @@ impl Holds {
             }
         }
     }
-    /// Releases the active holds `pick` selects, in reverse order; marks
-    /// them as `ended`. Not under the lock while programs run.
-    fn release_where(&self, ended: Ended, pick: impl Fn(&Active) -> bool) {
+    /// Takes the active holds `pick` selects for release, in reverse order:
+    /// they become `Releasing`, and a capture's are marked when the release
+    /// is a cap or by hand. [`Holds::finish_release`] runs the programs.
+    fn take_release(&self, ended: Ended, pick: impl Fn(&Active) -> bool) -> Vec<Work> {
+        let mut inner = self.inner.lock().unwrap();
         let mut work = Vec::new();
-        {
-            let mut inner = self.inner.lock().unwrap();
-            let mut marks = Vec::new();
-            for a in inner.active.iter_mut().rev() {
-                if a.phase == Phase::Held && pick(a) {
-                    a.phase = Phase::Releasing;
-                    work.push((a.id, a.entry.clone(), a.lease.take()));
-                    // Marked from the plane the release begins before: the
-                    // stand may be disturbed from then on.
-                    if !a.test && matches!(ended, Ended::Cap | Ended::ByHand) {
-                        marks.push(Mark {
-                            name: a.entry.name.clone(),
-                            ended,
-                            failure: None,
-                        });
-                    }
+        let mut marks = Vec::new();
+        for a in inner.active.iter_mut().rev() {
+            if a.phase == Phase::Held && pick(a) {
+                a.phase = Phase::Releasing;
+                work.push(Work {
+                    id: a.id,
+                    entry: a.entry.clone(),
+                    lease: a.lease.take(),
+                    desktop: a.desktop.clone(),
+                });
+                // Marked from the shot the release begins in or before: the
+                // stand may be disturbed from then on.
+                if !a.test && !a.lost && matches!(ended, Ended::Cap | Ended::ByHand) {
+                    marks.push(Mark {
+                        name: a.entry.name.clone(),
+                        reason: ended.word(),
+                        failure: None,
+                    });
                 }
             }
-            inner.marks.extend(marks);
         }
-        for (id, entry, mut lease) in work {
-            let result = self.release_one(&entry, &mut lease);
+        inner.marks.extend(marks);
+        work
+    }
+    /// Runs the releases [`Holds::take_release`] took. Not under the lock.
+    fn finish_release(&self, ended: Ended, work: Vec<Work>) {
+        for Work {
+            id,
+            entry,
+            mut lease,
+            desktop,
+        } in work
+        {
+            let result = self.release_one(&entry, &mut lease, desktop.as_deref());
             let mut inner = self.inner.lock().unwrap();
             let retries = self.config.retries;
             let every = self.config.retry_every;
@@ -1696,52 +2012,151 @@ impl Holds {
             }
         }
     }
-    /// The clock: caps, and the retries of failed releases.
-    fn tick(&self) {
+    /// Releases the active holds `pick` selects, in reverse order; marks
+    /// them as `ended`. Not under the lock while programs run.
+    fn release_where(&self, ended: Ended, pick: impl Fn(&Active) -> bool) {
+        let work = self.take_release(ended, pick);
+        self.finish_release(ended, work);
+    }
+    /// Runs `f` on a thread of its own (here if none can be started).
+    fn in_background(self: &Arc<Self>, name: &str, f: impl FnOnce(&Self) + Send + 'static) {
+        type Job = Box<dyn FnOnce(&Holds) + Send>;
+        let job: Arc<Mutex<Option<Job>>> = Arc::new(Mutex::new(Some(Box::new(f))));
+        let (me, j) = (self.clone(), job.clone());
+        let started = thread::Builder::new().name(name.into()).spawn(move || {
+            if let Some(f) = j.lock().unwrap().take() {
+                f(&me);
+            }
+        });
+        if started.is_err()
+            && let Some(f) = job.lock().unwrap().take()
+        {
+            f(self);
+        }
+    }
+    /// The clock: caps, the retries of failed releases, desktops lost, and
+    /// the watchdog helper kept running. Caps and retries run on threads of
+    /// their own, so a release that hangs (up to its timeout) does not hold
+    /// up another hold's cap or retry (review of c8a).
+    fn tick(self: &Arc<Self>) {
         let now = Instant::now();
-        let capped = {
-            let inner = self.inner.lock().unwrap();
-            inner.active.iter().any(|a| {
-                a.phase == Phase::Held && a.cap_at <= now && a.entry.route != RouteKind::Ask
-            })
-        };
-        if capped {
-            self.release_where(Ended::Cap, |a| {
-                a.cap_at <= now && a.entry.route != RouteKind::Ask
+        let work = self.take_release(Ended::Cap, |a| {
+            a.cap_at <= now && a.entry.route != RouteKind::Ask
+        });
+        if !work.is_empty() {
+            self.in_background("capture-hold-cap", move |h| {
+                h.finish_release(Ended::Cap, work)
             });
         }
-        self.retry_due(false, None);
+        let work = self.take_retries(false, None);
+        if !work.is_empty() {
+            self.in_background("capture-hold-retry", move |h| {
+                h.run_retries(work, false);
+            });
+        }
+        self.desktops_lost();
+        self.keep_watchdog();
         // Desktop requests nobody answered are dropped by their caller.
     }
-    /// Runs the due retries (`force`: those of `name`, now, as Retry asks).
-    fn retry_due(&self, force: bool, name: Option<&str>) -> Vec<String> {
-        let now = Instant::now();
-        let mut work = Vec::new();
+    /// A capture's `on: desktop` hold whose desktop stopped calling: that
+    /// desktop releases it when it loses the host (R2), so the stack is
+    /// marked from here. The hold stays listed; the end still asks for its
+    /// release.
+    fn desktops_lost(&self) {
+        let held: Vec<(u64, String)> = {
+            let inner = self.inner.lock().unwrap();
+            inner
+                .active
+                .iter()
+                .filter(|a| !a.test && !a.lost && a.phase == Phase::Held)
+                .filter_map(|a| a.desktop.clone().map(|d| (a.id, d)))
+                .collect()
+        };
+        let lost: Vec<u64> = held
+            .into_iter()
+            .filter(|(_, d)| !self.desktop_fresh(d))
+            .map(|(id, _)| id)
+            .collect();
+        if lost.is_empty() {
+            return;
+        }
+        let mut inner = self.inner.lock().unwrap();
+        let mut marks = Vec::new();
+        for a in inner
+            .active
+            .iter_mut()
+            .filter(|a| lost.contains(&a.id) && a.phase == Phase::Held)
+        {
+            a.lost = true;
+            marks.push(Mark {
+                name: a.entry.name.clone(),
+                reason: "desktop_lost",
+                failure: None,
+            });
+        }
+        inner.marks.extend(marks);
+    }
+    /// While this process has hold records, a helper runs (one that was
+    /// killed is replaced within a few seconds).
+    fn keep_watchdog(&self) {
         {
             let mut inner = self.inner.lock().unwrap();
-            for a in inner.active.iter_mut() {
-                let due = if force {
-                    a.phase == Phase::Failing && name.is_none_or(|n| n == a.entry.name)
-                } else {
-                    a.phase == Phase::Failing
-                        && a.retries_left > 0
-                        && a.next_retry.is_some_and(|t| t <= now)
-                };
-                if due {
-                    a.phase = Phase::Releasing;
-                    work.push((a.id, a.entry.clone(), a.lease.take()));
-                }
+            if inner
+                .watchdog_checked
+                .is_some_and(|t| t.elapsed() < Duration::from_secs(5))
+            {
+                return;
+            }
+            inner.watchdog_checked = Some(Instant::now());
+        }
+        if self.watchdog_mode() == WatchdogMode::Helper && !self.config.watchdog.is_empty() {
+            let _ = ensure_watchdog(&self.config.watchdog, &self.config.records);
+        }
+    }
+    /// Takes the due retries (`force`: those of `name`, now, as Retry asks).
+    fn take_retries(&self, force: bool, name: Option<&str>) -> Vec<Work> {
+        let now = Instant::now();
+        let mut work = Vec::new();
+        let mut inner = self.inner.lock().unwrap();
+        for a in inner.active.iter_mut() {
+            let due = if force {
+                a.phase == Phase::Failing && name.is_none_or(|n| n == a.entry.name)
+            } else {
+                a.phase == Phase::Failing
+                    && a.retries_left > 0
+                    && a.next_retry.is_some_and(|t| t <= now)
+            };
+            if due {
+                a.phase = Phase::Releasing;
+                a.retrying = true;
+                work.push(Work {
+                    id: a.id,
+                    entry: a.entry.clone(),
+                    lease: a.lease.take(),
+                    desktop: a.desktop.clone(),
+                });
             }
         }
+        work
+    }
+    /// Runs the retries taken; the names still failing.
+    fn run_retries(&self, work: Vec<Work>, force: bool) -> Vec<String> {
         let mut failed = Vec::new();
-        for (id, entry, mut lease) in work {
-            let result = self.release_one(&entry, &mut lease);
+        for Work {
+            id,
+            entry,
+            mut lease,
+            desktop,
+        } in work
+        {
+            let result = self.release_one(&entry, &mut lease, desktop.as_deref());
             let mut inner = self.inner.lock().unwrap();
             let every = self.config.retry_every;
             let Some(a) = inner.active.iter_mut().find(|a| a.id == id) else {
                 continue;
             };
             a.lease = lease;
+            a.retrying = false;
             match result {
                 Ok(by_watchdog) => {
                     a.phase = Phase::Released;
@@ -1774,13 +2189,33 @@ impl Holds {
         }
         failed
     }
+    /// Runs the due retries (`force`: those of `name`, now, as Retry asks).
+    fn retry_due(&self, force: bool, name: Option<&str>) -> Vec<String> {
+        let work = self.take_retries(force, name);
+        self.run_retries(work, force)
+    }
 
     // ----- the capture's sequence -----
 
-    /// Step 3: applies every enabled hold that applies at `shutter_s`, in
-    /// order, and journals each. On a `stop` failure releases what was
-    /// applied and says why the capture does not start.
+    /// Step 3: applies every enabled hold that applies at `shutter_s` (the
+    /// longest shutter the run uses), in order, and journals each. On a
+    /// `stop` failure releases what was applied and says why the capture
+    /// does not start.
     pub fn begin(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
+        self.begin_run(shutter_s, false, log)
+    }
+    /// [`Holds::begin`] for retakes or a pass after a capture: every frame
+    /// that ends up in a stack is taken under its holds (R3). Its summary
+    /// says `followup`.
+    pub fn begin_followup(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
+        self.begin_run(shutter_s, true, log)
+    }
+    fn begin_run(
+        &self,
+        shutter_s: Option<f64>,
+        followup: bool,
+        log: &mut Journal,
+    ) -> Result<Begun> {
         let (list, error, next) = {
             let mut inner = self.inner.lock().unwrap();
             // A test applies and releases the same holds: the capture waits
@@ -1804,8 +2239,13 @@ impl Holds {
                 !Self::any_active(&inner),
                 "A hold from an earlier capture or test is still applied; release it first"
             );
-            inner.active.retain(|a| a.phase == Phase::Failing);
+            inner
+                .active
+                .retain(|a| a.phase == Phase::Failing || a.retrying);
             inner.marks.clear();
+            inner.marked.clear();
+            inner.followup = followup;
+            inner.run += 1;
             inner.starting = true;
             let (list, error) = Self::effective(&mut inner, &self.config.settings);
             (list, error, next)
@@ -1838,7 +2278,21 @@ impl Holds {
         let mut begun = Begun::default();
         for entry in applicable {
             let held_at = unix_ms();
-            let (outcome, failure, lease) = self.apply(&entry, next);
+            // R4: one live record per hold. An earlier release still owed
+            // fails this hold by its `on_fail`; nothing is run.
+            let pending = self.inner.lock().unwrap().release_pending(&entry.name);
+            let Applied {
+                outcome,
+                failure,
+                lease,
+                desktop,
+            } = if pending {
+                Applied::failed(
+                    "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",
+                )
+            } else {
+                self.apply(&entry, next)
+            };
             let mut data = json!({
                 "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                 "outcome": outcome, "on_fail": entry.on_fail,
@@ -1851,8 +2305,7 @@ impl Holds {
             }
             log.record("hold_applied", data)?;
             let failed = outcome == "failed";
-            let applied =
-                lease.is_some() || (entry.route == RouteKind::Command && entry.on == Side::Desktop);
+            let applied = lease.is_some() || desktop.is_some();
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let active = Active {
                 id: 0,
@@ -1871,12 +2324,17 @@ impl Holds {
                 retries_left: 0,
                 next_retry: None,
                 test: false,
+                desktop,
+                lost: false,
+                retrying: false,
+                run: 0,
             };
             {
                 let mut inner = self.inner.lock().unwrap();
                 inner.ids += 1;
                 let mut active = active;
                 active.id = inner.ids;
+                active.run = inner.run;
                 inner.active.push(active);
                 if failed && !applied && entry.route != RouteKind::Ask {
                     // Nothing was put into a quiet state: nothing to release.
@@ -1903,6 +2361,7 @@ impl Holds {
                     "hold_marked",
                     json!({"name": entry.name, "from_plane": 1, "reason": "failed"}),
                 )?;
+                self.inner.lock().unwrap().marked.push(entry.name.clone());
             } else {
                 begun.settle = begun
                     .settle
@@ -1940,19 +2399,26 @@ impl Holds {
         }
         Ok(())
     }
-    /// Holds released since the last call (cap or by hand): the stack is
-    /// marked from the plane about to be taken.
+    /// Holds released (or possibly released) since the last call: the
+    /// stack is marked from the shot about to be recorded.
     pub fn take_marks(&self) -> Vec<Mark> {
         std::mem::take(&mut self.inner.lock().unwrap().marks)
     }
-    /// Journals the marks for `plane` (numbered from 1).
+    /// Journals the marks before the record of a shot of `plane` (numbered
+    /// from 1). Every shot whose record (`capture_complete` or
+    /// `capture_buffered`) follows a hold's `hold_marked` event is not held
+    /// by it; the run's summary then says `held: false`. The capture calls
+    /// this after each group's exposure and before its record, so a release
+    /// that began during the exposure marks that group, and plane, retake,
+    /// highlight and sentinel groups alike are covered (R3).
     pub fn journal_marks(&self, plane: usize, log: &mut Journal) -> Result<()> {
         for m in self.take_marks() {
-            let mut data = json!({"name": m.name, "from_plane": plane, "reason": m.ended});
+            let mut data = json!({"name": m.name, "from_plane": plane, "reason": m.reason});
             if let Some(f) = m.failure {
                 data["failure"] = json!(f);
             }
             log.record("hold_marked", data)?;
+            self.inner.lock().unwrap().marked.push(m.name);
         }
         Ok(())
     }
@@ -1961,12 +2427,36 @@ impl Holds {
     /// how it ended, then a summary. A failed release is retried in the
     /// background and becomes an alert.
     pub fn end(&self, log: &mut Journal) -> Result<()> {
-        self.release_where(Ended::CaptureEnd, |a| !a.test);
-        let (records, summary) = {
+        let run = self.inner.lock().unwrap().run;
+        self.release_where(Ended::CaptureEnd, |a| !a.test && a.run == run);
+        // A cap's or a "Release now" still running on its own thread: its
+        // outcome belongs in this summary (each program has its timeout).
+        let until = Instant::now() + Duration::from_secs(30 * 60);
+        while Instant::now() < until
+            && self
+                .inner
+                .lock()
+                .unwrap()
+                .active
+                .iter()
+                .any(|a| !a.test && a.run == run && !a.retrying && a.phase == Phase::Releasing)
+        {
+            thread::sleep(Duration::from_millis(20));
+        }
+        // Marks no shot followed: a release after the last exposure. Kept
+        // in the journal; they do not unmark the shots.
+        for m in self.take_marks() {
+            log.record(
+                "hold_marked",
+                json!({"name": m.name, "from_plane": null, "reason": m.reason,
+                    "after_last_shot": true}),
+            )?;
+        }
+        let (records, summary, marked, followup) = {
             let mut inner = self.inner.lock().unwrap();
             let mut records = Vec::new();
             let mut summary = Vec::new();
-            for a in inner.active.iter().filter(|a| !a.test) {
+            for a in inner.active.iter().filter(|a| !a.test && a.run == run) {
                 let mut r = json!({
                     "name": a.entry.name, "route": a.entry.route.name(),
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
@@ -1987,8 +2477,16 @@ impl Holds {
             }
             // Successful captures' holds leave the list; failing ones stay
             // for their retries and alerts.
-            inner.active.retain(|a| a.test || a.phase == Phase::Failing);
-            (records, summary)
+            inner
+                .active
+                .retain(|a| a.test || a.phase == Phase::Failing || a.retrying);
+            let followup = std::mem::take(&mut inner.followup);
+            (
+                records,
+                summary,
+                std::mem::take(&mut inner.marked),
+                followup,
+            )
         };
         if summary.is_empty() {
             return Ok(());
@@ -2001,25 +2499,33 @@ impl Holds {
             };
             log.record(event, r)?;
         }
-        // Shot held: every hold held from its settle to the capture's end.
-        let held = summary
-            .iter()
-            .all(|r| r["outcome"] == "held" && r["ended"] == "capture_end");
-        log.record("holds", json!({"held": held, "holds": summary}))?;
+        // Shot held: every hold applied and held from its settle through the
+        // last shot (no shot recorded after a mark of it). A hold a watchdog
+        // released was released at a time the host does not know.
+        let held = summary.iter().all(|r| {
+            r["outcome"] == "held"
+                && r["ended"] != "watchdog"
+                && !marked.iter().any(|n| r["name"] == n.as_str())
+        });
+        let mut data = json!({"held": held, "holds": summary});
+        if followup {
+            data["followup"] = json!(true);
+        }
+        log.record("holds", data)?;
         Ok(())
     }
 
     // ----- by hand -----
 
     /// "Release now": the capture carries on; the stack is marked from the
-    /// next plane. The release runs in the background; the state shows it.
+    /// shot under way or the next. The release runs in the background; the
+    /// state shows it.
     pub fn release_now(self: &Arc<Self>, name: &str) -> Result<()> {
         self.held_by_name(name)?;
-        let me = self.clone();
-        let name = name.to_owned();
-        thread::Builder::new()
-            .name("capture-hold-release".into())
-            .spawn(move || me.release_where(Ended::ByHand, |a| a.entry.name == name))?;
+        let work = self.take_release(Ended::ByHand, |a| a.entry.name == name);
+        self.in_background("capture-hold-release", move |h| {
+            h.finish_release(Ended::ByHand, work)
+        });
         Ok(())
     }
     fn held_by_name(&self, name: &str) -> Result<()> {
@@ -2039,7 +2545,7 @@ impl Holds {
             inner
                 .active
                 .iter()
-                .any(|a| a.entry.name == name && a.phase == Phase::Failing),
+                .any(|a| a.entry.name == name && (a.phase == Phase::Failing || a.retrying)),
             "{name} has no failed release"
         );
         Ok(())
@@ -2097,6 +2603,18 @@ impl Holds {
                 );
             }
         }
+        // A record a watchdog released meanwhile is gone: its alert too
+        // (else it would keep refusing the hold, R4).
+        let left = record_names(&self.config.records);
+        let failing: Vec<String> = inner
+            .active
+            .iter()
+            .filter(|a| a.phase == Phase::Failing)
+            .map(|a| a.entry.name.clone())
+            .collect();
+        inner
+            .alerts
+            .retain(|a| left.contains(&a.name) || failing.contains(&a.name));
     }
     /// The "You can put it back now" reminder was seen.
     pub fn dismiss(&self, name: &str) {
@@ -2125,6 +2643,11 @@ impl Holds {
                 entry.route != RouteKind::Ask,
                 "{name} is applied by hand; there is nothing to test"
             );
+            // R4: not while an earlier release of it is still owed.
+            ensure!(
+                !inner.release_pending(name),
+                "{name}'s earlier release has not succeeded yet; Retry it first"
+            );
             inner.test =
                 Some(json!({"name": name, "state": "testing", "started_unix_ms": unix_ms()}));
             entry
@@ -2136,8 +2659,13 @@ impl Holds {
         Ok(())
     }
     fn run_test(&self, entry: HoldEntry) {
-        let (outcome, failure, lease) = self.apply(&entry, &NextStart::default());
-        let applied = lease.is_some() || entry.on == Side::Desktop;
+        let Applied {
+            outcome,
+            failure,
+            lease,
+            desktop,
+        } = self.apply(&entry, &NextStart::default());
+        let applied = lease.is_some() || desktop.is_some();
         {
             let mut inner = self.inner.lock().unwrap();
             inner.ids += 1;
@@ -2163,6 +2691,10 @@ impl Holds {
                 retries_left: 0,
                 next_retry: None,
                 test: true,
+                desktop,
+                lost: false,
+                retrying: false,
+                run: 0,
             });
         }
         self.release_where(Ended::ByHand, |a| a.test && a.entry.name == entry.name);
@@ -2291,15 +2823,18 @@ impl Holds {
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
                     "released_at_unix_ms": a.released_at, "ended": a.ended,
-                    "release_failure": a.release_failure, "retries_left": a.retries_left})
+                    "release_failure": a.release_failure, "retries_left": a.retries_left,
+                    "desktop": a.desktop})
             })
             .collect();
         let requests: Vec<Value> = {
             let d = self.desktop.lock().unwrap();
             d.requests
                 .iter()
-                .map(|r| json!({"id": r.id, "name": r.name, "action": r.action, "max_minutes": r.max_minutes,
-                    "age_s": r.since.elapsed().as_secs_f64()}))
+                .map(|r| {
+                    json!({"id": r.id, "desktop": r.desktop, "name": r.name, "action": r.action,
+                    "max_minutes": r.max_minutes, "age_s": r.since.elapsed().as_secs_f64()})
+                })
                 .collect()
         };
         json!({
@@ -2320,6 +2855,9 @@ impl Holds {
             "test": inner.test,
             "desktop_requests": requests,
             "startup_sweep": inner.startup,
+            // Chosen at each start: a desktop that sees it change releases
+            // what it held for the host's previous run.
+            "boot": self.boot,
         })
     }
     #[cfg(test)]

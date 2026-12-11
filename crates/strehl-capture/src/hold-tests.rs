@@ -823,19 +823,7 @@ fn a_desktop_hold_is_run_by_the_desktop_and_fails_without_one() {
         }],
     };
     std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
-    let h = holds.clone();
-    let poster: super::desktop::Poster = Arc::new(move |_, command| match command {
-        crate::session::Command::HoldDesktop { names } => h.desktop_seen(names),
-        crate::session::Command::HoldResult {
-            request,
-            outcome,
-            detail,
-        } => {
-            assert!(detail.as_deref().is_none_or(|d| !d.contains("TOKEN")));
-            h.desktop_reply(request, &outcome, detail)
-        }
-        _ => unreachable!(),
-    });
+    let poster = desktop_poster(&holds);
     let mut config = AgentConfig::in_folder(&desk);
     config.heartbeat = Duration::from_millis(100);
     let agent = Arc::new(Agent::start(config, poster));
@@ -1044,4 +1032,433 @@ fn a_settings_parse_error_quotes_no_argument() {
     .unwrap();
     let e = format!("{:#}", HoldFile::load(&rig.settings).unwrap_err());
     assert!(e.contains("unknown field `settle`"), "{e}");
+}
+
+/// Rework after review, R4: a hold whose earlier release is still failing
+/// is not applied again (the old record's retry, Retry or deadline would
+/// release it in the middle of the new capture); it fails by its `on_fail`.
+#[test]
+fn a_hold_whose_release_is_failing_is_not_applied_again() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    std::fs::write(rig.state("heating.fail-release"), "always").unwrap();
+    let holds = rig.holds();
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let journal_root = rig.dir.path().join("j");
+    let mut log = Journal::create(
+        &journal_root,
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    assert_eq!(rig.read("heating"), "held", "its release fails");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(
+        begun
+            .refused
+            .as_deref()
+            .is_some_and(|r| r.contains("Heating")),
+        "{begun:?}"
+    );
+    assert_eq!(
+        rig.log("heating").matches("hold was=").count(),
+        1,
+        "`hold` ran once"
+    );
+    assert!(holds.test("Heating").is_err(), "nor tested");
+    // Once Retry succeeds it can be applied again.
+    std::fs::remove_file(rig.state("heating.fail-release")).unwrap();
+    holds.retry("Heating").unwrap();
+    wait_for("the retry", || rig.read("heating") == "released");
+    wait_for("the alert to clear", || {
+        holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|a| a["state"] != "failing" && a["state"] != "releasing")
+    });
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    assert_eq!(rig.read("heating"), "released");
+}
+
+/// Rework after review: a record's deadline is kept on a clock that does
+/// not jump with the wall clock. A live owner's hold is not released because
+/// the wall clock was set forward past the deadline it would have had.
+#[test]
+fn a_wall_clock_jump_does_not_release_a_live_owners_hold() {
+    let rig = Rig::new(vec![]);
+    let records = rig.dir.path().join("records");
+    let fx = fixture();
+    let st = rig.state("heating").to_string_lossy().into_owned();
+    let mut live = Lease::create(
+        &records,
+        "Heating",
+        Undo::Command {
+            release: vec![fx.clone(), "release".into(), st.clone()],
+            check: vec![],
+            timeout_s: 10,
+        },
+        Duration::from_secs(3600),
+    )
+    .unwrap();
+    live.set_token("T").unwrap();
+    std::fs::write(rig.state("heating"), "held").unwrap();
+    // The wall clock jumps an hour and more forward: the wall-clock
+    // deadline written in the record has passed.
+    let path = records.join(format!("{}.json", live.record.id));
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    v["deadline_unix_ms"] = json!(1);
+    std::fs::write(&path, serde_json::to_vec(&v).unwrap()).unwrap();
+    assert!(sweep(&records).is_empty(), "the owner lives");
+    assert_eq!(rig.read("heating"), "held");
+    live.remove();
+}
+
+/// Rework after review: two desktops whose files both define the hold are
+/// connected; only one runs it, and the same one releases it.
+#[test]
+fn two_desktops_run_one_hold_once() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+    let holds = rig.holds();
+    let fx = fixture();
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let mut feeders = Vec::new();
+    let mut states = Vec::new();
+    for n in 1..=2 {
+        let desk = rig.dir.path().join(format!("desktop-{n}"));
+        std::fs::create_dir_all(&desk).unwrap();
+        let st = desk.join("fan").to_string_lossy().into_owned();
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Fan".into(),
+                hold: vec![fx.clone(), "hold".into(), st.clone()],
+                release: vec![fx.clone(), "release".into(), st.clone()],
+                check: vec![],
+                timeout_s: 10,
+            }],
+        };
+        std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        states.push(desk.join("fan"));
+        let agent = Arc::new(Agent::start(
+            {
+                let mut c = AgentConfig::in_folder(&desk);
+                c.heartbeat = Duration::from_millis(100);
+                c
+            },
+            desktop_poster(&holds),
+        ));
+        let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+        feeders.push(thread::spawn(move || {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                let state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                a.observe(&state, "", "");
+                thread::sleep(Duration::from_millis(30));
+            }
+        }));
+    }
+    wait_for("the desktops", || holds.desktop_connected("Fan"));
+    thread::sleep(Duration::from_millis(400));
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    thread::sleep(Duration::from_millis(500));
+    let ran: Vec<usize> = states
+        .iter()
+        .map(|st| {
+            std::fs::read_to_string(format!("{}.log", st.display()))
+                .unwrap_or_default()
+                .matches("hold was=")
+                .count()
+        })
+        .collect();
+    assert_eq!(ran.iter().sum::<usize>(), 1, "one desktop ran it: {ran:?}");
+    holds.end(&mut log).unwrap();
+    let one = ran.iter().position(|&n| n == 1).unwrap();
+    assert_eq!(std::fs::read_to_string(&states[one]).unwrap(), "released");
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    for f in feeders {
+        f.join().unwrap();
+    }
+}
+/// The desktop's answers delivered straight to `holds`, as the host's
+/// command handler would.
+fn desktop_poster(holds: &Arc<Holds>) -> super::desktop::Poster {
+    let h = holds.clone();
+    Arc::new(move |_, command| match command {
+        crate::session::Command::HoldDesktop { names, desktop } => {
+            h.desktop_seen(desktop.as_deref().unwrap_or(""), names)
+        }
+        crate::session::Command::HoldResult {
+            request,
+            outcome,
+            detail,
+            desktop,
+        } => {
+            assert!(detail.as_deref().is_none_or(|d| !d.contains("TOKEN")));
+            h.desktop_reply(desktop.as_deref().unwrap_or(""), request, &outcome, detail)
+        }
+        _ => unreachable!(),
+    })
+}
+
+/// Rework after review, R1: an owner that died while its `hold` ran may
+/// have left that program running; a watchdog waits until it would have
+/// timed out before it releases, so the hold cannot be applied after the
+/// release. A record whose `hold` returned is released at once.
+#[test]
+fn a_watchdog_waits_for_a_hold_that_may_still_be_running() {
+    let rig = Rig::new(vec![]);
+    let records = rig.dir.path().join("records");
+    let fx = fixture();
+    let st = rig.state("heating").to_string_lossy().into_owned();
+    let undo = Undo::Command {
+        release: vec![fx.clone(), "release".into(), st.clone()],
+        check: vec![],
+        timeout_s: 10,
+    };
+    let lease = Lease::create_applying(
+        &records,
+        "Heating",
+        undo,
+        Duration::from_secs(3600),
+        Some(Duration::from_secs(10)),
+    )
+    .unwrap();
+    let path = records.join(format!("{}.json", lease.record.id));
+    drop(lease); // the owner dies while `hold` runs
+    assert!(sweep(&records).is_empty(), "waits for the `hold`");
+    assert_eq!(rig.read("heating"), "");
+    // Once that `hold` would have timed out: released.
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    v["applying_until_boot_ms"] = json!(sys::boot_ms().saturating_sub(1));
+    std::fs::write(&path, serde_json::to_vec(&v).unwrap()).unwrap();
+    let swept = sweep(&records);
+    assert_eq!((swept[0].why, swept[0].released), ("owner gone", true));
+    assert_eq!(rig.read("heating"), "released");
+    // A restart (the boot clock below the record's start): no wait.
+    let lease = Lease::create_applying(
+        &records,
+        "Heating",
+        Undo::Command {
+            release: vec![fx, "release".into(), st],
+            check: vec![],
+            timeout_s: 10,
+        },
+        Duration::from_secs(3600),
+        Some(Duration::from_secs(600)),
+    )
+    .unwrap();
+    let path = records.join(format!("{}.json", lease.record.id));
+    drop(lease);
+    let mut v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    v["created_boot_ms"] = json!(sys::boot_ms() + 3_600_000);
+    v["applying_until_boot_ms"] = json!(sys::boot_ms() + 3_700_000);
+    std::fs::write(&path, serde_json::to_vec(&v).unwrap()).unwrap();
+    assert_eq!(sweep(&records).len(), 1, "released after a restart");
+}
+
+/// Rework after review: a second helper started while one sweeps stands by
+/// and takes over when the first is gone (a helper in a job that died with
+/// its starter is replaced by one outside it).
+#[test]
+fn a_second_watchdog_stands_by_and_takes_over() {
+    let rig = Rig::new(vec![]);
+    let records = rig.dir.path().join("records");
+    std::fs::create_dir_all(&records).unwrap();
+    let fx = fixture();
+    let st = rig.state("heating").to_string_lossy().into_owned();
+    let mut lease = Lease::create(
+        &records,
+        "Heating",
+        Undo::Command {
+            release: vec![fx, "release".into(), st],
+            check: vec![],
+            timeout_s: 10,
+        },
+        Duration::from_secs(3600),
+    )
+    .unwrap();
+    lease.set_token("T").unwrap();
+    // A first helper holds the sweep.
+    let first = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(records.join("watchdog.lock"))
+        .unwrap();
+    first.try_lock().unwrap();
+    assert!(watchdog_running(&records));
+    let dir = records.clone();
+    let second = thread::spawn(move || watchdog_main(&[dir.into_os_string()]));
+    thread::sleep(Duration::from_millis(300));
+    assert!(!second.is_finished(), "it stands by while records remain");
+    drop(lease); // the owner dies
+    assert_eq!(
+        rig.read("heating"),
+        "",
+        "the first (dead) helper sweeps nothing"
+    );
+    drop(first); // the first helper dies
+    // The second sweeps every 5 s: within one period it releases and exits.
+    let end = Instant::now() + Duration::from_secs(15);
+    while !second.is_finished() {
+        assert!(Instant::now() < end, "the second took over");
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(second.join().unwrap(), 0);
+    assert_eq!(rig.read("heating"), "released");
+}
+
+/// Rework after review, R2: the desktop releases what it holds for a host
+/// that no longer asks for it: one that restarted (its `boot` changed),
+/// one whose state stopped showing the hold, one it cannot reach. The host
+/// marks its stack when that desktop stops calling.
+#[test]
+fn the_desktop_releases_a_hold_its_host_no_longer_asks_for() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+    for case in ["unreachable", "restarted", "not shown"] {
+        let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(600);
+        let holds = Holds::start(config);
+        let desk = rig.dir.path().join("desktop");
+        std::fs::create_dir_all(&desk).unwrap();
+        let st = desk.join("fan");
+        let fx = fixture();
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Fan".into(),
+                hold: vec![fx.clone(), "hold".into(), st.to_string_lossy().into()],
+                release: vec![fx, "release".into(), st.to_string_lossy().into()],
+                check: vec![],
+                timeout_s: 10,
+            }],
+        };
+        std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        // The host is reachable while `up`; its state is fed as read, or
+        // (0) as is, (1) with another boot, (2) without its holds' list.
+        let up = Arc::new(AtomicBool::new(true));
+        let twist = Arc::new(AtomicU8::new(0));
+        let inner = desktop_poster(&holds);
+        let reachable = up.clone();
+        let poster: super::desktop::Poster = Arc::new(move |seen, command| {
+            ensure!(reachable.load(Ordering::SeqCst), "connection refused");
+            inner(seen, command)
+        });
+        let mut ac = AgentConfig::in_folder(&desk);
+        ac.heartbeat = Duration::from_millis(100);
+        ac.unwanted_after = Duration::from_secs(3);
+        ac.lost_after = Duration::from_secs(2);
+        let agent = Arc::new(Agent::start(ac, poster));
+        let stop = Arc::new(AtomicBool::new(false));
+        let feeder = {
+            let (h, a, stop, up, twist) = (
+                holds.clone(),
+                agent.clone(),
+                stop.clone(),
+                up.clone(),
+                twist.clone(),
+            );
+            thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    if up.load(Ordering::SeqCst) {
+                        let mut state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                        match twist.load(Ordering::SeqCst) {
+                            1 => state["holds"]["boot"] = json!("another-boot"),
+                            2 => state["holds"]["active"] = json!([]),
+                            _ => {}
+                        }
+                        a.observe(&state, "", "");
+                    }
+                    thread::sleep(Duration::from_millis(30));
+                }
+            })
+        };
+        wait_for("the desktop", || holds.desktop_connected("Fan"));
+        let plan = Plan {
+            start: 500,
+            end: 501,
+            ..Plan::default()
+        };
+        let mut log = Journal::create(
+            &rig.dir.path().join("j"),
+            &plan,
+            &plan.positions().unwrap(),
+            "plan",
+            json!({}),
+            json!({}),
+        )
+        .unwrap();
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{case}: {begun:?}");
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
+        // Still held while the host asks for it.
+        thread::sleep(Duration::from_millis(1500));
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), "held", "{case}");
+        let t = Instant::now();
+        match case {
+            "unreachable" => up.store(false, Ordering::SeqCst),
+            "restarted" => twist.store(1, Ordering::SeqCst),
+            _ => twist.store(2, Ordering::SeqCst),
+        }
+        wait_for(case, || {
+            std::fs::read_to_string(&st).unwrap_or_default() == "released"
+        });
+        let took = t.elapsed();
+        let limit = match case {
+            "unreachable" => Duration::from_secs(4),
+            // At once: well before `unwanted_after` (3 s here).
+            "restarted" => Duration::from_secs(2),
+            _ => Duration::from_secs(5),
+        };
+        assert!(took < limit, "{case}: {took:?}");
+        if case == "unreachable" {
+            // The host stopped hearing from the desktop: the stack is
+            // marked from the next shot.
+            wait_for("the mark", || {
+                holds
+                    .inner
+                    .lock()
+                    .unwrap()
+                    .marks
+                    .iter()
+                    .any(|m| m.reason == "desktop_lost")
+            });
+            up.store(true, Ordering::SeqCst);
+        }
+        twist.store(0, Ordering::SeqCst);
+        // The end asks for the release: answered as already released.
+        holds.end(&mut log).unwrap();
+        assert_eq!(agent.status()["held"], json!([]));
+        stop.store(true, Ordering::Relaxed);
+        feeder.join().unwrap();
+    }
 }

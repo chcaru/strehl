@@ -1865,6 +1865,14 @@ fn capture_program(
     );
     c.prepare_stack(frames, crate::capacity::raw_limit(&status))?;
     let initial_exposure = status.clone();
+    // C8 (R3): `when` is judged over every shutter the run uses: its own,
+    // a positions run's per position, its highlight groups'. Unknown if
+    // any is.
+    let longest = crate::hold::longest_shutter(
+        std::iter::once(property(&initial_exposure, "ShutterSpeed"))
+            .chain(shutters.iter().flatten().map(|&v| Some(v)))
+            .chain(highlight.iter().flat_map(|h| h.shutters()).map(Some)),
+    );
     let cycle = property(&status, "ShutterSpeed")
         .and_then(|shutter| timing::initial_plane(shutter, plan.settle_ms, shots))
         .context("Cannot estimate timed shutter speed")?;
@@ -1900,11 +1908,7 @@ fn capture_program(
             .holds
             .as_ref()
             .filter(|_| !test)
-            .map_or(Duration::ZERO, |h| {
-                h.settle_for(
-                    property(&initial_exposure, "ShutterSpeed").and_then(timing::shutter_seconds),
-                )
-            });
+            .map_or(Duration::ZERO, |h| h.settle_for(longest));
         v.timing = Some(
             RunTiming::new(
                 positions.len(),
@@ -1996,10 +2000,7 @@ fn capture_program(
         // C8 step 3: hold, settle, stack, release. A stack's holds go on
         // after the warm-ups, so they last no longer than they must.
         if let Some(h) = &holds {
-            let begun = h.begin(
-                property(&initial_exposure, "ShutterSpeed").and_then(timing::shutter_seconds),
-                &mut log,
-            )?;
+            let begun = h.begin(longest, &mut log)?;
             if let Some(why) = begun.refused {
                 hold_refused = Some(why);
                 return Ok(false);
@@ -2043,6 +2044,7 @@ fn capture_program(
             shots,
             initial: &initial_exposure,
             own_shutters: shutters.is_some(),
+            holds: holds.as_deref(),
         };
         // Error correction (2026-11-20): the controller does not hold focus
         // for the PC's check. Groups still being checked are collected
@@ -2136,11 +2138,6 @@ fn capture_program(
                     "reapproach_complete",
                     json!({"ordinal":ordinal,"target":below,"response":response}),
                 )?;
-            }
-            // C8: a hold released since the last plane (its cap, or by
-            // hand) marks the stack from this plane.
-            if let Some(h) = &holds {
-                h.journal_marks(ordinal + 1, &mut log)?;
             }
             log.record("focus_intent", json!({"ordinal":ordinal,"target":target}))?;
             // The first plane follows the approach move, the run's largest,
@@ -2684,6 +2681,9 @@ struct Run<'a> {
     /// A positions run with a shutter of its own per position (plan X1):
     /// its groups at those shutters are its base groups, checked and retaken.
     own_shutters: bool,
+    /// C8: the run's holds, when it took any: a hold released while the run
+    /// goes on is marked before the record of the next shot (R3).
+    holds: Option<&'a crate::hold::Holds>,
 }
 
 /// A group the PC is still checking (error correction), or a plane due to
@@ -2859,6 +2859,13 @@ fn take_group(
     );
     validate_capture(&response)?;
     s.lock().unwrap().exposure_uncertain = false;
+    // C8 (R3): a hold released since the last group's record (a cap, by
+    // hand, its desktop lost), this group's exposure included, is marked
+    // before this group's record, whatever the group (plane, retake,
+    // highlight, pass).
+    if let Some(h) = ctx.holds {
+        h.journal_marks(ordinal + 1, log)?;
+    }
     let mut response = response;
     if let Some(files) = response["files"].as_array_mut() {
         for file in files {
@@ -3596,6 +3603,10 @@ fn followup(
     c.sync_journal(&directory)?;
     let mut light_requested = false;
     let (mut taken, mut skipped) = (0usize, 0usize);
+    // C8 (R3): every frame that ends up in the stack is taken under its
+    // holds, these too: hold, settle, frames, release, as a capture does.
+    let holds = s.lock().unwrap().holds.clone();
+    let mut hold_refused: Option<String> = None;
     let result = (|| -> Result<bool> {
         if let Some((rig, warmup)) = managed {
             light_requested = true;
@@ -3605,6 +3616,22 @@ fn followup(
             }
             update(s, |v| v.starting = None);
         }
+        if let Some(h) = &holds {
+            let shutter = pass
+                .and_then(|p| p.tier.shutter)
+                .or_else(|| property(&record.initial, "ShutterSpeed"));
+            let begun = h.begin_followup(crate::hold::longest_shutter([shutter]), &mut log)?;
+            if let Some(why) = begun.refused {
+                hold_refused = Some(why);
+                return Ok(false);
+            }
+            if !begun.names.is_empty() {
+                if !settle_holds(c, s, control, begun.settle, &begun.names)? {
+                    return Ok(false);
+                }
+                h.settled(&mut log)?;
+            }
+        }
         let ctx = Run {
             s,
             control,
@@ -3612,6 +3639,7 @@ fn followup(
             shots,
             initial: &record.initial,
             own_shutters: false,
+            holds: holds.as_deref(),
         };
         let mut r = Retakes::default();
         let mut next = 0;
@@ -3704,6 +3732,14 @@ fn followup(
         }
         Ok(true)
     })();
+    // C8 step 5: release always happens, before anything else is tidied.
+    if let Some(h) = &holds
+        && let Err(e) = h.end(&mut log)
+    {
+        update(s, |v| {
+            v.message = format!("Release the holds by hand: {e:#}")
+        });
+    }
     // A pass leaves the camera at the capture's own shutter.
     if pass.is_some()
         && let Some(back) = property(&record.initial, "ShutterSpeed")
@@ -3729,10 +3765,11 @@ fn followup(
     });
     match result {
         Ok(done) => {
-            log.record(
-                "followup_finished",
-                json!({"outcome":if done {"complete"} else {"stopped"},"taken":taken,"skipped":skipped}),
-            )?;
+            let mut finished = json!({"outcome":if done {"complete"} else {"stopped"},"taken":taken,"skipped":skipped});
+            if let Some(why) = &hold_refused {
+                finished["message"] = json!(why);
+            }
+            log.record("followup_finished", finished)?;
             c.sync_journal(&directory)?;
             c.finish_transfers()?;
             update(s, |v| {
@@ -3742,20 +3779,24 @@ fn followup(
                 } else {
                     Phase::Complete
                 };
-                v.message = format!(
-                    "{} · {taken} plane{} retaken{}; RAWs saved on the PC",
-                    if done {
-                        "Retakes done"
-                    } else {
-                        "Retakes stopped"
-                    },
-                    if taken == 1 { "" } else { "s" },
-                    if skipped > 0 {
-                        format!(", {skipped} skipped (their newest try passed)")
-                    } else {
-                        String::new()
-                    }
-                );
+                v.message = match &hold_refused {
+                    // C8: a hold with `on_fail: stop` failed.
+                    Some(why) => format!("Retakes not started · {why}"),
+                    None => format!(
+                        "{} · {taken} plane{} retaken{}; RAWs saved on the PC",
+                        if done {
+                            "Retakes done"
+                        } else {
+                            "Retakes stopped"
+                        },
+                        if taken == 1 { "" } else { "s" },
+                        if skipped > 0 {
+                            format!(", {skipped} skipped (their newest try passed)")
+                        } else {
+                            String::new()
+                        }
+                    ),
+                };
             });
             Ok(())
         }
@@ -4042,6 +4083,9 @@ fn scan(
 #[cfg(test)]
 #[path = "worker-focus-tests.rs"]
 mod focus_tests;
+#[cfg(test)]
+#[path = "worker-hold-tests.rs"]
+mod hold_tests;
 #[cfg(test)]
 #[path = "worker-program-tests.rs"]
 mod program_tests;

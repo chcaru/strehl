@@ -10,7 +10,9 @@
 //! released, 2 anything else.
 //!
 //! Fault files: `<state>.fail-hold` (hold exits 3), `<state>.hang-hold`
-//! (hold sleeps 120 s), `<state>.fail-release` holding a count (release
+//! (hold sleeps 120 s), `<state>.slow-hold` holding seconds (hold logs
+//! `hold started`, sleeps that long, then holds), `<state>.fail-release`
+//! holding a count (release
 //! exits 4 while it is above zero, counting down; `always` never stops),
 //! `<state>.check-lies` (check always reads released).
 use std::{
@@ -52,6 +54,11 @@ fn main() {
         "hold" => {
             if beside(&state, ".hang-hold").exists() {
                 std::thread::sleep(std::time::Duration::from_secs(120));
+            }
+            if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-hold")) {
+                log(&state, "hold started");
+                let s: u64 = s.trim().parse().unwrap_or(5);
+                std::thread::sleep(std::time::Duration::from_secs(s));
             }
             if beside(&state, ".fail-hold").exists() {
                 log(&state, "hold failed");

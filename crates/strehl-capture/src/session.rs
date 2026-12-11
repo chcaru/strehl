@@ -108,7 +108,11 @@ impl Session {
             .and_then(|speed| timing::initial_plane(speed, c.plan.settle_ms, shots));
         // C8: the holds' settle is waited before the first exposure.
         let holds = self.worker.holds();
-        let shutter_s = property(&s.status, "ShutterSpeed").and_then(timing::shutter_seconds);
+        // Every shutter the plan uses: its own and its highlight groups'.
+        let shutter_s = crate::hold::longest_shutter(
+            std::iter::once(property(&s.status, "ShutterSpeed"))
+                .chain(c.plan.highlight.iter().flat_map(|h| h.shutters()).map(Some)),
+        );
         let hold_settle = holds
             .as_ref()
             .map_or(Duration::ZERO, |h| h.settle_for(shutter_s));
@@ -365,15 +369,52 @@ impl Session {
                 ensure!(names.len() <= 16, "At most 16 holds can be ticked");
                 holds()?.set_next(names.clone(), false)
             }
-            Command::HoldDesktop { names } => holds()?.desktop_seen(names.clone())?,
+            Command::HoldDesktop { names, desktop } => {
+                holds()?.desktop_seen(desktop.as_deref().unwrap_or(""), names.clone())?
+            }
             Command::HoldResult {
                 request,
                 outcome,
                 detail,
-            } => holds()?.desktop_reply(*request, outcome, detail.clone())?,
+                desktop,
+            } => holds()?.desktop_reply(
+                desktop.as_deref().unwrap_or(""),
+                *request,
+                outcome,
+                detail.clone(),
+            )?,
             _ => return Ok(false),
         }
         Ok(true)
+    }
+    /// Whether `command` is a hold command ([`Session::dispatch_hold`]).
+    fn is_hold(command: &Command) -> bool {
+        matches!(
+            command,
+            Command::HoldEnable { .. }
+                | Command::HoldOrder { .. }
+                | Command::HoldTest { .. }
+                | Command::HoldReleaseNow { .. }
+                | Command::HoldRetry { .. }
+                | Command::HoldDismiss { .. }
+                | Command::HoldConfirm { .. }
+                | Command::HoldDesktop { .. }
+                | Command::HoldResult { .. }
+        )
+    }
+    /// Refuses a request id seen recently (a replayed request repeats no
+    /// action), and remembers this one.
+    fn fresh_request(&self, id: &str) -> Result<()> {
+        let mut recent = self.recent.lock().unwrap();
+        ensure!(
+            !recent.iter().any(|r| r == id),
+            "Duplicate command ignored; check the current status"
+        );
+        recent.push_back(id.to_owned());
+        if recent.len() > 128 {
+            recent.pop_front();
+        }
+        Ok(())
     }
     pub fn dispatch(&self, request: CommandRequest) -> Result<()> {
         ensure!(
@@ -384,7 +425,11 @@ impl Session {
                     .all(|b| b.is_ascii_alphanumeric() || b == b'-'),
             "Invalid request identifier"
         );
-        if self.dispatch_hold(&request.command)? {
+        // C8: hold commands are bound to no revision, but a replayed
+        // request is refused as any other is (review of c8a).
+        if Self::is_hold(&request.command) {
+            self.fresh_request(&request.id)?;
+            self.dispatch_hold(&request.command)?;
             return Ok(());
         }
         let mut c = self.controls.lock().unwrap();
@@ -1201,6 +1246,11 @@ pub enum Command {
     /// C8 step 3: a desktop is connected and runs these holds itself.
     HoldDesktop {
         names: Vec<String>,
+        /// The desktop agent's own id (random at its start): requests are
+        /// addressed to one desktop, so two that define the same hold do
+        /// not both run it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        desktop: Option<String>,
     },
     /// C8 step 3: a desktop's answer to `holds.desktop_requests[].id`:
     /// `held`, `released`, `unknown` or `failed`. Never an argument or a
@@ -1210,6 +1260,9 @@ pub enum Command {
         outcome: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<String>,
+        /// The answering desktop's id (`hold_desktop`'s).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        desktop: Option<String>,
     },
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {
@@ -2738,5 +2791,53 @@ mod tests {
         assert!(serde_json::from_value::<CommandRequest>(envelope).is_err());
         let envelope = json!({"id":"request-01","camera_revision":0,"plan_revision":0,"sequence_id":0,"command":{"op":"export","folder":"C:/remote"}});
         assert!(serde_json::from_value::<CommandRequest>(envelope).is_err());
+    }
+    /// Review of c8a: a hold command replayed with the same request id is
+    /// refused, as any other command is; it does not repeat its action.
+    #[test]
+    fn a_replayed_hold_command_is_refused() {
+        let temp = tempfile::tempdir().unwrap();
+        let settings = temp.path().join("holds.json");
+        std::fs::write(
+            &settings,
+            r#"{"watchdog":"timer","holds":[{"name":"Fan","route":"ask","line":"Fan off?"}]}"#,
+        )
+        .unwrap();
+        let worker = Arc::new(Worker::new(PathBuf::new(), true));
+        worker.attach_holds(crate::hold::Holds::start(crate::hold::HoldsConfig::host(
+            settings,
+            temp.path(),
+            None,
+        )));
+        let session = Session::new(
+            worker,
+            Arc::new(Mutex::new(Controls::new(temp.path().into()))),
+            true,
+        );
+        let off = || Command::HoldEnable {
+            name: "Fan".into(),
+            enabled: false,
+        };
+        session
+            .dispatch(request(&session, "hold-replay-1", off()))
+            .unwrap();
+        assert_eq!(session.state()["holds"]["entries"][0]["enabled"], false);
+        session
+            .dispatch(request(
+                &session,
+                "hold-replay-2",
+                Command::HoldEnable {
+                    name: "Fan".into(),
+                    enabled: true,
+                },
+            ))
+            .unwrap();
+        // The first request again: refused, and the hold stays enabled.
+        assert!(
+            session
+                .dispatch(request(&session, "hold-replay-1", off()))
+                .is_err()
+        );
+        assert_eq!(session.state()["holds"]["entries"][0]["enabled"], true);
     }
 }
