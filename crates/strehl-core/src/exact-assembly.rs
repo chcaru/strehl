@@ -1020,12 +1020,31 @@ impl GuardSummary {
     /// Whether the group falls back: a cluster of at least
     /// [`GUARD_CLUSTER`] disagreeing tiles that touch, however small a share
     /// of the frame, or more than [`GUARD_SHARE`] of the tiles that can show
-    /// a misplacement disagreeing. Scattered single tiles do not.
+    /// a misplacement disagreeing. Scattered single tiles do not, unless the
+    /// subject has fewer tiles with detail than a cluster
+    /// ([`Self::too_small_for_a_cluster`]): then any one of them that
+    /// disagrees falls the group back (the review of the guard: a subject of
+    /// 0.1 % of the frame, one tile with detail, moved a whole photosite in
+    /// one member, passed).
     pub fn falls_back(&self) -> bool {
         self.largest_cluster >= GUARD_CLUSTER
             || (self.measurable > 0
                 && self.disagree_measurable as f64 > GUARD_SHARE * self.measurable as f64
                 && self.disagree_measurable >= GUARD_CLUSTER)
+            || (self.too_small_for_a_cluster() && self.disagree_measurable > 0)
+    }
+
+    /// Fewer tiles with detail than [`GUARD_CLUSTER`]: the cluster and share
+    /// rules cannot speak, so [`Self::falls_back`] judges tile by tile.
+    pub fn too_small_for_a_cluster(&self) -> bool {
+        self.measurable < GUARD_CLUSTER
+    }
+
+    /// Whether the guard could judge movement at all (some tile with
+    /// detail). A group it could not judge is not shown to be still; its
+    /// record and line say so.
+    pub fn judged(&self) -> bool {
+        self.measurable > 0
     }
 }
 

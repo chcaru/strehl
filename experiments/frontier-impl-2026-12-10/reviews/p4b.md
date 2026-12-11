@@ -456,3 +456,119 @@ assembly's samples.
 
 Not re-run: the equal-time pair proper (B7), the product stack's masters, the one-group renders, the
 few-windows sweep (`review2_controls`).
+
+## The guard after rework (lane head 73ff187f5)
+
+Scratch `C:\strehl-scratch\impl\p4b-review3\` (deleted at the end); outputs kept in `p4b/guard/`. Binary
+from 73ff187f5 plus my fix below ("Compiling strehl-core / strehl-cli" seen), renders through the GPU queue
+(tickets `...-p4b-review3.txt`), each with a fresh cache.
+
+### Verdict: ACCEPT WITH ONE FIX (made, one commit on `impl/p4b` after 73ff187f5)
+
+The rework does what it says: tiles with detail, a cluster of four, chi 2.5. It catches every movement of
+0.3 photosite or more that I planted on a subject with four or more tiles of detail, and it makes no false
+alarm on real stacks. One defect, fixed: **a subject with fewer than four tiles of detail could never fall
+back**, because the cluster rule needs four touching tiles and the share rule four disagreeing ones. A
+subject of 0.1 % of the frame (one tile with detail), moved a whole photosite in one member, passed with
+chi 16.6 on its tile.
+
+The fix (`GuardSummary::falls_back`):
+- When fewer tiles have detail than a cluster needs (`too_small_for_a_cluster`), any one of them that
+  disagrees falls the group back.
+- `judged()` is false when no tile has detail. The record gains `guard.judged`, and the line now says
+  "guard COULD NOT JUDGE movement" instead of passing in silence.
+- The line counts the guard on the tiles with detail ("k of n tiles with detail disagree, largest
+  cluster c"), no longer "0 of 3750 tiles".
+
+Test: `a_subject_too_small_for_a_cluster_is_still_judged` (the same plant unmoved passes). Every real group
+I probed has 30 or more tiles with detail, so no real master changes (below).
+
+### 1. Confined movements (`review_guard_plants`, ignored test, release, exit 0; `p4b/guard/plants.txt`)
+
+The frame is 4096 x 3072 (768 tiles); the plants are the lane's (black ground, textured subject), member 3
+moved unless stated. Before the fix:
+
+| Plant | Smallest caught | Slips |
+| --- | --- | --- |
+| Disk 30 % | 0.1 | none |
+| Disk 3 %, members 2 and 3 moved together | 0.1 (cluster 12) | none |
+| Disk 0.3 % (4 tiles with detail) | 0.3 | 0.1 (no tile disagrees: below detection) |
+| Disk 3 % at the frame's left edge (6 tiles with detail) | 0.3 | 0.1 (2 tiles disagree, cluster 2) |
+| Disk 0.1 % (1 tile with detail) | **none before the fix**; 0.5 and 1.0 after | before the fix: 1.0 (chi 16.6) |
+| Disk 3 %, weak texture | 1.0 | (the lane: 0.3 slips, 0.5 caught) |
+| Antenna 4 px wide, moved across | 0.3 (cluster 11) | none at 0.3 to 2 |
+| Leg 6 px wide, horizontal, edge 1.5 px | 0.3 (5 tiles disagree; share rule) | none |
+| Leg 6 px wide, edge 2.5 px (softer) | none at 0.3 | 0.3 (2 tiles, cluster 1) |
+
+A false alarm I found on a plant: the same horizontal leg *still*, with a 0.8 px edge, falls back (4 of 19
+tiles disagree). An edge that sharp carries content above the optics' band, which the kernel's model
+excludes. With 1.5 or 2.5 px edges the still leg passes, so I read it as an artefact of an unphysical
+plant (ARGUED). It is worth knowing for clipped glints, which are excluded from the guard.
+
+Is what slips visible after the fold and restoration? An engine render of a planted group is not
+possible: the stack takes real captures only. The lane's assembled-plane crops (`results3/crops/`, weak
+texture, 3 %, 0.3 photosite) show the moved plane and the still plane indistinguishable at native size;
+the difference is visible only amplified eight times. The fold does not hide it: where that plane is the
+sharpest it wins the selection. The restoration lifts the echo with the texture, so its relative size
+stays about 12 % of a low-contrast texture. A shift of 0.3 photosite does not double an edge; it softens
+it slightly. ARGUED, not rendered.
+
+### 2. Where the numbers come from, and where the guard cannot speak
+
+- `GUARD_DETAIL` 0.5 is a design statement: 0.2 photosite of misplacement would add half a noise unit to
+  a tile's chi.
+- `GUARD_CHI_DETAIL` 2.5 is the lowest level at which the false alarms on 182 real still groups stay at
+  one.
+- `GUARD_CLUSTER` 4: the real groups' largest cluster is 1, apart from B6 plane 7; the still plants'
+  largest is 3. These numbers come from five stacks at ISO 100, 1 to 3.2 s.
+- I probed (`p4b-exact-probe groups`, `p4b/guard/probes.txt`):
+  - three ISO 800, 0.4 s groups (`C-hold`): 30 and 31 tiles with detail and none disagreeing; the third
+    is not placed by its windows ("uncertainty above the limit");
+  - B6: 40 to 48 tiles with detail per group.
+
+  The dim end is held up before the guard: lamp-off (`dark4`) and defocused flat groups (ISO 1600, 6400)
+  are refused by the windows ("no window above the level floor", "fewer than five windows") and go to
+  today's path.
+- The guard is short of tiles only for a subject the windows can place but which has under four
+  128-photosite tiles of detail (about a 0.3 % subject or smaller). After the fix it judges tile by tile
+  there, and says "COULD NOT JUDGE" with none. It is not a fallback with none: a group without detail has
+  nothing a misplacement could double.
+
+### 3. B6 plane 7 (group index 6)
+
+Per window of 256 photosites with detail (`localpos.py`, binned, phase correlation 1/100 cell), against the
+neighbouring group as control (`p4b/guard/localpos.txt`):
+- **No local movement.** Every member's displacement is the same inside the run of disagreeing tiles as
+  outside: deviation 0.02 photosite median, at most 0.1 in one window. The control reads the same.
+- **The members differ in sharpness, two against two, over the whole frame.** High-band power over member
+  1's: member 2 0.97, member 3 1.13, member 4 1.14-1.18, inside the run and outside alike. The control
+  group reads 0.99 to 1.03.
+
+So shots 1 and 2 are softer than 3 and 4 (a focus or blur change part-way through the group). It is not a
+member slip and not an edge effect of the measurement. The guard is right to send the group back. Its
+culprits, members 2 and 4 in turn, are the two halves predicting each other.
+
+With the production thresholds the guard reads 19 of 42 tiles, cluster 11. The record's "10 of 23,
+cluster 4" comes from `guardmaps.py`'s trial thresholds (detail at least 1, chi 3), not the shipped ones.
+
+**Today's default with this group:** the witness reads "offsets unmeasurable" and the group is demoted to
+member 1, **one shot**. The default is not "rebuilt from measured positions", as the record says. Under
+`exact` the fallback does the same (`one shot` in the four-shot line). The frame line's words "rebuilt from
+measured positions as refused groups are" are therefore wrong for this group; they should name what
+happened. That is cosmetic, and I left it.
+
+### 4. False alarms and off
+
+| Render (fresh caches) | Master | Reading |
+| --- | --- | --- |
+| D, `exact`, new guard and fix | `5e850f36...` | the same bytes as before the new guard: no group of D changed |
+| B6, `exact`, new guard and fix | `1614d8ec...` | 31 assembled exactly; plane 7 falls back (the only one); one shot |
+| 2 s product stack, defaults, GPU fold | `8a3fde3a...` | the base's bytes |
+| 2 s product stack, defaults, CPU fold | `8a3fde3a...` | the base's bytes: off identical on both folds |
+
+Tests:
+- `cargo test --locked --release -p strehl-core --lib -- the_guard a_subject_too_small guard`: 10 passed, 2
+  ignored, exit 0.
+- `cargo test --locked -p strehl-cli --lib -- pixel_shift_cmd::exact`: 7 passed, exit 0.
+- Clippy `-D warnings` on both crates: no lint in the touched files (the base's lints elsewhere).
+- `rustfmt --edition 2024 --check` on the three touched files: exit 0.

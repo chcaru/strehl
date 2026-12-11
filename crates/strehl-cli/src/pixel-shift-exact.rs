@@ -185,6 +185,7 @@ impl ExactRecord {
                 "measurable": g.measurable,
                 "disagree_measurable": g.disagree_measurable,
                 "largest_cluster": g.largest_cluster,
+                "judged": g.judged(),
             })),
             "nearest_sites": self.nearest_sites,
             "pinned_sites": self.pinned_sites,
@@ -968,7 +969,7 @@ pub(crate) fn line(index: usize, r: &ExactRecord) -> String {
         })
         .collect();
     format!(
-        "pixel shift     : frame {index} assembled EXACTLY from where its shots landed ({}=exact): {}; noise {:.3} / {:.3} / {:.3} of the nominal places (red / green / blue){}; {} design(s); guard {} of {} tiles; {} site-colours from their nearest samples (clipped support), {} pinned",
+        "pixel shift     : frame {index} assembled EXACTLY from where its shots landed ({}=exact): {}; noise {:.3} / {:.3} / {:.3} of the nominal places (red / green / blue){}; {} design(s); {}; {} site-colours from their nearest samples (clipped support), {} pinned",
         crate::measured_assembly::ENV,
         members.join(", "),
         r.noise_factor[0],
@@ -983,11 +984,33 @@ pub(crate) fn line(index: usize, r: &ExactRecord) -> String {
             String::new()
         },
         r.designs,
-        r.guard.map_or(0, |g| g.disagree),
-        r.guard.map_or(0, |g| g.tiles),
+        guard_words(r.guard.as_ref()),
         r.nearest_sites,
         r.pinned_sites,
     )
+}
+
+/// The guard's verdict in words, counted on the tiles that can show a
+/// misplacement (not on every tile of the frame, most of them ground).
+fn guard_words(g: Option<&ea::GuardSummary>) -> String {
+    match g {
+        None => "guard not run".into(),
+        Some(g) if !g.judged() => {
+            "guard COULD NOT JUDGE movement (no tile with detail enough to show a misplacement)"
+                .into()
+        }
+        Some(g) => format!(
+            "guard: {} of {} tiles with detail disagree, largest cluster {}{}",
+            g.disagree_measurable,
+            g.measurable,
+            g.largest_cluster,
+            if g.too_small_for_a_cluster() {
+                " (too few tiles for a cluster: judged tile by tile)"
+            } else {
+                ""
+            }
+        ),
+    }
 }
 
 #[cfg(test)]
