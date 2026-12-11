@@ -45,6 +45,8 @@ pub mod outlier;
 pub mod photometric;
 #[path = "pixel-shift.rs"]
 pub mod pixel_shift;
+#[path = "pixel-shift-windows.rs"]
+pub mod pixel_shift_windows;
 pub mod plane;
 #[path = "precision-mean.rs"]
 pub mod precision_mean;

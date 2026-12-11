@@ -1664,6 +1664,8 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     ("highlights", "Highlights"),
     // I6: the members' stillness, kept for the rig log (X17).
     ("stillness", "Stillness"),
+    // Frontier P4 step 1: what was done with each four-shot group.
+    ("four-shot groups", "Four-shot groups"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),
@@ -2007,6 +2009,25 @@ mod tests {
             progress
                 .summary_text()
                 .starts_with("Build: strehl 0.1.0-alpha.6")
+        );
+    }
+
+    /// Frontier P4 step 1: the engine's four-shot line reaches the stack
+    /// report's summary, after the stillness line.
+    #[test]
+    fn the_four_shot_line_is_a_summary_line() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "stillness       : base members 0.051 / 0.083 px rms across / down over 30 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)\n\
+             four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (22 from 4 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.310 / 0.120 photosite rms down / across over 48 groups\n\
+             total           : 27.7 s\n",
+        );
+        let order: Vec<&str> = progress.summary.iter().map(|(l, _)| *l).collect();
+        assert_eq!(order, ["Stillness", "Four-shot groups", "Total"]);
+        assert!(
+            progress.summary[1]
+                .1
+                .starts_with("52 groups: 30 assembled from four shots")
         );
     }
 

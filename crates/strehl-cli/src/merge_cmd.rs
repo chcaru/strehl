@@ -9934,6 +9934,21 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {
         eprintln!("{line}");
     }
+    // Frontier P4 step 1: what was done with each four-shot group, said and
+    // kept beside the render's output (not for the lateral-colour preview).
+    if let Some(g) = stack_groups.as_ref() {
+        if let Some(line) = g.groups_line() {
+            eprintln!("{line}");
+        }
+        if !ca_refine::preview_active()
+            && let Some(out) = opts.out.as_ref().or(opts.linear_master.as_ref())
+        {
+            match g.write_records(&opts.dir, out) {
+                Ok(path) => eprintln!("four-shot record: {}", path.display()),
+                Err(e) => eprintln!("four-shot record: not written ({e:#})"),
+            }
+        }
+    }
     if let Some(line) = crate::highlight_fusion::summary() {
         eprintln!("{line}");
     }

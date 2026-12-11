@@ -125,3 +125,11 @@ path = "../../experiments/raw-quality-2026-10-27/native-spectral-fusion/pilot/na
 name = "session-reconstruction-roi"
 path = "../../experiments/multi-stack-2026-10-28/completion/sr/roi-pilot.rs"
 required-features = ["multi-stack"]
+
+[[example]]
+name = "p4a-windows-probe"
+path = "../../experiments/frontier-impl-2026-12-10/p4a/windows-probe.rs"
+
+[[example]]
+name = "p4a-red-probe"
+path = "../../experiments/frontier-impl-2026-12-10/p4a/red-probe.rs"

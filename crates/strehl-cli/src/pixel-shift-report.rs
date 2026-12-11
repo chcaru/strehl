@@ -1,0 +1,390 @@
+//! Frontier plan P4 step 1: what was done with each four-shot group, said
+//! in one line at the end of the render and kept per group beside its
+//! outputs (no change to pixels).
+//!
+//! The line (`four-shot groups :`, after the stillness line): groups
+//! assembled from four shots, rebuilt from measured positions (by members
+//! used) and folded as one shot; the refusals by kind; how many were placed
+//! from their own windows ([`super::OFFSETS_ENV`]); and the rms of the
+//! members' sub-photosite residuals down and across over the measured
+//! groups.
+//!
+//! The record (`<output stem>.four-shot-groups.json` beside the render's
+//! `--out`, schema [`RECORD_VERSION`]): one entry per group, in frame order.
+//! Every field is documented on [`GroupRecord`]; positions are photosites
+//! in the group check's convention (member `k`'s photosite `p + position`
+//! sees what member 1's `p` sees: `x` across, `y` down).
+use super::*;
+
+/// The record file's schema version. Fields are only ever added.
+pub const RECORD_VERSION: u32 = 1;
+
+/// What the stack did with a group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// The gate passed it: assembled from four shots at the gather.
+    Assembled,
+    /// Taken by N11 (refused by the gate, or every group under
+    /// `measured`), between the decode and the assembly; a finished render
+    /// has none left.
+    Pending,
+    /// Refused and rebuilt from measured positions (N11).
+    Rebuilt,
+    /// Folded as member 1 alone (one shot).
+    OneShot,
+}
+
+impl Verdict {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Assembled => "assembled",
+            Self::Pending => "pending",
+            Self::Rebuilt => "rebuilt",
+            Self::OneShot => "one shot",
+        }
+    }
+}
+
+/// One member's measured placement against member 1.
+#[derive(Clone, Copy, Debug)]
+pub struct MemberRecord {
+    /// Integer offset `[x, y]`.
+    pub offset: (isize, isize),
+    /// Sub-photosite residual `[x, y]` (`NaN` when not measured).
+    pub residual: [f64; 2],
+    /// Structure factor of the witness's fit (1 for a windowed position).
+    pub structure: f64,
+    /// Spread over the windows `[x, y]`, when placed from windows.
+    pub spread: Option<[f64; 2]>,
+    /// Flux over member 1's.
+    pub gain: f64,
+}
+
+/// One group's record.
+#[derive(Clone, Debug)]
+pub struct GroupRecord {
+    /// The frame index the stack folds the group as.
+    pub frame: usize,
+    /// The capture's plane number, group id and focus target.
+    pub plane: Option<u64>,
+    pub group_id: Option<String>,
+    pub target: Option<u64>,
+    /// When the capture recorded member 1 (`events.jsonl` `unix_ms`).
+    pub captured_unix_ms: Option<u64>,
+    /// Member 1's file.
+    pub member1: PathBuf,
+    /// `witness` or `windows`: which measurement the gate judged.
+    pub measured_by: &'static str,
+    /// Members 2-4 (empty for a group never measured).
+    pub members: Vec<MemberRecord>,
+    /// The green witness: each pair's whole-group shift `[x, y]` and its
+    /// local disagreement at p99, photosites.
+    pub witness_pair_shift: Option<[[f64; 2]; 2]>,
+    pub witness_local_px: Option<f64>,
+    /// What the windows measured, when they were asked.
+    pub windows: Option<std::sync::Arc<WindowRemeasure>>,
+    pub verdict: Verdict,
+    /// The gate's reason (none for an assembled group).
+    pub reason: Option<String>,
+    /// Assembled with the members' residuals compensated to first order.
+    pub compensated: bool,
+    /// Shots whose light the plane carries.
+    pub members_used: usize,
+    /// A rebuilt plane's variance over an assembled plane's.
+    pub variance_scale: Option<f32>,
+}
+
+impl GroupRecord {
+    pub(crate) fn new(frame: usize, member1: &Path, info: Option<&GroupInfo>) -> Self {
+        Self {
+            frame,
+            plane: info.map(|i| i.plane),
+            group_id: info.map(|i| i.group_id.clone()),
+            target: info.and_then(|i| i.target),
+            captured_unix_ms: info.and_then(|i| i.captured_unix_ms),
+            member1: member1.to_path_buf(),
+            measured_by: "witness",
+            members: Vec::new(),
+            witness_pair_shift: None,
+            witness_local_px: None,
+            windows: None,
+            verdict: Verdict::OneShot,
+            reason: None,
+            compensated: false,
+            members_used: 1,
+            variance_scale: None,
+        }
+    }
+
+    /// Fill the measurement the gate judged.
+    pub(crate) fn measured(
+        &mut self,
+        m: &GroupMeasurement,
+        windows: Option<std::sync::Arc<WindowRemeasure>>,
+    ) {
+        let used = windows.as_ref().is_some_and(|w| w.used);
+        self.measured_by = if used { "windows" } else { "witness" };
+        let c = &m.check;
+        self.members = (1..4)
+            .map(|k| MemberRecord {
+                offset: c.offsets[k],
+                residual: c.residual[k],
+                structure: c.precision[k],
+                spread: windows
+                    .as_ref()
+                    .filter(|w| w.used)
+                    .map(|w| w.placement.members[k - 1].spread),
+                gain: c.gains[k],
+            })
+            .collect();
+        self.witness_pair_shift = m.witness.as_ref().map(|w| w.pair_shift);
+        self.witness_local_px = m.witness.as_ref().map(|w| w.local_px);
+        self.windows = windows;
+    }
+
+    fn json(&self) -> Value {
+        let finite = |v: f64| v.is_finite().then_some(v);
+        json!({
+            "frame": self.frame,
+            "plane": self.plane,
+            "group_id": self.group_id,
+            "target": self.target,
+            "captured_unix_ms": self.captured_unix_ms,
+            "member1": self.member1,
+            "measured_by": self.measured_by,
+            "members": self.members.iter().enumerate().map(|(i, m)| json!({
+                "member": i + 2,
+                "offset": [m.offset.0, m.offset.1],
+                "residual": m.residual.map(finite),
+                "position": [
+                    finite(m.offset.0 as f64 + m.residual[0]),
+                    finite(m.offset.1 as f64 + m.residual[1]),
+                ],
+                "structure": finite(m.structure),
+                "spread": m.spread.map(|s| s.map(finite)),
+                "gain": finite(m.gain),
+            })).collect::<Vec<_>>(),
+            "witness": self.witness_pair_shift.map(|p| json!({
+                "pair_shift": p.map(|s| s.map(finite)),
+                "local_px": self.witness_local_px.and_then(finite),
+            })),
+            "windows": self.windows.as_ref().map(|w| json!({
+                "used": w.used,
+                "witness_reason": w.witness_reason,
+                "windows": w.placement.windows,
+                "level_dn": finite(w.placement.level_dn),
+                "members": w.placement.members.iter().map(|p| json!({
+                    "position": p.position.map(finite),
+                    "spread": p.spread.map(finite),
+                    "gain": finite(p.gain),
+                    "accepted": p.accepted,
+                })).collect::<Vec<_>>(),
+            })),
+            "verdict": self.verdict.name(),
+            "reason": self.reason,
+            "compensated": self.compensated,
+            "members_used": self.members_used,
+            "variance_scale": self.variance_scale,
+        })
+    }
+}
+
+/// A recorded group's place in the capture.
+#[derive(Clone, Debug)]
+pub(crate) struct GroupInfo {
+    pub plane: u64,
+    pub group_id: String,
+    pub target: Option<u64>,
+    pub captured_unix_ms: Option<u64>,
+}
+
+/// Each base group's [`GroupInfo`] by the path the stack folds it as.
+pub(crate) fn group_info(dir: &Path, base: &[RecordedGroup]) -> HashMap<PathBuf, GroupInfo> {
+    // When the capture recorded each file (the event's `unix_ms`).
+    let mut at: HashMap<String, u64> = HashMap::new();
+    if let Ok(events) = jsonl(&dir.join("events.jsonl")) {
+        for e in events {
+            let Some(ms) = e["unix_ms"].as_u64() else {
+                continue;
+            };
+            if let Some(files) = e["data"]["response"]["files"].as_array() {
+                for f in files {
+                    if let Some(name) = f["name"].as_str() {
+                        at.entry(name.to_string()).or_insert(ms);
+                    }
+                }
+            }
+        }
+    }
+    base.iter()
+        .filter_map(|g| {
+            let f = g.files.iter().find(|f| f.durable).or(g.files.first())?;
+            let first = g.files.first()?;
+            Some((
+                f.path.clone(),
+                GroupInfo {
+                    plane: g.plane,
+                    group_id: g.group_id.clone(),
+                    target: g.target,
+                    captured_unix_ms: at.get(&first.name).copied(),
+                },
+            ))
+        })
+        .collect()
+}
+
+/// The kind of a gate reason, as the line counts it.
+fn kind(reason: &str) -> &'static str {
+    if reason.contains("do not cover the four CFA parities") {
+        "offsets do not cover the four CFA parities"
+    } else if reason.contains("misregistered") {
+        "witness pairs misregistered"
+    } else if reason.contains("disagree locally") {
+        "witness tiles disagree locally"
+    } else if reason.contains("unmeasurable") {
+        "offsets unmeasurable"
+    } else if reason.contains("leave the sensor") {
+        "shifted photosites leave the sensor"
+    } else if reason.contains("black or white level") {
+        "members disagree in level"
+    } else if reason.contains("comparison arm") {
+        "comparison arm"
+    } else {
+        "other"
+    }
+}
+
+/// The record path for a render whose output is `out`.
+pub fn record_path(out: &Path) -> PathBuf {
+    out.with_extension("four-shot-groups.json")
+}
+
+impl StackGroups {
+    /// Update frame `index`'s record (made on first use).
+    pub(crate) fn record(&self, index: usize, path: &Path, f: impl FnOnce(&mut GroupRecord)) {
+        let mut records = self.records.lock().unwrap();
+        let r = records
+            .entry(index)
+            .or_insert_with(|| GroupRecord::new(index, path, self.info.get(path)));
+        f(r);
+    }
+
+    /// Every group's record, in frame order.
+    pub fn records(&self) -> Vec<GroupRecord> {
+        self.records.lock().unwrap().values().cloned().collect()
+    }
+
+    /// The render's four-shot line (`None` when no group was recorded).
+    pub fn groups_line(&self) -> Option<String> {
+        let records = self.records();
+        if records.is_empty() {
+            return None;
+        }
+        let count = |v: Verdict| records.iter().filter(|r| r.verdict == v).count();
+        let mut rebuilt: BTreeMap<std::cmp::Reverse<usize>, usize> = BTreeMap::new();
+        for r in records.iter().filter(|r| r.verdict == Verdict::Rebuilt) {
+            *rebuilt
+                .entry(std::cmp::Reverse(r.members_used))
+                .or_default() += 1;
+        }
+        let mut kinds: BTreeMap<&str, usize> = BTreeMap::new();
+        for r in &records {
+            if let Some(reason) = &r.reason {
+                *kinds.entry(kind(reason)).or_default() += 1;
+            }
+        }
+        let mut kinds: Vec<(&str, usize)> = kinds.into_iter().collect();
+        kinds.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        // Members' residuals over the groups measured on a covering lattice.
+        let (mut sx, mut sy, mut n, mut groups) = (0f64, 0f64, 0usize, 0usize);
+        for r in &records {
+            let usable = r.members.len() == 3
+                && r.members.iter().all(|m| {
+                    m.structure > crate::measured_assembly::MEASURED
+                        && m.residual.iter().all(|v| v.is_finite())
+                });
+            if !usable {
+                continue;
+            }
+            groups += 1;
+            for m in &r.members {
+                sx += m.residual[0] * m.residual[0];
+                sy += m.residual[1] * m.residual[1];
+                n += 1;
+            }
+        }
+        let compensated = records
+            .iter()
+            .filter(|r| r.verdict == Verdict::Assembled && r.compensated)
+            .count();
+        let windows = records
+            .iter()
+            .filter(|r| r.measured_by == "windows")
+            .count();
+        let tried = records.iter().filter(|r| r.windows.is_some()).count();
+        let mut line = format!(
+            "four-shot groups: {} groups: {} assembled from four shots{}, {} rebuilt from measured positions{}, {} folded as one shot",
+            records.len(),
+            count(Verdict::Assembled),
+            if compensated > 0 {
+                format!(" ({compensated} with residuals compensated to first order)")
+            } else {
+                String::new()
+            },
+            count(Verdict::Rebuilt),
+            if rebuilt.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    " ({})",
+                    rebuilt
+                        .iter()
+                        .map(|(k, v)| format!("{v} from {} shots", k.0))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            },
+            count(Verdict::OneShot) + count(Verdict::Pending),
+        );
+        if !kinds.is_empty() {
+            line.push_str(&format!(
+                "; refused: {}",
+                kinds
+                    .iter()
+                    .map(|(k, v)| format!("{v} {k}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
+        }
+        if tried > 0 {
+            line.push_str(&format!(
+                "; {windows} of {tried} the witness could not place placed from their own windows ({OFFSETS_ENV}=windows)"
+            ));
+        }
+        if n > 0 {
+            line.push_str(&format!(
+                "; members' residuals {:.3} / {:.3} photosite rms down / across over {groups} groups",
+                (sy / n as f64).sqrt(),
+                (sx / n as f64).sqrt()
+            ));
+        }
+        Some(line)
+    }
+
+    /// Write the per-group record (see the module) for a render whose
+    /// output is `out`; returns its path.
+    pub fn write_records(&self, dir: &Path, out: &Path) -> Result<PathBuf> {
+        let path = record_path(out);
+        let doc = json!({
+            "version": RECORD_VERSION,
+            "capture": dir,
+            "offsets_mode": self.offsets.name(),
+            "residual_mode": format!("{:?}", self.residual),
+            "assembly_mode": self.assembly.name(),
+            "groups": self.records().iter().map(GroupRecord::json).collect::<Vec<_>>(),
+        });
+        std::fs::write(&path, serde_json::to_string_pretty(&doc)? + "\n")
+            .with_context(|| path.display().to_string())?;
+        Ok(path)
+    }
+}
