@@ -151,11 +151,18 @@ pub fn record_folded(index: usize, samples: f32) {
 
 /// The model frame `index` is gated with, if not the stack's: `assembled` is
 /// whether its gather assembled a four-shot group.
-pub fn frame_model(noise: &NoiseModel, index: usize, assembled: bool) -> Option<NoiseModel> {
+pub fn frame_model(
+    noise: &NoiseModel,
+    index: usize,
+    assembled: bool,
+    colour_scales: Option<[f32; 3]>,
+) -> Option<NoiseModel> {
     // P4's exact assembly: each colour at its own kernel's noise (red,
     // green and blue differ: one `stillD` group read 1.56 / 1.27 / 1.56).
-    // `None` in every other mode, so nothing below changes there.
-    if let Some(c) = crate::measured_assembly::recorded_colour_scales(index) {
+    // They come with the frame's group (`MeasuredGroup::noise_scales`), so
+    // they are this run's. `None` in every other mode, so nothing below
+    // changes there.
+    if let Some(c) = colour_scales {
         let k = if *mode() == Mode::Model {
             ASSEMBLED_VARIANCE
         } else {
