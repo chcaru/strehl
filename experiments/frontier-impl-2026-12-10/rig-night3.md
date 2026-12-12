@@ -172,3 +172,74 @@ and new folders).
 - The host settings read as the owner's: marks 55760 / 56780 (not set while disconnected), step 8, ladder, subject
   22642, error correction 2, managed power.
 - The dead-man stays armed until 05:30 as the safety net.
+
+## For the fix lane: the stuck standing-hold record (02:31 onward)
+
+Host 543d1130 (MainPID 12054, running since the 23:22 deploy, never restarted since). The holds file is the owner's
+(`Heating`: command, on desktop, settle 120 s, cap 90 min, when always, on_fail stop). The hold program writes one
+JSON line per call to `%LOCALAPPDATA%\Strehl\hold-programs\heating-hold.log` (hold / release / check).
+
+**The sequence, every Heating event since item 4** (times local; hold-program lines quoted by op):
+
+| Time | What | Host hold state after |
+| --- | --- | --- |
+| 23:50:50 | Item 4 stack (from desktop A, pid 69720) applies Heating: `hold` read back Heat 15 | active Heating `held` |
+| 23:54:04 | Desktop A closed by `shutdown` (graceful), at plane 8 | |
+| 23:54:09 | Desktop A, on its way out, runs `release`: read back Heat 21; `check` 23:54:11 | |
+| 23:54:20 | Host marks the loss | active Heating `unknown`, `desktop_lost: true` |
+| 23:58:18 | Item 4 ends; journal `hold_released`, `ended: desktop_lost`, release time null | active []; alert `unknown: true` ("…the desktop that applied it was lost…") |
+| 23:58:36 | Desktop B (pid 82292) launched; watched 90 s; it ran nothing | the alert stays |
+| 00:00:2x | `hold_dismiss {name: Heating}` from the host API | active [], alerts [] |
+| 00:01:00 | Item 5 stack from desktop B. `check` 00:14:32, `hold` 00:14:37 (Heat 15), `check` 00:14:39; `release` 00:17:41 (Heat 21), `check` 00:17:42. Journal `hold_released`, `ended: capture_end` | active [], alerts [] |
+| 00:18:0x | Desktop B closed by `shutdown` | |
+| 00:24:03 to 00:24:20 | My dead-man's end state. Thermostat set Heat (21). Camera powered and connected, the owner's settings sent (`settings`, `highlight`, `subject`, `focus` + `mark` x2), lamp and camera off through the host, disconnect. Its holds step read active [] and sent nothing | active [] (its read) |
+| 02:30:37 | Read: disconnected, plugs off, thermostat Heat 21 | (not dumped) |
+| 02:31:05 to :14 | `connect` from the host API | |
+| 02:31:1x | Desktop C (pid 81336) launched with the owner's capture settings; `search_whole_travel` sent through the control interface | |
+| **02:31:19** | The search stands Heating. **The host records it at once as failed**: `held_at_unix_ms` 1797071479851, `outcome: failed`, `state: released`, `standing: true`, `desktop: null`, "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry". **No hold-program line** (the log's last line is 00:17:42), so desktop C was never asked to run it | desktop C's `plan_view.holds.held` = ["Heating released"] |
+| 02:31:3x | Desktop C closed by `shutdown`; `stop`, `disconnect`; plugs cut | |
+| 02:31:5x | `hold_dismiss {name: Heating}`: accepted, record unchanged | |
+| 02:32:0x | `hold_retry {name: Heating}`: **HTTP 409 "Heating has no failed release"**; record unchanged | |
+| 02:32:0x | `hold_release_standing {}`: accepted, record unchanged | |
+| 02:32:09 | Thermostat Heat 21, idle | |
+
+**The host's hold state, as JSON**
+
+The same at 02:31:50 (`day2.read`'s `held`) and at 02:34:32 (`holds` from `/api/state`):
+
+```json
+{"active": [{"desktop": null, "desktop_lost": false, "dismissed": false, "ended": null,
+  "failure": "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",
+  "held_at_unix_ms": 1797071479851, "name": "Heating", "outcome": "failed", "release_failure": null,
+  "released_at_unix_ms": null, "retries_left": 0, "route": "command", "settle_until_unix_ms": 1797071599851,
+  "settled_at_unix_ms": null, "standing": true, "state": "released", "test": false,
+  "until_unix_ms": 1797076879851}],
+ "alerts": [], "standing": null, "confirmed": [], "desktop_requests": [], "startup_sweep": [],
+ "standing_applying": false, "reminders": []}
+```
+
+**The host's own lines**
+- The host writes no hold lines to its service log. `journalctl -u strehl-capture` has only start and stop lines,
+  the last being the 23:22 deploy.
+- `/var/lib/strehl-capture/holds/` holds only the managed-power record (`hold-1797063857594-12054-1.json`, "Managed
+  power", from the dead-man's 00:24 pass) and the watchdog heartbeat. There is no Heating record on disk, so the stuck
+  entry lives in memory.
+- `holds-desktop.json` is `[]`.
+- Standing holds have no run journal. The two capture journals hold the earlier events:
+  - `caps\night3\stack-1797061834694-12054\events.jsonl`: `hold_applied`, `hold_marked` (desktop_lost),
+    `hold_released` (desktop_lost);
+  - `caps\night3\stack-1797062460838-12054\events.jsonl`: `hold_applied`, `hold_released` (capture_end).
+
+**From the code** (VERIFIED by reading `hold.rs`; the cause itself is UNVERIFIED):
+- The failure is `apply_standing`'s `release_pending(name)` branch (around line 3660). `release_pending` is true for
+  an `active` entry of that name in `Phase::Failing` or `retrying`, or for an alert of that name.
+- The state shown just before showed no such entry and no alert (00:00 and 00:17).
+- `hold_retry` uses `failing_by_name`, the same test without the alerts, and found none at 02:32.
+- So the entry that blocked the apply was not visible in `/api/state` before it, or it existed only for a moment at
+  02:31:19. Candidates for the fix lane:
+  - a hidden `retrying` entry left by the 00:00 dismiss of the desktop-lost hold;
+  - a race between the search's stand and something the launch of desktop C did.
+- Nothing removes the failed standing entry except its cap (`until_unix_ms` 1797076879851, 04:01:19). Dismiss and
+  release-standing accept and do nothing, and Retry refuses.
+- **Not touched by hand; the host not restarted**, so the cap's behaviour is seen. What the host does at 04:01 is
+  recorded below.
