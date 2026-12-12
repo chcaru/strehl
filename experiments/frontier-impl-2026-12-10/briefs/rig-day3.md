@@ -9,11 +9,14 @@ names at dispatch which parts run and which build is installed.
 1. Night 3 found a defect in the hold code that is installed: a leftover hold notice blocked every
    later hold for ninety minutes. Lane hold-state fixed it; its reviewer passed it after four rounds
    (`reviews/hold-state.md`). It has never run on the rig.
-2. Night 3's second-subject stacks carry frames smeared along the image's y axis: none in the first
-   stack, 15 to 23 % in the next three, short independent events, 3 to 5 px deep, at a steady rate
-   for 26 minutes. A smeared stack's picture keeps 0.69 to 0.79 of the clean one's fine detail. The
-   records cannot name the cause (`frame-blur.md`, rounds 1 and 2; its review is in
-   `reviews/frame-blur.md` when written). Only the rig can.
+2. Night 3's second-subject stacks are smeared along the image's y axis. The first stack is still.
+   Against it, 358 of the 392 frames of the next three stacks are below the still range: a
+   continuous vibration whose strength wanders, at 93 to 95 degrees, the same over the whole frame,
+   as deep at 1 s as at 3.2 s (`reviews/frame-blur.md` on `impl/review-blur`; it corrects
+   `frame-blur.md`, which read the worst 15 to 23 % as separate events). A smeared stack's picture
+   keeps 0.69 to 0.79 of the still one's fine detail. Leaving frames out or retaking single frames
+   would gain nothing, since every frame is soft. The records cannot name the cause, and cannot
+   tell the stand from the pinned specimen. Only the rig can.
 
 ## Part 0: safety (in force for the whole session)
 
@@ -56,8 +59,12 @@ A failure in 1 to 3 ends Part 2: roll back to the installed build and report.
 
 ## Part 3: what smears the frames (still house, about 30 minutes)
 
-The instrument is lane frame-blur's detector (`impl/frame-blur`, its scripts and thresholds
-unchanged). Score each block as soon as it is captured, before the next one.
+The instrument is the reviewer's absolute measure (`impl/review-blur`, the scripts under
+`reviews/frame-blur/`, unchanged): each frame's detail along y over its detail along x, against a
+still reference of the same scene. The references are block A of this session and night 3's still
+stack (`stack-1797077710177-12054`, the plane nearest the focus used), if the beetle has not been
+touched. Lane frame-blur's in-group detector is a second column only: it cannot see a smear that
+all members share. Score each block as soon as it is captured, before the next one.
 
 Set-up: the beetle as on night 3 (its calibration of that night is saved at
 `C:\strehl-scratch\impl\rig-night3\lens-memory-after-calibration.json`; focus 62 739, f/8, ISO 100,
@@ -65,14 +72,21 @@ Set-up: the beetle as on night 3 (its calibration of that night is saved at
 otherwise. If the owner has changed the subject, use what is on the stage and say so.
 
 - **A, baseline.** PC idle (the root sets the quiet flag; no lane works), furnace held off.
-- **B, PC load.** A render loop on the CPU and the GPU, started and stopped by the session.
+- **R, something rigid.** By focus alone, if the stage or the mount under the specimen can be
+  brought into focus within the lens's travel: the same baseline on that surface. If the beetle
+  smears and the rigid surface does not, the specimen is rocking on its pin; if both smear, it is
+  the stand or the camera. If no rigid surface can be reached, say so (see the last paragraph).
+- **B, PC load.** A render loop on the CPU and the GPU, started and stopped by the session. The
+  review would drop this block. It stays because it costs three minutes, the logs for part of
+  night 3's window are lost, and lanes work on this PC during every rig session.
 - **A2, baseline again**, straight after B.
 - **C, furnace.** Running, then the first minutes after it stops, as on day 2.
 - **D, lamp and stage warm.** Baseline after the lamp has been on for the whole session.
 - **E, baseline at the end**, at whatever age the camera then has.
 
-Rules for the result: a block with more than 20 % of frames smeared near the sensor's y, with A
-under 3 %, names its cause; repeat it once (on, off, on) to confirm. If A is smeared, the cause is
+Rules for the result: every block is scored against A and against night 3's still stack, in
+absolute terms. A block whose frames fall below the still range while A's do not names its cause;
+repeat it once (on, off, on) to confirm. If A is already below night 3's still stack, the cause is
 in the room or the rig at rest: then vary what can be varied without the owner (live view between
 frames off, a longer delay before each exposure, the lamp's plug) one at a time. If nothing is
 smeared anywhere, say so: then night 3's cause was absent, and the record of what differs today
