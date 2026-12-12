@@ -1374,3 +1374,98 @@ cache root, `STREHL_CACHE_DIR`, else `%LOCALAPPDATA%\strehl\warpmaps` (`align_cm
 
 - 02bca410b: the third pass merged (fast-forward). 5b14031b0: check A at the ceiling only (code). This
   record, `results/round6/` (record).
+
+## R7. Rule 51: the root's timing of 2026-12-11
+
+The root ran `scripts/timing.py` on an idle PC (no input for the whole run, no other build or render)
+with `strehl 0.1.0-alpha.6 (2b3f35c1429a)` and `results/round5/store-product-screened.json`: three
+alternating repeats per cell after one warm-up, A = off, B = `STREHL_RESTORE_STORED_WHEN_SHORT=on`, GPU
+fold and CPU fold (`STREHL_GPU_FOLD=off`), `STREHL_FOLD_TRACE=1`. The root's summary is
+`results/timing-root-2026-12-11.log`; the per-render logs and `timing.jsonl` were read with
+`scripts/timing_read.py` (`results/timing-read.txt`). No new timing was taken. Every render exit 0;
+masters: product `8a3fde3a` in both arms (today's); B7 `03505c09` off (today's, unrestored) and
+`a13e6baf` on in every repeat.
+
+| Stack, fold | A (off): mean [range] | B (on): mean [range] | B - A | The restoration's own time, `restore()`, mean |
+| --- | --- | --- | --- | --- |
+| Product (passes), GPU | 19.3 s [19.2-19.6] | 19.5 s [19.3-19.7] | +0.1 s | 1.93 s in A, 1.93 s in B |
+| Product (passes), CPU | 67.2 s [67.1-67.3] | 67.0 s [66.4-67.4] | -0.3 s | 2.27 s in A, 2.17 s in B |
+| B7 (short), GPU | 9.9 s [9.2-11.1] | 11.5 s [11.4-11.7] | +1.6 s (medians +2.0) | not run in A (refused); 1.93 s in B |
+| B7 (short), CPU | 30.1 s [29.7-30.3] | 32.2 s [32.1-32.2] | +2.1 s (medians +2.0) | not run in A; 2.77 s in B |
+
+(`restore()` is the engine's own elapsed time at the end of the restoration: from the tile spectra to
+the last channel written, the chroma filter included; the sum of its traced phases agrees within 0.01
+s.)
+
+**Switched on and not triggered: no cost (MEASURED).** On the product stack the difference, +0.1 s on
+the GPU fold and -0.3 s on the CPU fold, lies inside both arms' own ranges (0.4 s and 1.0 s wide), and
+`restore()` takes the same time in both arms. The added work there (the screen: one radial sum per
+usable tile and a few sums; one small store write) does not show.
+
+**Triggered: the added time is the restoration the stack now gets (MEASURED on the GPU fold; explained
+on the CPU fold).**
+
+- GPU fold: B7 gains +1.6 s (mean; +2.0 s by medians, the A arm's one slow repeat at 11.1 s pulling its
+  mean up), and its `restore()` takes 1.93 s: the same 1.93 s the product stack's restoration takes
+  while passing the tile limit today. The short path's own steps (reading the record, about 1 KB) are
+  not visible. So on the GPU fold the added seconds are the restoration's own work and nothing more.
+  MEASURED.
+- CPU fold: B7 gains +2.1 s and its `restore()` takes 2.77 s, 0.5 to 0.6 s more than the product's 2.17
+  to 2.27 s. **Why:** the design, not the short path. Under the stored cutoff 0.464 with the blend
+  transfer at 1, B7's three kernels come out at radius 32 / 32 / 32; the product's (its own fit, its
+  measured blend 1.07) at 31 / 27 /
+  8. The per-channel phase ("a channel's restoration, noise-gated, then the glint layer's tiles") is
+     0.75 to 0.98 s for each of B7's channels and 0.33 to 0.34 s for the product's blue, whose kernel
+     has a sixteenth of the taps. On the GPU fold the convolution's cost hides it. The review showed the
+     short path's pixels equal the passing path's at the same cutoff and blend (B5: `0be77f7a` both
+     ways), so the work is the same computation; a passing stack designed this strongly costs the same.
+     MEASURED (phases, radii) / VERIFIED (equal pixels, review) / ARGUED (that a passing stack at the
+     same design takes the same time).
+- The added wall time is at most the restoration's time: +1.6 to +2.1 s against 1.93 to 2.77 s. The A
+  arm already runs the fold's restoration work (half-stacks, depth, reference crops) and then refuses at
+  the tile limit; B adds the restoration's write stage. Nothing per frame or per site changes: the fold
+  traces of A and B carry the same steps.
+- **What a further timing would need to show** to turn the CPU-fold point from argued to measured: a
+  passing stack of the same frame size rendered with the same design (for example B6 today with
+  `STREHL_OPTICAL_RESTORE_CUTOFF=0.4137,0.464,0.5338` and `STREHL_RESTORE_BLEND=one`), against B7 under
+  the switch, `restore()` and per-channel phases equal within the scatter, CPU and GPU fold. About 10
+  minutes.
+
+**Verdict for rule 51: passes.** Off and on-not-triggered cost nothing measurable; triggered, the cost
+is the restoration's write stage, 1.9 s on the GPU fold and 2.8 s on the CPU fold, which is what any
+stack restored at that design pays today.
+
+### What flipping the switch to on by default would involve (not done)
+
+The owner's word is still to come, and this lane sits on gate-windows, which is not merged. In order:
+
+1. **Merge order.** gate-windows to main first (its own default and timing), then this lane's code
+   (e4e2887d8 to 5b14031b0), so the candidate lands on the gate it was measured with. Its evidence holds
+   under both gates (round 5).
+2. **The engine default.** In `merge_cmd/restore-gear.rs`, `stored_when_short()` returns on when
+   `STREHL_RESTORE_STORED_WHEN_SHORT` is unset, `off` keeps today's; `scripts/check-defaults.py`
+   declares the new default; the module's doc and `restoration.md` (R1, the day-2 note) say so. The
+   desktop needs no change: it strips inherited `STREHL_*` and so takes the engine's default (round 6).
+   A desktop setting to turn it off is a separate, optional item.
+3. **Tests that change.** The switch's parse test (unset now means on); nothing else in the
+   restoration's tests, which call `choose_cutoffs_short` with the short path and the screen given
+   explicitly. Re-run all of `strehl-cli` (the known 13 private-corpus failures excepted), `strehl-ui`'s
+   optical-restoration tests and the clippy and fmt checks.
+4. **Masters and freezes.** A render re-baselines only if it is short of usable tiles and its cache
+   holds a screened record of the same gear within 1 000 focus units. With a fresh cache (every test,
+   every lane harness, the byte-freeze suite's scratch cache) a short stack still finds no seed, so the
+   13 masters and round 5's windows-first masters stay byte for byte; to be shown by one render each of
+   product, butterfly, scarab and B5/B6/B7 with the default on. The byte-freeze suite
+   (`tests/byte-freeze.rs`, `byte-freezes.tsv`) shares one scratch cache across its rows: any row that
+   is short and follows a rich row of the same gear and focus would change; run the suite and
+   re-baseline such a row with its reason, or give each row its own cache.
+5. **The store written differently.** With the default on, measured fits that fail the screen are not
+   stored (B5 and B6 today are refused) and stored records carry `screen`. The owner's existing store
+   keeps its records; unscreened ones are not read by the candidate, so the owner's short stacks are
+   restored only after a rich f/8 plan stack of the same gear and magnification has been rendered with
+   this build. State this to the owner.
+6. **Install and rollback.** Install the desktop and receiver with the new default; a rollback to an
+   older build ignores the record file and drops `screen` from records it rewrites (the safe direction:
+   the candidate then waits for a new seed).
+7. **The owner's look**, with the caveats of round 6 section 4 and the pictures of rounds 4 and 5,
+   before the install.
