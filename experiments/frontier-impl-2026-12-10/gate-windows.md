@@ -6,6 +6,14 @@ Brief: [briefs/gate-windows.md](briefs/gate-windows.md). Worktree `C:\strehl-scr
 
 ## The answer
 
+**Round 5 (at the end).** Under windows-first the restoration now plans from member 1 of every group, inside the
+one render; round 3's planning pass is gone. The plan does not move with the gate: the same tiles, frames and verdicts
+with the gate's own fates, all assembled and all one shot. The device equals the CPU bit for bit on every frame of
+eight stacks. Off is today's on every stack. The decision equals today's on six of eight stacks and flips on B5 and
+B6. Today restores them with no margin: 8 tiles, the eighth exactly at 128 of 256 confident cells. Member 1 reads 4 to
+6 cells fewer there. Unrestored, they keep windows-first's lower noise (0.28 to 0.50 of today) but lose 7 to 17 % of
+today's detail amplitude. Nothing was tuned. The rule 51 timing script is ready and not run.
+
 **Round 3 (at the end), after review.** The gate stays accepted. Its two downstream parts:
 - The restoration now takes today's plan: today's tiles and today's decision on all eight stacks. With that, the 1 s
   stacks halve their noise end to end and keep more detail in every ring (+2 % to +12 % where the replicate can read
@@ -811,3 +819,246 @@ timing.jsonl`. The script holds the GPU lock for the run. It stops at once on ke
 (`GetLastInputInfo`) or if `Wow.exe` runs, discarding the render cut short. Masters are deleted after hashing.
 Expected duration on a quiet machine: about 65 minutes for three repeats. That is an upper estimate from renders made
 under load, about 16 minutes a repeat plus warm-ups. Not run (the machine is loaded; the owner comes home tonight).
+
+## Round 5: the restoration plans from member 1 (windows-first only)
+
+The root's ruling on round 4: option (a), inside the windows-first arm only. Today's path is untouched. Under
+windows-first the restoration's plan (go or no-go and the tile list) is computed once, in the one render, from
+member-1 data. Required: the decision equal to today's on every stack, the tile lists compared, and the plan unchanged
+when the gate's verdicts change. If a decision flips: report the stack, the margin and what the picture does, and do
+not tune.
+
+### What was built (commit 75a49f134; off unchanged)
+
+- `merge_cmd/member-plan.rs`. Under windows-first, when the render would restore, each frame's member 1 as decoded is
+  demosaiced and gathered as an unassembled frame is (Malvar, then its four sites through the frame's pulls). It is
+  never assembled, rebuilt or highlight-fused. Two things are measured on it:
+  - the depth guide's band energies of its green luma, cell for cell as the fold's are measured;
+  - per tile of the restoration's grid, the largest sample of its four site planes over the tile's crop.
+- The depth analysis and the tile choice run on those energies (`depth_guide::finish_member`). A tile is refused near
+  clipping when member 1 of either reference frame is over 0.8 of the base exposure's range there
+  (`optical_restore::fix_plan`, `member_hot`). Member 1 holds no fused highlight above its own clip, so no fused
+  ceiling applies. The restoration itself still measures the fold's own data.
+- On the device, `GpuFold::member_plan_submit` and the `tile_max` kernel run one submission per frame before its fold.
+  A refused group's frame is rebuilt or folded from its members on the host. Its member 1 is kept by the decoder
+  before that (`member_plan::park`) and uploaded into the probe's slot, which the frame's own probe overwrites after.
+  On the CPU fold the same gather runs on the preparing thread.
+- Round 3's planning pass of today's path is removed (`TodayPlan`, `planning_today`, the `Without` for today's no-go).
+- Diagnostics:
+  - `STREHL_MEMBER_PLAN_CHECK=1` measures each frame's member-1 plan on the CPU beside the device's and logs how many
+    values differ.
+  - `STREHL_RESTORE_PLAN_LOG=1` now also logs the planner's confident cells per planned tile and the tiles up to four
+    cells short of half.
+  - Fold-trace steps for the member-1 plan, the windows estimator and the witness run again at its offsets.
+
+**Why the gate cannot move it.** Member 1 is the same file whatever the gate decides. Its placement is the alignment,
+fitted before any group is judged. Under windows-first the lateral-colour refinement is fitted on assembled planes and
+moves red and blue. It does not move green (`compose_refined` returns the alignment for green), so the energies stand.
+The tile maxima's red and blue sites are pulled through the refined transform; a refinement shift of a few hundredths of
+a pixel can move a maximum only at the edge of a tile's crop. The forced-gate runs below include a refinement that
+differs by 448 ppm (the one-shot arm) and still give the same plan.
+
+**One defect found by the check and fixed before the numbers below.** The first build left member 1 in the frame slot
+for a refused group rebuilt by N11. That frame is a virtual group, so the device read the rebuilt frame. With
+`STREHL_MEMBER_PLAN_CHECK=1` on B5, the seven rebuilt frames (0, 13, 15, 17, 20, 21, 31) differed from the CPU in
+every cell, and every other frame matched bit for bit. Member 1 now goes to the probe's slot whenever the decoder kept
+one. Those first renders (`-C5` in the scratch logs) are superseded and not used below.
+
+Build: `strehl 0.1.0-alpha.6 (d44f5b314a40-dirty)` = the code of 75a49f134 (one `rustfmt` line wrap differs),
+`strehl.exe` SHA-256 `a9383abcee054a43...`. Renders: `gate-windows/scripts/render.py`, the desktop's defaults, fresh
+caches, the GPU queue, `STREHL_RESTORE_PLAN_LOG=1`. Every render exit 0, except the forced one-shot arm, which asks for
+the restoration explicitly and so exits 1 when it cannot restore (below).
+
+### The device equals the CPU (VERIFIED)
+
+With `STREHL_MEMBER_PLAN_CHECK=1` on every windows-first render, the device's member-1 energies and tile maxima equal
+the CPU's bit for bit on every frame:
+
+| Stack | g | B7 | B5 | B6 | Product | Butterfly | Ladder | Scarab | B5 forced assembled | B5 forced one shot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Frames | 20 | 15 | 32 | 32 | 52 | 99 | 135 | 182 | 32 | 32 |
+| Frames that differ | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The CPU fold gives the same masters: B5 `ddec7534...` and the product stack `dbbd6f27...` on both folds.
+
+### 1. Decisions per stack, and the tile lists (MEASURED, `scripts/plans5.py`, `results/round5/plans.txt`)
+
+A = today (off). C = windows-first with the member-1 plan. Round 3's windows-first render took today's plan, so A's
+tile list is also round 3's.
+
+| Stack | A: tiles, near clipping, usable, decision | C | Same tile, frames, verdict | Only A / only C | Other frames / other verdict |
+| --- | --- | --- | --- | --- | --- |
+| Case g | 13, 0, 13, restored (0.70) | 13, 0, 13, restored (0.70) | 13 | 0 / 0 | 0 / 0 |
+| B7 | 7, 6, 1, not restored | 7, 5, 2, not restored | 6 | 0 / 0 | 0 / 1 |
+| **B5** | 8, 0, **8**, restored (0.66) | 7, 0, **7**, **not restored** | 6 | 1 / 0 | 1 / 0 |
+| **B6** | 8, 0, **8**, restored (0.70) | 7, 0, **7**, **not restored** | 4 | 1 / 0 | 3 / 0 |
+| Product | 40, 7, 33, restored (0.70) | 40, 5, 35, restored (0.70) | 34 | 0 / 0 | 2 / 4 |
+| Butterfly | 200, 147, 53, restored (0.67) | 200, 158, 42, restored (0.68) | 102 | 69 / 69 | 22 / 8 |
+| Ladder | 200, 70, 130, restored (0.59) | 200, 84, 116, restored (0.55) | 119 | 4 / 4 | 63 / 17 |
+| Green scarab | 200, 163, 37, restored (0.70) | 200, 179, 21, restored (**0.53**) | 93 | 5 / 5 | 93 / 16 |
+
+"Same" counts a tile whose two reference frames are the same pair in either order. On the three 200-tile stacks most
+differences are among tiles with 254 to 256 of 256 cells confident, where the cut at 200 picks among near-equals.
+
+**The decision flips on B5 and B6.** As instructed, nothing was tuned. The margin:
+- Today's plan on both stacks has exactly 8 usable tiles, the minimum. Its eighth tile sits exactly on the
+  half-confident threshold: 128 of 256 cells (the threshold is 128).
+  - B5: tile (2944, 384) is at 128 today; member 1 reads 122.
+  - B6: tile (3584, 1024) is at 128 today; member 1 reads 124. B6's other near tile, (2944, 384), is at 127 today and
+    121 in member 1.
+- So today restores B5 and B6 on a margin of zero tiles and zero cells. Member 1 has a little less fine detail than the
+  fold's luma (one shot against the assembled or rebuilt groups), and falls 4 to 6 cells short. Both stacks then have
+  7 usable tiles against 8 needed and are written unrestored.
+- No other stack is near the limit: usable margins are +5 (g) to +108 (ladder). B7 is far below it in both arms.
+
+**The system measurement moves with the tiles.** This was not asked for, but it shows in the pictures: the target
+sigma, which the restoration measures from its tiles, moves from 0.70 to 0.53 px on the green scarab (21 usable tiles
+against 37) and from 0.59 to 0.55 on the ladder. A smaller target is a stronger restoration. Not measured end to end
+here.
+
+### 2. The plan does not move with the gate (VERIFIED, `results/round5/plans-forced-gate.txt`)
+
+B5 under windows-first three ways, with the restoration's plan logged:
+
+| Gate | Fates (assembled / rebuilt / one shot) | Lateral-colour refinement | Plan |
+| --- | --- | --- | --- |
+| windows-first's own | 25 / 7 / 0 | +5.2 ppm | 7 tiles, 0 near clipping |
+| forced assembled (`STREHL_PIXEL_SHIFT=remosaic-ungated`) | 27 / 5 / 0 | +5.2 ppm | the same 7 tiles, frames and verdicts |
+| forced one shot (`STREHL_PIXEL_SHIFT=member1`, restoration asked for) | 0 / 0 / 32 | +453.3 ppm | the same 7 tiles, frames and verdicts |
+
+The planner's confident cells are identical in all three (135 to 171 per planned tile). The one-shot arm exits 1 after
+logging the plan, because a restoration asked for explicitly is an error when it cannot measure the system.
+
+### 3. End to end on B5, B6 and case g
+
+**Case g:** the windows-first master is byte-identical to round 3's (`433ac528...`). It has the same plan up to frame
+order, and the same restoration. Round 3's end-to-end numbers for g stand unchanged:
+- noise on flat tiles, 0.15-0.30 cycles/px, R / G / B: 0.427 / 0.497 / 0.416 of today;
+- lateral colour in camera colour: red -1.3, blue -0.7 ppm, against today's -11.9 / +11.5.
+
+**B5 and B6 (MEASURED, `results/round5/replicate-b5b6.txt`).** Under windows-first both are now unrestored, against
+today's restored masters. The measure is the replicate, lane pair's instrument, the same as round 3's.
+
+The controls come first:
+- White noise planted on B6 reads as predicted: smooth tiles 1.117 / 1.272 / 1.501 / 2.045 against 1.119 / 1.269 /
+  1.502 / 2.045. The cross power stays at 1.00 to 1.03.
+- The [1 2 1] blur on both reads 0.856 / 0.467 / 0.180 against the squared transfer 0.783 / 0.424 / 0.135.
+- The flat-ROI control (smooth tiles, 219) reads detail 1.008 and 0.979 where there is any shared detail.
+- The tile classes are the same as round 3's (219 smooth, 66 lit texture, 656 subject; C/N in today's arm identical
+  to round 3's).
+
+Then windows-first over today, textured tiles (66), rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px,
+median [95 %]:
+
+| | Noise power | Detail amplitude | Detail over noise |
+| --- | --- | --- | --- |
+| **Round 5 (member-1 plan: unrestored)** | 0.502, 0.390, 0.276, 0.389 | **0.925 [0.918, 0.941], 0.835 [0.812, 0.887], 0.827 [0.764, 0.872]**, 0.746 | 1.84, 1.96, 2.52, 1.79 |
+| Round 3 (today's plan: restored) | 0.569, 0.522, 0.394, 0.554 | 1.020 [1.009, 1.027], 1.059 [1.045, 1.063], 1.124 [1.100, 1.140], 1.368 | 1.84, 2.07, 2.70, 2.11 |
+
+Without the restoration the 1 s stacks keep windows-first's lower noise (noise power 0.28 to 0.50 of today). They
+lose 7 to 17 % of today's detail amplitude in the first three rings, which today's restoration adds. Detail over
+noise is about today's times 1.8 to 2.5, a little below round 3's.
+
+Lateral colour left in the master (`results/round5/lateral-*.txt`; the review's estimator, red / blue ppm). Camera
+colour uses round 3's camera matrix per stack (`scripts/camfixed.py`), and today's masters reproduce round 3's numbers
+to 0.1 ppm:
+
+| Stack | Camera colour: today | Round 5 | Round 3 | Output colour: today | Round 5 | Round 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| B5 | -15.1 / +18.0 | **-2.2 / -2.1** | +4.9 / -0.3 | -32.8 / +44.5 | -72.4 / +3.5 | -52.5 / +5.1 |
+| B6 | -11.0 / +18.3 | **-2.9 / +0.0** | +4.8 / +1.6 | -30.5 / +39.8 | -44.8 / +3.9 | -21.2 / +2.8 |
+
+In camera colour windows-first stays better than today on both, and nearer zero than round 3. In the output colour red
+is worse than today on both (round 3: B5 worse, B6 better), for the reasons round 3 gave.
+
+**The picture (B5, same places as rounds 2 and 3):** `gate-windows/crops-r5/place-1-b5.png`, `place-2-b5.png`,
+`overview-b5.png`. A = today restored, B = windows-first unrestored; native 400 px, one display transform. Looked at:
+B is quieter and visibly softer in the scale texture. Each dot is less crisp, with no new artefact. This is the
+restoration missing, not the gate.
+
+### 4. The work windows-first adds over today's render, the planning pass gone
+
+DERIVED from the code; walls are orientation only. Under load, today against windows-first with this round's device
+work: g 45 / 30 s, B7 17 / 22, B5 28 / 23, B6 26 / 23, product 43 / 44, butterfly 87 / 92, ladder 69 / 73, scarab
+68 / 73 s. CPU fold, product stack: 89 to 92 s today against 110 to 121 s windows-first (the CPU's member-1 gather).
+
+| Piece | Where | Per | On the critical path? |
+| --- | --- | --- | --- |
+| Windows estimator (`pixel_shift_windows::measure`) | decoder thread, in the group check | group, every render (process cache only, not journaled) | only if decoding falls behind the fold |
+| Witness again at the windows' offsets | decoder thread | group | as above |
+| Members 2-4 decoded where today folds one shot | decoder threads | group that changes fate | as above; N11's rebuild then does not run for it |
+| Preview with colour carry, and `capture_rgb` | preview fold; one CPU step at the preview's end | preview frames; once per render | the measurement is once per render, not per frame |
+| Member 1 kept for a refused group (a 120 MB copy) | decoder thread | refused group (B5: 7 of 32; g: 0) | as above |
+| Member-1 plan on the device: Malvar of member 1, four site gathers, green luma, tile maxima, two blurs and cell energies | device, its own submission before the frame's fold; the fold thread only records it | frame | device work proportional to a frame, beside a fold that gathers and decomposes 12 planes; no host stage |
+| Member 1 uploaded into the probe's slot | PCIe, from the fold thread's queue | refused group | a 122 MB upload per refused frame |
+| Read-back and record (2 x 235,224 cells and 888 tiles, 1.9 MB) | the pool | frame | no |
+| A second energy store on the host | memory | 1.9 MB a frame (scarab: 342 MB) | no |
+| CPU fold only: member 1 copied and gathered as a one-shot frame, then energies and maxima | the preparing threads | frame | about one extra one-shot gather per frame on the CPU fold |
+| The fold's own depth analysis | not run under the arm (member 1's instead) | render | saves the same amount |
+| Round 3's planning pass | **removed** | | |
+
+Nothing is listed, sorted or uploaded per site per frame. The fold's thread has no new per-frame CPU stage; it records
+one more submission and, for a refused group, queues one upload.
+
+**Is the witness rerun still needed?** As built, yes. It supplies the gate's local-tile test and tile ratio at the
+positions the fold assembles at; the pair test already reads the windows. On these eight stacks 490 of the 514 groups
+the windows place keep the witness's integer offsets (g 19 of 20, B5 25 of 31, B6 24 of 32, product 45 of 52, the
+ladder and scarab all). There the rerun differs from the first witness only in the members' gains. Skipping it there,
+and judging the local test at the witness's gains, would save most reruns. That changes the gate, so it needs a
+reviewer's yes; not done.
+
+**Can the estimator share the fold's decode?** It already does. The group check decodes members 2-4 once
+(`prepare_with`'s early decode), and the fold's assembly, the N11 rebuild or the demoted fold take those same
+buffers; member 1 is the fold's own decode. No file is read for it. What it does not share is the next render: it is
+cached per process, not in the group journal, so every render of a capture measures again. Journaling it beside the
+witness (same key) would make the desktop's second render free of it; not built.
+
+### 5. The timing script
+
+`python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe>`; `--repeats 3` is the
+default. Updated for this arm:
+- no planning pass;
+- the fold trace now carries the member-1 plan's steps and splits the group checks into the windows estimator and the
+  witness rerun;
+- each pass's whole fold trace is recorded.
+
+It runs the product stack and case g, GPU and CPU fold, off against windows-first, with one warm-up each and
+alternating repeats. It holds the GPU lock and stops on any keyboard or mouse input or a running `Wow.exe`. About 40
+minutes on a quiet machine (an upper estimate from this round's renders under load).
+
+Quiet means:
+- nobody at the keyboard or mouse for the whole run;
+- `Wow.exe` not running;
+- no other lane rendering or building (a build outside the GPU lock loads the host, and the load samples would show
+  it);
+- the machine on mains power.
+
+Not run.
+
+### Off is today (VERIFIED)
+
+Today's arm with this round's code (A runs, `STREHL_RESTORE_PLAN_LOG=1`, GPU fold) writes round 3's masters on all
+eight stacks:
+- g `327e359d...`, B7 `03505c09...`, B5 `5b975253...`, B6 `4fda7045...`;
+- product `8a3fde3a...` (also CPU fold), butterfly `3b5c42fe...`, ladder `cb15f642...`, scarab `7b7dcaf4...`.
+
+Those A runs used the first build. The final build at defaults writes the same: product `8a3fde3a...` on the GPU
+and CPU fold, butterfly `3b5c42fe...` (GPU).
+
+### Tests and lint
+
+- `cargo test --locked -p strehl-cli --lib -- optical_restore member_plan depth_guide fold_trace pixel_shift ca_refine
+  colour_carry`: 74 passed, 7 ignored, exit 0, "Compiling strehl-cli" seen. New tests:
+  `a_member_plan_refuses_on_member_1s_maxima` and `a_tile_maximum_reads_its_crop_and_nothing_else`. Removed with the
+  planning pass: `a_windows_first_render_restores_on_todays_plan`.
+- `cargo clippy --locked -p strehl-gpu --all-targets --no-deps -- -D warnings`: exit 0.
+- `cargo clippy` on `strehl-cli`: the same earlier findings, none in a changed file.
+- `rustfmt --check` on every changed module file: clean. `merge_cmd.rs` edited by hand, not swept.
+- `scripts/check-defaults.py`: the new switch is declared; the script still fails on its earlier findings.
+- The device's tests (`strehl-gpu` integration tests) were not run: they need the GPU, and every check of the new
+  kernel ran end to end under `STREHL_MEMBER_PLAN_CHECK` instead.
+
+### Commits of this round
+
+- 75a49f134: the member-1 plan, the device kernel, the check, the removal of the planning pass.
+- this record, `scripts/plans5.py`, `scripts/camfixed.py`, `timing.py`, `results/round5/`, `crops-r5/`.

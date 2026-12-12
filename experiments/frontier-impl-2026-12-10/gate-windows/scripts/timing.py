@@ -5,9 +5,10 @@
 What it runs (AGENTS.md "Shipping performance", rule 51):
 - two stacks: the product stack (typical: 6 of 52 groups change fate) and the rig's case g (every one of its 20
   groups changes fate: the arm everywhere);
-- both render passes of a render (the lateral-colour preview and the render; under the arm also today's planning
-  pass): the whole `strehl stack` command as the desktop runs it, with STREHL_FOLD_TRACE=1, so the log carries each
-  pass's fold trace;
+- both render passes of a render (the lateral-colour preview and the render; round 5: no planning pass, the arm's
+  member-1 plan rides in the render's own fold): the whole `strehl stack` command as the desktop runs it, with
+  STREHL_FOLD_TRACE=1, so the log carries each pass's fold trace, including the member-1 plan's own steps ("member-1
+  plan: member 1 kept (decoder)", "submit (fold thread)", "read + record (pool)", "CPU gather + energies (prep)");
 - GPU fold (STREHL_GPU_FOLD=auto) and CPU fold (STREHL_GPU_FOLD=off);
 - the same build with the arm off (A) and on (B), alternating A B A B ... within each (stack, fold) block, after
   one untimed warm-up render per arm that fills that arm's own cache (warp map, group journal), as the desktop's
@@ -23,9 +24,13 @@ at once (killing only the render it started, releasing the lock, recording `stop
 - Wow.exe is running,
 - or before each render, if either holds. A render cut short is discarded, never counted.
 
-Duration on a quiet machine (from this lane's renders under load, so an upper estimate): one repeat of all eight
-(stack, fold, arm) cells is about 16 minutes (product GPU A 50 s, B 100 s; CPU about twice that; case g alike),
-plus one warm-up of each cell; three repeats about 65 minutes in all.
+Duration on a quiet machine (from this lane's round 5 renders under load, so an upper estimate): one repeat of all
+eight (stack, fold, arm) cells is about 8 minutes (product GPU about 40 s in both arms, CPU about 90 s off and 110 to
+120 s on; case g less), plus one warm-up of each cell; three repeats about 40 minutes in all.
+
+Quiet means: nobody at the keyboard or mouse for the whole run (any input stops it), Wow.exe not running, no other
+lane rendering or building (the script waits for the GPU lock, but a build or a CPU-heavy job outside the lock loads
+the host; the load samples record it), the machine on mains power.
 """
 import argparse
 import ctypes
@@ -94,6 +99,21 @@ def sha(path):
     return h.hexdigest()
 
 
+def trace_lines(log):
+    """Each pass's fold trace (its header and every step line under it) and the restoration's trace."""
+    out, inside = [], False
+    for l in open(log, encoding='utf-8', errors='replace'):
+        l = l.rstrip()
+        if l.startswith('fold trace') or l.startswith('restore trace'):
+            out.append(l)
+            inside = l.startswith('fold trace')
+        elif inside and l.startswith(' ' * 18):
+            out.append(l)
+        else:
+            inside = False
+    return out
+
+
 def render(exe, root, stack, fold, arm, n, baseline_input):
     if last_input() != baseline_input or wow_running():
         raise Stop('input or Wow.exe before the render')
@@ -134,8 +154,7 @@ def render(exe, root, stack, fold, arm, n, baseline_input):
     rc = p.returncode
     rec = {'tag': tag, 'stack': stack, 'fold': fold, 'arm': arm, 'repeat': n, 'exit': rc, 'wall_s': round(wall, 2),
            'master_sha256': sha(master) if master.exists() else None,
-           'fold_trace': [l.rstrip() for l in open(out / 'log.txt', encoding='utf-8', errors='replace')
-                          if 'fold trace' in l or 'of which' in l],
+           'fold_trace': trace_lines(out / 'log.txt'),
            'load': samples}
     for f in ('master.tiff', 'result.tiff'):
         (out / f).unlink(missing_ok=True)

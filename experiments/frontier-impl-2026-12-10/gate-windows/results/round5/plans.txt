@@ -1,0 +1,71 @@
+== g
+  A (today):           restored (target sigma 0.70 px)
+  C (member-1 plan):   restored (target sigma 0.70 px)
+  A:  13 tiles,   0 near clipping,  13 usable (limit 8, margin +5)
+  C:  13 tiles,   0 near clipping,  13 usable (limit 8, margin +5)
+  same tile, frames and verdict: 13 (of them 2 with the two frames in the other order); only in A 0, only in C 0, other frames 0, other verdict 0
+  confident cells of planned tiles (of 256; a tile needs 128): A min 129, C min 128
+  tiles 1-4 cells short of half: A - | C -
+== b7
+  A (today):           NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (7 planned, 0 missing a reference frame, 6 near clipping); at l
+  C (member-1 plan):   NOT APPLIED -- on by default, but optical restoration: 2 usable in-focus tiles (7 planned, 0 missing a reference frame, 5 near clipping); at l
+  A:   7 tiles,   6 near clipping,   1 usable (limit 8, margin -7)
+  C:   7 tiles,   5 near clipping,   2 usable (limit 8, margin -6)
+  same tile, frames and verdict: 6 (of them 1 with the two frames in the other order); only in A 0, only in C 0, other frames 0, other verdict 1
+    other verdict: (4096,2048) A hot C cool
+  confident cells of planned tiles (of 256; a tile needs 128): A min 129, C min 129
+  tiles 1-4 cells short of half: A (3712,1280)c126 | C -
+== b5
+  A (today):           restored (target sigma 0.66 px)
+  C (member-1 plan):   NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at l
+  A:   8 tiles,   0 near clipping,   8 usable (limit 8, margin +0)
+  C:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  same tile, frames and verdict: 6 (of them 0 with the two frames in the other order); only in A 1, only in C 0, other frames 1, other verdict 0
+    only in A: (2944,384)f13-12c128
+    other frames: (4096,2048) A f18-19 C f18-17
+  confident cells of planned tiles (of 256; a tile needs 128): A min 128, C min 135
+  tiles 1-4 cells short of half: A - | C -
+== b6
+  A (today):           restored (target sigma 0.70 px)
+  C (member-1 plan):   NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at l
+  A:   8 tiles,   0 near clipping,   8 usable (limit 8, margin +0)
+  C:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  same tile, frames and verdict: 4 (of them 0 with the two frames in the other order); only in A 1, only in C 0, other frames 3, other verdict 0
+    only in A: (3584,1024)f13-14c128
+    other frames: (2816,256) A f20-19 C f20-21 (3840,1408) A f16-17 C f15-16 (3968,1664) A f16-17 C f16-15
+  confident cells of planned tiles (of 256; a tile needs 128): A min 128, C min 141
+  tiles 1-4 cells short of half: A (2944,384)c127 | C (3584,1024)c124
+== prod
+  A (today):           restored (target sigma 0.70 px)
+  C (member-1 plan):   restored (target sigma 0.70 px)
+  A:  40 tiles,   7 near clipping,  33 usable (limit 8, margin +25)
+  C:  40 tiles,   5 near clipping,  35 usable (limit 8, margin +27)
+  same tile, frames and verdict: 34 (of them 7 with the two frames in the other order); only in A 0, only in C 0, other frames 2, other verdict 4
+    other frames: (3328,896) A f38-39 C f38-37 (4224,2304) A f22-21 C f22-23
+    other verdict: (3712,1280) A hot C cool (3968,1664) A hot C cool (3968,2560) A cool C hot (4096,2304) A hot C cool
+  confident cells of planned tiles (of 256; a tile needs 128): A min 134, C min 135
+  tiles 1-4 cells short of half: A (4224,1792)c126 | C (4224,1792)c127
+== bfly
+  A (today):           restored (target sigma 0.67 px)
+  C (member-1 plan):   restored (target sigma 0.68 px)
+  A: 200 tiles, 147 near clipping,  53 usable (limit 8, margin +45)
+  C: 200 tiles, 158 near clipping,  42 usable (limit 8, margin +34)
+  same tile, frames and verdict: 102 (of them 12 with the two frames in the other order); only in A 69, only in C 69, other frames 22, other verdict 8
+  confident cells of planned tiles (of 256; a tile needs 128): A min 255, C min 254
+  tiles 1-4 cells short of half: A (4480,1280)c124 | C -
+== ld
+  A (today):           restored (target sigma 0.59 px)
+  C (member-1 plan):   restored (target sigma 0.55 px)
+  A: 200 tiles,  70 near clipping, 130 usable (limit 8, margin +122)
+  C: 200 tiles,  84 near clipping, 116 usable (limit 8, margin +108)
+  same tile, frames and verdict: 119 (of them 35 with the two frames in the other order); only in A 4, only in C 4, other frames 63, other verdict 17
+  confident cells of planned tiles (of 256; a tile needs 128): A min 180, C min 160
+  tiles 1-4 cells short of half: A - | C (1152,1280)c126 (2944,1408)c125
+== sc
+  A (today):           restored (target sigma 0.70 px)
+  C (member-1 plan):   restored (target sigma 0.53 px)
+  A: 200 tiles, 163 near clipping,  37 usable (limit 8, margin +29)
+  C: 200 tiles, 179 near clipping,  21 usable (limit 8, margin +13)
+  same tile, frames and verdict: 93 (of them 42 with the two frames in the other order); only in A 5, only in C 5, other frames 93, other verdict 16
+  confident cells of planned tiles (of 256; a tile needs 128): A min 218, C min 201
+  tiles 1-4 cells short of half: A (3072,384)c126 (1920,896)c124 (256,1280)c127 (2944,2432)c125 | C (1152,896)c126 (1664,2048)c125 (1920,2432)c124 (1792,2560)c124
