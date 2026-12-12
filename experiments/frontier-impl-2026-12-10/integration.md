@@ -1034,3 +1034,74 @@ checker's order, with its tests), so one render on the GPU fold. MEASURED at 5b6
 | render, product stack, GPU fold, release `strehl-r9.exe` `1eb0df69...` | master `8a3fde3a...`, capture listing unchanged |
 
 The build output stays in this worktree's `target` for the rig lane.
+
+## Candidate 2 (night of 2026-12-11/12): restore-gear, the short-stack default
+
+Not for main until the rig has checked it. On 64f78fd68 (candidate 1, installed at midnight):
+`impl/restore-gear` 785649051 (2c9605a6a), then its docs-only correction 883a319ed (4dd3e2a28) and
+`impl/review-gear` ef0028ba8, the reviewer's fourth pass (b5477bb87). The lane carries lane gate-windows
+through 3ef3d7d31 (`STREHL_PIXEL_SHIFT_OFFSETS` windows-first, default off) with `impl/review-gate`
+1e8219640 already merged, and adds `STREHL_RESTORE_STORED_WHEN_SHORT`, on by default (e2598b0d2).
+Nothing newer from `impl/gate-windows` (928dfcf70) is merged. `git diff 2c9605a6a b5477bb87 -- crates` is empty.
+
+**Conflicts.** Two add/add records only: `gate-windows.md` and `reviews/gate-windows.md` were on main as
+copies of the lane's own files at ed89edf5c and 14776554e. I took the lane's later versions. The code merged
+without conflict. The desktop's Checks words, where the lanes meet (DERIVED, read on the merged files):
+- gate-windows (8221a9900) changed the planes-refused words in the health line and the activity status
+  ("N refused, rebuilt where the shots can be placed, else one shot").
+- capture-fixes' "Error correction off since plane N ..." prefix wraps that same line's text, so both show.
+- restore-gear's cutoff check line (4044d051e, 5b14031b0) is in `pipeline.rs` and `run-record.rs`, which
+  no other lane touched.
+
+Nothing was edited. The plane view and the rail still say "one shot" and "to come" as before (gate-windows
+changed only the Checks line).
+
+**Tests: the union is present** (`testnames.py`, candidate 1 and 883a319ed against b5477bb87), none missing:
+
+| Crate | Union of test names |
+| --- | --- |
+| strehl-core | 899 |
+| strehl-cli | 832 |
+| strehl-gpu | 35 |
+| strehl-ui | 1887 |
+| strehl-capture | 227 |
+
+**Checks** (MEASURED at b5477bb87, code 2c9605a6a, each showing **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| strehl-core | 1117 passed |
+| host, default / `--no-default-features` | 234 / 234 |
+| desktop | **1822** (candidate 1 1820, plus restore-gear's 2) |
+| strehl-gpu (GPU lock) | 7 passed, 28 ignored |
+| strehl-cli `--lib --bins --tests` (GPU lock) | 630 passed, 13 failed: the base line's private-corpus set (gatefloor, m194f, m194g), the same names as `final-lists/tests-cli.txt`; doc 1 failed as in the base line |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists (`final-lists/`) exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, nothing to compile: `strehl-capture` and what it builds from did not change |
+| Pi binaries | `strehl-capture-headless` `543d1130...` and `strehl-sony-ptp` `fa00af42...`, both unchanged from candidate 1: no Pi redeploy |
+
+**Masters** (the packaged `strehl-cli.exe` below; the lane's `render.py` copied to the scratch folder as
+`render-gear.py`, writing under `C:\strehl-scratch\impl\integration\c2\out`; a fresh private cache per
+render, never the owner's; the GPU lock; every capture listing unchanged; Wow not running; 00:36 to 00:52):
+
+| Stack | Arms | GPU fold | CPU fold |
+| --- | --- | --- | --- |
+| product | new defaults, nothing set | `8a3fde3a` | `8a3fde3a` |
+| butterfly | new defaults, nothing set | `3b5c42fe` | `3b5c42fe` |
+| scarab | new defaults, nothing set | `7b7dcaf4` | `7b7dcaf4` |
+| B7 | the store `restore-gear/results/round5/store-product-screened.json` copied into the isolated cache, switch unset (on) | `a13e6baf` (log: STORED fit of the product, focus 56 270 against 56 360) | |
+| B7 | the same store, `STREHL_RESTORE_STORED_WHEN_SHORT=off` | `03505c09` | |
+
+These are the lane's flip results to the byte.
+
+**The install payload**, kept for the rig lane:
+- **Desktop package:** `C:\strehl-scratch\impl\integration\c2\package\`, from `scripts/package-desktop.ps1`
+  at 2c9605a6a with `-TargetDirectory` this worktree's `target`. The source snapshot equals the head's
+  `crates`. The receipt is `desktop-package.json`.
+  - Build `desktop-cff2da3d9855bc28`. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-cff2da3d9855bc28)`.
+  - `Strehl.exe` `1d680d8328a45eae...`, `strehl-cli.exe` `e92c2b6471556585...`.
+- **strehl-raw-archive:** `C:\strehl-scratch\impl\integration\c2\strehl-raw-archive.exe` `aab57bf8c58b4620...`,
+  built from the package's source with the same build ID.
+- **Pi:** `C:\strehl-scratch\impl\wt\integration\target\wsl-cross\aarch64-unknown-linux-gnu\release\`
+  (unchanged from candidate 1).
