@@ -460,3 +460,40 @@ and reads what is held.
   `-pre-fixed` (this morning) or `-pre-acceptance` (yesterday).
 - **The owner's hold needs this build. Before a rollback, remove `%LOCALAPPDATA%\Strehl\holds.json` and
   `/etc/strehl-capture/holds.json`. The Pi's test copy is in `/root`.**
+
+## Defect: with its desktop closed, a desktop-run hold refuses the capture only after the warm-ups
+
+**What happened** (MEASURED, 16:04:09 to 16:17:30):
+- Start was sent from the host's API with no desktop open. The owner's only hold is `Heating`, on the desktop,
+  if it fails: do not start.
+- The host accepted the Start and waited 12 min 50 s in the camera's warm-up ("Warming the camera · drift under
+  0.2 px/min").
+- It then switched the studio light on and waited its 10 s ("Studio light on · warming for 10 s").
+- Only then did it refuse: "Not started · Heating: no desktop that runs this hold is connected; the capture did not
+  start".
+- No frame was taken, the heater was never touched, and an empty run folder was left
+  (`caps\day2\stack-1797033849879-5298`).
+
+**What is checked when** (VERIFIED, by reading the code):
+- In the start path (`worker.rs`, around lines 2595 to 2655), the camera's warm-up (`warm_camera`) and the light's
+  (`warm_light`) run first.
+- The holds are applied after them, on purpose ("A stack's holds go on after the warm-ups, so they last no longer
+  than they must"), through `Holds::begin`.
+- `begin` asks each `on: desktop` hold of a connected desktop. With none, `hold.rs` (around line 2469) answers
+  "no desktop that runs this hold is connected". Under `on_fail: stop` that is `hold_refused`, and the run ends.
+- The host knew this at Start. Its holds state already carries `desktop_connected: false` for the entry and the
+  standing warning "Heating is run by a desktop: if none is connected at the start, it fails (the stack will not
+  start)".
+
+**Where the check should move:**
+- To the Start admission, beside the storage admission: before the run folder is made, before the warm-up and
+  before the light.
+- For each enabled hold that the plan's shutters make apply (`when`), with `on: desktop` and `on_fail: stop`, and
+  no desktop that runs it connected: refuse the Start with the same sentence. Make no folder and switch nothing
+  (the same 409 path as "Stack needs up to … GB").
+- `on_fail: continue` holds would still be started and marked as today.
+- The phone page and the desktop's pre-flight could show the same refusal before Start. The desktop's pre-flight
+  is moot when it is the desktop that is missing; the phone page and schedules are the cases that hit it.
+- The applying itself stays after the warm-ups, so a hold lasts no longer than it must. Only the "is anyone there to
+  apply it" check moves forward.
+- A desktop that disconnects during the warm-up would still fail at the apply, as now. That is correct, and rare.
