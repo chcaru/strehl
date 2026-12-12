@@ -556,7 +556,14 @@ Suggested fix, for the author:
 On 892e2a1fc, `stand-over-lost` and `capture-over-lost`, each with and without `check`, fail 4 of 4.
 The reason is the stated one: the hold is never put on through the new desktop.
 
-On the fix, the whole rule: still running when this was committed; the result follows in the next commit.
+On the fix, the whole rule: 24 of 24 pass (MEASURED). `two-pcs-kill` ends held and the owner is told,
+which is the accepted case.
+
+The rule does not contain the window case. Every one of its scenarios waits past the 15 s before
+acting.
+
+When I finished, two processes from the author's own rule run were running
+(`C:\strehl-scratch\impl\hold-state\...`). They are not mine, and I left them alone.
 
 ### 5. Verdict
 
