@@ -519,3 +519,24 @@ not reachable through this local pairing (UNVERIFIED, not looked at).
 - Host e899e438 with the owner's settings and the Heating hold file. Desktop and receiver
   `desktop-1ad57166b2e10e96`, receiver pid 68692, the only Strehl process; no session desktop of mine is running.
 - The dead-man (pid 76624) runs the end state at 18:00.
+
+## The owner's hold changed to Heat at 15 C (16:21, the root's instruction)
+
+- **Before:** apply set the mode to **Off**.
+- **Now:** apply keeps **Heat with a target of 15 C**; release sets **Heat 21 C**.
+  - `check`: 0 when Heat with a target of 15.5 C or less, 1 when Heat with a target of 20.5 C or more, 2 otherwise.
+  - The mode and target are written by a new helper, `%LOCALAPPDATA%\Strehl\hold-programs\t6-heat-target.py`
+    (source [rig-night/owner-t6-heat-target.py](rig-night/owner-t6-heat-target.py)). It imports the owner's
+    `t6_local.py`, uses its protected pairing in memory only, writes mode and target in one request, and prints
+    only the reading. Targets outside 10 to 23 C are refused.
+- **Backup first:** `%LOCALAPPDATA%\Strehl\hold-programs\backup-20261211-1625\` (the previous `heating-hold.py`
+  and `holds.json`; the latter is unchanged).
+- **Proof** (MEASURED, the hold's own commands):
+  - `hold` at 16:21:37 printed the token "1/21". It read back Heat, target **15 C**, furnace **not running**, indoor
+    21 C. `check` gave 0 (held); a separate read at 16:22:05 gave the same.
+  - `release` at 16:22:10 read back **Heat 21 C**, furnace running; the read at 16:22:14 gave the same.
+- **The margin:** the room read 21 C at the apply. The furnace starts only below the target, so the house would have
+  to cool 6 C before it ran during a capture. Today, with the heater held for 25 to 55 min in part 3, the room fell
+  at most 1 to 1.5 C (21 to 20 C or 19.5 C).
+- With a PC crash during a capture, the house is now held at 15 C, not unheated, until Strehl starts again and
+  restores 21 C.
