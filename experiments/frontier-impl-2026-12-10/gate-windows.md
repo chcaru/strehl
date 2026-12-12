@@ -1224,3 +1224,89 @@ would hide what remains. Commands:
   minutes;
 - `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe> --cold --out
   C:/strehl-scratch/impl/gate-windows/timing-cold`: fresh caches, about 40 minutes.
+
+### After the three cuts: the root's re-timing, the rest of the account, cut 4
+
+The root re-timed at `6de2f3202e15` (`timing-root-2026-12-12-after-cuts.log`), means of three:
+
+| Stack, fold | Off (A) | Windows-first (B) | Added | Before the cuts |
+| --- | --- | --- | --- | --- |
+| Product, GPU | 19.4 s | 22.3 s | +15 % | +31 % |
+| Product, CPU | 66.8 s | 73.9 s | +11 % | +30 % |
+| Case g, GPU | 14.4 s | 13.9 s | -3 % | +12 % |
+| Case g, CPU | 32.7 s | 36.3 s | +11 % | +26 % |
+
+**What it measured: warm caches, every timed B render.** `timing.py` without `--cold` runs one warm-up render per arm
+into that arm's cache and times the repeats on it. Every timed B log reads the journal and the kept plan, for example
+product GPU B 0: "21 measurements reused, 0 measured", "109 reused, 0 measured", "the member-1 plan of this capture is
+kept". So these are later-render figures; a cold run is still owed. The script now prints WARM or COLD at its start,
+in every line and in every record, with what each render read from its cache (`cache_evidence`).
+
+**The remaining seconds (MEASURED, the traces of this run; B minus A, preview pass then render pass):**
+- **Product, GPU (+2.9 s).**
+  - The preview pass costs no fold time. It still carries colour and makes the full-colour measurement once, on the
+    writer thread (about 0.9 s outside the folds).
+  - The render pass's fold took +2.0 s:
+    - the fold submits waited +1.0 s on the device;
+    - the fold waited +0.65 s more for decodes;
+    - members 2-4 decoded +4.2 s of CPU, and the highlight companions +3.2 s.
+  - Those are the groups the arm assembles (product: 36 against 30 today) and their companions: the work the
+    feature exists to do.
+- **Product, CPU (+7.1 s).**
+  - The preview's fold took +2.8 s: twelve carried planes against four.
+  - About 2 s went outside the folds (the preview's full-colour measurement, the restoration +0.26 s).
+  - The render pass's fold took +2.35 s, from the same extra member decodes (+6.4 s CPU).
+- **Case g, CPU (+3.6 s).** The preview's fold took +1.9 s, about 0.8 s went outside the folds, and the render pass's
+  fold took +1.0 s.
+
+So about two thirds of what remains is the windows-first preview: colour carry and its full-colour measurement
+(round 3's decision, needed so the refinement measures the master's planes). The rest is the extra groups assembled.
+
+**Irreducible or not:**
+- The extra assembly (member decodes, companions, device fold) is the arm's purpose: irreducible.
+- The preview is irreducible on a first render. On a later render its result, the refinement, is a pure function of
+  what the render sees.
+
+**Cut 4 (d0f51ddcb): the refinement kept per capture; a later render runs no preview.** Under windows-first the
+refinement the preview decides is kept in the render cache, every float as its bits (`ca-refinements/<key>.json`). The
+key is the SHA-256 of:
+- the running binary;
+- its arguments, without output paths;
+- every `STREHL_*` variable, without paths or log switches;
+- every RAW archive's SHA-256;
+- every frame's placement.
+
+A later render installs it and runs no preview, as `--reuse-ca-from` does. With no preview to predict the reference
+crops, the kept member-1 plan names them exactly (`predict_plan`), so they are captured during the fold, not gathered
+again. Today's path is untouched.
+
+Build at the committed head: `strehl 0.1.0-alpha.6 (d6ed575e2764)`, no `-dirty`, built after the commit.
+
+**Bytes (VERIFIED, `results/round5/cut4-renders.txt`).** On all eight stacks the windows-first masters equal round
+5's: GPU fold cold, GPU fold warm, and CPU fold on that cache. On B5, g and the product stack the CPU fold also matches
+cold and then warm on its own cache.
+- Every GPU warm render and every CPU warm render on its own cache logged "KEPT ... no preview pass" and the kept plan.
+- The GPU warm renders gathered no reference frame again.
+- The refinement's key includes `STREHL_GPU_FOLD`, so a GPU-made refinement is not read by a CPU render, and the
+  reverse: a miss, never a wrong hit.
+
+Off is today's: product `8a3fde3a...` on GPU and CPU, B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+**Expected (DERIVED from this run's traces, not timed):**
+- **Warm** (a later render): B runs no preview, while A still does. The extra assembly stays (product about +2 s GPU
+  and +2.4 s CPU in the render pass; g about +1 s CPU). Expect product GPU and both folds of g at or below off, and
+  product CPU within about 2 s of off.
+- **Cold** (a capture's first render) includes everything:
+  - the windows estimator (53 s of decoder CPU on the product stack);
+  - the member-1 measurement;
+  - the preview with carry;
+  - the extra assembly.
+
+  From the first timing's traces, less the witness rerun now on the device: product roughly +4 s GPU and +15 to 20 s
+  CPU.
+
+Both re-timings are worth running after the rig lane, on the binary built at this head:
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe`
+  (warm, about 35 minutes);
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe --cold --out C:/strehl-scratch/impl/gate-windows/timing-cold`
+  (cold, about 40 minutes).
