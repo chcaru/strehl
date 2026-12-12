@@ -4,6 +4,8 @@ below-normal priority, the GPU lock. Samples the render process's working set an
 
     python smoke_c5.py TAG CAPTURE [KEY=VALUE ...]
 
+SMOKE_EXE picks another strehl-cli (a scratch copy of a rollback's); SMOKE_OUT another output root.
+
 Outputs in C:/strehl-scratch/impl/rig-c5/out/TAG: log.txt, mem.csv, summary.json (master hash, peaks, listing check).
 The master and result are deleted after hashing; the cache is deleted after the render.
 """
@@ -23,8 +25,8 @@ LOCK = LOCKS / 'gpu.lock'
 QUIET = LOCKS / 'quiet.flag'
 tag, capture = sys.argv[1], sys.argv[2]
 arms = [kv.split('=', 1) for kv in sys.argv[3:]]
-exe = os.path.join(os.environ['LOCALAPPDATA'], 'Programs', 'Strehl', 'strehl-cli.exe')
-out = pathlib.Path('C:/strehl-scratch/impl/rig-c5/out') / tag
+exe = os.environ.get('SMOKE_EXE') or os.path.join(os.environ['LOCALAPPDATA'], 'Programs', 'Strehl', 'strehl-cli.exe')
+out = pathlib.Path(os.environ.get('SMOKE_OUT') or 'C:/strehl-scratch/impl/rig-c5/out') / tag
 out.mkdir(parents=True, exist_ok=True)
 cache = out / 'cache'
 if cache.exists():

@@ -215,3 +215,20 @@ touched: its host 2636d0d309ab is already candidate 5's. No camera, plug, lamp o
 - The GPU lock was released. Only the owner's receiver runs (pid 19672).
 - My scratch `C:\strehl-scratch\impl\rig-c5` was deleted: `out\default`, `out\witness`, `out`, `before` (which held
   copies of the owner's files), `s`, then the folder, one `Remove-Item -LiteralPath` each.
+
+### The memory question: old behaviour (MEASURED, 15:56 to 15:57)
+
+The same sampled GPU render of the product stack (scratch cache, desktop render environment, below-normal priority, the
+GPU lock), with a scratch copy of the CLI from the oldest rollback that predates 2026-12-10:
+`Strehl-backup-20261209-pre-handover`, build **`desktop-bb08ab2446905786`** (12-09; the folder holding 83f6ca52 was
+written on 12-10). The backup was not changed: its `strehl-cli.exe` still hashes `c27a7c3b263d1897…`. Free physical
+memory before: 42.2 GB of 61.6.
+
+| Build | Master | Wall | Peak working set | Peak private bytes |
+| --- | --- | --- | --- | --- |
+| `desktop-bb08ab2446905786` (pre-12-10) | `8a3fde3a…` | 41.0 s | 24.5 GB | **43.2 GB** |
+| candidate 5 `desktop-2293450d9d4ed076`, default (smoke above) | `dbbd6f27…` | 50.6 s | 23.8 GB | **42.1 GB** |
+
+**The ~42 GB private, ~24 GB working set is old behaviour**: the pre-12-10 build peaks slightly higher on the same
+stack. These are one run each, so the wall times are not a timing. Scratch `C:\strehl-scratch\impl\rig-mem` was
+deleted.
