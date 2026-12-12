@@ -2473,6 +2473,9 @@ pub(super) fn restore(
             at(&p[2], 0.2)
         );
     }
+    // Round 5: the short path (`gear_rules::STORED_WHEN_SHORT_ENV`) takes a
+    // blend transfer of 1; a stack that measures its own cutoff keeps today's.
+    let one = gear_rules::blend_is_one(one, short.is_some());
     if one && pin.is_none() {
         let measured = core::blend_transfer(&centres, &spectra[1].0, &spectra[1].1);
         eprintln!(

@@ -5,8 +5,9 @@
 //! * [`STORED_WHEN_SHORT_ENV`] `=on`: a stack with at least one usable
 //!   in-focus tile but fewer than the eight the cutoff fit needs is restored
 //!   with a stored cutoff of the same gear ([`super::cutoffs::nearest`]), when
-//!   one stands in, instead of not at all. The blend transfer and the spectra
-//!   still come from the usable tiles. With no usable tile nothing is
+//!   one stands in, instead of not at all, with a blend transfer of 1 (round
+//!   5: the candidate; the spectra still come from the usable tiles). A stack
+//!   that measures its own cutoff is today's. With no usable tile nothing is
 //!   restored. Today the eight-tile test came first and the store was read
 //!   only when a fit failed (lane restore-gear, Part 1).
 //! * [`BLEND_ENV`] `=one`: the blend transfer is 1 at every frequency. The
@@ -97,6 +98,13 @@ fn parse_blend(v: &str) -> Result<bool> {
         "one" => Ok(true),
         other => anyhow::bail!("{BLEND_ENV}={other:?} is not measured or one"),
     }
+}
+
+/// Whether a render's model takes a blend transfer of 1: under the
+/// experiment [`BLEND_ENV`]`=one` on every stack, and under
+/// [`STORED_WHEN_SHORT_ENV`] on the short path only (`short`).
+pub(super) fn blend_is_one(experiment: bool, short: bool) -> bool {
+    experiment || short
 }
 
 /// The blend transfer a channel's model takes: `measured`, or 1 at every
@@ -341,5 +349,15 @@ mod tests {
         let k = cutoff_check(0.44, 0.44, true, &c, &signal, &noise, &count);
         assert!(!k.b_flagged, "{k:?}");
         assert_eq!(k.token(), "ok");
+    }
+
+    /// Round 5: the candidate sets the blend transfer to 1 on the short path
+    /// only; a stack that measures its own cutoff keeps today's transfer.
+    #[test]
+    fn the_short_path_takes_a_blend_transfer_of_one_and_only_it() {
+        assert!(!blend_is_one(false, false));
+        assert!(blend_is_one(false, true));
+        assert!(blend_is_one(true, false));
+        assert!(blend_is_one(true, true));
     }
 }

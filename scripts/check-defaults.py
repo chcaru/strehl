@@ -4062,10 +4062,11 @@ REGISTRY: dict[str, Declared] = {
         backend="pyramid",
         evidence=(
             "merge_cmd/restore-gear.rs short_rule() and optical-restore.rs choose_cutoffs_short(): `on` "
-            "restores a stack with 1 to 7 usable tiles on the nearest stored cutoff of its gear; none, or no "
-            "tile, not restored. Off byte-identical (lane restore-gear round 4)."
+            "restores a stack with 1 to 7 usable tiles on the nearest stored cutoff of its gear, with a blend "
+            "transfer of 1 on that path only; none, or no tile, not restored. A stack with 8 or more usable "
+            "tiles is today's. Off byte-identical (lane restore-gear rounds 4 and 5)."
         ),
-        note="Lane restore-gear round 4, switch 1; not a default (no store worth reading yet, review).",
+        note="Lane restore-gear round 5: the candidate for short stacks; not a default.",
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
