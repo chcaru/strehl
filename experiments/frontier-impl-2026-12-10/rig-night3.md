@@ -1,0 +1,144 @@
+# Lane rig-night3 (night of 2026-12-11/12): the candidate installed, the rig checks, the second subject
+
+Brief: [briefs/rig-night3.md](briefs/rig-night3.md). Worktree `C:\strehl-scratch\impl\wt\rig-day2` (branch
+`impl/rig-day2`, with the candidate 64f78fd68 merged as 901cc005d). Scripts are in [rig-night/](rig-night/), as on
+day 2. Captures are in `C:\strehl-scratch\impl\rig\caps\night3\`. Labels: MEASURED, VERIFIED, ARGUED.
+
+## Part 0: as found (23:21, reads only) and safety
+
+- Camera plug off and lamp plug off (read directly). Thermostat Heat, target 21 C, idle, indoor 21 C.
+- Host e899e43876e5 (`desktop-1ad57166b2e10e96`'s day-2 host), MainPID 5298, idle, disconnected. Owner settings:
+  marks 55760 / 56780, step 8, settle 500, approach 128, timeout 120, highlight ladder every 2 (1/20 s,
+  1/200 s, react on), subject outline 22642, error correction on (2), managed power on, ROI 0.8. Holds: the owner's
+  `Heating` (desktop, settle 120 s, cap 90 min, do not start if it fails).
+- On the PC only the owner's receiver runs (`Strehl.exe --capture-receiver`, pid 68692), from `desktop-1ad57166b2e10e96`.
+- Backups:
+  - the owner's `%LOCALAPPDATA%\Strehl\capture.json`, `capture-lens-memory.json`, `holds.json` and
+    `hold-programs\` in `C:\strehl-scratch\impl\rig-night3\backup-owner\`;
+  - the Pi's `/etc/strehl-capture/holds.json` in `/root/holds.json.owner-before-night3`;
+  - the host settings in `found.json` (scratch).
+- **Dead-man** (`deadman2.py watch 360 05:30`):
+  - **It fired once at arming (23:21:59).** Its deadline of 05:30 was taken as today's, already past. It did the
+    end state on a rig that was already at rest: thermostat Heat 21 C (a write of the mode already set), host
+    settings matching so the camera was not powered, plugs read off, no hold.
+  - Fixed: a past deadline now means tomorrow's. Re-armed 23:22:19 as **pid 83212**.
+- The camera as found: ISO 800, 1/4 s, f/8, four-shot (read at the first connect, 23:33).
+
+## The subject (23:23, one RAW where the lens stood, 56780, lamp on)
+
+The lens woke at 47371 and the host returned it to 56780, the scarab's end mark. Out of focus there. The frame shows
+two orange-tan curved bands on a pale grey-green field, with dark brown between them. That matches the harlequin
+beetle's elytral pattern, so **a different specimen is on the stage, not the scarab: Acrocinus longimanus as advised**
+(ARGUED from the pattern; the frame is too soft for detail). So Part 3 is the four-stack branch. Frame:
+`caps\night3\stack-1797060208644-12054` (one RAW, a test shot); a small JPEG is in `C:\strehl-scratch\impl\rig-night3\look\look.jpg`.
+
+## Part 1: the candidate installed (VERIFIED)
+
+- **Pi** (23:22): `deploy-pi.py install` from `C:\strehl-scratch\impl\wt\integration\target\wsl-cross\...\release`.
+  The dry run said: replace `strehl-capture-headless` e899e43876e5 -> **543d1130a7de**; the bridge (fa00af42) was
+  unchanged. Backup `/root/strehl-before-deploy-1797060155`. The deploy answered ok and the watchdog heartbeat was
+  live. The restarted host had forgotten the marks, step, subject, error correction and highlight ladder, and kept
+  managed power (as since 696f7c774).
+- **Desktop and receiver** (23:29): `scripts/package-desktop.ps1` from this tree at 901cc005d, giving
+  **`desktop-9aa36e84bcc66aed`**, plus `strehl-raw-archive` from the same tree.
+  - The present install was backed up to `%LOCALAPPDATA%\Programs\Strehl-backup-20261211-pre-night3`
+    (`desktop-1ad57166b2e10e96`) and `...-pre-night3-strehl-raw-archive.exe`.
+  - The receiver was stopped, `source` deleted, the files copied, and the hashes match the payload. The receiver was
+    started again (`/api/status` ok, pid 66388).
+- **Smoke** (23:30:00 to 23:30:33): **pass**.
+  - Connect took 9 s, then one four-shot group at 1 s with the lamp (4 RAWs,
+    `caps\night3\stack-1797060610814-12054`). The owner's settings were put back (`day2.py settings`; read back
+    equal), then Disconnect.
+  - **My slip:** after Disconnect the camera and lamp plugs stayed on (Disconnect does not power them down). My
+    first cut passed the wrong argument and only read them. Both were cut at 23:30:48, about 15 s later, and read
+    back off.
+
+## Part 2 (first half)
+
+Connect 23:33:08 (camera plug on). Test marks 55760 / 55800 (6 planes at step 8, the owner's ladder and subject
+outline), the camera at ISO 800, 1/4 s, f/8 as found.
+
+**1. Start with the desktop closed: pass** (MEASURED, 23:33:20).
+- `start`, sent as the phone page sends it (`POST /api/command`), got HTTP 409 at once: "Heating: no desktop that
+  runs this hold is connected; the capture did not start". The client measured 0 ms; with `keep_power_on` it measured
+  19 ms.
+- After both: phase ready, not busy, message unchanged ("End marked at 55800"). Lamp plug off before and after,
+  camera plug unchanged (on, connected), no new run folder in `D:\StrehlCaptures`, no warm-up, thermostat untouched
+  (Heat 21).
+- The phone page shows a refused command's `error` as its notice (`web/app.js` line 33, `throw Error(result.error)`),
+  so the owner reads that sentence. The desktop could not be the sender, since the case needs it closed.
+
+**2. Schedules with the desktop closed: pass** (MEASURED; `n3.py schedule`, 5 s samples of the job, phase, plugs
+and new folders).
+- *Closed throughout:* due 23:33:58. From 23:33:59 the job read "armed · Waiting up to 2 min for the holds:
+  Heating: no desktop that runs this hold is connected". Phase ready, lamp plug off, camera plug unchanged, no
+  folder.
+- At **23:36:03** it read "**failed** · Not started after waiting 2 min for the holds · Heating: no desktop that runs
+  this hold is connected".
+- A desktop started afterwards (`desktop-9aa36e84bcc66aed`, headless, pid 71424) has the job with that message in
+  its capture state (`state.schedule.job.message`). The default Capture view does not show it: a screenshot of the
+  Capture page, `look\schedule-failed.png`, shows the plan panel and "Schedule…", not the job line. The job line is
+  behind "Schedule…". Not opened; UNVERIFIED by sight.
+- *Desktop started inside the two minutes:* my desktop was closed and the host read `desktop_connected: false`. The
+  stack was scheduled for 23:37:21 and read "Waiting up to 2 min for the holds" from 23:37:21. The desktop was
+  started at 23:38:10, 49 s into the wait. **By 23:38:18 the job read "running · Starting the saved stack"** and the
+  host was "Warming the camera · drift under 0.2 px/min · drift 0.72 px/min now · about 9 min". A run folder appeared
+  at that point and not before.
+- The scheduled stack then ran to the end, with the camera kept on (`camera_off: false`):
+  - warm-up until 23:46:5x;
+  - Heating applied 23:46:58 (hold program: found Heat 21, read back **Heat 15**), lamp on, settled 120 s
+    (`holds_settled` 23:49:00);
+  - 6 planes, released 23:50:02 (read back **Heat 21**), "complete · Stack saved", "Complete · 6 planes / 24 RAWs on
+    PC". 48 files: the 24 base RAWs and the ladder's.
+  - Error correction on to the end (`retakes.off` null). Thermostat read 23:50:16: Heat 21, idle.
+  - Kept as `caps\night3\stack-1797061091076-12054` (2.58 GB).
+- The phone page shows the job as "<due time> · <job message>" whenever there is a job (`web/app.js` around line 65),
+  so the failure and the wait read there in the host's words.
+
+**4. A checker that stops: pass** (MEASURED; `n3.py item4`, the log is `item4.log` in the scratch).
+- **The stack:** 36 planes, 55760..56040 at step 8, with the owner's ladder. Started from my desktop
+  (`start_capture`) at 23:50:34. No camera wait: the camera had been on since 23:33. Lamp warmed 10 s. Heating applied
+  23:50:50 (read back Heat 15), settled 120 s.
+- **Desktop closed at plane 8**, 23:54:04 (helper `shutdown`, accepted).
+- **The heater came back as lane hold-state built it.** The closing desktop ran the release itself at **23:54:09**,
+  5 s after the close (hold program: read back Heat 21). The host then read the hold `unknown`, `desktop_lost: true`
+  (23:54:20). Its journal has `hold_marked` from plane 10, reason `desktop_lost`.
+- **The planes went on:** 36 planes and 144 RAWs, plus the ladder's (288 files, 15.4 GB).
+- **Error correction went off** at 23:55:30, `error_correction_off`, plane 8, "the PC stopped checking: no check came
+  for 60 s", `waited_s` 84.7. That is 86 s after the close: 60 s plus the read interval, as the capture-fixes record
+  bounds it. `check_awaited` events for ordinals 7 to 13 came before it.
+- **What the owner reads:** the run line carried `retakes.off` from 23:55:32 on. The end message (23:58:18) was
+  "Complete · 36 planes / 144 RAWs on PC; metadata saved · error correction went off at plane 8: the PC stopped
+  checking: no check came for 60 s; bad groups after it were not retaken". The journal ends the hold `hold_released`,
+  `ended: desktop_lost`, release time null.
+- After the end, managed power turned the camera and lamp off (plugs read off). Thermostat 23:58:24: Heat 21, idle.
+- **The desktop started again** at 23:58:36 (pid 82292) and was watched for 90 s.
+  - It undid nothing and released nothing: the hold program's log has no line after the closing desktop's release
+    and check (23:54:09, 23:54:11).
+  - The host went on showing one notice: "Heating: the desktop that applied it was lost, so its state is unknown …
+    This clears when that desktop reports it released, or when you dismiss it". The desktop listed it under its holds.
+    The new desktop did not clear it. That is as worded, since it is not the desktop that applied the hold.
+  - I dismissed it from the host (`hold_dismiss`, 00:00:2x): no active hold, no alert, thermostat Heat 21.
+  - Not tested, per the brief: dismiss then kill.
+- Kept: `caps\night3\stack-1797061834694-12054`.
+
+**5. One ordinary stack with the hold: pass** (MEASURED; `rig-night/n3_item5.py`, `item5.log`).
+- Connect 00:00:46. A 6-plane plan (55760..55800, step 8, the owner's ladder). `start_capture` from my desktop at
+  00:01:00.
+- The camera had been off, so the host waited out its warm-up: "drift under 0.2 px/min · drift 1.48 px/min now · about
+  14 min".
+- Heating applied 00:14:37: the hold program found Heat 21 and read back **Heat 15**. Lamp on. Settled 120 s
+  (`holds_settled` 00:16:39).
+- 6 planes, then released at 00:17:41: the release read back **Heat 21**, and the check read Heat 21. The journal
+  has `hold_released`, `ended: capture_end`, with its release time. The desktop shows no held hold and no notice.
+- End message "Complete · 6 planes / 24 RAWs on PC; metadata saved". Error correction stayed on (`retakes.off` null).
+- Thermostat 00:17:48: Heat 21, furnace running. The house had cooled to 20.5 C, so the heat call was the thermostat's
+  own, at the owner's target.
+- Kept: `caps\night3\stack-1797062460838-12054`.
+- **Seen on the way:** after a stack started from the desktop, the host's subject outline was empty
+  (`plan.subject` null). The desktop's start sends its own plan without the owner's outline. The owner's outline is
+  put back with the rest of his settings in Part 4. Not a defect of this build as far as I can tell (UNVERIFIED);
+  noted.
+
+**The rig at rest, 00:18:** camera plug off, lamp plug off, host disconnected, no hold and no alert. Thermostat Heat
+21. My desktop closed; only the owner's receiver runs (pid 66388). C: 170 GB free. The dead-man is armed until 05:30.
