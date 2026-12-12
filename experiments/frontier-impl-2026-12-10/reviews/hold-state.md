@@ -1,0 +1,507 @@
+# Review of lane hold-state (the rig's d3)
+
+Reviewer: the reviewer of c8a and c8b, 2026-12-11.
+
+- Branch `impl/hold-state`, head 5e71da55a, merged into `impl/review-day2` (at e74f4a401) as 86881258f.
+- My fix is 76ed45c4a and **needs a third reader**.
+- Scripts: [hold-state/](hold-state/) (`cases.py`, `nohold.py`).
+- Everything ran on the demo host and the `hold-desktop-agent` example, with the hold fixture, in my own folders.
+- I never touched the rig, the Pi or the owner's install.
+
+## Verdict
+
+**ACCEPT WITH FIXES (76ed45c4a).**
+
+- The fix does what d3 needs. The host stops calling a lost desktop's hold "held", the release no longer becomes an alert nobody can
+  clear, and Dismiss clears the notice.
+- One path made things worse than before, and it is the worst case for a heater. A desktop that never held the hold could tell the
+  host it was released, and the host then said "released" while the heater was still held off. Fixed.
+- A short stall of the desktop also dropped the hold for the rest of a stack. Fixed.
+
+## Defects found (MEASURED; `cases.py`)
+
+### D1: another desktop's "released" was taken as proof
+
+**Case.**
+
+- Desktop A applies the standing hold "Heating" and then hangs. Its process is suspended: alive, silent, still holding.
+- Desktop B is connected and defines a hold with the same name. B is either a second PC, or a second instance on the same PC, which a
+  user starts when the first one freezes.
+- `hold_release_standing` asked B, because `desktop_for` picks any connected desktop that defines the hold.
+- B holds no lease, so it answered "released" with the detail "watchdog".
+
+**What the host said at 5e71da55a, with the appliance still `held` for 45 s and beyond:**
+
+- `state: released`;
+- `ended: watchdog`;
+- `released_at` set;
+- **no notice**.
+
+Before the fix, the same case was the failed-release alert of d3. That was stuck, but honest.
+
+**Fix.**
+
+- Only the desktop that applied the hold (the same agent id) is asked to release it.
+- With that desktop not calling, the release is `Unknown`: the notice is raised and the hold ends `desktop_lost`.
+- The notice clears when that same desktop reports, or on Dismiss.
+- A hold ended `desktop_lost` with nothing confirmed is shown `unknown`, not `released`.
+- After the fix, the same case reads `state: unknown`, `ended: desktop_lost`, `released_at: null`, with the notice standing.
+
+**Consequence for d3 on the rig.** A relaunched desktop has a new id, so it no longer clears the notice. The owner checks the heater
+and presses Dismiss. The d3 harness is changed to expect exactly that, and it passes:
+
+- standing: released 4.8 s after the kill by the desktop's watchdog; the host shows `unknown`; no failed-release alert; the notice
+  is kept with a new desktop connected and cleared by Dismiss;
+- capture: the same, plus the mark from plane 64 `desktop_lost`, ended `desktop_lost`, and the run not called shot held.
+
+**Tests.** The author's unit test is updated:
+
+- a second desktop (`desktop-two`) connects, and the notice stays with no release time;
+- the desktop that applied it (`desktop-one`) returns, and the notice clears;
+- after the release the state reads `unknown`.
+
+Controls: with the old release rule the test fails (exit 101); with the old label it fails (exit 101).
+
+### D2: a desktop that stalls longer than 15 s dropped the hold when it came back
+
+**Case.** A capture is running and the desktop is suspended for 20 s, then resumed.
+
+- The host shows the hold `unknown` after 15 s, which is right.
+- The desktop's own rule keeps a hold only while the host shows it "held" or "releasing". On its first fresh reading after the stall
+  it released the heater, **within 6 s of coming back**, and the stack went on unheld. The stack was marked `desktop_lost`, so the
+  record was honest, but the heater was dropped for nothing.
+
+**Fix.** The desktop also keeps a hold the host shows `unknown` for it.
+
+- After the fix, the same 20 s stall: the appliance stayed held, and the capture's end released it once (one `release` run,
+  `ended: capture_end`).
+- A stall of 30 s or more still makes the desktop release it on lost contact (c8a's R2). At 25 s this was measured before the fix:
+  released 6 s after it came back, one `release` run in all, the end recorded `watchdog`.
+
+## The root's questions
+
+**A desktop alive but slow.**
+
+- A long render does not stall the agent: it runs on the client thread, with heartbeats every 4 s. A sleeping laptop or a hung
+  process does.
+- After 15 s silent, the host shows the hold `unknown` and marks the stack from the next shot. It never releases on its own account.
+- The capture carries on. It does not stop.
+- Releases are not doubled. At the end the host asks the desktop that applied it; that desktop answers "released" with the detail
+  "watchdog" if it already let go, without running the program again (`release_runs` = 1 in every case).
+- `unknown` stays on the row even after the same desktop calls again: `lost` is never reset. That is honest but sticky. Low.
+
+**The real hold applied while the host says nothing.**
+
+- Before the fix: D1, with the host even saying "released".
+- After the fix, one path is left: **Dismiss**. A user who dismisses the notice while the desktop is hung, not dead, leaves the heater
+  held off until that desktop's own record deadline, `max_minutes` + 4 min.
+- The desktop's watchdog acts only on its owner's death or that deadline. This predates the lane.
+- The notice's words ("check it by hand") are the guard. ARGUED.
+
+**The 15 s rule against the cap and "Measure this hold".**
+
+- At its cap a lost hold's release takes the same `Unknown` path: a notice, not a failed release. The mark comes once, from
+  `desktops_lost`. Read in the code; not run.
+- "Measure this hold" sees `unknown` as "its desktop was lost, state unknown", ends, and releases what it stood, which becomes the
+  same notice. That is the author's unit test; not run end to end.
+- The 15 s rule (`desktop_fresh`) and the desktop's own 30 s (`lost_after`) are unchanged.
+
+**The second PC.**
+
+- It is real, and D1 shows it is worse than a stuck alert: a false "released".
+- The same failure happens on a single PC when a second instance is started beside a hung one. Measured: the `relaunch` case, same
+  outcome.
+- Fixed by D1.
+
+**Kill during the settle wait (run).**
+
+- The hold had `settle_s` 60, and the desktop was killed in the wait.
+- Its watchdog released the appliance 4.7 s later, and the host showed `unknown` 20 s later.
+- The capture went on after the settle. `hold_marked desktop_lost` comes before the first shot (event 2, first shot event 3), the hold
+  is ended `desktop_lost`, and the run is not called shot held. The notice was standing at Stop.
+
+**Off by default (run).**
+
+- No holds configured, a 12-plane demo stack, the base e74f4a401 against this branch:
+  - the same 56 journal events with the same keys;
+  - the same result files and keys;
+  - the same final message;
+  - an empty state folder in both.
+- The host's `holds` state differs only in the per-start `boot` key and the folders' paths.
+
+## Checks (with my fix)
+
+- `cargo test --locked -p strehl-capture`: 186 passed, exit 0 ("Compiling" seen).
+- `cargo clippy --locked -p strehl-capture --all-targets --no-deps -- -D warnings`: exit 0.
+- `cargo fmt -p strehl-capture -- --check`: exit 0.
+- `cargo test --locked -p strehl-ui --bin strehl-ui -- hold`: 55 passed, exit 0.
+- The author's `e2e-d3.py`, as updated: both scenarios pass, exit 0.
+- Build settings: `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables debug info.
+
+## Not proven
+
+- The rig. For d3 re-tested at 15:30, expect the following.
+  - The host shows "unknown" once the desktop has been gone 15 s, and never "held" after that.
+  - Leaving Capture raises the "state unknown" notice, not "could not be released".
+  - **A relaunched desktop does not clear the notice**; Dismiss does.
+- A real sleeping laptop, as opposed to a suspended process. Windows' monotonic clock during sleep is not checked.
+- The cap and "Measure this hold" paths end to end.
+- Linux: not compiled for it.
+- The author's frame-trace timing test that failed once under load was not rerun in full.
+
+## Processes
+
+- Every host and agent I started was stopped by its own harness. Nothing from this review's binaries is running at hand-back (checked
+  with `tasklist`).
+- The rig lane's desktop and receiver were not touched.
+
+Third reading (8d5305280, read only): agree. Dismiss marks only holds the host has already ended `desktop_lost`, so a capture's live hold (Held, `lost`, no notice yet) is never touched and its returning desktop keeps it; after Dismiss the desktop lets go of a hold the host no longer needs.
+What it cannot cover remains as before: a desktop hung (alive, silent) holds until its own deadline, now listed "dismissed" rather than "unknown"; the test checks the listing, not the desktop's release (ARGUED from `wanted`).
+
+## Fourth reading: Release now and Dismiss (faa993d55), and fix a6453a463
+
+The fourth reading is merged here as d63470c7c. The fix is a6453a463 and **needs a third reader**. Its
+process test is [hold-state/fight.py](hold-state/fight.py).
+
+**Breaking case (MEASURED on faa993d55):**
+
+1. Desktop A applies the standing heating hold.
+2. A hangs (process suspended), and desktop B, a second instance, connects.
+3. Release now runs B's release with an empty token.
+4. The next capture applies the hold through B.
+5. A wakes mid-capture. It counted the time it slept as lost contact and ran its own release with its
+   old token. The appliance read released within 6 s, while the host showed it held and the stack ran
+   on unmarked.
+
+**The fix:**
+
+- A desktop drops, without running its release, a hold that the host shows applied by another desktop.
+- After a gap it slept through, a desktop releases nothing until it has read the host's state again (or
+  `lost_after` passes without one).
+
+**After the fix**, the same case kept the appliance held to the end, B released it at Stop, and A's
+release never ran. Also checked:
+
+- 213 host tests pass, clippy and fmt are clean;
+- c8a's R2 (host killed) still releases, at 30.1 s;
+- `e2e-d3.py` passes.
+
+**Release now and the D1 rule.** The two agree: B acts, it does not vouch for A. But B reports
+"released" whenever its release program exits 0. It ran with an empty token here
+(`release arg=[]`). A script that does nothing without a token, and has no `check`, makes the host say
+"released" while the heater is still off. **Before the owner makes the heating hold a standing
+setting:**
+
+- confirm that the thermostat script restores a safe mode when it gets an empty token;
+- give it a `check`;
+- keep one desktop instance;
+- keep the thermostat's own timed hold as the backstop.
+
+On those conditions I would do it.
+
+**Dismiss on a capture's hold, by reading:**
+
+- It changes only the notice. A returning desktop keeps the hold, and the heater does not come back
+  mid-capture.
+- If A is hung rather than dead, the heater stays off after the capture until A's own deadline. It is
+  shown "dismissed", with no notice. This is the gap noted before.
+
+## Fifth reading: 9fd29ca44, f68948693, 805144c58 (head 1784a0fd1)
+
+### The restart case: closed for what it covers
+
+**Run as processes on the demo host** with [hold-state/restart.py](hold-state/restart.py), built from 1784a0fd1:
+
+1. Desktop A applies the standing hold.
+2. A hangs, and the host restarts.
+3. Desktop B, a second instance on the same folder, connects.
+4. A capture applies the hold through B.
+5. A wakes mid-capture.
+
+The appliance stayed held through the capture, and A ran no release. MEASURED.
+
+### Still open (MEASURED from the appliance log)
+
+B's `hold` ran while A's hold was still applied, so B kept `was=held` as its token. At Stop, B's
+release got `was=held`.
+
+A dropped its record as superseded, so its true token (`was=running`) never runs.
+
+The test fixture writes "released" whatever token it gets, so it read released here. A real script
+that puts back what it found would leave the heater **off** after the stack, while the host shows it
+released.
+
+Fix direction: on a takeover A keeps its record, and runs its release only once the hold is no longer
+held elsewhere, after B's release. Not done here.
+
+### Smaller
+
+- `held_elsewhere` reads only `active`, not a pending `desktop_requests` to another desktop.
+- So if A wakes while B's `hold` is being asked for, a restart still lets A's old release race B's
+  hold. The window is short, and this is ARGUED.
+
+### The 30 s rule
+
+A living desktop with a short network drop keeps the hold for drops under 30 s: `unknown` counts as
+wanted.
+
+At 30 s or more it releases. By then the host, still reachable for the capture, has marked the stack
+`desktop_lost` at 15 s. So the 30 s rule never releases a hold that a capture still believes held and
+unmarked. ARGUED from the code. The R2 run (30.1 s) and the stall runs above agree.
+
+### The other two commits
+
+- f68948693 (the cap test's race) and 805144c58 ("release run, not confirmed" without a check): read,
+  and agreed.
+- The second answers my empty-token concern in what is shown, not in what the script does.
+
+## Sixth reading: holds come off in reverse order (e775511f2)
+
+I ran three of `rule.py`'s six scenarios, each with and without a `check`, as processes, built from
+e775511f2: `dismiss-kill`, `restart-kill` and `release-now`. All six runs pass the rule as written.
+MEASURED.
+
+### Is the test honest?
+
+The fixture now honours restore tokens. A `release` with no token does nothing, which is the program
+the docs warn against, so this is the harsher case and a good one.
+
+Not tested: the fixture's failing `release` and slow `hold` exist, but `rule.py` never uses them while
+two holds overlap.
+
+### The case the rule does not check (MEASURED, dismiss-kill, both runs)
+
+1. A hangs and is dismissed.
+2. A capture holds through B. B's token is `was=held`.
+3. A is killed mid-capture. Its watchdog puts back `running` straight away, because it knows nothing of
+   the order.
+4. For the rest of the stack the heater runs while the host shows it **held**, and the stack is **not
+   marked**.
+5. At Stop, B puts back `held`, with the notice.
+
+So the safety half of the rule holds: the owner is told. The honesty half does not: the stack is shot
+partly unheld while claiming to be held.
+
+The missing rule line is: while the host shows a hold held, the appliance is held, or the stack is
+marked.
+
+Suggested fix: when the host applies a hold over one not confirmed put back (it already knows this; it
+writes that notice), mark the stack from the first shot, `over_unconfirmed`. The run is then not
+"shot held".
+
+### Is "left held, with a notice" right?
+
+Yes. Nothing on the host can know that A's watchdog already put the heater back, and a later blind
+restore could undo a newer hold. The notice and the appliance's own timed hold are the right guards.
+
+### Other cases to add to `rule.py`
+
+- The failing release and the slow hold, while holds overlap.
+- A second PC (two folders, so neither desktop sees the other's records).
+- A host restart during B's capture.
+
+### The hold-program rules, read as a stranger
+
+They are followable. The token, the empty-token default, "hold records what it found even when it
+finds another hold's quiet state", and `check` are all stated plainly.
+
+One addition would help: a fixed-restore program is safe for the house, but a dead desktop's watchdog
+can switch the appliance back on during another desktop's hold (the case above). Say that it may come
+back on mid-stack.
+
+### Verdict
+
+The lane can be merged. The dismiss-kill stack-marking gap is recorded here for a later change. It is
+rare (a hung desktop, dismissed, then killed during the next capture), and it costs picture honesty,
+not the house's safety.
+
+## Seventh reading: rig night 3, fix 65028dcc8
+
+The fix is merged here as 2ebbb88a5. My addition is bf758514f, and **it needs a third reader**. The
+rule with a no-restart case added is [hold-state/rule-review.py](hold-state/rule-review.py).
+
+### 1. Is the cause right?
+
+Yes. Every notice made `release_pending` and `admit_start` refuse, including the unknown-state ones.
+
+Why the ordinary stack passed and the search two hours later did not:
+
+- Dismiss cleared item 4's notice but left its unsettled record.
+- Item 5's hold went on over that record.
+- Item 5's own end raised the "may now be as that earlier hold left it" notice. That came after the
+  rig read `alerts []` at 00:18 and before 02:31.
+- That notice refused the 02:31 hold.
+
+A restart is not needed. My no-restart variant (`night3n`) fails on 64f78fd68 the same way as `night3`,
+with and without `check`, for the right reason: "its earlier release has not succeeded yet". MEASURED,
+4 of 4.
+
+### 2. Held twice, or a new hold over an unknown state, without telling the owner?
+
+The owner is still told at the end, in the stacked notice.
+
+But the dismiss-then-kill gap is now wider. It no longer needs a Dismiss: any lost desktop that is
+killed during the next capture undoes the hold under it, and the stack is unmarked. Measured:
+
+- `restart-kill` used to end `running` and now ends `held`, with a notice (pass by the rule).
+
+Fix bf758514f: a capture whose hold went on, or was taken over, above an unsettled one is marked from
+its first shot (`over_unsettled`) and is not called shot held. The test fails without it (exit 101).
+
+### 3. Does every notice have one action that clears it?
+
+Yes:
+
+| Notice | Action |
+| --- | --- |
+| Unknown, stacked, restart | Dismiss (desktop and phone page) |
+| Unknown, with a desktop connected that runs the hold | Release now |
+| Failed release | Retry |
+| Start-up sweep failure | Retry (sweeps again) |
+
+The refused standing record now leaves the list. By reading the code, and `rule.py`'s final states.
+
+### 4. Is the thirteenth case the rig's sequence?
+
+Mostly. It adds a host restart that the rig never had. `night3n` covers the rig's sequence without it.
+
+Whole rule, current script, 65028dcc8 build: **16 of 16 pass** (MEASURED).
+
+### 5. Does capture-fixes' admission at Start let anything through?
+
+It no longer refuses a start over an unknown state. That is right: the owner is told, and with
+bf758514f the stack is marked. It still refuses failed releases, an ask hold not ticked, and no
+desktop connected.
+
+### Checks with bf758514f
+
+- 236 host tests pass, in both feature sets.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable together with bf758514f.
+
+## Eighth reading: holds come off newest first (041f7dfc5)
+
+The fix is merged here as a280f14b5. My addition is f26eb505f, and **it needs a third reader**.
+
+### 4. The rule, run by me (MEASURED)
+
+| Build | Result |
+| --- | --- |
+| 041f7dfc5, current script | **20 of 20 pass** |
+| 65028dcc8, same script | 6 fail |
+
+On 65028dcc8 the six failures are `dismiss-kill`, `restart-kill` and `two-pcs-kill-normal`, each with and
+without `check`. All six end with the heater `held`, which is the stated reason.
+
+`two-pcs-kill` passes on both builds by being told. That is the accepted remaining case.
+
+### 1. The sweep
+
+On one PC, an older record waits while a newer one of its name is on disk. Two sweeps are serialised by
+the record's lock. A second release can only happen on the deadline path, and a restore is safe to run
+twice.
+
+**Defect, fixed in f26eb505f.** After the last hold over an unsettled one ends, the host asks a
+desktop for a no-token `restore`.
+
+- If that desktop has meanwhile applied the same hold for the next capture, `restore` releases it. The
+  capture then runs on as held, unmarked.
+- This is shown at agent level. The test's control: `restore` takes the appliance back to `running`
+  while the hold is on.
+- Fix: the host skips the restore while a hold of that name is on again, and asks `restore_idle`. A
+  desktop holding the hold runs nothing for it. The appliance stays held.
+
+**Still open, ARGUED.** If the watchdog helper is in the middle of an older record's release when B
+replies "released", the next capture's `hold` can run before that release ends. The window is the
+release program's run time.
+
+### 2. When none of the three happens
+
+Three cases:
+
+- **Both desktops dead on one PC, with no helper running** (PC shut down, or the helper killed, for
+  example by an install). The heater stays off until Strehl is started again, or until the
+  appliance's own timed hold ends. The phone page shows the notice at the top.
+- **B's release fails.** The older record waits behind it, and a failed-release alert tells the owner.
+- **B is hung.** Nothing happens until B's own deadline, `max_minutes` + 4 min.
+
+### 3. The no-token release across PCs
+
+- **A fixed-restore program** (the owner's, Heat 21 °C) can put the appliance in a state that was not
+  the owner's, for example Off, or a schedule's setback. If its `check` then reads released, the notice
+  clears, so the owner is not told. The docs call that state the "normal setting". It is acceptable
+  if the owner knows it.
+- **A "what it found" program** run with no token does nothing, and the notice stays and says so.
+  That is right.
+
+### 5. Is the remaining case stated plainly?
+
+Yes:
+
+- at the top of the phone page, with Dismiss;
+- in the Capture page's holds rows on the desktop;
+- in `docs/pi-capture.md`.
+
+### Checks with f26eb505f
+
+- 239 host tests pass in both configurations.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable with f26eb505f.
+
+## Ninth reading: the apply mutex (892e2a1fc)
+
+The fix is merged here as f4ec13086.
+
+### 1. Deadlock, and a lock left by a killed process
+
+- **A killed process leaves nothing that blocks.** `apply.mutex` is an OS file lock: the file stays on
+  disk, but the lock goes with the process, and the sweep never removes the file.
+- **No path takes it twice in one thread.** `restore_idle` holds it and calls `restore`. It reaches the
+  no-token branch only, because `held` cannot gain the name while the mutex is held. `release` sweeps
+  without holding it.
+- **Waiters block without a time limit.** Each holder is bounded by its program's `timeout_s` (at most
+  600 s).
+- **A process suspended while it holds the mutex blocks the rest.** If a desktop hangs while putting a
+  hold on, every other hold and every helper sweep in that folder waits until it resumes or dies. The
+  host's call times out (`timeout_s`·2 + 15 s), and the hold fails by its `on_fail`, so the owner is
+  told. ARGUED.
+- **One path does not take the mutex:** the agent's own release when it cannot reach the host
+  (`release_unwanted`) undoes without it. That is a narrow residual, ARGUED.
+
+### 2. Shared folder
+
+The records live in the per-user, local (not roaming) `%LOCALAPPDATA%\Strehl\holds`, so two PCs do not
+share them. If someone pointed that folder at a network share, the locks would still work across PCs.
+A PC that vanished could keep its lock until the server drops its session.
+
+### 3. Do the new tests fail first, for the stated reason? (MEASURED)
+
+I switched off only the sweep's use of the mutex and its re-check. My first control also broke the
+test's own lock, which was unfair.
+
+| Test | Without the mutex |
+| --- | --- |
+| `a_sweep_waits_for_a_hold_being_put_on` | Fails: "the sweep waits for the hold being put on" |
+| `two_sweeps_at_once_put_a_hold_back_once` | Passes: the record's lock already serialised that |
+| `a_skipped_idle_restore_runs_when_the_next_hold_ends` | Passes: it tests f26eb505f, not the mutex |
+
+`two_sweeps_at_once_put_a_hold_back_once` is not the race I argued. Mine was a hold starting during a
+helper's undo. The same mutex closes it, by reading the code.
+
+### Runs at f4ec13086
+
+- 242 host tests pass in both configurations.
+- clippy and fmt are clean.
+- The rule's kill cases (`dismiss-kill`, `restart-kill`, `two-pcs-kill`, `two-pcs-kill-normal`,
+  `night3n`), each with and without `check`: 10 of 10 pass (MEASURED). `two-pcs-kill` ends held and the
+  owner is told, which is the accepted case.
+
+### 4. Verdict
+
+**Yes: fit to merge and to go to the rig.** No change by me this time.

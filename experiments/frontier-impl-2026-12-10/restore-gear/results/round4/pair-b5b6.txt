@@ -1,0 +1,23 @@
+extract r2-b5-C (656, 256, 256, 3) scale [0.9992914199829102, 0.999376654624939, 0.999213695526123] affine rms 0.0716475938926521 150 of 150
+extract r2-b6-C (656, 256, 256, 3) scale [0.9992510080337524, 0.9989891052246094, 0.9984444379806519] affine rms 0.41470313255339253 128 of 150
+extract r2-b5-A (656, 256, 256, 3) scale [1.0, 1.0, 0.9999999403953552] affine rms 0.0022739889262545186 150 of 150
+extract r2-b6-A (656, 256, 256, 3) scale [1.0001870393753052, 0.9997876882553101, 0.9992653131484985] affine rms 0.38650247103647567 126 of 150
+extract r4-b5-A2 (656, 256, 256, 3) scale [1.0, 1.0, 1.0] affine rms 0.001606371035883801 150 of 150
+extract r4-b6-A2 (656, 256, 256, 3) scale [1.0001871585845947, 0.9997876882553101, 0.999265193939209] affine rms 0.38639161956454693 126 of 150
+extract r4-b5-C12 (656, 256, 256, 3) scale [0.9992903470993042, 0.999376654624939, 0.999213457107544] affine rms 0.056866284603135545 149 of 150
+extract r4-b6-C12 (656, 256, 256, 3) scale [0.9992517232894897, 0.9989906549453735, 0.9984440803527832] affine rms 0.415136768869453 128 of 150
+r2-b5-A+r2-b6-A over r2-b5-C+r2-b6-C, textured tiles: matched mask k 1.105
+  ring 1: detail 1.081 noise 1.992 | mask detail 1.153 noise 1.460 | detail over the mask 0.938
+  ring 2: detail 1.198 noise 2.564 | mask detail 1.572 noise 2.527 | detail over the mask 0.762
+  ring 3: detail 1.206 noise 3.624 | mask detail 1.868 noise 3.624 | detail over the mask 0.646
+  ring 4: detail 1.235 noise 2.574 | mask detail 2.028 noise 4.266 | detail over the mask 0.609
+r4-b5-A2+r4-b6-A2 over r2-b5-C+r2-b6-C, textured tiles: matched mask k 1.293
+  ring 1: detail 1.129 noise 2.186 | mask detail 1.180 noise 1.549 | detail over the mask 0.957
+  ring 2: detail 1.280 noise 2.961 | mask detail 1.670 noise 2.858 | detail over the mask 0.766
+  ring 3: detail 1.269 noise 4.234 | mask detail 2.016 noise 4.234 | detail over the mask 0.629
+  ring 4: detail 1.272 noise 2.709 | mask detail 2.203 noise 5.048 | detail over the mask 0.577
+r4-b5-C12+r4-b6-C12 over r2-b5-C+r2-b6-C, textured tiles: matched mask k 0.212
+  ring 1: detail 1.135 noise 1.205 | mask detail 1.029 noise 1.080 | detail over the mask 1.103
+  ring 2: detail 1.345 noise 1.274 | mask detail 1.109 noise 1.238 | detail over the mask 1.213
+  ring 3: detail 1.619 noise 1.378 | mask detail 1.167 noise 1.378 | detail over the mask 1.388
+  ring 4: detail 2.379 noise 1.576 | mask detail 1.198 noise 1.452 | detail over the mask 1.987

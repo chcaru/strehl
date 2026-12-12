@@ -500,6 +500,19 @@ pub(crate) struct Retakes {
     /// Retakes after the capture, while they run.
     #[serde(deserialize_with = "lenient")]
     pub followup: Option<Followup>,
+    /// Lane capture-fixes: error correction went off during the current (or
+    /// last) capture; absent from older hosts.
+    #[serde(deserialize_with = "lenient")]
+    pub off: Option<CorrectionOff>,
+}
+
+/// `retakes.off` (lane capture-fixes): the plane (from 1) whose check error
+/// correction gave up on, and why.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub(crate) struct CorrectionOff {
+    pub plane: u64,
+    pub reason: String,
 }
 
 /// `retakes.followup`.
@@ -707,6 +720,11 @@ impl HostState {
             planes.extend(f.planes.iter().skip(done));
         }
         planes
+    }
+    /// Lane capture-fixes: error correction went off during the current (or
+    /// last) capture.
+    pub fn correction_off(&self) -> Option<&CorrectionOff> {
+        self.retakes.as_ref()?.off.as_ref()
     }
     pub fn exposure_problem(&self) -> Option<&str> {
         self.exposure.as_ref()?.problem.as_deref()

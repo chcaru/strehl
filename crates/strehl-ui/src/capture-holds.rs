@@ -54,6 +54,9 @@ pub(crate) enum HoldIntent {
     UseSettle(String, u32),
     /// Lane c8b: release the holds kept for a calibration's review.
     ReleaseStanding,
+    /// Lane hold-state (rig re-test): a hold whose desktop was lost: a
+    /// connected desktop that runs it runs its release program.
+    ReleaseLost(String),
 }
 
 /// A hold being made or changed here (lane c8b): `ask` or `outlet` only.
@@ -192,6 +195,8 @@ pub(crate) struct Active {
     pub held_at_unix_ms: Option<u64>,
     pub outcome: Option<String>,
     pub failure: Option<String>,
+    /// Lane hold-state: its notice was dismissed by the owner.
+    pub dismissed: bool,
 }
 /// The host's holds.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -202,6 +207,9 @@ pub(crate) struct View {
     pub active: Vec<Active>,
     /// (name, message): releases that failed through their retries.
     pub alerts: Vec<(String, String)>,
+    /// Lane hold-state: the names among `alerts` whose state is unknown (a
+    /// desktop hold whose desktop was lost): dismissed, not retried.
+    pub unknown: Vec<String>,
     pub reminders: Vec<String>,
     pub confirmed: Vec<String>,
     /// "Heating will be released after plane 212 of 300".
@@ -270,12 +278,20 @@ impl View {
                     until_unix_ms: a["until_unix_ms"].as_u64(),
                     ended: text(&a["ended"]),
                     standing: a["standing"] == true,
+                    dismissed: a["dismissed"] == true,
                     settle_until_unix_ms: a["settle_until_unix_ms"].as_u64(),
                     held_at_unix_ms: a["held_at_unix_ms"].as_u64(),
                     outcome: text(&a["outcome"]),
                     failure: text(&a["failure"]),
                 })
             })
+            .collect();
+        let unknown: Vec<String> = h["alerts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|a| a["unknown"] == true)
+            .filter_map(|a| text(&a["name"]))
             .collect();
         let alerts = h["alerts"]
             .as_array()
@@ -299,6 +315,7 @@ impl View {
             settings_file: text(&h["settings_file"]),
             active,
             alerts,
+            unknown,
             reminders,
             confirmed: strings(&h["confirmed"]),
             caps: h["plan"]["caps"]
@@ -330,6 +347,32 @@ impl View {
             || self
                 .standing()
                 .any(|a| a.settle_until_unix_ms.is_some_and(|u| u > now_ms))
+    }
+    /// Lane hold-state: a hold shown "unknown" (its desktop lost) whose
+    /// notice is not dismissed, or an unknown notice.
+    pub fn lost(&self, name: &str) -> bool {
+        self.active
+            .iter()
+            .any(|a| a.name == name && a.state == "unknown" && !a.dismissed)
+            || self.unknown.iter().any(|n| n == name)
+    }
+    /// The names `lost` holds for, in order, once each.
+    pub fn lost_names(&self) -> Vec<String> {
+        let mut names: Vec<String> = self
+            .active
+            .iter()
+            .filter(|a| a.state == "unknown" && !a.dismissed)
+            .map(|a| a.name.clone())
+            .chain(self.unknown.iter().cloned())
+            .collect();
+        names.dedup();
+        let mut seen = Vec::new();
+        names.retain(|n| {
+            let new = !seen.contains(n);
+            seen.push(n.clone());
+            new
+        });
+        names
     }
     /// The notices that stand while their cause does.
     pub fn notices(&self) -> Vec<String> {
@@ -401,6 +444,7 @@ pub(crate) fn command(view: &View, intent: HoldIntent) -> Option<Command> {
             }
         }
         HoldIntent::ReleaseStanding => Command::HoldReleaseStanding {},
+        HoldIntent::ReleaseLost(name) => Command::HoldReleaseLost { name },
         // The desktop's own: "Measure this hold" runs here.
         HoldIntent::Measure(_)
         | HoldIntent::MeasureStart
@@ -455,7 +499,18 @@ pub(crate) fn held_line(a: &Active) -> String {
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),
         ("released", _) => format!("{} released", a.name),
+        // "Release now" ran its release program; no check read it back.
+        ("release_run", _) => format!("{}: release run, not confirmed", a.name),
         ("failing", _) => format!("{}: release failed, retrying", a.name),
+        // Lane hold-state: the desktop that applied it was lost.
+        ("unknown", _) if a.dismissed => {
+            format!(
+                "{}: its desktop was lost, state unknown (dismissed)",
+                a.name
+            )
+        }
+        ("unknown", _) => format!("{}: its desktop was lost, state unknown", a.name),
+        ("dismissed", _) => format!("{}: state unknown, dismissed", a.name),
         _ => a.name.clone(),
     }
 }
@@ -791,6 +846,58 @@ fn notice_rows(ui: &mut Ui, view: &View, palette: &CapturePalette) {
     }
 }
 
+/// Lane hold-state (rig re-test): each hold whose desktop was lost, with
+/// what can be done from here: Release now (a connected desktop that runs
+/// it runs its release program) and Dismiss (nothing is run; the real state
+/// stays unknown). A button is drawn only where it would be taken.
+fn lost_rows(
+    ui: &mut Ui,
+    view: &View,
+    palette: &CapturePalette,
+    offered: &dyn Fn(&HoldIntent) -> bool,
+    out: &mut Vec<HoldIntent>,
+) {
+    for name in view.lost_names() {
+        let line = view
+            .alerts
+            .iter()
+            .find(|(n, _)| *n == name && view.unknown.contains(n))
+            .map(|(_, m)| m.clone())
+            .unwrap_or_else(|| {
+                format!(
+                    "{name}: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own; check it by hand."
+                )
+            });
+        wrapped(ui, &line, 12.5, palette.warn);
+        ui.horizontal(|ui| {
+            ui.set_min_height(26.0);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                let dismiss = HoldIntent::Dismiss(name.clone());
+                if offered(&dismiss)
+                    && style::button(ui, "Dismiss", ButtonKind::Quiet, 22.0, true, palette)
+                        .on_hover_text(
+                            "Clear this notice; nothing is run, and its real state stays unknown",
+                        )
+                        .clicked()
+                {
+                    out.push(dismiss);
+                }
+                let release = HoldIntent::ReleaseLost(name.clone());
+                if offered(&release)
+                    && style::button(ui, "Release now", ButtonKind::Plain, 22.0, true, palette)
+                        .on_hover_text(
+                            "This desktop runs its release program now (safe to run twice)",
+                        )
+                        .clicked()
+                {
+                    out.push(release);
+                }
+            });
+        });
+    }
+}
+
 /// Why a hold's "Measure" button is not offered now, or `None` when it is
 /// (lane ctl: the button and the control interface's `hold_measure_open`
 /// read this one test). The button is shown only where the host keeps holds
@@ -861,10 +968,24 @@ pub(crate) fn shown(view: &View, local: &Local, intent: &HoldIntent) -> Result<(
             view.alerts.iter().any(|(n, _)| n == name),
             "That hold has no failed release to retry",
         ),
+        // Rig re-test: Dismiss also clears what a lost desktop left (its
+        // state unknown); Release now runs its release on a desktop.
         HoldIntent::Dismiss(name) => ok(
-            view.reminders.iter().any(|n| n == name),
-            "That hold has no reminder to put it back",
+            view.reminders.iter().any(|n| n == name) || view.lost(name),
+            "That hold has no reminder or unknown state to dismiss",
         ),
+        HoldIntent::ReleaseLost(name) => {
+            ok(
+                view.lost(name) || view.unknown.contains(name),
+                "That hold's state is not unknown",
+            )?;
+            ok(
+                view.entries
+                    .iter()
+                    .any(|e| e.name == *name && e.desktop_connected == Some(true)),
+                "No desktop that runs that hold is connected; release it by hand and dismiss it",
+            )
+        }
         HoldIntent::UseSettle(name, settle) => {
             let e = made_here(name)?;
             ok(
@@ -901,7 +1022,8 @@ pub(crate) fn refusal(
         HoldIntent::ReleaseStanding
         | HoldIntent::ReleaseNow(_)
         | HoldIntent::Retry(_)
-        | HoldIntent::Dismiss(_) => {
+        | HoldIntent::Dismiss(_)
+        | HoldIntent::ReleaseLost(_) => {
             (!answering).then(|| "Wait until the camera host answers".to_owned())
         }
         _ => (!between).then(|| "Wait until the camera host is idle between captures".to_owned()),
@@ -1246,7 +1368,11 @@ pub(crate) fn plan_rows(
         return;
     };
     let applies: Vec<&Entry> = view.entries.iter().filter(|e| e.enabled).collect();
-    if applies.is_empty() && view.notices().is_empty() && view.standing().next().is_none() {
+    if applies.is_empty()
+        && view.notices().is_empty()
+        && view.standing().next().is_none()
+        && view.lost_names().is_empty()
+    {
         return;
     }
     let local = Local::default();
@@ -1254,6 +1380,7 @@ pub(crate) fn plan_rows(
     ui.add_space(6.0);
     style::text(ui, "Holds", 13.0, palette.ink);
     notice_rows(ui, &view, palette);
+    lost_rows(ui, &view, palette, &offered, out);
     // Lane c8b (step 8): held since the calibration, kept through its
     // review; the time left, and a release now.
     let standing: Vec<&Active> = view.standing().collect();
@@ -1357,7 +1484,15 @@ pub(crate) fn flight_rows(
         gap(ui);
         notice_rows(ui, &view, palette);
     }
-    for a in view.active.iter().filter(|a| !a.test && a.route != "ask") {
+    if !view.lost_names().is_empty() {
+        gap(ui);
+        lost_rows(ui, &view, palette, &offered, out);
+    }
+    for a in view
+        .active
+        .iter()
+        .filter(|a| !a.test && a.route != "ask" && !view.lost(&a.name))
+    {
         gap(ui);
         ui.horizontal(|ui| {
             ui.set_min_height(24.0);
@@ -1380,26 +1515,50 @@ pub(crate) fn flight_rows(
             }
         });
     }
-    for (name, message) in &view.alerts {
+    for (name, message) in view
+        .alerts
+        .iter()
+        .filter(|(n, _)| !view.unknown.contains(n))
+    {
         gap(ui);
         // The message wraps on its own line; Retry under it, at the right.
-        wrapped(ui, message, 12.5, palette.bad);
+        // Lane hold-state: a state unknown (its desktop lost) is dismissed,
+        // not retried: there is nothing here to run again.
+        let unknown = view.unknown.contains(name);
+        wrapped(
+            ui,
+            message,
+            12.5,
+            if unknown { palette.warn } else { palette.bad },
+        );
         ui.horizontal(|ui| {
             ui.set_min_height(26.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let retry = HoldIntent::Retry(name.clone());
+                let (label, intent, hover) = if unknown {
+                    (
+                        "Dismiss",
+                        HoldIntent::Dismiss(name.clone()),
+                        "You have checked it by hand",
+                    )
+                } else {
+                    (
+                        "Retry",
+                        HoldIntent::Retry(name.clone()),
+                        "Run its release again now",
+                    )
+                };
                 if style::button(
                     ui,
-                    "Retry",
+                    label,
                     ButtonKind::Plain,
                     22.0,
-                    offered(&retry),
+                    offered(&intent),
                     palette,
                 )
-                .on_hover_text("Run its release again now")
+                .on_hover_text(hover)
                 .clicked()
                 {
-                    out.push(retry);
+                    out.push(intent);
                 }
             });
         });

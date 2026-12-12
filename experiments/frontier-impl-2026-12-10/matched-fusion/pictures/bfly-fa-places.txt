@@ -1,0 +1,6 @@
+white (A green 99.9th percentile, master units) 5.297136
+master A C:/strehl-scratch/impl/matched-fusion/render/fa-bfly-off/master.tiff
+master B C:/strehl-scratch/impl/matched-fusion/render/fa3-bfly-fa/master.tiff
+bfly-fa-y1600-x6000.png origin y 1600 x 6000 size 400
+bfly-fa-y2400-x1200.png origin y 2400 x 1200 size 400
+bfly-fa-y2000-x4800.png origin y 2000 x 4800 size 400

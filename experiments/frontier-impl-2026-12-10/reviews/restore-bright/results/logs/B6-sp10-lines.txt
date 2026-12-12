@@ -1,0 +1,15 @@
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919 kind: pair arms: STREHL_RESTORE_REPLAN=spares exe: C:/strehl-scratch/impl/review-restore/bin/strehl.exe start: 2026-12-11 12:16:10
+frames          : 32 from C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919  (first decode 0.32 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 32 from C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919  (first decode 0.02 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+reference tiles : the first plan's 8 tiles set aside; the spares clear of clipping alone measure the system (STREHL_RESTORE_REPLAN=spares, an experiment control)
+reference tiles : 0 of 0 planned tiles clear of clipping (fewer than 8); 24 of 24 spare tiles (at least 10 % of cells confident, two folded frames at focus) added clear of clipping, 24 clear in all (STREHL_RESTORE_REPLAN=on)
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.2 s; 2.9 slot-seconds, 2.3 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.453 cycles/px (fitted 0.480, cube-root 0.476, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.65 (0.68) 0.22->0.37 (0.42) 0.04->0.08 (0.21); kernel radius 29 delivers 1.000 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.026 anywhere)
+                  G: cutoff 0.508 cycles/px (fitted 0.460, cube-root 0.454, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.67 (0.68) 0.29->0.40 (0.42) 0.10->0.17 (0.21); kernel radius 16 delivers 0.999 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.069 anywhere)
+                  B: cutoff 0.584 cycles/px (fitted 0.508, cube-root 0.515, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.62->0.64 (0.68) 0.37->0.37 (0.42) 0.18->0.18 (0.21); kernel radius 9 delivers 1.001 of the designed gain in 0.25-0.40 cycles/px (worst 0.016 of the peak gain there, 0.273 anywhere)
+                  cutoffs R/G/B 0.453/0.508/0.584: one aperture fitted to all three reference channels (relative residual 0.0102; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\review-restore\out\B6-sp10.cache\optical-cutoffs.json); highlight guard covers 0.00% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.9 s
+exit 0 wall 28.5 s

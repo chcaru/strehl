@@ -1,0 +1,27 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 55.90s
+     Running unittests src\main.rs (target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 17 tests
+test run_record::tests::the_four_shot_row_of_a_render_log ... ignored, reads a render log named by P4C_LOG
+test run_record::tests::both_tiers_of_the_stillness_line_are_read ... ok
+test run_record::tests::a_tier_left_out_or_malformed_is_absent_not_zero ... ok
+test region_provenance::tests::develop_reports_only_what_acts_here ... ok
+test run_record::tests::the_tally_counts_marked_rows_only ... ok
+test region_provenance::tests::every_row_says_its_scope_and_the_stack_wide_ones_say_so ... ok
+test pipeline::tests::a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown ... ok
+test run_record::tests::figures_are_read_from_the_summary_and_absent_when_not_reported ... ok
+test run_record::tests::the_four_shot_line_is_read_or_left_alone ... ok
+test region_provenance::tests::the_highlight_row_names_each_leading_plane ... ok
+test region_provenance::tests::the_depth_row_reads_the_cells_under_the_region ... ok
+test pipeline::tests::the_specular_subject_checks_are_read_and_older_lines_still_work ... ok
+test run_record::tests::a_record_round_trips_and_an_older_one_reads_with_defaults ... ok
+test run_record::tests::the_four_shot_row_counts_every_group_the_render_did ... ok
+test region_provenance::tests::the_report_keeps_a_whole_account_over_a_partial_one ... ok
+test region_provenance::tests::pixels_are_counted_inside_the_region_only ... ok
+test jobs::tests::the_specular_subject_switches_are_named_to_the_engine_either_way ... ok
+
+test result: ok. 16 passed; 0 failed; 1 ignored; 0 measured; 1856 filtered out; finished in 0.01s
+
+exit 0

@@ -1,0 +1,18 @@
+2026-12-11 10:16:50 end state begins
+2026-12-11 10:16:50 OK host idle {"phase": "disconnected", "waited_s": 0}
+10:16:51 thermostat heat exit 0 ['Verified mode: HEAT']
+10:16:53 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-11 10:16:53 OK thermostat Heat {"set_exit": 0, "mode": 1, "target_c": 21}
+2026-12-11 10:16:53 FAILED host settings Traceback (most recent call last): |   File "C:\strehl-scratch\impl\wt\rig-day2\experiments\frontier-impl-2026-12-10\rig-night\deadman2.py", line 43, in step |     r = fn() |         ^^^^ |   File "C:\strehl-scratch\impl\wt\rig-day2\experiments\frontier-impl-2026-12-10\rig-night\day2.py", line 59, in settings |     rigx.cmd('settings', step=t['step'], settle_ms=t['settle_ms'], approach=t['approach'], capture_timeout_s=t['capture_timeout_s']) |   File "C:\strehl-scratch\impl\wt\rig-day2\experiments\frontier-2026-12-10\rig\rigx.py", line 51, in cmd |     return bench.cmd(op, from_state=s, **p) |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "C:\dev/blog/death-of-software/projects/strehl/outputs/shelly-power-2026-11-18\bench.py", line 27, in cmd |     if not r.ok:raise RuntimeError(r.status_code,r.json().get('error')) |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | RuntimeError: (409, 'Connect a ready camera first') | 
+10:16:53 EVENT plug-direct {"role": "light", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013225}
+2026-12-11 10:16:53 OK lamp off {"host": "off", "plug": {"role": "light", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013225}}
+10:16:53 EVENT plug-direct {"role": "camera", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013304}
+2026-12-11 10:16:53 OK camera off {"plug": {"role": "camera", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013304}}
+2026-12-11 10:16:53 OK holds removed from the Pi {"exit": 0, "out": "{\"removed\": []}"}
+2026-12-11 10:16:53 OK final read {"phase": "disconnected", "connected": false, "start": 0, "end": 0, "start_set": false, "end_set": false, "step": 1, "settle/approach/timeout": [500, 128, 120], "highlight_ok": false, "subject": null, "error_correction": false, "max_retakes": 2, "manage_stack": false, "camera_on": false, "light_on": false, "holds": [], "held": []}
+10:16:53 EVENT plug-direct {"role": "camera", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013802}
+10:16:53 EVENT plug-direct {"role": "light", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013897}
+2026-12-11 10:16:53 OK final plugs [{"role": "camera", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013802}, {"role": "light", "op": "read", "output": false, "watts": 0.0, "unix_ms": 1797013013897}]
+10:16:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+2026-12-11 10:16:55 OK final thermostat {"unix_ms": 1797013015262, "local": "10:16:55", "note": "deadman2 final", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+2026-12-11 10:16:55 end state ends

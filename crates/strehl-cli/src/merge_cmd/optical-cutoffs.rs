@@ -92,6 +92,34 @@ pub(super) struct Fit {
     /// The engine build that measured it.
     pub build: String,
     pub recorded_unix_ms: u64,
+    /// Lane restore-gear round 5: the screen a fit passed when it was
+    /// stored under `STREHL_RESTORE_STORED_WHEN_SHORT` (on by default since
+    /// 2026-12-11). Absent in every record written with it off or by an older
+    /// build, and then not written at all, so the file is as before; an older
+    /// build reading a record with it ignores the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub screen: Option<Screen>,
+}
+
+/// Raise with any change to what [`Screen`] tests.
+pub(super) const SCREEN_VERSION: u32 = 1;
+
+/// What a stored fit was screened on, and whether it passed (lane
+/// restore-gear round 5, `merge_cmd/restore-gear.rs` `screen`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub(super) struct Screen {
+    pub version: u32,
+    pub pass: bool,
+    /// Effective number of tiles by the reference's green power in the fit
+    /// band: `(sum p)^2 / sum p^2`.
+    pub effective_tiles: f64,
+    /// Red's own fit over green's own fit (diffraction: 0.89).
+    pub red_over_green: f64,
+    /// Green's pooled reference signal-to-noise from the fitted cutoff to
+    /// 0.47 cycles/px.
+    pub signal_past_cutoff: Option<f64>,
+    /// Why it failed (empty when it passed).
+    pub reasons: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -184,6 +212,7 @@ fn seeds() -> Vec<Fit> {
             origin: "seed: the owner's render log of this capture".into(),
             build: "0.1.0-alpha.6".into(),
             recorded_unix_ms: 0,
+            screen: None,
         })
         .collect()
 }
@@ -221,6 +250,118 @@ pub(super) fn nearest<'a>(
                 .total_cmp(&(b.focus - focus).abs())
                 .then(b.recorded_unix_ms.cmp(&a.recorded_unix_ms))
         })
+}
+
+/// [`nearest`] for the candidate (`STREHL_RESTORE_STORED_WHEN_SHORT`): only
+/// records that passed the current [`Screen`] when they were stored (never a
+/// seed, never a record written without the screen), within `window` focus
+/// units, the nearest, the newest on a tie.
+pub(super) fn nearest_screened<'a>(
+    fits: &'a [Fit],
+    gear: &Gear,
+    focus: f64,
+    capture: &str,
+    window: f64,
+) -> Option<&'a Fit> {
+    fits.iter()
+        .filter(|f| f.gear.matches(gear) && f.capture != capture && f.green.is_finite())
+        .filter(|f| {
+            f.screen
+                .as_ref()
+                .is_some_and(|s| s.pass && s.version == SCREEN_VERSION)
+        })
+        .filter(|f| (f.focus - focus).abs() <= window)
+        .min_by(|a, b| {
+            (a.focus - focus)
+                .abs()
+                .total_cmp(&(b.focus - focus).abs())
+                .then(b.recorded_unix_ms.cmp(&a.recorded_unix_ms))
+        })
+}
+
+/// Lane restore-gear round 5: the cutoff a short stack was restored with
+/// under `STREHL_RESTORE_STORED_WHEN_SHORT`, kept per capture beside the store
+/// (`optical-restore-choices.json` in the same cache folder), so that every
+/// later render of that stack takes the same value whatever the store holds
+/// then. Clearing the cache clears it; the next render then takes a value
+/// afresh and says so.
+pub(super) const CHOICES_FILE: &str = "optical-restore-choices.json";
+const CHOICES_SCHEMA: &str = "strehl.optical-restore-choices.v1";
+
+/// One short stack's recorded cutoff.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub(super) struct Pinned {
+    #[serde(flatten)]
+    pub gear: Gear,
+    /// The capture folder's name.
+    pub capture: String,
+    pub focus: f64,
+    /// The green cutoff used.
+    pub green: f64,
+    /// The stored fit it came from.
+    pub from_capture: String,
+    pub from_focus: f64,
+    pub build: String,
+    pub recorded_unix_ms: u64,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ChoicesFile {
+    schema: String,
+    choices: Vec<Pinned>,
+}
+
+/// The record beside the store at `store`.
+pub(super) fn choices_path(store: &Path) -> PathBuf {
+    store.with_file_name(CHOICES_FILE)
+}
+
+/// The recorded choices at `path`; none when the file does not exist.
+pub(super) fn load_choices(path: &Path) -> Result<Vec<Pinned>> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
+    };
+    let file: ChoicesFile =
+        serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+    anyhow::ensure!(
+        file.schema == CHOICES_SCHEMA,
+        "{}: schema {:?}, expected {CHOICES_SCHEMA:?}",
+        path.display(),
+        file.schema
+    );
+    Ok(file.choices)
+}
+
+/// Record `pin`, replacing any record of the same capture and model; written
+/// atomically as the store is.
+pub(super) fn record_choice(path: &Path, pin: Pinned) -> Result<()> {
+    let mut all = load_choices(path)?;
+    all.retain(|p| !(p.capture == pin.capture && p.gear.model == pin.gear.model));
+    all.push(pin);
+    let dir = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+    let tmp = dir.join(format!(".{CHOICES_FILE}.{}.tmp", std::process::id()));
+    std::fs::write(
+        &tmp,
+        serde_json::to_string_pretty(&ChoicesFile {
+            schema: CHOICES_SCHEMA.into(),
+            choices: all,
+        })?,
+    )
+    .with_context(|| format!("writing {}", tmp.display()))?;
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e).with_context(|| format!("replacing {}", path.display()));
+    }
+    Ok(())
+}
+
+/// The recorded choice for `capture` under `gear`, if any.
+pub(super) fn recorded<'a>(pins: &'a [Pinned], gear: &Gear, capture: &str) -> Option<&'a Pinned> {
+    pins.iter()
+        .find(|p| p.capture == capture && p.gear.matches(gear))
 }
 
 /// The median planned focus position in a capture folder's
@@ -271,6 +412,7 @@ mod tests {
             origin: "measured".into(),
             build: "test".into(),
             recorded_unix_ms: 1,
+            screen: None,
         }
     }
 
@@ -359,5 +501,73 @@ mod tests {
         .unwrap();
         assert_eq!(manifest_focus(&dir), Some(25.0));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn screened(capture: &str, focus: f64, green: f64, pass: bool) -> Fit {
+        let mut f = fit(capture, focus, green);
+        f.screen = Some(Screen {
+            version: SCREEN_VERSION,
+            pass,
+            effective_tiles: 20.0,
+            red_over_green: 0.97,
+            signal_past_cutoff: Some(0.05),
+            reasons: Vec::new(),
+        });
+        f
+    }
+
+    /// Round 5: the candidate reads only screened, passing records, within
+    /// its focus window; seeds and records written without a screen stand in
+    /// only on today's path.
+    #[test]
+    fn the_candidate_reads_only_screened_passing_records_near_its_focus() {
+        let fits = vec![
+            fit("stack-unscreened", 25_000.0, 0.70),
+            screened("stack-failed", 25_100.0, 0.71, false),
+            screened("stack-far", 27_000.0, 0.72, true),
+            screened("stack-good", 25_600.0, 0.73, true),
+        ];
+        let all = candidates(fits);
+        let pick = nearest_screened(&all, &gear(), 25_175.0, "stack-weevil", 1_000.0).unwrap();
+        assert_eq!(pick.capture, "stack-good");
+        assert!(nearest_screened(&all, &gear(), 29_000.0, "stack-weevil", 1_000.0).is_none());
+        // Today's reader still takes the nearest of every record, screened or not.
+        assert_eq!(
+            nearest(&all, &gear(), 25_175.0, "stack-weevil")
+                .unwrap()
+                .capture,
+            "stack-failed"
+        );
+    }
+
+    /// A record without a screen is written as today (no `screen` key); one
+    /// with it loads in a reader that knows only today's fields.
+    #[test]
+    fn the_store_stays_readable_by_an_older_build() {
+        let plain = serde_json::to_string(&fit("a", 1.0, 0.5)).unwrap();
+        assert!(!plain.contains("screen"), "{plain}");
+        #[derive(serde::Deserialize)]
+        #[allow(dead_code)]
+        struct OldFit {
+            camera: String,
+            lens_type3: u16,
+            lens_model: Option<String>,
+            f_number: f32,
+            model: String,
+            focus: f64,
+            green: f64,
+            residual: f64,
+            tiles: usize,
+            capture: String,
+            origin: String,
+            build: String,
+            recorded_unix_ms: u64,
+        }
+        let new = serde_json::to_string(&screened("b", 1.0, 0.5, true)).unwrap();
+        assert!(new.contains("\"screen\""), "{new}");
+        let old: OldFit = serde_json::from_str(&new).unwrap();
+        assert_eq!(old.capture, "b");
+        let back: Fit = serde_json::from_str(&plain).unwrap();
+        assert_eq!(back.screen, None);
     }
 }

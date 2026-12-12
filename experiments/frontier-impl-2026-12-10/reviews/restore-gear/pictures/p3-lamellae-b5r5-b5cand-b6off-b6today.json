@@ -1,0 +1,12 @@
+{
+ "origin_x": 5463,
+ "origin_y": 5936,
+ "px": 400,
+ "white": 0.12718310952186584,
+ "panels": {
+  "A": "C:\\strehl-scratch\\impl\\review-gear\\out\\rv3-b5-C\\master.tiff",
+  "B": "C:\\strehl-scratch\\impl\\review-gear\\out\\rv3-b5-CP\\master.tiff",
+  "C": "C:\\strehl-scratch\\impl\\review-gear\\out\\rv3-b6-Anr\\master.tiff",
+  "D": "C:\\strehl-scratch\\impl\\review-gear\\out\\rv3-b6-A\\master.tiff"
+ }
+}

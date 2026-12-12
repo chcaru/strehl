@@ -19,7 +19,7 @@ use crate::{
     lan::Lan,
 };
 use anyhow::{Context, Result, bail, ensure};
-use reqwest::{blocking::Client, redirect::Policy};
+use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
@@ -868,12 +868,7 @@ impl PlugSwitch {
     pub fn new(lan: Lan) -> Result<Self> {
         Ok(Self {
             lan,
-            client: Client::builder()
-                .no_proxy()
-                .redirect(Policy::none())
-                .retry(reqwest::retry::never())
-                .timeout(Duration::from_secs(3))
-                .build()?,
+            client: crate::power::plug_client()?,
         })
     }
     #[cfg(test)]
@@ -973,7 +968,21 @@ pub enum Undo {
         /// The plug's state when it was read, before the hold.
         restore_on: bool,
     },
+    /// Camera-safe: the plugs the host manages (the camera's, then the
+    /// light's), switched off by whoever finds the record of a host that
+    /// died. Written while managed power is on ([`Holds::guard_power`]).
+    PowerOff {
+        plugs: Vec<Plug>,
+        lan: String,
+        /// The host itself has powered or connected the camera and not yet
+        /// powered it off (the root's ruling, second review): only then does
+        /// a start undo the record. The watchdog undoes it either way.
+        #[serde(default)]
+        engaged: bool,
+    },
 }
+/// The name of the managed-power record ([`Undo::PowerOff`]).
+pub const POWER_RECORD: &str = "Managed power";
 /// A hold's record (step 5): written before `hold` runs, removed after a
 /// successful release. Private to the machine that runs the hold.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1084,6 +1093,12 @@ impl Lease {
     pub fn create(dir: &Path, name: &str, undo: Undo, deadline: Duration) -> Result<Self> {
         Self::create_applying(dir, name, undo, deadline, None)
     }
+    /// Camera-safe: a record with no deadline, undone only once its owner
+    /// is gone (the managed-power record lives as long as managed power is
+    /// on).
+    pub fn create_standing(dir: &Path, name: &str, undo: Undo) -> Result<Self> {
+        Self::create_with(dir, name, undo, None, None)
+    }
     /// [`Lease::create`] before a `hold` program that may run for up to
     /// `program_timeout`: a watchdog that finds the owner gone waits that
     /// long (and a margin) before it releases. [`Lease::set_token`] ends
@@ -1093,6 +1108,17 @@ impl Lease {
         name: &str,
         undo: Undo,
         deadline: Duration,
+        program_timeout: Option<Duration>,
+    ) -> Result<Self> {
+        Self::create_with(dir, name, undo, Some(deadline), program_timeout)
+    }
+    /// The record, written once: `deadline` `None` has none (both deadline
+    /// fields 0).
+    fn create_with(
+        dir: &Path,
+        name: &str,
+        undo: Undo,
+        deadline: Option<Duration>,
         program_timeout: Option<Duration>,
     ) -> Result<Self> {
         records_dir(dir)?;
@@ -1116,10 +1142,10 @@ impl Lease {
             undo,
             token: String::new(),
             created_unix_ms: now,
-            deadline_unix_ms: now + deadline.as_millis() as u64,
+            deadline_unix_ms: deadline.map_or(0, |d| now + d.as_millis() as u64),
             owner_pid: std::process::id(),
             created_boot_ms: boot,
-            deadline_boot_ms: boot + deadline.as_millis() as u64,
+            deadline_boot_ms: deadline.map_or(0, |d| boot + d.as_millis() as u64),
             applying_until_boot_ms: program_timeout
                 .map(|t| boot + (t + APPLY_MARGIN).as_millis() as u64),
             program: None,
@@ -1207,6 +1233,33 @@ pub fn undo_with(record: &Record, switch: Option<&PlugSwitch>) -> std::result::R
             let switch = PlugSwitch::new(lan).map_err(|e| format!("{e:#}"))?;
             switch.set(plug, true).map_err(|e| format!("{e:#}"))
         }
+        Undo::PowerOff { plugs, lan, .. } => {
+            let own;
+            let switch = match switch {
+                Some(s) => s,
+                None => {
+                    let lan = Lan::parse(lan).map_err(|e| format!("{e:#}"))?;
+                    own = PlugSwitch::new(lan).map_err(|e| format!("{e:#}"))?;
+                    &own
+                }
+            };
+            // Every plug is tried, the camera's first, whatever the one
+            // before it answered.
+            let failed: Vec<String> = plugs
+                .iter()
+                .filter_map(|p| {
+                    switch
+                        .set(p, false)
+                        .err()
+                        .map(|e| format!("{}: {e:#}", p.id))
+                })
+                .collect();
+            if failed.is_empty() {
+                Ok(())
+            } else {
+                Err(failed.join("; "))
+            }
+        }
     }
 }
 
@@ -1222,12 +1275,62 @@ pub struct Swept {
 /// Releases every record in `dir` whose owner is gone (its lock is free)
 /// or whose deadline has passed; the watchdog's pass and every start-up's.
 pub fn sweep(dir: &Path) -> Vec<Swept> {
+    sweep_with(dir, None)
+}
+/// [`sweep`], plugs switched through `switch` when given (the host's own;
+/// otherwise one made for each record's LAN).
+pub fn sweep_with(dir: &Path, switch: Option<&PlugSwitch>) -> Vec<Swept> {
+    sweep_impl(dir, switch, false)
+}
+/// What a start-up sweep says of a managed-power record whose host was not
+/// answerable for the camera: removed, nothing switched.
+const NOT_ENGAGED: &str = "the host had not powered or connected the camera";
+/// [`sweep_with`]; `at_start`: a start's sweep, which undoes a managed-power
+/// record only when its host was answerable for the camera (it had powered
+/// or connected it and not powered it off) and otherwise removes it (the
+/// root's ruling, second review). The watchdog's passes undo it either way.
+/// Ninth reading of hold-state: held while a hold is put on in this records
+/// folder (its record written and `hold` run) and while a sweep undoes a
+/// record in it, so an older record never comes off around a newer hold
+/// being put on over it. Not a `.lock` file: the sweep removes stale ones.
+pub(crate) fn apply_mutex(dir: &Path) -> Option<File> {
+    let f = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join("apply.mutex"))
+        .ok()?;
+    f.lock().ok()?;
+    Some(f)
+}
+/// A record of `name` newer than `at` is on disk in `dir` (read now).
+fn newer_on_disk(dir: &Path, name: &str, at: u64, this: &Path) -> bool {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|e| {
+            let q = e.path();
+            q != this
+                && q.extension().is_some_and(|x| x == "json")
+                && read_record(&q).is_ok_and(|r| r.name == name && r.created_unix_ms > at)
+        })
+}
+fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Swept> {
     let mut done = Vec::new();
     let Ok(entries) = std::fs::read_dir(dir) else {
         return done;
     };
     let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
     paths.sort();
+    // Eighth reading of hold-state: holds come off in the reverse order they
+    // went on, each putting back what it found. Newest first; a record with
+    // a newer one of its name still on disk (another hold put on over it,
+    // still on, or not yet put back) waits for it (MEASURED: a killed
+    // desktop's helper put the heater back under the next desktop's hold,
+    // whose release then left it off).
+    let created = |p: &Path| read_record(p).map(|r| (r.name, r.created_unix_ms)).ok();
+    paths.sort_by_key(|p| std::cmp::Reverse(created(p).map_or(0, |(_, c)| c)));
     for path in &paths {
         if path.extension().is_none_or(|e| e != "json") {
             continue;
@@ -1235,6 +1338,16 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         let Some(id) = path.file_stem().and_then(|s| s.to_str()) else {
             continue;
         };
+        if let Some((name, at)) = created(path)
+            && paths.iter().any(|q| {
+                q != path
+                    && q.extension().is_some_and(|e| e == "json")
+                    && q.exists()
+                    && created(q).is_some_and(|(n, c)| n == name && c > at)
+            })
+        {
+            continue;
+        }
         let lock_path = dir.join(format!("{id}.lock"));
         let Ok(lock) = OpenOptions::new()
             .create(true)
@@ -1276,7 +1389,26 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         } else {
             continue;
         };
-        let result = undo(&record);
+        if at_start && owner_gone && matches!(record.undo, Undo::PowerOff { engaged: false, .. }) {
+            let _ = std::fs::remove_file(path);
+            drop(lock);
+            let _ = std::fs::remove_file(&lock_path);
+            done.push(Swept {
+                name: record.name,
+                why: NOT_ENGAGED,
+                released: true,
+                failure: None,
+            });
+            continue;
+        }
+        // Ninth reading: no newer hold of this name is being put on while
+        // this one comes off, and none went on since the listing.
+        let apply = apply_mutex(dir);
+        if newer_on_disk(dir, &record.name, record.created_unix_ms, path) {
+            continue;
+        }
+        let result = undo_with(&record, switch);
+        drop(apply);
         if result.is_ok() {
             let _ = std::fs::remove_file(path);
             if owner_gone {
@@ -1303,6 +1435,30 @@ pub fn sweep(dir: &Path) -> Vec<Swept> {
         }
     }
     done
+}
+/// The start-up alert for a record a previous run left that could not be
+/// undone.
+fn restart_alert(name: &str, failure: Option<&str>) -> String {
+    let failure = failure.unwrap_or_default();
+    if name == POWER_RECORD {
+        format!(
+            "Strehl could not switch the camera's power off after a restart ({failure}). \
+             Switch the camera off and on by hand."
+        )
+    } else {
+        format!("{name} could not be released after a restart: {failure}")
+    }
+}
+/// Camera-safe: what the start-up sweep did with a managed-power record, in
+/// words.
+fn power_swept_words(s: &Swept) -> String {
+    if s.released {
+        "Strehl stopped while it managed the camera's power: at this start it \
+         switched the camera and the light off. Connect to switch the camera on."
+            .into()
+    } else {
+        restart_alert(&s.name, s.failure.as_deref())
+    }
 }
 /// The names of the holds whose records are in `dir`.
 fn record_names(dir: &Path) -> Vec<String> {
@@ -1551,6 +1707,11 @@ pub enum Ended {
     Cap,
     Watchdog,
     ByHand,
+    /// Lane hold-state: an `on: desktop` hold whose desktop was lost (not
+    /// calling) when it was to be released. That desktop releases it on its
+    /// own (its watchdog, or on losing this host); this host cannot know
+    /// when, or whether it did.
+    DesktopLost,
 }
 impl Ended {
     /// The journal's word.
@@ -1560,6 +1721,7 @@ impl Ended {
             Self::Cap => "cap",
             Self::Watchdog => "watchdog",
             Self::ByHand => "by_hand",
+            Self::DesktopLost => "desktop_lost",
         }
     }
 }
@@ -1661,6 +1823,14 @@ struct Active {
     /// That desktop stopped calling while the hold was applied: the stack
     /// was marked, as the desktop releases a hold whose host it lost.
     lost: bool,
+    /// Ended `desktop_lost`, unconfirmed, and its notice dismissed by the
+    /// owner: no longer listed as `unknown`, so a desktop that comes back
+    /// lets it go instead of keeping it until its own deadline.
+    dismissed: bool,
+    /// Released by "Release now" through a desktop whose release program
+    /// ran but no `check` read the appliance released afterwards: shown
+    /// `release_run`, not `released`.
+    release_run: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -1700,11 +1870,96 @@ pub struct Mark {
     pub reason: &'static str,
     pub failure: Option<String>,
 }
-/// A standing alert: a release that failed through its retries.
+/// A standing alert: a release that failed through its retries, or (lane
+/// hold-state) a desktop hold whose desktop was lost, its state unknown.
 #[derive(Clone, Debug, Serialize)]
 struct Alert {
     name: String,
     message: String,
+    /// The state is unknown (not a failed release): cleared by a desktop
+    /// that runs the hold reporting it released, or by Dismiss.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    unknown: bool,
+    /// The hold, to ask a desktop that comes back.
+    #[serde(skip)]
+    entry: Option<HoldEntry>,
+    /// The desktop that applied it: only that one (calling again under
+    /// the same id) can say it is released (review of hold-state: another
+    /// desktop that defines the same hold, or a second instance beside a
+    /// hung one, answered "released" for a hold it never held).
+    #[serde(skip)]
+    desktop: Option<String>,
+    /// Fifth reading: a hold applied over an earlier one not confirmed put
+    /// back may have left the appliance as that one left it.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    stacked: bool,
+}
+impl Alert {
+    fn failed(name: String, message: String) -> Self {
+        Self {
+            name,
+            message,
+            unknown: false,
+            entry: None,
+            desktop: None,
+            stacked: false,
+        }
+    }
+}
+/// Fifth reading of hold-state: an `on: desktop` hold whose own desktop has
+/// not said it put the appliance back (lost, dismissed, released through
+/// another desktop without a check, or held when this host restarted).
+/// Each hold's release puts back what that hold found, so holds come off
+/// in the reverse order they went on: that desktop releases after any
+/// later hold has ended, and is asked until it says so. A later hold
+/// applied over it is `stacked`: when that one ends, the owner is told the
+/// appliance may not be as it was, unless that desktop then says it put it
+/// back in order.
+#[derive(Clone, Debug)]
+struct Unsettled {
+    name: String,
+    desktop: String,
+    entry: Option<HoldEntry>,
+    stacked: bool,
+    /// Its "may not be as it was" notice was raised: Dismiss settles it.
+    noticed: bool,
+    asked: Option<Instant>,
+}
+/// Where the desktop holds applied and the unsettled ones are kept across
+/// a restart of this host (beside the network's order and ticks).
+fn unsettled_path(config: &HoldsConfig) -> PathBuf {
+    config.state.with_file_name("holds-desktop.json")
+}
+fn stacked_message(name: &str) -> String {
+    format!(
+        "{name} was applied while an earlier hold on it had not been confirmed put back (its desktop was lost). Each release puts back what its hold found, so {name} may now be as that earlier hold left it, not as it was before. Check {name} by hand, then dismiss this. It clears on its own if that desktop reports it put {name} back after this hold."
+    )
+}
+fn unplaced_message(name: &str) -> String {
+    format!(
+        "{name}: the desktop of an earlier hold put it back at a time this host cannot place, while or after a later hold on it was applied. {name} may not be as it was before. Check it by hand, then dismiss this."
+    )
+}
+fn restarted_message(name: &str) -> String {
+    format!(
+        "{name}: this host restarted while a desktop held it, so its state is unknown. That desktop is asked to report it put {name} back; check it by hand, or dismiss this."
+    )
+}
+/// What releasing one hold came to (lane hold-state).
+enum Freed {
+    /// Released here, or by the desktop asked.
+    Here,
+    /// A watchdog (or the desktop on its own) had released it already.
+    Watchdog,
+    /// An `on: desktop` hold with no desktop that runs it connected: its
+    /// state is unknown.
+    Unknown,
+}
+/// The words for a desktop hold whose desktop was lost.
+fn unknown_message(name: &str) -> String {
+    format!(
+        "{name}: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+    )
 }
 #[derive(Clone, Debug, Default)]
 struct NextStart {
@@ -1712,6 +1967,29 @@ struct NextStart {
     scheduled: bool,
     /// When the ticks were given: forgotten after ten minutes.
     at: Option<Instant>,
+    /// Lane capture-fixes: when a start was admitted with these ticks
+    /// fresh ([`Holds::admit_start`]). The holds go on after the warm-ups,
+    /// which can last longer than ten minutes, so the ticks count for that
+    /// start, up to [`TICKS_KEPT_FOR_START`] after it.
+    admitted: Option<Instant>,
+}
+/// Ticks given before a start are forgotten after this long.
+const TICKS_FRESH: Duration = Duration::from_secs(600);
+/// Lane capture-fixes: how long ticks a start was admitted with are kept
+/// for it at most. They end with the start (`begin` takes them, `end`
+/// clears them), so this only bounds a start that never ran; it is longer
+/// than its warm-ups can last (the camera's at most `max_wait_min`, which
+/// takes up to 60; the light's at most 300 s; a pause meanwhile adds).
+const TICKS_KEPT_FOR_START: Duration = Duration::from_secs(2 * 3600);
+impl NextStart {
+    /// The ticks count now: given within ten minutes, or kept for a start
+    /// admitted with them.
+    fn valid(&self) -> bool {
+        self.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH)
+            || self
+                .admitted
+                .is_some_and(|a| a.elapsed() <= TICKS_KEPT_FOR_START)
+    }
 }
 /// A request for the desktop that runs a hold (`on: desktop`).
 #[derive(Clone, Debug, Serialize)]
@@ -1762,6 +2040,73 @@ struct Loaded {
     error: Option<String>,
     stamp: Option<(SystemTime, u64)>,
 }
+impl Inner {
+    /// Fifth reading: `desktop`'s hold of `entry` is unsettled.
+    fn unsettle(&mut self, entry: &HoldEntry, desktop: &str) {
+        if !self
+            .unsettled
+            .iter()
+            .any(|u| u.name == entry.name && u.desktop == desktop)
+        {
+            self.unsettled.push(Unsettled {
+                name: entry.name.clone(),
+                desktop: desktop.to_owned(),
+                entry: Some(entry.clone()),
+                stacked: false,
+                noticed: false,
+                asked: None,
+            });
+        }
+    }
+    /// The hold just pushed was applied: over an unsettled one of its name
+    /// (another desktop's)?
+    fn mark_over_last(&mut self) {
+        let Some(a) = self.active.last() else {
+            return;
+        };
+        // Only a hold that was applied (a record or a desktop's answer): a
+        // hold refused before anything ran is shown held for a moment
+        // (MEASURED: a capture refused by a restart's notice was told it had
+        // been applied over the earlier hold).
+        if a.phase != Phase::Held || (a.lease.is_none() && a.desktop.is_none()) {
+            return;
+        }
+        let (id, entry, desktop) = (a.id, a.entry.clone(), a.desktop.clone());
+        let name = entry.name.clone();
+        let mut over = false;
+        for u in self
+            .unsettled
+            .iter_mut()
+            .filter(|u| u.name == name && Some(&u.desktop) != desktop.as_ref())
+        {
+            u.stacked = true;
+            over = true;
+        }
+        if over {
+            self.over.push((id, entry));
+        }
+    }
+    /// The owner is told `name` may not be as it was (one notice a name).
+    fn notice_stacked(&mut self, entry: &HoldEntry, message: String) {
+        let name = entry.name.clone();
+        self.alerts.retain(|al| !(al.stacked && al.name == name));
+        self.alerts.push(Alert {
+            name: name.clone(),
+            message,
+            unknown: true,
+            entry: Some(entry.clone()),
+            desktop: None,
+            stacked: true,
+        });
+        for u in self
+            .unsettled
+            .iter_mut()
+            .filter(|u| u.name == name && u.stacked)
+        {
+            u.noticed = true;
+        }
+    }
+}
 struct Inner {
     loaded: Loaded,
     overrides: Overrides,
@@ -1805,6 +2150,21 @@ struct Inner {
     reserved_plugs: Vec<String>,
     /// Standing holds are being applied ([`Holds::stand`]).
     standing_applying: bool,
+    /// Camera-safe: the plugs the host manages and their LAN
+    /// ([`Holds::manage_power_plugs`]), and the record kept while managed
+    /// power is on ([`Holds::guard_power`]).
+    power_plugs: Option<(Vec<Plug>, String)>,
+    power_lease: Option<Lease>,
+    /// Fifth reading of hold-state ([`Unsettled`]).
+    unsettled: Vec<Unsettled>,
+    /// Holds applied over an unsettled one (their ids): the owner is told
+    /// when each has ended (released, or gone from `active`).
+    over: Vec<(u64, HoldEntry)>,
+    /// What `holds-desktop.json` last held.
+    persisted: Option<Value>,
+    /// What the start-up sweep did with a managed-power record a previous
+    /// run left, in words.
+    power_at_start: Option<String>,
 }
 impl Inner {
     fn testing(&self) -> bool {
@@ -1818,7 +2178,12 @@ impl Inner {
         self.active
             .iter()
             .any(|a| a.entry.name == name && (a.phase == Phase::Failing || a.retrying))
-            || self.alerts.iter().any(|a| a.name == name)
+            // Rig night 3 (MEASURED): a notice that the state is unknown (a
+            // desktop lost, a restart, a hold applied over one) is not a
+            // release that failed. It blocked the next hold as "its earlier
+            // release has not succeeded yet", which Retry could not clear.
+            // A hold applied over it is told at its end instead.
+            || self.alerts.iter().any(|a| a.name == name && !a.unknown)
     }
 }
 /// The capture host's holds: settings, the sequence's steps, release with
@@ -1832,6 +2197,75 @@ pub struct Holds {
     /// Chosen at each start: a desktop that sees it change knows the host
     /// restarted and releases what it held for the old one (R2).
     boot: String,
+    /// Camera-safe, review finding 1: a dead run's managed-power record this
+    /// start could not undo, adopted ([`PowerDebt`]).
+    debt: Mutex<PowerDebt>,
+}
+
+/// Camera-safe (review of camera-safe, finding 1; the root's ruling): a
+/// managed-power record a dead run left and this start's sweep could not
+/// undo (the plug did not answer). This process adopts it, holding its lock,
+/// so a watchdog leaves it alone while this process lives; and if this
+/// process dies too, the record is a dead owner's again and is undone. While
+/// nobody has taken the camera back this process retries the cut it owes;
+/// the debt is dropped when a connect request switches the camera on or
+/// connects it, or managed power is switched on. No retry runs while such a
+/// request is under way.
+#[derive(Default)]
+struct PowerDebt {
+    lease: Option<Lease>,
+    /// A connect or power-on request is under way.
+    claimed: bool,
+    /// When the next retry is due.
+    next: Option<Instant>,
+}
+
+/// Adopts the managed-power records in `dir` whose owner is gone (left after
+/// the start-up sweep: their plugs did not answer). The first is kept;
+/// any other is removed (they undo the same plugs).
+fn adopt_power_records(dir: &Path) -> Option<Lease> {
+    let mut adopted: Option<Lease> = None;
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .collect();
+    paths.sort();
+    for path in paths {
+        let Some(id) = path.file_stem().and_then(|s| s.to_str()).map(str::to_owned) else {
+            continue;
+        };
+        let Ok(lock) = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(dir.join(format!("{id}.lock")))
+        else {
+            continue;
+        };
+        if lock.try_lock().is_err() {
+            continue;
+        }
+        let Ok(record) = read_record(&path) else {
+            continue;
+        };
+        if !matches!(record.undo, Undo::PowerOff { .. }) {
+            continue;
+        }
+        let lease = Lease {
+            dir: dir.to_owned(),
+            record,
+            lock: Some(lock),
+        };
+        if adopted.is_none() {
+            adopted = Some(lease);
+        } else {
+            lease.remove();
+        }
+    }
+    adopted
 }
 
 /// What [`Holds::begin`] came to.
@@ -1893,36 +2327,83 @@ impl Holds {
         holds
     }
     fn open(config: HoldsConfig) -> Self {
+        Self::open_switching(config, None)
+    }
+    /// [`Holds::open`]; the start-up sweep switches plugs through `switch`
+    /// when given (tests), else through one made for each record's LAN.
+    fn open_switching(config: HoldsConfig, switch: Option<PlugSwitch>) -> Self {
         let loaded = load(&config.settings, config.timer_checks, &config.programs);
         let timer_missing = Self::timer_missing_now(&config, &loaded.file);
         let overrides: Overrides = std::fs::read(&config.state)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        let swept = sweep(&config.records);
+        let swept = sweep_impl(&config.records, switch.as_ref(), true);
+        // Review finding 1: what the sweep could not undo is this run's debt.
+        let debt = adopt_power_records(&config.records);
         let (ui, ui_error) = UiFile::load(&ui_path(&config));
         let mut alerts = Vec::new();
+        // Fifth reading: desktop holds applied or unsettled when this host
+        // last ran. Their desktops are asked; until then, unknown.
+        let mut unsettled: Vec<Unsettled> = Vec::new();
+        let before: Vec<Value> = std::fs::read(unsettled_path(&config))
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        for v in &before {
+            let (Some(name), Some(desktop)) = (v["name"].as_str(), v["desktop"].as_str()) else {
+                continue;
+            };
+            if unsettled
+                .iter()
+                .any(|u| u.name == name && u.desktop == desktop)
+            {
+                continue;
+            }
+            unsettled.push(Unsettled {
+                name: name.to_owned(),
+                desktop: desktop.to_owned(),
+                entry: None,
+                stacked: v["stacked"] == true,
+                noticed: false,
+                asked: None,
+            });
+            if !alerts.iter().any(|al: &Alert| al.name == name) {
+                alerts.push(Alert {
+                    name: name.to_owned(),
+                    message: restarted_message(name),
+                    unknown: true,
+                    entry: None,
+                    desktop: Some(desktop.to_owned()),
+                    stacked: false,
+                });
+            }
+        }
+        let mut power_at_start = None;
         let startup = swept
             .iter()
             .map(|s| {
+                if s.name == POWER_RECORD && s.why != NOT_ENGAGED {
+                    // Camera-safe: the previous run of this host ended while
+                    // it managed the camera's power.
+                    power_at_start = Some(power_swept_words(s));
+                }
                 if !s.released {
-                    alerts.push(Alert {
-                        name: s.name.clone(),
-                        message: format!(
-                            "{} could not be released after a restart: {}",
-                            s.name,
-                            s.failure.clone().unwrap_or_default()
-                        ),
-                    });
+                    alerts.push(Alert::failed(
+                        s.name.clone(),
+                        restart_alert(&s.name, s.failure.as_deref()),
+                    ));
                 }
                 json!({"name":s.name,"released":s.released,"failure":s.failure})
             })
             .collect();
-        let plugs = config
-            .lan
-            .as_deref()
-            .and_then(|l| Lan::parse(l).ok())
-            .and_then(|lan| PlugSwitch::new(lan).ok());
+        let plugs = switch.or_else(|| {
+            config
+                .lan
+                .as_deref()
+                .and_then(|l| Lan::parse(l).ok())
+                .and_then(|lan| PlugSwitch::new(lan).ok())
+        });
         Self {
             inner: Mutex::new(Inner {
                 loaded,
@@ -1948,6 +2429,12 @@ impl Holds {
                 ui_error,
                 reserved_plugs: Vec::new(),
                 standing_applying: false,
+                power_plugs: None,
+                power_lease: None,
+                power_at_start,
+                unsettled,
+                over: Vec::new(),
+                persisted: None,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
@@ -1955,11 +2442,22 @@ impl Holds {
             config,
             boot: crate::lan::new_key()
                 .unwrap_or_else(|_| format!("{}-{}", std::process::id(), unix_ms())),
+            debt: Mutex::new(PowerDebt {
+                lease: debt,
+                claimed: false,
+                next: None,
+            }),
         }
     }
     #[cfg(test)]
     pub(crate) fn set_plugs(&mut self, plugs: PlugSwitch) {
         self.plugs = Some(plugs);
+    }
+    /// A test instance without the clock thread whose start-up sweep and
+    /// outlets go through `plugs`.
+    #[cfg(test)]
+    pub(crate) fn open_for_test_with(config: HoldsConfig, plugs: PlugSwitch) -> Self {
+        Self::open_switching(config, Some(plugs))
     }
     /// Starts a test instance without the clock thread.
     #[cfg(test)]
@@ -2079,6 +2577,7 @@ impl Holds {
             confirmed,
             scheduled,
             at: Some(Instant::now()),
+            admitted: None,
         };
     }
     fn any_active(inner: &Inner) -> bool {
@@ -2129,7 +2628,10 @@ impl Holds {
         detail: Option<String>,
     ) -> Result<()> {
         ensure!(
-            matches!(outcome, "held" | "released" | "unknown" | "failed"),
+            matches!(
+                outcome,
+                "held" | "released" | "release_run" | "unknown" | "failed"
+            ),
             "Unknown hold outcome"
         );
         ensure!(
@@ -2376,23 +2878,45 @@ impl Holds {
             }
         }
     }
-    /// Releases one hold: `Ok(by_watchdog)` or why it was not.
+    /// Releases one hold: how, or why it was not.
     fn release_one(
         &self,
         entry: &HoldEntry,
         lease: &mut Option<Lease>,
         desktop: Option<&str>,
-    ) -> std::result::Result<bool, String> {
+    ) -> std::result::Result<Freed, String> {
         match entry.route {
-            RouteKind::Ask => Ok(false),
+            RouteKind::Ask => Ok(Freed::Here),
             RouteKind::Command if entry.on == Side::Desktop => {
                 let Some(desktop) = desktop else {
                     // No desktop was ever asked to hold it.
-                    return Ok(false);
+                    return Ok(Freed::Here);
                 };
-                let (r, _) = self.desktop_call(entry, "release", Some(desktop));
+                // Lane hold-state: the desktop that holds it. Once it is lost
+                // the state is unknown, not a failed release. No other
+                // desktop is asked: one that never held it (another PC
+                // defining the same hold, or a second instance beside a hung
+                // one) answers "released" for a hold still applied (review
+                // of hold-state, MEASURED).
+                if !self.desktop_fresh(desktop) {
+                    return Ok(Freed::Unknown);
+                }
+                let to = desktop.to_owned();
+                let (r, _) = self.desktop_call(entry, "release", Some(&to));
                 match r.outcome.as_str() {
-                    "released" | "unknown" => Ok(r.detail.as_deref() == Some("watchdog")),
+                    "released" | "unknown" if r.detail.as_deref() == Some("watchdog") => {
+                        Ok(Freed::Watchdog)
+                    }
+                    "released" if r.detail.as_deref() == Some("checked") => {
+                        // Its `check` read the appliance released after the
+                        // release: nothing is held, whatever an earlier
+                        // desktop left (rig night 3: such a stack left the
+                        // earlier lost hold unsettled, and a restart then
+                        // showed it unknown).
+                        self.settle(&entry.name);
+                        Ok(Freed::Here)
+                    }
+                    "released" | "unknown" => Ok(Freed::Here),
                     _ => Err(r
                         .detail
                         .unwrap_or_else(|| "the desktop could not release it".into())),
@@ -2400,18 +2924,35 @@ impl Holds {
             }
             _ => {
                 let Some(l) = lease.as_ref() else {
-                    return Ok(false);
+                    return Ok(Freed::Here);
                 };
                 if !l.present() {
                     // A watchdog released it and removed the record.
                     lease.take().unwrap().remove();
-                    return Ok(true);
+                    return Ok(Freed::Watchdog);
                 }
                 undo_with(&l.record, self.plugs.as_ref())?;
                 lease.take().unwrap().remove();
-                Ok(false)
+                Ok(Freed::Here)
             }
         }
+    }
+    /// A desktop hold released with its desktop lost: no time, and a
+    /// standing notice that its state is unknown.
+    fn note_unknown(inner: &mut Inner, entry: &HoldEntry, desktop: Option<String>) {
+        let name = entry.name.clone();
+        if let Some(d) = &desktop {
+            inner.unsettle(entry, d);
+        }
+        inner.alerts.retain(|al| al.name != name);
+        inner.alerts.push(Alert {
+            message: unknown_message(&name),
+            name,
+            unknown: true,
+            entry: Some(entry.clone()),
+            desktop,
+            stacked: false,
+        });
     }
     /// Takes the active holds `pick` selects for release, in reverse order:
     /// they become `Releasing`, and a capture's are marked when the release
@@ -2462,10 +3003,24 @@ impl Holds {
             };
             a.lease = lease;
             match result {
-                Ok(by_watchdog) => {
+                Ok(Freed::Unknown) => {
+                    a.phase = Phase::Released;
+                    a.ended = Some(Ended::DesktopLost);
+                    let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
+                    // Dismissed while the capture ran: the owner has seen it.
+                    if !a.dismissed {
+                        Self::note_unknown(&mut inner, &entry, desktop);
+                    }
+                    continue;
+                }
+                Ok(freed) => {
                     a.phase = Phase::Released;
                     a.released_at = Some(unix_ms());
-                    a.ended = Some(if by_watchdog { Ended::Watchdog } else { ended });
+                    a.ended = Some(if matches!(freed, Freed::Watchdog) {
+                        Ended::Watchdog
+                    } else {
+                        ended
+                    });
                 }
                 Err(why) => {
                     a.phase = Phase::Failing;
@@ -2527,6 +3082,13 @@ impl Holds {
         }
         self.desktops_lost();
         self.keep_watchdog();
+        self.settle_unsettled();
+        self.confirm_unknown();
+        if self.power_debt_due() {
+            self.in_background("capture-power-debt", |h| {
+                h.pay_power_debt();
+            });
+        }
         // Desktop requests nobody answered are dropped by their caller.
     }
     /// A capture's `on: desktop` hold whose desktop stopped calling: that
@@ -2644,10 +3206,18 @@ impl Holds {
             a.lease = lease;
             a.retrying = false;
             match result {
-                Ok(by_watchdog) => {
+                Ok(Freed::Unknown) => {
+                    a.phase = Phase::Released;
+                    a.ended = Some(Ended::DesktopLost);
+                    let (entry, desktop) = (a.entry.clone(), a.desktop.clone());
+                    if !a.dismissed {
+                        Self::note_unknown(&mut inner, &entry, desktop);
+                    }
+                }
+                Ok(freed) => {
                     a.phase = Phase::Released;
                     a.released_at = Some(unix_ms());
-                    if by_watchdog {
+                    if matches!(freed, Freed::Watchdog) {
                         a.ended = Some(Ended::Watchdog);
                     }
                     let n = a.entry.name.clone();
@@ -2667,7 +3237,7 @@ impl Holds {
                         let message = format!("{n} could not be released: {why}");
                         match inner.alerts.iter_mut().find(|al| al.name == n) {
                             Some(al) => al.message = message,
-                            None => inner.alerts.push(Alert { name: n, message }),
+                            None => inner.alerts.push(Alert::failed(n, message)),
                         }
                     }
                 }
@@ -2715,10 +3285,7 @@ impl Holds {
                 });
             }
             let mut next = std::mem::take(&mut inner.next);
-            if next
-                .at
-                .is_none_or(|t| t.elapsed() > Duration::from_secs(600))
-            {
+            if !next.valid() {
                 next.confirmed.clear();
             }
             ensure!(
@@ -2845,6 +3412,8 @@ impl Holds {
                 test: false,
                 desktop,
                 lost: false,
+                dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -2857,6 +3426,7 @@ impl Holds {
                 active.id = inner.ids;
                 active.run = inner.run;
                 inner.active.push(active);
+                inner.mark_over_last();
                 if failed && !applied && entry.route != RouteKind::Ask {
                     // Nothing was put into a quiet state: nothing to release.
                     let a = inner.active.last_mut().unwrap();
@@ -2888,6 +3458,30 @@ impl Holds {
                     .settle
                     .max(Duration::from_secs(u64::from(entry.settle_s)));
                 begun.names.push(entry.name.clone());
+            }
+        }
+        if begun.refused.is_none() {
+            // Review of hold-state (rig night 3): a hold put on over one never
+            // confirmed put back (its desktop lost) can be undone under the
+            // capture at any moment by that desktop's own watchdog, with no
+            // sign here (MEASURED: dismiss-kill, a stack shot partly unheld,
+            // unmarked). Since an unknown state no longer refuses the next
+            // hold, every such capture is marked from its first shot.
+            let over: Vec<String> = {
+                let inner = self.inner.lock().unwrap();
+                begun
+                    .names
+                    .iter()
+                    .filter(|n| inner.over.iter().any(|(_, e)| e.name == **n))
+                    .cloned()
+                    .collect()
+            };
+            for name in over {
+                log.record(
+                    "hold_marked",
+                    json!({"name": name, "from_plane": 1, "reason": "over_unsettled"}),
+                )?;
+                self.inner.lock().unwrap().marked.push(name);
             }
         }
         if begun.refused.is_some() {
@@ -2948,7 +3542,15 @@ impl Holds {
     /// how it ended, then a summary. A failed release is retried in the
     /// background and becomes an alert.
     pub fn end(&self, log: &mut Journal) -> Result<()> {
-        let run = self.inner.lock().unwrap().run;
+        let run = {
+            let mut inner = self.inner.lock().unwrap();
+            // Lane capture-fixes (second reading of f5183c0c7): ticks kept
+            // for a start are that start's; one that ends before `begin`
+            // (stopped in its warm-up) gives them back to the ten minutes,
+            // so the page no longer shows ticks a new Start would refuse.
+            inner.next.admitted = None;
+            inner.run
+        };
         self.release_where(Ended::CaptureEnd, |a| !a.test && a.run == run);
         // A cap's or a "Release now" still running on its own thread: its
         // outcome belongs in this summary (each program has its timeout).
@@ -3173,7 +3775,13 @@ impl Holds {
             inner.active.push(Active {
                 id,
                 cap_at: Instant::now() + cap,
-                cap_unix_ms: held_at + cap.as_millis() as u64,
+                // Rig night 3: a hold refused before anything ran has no cap
+                // to show ("until 04:01" read as a hold still on).
+                cap_unix_ms: if applied {
+                    held_at + cap.as_millis() as u64
+                } else {
+                    0
+                },
                 entry: entry.clone(),
                 lease,
                 phase: if failed && !applied {
@@ -3193,11 +3801,14 @@ impl Holds {
                 test: false,
                 desktop,
                 lost: false,
+                dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: true,
                 settle_until: Some(held_at + u64::from(entry.settle_s) * 1000),
             });
+            inner.mark_over_last();
         }
         self.inner.lock().unwrap().standing_applying = false;
         // A hold that failed half-way is released now: a standing hold that
@@ -3214,7 +3825,15 @@ impl Holds {
             });
         }
         // Released standing holds leave the list once released; failing
-        // ones stay for their retries and alerts.
+        // ones stay for their retries and alerts. One refused before
+        // anything ran leaves now (rig night 3: it stayed listed to its cap).
+        self.inner.lock().unwrap().active.retain(|a| {
+            !(a.standing
+                && a.phase == Phase::Released
+                && a.outcome == "failed"
+                && a.lease.is_none()
+                && a.desktop.is_none())
+        });
         Ok(())
     }
 
@@ -3224,6 +3843,170 @@ impl Holds {
     /// made in the UI may not name them.
     pub fn reserve_plugs(&self, ids: Vec<String>) {
         self.inner.lock().unwrap().reserved_plugs = ids;
+    }
+    /// Camera-safe: the plugs this host manages (the camera's, then the
+    /// light's) and their LAN, switched off by a watchdog or the next start
+    /// if this host dies while managed power is on ([`Holds::guard_power`]).
+    pub fn manage_power_plugs(&self, plugs: Vec<Plug>, lan: String) {
+        self.inner.lock().unwrap().power_plugs = Some((plugs, lan));
+    }
+    /// Camera-safe: with `on`, keeps a record ([`POWER_RECORD`]) that
+    /// switches the managed plugs off once this process is gone (the
+    /// watchdog helper or timer, and the next start's sweep); without, removes
+    /// it. Nothing to do when no plugs are managed. A record already kept is
+    /// kept.
+    pub fn guard_power(&self, on: bool) -> Result<()> {
+        let mut inner = self.inner.lock().unwrap();
+        if !on {
+            if let Some(lease) = inner.power_lease.take() {
+                lease.remove();
+            }
+            return Ok(());
+        }
+        let Some((plugs, lan)) = inner.power_plugs.clone() else {
+            return Ok(());
+        };
+        if inner.power_lease.as_ref().is_some_and(Lease::present) {
+            return Ok(());
+        }
+        // A record a watchdog removed (it cannot while this process lives)
+        // is written again.
+        if let Some(stale) = inner.power_lease.take() {
+            stale.remove();
+        }
+        inner.power_lease = Some(Lease::create_standing(
+            &self.config.records,
+            POWER_RECORD,
+            Undo::PowerOff {
+                plugs,
+                lan,
+                engaged: false,
+            },
+        )?);
+        drop(inner);
+        if self.watchdog_mode() == WatchdogMode::Helper
+            && !self.config.watchdog.is_empty()
+            && let Err(e) = self.ensure_watchdog_noting()
+        {
+            // No record without the helper that would act on it: managed
+            // power stays as it was.
+            if let Some(lease) = self.inner.lock().unwrap().power_lease.take() {
+                lease.remove();
+            }
+            return Err(e);
+        }
+        Ok(())
+    }
+    /// Whether the managed-power record is kept now.
+    /// The root's ruling (second review): marks this host's managed-power
+    /// record answerable for the camera (`true`: the host powered or
+    /// connected it) or not (it powered it off). Rewritten only on change.
+    pub fn set_power_engaged(&self, engaged: bool) {
+        let mut inner = self.inner.lock().unwrap();
+        if let Some(lease) = inner.power_lease.as_mut()
+            && let Undo::PowerOff { engaged: e, .. } = &mut lease.record.undo
+            && *e != engaged
+        {
+            *e = engaged;
+            let _ = write_record(&lease.dir, &lease.record);
+        }
+    }
+    /// A clean stop: the record goes without being undone (the setting kept
+    /// in the state folder is untouched). Not after a failed power-off: the
+    /// record is then left for the watchdog.
+    pub fn release_power_record(&self) {
+        if let Some(lease) = self.inner.lock().unwrap().power_lease.take() {
+            lease.remove();
+        }
+    }
+    pub fn power_guarded(&self) -> bool {
+        self.inner.lock().unwrap().power_lease.is_some()
+    }
+    /// What this start's sweep did with a managed-power record the previous
+    /// run left, in words (`None`: there was none).
+    pub fn power_at_start(&self) -> Option<String> {
+        self.inner.lock().unwrap().power_at_start.clone()
+    }
+    /// Camera-safe (review finding 1): this run owes a dead run's cut.
+    pub fn power_debt(&self) -> bool {
+        self.debt.lock().unwrap().lease.is_some()
+    }
+    /// Whether a retry of the debt is due (and marks the next one).
+    fn power_debt_due(&self) -> bool {
+        let Ok(mut d) = self.debt.try_lock() else {
+            return false;
+        };
+        if d.lease.is_none() || d.claimed || d.next.is_some_and(|t| Instant::now() < t) {
+            return false;
+        }
+        d.next = Some(Instant::now() + self.config.retry_every);
+        true
+    }
+    /// Retries the cut this run owes, unless a connect request is under way
+    /// (it waits for none: a request that starts meanwhile waits for this).
+    /// `true` when it was paid.
+    pub fn pay_power_debt(&self) -> bool {
+        let mut d = self.debt.lock().unwrap();
+        if d.claimed {
+            return false;
+        }
+        let Some(lease) = d.lease.as_ref() else {
+            return false;
+        };
+        let result = undo_with(&lease.record, self.plugs.as_ref());
+        match result {
+            Ok(()) => {
+                d.lease.take().unwrap().remove();
+                drop(d);
+                let mut inner = self.inner.lock().unwrap();
+                inner.alerts.retain(|a| a.name != POWER_RECORD);
+                eprintln!("{POWER_RECORD}: the dead run's cut was paid");
+                true
+            }
+            Err(why) => {
+                drop(d);
+                if let Some(al) = self
+                    .inner
+                    .lock()
+                    .unwrap()
+                    .alerts
+                    .iter_mut()
+                    .find(|a| a.name == POWER_RECORD)
+                {
+                    al.message = restart_alert(POWER_RECORD, Some(&why));
+                }
+                false
+            }
+        }
+    }
+    /// A connect or power-on request begins: no retry of the debt runs until
+    /// it ends (one in flight is waited for).
+    pub fn camera_claim(&self) {
+        self.debt.lock().unwrap().claimed = true;
+    }
+    /// The request ended; `taken_back`: it switched the camera on or
+    /// connected it, and the debt is dropped.
+    pub fn camera_claim_end(&self, taken_back: bool) {
+        let mut d = self.debt.lock().unwrap();
+        d.claimed = false;
+        if taken_back {
+            Self::drop_debt(&mut d, &self.inner);
+        }
+    }
+    /// Managed power switched on by a request: the debt is dropped.
+    pub fn drop_power_debt(&self) {
+        let mut d = self.debt.lock().unwrap();
+        Self::drop_debt(&mut d, &self.inner);
+    }
+    fn drop_debt(d: &mut PowerDebt, inner: &Mutex<Inner>) {
+        if let Some(lease) = d.lease.take() {
+            lease.remove();
+            inner
+                .lock()
+                .unwrap()
+                .alerts
+                .retain(|a| a.name != POWER_RECORD);
+        }
     }
     /// Adds or changes (`previous`: its name before) a hold made in the UI.
     /// Never a `command`; never a hold of the settings file; not while it
@@ -3422,11 +4205,7 @@ impl Holds {
                 s.released,
                 inner.alerts.iter_mut().find(|a| a.name == s.name),
             ) {
-                al.message = format!(
-                    "{} could not be released after a restart: {}",
-                    s.name,
-                    s.failure.unwrap_or_default()
-                );
+                al.message = restart_alert(&s.name, s.failure.as_deref());
             }
         }
         // A record a watchdog released meanwhile is gone: its alert too
@@ -3440,11 +4219,343 @@ impl Holds {
             .collect();
         inner
             .alerts
-            .retain(|a| left.contains(&a.name) || failing.contains(&a.name));
+            .retain(|a| a.unknown || left.contains(&a.name) || failing.contains(&a.name));
     }
-    /// The "You can put it back now" reminder was seen.
+    /// The "You can put it back now" reminder was seen; or (lane
+    /// hold-state) the owner dismisses a desktop hold's unknown state.
     pub fn dismiss(&self, name: &str) {
-        self.inner.lock().unwrap().reminders.retain(|n| n != name);
+        let mut inner = self.inner.lock().unwrap();
+        inner.reminders.retain(|n| n != name);
+        inner.alerts.retain(|al| !(al.unknown && al.name == name));
+        // Fifth reading: a "may not be as it was" notice dismissed: the
+        // owner has checked it. An unknown one dismissed is not settled: a
+        // later hold over it is still told at its end.
+        inner.unsettled.retain(|u| !(u.name == name && u.noticed));
+        // Third reading: nothing will ask its desktop any more; it must not
+        // read as still wanted.
+        for a in inner.active.iter_mut().filter(|a| {
+            a.entry.name == name && a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()
+        }) {
+            a.dismissed = true;
+        }
+        // Rig re-test: a hold still applied as far as this host knows, its
+        // desktop lost. Standing (no capture uses it): ended unknown and
+        // dismissed, nothing run. A capture's: it stays the capture's (a
+        // desktop that comes back keeps it); only its notice is dismissed.
+        for a in inner
+            .active
+            .iter_mut()
+            .filter(|a| a.entry.name == name && a.lost && a.phase == Phase::Held)
+        {
+            a.dismissed = true;
+            if a.standing {
+                a.phase = Phase::Released;
+                a.ended = Some(Ended::DesktopLost);
+            }
+        }
+        let lost: Vec<(HoldEntry, String)> = inner
+            .active
+            .iter()
+            .filter(|a| a.entry.name == name && a.standing && a.dismissed)
+            .filter_map(|a| a.desktop.clone().map(|d| (a.entry.clone(), d)))
+            .collect();
+        for (entry, d) in lost {
+            inner.unsettle(&entry, &d);
+        }
+    }
+    /// Rig re-test (the owner could not clear a desktop-lost hold): a
+    /// desktop that runs `name` (any that is connected: the relaunched one,
+    /// or a second instance beside a hung one) runs the hold's release
+    /// program itself, with the token it holds or none (a release is a
+    /// restore and is safe to run twice). On success the hold reads
+    /// released, because that desktop did release it; that is not a
+    /// confirmation of another desktop's release. In the background; the
+    /// outcome is in the state (`active`, `alerts`).
+    pub fn release_lost(self: &Arc<Self>, name: &str) -> Result<()> {
+        let entry = {
+            let inner = self.inner.lock().unwrap();
+            let from_active = inner
+                .active
+                .iter()
+                .find(|a| {
+                    a.entry.name == name
+                        && ((a.lost && a.phase == Phase::Held)
+                            || (a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+                })
+                .map(|a| a.entry.clone());
+            let from_alert = inner
+                .alerts
+                .iter()
+                .find(|al| al.unknown && al.name == name)
+                .and_then(|al| al.entry.clone());
+            from_active
+                .or(from_alert)
+                .with_context(|| format!("{name} is not in an unknown state"))?
+        };
+        ensure!(
+            self.desktop_for(name).is_some(),
+            "No desktop that runs {name} is connected; release it by hand and dismiss the notice"
+        );
+        self.in_background("capture-hold-restore", move |h| {
+            let Some(d) = h.desktop_for(&entry.name) else {
+                return;
+            };
+            let (r, _) = h.desktop_call(&entry, "restore", Some(&d));
+            let mut inner = h.inner.lock().unwrap();
+            let n = entry.name.clone();
+            if r.outcome == "released" || r.outcome == "release_run" {
+                let run_only = r.outcome == "release_run";
+                let now = unix_ms();
+                let mut desktops = Vec::new();
+                for a in inner.active.iter_mut().filter(|a| {
+                    a.entry.name == n
+                        && ((a.lost && a.phase == Phase::Held)
+                            || (a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+                }) {
+                    a.phase = Phase::Released;
+                    a.ended = Some(Ended::ByHand);
+                    a.released_at = Some(now);
+                    a.dismissed = false;
+                    a.release_run = run_only;
+                    desktops.extend(a.desktop.clone());
+                }
+                inner.alerts.retain(|al| !(al.unknown && al.name == n));
+                if run_only {
+                    // Ran, not confirmed: the earlier desktop is still asked.
+                    for d in desktops {
+                        inner.unsettle(&entry, &d);
+                    }
+                } else {
+                    // A check read it released: nothing is left held.
+                    inner.unsettled.retain(|u| u.name != n);
+                }
+            } else {
+                let why = r.detail.unwrap_or_else(|| "no reason given".into());
+                let message = format!(
+                    "{n}: the desktop could not run its release ({why}); its state is still unknown. Release it by hand and dismiss this."
+                );
+                inner.alerts.retain(|al| !(al.unknown && al.name == n));
+                inner.alerts.push(Alert {
+                    name: n,
+                    message,
+                    unknown: true,
+                    entry: Some(entry.clone()),
+                    desktop: None,
+                    stacked: false,
+                });
+            }
+        });
+        Ok(())
+    }
+    /// Lane hold-state: a desktop hold whose state is unknown is asked of a
+    /// desktop that runs it once one is connected again (every 10 s at
+    /// most, in the background); its notice clears when that desktop says
+    /// it is released (as a relaunched desktop does: its watchdog or its
+    /// start-up sweep put it back and removed the record).
+    fn confirm_unknown(self: &Arc<Self>) {
+        let due: Vec<(HoldEntry, String)> = {
+            let mut inner = self.inner.lock().unwrap();
+            let mut due = Vec::new();
+            for u in inner.unsettled.iter_mut() {
+                if u.asked
+                    .is_some_and(|t| t.elapsed() < Duration::from_secs(10))
+                {
+                    continue;
+                }
+                if let Some(e) = &u.entry
+                    && self.desktop_fresh(&u.desktop)
+                {
+                    u.asked = Some(Instant::now());
+                    due.push((e.clone(), u.desktop.clone()));
+                }
+            }
+            due
+        };
+        for (entry, d) in due {
+            self.in_background("capture-hold-confirm", move |h| {
+                let (r, _) = h.desktop_call(&entry, "release", Some(&d));
+                // "released" with no detail: put back by that desktop with
+                // its own token while no other hold was on (in order).
+                // With a detail ("watchdog") or "unknown": put back at a
+                // time it cannot place. "failed" (another desktop holds it
+                // now): asked again.
+                let in_order = r.outcome == "released"
+                    && matches!(r.detail.as_deref(), None | Some("checked"));
+                if !in_order && !matches!(r.outcome.as_str(), "released" | "unknown") {
+                    return;
+                }
+                let n = entry.name.clone();
+                let mut inner = h.inner.lock().unwrap();
+                let stacked = inner
+                    .unsettled
+                    .iter()
+                    .any(|u| u.name == n && u.desktop == d && u.stacked);
+                inner.unsettled.retain(|u| !(u.name == n && u.desktop == d));
+                inner.alerts.retain(|al| {
+                    !(al.unknown
+                        && !al.stacked
+                        && al.name == n
+                        && al.desktop.as_deref() == Some(&d))
+                });
+                for a in inner.active.iter_mut().filter(|a| {
+                    a.entry.name == n
+                        && a.ended == Some(Ended::DesktopLost)
+                        && a.desktop.as_deref() == Some(&d)
+                }) {
+                    a.released_at = a.released_at.or(Some(unix_ms()));
+                }
+                if in_order || !stacked {
+                    if !inner.unsettled.iter().any(|u| u.name == n) {
+                        inner.alerts.retain(|al| !(al.stacked && al.name == n));
+                    }
+                } else {
+                    inner.notice_stacked(&entry, unplaced_message(&n));
+                }
+            });
+        }
+    }
+    /// The appliance of `name` is known released (a check read it): no
+    /// earlier hold of it is unsettled, and no notice says its state is
+    /// unknown.
+    fn settle(&self, name: &str) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.unsettled.retain(|u| u.name != name);
+        inner.alerts.retain(|al| !(al.unknown && al.name == name));
+        inner.over.retain(|(_, e)| e.name != name);
+    }
+    /// Fifth reading of hold-state: fills in the hold an unsettled record
+    /// (or its notice) is for, tells the owner when a hold applied over an
+    /// unsettled one has ended, and keeps `holds-desktop.json`.
+    fn settle_unsettled(self: &Arc<Self>) {
+        let mut inner = self.inner.lock().unwrap();
+        let missing = inner.unsettled.iter().any(|u| u.entry.is_none())
+            || inner
+                .alerts
+                .iter()
+                .any(|al| al.unknown && al.entry.is_none());
+        if missing {
+            let (list, _) = Self::effective(&mut inner, &self.config.settings);
+            let find = |n: &str| {
+                list.iter()
+                    .find(|(h, _)| h.name == n)
+                    .map(|(h, _)| h.clone())
+            };
+            for u in inner.unsettled.iter_mut().filter(|u| u.entry.is_none()) {
+                u.entry = find(&u.name);
+            }
+            for al in inner
+                .alerts
+                .iter_mut()
+                .filter(|al| al.unknown && al.entry.is_none())
+            {
+                al.entry = find(&al.name);
+            }
+        }
+        let over = std::mem::take(&mut inner.over);
+        let mut ended = Vec::new();
+        for (id, entry) in over {
+            let gone = inner
+                .active
+                .iter()
+                .find(|a| a.id == id)
+                .is_none_or(|a| a.phase == Phase::Released);
+            if gone {
+                ended.push(entry);
+            } else {
+                inner.over.push((id, entry));
+            }
+        }
+        let mut restore = Vec::new();
+        for entry in ended {
+            if inner
+                .unsettled
+                .iter()
+                .any(|u| u.name == entry.name && u.stacked)
+            {
+                inner.notice_stacked(&entry, stacked_message(&entry.name));
+                restore.push(entry);
+            }
+        }
+        let mut now: Vec<Value> = inner
+            .active
+            .iter()
+            .filter(|a| {
+                a.desktop.is_some()
+                    && matches!(a.phase, Phase::Held | Phase::Releasing | Phase::Failing)
+            })
+            .map(|a| json!({"name": a.entry.name, "desktop": a.desktop}))
+            .collect();
+        now.extend(
+            inner
+                .unsettled
+                .iter()
+                .map(|u| json!({"name": u.name, "desktop": u.desktop, "stacked": u.stacked})),
+        );
+        let now = Value::Array(now);
+        if inner.persisted.as_ref() != Some(&now) {
+            let path = unsettled_path(&self.config);
+            let tmp = path.with_extension("json.tmp");
+            // The state folder may not exist yet (MEASURED: a host with
+            // only desktop holds never made it, and a restart forgot them).
+            if let Some(dir) = path.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let written =
+                std::fs::write(&tmp, now.to_string()).and_then(|()| std::fs::rename(&tmp, &path));
+            if written.is_ok() {
+                inner.persisted = Some(now);
+            }
+        }
+        drop(inner);
+        // Eighth reading: the last hold over an unsettled one has ended and
+        // nothing said the appliance is back. A desktop that runs the hold
+        // runs its release with no token, which a hold program must answer
+        // by putting back its normal setting ("Release now", unasked). Read
+        // back released: settled, the notice goes. Otherwise the notice
+        // stays, saying what was run.
+        // Review of hold-state: not while a hold of that name is on again (the
+        // next capture's): its release would undo it. That hold, applied over
+        // the same unsettled one, runs this again when it ends.
+        let held_again =
+            |h: &Self, name: &str| {
+                h.inner.lock().unwrap().active.iter().any(|a| {
+                    a.entry.name == name && matches!(a.phase, Phase::Held | Phase::Releasing)
+                })
+            };
+        for entry in restore {
+            if self.desktop_for(&entry.name).is_none() || held_again(self, &entry.name) {
+                continue;
+            }
+            self.in_background("capture-hold-restore-stacked", move |h| {
+                let Some(d) = h.desktop_for(&entry.name) else {
+                    return;
+                };
+                if held_again(h, &entry.name) {
+                    return;
+                }
+                let (r, _) = h.desktop_call(&entry, "restore_idle", Some(&d));
+                if r.outcome == "released" {
+                    h.settle(&entry.name);
+                    return;
+                }
+                if r.outcome == "failed"
+                    && r.detail.as_deref().is_some_and(|d| d.contains("holds") && d.contains("now; nothing was run"))
+                {
+                    // A hold went on meanwhile; the notice stands as it was.
+                    return;
+                }
+                let mut inner = h.inner.lock().unwrap();
+                if inner.alerts.iter().any(|al| al.stacked && al.name == entry.name) {
+                    let ran = if r.outcome == "release_run" {
+                        "A desktop ran its release again with no token, to put back its normal setting; nothing could read it back."
+                    } else {
+                        "A desktop could not run its release again with no token."
+                    };
+                    let message = format!("{} {ran}", stacked_message(&entry.name));
+                    inner.notice_stacked(&entry, message);
+                }
+            });
+        }
     }
     /// "Test": applies the hold and releases it straight away, between
     /// captures; the result is in the state's `test`.
@@ -3519,11 +4630,14 @@ impl Holds {
                 test: true,
                 desktop,
                 lost: false,
+                dismissed: false,
+                release_run: false,
                 retrying: false,
                 run: 0,
                 standing: false,
                 settle_until: None,
             });
+            inner.mark_over_last();
         }
         self.release_where(Ended::ByHand, |a| a.test && a.entry.name == entry.name);
         let mut inner = self.inner.lock().unwrap();
@@ -3612,6 +4726,82 @@ impl Holds {
         json!({"names": taken.iter().map(|h| &h.name).collect::<Vec<_>>(), "settle_s": settle,
             "caps": caps, "ask": ask, "desktop": desktop})
     }
+    /// Lane capture-fixes: why a capture whose longest shutter is
+    /// `shutter_s` would be refused by [`Holds::begin`], for what is known
+    /// when it is asked for, so it is refused then, before any warm-up,
+    /// light or settle (rig, 2026-12-11: refused after a 13 min warm-up).
+    /// For each enabled hold the capture takes, `stop` if it fails, and not
+    /// standing since a calibration (taken over as it is): run by a desktop
+    /// and none that runs it is connected; `ask`, not ticked (`scheduled`:
+    /// a scheduled stack proceeds past its reminder); its earlier release
+    /// failed and waits for the owner (an alert). Or the holds settings
+    /// cannot be read. The words are [`Holds::begin`]'s.
+    ///
+    /// `None`: nothing known now refuses it, and ticks given within ten
+    /// minutes are kept for this start however long its warm-ups take
+    /// ([`TICKS_KEPT_FOR_START`]). [`Holds::begin`] still decides after the
+    /// warm-ups (a desktop that leaves meanwhile, a hold that fails).
+    pub fn admit_start(&self, shutter_s: Option<f64>, scheduled: bool) -> Option<String> {
+        let refuse =
+            |name: &str, why: &str| Some(format!("{name}: {why}; the capture did not start"));
+        let desktop_run: Vec<String> = {
+            let mut inner = self.inner.lock().unwrap();
+            let (list, error) = Self::effective(&mut inner, &self.config.settings);
+            if let Some(e) = error {
+                return Some(format!("The holds settings cannot be read: {e}"));
+            }
+            // Judged on ticks given within ten minutes: ticks kept for an
+            // earlier start that never applied its holds (stopped in its
+            // warm-up) do not admit this one.
+            let ticks = inner.next.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH);
+            let taken: Vec<HoldEntry> =
+                list.into_iter()
+                    .filter(|(h, on)| {
+                        *on && h.when.applies(shutter_s)
+                            && h.on_fail == OnFail::Stop
+                            && !inner.active.iter().any(|a| {
+                                a.standing && a.phase == Phase::Held && a.entry.name == h.name
+                            })
+                    })
+                    .map(|(h, _)| h)
+                    .collect();
+            for h in &taken {
+                if inner.release_pending(&h.name) {
+                    return refuse(
+                        &h.name,
+                        "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",
+                    );
+                }
+                if h.route == RouteKind::Ask
+                    && !scheduled
+                    && !(ticks && inner.next.confirmed.contains(&h.name))
+                {
+                    return refuse(
+                        &h.name,
+                        &format!(
+                            "\"{}\" was not ticked before the start",
+                            h.line.as_deref().unwrap_or(&h.name)
+                        ),
+                    );
+                }
+            }
+            inner.next.admitted = ticks.then(Instant::now);
+            taken
+                .into_iter()
+                .filter(|h| h.route == RouteKind::Command && h.on == Side::Desktop)
+                .map(|h| h.name)
+                .collect()
+        };
+        let refused = desktop_run
+            .into_iter()
+            .find(|name| !self.desktop_connected(name))
+            .and_then(|name| refuse(&name, "no desktop that runs this hold is connected"));
+        if refused.is_some() {
+            // Not admitted: the ticks are not kept for a start that was not.
+            self.inner.lock().unwrap().next.admitted = None;
+        }
+        refused
+    }
     /// Words for the Schedule dialog: holds a scheduled stack cannot rely on.
     pub fn schedule_warnings(&self, shutter_s: Option<f64>) -> Vec<String> {
         let mut inner = self.inner.lock().unwrap();
@@ -3668,7 +4858,29 @@ impl Holds {
             .active
             .iter()
             .map(|a| {
-                json!({"name": a.entry.name, "route": a.entry.route.name(), "state": a.phase,
+                // Lane hold-state: a desktop hold whose desktop stopped
+                // calling is not shown held: that desktop puts it back on its
+                // own, and this host cannot see whether it has.
+                // Nor shown released when its release could not be asked of
+                // that desktop and nothing has confirmed it (review of
+                // hold-state: the row read "released" beside the notice that
+                // its state is unknown).
+                let unconfirmed = a.ended == Some(Ended::DesktopLost)
+                    && a.released_at.is_none()
+                    && !a.dismissed;
+                let state = if (a.lost && a.phase == Phase::Held) || unconfirmed {
+                    json!("unknown")
+                } else if a.dismissed {
+                    // Not "released": nothing confirmed it.
+                    json!("dismissed")
+                } else if a.release_run && a.phase == Phase::Released {
+                    // Its release program ran; nothing read the appliance.
+                    json!("release_run")
+                } else {
+                    json!(a.phase)
+                };
+                json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
+                    "desktop_lost": a.lost, "dismissed": a.dismissed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
@@ -3707,7 +4919,7 @@ impl Holds {
             "reminders": inner.reminders,
             // The `ask` holds ticked for the next start (forgotten after
             // ten minutes, as the start forgets them).
-            "confirmed": if inner.next.at.is_some_and(|t| t.elapsed() <= Duration::from_secs(600)) {
+            "confirmed": if inner.next.valid() {
                 inner.next.confirmed.clone()
             } else {
                 Vec::new()
@@ -3740,6 +4952,9 @@ impl Holds {
     }
 }
 
+#[cfg(test)]
+#[path = "hold-power-tests.rs"]
+mod power_tests;
 #[cfg(test)]
 #[path = "hold-tests.rs"]
 mod tests;

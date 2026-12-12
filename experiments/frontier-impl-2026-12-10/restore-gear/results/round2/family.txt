@@ -1,0 +1,52 @@
+== F1 f/8 near 56 360
+stack   arm tiles   hot   mass source   joint   G own null sd  blend   b0.3 sigma   rise  gain0.3
+prod    A      33     7  27.91 joint    0.464   0.436   0.008  1.068  1.068  0.70   4.84    1.877
+prod    C      35     5  30.05 joint    0.460   0.440   0.007  1.060  1.060  0.70   5.27    1.944
+b1      A       8     0   4.78 joint    0.512   0.440   0.017  1.097  1.097  0.70   2.44    1.459
+b1      C       7     0   4.16 joint    0.480   0.444   0.017  1.091  1.091  0.70   4.71    1.705
+b5      A       8     0   4.72 joint    0.572   0.472   0.019  1.080  1.080  0.66   1.66    1.321
+b5      C       7     0   4.17 joint    0.484   0.448   0.017  1.103  1.103  0.70   4.32    1.649
+b6      A       8     0   4.79 joint    0.480   0.436   0.016  1.099  1.099  0.70   4.10    1.688
+b6      C       7     0   4.21 joint    0.508   0.452   0.018  1.102  1.102  0.70   3.38    1.482
+b3      A       1     5   0.59 joint    0.492   0.468   0.046  1.030  1.030  0.70   3.38    1.672
+b3      C       2     4   1.16 joint    0.488   0.480   0.032  1.039  1.039  0.70   4.18    1.707
+b4      A       1     6   0.62 joint    0.488   0.452   0.046  0.980  0.980  0.70   4.06    1.803
+b4      C       3     4   1.70 joint    0.484   0.444   0.026  1.018  1.018  0.70   3.19    1.769
+b2      A       1     4   0.56 joint    0.484   0.440   0.045  1.020  1.020  0.70   3.45    1.744
+b2      C       1     4   0.57 joint    0.472   0.444   0.044  1.002  1.002  0.70   5.75    1.904
+b7      A       1     6   0.55 joint    0.472   0.448   0.044  1.008  1.008  0.70   5.70    1.902
+b7      C       2     5   1.13 joint    0.472   0.452   0.031  0.913  0.913  0.70   6.59    2.106
+g       A      13     0   8.59 joint    0.452   0.432   0.012  1.097  1.097  0.70   2.30    1.889
+g       C      13     0   8.67 joint    0.464   0.440   0.012  1.072  1.072  0.70   5.77    1.882
+today arm, joint fits: weighted mean 0.477; chi-square 37.5 on 8 degrees of freedom; well-measured (>= 8 tiles): prod 0.464 (33), b1 0.512 (8), b5 0.572 (8), b6 0.480 (8), g 0.452 (13)
+   prod  focus 56270.0 f/8.0 step 20 planes 52 exposure 2.0: cutoff 0.464, (c - mean)/sd -1.7, blend 1.068
+   b1    focus 56359.5 f/8.0 step 9 planes 32 exposure 1.0: cutoff 0.512, (c - mean)/sd 2.1, blend 1.097
+   b5    focus 56359.5 f/8.0 step 9 planes 32 exposure 1.0: cutoff 0.572, (c - mean)/sd 5.0, blend 1.080
+   b6    focus 56359.5 f/8.0 step 9 planes 32 exposure 1.0: cutoff 0.480, (c - mean)/sd 0.2, blend 1.099
+   b3    focus 56360.0 f/8.0 step 14 planes 21 exposure 3.2: cutoff 0.492, (c - mean)/sd 0.3, blend 1.030
+   b4    focus 56360.0 f/8.0 step 14 planes 21 exposure 3.2: cutoff 0.488, (c - mean)/sd 0.2, blend 0.980
+   b2    focus 56360.0 f/8.0 step 20 planes 15 exposure 3.2: cutoff 0.484, (c - mean)/sd 0.2, blend 1.020
+   b7    focus 56360.0 f/8.0 step 20 planes 15 exposure 3.2: cutoff 0.472, (c - mean)/sd -0.1, blend 1.008
+   g     focus 56490.0 f/8.0 step 20 planes 20 exposure 1.0: cutoff 0.452, (c - mean)/sd -2.1, blend 1.097
+== F2 f/8 near 59 800
+stack   arm tiles   hot   mass source   joint   G own null sd  blend   b0.3 sigma   rise  gain0.3
+held    A      65     2  54.45 joint    0.436   0.404   0.005  1.001  1.001  0.70   9.52    2.421
+furn    A      64     2  54.03 joint    0.436   0.400   0.005  0.999  0.999  0.70   9.35    2.425
+dn1     A      19     1  12.21 joint    0.436   0.408   0.009  0.975  0.975  0.70  10.02    2.508
+dn2     A      17     1  11.07 joint    0.440   0.404   0.010  0.984  0.984  0.70   9.80    2.415
+dn3     A      22     0  13.83 joint    0.444   0.404   0.009  0.982  0.982  0.70   9.39    2.356
+dn4     A      20     0  13.29 joint    0.448   0.404   0.009  0.975  0.975  0.70   9.04    2.308
+today arm, joint fits: weighted mean 0.438; chi-square 2.0 on 5 degrees of freedom; well-measured (>= 8 tiles): held 0.436 (65), furn 0.436 (64), dn1 0.436 (19), dn2 0.440 (17), dn3 0.444 (22), dn4 0.448 (20)
+   held  focus 59814.0 f/8.0 step 20 planes 20 exposure 1.0: cutoff 0.436, (c - mean)/sd -0.4, blend 1.001
+   furn  focus 59814.0 f/8.0 step 20 planes 20 exposure 1.0: cutoff 0.436, (c - mean)/sd -0.4, blend 0.999
+   dn1   focus 59598.0 f/8.0 step 4 planes 38 exposure 1.0: cutoff 0.436, (c - mean)/sd -0.2, blend 0.975
+   dn2   focus 59750.0 f/8.0 step 4 planes 38 exposure 1.0: cutoff 0.440, (c - mean)/sd 0.2, blend 0.984
+   dn3   focus 59902.0 f/8.0 step 4 planes 38 exposure 1.0: cutoff 0.444, (c - mean)/sd 0.6, blend 0.982
+   dn4   focus 60052.0 f/8.0 step 4 planes 37 exposure 1.0: cutoff 0.448, (c - mean)/sd 1.0, blend 0.975
+== per tile: blend ratio in 0.10-0.20 cycles/px against focus spread and share (today arm)
+prod-A  n  33 ratio median 1.350 [10-90 % 1.150-1.698]; spread median 14.5 frames; Spearman ratio~spread 0.43, ratio~share -0.15
+bf-A    n  53 ratio median 0.989 [10-90 % 0.961-1.057]; spread median 2.3 frames; Spearman ratio~spread 0.61, ratio~share 0.48
+ld-A    n 130 ratio median 1.077 [10-90 % 0.912-2.017]; spread median 11.4 frames; Spearman ratio~spread 0.70, ratio~share -0.36
+sc-A    n  37 ratio median 1.089 [10-90 % 0.597-1.607]; spread median 18.1 frames; Spearman ratio~spread 0.23, ratio~share -0.06
+g-A     n  13 ratio median 1.471 [10-90 % 1.075-1.644]; spread median 9.6 frames; Spearman ratio~spread -0.18, ratio~share -0.77
+dn2-A   n  17 ratio median 1.030 [10-90 % 1.019-1.047]; spread median 22.7 frames; Spearman ratio~spread -0.64, ratio~share -0.80

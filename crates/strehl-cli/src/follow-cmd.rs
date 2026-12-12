@@ -401,7 +401,15 @@ pub fn run(args: &FollowArgs) -> Result<()> {
             .iter()
             .filter(|g| g.complete && !done.contains_key(&g.key()))
             .collect();
-        for g in fresh {
+        let pass = this_pass(
+            &fresh
+                .iter()
+                .map(|g| g.tier == Tier::Base)
+                .collect::<Vec<_>>(),
+        );
+        // Groups left for a later pass: read the run again at once.
+        let more = pass.len() < fresh.len();
+        for g in pass.into_iter().map(|i| fresh[i]) {
             if g.tier != Tier::Base {
                 // Measured for the render's group journal (the fusion reads
                 // it), never judged for a retake, never an alignment plane.
@@ -467,6 +475,11 @@ pub fn run(args: &FollowArgs) -> Result<()> {
             done.insert(g.key(), v);
             admitted += 1;
             last_progress = Instant::now();
+        }
+        // Lane capture-fixes: groups this pass left (highlight groups behind
+        // a base group) are checked before the run can finish, every one.
+        if more {
+            continue;
         }
         // Retakes the user asked for after the capture ended go into the
         // same run (h-retake): until they end, it is not finished.
@@ -563,3 +576,29 @@ pub fn run(args: &FollowArgs) -> Result<()> {
     }
     Ok(())
 }
+
+/// The groups to check in this pass, by their place in `fresh` (the order
+/// they were taken); `base[i]`: group `i` is a base group.
+///
+/// Lane capture-fixes (the root's ruling, 2026-12-11): every base group
+/// waiting, in the order taken; with none, only the oldest other group
+/// (highlight, sentinel), after which the run is read again, so a base group
+/// that arrived meanwhile is checked next. Error correction waits on a base
+/// group's check to retake it while the lens is still near; nothing waits on
+/// the others' as a retake (a highlight reaction gives up on its own). On
+/// the rig's load of 2026-12-11 sustained over 100 planes (DERIVED, the
+/// test), in the order taken base checks fell 60 s behind at plane 14;
+/// base first they stay within 22 s. Every group is still checked before
+/// the run finishes.
+fn this_pass(base: &[bool]) -> Vec<usize> {
+    let bases: Vec<usize> = (0..base.len()).filter(|&i| base[i]).collect();
+    if bases.is_empty() {
+        (0..base.len().min(1)).collect()
+    } else {
+        bases
+    }
+}
+
+#[cfg(test)]
+#[path = "follow-order-tests.rs"]
+mod order_tests;

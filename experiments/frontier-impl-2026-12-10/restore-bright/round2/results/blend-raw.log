@@ -1,0 +1,4 @@
+B6-full      tiles  8 mass  4.79 | pooled raw ratio 1.15 / 1.12 / 1.61 | per tile median 1.35 / 1.24 / 1.02 (IQR 1.10-1.50 at 0.3) | full: cutoff 0.480 blend 1.10 sigma 0.70 gain 1.688 restored 0.413
+B6-spares    tiles 24 mass  6.56 | pooled raw ratio 1.30 / 1.52 / 1.60 | per tile median 1.97 / 1.77 / 1.51 (IQR 1.45-2.00 at 0.3) | full: cutoff 0.508 blend 1.15 sigma 0.70 gain 1.391 restored 0.404
+fly          tiles 53 mass 52.97 | pooled raw ratio 0.98 / 0.96 / 0.96 | per tile median 0.98 / 0.98 / 0.97 (IQR 0.93-1.01 at 0.3) | full: cutoff 0.632 blend 0.96 sigma 0.67 gain 1.288 restored 0.447
+prod         tiles 33 mass 27.91 | pooled raw ratio 1.42 / 1.36 / 1.06 | per tile median 1.48 / 1.37 / 1.10 (IQR 1.26-1.47 at 0.3) | full: cutoff 0.464 blend 1.07 sigma 0.70 gain 1.877 restored 0.410

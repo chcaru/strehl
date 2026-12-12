@@ -1,0 +1,35 @@
+{
+  "schema": "strehl.optical-cutoffs.v1",
+  "fits": [
+    {
+      "camera": "ILCE-7CR",
+      "lens_type3": 33094,
+      "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+      "f_number": 8.0,
+      "model": "diffraction",
+      "focus": 56359.5,
+      "green": 0.5720000000000001,
+      "residual": 0.02389968646327669,
+      "tiles": 8,
+      "capture": "stack-1796952361956-8919",
+      "origin": "measured",
+      "build": "0.1.0-alpha.6 (3ef3d7d317b0)",
+      "recorded_unix_ms": 1797043639293
+    },
+    {
+      "camera": "ILCE-7CR",
+      "lens_type3": 33094,
+      "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+      "f_number": 8.0,
+      "model": "diffraction",
+      "focus": 56359.5,
+      "green": 0.48000000000000004,
+      "residual": 0.01774981590425133,
+      "tiles": 8,
+      "capture": "stack-1796952647213-8919",
+      "origin": "measured",
+      "build": "0.1.0-alpha.6 (3ef3d7d317b0)",
+      "recorded_unix_ms": 1797043663878
+    }
+  ]
+}

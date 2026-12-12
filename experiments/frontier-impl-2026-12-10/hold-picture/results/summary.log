@@ -1,0 +1,54 @@
+F       2b26fc4ac908a42d exit 0 attempts 1 {'rebuilt': 2, 'assembled': 18}
+    four-shot groups: 20 groups: 18 assembled from four shots (18 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parit
+    stillness       : base members 0.129 / 0.185 px rms across / down over 19 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.20 px (the ordinary map 0.24 px); score 0.380 against 0.434 px; in-focus map chosen
+    glint layer     : 20 frames; 5 core samples (77 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.06 % of the picture to be blended (8382 samples, rows 0..6336), subject level 1111.1; 0.3 s
+    cutoffs ['R: cutoff 0.389 cycles/px (fitted 0.400,', 'G: cutoff 0.436 cycles/px (fitted 0.400,', 'B: cutoff 0.502 cycles/px (fitted 0.520,']
+    pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.03, -1.09) field 0.00 w 1.00, m3 (+0.91, -1.03) field 0.00 w 0.96, m4 (+0.87, -0.14) field 0.00 w 1.00; green v
+    pixel shift     : frame 0 demoted to member 1: witness tiles disagree locally by 0.61 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+    pixel shift     : frame 7 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.19, -1.25) field 0.00 w 1.00, m3 (+1.19, -1.37) field 0.00 w 1.00, m4 (+1.11, -0.50) field 0.00 w 1.00; green v
+    pixel shift     : frame 7 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+F-even  58fcb5391bca4eb7 exit 0 attempts 1 {'assembled': 9, 'rebuilt': 1}
+    four-shot groups: 10 groups: 9 assembled from four shots (9 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA paritie
+    stillness       : base members 0.144 / 0.186 px rms across / down over 9 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.14 px (the ordinary map 0.22 px); score 0.235 against 0.307 px; in-focus map chosen
+    glint layer     : 10 frames; 3 core samples (78 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.06 % of the picture to be blended (8287 samples, rows 0..5750), subject level 1112.0; 0.2 s
+    cutoffs ['R: cutoff 0.385 cycles/px (fitted 0.400,', 'G: cutoff 0.432 cycles/px (fitted 0.404,', 'B: cutoff 0.497 cycles/px (fitted 0.488,']
+    pixel shift     : frame 3 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.19, -1.25) field 0.00 w 1.00, m3 (+1.19, -1.37) field 0.00 w 1.00, m4 (+1.11, -0.50) field 0.00 w 1.00; green v
+    pixel shift     : frame 3 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+F-odd   885fa0df2af5a773 exit 0 attempts 1 {'rebuilt': 1, 'assembled': 9}
+    four-shot groups: 10 groups: 9 assembled from four shots (9 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 witness tiles disagree locally; members' 
+    stillness       : base members 0.104 / 0.184 px rms across / down over 10 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.16 px (the ordinary map 0.19 px); score 0.242 against 0.316 px; in-focus map chosen
+    glint layer     : 10 frames; 3 core samples (81 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.06 % of the picture to be blended (8447 samples, rows 0..5750), subject level 1111.2; 0.1 s
+    cutoffs ['R: cutoff 0.382 cycles/px (fitted 0.400,', 'G: cutoff 0.428 cycles/px (fitted 0.404,', 'B: cutoff 0.492 cycles/px (fitted 0.496,']
+    pixel shift     : frame 0 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.03, -1.09) field 0.00 w 1.00, m3 (+0.91, -1.03) field 0.00 w 0.96, m4 (+0.87, -0.14) field 0.00 w 1.00; green v
+    pixel shift     : frame 0 demoted to member 1: witness tiles disagree locally by 0.61 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+H       ef2a9e2ba774348f exit 0 attempts 1 {'assembled': 19, 'rebuilt': 1}
+    four-shot groups: 20 groups: 19 assembled from four shots (19 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parit
+    stillness       : base members 0.098 / 0.182 px rms across / down over 19 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.23 px (the ordinary map 0.28 px); score 0.395 against 0.449 px; in-focus map chosen
+    glint layer     : 20 frames; 3 core samples (90 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.06 % of the picture to be blended (9159 samples, rows 0..6336), subject level 1112.3; 0.1 s
+    cutoffs ['R: cutoff 0.389 cycles/px (fitted 0.400,', 'G: cutoff 0.436 cycles/px (fitted 0.404,', 'B: cutoff 0.502 cycles/px (fitted 0.520,']
+    pixel shift     : frame 12 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.06, -1.10) field 0.00 w 0.98, m3 (+1.08, -0.82) field 0.00 w 1.00, m4 (+1.05, +0.77) field 0.00 w 1.00; green 
+    pixel shift     : frame 12 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+H-even  872c791604024a78 exit 0 attempts 1 {'assembled': 10}
+    four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.170 / 0.102 photosite rms down / across over 1
+    stillness       : base members 0.094 / 0.169 px rms across / down over 10 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.15 px (the ordinary map 0.25 px); score 0.254 against 0.348 px; in-focus map chosen
+    glint layer     : 10 frames; 3 core samples (94 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.07 % of the picture to be blended (9811 samples, rows 0..6336), subject level 1113.1; 0.1 s
+    cutoffs ['R: cutoff 0.382 cycles/px (fitted 0.400,', 'G: cutoff 0.428 cycles/px (fitted 0.408,', 'B: cutoff 0.492 cycles/px (fitted 0.476,']
+H-odd   1be6d4f059c68637 exit 0 attempts 1 {'assembled': 9, 'rebuilt': 1}
+    four-shot groups: 10 groups: 9 assembled from four shots (9 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA paritie
+    stillness       : base members 0.102 / 0.173 px rms across / down over 9 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+    optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+    alignment      : in-focus census, span 4: 0.12 px (the ordinary map 0.21 px); score 0.221 against 0.296 px; in-focus map chosen
+    glint layer     : 10 frames; 5 core samples (92 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.07 % of the picture to be blended (10401 samples, rows 0..6336), subject level 1112.5; 0.1 s
+    cutoffs ['R: cutoff 0.385 cycles/px (fitted 0.400,', 'G: cutoff 0.432 cycles/px (fitted 0.408,', 'B: cutoff 0.497 cycles/px (fitted 0.480,']
+    pixel shift     : frame 6 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.06, -1.10) field 0.00 w 0.98, m3 (+1.08, -0.82) field 0.00 w 1.00, m4 (+1.05, +0.77) field 0.00 w 1.00; green v
+    pixel shift     : frame 6 demoted to member 1: offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite

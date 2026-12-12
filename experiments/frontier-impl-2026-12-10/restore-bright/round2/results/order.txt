@@ -1,0 +1,7 @@
+2026-12-11T12:35:54-08:00 code: mass gate + thinning hook written; MIN_MASS placeholder 4.0 (not yet set)
+2026-12-11T12:35:54-08:00 v4 built (51cb9c44...); thinning renders queued: butterfly, product
+2026-12-11T12:35:54-08:00 thin_curve.py criterion written before reading any thinning result
+2026-12-11T12:40:50-08:00 thinning renders done (fly 53 tiles, prod); curve read next
+2026-12-11T12:41:25-08:00 threshold FIXED at 12.0: pre-registered rule on gain_0.3 gives butterfly 8.0, product 12.0; the larger taken. Median-z 95% CIs straddle 1 at 2-10 on both; product 12+ upper bound under 1. No pair or B6/B5 render with v4 yet looked at.
+2026-12-11T12:48:17-08:00 v5 built with MIN_MASS 12.0; queue: rb arma short fail d3 off on, then gw
+2026-12-11T13:12:25-08:00 all round-2 renders read; under 12.0 no pair render restores; queued B6-rb, B1-rb to measure both arms under the rule

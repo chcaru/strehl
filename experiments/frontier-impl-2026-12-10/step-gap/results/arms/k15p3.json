@@ -1,0 +1,116 @@
+{
+ "mode": "15",
+ "arg": "3",
+ "planes": [
+  {
+   "index": 3,
+   "plane": 1,
+   "target": 59536,
+   "sources": [
+    "stack-1797018102476-643/frame-000013.ARW",
+    "stack-1797018102476-643/frame-000014.ARW",
+    "stack-1797018102476-643/frame-000015.ARW",
+    "stack-1797018102476-643/frame-000016.ARW"
+   ]
+  },
+  {
+   "index": 18,
+   "plane": 2,
+   "target": 59596,
+   "sources": [
+    "stack-1797018102476-643/frame-000073.ARW",
+    "stack-1797018102476-643/frame-000074.ARW",
+    "stack-1797018102476-643/frame-000075.ARW",
+    "stack-1797018102476-643/frame-000076.ARW"
+   ]
+  },
+  {
+   "index": 33,
+   "plane": 3,
+   "target": 59656,
+   "sources": [
+    "stack-1797018102476-643/frame-000133.ARW",
+    "stack-1797018102476-643/frame-000134.ARW",
+    "stack-1797018102476-643/frame-000135.ARW",
+    "stack-1797018102476-643/frame-000136.ARW"
+   ]
+  },
+  {
+   "index": 48,
+   "plane": 4,
+   "target": 59716,
+   "sources": [
+    "stack-1797018380337-643/frame-000041.ARW",
+    "stack-1797018380337-643/frame-000042.ARW",
+    "stack-1797018380337-643/frame-000043.ARW",
+    "stack-1797018380337-643/frame-000044.ARW"
+   ]
+  },
+  {
+   "index": 63,
+   "plane": 5,
+   "target": 59776,
+   "sources": [
+    "stack-1797018380337-643/frame-000101.ARW",
+    "stack-1797018380337-643/frame-000102.ARW",
+    "stack-1797018380337-643/frame-000103.ARW",
+    "stack-1797018380337-643/frame-000104.ARW"
+   ]
+  },
+  {
+   "index": 78,
+   "plane": 6,
+   "target": 59836,
+   "sources": [
+    "stack-1797018658269-643/frame-000009.ARW",
+    "stack-1797018658269-643/frame-000010.ARW",
+    "stack-1797018658269-643/frame-000011.ARW",
+    "stack-1797018658269-643/frame-000012.ARW"
+   ]
+  },
+  {
+   "index": 93,
+   "plane": 7,
+   "target": 59896,
+   "sources": [
+    "stack-1797018658269-643/frame-000069.ARW",
+    "stack-1797018658269-643/frame-000070.ARW",
+    "stack-1797018658269-643/frame-000071.ARW",
+    "stack-1797018658269-643/frame-000072.ARW"
+   ]
+  },
+  {
+   "index": 108,
+   "plane": 8,
+   "target": 59956,
+   "sources": [
+    "stack-1797018658269-643/frame-000129.ARW",
+    "stack-1797018658269-643/frame-000130.ARW",
+    "stack-1797018658269-643/frame-000131.ARW",
+    "stack-1797018658269-643/frame-000132.ARW"
+   ]
+  },
+  {
+   "index": 123,
+   "plane": 9,
+   "target": 60016,
+   "sources": [
+    "stack-1797018940501-643/frame-000037.ARW",
+    "stack-1797018940501-643/frame-000038.ARW",
+    "stack-1797018940501-643/frame-000039.ARW",
+    "stack-1797018940501-643/frame-000040.ARW"
+   ]
+  },
+  {
+   "index": 138,
+   "plane": 10,
+   "target": 60076,
+   "sources": [
+    "stack-1797018940501-643/frame-000097.ARW",
+    "stack-1797018940501-643/frame-000098.ARW",
+    "stack-1797018940501-643/frame-000099.ARW",
+    "stack-1797018940501-643/frame-000100.ARW"
+   ]
+  }
+ ]
+}

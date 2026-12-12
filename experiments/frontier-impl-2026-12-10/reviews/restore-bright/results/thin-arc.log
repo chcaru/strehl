@@ -1,0 +1,5 @@
+== arc rows kept 61 of 68
+  B6         fwhm 5.31 px  amp 0.0062  integral 0.0431  edge 0.294/px  under -0.007 (p10 -0.056)  moment 2.18
+  B7-rb      fwhm 5.28 px  amp 0.0064  integral 0.0425  edge 0.294/px  under -0.006 (p10 -0.051)  moment 2.17  | fwhm ratio 0.980 [0.960, 0.994] amp 0.967 integral 0.963 edge 0.986
+  B6-nr      fwhm 5.40 px  amp 0.0060  integral 0.0425  edge 0.291/px  under -0.005 (p10 -0.057)  moment 2.22  | fwhm ratio 1.000 [1.000, 1.001] amp 0.999 integral 1.000 edge 0.999
+  B7-nr      fwhm 5.29 px  amp 0.0064  integral 0.0418  edge 0.292/px  under -0.007 (p10 -0.051)  moment 2.18  | fwhm ratio 0.978 [0.952, 0.992] amp 0.967 integral 0.956 edge 0.987

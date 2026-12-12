@@ -1,0 +1,75 @@
+
+ideal-flat: A0 error over signal per tile and ring, B1 / B2 / B3: 2.99e-04 / 3.97e-03 / 7.54e-02
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 5.713 / 1.793 / 1.211 |
+| fa-z | 0.978 / 0.967 / 1.053 |
+| fa-zall | 8.803 / 3.675 / 1.739 |
+| fa | 1.062 / 1.723 / 1.412 |
+| blur 0.5 px (must fail) | 1.408 / 1.112 / 0.999 |
+| oracle (must pass) | 0.373 / 0.553 / 0.696 |
+
+flat: A0 error over signal per tile and ring, B1 / B2 / B3: 3.33e-04 / 4.32e-03 / 8.35e-02
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 3.378 / 1.819 / 1.281 |
+| fa-v | 0.961 / 0.883 / 0.953 |
+| fa-vz | 0.953 / 0.910 / 1.134 |
+| fa-z | 0.953 / 0.910 / 1.134 |
+| fa-zall | 7.090 / 3.350 / 1.805 |
+| fa | 0.961 / 0.883 / 0.953 |
+| blur 0.5 px (must fail) | 1.381 / 1.135 / 1.006 |
+| oracle (must pass) | 0.403 / 0.584 / 0.701 |
+
+rough: A0 error over signal per tile and ring, B1 / B2 / B3: 7.68e-04 / 6.19e-03 / 9.84e-02
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 6.010 / 2.976 / 1.468 |
+| fa-v | 1.068 / 1.471 / 1.336 |
+| fa-vz | 0.917 / 0.849 / 1.200 |
+| fa-z | 0.917 / 0.849 / 1.200 |
+| fa-zall | 3.478 / 2.506 / 1.556 |
+| fa | 1.068 / 1.471 / 1.336 |
+| blur 0.5 px (must fail) | 1.217 / 1.096 / 1.002 |
+
+mixed-flat: A0 error over signal per tile and ring, B1 / B2 / B3: 9.08e-04 / 1.25e-02 / 1.88e-01
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 9.036 / 2.423 / 1.864 |
+| fa-v | 0.963 / 0.862 / 0.876 |
+| fa-vz | 0.944 / 0.818 / 0.908 |
+| fa-z | 0.957 / 0.901 / 1.025 |
+| fa-zall | 4.037 / 2.060 / 1.482 |
+| fa | 1.099 / 2.777 / 3.107 |
+| blur 0.5 px (must fail) | 1.165 / 1.057 / 0.998 |
+| oracle (must pass) | 0.381 / 0.643 / 0.892 |
+
+dim-flat: A0 error over signal per tile and ring, B1 / B2 / B3: 3.69e-03 / 4.75e-02 / 4.43e-01
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 4.042 / 1.640 / 1.144 |
+| fa-v | 1.004 / 1.081 / 1.091 |
+| fa-vz | 0.958 / 0.807 / 0.774 |
+| fa-z | 0.958 / 0.807 / 0.774 |
+| fa-zall | 1.398 / 0.845 / 0.826 |
+| fa | 1.004 / 1.081 / 1.091 |
+| blur 0.5 px (must fail) | 1.018 / 1.007 / 0.995 |
+| oracle (must pass) | 0.300 / 0.437 / 0.667 |
+
+bright-flat: A0 error over signal per tile and ring, B1 / B2 / B3: 1.12e-04 / 1.21e-03 / 1.87e-02
+| arm | error over A0, per tile and ring, B1 / B2 / B3 |
+| --- | --- |
+| a0 | 1.000 / 1.000 / 1.000 |
+| fa-all | 3.630 / 2.059 / 3.304 |
+| fa-v | 1.000 / 1.000 / 1.000 |
+| fa-vz | 0.900 / 1.080 / 3.103 |
+| fa-z | 0.900 / 1.080 / 3.103 |
+| fa-zall | 12.557 / 8.353 / 6.235 |
+| fa | 1.000 / 1.000 / 1.000 |
+| blur 0.5 px (must fail) | 2.376 / 1.575 / 1.110 |
+| oracle (must pass) | 0.058 / 0.341 / 0.604 |

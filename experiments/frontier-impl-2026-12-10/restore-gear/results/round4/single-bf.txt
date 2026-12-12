@@ -1,0 +1,10 @@
+r4-bf-A: ring over r4-bf-off: {"cores": 95915, "annulus": 1201234, "darkened_half": 0.001667451970223953, "median_change_over_body": 0.004523982293903828}
+r4-bf-A2: ring over r4-bf-off: {"cores": 95915, "annulus": 1201234, "darkened_half": 0.0017157356518380266, "median_change_over_body": -0.00105867232196033}
+== r4-bf-A2 over r4-bf-A
+  textured  n   63  0.999 [0.999, 0.999]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.001]
+  smooth    n  210  0.990 [0.990, 0.990]  0.992 [0.992, 0.992]  0.996 [0.996, 0.997]  1.009 [1.008, 1.010]
+  dark      n  210  0.993 [0.991, 0.994]  0.996 [0.994, 0.997]  0.998 [0.997, 0.999]  1.003 [1.003, 1.004]
+  ground    n  141  0.987 [0.986, 0.987]  0.989 [0.989, 0.990]  0.994 [0.994, 0.994]  1.004 [1.002, 1.004]
+r4-bf-off    ground mean 0.00818 sd 0.008245 p99.9 0.04669 row banding 0.004016 below zero 0.0001
+r4-bf-A      ground mean 0.008237 sd 0.008557 p99.9 0.05198 row banding 0.004038 below zero 0.0001
+r4-bf-A2     ground mean 0.008235 sd 0.008523 p99.9 0.05157 row banding 0.004037 below zero 0.0001

@@ -146,6 +146,13 @@ struct Held {
     retry_at: Option<Instant>,
     /// The host's `boot` changed since it asked: it restarted.
     host_restarted: bool,
+    /// The host's last state shows this hold applied by another desktop
+    /// (or being asked of one). The record is kept and its release waits
+    /// until that hold has ended: holds are put back in the reverse order
+    /// they were applied, each restoring what it found (fifth reading of
+    /// hold-state: a desktop that dropped its record here lost the token
+    /// that knew the appliance's state before any hold).
+    elsewhere: bool,
 }
 
 struct Shared {
@@ -160,6 +167,10 @@ struct Shared {
     error: Mutex<Option<String>>,
     /// Holds this agent released on its own, and why (for the status).
     released: Mutex<Vec<Value>>,
+    /// Holds this agent put back with its own token at a time the host's
+    /// state showed no other desktop holding them: a later "release" for
+    /// one is answered released (in order), not "watchdog".
+    in_order: Mutex<HashMap<String, Instant>>,
     poster: Poster,
     /// Lane c8b: the last helper was started inside this process's job.
     watchdog_in_job: Mutex<bool>,
@@ -216,6 +227,7 @@ impl Agent {
             answered: Mutex::new(HashMap::new()),
             error: Mutex::new(None),
             released: Mutex::new(Vec::new()),
+            in_order: Mutex::new(HashMap::new()),
             poster,
             watchdog_in_job: Mutex::new(false),
         });
@@ -269,7 +281,12 @@ fn wanted(state: &Value, id: &str, name: &str) -> bool {
     holds["active"].as_array().into_iter().flatten().any(|a| {
         a["name"] == name
             && a["desktop"] == id
-            && matches!(a["state"].as_str(), Some("held" | "releasing"))
+            // "unknown": the host lost this desktop for a while and has not
+            // released the hold; a desktop that comes back keeps it rather
+            // than drop it mid-capture (review of hold-state, MEASURED: after
+            // a 20 s stall the desktop released the heater within 6 s of
+            // coming back, for the rest of the stack).
+            && matches!(a["state"].as_str(), Some("held" | "releasing" | "unknown"))
     }) || holds["desktop_requests"]
         .as_array()
         .into_iter()
@@ -283,8 +300,23 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
     // The last contact with the host: a state read or a call it answered.
     let mut contact = Instant::now();
     let mut watchdog_checked = Instant::now() - Duration::from_secs(3600);
+    let mut last_turn = Instant::now();
+    // Set after a gap this process slept through: nothing is released until
+    // a fresh reading of the host's state, or `lost_after` without one.
+    let mut woke: Option<Instant> = None;
     loop {
+        // Review of hold-state: a turn of this loop takes about a quarter of
+        // a second. A much longer gap is time this process did not run (it
+        // hung, or the machine slept): the host was not unreachable, this
+        // desktop was. Read the host before releasing anything for it (MEASURED:
+        // a desktop that hung and woke during the next capture undid the hold
+        // another desktop had applied for it).
+        if last_turn.elapsed() >= Duration::from_secs(10) {
+            woke = Some(Instant::now());
+            contact = Instant::now();
+        }
         let mut fresh = false;
+        last_turn = Instant::now();
         match rx.recv_timeout(Duration::from_millis(250)) {
             Ok(seen) => {
                 latest = Some(seen);
@@ -299,11 +331,17 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
         }
         if fresh {
             contact = Instant::now();
+            woke = None;
             if let Some(seen) = &latest {
                 note_wanted(&shared, &seen.state);
             }
         }
-        release_unwanted(&shared, contact);
+        if woke.is_some_and(|t| t.elapsed() >= shared.config.lost_after) {
+            woke = None;
+        }
+        if woke.is_none() {
+            release_unwanted(&shared, contact);
+        }
         if watchdog_checked.elapsed() >= Duration::from_secs(5) {
             watchdog_checked = Instant::now();
             keep_watchdog(&shared);
@@ -397,6 +435,14 @@ fn note_wanted(shared: &Shared, state: &Value) {
     let now = Instant::now();
     let mut held = shared.held.lock().unwrap();
     for (name, h) in held.iter_mut() {
+        // Before the restart test: a host that restarted while this desktop
+        // hung may have had another desktop apply the hold since (third
+        // reading of a6453a463, MEASURED: the restart was noticed first and
+        // the old release undid the other desktop's hold).
+        h.elsewhere = held_elsewhere(state, &shared.id, name);
+        if h.elsewhere {
+            continue;
+        }
         if boot.is_some() && h.boot.is_some() && boot != h.boot.as_deref() {
             h.host_restarted = true;
             continue;
@@ -405,6 +451,29 @@ fn note_wanted(shared: &Shared, state: &Value) {
             h.wanted = now;
         }
     }
+}
+
+/// Whether the host's state shows `name` applied by a desktop other than
+/// this one, or its `hold` being asked of one (fifth reading: a restart let
+/// an old release race the other desktop's `hold` while it was asked).
+fn held_elsewhere(state: &Value, id: &str, name: &str) -> bool {
+    let holds = &state["holds"];
+    holds["active"].as_array().into_iter().flatten().any(|a| {
+        a["name"] == name
+            && a["desktop"].as_str().is_some_and(|d| d != id)
+            && matches!(
+                a["state"].as_str(),
+                Some("held" | "releasing" | "unknown" | "failing")
+            )
+    }) || holds["desktop_requests"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|r| {
+            r["name"] == name
+                && r["action"] == "hold"
+                && r["desktop"].as_str().is_some_and(|d| d != id)
+        })
 }
 
 /// R2 (review of c8a: a killed host left a desktop's hold applied for 94
@@ -421,10 +490,15 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
         held.iter()
             .filter(|(_, h)| h.retry_at.is_none_or(|t| t <= now))
             .filter_map(|(name, h)| {
-                let why = if h.host_restarted {
+                // Unreachable first: with no host to ask, it is put back
+                // (the house before the picture; the host has marked the
+                // stack by then). Else not while another desktop holds it.
+                let why = if contact.elapsed() >= shared.config.lost_after {
+                    UNREACHABLE
+                } else if h.elsewhere {
+                    return None;
+                } else if h.host_restarted {
                     "the host restarted"
-                } else if contact.elapsed() >= shared.config.lost_after {
-                    "the host could not be reached"
                 } else if contact.saturating_duration_since(h.wanted)
                     >= shared.config.unwanted_after
                 {
@@ -440,7 +514,8 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
         let Some(h) = shared.held.lock().unwrap().remove(&name) else {
             continue;
         };
-        let result = if h.lease.present() {
+        let present = h.lease.present();
+        let result = if present {
             undo(&h.lease.record)
         } else {
             Ok(())
@@ -448,6 +523,12 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
         match result {
             Ok(()) => {
                 h.lease.remove();
+                if present && why != UNREACHABLE {
+                    note_in_order(shared, &name);
+                }
+                // Eighth reading: an earlier hold below this one comes off
+                // now, after it.
+                let _ = sweep(&shared.config.records);
                 shared
                     .released
                     .lock()
@@ -462,6 +543,14 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
             }
         }
     }
+}
+
+const UNREACHABLE: &str = "the host could not be reached";
+
+fn note_in_order(shared: &Shared, name: &str) {
+    let mut in_order = shared.in_order.lock().unwrap();
+    in_order.retain(|_, t| t.elapsed() < Duration::from_secs(24 * 3600));
+    in_order.insert(name.to_owned(), Instant::now());
 }
 
 /// [`super::ensure_watchdog_started`] for this desktop's records, noting a
@@ -511,12 +600,27 @@ fn handle(
             };
             let timeout = Duration::from_secs(u64::from(cmd.timeout_s));
             let deadline = Duration::from_secs(u64::from(max_minutes.clamp(1, 1440)) * 60 + 4 * 60);
+            // Fifth reading of hold-state: applied over another hold (its
+            // desktop lost), the release puts back what it found, which is
+            // held, and `check` will read held after it. That release is
+            // done, not failed: retried, it would put that state back again
+            // after the earlier hold's own release. Its record keeps no
+            // `check`, for every release of it, the watchdog's too.
+            // Ninth reading: no sweep in this folder undoes an older record
+            // of this hold while this one is put on (until it is in `held`).
+            let _apply = super::apply_mutex(&shared.config.records);
+            let found_held = !cmd.check.is_empty()
+                && reading(&run_program(&cmd.check, None, Some(""), timeout)) == Reading::Held;
             let mut lease = match Lease::create_applying(
                 &shared.config.records,
                 name,
                 Undo::Command {
                     release: cmd.release.clone(),
-                    check: cmd.check.clone(),
+                    check: if found_held {
+                        Vec::new()
+                    } else {
+                        cmd.check.clone()
+                    },
                     timeout_s: cmd.timeout_s,
                 },
                 deadline,
@@ -554,31 +658,112 @@ fn handle(
                     wanted: Instant::now(),
                     retry_at: None,
                     host_restarted: false,
+                    elsewhere: false,
                 },
             );
+            // Applied again: an earlier "put back in order" no longer answers.
+            shared.in_order.lock().unwrap().remove(name);
             result
         }
         "release" => {
             let held = shared.held.lock().unwrap().remove(name);
             let Some(h) = held else {
+                // Put back already, in order, by this desktop: as released.
+                if shared.in_order.lock().unwrap().contains_key(name) {
+                    return ("released".into(), None);
+                }
                 // Released already: by this desktop's watchdog, its own
-                // release of a hold the host had stopped asking for, or its
-                // start-up sweep after a restart.
+                // release of a hold the host could not be reached for, or
+                // its start-up sweep after a restart.
                 return ("released".into(), Some("watchdog".into()));
             };
+            if h.elsewhere {
+                shared.held.lock().unwrap().insert(name.to_owned(), h);
+                return failed(format!(
+                    "another desktop holds {name} now; this desktop puts it back after that hold ends"
+                ));
+            }
             if !h.lease.present() {
                 h.lease.remove();
                 return ("released".into(), Some("watchdog".into()));
             }
+            // Rig night 3: "checked" when its `check` read the appliance
+            // released after the release (the host then knows it is back).
+            let checked =
+                matches!(&h.lease.record.undo, Undo::Command { check, .. } if !check.is_empty());
             match undo(&h.lease.record) {
                 Ok(()) => {
                     h.lease.remove();
-                    ("released".into(), None)
+                    note_in_order(shared, name);
+                    // Eighth reading: an earlier hold of this name that this
+                    // one was put on over, whose owner is gone, comes off
+                    // now, after this one (the sweep takes newest first). It
+                    // put back what the first hold found: the host may
+                    // settle the name as with a check.
+                    let below = sweep(&shared.config.records)
+                        .iter()
+                        .any(|s| s.name == name && s.released);
+                    (
+                        "released".into(),
+                        (checked || below).then(|| "checked".to_owned()),
+                    )
                 }
                 Err(why) => {
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
                     failed(why)
                 }
+            }
+        }
+        // Review of hold-state (eighth reading): the host's own no-token
+        // restore after the last hold over an unsettled one. It asks only
+        // for an appliance nobody holds: if this desktop holds the hold now
+        // (the next capture applied it meanwhile), nothing is run; "restore"
+        // would release that capture's hold.
+        "restore_idle" => {
+            // Ninth reading: after any `hold` of it being put on here has
+            // finished (it holds the folder's apply mutex until it is in
+            // `held`), so this cannot run beside it.
+            let _apply = super::apply_mutex(&shared.config.records);
+            if shared.held.lock().unwrap().contains_key(name) {
+                return failed(format!("this desktop holds {name} now; nothing was run"));
+            }
+            handle(shared, name, "restore", max_minutes, boot)
+        }
+        // Lane hold-state (rig re-test): run the release program whatever
+        // this desktop holds: with its own record's token when it holds the
+        // hold, else with none (a release is a restore, safe to run twice).
+        // Answers "released" only when `check` reads released afterwards;
+        // else "release_run": the program ran and exited 0, which says
+        // nothing of the appliance (review of hold-state: a script that does
+        // nothing without a token would read released).
+        "restore" => {
+            let file = match DesktopFile::load(&shared.config.settings) {
+                Ok(f) => f,
+                Err(e) => return failed(format!("{e:#}")),
+            };
+            let Some(cmd) = file.holds.iter().find(|h| h.name == name) else {
+                return failed(format!("this desktop has no hold named {name:?}"));
+            };
+            let timeout = Duration::from_secs(u64::from(cmd.timeout_s));
+            if shared.held.lock().unwrap().contains_key(name) {
+                let (outcome, detail) = handle(shared, name, "release", max_minutes, boot);
+                if outcome != "released" {
+                    return (outcome, detail);
+                }
+            } else {
+                let ran = run_program(&cmd.release, Some(""), Some(""), timeout);
+                if !ran.ok() {
+                    return failed(ran.describe("release", timeout));
+                }
+            }
+            if cmd.check.is_empty() {
+                return ("release_run".into(), Some("no check".into()));
+            }
+            let c = run_program(&cmd.check, None, Some(""), timeout);
+            match reading(&c) {
+                Reading::Released => ("released".into(), None),
+                Reading::Held => failed("`check` still reads held after `release`".into()),
+                Reading::Unknown => ("release_run".into(), Some(c.describe("check", timeout))),
             }
         }
         _ => failed("unknown request".into()),

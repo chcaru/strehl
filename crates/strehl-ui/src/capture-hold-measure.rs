@@ -114,6 +114,8 @@ impl HoldSeen {
                     a.name,
                     a.failure.as_deref().unwrap_or("no reason given")
                 ))
+            } else if a.state == "unknown" {
+                Some(format!("{}: its desktop was lost, state unknown", a.name))
             } else if a.state != "held" {
                 Some(format!("{} was released", a.name))
             } else {

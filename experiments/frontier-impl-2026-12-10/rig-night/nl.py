@@ -38,6 +38,10 @@ fr.SCR = SCR
 
 import day  # noqa: E402  (sets fr.KEEP / fr.CAPS to the caps folder)
 
+if os.environ.get('STREHL_RIG_KEEP'):           # lane rig-day2: C:/strehl-scratch/impl/rig/caps/day2
+    day.KEEP = fr.KEEP = pathlib.Path(os.environ['STREHL_RIG_KEEP'])
+    fr.KEEP.mkdir(parents=True, exist_ok=True)
+    fr.CAPS = fr.KEEP / 'captures.json'
 KEEP = day.KEEP
 CAPS = fr.CAPS
 HEARTBEAT = SCR / 'heartbeat.txt'
@@ -69,7 +73,21 @@ PROGRESS_WINDOW_S = 900
 def beat(note=''):
     """The main thread's sign of progress; also touches the heartbeat at once."""
     _progress[0] = time.time()
-    HEARTBEAT.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
+    _write_beat(note)
+
+
+def _write_beat(note):
+    # atomic: a reader never sees an empty or half-written file (2026-12-11 11:26: a dead-man read one and fired).
+    # One temporary file per thread (12:44: two threads of one process collided on one name), and a failed write
+    # (the reader holding the file for a moment) is tried again and never ends the caller.
+    tmp = HEARTBEAT.with_name('heartbeat.%d.%d.tmp' % (os.getpid(), threading.get_ident()))
+    for _ in range(5):
+        try:
+            tmp.write_text('%d %s %s\n' % (now_ms(), os.getpid(), note))
+            os.replace(tmp, HEARTBEAT)
+            return
+        except OSError:
+            time.sleep(0.2)
 
 
 class Heart:
@@ -86,7 +104,7 @@ class Heart:
         main = threading.main_thread()
         while not self.stop and main.is_alive():
             if time.time() - _progress[0] < PROGRESS_WINDOW_S:
-                HEARTBEAT.write_text('%d %s %s\n' % (now_ms(), os.getpid(), 'driver'))
+                _write_beat('driver')
             time.sleep(20)
 
 

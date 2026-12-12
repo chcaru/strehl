@@ -1,0 +1,7 @@
+     Running tests\byte-freeze.rs (target\release\deps\byte_freeze-d19d60c9a7017eec.exe)
+test the_frozen_renders_still_produce_their_recorded_bytes ... freeze `coffee-bean-20-gate2-unaligned` HOLDS: 741F4984E35534F26AFB551F21EB0E9EF4EE48C6D5586CB091CE1443A58FB943 (49450027 bytes, alignment off, 10 chunks of <= 2 frames) -- reproduced twice
+freeze `coffee-bean-20-gate2-sidecar` HOLDS: 175265B68F54085A369433D08BD34EE3B0BBE1051D41485DFABB5A7CEF2D1500 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid` HOLDS: F0AA963E29DC2C76D60BB5610CE210E75E5FA4D0D9F04954570FAC5A1260051D (49450027 bytes, alignment off, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads) -- reproduced twice
+freeze `coffee-bean-20-gate2-pyramid-sidecar` HOLDS: E8BEBDE479D9FAB354DA4498CE7CB8DD33579D738B18992601D04DE3F2A0E3C4 (49450027 bytes, alignment on-sidecar-override, 4 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 20 execution threads, 20 placed / 0 refused) -- reproduced twice
+freeze `coffee-bean-20-gate2-clamped-sidecar` HOLDS: 6931EC69C278AF535A45370496F0B05356B5024E1DE0CD59AE18C22425960715 (49450027 bytes, alignment on-sidecar-override, 10 chunks of <= 2 frames, 20 placed / 0 refused) -- reproduced twice
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.06s

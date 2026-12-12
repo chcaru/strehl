@@ -1,0 +1,25 @@
+prod-off-cpu 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[STREHL_GPU_FOLD=off] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 exit 0 capture-unchanged True arms=[] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l32 6a59167a28214c3de6d648c81ce740e8f628b8bedba3749e2a9f3e8242f8e05c exit 0 capture-unchanged True arms=[LIMIT=32 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B7-rb 5a15a4a4f57a0be1447a7c1d41766a34dbfa59cd09c2dc6a9e8cc0f8830dbfd4 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l32-rb 6a59167a28214c3de6d648c81ce740e8f628b8bedba3749e2a9f3e8242f8e05c exit 0 capture-unchanged True arms=[LIMIT=32 STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B7 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b exit 0 capture-unchanged True arms=[] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B5 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce exit 0 capture-unchanged True arms=[] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-nr c1c660e77db97c8c10e11758578ed7b1841cb75cffa740d897e93afe8c4d7f93 exit 0 capture-unchanged True arms=[STREHL_OPTICAL_RESTORE=off] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l8 a2e9546b2b0d140fe95d5890389c18a27fd1e3326c40470e4bf4904dbf8ce83f exit 0 capture-unchanged True arms=[LIMIT=8 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B5-sp10 fa32d5d5d37094e26381744348e4edb3ed47262b6afb7ca50e9764548c331d9e exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B7-nr 6ce78e721d7e42a6c6f38ede659ce5c99da2b097312226fb67dfccde4f133fc7 exit 0 capture-unchanged True arms=[STREHL_OPTICAL_RESTORE=off] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l8-rb a2e9546b2b0d140fe95d5890389c18a27fd1e3326c40470e4bf4904dbf8ce83f exit 0 capture-unchanged True arms=[LIMIT=8 STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-sp10 22b889a6558e5c9f9e7ecb1fbd1fe4aa30bd0d3b4e8f3db998ab6ba45dd57a9d exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B1 90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217 exit 0 capture-unchanged True arms=[] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l10 5d6ad33a3122ef74151b0224657d2582c63233e29464ebfd5d403d836e885b1f exit 0 capture-unchanged True arms=[LIMIT=10 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l12 0bbf11e2e8ab6b7521b03c19ee3ac2342fd70c0c2d8ea3763867993396626df3 exit 0 capture-unchanged True arms=[LIMIT=12 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B2-rb 9ce6f1b4086c44052c87066f1e01c7d08bfbbd4a880b139b7567eae577d3ba7d exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l10-rb 5d6ad33a3122ef74151b0224657d2582c63233e29464ebfd5d403d836e885b1f exit 0 capture-unchanged True arms=[LIMIT=10 STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l14 279a0c5a677910594cdff97add1e37c4c2dcd31a8cfbf31fb38f1a82969be414 exit 0 capture-unchanged True arms=[LIMIT=14 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l16 83e76e912ea5d3e0bac464cd1ecaf03b9c22f5630712249f93632600256f5ca0 exit 0 capture-unchanged True arms=[LIMIT=16 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B7-rb01 275a6433e607a029f59752e7ac8b601fbab871a27ebffff785d04fb7ed5ea1cf exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on STREHL_RESTORE_SPARE_SHARE=0.01 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+e1b-nofuse-rb 7bb33c62357063ec94e863a3d38097dc0105724616bf510c2cb7f666b68c5ad3 exit 0 capture-unchanged True arms=[STREHL_HIGHLIGHT_FUSION=off STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l14-rb 9741f60877408103472746af87afa234a86b44b6703103c7a4b623ba8c664224 exit 0 capture-unchanged True arms=[LIMIT=14 STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B6-l16-rb 277788c23c043a078063de8455cbb061bf2a5e2a1b0e569758e41c6ab0527274 exit 0 capture-unchanged True arms=[LIMIT=16 STREHL_RESTORE_REPLAN=on REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe
+B7-rb20 6f6f9858202ac726f33aba29d8e95fd8a7726da8d377c5dce9a5752c24bcad67 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on STREHL_RESTORE_SPARE_SHARE=0.20 REPORT=1] exe=C:/strehl-scratch/impl/review-restore/bin/strehl.exe

@@ -328,6 +328,15 @@ by noise today, and averaging planes there would trade noise that is not seen fo
 error. This is not "the same picture at half the noise". Glints, the black ground and the coarse
 levels as today.
 
+**Correction (2026-12-11, lane `matched-fusion`,
+[matched-fusion.md](../../../experiments/frontier-impl-2026-12-10/matched-fusion.md), "Conclusion",
+correction 1;
+[reviews/matched-fusion.md](../../../experiments/frontier-impl-2026-12-10/reviews/matched-fusion.md),
+second pass).** On the repaired planted-truth harness the ideal estimator takes about a third of the
+election's B3 noise power at matched transfer (0.64) and about 30 % of its B3 error against the scene
+(0.70), not half. The Python's half came from best-case tiles and split scores that favour averaging.
+MEASURED on a plant. The lane closed with the verdict "not now" (the plan's section 14.3).
+
 **Mechanism.** One opaque surface at depth `D(x)` (in planes); plane `k` at spatial frequency `f` is
 `Y_k = H(f, k - D) S + N_k`, with independent noise of variance `sigma^2`. The best linear unbiased
 estimate and its variance are
@@ -830,6 +839,13 @@ document from the review.
    times the planes' worth when the through-focus energy has the width of one surface and rises where it
    is wider (two layers, a glint off the surface, leak of far planes). One pass, no depth map, no window
    of frames, no maximum, no dependence on the stack's length.
+
+   **Correction (2026-12-11, `matched-fusion.md`, "Conclusion", correction 7).** `P = sqrt(2) S4 / S2`
+   reads 1.41 times high where one plane holds the detail. The noise unit for lifted planes is not the
+   luma's `beta`: on real stacks the typical lifted coefficient reads 0.43 to 0.61 of the injected unit,
+   so the model reads their noise about twice too high (round 3, question 1; MEASURED). A source A blind
+   to the planes' variances reads a noisier plane's extra noise as signal: item 2 is necessary, not
+   sufficient.
 4. *Source B, analytic from the depth product (F1).* `t_j,k = g exp(-(k - z_j)^2 / 2 (s^2 + u_j^2))`,
    `g = s / sqrt(s^2 + u_j^2)`, zero under 0.3: the band's coherent width `s` widened by the depth's own
    uncertainty `u_j` (the expected transfer under that uncertainty). One or two layers per coefficient.
@@ -972,6 +988,12 @@ document from the review.
     green scarab. A8 has to be judged at the shipping step. **A9, the must-fail arm:**
     `STREHL_FUSION_BANDS=all STREHL_FUSION_GATE=off`, the lane's F-A as first specified.
 
+    **Correction (2026-12-11, `matched-fusion.md`, "Conclusion", correction 2;
+    `reviews/matched-fusion.md`, section 7).** A8 does not "need one table and the gain": one weight per
+    level serves all twelve slots, so an exponent on the lifted slots alone needs a second weight map
+    and its own normaliser on the levels it covers. A8 is dropped: per ring it gains nothing in B3 and
+    loses on bright texture (MEASURED on a plant).
+
 **Acceptance.** The lane's 5.6, changed by the review. Two rules stand over the table: criterion 0
 comes first, and **no criterion is met by the half-stack score alone**.
 
@@ -1012,6 +1034,14 @@ can be rebuilt; its scripts went with the review's scratch).
 | F-B, rough surface at 2.5 and 5 planes rms | at most 1.05 in every band, with the regularised depth of F1 | 0.98 / 1.26 / 1.29, and 1.6 to 1.8, with a raw per-pixel depth | the raw per-pixel maximum |
 | planes of unequal noise (this document's), both mixes | at most 1.05 of A0's in every band; in B3 below the same arm run with every `v_k` set to 1 | not run | the variance scales inverted (single shots given 0.25) must read above A0 |
 
+**Correction to criterion 0 (2026-12-11, `matched-fusion.md`, "Conclusion", correction 3;
+`reviews/matched-fusion.md`).** Score per tile and ring in crisp bands (0.06-0.15, 0.15-0.30, 0.30 to
+the band top), not one gain per wide band: that score rewards a plain blur (the election blurred by 0.5
+px read 0.48 in B3 on it). Calibrate the plant's noise over signal in those bands. Carry the oracle (the
+matched filter with the true transfer) as a must-pass arm and a blur and the near-mean as must-fail
+arms. The B3 bar is `1 - (1 - oracle) / 2` of the row (0.85 at the butterfly's noise, 0.83 dim): 0.70
+sits on the oracle and no real estimator can meet it. Add member mismatch to the plant.
+
 *Criterion 0b: fidelity on a real stack* (the review's cheapest experiment). On a dense stack (121
 planes at 6 units: the round's `dense-f8`, kept under `C:\strehl-scratch\frontier\caps`; rig.md lists
 the folders): two sub-stacks at today's density (every fourth plane) offset by one dense plane, each
@@ -1022,6 +1052,11 @@ real cross spectrum, is the part of the two estimators' difference that is not n
 document's threshold; the reviewer names the statistic and no number): in every band where the arm acts,
 that part, charged in full to the arm, is smaller than the noise power the arm removes. Must fail: A9 in
 B1 and B2.
+
+**Correction (2026-12-11, `matched-fusion.md`, "Conclusion", correction 4; `reviews/matched-fusion.md`,
+section 3).** Drop criterion 0b as a gate. On the plant it fails the one arm the truth puts better
+(0.93), passes arms the truth puts worse, and cannot tell a 4 % gain from a 4 % loss. Keep it at most as
+a gross-error detector.
 
 Instrument for the rest: `STREHL_FRAME_PARITY=even|odd` half-stacks of one build, fold only and with
 the restoration (`fusion/enghalves.py` does it for any arm), and a `sites`-type split (the two green
@@ -1048,6 +1083,12 @@ Flat-ground tiles first.
 | 10 | With the restoration at the same Detail budget, on a stack of assembled planes and on one with many refused groups | a sharper chosen target, or B3 noise down at least 30 % at the same target | not measured | |
 | 11 | (This document's.) Colour with F3 off: red's and blue's band power over green's in the master (`colour-focus/master_rgb.py`), closest-focus neutral target, B1 and B2 | not below A0's (0.745 / 0.676 for red on M1) | DERIVED 0.87-0.88 / 0.78-0.81 of red's own-focus power, against the election's 0.76-0.77 / 0.61-0.65 | F3's `placebo` offsets (reversed) must read below A0 |
 | 12 | (From the review.) Native crops, A0 against the arm, one display transform, on bright texture, dense texture and a dark region, restoration on | no change of local contrast that follows texture strength; nothing the owner prefers in A0 | the lane viewed prototype crops of two-layer zones and hair tips only; no engine picture exists | A9 |
+
+**Correction to criterion 10 (2026-12-11, `matched-fusion.md`, "Conclusion", correction 5;
+`reviews/matched-fusion.md`, section 5).** Its first clause cannot be met by a fold that only lowers
+noise: the Detail budget is a ratio to the unrestored noise. Restated: at one fixed target and one
+restoration fit shared by both arms and both halves, B3 noise at matched transfer down at least 30 %,
+delivered signal per ring up to 0.40 cycles/px within 3 %, and criterion 0 on the restored outputs.
 
 Criterion 1 is the lane's, narrowed. It is read on a `sites`-type split because the half-stack
 instrument cannot tell a softened election from a matched one, and it is never read alone: an arm that

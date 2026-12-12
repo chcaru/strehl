@@ -1,0 +1,20 @@
+{
+ "stack": "b5",
+ "off": "r2-b5-C",
+ "today": "r2-b5-A",
+ "ring": {
+  "r2-b5-A": {
+   "cores": 488,
+   "annulus": 1981,
+   "darkened_half": 0.023725391216557295,
+   "median_change_over_body": -0.10401110351085663
+  },
+  "r4-b5-C12": {
+   "cores": 488,
+   "annulus": 1981,
+   "darkened_half": 0.0035335689045936395,
+   "median_change_over_body": -4.234976529460255e-07
+  }
+ },
+ "ground": null
+}

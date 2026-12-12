@@ -1,0 +1,17 @@
+   Compiling serde v1.0.229
+   Compiling hashbrown v0.17.1
+   Compiling syn v3.0.3
+   Compiling either v1.18.0
+   Compiling memchr v2.8.3
+   Compiling rayon v1.12.0
+   Compiling serde_json v1.0.151
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling indexmap v2.14.0
+   Compiling toml_edit v0.22.27
+   Compiling thiserror-impl v2.0.20
+   Compiling thiserror v2.0.20
+   Compiling toml v0.8.23
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-gear\crates\strehl-core)
+    Finished `release` profile [optimized] target(s) in 59.01s
+exit 0

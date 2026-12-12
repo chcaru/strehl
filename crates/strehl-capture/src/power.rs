@@ -38,11 +38,42 @@ pub struct PowerConfig {
 fn default_warmup() -> u32 {
     5
 }
+/// How many cameras of the kind the host drives are on USB now (the A7CR's
+/// count on the Linux host), read through the rig so a simulator can answer
+/// from its plug. Used to see the camera appear after its plug is switched on
+/// and go after its standby.
+pub type UsbCount = Arc<dyn Fn(&RigPower) -> Result<usize> + Send + Sync>;
+
+/// Debug builds only: routes every plug request through this loopback HTTP
+/// proxy (`http://127.0.0.1:<port>`), for process-level tests of the demo
+/// host and its watchdog against a simulated plug. A release build never
+/// reads it.
+pub const TEST_PLUG_PROXY_ENV: &str = "STREHL_TEST_PLUG_PROXY";
+
+/// The HTTP client every plug request goes through: no proxy, no redirect,
+/// no retry, three seconds. In a debug build [`TEST_PLUG_PROXY_ENV`] may
+/// route it to a loopback fixture.
+pub(crate) fn plug_client() -> Result<Client> {
+    let builder = Client::builder()
+        .redirect(Policy::none())
+        .retry(reqwest::retry::never())
+        .timeout(Duration::from_secs(3));
+    #[cfg(debug_assertions)]
+    if let Some(proxy) = std::env::var(TEST_PLUG_PROXY_ENV).ok().filter(|v| {
+        v.strip_prefix("http://127.0.0.1:")
+            .is_some_and(|port| port.parse::<u16>().is_ok())
+    }) {
+        return Ok(builder.proxy(reqwest::Proxy::all(proxy)?).build()?);
+    }
+    Ok(builder.no_proxy().build()?)
+}
+
 pub struct RigPower {
     config: PowerConfig,
     warmup: AtomicU32,
     lan: Lan,
     client: Client,
+    usb: UsbCount,
     // Serialize a reading and its publication with a write and its readback.
     // State requests only read the cache, never wait for a plug.
     operation: Mutex<()>,
@@ -83,6 +114,11 @@ impl CameraOn {
 }
 impl RigPower {
     pub fn new(config: PowerConfig, lan: Lan) -> Result<Arc<Self>> {
+        Self::with_usb(config, lan, Arc::new(|_| crate::ptp::a7cr_usb_count()))
+    }
+    /// [`RigPower::new`], the camera's USB presence read by `usb` (a
+    /// simulator's own).
+    pub fn with_usb(config: PowerConfig, lan: Lan, usb: UsbCount) -> Result<Arc<Self>> {
         for plug in [&config.light, &config.camera] {
             ensure!(
                 plug.id
@@ -113,12 +149,8 @@ impl RigPower {
             warmup: AtomicU32::new(config.warmup_seconds),
             config,
             lan,
-            client: Client::builder()
-                .no_proxy()
-                .redirect(Policy::none())
-                .retry(reqwest::retry::never())
-                .timeout(Duration::from_secs(3))
-                .build()?,
+            client: plug_client()?,
+            usb,
             operation: Mutex::new(()),
             readings: Mutex::new([None, None]),
             light_since: Mutex::new(None),
@@ -153,6 +185,20 @@ impl RigPower {
     pub fn camera_on_for(&self) -> Option<(Duration, bool)> {
         let c = *self.camera_on.lock().unwrap();
         c.since.map(|t| (t.elapsed(), c.known))
+    }
+    /// When the camera's plug was first read on since it was last read off
+    /// (`None` while it reads off or has not been read).
+    pub fn camera_on_since(&self) -> Option<Instant> {
+        self.camera_on.lock().unwrap().since
+    }
+    /// How many cameras are on USB now ([`UsbCount`]).
+    pub fn camera_usb_count(&self) -> Result<usize> {
+        (self.usb)(self)
+    }
+    /// The plugs this controller switches: the camera's first, then the
+    /// light's.
+    pub fn plugs(&self) -> [&Plug; 2] {
+        [&self.config.camera, &self.config.light]
     }
     /// Frontier C5 step 3: the lamp's history for the journal, from what
     /// this controller already holds (no request to a plug): how long the
@@ -466,6 +512,7 @@ mod tests {
                 .retry(reqwest::retry::never())
                 .build()
                 .unwrap(),
+            usb: Arc::new(|_| Ok(0)),
             operation: Mutex::new(()),
             readings: Mutex::new([None, None]),
             light_since: Mutex::new(None),

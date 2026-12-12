@@ -1,0 +1,17 @@
+one plane noise/signal, crisp B1/B2/B3, butterfly-like: ['8.27e-04', '8.43e-02', '7.10e+00']
+
+flat-n: A0 error over signal, crisp rings, per-ring gain: ['3.20e-04', '2.46e-02', '5.79e-01']
+| arm | lane stand-ins, one gain per band | crisp rings, one gain per ring |
+| oracle (matched, true H) | 0.16 / 0.44 / 0.97 | 0.30 / 0.62 / 0.89 |
+| A0 blurred 0.5 px | 2.73 / 2.19 / 0.48 | 1.11 / 1.00 / 1.00 |
+| A0 blurred 0.8 px | 8.12 / 6.15 / 0.79 | 1.53 / 1.02 / 1.01 |
+| A8 p=1, gain | 1.01 / 1.09 / 0.75 | 1.06 / 1.07 / 1.03 |
+| A8 p=1, no gain | 1.17 / 1.41 / 0.75 | 1.08 / 1.34 / 1.28 |
+
+flat-b: A0 error over signal, crisp rings, per-ring gain: ['8.90e-05', '1.82e-03', '2.71e-02']
+| arm | lane stand-ins, one gain per band | crisp rings, one gain per ring |
+| oracle (matched, true H) | 0.00 / 0.01 / 0.25 | 0.01 / 0.09 / 0.61 |
+| A0 blurred 0.5 px | 3.76 / 4.97 / 5.80 | 1.43 / 1.11 / 1.02 |
+| A0 blurred 0.8 px | 12.03 / 16.58 / 17.55 | 2.98 / 1.52 / 1.08 |
+| A8 p=1, gain | 1.00 / 1.37 / 2.85 | 1.12 / 2.24 / 5.19 |
+| A8 p=1, no gain | 1.24 / 2.32 / 8.28 | 1.07 / 5.24 / 19.82 |

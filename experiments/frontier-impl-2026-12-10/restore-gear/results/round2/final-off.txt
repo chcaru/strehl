@@ -1,0 +1,3 @@
+r2f-off-prod exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env  store_in None
+r2f-off-prod-cpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in None
+r2f-off-b5-C exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None

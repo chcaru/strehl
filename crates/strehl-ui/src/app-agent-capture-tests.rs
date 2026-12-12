@@ -175,6 +175,18 @@ fn a_hold_measure_is_started_followed_and_stopped_through_the_interface() {
     );
     assert!(refused.is_empty(), "{refused:?}");
     let settled = stopped_at.elapsed();
+    // Lane capture-fixes: a Start whose `ask` hold is not ticked is refused
+    // when it is sent (before, the run began and its hold refused it); the
+    // measure's tick went with its probe, so it is ticked again, as the
+    // owner does before Start.
+    sim::dispatch(
+        &session,
+        "ctl-test-tick",
+        Command::HoldConfirm {
+            names: vec!["Fan".into()],
+        },
+    )
+    .unwrap();
     call(
         &mut app,
         json!({"operation":"start_capture","subject":"Control test"}),
