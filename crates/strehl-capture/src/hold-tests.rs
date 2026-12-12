@@ -797,6 +797,41 @@ fn ticks_kept_for_a_start_do_not_admit_a_later_one() {
     );
 }
 
+/// Lane capture-fixes, second reading of the review's fix: a start stopped
+/// in its warm-up ends (`end` runs, `begin` never did). Its kept ticks end
+/// with it, so the page does not show as ticked what a new Start would
+/// refuse as not ticked; while it runs they are shown.
+#[test]
+fn a_stopped_start_gives_its_ticks_back_to_the_ten_minutes() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    assert_eq!(holds.admit_start(None, false), None);
+    holds.inner.lock().unwrap().next.at = Instant::now().checked_sub(Duration::from_secs(700));
+    assert_eq!(
+        holds.public()["confirmed"],
+        json!(["Fan"]),
+        "kept while it runs"
+    );
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    holds.end(&mut log).unwrap();
+    assert_eq!(holds.public()["confirmed"], json!([]), "the page agrees");
+    assert!(holds.admit_start(None, false).is_some(), "with the Start");
+}
+
 /// Step 10: with no holds nothing runs and nothing is journalled.
 #[test]
 fn with_no_holds_nothing_runs_and_nothing_is_journalled() {

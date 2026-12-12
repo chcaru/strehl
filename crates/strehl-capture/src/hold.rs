@@ -1880,9 +1880,11 @@ struct NextStart {
 /// Ticks given before a start are forgotten after this long.
 const TICKS_FRESH: Duration = Duration::from_secs(600);
 /// Lane capture-fixes: how long ticks a start was admitted with are kept
-/// for it: longer than its warm-ups can last (the camera's at most
-/// `max_wait_min`, 20 by default; the light's at most 300 s).
-const TICKS_KEPT_FOR_START: Duration = Duration::from_secs(3600);
+/// for it at most. They end with the start (`begin` takes them, `end`
+/// clears them), so this only bounds a start that never ran; it is longer
+/// than its warm-ups can last (the camera's at most `max_wait_min`, which
+/// takes up to 60; the light's at most 300 s; a pause meanwhile adds).
+const TICKS_KEPT_FOR_START: Duration = Duration::from_secs(2 * 3600);
 impl NextStart {
     /// The ticks count now: given within ten minutes, or kept for a start
     /// admitted with them.
@@ -3284,7 +3286,15 @@ impl Holds {
     /// how it ended, then a summary. A failed release is retried in the
     /// background and becomes an alert.
     pub fn end(&self, log: &mut Journal) -> Result<()> {
-        let run = self.inner.lock().unwrap().run;
+        let run = {
+            let mut inner = self.inner.lock().unwrap();
+            // Lane capture-fixes (second reading of f5183c0c7): ticks kept
+            // for a start are that start's; one that ends before `begin`
+            // (stopped in its warm-up) gives them back to the ten minutes,
+            // so the page no longer shows ticks a new Start would refuse.
+            inner.next.admitted = None;
+            inner.run
+        };
         self.release_where(Ended::CaptureEnd, |a| !a.test && a.run == run);
         // A cap's or a "Release now" still running on its own thread: its
         // outcome belongs in this summary (each program has its timeout).
