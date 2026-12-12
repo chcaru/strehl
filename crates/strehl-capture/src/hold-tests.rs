@@ -777,6 +777,26 @@ fn a_start_is_admitted_on_its_ticks_and_keeps_them_through_the_warm_ups() {
     assert_eq!(holds.admit_start(None, false).as_deref(), Some(not_ticked));
 }
 
+/// Review of capture-fixes: ticks kept for a start that was admitted but
+/// never applied its holds (stopped in its warm-up, say) are not ticks for a
+/// later start: that one is judged on ticks given within ten minutes, as
+/// before. Failed first: a second Start 40 min later was admitted on the
+/// first one's ticks.
+#[test]
+fn ticks_kept_for_a_start_do_not_admit_a_later_one() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    assert_eq!(holds.admit_start(None, false), None);
+    // That start is stopped during its warm-up: `begin` never runs. Forty
+    // minutes later, with no new tick, Start again.
+    holds.inner.lock().unwrap().next.at = Instant::now().checked_sub(Duration::from_secs(2400));
+    assert_eq!(
+        holds.admit_start(None, false).as_deref(),
+        Some("Fan: \"Fan off?\" was not ticked before the start; the capture did not start")
+    );
+}
+
 /// Step 10: with no holds nothing runs and nothing is journalled.
 #[test]
 fn with_no_holds_nothing_runs_and_nothing_is_journalled() {

@@ -4272,7 +4272,10 @@ impl Holds {
             if let Some(e) = error {
                 return Some(format!("The holds settings cannot be read: {e}"));
             }
-            let ticks = inner.next.valid();
+            // Judged on ticks given within ten minutes: ticks kept for an
+            // earlier start that never applied its holds (stopped in its
+            // warm-up) do not admit this one.
+            let ticks = inner.next.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH);
             let taken: Vec<HoldEntry> =
                 list.into_iter()
                     .filter(|(h, on)| {
@@ -4304,9 +4307,7 @@ impl Holds {
                     );
                 }
             }
-            if ticks && inner.next.admitted.is_none() {
-                inner.next.admitted = Some(Instant::now());
-            }
+            inner.next.admitted = ticks.then(Instant::now);
             taken
                 .into_iter()
                 .filter(|h| h.route == RouteKind::Command && h.on == Side::Desktop)
