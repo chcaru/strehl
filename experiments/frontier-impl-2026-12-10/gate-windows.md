@@ -1058,7 +1058,45 @@ and CPU fold, butterfly `3b5c42fe...` (GPU).
 - The device's tests (`strehl-gpu` integration tests) were not run: they need the GPU, and every check of the new
   kernel ran end to end under `STREHL_MEMBER_PLAN_CHECK` instead.
 
+### 6. The owner's choice on B5 and B6: three-way pictures
+
+Same places as before (B5 places 1 and 2; B6 at place 1's origin). Native 320 px panels, one display transform per
+picture (A's green 99.5th percentile to white, sRGB curve), letters only:
+- `gate-windows/crops-r5/place-1-b5-abc.png`, `place-2-b5-abc.png`, `place-1-b6-abc.png`.
+
+The panels:
+- **A**: today's default render, restored.
+- **B**: round 5, windows-first with the member-1 plan, one render; the restoration refuses these stacks.
+- **C**: round 3, windows-first with today's plan borrowed by the planning pass, restored.
+
+Masters (VERIFIED equal to the earlier renders): A `5b975253...` / `4fda7045...`; B `ddec7534...` / `bb75ee66...`;
+C `5464cba4...` / `6d714b46...` (built from d44f5b314). `scripts/crops3.py`.
+
+B5 and B6, against today: the replicate's textured tiles, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 cycles/px. Render
+time is **orientation only**: one GPU render each, back to back on this machine (B5 / B6), not a rule 51 timing.
+
+| Arm | Detail amplitude | Noise power | Render time against today |
+| --- | --- | --- | --- |
+| A, today | 1 | 1 | 1 (25 s / 25 s) |
+| B, round 5 | 0.93 / 0.84 / 0.83 | 0.50 / 0.39 / 0.28 | about 0.9 (24 s / 22 s) |
+| C, round 3 | 1.02 / 1.06 / 1.12 | 0.57 / 0.52 / 0.39 | about 1.6 (39 s / 42 s) |
+
+C's renders here took 1.6 times today's. That is less than two renders because the planning pass writes nothing and
+the second pass reads a warm file cache.
+
+**Who keeps the restoration under round 5.** Every stack that is not on the 8-tile edge keeps it:
+- the product stack, the butterfly, the ladder, the green scarab and case g, with 5 to 108 usable tiles to spare;
+- B7 is restored in neither arm.
+
+Only the two 1 s rig captures whose plan today sits exactly at 8 tiles (B5 and B6) lose it.
+
+**Would option (c), today's plan cached per capture, make C's extra cost one-time?** Yes, per capture and settings
+(ARGUED): the planning pass would run on the first windows-first render of a capture, and later renders of that capture
+would read the stored plan. It would have to run again whenever anything that today's plan reads changes: the gate's
+journal, the alignment, the refinement or the restoration's settings.
+
 ### Commits of this round
 
 - 75a49f134: the member-1 plan, the device kernel, the check, the removal of the planning pass.
-- this record, `scripts/plans5.py`, `scripts/camfixed.py`, `timing.py`, `results/round5/`, `crops-r5/`.
+- this record, `scripts/plans5.py`, `scripts/camfixed.py`, `scripts/crops3.py`, `timing.py`, `results/round5/`,
+  `crops-r5/`.
