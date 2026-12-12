@@ -897,6 +897,14 @@ pub struct GroupJournal {
     /// and so the same fits they were measured from.
     fields_path: PathBuf,
     fields: std::sync::Mutex<HashMap<JournalKey, Vec<Option<crate::measured_assembly::Field>>>>,
+    /// Lane gate-windows: under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first`,
+    /// what each group's windows measured (`offsets::WindowRemeasure`),
+    /// beside the measurements: the same key, with the estimator's settings
+    /// and the residual mode. A later render of the capture reads them
+    /// instead of measuring the windows and the witness at their offsets
+    /// again.
+    windows_path: PathBuf,
+    windows: std::sync::Mutex<HashMap<(JournalKey, String), offsets::WindowRemeasure>>,
     /// Records written, and records used, this process.
     written: std::sync::atomic::AtomicUsize,
     used: std::sync::atomic::AtomicUsize,
@@ -1084,11 +1092,42 @@ impl GroupJournal {
                 fields.insert((shas, noise.to_string()), f);
             }
         }
+        let windows_path = path.with_extension("windows.jsonl");
+        let mut windows = HashMap::new();
+        if let Ok(text) = std::fs::read_to_string(&windows_path) {
+            for line in text.lines() {
+                let Ok(r) = serde_json::from_str::<Value>(line) else {
+                    continue;
+                };
+                if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+                    || r["wv"].as_u64() != Some(u64::from(WINDOWS_JOURNAL_VERSION))
+                {
+                    continue;
+                }
+                let (Some(shas), Some(noise), Some(id), Some(w)) = (
+                    r["sha256"].as_array().and_then(|a| {
+                        a.iter()
+                            .map(|s| s.as_str().map(str::to_string))
+                            .collect::<Option<Vec<String>>>()?
+                            .try_into()
+                            .ok()
+                    }),
+                    r["noise"].as_str(),
+                    r["id"].as_str(),
+                    offsets::remeasure_from_json(&r["w"]),
+                ) else {
+                    continue;
+                };
+                windows.insert(((shas, noise.to_string()), id.to_string()), w);
+            }
+        }
         Ok(Some(Self {
             path,
             records: std::sync::Mutex::new(records),
             fields_path,
             fields: std::sync::Mutex::new(fields),
+            windows_path,
+            windows: std::sync::Mutex::new(windows),
             written: Default::default(),
             used: Default::default(),
         }))
@@ -1192,6 +1231,67 @@ impl GroupJournal {
             Err(e) => eprintln!(
                 "pixel shift     : could not journal a group's fields in {}: {e}",
                 self.fields_path.display()
+            ),
+        }
+    }
+
+    /// Lane gate-windows: what the windows measured for the group `key`
+    /// under the estimator settings and residual mode `id`, if kept.
+    fn get_windows(&self, key: &JournalKey, id: &str) -> Option<offsets::WindowRemeasure> {
+        let w = self
+            .windows
+            .lock()
+            .unwrap()
+            .get(&(key.clone(), id.to_string()))
+            .cloned();
+        if w.is_some() {
+            self.used.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        w
+    }
+
+    /// Keep what the windows measured for the group `key` (one line,
+    /// flushed); a failure costs only the next render a measurement.
+    fn append_windows(
+        &self,
+        key: JournalKey,
+        id: &str,
+        plane: usize,
+        w: &offsets::WindowRemeasure,
+    ) {
+        use std::io::Write;
+        let line = json!({
+            "v": GROUP_CHECK_VERSION,
+            "wv": WINDOWS_JOURNAL_VERSION,
+            "sha256": key.0,
+            "noise": key.1,
+            "id": id,
+            "plane": plane,
+            "w": offsets::remeasure_json(w),
+        })
+        .to_string();
+        let mut map = self.windows.lock().unwrap();
+        let written = self
+            .windows_path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| {
+                let mut f = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&self.windows_path)?;
+                writeln!(f, "{line}")?;
+                f.flush()
+            });
+        match written {
+            Ok(()) => {
+                self.written
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                map.insert((key, id.to_string()), w.clone());
+            }
+            Err(e) => eprintln!(
+                "pixel shift     : could not journal a group's windows in {}: {e}",
+                self.windows_path.display()
             ),
         }
     }
@@ -1598,6 +1698,10 @@ pub struct GroupMeasurement {
 /// 4 (2026-11-27): the witness reports how many tiles it measured
 /// ([`WitnessSummary::local_tiles`]).
 pub const GROUP_CHECK_VERSION: u32 = 4;
+
+/// The version of the journal's windows records (lane gate-windows): bump
+/// when `offsets::measure_windows` or what it keeps changes.
+pub const WINDOWS_JOURNAL_VERSION: u32 = 1;
 
 /// Run `f` on a rayon pool of one thread kept by the calling thread, so its
 /// parallel loops run in turn there rather than on the shared pool.
@@ -2929,6 +3033,7 @@ impl StackGroups {
             replaced = self.remeasure(
                 index,
                 &key,
+                journal_key.as_ref(),
                 [first, &members[0], &members[1], &members[2]],
                 m,
                 serial,
@@ -3023,7 +3128,7 @@ impl StackGroups {
                         }
                     },
                 ));
-                if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key) {
+                if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key.clone()) {
                     j.append(k, index, &m);
                 }
                 measured_groups()
@@ -3034,7 +3139,8 @@ impl StackGroups {
                 let m = if self.offsets.remeasures(&m, self.residual)
                     && !offsets::windowed().lock().unwrap().contains_key(&key)
                 {
-                    self.remeasure(index, &key, frames, &m, serial).unwrap_or(m)
+                    self.remeasure(index, &key, journal_key.as_ref(), frames, &m, serial)
+                        .unwrap_or(m)
                 } else {
                     m
                 };
@@ -3252,21 +3358,37 @@ impl StackGroups {
     /// P4 step 2: measure the group `key` again from its windows (see
     /// [`offsets`]), keep what they said, and with every member placed
     /// return the measurement that replaces the witness's in this process.
+    #[allow(clippy::too_many_arguments)]
     fn remeasure(
         &self,
         index: usize,
         key: &MeasurementKey,
+        journal_key: Option<&JournalKey>,
         frames: [&strehl_raw::Frame; 4],
         witness: &GroupMeasurement,
         serial: bool,
     ) -> Option<std::sync::Arc<GroupMeasurement>> {
         let noise = self.noise.get()?;
         let residual = self.residual;
-        let run = || measure_windows(frames, noise, residual, witness);
-        let (m, w) = crate::merge_cmd::fold_trace::time(
-            crate::merge_cmd::fold_trace::Step::GroupCheck,
-            || if serial { on_one_thread(run) } else { run() },
-        );
+        // The journal's record of these files, model, settings and mode:
+        // what measuring would make, bit for bit.
+        let id = format!("{:?} {residual:?}", offsets::window_settings(noise));
+        let journal = self.journal.as_ref().zip(journal_key);
+        let kept = journal.and_then(|(j, k)| j.get_windows(k, &id));
+        let w = match kept {
+            Some(w) => w,
+            None => {
+                let run = || measure_windows(frames, noise, residual, witness);
+                let (_, w) = crate::merge_cmd::fold_trace::time(
+                    crate::merge_cmd::fold_trace::Step::GroupCheck,
+                    || if serial { on_one_thread(run) } else { run() },
+                );
+                if let Some((j, k)) = journal {
+                    j.append_windows(k.clone(), &id, index, &w);
+                }
+                w
+            }
+        };
         eprintln!(
             "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}={}): {}",
             self.offsets.name(),
@@ -3279,7 +3401,6 @@ impl StackGroups {
             .insert(key.clone(), std::sync::Arc::new(w));
         // Not into the witness's cache: a run under `witness` in this
         // process must still read the witness's measurement.
-        let _ = m?;
         replacement.map(|r| self.as_judged(r))
     }
 
