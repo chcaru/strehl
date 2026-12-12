@@ -1502,3 +1502,12 @@ the same inputs as windows-first's: the binary, its arguments and settings, the 
 same key, a later render of off would install the identical refinement and skip the preview, bytes unchanged.
 Today's restoration plan (its depth measurement and near-clip test) is a function of off's own fold and could be kept
 under the same key with the refinement folded in. Not this lane's work.
+
+**Bytes after these fixes (VERIFIED, `results/round5/pass4-sweep.txt`).** Build `96d61f36876a`, the code of every
+later commit. All eight stacks give round 5's windows-first masters in four runs each: GPU fold cold and warm, and CPU
+fold cold and warm. Off gives today's: product `8a3fde3a...` on GPU and CPU, B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+One render failed: the scarab's off render stopped decoding `frame-000813.ARW.straw` ("Archive chunk at 11789974 is
+damaged"). The file is unchanged since 2026-12-02, and the same file decoded in the 34 other renders of this sweep that
+read it. The rerun gave the right master. UNVERIFIED: a transient read under load on D:, which is 98 % full; it is not
+this lane's code, which never writes the capture.
