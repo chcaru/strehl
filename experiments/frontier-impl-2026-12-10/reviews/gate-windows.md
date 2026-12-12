@@ -220,3 +220,105 @@ withdrawn replan, which is not what would ship. An as-shipped pair is `crops/b5-
 
 Not done: within-capture independent halves; the masses and the thinning curve; why assembled planes sit about 70
 ppm differently in red under the profile; edge-of-frame fringe inspection.
+
+## Second pass (lane head ed89edf5c, round 3)
+
+My renders used the lane's final binary, read only: `C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe`,
+SHA-256 `a678ae0fb2bb31ad...` (the record's `strehl-r3d`). Scratch was `C:\strehl-scratch\impl\review-gate3\`; masters
+were deleted after measuring and the scratch at the end. Outputs are in `reviews/gate-windows/round3/`. Six renders
+(B5, B6 and case g, today and windows-first, plan log on, windows-first with the preview dump), every one
+byte-identical to the lane's: `5b975253`, `5464cba4`, `4fda7045`, `6d714b46`, `327e359d`, `433ac528`.
+
+### Verdict: ACCEPT. Windows-first can be the default after a rule 51 timing, with one change first
+
+**The one change:** the windows-first render now runs today's whole path (gate, refinement preview, fold, depth,
+near-clip test) as a planning pass before its own render, only to borrow today's restoration plan. That is a
+second full render for every stack, not irreducible work (rule 51). Before default, the plan must come from data
+the gate does not move and that the one render already has; the depth census of member-1 planes is one candidate.
+Failing that, the owner has to accept the doubled cost explicitly after the timing.
+
+Everything else now holds.
+
+### Claim 1: right, and what follows from it
+
+Right. The lane's probe (assembled and own-site red -384 to -498 ppm, Malvar single shot -15 to -22) agrees with:
+- my round-1 measurement on single exposures (`lateral.py`, own sites, no demosaic): red -711 to -748 ppm, blue
+  +217 to +233, control G1 against G2 -3 ppm. That method reads hue-biased edges, so its magnitude runs high, but
+  it confirms several hundred ppm;
+- the shipped profile, which was measured on neutral targets: red -464.6, blue +205.6.
+
+It follows that **today's refinement has been measuring the profile against Malvar planes**. A single shot's red
+already follows green through the demosaic, so the profile's correction shows up as a residual of +449 ppm
+(465 less 16), which matches today's readings of +429 to +453 on one-shot previews. Adding it back cancels most of
+the profile: the net applied red correction on B5 and g today is about -36 ppm.
+- That is harmless for today's Malvar planes, which show no fringe because they borrow green's detail.
+- It leaves the few truly assembled planes in such stacks nearly uncorrected: about -390 ppm, roughly 1 px at
+  mid-field. DERIVED; not inspected.
+
+Under windows-first the preview measures assembled planes, which carry the lens's real displacement. So the
+refinement now corrects what it should.
+
+**The right zero.** Camera colour, where the correction acts and where aligned channels mean no fringe.
+- The output-colour reading I used in round 2 is not a clean measure of the correction. The matrix mixes channels,
+  and the master's red is not the fold's red alone: colour carry, glints and the restoration's chroma filter act on
+  it. The lane's forced-refinement test moves output red by only 0.30 ppm per ppm of camera correction.
+- My round-2 finding was real as a change in the master. As a lateral-colour regression it was measured in the
+  wrong space, and I withdraw it in that form.
+- Camera colour is also the less noisy space: per-tile rms 0.06-0.16 px against 0.16-0.51 in output colour.
+
+### Claim 2, judged in pixels: an improvement on the 1 s stacks, a wash elsewhere
+
+Residual misregistration against green, mid-field (2500 px from the centre) / frame corner (5711 px), today A ->
+windows-first B. B5, B6 and g are my measurements; B7, the product, the butterfly and the ladder are the lane's
+(their A arms equal my round-2 numbers).
+
+| Stack | Camera colour, red | Camera colour, blue | Output colour, red | Output colour, blue |
+| --- | --- | --- | --- | --- |
+| B5 | 0.04/0.09 -> 0.01/0.03 | 0.04/0.10 -> 0.00/0.00 | 0.08/0.19 -> 0.13/0.30 | 0.11/0.25 -> 0.01/0.03 |
+| B6 | 0.03/0.06 -> 0.01/0.03 | 0.05/0.10 -> 0.00/0.01 | 0.08/0.17 -> 0.05/0.12 | 0.10/0.23 -> 0.01/0.02 |
+| g | 0.03/0.07 -> 0.00/0.01 | 0.03/0.07 -> 0.00/0.00 | 0.04/0.09 -> 0.13/0.31 | 0.07/0.17 -> 0.01/0.02 |
+| B7 | 0.00/0.01 -> 0.02/0.04 | 0.02/0.05 -> 0.02/0.05 | 0.13/0.30 -> 0.10/0.24 | 0.05/0.11 -> 0.05/0.11 |
+| Product | 0.02/0.04 -> 0.01/0.03 | 0.02/0.03 -> 0.01/0.03 | 0.00/0.00 -> 0.03/0.07 | 0.02/0.04 -> 0.02/0.04 |
+| Butterfly | 0.01/0.03 -> 0.02/0.04 | 0.05/0.11 -> 0.06/0.13 | 0.02/0.05 -> 0.03/0.06 | 0.06/0.15 -> 0.08/0.17 |
+| Ladder | 0.24/0.54 -> 0.21/0.48 | 0.10/0.24 -> 0.11/0.25 | 0.32/0.72 -> 0.28/0.64 | 0.11/0.26 -> 0.15/0.35 |
+
+- In camera colour windows-first is better or equal everywhere, except B7 red (+0.03 px at the corner) and the
+  butterfly (+0.01 to +0.02 px). Both are far below anything visible.
+- In output colour the worst change is case g's red, +0.22 px at the corner and +0.09 px mid-field, with blue
+  0.15 px better at the same place. That is a wash at worst, and not a regression I would block on.
+- The ladder carries about 0.5 px of red at the corners in both arms: a pre-existing matter for the refinement's
+  owner, not this lane's.
+
+### Claim 3: confirmed by the tile lists
+
+`plans.py` on my B5, B6 and g logs (`round3/plans.txt`): today's plan, the plan the windows-first planning pass
+logs and the plan its restoration uses are the same tiles, frames and near-clip verdicts: 8, 8 and 13 tiles, all
+restored. The equality holds by construction, because the pass is today's path; the check confirms the
+restoration really uses it. B7 not restored in both arms, the product, butterfly and ladder: the lane's logs, not
+re-run.
+
+### Claim 4: confirmed (`round3/rep-r3.txt`)
+
+On textured tiles, B over A, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px:
+- detail amplitude 1.020 / 1.059 / 1.124 (1.368 in the finest ring, which rests on C/N 0.15 in A and is not a
+  claim);
+- noise power 0.569 / 0.522 / 0.394 / 0.554;
+- detail over noise, the matched-transfer measure, 1.84 / 2.07 / 2.70 / 2.11.
+
+Smooth tiles (the flat-ROI control): 1.008 / 0.978. The controls hold: noise plant as predicted, cross power 1.000,
+blur 0.856 / 0.467 / 0.180 against its squared transfer 0.783 / 0.424 / 0.135; the blur still reads high, so
+losses would be under-read. The coarse loss is gone.
+
+### The pictures: honest
+
+`crops-r3/place-1-b5.png`, `place-2-b5.png` and `place-3-g.png`, rebuilt from my masters with the lane's transform
+(A's green 99.5th percentile, sRGB curve, native 400 px), match the PNGs pixel for pixel outside the drawn letters
+(rows 14-42, columns 9-34). Same places as stated, A = today on the left, B = windows-first on the right, both
+restored as shipped.
+
+### Still unproven
+
+- The rule 51 timing.
+- The camera matrix inverted from a least-squares fit per stack: rows plausible and the same within 0.02 across
+  stacks, but not the engine's own matrix.
+- Today's uncorrected assembled planes in one-shot-heavy stacks, about 1 px: derived, not inspected.
