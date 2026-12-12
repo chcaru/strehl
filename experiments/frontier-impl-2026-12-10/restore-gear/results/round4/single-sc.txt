@@ -1,0 +1,10 @@
+r4-sc-A: ring over r4-sc-off: {"cores": 93609, "annulus": 961022, "darkened_half": 0.19326196486656913, "median_change_over_body": -0.08424124121665955}
+r4-sc-A2: ring over r4-sc-off: {"cores": 93609, "annulus": 961022, "darkened_half": 0.06431694591799147, "median_change_over_body": -0.010256709530949593}
+== r4-sc-A2 over r4-sc-A
+  textured  n   20  0.987 [0.983, 0.995]  1.000 [0.994, 1.001]  0.999 [0.998, 1.000]  0.999 [0.999, 1.000]
+  smooth    n   65  0.901 [0.822, 0.927]  0.921 [0.831, 0.953]  0.941 [0.902, 0.975]  0.990 [0.972, 0.996]
+  dark      n   65  0.953 [0.869, 0.974]  0.969 [0.895, 0.980]  0.979 [0.904, 0.990]  0.991 [0.972, 0.997]
+  ground    n  575  0.922 [0.918, 0.927]  0.901 [0.896, 0.906]  0.909 [0.904, 0.912]  0.985 [0.984, 0.986]
+r4-sc-off    ground mean 0.0009495 sd 0.001265 p99.9 0.01308 row banding 0.0002436 below zero 0.0011
+r4-sc-A      ground mean 0.0009515 sd 0.001312 p99.9 0.01394 row banding 0.0002449 below zero 0.0012
+r4-sc-A2     ground mean 0.0009502 sd 0.001274 p99.9 0.01326 row banding 0.0002441 below zero 0.0011

@@ -34,6 +34,14 @@ pub enum OffsetsMode {
     Witness,
     /// The witness, and the group's own windows where the witness failed.
     Windows,
+    /// Lane gate-windows (an arm, off): every group measured from its own
+    /// windows first; with every member placed, the gate judges those
+    /// positions (integer offsets, residuals, gains) and its pair test reads
+    /// the windows' pair differences instead of the witness's (whose scale
+    /// reads 1.28 to 1.32 times the truth on real groups). The witness's
+    /// local-tile test and every other test stand. A group the windows
+    /// cannot place keeps the witness's measurement, as today.
+    WindowsFirst,
 }
 
 impl OffsetsMode {
@@ -42,8 +50,11 @@ impl OffsetsMode {
         match value.map(str::trim) {
             None | Some("") | Some("witness") => Ok(Self::Witness),
             Some("windows") => Ok(Self::Windows),
+            Some("windows-first") => Ok(Self::WindowsFirst),
             Some(other) => {
-                anyhow::bail!("{OFFSETS_ENV}: expected witness or windows, got {other:?}")
+                anyhow::bail!(
+                    "{OFFSETS_ENV}: expected witness, windows or windows-first, got {other:?}"
+                )
             }
         }
     }
@@ -60,6 +71,7 @@ impl OffsetsMode {
         match self {
             Self::Witness => "witness",
             Self::Windows => "windows",
+            Self::WindowsFirst => "windows-first",
         }
     }
 }
@@ -79,6 +91,41 @@ pub fn witness_failed(m: &GroupMeasurement, residual: ResidualMode) -> bool {
         }
         None => false,
     }
+}
+
+impl OffsetsMode {
+    /// Whether group measurement `m` is measured again from its windows:
+    /// under `windows` when the witness failed to place it, under
+    /// `windows-first` always, never under `witness`.
+    pub fn remeasures(self, m: &GroupMeasurement, residual: ResidualMode) -> bool {
+        match self {
+            Self::Witness => false,
+            Self::Windows => witness_failed(m, residual),
+            Self::WindowsFirst => true,
+        }
+    }
+
+    /// Whether this mode reads a windows replacement at all.
+    pub fn reads_windows(self) -> bool {
+        self != Self::Witness
+    }
+}
+
+/// `windows-first`: the gate's pair test reads the windows. The replacement's
+/// witness (run again at the windows' offsets) keeps its tiles and its
+/// local-tile test; its pair shifts become the windows' pair differences,
+/// which are the residuals' differences, so what compensation leaves of a
+/// pair is the windows' own (zero to their stated sigma; their spread over
+/// windows and sigma are the registration test, `windows::Settings`).
+pub fn pairs_from_windows(m: &GroupMeasurement) -> GroupMeasurement {
+    let mut m = m.clone();
+    let r = m.check.residual;
+    if let Some(w) = m.witness.as_mut() {
+        for (d, &[a, b]) in w.pair_shift.iter_mut().zip(&w.pair_members) {
+            *d = [r[b][0] - r[a][0], r[b][1] - r[a][1]];
+        }
+    }
+    m
 }
 
 /// What the windows measured for one group.
@@ -122,7 +169,10 @@ pub fn measure_windows(
     witness: &GroupMeasurement,
 ) -> (Option<GroupMeasurement>, WindowRemeasure) {
     let m = views_of(frames);
-    let placement = windows::measure(&m, &window_settings(noise));
+    use crate::merge_cmd::fold_trace::{Step, time};
+    let placement = time(Step::WindowsMeasure, || {
+        windows::measure(&m, &window_settings(noise))
+    });
     let witness_reason = judge(witness, residual).unwrap_or_default();
     if !placement.accepted() {
         return (
@@ -152,16 +202,18 @@ pub fn measure_windows(
         c.gains[k] = p.gain;
     }
     c.parities = pixel_shift::covers_all_parities(&c.offsets);
-    let w = c.parities.then(|| {
-        pixel_shift::witness_without_ptc(
-            &m,
-            &c.offsets,
-            &c.gains,
-            |s| noise.variance(strehl_core::CfaPlane::G1, s),
-            CHECK_TILE,
-        )
+    let (measured, _) = time(Step::WitnessRerun, || {
+        let w = c.parities.then(|| {
+            pixel_shift::witness_without_ptc(
+                &m,
+                &c.offsets,
+                &c.gains,
+                |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                CHECK_TILE,
+            )
+        });
+        finish_measurement(frames, c, w)
     });
-    let (measured, _) = finish_measurement(frames, c, w);
     let measured = std::sync::Arc::new(measured);
     (
         Some(measured.as_ref().clone()),
@@ -223,10 +275,68 @@ mod tests {
             OffsetsMode::parse(Some("windows")).unwrap(),
             OffsetsMode::Windows
         );
-        for bad in ["on", "Windows", "1", "window"] {
+        assert_eq!(
+            OffsetsMode::parse(Some("windows-first")).unwrap(),
+            OffsetsMode::WindowsFirst
+        );
+        for bad in ["on", "Windows", "1", "window", "windows_first", "first"] {
             let e = OffsetsMode::parse(Some(bad)).unwrap_err().to_string();
             assert!(e.contains(OFFSETS_ENV), "{bad}: {e}");
         }
+    }
+
+    /// `windows-first` measures every group again, passing or refused;
+    /// `windows` only a failed one; `witness` none. Under `windows-first`
+    /// the gate's pair test reads the windows: a witness that reads the
+    /// pair 1.3 times its true shift (lane p4a) no longer refuses a group
+    /// the windows place, and every other test still reads the witness.
+    #[test]
+    fn windows_first_measures_every_group_and_its_pair_test_reads_the_windows() {
+        let r = ResidualMode::Compensate;
+        let mut m = measurement([(0, 0), (0, -1), (1, -1), (1, 0)], 0.95);
+        m.check.residual = [[0.0; 2], [0.05, -0.1], [0.45, -0.12], [0.03, -0.2]];
+        for (mode, failed, passing) in [
+            (OffsetsMode::Witness, false, false),
+            (OffsetsMode::Windows, true, false),
+            (OffsetsMode::WindowsFirst, true, true),
+        ] {
+            let unmeasured = measurement([(0, 0), (0, -1), (1, -1), (1, 0)], 0.3);
+            assert_eq!(mode.remeasures(&unmeasured, r), failed, "{mode:?}");
+            assert_eq!(mode.remeasures(&m, r), passing, "{mode:?}");
+        }
+        // The witness reads both pairs at 1.32 times the residuals'
+        // differences: pair 1-3 (members 0 and 2, (0.45, -0.12)) is then
+        // 0.149 photosite off, under the 0.2 limit; at 1.6 times, 0.28 off,
+        // refused, though the windows place the group.
+        m.witness = Some(WitnessSummary {
+            pair_members: [[1, 3], [0, 2]],
+            pair_shift: [[-0.02 * 1.32, -0.1 * 1.32], [0.45 * 1.32, -0.12 * 1.32]],
+            tile_ratio: 1.2,
+            local_px: 0.2,
+            local_tiles: 5000,
+        });
+        assert_eq!(judge(&m, r), None);
+        m.witness.as_mut().unwrap().pair_shift[1] = [0.45 * 1.6, -0.12 * 1.6];
+        assert!(
+            judge(&m, r)
+                .unwrap()
+                .starts_with("witness pairs misregistered")
+        );
+        let read = pairs_from_windows(&m);
+        assert_eq!(judge(&read, r), None);
+        let w = read.witness.as_ref().unwrap();
+        assert_eq!(w.pair_shift[1], [0.45, -0.12]);
+        assert!(
+            (w.pair_shift[0][0] - -0.02).abs() < 1e-12 && (w.pair_shift[0][1] - -0.1).abs() < 1e-12
+        );
+        // Its local test still stands.
+        let mut moved = m.clone();
+        moved.witness.as_mut().unwrap().local_px = 0.9;
+        assert!(
+            judge(&pairs_from_windows(&moved), r)
+                .unwrap()
+                .starts_with("witness tiles disagree locally")
+        );
     }
 
     fn measurement(offsets: [(isize, isize); 4], precision: f64) -> GroupMeasurement {
@@ -888,6 +998,227 @@ mod review2 {
                             c.windows,
                         );
                     }
+                }
+            }
+        }
+    }
+
+    /// Lane gate-windows: the planted control. Groups made from real RAWs
+    /// (`GW_FRAMES`, `;`-separated) as above, at real members' places
+    /// (`base` plus the review's first set), then member 3 displaced by `d`
+    /// = 0, 0.3, 0.5 and 1 photosite across: (whole) the member entire, and
+    /// (middle, subject, small) only a patch of it, as a subject that moved
+    /// while its ground did not: the middle ninth of the area, a ninth
+    /// centred on the windows' best window, and that window alone (512
+    /// photosites square, 2.7 % of the area). Each judged by the gate on today's witness
+    /// (`measure_with_tiles`, `judge`) and on the windows (`measure_windows`,
+    /// `pairs_from_windows`, `judge`: the `windows-first` arm). One line per
+    /// group: the windows' positions, sigmas and spreads, and both verdicts.
+    ///
+    ///   GW_FRAMES=a.ARW.straw cargo test --release -p strehl-cli --lib gate_windows_planted_controls -- --ignored --nocapture
+    #[test]
+    #[ignore = "gate-windows planted control: needs real RAWs; minutes in release"]
+    fn gate_windows_planted_controls() {
+        let paths = std::env::var("GW_FRAMES").expect("GW_FRAMES");
+        let base = [0.31, 0.17];
+        let set = [[0.03, -1.10], [1.04, -1.13], [1.02, -0.26]];
+        let r = ResidualMode::Compensate;
+        for path in paths.split(';').filter(|p| !p.is_empty()) {
+            let f = strehl_raw::decode(std::path::Path::new(path)).expect("decode");
+            let noise = strehl_core::profile::noise_model_for(
+                &f.camera,
+                f.iso,
+                strehl_core::noise::Levels {
+                    black: f.levels.black,
+                    white: f.levels.white,
+                },
+            );
+            let (planes, w, h) = scene(&f, false);
+            let name = std::path::Path::new(path)
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+            let offs: Vec<[f64; 2]> = std::iter::once([0.0, 0.0]).chain(set).collect();
+            let at = |k: usize, extra: f64| {
+                member(
+                    &f,
+                    &planes,
+                    (w, h),
+                    [base[0] + offs[k][0] + extra, base[1] + offs[k][1]],
+                    &noise,
+                    k as u64 + 7,
+                )
+            };
+            let fixed: Vec<strehl_raw::Frame> = (0..4).map(|k| at(k, 0.0)).collect();
+            // The best window of the unmoved group: the subject's place.
+            let best = {
+                let four = [&fixed[0], &fixed[1], &fixed[2], &fixed[3]];
+                let (gm, _) = measure_with_tiles(four, &noise);
+                let (_, rec) = measure_windows(four, &noise, r, &gm);
+                rec.placement.windows[0]
+            };
+            for d in [0.0, 0.3, 0.5, 1.0] {
+                let moved = at(2, d);
+                // whole: the member entire; middle: the middle ninth of the
+                // area; subject: a ninth of the area centred on the best
+                // window; small: a 512-photosite square there (2.7 %).
+                for part in ["whole", "middle", "subject", "small"] {
+                    if d == 0.0 && part != "whole" {
+                        continue;
+                    }
+                    let (cx, cy) = (best[0] + 256, best[1] + 256);
+                    let (x0, x1, y0, y1) = match part {
+                        "whole" => (0, w, 0, h),
+                        "middle" => (w / 3, 2 * w / 3, h / 3, 2 * h / 3),
+                        "subject" => (
+                            cx.saturating_sub(w / 6),
+                            (cx + w / 6).min(w),
+                            cy.saturating_sub(h / 6),
+                            (cy + h / 6).min(h),
+                        ),
+                        _ => (best[0], best[0] + 512, best[1], best[1] + 512),
+                    };
+                    let m3 = {
+                        // The patch from the moved member; the rest (same
+                        // seed, same noise) not moved.
+                        let mut m = fixed[2].clone();
+                        let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                        for y in y0..y1 {
+                            let o = (ay + y) * st + ax;
+                            m.data[o + x0..o + x1].copy_from_slice(&moved.data[o + x0..o + x1]);
+                        }
+                        m
+                    };
+                    let four = [&fixed[0], &fixed[1], &m3, &fixed[3]];
+                    let (gm, _) = measure_with_tiles(four, &noise);
+                    let witness = judge(&gm, r);
+                    let (wm, rec) = measure_windows(four, &noise, r, &gm);
+                    let first = wm.as_ref().map(pairs_from_windows);
+                    let windows_verdict = match &first {
+                        Some(m) => judge(m, r).unwrap_or_else(|| "pass".into()),
+                        None => format!(
+                            "not placed by the windows; the witness's stands: {}",
+                            witness.as_deref().unwrap_or("pass")
+                        ),
+                    };
+                    let mut line = format!(
+                        "{name} {part} d {d:.1}: witness offsets {:?} residual {:?} local {:.3} -> {} | windows",
+                        &gm.check.offsets[1..],
+                        gm.check.residual[1..]
+                            .iter()
+                            .map(|v| [(v[0] * 1e3).round() / 1e3, (v[1] * 1e3).round() / 1e3])
+                            .collect::<Vec<_>>(),
+                        gm.witness.as_ref().map_or(f64::NAN, |w| w.local_px),
+                        witness.as_deref().unwrap_or("pass"),
+                    );
+                    for (k, p) in rec.placement.members.iter().enumerate() {
+                        let t = [
+                            offs[k + 1][0] + if k == 1 { d } else { 0.0 },
+                            offs[k + 1][1],
+                        ];
+                        line.push_str(&format!(
+                            " m{} at ({:+.3}, {:+.3}) truth ({:+.3}, {:+.3}) sigma ({:.4}, {:.4}) spread ({:.3}, {:.3}) {};",
+                            k + 2,
+                            p.position[0],
+                            p.position[1],
+                            t[0],
+                            t[1],
+                            p.sigma[0],
+                            p.sigma[1],
+                            p.spread[0],
+                            p.spread[1],
+                            p.reason.unwrap_or("accepted"),
+                        ));
+                    }
+                    if let Some(m) = &first {
+                        line.push_str(&format!(
+                            " offsets {:?} local {:.3}",
+                            &m.check.offsets[1..],
+                            m.witness.as_ref().map_or(f64::NAN, |w| w.local_px)
+                        ));
+                    }
+                    // A backstop the arm does not apply: the witness run
+                    // at the windows' offsets, its pair shifts divided by
+                    // the real stacks' scale (1.35, lane gate-windows'
+                    // counts), against the windows' residual differences.
+                    if let Some(rep) = &rec.replacement
+                        && let Some(w) = &rep.witness
+                    {
+                        let res = rep.check.residual;
+                        let worst = w
+                            .pair_shift
+                            .iter()
+                            .zip(&w.pair_members)
+                            .map(|(d, &[a, b])| {
+                                (d[0] / 1.35 - (res[b][0] - res[a][0]))
+                                    .hypot(d[1] / 1.35 - (res[b][1] - res[a][1]))
+                            })
+                            .fold(0.0, f64::max);
+                        line.push_str(&format!(" backstop {worst:.3}"));
+                    }
+                    // What the move does to member 3's samples inside the
+                    // patch (same seed, so the noise is identical and the
+                    // difference is the content's alone): an accepted group
+                    // puts these samples, a quarter of the assembled sites,
+                    // where the unmoved ones belong. In DN and in the noise
+                    // sigma of one sample at the patch's level.
+                    let (ax, ay, st) = (f.active.x, f.active.y, f.stride);
+                    let (mut d2, mut lv, mut n) = (0f64, 0f64, 0f64);
+                    for y in y0..y1 {
+                        let o = (ay + y) * st + ax;
+                        for x in x0..x1 {
+                            let (a, b) =
+                                (f64::from(m3.data[o + x]), f64::from(fixed[2].data[o + x]));
+                            d2 += (a - b) * (a - b);
+                            lv += b - f64::from(f.levels.black);
+                            n += 1.0;
+                        }
+                    }
+                    let (rms, lv) = ((d2 / n).sqrt(), lv / n);
+                    // Lane p4b's guard (the exact assembly's), at the windows'
+                    // positions: would it send the group back?
+                    let guard = {
+                        use strehl_core::exact_assembly as ea;
+                        let mut pos = [[0.0; 2]; 4];
+                        let mut gains = [1.0; 4];
+                        for (k, mp) in rec.placement.members.iter().enumerate() {
+                            pos[k + 1] = mp.position;
+                            gains[k + 1] = mp.gain;
+                        }
+                        let grid =
+                            ea::KernelGrid::uniform(ea::design_group(&pos, &gains, &ea::SETTINGS));
+                        let views = views_of(four);
+                        let mv = ea::Members {
+                            views: &views,
+                            clip: f32::from(strehl_core::clip::CONTAINER_MAX_DN - 2)
+                                - f.levels.black,
+                        };
+                        let g = ea::guard(&mv, &grid, &noise, 128);
+                        let s = g.summary(ea::GUARD_MIN_SAMPLES);
+                        format!(
+                            "guard: {} (judged {}, measurable {}, disagree {} / {} measurable, largest cluster {})",
+                            if s.falls_back() {
+                                "falls back"
+                            } else if s.judged() {
+                                "passes"
+                            } else {
+                                "could not judge"
+                            },
+                            s.tiles,
+                            s.measurable,
+                            s.disagree,
+                            s.disagree_measurable,
+                            s.largest_cluster
+                        )
+                    };
+                    let sigma =
+                        f64::from(noise.variance(strehl_core::CfaPlane::G1, lv as f32)).sqrt();
+                    line.push_str(&format!(
+                        " | patch change rms {rms:.1} DN = {:.2} sigma at {lv:.0} DN | {guard}",
+                        rms / sigma
+                    ));
+                    eprintln!("{line} -> {windows_verdict}");
                 }
             }
         }

@@ -505,6 +505,26 @@ compensated to first order and the witness gate judges what is left
 14 groups the raw gate demoted for member motion, for 1.43x the fine-detail signal-to-noise.
 See `experiments/a7cr-full-potential-2026-11-14/results.md`.
 
+**Short stacks take a stored fit (ON by default since 2026-12-11).** The restoration measures
+its cutoff on the stack's own in-focus tiles and needs eight usable ones. A stack with one to
+seven is now restored on a stored fit of the same lens set-up (camera, lens and converter,
+f-number) within 1 000 focus units, when one exists that passed the screen; before, it was not
+restored. A fit is stored only by a stack that measured its own and passed the screen: at least
+8 effective tiles by power, red's own fit at most 1.10 x green's, green's signal past the cutoff
+no more than its noise, the joint fit at neither end of the search grid and green's own fit not
+at its ceiling. So a lens set-up gets its first fit from a stack rich in tiles at that aperture
+and focus; until then its short stacks are not restored and the report says why. The report
+names the fit used (its capture, focus and screen), and a short stack's first value is recorded
+beside the store so that later renders of it take the same value.
+`STREHL_RESTORE_STORED_WHEN_SHORT=off` turns it off and gives the eight-tile rule of before.
+Caveats: MEASURED on one subject, the green scarab, with one lens, the 100 mm macro and 2x
+converter; the screen's limits were fitted to that subject; the stored value is the stack's
+joint fit, 5 to 13 % above the physical cutoff DERIVED for it; only rich f/8 stacks have passed
+the screen, and no f/5.6 stack can, because its fit runs to the grid's ceiling; clearing the
+engine cache (`%LOCALAPPDATA%\strehl\warpmaps`) clears the stored fits and the recorded values;
+`strehl session` keeps its own cache, so its short stacks find no fit; fits that fail the screen
+are no longer stored. See `experiments/frontier-impl-2026-12-10/restore-gear.md`.
+
 ### Sensor defects — OPT-IN, off by default
 
 Two defect classes with two different arithmetics: **hot** pixels are additive

@@ -95,6 +95,8 @@ mod glint_layer;
 #[path = "merge_cmd/gpu-lost.rs"]
 pub(crate) mod gpu_lost;
 pub(crate) mod halo;
+#[path = "merge_cmd/member-plan.rs"]
+mod member_plan;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
 /// `stack --detail` (plan D2).
@@ -5377,6 +5379,9 @@ struct LumaTap {
     check: bool,
     /// Frames whose device energies were checked against the CPU's.
     checked: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    /// Lane gate-windows: per frame, its index and the read-back of its
+    /// member-1 plan (`GpuFold::member_plan_submit`).
+    member: std::collections::VecDeque<(usize, strehl_gpu::PendingLuma)>,
 }
 
 #[cfg(feature = "gpu")]
@@ -5400,6 +5405,30 @@ impl LumaTap {
             anyhow::bail!(e);
         }
         let planes = gpu.crop_shape().0;
+        while self.member.len() > keep {
+            let (index, pending) = self.member.pop_front().expect("pending member plan");
+            let readback = gpu.luma_handoff(pending);
+            wait_for_records(&self.busy, |n| n < Self::RECORDING);
+            *self.busy.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+            let busy = std::sync::Arc::clone(&self.busy);
+            let failed = std::sync::Arc::clone(&self.failed);
+            rayon::spawn(move || {
+                let recorded = fold_trace::time(fold_trace::Step::MemberRecord, || {
+                    readback.read().and_then(|data| {
+                        member_plan::record(index, &data).map_err(|e| format!("{e:#}"))
+                    })
+                });
+                if let Err(e) = recorded {
+                    failed
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .get_or_insert(e);
+                }
+                let (count, signal) = &*busy;
+                *count.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                signal.notify_all();
+            });
+        }
         while self.pending.len() > keep {
             let (index, pending, tiles) = self.pending.pop_front().expect("pending luma");
             let readback = gpu.luma_handoff(pending);
@@ -6051,6 +6080,14 @@ impl RawPyramidSource<'_> {
         if let Some(groups) = self.groups {
             fold_trace::time(fold_trace::Step::Group, || {
                 groups.prepare_with(index, path, &frame, serial)?;
+                // Lane gate-windows: member 1 as decoded, for the
+                // restoration's member-1 plan, before a refused group's
+                // rebuild or fold below replaces it.
+                if member_plan::enabled() && groups.is_demoted(index) {
+                    fold_trace::time(fold_trace::Step::MemberKeep, || {
+                        member_plan::park(index, frame.data.clone())
+                    });
+                }
                 // Survey Q26: a demoted group's members into member 1
                 // (`STREHL_DEMOTED_MEMBERS`; nothing when off).
                 groups.fold_demoted(index, &mut frame)?;
@@ -7143,7 +7180,25 @@ impl BandWorker {
         // A checked pixel-shift group's other members, parked by the decode
         // (`load_frame_impl_observed` takes them the same way).
         let measured = source.take_measured(index);
+        // Lane gate-windows: member 1 as decoded, when the frame is not it.
+        let member1 = member_plan::take_parked(index);
         validate_pyramid_frame(&frame, self.domain.full, index)?;
+        // `STREHL_MEMBER_PLAN_CHECK=1`: the same plan on the CPU, compared
+        // when the device's is recorded.
+        if member_plan::active()
+            && member_plan::check_requested()
+            && let Some(map) = warps
+            && let FrameWarp::Placed(t) = map.warp(index)?
+        {
+            member_plan::check_cpu(
+                index,
+                &frame,
+                member1.clone(),
+                frame_refine::adjust(index, *t),
+                self.domain,
+                map.resampler(),
+            )?;
+        }
         ensure!(
             frame.levels == levels,
             "frame {index} has levels black {} white {}, but the stack was calibrated at \
@@ -7355,6 +7410,21 @@ impl BandWorker {
         if let (Some(f), Some(tag)) = (fusion, tag) {
             f.staged_on_device(tag);
         }
+        // Lane gate-windows: the restoration's member-1 plan of this frame,
+        // on the device before its fold regathers the planes.
+        if member_plan::active() && t.is_some() {
+            let pending = fold_trace::time(fold_trace::Step::MemberSubmit, || {
+                gpu.member_plan_submit(
+                    &staged,
+                    member1.as_deref(),
+                    member_plan::TILE,
+                    member_plan::MARGIN,
+                )
+            })
+            .map_err(|e| anyhow::anyhow!(e))?;
+            self.luma_tap.member.push_back((index, pending));
+        }
+        drop(member1);
         // The device holds its own copy now.
         if let Some(m) = measured {
             crate::pixel_shift_cmd::recycle_members(m.members);
@@ -8772,6 +8842,8 @@ fn load_frame_impl_observed(
         let mut frame = source
             .decode(index)
             .with_context(|| format!("frame {index}"))?;
+        // Lane gate-windows: member 1 as decoded, when the frame is not it.
+        let member1 = member_plan::take_parked(index);
         scratch.measured = source.take_measured(index);
         scratch.assembled = scratch.measured.is_some();
         scratch.noise_scales = scratch.measured.as_ref().and_then(|m| m.noise_scales);
@@ -8888,6 +8960,22 @@ fn load_frame_impl_observed(
                     let t = &frame_refine::adjust(index, *t);
                     if let Some(progress) = progress {
                         progress.merge_step(index, "gather", None, "started");
+                    }
+                    // Lane gate-windows: the restoration's member-1 plan of
+                    // a frame the fold gathers whole.
+                    if member_plan::active()
+                        && scratch.columns.is_none()
+                        && scratch.bands.is_none()
+                    {
+                        member_plan::measure_cpu(
+                            index,
+                            &mut frame,
+                            member1,
+                            *t,
+                            domain,
+                            map.resampler(),
+                            scratch,
+                        )?;
                     }
                     // Plan X4: a base frame with a highlight companion gets
                     // its replaced sites now, from the unwarped group (or its
@@ -9857,7 +9945,12 @@ fn run_pyramid(opts: &MergeOptions) -> Result<()> {
         strehl_core::optics::set_ca_refinement(None);
         return out;
     }
-    if ca_refine::requested()? && ca_refine::applicable(opts)? {
+    let refined = ca_refine::requested()? && ca_refine::applicable(opts)?;
+    // Lane gate-windows: under windows-first the restoration plans from
+    // member 1 of every group, which the gate cannot move
+    // (`member_plan`).
+    let _member_plan = member_plan::enable_if_requested(opts)?;
+    if refined {
         ca_refine::run_refined(opts)?;
     } else {
         run_pyramid_final(opts)?;
@@ -9939,7 +10032,11 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     // `STREHL_PIXEL_SHIFT=remosaic`: one frame per focal plane (member 1 of
     // each recorded four-shot group), its measured channels assembled at the
     // gather. Off (the default) stacks every RAW as an ordinary frame.
-    let stack_groups = crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)?;
+    let stack_groups = if ca_refine::preview_active() {
+        crate::pixel_shift_cmd::StackGroups::for_ca_preview(&opts.dir, opts.limit)?
+    } else {
+        crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)?
+    };
     let paths = match &stack_groups {
         Some(g) => g.planes.clone(),
         None => crate::raw_paths(&opts.dir, opts.limit)?,
@@ -10244,10 +10341,92 @@ mod ca_refine {
         keep
     }
 
+    /// `STREHL_CA_PREVIEW_DUMP=<path>` (a diagnostic, lane gate-windows):
+    /// the preview's measured mosaic is written to `<path>` (f32,
+    /// little-endian, row-major) and its size beside it (the path with the
+    /// extension `json`). Unset (the default), nothing is written.
+    pub(super) const PREVIEW_DUMP_ENV: &str = "STREHL_CA_PREVIEW_DUMP";
+
     pub(super) fn capture(width: usize, height: usize, mosaic: &[f32]) {
+        if let Some(path) = std::env::var_os(PREVIEW_DUMP_ENV).filter(|p| !p.is_empty()) {
+            let path = std::path::PathBuf::from(path);
+            let bytes: Vec<u8> = mosaic.iter().flat_map(|v| v.to_le_bytes()).collect();
+            let size = format!("{{\"width\": {width}, \"height\": {height}}}\n");
+            if let Err(e) = std::fs::write(&path, bytes)
+                .and_then(|()| std::fs::write(path.with_extension("json"), size))
+            {
+                eprintln!("CA refinement   : {PREVIEW_DUMP_ENV}: {e}");
+            }
+        }
         let r = strehl_core::ca_refine::measure_mosaic(width, height, mosaic);
         *RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
     }
+
+    /// How the preview is measured (lane gate-windows, round 3). Today
+    /// (`mosaic`): each colour from its own sites of the fused mosaic
+    /// ([`capture`]). Under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first` the
+    /// master is made of assembled planes, whose red is measured at every
+    /// site; the preview then measures the full-resolution colour the master
+    /// is built from (`rgb`: the native planes and the carried channels,
+    /// interleaved as the master's are), with the measurement's full band
+    /// (`ca_refine::measure`), or limited to the band where lateral colour
+    /// shows as a fringe (`band`: `ca_refine::measure_band`, 1 and 8 px).
+    /// `STREHL_CA_PREVIEW_MEASURE=mosaic|rgb|band` (an experiment knob)
+    /// chooses; unset, windows-first takes `band` and every other render
+    /// `mosaic`.
+    pub(super) const PREVIEW_MEASURE_ENV: &str = "STREHL_CA_PREVIEW_MEASURE";
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub(super) enum PreviewMeasure {
+        Mosaic,
+        Rgb,
+        Band,
+    }
+
+    pub(super) fn preview_measure() -> Result<PreviewMeasure> {
+        let windows_first = crate::pixel_shift_cmd::OffsetsMode::from_env()?
+            == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst;
+        match std::env::var(PREVIEW_MEASURE_ENV).ok().as_deref().map(str::trim) {
+            None | Some("") if windows_first => Ok(PreviewMeasure::Band),
+            None | Some("") | Some("mosaic") => Ok(PreviewMeasure::Mosaic),
+            Some("rgb") => Ok(PreviewMeasure::Rgb),
+            Some("band") => Ok(PreviewMeasure::Band),
+            Some(other) => anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band"),
+        }
+    }
+
+    /// The preview measured on full-resolution interleaved RGB (`width x
+    /// height x 3`, [`PreviewMeasure::Rgb`] or [`PreviewMeasure::Band`]).
+    /// Under [`PREVIEW_DUMP_ENV`] the RGB is written beside the dump path
+    /// (extension `rgb`).
+    pub(super) fn capture_rgb(width: usize, height: usize, rgb: &[f32], how: PreviewMeasure) {
+        if let Some(path) = std::env::var_os(PREVIEW_DUMP_ENV).filter(|p| !p.is_empty()) {
+            let path = std::path::PathBuf::from(path);
+            let bytes: Vec<u8> = rgb.iter().flat_map(|v| v.to_le_bytes()).collect();
+            let size = format!("{{\"width\": {width}, \"height\": {height}, \"channels\": 3}}\n");
+            if let Err(e) = std::fs::write(path.with_extension("rgb"), bytes)
+                .and_then(|()| std::fs::write(path.with_extension("json"), size))
+            {
+                eprintln!("CA refinement   : {PREVIEW_DUMP_ENV}: {e}");
+            }
+        }
+        let r = match how {
+            PreviewMeasure::Band => {
+                strehl_core::ca_refine::measure_band(width, height, rgb, BAND_FINE, BAND_COARSE)
+            }
+            _ => strehl_core::ca_refine::measure(width, height, rgb),
+        };
+        eprintln!(
+            "CA refinement   : the preview measured on its full-resolution colour ({how:?}, {PREVIEW_MEASURE_ENV})"
+        );
+        *RESULT.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
+    }
+
+    /// [`PreviewMeasure::Band`]'s difference of Gaussians, px: about 0.02 to
+    /// 0.2 cycles a pixel, the band in which the review of lane gate-windows
+    /// measured the masters' lateral colour.
+    const BAND_FINE: f64 = 1.0;
+    const BAND_COARSE: f64 = 8.0;
 
     /// Every `stride`-th frame for the preview: at least ~32 frames, at most
     /// every 8th (every 8th measured within 2 ppm of the full stack on bug-4
@@ -13738,8 +13917,25 @@ fn write_merged_observed_with_reconstruction(
             // A lateral-CA preview pass: measure what the correction leaves on
             // the white-balanced mosaic -- before any demosaic borrows one
             // channel's detail for another, or a colour matrix mixes them --
-            // and write nothing.
-            ca_refine::capture(mw, mh, &mosaic);
+            // and write nothing. Under windows-first (lane gate-windows), on
+            // the full-resolution colour of the carried planes instead, the
+            // colour the master is built from.
+            let how = ca_refine::preview_measure()?;
+            match &merged {
+                Merged::Bands { planes: raw, .. }
+                    if raw.len() == colour_carry::PLANES
+                        && how != ca_refine::PreviewMeasure::Mosaic =>
+                {
+                    let mut all = planes;
+                    for (p, plane) in raw.iter().enumerate().skip(BAND_PLANES) {
+                        let gain = gains[colour_carry::plane_channel(p)];
+                        all.push(plane.iter().map(|v| norm(v.max(0.0), gain)).collect());
+                    }
+                    let rgb = colour_carry::interleave(&all, geom.width, geom.height);
+                    ca_refine::capture_rgb(mw, mh, &rgb, how);
+                }
+                _ => ca_refine::capture(mw, mh, &mosaic),
+            }
             return Ok(());
         }
         // `STREHL_CARRY_RGB` and `STREHL_OPTICAL_RESTORE`: full-resolution

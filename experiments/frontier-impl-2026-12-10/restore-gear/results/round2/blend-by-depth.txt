@@ -1,0 +1,6 @@
+spread    0-  40 units: n   9 ratio median 1.017 [25-75% 1.013-1.034]
+spread   40-  80 units: n  68 ratio median 1.041 [25-75% 1.013-1.077]
+spread   80- 120 units: n 130 ratio median 1.030 [25-75% 1.023-1.041]
+spread  120- 200 units: n  79 ratio median 1.378 [25-75% 1.308-1.535]
+spread  200- 400 units: n  62 ratio median 1.328 [25-75% 1.243-1.418]
+spread  400-2000 units: n  10 ratio median 1.654 [25-75% 1.596-1.804]

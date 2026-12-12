@@ -1,0 +1,37 @@
+r4-prod-A-cpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in None
+r4-prod-off exit 0 master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91 capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-prod-A exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env  store_in None
+r4-prod-A2 exit 0 master f5d160cd621c6ceb55ffc8b014c60b4c4a62191aef953d0caf290ed344131174 capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r4-bf-off exit 0 master eafc98aafa53e4a0e04abbda1547def4e1b87801bd1bf7ceb2fb2736d6185343 capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-bf-A exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b capture-unchanged True wow False env  store_in None
+r4-bf-A2 exit 0 master 0e0d2ee1c47e5514657046fd6d08ac024082d789a94cbbc2447a8bddd5c4740a capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r4-sc-off exit 0 master 56b094fc58020401cf93ef296e5a8b3c090524788bee4207ec086f02519c31be capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-sc-A exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 capture-unchanged True wow False env  store_in None
+r4-sc-A2 exit 0 master fb90d8a8e135dbc9ca19036b22f5c494170732a373c4471ececed430158db948 capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r4-ld-off exit 0 master cfcce1b3bc3cef24ccfb48087c90b94a44ea78925ee3fb887338ee0d683fa570 capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-ld-A exit 0 master cb15f642fd2a9a1b87fc4d8b9ba1594871b68b94c1b54c08055e676ce4d55016 capture-unchanged True wow False env  store_in None
+r4-ld-A2 exit 0 master 1b06a808343243984fcb0d4fe18eac6e1e1f3ed2861814482d9bdcd3d82e88e7 capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r4-b1-off exit 0 master d5c1d56ff47379fdc7527584d94dc7fcba555ff4b1474f5c4a3fe4b014a6cdde capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-b1-A exit 0 master 90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217 capture-unchanged True wow False env  store_in None
+r4-b1-A2 exit 0 master 6f84ec28829926793334ad3021974564acef17f5bdf6853c6f904dcf3a0b3c83 capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r4-g-off exit 0 master bef989e664a5f48a5459909d02767aee063508521c1d9aa81774b0f28978ca23 capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-g-A exit 0 master 327e359df2cf4df144bc0c4f9e538f0cdab99f0f7452c7ceda4b2f96eea5f7e3 capture-unchanged True wow False env  store_in None
+r4-g-A2 exit 0 master e7936fc244df97ad89e95af7e0a24b49866e2ad0dac7cabae637458cbbb2b9aa capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r2-b5-A exit 0 master 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce capture-unchanged True wow False env  store_in None
+r4-b5-off exit 0 master 22ce54cbc87d7ec6f0d4ae7a98ec65cee607a09e24cb99259c921a66e002b76a capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-b5-A2 exit 0 master 05f0c3f75cb5a08871a754a4a481e47d24345df4ba61eba6d7a2c04c238605a0 capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r2-b5-C exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None
+r4-b5-C12 exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on store_in C:\strehl-scratch\impl\restore-gear\out\r4-prod-A\store-after.json
+r2-b6-A exit 0 master 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 capture-unchanged True wow False env  store_in None
+r4-b6-off exit 0 master c1c660e77db97c8c10e11758578ed7b1841cb75cffa740d897e93afe8c4d7f93 capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None
+r4-b6-A2 exit 0 master cff8b06f2c9fd2ce8345cb10bd9a45e988df194e86ee27ff22084c0de70cd8cd capture-unchanged True wow False env STREHL_RESTORE_BLEND=one store_in None
+r2-b6-C exit 0 master bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None
+r4-b6-C12 exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on store_in C:\strehl-scratch\impl\restore-gear\out\r4-prod-A\store-after.json
+r2-b7-C exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None
+r4-b7-C12 exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on store_in C:\strehl-scratch\impl\restore-gear\out\r4-prod-A\store-after.json
+r2-b2-C exit 0 master 9bca974da06b281d2b99d04a54b4ba660c02d6665161dbf7cb71bece7195fd6b capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None
+r4-b2-C12 exit 0 master 6a06bb58d7b09e999ee87eb7cfc3e49ded43965fd368928e528864b947a3f39a capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on store_in C:\strehl-scratch\impl\restore-gear\out\r4-prod-A\store-after.json
+r2-g-C exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first store_in None
+r4-g-C12 exit 0 master 8c7d2b1085ef3bdb4cd757e2e1d3690c82377a84fc2b2fef518af9785e103998 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on store_in C:\strehl-scratch\impl\restore-gear\out\r4-prod-A\store-after.json
+r4-b5-chk399 exit 0 master 29c900be5b560124d13707f80d67dd0563add42c2266b9ef3ade3e25db28c5cb capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on STREHL_OPTICAL_RESTORE_CUTOFF=0.3557,0.3990,0.4590 store_in None
+r4-b5-chk371 exit 0 master 05bd6e36658beb3cf4a3f04c1347be91df883144764c4db9dc4c1ce5c2c3c13c capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_BLEND=one STREHL_RESTORE_CUTOFF_CHECK=on STREHL_OPTICAL_RESTORE_CUTOFF=0.3308,0.3710,0.4269 store_in None

@@ -1,0 +1,5 @@
+r5-b7-D over r5-b7-C: 109 glints, peak x1.272, ring/peak 0.179 -> 0.185, min/peak -0.039 -> -0.050, dark halo share 0.440 -> 0.505
+r5-b7-cl over r5-b7-C: 109 glints, peak x1.508, ring/peak 0.179 -> 0.190, min/peak -0.039 -> -0.063, dark halo share 0.440 -> 0.606
+r5-b7-ch over r5-b7-C: 109 glints, peak x1.202, ring/peak 0.179 -> 0.189, min/peak -0.039 -> -0.048, dark halo share 0.440 -> 0.477
+r5-b7-bh over r5-b7-C: 109 glints, peak x1.412, ring/peak 0.179 -> 0.202, min/peak -0.039 -> -0.053, dark halo share 0.440 -> 0.541
+r5-b7-bd over r5-b7-C: 109 glints, peak x0.986, ring/peak 0.179 -> 0.179, min/peak -0.039 -> -0.045, dark halo share 0.440 -> 0.468

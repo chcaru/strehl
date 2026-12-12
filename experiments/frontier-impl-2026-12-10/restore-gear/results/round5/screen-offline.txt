@@ -1,0 +1,31 @@
+probe    tiles   joint   G own    R/G  n_eff   past  verdict
+b1-A         8   0.512   0.440   1.18    3.1      -  fail: red/green 1.18; n_eff 3.1
+b1-C         7   0.480   0.444   0.96    3.1      -  fail: n_eff 3.1
+b2-A         1   0.484   0.440   1.04    1.0      -  fail: n_eff 1.0
+b2-C         1   0.472   0.444   0.96    1.0      -  fail: n_eff 1.0
+b3-A         1   0.492   0.468   0.96    1.0      -  fail: n_eff 1.0
+b3-C         2   0.488   0.480   0.92    1.5      -  fail: n_eff 1.5
+b4-A         1   0.488   0.452   0.99    1.0      -  fail: n_eff 1.0
+b4-C         3   0.484   0.444   1.01    2.5      -  fail: n_eff 2.5
+b5-A         8   0.572   0.472   1.30    4.5      -  fail: red/green 1.30; n_eff 4.5
+b5-C         7   0.484   0.448   0.96    3.2      -  fail: n_eff 3.2
+b6-A         8   0.480   0.436   1.04    3.7      -  fail: n_eff 3.7
+b6-C         7   0.508   0.452   1.04    3.4      -  fail: n_eff 3.4
+b7-A         1   0.472   0.448   0.94    1.0      -  fail: n_eff 1.0
+b7-C         2   0.472   0.452   0.96    1.6      -  fail: n_eff 1.6
+bf-A        53   0.632   0.600   0.95   19.2      -  PASS
+bf-C        42   0.620   0.596   0.94   18.1      -  PASS
+dn1-A       19   0.436   0.408   0.98   17.4   0.02  PASS
+dn2-A       17   0.440   0.404   0.99   16.1   0.02  PASS
+dn3-A       22   0.444   0.404   0.99   19.9   0.02  PASS
+dn4-A       20   0.448   0.404   0.99   16.3   0.03  PASS
+furn-A      64   0.436   0.400   1.00   53.7   0.01  PASS
+g-A         13   0.452   0.432   0.95    8.8  -0.04  PASS
+g-C         13   0.464   0.440   0.97    8.7  -0.01  PASS
+held-A      65   0.436   0.404   0.99   54.4   0.00  PASS
+ld-A       130   0.900   0.900   1.00   22.1      -  fail: not stored today either (joint fit at its ceiling or refused); joint at grid end; green own at grid ceiling
+ld-C       116   0.900   0.900   1.00   48.2      -  fail: not stored today either (joint fit at its ceiling or refused); joint at grid end; green own at grid ceiling
+prod-A      33   0.464   0.436   0.97   20.4  -0.07  PASS
+prod-C      35   0.460   0.440   0.95   22.0  -0.03  PASS
+sc-A        37   0.900   0.816   0.98    3.3      -  fail: not stored today either (joint fit at its ceiling or refused); joint at grid end; n_eff 3.3
+sc-C        21   0.900   0.900   0.96    3.6      -  fail: not stored today either (joint fit at its ceiling or refused); joint at grid end; green own at grid ceiling; n_eff 3.6

@@ -1,0 +1,20 @@
+probe   state       used  G own      A flagA      B flagB
+b1-A    measured   0.512  0.440      -            -      
+b5-A    measured   0.572  0.472      -            -      
+b6-A    measured   0.480  0.436      -            -      
+bf-A    measured   0.632  0.600      -            -      
+bf-C    measured   0.620  0.596      -            -      
+dn1-A   measured   0.436  0.408      -         0.02      
+dn2-A   measured   0.440  0.404      -         0.02      
+dn3-A   measured   0.444  0.404      -         0.02      
+dn4-A   measured   0.448  0.404      -         0.03      
+furn-A  measured   0.436  0.400      -         0.01      
+g-A     measured   0.452  0.432      -        -0.04      
+g-C     measured   0.464  0.440      -        -0.01      
+held-A  measured   0.436  0.404      -         0.00      
+ld-A    stored     0.768  0.900   1.17  FLAG      -      
+ld-C    stored     0.768  0.900   1.17  FLAG      -      
+prod-A  measured   0.464  0.436      -        -0.07      
+prod-C  measured   0.460  0.440      -        -0.03      
+sc-A    stored     0.768  0.816   1.06            -      
+sc-C    stored     0.768  0.900   1.17  FLAG      -      

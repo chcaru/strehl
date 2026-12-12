@@ -500,13 +500,20 @@ pub fn run(args: &PixelShiftArgs) -> Result<()> {
         let (gm, w) = measure_with_witness([&frames[0], &frames[1], &frames[2], &frames[3]], noise);
         // P4 step 2: a group the witness could not place, measured from its
         // own windows as the stack would (`STREHL_PIXEL_SHIFT_OFFSETS`).
-        if offsets_mode == OffsetsMode::Windows && witness_failed(&gm, residual) {
+        if offsets_mode.remeasures(&gm, residual) {
             let (m2, rec) = measure_windows(
                 [&frames[0], &frames[1], &frames[2], &frames[3]],
                 noise,
                 residual,
                 &gm,
             );
+            let m2 = m2.map(|m| {
+                if offsets_mode == OffsetsMode::WindowsFirst {
+                    offsets::pairs_from_windows(&m)
+                } else {
+                    m
+                }
+            });
             let m = m2.as_ref().unwrap_or(&gm);
             let gate = judge(m, residual);
             let c = &m.check;
@@ -2091,6 +2098,38 @@ impl StackGroups {
         }
     }
 
+    /// The groups of the lateral-colour refinement's preview pass. As
+    /// [`Self::from_env`], except under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first`
+    /// (lane gate-windows, off) with `STREHL_CA_COMPONENTS` off: there the
+    /// preview folds every group as its member 1. The refinement measures
+    /// red against green per tile on the preview's mosaic. When the windows
+    /// assemble most groups, red there comes from one member and green from
+    /// the mean of two others, and on aliased fine texture the per-tile
+    /// shifts scatter: on B5, 119 of 720 gated tiles fell inside 3 px against
+    /// 655 of 718 with today's mostly one-shot preview, and the planted red
+    /// shift was read with cross-talk of 0.08 px and 45 ppm (MEASURED, lane
+    /// gate-windows). Member 1 alone keeps red and green on one exposure's
+    /// lattice, as today's preview mostly did. The lateral colour is the
+    /// lens's: the correction it measures is applied to every frame alike.
+    pub fn for_ca_preview(dir: &Path, limit: Option<usize>) -> Result<Option<Self>> {
+        let remosaic = matches!(
+            std::env::var(PIXEL_SHIFT_ENV)
+                .ok()
+                .as_deref()
+                .map(str::trim),
+            Some("remosaic") | Some("remosaic-ungated")
+        );
+        if remosaic
+            && OffsetsMode::from_env()? == OffsetsMode::WindowsFirst
+            && crate::merge_cmd::colour_components::mode()?
+                == crate::merge_cmd::colour_components::Mode::Off
+            && std::env::var("STREHL_CA_PREVIEW_GROUPS").ok().as_deref() == Some("member1")
+        {
+            return Self::discover(dir, limit, GroupMode::Member1).map(Some);
+        }
+        Self::from_env(dir, limit)
+    }
+
     pub fn discover(dir: &Path, limit: Option<usize>, mode: GroupMode) -> Result<Self> {
         let all = all_groups(dir)?;
         let base = plane_groups(all.clone());
@@ -2275,6 +2314,8 @@ impl StackGroups {
             OffsetsMode::Witness => "",
             OffsetsMode::Windows => "
                   P4: a group whose offsets the witness cannot measure is MEASURED FROM ITS OWN WINDOWS before the gate judges it (STREHL_PIXEL_SHIFT_OFFSETS=windows)",
+            OffsetsMode::WindowsFirst => "
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)",
         } + &self
             .companion_line
             .as_ref()
@@ -2796,9 +2837,8 @@ impl StackGroups {
         // group's windows, once per process.
         let mut early: Option<[strehl_raw::Frame; 3]> = None;
         let mut replaced = None;
-        if self.offsets == OffsetsMode::Windows
-            && let Some(m) = &known
-            && witness_failed(m, self.residual)
+        if let Some(m) = &known
+            && self.offsets.remeasures(m, self.residual)
             && !offsets::windowed().lock().unwrap().contains_key(&key)
         {
             let members = decode_members(others, serial)?;
@@ -2907,8 +2947,7 @@ impl StackGroups {
                     .unwrap()
                     .insert(key.clone(), std::sync::Arc::clone(&m));
                 // P4 step 2, for a group measured here.
-                let m = if self.offsets == OffsetsMode::Windows
-                    && witness_failed(&m, self.residual)
+                let m = if self.offsets.remeasures(&m, self.residual)
                     && !offsets::windowed().lock().unwrap().contains_key(&key)
                 {
                     self.remeasure(index, &key, frames, &m, serial).unwrap_or(m)
@@ -3145,7 +3184,8 @@ impl StackGroups {
             || if serial { on_one_thread(run) } else { run() },
         );
         eprintln!(
-            "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}=windows): {}",
+            "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}={}): {}",
+            self.offsets.name(),
             offsets::windows_note(&w)
         );
         let replacement = w.replacement.clone();
@@ -3156,7 +3196,19 @@ impl StackGroups {
         // Not into the witness's cache: a run under `witness` in this
         // process must still read the witness's measurement.
         let _ = m?;
-        replacement
+        replacement.map(|r| self.as_judged(r))
+    }
+
+    /// The replacement as this run's gate reads it: under `windows-first`
+    /// its pair test reads the windows ([`offsets::pairs_from_windows`]).
+    /// Applied on reading, so the process's cache keeps one replacement for
+    /// both modes.
+    fn as_judged(&self, r: std::sync::Arc<GroupMeasurement>) -> std::sync::Arc<GroupMeasurement> {
+        if self.offsets == OffsetsMode::WindowsFirst {
+            std::sync::Arc::new(offsets::pairs_from_windows(&r))
+        } else {
+            r
+        }
     }
 
     /// The measurement this run judges group `key` by: under
@@ -3164,14 +3216,14 @@ impl StackGroups {
     /// the witness's with, where they did; otherwise the witness's, as the
     /// process measured it.
     fn measurement(&self, key: &MeasurementKey) -> Option<std::sync::Arc<GroupMeasurement>> {
-        if self.offsets == OffsetsMode::Windows
+        if self.offsets.reads_windows()
             && let Some(r) = offsets::windowed()
                 .lock()
                 .unwrap()
                 .get(key)
                 .and_then(|w| w.replacement.clone())
         {
-            return Some(r);
+            return Some(self.as_judged(r));
         }
         measured_groups().lock().unwrap().get(key).cloned()
     }
@@ -3254,6 +3306,17 @@ impl StackGroups {
         d.sort_by_key(|(i, _)| *i);
         d.dedup_by_key(|(i, _)| *i);
         d
+    }
+
+    /// Whether frame `index`'s group was demoted (lane gate-windows: its
+    /// member 1 is then kept as decoded, before a rebuild or fold replaces
+    /// it, for the restoration's member-1 plan).
+    pub fn is_demoted(&self, index: usize) -> bool {
+        self.demoted
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(i, _)| *i == index)
     }
 }
 

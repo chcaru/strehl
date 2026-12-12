@@ -1,0 +1,10 @@
+f-sc-A: ring over f-sc-off: {"cores": 93609, "annulus": 961022, "darkened_half": 0.19326196486656913, "median_change_over_body": -0.08424124121665955}
+f-sc-floor: ring over f-sc-off: {"cores": 93609, "annulus": 961022, "darkened_half": 0.06399333209853676, "median_change_over_body": -0.008788594976067543}
+== f-sc-floor over f-sc-A
+  textured  n   20  0.987 [0.984, 0.996]  1.000 [0.994, 1.001]  0.999 [0.998, 1.000]  0.999 [0.998, 1.000]
+  smooth    n   65  0.903 [0.827, 0.929]  0.921 [0.831, 0.953]  0.940 [0.896, 0.975]  0.983 [0.965, 0.992]
+  dark      n   65  0.955 [0.872, 0.975]  0.970 [0.895, 0.981]  0.978 [0.899, 0.990]  0.985 [0.965, 0.995]
+  ground    n  575  0.924 [0.918, 0.928]  0.902 [0.896, 0.906]  0.910 [0.906, 0.914]  0.983 [0.982, 0.984]
+f-sc-off     ground mean 0.0009495 sd 0.001265 p99.9 0.01308 row banding 0.0002436 below zero 0.0011
+f-sc-A       ground mean 0.0009515 sd 0.001312 p99.9 0.01394 row banding 0.0002449 below zero 0.0012
+f-sc-floor   ground mean 0.0009499 sd 0.001274 p99.9 0.01327 row banding 0.0002438 below zero 0.0011

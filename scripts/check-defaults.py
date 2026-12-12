@@ -3965,6 +3965,136 @@ REGISTRY: dict[str, Declared] = {
             "0.93 -> 0.79) and is an experiment arm."
         ),
     ),
+    "STREHL_CA_PREVIEW_DUMP": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs ca_refine::capture(): when set to a path, writes the lateral-colour refinement "
+            "preview's measured mosaic there (f32 little-endian) and its size beside it (extension json); "
+            "changes no render (lane gate-windows: B5 and g masters identical with and without it)."
+        ),
+        note="Lane gate-windows diagnostic for the refinement's preview, read by gw-ca-probe.",
+    ),
+    "STREHL_CA_PREVIEW_MEASURE": Declared(
+        kind="control",
+        default="mosaic (today); band under STREHL_PIXEL_SHIFT_OFFSETS=windows-first",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd.rs ca_refine::preview_measure(): unset or empty -> Band under windows-first, else "
+            "Mosaic; `mosaic`, `rgb` or `band` choose; anything else refused. Mosaic is today's own-site "
+            "measurement (capture()); rgb and band measure the carried full colour (capture_rgb())."
+        ),
+        note="Lane gate-windows experiment knob for the refinement preview's measurement.",
+    ),
+    "STREHL_CA_PREVIEW_GROUPS": Declared(
+        kind="control",
+        default="unset (the preview folds the render's own groups)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "pixel-shift-cmd.rs StackGroups::for_ca_preview(): `member1` under windows-first folds every "
+            "group as its member 1 in the refinement preview (lane gate-windows round 2's withdrawn fix)."
+        ),
+        note="Lane gate-windows control arm, refuted by review at the master.",
+    ),
+    "STREHL_RESTORE_PLAN_LOG": Declared(
+        kind="diagnostic",
+        default="unset (nothing is logged)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs refuse_hot_tiles(): `1` logs the restoration's tiles, frames "
+            "and near-clip verdicts; changes no render (B5 today's master identical with it)."
+        ),
+        note="Lane gate-windows diagnostic for comparing the restoration's plan between arms.",
+    ),
+    "STREHL_MEMBER_PLAN_CHECK": Declared(
+        kind="diagnostic",
+        default="unset (no check)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/member-plan.rs check_cpu()/record(): `1` measures each frame's member-1 plan on the CPU "
+            "beside the device's and logs how many values differ (lane gate-windows round 5); changes no render."
+        ),
+        note="Lane gate-windows diagnostic: the member-1 plan measured on the device against the CPU.",
+    ),
+    "STREHL_RESTORE_GEAR_PROBE": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs and optical-restore.rs restore(): a path writes each usable "
+            "tile's radial spectra and the restoration's design as JSON; changes no render."
+        ),
+        note="Lane restore-gear measurement round: estimator noise against tile count, offline.",
+    ),
+    "STREHL_RESTORE_MIN_TILES": Declared(
+        kind="experiment",
+        default="unset (8, the shipped limit)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs min_tiles(): 1 to 8 sets restore()'s least number of usable "
+            "tiles; the near-clip level's step search keeps 8."
+        ),
+        note="Lane restore-gear experiment: the eight-tile check bypassed, with pinned measurements.",
+    ),
+    "STREHL_RESTORE_BLEND_PIN": Declared(
+        kind="experiment",
+        default="unset (the blend transfer is measured on the tiles)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs blend_pin(): three constants or a JSON file replace the "
+            "measured blend transfer per channel, unclipped."
+        ),
+        note="Lane restore-gear experiment: what a stored blend transfer would do, right or wrong.",
+    ),
+    "STREHL_RESTORE_STORED_WHEN_SHORT": Declared(
+        kind="quality",
+        default="on (a stack with 1 to 7 usable tiles takes a screened stored cutoff of its gear; off: not restored)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs short_rule() and optical-restore.rs choose_cutoffs_short(): `on` "
+            "restores a stack with 1 to 7 usable tiles on the nearest stored cutoff of its gear, with a blend "
+            "transfer of 1 on that path only; none, or no tile, not restored. A stack with 8 or more usable "
+            "tiles is as before. `off` byte-identical to the build before the flip (lane restore-gear rounds 4, 5 "
+            "and the flip)."
+        ),
+        note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
+    ),
+    "STREHL_RESTORE_BLEND": Declared(
+        kind="quality",
+        default="measured (the blend transfer measured on the usable tiles)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs blend_for() and optical-restore.rs restore(): `one` sets the blend "
+            "transfer to 1 at every frequency and logs the measured one, unused (lane restore-gear round 4); "
+            "`floor` holds the measured transfer at no less than 0.95 (round 5). Experiment arms. "
+            "STREHL_RESTORE_BLEND_PIN takes precedence."
+        ),
+        note="Lane restore-gear round 4, switch 2; changes shipped stacks when on (deep subjects lift more).",
+    ),
+    "STREHL_RESTORE_CUTOFF_CHECK": Declared(
+        kind="diagnostic",
+        default="off (no check)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs cutoff_check() and optical-restore.rs restore(): `on` logs check A "
+            "(green's own fit over a stored or given green cutoff, outside 0.90-1.10) and check B (green "
+            "reference signal-to-noise past the cutoff used, over 1) and adds check= to the desktop's "
+            "report; changes no pixel."
+        ),
+        note="Lane restore-gear round 4, switch 3; the desktop shows a flagged check on the Checks line.",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",

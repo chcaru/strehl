@@ -1,0 +1,26 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 00s
+     Running unittests src\main.rs (target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 1 test
+test pipeline::tests::a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown ... FAILED
+
+failures:
+
+---- pipeline::tests::a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown stdout ----
+
+thread 'pipeline::tests::a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown' (38496) panicked at crates\strehl-ui\src\pipeline.rs:2262:9:
+assertion `left == right` failed
+  left: Some("this stack's own reading is 1.12 x the lens cutoff used; detail past the lens cutoff used (signal-to-noise 2.10), so it looks too low")
+ right: Some("Lens value: the saved value is 11 % below what this stack shows, so it may be over-sharpened; this stack shows fine detail beyond what that value allows, so it looks too low. Look at edges and glints, and check that the lens, converter, aperture and focus are as recorded.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pipeline::tests::a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1872 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`
+exit 101

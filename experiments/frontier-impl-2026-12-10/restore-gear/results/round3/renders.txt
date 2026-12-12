@@ -1,0 +1,8 @@
+r3-prod-def exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False
+r3-prod-off exit 0 master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91 capture-unchanged True wow False
+r3-e1-def exit 0 master d53c9a0fd8849b935742c1ce1c6d7ca00f80f8b3bb857e976dd2c062ab4b79dd capture-unchanged True wow False
+r3-e1-off exit 0 master 05a4ebb2e5a1d23cbbc2cb346d770c3b91c163201a025f14ea95f1041b0664d7 capture-unchanged True wow False
+r3-b5-C exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 capture-unchanged True wow False
+r3-b5-D exit 0 master 864e23322437b563328cc1f0b7b3a9c14a798ee604b644d6226bd88cd1c729ae capture-unchanged True wow False
+r3-b5-cl exit 0 master 7fa14d218bd635e34dc296e41b326d3224056bbec42970f32d96fd64ed84bc4d capture-unchanged True wow False
+round3 done

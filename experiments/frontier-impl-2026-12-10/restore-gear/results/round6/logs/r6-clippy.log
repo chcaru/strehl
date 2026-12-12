@@ -1,0 +1,377 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli)
+error: the loop variable `r` is only used to index `m`
+   --> crates\strehl-cli\src\image_out.rs:405:18
+    |
+405 |         for r in 0..3 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator
+    |
+405 -         for r in 0..3 {
+405 +         for <item> in &m {
+    |
+
+error: the loop variable `c` is only used to index `v`
+    --> crates\strehl-cli\src\image_out.rs:1461:14
+     |
+1461 |     for c in 0..3 {
+     |              ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+help: consider using an iterator
+     |
+1461 -     for c in 0..3 {
+1461 +     for <item> in &v {
+     |
+
+error: using `chunks_exact` with a constant chunk size
+    --> crates\strehl-cli\src\image_out.rs:1970:43
+     |
+1970 |                 for (src, dst) in scratch.chunks_exact(3).zip(row.chunks_exact_mut(3)) {
+     |                                           ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<3>().0.iter()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
+     = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: using `chunks_exact_mut` with a constant chunk size
+    --> crates\strehl-cli\src\image_out.rs:1970:67
+     |
+1970 |                 for (src, dst) in scratch.chunks_exact(3).zip(row.chunks_exact_mut(3)) {
+     |                                                                   ^^^^^^^^^^^^^^^^^^^
+     |
+help: consider using `as_chunks_mut::<3>()` instead
+    --> crates\strehl-cli\src\image_out.rs:1970:67
+     |
+1970 |                 for (src, dst) in scratch.chunks_exact(3).zip(row.chunks_exact_mut(3)) {
+     |                                                                   ^^^^^^^^^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\strehl-cli\src\merge_cmd.rs:2367:6
+     |
+2367 | ) -> Result<(Vec<u16>, Vec<f32>, Option<BimodalStats>, Timings)> {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
+     = note: `-D clippy::type-complexity` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this `if` statement can be collapsed
+    --> crates\strehl-cli\src\merge_cmd.rs:3839:13
+     |
+3839 | /             if let Some(dir) = bimodal_dump() {
+3840 | |                 if let Some(m) = modes.as_ref() {
+3841 | |                     report_bimodality_scaled(m, &scale, &guide, geom, &dir)?;
+3842 | |                 }
+3843 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+3839 ~             if let Some(dir) = bimodal_dump()
+3840 ~                 && let Some(m) = modes.as_ref() {
+3841 |                     report_bimodality_scaled(m, &scale, &guide, geom, &dir)?;
+3842 ~                 }
+     |
+
+error: large size difference between variants
+    --> crates\strehl-cli\src\merge_cmd.rs:5140:1
+     |
+5140 | /  enum GpuStarted {
+5141 | |      /// Not folded: a parity or preview skip, or a refused warp.
+5142 | |      Skipped(usize),
+     | |      -------------- the second-largest variant contains at least 8 bytes
+5143 | |/     Ready {
+5144 | ||         index: usize,
+5145 | ||         staged: strehl_gpu::Staged,
+5146 | ||         /// The submitted probe and its interiors.
+...    ||
+5151 | ||         noise_scales: Option<[f32; 3]>,
+5152 | ||     },
+     | ||_____- the largest variant contains at least 393 bytes
+5153 | |  }
+     | |__^ the entire enum is at least 400 bytes
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#large_enum_variant
+     = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+     |
+5145 -         staged: strehl_gpu::Staged,
+5145 +         staged: Box<strehl_gpu::Staged>,
+     |
+
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\strehl-cli\src\focus-step-cmd.rs:195:8
+    |
+195 |     if !(peak > PEAK_OVER_FLOOR * floor) || at == 0 || at + 1 == n {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#neg_cmp_op_on_partial_ord
+    = note: `-D clippy::neg-cmp-op-on-partial-ord` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::neg_cmp_op_on_partial_ord)]`
+
+error: could not compile `strehl-cli` (lib) due to 8 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `-D unused-mut` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+error: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+error: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+error: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+error: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+error: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+error: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+error: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+error: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+error: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+error: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+error: the loop variable `arm` is used to index `edges`
+   --> crates\strehl-cli\src\..\..\..\experiments\raw-quality-2026-10-27\insect-blur-phase\full\graph.rs:525:24
+    |
+525 |             for arm in 0..2 {
+    |                        ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+525 -             for arm in 0..2 {
+525 +             for (arm, <item>) in edges.iter_mut().enumerate() {
+    |
+
+error: the loop variable `r` is only used to index `m`
+   --> crates\strehl-cli\src\image_out.rs:405:18
+    |
+405 |         for r in 0..3 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+help: consider using an iterator
+    |
+405 -         for r in 0..3 {
+405 +         for <item> in &m {
+    |
+
+error: manual implementation of `.is_multiple_of()`
+    --> crates\strehl-cli\src\image_out.rs:3672:25
+     |
+3672 |                 assert!(off % 4 == 0, "tag {sig:?} is not 4-byte aligned");
+     |                         ^^^^^^^^^^^^ help: replace with: `off.is_multiple_of(4)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_is_multiple_of
+     = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: the loop variable `r` is used to index `want_m`
+    --> crates\strehl-cli\src\image_out.rs:3919:26
+     |
+3919 |                 for r in 0..3 {
+     |                          ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+3919 -                 for r in 0..3 {
+3919 +                 for (r, <item>) in want_m.iter().enumerate() {
+     |
+
+error: items after a test module
+   --> crates\strehl-cli\src\merge_cmd\fold-trace.rs:160:1
+    |
+160 | mod tests {
+    | ^^^^^^^^^
+...
+179 | pub(super) fn on() -> bool {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+184 | pub(crate) fn time<T>(step: Step, f: impl FnOnce() -> T) -> T {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+196 | pub(super) fn report(wall: f64) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: manual implementation of `.is_multiple_of()`
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-probe-fill/independent-tests.rs:99:34
+   |
+99 |             assert!(width > 0 && width % 2 == 0 && height > 0);
+   |                                  ^^^^^^^^^^^^^^ help: replace with: `width.is_multiple_of(2)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_is_multiple_of
+
+error: using `chunks_exact` with a constant chunk size
+  --> crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs:24:45
+   |
+24 |     for entry in bytes[10..10 + count * 12].chunks_exact(12) {
+   |                                             ^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<12>().0`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
+
+error: using `chunks_exact` with a constant chunk size
+  --> crates\strehl-cli\src\merge_cmd\sensor-master-tests.rs:49:10
+   |
+49 |         .chunks_exact(4)
+   |          ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/m193c-output-grid/registration-derivative.rs:701:17
+    |
+701 |     let faults: [(&str, &str, fn(&mut Frame)); 21] = [
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: using `chunks_exact` with a constant chunk size
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:272:28
+    |
+272 |         let row_hashes=raw.chunks_exact(512).map(hash).collect::<Vec<_>>();
+    |                            ^^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<512>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#chunks_exact_to_as_chunks
+
+error: the loop variable `route` is used to index `merged`
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:336:18
+    |
+336 |     for route in 0..2 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+336 -     for route in 0..2 {
+336 +     for (route, <item>) in merged.iter_mut().enumerate() {
+    |
+
+error: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\strehl-cli\src\merge_cmd.rs:2367:6
+     |
+2367 | ) -> Result<(Vec<u16>, Vec<f32>, Option<BimodalStats>, Timings)> {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#type_complexity
+
+error: the loop variable `b` is used to index `valid`
+    --> crates\strehl-cli\src\measured-assembly.rs:3877:22
+     |
+3877 |             for b in lo..hi {
+     |                      ^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+3877 -             for b in lo..hi {
+3877 +             for (b, <item>) in valid.iter().enumerate().take(hi).skip(lo) {
+     |
+
+error: manual `!RangeInclusive::contains` implementation
+    --> crates\strehl-cli\src\measured-assembly.rs:3879:33
+     |
+3879 |                     valid[b] || b < OY || b > OY + AH,
+     |                                 ^^^^^^^^^^^^^^^^^^^^^ help: use: `!(OY..=OY + AH).contains(&b)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_range_contains
+     = note: `-D clippy::manual-range-contains` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: could not compile `strehl-cli` (lib test) due to 33 previous errors
+exit 101
