@@ -338,3 +338,60 @@ SubagentHandback({message: <your full report>}) now; the call ends your run." A 
   - Part 3 (`rig-night/n3_part3.py` is ready);
   - item 3 (`rig-night/n3_item3.py`, `load.ps1` ready).
 - It is unknown whether the dismissed record blocks the next stand: the hold lane says every notice blocks.
+
+## Third half (04:04 to 04:54): the beetle calibrated, Part 3's four stacks, restored
+
+The root's changed plan: hard stop 06:15; wait in the foreground ([rig-night/wait.py](rig-night/wait.py), polling the
+host or the desktop and feeding the heartbeat); skip item 3. Dead-man armed 04:05:00, pid 83012, deadline 06:45.
+
+**Holds**
+- 04:05: my desktop E (pid 67436) listed `held` ["Heating: state unknown, dismissed"] (the 04:03 hold), alerts [] and
+  notices []. `search_whole_travel` stood Heating at once: hold 04:05:24, read back Heat 15. **Not refused.**
+- After the first stack try was stopped (below), the host raised a new alert, `stacked: true, unknown: true`: "Heating
+  was applied while an earlier hold on it had not been confirmed put back (its desktop was lost)… Heating may now be as
+  that earlier hold left it… Check Heating by hand, then dismiss this."
+  - The thermostat read Heat 21 (its release had run 04:14:50).
+  - Following the hold lane's way out, I dismissed it at 04:15: alerts [].
+  - Every stack after it applied and released normally: Heat 15 read back at the apply, Heat 21 read at each end.
+
+**Calibration** (the product's, from `search_whole_travel`, lamp on; the first search at 04:05 with the lamp off said
+"Nothing in focus anywhere on the lens's travel"):
+- Looked: near 62 297.
+- In focus 61 501 to 63 031, "and past an end". Lens travel ends at 63 487.
+- Step 19; sharp depth 136 units. Busiest position 62 739.
+- Aperture: "could not tell… f/8 kept".
+- Body full scale at 1.3 s; highlights up to 2.1 stops over the body. Outline 70 % of the frame.
+- Its survey run is left on D: as the product wrote it: `D:\StrehlCaptures\stack-1797077356007-12054`, 4.9 GB, mine,
+  not moved.
+
+**Part 3 stacks** (MEASURED; `rig-night/n3_part3.py`):
+- f/8, ISO 100, four-shot, no ladder, no outline, settle 500, approach 128, error correction on.
+- **32 planes at step 9, 62 599..62 878, centred on the busiest 62 739: 6 379 units from 56 360.**
+- Started from the host API with `keep_power_on`, my desktop open for the hold.
+- A first try centred on 62 297 was stopped during its warm-up, 0 frames (`caps\night3\stack-1797077647316-12054`,
+  empty).
+
+| # | Shutter | Folder (`C:\strehl-scratch\impl\rig\caps\night3\`) | Time | Files | Size |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1 s | `stack-1797077710177-12054` | 04:15 to 04:25 (4 min warm-up) | 128 | 6.4 GB |
+| 2 | 3.2 s | `stack-1797078314399-12054` | 04:25 to 04:36 | 128 | 7.9 GB |
+| 3 | 1 s | `stack-1797078967033-12054` | 04:36 to 04:42 | 132 (one group retaken) | 6.6 GB |
+| 4 | 3.2 s | `stack-1797079348439-12054` | 04:42 to 04:53 | 132 (one group retaken) | 8.1 GB |
+
+Every end message was "Complete · 32 planes / 128 RAWs on PC; metadata saved".
+
+**Part 4, read back 04:54:**
+- My desktop closed. Camera exposure put back: ISO 800, 1/4 s (65540), f/8, four-shot.
+- The owner's settings put back (`day2.settings`): marks 55760 / 56780, step 8, ladder, subject 22642, error
+  correction 2, managed power.
+- Disconnected; lamp and camera plugs cut and read off. Host holds: active [], alerts [].
+- **Thermostat Heat 21** (furnace running, its own call).
+- Dead-man pid 83012 stopped after the read-back.
+- The owner's `capture.json` and `holds.json` are byte-equal to their 23:21 backups.
+- Only the owner's receiver runs (pid 82100, `desktop-cff2da3d9855bc28`). The other processes on the PC
+  (`review-n4` demo hosts, `hold-state/rule*.py`) are not mine.
+- C: 129 GB free, D: 51 GB.
+
+**Tonight's hold notices, for the record:** item 4's "unknown" (dismissed 00:00); the 02:31 refused record (ran to its
+cap, then replaced at 04:02); 04:03's "unknown" (dismissed); 04:14's "stacked" alert (dismissed 04:15). None of the
+owner's own notices were touched.
