@@ -559,3 +559,90 @@ render is faster than today on both folds. Do you accept that?"
 - The identity read at start (above).
 - The follower journaling the windows, which would take the estimator off the first render.
 - A device-loss hook aimed at the witness itself, if a deterministic hit is wanted.
+
+## Sixth pass (tip 47650b6d8, the flip; parent e35ff21e6)
+
+Tip merged and built at below-normal priority: `strehl-tip` `6ffad926...`. I also built `varP` `1bbb3dee...` (plan
+confidence 5 -> 9) from an edit made in the worktree and undone afterwards. The renders use the lane's tip
+`render.py` with `STREHL_PIXEL_SHIFT_OFFSETS` unset unless named. Evidence: `reviews/gate-windows/pass6/`.
+
+### Verdict: yes, the tip is fit to install
+
+### 1. The identity through a handle opened at start
+
+- **My swap case, at the tip (MEASURED).** A render started from `inplace2/strehl.exe` (the tip). After 1.5 s the
+  running file was renamed aside and varP copied to its path. The rename and the copy both succeeded.
+  - The render wrote `433ac528`, and its windows records carry the tip's hash (`6ffad926`), not varP's.
+  - varP then rendered on that cache, ran its own preview and gave `0fcceea8`, equal to its cold render.
+  - At the fifth pass the same case gave a stale `433ac528`. It is closed.
+- **The owner's update in place is not blocked.** The install renames a running `Strehl.exe` aside before copying
+  (install note), which is the step above: it works with the handle held. MEASURED.
+  - The handle is opened with Rust's default share mode (read, write, delete), on the process's own image. A plain
+    copy over a running exe, or deleting it, was already refused by Windows because the image is loaded; the handle
+    adds no lock (ARGUED).
+  - After the process exits, the renamed `old.exe` deletes (MEASURED).
+- **A worker that outlives an update** is the swap case: it keys on the code it runs.
+- **A worker launched after an update** starts from the path, so it runs the new file and hashes the new file:
+  consistent.
+- **One window remains (ARGUED):** the file is replaced between the worker's process start and the first line of
+  `run_from` (milliseconds, before any work). A cache could then key old code on the new file. An update has to land
+  in that instant; I accept it.
+
+### 2. The flip commit alone (parent to tip)
+
+- **What it contains:**
+  - the default (`OffsetsMode` `#[default]`, `parse`, `from_env`), with `witness` as the off value;
+  - the declared switch in `check-defaults.py` (`STREHL_PIXEL_SHIFT_OFFSETS`, `quality`);
+  - `STREHL_CA_PREVIEW_MEASURE`'s stated default;
+  - `docs/ARCHITECTURE.md`;
+  - the switch's tests, and a new `tests/windows-first-default.rs` in its own process.
+- **One thing beyond the flip, and right:** `windows_first_in_force()`. The member-1 plan, the kept refinement and
+  the preview's `band` now also require a four-shot render (`STREHL_PIXEL_SHIFT=remosaic`), so a single-shot render
+  is unchanged whatever the switch. The desktop sets `remosaic`.
+- **No byte-freeze row changes:** the registry has no four-shot row. The re-baselined masters live in the record.
+- **Repeated at the tip (MEASURED):**
+
+  | Render | Master | Lane's value |
+  | --- | --- | --- |
+  | g, unset | `433ac528` | equal |
+  | g, `witness` | `327e359d` | equal |
+  | B5, seeded store | `0be77f7a` | equal |
+  | B6, seeded store | `08dde7c0` | equal |
+  | B5, `witness` | `5b975253` | equal |
+  | B6, `witness` | `4fda7045` | equal |
+
+- **A stale note:** the switch's entry in `check-defaults.py` still says "Owner's yes required before this default
+  merges". The owner has said yes.
+- **`check-defaults.py` exits 1 at the tip, as on main** (`329bda483`: 30 undeclared, one dark quality switch). At the
+  tip: 29 undeclared, none of them new against main (`STREHL_GROUP_CHECK_*` are Q13's, 659a1e342; `STREHL_GPU_*` are X1's).
+  Also new at the tip: the partition counts 340 of 342 found. The two missing are restore-gear's
+  `STREHL_RESTORE_MIN_TILES` and `STREHL_RESTORE_BLEND_PIN`: declared, but not partitioned. They arrive with
+  candidate 3, not with this lane.
+
+### 3. The GPU race
+
+It is in the tests, and old. `tests/group-check-faults.rs` (fixes lane, e052b34da, 2026-12-07) has two tests that set
+the process-wide idle time (`set_idle_release`: 60 s, and 300 ms). Run in parallel, they also share the slot pool, so
+one test's release counts or waits can be the other's. Neither the file nor the slot or idle code changed in this
+lane's diff (DERIVED from `git diff b488b85cd 47650b6d8`). The lane's witness test is in another test binary, another
+process. Not a blocker. The fix is `--test-threads=1` for that file, or one test.
+
+### 4. B5 and B6 with the seeded store, against round 3
+
+Different, and stronger. MEASURED with the replicate instrument, seeded windows-first over today's restored render
+(`witness`), on lit-texture tiles, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px:
+
+| Measure | Seeded windows-first (now) | Round 3 (the owner's preferred side; recorded run, same reference, first three rings) |
+| --- | --- | --- |
+| Detail amplitude | 1.07 / 1.18 / 1.35 / 1.80 | 1.02 / 1.06 / 1.12 |
+| Noise power | 0.60 / 0.58 / 0.49 / 0.63 | 0.57 / 0.52 / 0.39 |
+
+So it lifts more than the round the owner chose, at a little more noise, still half of today's. The instrument
+counts a restoration halo as detail, and I made no crops. That the owner sees it the same way is UNVERIFIED.
+
+### 5. Still open
+
+- The worker-start window (ARGUED, milliseconds).
+- `check-defaults.py`'s state, which is not this lane's.
+- The faults tests' serial run.
+- The follower journaling the windows.
