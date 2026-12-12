@@ -385,7 +385,10 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         Ok(())
     };
     let forced = forced_retakes()?;
-    let smear = crate::follow_smear::enabled()?;
+    let (smear, smear_warning) = crate::follow_smear::enabled_or_warn();
+    if let Some(words) = smear_warning {
+        println!("moved           : {words}");
+    }
     if smear {
         println!(
             "moved           : each four-shot group measured for a smear in one direction ({})",
@@ -550,6 +553,14 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         used.len()
     );
     if smear {
+        // Kept with the capture's checks (this journal), so the desktop and a
+        // later render read the verdict instead of computing it again.
+        writeln!(
+            sink,
+            "{}",
+            crate::follow_smear::stack_record(used.iter().copied())
+        )?;
+        sink.flush()?;
         match crate::follow_smear::stack_line(used.iter().copied()) {
             Some(line) => println!("moved           : {line}"),
             None => println!(

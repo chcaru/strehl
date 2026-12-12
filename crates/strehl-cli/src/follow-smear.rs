@@ -55,7 +55,8 @@ pub const WITNESS_FLOOR: f64 = 4.0;
 const T: usize = 256;
 const AXES: [&str; 4] = ["x", "45", "y", "135"];
 
-/// Whether the switch is on.
+/// Whether the switch is on (strict: an unknown value is an error). The
+/// capture checker reads it through [`enabled_or_warn`] instead.
 pub fn enabled() -> Result<bool> {
     match std::env::var(ENV) {
         Err(std::env::VarError::NotPresent) => Ok(false),
@@ -70,6 +71,34 @@ pub fn parse(value: &str) -> Result<bool> {
         "" | "off" => Ok(false),
         "on" => Ok(true),
         other => anyhow::bail!("{ENV}: expected on or off, got {other:?}"),
+    }
+}
+
+/// The switch as the capture checker reads it: a mistyped value must never
+/// cost a capture its checks (the checker also drives error correction), so
+/// an unknown value turns the smear check off and comes back as words to say
+/// once.
+pub fn switch(value: Option<&str>) -> (bool, Option<String>) {
+    match value.map(parse) {
+        None => (false, None),
+        Some(Ok(on)) => (on, None),
+        Some(Err(_)) => (
+            false,
+            Some(format!(
+                "{ENV}={:?} is neither on nor off: the smear check is off for this capture; every other check runs as usual",
+                value.unwrap_or_default()
+            )),
+        ),
+    }
+}
+
+/// [`switch`] on this process's environment (a value that is not text counts
+/// as unknown).
+pub fn enabled_or_warn() -> (bool, Option<String>) {
+    match std::env::var(ENV) {
+        Err(std::env::VarError::NotPresent) => (false, None),
+        Err(std::env::VarError::NotUnicode(_)) => switch(Some("<not text>")),
+        Ok(v) => switch(Some(&v)),
     }
 }
 
@@ -500,10 +529,10 @@ pub fn stack_words(judged: usize, flagged: usize) -> Option<String> {
     })
 }
 
-/// The stack's line from the checker's plane lines (the group each plane
-/// uses): planes whose four-shot group carries a `smear` verdict count as
-/// judged, those with a flagged member as flagged.
-pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<String> {
+/// The checker's plane lines (the group each plane uses): planes whose
+/// four-shot group carries a `smear` verdict, and those of them with a
+/// flagged member.
+pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> (usize, usize) {
     let (mut judged, mut flagged) = (0, 0);
     for v in lines {
         if v["members"] != 4 || v["smear"]["flagged"].as_bool().is_none() {
@@ -514,7 +543,49 @@ pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<Stri
             flagged += 1;
         }
     }
+    (judged, flagged)
+}
+
+/// The stack's line from the checker's plane lines.
+pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<String> {
+    let (judged, flagged) = stack_counts(lines);
     stack_words(judged, flagged)
+}
+
+/// The key of the verdict's line in the checker's journal.
+pub const STACK_KEY: &str = "stack_smear";
+
+/// The verdict as the checker keeps it, once, at the end of its session, in
+/// the capture's check record (its plane journal in the engine cache): the
+/// counts, and the words or `null` when it does not speak. A line without
+/// `plane` or `group_id`, so readers that do not know it pass over it.
+pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
+    let (judged, flagged) = stack_counts(lines);
+    json!({STACK_KEY: {
+        "judged": judged,
+        "flagged": flagged,
+        "min_planes": MIN_PLANES,
+        "words": stack_words(judged, flagged),
+    }})
+}
+
+/// The words of the last verdict a journal's text records, if it spoke.
+pub fn recorded_words_in(journal: &str) -> Option<String> {
+    journal
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| v.get(STACK_KEY).is_some())
+        .last()
+        .and_then(|v| v[STACK_KEY]["words"].as_str().map(str::to_owned))
+}
+
+/// The words the capture checker recorded for the capture `run` under the
+/// engine cache `cache_root`, if it measured the stack and spoke. Read, never
+/// recomputed; `None` when the record or the verdict is absent (a capture
+/// before this change, or checked with the switch off).
+pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Option<String> {
+    let journal = crate::follow_cmd::journal_in(cache_root, run).ok()?;
+    recorded_words_in(&std::fs::read_to_string(journal).ok()?)
 }
 
 #[cfg(test)]

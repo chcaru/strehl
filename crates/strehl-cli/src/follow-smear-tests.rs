@@ -377,3 +377,61 @@ fn a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judg
     extra[20]["a_later_field"] = json!({"x": 1});
     assert_eq!(stack_line(&extra), stack_line(&mixed));
 }
+
+/// Round 7: a mistyped value never stops the checker (it also drives error
+/// correction): it is said once, in plain words, and the smear check is off.
+#[test]
+fn an_unknown_switch_value_is_said_once_and_treated_as_off() {
+    assert_eq!(switch(None), (false, None));
+    assert_eq!(switch(Some("")), (false, None));
+    assert_eq!(switch(Some("off")), (false, None));
+    assert_eq!(switch(Some(" on ")), (true, None));
+    for typo in ["1", "true", "ON", "yes"] {
+        let (on, words) = switch(Some(typo));
+        assert!(!on, "{typo}");
+        let words = words.expect("the value is said");
+        assert!(words.contains(&format!("{typo:?}")), "{words}");
+        assert!(
+            words.contains("off for this capture") && words.contains("every other check runs"),
+            "{words}"
+        );
+    }
+}
+
+/// Round 7: the verdict is kept with the capture's checks (the checker's
+/// journal) and read back as written, the latest session's standing; a
+/// journal without it (before this change, or the switch off) reads as none.
+#[test]
+fn the_verdict_is_recorded_once_and_read_back() {
+    let planes: Vec<Value> = (0..32)
+        .map(|p| json!({"plane": p, "group_id": format!("g{p}"), "members": 4, "smear": {"flagged": p >= 3}}))
+        .collect();
+    let record = stack_record(&planes);
+    assert!(record.get("plane").is_none() && record.get("group_id").is_none());
+    assert_eq!(record[STACK_KEY]["judged"], 32);
+    assert_eq!(record[STACK_KEY]["flagged"], 29);
+    let mut journal: Vec<String> = planes.iter().map(Value::to_string).collect();
+    assert_eq!(
+        recorded_words_in(&journal.join("\n")),
+        None,
+        "no record yet"
+    );
+    journal.push(record.to_string());
+    assert_eq!(
+        recorded_words_in(&journal.join("\n")).as_deref(),
+        Some(
+            "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    // A later session that judged and did not speak stands.
+    let quiet: Vec<Value> = (0..32)
+        .map(|p| json!({"plane": p, "members": 4, "smear": {"flagged": false}}))
+        .collect();
+    journal.push(stack_record(&quiet).to_string());
+    assert_eq!(recorded_words_in(&journal.join("\n")), None);
+    // A journal written with the switch off has no record.
+    let off: Vec<String> = (0..32)
+        .map(|p| json!({"plane": p, "members": 4, "verdict": "pass"}).to_string())
+        .collect();
+    assert_eq!(recorded_words_in(&off.join("\n")), None);
+}
