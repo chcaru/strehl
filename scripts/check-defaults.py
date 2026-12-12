@@ -199,8 +199,7 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "Lane gate-windows: the gate judges each group at its own windows' positions, so fewer groups "
-            "are refused and rebuilt; the restoration plans from member 1. Owner's yes required before "
-            "this default merges."
+            "are refused and rebuilt; the restoration plans from member 1. On by default since the owner's yes of 2026-12-12."
         ),
     ),
     "STREHL_PIXEL_SHIFT_RESIDUAL": Declared(
