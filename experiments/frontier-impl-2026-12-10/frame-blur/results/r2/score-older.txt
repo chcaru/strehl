@@ -1,0 +1,36 @@
+detector s, tau 0.940, anisotropy under 0.960
+tag                n  verd flagged | rev<0.90 caught          | rev<0.80 caught          | false (rev>=0.95)  | axis of flagged
+slide1            96    96 0 (0.00) | -                        | -                        | -                  | {}
+slide1/highlight    12    12 0 (0.00) | -                        | -                        | -                  | {}
+slide2            40    40 0 (0.00) | -                        | -                        | -                  | {}
+slide2/highlight    12    12 0 (0.00) | -                        | -                        | -                  | {}
+n3a-2b            24    24 0 (0.00) | -                        | -                        | -                  | {}
+n3a-2b/highlight    24    24 0 (0.00) | -                        | -                        | -                  | {}
+n3a-4            144   144 0 (0.00) | -                        | -                        | -                  | {}
+n3a-4/highlight   144   144 0 (0.00) | -                        | -                        | -                  | {}
+n3a-5             24    24 0 (0.00) | -                        | -                        | -                  | {}
+n3a-5/highlight    24    24 0 (0.00) | -                        | -                        | -                  | {}
+weevil            64    64 0 (0.00) | -                        | -                        | -                  | {}
+scarab-old        68    68 0 (0.00) | -                        | -                        | -                  | {}
+butterfly         64    64 0 (0.00) | -                        | -                        | -                  | {}
+butterfly/highlight    64    64 0 (0.00) | -                        | -                        | -                  | {}
+gscarab           68    68 0 (0.00) | -                        | -                        | -                  | {}
+gscarab/highlight    32    32 0 (0.00) | -                        | -                        | -                  | {}
+detector s, tau 0.940, anisotropy under 9.000
+tag                n  verd flagged | rev<0.90 caught          | rev<0.80 caught          | false (rev>=0.95)  | axis of flagged
+slide1            96    96 0 (0.00) | -                        | -                        | -                  | {}
+slide1/highlight    12    12 0 (0.00) | -                        | -                        | -                  | {}
+slide2            40    40 0 (0.00) | -                        | -                        | -                  | {}
+slide2/highlight    12    12 0 (0.00) | -                        | -                        | -                  | {}
+n3a-2b            24    24 0 (0.00) | -                        | -                        | -                  | {}
+n3a-2b/highlight    24    24 5 (0.21) | -                        | -                        | -                  | {'45': 2, 'x': 1, '135': 2}
+n3a-4            144   144 0 (0.00) | -                        | -                        | -                  | {}
+n3a-4/highlight   144   144 25 (0.17) | -                        | -                        | -                  | {'135': 7, '45': 10, 'x': 7, 'y': 1}
+n3a-5             24    24 0 (0.00) | -                        | -                        | -                  | {}
+n3a-5/highlight    24    24 3 (0.12) | -                        | -                        | -                  | {'135': 2, '45': 1}
+weevil            64    64 30 (0.47) | -                        | -                        | -                  | {'45': 9, 'x': 6, 'y': 5, '135': 10}
+scarab-old        68    68 1 (0.01) | -                        | -                        | -                  | {'x': 1}
+butterfly         64    64 0 (0.00) | -                        | -                        | -                  | {}
+butterfly/highlight    64    64 1 (0.02) | -                        | -                        | -                  | {'45': 1}
+gscarab           68    68 2 (0.03) | -                        | -                        | -                  | {'x': 1, '135': 1}
+gscarab/highlight    32    32 0 (0.00) | -                        | -                        | -                  | {}

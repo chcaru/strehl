@@ -255,7 +255,9 @@ def main_frames(codec, outp, specs):
         fr = sorted(folder.glob('frame-*.ARW.straw'))
         fmap = frames.frame_map(folder)
         assert len(fmap) == len(fr), (folder, len(fmap), len(fr))
-        meta += [(tag, folder, p, m) for p, m in zip(fr, fmap)]
+        mo = int(os.environ.get('FB_MAX_ORD', '1000000'))
+        # FB_MAX_ORD: only the groups of the first planes (a sample of a long stack)
+        meta += [(tag, folder, p, m) for p, m in zip(fr, fmap) if m['ordinal'] < mo]
     with gzip.open(outp, 'wt') as out, ProcessPoolExecutor(max_workers=6) as ex:
         for idx, r in ex.map(work, [(codec, m[2], i) for i, m in enumerate(meta)], chunksize=1):
             tag, folder, p, fm = meta[idx]

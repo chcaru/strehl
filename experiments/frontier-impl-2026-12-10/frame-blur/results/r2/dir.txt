@@ -1,0 +1,27 @@
+control n1 plane 5 m3 vs m1              box: angle 71.80 [69.00, 75.00] length 0.68 px | sine: angle 71.00 length 0.56 px
+control n1 plane 15 m3 vs m4             box: angle 2.90 [-1.00, 5.00] length 0.80 px | sine: angle 2.30 length 0.68 px
+control n1 plane 25 m2 vs m4             box: angle 50.90 [49.00, 55.00] length 0.84 px | sine: angle 51.10 length 0.68 px
+n4 plane 6 m4 s 0.62                     box: angle 91.30 [90.20, 92.40] length 6.28 px | sine: angle 91.20 length 5.04 px
+n3 plane 1 m2 s 0.65                     box: angle 92.70 [92.10, 93.30] length 5.32 px | sine: angle 92.70 length 4.32 px
+n3 plane 25 m4 s 0.71                    box: angle 92.60 [91.30, 93.80] length 4.68 px | sine: angle 92.60 length 3.80 px
+n3 plane 27 m4 s 0.73                    box: angle 94.70 [93.10, 96.20] length 4.64 px | sine: angle 94.60 length 3.76 px
+n3 plane 20 m1 s 0.73                    box: angle 93.30 [92.10, 94.40] length 4.76 px | sine: angle 93.20 length 3.84 px
+n3 plane 18 m3 s 0.74                    box: angle 95.50 [94.40, 96.50] length 4.56 px | sine: angle 95.30 length 3.68 px
+n3 plane 29 m4 s 0.74                    box: angle 93.60 [91.80, 95.20] length 4.44 px | sine: angle 93.50 length 3.60 px
+n3 plane 25 m3 s 0.74                    box: angle 89.10 [87.50, 90.50] length 4.40 px | sine: angle 89.00 length 3.56 px
+n3 plane 6 m2 s 0.74                     box: angle 92.90 [92.30, 93.60] length 4.48 px | sine: angle 92.90 length 3.64 px
+n3 plane 0 m1 s 0.76                     box: angle 93.10 [92.30, 94.00] length 4.28 px | sine: angle 93.10 length 3.48 px
+n3 plane 3 m4 s 0.77                     box: angle 92.00 [91.10, 92.80] length 4.08 px | sine: angle 92.00 length 3.32 px
+n3 plane 4 m4 s 0.78                     box: angle 92.90 [91.90, 93.70] length 4.12 px | sine: angle 92.80 length 3.32 px
+n4 plane 24 m4 s 0.78                    box: angle 92.80 [91.90, 93.70] length 4.04 px | sine: angle 92.80 length 3.28 px
+n3 plane 30 m3 s 0.79                    box: angle 89.80 [87.50, 92.10] length 3.92 px | sine: angle 89.90 length 3.20 px
+n3 plane 3 m2 s 0.79                     box: angle 91.20 [90.20, 92.20] length 3.84 px | sine: angle 91.20 length 3.12 px
+n3 plane 5 m3 s 0.80                     box: angle 94.10 [93.20, 95.10] length 3.88 px | sine: angle 94.10 length 3.16 px
+n3 plane 8 m1 s 0.82                     box: angle 93.20 [92.30, 94.20] length 3.72 px | sine: angle 93.40 length 3.04 px
+n2 plane 0 m2 s 0.82                     box: angle 94.60 [94.00, 95.30] length 3.64 px | sine: angle 94.60 length 2.96 px
+furnace stack plane 0 m3 s 0.73          box: angle 22.50 [19.00, 25.00] length 1.28 px | sine: angle 22.50 length 1.04 px
+a1 12:03:25 vs still 12:02:01            box: angle 26.40 [23.00, 29.00] length 0.72 px | sine: angle 26.40 length 0.60 px
+a1 12:06:21 vs still 12:02:01            box: angle 159.50 [157.00, 163.00] length 1.64 px | sine: angle 159.50 length 1.32 px
+a1 12:07:41 vs still 12:02:01            box: angle 147.90 [145.00, 151.00] length 1.24 px | sine: angle 147.90 length 1.00 px
+a1 12:16:21 vs still 12:02:01            box: angle 100.20 [97.00, 103.00] length 0.88 px | sine: angle 100.20 length 0.72 px
+night2 control nctl:held:18 m3 s 0.89    box: angle 102.40 [99.00, 105.00] length 1.60 px | sine: angle 102.50 length 1.32 px

@@ -1,0 +1,5 @@
+slide1	D:/StrehlCaptures/stack-1795638138175-14989
+slide2	D:/StrehlCaptures/stack-1795640925619-14989
+n3a-2b	C:/strehl-scratch/impl/rig/caps/night3/stack-1797061091076-12054
+n3a-4	C:/strehl-scratch/impl/rig/caps/night3/stack-1797061834694-12054
+n3a-5	C:/strehl-scratch/impl/rig/caps/night3/stack-1797062460838-12054

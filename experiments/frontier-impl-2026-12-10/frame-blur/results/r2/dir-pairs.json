@@ -1,0 +1,137 @@
+[
+{
+"label": "control n1 plane 5 m3 vs m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000023.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000021.ARW.straw"
+},
+{
+"label": "control n1 plane 15 m3 vs m4",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000063.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000064.ARW.straw"
+},
+{
+"label": "control n1 plane 25 m2 vs m4",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000102.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000104.ARW.straw"
+},
+{
+"label": "n4 plane 6 m4 s 0.62",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797079348439-12054/frame-000028.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797079348439-12054/frame-000027.ARW.straw"
+},
+{
+"label": "n3 plane 1 m2 s 0.65",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000006.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000007.ARW.straw"
+},
+{
+"label": "n3 plane 25 m4 s 0.71",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000108.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000105.ARW.straw"
+},
+{
+"label": "n3 plane 27 m4 s 0.73",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000116.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000114.ARW.straw"
+},
+{
+"label": "n3 plane 20 m1 s 0.73",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000085.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000087.ARW.straw"
+},
+{
+"label": "n3 plane 18 m3 s 0.74",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000079.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000078.ARW.straw"
+},
+{
+"label": "n3 plane 29 m4 s 0.74",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000124.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000123.ARW.straw"
+},
+{
+"label": "n3 plane 25 m3 s 0.74",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000107.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000105.ARW.straw"
+},
+{
+"label": "n3 plane 6 m2 s 0.74",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000030.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000029.ARW.straw"
+},
+{
+"label": "n3 plane 0 m1 s 0.76",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000001.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000004.ARW.straw"
+},
+{
+"label": "n3 plane 3 m4 s 0.77",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000020.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000019.ARW.straw"
+},
+{
+"label": "n3 plane 4 m4 s 0.78",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000024.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000023.ARW.straw"
+},
+{
+"label": "n4 plane 24 m4 s 0.78",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797079348439-12054/frame-000104.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797079348439-12054/frame-000102.ARW.straw"
+},
+{
+"label": "n3 plane 30 m3 s 0.79",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000127.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000125.ARW.straw"
+},
+{
+"label": "n3 plane 3 m2 s 0.79",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000018.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000019.ARW.straw"
+},
+{
+"label": "n3 plane 5 m3 s 0.80",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000027.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000025.ARW.straw"
+},
+{
+"label": "n3 plane 8 m1 s 0.82",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000037.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054/frame-000040.ARW.straw"
+},
+{
+"label": "n2 plane 0 m2 s 0.82",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054/frame-000002.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054/frame-000003.ARW.straw"
+},
+{
+"label": "furnace stack plane 0 m3 s 0.73",
+"smeared": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021674712-643/frame-000003.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021674712-643/frame-000001.ARW.straw"
+},
+{
+"label": "a1 12:03:25 vs still 12:02:01",
+"smeared": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019399382-643/frame-000001.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019315511-643/frame-000001.ARW.straw"
+},
+{
+"label": "a1 12:06:21 vs still 12:02:01",
+"smeared": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019575508-643/frame-000001.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019315511-643/frame-000001.ARW.straw"
+},
+{
+"label": "a1 12:07:41 vs still 12:02:01",
+"smeared": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019655467-643/frame-000001.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019315511-643/frame-000001.ARW.straw"
+},
+{
+"label": "a1 12:16:21 vs still 12:02:01",
+"smeared": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797020175461-643/frame-000001.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797019315511-643/frame-000001.ARW.straw"
+},
+{
+"label": "night2 control nctl:held:18 m3 s 0.89",
+"smeared": "C:/strehl-scratch/impl/rig/caps/stack-1796980352736-8919/frame-000003.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/stack-1796980352736-8919/frame-000002.ARW.straw"
+}
+]

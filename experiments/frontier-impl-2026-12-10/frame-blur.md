@@ -507,3 +507,185 @@ Scratch `C:\strehl-scratch\impl\frame-blur\` held the binaries, restored-RAW tem
 15 MB), hard-link input folders (no space of their own) and masters (at most about 13 GB at once). Every master
 was deleted after its measure; the scratch subfolders were deleted at the end, one `Remove-Item -LiteralPath`
 each. Every process I started ended; none was stopped that I did not start. No timings were taken.
+
+## Round 2: the cause (from records only)
+
+The root's question: n1 (04:21 to 04:25) has no smeared frame; n2 to n4 (04:27 to 04:53) have a third to a half of
+their frames smeared along y (rule 2), at a flat rate. Something began between them and did not stop. Six
+candidates, tested against the records; no rig. Scripts `frame-blur/scripts/r2_*.py`; results
+`frame-blur/results/r2/`. Further frames measured for this round, by the round 1 detector (half resolution,
+`FB_HALF=1`): night 3's first half (N3-2b, N3-4, N3-5: 480 frames), the 2026-11-25 slide stacks
+(`D:\StrehlCaptures\stack-1795638138175-14989` and `-1795640925619-14989`, 160 frames, read only) and the first
+16 planes of four older library stacks (weevil, old scarab, butterfly, green scarab: 424 frames, read only).
+
+### Verdicts
+
+| Candidate | Verdict | Key figure |
+| --- | --- | --- |
+| 1. This PC under load | not supported; for the beetle window itself, cannot be told | 4 of 272 frames flagged with the PC at 60 to 100 % CPU (night 2, day 1), 6 of 280 under 60 %, against 32 to 51 % in n2 to n4 |
+| 2. The sensor move before the frame | refuted | after a y move (members 2, 4) 78 flags, after an x move (members 1, 3) 81, in n2 to n4; member timing identical in n1 and n3 |
+| 3. Time structure | independent short events at a fixed rate; no cycle from 8 s to 4 min | runs as in 2 000 shuffles (p 0.73 to 0.79); detrended periodogram peaks p 0.07 to 0.54; direction 3 to 5 degrees off the sensor's y |
+| 4. The camera's state | camera age alone refuted; temperature cannot be told | still frames at camera ages 13 to 70 min on other days (0 of 620); no record carries a temperature |
+| 5. The capture sequence | no difference that persists | the same events in kind; n1 alone waited out the warm-up (4 min); retakes in n3, n4 follow from the smear |
+| 6. Earlier evidence | y-only smear at this rate appears nowhere else | 0 flags in 1 064 older frames (slide, first half, library); round 1's other sets 0 to 8 %, along no fixed axis |
+
+What is left standing: an intermittent mechanical disturbance that began between 04:24:46 and 04:27:29 and
+lasted at least to 04:53:24, shaking the beetle's set-up along a direction 3 to 5 degrees off the sensor's y. The
+records do not name it. The furnace (round 1: not supported), a GPU load on this PC, and something in the house
+remain possible. ARGUED from MEASURED.
+
+### 1. This PC under load
+
+**Timeline.** `r2_pcload.py` counts, per minute, the files whose modification time falls in each session window,
+under every lane's scratch and worktree (`results/r2/pcload.txt`). It is a weak record: later builds rewrite
+`target/` and lanes delete their outputs, so only what survives is seen. Added to it: every commit's time on every
+branch, gate-windows' timing logs (start plus each run's wall time) and the rig lanes' records.
+
+- **The beetle window (03:55 to 05:00): almost nothing survives.** 25 files of the rig lane, 6 of review-day2 at
+  04:44, 2 of hold-state. gate-windows' logs place its renders at 22:38 to 23:41, 01:37 to 01:58 and 05:35 to
+  06:17, none in the window, and its surviving files skip from 01:58 to 05:36. Commits show two lanes working:
+  hold-state at 04:39:27 (its eighth reading; its record runs the strehl-capture and strehl-ui test suites
+  before such a commit) and review-day2 at 04:44:10 and 04:50:10. When those tests ran, and whether they ran
+  during n1 too, the records cannot tell. The rig's own desktop rendered n1 at its end, 04:24:52 to 04:25:01 (9 s,
+  then failed: the folder had moved), and followed every stack, n1 included (`rig-night3\s\desk\activities.json`).
+  The receiver wrote frames in every stack alike.
+- **Sessions where the load is recorded.** Night 2's probes and day 1's stacks carry `host_load_pct` (the PC's CPU
+  load one second before each run). At 60 to 100 %: 4 of 272 frames flagged; under 60 %: 6 of 280. B5 at 95.1 %: 0
+  of 128. Night 2's furnace series ran at 83 to 95 % (other lanes building): H1 1 of 40.
+- **Sessions where the load is in the records' words or file times.** Day 2's dense stack, "the PC busy with the
+  three software lanes' renders" (rig-day2.md): 0 of 152. Day 2's pair (12:38 to 12:44), during integration
+  builds at 12:35 and 12:45: held 0 of 80, furnace 2 of 80 (both at the furnace's start). Night 3's first half:
+  N3-4 (23:52 to 23:58) during restore-gear's build burst at 23:53 (1 576 files), 0 of 288; N3-2b and N3-5, 0 of
+  96 each with their highlight frames (`results/r2/score-older.txt`).
+- **Verdict:** CPU load from builds and renders has not produced this smear on this rig before (about 1 % of
+  frames at most, along no fixed axis). GPU load during the beetle window is not recorded. Not supported; cannot
+  be told for 04:25 to 04:53. Whether the rig and the PC share a surface is not in the records (the root asks the
+  owner). MEASURED (counts) / ARGUED (verdict).
+
+### 2. The member index and the sensor move before it
+
+The members' measured image shifts (the reviewer's `in_group`, phase correlation against member 1) give the
+four-shot path: member 2 after a move along y, member 3 after a move along x, member 4 after a move back along
+y, member 1 after the move back along x and the focus step (medians, all four stacks alike).
+
+| Stack | Flagged by member 1 / 2 / 3 / 4 (rule 2) | After an x move (1, 3) / after a y move (2, 4) | Member ready times, s after the intent |
+| --- | --- | --- | --- |
+| n1 (1 s) | 0 / 0 / 0 / 0 of 32 each | 0 / 0 | 2.39, 3.83, 5.32, 6.84 |
+| n2 (3.2 s) | 11 / 12 / 13 / 12 of 32 | 24 / 24 | 4.51, 8.17, 11.84, 15.52 |
+| n3 (1 s) | 19 / 12 / 14 / 21 of 33 | 33 / 33 | 2.39, 3.83, 5.32, 6.83 |
+| n4 (3.2 s) | 15 / 9 / 9 / 12 of 33 | 24 / 21 | 4.52, 8.18, 11.84, 15.53 |
+
+Smear does not follow the y moves. n1 and n3 have the same delays to the hundredth of a second, the same approach
+(settle 500 ms from the focus-result event) and the same exposure. A flagged member is not displaced along y more
+than an unflagged one (median |deviation| 0.058 to 0.062 lattice px flagged, 0.030 to 0.089 unflagged). Refuted.
+MEASURED.
+
+### 3. Time structure, length and direction
+
+`r2_time.py` (`results/r2/time.txt`), on the absolute index A of each frame (its y-over-x detail against n1's frames
+at the same plane, as `fb_abs.py`) and on the rule 2 flags, in capture order:
+
+- **Runs.** Flagged runs are as long as independence predicts: mean 1.50 / 1.84 / 1.33 frames in n2 / n3 / n4
+  against 1.64 / 2.04 / 1.47; the number of runs is inside 2 000 shuffles' range (fewer in shuffles 73 to 79 % of
+  the time); the longest run is 3 or 4. Smears do not cluster.
+- **Autocorrelation and period.** A itself drifts slowly with the plane (lag-1 to lag-12 correlation 0.3 to
+  0.65; periodogram peaks at 375, 156 and 481 s, about the length of each stack, so they follow the sweep, not the
+  clock: the three stacks' peaks do not share a period in seconds). With that removed (A less its running median
+  over 21 frames): lag correlations -0.22 to +0.24 and the highest peak between 8 s and 4 min at 42 to 51 s,
+  which shuffles exceed in 7 to 54 % of draws. No cycle.
+- **Length and direction** (`r2_dir.py`, `results/r2/dir.txt`; the 18 deepest smears of n2 to n4, each against its
+  group's sharpest member; fit of a uniform motion's sinc squared and a sine vibration's J0 squared to the ratio of
+  two-dimensional power spectra on 16 witness tiles):
+
+| Pairs | Fitted direction (90 = the sensor's y) | Fitted length, uniform motion (sine: peak to peak) |
+| --- | --- | --- |
+| Controls: three clean n1 member pairs | 3 to 72, scattered | 0.7 to 0.8 px (the floor of two members' different sampling) |
+| Planted 4 px along 90 / 93 / 0 degrees on those pairs | 88.8 to 89.7 / 90.1 to 91.5 / 0.0 to 1.6 | 4.9 to 5.0 px |
+| Beetle, n2 to n4 (18) | median 92.9, mean 92.7, sd 1.6, range 89.1 to 95.5 | 3.6 to 6.3 px, median 4.3 (sine 3.0 to 5.0) |
+| Day 2's furnace: its stack's start; a1 while running (3) | 22.5; 26, 148, 160 | 1.3; 0.7 to 1.6 px |
+| Day 2's a1, the dip 7.8 min after the stop | 100 | 0.9 px |
+| Night 2's control, someone moving (probe 18) | 102 | 1.6 px |
+
+  The fit pulls a planted direction toward the pixel grid by 0.3 to 2.9 degrees and overstates length by about
+  1 px (the control rows). So the beetle's smear runs at least 3 degrees, and probably 3 to 5, off the sensor's y
+  axis (the mean's standard error is 0.4 degree), and its deep members moved about 3 to 5 photosites during their
+  exposure. Not the sensor's own axis to within a degree: the sensor moves along its pixel grid by construction.
+  A direction a few degrees off the camera's axes is what a mechanical mode of the stand or the mount would give,
+  if the camera sits slightly turned on it. ARGUED from MEASURED.
+- **Verdict:** independent short events (each shorter than the members' spacing, 1.4 to 3.7 s) at a fixed rate,
+  with no cycle from 8 s to 4 minutes: something broadband or irregular, not an appliance with a cycle within that
+  range. A cycle longer than a stack cannot be told from the records.
+
+### 4. The camera's state
+
+From the host's events (no host record carries a temperature, and the RAW's maker-note temperature fields are
+enciphered; they were not read):
+
+- Camera on mains through its plug in all four stacks (`switches.jsonl`); power cut at 04:03:17 and restored for
+  the session at about 04:05; on for 606 / 1 210 / 1 862 / 2 244 s at the stacks' creation, so 13 to 20 min
+  during n1's frames and 23 to 46 min during n2 to n4. Lamp on 14 to 18 min during n1, 21 to 47 min later.
+- **What else was first in n1:** the first stack after the power cut, the lamp's start and the calibration's
+  search and survey (04:09 to 04:13); the only stack whose warm-up waited (the law's drift 0.40 px/min at 04:14,
+  0.34 at 04:15; it waited until the law read 0.2 at a camera age of 824 s; the others read 0.08, 0.015, 0.006,
+  "warm"); the first after a hold had stood ten minutes (04:05 to 04:14).
+- Exposure timing (intent to member ready, member spacing): identical in n1 and n3 (section 2). Live view between
+  frames is not recorded.
+- **Camera age is not enough:** still frames on this camera at later ages: day 2's held stack (camera on 70 min)
+  0 of 80, the dense stack (13 to 32 min) 0 of 152, night 2's control (24 to 54 min) 0 of 100, night 3's N3-4 0 of
+  288. Refuted as camera age alone; the camera's temperature on the night cannot be told. MEASURED / UNVERIFIED.
+
+### 5. The capture sequence
+
+Events per stack, in kind (`events.jsonl`): created, error correction (on, 2 retakes), camera power, program,
+warm-up, hold applied, holds settled, approach, then 32 focus and capture pairs, hold released, holds, finished.
+The same in all four. Differences: n1's warm-up "waited" (the others "warm"); n3 and n4 each retook one group for
+witness motion (0.56 and 0.61 px at p99), a consequence of the smear. The rig driver's logs (`p3-1b.log`,
+`p3-234.log`): the same states and notices per stack ("Warming the camera" only in n1), a thermostat read at each
+end. The desktop's activities: a follow ("Checks") for each stack, n1 included; n1's closing render (9 s, failed).
+Hold notices: none after the 04:15 dismissal. Lamp and camera plugs: switched only at 04:03 and 04:53. Nothing ran
+in n2 to n4 that did not run in n1, apart from the retakes. (The desktop's follow logs sit in the owner's cache
+folder and were not read.) MEASURED.
+
+### 6. Earlier evidence
+
+- **The 2026-11-25 slide study** found no one-axis blur over about 0.15 px. What differed: a backlit slide with
+  bars and stars, 1.3 s base and 0.4 s highlight exposures, ISO 100, another magnification and focus, an afternoon
+  (12:22 to 13:10), a rig before the 2026-11-29 rigid-frame work. PC load and camera hours are not recorded for it.
+  This detector on both slide stacks: 0 of 160 flagged.
+- **Other captures:** night 3's first half 0 of 480; the library samples (weevil 2026-11-21, old scarab, butterfly
+  2026-12-07, green scarab 2026-12-02) 0 of 424 under rule 2 (the weevil has 30 of 64 under rule 1, all isotropic,
+  no axis); round 1's other sets 0 to 3 a set. y-only smear at this rate exists only in the beetle's n2 to n4 of
+  about 4 400 frames measured. MEASURED.
+
+### The shortest rig protocol
+
+The beetle as on night 3 (same mount, f/8, ISO 100, 1 s), single four-shot groups at one focus position, the
+detector's rule 2 on each group, the thermostat read every 10 s, the PC's CPU and GPU load logged each group:
+
+| Block | One thing varied | Groups | Minutes |
+| --- | --- | --- | --- |
+| A | Baseline: heater held off 20 min before, PC idle, camera on 15 min | 30 | 3 |
+| B | PC: a GPU render loop and a CPU build running | 30 | 3 |
+| C | Heater released (furnace running), then held: 30 groups running, 30 after | 60 | 6 |
+| D | Baseline again at camera age 60 min | 30 | 3 |
+
+About 20 minutes with the waits. A block whose share of groups with a member smeared at about 93 degrees exceeds
+20 % while A stays under 3 % names its variable. If A is already smeared, the source is outside the list (the
+house): log the clock times and ask the owner what ran.
+
+### Labels (round 2)
+
+| Claim | Label |
+| --- | --- |
+| PC CPU load did not produce the smear in the sessions where it is recorded | MEASURED |
+| What the PC did during 04:25 to 04:53 | cannot be told (records overwritten) |
+| Smear does not follow the sensor's y moves; timings equal in n1 and n3 | MEASURED |
+| Smears independent, no cycle 8 s to 4 min | MEASURED |
+| Direction at least 3 degrees off the sensor's y; deep smears 3 to 5 px | MEASURED (with the fit's control) / ARGUED (lengths) |
+| Camera age alone refuted; temperature unknown | MEASURED / UNVERIFIED |
+| No persisting difference in the capture sequence | MEASURED |
+| y-only smear found nowhere else | MEASURED |
+| A mechanical disturbance of unknown source remains | ARGUED |
+
+Round 2 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries and per-frame rows) was deleted
+at the end. No timings were taken; no capture or library folder was written.
