@@ -1,0 +1,8 @@
+fold trace      : 4.59 s of fold (STREHL_FOLD_TRACE)
+                      of which group checks           12.94 s over    21 (616.2 ms each)
+fold trace      : 28.35 s of fold (STREHL_FOLD_TRACE)
+                      of which group checks          137.36 s over   109 (1260.2 ms each)
+fold trace      : 4.23 s of fold (STREHL_FOLD_TRACE)
+                      of which group checks            4.78 s over    14 (341.7 ms each)
+fold trace      : 21.10 s of fold (STREHL_FOLD_TRACE)
+                      of which group checks           22.57 s over    64 (352.6 ms each)

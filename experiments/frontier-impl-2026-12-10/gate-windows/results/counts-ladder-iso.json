@@ -1,0 +1,174 @@
+{
+ "tag": "ladder-iso",
+ "groups": 135,
+ "fates": {
+  "witness": {
+   "assembled": 130,
+   "rebuilt": 3,
+   "one shot": 2
+  },
+  "windows": {
+   "assembled": 132,
+   "rebuilt": 2,
+   "one shot": 1
+  }
+ },
+ "transitions": {
+  "assembled -> assembled": 130,
+  "one shot -> one shot": 1,
+  "rebuilt -> assembled": 1,
+  "one shot -> assembled": 1,
+  "rebuilt -> rebuilt": 2
+ },
+ "refusal_classes": {
+  "witness": {
+   "offsets": 1,
+   "witness pairs misregistered by": 1,
+   "offsets unmeasurable": 1,
+   "witness tiles disagree locally by": 2
+  },
+  "windows": {
+   "offsets": 1,
+   "witness tiles disagree locally by": 2
+  }
+ },
+ "windows_placed": 124,
+ "k": 1.0422142932908425,
+ "k_se": 0.007604125253013668,
+ "k_used": 1.0422142932908425,
+ "k_values": 164,
+ "residual_both_assemble": {
+  "n": 122,
+  "median": 0.011636539248495843,
+  "p90": 0.021670738108314706,
+  "max": 0.029731065384284404
+ },
+ "residual_changed_now_assembled": {
+  "n": 2,
+  "median": 0.01321516133956015,
+  "p90": 0.01890700045159699,
+  "max": 0.020329960229606196
+ },
+ "changed": [
+  {
+   "frame": 17,
+   "plane": 18,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "witness pairs misregistered by 0.387 photosite after residual compensation",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.02525897776446324,
+      0.32563818753879886
+     ],
+     [
+      -0.0521822644403126,
+      0.3292878371243046
+     ],
+     [
+      -0.0099262154419318,
+      0.3604615535860211
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.02009338259083746,
+      -0.9591398389106909
+     ],
+     [
+      0.9453989613314373,
+      -1.0735371909956404
+     ],
+     [
+      0.9939002327429985,
+      -0.029759551484013286
+     ]
+    ],
+    "max_sigma": 0.004611349351815859,
+    "max_spread": 0.0182777011352424,
+    "local_px": 0.21189436316490173
+   },
+   "residual_after_assembly": 0.020329960229606196,
+   "largest_pair_difference": 0.09159144001059909
+  },
+  {
+   "frame": 20,
+   "plane": 21,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.05875349285480289,
+      -0.3652921173823306
+     ],
+     [
+      -0.025103208391555706,
+      -0.5778541171778695
+     ],
+     [
+      -0.020633368078100626,
+      -1.2920707987515225
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.057739988172865804,
+      -0.9165111406546042
+     ],
+     [
+      0.9649194596860746,
+      -0.9539406471333395
+     ],
+     [
+      0.971564630767675,
+      0.08906241269707024
+     ]
+    ],
+    "max_sigma": 0.0036121946011634944,
+    "max_spread": 0.01616815432938635,
+    "local_px": 0.2814991772174835
+   },
+   "residual_after_assembly": 0.006100362449514106,
+   "largest_pair_difference": 0.05789739454597669
+  }
+ ]
+}

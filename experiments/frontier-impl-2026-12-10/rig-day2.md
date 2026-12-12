@@ -460,3 +460,83 @@ and reads what is held.
   `-pre-fixed` (this morning) or `-pre-acceptance` (yesterday).
 - **The owner's hold needs this build. Before a rollback, remove `%LOCALAPPDATA%\Strehl\holds.json` and
   `/etc/strehl-capture/holds.json`. The Pi's test copy is in `/root`.**
+
+## Defect: with its desktop closed, a desktop-run hold refuses the capture only after the warm-ups
+
+**What happened** (MEASURED, 16:04:09 to 16:17:30):
+- Start was sent from the host's API with no desktop open. The owner's only hold is `Heating`, on the desktop,
+  if it fails: do not start.
+- The host accepted the Start and waited 12 min 50 s in the camera's warm-up ("Warming the camera · drift under
+  0.2 px/min").
+- It then switched the studio light on and waited its 10 s ("Studio light on · warming for 10 s").
+- Only then did it refuse: "Not started · Heating: no desktop that runs this hold is connected; the capture did not
+  start".
+- No frame was taken, the heater was never touched, and an empty run folder was left
+  (`caps\day2\stack-1797033849879-5298`).
+
+**What is checked when** (VERIFIED, by reading the code):
+- In the start path (`worker.rs`, around lines 2595 to 2655), the camera's warm-up (`warm_camera`) and the light's
+  (`warm_light`) run first.
+- The holds are applied after them, on purpose ("A stack's holds go on after the warm-ups, so they last no longer
+  than they must"), through `Holds::begin`.
+- `begin` asks each `on: desktop` hold of a connected desktop. With none, `hold.rs` (around line 2469) answers
+  "no desktop that runs this hold is connected". Under `on_fail: stop` that is `hold_refused`, and the run ends.
+- The host knew this at Start. Its holds state already carries `desktop_connected: false` for the entry and the
+  standing warning "Heating is run by a desktop: if none is connected at the start, it fails (the stack will not
+  start)".
+
+**Where the check should move:**
+- To the Start admission, beside the storage admission: before the run folder is made, before the warm-up and
+  before the light.
+- For each enabled hold that the plan's shutters make apply (`when`), with `on: desktop` and `on_fail: stop`, and
+  no desktop that runs it connected: refuse the Start with the same sentence. Make no folder and switch nothing
+  (the same 409 path as "Stack needs up to … GB").
+- `on_fail: continue` holds would still be started and marked as today.
+- The phone page and the desktop's pre-flight could show the same refusal before Start. The desktop's pre-flight
+  is moot when it is the desktop that is missing; the phone page and schedules are the cases that hit it.
+- The applying itself stays after the warm-ups, so a hold lasts no longer than it must. Only the "is anyone there to
+  apply it" check moves forward.
+- A desktop that disconnects during the warm-up would still fail at the apply, as now. That is correct, and rare.
+
+## A timed hold on the thermostat: not available (16:2x)
+
+The owner's thermostat script runs a `capabilities` pass. It is read-only and printed here only as names and
+permissions, no values. The thermostat's HomeKit service exposes **only**:
+- `HEATING_COOLING_TARGET`: modes Off, Heat and Cool;
+- `TEMPERATURE_TARGET`: 10 to 32 C;
+- `TEMPERATURE_UNITS`;
+- current temperature and state;
+- a name.
+
+There is no hold duration, timer, schedule or temporary-hold characteristic, and the script has commands only for
+read, capabilities and the three modes. **So the apply cannot set a hold that expires by itself, and nothing was
+changed.** A PC crash or power loss during a capture leaves the heater off until Strehl (a desktop) starts again
+and its start-up sweep restores it. Any timed hold the thermostat may offer through its maker's own app or cloud is
+not reachable through this local pairing (UNVERIFIED, not looked at).
+
+**Final state (16:2x):**
+- Camera plug off, lamp plug off. Thermostat Heat, target 21 C.
+- Host e899e438 with the owner's settings and the Heating hold file. Desktop and receiver
+  `desktop-1ad57166b2e10e96`, receiver pid 68692, the only Strehl process; no session desktop of mine is running.
+- The dead-man (pid 76624) runs the end state at 18:00.
+
+## The owner's hold changed to Heat at 15 C (16:21, the root's instruction)
+
+- **Before:** apply set the mode to **Off**.
+- **Now:** apply keeps **Heat with a target of 15 C**; release sets **Heat 21 C**.
+  - `check`: 0 when Heat with a target of 15.5 C or less, 1 when Heat with a target of 20.5 C or more, 2 otherwise.
+  - The mode and target are written by a new helper, `%LOCALAPPDATA%\Strehl\hold-programs\t6-heat-target.py`
+    (source [rig-night/owner-t6-heat-target.py](rig-night/owner-t6-heat-target.py)). It imports the owner's
+    `t6_local.py`, uses its protected pairing in memory only, writes mode and target in one request, and prints
+    only the reading. Targets outside 10 to 23 C are refused.
+- **Backup first:** `%LOCALAPPDATA%\Strehl\hold-programs\backup-20261211-1625\` (the previous `heating-hold.py`
+  and `holds.json`; the latter is unchanged).
+- **Proof** (MEASURED, the hold's own commands):
+  - `hold` at 16:21:37 printed the token "1/21". It read back Heat, target **15 C**, furnace **not running**, indoor
+    21 C. `check` gave 0 (held); a separate read at 16:22:05 gave the same.
+  - `release` at 16:22:10 read back **Heat 21 C**, furnace running; the read at 16:22:14 gave the same.
+- **The margin:** the room read 21 C at the apply. The furnace starts only below the target, so the house would have
+  to cool 6 C before it ran during a capture. Today, with the heater held for 25 to 55 min in part 3, the room fell
+  at most 1 to 1.5 C (21 to 20 C or 19.5 C).
+- With a PC crash during a capture, the house is now held at 15 C, not unheated, until Strehl starts again and
+  restores 21 C.

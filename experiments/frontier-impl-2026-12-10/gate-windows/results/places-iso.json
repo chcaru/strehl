@@ -1,0 +1,90 @@
+{
+ "stacks": {
+  "prod": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/prod-wit-iso/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/prod-win-iso/master.tiff",
+   "depth": "C:/strehl-scratch/impl/gate-windows/out/prod-wit-gpu/result.depth.json",
+   "counts": "results/counts-prod.json",
+   "shape": [
+    6336,
+    9504
+   ]
+  },
+  "b5": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/b5-wit-iso/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/b5-win-iso/master.tiff",
+   "depth": "C:/strehl-scratch/impl/gate-windows/out/b5-wit-gpu/result.depth.json",
+   "counts": "results/counts-b5.json",
+   "shape": [
+    6336,
+    9504
+   ]
+  },
+  "b7": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/b7-wit-iso/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/b7-win-iso/master.tiff",
+   "depth": "C:/strehl-scratch/impl/gate-windows/out/b7-wit-gpu/result.depth.json",
+   "counts": "results/counts-b7.json",
+   "shape": [
+    6336,
+    9504
+   ]
+  },
+  "bfly": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/bfly-wit-iso/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/bfly-win-iso/master.tiff",
+   "depth": "C:/strehl-scratch/impl/gate-windows/out/bfly-wit-gpu/result.depth.json",
+   "counts": "results/counts-bfly.json",
+   "shape": [
+    6336,
+    9504
+   ]
+  },
+  "ladder": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/ladder-wit-iso/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/ladder-win-iso/master.tiff",
+   "depth": "C:/strehl-scratch/impl/gate-windows/out/ladder-wit-gpu/result.depth.json",
+   "counts": "results/counts-ladder.json",
+   "shape": [
+    6336,
+    9504
+   ]
+  }
+ },
+ "places": [
+  {
+   "y": 2544,
+   "x": 7456,
+   "score": 14595.561687111855,
+   "tag": "b5",
+   "n": 1,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-iso\\place-1-b5.png"
+  },
+  {
+   "y": 3888,
+   "x": 8080,
+   "score": 14432.618225097656,
+   "tag": "b5",
+   "n": 2,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-iso\\place-2-b5.png"
+  },
+  {
+   "y": 2400,
+   "x": 6560,
+   "score": 10846.404344558716,
+   "tag": "bfly",
+   "n": 3,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-iso\\place-3-bfly.png"
+  },
+  {
+   "y": 304,
+   "x": 5296,
+   "score": 1069.8550713062286,
+   "tag": "b5",
+   "risk_frame": 23,
+   "n": 4,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-iso\\place-4-b5-risk.png"
+  }
+ ],
+ "crop_px": 400
+}

@@ -2,11 +2,15 @@
 Heat at the end. Installed copy: %LOCALAPPDATA%\\Strehl\\hold-programs\\heating-hold.py, named by the owner's
 %LOCALAPPDATA%\\Strehl\\holds.json.
 
-    heating-hold.py hold       prints the mode found (the token, for the record), then sets the thermostat Off
-    heating-hold.py release    sets the thermostat to Heat, whatever the token: the owner's rule is "back to Heat
-                               at 21 C" (the target is never written; the thermostat keeps its own 21 C). Safe to
-                               run when the hold was never applied or was already released: it only sets Heat.
-    heating-hold.py check      exit 0 held (mode Off), 1 released (mode Heat), 2 unknown (unreadable, or another mode)
+    heating-hold.py hold       prints the mode found (the token, for the record), then sets Heat with a target of
+                               15 C: the furnace stays off for the capture, and a PC crash with the hold applied
+                               leaves the house held at 15 C, not unheated (the thermostat has no timed hold)
+    heating-hold.py release    sets Heat with a target of 21 C, whatever the token (the owner's rule). Safe to run
+                               when the hold was never applied or was already released: it only sets Heat 21 C.
+    heating-hold.py check      exit 0 held (Heat, target 15.5 C or less), 1 released (Heat, target 20.5 C or more),
+                               2 unknown (unreadable, Off, Cool or another target)
+
+Mode and target are written by t6-heat-target.py beside this file (the owner's pairing, never printed).
 
 Runs the owner's thermostat script, which prints readings only. It never reads the pairing file itself and prints
 no key or address. One line per call goes to heating-hold.log beside this file.
@@ -35,6 +39,19 @@ def t6(op):
     return p.returncode, reading
 
 
+HELPER = pathlib.Path(__file__).resolve().parent / 't6-heat-target.py'
+HOLD_C, RELEASE_C = 15, 21
+
+
+def heat_target(c):
+    p = subprocess.run([T6_PY, '-I', '-B', str(HELPER), str(c)], capture_output=True, text=True, timeout=60)
+    try:
+        r = json.loads(p.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        r = None
+    return p.returncode, r
+
+
 def note(**kw):
     with LOG.open('a') as f:
         f.write(json.dumps({'unix_ms': int(time.time() * 1000), 'local': time.strftime('%Y-%m-%d %H:%M:%S'), **kw}) + '\n')
@@ -47,24 +64,25 @@ def main():
         if rc != 0 or not r:
             note(op='hold', error='unreadable', exit=rc)
             return 3
-        print(str(r.get('selected_mode')), flush=True)
-        rc2, _ = t6('off')
-        rc3, r3 = t6('read')
-        ok = rc2 == 0 and bool(r3) and r3.get('selected_mode') == 0
-        note(op='hold', found=r.get('selected_mode'), set_exit=rc2, read_back=r3 and r3.get('selected_mode'), ok=ok)
+        print('%s/%s' % (r.get('selected_mode'), r.get('target_c')), flush=True)
+        rc2, r3 = heat_target(HOLD_C)
+        ok = rc2 == 0 and bool(r3) and r3.get('selected_mode') == 1 and abs(float(r3.get('target_c')) - HOLD_C) < 0.3
+        note(op='hold', found=[r.get('selected_mode'), r.get('target_c')], set_exit=rc2, read_back=r3, ok=ok)
         return 0 if ok else 4
     if op == 'release':
-        rc, _ = t6('heat')
-        rc2, r2 = t6('read')
-        ok = rc == 0 and bool(r2) and r2.get('selected_mode') == 1
-        note(op='release', set_exit=rc, read_back=r2 and r2.get('selected_mode'), target_c=r2 and r2.get('target_c'), ok=ok)
+        rc, r2 = heat_target(RELEASE_C)
+        ok = rc == 0 and bool(r2) and r2.get('selected_mode') == 1 and abs(float(r2.get('target_c')) - RELEASE_C) < 0.3
+        note(op='release', set_exit=rc, read_back=r2, ok=ok)
         return 0 if ok else 4
     if op == 'check':
         rc, r = t6('read')
-        note(op='check', exit=rc, mode=r and r.get('selected_mode'))
+        note(op='check', exit=rc, mode=r and r.get('selected_mode'), target_c=r and r.get('target_c'))
         if rc != 0 or not r:
             return 2
-        return {0: 0, 1: 1}.get(r.get('selected_mode'), 2)
+        if r.get('selected_mode') != 1 or r.get('target_c') is None:
+            return 2
+        t = float(r['target_c'])
+        return 0 if t <= HOLD_C + 0.5 else 1 if t >= RELEASE_C - 0.5 else 2
     return 2
 
 

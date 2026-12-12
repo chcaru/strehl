@@ -1,0 +1,7 @@
+ladder-gpu groups 135 witness {'assembled': 130, 'rebuilt': 3, 'one shot': 2} windows {'assembled': 132, 'rebuilt': 2, 'one shot': 1} placed 124
+  transitions {'assembled -> assembled': 130, 'one shot -> one shot': 1, 'rebuilt -> assembled': 1, 'one shot -> assembled': 1, 'rebuilt -> rebuilt': 2}
+  refusals witness {'offsets': 1, 'witness pairs misregistered by': 1, 'offsets unmeasurable': 1, 'witness tiles disagree locally by': 2}
+  refusals windows {'offsets': 1, 'witness tiles disagree locally by': 2}
+  k 1.042 +- 0.008 (164 values); residual both {'n': 122, 'median': 0.011636539248495843, 'p90': 0.021670738108314706, 'max': 0.029731065384284404}; changed->assembled {'n': 2, 'median': 0.01321516133956015, 'p90': 0.01890700045159699, 'max': 0.020329960229606196}
+  plane 18 frame 17: rebuilt (witness pairs misregistered by 0.387 photosite after residua) -> assembled () residual 0.02 pairdiff 0.092 sigma 0.0046 spread 0.018 local 0.212
+  plane 21 frame 20: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.006 pairdiff 0.058 sigma 0.0036 spread 0.016 local 0.281
