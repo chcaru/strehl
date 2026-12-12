@@ -1469,3 +1469,96 @@ The owner's word is still to come, and this lane sits on gate-windows, which is 
    the candidate then waits for a new seed).
 7. **The owner's look**, with the caveats of round 6 section 4 and the pictures of rounds 4 and 5,
    before the install.
+
+## R8. The flip: on by default (the owner's yes of 2026-12-11)
+
+`STREHL_RESTORE_STORED_WHEN_SHORT` is on unless set to `off` (e2598b0d2). The parser takes the
+default as an argument (`switch`, `parse_switch` in `merge_cmd/restore-gear.rs`);
+`STREHL_RESTORE_CUTOFF_CHECK` stays off. The new test `a_short_stack_takes_a_stored_fit_unless_set_off`
+failed on the old default and passes on the new (VERIFIED). `scripts/check-defaults.py` declares the new
+default; its output differs from the parent's only in that row (it exits 1 before and after on its own
+bookkeeping line, not on this row). The log line on the short path now says why the blend transfer is
+1 instead of naming `STREHL_RESTORE_BLEND=one`, which was not set (7d219d0ec; B7's master unchanged,
+`a13e6baf`). Users read one paragraph in `docs/ARCHITECTURE.md`, under the optical restoration
+(4077baf30).
+
+Checks (VERIFIED, each showing **Compiling strehl-cli**): `cargo test --locked -p strehl-cli --lib`
+623 passed, 13 failed, the known private-corpus set (gatefloor, m194f, m194g); `cargo fmt -p strehl-cli
+-- --check` and `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` report
+nothing in the three files touched; both fail on other files of this branch (36 clippy findings, fmt
+diffs in `image_out.rs`, `session-*.rs` and others), as before the flip. `strehl-ui` not touched.
+
+### What does not change
+
+`scripts/flip.sh`, `results/flip/renders.txt`, `results/flip/b7-lines.txt`. Build e2598b0d2 (release),
+`render.py` as before: a fresh private cache per render, today's gate, the desktop's defaults.
+
+| Render | Switch | Fold | Store in the cache | Master | Expected |
+| --- | --- | --- | --- | --- | --- |
+| product | unset (on) | GPU, CPU | none | `8a3fde3a`, `8a3fde3a` | `8a3fde3a` |
+| butterfly | unset (on) | GPU, CPU | none | `3b5c42fe`, `3b5c42fe` | `3b5c42fe` |
+| scarab | unset (on) | GPU, CPU | none | `7b7dcaf4`, `7b7dcaf4` | `7b7dcaf4` |
+| product, butterfly, scarab | `off` | GPU | none | `8a3fde3a`, `3b5c42fe`, `7b7dcaf4` | the same |
+| B7 (1 usable tile), the build before the flip (2b3f35c14) | unset (then off) | GPU | the product's screened fit | `03505c09` | today's |
+| B7 | `off` | GPU | the product's screened fit | `03505c09` | today's |
+| B7 | unset (on) | GPU | the product's screened fit | `a13e6baf` | round 5's sP-b7-A |
+| B7 | unset (on) | GPU | none (fresh) | `03505c09` | not restored: no seed |
+
+MEASURED: the standing masters are unchanged on both folds with the new default; `off` is the build
+before the flip byte for byte on the three and on the short stack with a seed present; on, the short
+stack takes the seed exactly as the candidate did in round 5, and with no seed it is not restored and
+the log says so ("no stored fit can stand in: none of 0 stored fits"). No capture listing changed.
+
+**The byte-freeze suite** (`crates/strehl-cli/tests/byte-freeze.rs`, release, under the GPU lock,
+build e2598b0d2): all five freezes HOLD, 5 tests passed (MEASURED; `results/flip/freeze.txt`). Its rows are the
+coffee-bean corpus, not a pixel-shift stack, so the restoration is not on by default there; each row
+and pass renders with its own scratch folder (`strehl-freeze-<pid>-<row>-p<pass>`, the cache under
+it), so no row can read a fit another row stored. Round 7's worry, a cache shared across rows, does not
+hold. Nothing re-baselines.
+
+**What re-baselines elsewhere:** only a render that is short of usable tiles and whose cache holds a
+screened fit of its gear within 1 000 focus units. With a fresh cache (tests, lane harnesses, the
+suite) that is none of the masters above.
+
+### The owner's store, read only
+
+`%LOCALAPPDATA%\strehl\warpmaps\optical-cutoffs.json`, read on 2026-12-12 at about 00:10, last written
+2026-12-11 14:08; not copied, written or rendered against. Five fits, all ILCE-7CR, LensType3 33094
+(FE 100mm F2.8 Macro GM OSS + 2X Teleconverter), diffraction model:
+
+| f-number | Focus | Green | Tiles | Capture | Written by | Screen (offline, round 5) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.6 | 58 375 | 0.852 | 155 | stack-1795860804269-14989 | desktop-f88d128f907bcfba | not screened; f/5.6, not measured here |
+| 5.6 | 22 667 | 0.876 | 63 | stack-1796590004308-2293 | desktop-a75b291a2402a487 | not screened; f/5.6, not measured here |
+| 8.0 | 22 657 | 0.632 | 53 | stack-1796648455445-2293 (the butterfly) | desktop-6daa4aee588b7990 | not screened; passes offline (bf-A: 19.2 effective tiles) |
+| 8.0 | 56 490 | 0.452 | 13 | stack-1797014497191-1156 (g) | desktop-a0bfbfdf3e1a67af | not screened; passes offline (8.8 effective tiles) |
+| 8.0 | 56 490 | 0.476 | 10 | stack-1797025787609-3769 | desktop-aadab551aec3e408 | not screened; not measured offline (10 tiles: every stack measured with fewer than 13 failed on effective tiles) |
+
+No record carries `screen`: every one was written by a build without the candidate, and the short path
+reads only screened records. So today a short f/8 stack near 56 360 or 59 800 finds no seed and is not
+restored, as before the flip (VERIFIED from the file and `nearest_screened`).
+
+What would seed it, rendered once by the installed new build (the root's decision, not done here; the
+render replaces that capture's record with a screened one, `cutoffs::record` keeps one per capture):
+
+- **Near 56 360:** the product stack `C:\strehl-scratch\frontier\caps\stack-1796903300319-8919` (focus
+  56 270, 33 tiles, 20.4 effective tiles, red 0.97 x green; the seed of rounds 5 and 6), or g
+  `C:\strehl-scratch\impl\rig\caps\day2\stack-1797014497191-1156` (focus 56 490, passes by 0.8
+  effective tiles). The product is the safer seed. The value a short stack takes is then the product's
+  0.464 (or g's 0.452).
+- **Near 59 800:** the held stack `C:\strehl-scratch\impl\rig\caps\day2\stack-1797021511920-643` (planned
+  focus median 59 814, 65 tiles, 54.4 effective tiles, joint 0.436, passes offline) or the furnace stack
+  `stack-1797021674712-643` beside it (59 814, 64 tiles, 53.7). Dense 1 to 4 (59 598 to 60 052, 17 to 22
+  tiles) also pass offline; the held stack is the strongest.
+
+These are offline screens of round 5 (`results/round5/screen-offline.txt`) under today's gate; the
+engine's own screen on the product and g agreed with them (round 5). MEASURED offline, the installed
+build's verdict UNVERIFIED until the render.
+
+### Commits of the flip
+
+- e2598b0d2: the default flip and its tests; `check-defaults.py`.
+- 4077baf30: the paragraph in `docs/ARCHITECTURE.md`.
+- 7d219d0ec: the short path's blend log line.
+- This record, `scripts/flip.sh`, `scripts/locked.py` (the byte-freeze suite under the GPU lock) and
+  `results/flip/`.
