@@ -938,6 +938,72 @@ pub(crate) mod sim {
         /// hold released while a group is taken).
         #[allow(clippy::type_complexity)]
         pub during: Vec<(usize, Box<dyn FnMut() + Send>)>,
+        /// A checker on a busy PC (lane capture-fixes); `None`: `late`.
+        pub checker: Option<SlowChecker>,
+    }
+
+    /// A checker on a busy PC (lane capture-fixes): it checks every group
+    /// (base and highlight) one at a time, in the order they were taken,
+    /// each from when its RAWs are on the PC (`durable` after the group),
+    /// taking `took[i % took.len()]`; a verdict reaches the receiver `relay`
+    /// after its check ends. `dies_after`: it checks that many groups, then
+    /// no more. The camera takes group `i` at `at[i]` from the first (the
+    /// last gap repeats past the list). Times in units of `unit`.
+    pub(crate) struct SlowChecker {
+        pub unit: Duration,
+        pub at: Vec<f64>,
+        pub durable: f64,
+        pub took: Vec<f64>,
+        pub relay: f64,
+        pub dies_after: Option<usize>,
+        /// When each group was taken.
+        pub taken: Vec<Instant>,
+    }
+
+    impl SlowChecker {
+        fn units(&self, n: f64) -> Duration {
+            self.unit.mul_f64(n.max(0.0))
+        }
+        /// When group `n` (from 0) is due to be taken, from the first.
+        fn due(&self, n: usize) -> f64 {
+            match self.at.get(n) {
+                Some(&t) => t,
+                None => {
+                    let len = self.at.len();
+                    let gap = if len >= 2 {
+                        self.at[len - 1] - self.at[len - 2]
+                    } else {
+                        1.0
+                    };
+                    self.at.last().copied().unwrap_or(0.0) + gap * (n + 1 - len) as f64
+                }
+            }
+        }
+        /// Waits until group `n` is due, then records it taken.
+        fn take(&mut self, n: usize) {
+            if let Some(first) = self.taken.first().copied() {
+                let due = first + self.units(self.due(n));
+                let now = Instant::now();
+                if due > now {
+                    std::thread::sleep(due - now);
+                }
+            }
+            self.taken.push(Instant::now());
+        }
+        /// When group `index`'s verdict reaches the receiver; `None` if
+        /// the checker never checks it.
+        pub fn ready(&self, index: usize) -> Option<Instant> {
+            if self.dies_after.is_some_and(|k| index >= k) {
+                return None;
+            }
+            let mut end: Option<Instant> = None;
+            for (j, taken) in self.taken.iter().enumerate().take(index + 1) {
+                let durable = *taken + self.units(self.durable);
+                let start = end.map_or(durable, |e| e.max(durable));
+                end = Some(start + self.units(self.took[j % self.took.len()]));
+            }
+            end.map(|e| e + self.units(self.relay))
+        }
     }
 
     impl PcSim {
@@ -960,6 +1026,7 @@ pub(crate) mod sim {
                 stop_at: None,
                 late: 0,
                 during: Vec::new(),
+                checker: None,
             }
         }
         /// The tries of `plane` taken, in order.
@@ -992,6 +1059,10 @@ pub(crate) mod sim {
             self.demo.focus(target, settle_ms)
         }
         fn capture(&mut self, _: u32) -> Result<Value> {
+            let n = self.groups.len();
+            if let Some(checker) = &mut self.checker {
+                checker.take(n);
+            }
             let plane = match self
                 .retake
                 .take()
@@ -1056,12 +1127,21 @@ pub(crate) mod sim {
         }
         fn verdict(&mut self, group: &str) -> Result<Option<Value>> {
             self.asked.push(group.to_owned());
-            if self.asked.iter().filter(|g| *g == group).count() <= self.late {
-                return Ok(None);
-            }
             let Some(index) = self.groups.iter().position(|(_, g)| g == group) else {
                 return Ok(None);
             };
+            match &self.checker {
+                Some(checker) => {
+                    if checker.ready(index).is_none_or(|t| Instant::now() < t) {
+                        return Ok(None);
+                    }
+                }
+                None => {
+                    if self.asked.iter().filter(|g| *g == group).count() <= self.late {
+                        return Ok(None);
+                    }
+                }
+            }
             let plane = self.groups[index].0;
             let attempt = self.groups[..=index]
                 .iter()

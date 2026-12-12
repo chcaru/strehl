@@ -373,6 +373,9 @@ impl Session {
             "queued": s.retake_queue,
             "run": s.journal.as_ref().and_then(|d| d.file_name()).and_then(|n| n.to_str()),
             "followup": s.followup.as_ref().map(|f| json!({"planes":f.planes,"taken":f.taken,"skipped":f.skipped})),
+            // Lane capture-fixes: error correction went off during the
+            // current (or last) capture: `{"plane", "reason"}`, else null.
+            "off": s.error_correction_off,
         });
         state
     }

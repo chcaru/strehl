@@ -96,6 +96,10 @@ pub struct Snapshot {
     pub retake_queue: Vec<u64>,
     /// Manual retakes taken after the capture ended, while they run.
     pub followup: Option<Followup>,
+    /// Lane capture-fixes: error correction went off during the current (or
+    /// last) capture, at which plane and why; cleared when the next starts.
+    /// In the state as `retakes.off`.
+    pub error_correction_off: Option<CorrectionOff>,
     /// What a capture does before its first exposure (owner feedback,
     /// 2026-11-23: the start "just sits there").
     pub starting: Option<Starting>,
@@ -132,6 +136,13 @@ pub struct Snapshot {
 }
 /// How many [`CaptureRequest`]s the state keeps.
 pub const CAPTURE_REQUESTS_KEPT: usize = 16;
+/// Lane capture-fixes: error correction went off during a capture. `plane`
+/// is the plane (from 1) whose check it gave up on; `reason` says why.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct CorrectionOff {
+    pub plane: u64,
+    pub reason: String,
+}
 /// Camera-safe (2026-12-11): the camera stopped answering (a connect failed,
 /// or it gave no status after a fault), and what the host did about its
 /// power. In the state as `failure.not_answering`.
@@ -470,6 +481,7 @@ impl Default for Snapshot {
             retakes_accepted: false,
             retake_queue: Vec::new(),
             followup: None,
+            error_correction_off: None,
             starting: None,
             lens_travel: LensTravel::default(),
             lens_file: None,
@@ -2273,20 +2285,49 @@ fn react_shutter(status: &Value, shutter: u64) -> Option<u64> {
 /// Survey N16: the PC's checks of the shortest highlight groups awaited;
 /// those still pinned ([`REACT_MIN_SITES`]) each get one shorter group,
 /// returned with its shutter (once a plane). A check that does not come
-/// within [`VERDICT_WAIT`], or fails, is let go (nothing else waits on it),
-/// with a `highlight_reaction` event that says so (survey 2026-12-05 F2).
+/// within [`VERDICT_WAIT`] (or, lane capture-fixes, while the PC is seen
+/// checking, [`VERDICT_BEHIND`]), or fails, is let go (nothing else waits
+/// on it), with a `highlight_reaction` event that says so (survey
+/// 2026-12-05 F2).
 fn due_reactions(
     c: &mut dyn Camera,
-    s: &Shared,
+    ctx: &Run,
     log: &mut Journal,
     r: &mut Retakes,
 ) -> Result<Vec<(React, u64)>> {
+    let s = ctx.s;
     let mut due = Vec::new();
     let mut i = 0;
     while i < r.reacting.len() {
-        match c.verdict(&r.reacting[i].group) {
+        let answer = c.verdict(&r.reacting[i].group);
+        // Lane capture-fixes: a late check is awaited as error correction's
+        // are; the reason given when it is not is the same as before.
+        let late = match &answer {
+            Ok(None) => {
+                let (group, since) = (r.reacting[i].group.clone(), r.reacting[i].since);
+                match r.late(c, ctx, &group, since) {
+                    Late::No => None,
+                    Late::Awaited { waited, first } => {
+                        if first {
+                            log.record(
+                                "check_awaited",
+                                json!({"ordinal":r.reacting[i].ordinal,"group":group,
+                                    "waited_s":waited.as_secs_f64(),
+                                    "last_check_s":r.progress.map(|p| p.elapsed().as_secs_f64()),
+                                    "for":"highlight reaction"}),
+                            )?;
+                        }
+                        None
+                    }
+                    Late::GiveUp(why) => Some(why),
+                }
+            }
+            _ => None,
+        };
+        match answer {
             Ok(Some(v)) => {
                 let a = r.reacting.remove(i);
+                r.checked(&a.group);
                 let pinned = v["pinned"].as_u64().unwrap_or(0);
                 if pinned < REACT_MIN_SITES || !r.reacted.insert(a.ordinal) {
                     continue;
@@ -2310,11 +2351,12 @@ fn due_reactions(
                 }
                 continue;
             }
-            Ok(None) if r.reacting[i].since.elapsed() < VERDICT_WAIT => {}
+            Ok(None) if late.is_none() => {}
             other => {
                 let a = r.reacting.remove(i);
-                let reason = match other {
-                    Err(e) => format!("its check failed: {e:#}"),
+                let reason = match (other, late) {
+                    (Err(e), _) => format!("its check failed: {e:#}"),
+                    (_, Some(why)) => why,
                     _ => format!("no check from the PC within {} s", VERDICT_WAIT.as_secs()),
                 };
                 log.record("highlight_reaction", unanswered_reaction(&a, &reason))?;
@@ -2577,6 +2619,7 @@ fn capture_program(
         v.retakes_accepted = host && !test;
         v.retake_queue.clear();
         v.followup = None;
+        v.error_correction_off = None;
     });
     let mut r = Retakes {
         verify: host && !test && error_correction,
@@ -2687,6 +2730,7 @@ fn capture_program(
             own_shutters: shutters.is_some(),
             rig: rig.or(managed.map(|(r, _)| r)),
             holds: holds.as_deref(),
+            taken: Default::default(),
         };
         // Error correction (2026-11-20): the controller does not hold focus
         // for the PC's check. Groups still being checked are collected
@@ -2755,7 +2799,7 @@ fn capture_program(
                 }
             }
             // Survey N16: a shorter group where the shortest still pinned.
-            let reactions = due_reactions(c, s, &mut log, &mut r)?;
+            let reactions = due_reactions(c, &ctx, &mut log, &mut r)?;
             if !reactions.is_empty()
                 && !react(
                     c,
@@ -2854,7 +2898,7 @@ fn capture_program(
                 break;
             }
             // Survey N16: the last highlight groups' checks.
-            let reactions = due_reactions(c, s, &mut log, &mut r)?;
+            let reactions = due_reactions(c, &ctx, &mut log, &mut r)?;
             if !reactions.is_empty() && !react(c, &ctx, &mut log, &mut r, reactions, None)? {
                 return Ok(false);
             }
@@ -2943,6 +2987,20 @@ fn capture_program(
             )?;
             c.sync_journal(&log.directory)?;
             c.finish_transfers()?;
+            // Lane capture-fixes: said where the capture's end is read, the
+            // phone page and the desktop alike.
+            let correction_off = s
+                .lock()
+                .unwrap()
+                .error_correction_off
+                .as_ref()
+                .map(|off| {
+                    format!(
+                        " · error correction went off at plane {}: {}; bad groups after it were not retaken",
+                        off.plane, off.reason
+                    )
+                })
+                .unwrap_or_default();
             phase(
                 s,
                 if done {
@@ -2954,10 +3012,11 @@ fn capture_program(
                     // C8: a hold with `on_fail: stop` failed.
                     Some(why) => format!("Not started · {why}"),
                     None => format!(
-                        "{} · {completed} planes / {} RAWs on {}; metadata saved",
+                        "{} · {completed} planes / {} RAWs on {}; metadata saved{}",
                         if done { "Complete" } else { "Stopped" },
                         completed as u64 * shots,
-                        if host { "PC" } else { "SD" }
+                        if host { "PC" } else { "SD" },
+                        correction_off
                     ),
                 },
             );
@@ -3300,7 +3359,42 @@ pub const MAX_RETAKES_LIMIT: usize = 5;
 /// 1.5-2 s after the group (the last RAW reaches the PC in 1.1-1.3 s and the
 /// check takes 0.2-0.4 s), during the next plane; without one, error
 /// correction stops for the run.
+///
+/// Lane capture-fixes: a checker on a busy PC checks groups one at a time
+/// (rig, 2026-12-11: 2.5-11 s a group, and a base group's check waited
+/// behind its plane's highlight groups). So a check not in after this long
+/// is still awaited while the PC is seen checking this run's other groups
+/// (a check that had not been seen arrived within the last
+/// `VERDICT_WAIT`), up to [`VERDICT_BEHIND`] after its group.
 const VERDICT_WAIT: Duration = Duration::from_secs(15);
+/// Lane capture-fixes: the longest a group's check is awaited however busy
+/// the checker is seen to be. A checker further behind than this turns
+/// error correction off for the run, as a silent one does after
+/// [`VERDICT_WAIT`]; so does one that stops checking, at most
+/// `VERDICT_WAIT` after the last check it was seen to make.
+const VERDICT_BEHIND: Duration = Duration::from_secs(60);
+/// The PC's other checks are read at most this often while a check is
+/// overdue (lane capture-fixes); never while every check is in time.
+const PROGRESS_EVERY: Duration = Duration::from_secs(1);
+/// At most this many of the run's other groups are asked about in one
+/// reading, oldest first (lane capture-fixes).
+const PROGRESS_ASKS: usize = 8;
+
+/// The waits of error correction: [`VERDICT_WAIT`] and [`VERDICT_BEHIND`],
+/// which a test may shorten on its own thread.
+fn verdict_waits() -> (Duration, Duration) {
+    #[cfg(test)]
+    if let Some(waits) = TEST_VERDICT_WAITS.get() {
+        return waits;
+    }
+    (VERDICT_WAIT, VERDICT_BEHIND)
+}
+#[cfg(test)]
+thread_local! {
+    /// A test's own [`verdict_waits`] (its thread only).
+    static TEST_VERDICT_WAITS: std::cell::Cell<Option<(Duration, Duration)>> =
+        const { std::cell::Cell::new(None) };
+}
 
 /// A captured group's identity as the PC's checker records it: the camera's
 /// group id, or for a single shot without one, its frame name.
@@ -3329,6 +3423,9 @@ struct Run<'a> {
     /// C8: the run's holds, when it took any: a hold released while the run
     /// goes on is marked before the record of the next shot (R3).
     holds: Option<&'a crate::hold::Holds>,
+    /// Lane capture-fixes: every group taken (any tier) and when, in order:
+    /// the PC checks them all, so a check of any is a sign it is working.
+    taken: std::cell::RefCell<Vec<(String, Instant)>>,
 }
 
 /// A group the PC is still checking (error correction), or a plane due to
@@ -3373,9 +3470,91 @@ struct Retakes {
     /// the planes that had their shorter group.
     reacting: Vec<React>,
     reacted: std::collections::BTreeSet<usize>,
+    /// Lane capture-fixes: groups whose check has been seen.
+    seen: std::collections::HashSet<String>,
+    /// When a check not seen before was last seen (the PC is checking).
+    progress: Option<Instant>,
+    /// When the run's other groups were last asked about.
+    progress_read: Option<Instant>,
+    /// Groups whose check is awaited past [`VERDICT_WAIT`], said once each.
+    awaited: std::collections::HashSet<String>,
+}
+
+/// Lane capture-fixes: a check that is late, as [`Retakes::late`] judges it.
+enum Late {
+    /// Within [`VERDICT_WAIT`] of its group.
+    No,
+    /// Past it, but awaited: the PC is seen checking (`first`: the first
+    /// time this group's check is awaited so).
+    Awaited { waited: Duration, first: bool },
+    /// Given up on, and why.
+    GiveUp(String),
 }
 
 impl Retakes {
+    /// Lane capture-fixes: a check arrived (`group`'s): the PC is checking.
+    fn checked(&mut self, group: &str) {
+        if self.seen.insert(group.to_owned()) {
+            self.progress = Some(Instant::now());
+        }
+    }
+    /// Lane capture-fixes: whether the check of `group`, taken at `since`,
+    /// is late. Past [`VERDICT_WAIT`] it is still awaited while a check not
+    /// seen before arrived within the last `VERDICT_WAIT` (the run's other
+    /// groups are asked about only then), up to [`VERDICT_BEHIND`].
+    fn late(&mut self, c: &mut dyn Camera, ctx: &Run, group: &str, since: Instant) -> Late {
+        let waits = verdict_waits();
+        let waited = since.elapsed();
+        if waited < waits.0 {
+            return Late::No;
+        }
+        if waited >= waits.1 {
+            return Late::GiveUp(format!(
+                "the PC's checks fell more than {} s behind",
+                VERDICT_BEHIND.as_secs()
+            ));
+        }
+        self.read_progress(c, ctx, waits);
+        if self.progress.is_some_and(|p| p.elapsed() < waits.0) {
+            let first = self.awaited.insert(group.to_owned());
+            return Late::Awaited { waited, first };
+        }
+        Late::GiveUp(format!(
+            "no check from the PC within {} s",
+            VERDICT_WAIT.as_secs()
+        ))
+    }
+    /// Lane capture-fixes: asks about the run's other groups not yet seen
+    /// checked (oldest first, at most [`PROGRESS_ASKS`], once in
+    /// [`PROGRESS_EVERY`]); a check found is progress. A failed request ends
+    /// the reading (nothing is waited on for it).
+    fn read_progress(&mut self, c: &mut dyn Camera, ctx: &Run, waits: (Duration, Duration)) {
+        let every = PROGRESS_EVERY.min(waits.0 / 15);
+        if self.progress_read.is_some_and(|t| t.elapsed() < every) {
+            return;
+        }
+        self.progress_read = Some(Instant::now());
+        let ask: Vec<String> = ctx
+            .taken
+            .borrow()
+            .iter()
+            .filter(|(g, at)| {
+                at.elapsed() < waits.1
+                    && !self.seen.contains(g)
+                    && !self.owed.iter().any(|o| &o.group == g)
+                    && !self.reacting.iter().any(|a| &a.group == g)
+            })
+            .take(PROGRESS_ASKS)
+            .map(|(g, _)| g.clone())
+            .collect();
+        for group in ask {
+            match c.verdict(&group) {
+                Ok(Some(_)) => self.checked(&group),
+                Ok(None) => {}
+                Err(_) => break,
+            }
+        }
+    }
     /// Records a group just taken of plane `ordinal` (its `retakes`-th
     /// retake) and owes its check when checks are awaited.
     fn taken(
@@ -3504,6 +3683,9 @@ fn take_group(
     );
     validate_capture(&response)?;
     s.lock().unwrap().exposure_uncertain = false;
+    if let Some(group) = group_key(&response) {
+        ctx.taken.borrow_mut().push((group, Instant::now()));
+    }
     // C8 (R3): a hold released since the last group's record (a cap, by
     // hand, its desktop lost), this group's exposure included, is marked
     // before this group's record, whatever the group (plane, retake,
@@ -3541,9 +3723,12 @@ fn take_group(
 
 /// Error correction: the PC's verdicts on the groups it is still checking.
 /// Returns the groups to retake now (`wait`: until at least one verdict is
-/// due or none is owed). A group unanswered for `VERDICT_WAIT`, or a PC that
-/// cannot answer, turns error correction off for the run: the capture is
-/// never stalled on the PC. `None` when the run was stopped.
+/// due or none is owed). A group unanswered for `VERDICT_WAIT` while the PC
+/// is not seen checking, or for `VERDICT_BEHIND` however busy it is (lane
+/// capture-fixes, [`Retakes::late`]), or a PC that cannot answer, turns
+/// error correction off for the run, and the state says so
+/// (`error_correction_off`): the capture is never stalled on the PC.
+/// `None` when the run was stopped.
 fn collect_verdicts(
     c: &mut dyn Camera,
     ctx: &Run,
@@ -3558,6 +3743,7 @@ fn collect_verdicts(
             let unanswered = match c.verdict(&r.owed[i].group) {
                 Ok(Some(v)) => {
                     let o = r.owed.remove(i);
+                    r.checked(&o.group);
                     if let Some(record) = r.planes.get_mut(&o.ordinal)
                         && record.group == o.group
                     {
@@ -3577,8 +3763,25 @@ fn collect_verdicts(
                     }
                     continue;
                 }
-                Ok(None) => (r.owed[i].since.elapsed() >= VERDICT_WAIT)
-                    .then(|| format!("no check from the PC within {} s", VERDICT_WAIT.as_secs())),
+                Ok(None) => {
+                    let (group, since) = (r.owed[i].group.clone(), r.owed[i].since);
+                    match r.late(c, ctx, &group, since) {
+                        Late::No => None,
+                        Late::Awaited { waited, first } => {
+                            if first {
+                                log.record(
+                                    "check_awaited",
+                                    json!({"ordinal":r.owed[i].ordinal,"group":group,
+                                        "waited_s":waited.as_secs_f64(),
+                                        "last_check_s":r.progress.map(|p| p.elapsed().as_secs_f64()),
+                                        "for":"error correction"}),
+                                )?;
+                            }
+                            None
+                        }
+                        Late::GiveUp(why) => Some(why),
+                    }
+                }
                 Err(e) => {
                     // A receiver without the verdict store, or a backend
                     // without a PC, will never answer; a dropped request may.
@@ -3591,14 +3794,22 @@ fn collect_verdicts(
             };
             if let Some(why) = unanswered {
                 r.verify = false;
+                // Lane capture-fixes: the plane as its files number it, and
+                // the wait, for the journal and the owner (`retakes.off`).
+                let o = &r.owed[i];
+                let plane = o.plane.unwrap_or(o.ordinal as u64 + 1);
                 // The highlight reactions read the same checks (survey N16):
                 // they stop with error correction, and the journal says so
                 // for each one given up (survey 2026-12-05 F2).
                 log.record(
                     "error_correction_off",
-                    json!({"ordinal":r.owed[i].ordinal,"group":r.owed[i].group,"reason":why,
-                        "highlight_reactions":"off"}),
+                    json!({"ordinal":o.ordinal,"group":o.group,"reason":why,
+                        "highlight_reactions":"off","plane":plane,
+                        "waited_s":o.since.elapsed().as_secs_f64()}),
                 )?;
+                update(ctx.s, |v| {
+                    v.error_correction_off = Some(CorrectionOff { plane, reason: why });
+                });
                 r.owed.clear();
                 for a in std::mem::take(&mut r.reacting) {
                     log.record(
@@ -3615,6 +3826,25 @@ fn collect_verdicts(
         }
         if !wait || r.owed.is_empty() || !due.is_empty() {
             return Ok(Some(due));
+        }
+        // Lane capture-fixes: a wait at the end longer than before is said,
+        // with the most it can last.
+        let (patience, behind) = verdict_waits();
+        if let Some(oldest) = r.owed.iter().map(|o| o.since.elapsed()).max()
+            && oldest >= patience
+        {
+            let left = behind.saturating_sub(oldest).as_secs().max(1);
+            update(ctx.s, |v| {
+                v.message = format!(
+                    "Checking the last planes on the PC… · the PC is checking slowly: \
+                     {} to come, waiting at most {left} s more",
+                    if r.owed.len() == 1 {
+                        "1 check".to_owned()
+                    } else {
+                        format!("{} checks", r.owed.len())
+                    }
+                )
+            });
         }
         if !checkpoint(c, ctx.s, ctx.control, Phase::Capturing)? {
             return Ok(None);
@@ -4292,6 +4522,7 @@ fn followup(
             own_shutters: false,
             rig: managed.map(|(r, _)| r),
             holds: holds.as_deref(),
+            taken: Default::default(),
         };
         let mut r = Retakes::default();
         let mut next = 0;
@@ -4735,6 +4966,9 @@ fn scan(
 #[cfg(test)]
 #[path = "worker-camera-safe-tests.rs"]
 mod camera_safe_tests;
+#[cfg(test)]
+#[path = "worker-checker-tests.rs"]
+mod checker_tests;
 #[cfg(test)]
 #[path = "worker-focus-tests.rs"]
 mod focus_tests;
