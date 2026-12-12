@@ -280,6 +280,25 @@ fn tick(session: &Session, now: u64) -> Result<()> {
             return Ok(());
         }
         let recipe = job.recipe.clone();
+        // Lane capture-fixes: a stack its holds would refuse after the
+        // warm-ups fails now, before the camera is woken or the light lit.
+        let longest = crate::hold::longest_shutter(
+            std::iter::once(Some(recipe.shutter)).chain(
+                recipe
+                    .plan
+                    .highlight
+                    .iter()
+                    .flat_map(|h| h.shutters())
+                    .map(Some),
+            ),
+        );
+        if let Some(holds) = session.worker.holds()
+            && let Some(why) = holds.admit_start(longest, true)
+        {
+            store.finish(Stage::Failed, &why)?;
+            controls.revision += 1;
+            return Ok(());
+        }
         let (tx, rx) = mpsc::channel();
         store.finish(Stage::Running, "Starting the saved stack")?;
         controls.revision += 1;
@@ -394,6 +413,47 @@ mod tests {
         assert_eq!(manifest["focus_positions"], json!([30000, 30001]));
         assert_eq!(manifest["planned_raws"], 8);
         assert!(!session.state()["start_set"].as_bool().unwrap());
+    }
+    /// Lane capture-fixes, defect 2: a scheduled stack whose desktop hold
+    /// (`stop` if it fails) has no desktop connected fails when it is due,
+    /// with the reason, before the camera is woken: no run folder.
+    #[test]
+    fn a_scheduled_stack_its_desktop_hold_cannot_take_fails_at_once() {
+        let tmp = tempfile::tempdir().unwrap();
+        let settings = tmp.path().join("holds.json");
+        std::fs::write(
+            &settings,
+            r#"{"watchdog":"timer","holds":[{"name":"Heating","route":"command","on":"desktop"}]}"#,
+        )
+        .unwrap();
+        let worker = Arc::new(Worker::new(PathBuf::new(), true));
+        worker.attach_holds(crate::hold::Holds::start(crate::hold::HoldsConfig::host(
+            settings,
+            tmp.path(),
+            None,
+        )));
+        let path = tmp.path().join("settings/schedule.json");
+        let root = tmp.path().join("runs");
+        let mut store = Store::open(path.clone(), 5, 100).unwrap();
+        store.arm("held".into(), 110, recipe(), 100).unwrap();
+        let mut session = Session::new(
+            worker,
+            Arc::new(Mutex::new(Controls::new(root.clone()))),
+            true,
+        );
+        session.schedule = Some(Mutex::new(Store::open(path, 5, 109).unwrap()));
+        tick(&session, 110).unwrap();
+        let job = session.state()["schedule"]["job"].clone();
+        assert_eq!(job["stage"], "failed", "{job}");
+        assert_eq!(
+            job["message"],
+            "Heating: no desktop that runs this hold is connected; the capture did not start"
+        );
+        assert!(!root.exists(), "no run folder");
+        assert!(
+            !session.worker.snapshot().connected,
+            "the camera was not woken"
+        );
     }
     /// Review 2026-12-07 section 5: the program settings kept in the file
     /// are checked when the store opens, as a command's are. A rule the
