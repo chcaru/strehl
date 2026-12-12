@@ -1,0 +1,7 @@
+rv3-b5-CP over rv3-b5-C at y 5936 x 5463: 14357 band pixels, 291 darkened > 5 %, 1st percentile -0.108
+rv3-b5-CG over rv3-b5-C at y 5936 x 5463: 14357 band pixels, 299 darkened > 5 %, 1st percentile -0.125
+rv3-b6-A over rv3-b6-Anr at y 5936 x 5463: 14429 band pixels, 206 darkened > 5 %, 1st percentile -0.070
+rv3-b6-CP over rv3-b6-C at y 5936 x 5463: 14373 band pixels, 248 darkened > 5 %, 1st percentile -0.102
+B6 today worst outline: origin y 5936 x 5486: 413 darkened outline pixels; subject share 0.62
+B6 today worst outline: origin y 4700 x 8209: 164 darkened outline pixels; subject share 0.72
+B6 today worst outline: origin y 4049 x 8088: 111 darkened outline pixels; subject share 0.95

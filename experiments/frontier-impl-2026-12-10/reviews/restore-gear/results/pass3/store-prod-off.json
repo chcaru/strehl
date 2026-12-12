@@ -1,0 +1,20 @@
+{
+  "schema": "strehl.optical-cutoffs.v1",
+  "fits": [
+    {
+      "camera": "ILCE-7CR",
+      "lens_type3": 33094,
+      "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+      "f_number": 8.0,
+      "model": "diffraction",
+      "focus": 56270.0,
+      "green": 0.464,
+      "residual": 0.004227098530535433,
+      "tiles": 33,
+      "capture": "stack-1796903300319-8919",
+      "origin": "measured",
+      "build": "0.1.0-alpha.6 (94b4c85d4b9e)",
+      "recorded_unix_ms": 1797056268826
+    }
+  ]
+}

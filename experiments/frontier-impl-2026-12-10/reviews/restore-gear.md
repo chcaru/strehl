@@ -497,3 +497,140 @@ MEASURED (the table); ARGUED (the remedy).
 | Check A false alarm at the grid ceiling (scarab windows-first; ladder) | VERIFIED / DERIVED |
 | One height cannot serve; S4 redundant with S1; a same-session scarab control needed | ARGUED |
 | Pair 1+2: A/B yes, candidate default not yet | ARGUED |
+
+## Third pass: round 5 (lane head 94b4c85d4)
+
+The lane's head merged (fast-forward). Build `cargo build --release --locked -p strehl-cli --bin
+strehl`, exit 0, "Compiling strehl-cli", `strehl 0.1.0-alpha.6 (94b4c85d4b9e)`
+(`results/pass3/build-release3.log`). Renders `restore-gear/renders3.sh`, same renderer and isolation (a
+fresh `STREHL_CACHE_DIR` per render; a store only as a copy into it, so the choices record is the
+render's own and is deleted with its cache); quiet flag absent, `Wow.exe` not running, every capture
+listing unchanged (`results/pass3/renders.txt`). No timings.
+
+### Verdict of the third pass
+
+**Yes: `STREHL_RESTORE_STORED_WHEN_SHORT` is fit for the rule 51 timing and then for the owner as a
+candidate default**, described as "short stacks restored the way today's restoration treats stacks that
+pass, on another stack's screened fit of the same gear". Caveats to state with it: the stored value is
+the joint fit, 5 to 13 % above the DERIVED physical cutoff, as today's passing stacks' own values are;
+seeds come only from rich f/8 stacks within 1 000 focus units, so a gear with no seed (any f/5.6 gear
+today) is never restored when short, as today; one subject, one lens; the record lives in the engine's
+cache. One fix belongs to the diagnostic switch, not the candidate: check A's exemption at the grid floor
+(section 5).
+
+### 1. The record, the store and the bytes
+
+- **Bytes, VERIFIED:** off, product `8a3fde3a`, B5 and B6 under windows-first `ddec7534`, `bb75ee66`, B6
+  today `4fda7045`, B6 off `c1c660e7`; on, product `8a3fde3a` (a passing stack is today's), B6 on store P
+  `08dde7c0` (the lane's), B5 on P `0be77f7a`, on G `83164f81`.
+- **The short path adds nothing to the design, VERIFIED:** B5 under windows-first with the switch off,
+  the experiment tile limit at 1, the cutoff given as P's (`0.41373...,0.464,0.53384...`) and the blend
+  pinned at 1 gives `0be77f7a`, the candidate's bytes. The candidate is today's restoration at a given
+  cutoff and a blend of 1, nothing more.
+- **The store, off, is today's:** the product stack's record written with the switch off has today's 13
+  fields and no `screen` key; on, the same plus `screen` (`results/pass3/store-prod-off.json`,
+  `store-prod-on.json`). VERIFIED. One difference with the switch on that the bytes do not show: a
+  measured fit that fails the screen is **not stored** (B5 and B6 today), so a later stack whose own fit
+  fails and reaches today's stand-in path finds fewer records than today. Today's seeds still stand
+  there; it is the safe direction, and should be stated.
+- **Is the cache the right home? Adequate for the candidate, not ideal.** A later render never reads the
+  store again (the lane's five-row table; not repeated here). Races: the record and the store are each
+  read, changed and replaced through a per-process temporary file and a rename, so two renders at once can
+  lose one record (the later rename wins) but cannot leave a torn file; a lost record means the next render
+  takes a value afresh and says so. A rollback to an older build ignores the record and the switch; an
+  older build that rewrites the store drops `screen`, so the candidate then finds no seed until a rich
+  stack is measured again (safe direction; the lane's test). Two gaps to state: a cache clear resets every
+  short stack's value (reported in the log), and `strehl session` renders with its own cache
+  (`session-cmd.rs:271`), so the same stack there takes a value afresh from an empty store and is not
+  restored. Keeping the value with the library run is the better home; not needed before the timing.
+  VERIFIED (code) / ARGUED.
+- The record never updates by itself: once the sweep gives a better value, a recorded stack keeps the old
+  one until its record is cleared. Retiring records (a version in the record) is needed later.
+
+### 2. The screen's thresholds
+
+| Rule | Earned or fitted |
+| --- | --- |
+| Joint fit within two steps of the grid's ends; green's own at the ceiling | Earned: a value there is the grid. |
+| Signal past the fitted cutoff over 1 | Earned: diffraction passes nothing there; the plants (first pass). |
+| Red over green over 1.10 | Fitted to one subject: clean 0.94 to 1.04, contaminated 1.18 and 1.30. Any value over 0.89 is already off diffraction (red's weak signal on a green specimen at 1 s); a red-rich subject may sit elsewhere. |
+| Effective tiles under 8 | Fitted, by a null this review faulted (thinning one stack holds no repeat noise). g passes at 8.8, by 0.8. |
+| Focus window 1 000 units | Earned on one subject's two positions (1.4 to 2.6 % per 1 000 units). |
+
+**Who can seed, VERIFIED (the lane's offline screen on every probe, `results/round5/screen-offline.txt`):**
+only stacks with roughly 13 or more usable tiles of even power: the product plan stack (20.4 effective),
+g (8.8), the butterfly (19.2), the dense and held / furnace survey stacks (16 to 54). Never: any stack of 8
+or fewer usable tiles (1 to 4.5 effective), the 3.2 s and slab stacks, and every f/5.6 stack (the fit runs
+to its ceiling). So on a glossy subject a seed comes only from a plan over the whole subject at f/8, near
+the same focus position. **A gear with no seed is never restored when short: it is written unrestored, as
+today, and the log says why.** A seed serves 1 000 units either side of its focus, so each magnification
+the owner uses needs its own rich stack first.
+
+### 3. x4.9 to x8.2: what the picture shows
+
+B5 under windows-first on store P (0.464, x6.91) and store G (0.452, x8.20): native 200 px crops of the
+first pass's place 1 (scale texture) and of the lamellae (panels round 5, P, G; inspected, not kept) show
+no difference I can see; textured ring 3 differs 6 % (the lane's 1.61 against 1.70). The designed rise is
+dominated by the band near the cutoff, where little signal is left, so it overstates the visible change.
+Today's passing stacks spread more by their own 8-tile fits: B5 x1.66 against B6 x4.10, four minutes
+apart. **Acceptable for a default:** the candidate's spread is smaller than today's. Which value is right
+waits for the sweep, and so does today's default. ARGUED (inspection) from MEASURED.
+
+### 4. The rim
+
+- **It is the restoration's ordinary rim at a stronger lift; the short path adds nothing** (the bytes in
+  section 1). The lane's "three times today's" is against B5 today, whose contaminated cutoff 0.572 made
+  it unusually gentle (x1.66). Against a passing stack at a similar lift, on the same lamellae
+  (`restore-gear/rim.py`, the lane's measure, `results/pass3/rim.txt`), band pixels darkened by more than 5
+  % and the 1st percentile:
+
+| At y 5936, x 5463 | Darkened | 1st percentile | Designed rise |
+| --- | --- | --- | --- |
+| B6 today, restored on its own fit, against its unrestored render | 206 of 14 429 | -0.070 | x4.10 |
+| B6, candidate on P, against round 5 | 248 of 14 373 | -0.102 | x6.81 |
+| B5, candidate on P, against round 5 | 291 of 14 357 | -0.108 | x6.91 |
+| B5, candidate on G, against round 5 | 299 of 14 357 | -0.125 | x8.20 |
+
+  So 1.2 to 1.4 times the passing B6's rim in count and about 1.5 times as deep. These lamellae are also
+  B6 today's own worst outline window (413 darkened pixels at x 5486, `findplace.py`). MEASURED.
+- **Worse than unrestored?** Not plainly. At native pixels each lamella edge gains a thin dark line and a
+  crisper edge; today's restored B6 shows the same line plus today's red and cyan fringes, which the
+  windows-first planes do not have. At normal viewing size (the frame reduced about four times on a
+  screen) a 1 to 3 px line 10 % darker averages into one pixel a few per cent darker: not visible. ARGUED.
+- **The picture:** `pictures/p3-lamellae-b5r5-b5cand-b6off-b6today.png` (native 400 px at x 5463, y 5936;
+  A B5 round 5 unrestored, B B5 candidate on P, C B6 unrestored as today, D B6 restored as today; one
+  display transform, letters only).
+
+### 5. The check after the exemption
+
+- **The plant still trips:** B5 under windows-first with the switch, the check and a given 0.399: "A:
+  green's own fit 0.448 is 1.12 x the given cutoff 0.399: OUTSIDE", `check=own-fit-1.12-of-cutoff-used`.
+  VERIFIED (`results/pass3/lines.txt`).
+- **The exemption is too wide at the floor.** `at_grid_end` exempts A within two steps of 0.400 as well as
+  0.900. Green's own fit near 59 800 reads 0.400 to 0.408 and is interior (this review's concession in the
+  second pass; the screen itself was corrected for it in f1288bc53). So A never applies on that whole
+  family. A stored value 15 % under the joint fit there (0.371) then goes unnoticed: A exempt, B 0.72 on the
+  held stack (first pass, `results/blend.txt`). Fix: exempt A at the ceiling only, as the screen does. It
+  touches the diagnostic switch, not the candidate's pixels. DERIVED.
+- **The Checks line is plain now:** "Lens value: the saved value is 11 % below what this stack shows, so
+  it may be over-sharpened. Look at edges and glints, and check that the lens, converter, aperture and
+  focus are as recorded." It says what, which way and what to do. VERIFIED (desktop test, reading).
+
+### 6. Verdict
+
+Fit for the rule 51 timing, then the owner, with the caveats at the top of this pass. Nothing must change
+first. The check A floor exemption should be narrowed in the same round, since it belongs to the
+diagnostic.
+
+### Labels (third pass)
+
+| Claim | Label |
+| --- | --- |
+| Off and on bytes equal the lane's; the short path equals the passing path at a given cutoff and blend 1 | VERIFIED |
+| Store written as today with the switch off; with it on, failing fits are not stored | VERIFIED |
+| Races lose a record at worst; rollback and `session` take a value afresh | VERIFIED (code) / ARGUED |
+| Two screen rules fitted to one subject; who can seed; no seed means not restored when short | ARGUED / VERIFIED (offline screen) |
+| P and G not visibly different; spread smaller than today's own | ARGUED (inspection) / MEASURED |
+| The rim is 1.2 to 1.4 times a passing stack's at x4.1; not visible at normal size | MEASURED / ARGUED |
+| The plant still trips check A; the floor exemption silences A near 59 800 | VERIFIED / DERIVED |
+| The candidate fit for timing and the owner | ARGUED |
