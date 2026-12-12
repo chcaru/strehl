@@ -1073,3 +1073,153 @@ rig shows that live view reads the beetle's shaking.
 
 Round 4 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries, synthetic live view, rows) was
 deleted at the end. Only the owner's library was read. No timings.
+
+## Round 5: "moved while shooting", built behind a switch that is off
+
+The review's second pass (`impl/review-blur` at cd8d254b3, merged) is accepted in full. Two corrections to round 4:
+
+- **The furnace times are inferred.** The thermostat was not read during any hold or stack. "Minutes since the
+  furnace stopped" in round 4's table means "since the hold set the target to 15"; the "calls" of 15 to 30 s are the
+  gaps between a release and the next hold, not burner or blower times. One still window (n1) among five is not a
+  decay time; it is also the only window with no call before it, which chance would give 1 time in 5. Withdrawn:
+  "no settle under about 16 minutes is shown enough" as a decay figure.
+- **The scarab does not come back in 1 to 2 minutes.** Its medians do, but most of its frames stay under the still
+  floor for 30 minutes (decay.txt), and rig-day2's own measure put it within 2 % only after 18 to 28 minutes. The
+  honest reading: the scarab's loss after a stop is shallow and long, the beetle's deep. Withdrawn: "about ten times
+  faster".
+
+### What was built
+
+Commit `466f6049a` (code), on `impl/frame-blur`. No default changed.
+
+| File | What |
+| --- | --- |
+| `crates/strehl-cli/src/follow-smear.rs` (new) | The switch `STREHL_FOLLOW_SMEAR` (`on`; unset, empty or `off` is off; anything else an error). `measure(&[&Frame])` -> `Option<GroupSmear>`: the lane's rule 2 on the decoded members, read in place from their mosaics (no copy, no file). `stack_words(judged, flagged)` and `stack_line(lines)`: the stack's line. |
+| `crates/strehl-cli/src/follow-smear-tests.rs` (new) | Seven tests (below). |
+| `crates/strehl-cli/src/follow-cmd.rs` | `check_plane` takes the switch; with it on, for a base four-shot group, after the group check, on the four frames it already decoded: `smear` and `smear_seconds` in the plane's journal line. `run` reads the switch once, says so in its header, and prints the stack's `moved` line at the end (or "nothing to report", which never claims stillness). |
+| `crates/strehl-cli/src/lib.rs` | `pub mod follow_smear`. |
+| `crates/strehl-ui/src/capture-follow.rs` | `Progress::smear` (each plane's four-shot group as last checked: flagged or not) and `Progress::smear_words()`; the checker's command passes `STREHL_FOLLOW_SMEAR` on when the desktop itself was started with it (the desktop strips every other `STREHL_*` from its checker, as before). One new test. |
+| `crates/strehl-ui/src/activity.rs` | The Checks activity's finished summary adds the line after the existing words, separated by " · ", as the retake counts are. |
+
+**Where it runs.** In the capture checker (`strehl follow`), the desktop's child process at below-normal priority on the
+PC, in its per-plane check, on the four frames that check has just decoded for the group check. Nothing is added to
+the camera host, the receiver, the transfer or any render; no file is read or written beyond the checker's own plane
+journal line. Its tiles run on the checker's rayon pool. One-shot planes and highlight groups are not measured.
+
+**The record.** Per plane, in the checker's journal (the desktop's Checks read it): `"smear": {"flagged": bool,
+"tiles": n, "members": [{"score", "anisotropy", "axis", "flagged"} x 4]}` or `{"verdict": "no witness"}`, and
+`"smear_seconds"`. At the end, in the checker's log, one line, and the same words in the desktop's Checks summary:
+
+> Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+
+It speaks only when at least 16 four-shot planes were judged and at least half have a flagged member (the review's
+threshold: the beetle's shaken stacks 0.79 to 1.00, every other stack at most 0.17). It names no cause, gives no
+advice, says nothing about a single frame and never says a stack was still. With fewer than 16 judged planes it says
+nothing.
+
+### Tests and checks (MEASURED; logs in `frame-blur/results/r5/`)
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-cli --lib -- follow_smear` | 7 passed, exit 0, "Compiling strehl-cli": a still group flags no member (scores over 0.97); one member smeared 4 lattice px along y is flagged, along y, and no other; every member smeared alike flags nothing (the blind spot, asserted); glints (a clipped spot in every member, another in one member only) leave their tiles out and flag nothing; a flat field gives no verdict; the stack rule (15 planes never, 16 with 7 flagged never, 32 with 27 the exact words; one-shot planes and planes without a verdict not counted); the switch parses |
+| `cargo test --locked -p strehl-cli --lib` | 632 passed, 13 failed, 30 ignored, exit 101. The 13 are the base's known failures (research controls under `merge_cmd` that need files not in a worktree; integration.md lists the same 13); none is in the follower |
+| `cargo test --locked -p strehl-ui` | 1 824 passed, 58 ignored, exit 0, "Compiling strehl-ui" (with the new test) |
+| `cargo test --locked -p strehl-capture` / `--no-default-features` | 242 passed each, exit 0 (not touched) |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` | exit 101 on the base's own lints (`image_out.rs`, `merge_cmd.rs`, `measured-assembly.rs`, the experiments' sources); none in `follow-smear.rs` or `follow-cmd.rs` |
+| `cargo fmt -- --check`, the touched files | clean (`follow-smear.rs`, its tests, `follow-cmd.rs`, `capture-follow.rs`, `activity.rs`); the crates' other files carry the base's formatting drift, left alone |
+
+**Build cited.** `cargo build --release --locked -p strehl-cli --bin strehl` at `466f6049a`, exit 0, "Compiling
+strehl-cli"; `strehl 0.1.0-alpha.6 (466f6049a179)`, SHA-256 `c3977674...`. Base for the off check: the round 1 build
+`0acad6d476e5` (`68c44a09...`), whose engine crates equal the integration candidate's.
+
+### Replay through the checker (`r5_replay.py`; `strehl follow <capture>`, switch on, a fresh private cache each)
+
+| Stack | Kind | Judged four-shot planes | With a flagged member | Line |
+| --- | --- | --- | --- | --- |
+| n2 | beetle, shaken | 32 | 29 (0.91) | **speaks:** "29 of 32" |
+| n3 | beetle, shaken | 32 | 32 (1.00) | **speaks:** "32 of 32" |
+| n4 | beetle, shaken | 32 | 25 (0.78) | **speaks:** "25 of 32" |
+| n1 | beetle, still | 32 | 0 | silent |
+| day 2 held / dense run 2 | scarab, still | 20 / 38 | 0 / 0 | silent |
+| frontier product | still (with 26 highlight groups, not measured) | 52 | 0 | silent |
+| B1 / B5 | scarab, still (B5 glints) | 32 / 32 | 0 / 0 | silent |
+| B7 | scarab, still | 15 | 0 | silent (under 16 planes) |
+| N-stack-2 | held, furnace from plane 26 | 46 | 1 (0.02) | silent |
+| day 2 g stack | unknown | 20 | 3 (0.15) | silent |
+| day 2 furnace / N-stack | furnace running | 20 / 46 | 1 (0.05) / 9 (0.20) | silent: a shake alike in every frame is not seen |
+
+Every replay exit 0 and every capture folder's listing unchanged. The counts equal the lane's Python rule on the same
+stacks (29, 32, 25 shaken groups, round 1's `retake.txt`); member by member the Rust scores differ from the Python
+ones by at most 0.017 (median 0.0004) and give the same flag on 677 of 680 members (`parity.txt`). MEASURED.
+
+- **An input that makes it speak wrongly** (ARGUED, not shown on disk): a subject whose four pixel-shift members differ
+  along one axis for a reason other than shaking, in more than half the planes: fine periodic structure along an axis
+  (a grating, woven cloth, the slide's bars) that the four sampling positions render differently, or a subject that
+  itself moves between members (a live or swaying specimen). The g stack and the N-stack show the beginning of it (3
+  of 20, 9 of 46 groups flagged, not confirmed by the review's second measure).
+- **An input that makes it miss** (MEASURED): a shake alike in every member, steady through each group: the furnace
+  stacks above (1 of 20, 9 of 46), and the synthetic test "every member smeared alike".
+
+### Off is nothing (MEASURED, `results/r5/off-compare.txt`)
+
+n3 replayed with the switch unset, by the base build and by this build:
+
+- the plane journal: 33 lines each, equal line by line once the three timing fields every run writes (`seconds`,
+  `align_seconds`, `survey_seconds`) are masked; the same field names on every line; no `smear` field;
+- every other file the checker wrote in its cache (36: group journal, edge journal, survey files): name, size and
+  SHA-256 identical;
+- the checker's output: identical apart from the scratch folder's name in its journal path and the timings;
+- the desktop: no `smear` field reaches `Progress`, so `smear_words` is `None` and the summary is unchanged (the new
+  UI test asserts it).
+
+The raw journals are not byte-identical, because each run writes its own check times; nothing else differs.
+
+### Cost (rule 51's figure for a later default; the default is not changed)
+
+`timing.py` waited until no quiet flag, no `Wow.exe` and the PC's CPU load under 15 % three times in a row (2.8 to
+5.2 % before, 2.6 to 5.6 % after; the owner's idle Strehl windows were the only Strehl processes), then replayed n3
+with the switch on and `RAYON_NUM_THREADS=1`, so each plane's `smear_seconds` is one core's time
+(`results/r5/timing.json`):
+
+| | Per four-shot plane |
+| --- | --- |
+| The measure, one core | median **1 707 ms**, p90 2 175 ms (1 293 to 2 950) |
+| The whole plane check, one core, measure included | median 4 944 ms (the measure is 35 % of it) |
+| The measure on the checker's default pool (the replays above, a loaded PC) | 89 to 173 ms of wall time |
+
+Who pays: the capture checker's process on the PC, below normal priority, in the time between planes (a 1 s plane
+arrives about every 7 s). Not the camera host, the receiver, the transfer or a render. It is not cheap: most of it
+is the FFT of all 160 tiles of member 1 to rank the witness tiles. Before any default: rank them by a cheap
+gradient energy (the four members' 16 witness tiles then need 64 FFTs instead of 208), and use a real-input FFT;
+the lane's round 1 found the cheap ranking gives the same verdicts. ARGUED; not built.
+
+### Acceptance (the root's round 5 list)
+
+| Item | Result |
+| --- | --- |
+| 1. On the follower's per-plane path, on frames it already decodes; off the capture's critical path; no extra file read | pass |
+| 1. Per-group flag kept in the capture's record as each plane arrives; the verdict once, at the end | pass (the checker's plane journal; the `moved` line at the end) |
+| 1. One-shot planes say nothing; fewer than 16 planes nothing | pass (tests; B7 at 15 planes silent) |
+| 2. One line in the desktop's Checks summary and in the record, plain words, no cause, no unsupported advice, no stillness claim | pass |
+| 2. No new setting where an existing one does it | pass (an experiment switch only, as every lane's) |
+| 3. Off is nothing, shown on a replayed capture | pass, with the timing fields masked (they differ between any two runs) |
+| 4. Synthetic tests: still, one member smeared, all alike, glints | pass (7 tests) |
+| 4. Replay: the four beetle stacks and at least six still stacks through the follower | pass (n2 to n4 speak; n1 and ten others silent) |
+| 4. An input that makes it speak wrongly, one that makes it miss | named (the first ARGUED, the second MEASURED) |
+| 5. Cost per plane in CPU ms on a quiet machine, the thread that pays, the load | pass: 1 707 ms median on one core |
+| 6. Host tests in both configurations, desktop tests, clippy and fmt on the crates touched | host and desktop pass; clippy and fmt pass on the touched files and on strehl-ui; strehl-cli's own base lints and 13 base test failures remain |
+
+### Labels (round 5)
+
+| Claim | Label |
+| --- | --- |
+| n2 to n4 speak (29, 32, 25 of 32); n1 and ten other stacks are silent | MEASURED |
+| Rust equals the lane's Python rule (counts equal; 677 of 680 member flags) | MEASURED |
+| Off leaves the checker's record and cache unchanged apart from timings | MEASURED |
+| 1.7 s of one core per plane | MEASURED |
+| A cheaper witness ranking would cut it about three times | ARGUED |
+| Periodic structure or a moving subject could make it speak wrongly | ARGUED |
+
+Round 5 scratch (`C:\strehl-scratch\impl\frame-blur\`: the two binaries, replay caches, logs) was deleted at the end.
+The worktree's `target` folder is left for the root.

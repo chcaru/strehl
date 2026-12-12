@@ -1,0 +1,40 @@
+run             : C:/strehl-scratch/impl/rig/caps/night3/stack-1797078967033-12054
+journal         : C:\strehl-scratch\impl\frame-blur\off-base\n3\cache\follow\stack-1797078967033-12054-6019330245a15d0a.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+plane    1      : pass  (0.74 s), 0 alignment pairs
+plane    2      : demote witness tiles disagree locally by 0.56 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.80 s), 1 alignment pairs
+plane    3      : pass  (0.75 s), 2 alignment pairs
+plane    2      : pass  (0.95 s), 2 alignment pairs
+plane    4      : pass  (1.07 s), 3 alignment pairs
+plane    5      : pass  (1.31 s), 3 alignment pairs
+plane    6      : pass  (0.97 s), 3 alignment pairs
+plane    7      : pass  (0.61 s), 3 alignment pairs
+plane    8      : pass  (0.48 s), 4 alignment pairs
+plane    9      : pass  (0.44 s), 4 alignment pairs
+plane   10      : pass  (0.51 s), 4 alignment pairs
+plane   11      : pass  (0.43 s), 4 alignment pairs
+plane   12      : pass  (0.34 s), 4 alignment pairs
+plane   13      : pass  (0.40 s), 4 alignment pairs
+plane   14      : pass  (0.46 s), 4 alignment pairs
+plane   15      : pass  (0.33 s), 4 alignment pairs
+plane   16      : pass  (0.36 s), 5 alignment pairs
+plane   17      : pass  (0.36 s), 5 alignment pairs
+plane   18      : pass  (0.58 s), 5 alignment pairs
+plane   19      : pass  (0.50 s), 5 alignment pairs
+plane   20      : pass  (0.69 s), 5 alignment pairs
+plane   21      : pass  (0.49 s), 5 alignment pairs
+plane   22      : pass  (0.57 s), 5 alignment pairs
+plane   23      : pass  (1.01 s), 5 alignment pairs
+plane   24      : pass  (0.47 s), 5 alignment pairs
+plane   25      : pass  (0.34 s), 5 alignment pairs
+plane   26      : pass  (0.34 s), 5 alignment pairs
+plane   27      : pass  (0.46 s), 5 alignment pairs
+plane   28      : pass  (0.46 s), 5 alignment pairs
+plane   29      : pass  (0.39 s), 5 alignment pairs
+plane   30      : pass  (0.40 s), 5 alignment pairs
+plane   31      : pass  (0.36 s), 5 alignment pairs
+plane   32      : pass  (0.47 s), 6 alignment pairs
+checked         : 32 planes, 32 four-shot groups pass, 0 need attention
+retaken         : 1 groups superseded by a retake during the capture
+alignment pairs : 135 measured this session, window 128 planes

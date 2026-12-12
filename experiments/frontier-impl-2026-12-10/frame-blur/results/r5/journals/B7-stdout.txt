@@ -1,0 +1,24 @@
+run             : C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+journal         : C:\strehl-scratch\impl\frame-blur\replay\B7\cache\follow\stack-1796952883206-8919-88009327bc343884.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR)
+plane    1      : pass  (0.86 s), 0 alignment pairs
+plane    2      : demote offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.60 s), 1 alignment pairs
+plane    3      : demote offsets [(0, -1), (2, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite (0.82 s), 2 alignment pairs
+plane    4      : pass  (0.65 s), 2 alignment pairs
+plane    5      : pass  (1.07 s), 3 alignment pairs
+plane    6      : pass  (1.04 s), 3 alignment pairs
+plane    7      : pass  (0.84 s), 3 alignment pairs
+plane    8      : pass  (0.47 s), 3 alignment pairs
+plane    9      : pass  (0.43 s), 4 alignment pairs
+plane   10      : pass  (0.60 s), 4 alignment pairs
+plane   11      : demote offsets [(0, 0), (1, 0), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.35 s), 4 alignment pairs
+plane   12      : pass  (0.58 s), 4 alignment pairs
+plane   13      : demote witness pairs misregistered by 0.227 photosite after residual compensation (0.57 s), 4 alignment pairs
+plane   14      : demote offsets [(0, -1), (1, -2), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.39 s), 4 alignment pairs
+plane   15      : pass  (0.55 s), 4 alignment pairs
+checked         : 15 planes, 10 four-shot groups pass, 5 need attention
+moved           : nothing to report (fewer than 16 judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)
+alignment pairs : 45 measured this session, window 128 planes
+retake          : {"op":"capture_positions","positions":[56260,56460]}
