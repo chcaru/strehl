@@ -1,0 +1,3 @@
+r5-b7-D over r5-b7-C: outside median 0.0000 p1 -0.0370 share < -0.05 0.0050; inside median 0.0000 p99 0.2656 share > 0.05 0.0473
+r5-b7-cl over r5-b7-C: outside median 0.0000 p1 -0.0806 share < -0.05 0.0243; inside median 0.0000 p99 0.5276 share > 0.05 0.0688
+r5-b7-bh over r5-b7-C: outside median 0.0000 p1 -0.0701 share < -0.05 0.0294; inside median 0.0000 p99 0.3884 share > 0.05 0.0754

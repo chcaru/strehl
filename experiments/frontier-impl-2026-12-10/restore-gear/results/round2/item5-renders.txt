@@ -1,0 +1,23 @@
+r5-b5-D exit 0 master 864e23322437b563328cc1f0b7b3a9c14a798ee604b644d6226bd88cd1c729ae capture-unchanged True wow False
+r5-b5-cl exit 0 master 7fa14d218bd635e34dc296e41b326d3224056bbec42970f32d96fd64ed84bc4d capture-unchanged True wow False
+r5-b5-ch exit 0 master fce29c158285b8a76b51f5b396d0e7b8110aecd5988de033fb6f804471d1fc6a capture-unchanged True wow False
+r5-b5-bh exit 0 master 122d2199e1887ad4f710f17ae2bb84f9ad430d3be9dfb07af96e912e478e4fab capture-unchanged True wow False
+r5-b5-bd exit 0 master 0024f585f2453677b37fa390a5219f33020038e0f081077582467c2013d09336 capture-unchanged True wow False
+r5-b6-D exit 0 master fc91a00f82939828339288986708ca39ad0c6d636b079dddd16a9abd5e41d613 capture-unchanged True wow False
+r5-b6-cl exit 0 master 2edc705fdf5f4d59219c6d09d355eef8386e8922b36640d1a51b9667b3852a06 capture-unchanged True wow False
+r5-b6-ch exit 0 master c3acb38dfa2a67c3c8406a772ac4b4430b81575cb1477a51b19566e5523af01e capture-unchanged True wow False
+r5-b6-bh exit 0 master 31f91168aeddee7ae58c82bb6785e6e44d10466d8563dae3ad1098dfdda21139 capture-unchanged True wow False
+r5-b6-bd exit 0 master 20ba070a217c6d1a832a58e859f1b97c1cd9c5e9d80737c656b1243f4e1cc0af capture-unchanged True wow False
+r5-b7-D exit 0 master 01d0f483ad7275975c0dcbc4fee780947c2cfc912452fa8db4619a02592cb6c3 capture-unchanged True wow False
+r5-b7-cl exit 0 master a188e43e95a4ccbd68e1bd157f6969afd7b6cc9f2516c33356a691b2e7e39277 capture-unchanged True wow False
+r5-b7-ch exit 0 master b01e78dc0182277de02627a8471d34b4451a733fbec15bcee420bf06b359a0e7 capture-unchanged True wow False
+r5-b7-bh exit 0 master e4a6c6011076d67d72b44253417f28a6fcebd8de1b4333115e068f4e382146c2 capture-unchanged True wow False
+r5-b7-bd exit 0 master 6c66383fdbd4d86b72a472b5b67ffc5d2db57ea08efaece30a1ec597a11d1406 capture-unchanged True wow False
+r5-b2-D exit 0 master 9d9b9e9db2484804632e8624c6d0da8f158e4c80192f0fd3a8463442fc52fc29 capture-unchanged True wow False
+r5-b5-Anr exit 0 master 22ce54cbc87d7ec6f0d4ae7a98ec65cee607a09e24cb99259c921a66e002b76a capture-unchanged True wow False
+r5-b6-Anr exit 0 master c1c660e77db97c8c10e11758578ed7b1841cb75cffa740d897e93afe8c4d7f93 capture-unchanged True wow False
+r5-b7-A exit 0 master 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b capture-unchanged True wow False
+r5-b7-C exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 capture-unchanged True wow False
+r5-b2-A exit 0 master 112e03287fcd96d09ff6869d3d6e2ca7bc881e63044ee30a3d585b8de13cfb26 capture-unchanged True wow False
+r5-b2-C exit 0 master 9bca974da06b281d2b99d04a54b4ba660c02d6665161dbf7cb71bece7195fd6b capture-unchanged True wow False
+item5 done

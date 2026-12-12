@@ -1,0 +1,6 @@
+r2-b6-A over r5-b6-Anr: outside median 0.0000 p1 -0.0254 share < -0.05 0.0031; inside median 0.0000 p99 0.2212 share > 0.05 0.0369
+r5-b6-D over r2-b6-C: outside median 0.0000 p1 -0.0240 share < -0.05 0.0031; inside median 0.0000 p99 0.2454 share > 0.05 0.0364
+r5-b6-cl over r2-b6-C: outside median 0.0000 p1 -0.0642 share < -0.05 0.0145; inside median 0.0000 p99 0.5001 share > 0.05 0.0537
+r5-b6-ch over r2-b6-C: outside median 0.0000 p1 -0.0168 share < -0.05 0.0007; inside median 0.0000 p99 0.1448 share > 0.05 0.0276
+r5-b6-bh over r2-b6-C: outside median 0.0000 p1 -0.0536 share < -0.05 0.0120; inside median 0.0000 p99 0.3613 share > 0.05 0.0553
+r5-b6-bd over r2-b6-C: outside median 0.0000 p1 -0.0000 share < -0.05 0.0000; inside median 0.0000 p99 0.0004 share > 0.05 0.0004

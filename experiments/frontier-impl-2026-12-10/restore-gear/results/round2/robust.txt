@@ -1,0 +1,24 @@
+sc-A     37 tiles: full pooled 0.542, tile median 1.089, shallow median 1.008
+    8 tiles: pooled 0.684 sd 0.329; tile median 1.086 sd 0.104; shallow median 1.008 sd 0.000
+   16 tiles: pooled 0.625 sd 0.245; tile median 1.086 sd 0.059; shallow median 1.008 sd 0.000
+sc-C     21 tiles: full pooled 1.143, tile median 1.184, shallow median 0.936
+    8 tiles: pooled 1.178 sd 0.147; tile median 1.227 sd 0.193; shallow median 0.936 sd 0.000
+   16 tiles: pooled 1.143 sd 0.060; tile median 1.218 sd 0.111; shallow median 0.936 sd 0.000
+prod-A   33 tiles: full pooled 1.355, tile median 1.350, shallow median 1.378
+    8 tiles: pooled 1.363 sd 0.071; tile median 1.364 sd 0.063; shallow median 1.378 sd 0.245
+   16 tiles: pooled 1.354 sd 0.048; tile median 1.353 sd 0.044; shallow median 1.274 sd 0.210
+bf-A     53 tiles: full pooled 0.978, tile median 0.989, shallow median 0.988
+    8 tiles: pooled 0.994 sd 0.048; tile median 0.989 sd 0.011; shallow median 0.988 sd 0.011
+   16 tiles: pooled 0.993 sd 0.049; tile median 0.989 sd 0.007; shallow median 0.988 sd 0.007
+ld-A    130 tiles: full pooled 0.930, tile median 1.077, shallow median 0.991
+    8 tiles: pooled 1.002 sd 0.132; tile median 1.077 sd 0.074; shallow median 0.996 sd 0.080
+   16 tiles: pooled 0.982 sd 0.114; tile median 1.075 sd 0.038; shallow median 0.989 sd 0.039
+held-A   65 tiles: full pooled 1.063, tile median 1.044, shallow median 1.038
+    8 tiles: pooled 1.057 sd 0.022; tile median 1.043 sd 0.021; shallow median 1.038 sd 0.011
+   16 tiles: pooled 1.063 sd 0.017; tile median 1.044 sd 0.012; shallow median 1.040 sd 0.009
+g-A      13 tiles: full pooled 1.331, tile median 1.471, shallow median 1.479
+    8 tiles: pooled 1.326 sd 0.081; tile median 1.418 sd 0.060; shallow median 1.408 sd 0.154
+b5-A      8 tiles: full pooled 1.098, tile median 1.313, shallow median 0.974
+b5-C      7 tiles: full pooled 1.147, tile median 1.375, shallow median 0.987
+b6-A      8 tiles: full pooled 1.133, tile median 1.348, shallow median 0.986
+b6-C      7 tiles: full pooled 1.147, tile median 1.375, shallow median 0.998

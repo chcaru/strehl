@@ -1,0 +1,36 @@
+prod-A: 33 usable tiles (mass 27.9); scaled from 16 tiles
+  quantity       full rel sd@8 rel sd@k n for 5% n for 10%
+  cutoff_g      0.464    0.033    0.024        4        1
+  blend_g02     1.068    0.089    0.047       14        4
+  alpha_g       1.368    0.287    0.202      261       65
+  gain_g03      1.877    0.132    0.099       63       16
+  rise          4.841    0.305    0.196      245       61
+  sigma         0.700        -        -    fixed    fixed
+  under thinning at 16 tiles, designed green gain at 0.3 cycles/px moves (rel sd) by: cutoff alone 0.047, blend alone 0.035, spectra alone 0.002; all 0.072
+bf-A: 53 usable tiles (mass 53.0); scaled from 16 tiles
+  quantity       full rel sd@8 rel sd@k n for 5% n for 10%
+  cutoff_g      0.632    0.026    0.019        2        1
+  blend_g02     0.973    0.057    0.047       14        4
+  alpha_g       1.962    0.107    0.073       34        8
+  gain_g03      1.288    0.055    0.028        5        1
+  rise          1.653    0.100    0.037        9        2
+  sigma         0.670    0.030    0.035        8        2
+  under thinning at 16 tiles, designed green gain at 0.3 cycles/px moves (rel sd) by: cutoff alone 0.008, blend alone 0.026, spectra alone 0.002; all 0.023
+ld-A: 130 usable tiles (mass 119.8); scaled from 64 tiles
+  quantity       full rel sd@8 rel sd@k n for 5% n for 10%
+  cutoff_g      0.768        -        -    fixed    fixed
+  blend_g02     0.918    0.151    0.058       85       21
+  alpha_g       1.297    0.072    0.035       32        8
+  gain_g03      1.312    0.066    0.026       18        4
+  rise          1.617    0.024    0.032       27        7
+  sigma         0.590    0.078    0.033       27        7
+  under thinning at 64 tiles, designed green gain at 0.3 cycles/px moves (rel sd) by: cutoff alone 0.000, blend alone 0.020, spectra alone 0.003; all 0.019
+sc-A: 37 usable tiles (mass 34.1); scaled from 16 tiles
+  quantity       full rel sd@8 rel sd@k n for 5% n for 10%
+  cutoff_g      0.768    0.028    0.051       17        4
+  blend_g02     0.501    0.541    0.651     2711      678
+  alpha_g       1.949    0.106    0.128      105       26
+  gain_g03      1.726    0.204    0.298      569      142
+  rise          2.057    0.258    0.462     1365      341
+  sigma         0.700    0.103    0.096       59       15
+  under thinning at 16 tiles, designed green gain at 0.3 cycles/px moves (rel sd) by: cutoff alone 0.032, blend alone 0.260, spectra alone 0.038; all 0.228

@@ -1,0 +1,15 @@
+optical restore : EXPERIMENT STREHL_RESTORE_MIN_TILES=1: at least 1 usable tiles accepted (shipped: 8)
+optical restore : EXPERIMENT STREHL_RESTORE_BLEND_PIN: blend transfer PINNED, R/G/B at 0.2 1.079/1.076/1.063, not measured on the tiles
+                  7 in-focus tiles of 256 px (7 planned; 0 missing a reference frame, 0 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.47 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.418/0.469/0.540: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.484); highlight guard covers 0.00% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.9 s
+optical restore : EXPERIMENT STREHL_RESTORE_MIN_TILES=1: at least 1 usable tiles accepted (shipped: 8)
+optical restore : EXPERIMENT STREHL_RESTORE_BLEND_PIN: blend transfer PINNED, R/G/B at 0.2 1.075/1.078/1.065, not measured on the tiles
+                  2 in-focus tiles of 256 px (7 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.30 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.425/0.477/0.549: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.472); highlight guard covers 0.05% of the frame (around the 0.0006% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.8 s
+optical restore : EXPERIMENT STREHL_RESTORE_MIN_TILES=1: at least 1 usable tiles accepted (shipped: 8)
+optical restore : EXPERIMENT STREHL_RESTORE_BLEND_PIN: blend transfer PINNED, R/G/B at 0.2 1.077/1.078/1.064, not measured on the tiles
+                  1 in-focus tiles of 256 px (5 planned; 0 missing a reference frame, 4 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.26 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.425/0.477/0.549: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.472); highlight guard covers 0.07% of the frame (around the 0.0007% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.8 s
