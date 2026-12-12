@@ -7,6 +7,49 @@ the desktop's at every default ([matched-fusion/render.py](matched-fusion/render
 per arm, the GPU lock taken through the queue for every render, the capture folders' listings unchanged after
 every render (VERIFIED by `run.json`, `capture_unchanged`).
 
+## Conclusion (lane closed, 2026-12-11)
+
+**Matched fusion gets no more engine work now** (the root's decision, after the second review,
+[reviews/matched-fusion.md](reviews/matched-fusion.md) "Second pass"). Later only in its depth-guided form
+(F-B), after F1's depth product and the planes' variance scales exist, and only after a measurement shows that
+a real subject has enough noise-limited fine detail to be worth it. On the repaired plant a perfect estimator
+takes about 30 % off the finest band's error at the butterfly's noise (a third of its noise power, not the
+Python's half); no energy-read arm built here reaches even half of that.
+
+**Kept behind default-off switches** (worth keeping): P1 (`STREHL_PLANE_LEVEL`, `STREHL_PLANE_LEVEL_PLANT`;
+off byte-identical, both folds agree when on); the planted-truth harness (`plant2.py`, the ignored tests
+`plant_fold` and `planted_truth_fa`, the truth hooks); `STREHL_FRAME_PARITY=N:R`; the diagnostic
+`STREHL_FUSION_EU_DUMP`.
+
+**Remove before any merge** (unless a reviewer wants them as controls): arm A8
+(`STREHL_FUSION_LIFTED_EXPONENT`, `pyramid-lifted-arm.rs`) and the first F-A arm (`STREHL_FUSION=matched`,
+`pyramid-matched-fine.rs`, its accumulators in `BandMerge`, the `matched` value in `depth-guide.rs`). The
+harness folds through them; keep them in a test-only form if the harness is kept.
+
+**Corrections for the plan and fold.md** (for the docs lane):
+
+1. Plan item 5 and fold.md F2 ("about half the election's sensor-noise power above 0.30 cycles/px"): on the
+   repaired plant, the ideal estimator takes about a third of the election's B3 noise power at matched
+   transfer (0.64) and about 30 % of its B3 error against the scene (0.70). The Python's half came from
+   best-case tiles and split scores that favour averaging.
+2. fold.md F2 item 13 (A8 "needs one table and the gain"): it needs a second weight map and normaliser on the
+   levels it covers, because one weight per level serves all twelve slots. A8 is dropped: per ring it gains
+   nothing in B3 and loses on bright texture.
+3. Criterion 0: score per tile and ring in crisp bands; calibrate the plant in those bands; carry the oracle
+   (must pass), a blur and the near-mean (must fail); the B3 bar is `1 - (1 - oracle) / 2` of the row (0.85
+   at the butterfly's noise, 0.83 dim), since 0.70 sits on the oracle. Add member mismatch to the plant.
+4. Criterion 0b: drop it as a gate. On the plant it fails the one arm the truth puts better (0.93) and cannot
+   tell a 4 % gain from a 4 % loss. Keep it at most as a gross-error detector.
+5. Criterion 10: restate as "at one fixed target and one restoration fit shared by both arms and both
+   halves, B3 noise at matched transfer down at least 30 %, delivered signal per ring up to 0.40 cycles/px
+   within 3 %, and criterion 0 on the restored outputs". The first clause as written cannot be met.
+6. P1 control A1: cannot pass with `wander` as specified (the sigma-8 trend keeps the slow part of an AR(1)
+   series by design). Run A1 with `flat` (2 % rms removed to at most 0.05 % rms), and for `wander` plant a
+   series already detrended by step 5's line.
+7. F2 Mechanism: the specification's `P = sqrt(2) S4 / S2` reads 1.41 times high where one plane holds the
+   detail; the noise unit for lifted planes is not the luma's `beta`; a variance-blind source A reads a noisier
+   plane's extra noise as signal (fold.md item 2 is necessary, not sufficient).
+
 **Round 1 below, corrected after the review** ([reviews/matched-fusion.md](reviews/matched-fusion.md), at
 01b930ef4). Round 2 (P1, F-A, the repaired harness) is in [Round 2](#round-2-p1-the-repaired-harness-and-f-a).
 Withdrawn from round 1: every criterion-0 figure of A8 read with the stand-in score ("0.65 to 0.82 of the
@@ -370,7 +413,11 @@ demoted to one shot (no inverse gains; they stay at 1), the noise model's per-fr
 A1's bar cannot be met by `wander` as specified: step 5's local line (sigma 8 planes) keeps the slow part of an
 AR(1) series by design, so it is left in the planes (ARGUED from the specification; the measured divisors span
 0.983..1.008 against the plant's 0.957..1.038). With `flat` the measurement and the division are exact to
-0.01 % rms. The specification has to choose: test A1 with `flat`, or plant only fast wander for `wander`.
+0.01 % rms. **A1 cannot pass with `wander` as specified**, and the specification should say instead: *A1 is
+run twice. With `flat`, a planted series of 2 % rms is removed to at most 0.05 % rms (this tests the
+measurement and the division). With `wander`, the planted series is first detrended by step 5's own local
+line, so that it holds only what `wander` is meant to remove, and that is removed to at most 0.05 % rms; the
+slow part of a real lamp is left in the planes by design and is reported, not tested.* P1 is kept as built.
 
 ### The repaired harness (criterion 0), after the review
 
@@ -532,6 +579,76 @@ exit 0. `cargo test --release --locked -p strehl-core --lib plant_fold -- --igno
 2. **Fix the specification**: criterion 0's B3 bars (0.85 at the butterfly's noise, 0.83 dim, from the oracle),
    criterion 10's wording (above), 0b out of the gates, P1's A1 tested with `flat`.
 3. **P1** can be reviewed as built; it changes no byte when off and the two folds agree when on.
+
+## Round 3: what the real lifted planes hold, and what a correct arm could reach
+
+The root's two questions after round 2, with no new arm built for the engine. Test-only hooks were added to
+F-A for the plant (`set_truth_variance`, `set_truth_depth`, `set_truth_focus`; `STREHL_FUSION_BANDS=all`), and
+a diagnostic dump (`STREHL_FUSION_EU_DUMP`); neither changes a pixel when unset.
+
+### Question 2: the arm with the true plane variances, then the true depth (plant only)
+
+MEASURED (`results/q2-truth-arms*.txt`, `results/q2-oracle-restricted.txt`); B3 error over A0, per tile and
+ring; the oracle is 0.70 on the flat butterfly row, 0.67 dim, 0.89 for the unequal planes:
+
+| Row | F-A | + true variances | + true depth (gate off) | both | B3 bar |
+| --- | --- | --- | --- | --- | --- |
+| butterfly, flat | 0.95 | 0.95 | **1.13** | 1.13 | 0.85 |
+| butterfly, rough | 1.34 | 1.34 | 1.20 | 1.20 | 0.85 |
+| unequal planes | **3.11** | **0.88** | 1.03 | 0.91 | 0.85 |
+| dim | 1.09 | 1.09 | **0.77** | 0.77 | 0.83 |
+| bright | 1.00 | 1.00 | 3.10 | 3.10 | 1.05 |
+
+- **Plane variances (item 2) remove the unequal-planes failure whole**: 3.11 to 0.88, as good as the oracle
+  there (0.89, which does not know the variances). On the other rows every plane has the nominal variance, so
+  nothing changes. This piece is worth building.
+- **The true depth does not bring the arm near the oracle.** It helps where noise rules (dim 1.09 to 0.77,
+  passing its bar) and on the rough surface (1.34 to 1.20, still failing), and it hurts on flat texture (0.95 to
+  1.13); without the gate it loses bright texture (3.10).
+- **Why, as far as it was run down.** The oracle's gain lives where F-A acts: the matched filter applied only
+  to the frequencies the lifted planes' levels 0 and 1 hold, with one width per level, reads 0.71 in B3
+  (flat), and 0.14 of A0's error even with no noise. But the true-depth arm, with no noise, carries 33 times the
+  election's B3 error (2.2 % of B3 signal power against 0.065 %): a bias, not noise. The mechanism I propose
+  (ARGUED, not separated): a pyramid level of a lifted plane mixes components whose through-focus transfer is
+  wider than the level's (the low-frequency residue of the site lift's prediction, and frequencies that fall on
+  that level across the 2-D lattice), and the matched normaliser `sum t L / sum t^2` passes content with a wider
+  transfer at up to `sqrt 2` its gain, where the election's `sum w L / sum w` passes any transfer at 1. Giving
+  the arm every slot of the fine levels (`all`) with the lifted widths is worse (B3 1.74 to 1.81; not a fair
+  test: `LL`'s widths differ).
+- The second review's per-frequency arms on the same plant (depth known: 0.60 on the rough row;
+  variance-aware: 0.635 on the unequal row) show what the method can reach. The engine's per-level form with
+  the same truths does not reach it (1.20; 0.88), and with no noise it is biased: the gap is the per-level
+  matched sum, not the truths.
+- **So what buys what:** variance scales buy the unequal-planes row outright; the true depth buys the dim row
+  and part of the rough one; neither, nor both, buys the flat butterfly row, where the gap to the oracle (1.13
+  or 0.95 against 0.70) is the per-level matched sum in the pyramid itself. Before F-B is built for real, the
+  estimator should be prototyped where each coefficient has one transfer (per frequency, in tiles), or with a
+  normaliser measured per level, and judged on this harness.
+
+### Question 1: what the real lifted planes' energy is made of
+
+MEASURED with `STREHL_FUSION_EU_DUMP` (per frame and level, percentiles of `e / u` over every 7th coefficient;
+`eu.py`, `eu_compare.py`; `results/q1-eu.txt`), F-A on, CPU fold, restoration off, `strehl-fa4.exe`; the
+butterfly (99 planes) and the product stack (52, black ground), default assembly and `exact` assembly. Level 0
+(level 1 agrees):
+
+| Cause | How it was isolated | What it is |
+| --- | --- | --- |
+| The noise model | the frames' median coefficient; the darkest tenth (the product stack's ground); defocused butterfly frames | the typical coefficient reads **0.43 to 0.61** of the unit (product ground 0.47, defocused butterfly frames 0.5): on real lifted planes the model reads the noise about twice too high, not too low (the plant's noise-only run reads 0.94). It hides energy rather than adds it; it also makes `P` read low, so the gate opens more readily |
+| Real in-focus detail | in-focus frames' 90th percentile against the plant's one in-focus plane | in-focus butterfly frames: p90 **10** (assembled groups) and 4.7 (refused groups); the plant's in-focus plane reads 12.7 (the reviewer). The body of the in-focus distribution sits at the calibrated detail level |
+| The frame mean (32 to 70) | mean against percentiles | carried by the top tenth of coefficients (scales' edges, glints): the wrong statistic, as the reviewer said |
+| Member mismatch, refused groups | `exact` assembly against the default rebuild, same frames | in-focus p90 unchanged (ratio **1.000** over 79 frames); defocused p50 0.95. No measurable share |
+| Member mismatch, gate-assembled groups | not isolated: no exact arm for them; a one-shot fold (`STREHL_PIXEL_SHIFT=member1`) has no lifted planes, so F-A and the dump stay off | UNVERIFIED |
+| Placement between planes | by construction: `e` is one frame's own energy | none |
+| Plane levels (P1) | the measured divisors, 0.996 to 1.004 | under 1 % of energy (DERIVED) |
+| The product stack | all frames | p90 0.73: no fine detail above the noise at f/8 and close focus, as round 1's half-stacks said |
+
+**Conclusion:** the large figure was a mean over a tail of real, high-contrast detail; the typical real
+coefficient sits below the noise unit; nothing found makes planes differ for reasons other than noise and
+detail, and the one mismatch that could be tested (refused groups) contributes nothing measurable. The gate
+does open on real stacks (43 to 53 % of coefficients). The noise unit for lifted planes should be measured on
+the stack (it reads about twice too high), and the share of noise-limited fine detail in a real subject is
+still the measurement to make before more estimator work.
 
 ## Disk
 
