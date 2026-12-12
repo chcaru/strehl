@@ -213,4 +213,5 @@ pub const ENTRY_POINTS: &[&str] = &[
     "gl_cells",
     "gl_accum",
     "gl_var",
+    "tile_max",
 ];

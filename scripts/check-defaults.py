@@ -4011,6 +4011,17 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane gate-windows diagnostic for comparing the restoration's plan between arms.",
     ),
+    "STREHL_MEMBER_PLAN_CHECK": Declared(
+        kind="diagnostic",
+        default="unset (no check)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/member-plan.rs check_cpu()/record(): `1` measures each frame's member-1 plan on the CPU "
+            "beside the device's and logs how many values differ (lane gate-windows round 5); changes no render."
+        ),
+        note="Lane gate-windows diagnostic: the member-1 plan measured on the device against the CPU.",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",

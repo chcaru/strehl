@@ -3307,6 +3307,17 @@ impl StackGroups {
         d.dedup_by_key(|(i, _)| *i);
         d
     }
+
+    /// Whether frame `index`'s group was demoted (lane gate-windows: its
+    /// member 1 is then kept as decoded, before a rebuild or fold replaces
+    /// it, for the restoration's member-1 plan).
+    pub fn is_demoted(&self, index: usize) -> bool {
+        self.demoted
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|(i, _)| *i == index)
+    }
 }
 
 #[cfg(test)]

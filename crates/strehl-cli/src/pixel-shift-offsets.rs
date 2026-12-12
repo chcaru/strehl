@@ -60,10 +60,6 @@ impl OffsetsMode {
     }
 
     pub fn from_env() -> Result<Self> {
-        // Lane gate-windows: today's planning pass reads the witness.
-        if crate::merge_cmd::planning_today() {
-            return Ok(Self::Witness);
-        }
         match std::env::var(OFFSETS_ENV) {
             Err(std::env::VarError::NotPresent) => Ok(Self::Witness),
             Err(e) => Err(e).context(OFFSETS_ENV),
@@ -173,7 +169,10 @@ pub fn measure_windows(
     witness: &GroupMeasurement,
 ) -> (Option<GroupMeasurement>, WindowRemeasure) {
     let m = views_of(frames);
-    let placement = windows::measure(&m, &window_settings(noise));
+    use crate::merge_cmd::fold_trace::{Step, time};
+    let placement = time(Step::WindowsMeasure, || {
+        windows::measure(&m, &window_settings(noise))
+    });
     let witness_reason = judge(witness, residual).unwrap_or_default();
     if !placement.accepted() {
         return (
@@ -203,16 +202,18 @@ pub fn measure_windows(
         c.gains[k] = p.gain;
     }
     c.parities = pixel_shift::covers_all_parities(&c.offsets);
-    let w = c.parities.then(|| {
-        pixel_shift::witness_without_ptc(
-            &m,
-            &c.offsets,
-            &c.gains,
-            |s| noise.variance(strehl_core::CfaPlane::G1, s),
-            CHECK_TILE,
-        )
+    let (measured, _) = time(Step::WitnessRerun, || {
+        let w = c.parities.then(|| {
+            pixel_shift::witness_without_ptc(
+                &m,
+                &c.offsets,
+                &c.gains,
+                |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                CHECK_TILE,
+            )
+        });
+        finish_measurement(frames, c, w)
     });
-    let (measured, _) = finish_measurement(frames, c, w);
     let measured = std::sync::Arc::new(measured);
     (
         Some(measured.as_ref().clone()),

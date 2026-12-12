@@ -1007,6 +1007,7 @@ pub(super) struct TapGuard;
 impl Drop for TapGuard {
     fn drop(&mut self) {
         *tap() = None;
+        member_plan::end();
     }
 }
 
@@ -1079,6 +1080,9 @@ pub(super) fn begin_tap(
         placed: vec![false; frames],
         started: Instant::now(),
     });
+    // Lane gate-windows: under windows-first, member 1's measurement beside
+    // it (a no-op otherwise).
+    member_plan::begin(frames, w, h, cw, ch);
     Ok(Some(TapGuard))
 }
 
@@ -1279,28 +1283,25 @@ pub(super) fn tap_size() -> Option<(usize, usize)> {
 /// after its loop, for the restoration's tiles only (bands 0 and 1). Ends
 /// the tap. A failure is an [`Unmeasured`] error.
 pub(super) fn finish_tap() -> Result<()> {
+    let member = member_plan::take();
     let Some(t) = tap().take() else {
         return Ok(());
     };
+    // Lane gate-windows, round 5: under windows-first the plan is member
+    // 1's; the fold's own energies (kept for the glint layer) plan nothing.
+    if let Some(m) = member {
+        return finish_member(m, t.started);
+    }
     let cells = t.cw * t.ch;
     let placed = t.placed.iter().filter(|p| **p).count();
     // Asked for, the failure is the render's error, as the pre-pass's is.
-    let a = match analyse(&t.energy, &t.placed, cells, t.cw, t.ch) {
-        Ok(a) => a,
-        // Lane gate-windows: a windows-first render restores on today's
-        // plan, which does not rest on this render's own depth analysis.
-        Err(e) if optical_restore::install_today_plan() => {
-            eprintln!(
-                "depth map       : not measured in this render ({e:#}); the restoration keeps \
-                 today's plan"
-            );
-            return Ok(());
+    let a = analyse(&t.energy, &t.placed, cells, t.cw, t.ch).map_err(|e| {
+        if optical_restore::defaulted() {
+            anyhow::Error::new(Unmeasured(format!("{e:#}")))
+        } else {
+            e
         }
-        Err(e) if optical_restore::defaulted() => {
-            return Err(anyhow::Error::new(Unmeasured(format!("{e:#}"))));
-        }
-        Err(e) => return Err(e),
-    };
+    })?;
     plan_restoration(&a.fits, &a.depths, &t.placed, t.w, t.h, t.cw)?;
     if map_requested()? {
         *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {
@@ -1318,6 +1319,41 @@ pub(super) fn finish_tap() -> Result<()> {
         t.cw,
         t.ch,
         t.started.elapsed().as_secs_f64()
+    );
+    Ok(())
+}
+
+/// [`finish_tap`] on member 1's measurement (`member_plan`): the same
+/// analysis and tile choice on its energies, its tile maxima installed for
+/// the near-clip test.
+fn finish_member(m: member_plan::Measured, started: Instant) -> Result<()> {
+    let cells = m.cw * m.ch;
+    let placed = m.placed.iter().filter(|p| **p).count();
+    let a = analyse(&m.energy, &m.placed, cells, m.cw, m.ch).map_err(|e| {
+        if optical_restore::defaulted() {
+            anyhow::Error::new(Unmeasured(format!("{e:#}")))
+        } else {
+            e
+        }
+    })?;
+    plan_restoration(&a.fits, &a.depths, &m.placed, m.w, m.h, m.cw)?;
+    optical_restore::fix_plan(m.tw, m.th, m.tile_max);
+    if map_requested()? {
+        *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {
+            cw: m.cw,
+            ch: m.ch,
+            depth: a.depths[0].clone(),
+            contrast: a.conf0.clone(),
+            placed,
+        });
+    }
+    eprintln!(
+        "depth map       : measured from member 1 of every group for the optical restoration's \
+         in-focus tiles ({} x {} cells of {CELL} plane px from {placed} placed frames, {:.1} s \
+         since the fold began; lane gate-windows, windows-first)",
+        m.cw,
+        m.ch,
+        started.elapsed().as_secs_f64()
     );
     Ok(())
 }

@@ -95,6 +95,8 @@ mod glint_layer;
 #[path = "merge_cmd/gpu-lost.rs"]
 pub(crate) mod gpu_lost;
 pub(crate) mod halo;
+#[path = "merge_cmd/member-plan.rs"]
+mod member_plan;
 #[path = "merge_cmd/optical-restore.rs"]
 mod optical_restore;
 /// `stack --detail` (plan D2).
@@ -5377,6 +5379,9 @@ struct LumaTap {
     check: bool,
     /// Frames whose device energies were checked against the CPU's.
     checked: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    /// Lane gate-windows: per frame, its index and the read-back of its
+    /// member-1 plan (`GpuFold::member_plan_submit`).
+    member: std::collections::VecDeque<(usize, strehl_gpu::PendingLuma)>,
 }
 
 #[cfg(feature = "gpu")]
@@ -5400,6 +5405,30 @@ impl LumaTap {
             anyhow::bail!(e);
         }
         let planes = gpu.crop_shape().0;
+        while self.member.len() > keep {
+            let (index, pending) = self.member.pop_front().expect("pending member plan");
+            let readback = gpu.luma_handoff(pending);
+            wait_for_records(&self.busy, |n| n < Self::RECORDING);
+            *self.busy.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+            let busy = std::sync::Arc::clone(&self.busy);
+            let failed = std::sync::Arc::clone(&self.failed);
+            rayon::spawn(move || {
+                let recorded = fold_trace::time(fold_trace::Step::MemberRecord, || {
+                    readback.read().and_then(|data| {
+                        member_plan::record(index, &data).map_err(|e| format!("{e:#}"))
+                    })
+                });
+                if let Err(e) = recorded {
+                    failed
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .get_or_insert(e);
+                }
+                let (count, signal) = &*busy;
+                *count.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+                signal.notify_all();
+            });
+        }
         while self.pending.len() > keep {
             let (index, pending, tiles) = self.pending.pop_front().expect("pending luma");
             let readback = gpu.luma_handoff(pending);
@@ -6051,6 +6080,14 @@ impl RawPyramidSource<'_> {
         if let Some(groups) = self.groups {
             fold_trace::time(fold_trace::Step::Group, || {
                 groups.prepare_with(index, path, &frame, serial)?;
+                // Lane gate-windows: member 1 as decoded, for the
+                // restoration's member-1 plan, before a refused group's
+                // rebuild or fold below replaces it.
+                if member_plan::enabled() && groups.is_demoted(index) {
+                    fold_trace::time(fold_trace::Step::MemberKeep, || {
+                        member_plan::park(index, frame.data.clone())
+                    });
+                }
                 // Survey Q26: a demoted group's members into member 1
                 // (`STREHL_DEMOTED_MEMBERS`; nothing when off).
                 groups.fold_demoted(index, &mut frame)?;
@@ -7143,7 +7180,25 @@ impl BandWorker {
         // A checked pixel-shift group's other members, parked by the decode
         // (`load_frame_impl_observed` takes them the same way).
         let measured = source.take_measured(index);
+        // Lane gate-windows: member 1 as decoded, when the frame is not it.
+        let member1 = member_plan::take_parked(index);
         validate_pyramid_frame(&frame, self.domain.full, index)?;
+        // `STREHL_MEMBER_PLAN_CHECK=1`: the same plan on the CPU, compared
+        // when the device's is recorded.
+        if member_plan::active()
+            && member_plan::check_requested()
+            && let Some(map) = warps
+            && let FrameWarp::Placed(t) = map.warp(index)?
+        {
+            member_plan::check_cpu(
+                index,
+                &frame,
+                member1.clone(),
+                frame_refine::adjust(index, *t),
+                self.domain,
+                map.resampler(),
+            )?;
+        }
         ensure!(
             frame.levels == levels,
             "frame {index} has levels black {} white {}, but the stack was calibrated at \
@@ -7355,6 +7410,21 @@ impl BandWorker {
         if let (Some(f), Some(tag)) = (fusion, tag) {
             f.staged_on_device(tag);
         }
+        // Lane gate-windows: the restoration's member-1 plan of this frame,
+        // on the device before its fold regathers the planes.
+        if member_plan::active() && t.is_some() {
+            let pending = fold_trace::time(fold_trace::Step::MemberSubmit, || {
+                gpu.member_plan_submit(
+                    &staged,
+                    member1.as_deref(),
+                    member_plan::TILE,
+                    member_plan::MARGIN,
+                )
+            })
+            .map_err(|e| anyhow::anyhow!(e))?;
+            self.luma_tap.member.push_back((index, pending));
+        }
+        drop(member1);
         // The device holds its own copy now.
         if let Some(m) = measured {
             crate::pixel_shift_cmd::recycle_members(m.members);
@@ -8772,6 +8842,8 @@ fn load_frame_impl_observed(
         let mut frame = source
             .decode(index)
             .with_context(|| format!("frame {index}"))?;
+        // Lane gate-windows: member 1 as decoded, when the frame is not it.
+        let member1 = member_plan::take_parked(index);
         scratch.measured = source.take_measured(index);
         scratch.assembled = scratch.measured.is_some();
         scratch.noise_scales = scratch.measured.as_ref().and_then(|m| m.noise_scales);
@@ -8888,6 +8960,22 @@ fn load_frame_impl_observed(
                     let t = &frame_refine::adjust(index, *t);
                     if let Some(progress) = progress {
                         progress.merge_step(index, "gather", None, "started");
+                    }
+                    // Lane gate-windows: the restoration's member-1 plan of
+                    // a frame the fold gathers whole.
+                    if member_plan::active()
+                        && scratch.columns.is_none()
+                        && scratch.bands.is_none()
+                    {
+                        member_plan::measure_cpu(
+                            index,
+                            &mut frame,
+                            member1,
+                            *t,
+                            domain,
+                            map.resampler(),
+                            scratch,
+                        )?;
                     }
                     // Plan X4: a base frame with a highlight companion gets
                     // its replaced sites now, from the unwarped group (or its
@@ -9858,42 +9946,10 @@ fn run_pyramid(opts: &MergeOptions) -> Result<()> {
         return out;
     }
     let refined = ca_refine::requested()? && ca_refine::applicable(opts)?;
-    // Lane gate-windows: under windows-first the restoration's plan (its
-    // tiles and whether it runs) is today's. Today's path runs first, as far
-    // as the plan (`optical_restore::begin_planning`): its gate, its
-    // refinement, its fold, its depth measurement and its near-clip test;
-    // it writes nothing. The windows-first render then restores with it.
-    let _today = TodayPlanGuard;
-    let _without = if crate::pixel_shift_cmd::OffsetsMode::from_env()?
-        == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst
-        && optical_restore::would_activate(opts, false)
-    {
-        optical_restore::begin_planning();
-        eprintln!(
-            "optical restore : windows-first takes today's plan: planning pass of today's path \
-             first (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)"
-        );
-        let planned = if refined {
-            ca_refine::run_refined(opts)
-        } else {
-            run_pyramid_final(opts)
-        };
-        if optical_restore::planning() {
-            optical_restore::finish_planning(Err(match &planned {
-                Err(e) => format!("today's planning pass failed: {e:#}"),
-                Ok(()) => "today's path did not restore".to_string(),
-            }));
-        }
-        planned?;
-        match optical_restore::today_plan().map(|p| p.outcome) {
-            Some(Err(why)) => Some(optical_restore::Without::new(format!(
-                "today's path does not restore this stack ({why})"
-            ))),
-            _ => None,
-        }
-    } else {
-        None
-    };
+    // Lane gate-windows: under windows-first the restoration plans from
+    // member 1 of every group, which the gate cannot move
+    // (`member_plan`).
+    let _member_plan = member_plan::enable_if_requested(opts)?;
     if refined {
         ca_refine::run_refined(opts)?;
     } else {
@@ -9902,21 +9958,6 @@ fn run_pyramid(opts: &MergeOptions) -> Result<()> {
     // After the photograph is written, never before: it reads, and changes
     // nothing the render made.
     focus_evidence::run_pending(opts)
-}
-
-/// Forgets today's plan when the render ends (lane gate-windows).
-struct TodayPlanGuard;
-
-impl Drop for TodayPlanGuard {
-    fn drop(&mut self) {
-        optical_restore::clear_today();
-    }
-}
-
-/// Whether today's planning pass is running (lane gate-windows): the gate
-/// reads the witness, as today.
-pub(crate) fn planning_today() -> bool {
-    optical_restore::planning()
 }
 
 /// Whether the fold keeps alternate frames in separate half-stack
@@ -9948,15 +9989,6 @@ fn run_pyramid_once(opts: &MergeOptions) -> Result<()> {
     // `STREHL_GPU_LOST` says (`gpu_lost::surviving`).
     let attempt = || gpu_lost::surviving(|| run_pyramid_attempt(opts));
     match attempt() {
-        Err(e)
-            if optical_restore::planning()
-                && e.downcast_ref::<depth_guide::Unmeasured>().is_some() =>
-        {
-            optical_restore::finish_planning(Err(format!(
-                "the depth measured during the fold is unusable: {e:#}"
-            )));
-            Ok(())
-        }
         Err(e) if e.downcast_ref::<depth_guide::Unmeasured>().is_some() => {
             eprintln!(
                 "optical restore : the depth measured during the fold is unusable; rendering \
@@ -11069,13 +11101,7 @@ fn run_pyramid_prepared_with_sensor(
         && optical_restore::defaulted()
         && optical_restore::active()
     {
-        // Lane gate-windows: a windows-first render where today's path does
-        // not restore says so in today's words.
-        if why.starts_with("today's path") {
-            optical_restore::abandon(&why);
-        } else {
-            optical_restore::abandon(&format!("its depth measurement failed: {why}"));
-        }
+        optical_restore::abandon(&format!("its depth measurement failed: {why}"));
     }
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
@@ -13971,10 +13997,6 @@ fn write_merged_observed_with_reconstruction(
                 )?,
                 _ => None,
             };
-            if optical_restore::planning() && !restoring {
-                optical_restore::finish_planning(Err("the restoration was off".to_string()));
-                return Ok(());
-            }
             if restoring {
                 let Merged::Bands { planes: raw, .. } = &merged else {
                     anyhow::bail!("{} needs the pyramid merge", optical_restore::ENV);
@@ -13997,13 +14019,6 @@ fn write_merged_observed_with_reconstruction(
                 // untouched until every measurement has succeeded.
                 if let Some(l) = layered.as_mut() {
                     glint_layer::carry_cores(l);
-                }
-                // Lane gate-windows: today's planning pass ends here.
-                if optical_restore::planning() {
-                    optical_restore::finish_planning(
-                        restored.as_ref().map(|_| ()).map_err(|e| format!("{e:#}")),
-                    );
-                    return Ok(());
                 }
                 match restored {
                     Ok(chroma) => {
