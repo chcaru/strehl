@@ -2561,7 +2561,7 @@ fn fake_desktop_restoring(
                     let (outcome, detail) = if r["action"] == "hold" {
                         holding = true;
                         ("held", None)
-                    } else if r["action"] == "restore" {
+                    } else if r["action"] == "restore" || r["action"] == "restore_idle" {
                         // Runs its release program whatever it holds.
                         holding = false;
                         (restore, None)
@@ -3566,4 +3566,43 @@ fn after_a_stacked_hold_a_desktop_runs_the_release_again() {
         alive2.store(false, Ordering::SeqCst);
         d2.join().unwrap();
     }
+}
+
+/// Review of hold-state (eighth reading): the host's no-token restore after
+/// the last hold over an unsettled one is asked as `restore_idle`. A desktop
+/// that holds the hold again by then (the next capture applied it) runs
+/// nothing; `restore` would have released that capture's hold.
+#[test]
+fn an_idle_restore_never_releases_a_hold_this_desktop_has_on() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile, Poster};
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+    let desk = rig.dir.path().join("desktop");
+    std::fs::create_dir_all(&desk).unwrap();
+    let st = desk.join("fan");
+    std::fs::write(&st, "running").unwrap();
+    std::fs::write(desk.join("fan.honour-tokens"), "").unwrap();
+    let fx = fixture();
+    let arg = |what: &str| vec![fx.clone(), what.into(), st.to_string_lossy().into()];
+    let file = DesktopFile {
+        watchdog: Some(WatchdogMode::Timer),
+        holds: vec![DesktopCommand {
+            name: "Fan".into(),
+            hold: arg("hold"),
+            release: arg("release"),
+            check: arg("check"),
+            timeout_s: 10,
+        }],
+    };
+    std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+    let ac = AgentConfig::in_folder(&desk);
+    let poster: Poster = Arc::new(|_, _| Ok(()));
+    let agent = Agent::start(ac, poster);
+    assert_eq!(agent.handle("Fan", "hold", 30).0, "held");
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
+    let (outcome, detail) = agent.handle("Fan", "restore_idle", 30);
+    assert_eq!(outcome, "failed", "{detail:?}");
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "held", "nothing run");
+    // Control: `restore` releases the hold this desktop has on.
+    agent.handle("Fan", "restore", 30);
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "running");
 }

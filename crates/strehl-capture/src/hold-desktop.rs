@@ -711,6 +711,17 @@ fn handle(
                 }
             }
         }
+        // Review of hold-state (eighth reading): the host's own no-token
+        // restore after the last hold over an unsettled one. It asks only
+        // for an appliance nobody holds: if this desktop holds the hold now
+        // (the next capture applied it meanwhile), nothing is run; "restore"
+        // would release that capture's hold.
+        "restore_idle" => {
+            if shared.held.lock().unwrap().contains_key(name) {
+                return failed(format!("this desktop holds {name} now; nothing was run"));
+            }
+            handle(shared, name, "restore", max_minutes, boot)
+        }
         // Lane hold-state (rig re-test): run the release program whatever
         // this desktop holds: with its own record's token when it holds the
         // hold, else with none (a release is a restore, safe to run twice).

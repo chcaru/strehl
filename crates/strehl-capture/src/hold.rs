@@ -4479,17 +4479,35 @@ impl Holds {
         // by putting back its normal setting ("Release now", unasked). Read
         // back released: settled, the notice goes. Otherwise the notice
         // stays, saying what was run.
+        // Review of hold-state: not while a hold of that name is on again (the
+        // next capture's): its release would undo it. That hold, applied over
+        // the same unsettled one, runs this again when it ends.
+        let held_again =
+            |h: &Self, name: &str| {
+                h.inner.lock().unwrap().active.iter().any(|a| {
+                    a.entry.name == name && matches!(a.phase, Phase::Held | Phase::Releasing)
+                })
+            };
         for entry in restore {
-            if self.desktop_for(&entry.name).is_none() {
+            if self.desktop_for(&entry.name).is_none() || held_again(self, &entry.name) {
                 continue;
             }
             self.in_background("capture-hold-restore-stacked", move |h| {
                 let Some(d) = h.desktop_for(&entry.name) else {
                     return;
                 };
-                let (r, _) = h.desktop_call(&entry, "restore", Some(&d));
+                if held_again(h, &entry.name) {
+                    return;
+                }
+                let (r, _) = h.desktop_call(&entry, "restore_idle", Some(&d));
                 if r.outcome == "released" {
                     h.settle(&entry.name);
+                    return;
+                }
+                if r.outcome == "failed"
+                    && r.detail.as_deref().is_some_and(|d| d.contains("holds") && d.contains("now; nothing was run"))
+                {
+                    // A hold went on meanwhile; the notice stands as it was.
                     return;
                 }
                 let mut inner = h.inner.lock().unwrap();
