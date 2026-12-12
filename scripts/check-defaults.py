@@ -4055,6 +4055,18 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear experiment: what a stored blend transfer would do, right or wrong.",
     ),
+    "STREHL_RESTORE_STORED_WHEN_SHORT": Declared(
+        kind="quality",
+        default="off (a stack with fewer than 8 usable tiles is not restored)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs short_rule() and optical-restore.rs choose_cutoffs_short(): `on` "
+            "restores a stack with 1 to 7 usable tiles on the nearest stored cutoff of its gear; none, or no "
+            "tile, not restored. Off byte-identical (lane restore-gear round 4)."
+        ),
+        note="Lane restore-gear round 4, switch 1; not a default (no store worth reading yet, review).",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",

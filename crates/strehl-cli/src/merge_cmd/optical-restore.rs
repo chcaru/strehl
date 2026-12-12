@@ -57,6 +57,9 @@ mod cutoffs;
 #[path = "restore-gear-probe.rs"]
 mod gear_probe;
 
+#[path = "restore-gear.rs"]
+mod gear_rules;
+
 pub(super) const ENV: &str = "STREHL_OPTICAL_RESTORE";
 /// Target Gaussian sigma, output px (experiment control): when set, this
 /// target is used as given and the Detail budget ([`DETAIL_ENV`]) is not
@@ -2332,12 +2335,17 @@ pub(super) fn restore(
             gear_probe::MIN_TILES_ENV
         );
     }
-    ensure!(
-        used >= min_tiles,
-        "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
-         {hot} near clipping); at least {min_tiles} are needed to measure the system",
-        st.tiles.len()
-    );
+    // Lane restore-gear, round 4 (`gear_rules::STORED_WHEN_SHORT_ENV`, off by
+    // default): a short stack may take a stored cutoff instead of nothing.
+    let short = match gear_rules::short_rule(used, min_tiles, gear_rules::stored_when_short()?) {
+        gear_rules::ShortRule::Measure => None,
+        gear_rules::ShortRule::UseStored => Some(used),
+        gear_rules::ShortRule::Refuse => anyhow::bail!(
+            "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
+             {hot} near clipping); at least {min_tiles} are needed to measure the system",
+            st.tiles.len()
+        ),
+    };
     let centres = core::centres();
     let at = |v: &[f64], f: f64| v[((f / core::BIN_WIDTH) as usize).min(v.len() - 1)];
     let mut kernels = Vec::new();
@@ -2391,7 +2399,7 @@ pub(super) fn restore(
         cutoffs,
         source,
         event,
-    } = choose_cutoffs(
+    } = choose_cutoffs_short(
         Fitted {
             green: joint,
             residual: joint_rms,
@@ -2402,6 +2410,7 @@ pub(super) fn restore(
         st.source.as_ref(),
         cutoffs::model_name(gather.is_some()),
         &cutoffs::store_path(),
+        short,
     )?;
     let mut models = Vec::with_capacity(3);
     // Lane restore-gear (experiment): a pinned blend transfer.
@@ -2931,6 +2940,21 @@ fn choose_cutoffs(
     model: &str,
     store: &Path,
 ) -> Result<Choice> {
+    choose_cutoffs_short(fitted, given, source, model, store, None)
+}
+
+/// [`choose_cutoffs`], and with `short` the number of usable tiles of a stack
+/// too short to fit its cutoff (`gear_rules::STORED_WHEN_SHORT_ENV`): then a
+/// given cutoff, else the nearest stored fit, else an error; its own fit is
+/// neither used nor stored.
+fn choose_cutoffs_short(
+    fitted: Fitted,
+    given: Option<[f64; 3]>,
+    source: Option<&Source>,
+    model: &str,
+    store: &Path,
+    short: Option<usize>,
+) -> Result<Choice> {
     let Fitted {
         green: joint,
         residual: joint_rms,
@@ -2948,6 +2972,31 @@ fn choose_cutoffs(
             ),
             event: format!("state=given cutoff={:.3}", given[1]),
         });
+    }
+    if let Some(n) = short {
+        let why = format!(
+            "only {n} usable in-focus tiles, fewer than the {MIN_TILES} this stack needs to measure its own \
+             cutoff ({}=on; its own fit, green {joint:.3}, is neither used nor stored)",
+            gear_rules::STORED_WHEN_SHORT_ENV
+        );
+        return match stand_in(source, model, store) {
+            Ok((fit, focus)) => Ok(Choice {
+                cutoffs: from_green(fit.green),
+                source: format!(
+                    "STORED fit of {} (focus {:.0}, this stack {focus:.0}; {} tiles, relative residual \
+                     {:.4}; {}), because {why}",
+                    fit.capture, fit.focus, fit.tiles, fit.residual, fit.origin
+                ),
+                event: format!(
+                    "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
+                     why=too-few-tiles",
+                    fit.green, fit.capture, fit.focus
+                ),
+            }),
+            Err(none) => {
+                anyhow::bail!("optical restoration: {why}, and no stored fit can stand in: {none}")
+            }
+        };
     }
     if joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT {
         let stored = store_fit(source, model, joint, joint_rms, tiles, store);
@@ -3694,6 +3743,57 @@ mod tests {
     /// A spectrum with no roll-off runs the fit to its ceiling; the nearest
     /// stored fit for the same gear stands in, and the log and the desktop's
     /// report both name it.
+    #[test]
+    fn a_short_stack_takes_the_stored_fit_even_when_its_own_fit_stands() {
+        let path = store("short");
+        let fitted = Fitted {
+            green: 0.45,
+            residual: 0.01,
+            per_channel: [0.42, 0.45, 0.52],
+            tiles: 3,
+        };
+        // Not short: its own joint fit, as today.
+        let own = choose_cutoffs_short(fitted, None, Some(&weevil()), "diffraction", &path, None)
+            .unwrap();
+        assert!(own.event.starts_with("state=measured"), "{}", own.event);
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+        // Short: the nearest stored fit of the same gear (a seed at 31 239),
+        // and the log says why.
+        let short = Fitted {
+            green: 0.45,
+            residual: 0.01,
+            per_channel: [0.42, 0.45, 0.52],
+            tiles: 3,
+        };
+        let c = choose_cutoffs_short(short, None, Some(&weevil()), "diffraction", &path, Some(3))
+            .unwrap();
+        assert!(
+            c.event.starts_with("state=stored cutoff=0.776"),
+            "{}",
+            c.event
+        );
+        assert!(c.source.contains("only 3 usable"), "{}", c.source);
+        assert!(
+            cutoffs::load(&path).unwrap().is_empty(),
+            "a short stack stores nothing"
+        );
+        // Short and no stored fit for the gear: an error that says both.
+        let mut far = weevil();
+        far.f_number = Some(11.0);
+        let short = Fitted {
+            green: 0.45,
+            residual: 0.01,
+            per_channel: [0.42, 0.45, 0.52],
+            tiles: 3,
+        };
+        let err = choose_cutoffs_short(short, None, Some(&far), "diffraction", &path, Some(3))
+            .err()
+            .expect("no stored fit for f/11")
+            .to_string();
+        assert!(err.contains("only 3 usable"), "{err}");
+        assert!(err.contains("no stored fit"), "{err}");
+    }
+
     #[test]
     fn a_spectrum_without_roll_off_takes_the_nearest_stored_fit() {
         let c = core::centres();
