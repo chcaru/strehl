@@ -526,6 +526,9 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
                 if present && why != UNREACHABLE {
                     note_in_order(shared, &name);
                 }
+                // Eighth reading: an earlier hold below this one comes off
+                // now, after it.
+                let _ = sweep(&shared.config.records);
                 shared
                     .released
                     .lock()
@@ -689,7 +692,18 @@ fn handle(
                 Ok(()) => {
                     h.lease.remove();
                     note_in_order(shared, name);
-                    ("released".into(), checked.then(|| "checked".to_owned()))
+                    // Eighth reading: an earlier hold of this name that this
+                    // one was put on over, whose owner is gone, comes off
+                    // now, after this one (the sweep takes newest first). It
+                    // put back what the first hold found: the host may
+                    // settle the name as with a check.
+                    let below = sweep(&shared.config.records)
+                        .iter()
+                        .any(|s| s.name == name && s.released);
+                    (
+                        "released".into(),
+                        (checked || below).then(|| "checked".to_owned()),
+                    )
                 }
                 Err(why) => {
                     shared.held.lock().unwrap().insert(name.to_owned(), h);

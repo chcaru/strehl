@@ -584,3 +584,98 @@ with `hold.rs` and `hold-desktop.rs` taken from 64f78fd68.
 | night3 | yes | FAIL | the same |
 
 Exit 1.
+
+## Eighth reading: the heater comes back by itself (2026-12-12)
+
+### bf758514f, read as a critic
+
+- **When the mark is set.** At the end of `begin`, for each hold of the capture whose id is in `inner.over`.
+  That list holds every hold put on over an unsettled one (`mark_over_last`), including a standing hold the
+  capture took over.
+  - Refused holds are not in it. Neither is a hold put on by the same desktop that made the earlier hold
+    unsettled, since that desktop answers for itself.
+  - I found no case where a capture over an unconfirmed state goes unmarked.
+- **When it marks too much** (the safe side):
+  - A capture begun within one tick (200 ms) of an earlier over-hold's end, before the list drops that
+    entry.
+  - Since this reading, on one PC the earlier desktop's helper no longer puts the appliance back under the
+    capture, so there the mark is conservative.
+- **Where the owner sees it.**
+  - The journal has `hold_marked` from plane 1, and the stack's `holds` event says `held: false`.
+  - The desktop's run events list it. It fell through to "released" there; it now reads "Heating put on over
+    an earlier hold not confirmed put back: the stack is not held from plane 1" (`run-events.rs`, with a
+    test).
+  - The phone page shows no per-stack mark; it shows the end notice.
+
+### The widened gap: the exact sequence (restart-kill; dismiss-kill is the same without the restart)
+
+1. Desktop A applies the standing Heating hold; its token says `was=running`.
+2. A hangs (suspended), and the host restarts. In dismiss-kill, the owner dismisses the lost-desktop notice
+   instead.
+3. Desktop B connects. B is a second desktop on the same PC, so it uses the same records folder and the same
+   watchdog helper.
+4. A capture applies Heating through B. B's hold finds the appliance held, so its token says `was=held`.
+5. A is killed mid-capture. A's watchdog helper, a separate process that stays alive, sees A's owner gone and
+   puts back A's token (`running`) under B's hold.
+6. At Stop, B's release puts back what it found: held. The heater is left off.
+
+### What brings the appliance back now (MEASURED)
+
+**One PC (one records folder): holds come off newest first.**
+
+- In `sweep_impl`, a record whose owner is gone waits while a newer record of the same hold is on disk.
+- B's agent sweeps its folder right after its own release. A's record then comes off: `running`.
+- B answers `released`, `checked`, so the host settles the hold and there is no notice.
+- Bound:
+  - in the same call as B's release;
+  - otherwise at the next helper pass, at most 5 s;
+  - or at the start of any desktop on that folder.
+
+**Different PCs.**
+
+- A's helper cannot see B's record, so it still puts A's state back under B.
+- When the last hold over an unsettled one ends, the host asks a desktop that runs the hold to run its
+  `release` once more with an empty token. A program that puts back its normal setting then, as the docs
+  require, brings the appliance back.
+- With a `check` the hold is then settled and the notice goes. Without one the notice stays and says what was
+  run.
+- Bound: within a host tick (200 ms) of that hold's end, plus the release program's own time.
+
+### What remains
+
+- **Nothing alive can put it back.** On two PCs, with a program that does nothing without a token
+  (`two-pcs-kill`):
+  - A's token was spent under B's hold, B's token says `held`, and the run with no token changes nothing.
+  - The heater stays as B left it until someone acts. No record remains, so no cap applies.
+  - The owner is told:
+    - at the top of the phone page ("AN APPLIANCE MAY NOT BE AS IT WAS", with Dismiss);
+    - on the desktop's Capture page at its next start (the lost rows, with Release now and Dismiss);
+    - after a host restart (`holds-desktop.json`).
+- **A PC turned off with records left.** The records stay held until a desktop is started on that folder. It
+  sweeps them at start, newest first: after a restart every owner is gone, and the deadline is not needed.
+- The thermostat's own timed hold stays the backstop.
+
+### Evidence (MEASURED)
+
+- **Failing first.** `the_sweep_puts_holds_back_newest_first` and
+  `after_a_stacked_hold_a_desktop_runs_the_release_again` both fail with `hold.rs` and `hold-desktop.rs` from
+  8bbc45830.
+- **The rule on 8bbc45830** (65028dcc8 with bf758514f), the kill cases with today's stricter rule: back
+  wherever a runner is alive.
+  - dismiss-kill, restart-kill and two-pcs-kill-normal fail, with and without a check: left `held`, told.
+  - two-pcs-kill passes, being told: nothing can put it back.
+- **The whole rule on this change:** `rule.py --bin <this build>/debug --out <scratch>`, all 10 scenarios
+  twice. 20 of 20 pass, exit 0.
+
+  | Scenario | No check | Check |
+  | --- | --- | --- |
+  | plain, release-now, dismiss, restart | running | running |
+  | dismiss-kill, restart-kill | running | running |
+  | night3, night3n | running, told | running |
+  | two-pcs-kill | held, told | held, told |
+  | two-pcs-kill-normal | running, told | running |
+
+- **Checks.**
+  - `cargo test --locked -p strehl-capture`: 238 passed, and 238 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
+  - clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
