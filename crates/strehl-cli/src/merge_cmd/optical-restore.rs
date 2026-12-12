@@ -54,6 +54,9 @@ use strehl_core::optical_restore as core;
 #[path = "optical-cutoffs.rs"]
 mod cutoffs;
 
+#[path = "restore-gear-probe.rs"]
+mod gear_probe;
+
 pub(super) const ENV: &str = "STREHL_OPTICAL_RESTORE";
 /// Target Gaussian sigma, output px (experiment control): when set, this
 /// target is used as given and the Detail budget ([`DETAIL_ENV`]) is not
@@ -1023,6 +1026,9 @@ struct State {
     /// The injected noise model per output channel R, G, B: `(gain DN/e,
     /// read floor DN)` ([`set_noise`]; [`NOISE_GATE_ENV`]).
     noise: Option<[(f32, f32); 3]>,
+    /// Lane restore-gear's probe (`gear_probe::PROBE_ENV`): what the planner
+    /// knew of each planned tile, by its corner. Empty unless probing.
+    probe_meta: std::collections::HashMap<(usize, usize), gear_probe::Meta>,
 }
 
 /// Record the fold's injected noise model, for [`NOISE_GATE_ENV`]. Nothing
@@ -1270,6 +1276,7 @@ pub(super) fn plan_tiles(
     let mut guard = state();
     let Some(st) = guard.as_mut() else { return };
     let per = TP / cell;
+    let probing = gear_probe::probe_path().is_some();
     let mut found: Vec<(f64, Tile)> = Vec::new();
     // `STREHL_RESTORE_PLAN_LOG=1` (lane gate-windows): the margin, tiles a
     // few confident cells short of half.
@@ -1310,6 +1317,10 @@ pub(super) fn plan_tiles(
             // Too far from focus to stand for the in-focus image.
             if (a as f32 - focus).abs() > 2.0 || (b as f32 - focus).abs() > 3.0 {
                 continue;
+            }
+            if probing {
+                st.probe_meta
+                    .insert((x0, y0), gear_probe::meta(good, per * per, &d));
             }
             found.push((
                 good as f64 / (per * per) as f64,
@@ -2185,6 +2196,10 @@ pub(super) fn restore(
     // reference frames, near clipping or not, measured on its own.
     let dumping = std::env::var_os(DUMP_ENV).is_some();
     let mut per_tile: Vec<(UsableTile<'_>, bool)> = Vec::new();
+    // Lane restore-gear's probe (`gear_probe`): each usable tile's own radial
+    // spectra, in tile order. Nothing unless asked for.
+    let probe = gear_probe::probe_path();
+    let mut probe_tiles: Vec<serde_json::Value> = Vec::new();
     // Lane gate-windows, round 5: on member 1's plan the near-clip verdicts
     // are member 1's (`refuse_hot_tiles`), not these planes'.
     let member = plan_fixed();
@@ -2272,10 +2287,18 @@ pub(super) fn restore(
                 } else {
                     Vec::new()
                 };
-                (own, reference, chroma_terms)
+                let record = probe.is_some().then(|| {
+                    let o: Vec<core::Spectrum> =
+                        (0..3).map(|c| out[c].radial_terms(&own[c])).collect();
+                    let r: Vec<core::Spectrum> = (0..3)
+                        .map(|c| refs[c].radial_terms(&reference[c]))
+                        .collect();
+                    gear_probe::tile_json(t, st.probe_meta.get(&(t.x0, t.y0)), &o, &r)
+                });
+                (own, reference, chroma_terms, record)
             })
             .collect();
-        for (own, reference, chroma_terms) in &terms {
+        for (own, reference, chroma_terms, record) in terms {
             for c in 0..3 {
                 out[c].add_terms(&own[c]);
                 refs[c].add_terms(&reference[c]);
@@ -2283,13 +2306,36 @@ pub(super) fn restore(
             for (k, t) in chroma_terms.iter().enumerate() {
                 diffs[k].add_terms(t);
             }
+            if let Some(r) = record {
+                probe_tiles.push(r);
+            }
         }
     }
     phase("tile spectra");
+    let mut probe_json = probe.as_ref().map(|_| {
+        serde_json::json!({
+            "schema": "strehl.restore-gear-probe.v1",
+            "centres": core::centres(),
+            "source": gear_probe::source_json(st.source.as_ref()),
+            "planned": st.tiles.len(), "hot": hot, "no_ref": no_ref, "usable": used,
+            "tiles": std::mem::take(&mut probe_tiles),
+        })
+    });
+    if let (Some(path), Some(v)) = (&probe, &probe_json) {
+        gear_probe::write(path, v)?;
+    }
+    let min_tiles = gear_probe::min_tiles()?;
+    if min_tiles != MIN_TILES {
+        eprintln!(
+            "optical restore : EXPERIMENT {}={min_tiles}: at least {min_tiles} usable tiles accepted \
+             (shipped: {MIN_TILES})",
+            gear_probe::MIN_TILES_ENV
+        );
+    }
     ensure!(
-        used >= MIN_TILES,
+        used >= min_tiles,
         "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
-         {hot} near clipping); at least {MIN_TILES} are needed to measure the system",
+         {hot} near clipping); at least {min_tiles} are needed to measure the system",
         st.tiles.len()
     );
     let centres = core::centres();
@@ -2358,12 +2404,27 @@ pub(super) fn restore(
         &cutoffs::store_path(),
     )?;
     let mut models = Vec::with_capacity(3);
+    // Lane restore-gear (experiment): a pinned blend transfer.
+    let pin = gear_probe::blend_pin(centres.len())?;
+    if let Some(p) = &pin {
+        eprintln!(
+            "optical restore : EXPERIMENT {}: blend transfer PINNED, R/G/B at 0.2 {:.3}/{:.3}/{:.3}, \
+             not measured on the tiles",
+            gear_probe::BLEND_PIN_ENV,
+            at(&p[0], 0.2),
+            at(&p[1], 0.2),
+            at(&p[2], 0.2)
+        );
+    }
     // Each channel's model: independent, so fitted side by side.
     let fitted_models: Vec<Result<(Vec<f64>, core::ChannelModel)>> = (0..3)
         .into_par_iter()
         .map(|c| {
             let (so, sr) = &spectra[c];
-            let m = core::blend_transfer(&centres, so, sr);
+            let m = match &pin {
+                Some(p) => p[c].clone(),
+                None => core::blend_transfer(&centres, so, sr),
+            };
             let noise: Vec<f64> = so.noise.iter().map(|n| n / 2.0).collect();
             let model = core::ChannelModel::new_with_gather(
                 &centres,
@@ -2424,10 +2485,14 @@ pub(super) fn restore(
                 .join("/")
         ));
     }
+    let mut blend_used: Vec<Vec<f64>> = Vec::with_capacity(3);
     for (c, design) in designs.into_iter().enumerate() {
         let fc = cutoffs[c];
         let (fitted, fit_rms, cube) = fits[c];
         let (m, model, k) = design;
+        if probe.is_some() {
+            blend_used.push(m.clone());
+        }
         let mtf = |f: f64| core::system_mtf(&model, f, 0.0);
         let gain = |f: f64| core::gain_at(&model, f, 0.0, sigma, MAX_GAIN);
         lines.push(format!(
@@ -2467,6 +2532,15 @@ pub(super) fn restore(
                 "centres": centres, "tiles": used, "channels": dump, "tile_records": tile_dump,
             }))?,
         )?;
+    }
+    if let (Some(path), Some(v)) = (&probe, probe_json.as_mut()) {
+        v["result"] = serde_json::json!({
+            "cutoffs": cutoffs, "event": event, "sigma": sigma,
+            "rise": strength.map(|s| s.rise), "within": strength.map(|s| s.within),
+            "joint": [joint, joint_rms], "per_channel_fit": [fits[0].0, fits[1].0, fits[2].0],
+            "blend": blend_used, "pinned_blend": pin.is_some(), "lines": lines,
+        });
+        gear_probe::write(path, v)?;
     }
     phase("fits and kernel design");
     // Highlight guard: keep the unrestored value within about ten photosites

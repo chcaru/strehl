@@ -4022,6 +4022,39 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane gate-windows diagnostic: the member-1 plan measured on the device against the CPU.",
     ),
+    "STREHL_RESTORE_GEAR_PROBE": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs and optical-restore.rs restore(): a path writes each usable "
+            "tile's radial spectra and the restoration's design as JSON; changes no render."
+        ),
+        note="Lane restore-gear measurement round: estimator noise against tile count, offline.",
+    ),
+    "STREHL_RESTORE_MIN_TILES": Declared(
+        kind="experiment",
+        default="unset (8, the shipped limit)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs min_tiles(): 1 to 8 sets restore()'s least number of usable "
+            "tiles; the near-clip level's step search keeps 8."
+        ),
+        note="Lane restore-gear experiment: the eight-tile check bypassed, with pinned measurements.",
+    ),
+    "STREHL_RESTORE_BLEND_PIN": Declared(
+        kind="experiment",
+        default="unset (the blend transfer is measured on the tiles)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear-probe.rs blend_pin(): three constants or a JSON file replace the "
+            "measured blend transfer per channel, unclipped."
+        ),
+        note="Lane restore-gear experiment: what a stored blend transfer would do, right or wrong.",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",
