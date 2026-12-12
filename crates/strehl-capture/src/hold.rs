@@ -1869,6 +1869,10 @@ pub struct Mark {
     /// `cap`, `by_hand` or `desktop_lost`.
     pub reason: &'static str,
     pub failure: Option<String>,
+    /// Tenth reading: when the hold may have stopped holding (its desktop's
+    /// last contact), so the shots since are marked too, not only those
+    /// after the host noticed.
+    pub since: Option<Instant>,
 }
 /// A standing alert: a release that failed through its retries, or (lane
 /// hold-state) a desktop hold whose desktop was lost, its state unknown.
@@ -1925,6 +1929,10 @@ struct Unsettled {
     noticed: bool,
     asked: Option<Instant>,
 }
+/// Tenth reading: how long a holder has to confirm a standing hold before
+/// it is taken as lost (a desktop reads the host's state about twice a
+/// second; a check program runs in that time too).
+const CONFIRM_WAIT: Duration = Duration::from_secs(3);
 /// Where the desktop holds applied and the unsettled ones are kept across
 /// a restart of this host (beside the network's order and ticks).
 fn unsettled_path(config: &HoldsConfig) -> PathBuf {
@@ -2162,6 +2170,8 @@ struct Inner {
     over: Vec<(u64, HoldEntry)>,
     /// What `holds-desktop.json` last held.
     persisted: Option<Value>,
+    /// This run's shots as journalled (when, plane), for marks dated back.
+    shots: Vec<(Instant, usize)>,
     /// What the start-up sweep did with a managed-power record a previous
     /// run left, in words.
     power_at_start: Option<String>,
@@ -2435,6 +2445,7 @@ impl Holds {
                 unsettled,
                 over: Vec::new(),
                 persisted: None,
+                shots: Vec::new(),
             }),
             desktop: Mutex::new(DesktopLink::default()),
             replied: Condvar::new(),
@@ -2692,6 +2703,16 @@ impl Holds {
         action: &'static str,
         to: Option<&str>,
     ) -> (DesktopReply, Option<String>) {
+        self.desktop_call_within(entry, action, to, None)
+    }
+    /// [`Holds::desktop_call`], waiting at most `wait` when given.
+    fn desktop_call_within(
+        &self,
+        entry: &HoldEntry,
+        action: &'static str,
+        to: Option<&str>,
+        wait: Option<Duration>,
+    ) -> (DesktopReply, Option<String>) {
         let failed = |why: &str| DesktopReply {
             outcome: "failed".into(),
             detail: Some(why.into()),
@@ -2711,7 +2732,7 @@ impl Holds {
                 }
             },
         };
-        let wait = Duration::from_secs(u64::from(entry.timeout_s) * 2 + 15);
+        let wait = wait.unwrap_or(Duration::from_secs(u64::from(entry.timeout_s) * 2 + 15));
         let mut d = self.desktop.lock().unwrap();
         d.next_id += 1;
         let id = d.next_id;
@@ -2975,6 +2996,7 @@ impl Holds {
                 if !a.test && !a.standing && !a.lost && matches!(ended, Ended::Cap | Ended::ByHand)
                 {
                     marks.push(Mark {
+                        since: None,
                         name: a.entry.name.clone(),
                         reason: ended.word(),
                         failure: None,
@@ -3113,6 +3135,13 @@ impl Holds {
         if lost.is_empty() {
             return;
         }
+        let last_contact: HashMap<String, Instant> = {
+            let d = self.desktop.lock().unwrap();
+            d.desktops
+                .iter()
+                .map(|(k, s)| (k.clone(), s.last))
+                .collect()
+        };
         let mut inner = self.inner.lock().unwrap();
         let mut marks = Vec::new();
         for a in inner
@@ -3121,10 +3150,15 @@ impl Holds {
             .filter(|a| lost.contains(&a.id) && a.phase == Phase::Held)
         {
             a.lost = true;
+            let since = a
+                .desktop
+                .as_deref()
+                .and_then(|d| last_contact.get(d).copied());
             marks.push(Mark {
                 name: a.entry.name.clone(),
                 reason: "desktop_lost",
                 failure: None,
+                since,
             });
         }
         inner.marks.extend(marks);
@@ -3272,6 +3306,22 @@ impl Holds {
         followup: bool,
         log: &mut Journal,
     ) -> Result<Begun> {
+        // Tenth reading (MEASURED: a capture begun 3 s after a standing
+        // hold's desktop was killed took that hold over, and shot 46 planes
+        // unheld and unmarked): a standing hold is taken over only when its
+        // holder confirms it now; else it is lost and put on again.
+        let standing: Vec<String> = self
+            .inner
+            .lock()
+            .unwrap()
+            .active
+            .iter()
+            .filter(|a| a.standing && !a.lost && a.phase == Phase::Held)
+            .map(|a| a.entry.name.clone())
+            .collect();
+        for name in standing {
+            self.confirm_standing(&name);
+        }
         let (list, error, next) = {
             let mut inner = self.inner.lock().unwrap();
             // A test applies and releases the same holds: the capture waits
@@ -3300,6 +3350,7 @@ impl Holds {
             });
             inner.marks.clear();
             inner.marked.clear();
+            inner.shots.clear();
             inner.followup = followup;
             inner.run += 1;
             inner.starting = true;
@@ -3530,8 +3581,27 @@ impl Holds {
     /// that began during the exposure marks that group, and plane, retake,
     /// highlight and sentinel groups alike are covered (R3).
     pub fn journal_marks(&self, plane: usize, log: &mut Journal) -> Result<()> {
+        let shots = {
+            let mut inner = self.inner.lock().unwrap();
+            inner.shots.push((Instant::now(), plane));
+            inner.shots.clone()
+        };
         for m in self.take_marks() {
-            let mut data = json!({"name": m.name, "from_plane": plane, "reason": m.reason});
+            // Tenth reading (MEASURED: planes 1 to 46 shot unheld, unmarked,
+            // before the host noticed its desktop was gone): from the first
+            // shot recorded after the hold may have stopped holding.
+            let from = m
+                .since
+                .and_then(|t| {
+                    shots
+                        .iter()
+                        .filter(|(at, _)| *at >= t)
+                        .map(|(_, p)| *p)
+                        .min()
+                })
+                .unwrap_or(plane)
+                .min(plane);
+            let mut data = json!({"name": m.name, "from_plane": from, "reason": m.reason});
             if let Some(f) = m.failure {
                 data["failure"] = json!(f);
             }
@@ -3716,16 +3786,17 @@ impl Holds {
             }
             let names: Vec<String> = list.iter().map(|h| h.name.clone()).collect();
             Self::supersede_lost(&mut inner, &names);
-            // Held already (standing): not applied twice.
-            let list: Vec<HoldEntry> = list
-                .into_iter()
-                .filter(|h| {
-                    !inner
-                        .active
-                        .iter()
-                        .any(|a| a.entry.name == h.name && a.phase == Phase::Held)
-                })
-                .collect();
+            // Held already, by a capture or a test: not applied twice. A
+            // standing one is confirmed by its holder before it is skipped
+            // ([`Holds::apply_standing`], tenth reading).
+            let list: Vec<HoldEntry> =
+                list.into_iter()
+                    .filter(|h| {
+                        !inner.active.iter().any(|a| {
+                            a.entry.name == h.name && a.phase == Phase::Held && !a.standing
+                        })
+                    })
+                    .collect();
             // Standing holds released earlier leave the list.
             inner
                 .active
@@ -3745,6 +3816,69 @@ impl Holds {
             bail!("Could not start applying the holds");
         }
         Ok(())
+    }
+    /// Tenth reading of hold-state: whether the standing hold `name` (if any)
+    /// is still on, on evidence fresh now. A desktop's hold: its desktop
+    /// answers `confirm` within [`CONFIRM_WAIT`], running its `check` when it
+    /// has one. A host `command` with a `check`: the check reads held. Other
+    /// routes: the record. Returns true when there is no standing hold of
+    /// that name or it is not confirmed (then it is ended lost, and the hold
+    /// is to be put on again); false when it is confirmed on.
+    fn confirm_standing(&self, name: &str) -> bool {
+        let found = {
+            let inner = self.inner.lock().unwrap();
+            inner
+                .active
+                .iter()
+                .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)
+                .map(|a| {
+                    (
+                        a.id,
+                        a.entry.clone(),
+                        a.desktop.clone(),
+                        a.lease.as_ref().map(|l| l.record.clone()),
+                    )
+                })
+        };
+        let Some((id, entry, desktop, record)) = found else {
+            return true;
+        };
+        let on = match (&desktop, &record) {
+            (Some(d), _) => {
+                let (r, _) =
+                    self.desktop_call_within(&entry, "confirm", Some(d), Some(CONFIRM_WAIT));
+                if r.outcome == "failed" {
+                    // No answer: that desktop is not taken as connected until
+                    // it calls again, so the hold goes on through another.
+                    self.desktop.lock().unwrap().desktops.remove(d.as_str());
+                }
+                r.outcome == "held"
+            }
+            (None, Some(record)) => match &record.undo {
+                Undo::Command {
+                    check, timeout_s, ..
+                } if !check.is_empty() => {
+                    let timeout = Duration::from_secs(u64::from(*timeout_s));
+                    reading(&run_program(check, None, Some(&record.token), timeout))
+                        == Reading::Held
+                }
+                _ => true,
+            },
+            (None, None) => true,
+        };
+        if on {
+            return false;
+        }
+        let mut inner = self.inner.lock().unwrap();
+        if let Some(a) = inner
+            .active
+            .iter_mut()
+            .find(|a| a.id == id && a.phase == Phase::Held)
+        {
+            a.lost = true;
+        }
+        Self::supersede_lost(&mut inner, &[name.to_owned()]);
+        true
     }
     /// Rig (candidate 3): a standing hold whose desktop was lost is not
     /// "held already": nothing here knows whether it is on. It ends as
@@ -3776,6 +3910,13 @@ impl Holds {
     fn apply_standing(&self, list: Vec<HoldEntry>) {
         let next = self.inner.lock().unwrap().next.clone();
         for entry in list {
+            // Tenth reading: standing already, and its holder confirms it now:
+            // not applied twice. Else it is lost, and the hold goes on over
+            // it (MEASURED: a stand 3 s after its desktop was killed was
+            // accepted and ran nothing).
+            if !self.confirm_standing(&entry.name) {
+                continue;
+            }
             let pending = self.inner.lock().unwrap().release_pending(&entry.name);
             let held_at = unix_ms();
             let Applied {
@@ -4787,14 +4928,9 @@ impl Holds {
             let taken: Vec<HoldEntry> = list
                 .into_iter()
                 .filter(|(h, on)| {
-                    *on && h.when.applies(shutter_s)
-                        && h.on_fail == OnFail::Stop
-                        && !inner.active.iter().any(|a| {
-                            a.standing
-                                && !a.lost
-                                && a.phase == Phase::Held
-                                && a.entry.name == h.name
-                        })
+                    // Tenth reading: a standing hold is not taken as on
+                    // here; `begin` confirms it with its holder.
+                    *on && h.when.applies(shutter_s) && h.on_fail == OnFail::Stop
                 })
                 .map(|(h, _)| h)
                 .collect();

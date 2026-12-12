@@ -3863,7 +3863,9 @@ fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
     for how in ["stand", "capture"] {
         for after_s in [0u64, 1, 3] {
             let rig = rig_with(|_| {
-                vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"})]
+                vec![
+                    json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+                ]
             });
             // The host's own time to notice a silent desktop (15 s).
             let holds = Holds::start(rig.config());
@@ -3882,9 +3884,15 @@ fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
             d1.join().unwrap();
             thread::sleep(Duration::from_secs(after_s));
             let on_by_two = || {
-                holds.public()["active"].as_array().unwrap().iter().any(|a| {
-                    a["name"] == "Heating" && a["state"] == "held" && a["desktop"] == "desktop-two"
-                })
+                holds.public()["active"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|a| {
+                        a["name"] == "Heating"
+                            && a["state"] == "held"
+                            && a["desktop"] == "desktop-two"
+                    })
             };
             if how == "stand" {
                 holds.stand(&["Heating".into()]).unwrap();
@@ -3925,7 +3933,9 @@ fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
 fn a_confirmed_standing_hold_is_taken_over_quickly() {
     use std::sync::atomic::{AtomicBool, Ordering};
     let rig = rig_with(|_| {
-        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"})]
+        vec![
+            json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+        ]
     });
     let holds = Holds::start(rig.config());
     let alive = Arc::new(AtomicBool::new(true));

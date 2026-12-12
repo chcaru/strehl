@@ -587,9 +587,24 @@ fn handle(
             // R4: one record per hold. One not yet released (its release
             // failing) is not applied again over it.
             if shared.held.lock().unwrap().contains_key(name) {
-                return failed(format!(
-                    "{name} is still held on this desktop from before; its release has not succeeded yet"
-                ));
+                // Tenth reading: say which action clears it. A record kept
+                // because its release is failing: Retry. One kept because
+                // the host lost this desktop while it held it: Dismiss.
+                let failing = shared
+                    .held
+                    .lock()
+                    .unwrap()
+                    .get(name)
+                    .is_some_and(|h| h.retry_at.is_some());
+                return failed(if failing {
+                    format!(
+                        "{name} is still held on this desktop from before; its release has not succeeded yet: Retry it"
+                    )
+                } else {
+                    format!(
+                        "{name} is still held on this desktop from before (the host lost this desktop): Dismiss its notice, and this desktop lets it go"
+                    )
+                });
             }
             let file = match DesktopFile::load(&shared.config.settings) {
                 Ok(f) => f,
@@ -712,6 +727,34 @@ fn handle(
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
                     failed(why)
                 }
+            }
+        }
+        // Tenth reading: is this hold still on? Held here, and its `check`
+        // (when it has one in its record) reads held now.
+        "confirm" => {
+            let held = shared.held.lock().unwrap();
+            let Some(h) = held.get(name) else {
+                return ("released".into(), Some("not held here".into()));
+            };
+            if !h.lease.present() {
+                return ("released".into(), Some("watchdog".into()));
+            }
+            let record = h.lease.record.clone();
+            drop(held);
+            match &record.undo {
+                Undo::Command {
+                    check, timeout_s, ..
+                } if !check.is_empty() => {
+                    let timeout = Duration::from_secs(u64::from(*timeout_s));
+                    match reading(&run_program(check, None, Some(&record.token), timeout)) {
+                        Reading::Held => ("held".into(), None),
+                        Reading::Released => {
+                            ("released".into(), Some("check reads released".into()))
+                        }
+                        Reading::Unknown => ("unknown".into(), None),
+                    }
+                }
+                _ => ("held".into(), None),
             }
         }
         // Review of hold-state (eighth reading): the host's own no-token
