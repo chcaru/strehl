@@ -559,3 +559,37 @@ The owner must also see the line where it lasts: with the capture, not only in a
 | The transform's pairing, weights and band edges are right | VERIFIED (reading, with the replay) |
 | The line appears only in the session's Checks summary, seconds after the last plane, not when reopened | ARGUED (code read) |
 | Fit to merge behind the switch | ARGUED |
+
+## Fourth pass: round 7 (lane head 34cd5a2c3, merged)
+
+**What was run.** Build at `34cd5a2c3` (`cargo build --release --locked -p strehl-cli --bin strehl`, exit 0,
+"Compiling strehl-cli"; no difference under `crates` from the lane's head). `cargo test --locked -p strehl-cli --lib
+-- follow_smear`: 11 passed, 1 ignored, exit 0. n2 through `strehl follow` with the switch on and off, each into its
+own fresh cache. Then n2 rendered under the default from a copy of each cache, with `rb_render2.py` (rb_render.py plus
+`CACHE_FROM`). Evidence in [frame-blur/results/fourth/](frame-blur/results/fourth/). Quiet flag absent. No timings.
+
+1. **The two gaps are closed.**
+   - The switch: an unknown value now goes through `switch()`, which turns the check off and says so once. The new
+     test `an_unknown_switch_value_is_said_once_and_treated_as_off` would not compile on `8e8ddf48a` (no `switch`),
+     so it fails there. It tests the parser, not `run`; the behaviour in `run` is the lane's B7 replay (exit 0).
+   - The desktop: a base line without a verdict now removes the plane's earlier flag. The test
+     `a_final_group_without_a_verdict_replaces_an_earlier_flag` asserts that plane 1 is no longer judged. On
+     `8e8ddf48a` the reader never removed a flag, so the assertion fails there. VERIFIED by reading; the old code was
+     not run.
+2. **The stored line.**
+   - **It can go stale.** The checker writes `stack_smear` only when its session has the switch on and reaches its
+     end. The CLI reader takes the last such line in the journal; the desktop prefers the recorded line over the plane
+     lines. A later session without the switch leaves the old line standing, and that line then speaks for groups it
+     never counted. Examples: follow-up retakes checked by a desktop started without the switch, or by an older build.
+     So does a later session that is stopped before its end. ARGUED (code read; not shown on disk). A resumed and
+     extended capture checked with the switch on writes a new line, and the newest stands: correct.
+   - **Fix before any default:** write the line at the end of every session, with `measured: false` when the switch
+     is off, or make readers ignore a `stack_smear` line that has a base plane line after it.
+   - **Masters and reports.** The render only prints the words (`merge_cmd`), and the desktop adds a Checks row only
+     when they are present. n2 rendered from the checker's cache with the verdict stored and from the cache without
+     it: both masters `e064fab2...`, equal to n2's base master. The "moved" line is in the first render's log only.
+     MEASURED. With no stored line, no row and no new output, so existing reports are unchanged. ARGUED (code read).
+3. **A copied capture or a cleared cache loses it:** acceptable behind a switch that is off. Before it could be a
+   default, the verdict must travel with the capture into the library record, without writing inside the capture
+   folder.
+4. **Verdict: fit to merge behind its switch, yes.** Fix the stale line before any default.
