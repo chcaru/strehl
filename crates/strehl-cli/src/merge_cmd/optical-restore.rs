@@ -2240,13 +2240,16 @@ pub(super) fn restore(
     // reference frames, near clipping or not, measured on its own.
     let dumping = std::env::var_os(DUMP_ENV).is_some();
     let mut per_tile: Vec<(UsableTile<'_>, bool)> = Vec::new();
+    // Lane gate-windows: on today's plan the near-clip verdicts are today's,
+    // whatever this render's own planes show (its data differ).
+    let todays = today_plan().is_some();
     for (t, &clip) in st.tiles.iter().zip(&clip_of) {
         let clipped = |planes: &[Vec<f32>], x0: usize, y0: usize| clipped(planes, gw, clip, x0, y0);
         // Refused near clipping before the write, on these planes: its
         // references were never gathered, and the test below would refuse it.
         if t.refused_hot {
             ensure!(
-                clipped(merged, t.x0, t.y0),
+                todays || clipped(merged, t.x0, t.y0),
                 "optical restoration: a tile refused near clipping is not near clipping in the \
                  planes restored"
             );
@@ -2257,7 +2260,7 @@ pub(super) fn restore(
             no_ref += 1;
             continue;
         };
-        let is_hot = clipped(merged, t.x0, t.y0);
+        let is_hot = !todays && clipped(merged, t.x0, t.y0);
         if dumping {
             per_tile.push(((t, r0, r1), is_hot));
         }

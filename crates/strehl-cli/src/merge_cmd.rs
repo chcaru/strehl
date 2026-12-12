@@ -11069,7 +11069,13 @@ fn run_pyramid_prepared_with_sensor(
         && optical_restore::defaulted()
         && optical_restore::active()
     {
-        optical_restore::abandon(&format!("its depth measurement failed: {why}"));
+        // Lane gate-windows: a windows-first render where today's path does
+        // not restore says so in today's words.
+        if why.starts_with("today's path") {
+            optical_restore::abandon(&why);
+        } else {
+            optical_restore::abandon(&format!("its depth measurement failed: {why}"));
+        }
     }
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
