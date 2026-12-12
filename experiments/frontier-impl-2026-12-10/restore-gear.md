@@ -1564,3 +1564,86 @@ build's verdict UNVERIFIED until the render.
 - 7d219d0ec: the short path's blend log line.
 - This record, `scripts/flip.sh`, `scripts/locked.py` (the byte-freeze suite under the GPU lock) and
   `results/flip/`.
+
+## R9. A second subject: the harlequin beetle (rig night 3)
+
+Rig night 3 (`impl/rig-day2:experiments/frontier-impl-2026-12-10/rig-night3.md`) captured Acrocinus longimanus,
+the middle of one elytron (matte, finely haired, no glints): four f/8, ISO 100, four-shot stacks of 32 planes at
+step 9 over focus 62 599 to 62 878 (median 62 739), heater held. n1 `stack-1797077710177-12054` 1 s, n2
+`stack-1797078314399-12054` 3.2 s, n3 `stack-1797078967033-12054` 1 s, n4 `stack-1797079348439-12054` 3.2 s
+(`C:\strehl-scratch\impl\rig\caps\night3\`, read only). The focus is 6 379 units from the scarab's 56 360 and
+2 925 beyond its nearest stacks (59 814): a second subject at the same gear and aperture, not at the same focus.
+
+Build `strehl 0.1.0-alpha.6 (883a319ed9b8)`, release, `strehl.exe` SHA-256 `591017cb6854c7d6...` (the head; code
+as 7d219d0ec). Renders: `scripts/night3.sh` through `render.py` (fresh cache per render, GPU lock per render,
+below-normal priority, quiet flag absent, `Wow.exe` not running at any start; every capture listing unchanged).
+Arm 1: each stack under today's gate (A) and windows-first (C), product defaults (short-stack rule on), a copy of the
+owner's store as installed (SHA-256 `e5fb8436...`: his five unscreened fits and the two screened seeds, product 56 270
+and held 59 814), the gear probe and the cutoff check (neither changes a pixel). Arm 2: the same with the restoration
+off. Fits: `scripts/beetle_fits.py` (`results/night3/fits.txt`, `fits.json`; probes `results/night3/probes/`, the
+engine's own rows `own.jsonl`); report lines `results/night3/lines.txt`. No timings.
+
+### 1. The restoration on a second subject
+
+Control first: the ports' `today` arm equals the engine's own rows on all 16 probes (8 scarab, 8 beetle). VERIFIED.
+
+| Stack | Shutter | Usable tiles A / C | Joint A / C | Own R / G / B (A) | Green own, low+snr (A) | Effective tiles A / C | Screen A / C |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| n1 | 1 s | 135 / 106 | 0.468 / 0.464 | 0.400 / 0.420 / 0.720 | 0.406 | 106.4 / 84.7 | pass / pass |
+| n3 | 1 s | 113 / 120 | 0.504 / 0.552 | 0.532 / 0.412 / 0.752 | 0.394 | 82.7 / 87.7 | fail: red/green 1.29 / 1.32 |
+| n2 | 3.2 s | 115 / 96 | 0.464 / 0.464 | 0.400 / 0.408 / 0.728 | 0.394 | 84.9 / 72.3 | pass / pass |
+| n4 | 3.2 s | 99 / 62 | 0.472 / 0.480 | 0.412 / 0.404 / 0.756 | 0.394 | 67.1 / 45.5 | pass / pass |
+
+- **Against the physics.** The DERIVED physical green cutoff at 62 739 is 0.380 to 0.400 (restoration.md R1, its
+  62 700 value). Green's own fit reads 0.404 to 0.420: 1.01 to 1.11 of it (both gates); with the floor lowered and
+  R1 step 7's window, 0.394 to 0.406: 0.98 to 1.07. The scarab read 1.01 to 1.11 near 56 360 and 0.95 to 1.04 near
+  59 800 (R4 item 4). MEASURED against DERIVED.
+- **Against the scarab family's trend** (a straight line in focus through its eight rich stacks, residual sd 0.002 to
+  0.007, extrapolated 2 925 units past its nearest cluster): green's own fit is predicted 0.379 (today and low arms;
+  the today arm's scarab values near 59 800 sit on the grid floor) and 0.368 (low+snr). The beetle reads 1.07 to 1.11
+  and 1.07 to 1.10 of those. The scarab's fitted slope (-7 to -9 % per 3 400 units for green) is steeper than the
+  DERIVED physics' (about -4 % from 59 800 to 62 700), so the straight line under-predicts here; the DERIVED value,
+  not the line, is the better yardstick at this focus. MEASURED (fits), DERIVED (trend, physics).
+- **Repeatability on one subject.** Green's own fit: n1 against n3 -1.9 % (A) and -2.9 % (C); n2 against n4 -1.0 %
+  and 0.0 %; low+snr -3.0 / -2.0 % and 0 / 0 %. The joint fit: +7.7 % (A) and +19.0 % (C) on the 1 s pair, +1.7 and
+  +3.4 % on the 3.2 s pair, because of n3's red. MEASURED.
+- **The joint fit is pulled up by blue.** Blue's own fit reads 0.716 to 0.812 against 0.47 for diffraction from
+  green's; the joint fit (0.464 to 0.480 where it fits) is 1.16 to 1.24 of the DERIVED physics and 1.09 to 1.13 of the
+  joint trend (0.425). The scarab's joint fits sat 1.08 to 1.25 of the DERIVED value near 56 360. MEASURED.
+- **What it supports:** green's own fit tracks the DERIVED physical cutoff on a second subject as it did on the first,
+  and repeats within 3 % on this one. **What it cannot:** whether a stored value transfers across subjects at one
+  focus (none of the beetle's stacks is within 1 000 units of a scarab stack), nor whether the straight-line focus
+  dependence holds; and it is one place on one specimen. ARGUED.
+
+### 2. What the installed default does with them
+
+No seed lies within 1 000 units of 62 739 (the owner's screened seeds are at 56 270 and 59 814), but none is needed:
+every beetle stack has 62 to 135 usable tiles and is restored on its own measurement.
+
+- n1, n2, n4 (both gates): the joint fit, cutoffs R/G/B 0.414-0.428 / 0.464-0.480 / 0.534-0.552, relative residual
+  0.024 to 0.038, then **stored** with the screen passed ("stored for stacks that cannot measure it ...; screened:
+  106.4 effective tiles, red 0.95 x green ..."). Cutoff check: A not applicable (own fit); B no bin or pooled 0.00
+  to -0.01, at most 1.
+- n3 (both gates): the joint fit's residual is 0.069 / 0.075, over 0.05, so **green's own fit** is used, 0.412 (A) /
+  0.408 (C) ("one aperture does not fit the three reference channels ... joint green 0.504; per channel
+  0.532/0.412/0.752; not stored").
+- **As a seed:** if the owner renders n1, n2 or n4, his store gains a screened fit of 0.464 to 0.480 at focus 62 738
+  for this gear. That is the joint fit, 1.10 to 1.18 of the same stacks' green own fit and 1.16 to 1.24 of the
+  DERIVED physics; a short stack restored on it would read check A at about 0.84 to 0.91, mostly outside its band. The
+  scarab's product seed (0.464) sits at 1.05 to 1.07 of its green own fit. So it would pass the screen and seed, but
+  as a cutoff it is about 10 % higher than the product's seed is on its own subject: a usable seed by today's rules,
+  not a good one. ARGUED from MEASURED.
+
+### 4. The four-shot gate on this subject
+
+| Stack | Today's gate: assembled / rebuilt / one-shot | Windows-first: assembled / rebuilt / one-shot |
+| --- | --- | --- |
+| n1 1 s | 30 / 2 / 0 | 30 / 2 / 0 |
+| n3 1 s | 32 / 0 / 0 | 32 / 0 / 0 |
+| n2 3.2 s | 31 / 1 / 0 | 31 / 1 / 0 |
+| n4 3.2 s | 28 / 4 / 0 | 29 / 3 / 0 |
+
+Every rebuilt group was refused for "offsets do not cover the four CFA parities" (a shot slipped by a whole photosite)
+and rebuilt from measured positions. No group falls back to one shot under either gate, against 7 to 10 of 32 on the
+scarab's 1 s stacks under today's gate (pair.md). Under windows-first every group is placed from its own windows.
+MEASURED (`four-shot groups` lines). What the picture gains is in item 3's table (C over A).
