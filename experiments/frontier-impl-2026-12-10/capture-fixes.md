@@ -321,3 +321,109 @@ on, plane 4 is retaken, the reactions' checks are awaited 22.8 and 19.0 rig-seco
   `follow-order-tests.rs` (VERIFIED, the warnings run). `cargo fmt -p strehl-cli` would rewrite nine files this lane
   did not touch, so it was not applied; `rustfmt --check --edition 2024` on the two changed files: exit 0.
 - Pi cross-build and Linux clippy (aarch64, x86_64): exit 0 each, "Compiling" / "Checking strehl-capture".
+
+## 9. After the review (impl/review-capture merged, 7631f5559)
+
+### 9.1 The reviewer's fix f5183c0c7, read as a critic
+
+- **What it does.** The admission judges an `ask` hold's ticks only if they were given within ten minutes
+  (`TICKS_FRESH`), and sets or clears the time they are kept for that start at every admission; `begin` still counts
+  the kept ticks. Before it, ticks kept for a start stopped in its warm-up admitted a Start forty minutes later.
+- **Is ten minutes right?** Yes, for what it now measures: from the tick to the Start. The warm-ups are no longer
+  inside it: the camera's (at most `max_wait_min`, which validation holds to 60 min), the light's (at most 300 s),
+  are covered by the kept time, and the holds' settle comes after `begin`, which is where the ticks are used, so it
+  never needs them. Before the lane the same ten minutes had to cover tick, Start and the warm-ups together.
+- **Can a legitimate Start be refused?** Three cases (VERIFIED by reading, the second MEASURED):
+  - A tick given more than ten minutes before Start: refused at once. That is the rule before the lane too, which
+    refused the same start after its warm-ups.
+  - **A real disagreement, now fixed.** After a start stopped in its warm-up, the page kept showing the ticks as
+    ticked for up to an hour (`public().confirmed` used `NextStart::valid`, which counts kept ticks), while the next
+    Start was refused "not ticked". `Holds::end` now clears the kept time: a start's ticks end with the start.
+    `a_stopped_start_gives_its_ticks_back_to_the_ten_minutes` failed before (the page read `["Fan"]` after the end),
+    passes after. `TICKS_KEPT_FOR_START` is now two hours, a bound only for a start that never runs.
+  - A start paused for more than two hours inside its warm-up loses its ticks and is refused by `begin`, said as
+    before the lane (ARGUED rare).
+- **View:** the fix is right and needed; with the page fixed I see no legitimate Start it refuses.
+
+### 9.2 Lateness never turns error correction off (the root's ruling)
+
+**How deferred retakes work** (VERIFIED, `worker.rs`): each base group is owed a check (`Retakes::taken`). At the
+start of every plane the host collects the checks in (`due_retakes(.., wait: false)`, no waiting); one that asks for
+a retake, for a plane with tries left (`o.retakes < r.max`, not a manual retake), is taken there: the lens goes below
+the plane by the approach, focuses on the plane's recorded target (`Owed::target`), and a group is taken under the
+plane's own number (`retake`), owed a check in turn. After the last plane the host waits for the remaining checks
+the same way (`wait: true`).
+
+**"Still useful", in the code now:** a check that asks for a retake is acted on whenever it arrives while the
+capture runs, however late, because the retake goes back to the plane's recorded target through the approach and
+the stack uses the newest group of a plane. At the end of the stack a check is awaited at most `VERDICT_BEHIND`
+(60 s) after its group (`Late::Unanswered`); a plane whose check has not come by then keeps the group it has and is
+recorded as not checked in time. The stand's drift between a group and its late retake grows with the delay; that
+cost is ARGUED small (alignment takes it), not measured.
+
+**The rule** (`Retakes::late`): within 15 s nothing is read. Past it the run's other groups are asked about (now
+however old: the review's first mechanism), and the check is awaited unless the PC has stopped checking: no new
+check seen for 60 s while checks were pending, counted from the later of the newest new check and the oldest pending
+group (so an idle spell, a long pause, does not count). Only that turns error correction off, with the reason "the PC
+stopped checking: no check came for 60 s". Highlight reactions keep their own 60 s bound.
+
+**Bound for a dead checker:** error correction goes off at the first read at least 60 s after the later of the last
+new check seen and the oldest pending group. The host reads once a plane and once a second at the end, so at most
+60 s plus two read intervals after the last check reached the PC. MEASURED: 67.6 rig-seconds in the rig's stack, 82.9
+in the long stack below (bound 60 + 2 x 22.7). Before the review's change it was 15 s, and a working checker could
+trip it.
+
+**Failing first, then green** (`worker-checker-tests.rs`; the rig's pattern sustained, base groups first, one rig
+second 25 ms):
+
+| Test | Before (MEASURED) | After (MEASURED) |
+| --- | --- | --- |
+| 100 planes, 5 % more load | off at plane 8, "no check from the PC within 15 s" | on through 100 planes, 63 checks awaited past 15 s |
+| 100 planes, 10 % more load | off at plane 10, the same | on through 100 planes, 67 awaited |
+| the 10 % stack, checker killed after 60 checks | off at plane 10 while it still worked | off once, 82.9 rig-s after its last check, "stopped checking" |
+| 30 planes in the order taken, plane 20 fails | off at plane 14 (60 s behind), plane 20 never retaken | plane 20 retaken 85.0 rig-s after its group; 8 planes at the end not checked in time, error correction not off |
+
+My replay trips earlier than the reviewer's model (plane 8 and 10 against 94 and 20) because both of the review's
+mechanisms act there: the 15.4 s ladder plane outlasts the 15 s window, and old highlight groups were not asked.
+
+**What the owner is told:** each plane not checked in time is a `check_unanswered` journal event with its reason, a
+"Not checked in time: …" line worth a look on its plane in the desktop's capture events, and the end message ends
+" · N planes were not checked in time". A stopped checker is said as before (`retakes.off`, end message, phone page,
+desktop Checks line).
+
+### 9.3 A scheduled stack asks its holds again for two minutes (the root's ruling)
+
+`schedule::tick`: a due stack whose holds refuse it (`admit_start`) stays armed and asks again at every tick for up
+to `ADMISSION_WAIT_S` (120 s) after its due time, touching nothing (no camera, no plug, no folder); the job's message
+says "Waiting up to 2 min for the holds: <reason>". If the holds admit it within that time it starts, even past the
+minute a due stack otherwise has; if not, it ends `failed`, "Not started after waiting 2 min for the holds ·
+<reason>". The job's stage and message are what the phone page's schedule line and the desktop's schedule panel show
+(VERIFIED by the review's reading), so the owner finds it there in the morning, and the desktop shows it when it
+returns. A manual Start still refuses at once. Tests: `a_scheduled_stack_waits_two_minutes_for_its_desktop_then_fails`
+(armed and waiting at 0, 40, 65 and 119 s, the camera untouched, no folder; failed at 120 s) and
+`a_scheduled_stack_starts_when_its_desktop_returns_within_the_wait` (desktop back at 90 s: the stack runs). Before:
+the job failed at its due second (the lane's previous test asserted exactly that).
+
+### 9.4 Known costs, stated, not changed
+
+- **The end wait can reach about six minutes.** A last plane retaken to its limit (`max_retakes`, up to 5) waits for
+  each try's check, up to 60 s after each group, plus each retake (about 10 s). The state says it throughout: "Checking
+  the last planes on the PC… · N checks to come" (the count is new), past 15 s "the PC is checking slowly: N checks
+  to come, waiting at most S s more", and during a retake "Plane P of T · retaking: <reason>". The planes never wait.
+- **Base groups first loses more highlight reactions under load.** In the review's model at 80 % of the load, 34 of
+  50 reactions against 12 of 50 in the order taken (at 90 %, 46 against 38; none lost at 70 % and below). Base frames
+  come first because error correction retakes the frame the stack uses for that plane; a reaction is an extra,
+  shorter highlight group for a plane whose shortest group was still pinned, and each lost one is journalled with its
+  reason. In the order taken, error correction itself was lost (at plane 54 at 80 % load in the review's model).
+
+### 9.5 Checks (MEASURED, at the head of these commits)
+
+| Command | Result |
+| --- | --- |
+| `cargo test -p strehl-capture --no-default-features` | exit 0, 228 passed (222 after the review + 2 schedule - 1 replaced + 1 ticks + 4 long-stack) |
+| `cargo test -p strehl-capture` | exit 101, 227 passed, 1 failed: `standing_holds_are_kept_…`, the wall-clock test of section 5 (third time seen, also before these changes); run again exit 0, 228 passed |
+| `cargo test -p strehl-ui` | exit 0, 1819 passed (1818 + `a_plane_not_checked_in_time_is_said_on_its_plane`) |
+| clippy `-D warnings`: host both configurations, desktop | exit 0 each (a first run failed on `enum_variant_names`, `Late::TooLate`; renamed `Unanswered`) |
+| `cargo fmt -p strehl-capture -p strehl-ui -- --check` | exit 0 |
+| Pi cross-build; Linux clippy aarch64 and x86_64 | exit 0 each |
+| red runs | the four long-stack and late-verdict tests on the old rule: 4 failed as in 9.2; the ticks test with the clear disabled: failed (`["Fan"]`) |
