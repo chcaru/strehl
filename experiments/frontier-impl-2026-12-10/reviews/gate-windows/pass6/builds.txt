@@ -1,0 +1,2 @@
+6ffad9267af82ccb6f9bc99c747deb78d6ec7114579ee047c7b4953b375268a8  strehl-tip.exe
+1bbb3deeb310cb83b84eaaef55d8702a516add55790d2a74340fd1a3ad4ba2ab  strehl-varP.exe
