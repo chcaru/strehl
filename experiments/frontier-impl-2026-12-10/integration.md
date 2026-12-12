@@ -1105,3 +1105,51 @@ These are the lane's flip results to the byte.
   built from the package's source with the same build ID.
 - **Pi:** `C:\strehl-scratch\impl\wt\integration\target\wsl-cross\aarch64-unknown-linux-gnu\release\`
   (unchanged from candidate 1).
+
+## Candidate 3 (2026-12-12, morning): the hold fix from rig night 3
+
+Not for main until the rig has checked it. On 9796d168d (candidate 2, installed on the PC since 03:15):
+`impl/hold-state` 892e2a1fc (99e2f1cf4; it carries the reviewer's bf758514f and f26eb505f) and `impl/review-day2`
+9323171f4 (5bc0211a6, the ninth reading). Nothing more from `impl/gate-windows`. Neither merge conflicted (the
+lane had merged this branch at 64f78fd68). Outside `strehl-capture` and `strehl-ui` only `docs/pi-capture.md`
+changed, so no render and no core or CLI suite.
+
+**Where it meets capture-fixes' `Holds::admit_start`** (DERIVED, read on the merged file): the defect was an
+unknown-state notice counted as a release still owed, which blocked every later hold. The lane fixed this in
+`Inner::release_pending`: only an alert that is not `unknown` counts. It also made `admit_start` call
+`release_pending` instead of its own alert test. So the start check and `begin` now refuse on the same test,
+which also includes a hold still failing or retrying. I kept the lane's change and edited nothing.
+
+**Test names present** (`testnames.py`; candidate 2 and 892e2a1fc against 5bc0211a6): strehl-capture 235,
+strehl-ui 1888, none missing from the union.
+
+**Checks** (MEASURED at 5bc0211a6, **Compiling** each time):
+
+| Check | Result |
+| --- | --- |
+| host, default / `--no-default-features` | **242 / 242** (the lane alone 242 / 242) |
+| desktop | **1823** (candidate 2 1822; the lane alone 1821) |
+| clippy host (both) and desktop; fmt both | clean |
+| `hold-state/rule.py` on debug builds of `strehl-capture-headless` and the `hold-fixture` and `hold-desktop-agent` examples | **20 of 20 passed**, exit 0. `two-pcs-kill` ends held and told; every other case ends running. Scratch deleted |
+| the Pi configuration | exit 0, no warning. The first attempt failed only at the final copy (`Access is denied`): `rule.py` was running the debug `strehl-capture-headless.exe`. Rerun after it finished |
+| the Linux cross-build | exit 0, no warning, **Compiling strehl-capture** |
+
+**The payloads**, kept for the rig lane:
+- **Pi:** `C:\strehl-scratch\impl\integration\c3\pi\`, copied from
+  `target\wsl-cross\aarch64-unknown-linux-gnu\release\`.
+  - `strehl-capture-headless` `2636d0d309ab2edc09f1e599f53adf407c3e4231d03f63daea3b36bf52badd85`
+    (candidate 2 `543d1130...`; changed by the hold fix).
+  - `strehl-sony-ptp` `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501` (unchanged).
+- **Desktop:** `C:\strehl-scratch\impl\integration\c3\package\`, from `scripts/package-desktop.ps1` at
+  5bc0211a6 with this worktree's `target`. The source snapshot equals the head's `crates`. The receipt is
+  `desktop-package.json`.
+  - Build `desktop-5f7425b3e16f974a`. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-5f7425b3e16f974a)`.
+  - `Strehl.exe` `e0b88469beea0a1bfaa90ec3fd0b84411d959915b8925a05753509a8c2d10e40`.
+  - `strehl-cli.exe` `1111238779969007d05a91f3c98c0a7fd6a15ff6f46b234fa8d6ce281d165cbb`.
+- **strehl-raw-archive:** `C:\strehl-scratch\impl\integration\c3\strehl-raw-archive.exe` `aab57bf8...`,
+  the same bytes as candidate 2's.
+
+**Deleted:** candidate 2's payload (`c2\package`, `c2\strehl-raw-archive.exe`; the PC install keeps its own
+rollback) and the release `strehl-r9.exe`. Candidate 1 had no separate payload folder. Its Pi binaries were
+replaced in `target` by candidate 2's and now candidate 3's, and the Pi keeps its own pre-deploy backups.
