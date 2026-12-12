@@ -3271,7 +3271,16 @@ fn a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end() {
     });
     holds.dismiss("Heating");
     let alive2 = Arc::new(AtomicBool::new(true));
-    let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+    // No `check`: the no-token restore after it cannot settle it, so the
+    // notice stays to be read (with one, it went within a tick and the wait
+    // below could miss it under load).
+    let d2 = fake_desktop_restoring(
+        &holds,
+        "desktop-two",
+        "Heating",
+        alive2.clone(),
+        "release_run",
+    );
     wait_for("desktop two", || holds.desktop_connected("Heating"));
     let plan = Plan {
         start: 500,
