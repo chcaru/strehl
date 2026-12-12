@@ -682,7 +682,12 @@ pub(crate) fn follow_status(
         },
         State::Running => ActivityState::Running,
         State::Finished => ActivityState::Done {
-            summary: detail.clone(),
+            // Lane frame-blur: the stack's "moved while shooting" line, when
+            // the checker measured it (`STREHL_FOLLOW_SMEAR`) and it speaks.
+            summary: match progress.smear_words() {
+                Some(words) => format!("{detail} · {words}"),
+                None => detail.clone(),
+            },
             next: Some(ActionId::OpenRun {
                 run: follower.run.clone(),
             }),

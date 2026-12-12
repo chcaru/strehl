@@ -67,6 +67,8 @@ mod session_reproducibility;
 pub mod session_sampling;
 #[path = "follow-cmd.rs"]
 mod follow_cmd;
+#[path = "follow-smear.rs"]
+pub mod follow_smear;
 #[path = "exposure-ratio.rs"]
 pub mod exposure_ratio;
 #[path = "filled-sites.rs"]

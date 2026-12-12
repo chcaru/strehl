@@ -86,9 +86,22 @@ pub(crate) struct Progress {
     /// C1, V3: sentinel groups checked (repeats of a plane for the drift
     /// record), kept out of the plane's lines and the highlight groups.
     pub sentinels: usize,
+    /// Lane frame-blur (`STREHL_FOLLOW_SMEAR`, default off): each plane's
+    /// four-shot group as last checked, whether a member was smeared along
+    /// one direction. Only planes the checker judged; empty with the switch
+    /// off.
+    pub smear: BTreeMap<u64, bool>,
 }
 
 impl Progress {
+    /// The stack's "moved while shooting" line, once the checker has judged
+    /// enough planes and at least half carry a smeared frame (the engine's
+    /// rule, `strehl_cli::follow_smear::stack_words`); `None` otherwise,
+    /// which never means the stack was still.
+    pub fn smear_words(&self) -> Option<String> {
+        let flagged = self.smear.values().filter(|&&f| f).count();
+        strehl_cli::follow_smear::stack_words(self.smear.len(), flagged)
+    }
     /// Planes whose base group pinned sites and no highlight group holds
     /// them yet (one that pinned too counts as not holding them), and the
     /// sites pinned there, ascending by plane.
@@ -476,6 +489,11 @@ impl JournalReader {
             if let Some(n) = v["pinned"].as_u64() {
                 p.pinned.insert(plane, n);
             }
+            if v["members"] == 4
+                && let Some(f) = v["smear"]["flagged"].as_bool()
+            {
+                p.smear.insert(plane, f);
+            }
             // A line for a group already read (a resumed checker) is not a
             // new try.
             let mut new_try = true;
@@ -789,6 +807,11 @@ pub(crate) fn command(engine: &Path, run: &Path, cache: &Path) -> Result<Command
         .args(["follow", "--interval-ms", FOLLOW_INTERVAL_MS])
         .arg(run);
     crate::jobs::remove_experimental_overrides(&mut command, std::env::vars_os());
+    // Lane frame-blur: the report-only smear check is passed on when this
+    // desktop was started with it (default off).
+    if let Some(v) = std::env::var_os(strehl_cli::follow_smear::ENV) {
+        command.env(strehl_cli::follow_smear::ENV, v);
+    }
     command.env("STREHL_CACHE_DIR", cache);
     command.env_remove("RAYON_NUM_THREADS");
     #[cfg(windows)]
@@ -1072,6 +1095,48 @@ mod tests {
         assert_eq!(p.tiers.len(), 2);
         assert_eq!(p.unheld_highlights(), (vec![2, 4], 19));
         assert_eq!(p.highlights_still_pinned(), [4]);
+    }
+
+    #[test]
+    fn the_smear_line_speaks_only_when_the_checker_measured_and_half_are_smeared() {
+        let line = |plane: u64, group: &str, flagged: Option<bool>| {
+            let mut v = json!({"plane": plane, "group_id": group, "tier": "base", "members": 4, "verdict": "pass"});
+            if let Some(f) = flagged {
+                v["smear"] = json!({"flagged": f, "tiles": 16});
+            }
+            v.to_string()
+        };
+        // Switch off: no line carries `smear`, nothing is said.
+        let off: Vec<String> = (1..=32).map(|p| line(p, &format!("g{p}"), None)).collect();
+        assert_eq!(progress(&off.join("\n")).smear_words(), None);
+        // 32 planes, 27 smeared (the beetle's n3 had 32 of 32, n2 29).
+        let on: Vec<String> = (1..=32)
+            .map(|p| line(p, &format!("g{p}"), Some(p > 5)))
+            .collect();
+        assert_eq!(
+            progress(&on.join("\n")).smear_words().as_deref(),
+            Some(
+                "Moved while shooting: 27 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
+            )
+        );
+        // A retake replaces its plane's verdict; under half: nothing.
+        let mut few: Vec<String> = (1..=16)
+            .map(|p| line(p, &format!("g{p}"), Some(p <= 8)))
+            .collect();
+        few.push(line(1, "g1-retake", Some(false)));
+        assert_eq!(progress(&few.join("\n")).smear_words(), None);
+        // Fifteen planes: never.
+        let short: Vec<String> = (1..=15)
+            .map(|p| line(p, &format!("g{p}"), Some(true)))
+            .collect();
+        assert_eq!(progress(&short.join("\n")).smear_words(), None);
+        // A highlight group never counts.
+        let mut hl = on.clone();
+        hl.push(
+            json!({"plane": 40, "group_id": "h", "tier": "highlight", "members": 4, "smear": {"flagged": true}})
+                .to_string(),
+        );
+        assert_eq!(progress(&hl.join("\n")).smear.len(), 32);
     }
 
     #[test]
