@@ -2500,6 +2500,16 @@ pub(super) fn restore(
     // Round 5: the short path (`gear_rules::STORED_WHEN_SHORT_ENV`) takes a
     // blend transfer of 1; a stack that measures its own cutoff keeps today's.
     let one = gear_rules::blend_is_one(one, short.is_some());
+    // Experiment arm `gear_rules::BLEND_ENV=floor`: the measured transfer held
+    // at no less than `gear_rules::BLEND_FLOOR` (not on the short path).
+    let floor = !one && gear_rules::blend_mode()? == gear_rules::BlendMode::Floor;
+    if floor && pin.is_none() {
+        eprintln!(
+            "optical restore : EXPERIMENT {}=floor: the measured blend transfer held at no less than {}",
+            gear_rules::BLEND_ENV,
+            gear_rules::BLEND_FLOOR
+        );
+    }
     if one && pin.is_none() {
         let measured = core::blend_transfer(&centres, &spectra[1].0, &spectra[1].1);
         eprintln!(
@@ -2515,6 +2525,10 @@ pub(super) fn restore(
             let (so, sr) = &spectra[c];
             let m = match &pin {
                 Some(p) => p[c].clone(),
+                None if floor => gear_rules::floored(
+                    core::blend_transfer(&centres, so, sr),
+                    gear_rules::BLEND_FLOOR,
+                ),
                 None => gear_rules::blend_for(one, core::blend_transfer(&centres, so, sr)),
             };
             let noise: Vec<f64> = so.noise.iter().map(|n| n / 2.0).collect();

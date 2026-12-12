@@ -4075,7 +4075,8 @@ REGISTRY: dict[str, Declared] = {
         backend="pyramid",
         evidence=(
             "merge_cmd/restore-gear.rs blend_for() and optical-restore.rs restore(): `one` sets the blend "
-            "transfer to 1 at every frequency and logs the measured one, unused (lane restore-gear round 4). "
+            "transfer to 1 at every frequency and logs the measured one, unused (lane restore-gear round 4); "
+            "`floor` holds the measured transfer at no less than 0.95 (round 5). Experiment arms. "
             "STREHL_RESTORE_BLEND_PIN takes precedence."
         ),
         note="Lane restore-gear round 4, switch 2; changes shipped stacks when on (deep subjects lift more).",

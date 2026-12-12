@@ -18,6 +18,8 @@
 //!   review); deeper tiles read 1.3 to 1.7, because two single frames cannot
 //!   stand for a merge sharp over that depth; one bright tile can set the
 //!   pooled value (the green scarab's 0.50).
+//! * [`BLEND_ENV`] `=floor` (round 5, an experiment arm): the measured
+//!   blend transfer held at no less than [`BLEND_FLOOR`] on every stack.
 //! * [`CUTOFF_CHECK_ENV`] `=on`: two checks on the cutoff used, in the log
 //!   and as `check=` in the desktop's report. A, when the cutoff is not the
 //!   stack's own fit: green's own fit over the green cutoff used, flagged
@@ -85,19 +87,49 @@ pub(super) fn short_rule(used: usize, min: usize, enabled: bool) -> ShortRule {
 
 /// [`BLEND_ENV`]: whether the blend transfer is set to 1.
 pub(super) fn blend_one() -> Result<bool> {
+    Ok(blend_mode()? == BlendMode::One)
+}
+
+/// [`BLEND_ENV`]'s three values (experiment arms).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum BlendMode {
+    /// Today's: the transfer measured on the tiles.
+    Measured,
+    /// 1 at every frequency.
+    One,
+    /// The measured transfer held at no less than [`BLEND_FLOOR`] (round 5,
+    /// the review's suggestion: lift is only reduced, never raised).
+    Floor,
+}
+
+/// [`BLEND_ENV`]`=floor`'s least value.
+pub(super) const BLEND_FLOOR: f64 = 0.95;
+
+/// [`BLEND_ENV`].
+pub(super) fn blend_mode() -> Result<BlendMode> {
     match std::env::var(BLEND_ENV) {
-        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(std::env::VarError::NotPresent) => Ok(BlendMode::Measured),
         Err(e) => Err(e).context(BLEND_ENV),
-        Ok(v) => parse_blend(&v),
+        Ok(v) => parse_blend_mode(&v),
     }
 }
 
 fn parse_blend(v: &str) -> Result<bool> {
+    Ok(parse_blend_mode(v)? == BlendMode::One)
+}
+
+fn parse_blend_mode(v: &str) -> Result<BlendMode> {
     match v.trim() {
-        "" | "measured" => Ok(false),
-        "one" => Ok(true),
-        other => anyhow::bail!("{BLEND_ENV}={other:?} is not measured or one"),
+        "" | "measured" => Ok(BlendMode::Measured),
+        "one" => Ok(BlendMode::One),
+        "floor" => Ok(BlendMode::Floor),
+        other => anyhow::bail!("{BLEND_ENV}={other:?} is not measured, one or floor"),
     }
+}
+
+/// The measured transfer held at no less than `floor`.
+pub(super) fn floored(measured: Vec<f64>, floor: f64) -> Vec<f64> {
+    measured.into_iter().map(|v| v.max(floor)).collect()
 }
 
 /// Whether a render's model takes a blend transfer of 1: under the
@@ -482,5 +514,16 @@ mod tests {
         }
         let k = cutoff_check(0.448, 0.399, false, &c, &zero, &one, &one);
         assert!(k.a_flagged && !k.a_exempt, "{k:?}");
+    }
+
+    /// Round 5's experiment arm: the measured transfer held at no less than
+    /// 0.95 (the green scarab's 0.50 rises; the deep stacks' 1.07 stays).
+    #[test]
+    fn the_floor_arm_raises_only_a_transfer_under_the_floor() {
+        assert_eq!(parse_blend_mode("floor").unwrap(), BlendMode::Floor);
+        assert_eq!(
+            floored(vec![0.50, 0.97, 1.07], BLEND_FLOOR),
+            vec![0.95, 0.97, 1.07]
+        );
     }
 }
