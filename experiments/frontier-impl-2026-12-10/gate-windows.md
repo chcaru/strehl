@@ -1508,6 +1508,6 @@ later commit. All eight stacks give round 5's windows-first masters in four runs
 fold cold and warm. Off gives today's: product `8a3fde3a...` on GPU and CPU, B5 `5b975253...`, scarab `7b7dcaf4...`.
 
 One render failed: the scarab's off render stopped decoding `frame-000813.ARW.straw` ("Archive chunk at 11789974 is
-damaged"). The file is unchanged since 2026-12-02, and the same file decoded in the 34 other renders of this sweep that
-read it. The rerun gave the right master. UNVERIFIED: a transient read under load on D:, which is 98 % full; it is not
+damaged"). The file is unchanged since 2026-12-02, and the same file decoded in the scarab's five other renders of this
+sweep, the rerun included. The rerun gave the right master. UNVERIFIED: a transient read under load on D:, which is 98 % full; it is not
 this lane's code, which never writes the capture.
