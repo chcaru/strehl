@@ -1139,6 +1139,41 @@ mod tests {
         assert_eq!(progress(&hl.join("\n")).smear.len(), 32);
     }
 
+    /// Compatibility, both ways: the field is additive. A desktop that does
+    /// not know `smear` reads every other field of the same lines exactly as
+    /// before (the tally, the plane records and the feed are what they are
+    /// without it); a desktop that knows it reads a journal written without
+    /// it (an older checker, or the switch off) as no verdict.
+    #[test]
+    fn a_journal_with_or_without_the_smear_field_counts_the_same() {
+        let lines = |with: bool| -> String {
+            (1..=20)
+                .map(|p| {
+                    let mut v = json!({"plane": p, "group_id": format!("g{p}"), "tier": "base",
+                        "members": 4, "verdict": if p == 7 { "demote" } else { "pass" },
+                        "retake": p == 7, "target": 1000 + p, "seconds": 1.5});
+                    if with {
+                        v["smear"] = json!({"flagged": p % 2 == 0, "tiles": 16,
+                            "members": [{"score": 0.9, "anisotropy": 0.9, "axis": "y", "flagged": true}]});
+                        v["smear_seconds"] = json!(0.1);
+                    }
+                    v.to_string()
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let (new, old) = (progress(&lines(true)), progress(&lines(false)));
+        assert_eq!(new.tally, old.tally);
+        assert_eq!(new.retake, old.retake);
+        assert_eq!(new.feed, old.feed);
+        assert_eq!(new.planes.len(), old.planes.len());
+        assert_eq!(new.attention, old.attention);
+        assert_eq!(new.smear.len(), 20);
+        assert!(old.smear.is_empty());
+        assert_eq!(old.smear_words(), None);
+        assert!(new.smear_words().is_some(), "10 of 20 smeared");
+    }
+
     #[test]
     fn progress_counts_planes_as_the_engine_resumes_them() {
         let journal = [

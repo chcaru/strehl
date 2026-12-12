@@ -181,3 +181,200 @@ fn the_switch_parses() {
     assert!(parse(" on ").unwrap());
     assert!(parse("yes").is_err());
 }
+
+/// Round 5's tile spectrum, kept as the reference the fast one must equal:
+/// the whole `T x T` complex transform, every cell read. With `timed`, the
+/// seconds spent reading, windowing, in the row and column transforms and in
+/// the sector sums.
+fn sectors_plain(l: &Lattice, (x0, y0): (usize, usize), timed: &mut [f64; 6]) -> [f64; 4] {
+    use std::time::Instant;
+    let t = tables();
+    // Round 5's transform exactly: cosines and sines tabled once per call
+    // here (round 5 tabled them once per process; the table costs 256
+    // values, nothing against a tile).
+    let cos: Vec<f64> = (0..T / 2)
+        .map(|k| (-2.0 * std::f64::consts::PI * k as f64 / T as f64).cos())
+        .collect();
+    let sin: Vec<f64> = (0..T / 2)
+        .map(|k| (-2.0 * std::f64::consts::PI * k as f64 / T as f64).sin())
+        .collect();
+    let bits = T.trailing_zeros();
+    let rev: Vec<usize> = (0..T)
+        .map(|i| i.reverse_bits() >> (usize::BITS - bits))
+        .collect();
+    let fft_plain = |re: &mut [f64], im: &mut [f64], off: usize, stride: usize| {
+        for i in 0..T {
+            let j = rev[i];
+            if i < j {
+                re.swap(off + i * stride, off + j * stride);
+                im.swap(off + i * stride, off + j * stride);
+            }
+        }
+        let mut len = 2;
+        while len <= T {
+            let step = T / len;
+            for start in (0..T).step_by(len) {
+                for k in 0..len / 2 {
+                    let (c, s) = (cos[k * step], sin[k * step]);
+                    let ia = off + (start + k) * stride;
+                    let ib = off + (start + k + len / 2) * stride;
+                    let (xr, xi) = (re[ib] * c - im[ib] * s, re[ib] * s + im[ib] * c);
+                    re[ib] = re[ia] - xr;
+                    im[ib] = im[ia] - xi;
+                    re[ia] += xr;
+                    im[ia] += xi;
+                }
+            }
+            len *= 2;
+        }
+    };
+    let c0 = Instant::now();
+    let mut re = vec![0.0f64; T * T];
+    let mut im = vec![0.0f64; T * T];
+    timed[5] += c0.elapsed().as_secs_f64();
+    let c = Instant::now();
+    let mut sum = 0.0;
+    for y in 0..T {
+        for x in 0..T {
+            let v = f64::from(l.at(x0 + x, y0 + y));
+            re[y * T + x] = v;
+            sum += v;
+        }
+    }
+    timed[0] += c.elapsed().as_secs_f64();
+    let c = Instant::now();
+    let mean = sum / (T * T) as f64;
+    for y in 0..T {
+        for x in 0..T {
+            re[y * T + x] = (re[y * T + x] - mean) * t.hann[y] * t.hann[x];
+        }
+    }
+    timed[1] += c.elapsed().as_secs_f64();
+    let c = Instant::now();
+    for y in 0..T {
+        fft_plain(&mut re, &mut im, y * T, 1);
+    }
+    timed[2] += c.elapsed().as_secs_f64();
+    let c = Instant::now();
+    for x in 0..T {
+        fft_plain(&mut re, &mut im, x, T);
+    }
+    timed[3] += c.elapsed().as_secs_f64();
+    let c = Instant::now();
+    let mut out = [0.0; 4];
+    for (i, s) in t.sector.iter().enumerate() {
+        if let Some(k) = s {
+            out[*k as usize] += re[i] * re[i] + im[i] * im[i];
+        }
+    }
+    timed[4] += c.elapsed().as_secs_f64();
+    let d = mean.max(1.0).powi(2);
+    out.map(|p| p / d)
+}
+
+#[test]
+fn the_fast_spectrum_equals_the_plain_one() {
+    let s = scene(5);
+    let m = mosaic(&s, 60);
+    let l = Lattice::of_mosaic(&m, 2 * N, [0, 0, 2 * N, 2 * N], 512.0, 16_383.0);
+    let mut timed = [0.0; 6];
+    for o in grid(l.w, l.h) {
+        let (a, b) = (sectors(&l, o), sectors_plain(&l, o, &mut timed));
+        for k in 0..4 {
+            assert!(
+                (a[k] - b[k]).abs() <= 1e-9 * b[k].abs().max(1e-30),
+                "{o:?} {a:?} {b:?}"
+            );
+        }
+    }
+}
+
+/// Where a plane's time goes (run in release on a quiet machine):
+/// `cargo test --release --locked -p strehl-cli --lib -- follow_smear --ignored --nocapture`.
+#[test]
+#[ignore = "a timing, for the record (release build, quiet machine)"]
+fn where_the_time_goes() {
+    use std::time::Instant;
+    let s = scene(6);
+    let m = mosaic(&s, 70);
+    let l = Lattice::of_mosaic(&m, 2 * N, [0, 0, 2 * N, 2 * N], 512.0, 16_383.0);
+    let tiles = grid(l.w, l.h);
+    let reps = 20;
+    let mut timed = [0.0; 6];
+    let c = Instant::now();
+    for _ in 0..reps {
+        for &o in &tiles {
+            std::hint::black_box(sectors_plain(&l, o, &mut timed));
+        }
+    }
+    let n = (reps * tiles.len()) as f64;
+    let plain = c.elapsed().as_secs_f64() / n;
+    let c = Instant::now();
+    for _ in 0..reps {
+        for &o in &tiles {
+            std::hint::black_box(sectors(&l, o));
+        }
+    }
+    let fast = c.elapsed().as_secs_f64() / n;
+    let c = Instant::now();
+    for _ in 0..reps {
+        for &o in &tiles {
+            std::hint::black_box(clipped(&l, o));
+        }
+    }
+    let clip = c.elapsed().as_secs_f64() / n;
+    println!(
+        "per tile, one core: plain {:.3} ms (allocation {:.3}, reading {:.3}, window {:.3}, rows {:.3}, columns {:.3}, sector sums {:.3}); fast {:.3} ms; clip test {:.3} ms",
+        plain * 1e3,
+        timed[5] / n * 1e3,
+        timed[0] / n * 1e3,
+        timed[1] / n * 1e3,
+        timed[2] / n * 1e3,
+        timed[3] / n * 1e3,
+        timed[4] / n * 1e3,
+        fast * 1e3,
+        clip * 1e3
+    );
+    // A real group: 160 tiles of member 1, 16 witness tiles of three more.
+    let group = Instant::now();
+    let members: Vec<Vec<u16>> = (0..4).map(|k| mosaic(&s, 80 + k)).collect();
+    let made = group.elapsed();
+    let c = Instant::now();
+    std::hint::black_box(group_once(&members));
+    println!(
+        "a synthetic group of {} tiles: {:.1} ms (mosaics made in {:.0} ms, not counted)",
+        tiles.len(),
+        c.elapsed().as_secs_f64() * 1e3,
+        made.as_secs_f64() * 1e3
+    );
+}
+
+fn group_once(members: &[Vec<u16>]) -> Option<GroupSmear> {
+    group(members)
+}
+
+/// Compatibility, the checker's side: a journal written without the field
+/// (an older checker, or this one with the switch off) gives no verdict when
+/// a later session resumes it with the switch on; a resumed journal mixing
+/// both counts only the planes that carry a verdict.
+#[test]
+fn a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judged_planes() {
+    let old: Vec<Value> = (0..32)
+        .map(|p| json!({"plane": p, "members": 4, "verdict": "pass", "seconds": 1.0}))
+        .collect();
+    assert_eq!(stack_line(&old), None);
+    let mut mixed = old.clone();
+    for (i, v) in mixed.iter_mut().enumerate().skip(16) {
+        v["smear"] = json!({"flagged": i % 2 == 0, "tiles": 16});
+    }
+    assert_eq!(
+        stack_line(&mixed).as_deref(),
+        Some(
+            "Moved while shooting: 8 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    // An unknown extra field on a line changes nothing.
+    let mut extra = mixed.clone();
+    extra[20]["a_later_field"] = json!({"x": 1});
+    assert_eq!(stack_line(&extra), stack_line(&mixed));
+}

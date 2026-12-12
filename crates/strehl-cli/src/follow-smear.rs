@@ -155,67 +155,56 @@ impl<'a> Lattice<'a> {
             clip: 0.98 * (white - black),
         }
     }
+    #[cfg(test)]
     #[inline]
     fn at(&self, i: usize, j: usize) -> f32 {
         f32::from(self.data[(self.y0 + 2 * j) * self.stride + self.x0 + 2 * i]) - self.black
     }
 }
 
-/// A radix-2 FFT of length [`T`].
-struct Fft {
-    rev: Vec<usize>,
-    cos: Vec<f64>,
-    sin: Vec<f64>,
-}
-
-impl Fft {
-    fn new() -> Self {
-        let bits = T.trailing_zeros();
-        let rev = (0..T)
-            .map(|i| i.reverse_bits() >> (usize::BITS - bits))
-            .collect();
-        let cos = (0..T / 2)
-            .map(|k| (-2.0 * std::f64::consts::PI * k as f64 / T as f64).cos())
-            .collect();
-        let sin = (0..T / 2)
-            .map(|k| (-2.0 * std::f64::consts::PI * k as f64 / T as f64).sin())
-            .collect();
-        Self { rev, cos, sin }
-    }
-    /// In place over `T` values at `stride` apart from `off`.
-    fn run(&self, re: &mut [f64], im: &mut [f64], off: usize, stride: usize) {
-        for i in 0..T {
-            let j = self.rev[i];
-            if i < j {
-                re.swap(off + i * stride, off + j * stride);
-                im.swap(off + i * stride, off + j * stride);
-            }
-        }
-        let mut len = 2;
-        while len <= T {
-            let step = T / len;
-            for start in (0..T).step_by(len) {
-                for k in 0..len / 2 {
-                    let (c, s) = (self.cos[k * step], self.sin[k * step]);
-                    let a = off + (start + k) * stride;
-                    let b = off + (start + k + len / 2) * stride;
-                    let (xr, xi) = (re[b] * c - im[b] * s, re[b] * s + im[b] * c);
-                    re[b] = re[a] - xr;
-                    im[b] = im[a] - xi;
-                    re[a] += xr;
-                    im[a] += xi;
-                }
-            }
-            len *= 2;
-        }
-    }
-}
-
-/// The fixed tables: the window and each frequency's sector (or none).
+/// The fixed tables, built once: the window, the FFT's bit reversal and its
+/// twiddles stage by stage (contiguous, so the butterflies vectorise), and
+/// for each column `kx` of the half spectrum the rows `ky` inside the band
+/// with their sector.
 struct Tables {
-    fft: Fft,
     hann: Vec<f64>,
+    /// Index pairs `(i, j)`, `i < j`, swapped by the bit reversal.
+    swaps: Vec<(usize, usize)>,
+    /// Per stage (half length 1, 2, 4, ...): the twiddles' cosines and sines.
+    twiddles: Vec<(Vec<f64>, Vec<f64>)>,
+    /// Per column `kx` in `0..=T/2`: `(ky, sector)` in the band.
+    band: Vec<Vec<(usize, usize)>>,
+    /// The full-plane sector map (as the lane's measure defines it), kept for
+    /// the tests' reference.
+    #[cfg_attr(not(test), allow(dead_code))]
     sector: Vec<Option<u8>>,
+}
+
+/// The sector (0 x, 1 45, 2 y, 3 135) of frequency `(x, y)` on the `T x T`
+/// grid, or `None` outside 0.15 to 0.45 cycles per lattice pixel.
+fn sector_of(x: usize, y: usize) -> Option<u8> {
+    let freq = |i: usize| -> f64 {
+        if i < T / 2 {
+            i as f64 / T as f64
+        } else {
+            (i as f64 - T as f64) / T as f64
+        }
+    };
+    let (fx, fy) = (freq(x), freq(y));
+    let fr = fx.hypot(fy);
+    if !(0.15..0.45).contains(&fr) {
+        return None;
+    }
+    let ang = fy.atan2(fx).to_degrees().rem_euclid(180.0);
+    let mut out = None;
+    for k in 0..4u8 {
+        let c = 45.0 * f64::from(k);
+        let d = ((ang - c + 90.0).rem_euclid(180.0) - 90.0).abs();
+        if d < 22.5 {
+            out = Some(k);
+        }
+    }
+    out
 }
 
 fn tables() -> &'static Tables {
@@ -224,37 +213,82 @@ fn tables() -> &'static Tables {
         let hann: Vec<f64> = (0..T)
             .map(|n| 0.5 - 0.5 * (2.0 * std::f64::consts::PI * n as f64 / (T - 1) as f64).cos())
             .collect();
-        let freq = |i: usize| -> f64 {
-            if i < T / 2 {
-                i as f64 / T as f64
-            } else {
-                (i as f64 - T as f64) / T as f64
-            }
-        };
-        let mut sector = vec![None; T * T];
-        for y in 0..T {
-            for x in 0..T {
-                let (fx, fy) = (freq(x), freq(y));
-                let fr = fx.hypot(fy);
-                if !(0.15..0.45).contains(&fr) {
-                    continue;
-                }
-                let ang = fy.atan2(fx).to_degrees().rem_euclid(180.0);
-                for k in 0..4u8 {
-                    let c = 45.0 * f64::from(k);
-                    let d = ((ang - c + 90.0).rem_euclid(180.0) - 90.0).abs();
-                    if d < 22.5 {
-                        sector[y * T + x] = Some(k);
-                    }
-                }
-            }
+        let bits = T.trailing_zeros();
+        let swaps = (0..T)
+            .map(|i| (i, i.reverse_bits() >> (usize::BITS - bits)))
+            .filter(|(i, j)| i < j)
+            .collect();
+        let mut twiddles = Vec::new();
+        let mut half = 1;
+        while half < T {
+            let a = |k: usize| -std::f64::consts::PI * k as f64 / half as f64;
+            twiddles.push((
+                (0..half).map(|k| a(k).cos()).collect(),
+                (0..half).map(|k| a(k).sin()).collect(),
+            ));
+            half *= 2;
         }
+        let sector: Vec<Option<u8>> = (0..T * T).map(|i| sector_of(i % T, i / T)).collect();
+        let band = (0..=T / 2)
+            .map(|kx| {
+                (0..T)
+                    .filter_map(|ky| sector[ky * T + kx].map(|s| (ky, s as usize)))
+                    .collect()
+            })
+            .collect();
         Tables {
-            fft: Fft::new(),
             hann,
+            swaps,
+            twiddles,
+            band,
             sector,
         }
     })
+}
+
+/// An in-place radix-2 FFT of `T` complex values held as two slices.
+fn fft(t: &Tables, re: &mut [f64], im: &mut [f64]) {
+    for &(i, j) in &t.swaps {
+        re.swap(i, j);
+        im.swap(i, j);
+    }
+    for (stage, (cs, sn)) in t.twiddles.iter().enumerate() {
+        let half = 1 << stage;
+        for (blk_re, blk_im) in re
+            .chunks_exact_mut(2 * half)
+            .zip(im.chunks_exact_mut(2 * half))
+        {
+            let (ar, br) = blk_re.split_at_mut(half);
+            let (ai, bi) = blk_im.split_at_mut(half);
+            for k in 0..half {
+                let (c, s) = (cs[k], sn[k]);
+                let (xr, xi) = (br[k] * c - bi[k] * s, br[k] * s + bi[k] * c);
+                br[k] = ar[k] - xr;
+                bi[k] = ai[k] - xi;
+                ar[k] += xr;
+                ai[k] += xi;
+            }
+        }
+    }
+}
+
+/// A thread's working buffers, reused tile after tile.
+struct Scratch {
+    tile: Vec<f64>,
+    row_re: Vec<f64>,
+    row_im: Vec<f64>,
+    col_re: Vec<f64>,
+    col_im: Vec<f64>,
+}
+
+thread_local! {
+    static SCRATCH: std::cell::RefCell<Scratch> = std::cell::RefCell::new(Scratch {
+        tile: vec![0.0; T * T],
+        row_re: vec![0.0; T],
+        row_im: vec![0.0; T],
+        col_re: vec![0.0; (T / 2 + 1) * T],
+        col_im: vec![0.0; (T / 2 + 1) * T],
+    });
 }
 
 /// The tile origins of the lane's grid on a `w x h` lattice.
@@ -273,42 +307,79 @@ fn grid(w: usize, h: usize) -> Vec<(usize, usize)> {
 }
 
 /// A tile's power in the four sectors over its mean squared.
+///
+/// The windowed tile is real, so its spectrum is Hermitian and a sector
+/// (an angle modulo 180 degrees and a radius) contains each frequency and
+/// its mirror: rows are transformed two at a time as one complex row, only
+/// the columns `0..=T/2` are transformed, and only their cells in the band
+/// are read (the inner columns counted twice). The sums equal the full
+/// transform's to rounding (`the_fast_spectrum_equals_the_plain_one`).
 fn sectors(l: &Lattice, (x0, y0): (usize, usize)) -> [f64; 4] {
     let t = tables();
-    let mut re = vec![0.0f64; T * T];
-    let mut im = vec![0.0f64; T * T];
-    let mut sum = 0.0;
-    for y in 0..T {
-        for x in 0..T {
-            let v = f64::from(l.at(x0 + x, y0 + y));
-            re[y * T + x] = v;
-            sum += v;
+    SCRATCH.with(|cell| {
+        let s = &mut *cell.borrow_mut();
+        let mut sum = 0.0;
+        for y in 0..T {
+            let base = (l.y0 + 2 * (y0 + y)) * l.stride + l.x0 + 2 * x0;
+            let row = &l.data[base..base + 2 * T - 1];
+            let out = &mut s.tile[y * T..(y + 1) * T];
+            for (x, o) in out.iter_mut().enumerate() {
+                let v = f64::from(f32::from(row[2 * x]) - l.black);
+                *o = v;
+                sum += v;
+            }
         }
-    }
-    let mean = sum / (T * T) as f64;
-    for y in 0..T {
-        for x in 0..T {
-            re[y * T + x] = (re[y * T + x] - mean) * t.hann[y] * t.hann[x];
+        let mean = sum / (T * T) as f64;
+        for y in 0..T {
+            let hy = t.hann[y];
+            for (o, &hx) in s.tile[y * T..(y + 1) * T].iter_mut().zip(&t.hann) {
+                *o = (*o - mean) * hy * hx;
+            }
         }
-    }
-    for y in 0..T {
-        t.fft.run(&mut re, &mut im, y * T, 1);
-    }
-    for x in 0..T {
-        t.fft.run(&mut re, &mut im, x, T);
-    }
-    let mut out = [0.0; 4];
-    for (i, s) in t.sector.iter().enumerate() {
-        if let Some(k) = s {
-            out[*k as usize] += re[i] * re[i] + im[i] * im[i];
+        let half = T / 2;
+        for y in (0..T).step_by(2) {
+            s.row_re.copy_from_slice(&s.tile[y * T..(y + 1) * T]);
+            s.row_im.copy_from_slice(&s.tile[(y + 1) * T..(y + 2) * T]);
+            fft(t, &mut s.row_re, &mut s.row_im);
+            for kx in 0..=half {
+                let n = (T - kx) % T;
+                let (zr, zi, nr, ni) = (s.row_re[kx], s.row_im[kx], s.row_re[n], s.row_im[n]);
+                // row y: (Z[k] + conj Z[-k]) / 2; row y + 1: (Z[k] - conj Z[-k]) / 2i
+                s.col_re[kx * T + y] = 0.5 * (zr + nr);
+                s.col_im[kx * T + y] = 0.5 * (zi - ni);
+                s.col_re[kx * T + y + 1] = 0.5 * (zi + ni);
+                s.col_im[kx * T + y + 1] = 0.5 * (nr - zr);
+            }
         }
-    }
-    let d = mean.max(1.0).powi(2);
-    out.map(|p| p / d)
+        let mut out = [0.0; 4];
+        for kx in 0..=half {
+            let cells = &t.band[kx];
+            if cells.is_empty() {
+                continue;
+            }
+            let (re, im) = (
+                &mut s.col_re[kx * T..(kx + 1) * T],
+                &mut s.col_im[kx * T..(kx + 1) * T],
+            );
+            fft(t, re, im);
+            let weight = if kx == 0 || kx == half { 1.0 } else { 2.0 };
+            for &(ky, sec) in cells {
+                out[sec] += weight * (re[ky] * re[ky] + im[ky] * im[ky]);
+            }
+        }
+        let d = mean.max(1.0).powi(2);
+        out.map(|p| p / d)
+    })
 }
 
 fn clipped(l: &Lattice, (x0, y0): (usize, usize)) -> bool {
-    (0..T).any(|y| (0..T).any(|x| l.at(x0 + x, y0 + y) >= l.clip))
+    (0..T).any(|y| {
+        let base = (l.y0 + 2 * (y0 + y)) * l.stride + l.x0 + 2 * x0;
+        l.data[base..base + 2 * T - 1]
+            .iter()
+            .step_by(2)
+            .any(|&v| f32::from(v) - l.black >= l.clip)
+    })
 }
 
 /// numpy's median.
