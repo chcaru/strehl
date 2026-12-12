@@ -142,3 +142,33 @@ and new folders).
 
 **The rig at rest, 00:18:** camera plug off, lamp plug off, host disconnected, no hold and no alert. Thermostat Heat
 21. My desktop closed; only the owner's receiver runs (pid 66388). C: 170 GB free. The dead-man is armed until 05:30.
+
+## Second half: stopped at 02:32, handed back on the harness's order
+
+- **The dead-man fired at 00:24:03**, on a heartbeat 361 s old. I had left a gap between the first half's end and the
+  start of my wait. The rig was at rest.
+  - Its end state: thermostat Heat 21. The owner's settings were put back with the camera powered 00:24:07 to
+    00:24:18. Lamp and camera off, plugs read off. The Pi's `holds.json` was kept (read back 02:31).
+  - Re-armed 02:30:52, pid 62948, deadline 05:30.
+- 02:31: connected, launched my desktop (pid 81336), and started `search_whole_travel` on the beetle (stage "search",
+  lens moving).
+- 02:31:30: the harness ordered an immediate hand-back, so I brought the rig to rest:
+  - desktop closed and host disconnected;
+  - **lamp and camera plugs cut and read off (02:31:48)**;
+  - thermostat Heat 21, idle (02:32:09).
+- **A host defect, to report.**
+  - The search's start stood Heating as a standing hold at 02:31:19. The host recorded it at once as `outcome:
+    failed`, "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry". The hold program
+    never ran: no log line after 00:17:42.
+  - That record stays: `hold_dismiss` leaves it, `hold_retry` answers "Heating has no failed release", and
+    `hold_release_standing` leaves it.
+  - Its cap ends 04:01. The heater was untouched (Heat 21).
+  - The likely cause is the 00:00 dismiss of the item-4 lost hold, or the dead-man's 00:24 pass (UNVERIFIED).
+- **Not done:**
+  - Part 2 item 3 (the long stack and the seam);
+  - Part 3 (calibration and the four beetle stacks);
+  - the restore of the owner's camera exposure (found ISO 800, 1/4 s, f/8);
+  - candidate 2's install, the store seeding and the B7 proof.
+- The host settings read as the owner's: marks 55760 / 56780 (not set while disconnected), step 8, ladder, subject
+  22642, error correction 2, managed power.
+- The dead-man stays armed until 05:30 as the safety net.
