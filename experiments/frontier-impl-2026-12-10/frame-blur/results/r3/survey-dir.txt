@@ -1,0 +1,9 @@
+survey 04:10:49 focus 62626 vs n1 m1     box: angle 139.50 [137.00, 143.00] length 1.60 px | sine: angle 139.20 length 1.28 px
+survey 04:11:03 focus 62671 vs n1 m1     box: angle 99.70 [98.30, 101.10] length 3.88 px | sine: angle 99.80 length 3.16 px
+survey 04:11:05 focus 62671 vs n1 m1     box: angle 177.00 [-3.00, 3.00] length 0.00 px | sine: angle 177.00 length 0.00 px
+survey 04:11:19 focus 62716 vs n1 m1     box: angle 93.60 [91.90, 95.20] length 3.92 px | sine: angle 93.40 length 3.16 px
+survey 04:11:33 focus 62761 vs n1 m1     box: angle 92.30 [91.10, 93.70] length 5.20 px | sine: angle 92.20 length 4.20 px
+survey 04:11:35 focus 62761 vs n1 m1     box: angle 177.00 [-3.00, 3.00] length 0.00 px | sine: angle 177.00 length 0.00 px
+survey 04:11:49 focus 62806 vs n1 m1     box: angle 103.50 [101.00, 107.00] length 3.00 px | sine: angle 103.40 length 2.44 px
+survey 04:12:03 focus 62851 vs n1 m1     box: angle 98.50 [97.00, 103.00] length 3.12 px | sine: angle 98.30 length 2.52 px
+survey 04:12:04 focus 62851 vs n1 m1     box: angle 177.00 [-3.00, 3.00] length 0.00 px | sine: angle 177.00 length 0.00 px

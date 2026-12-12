@@ -1,0 +1,47 @@
+[
+{
+"label": "survey 04:10:49 focus 62626 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000039.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000013.ARW.straw"
+},
+{
+"label": "survey 04:11:03 focus 62671 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000045.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000033.ARW.straw"
+},
+{
+"label": "survey 04:11:05 focus 62671 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000046.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000033.ARW.straw"
+},
+{
+"label": "survey 04:11:19 focus 62716 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000052.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000053.ARW.straw"
+},
+{
+"label": "survey 04:11:33 focus 62761 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000058.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000073.ARW.straw"
+},
+{
+"label": "survey 04:11:35 focus 62761 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000059.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000073.ARW.straw"
+},
+{
+"label": "survey 04:11:49 focus 62806 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000065.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000093.ARW.straw"
+},
+{
+"label": "survey 04:12:03 focus 62851 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000071.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000113.ARW.straw"
+},
+{
+"label": "survey 04:12:04 focus 62851 vs n1 m1",
+"smeared": "C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054/frame-000072.ARW.straw",
+"ref": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054/frame-000113.ARW.straw"
+}
+]

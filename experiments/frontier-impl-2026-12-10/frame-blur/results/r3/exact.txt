@@ -1,0 +1,14 @@
+== night 3 at exact focus: survey base frames at the beetle planes (offset <= 2 units)
+  n1 against the survey: n 24 median 0.838 min 0.684 max 0.969; lost {'x': 24}
+     in time: 04:21:26 p3 m1 0.951 x 04:21:26 p3 m3 0.969 x 04:22:02 p8 m1 0.777 x 04:22:02 p8 m3 0.783 x 04:22:38 p13 m1 0.787 x 04:22:38 p13 m3 0.785 x 04:23:13 p18 m1 0.696 x 04:23:13 p18 m3 0.684 x 04:23:49 p23 m1 0.913 x 04:23:49 p23 m3 0.906 x 04:24:25 p28 m1 0.885 x 04:24:25 p28 m3 0.903 x
+  n2 against the survey: n 24 median 0.885 min 0.757 max 0.953; lost {'45': 3, 'y': 1, 'x': 13, '135': 7}
+     in time: 04:28:28 p3 m1 0.947 45 04:28:28 p3 m3 0.898 y 04:29:47 p8 m1 0.832 x 04:29:47 p8 m3 0.925 x 04:31:06 p13 m1 0.919 x 04:31:06 p13 m3 0.833 x 04:32:25 p18 m1 0.793 x 04:32:25 p18 m3 0.826 x 04:33:44 p23 m1 0.936 135 04:33:44 p23 m3 0.918 135 04:35:03 p28 m1 0.877 135 04:35:03 p28 m3 0.863 x
+  n3 against the survey: n 24 median 0.916 min 0.719 max 0.973; lost {'45': 3, 'y': 4, 'x': 10, '135': 7}
+     in time: 04:38:55 p3 m1 0.886 45 04:38:55 p3 m3 0.939 45 04:39:31 p8 m1 0.924 45 04:39:31 p8 m3 0.811 x 04:40:07 p13 m1 0.860 x 04:40:07 p13 m3 0.925 x 04:40:42 p18 m1 0.719 x 04:40:42 p18 m3 0.945 135 04:41:18 p23 m1 0.969 y 04:41:18 p23 m3 0.956 x 04:41:54 p28 m1 0.910 135 04:41:54 p28 m3 0.922 135
+  n4 against the survey: n 24 median 0.879 min 0.735 max 0.981; lost {'45': 4, 'x': 13, '135': 6, 'y': 1}
+     in time: 04:45:42 p3 m1 0.920 45 04:45:42 p3 m3 0.934 45 04:47:20 p8 m1 0.826 x 04:47:20 p8 m3 0.799 x 04:48:39 p13 m1 0.918 x 04:48:39 p13 m3 0.815 x 04:49:59 p18 m1 0.811 x 04:49:59 p18 m3 0.774 x 04:51:18 p23 m1 0.967 135 04:51:18 p23 m3 0.968 135 04:52:37 p28 m1 0.882 135 04:52:37 p28 m3 0.882 135
+== the beetle against n1 at the same planes (same positions), member 1 of n1 as the reference
+  n1: n 96 median 0.990 p10 0.982 p90 0.997; under 0.975 (n1 members against member 1, lowest): 0.00; lost {'x': 38, '135': 16, '45': 12, 'y': 30}
+  n2: n 128 median 0.909 p10 0.854 p90 0.951; under 0.975 (n1 members against member 1, lowest): 0.99; lost {'y': 87, '45': 4, '135': 32, 'x': 5}
+  n3: n 132 median 0.885 p10 0.772 p90 0.949; under 0.975 (n1 members against member 1, lowest): 1.00; lost {'y': 92, '45': 38, '135': 2}
+  n4: n 132 median 0.912 p10 0.864 p90 0.959; under 0.975 (n1 members against member 1, lowest): 0.98; lost {'45': 44, 'y': 52, '135': 26, 'x': 10}

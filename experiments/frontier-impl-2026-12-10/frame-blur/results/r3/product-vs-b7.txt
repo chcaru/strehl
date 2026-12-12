@@ -1,0 +1,5 @@
+product against B7 at the same focus (offset <= 2 units): n  88  median 0.969  p10 0.947  p1 0.926  min 0.924; lost {'135': 35, '45': 17, 'y': 12, 'x': 24}
+B5 against B7 at the same focus (offset <= 2 units): n  36  median 0.965  p10 0.949  p1 0.938  min 0.937; lost {'135': 14, 'x': 6, 'y': 4, '45': 12}
+B1 against B7 at the same focus (offset <= 2 units): n  36  median 0.964  p10 0.951  p1 0.931  min 0.924; lost {'45': 14, 'x': 8, 'y': 6, '135': 8}
+B6 against B7 at the same focus (offset <= 2 units): n  36  median 0.973  p10 0.958  p1 0.945  min 0.943; lost {'45': 19, '135': 9, 'y': 4, 'x': 4}
+B2 against B7 at the same focus (offset <= 2 units): n  60  median 0.978  p10 0.967  p1 0.951  min 0.948; lost {'y': 27, '135': 13, 'x': 16, '45': 4}

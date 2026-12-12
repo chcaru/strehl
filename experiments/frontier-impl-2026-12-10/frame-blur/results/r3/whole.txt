@@ -1,0 +1,49 @@
+== A. controls
+   n1 member 1 against n1 member 2, same plane: n  32  median 0.988  p10 0.980  p1 0.975  min 0.975
+   n1 member 1 against n1 member 1, 1 planes (9 units) away: n  31  median 0.975  p10 0.948  p1 0.936  min 0.935
+   n1 member 1 against n1 member 1, 2 planes (18 units) away: n  30  median 0.957  p10 0.922  p1 0.887  min 0.883
+   n1 member 1 against n1 member 1, 3 planes (27 units) away: n  29  median 0.933  p10 0.891  p1 0.851  min 0.849
+   n1 member 1 against n1 member 1, 5 planes (45 units) away: n  27  median 0.908  p10 0.840  p1 0.826  min 0.825
+   n1 member 1 against n1 member 1, 10 planes (90 units) away: n  22  median 0.835  p10 0.728  p1 0.717  min 0.716
+   glints: B5 against B7 (scarab, nearest focus): n 128  median 0.968  p10 0.954  p1 0.939  min 0.937
+   glints: B6 against B7 (scarab, nearest focus): n 128  median 0.973  p10 0.959  p1 0.944  min 0.928
+== B. night 3: the survey and the beetle
+   survey frames (in the beetle stacks range) against n1 member 1 at nearest focus: n  37  median 0.879  p10 0.603  p1 0.443  min 0.431
+   n1 against the survey: n 128  median 0.894  p10 0.772  p1 0.693  min 0.684; lost axis {'x': 125, '45': 1, '135': 2}
+      by quarters of the stack (capture order): 0.885 0.893 0.905 0.899; first 8 frames 0.89 0.88 0.88 0.89 0.94 0.93 0.93 0.94; last 8 0.94 0.93 0.92 0.93 0.85 0.83 0.87 0.84
+   n2 against the survey: n 128  median 0.912  p10 0.831  p1 0.738  min 0.729; lost axis {'135': 44, 'x': 50, '45': 19, 'y': 15}
+      by quarters of the stack (capture order): 0.930 0.903 0.936 0.889; first 8 frames 0.93 0.90 0.90 0.94 0.92 0.95 0.93 0.90; last 8 0.89 0.89 0.87 0.84 0.74 0.74 0.73 0.74
+   n3 against the survey: n 132  median 0.917  p10 0.809  p1 0.719  min 0.718; lost axis {'y': 32, '45': 31, 'x': 43, '135': 26}
+      by quarters of the stack (capture order): 0.905 0.921 0.936 0.922; first 8 frames 0.86 1.00 0.95 0.91 0.91 0.72 0.89 0.91; last 8 0.90 0.92 0.85 0.93 0.93 0.94 0.92 0.91
+   n4 against the survey: n 132  median 0.912  p10 0.792  p1 0.738  min 0.729; lost axis {'x': 63, '45': 36, '135': 27, 'y': 6}
+      by quarters of the stack (capture order): 0.900 0.926 0.930 0.882; first 8 frames 0.94 0.90 0.92 0.96 0.90 0.89 0.88 0.88; last 8 0.83 0.83 0.83 0.84 0.77 0.78 0.77 0.77
+== C. day 2: held and furnace against the dense run 2
+   held against dense: n  32  median 0.984  p10 0.975  p1 0.974  min 0.974
+   furn against dense: n  32  median 0.983  p10 0.967  p1 0.961  min 0.961
+== D. night 2: N-stack against N-stack-2 planes 1 to 25 (held), same positions
+   N-stack (furnace running) planes 1-25: n 100  median 0.980  p10 0.965  p1 0.955  min 0.941
+   control: N-stack-2 members 2-4 against its own member 1, planes 1-25: n  75  median 0.986  p10 0.976  p1 0.956  min 0.952
+== E. PC load
+   B1 (PC load 100.0 %) against B7 (25 %): n 128  median 0.964  p10 0.948  p1 0.912  min 0.901
+   B5 (PC load 95.1 %) against B7 (25 %): n 128  median 0.968  p10 0.954  p1 0.939  min 0.937
+   B6 (PC load 94.8 %) against B7 (25 %): n 128  median 0.973  p10 0.959  p1 0.944  min 0.928
+   B2 (PC load 100.0 %) against B7 (25 %): n  60  median 0.978  p10 0.967  p1 0.951  min 0.948
+   B3 (PC load 67.3 %) against B7 (25 %): n  84  median 0.984  p10 0.971  p1 0.960  min 0.951
+   B4 (PC load 44.5 %) against B7 (25 %): n  84  median 0.983  p10 0.971  p1 0.961  min 0.955
+   night 2 probes, PC load >= 60 %: n 128  median 0.983  p10 0.973  p1 0.965  min 0.948; phases {'held': 24, 'H1': 32, 'R': 20, 'H2': 52}
+   night 2 probes, PC load < 60 %: n  72  median 0.985  p10 0.974  p1 0.965  min 0.959; phases {'held': 56, 'H1': 8, 'H2': 8}
+      phase held: n  80  median 0.986  p10 0.977  p1 0.966  min 0.959
+      phase H1: n  40  median 0.982  p10 0.972  p1 0.966  min 0.965
+      phase R: n  20  median 0.983  p10 0.974  p1 0.970  min 0.969
+      phase H2: n  60  median 0.981  p10 0.972  p1 0.959  min 0.948
+== F. the library pairs (stack against an earlier stack of the same subject, nearest focus)
+   stack-1794689780304-11226 against stack-1794689213508-11226: n   6  median 0.957  p10 0.920  p1 0.915  min 0.914; lost {'x': 4, 'y': 2}; focus offsets [0]
+   stack-1794786793543-11226 against stack-1794785495615-11226: n   8  median 0.930  p10 0.879  p1 0.834  min 0.829; lost {'x': 2, 'y': 5, '45': 1}; focus offsets [0]
+   stack-1795114440478-21246 against stack-1795082306428-20449: no verdict; lost {}; focus offsets [0]
+   stack-1795478933629-8651 against stack-1795476520452-8651: n   8  median 0.964  p10 0.942  p1 0.931  min 0.930; lost {'y': 7, '135': 1}; focus offsets [6]
+   stack-1795640925619-14989 against stack-1795638138175-14989: n   8  median 0.971  p10 0.958  p1 0.956  min 0.956; lost {'x': 3, '135': 4, 'y': 1}; focus offsets [3]
+   stack-1795947971615-23060 against stack-1795860804269-14989: n   8  median 0.977  p10 0.934  p1 0.930  min 0.929; lost {'y': 5, '45': 1, '135': 1, 'x': 1}; focus offsets [0]
+   stack-1796555766941-2293 against stack-1796516720085-650: n   8  median 0.984  p10 0.979  p1 0.978  min 0.978; lost {'y': 4, '135': 2, 'x': 1, '45': 1}; focus offsets [0]
+   stack-1796648455445-2293 against stack-1796590004308-2293: n   8  median 0.873  p10 0.745  p1 0.641  min 0.629; lost {'45': 1, 'y': 4, 'x': 2, '135': 1}; focus offsets [2]
+   stack-1796817766087-6379 against stack-1796815577662-6379: no verdict; lost {}; focus offsets [0, 1, 3, 4, 5, 6]
+   stack-1796854665711-8919 against stack-1796817766087-6379: no verdict; lost {}; focus offsets [0]

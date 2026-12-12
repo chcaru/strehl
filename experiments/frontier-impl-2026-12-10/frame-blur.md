@@ -689,3 +689,200 @@ house): log the clock times and ask the owner what ran.
 
 Round 2 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries and per-frame rows) was deleted
 at the end. No timings were taken; no capture or library folder was written.
+
+## Round 3: the review's corrections, the onset with an absolute measure, a whole-stack verdict
+
+The independent review ([reviews/frame-blur.md](reviews/frame-blur.md), `impl/review-blur` at 6021fe582, merged
+here) changes the subject: the beetle's stacks n2 to n4 are shaken in every frame, not in a fifth of them. This round
+measures and designs only. No product code. Scripts `frame-blur/scripts/r3_*.py`; results `frame-blur/results/r3/`;
+pictures `frame-blur/crops/r3/`.
+
+### 1. The review's corrections, one line each
+
+| Correction | Answer |
+| --- | --- |
+| Labels and flags are relative to the group; against n1, 358 of 392 frames of n2 to n4 are softer along y; recall 0.44 | Accepted. This round's direction-free measure agrees: 98 to 100 % of n2 to n4's frames read under n1's own lowest member pair (section 3). |
+| False alarms out of sample: 22 of 1 048, up to 12 per thousand; mostly not confirmed by a second measure | Accepted. "No false alarm on 604 unseen frames" held for those four captures only. |
+| Equal smear in every member is the beetle's case, not a corner case | Accepted. |
+| A retake gains nothing: the better of two whole groups recovers 0.10 / 0.03 of the loss, as a random pick | Accepted. Round 1's retake rules are withdrawn as a recommendation; report only. |
+| Round 2's "independent short events at a fixed rate" | Accepted as corrected: a continuous vibration whose strength wanders (time scale below). |
+| Round 2's "no y-only smear in 1 064 older frames" | Withdrawn: that used the in-group detector, which cannot see a smear all members share. Replaced by section 3's library result. |
+| Records cannot tell the stand from the pinned specimen | Accepted. |
+| Round 1's "records do not support the furnace" | Withdrawn by this round's own finding: the calibration survey 5 to 7 min after a furnace run is shaken at the same angle, n1 16 to 20 min after it is still (section 2). Now: cannot be told; the onset fits furnace activity in the preceding minutes. ARGUED. |
+| Build first: per-stack verdict with an absolute check | Accepted, with a caveat measured here: the survey as the reference failed on night 3 (it was shaken itself, and its 45-unit step misses most planes; section 3). |
+
+Nothing is contested.
+
+### 2. The onset, the time scale and the load, with an absolute measure
+
+**The measure, W** (`r3_whole.py`): a frame against a reference frame of the same scene at the same focus; on the
+16 tiles strongest in the reference (band 0.15 to 0.45 cycles per lattice pixel, one green lattice, no clipped
+site), per direction (x, 45, y, 135 degrees) the frame's power over the reference's, median over tiles; W = the
+square root of the worst direction's ratio over the best's. 1 when nothing was lost along one direction. It does
+not need to know the direction. Which direction was lost and which kept is recorded; a reference that is itself
+smeared shows as the frame "losing" the other axis.
+
+**Onset** (`results/r3/exact.txt`, `onset.txt`, `survey-dir.txt`), MEASURED:
+
+- **The calibration survey (04:10:45 to 04:12:07) is shaken.** Against n1 at the same focus (offset 0 to 4 units),
+  36 of 37 survey frames read lower along y (W median 0.88, down to 0.43; at exact focus 0.46 to 0.95). The
+  two-dimensional fit of round 2 on its main frames (0.6 s, ISO 800, single shots) gives 92 to 104 degrees and 3.0
+  to 5.2 px, the beetle stacks' direction and depth; its short bracketed frames fit no smear. Control: single 1 s
+  frames of day 2's still series against four-shot members at the same position read 0.966 to 0.996, so a single
+  shot against a pixel-shift member does not by itself read as a y loss (`single-vs-four.txt`).
+- **n1 (04:21:00 to 04:24:46) is still to its last plane** within its groups (member 2 against member 1, planes 26
+  to 31: 0.983 to 0.998). Against a still reference it cannot be checked: the only other frames of the scene at the
+  same focus are the shaken survey and n2 to n4.
+- **n2 is shaken from its first frame:** 04:27:41, plane 0: W 0.82 to 0.95 against n1, lost along y; plane 1: 0.84
+  to 0.91. n3 and n4 likewise from their first group (0.67 to 0.89).
+- **The thermostat's reads around them:** running at 04:01:50, 04:03:23 and 04:03:55; held (Heat 15) from 04:05:24;
+  idle at 04:14:40 and 04:14:56; then calls of 22 to 30 s, 17 s and 15 s before n2, n3, n4 (round 1). So: shaken
+  5 to 7 min after a furnace run of at least 2 min; still 16 to 20 min after it; shaken from 2.5 min after each short
+  call to the end of the next stack. Day 2's second settle series also kept a loss of up to 9 % from 13 to 25 min
+  after a stop (rig-day2.md), which round 1 underweighted. This fits the furnace's aftermath. It does not prove
+  it: the survey also differs in exposure, ISO and kind. ARGUED from MEASURED.
+
+**Time scale of the strength** (`timescale.txt`; A, a frame's y-over-x detail against n1 at the same plane; half the
+mean squared difference of A between frames a given lag apart, against half A's variance in the stack):
+
+| Stack | Half variance | Next member (1.5 s / 3.7 s) | 3 members | Next group (7 s / 16 s) | 8 groups (57 s / 127 s) |
+| --- | --- | --- | --- | --- | --- |
+| n1 (floor) | 0.00002 | 0.00006 | 0.00003 | 0.00005 | 0.00004 |
+| n2 (3.2 s) | 0.00181 | 0.00122 | 0.00176 | 0.00195 | 0.00517 |
+| n3 (1 s) | 0.00299 | 0.00392 | 0.00459 | 0.00424 | 0.00574 |
+| n4 (3.2 s) | 0.00224 | 0.00222 | 0.00339 | 0.00256 | 0.00399 |
+
+Most of the frame-to-frame spread is already there between consecutive members: the strength decorrelates in
+under 1.5 s (a fast part, frame to frame). A slower part adds over a minute or two; it cannot be told apart from the
+drift of A with the plane (round 2). MEASURED / ARGUED.
+
+**PC load, redone with W** (`whole.txt`, section E), MEASURED:
+
+| Set | PC load (CPU, 1 s before) | W against a reference at the same focus: median (p10) |
+| --- | --- | --- |
+| Day 1, 3.2 s: B2 / B3 / B4 against B7 (25 %) | 100 / 67 / 45 % | 0.978 (0.967) / 0.984 (0.971) / 0.983 (0.971) |
+| Day 1, 1 s: B1 / B5 / B6 against B7 | 100 / 95 / 95 % | 0.964 / 0.968 / 0.973 (a 1 s frame against a 3.2 s one) |
+| Night 2 probes against the control's probes 0 to 9 | 60 to 100 % / under 60 % | 0.983 (0.973) / 0.985 (0.974) |
+
+No effect of CPU load on this measure where load is recorded (the largest difference 0.006). The beetle window's
+load is not recorded (round 2). On these subjects neither the PC nor the furnace moves W: night 2's furnace phase R
+reads 0.983, its N-stack (furnace running) 0.980 against its held twin's 0.986, day 2's furnace stack 0.983 against
+the held stack's 0.984. The beetle is the only subject that moves: whatever shook it, the beetle on its pin
+responded where the others did not (or the shaking was larger that night). ARGUED.
+
+### 3. A whole-stack verdict that needs no direction
+
+**Which still frames of the same scene a capture has today** (code): the calibration's survey run
+(`capture-workspace.rs`: kept as `kept_survey` after a calibration, and deleted at Start, New capture or the next
+calibration, so today it is gone by the time a stack runs); guide frames (`guide-frames.rs`: stopped-down single
+RAWs before or after a stack, read only behind a default-off switch: a different aperture, so not the same scene's
+detail); and any earlier stack of the same plan (a repeat). None is used for a verdict today.
+
+**Controls first** (`whole.txt`, section A), MEASURED:
+
+| Control | W median (p1) |
+| --- | --- |
+| n1 member 2 against member 1, same plane | 0.988 (0.975) |
+| n1 against itself 1 / 2 / 3 / 5 / 10 planes away (9 units a plane) | 0.975 / 0.957 / 0.933 / 0.908 / 0.835 (p1 0.936 / 0.887 / 0.851 / 0.826 / 0.717) |
+| Glints: scarab B5, B6 against B7 at the same focus | 0.965, 0.973 (0.938, 0.945) |
+| Strong oriented texture: the backlit bar slide against its first stack | 0.971 (0.956) |
+| A shaken reference: n1 against the night 3 survey at the same focus | 0.838 (24 frames; lost x every time: the survey lost y) |
+
+- **A focus mismatch reads as smear.** One plane (9 units, a fifteenth of the sharp depth) costs 0.01; three planes
+  cost as much as the beetle's shaking. The reference must sit within a few units of the plane: the night 3 survey's
+  45-unit step put a frame within 2 units of only every fifth plane.
+- **A shaken reference makes a still stack read shaken.** Against the survey, n1 read 0.838 and n2 to n4 0.879 to
+  0.916: the verdict would have called all four stacks shaken, and n1 the worst.
+- Glints and oriented texture stay inside the still range when the focus matches.
+
+**The verdict on stacks known still and known shaken** (reference at the same focus, offset 0 to 2 units):
+
+| Stack | Reference | W median (p10) | Frames under 0.975 |
+| --- | --- | --- | --- |
+| n1 members 2 to 4 | n1 member 1 | 0.990 (0.982) | 0.00 |
+| day 2 held / furnace | day 2 dense run 2 | 0.984 (0.975) / 0.983 (0.967) | - |
+| N-stack-2 members (held half) / N-stack (furnace from plane 1) | N-stack-2 member 1 | 0.986 / 0.980 | - |
+| B2, B3, B4 (3.2 s) / B1, B5, B6 (1 s) | B7 | 0.978 to 0.984 / 0.964 to 0.973 | - |
+| frontier product | B7 | 0.969 (0.947) | - |
+| n2 / n3 / n4 (shaken) | n1 member 1 | 0.909 (0.854) / 0.885 (0.772) / 0.912 (0.864) | 0.99 / 1.00 / 0.98 |
+
+With a still reference at the same focus, a stack median under 0.95 separates the known shaken stacks (0.885 to
+0.912) from every known or presumed still one (0.964 to 0.990), with no false alarm on ten still stacks (n1, held,
+N-stack-2, B1 to B6, the product). Day 2's furnace stack and night 2's N-stack are not caught (0.983,
+0.980): the furnace stack's loss was small and nearly the same in every direction (round 1), which this measure
+cannot see by construction. MEASURED.
+
+**The owner's library** (read only; 8 frames of each stack against the nearest-focus frame of an earlier stack of
+the same subject chosen from the manifests' focus ranges and dates; `lib-pairs.json`, `whole.txt` section F):
+
+| Stack | Against | W median (p10) | Lost along | Focus offset |
+| --- | --- | --- | --- | --- |
+| stack-1794689780304-11226 | -1794689213508 (10 min before) | 0.957 (0.920) | x 4, y 2 | 0 |
+| stack-1794786793543-11226 | -1794785495615 (22 min before) | **0.930 (0.879)** | y 5 of 8 | 0 |
+| stack-1795478933629-8651 | -1795476520452 (40 min before) | 0.964 (0.942) | y 7 of 8 | 6 |
+| stack-1795640925619-14989 (slide) | -1795638138175 | 0.971 (0.958) | mixed | 3 |
+| stack-1795947971615-23060 | -1795860804269 (a day before) | 0.977 (0.934) | y 5 of 8 | 0 |
+| stack-1796555766941-2293 | -1796516720085 (11 h before) | 0.984 (0.979) | mixed | 0 |
+| stack-1796648455445-2293 (butterfly) | -1796590004308 (16 h before) | **0.873 (0.745)** | mixed | 2 |
+| three further pairs | | no verdict (too few witness tiles without clipping) | | |
+
+Two of eight judged pairs differ beyond the still range: the 2026-11-15 stack (y) and the 2026-12-07 butterfly
+(no fixed axis; its reference is from another day with a re-planned range, so a re-mounted or turned subject reads
+the same way). Which stack of a pair moved cannot be told. No stack in the library has a still reference of its own
+at matching focus. MEASURED (W) / UNVERIFIED (which moved).
+
+### 4. Design on paper: a report-only verdict during capture
+
+- **Where:** `follow`'s `check_plane` (crates/strehl-cli/src/follow-cmd.rs), per plane as it arrives, on the frames
+  it has already decoded. Reference: the still frame of the same scene nearest in focus, used only within 2 focus
+  units (section 3: further away, focus reads as smear). Sources in order: an earlier stack of the same plan in the
+  same session; the calibration survey, kept through the capture instead of deleted at Start, its step a whole
+  multiple of the stack's so that positions coincide (on night 3 they did: 45 = 5 x 9). Planes without a reference
+  within 2 units get no line.
+- **Cost per plane:** member 1 only (the verdict is about the stack, not a member): its 16 witness tiles (chosen
+  once on the reference, which is decoded once per session and kept as 16 tiles of 256 x 256) and 16 FFTs of 256 x
+  256 on a frame already in memory; the in-group line of round 1 adds 48 more. DERIVED; not timed.
+- **The words, per stack, at the end:**
+  - "This stack and the calibration's frames disagree along one direction: 0.91 of the detail along y against the
+    other directions, at 6 matching planes. Still stacks read 0.96 or more. One of the two was shaken. Re-shoot
+    when the house is quiet."
+  - When the in-group line also fires: "... and within the stack's own groups, 29 of 32 have a frame worse along
+    the same direction."
+- **What it must not do yet:** no retake, no frame or plane left out, no change to the render, no refusal to start or
+  finish, no claim of which of the two was shaken, no verdict below 4 matching planes or when the reference itself is
+  in doubt (two references disagreeing with each other). It needs, before any of that, a rig session that shows a
+  retake comes back better on a shaken stand (the review: it did not, 0.10 / 0.03).
+
+### 5. Pictures for the owner
+
+- [crops/r3/raw-frames.png](frame-blur/crops/r3/raw-frames.png): A = n1 plane 16 member 1
+  (`frame-000065`), B = n3 plane 16 member 1 (`frame-000069`; in-group score 0.931, W against A 0.871, lost along
+  y). The RAW's full-resolution green (red and blue sites filled from their green neighbours), no demosaic, no
+  sharpening, 384 x 384 native. Place by rule on A only: of the tiles in focus at that plane, the one with the most
+  detail along y; A's origin (y 4160, x 7744), B's (y 4164, x 7742), its integer shift (-4, +2). One transform:
+  linear over A's 99.5th percentile (1 042.5 DN), clipped, the sRGB curve.
+- [crops/r3/finished.png](frame-blur/crops/r3/finished.png): C = n1's finished picture, D = n3's, the linear masters
+  `f1d03264...` and `3160f0d9...` rendered again here under the desktop's default four-shot settings
+  (`results/r3/r3-render.log`, capture unchanged). The build is this lane's (`0acad6d476e5`); the installed
+  desktop was not run (the owner's install is not touched); its engine is the integration candidate 2 (9796d168d),
+  and `git diff --stat 9796d168d 91344ff1d` over the engine crates is empty, so the masters are what the installed
+  engine renders with these settings. VERIFIED (diff) / ARGUED (that the desktop passed these settings). Place:
+  round 1's rule place, origin (y 4160, x 7232), D at (-4, +2). One transform: linear RGB over C's 99.9th-percentile
+  luma (0.0746), clipped, the sRGB curve.
+
+### Labels (round 3)
+
+| Claim | Label |
+| --- | --- |
+| The night 3 survey is shaken along about 93 to 104 degrees, 3 to 5 px | MEASURED (with the single-shot control) |
+| n1 still within its groups to its last plane; n2 shaken from its first frame | MEASURED |
+| The onset fits the furnace's aftermath | ARGUED |
+| The strength decorrelates within 1.5 s; a slower part not separable from the plane | MEASURED / ARGUED |
+| CPU load does not move W | MEASURED |
+| A focus mismatch of 3 planes reads like the beetle's shaking; a shaken reference inverts the verdict | MEASURED |
+| Stack median W under 0.95 separates 3 shaken from 10 still stacks, at matching focus; the furnace stacks not caught | MEASURED |
+| Two of eight library pairs differ; which moved unknown | MEASURED / UNVERIFIED |
+| The finished masters equal the installed engine's | VERIFIED (diff) / ARGUED (settings) |
+
+Round 3 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries, per-frame rows, two masters) was
+deleted at the end. The owner's library was only read. No timings.

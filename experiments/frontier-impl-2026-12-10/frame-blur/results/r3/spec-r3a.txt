@@ -1,0 +1,8 @@
+survey	C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054
+B1	C:/strehl-scratch/impl/rig/caps/stack-1796946742382-8919
+B2	C:/strehl-scratch/impl/rig/caps/stack-1796947486220-8919
+B3	C:/strehl-scratch/impl/rig/caps/stack-1796950545381-8919
+B4	C:/strehl-scratch/impl/rig/caps/stack-1796951535639-8919
+B6	C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919
+B7	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+nstack1	C:/strehl-scratch/impl/rig/caps/stack-1796982961906-8919

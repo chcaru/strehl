@@ -246,18 +246,20 @@ def main_frames(codec, outp, specs):
         if spec.startswith('@'):
             for line in pathlib.Path(spec[1:]).read_text().splitlines():
                 if line.strip():
-                    pairs.append(line.split('\t', 1))
+                    # optional third field: a comma list of frame file names to measure (others skipped)
+                    pairs.append(line.split('\t', 2))
         else:
             pairs.append(spec.split('=', 1))
     meta = []
-    for tag, folder in pairs:
-        folder = pathlib.Path(folder)
+    for item in pairs:
+        tag, folder = item[0], pathlib.Path(item[1])
+        only = set(item[2].split(',')) if len(item) > 2 and item[2].strip() else None
         fr = sorted(folder.glob('frame-*.ARW.straw'))
         fmap = frames.frame_map(folder)
         assert len(fmap) == len(fr), (folder, len(fmap), len(fr))
         mo = int(os.environ.get('FB_MAX_ORD', '1000000'))
         # FB_MAX_ORD: only the groups of the first planes (a sample of a long stack)
-        meta += [(tag, folder, p, m) for p, m in zip(fr, fmap) if m['ordinal'] < mo]
+        meta += [(tag, folder, p, m) for p, m in zip(fr, fmap) if m['ordinal'] < mo and (only is None or p.name in only)]
     with gzip.open(outp, 'wt') as out, ProcessPoolExecutor(max_workers=6) as ex:
         for idx, r in ex.map(work, [(codec, m[2], i) for i, m in enumerate(meta)], chunksize=1):
             tag, folder, p, fm = meta[idx]
