@@ -541,3 +541,46 @@ What the rig saw on `impl/integration` 64f78fd68 (lane rig-night3's record):
   with the guard removed.
 - `cargo test --locked -p strehl-capture`: 236 passed, and 236 with `--no-default-features`. clippy
   `-D warnings` on both and `cargo fmt --check`: exit 0.
+
+### The whole rule rerun with the current `rule.py` (MEASURED, 2026-12-12)
+
+The suite run quoted above for the fix used a copy of `rule.py` loaded before night3's second start was fixed.
+Both runs below use the committed script. The binaries are debug builds of `strehl-capture-headless` and the
+`hold-fixture` and `hold-desktop-agent` examples, built from this tree. They run in parallel on the demo host;
+the scratch is deleted afterwards.
+
+**On 65028dcc8, all thirteen cases, each with a `check` and without:**
+
+```
+python -I experiments/frontier-impl-2026-12-10/hold-state/rule.py --bin <target of 65028dcc8>/debug --out <scratch>
+```
+
+| Scenario | Check | Result | Appliance at the end | Told |
+| --- | --- | --- | --- | --- |
+| plain | no | pass | running | |
+| plain | yes | pass | running | |
+| release-now | no | pass | running | |
+| release-now | yes | pass | running | |
+| dismiss | no | pass | running | |
+| dismiss | yes | pass | running | |
+| dismiss-kill | no | pass | held | "Heating was applied while an earlier hold on it had not been confirmed put back …" |
+| dismiss-kill | yes | pass | held | the same |
+| restart | no | pass | running | |
+| restart | yes | pass | running | |
+| restart-kill | no | pass | held | the same |
+| restart-kill | yes | pass | held | the same |
+| night3 | no | pass | running | the same (no check, so nothing settles it) |
+| night3 | yes | pass | running | |
+
+Exit 0. In restart-kill the hold is no longer refused by the restart's notice (the night-3 fix), so B's hold
+now goes on over the unsettled one, and the owner is told at its end.
+
+**On 64f78fd68, the thirteenth alone:** the same command with `--only night3` and binaries built from this tree
+with `hold.rs` and `hold-desktop.rs` taken from 64f78fd68.
+
+| Scenario | Check | Result | Error |
+| --- | --- | --- | --- |
+| night3 | no | FAIL | the standing hold was refused: its earlier release has not succeeded yet; Retry it, or release it by hand and Retry |
+| night3 | yes | FAIL | the same |
+
+Exit 1.
