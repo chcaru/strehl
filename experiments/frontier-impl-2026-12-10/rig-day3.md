@@ -51,3 +51,33 @@ So each check's stack lands there first. I delete it by its exact id once its re
   - That stack was then **deleted by its exact id**.
   - The owner's settings were sent again (the restarted host had forgotten them) and read back equal. Thermostat
     11:34:16: Heat 21, idle.
+
+## Part 2
+
+Plan for the checks: the owner's settings, with test marks 55760 / 55816 (8 planes at step 8, his ladder, outline
+and error correction), at the camera's exposure as found (ISO 800, 1/4 s, f/8). The lens stays in the scarab's range;
+the beetle is out of focus there. Stacks are started from the test desktop (`start_capture`, the owner's managed
+power), so the camera is cycled as the product does it.
+
+### Item 2. A desktop lost mid-stack: **pass** (MEASURED; `d3log.txt`)
+
+- **Stack A**, from test desktop A (pid 80040), started 11:35:11. Camera warm-up until 11:47.
+- Lamp on 11:47:17. Heating applied 11:47:32: the hold program found Heat 21 and read back **Heat 15**. Settled 120 s;
+  plane 1 at 11:49:39.
+- **Desktop A closed at plane 3, 11:49:58.** It ran the release itself at **11:50:01, 3 s later**: read back
+  **Heat 21**, check Heat 21.
+- The host read the hold `unknown`, `desktop_lost: true` from plane 5 (11:50:13). `hold_marked` from plane 4,
+  reason `desktop_lost`.
+- Planes 3 and 4 got `check_unanswered` (60 s). **Error correction went off at plane 5**, "the PC stopped checking: no
+  check came for 60 s".
+- End 11:51:26: "Complete · 8 planes / 32 RAWs on PC; metadata saved · error correction went off at plane 5 … · 2
+  planes were not checked in time". Journal `hold_released`, `ended: desktop_lost`.
+- **Managed power turned the camera and lamp off at the end:** host camera off, plugs read off at 11:51:35.
+  Thermostat 11:51:41: **Heat 21, idle**.
+- The host showed one alert: "Heating: the desktop that applied it was lost, so its state is unknown … This clears when
+  that desktop reports it released, or when you dismiss it." Active list empty.
+- **Start again: no refusal.** Connected 11:51:50. Desktop B (pid 50212) listed that alert. Marks set again (a
+  reconnect clears them). `start_capture` at 11:52:05 was **accepted**: "Warming the camera …". No hold refused it.
+- Stack A (`D:\StrehlCaptures\stack-1797104111017-21769`, started 11:35:11 this session, 64 files) was **deleted by
+  its exact id** after its `manifest.json` and `events.jsonl` were copied to
+  `C:\strehl-scratch\impl\rig\caps\day3\A-records\`.
