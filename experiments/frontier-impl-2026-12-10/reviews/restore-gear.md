@@ -634,3 +634,95 @@ diagnostic.
 | The rim is 1.2 to 1.4 times a passing stack's at x4.1; not visible at normal size | MEASURED / ARGUED |
 | The plant still trips check A; the floor exemption silences A near 59 800 | VERIFIED / DERIVED |
 | The candidate fit for timing and the owner | ARGUED |
+
+## Fourth pass: the flip (lane head 785649051, from 2b3f35c14)
+
+The lane's head merged. Build `cargo build --release --locked -p strehl-cli --bin strehl`, exit 0,
+"Compiling strehl-cli" (`results/pass4/build-release4.log`). Two renders (`restore-gear/renders4.sh`, same
+renderer and isolation, started at 00:30, outside the rig's 02:30 to 04:30 window; quiet flag absent,
+`Wow.exe` not running, capture listing unchanged). The owner's store was read as a file only.
+
+**Verdict: mergeable and installable, yes.** One sentence of `docs/ARCHITECTURE.md` should be softened
+(section 3); it changes no pixel.
+
+### 1. The flip is a default and nothing else
+
+- The code diff (`git diff 2b3f35c14 785649051 -- crates scripts/check-defaults.py`): the parser takes a
+  default (`switch`); `STREHL_RESTORE_STORED_WHEN_SHORT` reads on when unset or empty, `off` when set
+  so; `STREHL_RESTORE_CUTOFF_CHECK` keeps off when unset or empty, as before; the blend log line's words;
+  comments. `check-defaults.py` changes that one row. The desktop sets no such variable (it is named only
+  in `strehl-cli`), so it takes the engine's default. No other default moved. VERIFIED (reading).
+- **Bytes, VERIFIED:** B7 with the product's screened fit in its fresh cache: unset gives `a13e6baf` (the
+  lane's, round 5's restored), `off` gives `03505c09`, the old build's unrestored master. The log names
+  the fit and its screen and says the blend is 1 "for a short stack on a stored cutoff".
+
+### 2. The owner's five fits
+
+- **Refusing them is the right reading.** A record holds the joint green fit, its residual, the tile
+  count, the focus and the capture. The screen needs the tiles' powers (effective tiles), the per-channel
+  own fits (red over green) and the spectrum past the cutoff; none is recorded. Only the grid-end rule
+  could be checked at read, which would admit B5's contaminated 0.572. A stored fit earns its screen by
+  being measured again, which one render of its stack does. VERIFIED (code, the record's fields).
+- **Nothing is written by running the new build.** Reading the store, finding no screened fit and refusing
+  writes nothing (the short path fails before `pin_choice`; `load` only reads). The store is written, as
+  before, only when a stack measures its own fit; with the new default a fit that fails the screen is not
+  written, and one that passes carries `screen`. The choices file is written only when a short stack takes
+  a screened fit. VERIFIED (code).
+- The file as read (2 439 bytes, last written 2026-12-11 14:08): the lane's five records, none with
+  `screen`. Two are f/5.6 fits at 0.852 (155 tiles, focus 58 375) and 0.876 (63 tiles), measured, below
+  the joint ceiling. See section 3.
+
+### 3. The ARCHITECTURE paragraph
+
+Plain and true, and its caveats match these passes (one subject, one lens, fitted limits, the joint fit 5
+to 13 % above the DERIVED cutoff, the cache and `session` gaps, failing fits no longer stored). One
+sentence is stronger than the evidence: "no f/5.6 stack can [pass], because its fit runs to the grid's
+ceiling". The two f/5.6 stacks measured in this lane did run to the ceiling, but the owner's own store
+holds f/5.6 joint fits at 0.852 and 0.876, inside the grid; whether those stacks pass the screen is not
+measured. If one does, it seeds its f/5.6 span with a cutoff well above the physical one (the
+specification DERIVES about 0.54 at f/5.6): a gentle restoration, the safe direction. Suggested words: "no
+f/5.6 stack measured so far has passed, because its fit ran to the grid's ceiling; a fit near the ceiling
+that passes would restore gently". ARGUED from the file.
+
+### 4. The rule 51 section
+
+"The restoration's own work and nothing more" holds as measured in the sense the lane states: on the GPU
+fold the added +1.6 s (mean; +2.0 s by medians) is no more than the restoration's own 1.93 s, and the
+product stack's restoration takes the same 1.93 s; nothing per frame changes in the fold traces. Its
+precision is the B7 A arm's own scatter (9.2 to 11.1 s), so "nothing more" means nothing larger than about
+a second. On the CPU fold the 0.5 to 0.6 s over the product's `restore()` is explained by the kernel radii
+(32 / 32 / 32 against 31 / 27 / 8) and is ARGUED, not measured, as the lane says. Not triggered, the
+differences sit inside both arms' ranges. Sound for rule 51. MEASURED (the root's logs) / ARGUED (CPU).
+
+### 5. Seeding the owner's store
+
+**No reason not to, with four conditions.**
+
+- Render through the desktop, or with the desktop's render settings (the environment of
+  `restore-gear/scripts/render.py`). The restoration runs by default only for a four-shot stack with
+  colour carry and `--demosaic`; a bare `strehl stack` may not restore at all and then stores nothing, or
+  stores a fit from another path than the one screened here.
+- One at a time, not in parallel (two renders at once can lose one record), and outside 02:30 to 04:30.
+- After each, read the log line ("stored ...; screened: N effective tiles, red ... x green, ...") and the
+  store file: the new record must carry `screen` with `pass: true`. The installed build's verdict is
+  UNVERIFIED until then.
+- Tell the owner what it does: short f/8 stacks within 1 000 units of 56 270 and 59 814 are then restored
+  on those values; a short stack's first value is kept for its later renders.
+
+**The held stack is fit to seed 59 800.** The old grid floor held red's own fit (0.400 against about
+0.38 with the floor lowered), which raises red over green (0.99 read, about 0.94 true): toward refusal,
+never toward a false pass. The joint fit does not use the per-channel grid (its red can reach 0.357), so
+0.436 is the same kind of value as the product's: a joint fit 5 to 11 % above the DERIVED cutoff there
+(0.392 to 0.415). Offline it passes with margin: 54.4 effective tiles, red 0.99 x green, signal past the
+cutoff 0.00 (the lane's `results/round5/screen-offline.txt`). The same caveat as at 56 360 applies: one scene, so "a property of the gear" is
+still the rig's question. ARGUED from MEASURED.
+
+### Labels (fourth pass)
+
+| Claim | Label |
+| --- | --- |
+| The flip changes one default; `off` equals the old build (B7 `03505c09`), on equals round 5 (`a13e6baf`) | VERIFIED |
+| Old records cannot be screened at read; running the build writes nothing until a fit is measured | VERIFIED (code) |
+| ARCHITECTURE's f/5.6 sentence is stronger than the evidence | ARGUED (the owner's store file) |
+| Rule 51: added time within the restoration's own, to about a second on the GPU fold | MEASURED / ARGUED (CPU) |
+| Seeding fit to do, under the four conditions; the held stack's seed sound | ARGUED |
