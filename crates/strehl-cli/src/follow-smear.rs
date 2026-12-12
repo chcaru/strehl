@@ -573,9 +573,9 @@ pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
 pub fn recorded_words_in(journal: &str) -> Option<String> {
     journal
         .lines()
+        .rev()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|v| v.get(STACK_KEY).is_some())
-        .last()
+        .find(|v| v.get(STACK_KEY).is_some())
         .and_then(|v| v[STACK_KEY]["words"].as_str().map(str::to_owned))
 }
 
