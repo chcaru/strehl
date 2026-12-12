@@ -1,0 +1,25 @@
+timing: WARM caches -- one warm-up render per arm fills its cache; every timed render reads it (a later render)
+product gpu A 0 (warm): 19.4 s exit 0
+product gpu B 0 (warm): 16.3 s exit 0
+product gpu B 1 (warm): 16.6 s exit 0
+product gpu A 1 (warm): 21.0 s exit 0
+product gpu A 2 (warm): 19.3 s exit 0
+product gpu B 2 (warm): 16.5 s exit 0
+product cpu A 0 (warm): 67.6 s exit 0
+product cpu B 0 (warm): 64.8 s exit 0
+product cpu B 1 (warm): 64.6 s exit 0
+product cpu A 1 (warm): 68.4 s exit 0
+product cpu A 2 (warm): 68.0 s exit 0
+product cpu B 2 (warm): 64.6 s exit 0
+g gpu A 0 (warm): 14.4 s exit 0
+g gpu B 0 (warm): 10.3 s exit 0
+g gpu B 1 (warm): 10.7 s exit 0
+g gpu A 1 (warm): 14.4 s exit 0
+g gpu A 2 (warm): 14.6 s exit 0
+g gpu B 2 (warm): 10.4 s exit 0
+g cpu A 0 (warm): 33.5 s exit 0
+g cpu B 0 (warm): 29.3 s exit 0
+g cpu B 1 (warm): 29.4 s exit 0
+g cpu A 1 (warm): 33.5 s exit 0
+g cpu A 2 (warm): 33.3 s exit 0
+g cpu B 2 (warm): 29.0 s exit 0

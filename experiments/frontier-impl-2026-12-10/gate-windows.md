@@ -1310,3 +1310,112 @@ Both re-timings are worth running after the rig lane, on the binary built at thi
   (warm, about 35 minutes);
 - `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe --cold --out C:/strehl-scratch/impl/gate-windows/timing-cold`
   (cold, about 40 minutes).
+
+### The rule 51 timing after cut 4 (the root, 05:35-06:17, idle PC, `strehl 0.1.0-alpha.6 (4e3a77f19a49)`)
+
+Logs: `timing-root-2026-12-12-cut4-warm.log` and `...-cut4-cold.log`; per-step traces by `scripts/trace-diff.py`
+(`results/round5/cut4-traces.txt`). Means of three, A = off, B = windows-first:
+
+| Stack, fold | Warm: A | Warm: B | Cold: A | Cold: B |
+| --- | --- | --- | --- | --- |
+| Product, GPU | 19.9 s | **16.5 s** | 39.8 s | 41.5 s (+4 %) |
+| Product, CPU | 68.0 s | **64.7 s** | 89.6 s | 106.0 s (+18 %) |
+| Case g, GPU | 14.5 s | **10.5 s** | 26.2 s | **22.2 s** (-15 %) |
+| Case g, CPU | 33.4 s | **29.2 s** | 45.3 s | 50.3 s (+11 %) |
+
+During the warm run another lane's host tests ran in the first minutes. One repeat of product GPU A took 21.0 s
+against 19.3 s; the other arms agree within 2 %.
+
+**Why B beats A on a later render (MEASURED, the traces).**
+- B runs no preview pass: the refinement is kept (cut 4). A runs its preview on every render; the preview's fold alone
+  is 2.0 s (product GPU), 4.5 s (product CPU), 1.7 s (g GPU) and 2.5 s (g CPU), before its decodes and its measurement.
+- B's render pass costs a little more on the product stack: its fold +2.0 s GPU and +2.6 s CPU, from the extra groups
+  it assembles (members 2-4 decoded: +9.2 s of decoder CPU).
+- On g, B's render pass is cheaper: members 2-4 cost 10 s less decoder CPU, because today's gate refuses 9 of g's
+  groups and N11 rebuilds them, while windows-first assembles all 20 and rebuilds none.
+
+**Why B beats A on g's first render.** That is the same rebuild saving: 28 s less decoder CPU on members 2-4 and 7.8 s
+less highlight planning (refused highlight groups rebuilt today). It outweighs the windows estimator (14.5 + 3.1 s)
+and the witness rerun (2.8 + 0.3 s). The fold waited 3.2 s less for decodes. The preview still runs on a first render.
+
+**Could off have the same later-render saving without changing its bytes?** Yes, as a separate item, not built.
+Today's refinement is also a pure function of the binary, its arguments, its settings, the files and the alignment.
+Kept under the same key, a later render of off would skip its preview and install the identical refinement, as
+`--reuse-ca-from` already does. Off has no member-1 plan to name the reference crops, so it would gather them again
+after the fold (about 1 to 3 s) unless today's restoration plan were kept as well, which the same key covers.
+
+**What a first render still pays (MEASURED, cold traces; B minus A), and why each is irreducible.**
+
+| Piece | Thread | Product GPU | Product CPU | g GPU | g CPU | Why it stays |
+| --- | --- | --- | --- | --- | --- | --- |
+| Windows estimator | decoder threads | 50.7 + 5.0 s CPU | 14.3 + 2.4 s | 14.5 + 3.1 s | 3.6 + 1.1 s | It is the arm's measurement. It has no device version and is journalled after the first render. On the GPU fold most of it is offset by the N11 rebuilds it avoids (product: members 2-4 decode, less checks, 106 s in A against 57 s in B) |
+| Witness at the windows' offsets | device (GPU fold), decoder (CPU fold) | 7.1 + 0.6 s (device, waited on by decoders) | 2.5 + 0.5 s | 2.8 + 0.3 s | 0.9 + 0.4 s | The gate's local-tile test at the positions the fold assembles at |
+| Member-1 plan | device and pool (GPU fold); preparing threads (CPU fold) | 0.8 s decoder (refused groups' copies), 0.2 s fold thread, 0.3 s pool | **22.6 s** (a one-shot gather a frame) | 0.03 s | **8.3 s** | Gate-invariance needs member 1 gathered as the fold gathers. On the CPU fold that is one more gather a frame; the device does it on the GPU fold. No cheaper estimate keeps the plan's bits |
+| Preview with colour carry, and its full-colour measurement | the preview's fold; one step at its end | fold -0.2 s | fold +2.8 s | fold -0.7 s | fold +1.6 s | The refinement measures the colour the master is built from (round 3's review); kept after the first render |
+| More groups assembled (member decodes, companions, device fold) | decoders, device | offset by fewer rebuilds | +14.4 s decode | -28 s (fewer rebuilds) | -9 s | The arm's purpose |
+
+So the first render's cost is the arm's own measurement. On the GPU fold it is +4 % on the product stack and -15 % on
+g. On the CPU fold it is +11 % to +18 %, mostly the member-1 gather and the estimator.
+
+One move would take the estimator off the first render too, not built. `strehl follow` (the desktop's capture-time
+stacking) already measures and journals each group's witness during capture. Under windows-first it could also measure
+and journal the windows, so that the first render reads them.
+
+### The four caches: keys, where they live, what invalidates them (VERIFIED by tests, b3c5ba764)
+
+A stale cache that changed a picture would be this lane's worst failure. Each cache is keyed on everything it is a
+function of, including the running binary's SHA-256 (`pixel_shift_cmd::build_identity`, b3c5ba764). A new build, even
+of the same code, measures afresh. Every miss costs only time.
+
+| Cache | Key | Where | Invalidated by | Test |
+| --- | --- | --- | --- | --- |
+| Windows' measurement per group | the group journal's key (the four members' archive SHA-256, the noise model's identity) plus its identity: the estimator's settings, the residual mode, the build; the versions `GROUP_CHECK_VERSION` 4 and `WINDOWS_JOURNAL_VERSION` 2 | `<cache>/groups/<capture>-<hash>.windows.jsonl`, one line a group | a retaken or changed member file; another ISO or noise model; another residual mode or estimator setting; a new build; a version bump; a cleared cache | `a_windows_record_is_read_only_under_its_own_key_and_identity`: a retaken member, another noise model, residual mode, settings and build each miss; the record survives a new process |
+| Member-1 plan | SHA-256 of the store's version 1, the build, the domain, resampler, tile, margin, cell, blurs, this render's refinement, `STREHL_FRAME_PARITY`, and per frame its member-1 archive's SHA-256, its placement (after `STREHL_REFINE_FRAMES`) and its lateral-colour profile | `<cache>/member-plans/<key>.bin` (tiles, maxima, depth map, about 2.5 MB) | a retaken RAW; another alignment; another refinement or profile; another crop, resampler or parity; a new build; a version bump; a cleared cache. Not kept under `STREHL_SELF_FLAT` or in the preview | `the_member_plan_key_moves_with_each_input`: a retaken member, a moved placement, another refinement, another build and a frame fewer each give another key |
+| Refinement | SHA-256 of the store's version 1, the build, the arguments (output paths left out), every `STREHL_*` variable but six that only name paths or logging, every RAW archive's SHA-256, every frame's placement | `<cache>/ca-refinements/<key>.json` | a new build; any changed argument or setting (including `STREHL_GPU_FOLD`, so a GPU-made refinement is not read by a CPU render); a retaken RAW; another alignment; a cleared cache | `the_refinement_key_moves_with_each_input_and_not_with_paths`: a retaken RAW, a changed setting, an added argument, a moved placement, no alignment and another build each give another key; another output path, cache location or non-`STREHL_` variable does not |
+| Per process: `offsets::windowed` | the measurement key (files and noise model) | memory | the process's end | (process lifetime only) |
+
+With the build-keyed caches (`strehl 0.1.0-alpha.6 (b3c5ba764a34)`), B5 rendered cold and then warm on one cache
+gives round 5's `ddec7534...` both times, and the warm render read all three caches (no preview, the kept plan, 64
+journal records reused, 0 measured).
+
+Not this lane's caches: today's witness journal and N11's fields (versioned, not build-keyed: by their own design),
+and the warp-map sidecars.
+
+### What flipping windows-first to the default would involve (not done)
+
+1. **The engine:** `OffsetsMode::from_env` takes an unset `STREHL_PIXEL_SHIFT_OFFSETS` as `WindowsFirst`, with
+   `witness` the explicit way back (`pixel-shift-offsets.rs`). Its doc and `the_switch_parses_and_defaults_to_witness`
+   change.
+2. **`scripts/check-defaults.py`:** declare `STREHL_PIXEL_SHIFT_OFFSETS`, which is undeclared today, with its new
+   default and evidence. `STREHL_CA_PREVIEW_MEASURE`'s default becomes `band`. The other round 5 switches stay as
+   diagnostics.
+3. **Pictures change on every four-shot stack.** Re-baseline the masters this lane and others cite as today's:
+
+   | Stack | Today | Windows-first |
+   | --- | --- | --- |
+   | Product | `8a3fde3a` | `dbbd6f27` |
+   | Butterfly | `3b5c42fe` | `128a5203` |
+   | Green scarab | `7b7dcaf4` | `964ea7c6` |
+   | Ladder | `cb15f642` | `19c3ea3d` |
+   | B5 | `5b975253` | `ddec7534` |
+   | B6 | `4fda7045` | `bb75ee66` |
+   | Case g | `327e359d` | `433ac528` |
+   | B7 | `03505c09` | `65991461` |
+
+   Re-baseline also any acceptance or freeze another lane holds on four-shot masters. The byte-freeze registry
+   (`crates/strehl-cli/tests/byte-freezes.tsv`) has no four-shot row; run `tests/byte-freeze.rs` to confirm it is
+   unaffected.
+4. **The owner's choice on B5 and B6** (the restoration's 8-tile edge, item 6): with the default they are written
+   unrestored.
+5. **Tests to run:**
+   - `strehl-cli` and `strehl-ui` in full (the Checks summary's counts change: fewer refused or rebuilt);
+   - the GPU tests (`group-check`, `self-test`, `fold`);
+   - `byte-freeze` and `check-defaults.py`;
+   - one rule 51 timing, warm and cold, on the build that flips it.
+6. **The desktop:**
+   - Its render environment sets no `STREHL_PIXEL_SHIFT_OFFSETS`, so it takes the default with nothing else changed.
+   - The first render after the install measures afresh (the caches are build-keyed).
+   - The follower journals witnesses only, so the first render of a new capture pays the estimator. Teaching the
+     follower to journal the windows is the follow-up.
+7. **Records:** the milestone ledger's row, the README of the frontier round, the engineering ledger's rule 51 note
+   with the timings above, and `docs/ARCHITECTURE.md`'s description of the gate.
