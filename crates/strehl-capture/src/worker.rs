@@ -2305,7 +2305,7 @@ fn due_reactions(
         let late = match &answer {
             Ok(None) => {
                 let (group, since) = (r.reacting[i].group.clone(), r.reacting[i].since);
-                match r.late(c, ctx, &group, since) {
+                match r.late(c, ctx, &group, since, true) {
                     Late::No => None,
                     Late::Awaited { waited, first } => {
                         if first {
@@ -2319,7 +2319,11 @@ fn due_reactions(
                         }
                         None
                     }
-                    Late::GiveUp(why) => Some(why),
+                    Late::Unanswered => Some(format!(
+                        "its check did not come within {} s of the group",
+                        VERDICT_BEHIND.as_secs()
+                    )),
+                    Late::Stopped(why) => Some(why),
                 }
             }
             _ => None,
@@ -2925,8 +2929,14 @@ fn capture_program(
                 thread::sleep(Duration::from_millis(150));
             }
             if waiting {
+                // Lane capture-fixes: with how many are left (the review: a
+                // last plane retaken to its limit waits for each try).
+                let n = r.owed.len();
                 update(s, |v| {
-                    v.message = "Checking the last planes on the PC…".into()
+                    v.message = format!(
+                        "Checking the last planes on the PC… · {n} check{} to come",
+                        if n == 1 { "" } else { "s" }
+                    )
                 });
             }
             let Some(due) = due_retakes(c, &ctx, &mut log, &mut r, completed, waiting)? else {
@@ -3017,6 +3027,16 @@ fn capture_program(
                     )
                 })
                 .unwrap_or_default();
+            // Lane capture-fixes: planes whose check came too late at the
+            // end (each in the journal as `check_unanswered`).
+            let correction_off = match r.unchecked.len() {
+                0 => correction_off,
+                1 => format!(
+                    "{correction_off} · 1 plane was not checked in time (plane {})",
+                    r.unchecked[0]
+                ),
+                n => format!("{correction_off} · {n} planes were not checked in time"),
+            };
             phase(
                 s,
                 if done {
@@ -3379,15 +3399,18 @@ pub const MAX_RETAKES_LIMIT: usize = 5;
 /// Lane capture-fixes: a checker on a busy PC checks groups one at a time
 /// (rig, 2026-12-11: 2.5-11 s a group, and a base group's check waited
 /// behind its plane's highlight groups). So a check not in after this long
-/// is still awaited while the PC is seen checking this run's other groups
-/// (a check that had not been seen arrived within the last
-/// `VERDICT_WAIT`), up to [`VERDICT_BEHIND`] after its group.
+/// only makes the host look at whether the PC is still checking
+/// ([`Retakes::late`]); lateness alone never turns error correction off
+/// (the root's ruling, 2026-12-11).
 const VERDICT_WAIT: Duration = Duration::from_secs(15);
-/// Lane capture-fixes: the longest a group's check is awaited however busy
-/// the checker is seen to be. A checker further behind than this turns
-/// error correction off for the run, as a silent one does after
-/// [`VERDICT_WAIT`]; so does one that stops checking, at most
-/// `VERDICT_WAIT` after the last check it was seen to make.
+/// Lane capture-fixes: the PC has stopped checking when no check not seen
+/// before has been seen for this long while checks were pending; error
+/// correction then goes off for the run. Under the rig's load a check took
+/// at most 11.2 s and the host reads once a plane (15.4 s for a ladder
+/// plane), so a working checker shows a new check well within it. Also the
+/// longest a bounded wait lasts after its group: a check at the end of the
+/// stack (the plane is then recorded as not checked in time) and a
+/// highlight reaction's.
 const VERDICT_BEHIND: Duration = Duration::from_secs(60);
 /// The PC's other checks are read at most this often while a check is
 /// overdue (lane capture-fixes); never while every check is in time.
@@ -3494,6 +3517,9 @@ struct Retakes {
     progress_read: Option<Instant>,
     /// Groups whose check is awaited past [`VERDICT_WAIT`], said once each.
     awaited: std::collections::HashSet<String>,
+    /// Planes whose check did not come in time at the end of the stack
+    /// (`check_unanswered`), for the end message.
+    unchecked: Vec<u64>,
 }
 
 /// Lane capture-fixes: a check that is late, as [`Retakes::late`] judges it.
@@ -3503,8 +3529,11 @@ enum Late {
     /// Past it, but awaited: the PC is seen checking (`first`: the first
     /// time this group's check is awaited so).
     Awaited { waited: Duration, first: bool },
-    /// Given up on, and why.
-    GiveUp(String),
+    /// Awaited [`VERDICT_BEHIND`] where a wait is bounded (the end of the
+    /// stack, a highlight reaction): this group goes unchecked in time.
+    Unanswered,
+    /// The PC has stopped checking, and why.
+    Stopped(String),
 }
 
 impl Retakes {
@@ -3515,30 +3544,49 @@ impl Retakes {
         }
     }
     /// Lane capture-fixes: whether the check of `group`, taken at `since`,
-    /// is late. Past [`VERDICT_WAIT`] it is still awaited while a check not
-    /// seen before arrived within the last `VERDICT_WAIT` (the run's other
-    /// groups are asked about only then), up to [`VERDICT_BEHIND`].
-    fn late(&mut self, c: &mut dyn Camera, ctx: &Run, group: &str, since: Instant) -> Late {
+    /// is late. Within [`VERDICT_WAIT`] it is not, and nothing else is read.
+    /// Past it the run's other groups are asked about, and (the root's
+    /// ruling, 2026-12-11) lateness alone never gives up: the check is
+    /// awaited unless the PC has stopped checking, that is no check not seen
+    /// before has been seen for [`VERDICT_BEHIND`] while checks were
+    /// pending (counted from the later of the newest new check and the
+    /// oldest pending group). `bounded` (the end of the stack, a highlight
+    /// reaction): a check awaited `VERDICT_BEHIND` after its group is too
+    /// late for this one.
+    fn late(
+        &mut self,
+        c: &mut dyn Camera,
+        ctx: &Run,
+        group: &str,
+        since: Instant,
+        bounded: bool,
+    ) -> Late {
         let waits = verdict_waits();
         let waited = since.elapsed();
         if waited < waits.0 {
             return Late::No;
         }
-        if waited >= waits.1 {
-            return Late::GiveUp(format!(
-                "the PC's checks fell more than {} s behind",
+        self.read_progress(c, ctx, waits);
+        let oldest = self
+            .owed
+            .iter()
+            .map(|o| o.since)
+            .chain(self.reacting.iter().map(|a| a.since))
+            .fold(since, Instant::min);
+        let quiet = self
+            .progress
+            .map_or(oldest.elapsed(), |p| p.elapsed().min(oldest.elapsed()));
+        if quiet >= waits.1 {
+            return Late::Stopped(format!(
+                "the PC stopped checking: no check came for {} s",
                 VERDICT_BEHIND.as_secs()
             ));
         }
-        self.read_progress(c, ctx, waits);
-        if self.progress.is_some_and(|p| p.elapsed() < waits.0) {
-            let first = self.awaited.insert(group.to_owned());
-            return Late::Awaited { waited, first };
+        if bounded && waited >= waits.1 {
+            return Late::Unanswered;
         }
-        Late::GiveUp(format!(
-            "no check from the PC within {} s",
-            VERDICT_WAIT.as_secs()
-        ))
+        let first = self.awaited.insert(group.to_owned());
+        Late::Awaited { waited, first }
     }
     /// Lane capture-fixes: asks about the run's other groups not yet seen
     /// checked (oldest first, at most [`PROGRESS_ASKS`], once in
@@ -3554,9 +3602,11 @@ impl Retakes {
             .taken
             .borrow()
             .iter()
-            .filter(|(g, at)| {
-                at.elapsed() < waits.1
-                    && !self.seen.contains(g)
+            // Every group not seen, however old (the review: with base
+            // groups first the checks finished between base checks are of
+            // highlight groups taken minutes before).
+            .filter(|(g, _)| {
+                !self.seen.contains(g)
                     && !self.owed.iter().any(|o| &o.group == g)
                     && !self.reacting.iter().any(|a| &a.group == g)
             })
@@ -3781,7 +3831,11 @@ fn collect_verdicts(
                 }
                 Ok(None) => {
                     let (group, since) = (r.owed[i].group.clone(), r.owed[i].since);
-                    match r.late(c, ctx, &group, since) {
+                    // During the planes a late check is awaited as long as
+                    // the PC checks: when it comes, a retake it asks for is
+                    // taken as any (lane capture-fixes); at the end of the
+                    // stack, for at most `VERDICT_BEHIND` after its group.
+                    match r.late(c, ctx, &group, since, wait) {
                         Late::No => None,
                         Late::Awaited { waited, first } => {
                             if first {
@@ -3795,7 +3849,22 @@ fn collect_verdicts(
                             }
                             None
                         }
-                        Late::GiveUp(why) => Some(why),
+                        Late::Unanswered => {
+                            // Only this plane: it keeps the group it has.
+                            let o = r.owed.remove(i);
+                            let plane = o.plane.unwrap_or(o.ordinal as u64 + 1);
+                            log.record(
+                                "check_unanswered",
+                                json!({"ordinal":o.ordinal,"plane":plane,"group":o.group,
+                                    "retakes":o.retakes,"waited_s":o.since.elapsed().as_secs_f64(),
+                                    "reason":format!("its check did not come within {} s of the group; \
+                                        the plane keeps the group it has, and the check, when it comes, \
+                                        is in the PC's journal", VERDICT_BEHIND.as_secs())}),
+                            )?;
+                            r.unchecked.push(plane);
+                            continue;
+                        }
+                        Late::Stopped(why) => Some(why),
                     }
                 }
                 Err(e) => {
