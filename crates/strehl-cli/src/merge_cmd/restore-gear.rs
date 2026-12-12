@@ -114,6 +114,7 @@ pub(super) fn blend_mode() -> Result<BlendMode> {
     }
 }
 
+#[cfg(test)]
 fn parse_blend(v: &str) -> Result<bool> {
     Ok(parse_blend_mode(v)? == BlendMode::One)
 }
