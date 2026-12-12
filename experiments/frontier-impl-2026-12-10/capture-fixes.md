@@ -212,10 +212,7 @@ commands as the phone page does, and stops the process by its id. Run once, exit
 
 ## 4. Questions for the root
 
-1. **Base groups first in the checker** (`crates/strehl-cli/src/follow-cmd.rs`). Section 1.2: with today's order and
-   load like the rig's sustained over a long stack, the host's 60 s bound turns error correction off around plane 14,
-   saying why. Checking base groups before highlight groups keeps base checks near 21 s. It is a change to the
-   desktop's checker, outside this lane's host scope, so it is not made here.
+1. **Base groups first in the checker.** Asked here; the root ruled yes. Built in 115fd191c: section 8.
 2. **The 60 s bound** is a choice: long enough for the rig's case (about 24 s at its worst in the replay), short
    enough that the end-of-stack wait stays under a minute. It is a constant, not a setting.
 
@@ -272,3 +269,55 @@ The scripts the record cites are in [capture-fixes/](capture-fixes/) with their 
 - Defect 2 on the rig: the phone page's Start with the desktop closed now answers at once with the reason, before
   the camera's plug is switched on or the warm-up begins (MEASURED on the demo host only).
 - That the desktop shows the 409 reason when its own Start is refused (for an unticked `ask` hold, say).
+
+## 8. Base groups first in the checker (the root's ruling; commit 115fd191c)
+
+**What changed.** `strehl follow` (`crates/strehl-cli/src/follow-cmd.rs`, `this_pass`): each pass checks every base
+group waiting, in the order taken; with none, only the oldest other group (highlight, sentinel), then it reads the
+run again at once, so a base group that arrives is next. A run is finished only when no group is left unchecked
+(`if more { continue }` before the finish test): every highlight group is still checked. The host says a long wait
+for the highlight reactions' checks at the end of the stack, as it does for base checks.
+
+**Failing first** (MEASURED, `follow_cmd::order_tests`, the rig's load of step 8 sustained over 100 planes, inputs
+DERIVED from the rig as in section 1.2, with the real `this_pass`):
+
+| Order | Worst base check after its group | Error correction given up | Worst highlight check | Every check done after the last group |
+| --- | --- | --- | --- | --- |
+| In order taken (before) | 377.5 s | at plane 14 (a base check 60 s late) | 373.6 s | 377.5 s |
+| Base groups first | 21.4 s | never | 716.3 s | 377.5 s |
+
+The longest gap between two checks ending is 11.2 s in both: under 15 s, so the host keeps seeing progress. The
+host's replay of the rig's own stack with base groups first (`base_groups_first_on_the_rig_…`): error correction stays
+on, plane 4 is retaken, the reactions' checks are awaited 22.8 and 19.0 rig-seconds, and the end message reads
+"Checking the last highlight groups on the PC… · the PC is checking slowly: 2 to come, waiting at most N s more".
+
+**Highlight groups under that load.**
+- *How late*: they get only the checker's spare time (4.27 s a pair against 11.64 s of their work), so they fall
+  behind for the whole stack: up to 716 s in the model. All checks still end 377.5 s after the last group, as before:
+  the work is the same, only its order changed.
+- *A late highlight check never leads to a retake*: the checker never asks a retake for a non-base group (VERIFIED,
+  `follow-cmd.rs` sets `retake` false for them). The host reads one only for its highlight reaction (survey N16),
+  awaited up to 60 s while checks keep coming; a reaction not answered by then is given up with a
+  `highlight_reaction` journal entry and its reason, and its shorter group is not taken. Recorded only.
+- *Nothing is lost if they are not checked before the stack ends*, except those reactions: the checker goes on after
+  the stack until every group is checked; the desktop's highlight lines and its offer of passes after the capture
+  appear as the checks arrive. The host's end message names planes and RAWs only and claims nothing about checks; the
+  checker prints its closing "checked" line only after the last group. No desktop text claims all were checked
+  (searched).
+
+**Worst added wait of the 60 s rule:**
+- Per plane: none; reads between planes never wait (a hung receiver costs one request timeout of 2 s, as before).
+- Per stack: at the end, up to 60 s after the last base group (was 15 s), and up to 60 s after the last reacting
+  highlight group; the owner is told from 15 s on, on the phone page and the desktop, with the bound.
+
+**Checks for this commit** (MEASURED; lines in `capture-fixes/results.txt` are from the earlier commits):
+- Host tests, no default features: exit 0, 221 passed. Default features: exit 101, 220 passed, 1 failed, the same
+  `standing_holds_are_kept_…` wall-clock test as in section 5; run again exit 0, 221 passed.
+- `cargo test -p strehl-cli --lib follow_cmd`: exit 0, 2 passed (before the change: exit 101, 2 failed, the
+  numbers above); `--lib pixel_shift_cmd`: exit 0, 40 passed, 6 ignored. The whole strehl-cli suite was not run.
+- Desktop tests: exit 0, 1818 passed. Clippy `-D warnings`: host both configurations and desktop exit 0.
+- Clippy of strehl-cli is not clean at b488b85cd (8 lib findings in `image_out.rs`, `merge_cmd.rs`,
+  `focus-step-cmd.rs`; the example `native-cfa-develop` does not compile). None is in `follow-cmd.rs` or
+  `follow-order-tests.rs` (VERIFIED, the warnings run). `cargo fmt -p strehl-cli` would rewrite nine files this lane
+  did not touch, so it was not applied; `rustfmt --check --edition 2024` on the two changed files: exit 0.
+- Pi cross-build and Linux clippy (aarch64, x86_64): exit 0 each, "Compiling" / "Checking strehl-capture".
