@@ -17,10 +17,26 @@
 //!   review); deeper tiles read 1.3 to 1.7, because two single frames cannot
 //!   stand for a merge sharp over that depth; one bright tile can set the
 //!   pooled value (the green scarab's 0.50).
+//! * [`CUTOFF_CHECK_ENV`] `=on`: two checks on the cutoff used, in the log
+//!   and as `check=` in the desktop's report. A, when the cutoff is not the
+//!   stack's own fit: green's own fit over the green cutoff used, flagged
+//!   outside 0.90 to 1.10 (the review of round 2: green's own fit, not the
+//!   joint fit, which reads B5 22 % high). B, one-sided and physical: green's
+//!   pooled reference signal-to-noise between the cutoff used and 0.47
+//!   cycles/px; diffraction passes nothing above the true cutoff, so over 1
+//!   says the cutoff used is too low. Neither changes a pixel.
 use super::*;
 
 pub(super) const STORED_WHEN_SHORT_ENV: &str = "STREHL_RESTORE_STORED_WHEN_SHORT";
 pub(super) const BLEND_ENV: &str = "STREHL_RESTORE_BLEND";
+pub(super) const CUTOFF_CHECK_ENV: &str = "STREHL_RESTORE_CUTOFF_CHECK";
+
+/// Check A's band: green's own fit over the green cutoff used.
+pub(super) const OWN_OVER_USED: (f64, f64) = (0.90, 1.10);
+/// Check B reads the pooled signal-to-noise up to this frequency.
+pub(super) const PAST_CUTOFF_TO: f64 = 0.47;
+/// Check B flags a pooled signal-to-noise over this.
+pub(super) const PAST_CUTOFF_SNR: f64 = 1.0;
 
 fn on_off(name: &str) -> Result<bool> {
     match std::env::var(name) {
@@ -130,6 +146,116 @@ pub(super) fn blend_words(at02: f64, at03: f64, tiles: &[(f64, f64, f32)]) -> St
     words
 }
 
+/// [`CUTOFF_CHECK_ENV`].
+pub(super) fn cutoff_check_on() -> Result<bool> {
+    on_off(CUTOFF_CHECK_ENV)
+}
+
+/// [`CUTOFF_CHECK_ENV`]'s result.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Check {
+    /// A: green's own fit over the green cutoff used, when the cutoff used
+    /// is not the stack's own fit.
+    pub own_over_used: Option<f64>,
+    pub a_flagged: bool,
+    /// B: green's pooled reference signal-to-noise from the cutoff used to
+    /// [`PAST_CUTOFF_TO`] (count-weighted); `None` with no bin there.
+    pub past_snr: Option<f64>,
+    pub b_flagged: bool,
+}
+
+impl Check {
+    /// The desktop's one-token summary (`check=`).
+    pub(super) fn token(&self) -> String {
+        let mut parts = Vec::new();
+        if self.a_flagged {
+            parts.push(format!(
+                "own-fit-{:.2}-of-cutoff-used",
+                self.own_over_used.unwrap_or(f64::NAN)
+            ));
+        }
+        if self.b_flagged {
+            parts.push(format!(
+                "signal-past-cutoff-{:.2}",
+                self.past_snr.unwrap_or(f64::NAN)
+            ));
+        }
+        if parts.is_empty() {
+            "ok".into()
+        } else {
+            parts.join(",")
+        }
+    }
+}
+
+/// The checks on a green cutoff `used`: `own` is green's own fit, `own_used`
+/// whether `used` is the stack's own measurement (then check A does not
+/// apply); `signal`, `noise`, `count` the green reference spectrum per bin at
+/// `centres`.
+pub(super) fn cutoff_check(
+    own: f64,
+    used: f64,
+    own_used: bool,
+    centres: &[f64],
+    signal: &[f64],
+    noise: &[f64],
+    count: &[f64],
+) -> Check {
+    let own_over_used = (!own_used && used > 0.0).then(|| own / used);
+    let a_flagged =
+        own_over_used.is_some_and(|r| !(OWN_OVER_USED.0..=OWN_OVER_USED.1).contains(&r));
+    let (mut s, mut n) = (0.0f64, 0.0f64);
+    for (i, &f) in centres.iter().enumerate() {
+        if f >= used && f < PAST_CUTOFF_TO {
+            s += count[i] * signal[i];
+            n += count[i] * noise[i].max(0.0);
+        }
+    }
+    let past_snr = (n > 0.0).then(|| s / n);
+    Check {
+        own_over_used,
+        a_flagged,
+        past_snr,
+        b_flagged: past_snr.is_some_and(|v| v > PAST_CUTOFF_SNR),
+    }
+}
+
+/// [`CUTOFF_CHECK_ENV`]'s log line for `check` on the green cutoff `used`
+/// (taken from `source`: "measured", "stored" or "given"), green's own fit
+/// `own` and the fit's grid floor `floor`.
+pub(super) fn check_words(check: &Check, own: f64, used: f64, source: &str, floor: f64) -> String {
+    let a = match check.own_over_used {
+        None => format!("A: not applicable (the cutoff used, {used:.3}, is this stack's own fit)"),
+        Some(r) => format!(
+            "A: green's own fit {own:.3}{} is {r:.2} x the {source} cutoff {used:.3}: {}",
+            if own <= floor + 1e-9 {
+                " (at its grid floor)"
+            } else {
+                ""
+            },
+            if check.a_flagged {
+                "OUTSIDE 0.90-1.10 -- the value used may not suit this stack; check that the lens, \
+                 converter, aperture and focus are as recorded"
+            } else {
+                "within 0.90-1.10"
+            }
+        ),
+    };
+    let b = match check.past_snr {
+        None => "B: no bin between the cutoff used and 0.47 cycles/px".to_string(),
+        Some(v) => format!(
+            "B: green reference signal-to-noise from {used:.3} to {PAST_CUTOFF_TO} cycles/px pooled {v:.2}: {}",
+            if check.b_flagged {
+                "OVER 1 -- signal where diffraction at that cutoff passes none, so the cutoff used looks \
+                 too low"
+            } else {
+                "at most 1"
+            }
+        ),
+    };
+    format!("{a}; {b}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -178,5 +304,42 @@ mod tests {
         );
         assert!(w.contains("deeper half 2.000"), "{w}");
         assert!(w.contains("over 4 tiles"), "{w}");
+    }
+
+    /// The review's planted input: B5 under windows-first, green's own fit
+    /// 0.448 against a stored 0.399 (1.12): check A flags it; against 0.437
+    /// it does not; with the stack's own fit used it does not apply.
+    #[test]
+    fn check_a_flags_own_fit_outside_ten_percent_of_the_cutoff_used() {
+        let c = core::centres();
+        let zero = vec![0.0; c.len()];
+        let one = vec![1.0; c.len()];
+        let k = cutoff_check(0.448, 0.399, false, &c, &zero, &one, &one);
+        assert!(k.a_flagged, "{k:?}");
+        assert!((k.own_over_used.unwrap() - 0.448 / 0.399).abs() < 1e-12);
+        let k = cutoff_check(0.448, 0.437, false, &c, &zero, &one, &one);
+        assert!(!k.a_flagged, "{k:?}");
+        let k = cutoff_check(0.448, 0.448, true, &c, &zero, &one, &one);
+        assert_eq!(k.own_over_used, None);
+        assert!(!k.a_flagged);
+    }
+
+    /// Check B: signal twice the noise below 0.44 flags a cutoff of 0.37
+    /// (signal where diffraction at 0.37 passes none) and not one of 0.44.
+    #[test]
+    fn check_b_flags_correlated_signal_past_the_cutoff_used() {
+        let c = core::centres();
+        let signal: Vec<f64> = c
+            .iter()
+            .map(|f| if *f < 0.44 { 2.0 } else { 0.0 })
+            .collect();
+        let noise = vec![1.0; c.len()];
+        let count = vec![1.0; c.len()];
+        let k = cutoff_check(0.37, 0.37, true, &c, &signal, &noise, &count);
+        assert!(k.b_flagged, "{k:?}");
+        assert!(k.past_snr.unwrap() > PAST_CUTOFF_SNR);
+        let k = cutoff_check(0.44, 0.44, true, &c, &signal, &noise, &count);
+        assert!(!k.b_flagged, "{k:?}");
+        assert_eq!(k.token(), "ok");
     }
 }

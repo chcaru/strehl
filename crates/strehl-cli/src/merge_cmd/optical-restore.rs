@@ -2431,6 +2431,35 @@ pub(super) fn restore(
         &cutoffs::store_path(),
         short,
     )?;
+    // Lane restore-gear, round 4 (`gear_rules::CUTOFF_CHECK_ENV`): checks on
+    // the cutoff used; the log and the desktop's report only.
+    let check = if gear_rules::cutoff_check_on()? {
+        let state = if event.starts_with("state=measured") {
+            "measured"
+        } else if event.starts_with("state=stored") {
+            "stored"
+        } else {
+            "given"
+        };
+        let (_, sr) = &spectra[1];
+        let k = gear_rules::cutoff_check(
+            fits[1].0,
+            cutoffs[1],
+            state == "measured",
+            &centres,
+            &sr.signal,
+            &sr.noise,
+            &sr.count,
+        );
+        eprintln!(
+            "cutoff check    : {} ({}=on)",
+            gear_rules::check_words(&k, fits[1].0, cutoffs[1], state, 0.40),
+            gear_rules::CUTOFF_CHECK_ENV
+        );
+        Some(k)
+    } else {
+        None
+    };
     let mut models = Vec::with_capacity(3);
     // Lane restore-gear (experiment): a pinned blend transfer.
     let pin = gear_probe::blend_pin(centres.len())?;
@@ -2931,9 +2960,12 @@ pub(super) fn restore(
     // GU1: the tiles that measured the response, and how glints were kept
     // out of the filter.
     let event = format!(
-        "{event} tiles={used} planned={} hot={hot} glints={}",
+        "{event} tiles={used} planned={} hot={hot} glints={}{}",
         st.tiles.len(),
-        if carry { "carried" } else { "guarded" }
+        if carry { "carried" } else { "guarded" },
+        check
+            .as_ref()
+            .map_or(String::new(), |k| format!(" check={}", k.token()))
     );
     crate::ui_progress::optical_restore(&event, None);
     Ok(chroma_line.is_some())
@@ -2960,6 +2992,9 @@ struct Choice {
 /// stack's joint fit below [`JOINT_CEILING`], which is kept in the store at
 /// `store`; else the nearest stored fit for the same gear
 /// ([`cutoffs::nearest`]); else an error saying why none could stand in.
+/// The render calls [`choose_cutoffs_short`]; this is its form for a stack
+/// with enough tiles.
+#[cfg(test)]
 fn choose_cutoffs(
     fitted: Fitted,
     given: Option<[f64; 3]>,

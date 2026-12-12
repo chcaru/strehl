@@ -265,6 +265,33 @@ impl OpticalRestore {
     }
 }
 
+/// The engine's `check=` token in words: each flagged check of the cutoff
+/// used (lane restore-gear, round 4); `None` for `ok` or no token.
+fn restore_check_words(token: Option<&str>) -> Option<String> {
+    let token = token?;
+    if token == "ok" {
+        return None;
+    }
+    let words: Vec<String> = token
+        .split(',')
+        .map(|part| {
+            if let Some(r) = part
+                .strip_prefix("own-fit-")
+                .and_then(|v| v.strip_suffix("-of-cutoff-used"))
+            {
+                format!("this stack's own reading is {r} x the lens cutoff used")
+            } else if let Some(v) = part.strip_prefix("signal-past-cutoff-") {
+                format!(
+                    "detail past the lens cutoff used (signal-to-noise {v}), so it looks too low"
+                )
+            } else {
+                part.chars().take(60).collect()
+            }
+        })
+        .collect();
+    Some(words.join("; "))
+}
+
 /// The tiles the restoration measured its response on, and what it did
 /// with glints (`event=optical-restore ... tiles= planned= hot= glints=`;
 /// specular-subject plan GU1). Older engines omit them.
@@ -652,6 +679,9 @@ pub struct PipelineProgress {
     pub(crate) optical_restore: Option<OpticalRestore>,
     /// Its tiles and glints, from the same line (newer engines only).
     pub(crate) restore_tiles: Option<RestoreTiles>,
+    /// A flagged lens-cutoff check from the same line, in words
+    /// (`check=`, `STREHL_RESTORE_CUTOFF_CHECK`; `ok` or absent: `None`).
+    pub(crate) restore_check: Option<String>,
     /// The in-focus alignment's census (`event=alignment-census`).
     pub(crate) alignment_census: Option<AlignmentCensus>,
     /// The photograph's gamut knee (`event=gamut-knee`).
@@ -1287,6 +1317,7 @@ impl PipelineProgress {
             if let Some(report) = OpticalRestore::parse(&field) {
                 self.optical_restore = Some(report);
                 self.restore_tiles = RestoreTiles::parse(&field);
+                self.restore_check = restore_check_words(field("check"));
             }
             return;
         }
@@ -2217,6 +2248,29 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
             matches!(progress.optical_restore, Some(OpticalRestore::Off { .. })),
             "an incomplete report is ignored"
         );
+    }
+
+    /// Lane restore-gear, round 4: a flagged lens-cutoff check reads in words.
+    #[test]
+    fn a_flagged_cutoff_check_is_read_in_words_and_ok_is_not_shown() {
+        let mut progress = PipelineProgress::default();
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.399 from=s from_focus=56360 \
+             focus=56360 tiles=7 planned=7 hot=0 glints=carried \
+             check=own-fit-1.12-of-cutoff-used,signal-past-cutoff-2.10\n",
+        );
+        assert_eq!(
+            progress.restore_check.as_deref(),
+            Some(
+                "this stack's own reading is 1.12 x the lens cutoff used; detail past the lens cutoff \
+                 used (signal-to-noise 2.10), so it looks too low"
+            )
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=33 \
+             planned=40 hot=7 glints=carried check=ok\n",
+        );
+        assert_eq!(progress.restore_check, None);
     }
 
     /// Plan GU1: the restoration's tiles and glints, the in-focus census and

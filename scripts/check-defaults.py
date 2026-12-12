@@ -4079,6 +4079,19 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear round 4, switch 2; changes shipped stacks when on (deep subjects lift more).",
     ),
+    "STREHL_RESTORE_CUTOFF_CHECK": Declared(
+        kind="diagnostic",
+        default="off (no check)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs cutoff_check() and optical-restore.rs restore(): `on` logs check A "
+            "(green's own fit over a stored or given green cutoff, outside 0.90-1.10) and check B (green "
+            "reference signal-to-noise past the cutoff used, over 1) and adds check= to the desktop's "
+            "report; changes no pixel."
+        ),
+        note="Lane restore-gear round 4, switch 3; the desktop shows a flagged check on the Checks line.",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",
