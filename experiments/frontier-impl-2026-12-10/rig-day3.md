@@ -81,3 +81,45 @@ power), so the camera is cycled as the product does it.
 - Stack A (`D:\StrehlCaptures\stack-1797104111017-21769`, started 11:35:11 this session, 64 files) was **deleted by
   its exact id** after its `manifest.json` and `events.jsonl` were copied to
   `C:\strehl-scratch\impl\rig\caps\day3\A-records\`.
+
+### Item 3. A hold over a hold: **pass** (MEASURED)
+
+- **Stack B**, from desktop B, started 11:52:05 while A's hold read unknown (one alert: "…lost, so its state is
+  unknown…"). Camera warm-up until 12:05; lamp 12:05:18.
+- **Heating applied over the unsettled hold** at 12:05:33: the program found Heat 21 (A's desktop had put it back) and
+  read back **Heat 15**. Journal `hold_marked` from plane 1, **reason `over_unsettled`**, so the stack is marked from
+  its first shot.
+- Settled 120 s; 8 planes from 12:07:40.
+- Released at the end, 12:08:52: read back **Heat 21**, check Heat 21. `hold_released`, `ended: capture_end`.
+- **At B's end the host listed no hold and no alert**; A's unknown notice cleared with B's release.
+- Camera and lamp off by managed power at the end. Thermostat 12:09:08: Heat 21, idle.
+- Stack B (`stack-1797105125169-21769`, started 11:52:05 this session) was deleted by id after its manifest and events
+  were copied to `caps\day3\B-records\`.
+
+### Item 1. Night 3's defect: **the refusal is gone; one gap found** (MEASURED)
+
+Night 3's exact state (a capture hold lost, Dismissed, a stack over it, its "stacked" notice) could not be made on this
+build: item 3's stack over an unsettled hold ended with no notice at all. So I made the nearest state a search meets,
+an unsettled *standing* hold, and sent the stand a search sends (`hold_stand ["Heating"]` through the desktop). The
+camera stayed off throughout.
+
+| Time | Step | Host | Heater |
+| --- | --- | --- | --- |
+| 12:09:16 | Desktop B stands Heating | `held`, standing | hold program: found Heat 21, read back Heat 15 |
+| 12:09:3x | Desktop B closed (`shutdown`) | from 12:09:47 `unknown`, `desktop_lost`, standing; alerts [] | B ran its release at 12:09:38: read back **Heat 21**; read 12:09:59: Heat 21 |
+| 12:10:0x | Desktop C launched (pid 28668) | C lists `held` ["Heating: its desktop was lost, state unknown"], no alert, no notice | |
+| 12:10:1x | **Desktop C sends `hold_stand ["Heating"]`** | **accepted ("applied"), and nothing happens**: still the old `unknown` record; no hold-program line | **Heat 21** (12:10:27): **not held** |
+| 12:10:4x | Retry (`hold retry --name Heating`) | refused: "That hold has no failed release to retry" | |
+| 12:10:5x | Dismiss (`hold dismiss --name Heating`) | `dismissed`, `ended: desktop_lost`; alerts [] | Heat 21 (12:10:55) |
+| 12:11:01 | Desktop C sends `hold_stand` again | **`held`**, new record, desktop C | read back **Heat 15** (12:11:11) |
+| 12:11:23 | `hold release-standing` | `released`, `ended: by_hand` | read back **Heat 21** (12:11:32) |
+
+- **Night 3's defect does not recur.** No notice blocked a hold, and nothing waited for a cap.
+- **A gap remains** (VERIFIED by reading candidate 3's `hold.rs`, `Holds::stand`, about line 3715):
+  - A stand filters out every hold already in `Phase::Held` ("Held already (standing): not applied twice"). A
+    standing hold whose desktop was lost stays `Held`, and is shown "unknown".
+  - So a search's stand over it is accepted and does nothing. The calibration would then run with the heater not
+    held, while the host and desktop say "state unknown" rather than "held". The house is safe (heater on), but the
+    picture is not protected, and the desktop's "applied" says nothing of it.
+  - Dismiss clears the way and the stand then takes.
+- I reported this to the root at 12:12 and held the rig at rest, waiting for the root's ruling on the rollback.
