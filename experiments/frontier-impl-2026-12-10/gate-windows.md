@@ -6,6 +6,18 @@ Brief: [briefs/gate-windows.md](briefs/gate-windows.md). Worktree `C:\strehl-scr
 
 ## The answer
 
+**Round 3 (at the end), after review.** The gate stays accepted. Its two downstream parts:
+- The restoration now takes today's plan: today's tiles and today's decision on all eight stacks. With that, the 1 s
+  stacks halve their noise end to end and keep more detail in every ring (+2 % to +12 % where the replicate can read
+  it).
+- The lateral-colour refinement measures the colour the master is built from. Lateral colour in the master is not yet
+  no worse than today on every stack in the review's output-colour measure: red is worse on B5, case g, the product
+  stack and the butterfly. The cause of the gap the review found is the single-shot path. Its demosaic hides lateral
+  colour (MEASURED). The output matrix also mixes the channels the measure reads. In camera colour windows-first is
+  better on the 1 s stacks.
+
+Not default; the record says what would close it. Round 2's summary, superseded where round 3 differs:
+
 **Round 2 (at the end) fixed both downstream effects behind the arm.** With them, on 1 s stacks windows-first halves
 the noise power end to end, with detail over noise doubled. The refinement's fit is better than today's on every stack.
 B5 is restored again under lane restore-bright's replan rule. The looser planted case changes the picture by under a
@@ -514,3 +526,209 @@ Looked at: both sides restored now. B is visibly cleaner in the scale texture, w
   it was outside the two edits. `cargo check --locked -p strehl-cli` after the restore: exit 0.
 - `python scripts/check-defaults.py`: `STREHL_CA_PREVIEW_DUMP` declared. The script still fails on 27 undeclared
   switches and one quality switch off, all from before this lane.
+
+## Round 3: rework after review
+
+The review (`reviews/gate-windows.md`, commit d317dd7b8) accepted the gate and sent both downstream fixes back. The
+root asked four things. Branch head before this round: 7cac02e59.
+- Commit 99f110b66 reverts the merge of `impl/restore-bright` (925a1d3ce). Lane restore-bright's replan rule is
+  withdrawn, and nothing here rests on it. The revert's message is git's default and lacks the attribution lines;
+  I did not rewrite it.
+- This lane's own commits are 69d188dfc, 8221a9900, 5e0082cf1, d6e729306 and the round-3 ones listed at the end.
+  925a1d3ce and its revert cancel out.
+
+Binaries for this round (each built `cargo build --locked --release -p strehl-cli --bin strehl`, exit 0, "Compiling
+strehl-cli" seen):
+- `strehl-r3b` `35fae5f70839...`: the variant renders of item 1;
+- `strehl-r3c` `01caa4083ab5...`: the tree of commit 32b603ba1 (plus the plan log), used for the end-to-end renders
+  and the off checks;
+- `strehl-r3d` `a678ae0fb2bb...`: the tree of 766fea792, used again for the product and B7 windows-first renders, the
+  scarab's windows-first render and a product off check;
+- the probe `gw-assembly-ca-probe`.
+
+Renders went one at a time through the GPU queue with fresh private caches; exit 0 each
+(`results/round3/renders.txt`). The machine was shared with other lanes (rule 51 timings still owed).
+
+### 1. Why assembled planes read about 70 ppm more red scale than single shots
+
+**The cause is the single-shot path's demosaic, not the assembly and not the optics (MEASURED).**
+`gw-assembly-ca-probe` takes one group's four RAWs, before any profile or fold. It makes three images of member 1's
+area:
+- the four shots assembled at their windows offsets (red measured at every site);
+- member 1 alone through the engine's Malvar demosaic (`demosaic::demosaic_row`, the single-shot path);
+- member 1 alone with each colour interpolated from its own sites only (no borrowing).
+
+The review's own estimator (`scripts/lateral-master.py`, a copy of the review's `lateral_master.py`) reads red's
+radial scale against green on each, in camera colour, uncorrected:
+
+| B5 group | Assembled | Member 1, Malvar | Member 1, own sites only |
+| --- | --- | --- | --- |
+| plane 17 | -425 ppm [-481, -352] | **-16 ppm** [-22, -10] | -384 ppm [-504, -284] |
+| plane 13 | -440 ppm [-503, -374] | **-15 ppm** [-20, -10] | -498 ppm [-601, -391] |
+| plane 24 | -419 ppm [-481, -351] | **-22 ppm** [-29, -14] | -491 ppm [-605, -368] |
+
+Blue reads alike (+151 to +156 assembled, +15 to +21 Malvar). The engine's own `ca_refine::measure` agrees
+(assembled -148 to -360 ppm; Malvar -1 ppm on 670 tiles at rms 0.02 px).
+
+Malvar rebuilds red's and blue's detail from green's gradients, so a single shot's red follows green in exactly the
+band where lateral colour shows. Assembled and own-site images agree with each other, so that displacement is the
+lens's. Masters made of single shots therefore read less lateral colour than the lens leaves. The red sits beside
+green, and the demosaic draws green's detail into it. Masters made of assembled planes show the real remainder.
+That is the difference the review found (B5 isolated: +2 ppm today, -73 windows-first), and the reason the member-1
+preview of round 2 corrected for the wrong kind of plane.
+
+**A second finding, which changes how the masters' numbers read (MEASURED).** The finished master is BT.709 linear,
+after the camera matrix. Output red is about 1.49 R - 0.33 G - 0.17 B of camera colour (matrix fitted per stack by
+least squares of the master on the same render's preview colour: `scripts/camspace.py`). Consequences:
+- The same windows-first preview image reads red **+70 ppm in camera colour and -121 ppm after the matrix**
+  (`results/round3/lateral-colour.txt`).
+- Under a forced refinement (red scale -100, +5 and +100 ppm over B5's windows-first render, restoration off), the
+  master's output-colour red reads -41, -74 and -102 ppm: 0.30 ppm per ppm of camera correction.
+
+So output-colour readings mix the channels. They can be far from zero where the camera channels are aligned. The
+lateral colour the refinement can correct is the displacement of the camera's channels. I report both spaces below:
+the review's (output colour) and camera colour (the master taken back through the inverse matrix, the same
+estimator).
+
+### 1. The fix: the preview measures the colour the master is built from
+
+Under windows-first the refinement's preview now folds the windows-first groups themselves, so its planes are like
+the master's. Colour carry is on in that preview only. The preview measures the carried full-resolution colour in the
+1-8 px band (`ca_refine::measure_band`) instead of the own-site mosaic. Round 2's member-1 preview is kept only as the
+switch `STREHL_CA_PREVIEW_GROUPS=member1`. Variants were judged on renders with restoration off
+(`STREHL_CA_PREVIEW_MEASURE`, a knob): `mosaic` (the plain windows-first preview) made B5's master red -80 ppm in
+output colour, `rgb` -64, and `band` -74. In camera colour `band` was nearest zero on B5, B6 and g, and equal to the
+others elsewhere; it is the default.
+
+End to end, the lateral colour left in the finished master (restored, everything as shipped, A = today,
+B = windows-first; red / blue ppm, 95 % interval in `results/round3/lateral-e2e.txt`):
+
+| Stack | Review's measure, output colour: A red / blue | B red / blue | Camera colour: A red / blue | B red / blue |
+| --- | --- | --- | --- | --- |
+| B5 (1 s) | -32.8 / +44.5 | -52.5 / **+5.1** | -15.2 / +18.0 | **+4.9 / -0.3** |
+| B6 (1 s) | -30.5 / +39.8 | **-21.2 / +2.8** | -11.0 / +18.3 | **+4.8 / +1.6** |
+| Case g (1 s) | -16.2 / +29.6 | -53.8 / **+4.1** | -11.9 / +11.5 | **-1.3 / -0.7** |
+| B7 (3.2 s) | -52.8 / +20.0 | **-41.4** / +19.7 | -1.6 / +8.8 | +7.6 / +9.2 |
+| Product (2 s) | -0.8 / +7.8 | -12.0 / **-6.8** | +7.5 / +6.1 | **+5.3 / -4.6** |
+| Butterfly | -8.7 / +25.7 | -10.1 / +30.1 | -5.8 / +19.9 | -7.7 / +23.1 |
+| Ladder | -126.4 / -45.1 | **-112.7** / -61.5 | -95.1 / -41.7 | **-84.1** / -43.1 |
+
+**Not met as the root set it (MEASURED).** Windows-first is not "no worse than today on every stack" in the review's
+output-colour measure. Red is worse on B5 (by 20 ppm), case g (38), the product stack (11) and the butterfly (1.4). Blue
+is worse on the ladder (16) and the butterfly (4). It is better, often by much, on B6, B7 (red), the ladder (red), and
+blue on B5, B6 and g.
+
+In camera colour windows-first is better on the three 1 s stacks in both channels, by 10 to 20 ppm, and on the ladder in
+red. It is better on the product stack in both channels. It is worse by 2 to 3 ppm on the butterfly (both channels) and
+on B7 (red, by 6).
+
+The A arm reproduces the review's numbers to the digit (B5 -32.8 / +44.5, product -0.8 / +7.8, butterfly -8.7 /
++25.7, ladder -126.4 / -45.1): the same masters, the same estimator.
+
+What would close it (not done here; the refinement's owner):
+- Single-shot planes hide lateral colour in both spaces.
+- The output matrix mixes the channels.
+- The refinement's own estimator (`ca_refine`) reads the same preview 65 ppm away from the review's estimator in
+  camera colour (+5 against +70 on B5's preview).
+
+A refinement judged by the review's measure has to measure the way that measure does, on planes like the master's,
+and in the colour the master is judged in, or the review's measure has to move to camera colour. Which is right is a
+choice for the root and the reviewer. I recommend camera colour, the space the correction acts in, where windows-first
+is better on every 1 s stack (ARGUED).
+
+### 2. The restoration's plan is today's
+
+Under windows-first a render now first runs today's path (the witness gate, today's refinement preview, the fold,
+the depth measurement, the near-clip test) up to the restoration's plan, and writes nothing. It then takes that plan:
+- which tiles, their reference frames and their near-clip verdicts (`plan_tiles`, `refuse_hot_tiles`);
+- whether to restore at all (`Without` when today's would not).
+
+The restoration then measures the system and restores on the windows-first render's own, assembled data. Code:
+`optical_restore::begin_planning .. finish_planning` and `TodayPlan` in `merge_cmd/optical-restore.rs`, the pass in
+`merge_cmd::run_pyramid`, the gate's witness override `planning_today()`. Test
+`a_windows_first_render_restores_on_todays_plan`. The plan is logged under the diagnostic
+`STREHL_RESTORE_PLAN_LOG=1`.
+
+The lost tile of round 2 is plane (2944, 384) (sensor (5888, 768)): 64 of 128 confident cells today (share 0.500,
+planned eighth), 63 under windows-first. Per stack (MEASURED, `scripts/plans.py`, `results/round3/plans.txt`). A's
+plan, the plan B's planning pass logged, and the plan B's own restoration used are the same tile list (positions,
+frames, near-clip verdicts) on every stack:
+
+| Stack | Today (A): tiles, near clipping, outcome | Windows-first (B) | Same tile list |
+| --- | --- | --- | --- |
+| B5 | 8, 0, restored (sigma 0.66) | 8, 0, restored (sigma 0.70) | yes |
+| B6 | 8, 0, restored (0.70) | 8, 0, restored (0.70) | yes |
+| Case g | 13, 0, restored (0.70) | 13, 0, restored (0.70) | yes |
+| B7 | 7, 6, not restored (1 usable tile, 8 needed) | 7, 6, not restored (today's path does not restore it) | yes |
+| Product | 40, 7, restored (0.70) | 40, 7, restored (0.70) | yes |
+| Butterfly | 200, 147, restored (0.67) | 200, 147, restored (0.67) | yes |
+| Ladder | 200, 70, restored (0.59) | 200, 70, restored (0.59) | yes |
+| Green scarab | 200, 163, restored (0.70) | 200, 163, restored (0.70) | yes |
+
+The decision is today's on every stack. So are the tiles, their frames and the near-clip verdicts. Each render's
+system measurement (cutoff, target) is its own: B5's differs, the other stacks read the same target. One defect was
+found and fixed on the way (766fea792). The product's windows-first render took today's seven near-clip tiles, then
+refused itself because its own planes did not show one of them near clipping. On today's plan the verdicts are now
+today's at restore time too.
+
+The cost is a second fold for every windows-first render (rule 51 timing owed).
+
+### 3. The coarse loss
+
+With today's plan in both arms, the end-to-end replicate (B5 and B6, both restored; lane pair's instrument;
+`results/round3/replicate-b5b6.txt`) reads on textured tiles, B over A, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 /
+0.35-0.50:
+- noise power 0.569 / 0.522 / 0.394 / 0.554;
+- detail amplitude **1.020 [1.009, 1.027] / 1.059 [1.045, 1.063] / 1.124 [1.100, 1.140]** / 1.368;
+- detail over noise 1.84 / 2.07 / 2.70 / 2.11.
+
+The controls hold as before: noise plant as predicted, cross power 1.00, blur read 0.856 / 0.467 / 0.180. The smooth
+tiles (the flat-ROI control) read 1.008 and 0.978 where any shared detail exists. **The coarse loss is gone: +2.0 %
+in the first ring** (MEASURED).
+
+What remains is the system measurement made per arm. B5 today restores to sigma 0.66 px and windows-first to 0.70 on
+the same eight tiles (their data differ). B6 and g read 0.70 in both arms. The finest ring's ratio rests on almost no
+shared detail in A (C/N 0.15) and is not quoted as a gain.
+
+Single capture, in the audit's units, noise read first on flat tiles, B over A, 0.15-0.30 cycles/px, R / G / B
+(`results/round3/masters-*.txt`): B5 0.479 / 0.526 / 0.484, B6 0.457 / 0.492 / 0.465, g 0.427 / 0.497 / 0.416. The
+single-capture "detail" reads 0.4 to 0.9 there for the reason given in round 1 (single-shot planes' noise and
+demosaic products counted as detail); the replicate above is the detail measure.
+
+### 4. Pictures (end to end, round 3)
+
+The same places as round 2: places 1 and 2 on B5, and place 3 the case-g window fixed from the counts and A's depth
+map. A = today, B = windows-first with the round-3 fixes, everything as shipped, both restored; native 400 px, one
+display transform per stack. `gate-windows/crops-r3/place-1-b5.png`, `place-2-b5.png`, `place-3-g.png`. Looked at:
+B quieter, both restored, the scale texture intact.
+
+### Off is today (VERIFIED)
+
+The round's build at defaults (the plan pass, the preview change and the plan log are all inactive off), fresh caches,
+GPU fold and CPU fold, `results/round3/renders.txt`:
+
+| Stack | GPU | CPU |
+| --- | --- | --- |
+| Product | `8a3fde3a14b047e7...` | `8a3fde3a14b047e7...` |
+| Butterfly | `3b5c42fe67c6f4eb...` | `3b5c42fe67c6f4eb...` |
+| Green scarab | `7b7dcaf45b40036c...` | `7b7dcaf45b40036c...` |
+
+Also off and identical to round 1: B5 `5b975253...`, B6 `4fda7045...`, g `327e359d...`, B7 `03505c09...`, ladder
+`cb15f642...` (each today's arm above, with the plan log on). The windows-first B5 master is the same on the CPU fold
+(`5464cba4...`). The commit after these renders (766fea792) changes code reached only on today's plan. The final build
+(`strehl-r3d`) at defaults writes the product stack's `8a3fde3a...` too (GPU fold).
+
+### Commits of this round
+
+- 99f110b66: revert of the merge of `impl/restore-bright` (git's message).
+- 32b603ba1: the planning pass of today's path for the restoration; the full-colour preview measurement under
+  windows-first; the probe `gw-assembly-ca-probe`.
+- 9209d3382: the round's switches declared in `scripts/check-defaults.py`
+  (`STREHL_CA_PREVIEW_MEASURE`, `STREHL_CA_PREVIEW_GROUPS`, `STREHL_RESTORE_PLAN_LOG`).
+- 766fea792: today's near-clip verdicts kept at restore time, and the not-restored wording.
+- this record.
+
+Tests: `cargo test --locked -p strehl-cli --lib -- optical_restore pixel_shift ca_refine colour_carry depth_guide`, 72
+passed, exit 0, "Compiling strehl-cli" seen (new: `a_windows_first_render_restores_on_todays_plan`). Clippy on the
+crate: the same 37 earlier findings, none in a changed file. `rustfmt --check` on the changed module files: clean.
+`merge_cmd.rs` was edited by hand and not swept.

@@ -1,0 +1,16 @@
+b5     A: restored, target sigma 0.66 px     | B: restored, target sigma 0.70 px     | tiles   8 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 8 tiles, 0 near clipping, restored; tiles (4096,2048)f18-19 (3968,1664)f16-17 (38
+b6     A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles   8 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 8 tiles, 0 near clipping, restored; tiles (4096,2048)f18-19 (3968,1664)f16-17 (38
+g      A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles  13 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 13 tiles, 0 near clipping, restored; tiles (4096,2048)f9-8 (4096,2176)f13-14 (396
+b7     A: NOT APPLIED -- on by default, but optical restoration: 1 usable in-focus tiles (7 planned, 0 | B: off for this render -- on by default for pixel-shift stacks, but today's path does not resto | tiles   7 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 7 tiles, 6 near clipping, not restored (optical restoration: 1 usable in-focus ti
+prod   A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles  40 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 40 tiles, 7 near clipping, restored; tiles (3584,1024)f27-26 (3712,1152)f24-23h (
+bfly   A: restored, target sigma 0.67 px     | B: restored, target sigma 0.67 px     | tiles 200 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 200 tiles, 147 near clipping, restored; tiles (256,128)f15-14 (384,128)f15-16h (7
+ld     A: restored, target sigma 0.59 px     | B: restored, target sigma 0.59 px     | tiles 200 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 200 tiles, 70 near clipping, restored; tiles (2432,384)f48-47 (1920,640)f70-71 (2
+sc     A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles 200 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 200 tiles, 163 near clipping, restored; tiles (1536,1536)f120-119 (1536,1664)f119
