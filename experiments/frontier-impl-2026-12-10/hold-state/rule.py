@@ -73,7 +73,43 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if name in ('stand-over-lost', 'capture-over-lost'):
+        if '-window-' in name:
+            # Tenth reading (the review's case): A's standing hold; B already
+            # connected; A killed; N s later (before the host's 15 s) B is
+            # asked for the hold. It must go on through B, not be taken as on.
+            after = int(name.rsplit('-', 1)[1])
+            b = c8a.start_agent(bins, h, folder)
+            h.until('B', lambda s: sum(1 for x in s['holds']['entries'] if x.get('desktop_connected')) >= 1, 60)
+            h.command({'op': 'hold_stand', 'names': []})
+            h.until('standing', lambda s: (heating(s) or {}).get('state') == 'held', 60)
+            if name.startswith('capture'):
+                h.command({'op': 'connect'})
+                s = h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'])
+                here = s['position']
+                h.command({'op': 'mark', 'start': True})
+                h.command({'op': 'focus', 'target': here + 399})
+                h.until('moved', lambda s: s['position'] == here + 399 and not s['busy'], 60)
+                h.command({'op': 'mark', 'start': False})
+            a.kill(); a.wait()
+            t = time.time()
+            time.sleep(after)
+            on_by_b = lambda s: read(st) == 'held' and any(
+                x['name'] == 'Heating' and x['state'] == 'held' and not x.get('desktop_lost')
+                and x.get('outcome') == 'held' and not x.get('standing_was_dead')
+                for x in s['holds']['active'])
+            if name.startswith('stand'):
+                h.command({'op': 'hold_stand', 'names': []})
+                s = h.until('put on again', lambda s: read(st + '.log').count('hold was=') >= 2 and on_by_b(s), 60)
+                steps.append(('stood again', round(time.time() - t, 1), read(st)))
+                h.command({'op': 'hold_release_standing'})
+            else:
+                h.command({'op': 'start'})
+                s = h.until('capture held again', lambda s: s['completed'] >= 2
+                            and read(st + '.log').count('hold was=') >= 2 and read(st) == 'held', 120)
+                steps.append(('capture put it on again', round(time.time() - t, 1), read(st)))
+                h.command({'op': 'stop'})
+                h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        elif name in ('stand-over-lost', 'capture-over-lost'):
             # Rig, candidate 3: A's standing hold, A closed (killed: its helper
             # puts the heater back), the host showing it unknown; B then asks
             # for the hold. It must go on through B, and come off to running.
@@ -189,7 +225,7 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        if not name.startswith('night3') and not name.endswith('-over-lost'):
+        if not name.startswith('night3') and not name.endswith('-over-lost') and '-window-' not in name:
             h.command({'op': 'stop'})
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
@@ -225,7 +261,8 @@ def scenario(bins, out, name, checked):
 
 
 ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
-       'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost']
+       'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost',
+       'stand-window-0', 'stand-window-1', 'stand-window-3', 'capture-window-0', 'capture-window-3']
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
