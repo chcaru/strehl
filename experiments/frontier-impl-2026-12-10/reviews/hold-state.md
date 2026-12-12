@@ -205,3 +205,112 @@ On those conditions I would do it.
   mid-capture.
 - If A is hung rather than dead, the heater stays off after the capture until A's own deadline. It is
   shown "dismissed", with no notice. This is the gap noted before.
+
+## Fifth reading: 9fd29ca44, f68948693, 805144c58 (head 1784a0fd1)
+
+### The restart case: closed for what it covers
+
+**Run as processes on the demo host** with [hold-state/restart.py](hold-state/restart.py), built from 1784a0fd1:
+
+1. Desktop A applies the standing hold.
+2. A hangs, and the host restarts.
+3. Desktop B, a second instance on the same folder, connects.
+4. A capture applies the hold through B.
+5. A wakes mid-capture.
+
+The appliance stayed held through the capture, and A ran no release. MEASURED.
+
+### Still open (MEASURED from the appliance log)
+
+B's `hold` ran while A's hold was still applied, so B kept `was=held` as its token. At Stop, B's
+release got `was=held`.
+
+A dropped its record as superseded, so its true token (`was=running`) never runs.
+
+The test fixture writes "released" whatever token it gets, so it read released here. A real script
+that puts back what it found would leave the heater **off** after the stack, while the host shows it
+released.
+
+Fix direction: on a takeover A keeps its record, and runs its release only once the hold is no longer
+held elsewhere, after B's release. Not done here.
+
+### Smaller
+
+- `held_elsewhere` reads only `active`, not a pending `desktop_requests` to another desktop.
+- So if A wakes while B's `hold` is being asked for, a restart still lets A's old release race B's
+  hold. The window is short, and this is ARGUED.
+
+### The 30 s rule
+
+A living desktop with a short network drop keeps the hold for drops under 30 s: `unknown` counts as
+wanted.
+
+At 30 s or more it releases. By then the host, still reachable for the capture, has marked the stack
+`desktop_lost` at 15 s. So the 30 s rule never releases a hold that a capture still believes held and
+unmarked. ARGUED from the code. The R2 run (30.1 s) and the stall runs above agree.
+
+### The other two commits
+
+- f68948693 (the cap test's race) and 805144c58 ("release run, not confirmed" without a check): read,
+  and agreed.
+- The second answers my empty-token concern in what is shown, not in what the script does.
+
+## Sixth reading: holds come off in reverse order (e775511f2)
+
+I ran three of `rule.py`'s six scenarios, each with and without a `check`, as processes, built from
+e775511f2: `dismiss-kill`, `restart-kill` and `release-now`. All six runs pass the rule as written.
+MEASURED.
+
+### Is the test honest?
+
+The fixture now honours restore tokens. A `release` with no token does nothing, which is the program
+the docs warn against, so this is the harsher case and a good one.
+
+Not tested: the fixture's failing `release` and slow `hold` exist, but `rule.py` never uses them while
+two holds overlap.
+
+### The case the rule does not check (MEASURED, dismiss-kill, both runs)
+
+1. A hangs and is dismissed.
+2. A capture holds through B. B's token is `was=held`.
+3. A is killed mid-capture. Its watchdog puts back `running` straight away, because it knows nothing of
+   the order.
+4. For the rest of the stack the heater runs while the host shows it **held**, and the stack is **not
+   marked**.
+5. At Stop, B puts back `held`, with the notice.
+
+So the safety half of the rule holds: the owner is told. The honesty half does not: the stack is shot
+partly unheld while claiming to be held.
+
+The missing rule line is: while the host shows a hold held, the appliance is held, or the stack is
+marked.
+
+Suggested fix: when the host applies a hold over one not confirmed put back (it already knows this; it
+writes that notice), mark the stack from the first shot, `over_unconfirmed`. The run is then not
+"shot held".
+
+### Is "left held, with a notice" right?
+
+Yes. Nothing on the host can know that A's watchdog already put the heater back, and a later blind
+restore could undo a newer hold. The notice and the appliance's own timed hold are the right guards.
+
+### Other cases to add to `rule.py`
+
+- The failing release and the slow hold, while holds overlap.
+- A second PC (two folders, so neither desktop sees the other's records).
+- A host restart during B's capture.
+
+### The hold-program rules, read as a stranger
+
+They are followable. The token, the empty-token default, "hold records what it found even when it
+finds another hold's quiet state", and `check` are all stated plainly.
+
+One addition would help: a fixed-restore program is safe for the house, but a dead desktop's watchdog
+can switch the appliance back on during another desktop's hold (the case above). Say that it may come
+back on mid-stack.
+
+### Verdict
+
+The lane can be merged. The dismiss-kill stack-marking gap is recorded here for a later change. It is
+rare (a hung desktop, dismissed, then killed during the next capture), and it costs picture honesty,
+not the house's safety.

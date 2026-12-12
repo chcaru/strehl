@@ -1,0 +1,334 @@
+
+== baseline at b488b85cd, host tests, no default features (base-nofeat.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+test result: ok. 214 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0 after 37 s: cargo test --locked -p strehl-capture --no-default-features
+
+== defect 1 red: rig replay before the cure, 50 ms units, run 1 of 5 (red-rig-1.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (42408) panicked at crates\strehl-capture\src\worker-checker-tests.rs:111:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "reason": String("no check from the PC within 15 s")}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797036446668)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 2.93s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 3 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 50 ms units, run 2 of 5 (red-rig-2.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (63144) panicked at crates\strehl-capture\src\worker-checker-tests.rs:111:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "reason": String("no check from the PC within 15 s")}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797036450096)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 2.94s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 3 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 50 ms units, run 3 of 5 (red-rig-3.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (79648) panicked at crates\strehl-capture\src\worker-checker-tests.rs:111:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "reason": String("no check from the PC within 15 s")}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797036453490)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 2.94s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 3 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 50 ms units, run 4 of 5 (red-rig-4.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (80360) panicked at crates\strehl-capture\src\worker-checker-tests.rs:111:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "reason": String("no check from the PC within 15 s")}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797036456873)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 2.94s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 3 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 50 ms units, run 5 of 5 (red-rig-5.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (54316) panicked at crates\strehl-capture\src\worker-checker-tests.rs:111:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "reason": String("no check from the PC within 15 s")}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797036460270)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 2.93s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 3 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 80 ms units, old rule restored by a local edit, run 1 of 5 (red80-1.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (82356) panicked at crates\strehl-capture\src\worker-checker-tests.rs:135:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "plane": Number(2), "reason": String("no check from the PC within 15 s"), "waited_s": Number(1.2265366)}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797037725917)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 219 filtered out; finished in 4.74s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 19 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 80 ms units, old rule restored by a local edit, run 2 of 5 (red80-2.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (55048) panicked at crates\strehl-capture\src\worker-checker-tests.rs:135:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "plane": Number(2), "reason": String("no check from the PC within 15 s"), "waited_s": Number(1.234281)}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797037731588)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 219 filtered out; finished in 4.58s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 5 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 80 ms units, old rule restored by a local edit, run 3 of 5 (red80-3.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (70948) panicked at crates\strehl-capture\src\worker-checker-tests.rs:135:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "plane": Number(2), "reason": String("no check from the PC within 15 s"), "waited_s": Number(1.2311175)}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797037737796)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 219 filtered out; finished in 4.75s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 6 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 80 ms units, old rule restored by a local edit, run 4 of 5 (red80-4.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (18908) panicked at crates\strehl-capture\src\worker-checker-tests.rs:135:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "plane": Number(2), "reason": String("no check from the PC within 15 s"), "waited_s": Number(1.2577232)}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797037743648)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 219 filtered out; finished in 4.68s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 5 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 red, 80 ms units, old rule restored by a local edit, run 5 of 5 (red80-5.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... FAILED
+thread 'worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on' (81556) panicked at crates\strehl-capture\src\worker-checker-tests.rs:135:5:
+error correction went off: [Object {"data": Object {"group": String("ptp-sim-4"), "highlight_reactions": String("off"), "ordinal": Number(1), "plane": Number(2), "reason": String("no check from the PC within 15 s"), "waited_s": Number(1.2336416)}, "event": String("error_correction_off"), "sequence": Number(33), "unix_ms": Number(1797037749271)}]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 219 filtered out; finished in 4.68s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 5 s: cargo test --locked -p strehl-capture --no-default-features --lib a_checker_slowed_as_on_the_rig
+
+== defect 1 green, checker tests, run 1 of 5 (green80-1.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 8.01s
+exit 0 after 29 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests
+
+== defect 1 green, checker tests, run 2 of 5 (green80-2.log)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 7.81s
+exit 0 after 8 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests
+
+== defect 1 green, checker tests, run 3 of 5 (green80-3.log)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 7.97s
+exit 0 after 8 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests
+
+== defect 1 green, checker tests, run 4 of 5 (green80-4.log)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 8.05s
+exit 0 after 9 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests
+
+== defect 1 green, checker tests, run 5 of 5 (green80-5.log)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 7.84s
+exit 0 after 8 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests
+
+== defect 1 green, replay numbers (rig seconds) (green80-print.log)
+test worker::checker_tests::a_checker_slowed_as_on_the_rig_keeps_error_correction_on ... check_awaited "ptp-sim-4" ordinal 1 for "error correction": waited 15.7, last check 0.0 before
+check_awaited "ptp-sim-8" ordinal 3 for "error correction": waited 15.3, last check 0.0 before
+check_awaited "ptp-sim-12" ordinal 3 for "error correction": waited 15.0, last check 0.0 before
+plane 4 retaken 25.5 after its group
+Some("Checking the last planes on the PC… · the PC is checking slowly: 2 checks to come, waiting at most 3 s more")
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 17.83s
+exit 0 after 18 s: cargo test --locked -p strehl-capture --no-default-features --lib checker_tests -- --nocapture --test-threads=1
+
+== defect 2 red: admit_start answering None (local edit) (red2b.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test session::tests::a_start_its_desktop_hold_cannot_take_is_refused_before_the_warm_up ... FAILED
+test schedule::tests::a_scheduled_stack_its_desktop_hold_cannot_take_fails_at_once ... FAILED
+thread 'session::tests::a_start_its_desktop_hold_cannot_take_is_refused_before_the_warm_up' (77416) panicked at crates\strehl-capture\src\session.rs:3346:43:
+called `Result::unwrap_err()` on an `Ok` value: ()
+thread 'schedule::tests::a_scheduled_stack_its_desktop_hold_cannot_take_fails_at_once' (68412) panicked at crates\strehl-capture\src\schedule.rs:447:9:
+assertion `left == right` failed: {"id":"held","message":"Stack stopped","recipe":{"aperture":560,"iso":100,"model":"Simulator","plan":{"approach":128,"capture_timeout_s":120,"end":30001,"settle_ms":500,"start":30000,"step":1},"power":{"camera_off":false,"light_off":false,"light_on":false,"wake_camera":false},"shots":1,"shutter":65541,"warmup_seconds":5},"stage":"stopped","start_at":110}
+  left: String("stopped")
+ right: "failed"
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.23s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 8 s: cargo test --locked -p strehl-capture --no-default-features --lib desktop_hold_cannot_take
+
+== defect 2 green (green3b.log)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.48s
+exit 0 after 1 s: cargo test --locked -p strehl-capture --no-default-features --lib desktop_hold_cannot_take
+
+== commit 1 state: host tests, no default features (c1-nofeat.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+test result: ok. 217 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.91s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0 after 42 s: cargo test --locked -p strehl-capture --no-default-features
+
+== commit 1 state: host tests, default features (first run) (c1-feat.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::standing_holds_are_kept_taken_over_by_the_capture_and_released_on_leaving ... FAILED
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+thread 'hold::tests::standing_holds_are_kept_taken_over_by_the_capture_and_released_on_leaving' (72580) panicked at crates\strehl-capture\src\hold-tests.rs:1793:45:
+called `Result::unwrap()` on an `Err` value: A hold from an earlier capture or test is still applied; release it first
+test result: FAILED. 216 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.30s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101 after 42 s: cargo test --locked -p strehl-capture
+
+== commit 1 state: the failed test alone (c1-standing.log)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 216 filtered out; finished in 4.04s
+exit 0 after 5 s: cargo test --locked -p strehl-capture --lib standing_holds_are_kept
+
+== commit 1 state: host tests, default features (second run) (c1-feat-2.log)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+test result: ok. 217 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.84s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0 after 23 s: cargo test --locked -p strehl-capture
+
+== commit 1 state: desktop tests (c1-ui.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-ui)
+test app::adaptive::effect::tests::failed_replacement_never_labels_the_old_map_as_current ... ok
+test app::export::independent_tests::failed_export_cancels_every_deferred_close_reason ... ok
+test capture_client::tests::a_completed_capture_may_hold_whole_retaken_groups ... ok
+test capture_workspace::flight::tests::a_slipped_shot_is_retaken_and_named ... ok
+test capture_workspace::guide_frames::tests::a_failed_first_sweep_starts_no_stack ... ok
+test capture_workspace::station::tests::a_failed_calibration_sets_four_shot_again ... ok
+test capture_workspace::tools::tests::the_connect_wait_ends_connected_failed_or_timed_out ... ok
+test edit_workspace::independent_review_tests::a_failed_second_export_cannot_reuse_the_previous_success_receipt ... ok
+test edit_workspace::independent_review_tests::closing_preserves_failed_sidecar_edits_across_a_new_process_state ... ok
+test edit_workspace::independent_review_tests::failed_save_survives_document_reset_without_pixels_and_retries_successfully ... ok
+test capture_workspace::tools::tests::a_failed_engine_reports_its_last_error_line ... ok
+test edit_workspace::independent_review_tests::failed_stale_preview_does_not_mark_the_new_recipe_as_painted ... ok
+test library_previews::tests::worker_resizes_once_and_failed_rows_do_not_restart_on_paint ... ok
+test photo_viewport::tests::failed_and_panicking_tiles_retire_without_retrying_or_polling_forever ... ok
+test source_browser::tests::filmstrip_worker_failure_retires_its_lane_and_does_not_repeat_a_failed_batch ... ok
+test workspace_history::evidence_tests::a_failed_run_reopens_with_why_it_stopped ... ok
+test result: ok. 1818 passed; 0 failed; 58 ignored; 0 measured; 0 filtered out; finished in 11.76s
+exit 0 after 128 s: cargo test --locked -p strehl-ui
+
+== commit 2 state: host tests, no default features (c2-nofeat.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+test result: ok. 220 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.32s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0 after 46 s: cargo test --locked -p strehl-capture --no-default-features
+
+== commit 2 state: host tests, default features (c2-feat.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+test hold::tests::a_refused_start_journals_its_failed_release_once ... ok
+test worker::camera_safe_tests::without_managed_power_no_plug_is_called_and_only_words_change ... ok
+test worker::tests::failed_initialization_and_recovery_retain_the_connection_until_released ... ok
+test worker::tests::failed_release_cannot_open_a_second_camera_and_missing_focus_is_not_reused ... ok
+test worker::retake_tests::an_exhausted_plane_can_be_retaken_by_hand ... ok
+test worker::tests::error_correction_retakes_a_failed_plane_later_through_the_approach ... ok
+test hold::tests::a_failed_hold_stops_the_capture_or_marks_it ... ok
+test result: ok. 220 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.24s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0 after 45 s: cargo test --locked -p strehl-capture
+
+== commit 2 state: desktop tests (first run) (c2-ui.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-ui)
+test app::adaptive::effect::tests::failed_replacement_never_labels_the_old_map_as_current ... ok
+test app::export::independent_tests::failed_export_cancels_every_deferred_close_reason ... ok
+test capture_client::tests::a_completed_capture_may_hold_whole_retaken_groups ... ok
+test capture_workspace::flight::tests::a_slipped_shot_is_retaken_and_named ... ok
+test capture_workspace::guide_frames::tests::a_failed_first_sweep_starts_no_stack ... ok
+test capture_workspace::station::tests::a_failed_calibration_sets_four_shot_again ... ok
+test capture_workspace::tools::tests::the_connect_wait_ends_connected_failed_or_timed_out ... ok
+test capture_workspace::tools::tests::a_failed_engine_reports_its_last_error_line ... ok
+test edit_workspace::independent_review_tests::a_failed_second_export_cannot_reuse_the_previous_success_receipt ... ok
+test edit_workspace::independent_review_tests::failed_save_survives_document_reset_without_pixels_and_retries_successfully ... ok
+test edit_workspace::independent_review_tests::closing_preserves_failed_sidecar_edits_across_a_new_process_state ... ok
+test edit_workspace::independent_review_tests::failed_stale_preview_does_not_mark_the_new_recipe_as_painted ... ok
+test frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once ... FAILED
+test library_previews::tests::worker_resizes_once_and_failed_rows_do_not_restart_on_paint ... ok
+test photo_viewport::tests::failed_and_panicking_tiles_retire_without_retrying_or_polling_forever ... ok
+test source_browser::tests::filmstrip_worker_failure_retires_its_lane_and_does_not_repeat_a_failed_batch ... ok
+test workspace_history::evidence_tests::a_failed_run_reopens_with_why_it_stopped ... ok
+thread 'frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once' (68672) panicked at crates\strehl-ui\src\frame-trace-tests.rs:176:5:
+assertion `left == right` failed: the scrub is not due yet
+  left: [0, 2]
+ right: [0, 0]
+test result: FAILED. 1817 passed; 1 failed; 58 ignored; 0 measured; 0 filtered out; finished in 9.04s
+error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`
+exit 101 after 130 s: cargo test --locked -p strehl-ui
+
+== commit 2 state: the failed test alone (c2-ui-trace.log)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1875 filtered out; finished in 0.08s
+exit 0 after 1 s: cargo test --locked -p strehl-ui a_run_injects_due_events
+
+== commit 2 state: desktop tests (second run) (c2-ui-2.log)
+test app::adaptive::effect::tests::failed_replacement_never_labels_the_old_map_as_current ... ok
+test app::export::independent_tests::failed_export_cancels_every_deferred_close_reason ... ok
+test capture_client::tests::a_completed_capture_may_hold_whole_retaken_groups ... ok
+test capture_workspace::flight::tests::a_slipped_shot_is_retaken_and_named ... ok
+test capture_workspace::guide_frames::tests::a_failed_first_sweep_starts_no_stack ... ok
+test capture_workspace::station::tests::a_failed_calibration_sets_four_shot_again ... ok
+test capture_workspace::tools::tests::the_connect_wait_ends_connected_failed_or_timed_out ... ok
+test capture_workspace::tools::tests::a_failed_engine_reports_its_last_error_line ... ok
+test edit_workspace::independent_review_tests::a_failed_second_export_cannot_reuse_the_previous_success_receipt ... ok
+test edit_workspace::independent_review_tests::failed_save_survives_document_reset_without_pixels_and_retries_successfully ... ok
+test edit_workspace::independent_review_tests::closing_preserves_failed_sidecar_edits_across_a_new_process_state ... ok
+test edit_workspace::independent_review_tests::failed_stale_preview_does_not_mark_the_new_recipe_as_painted ... ok
+test library_previews::tests::worker_resizes_once_and_failed_rows_do_not_restart_on_paint ... ok
+test photo_viewport::tests::failed_and_panicking_tiles_retire_without_retrying_or_polling_forever ... ok
+test source_browser::tests::filmstrip_worker_failure_retires_its_lane_and_does_not_repeat_a_failed_batch ... ok
+test workspace_history::evidence_tests::a_failed_run_reopens_with_why_it_stopped ... ok
+test result: ok. 1818 passed; 0 failed; 58 ignored; 0 measured; 0 filtered out; finished in 9.00s
+exit 0 after 9 s: cargo test --locked -p strehl-ui
+
+== commit 2 state: host clippy (last of two configurations) (c2-clippy.log)
+    Checking strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+exit 0 after 9 s: cargo clippy --locked -p strehl-capture --all-targets --no-deps -- -D warnings
+
+== desktop clippy (clippy-ui.log)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-ui)
+    Checking strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\capture-fixes\crates\strehl-capture)
+exit 0 after 97 s: cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings
+
+== Pi cross-build (WSL, the deploy command) (cross.log)
+   Compiling strehl-capture v0.1.0-alpha.6 (/mnt/c/strehl-scratch/impl/wt/capture-fixes/crates/strehl-capture)
+exit 0
+
+== Linux clippy aarch64 (clippy-aarch64-unknown-linux-gnu.log)
+    Checking strehl-capture v0.1.0-alpha.6 (/mnt/c/strehl-scratch/impl/wt/capture-fixes/crates/strehl-capture)
+exit 0
+
+== Linux clippy x86_64 (clippy-x86_64-unknown-linux-gnu.log)
+    Checking strehl-capture v0.1.0-alpha.6 (/mnt/c/strehl-scratch/impl/wt/capture-fixes/crates/strehl-capture)
+exit 0
+
+== end-to-end on the demo host (e2e.out)
+{"step": "host", "pid": 80340, "port": 52665, "demo": true}
+{"step": "hold", "name": "Heating", "desktop_connected": false, "warnings": ["Heating is run by a desktop: if none is connected at the start, it fails (the stack will not start)"]}
+{"step": "start, no desktop", "status": 409, "error": "Heating: no desktop that runs this hold is connected; the capture did not start", "seconds": 0.003, "phase": "ready", "starting": null, "run_folders": 0, "message": "End marked at 60631"}
+{"step": "start, hold off", "status": 200, "phase": "capturing", "starting": "camera", "message": "Warming the camera \u00b7 drift under 0.2 px/min \u00b7 drift 1.55 px/min now \u00b7 about 14 min"}
+{"step": "stopped", "phase": "stopped", "message": "Stopped \u00b7 0 planes / 0 RAWs on SD; metadata saved"}
+{"step": "host stopped", "pid": 80340, "returncode": 1}
+{"ok": true}

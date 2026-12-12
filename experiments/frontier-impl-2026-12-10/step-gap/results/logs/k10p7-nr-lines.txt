@@ -1,0 +1,7 @@
+arm: C:/strehl-scratch/impl/step-gap/arms/k10p7 arms: STREHL_OPTICAL_RESTORE=off exe: C:/strehl-scratch/impl/wt/integration/target/release/strehl.exe start: 2026-12-11 13:47:10
+build           : strehl 0.1.0-alpha.6 (625fc01b419f)
+frames          : 15 from C:/strehl-scratch/impl/step-gap/arms/k10p7  (first decode 0.03 s)
+folded          : 15 / 15 frames in 4.4 s (0.29 s per frame, 15 execution threads)
+frames          : 15 from C:/strehl-scratch/impl/step-gap/arms/k10p7  (first decode 0.03 s)
+folded          : 15 / 15 frames in 2.6 s (0.17 s per frame, 15 execution threads)
+exit 0 wall 11.9 s

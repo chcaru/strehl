@@ -1,0 +1,39 @@
+{
+ "A": "out/B5-A-e2e/master.tiff",
+ "B": "out/B5-B-ship/master.tiff",
+ "size": 384,
+ "origins_xy": [
+  [
+   7456,
+   2544
+  ]
+ ],
+ "gain": 5.609847068786621,
+ "transform": "each channel x gain (A's green 99.5th pct over the places to 0.9), clip, sRGB curve, 8 bit; no resampling",
+ "shifts": [
+  {
+   "place": 0,
+   "arm": "A",
+   "red_vs_green_px": [
+    -0.0,
+    0.019999999552965164
+   ],
+   "blue_vs_green_px": [
+    0.07999999821186066,
+    -0.019999999552965164
+   ]
+  },
+  {
+   "place": 0,
+   "arm": "B",
+   "red_vs_green_px": [
+    -0.03999999910593033,
+    -0.0
+   ],
+   "blue_vs_green_px": [
+    0.1599999964237213,
+    -0.0
+   ]
+  }
+ ]
+}

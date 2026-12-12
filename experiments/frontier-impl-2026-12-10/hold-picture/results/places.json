@@ -1,0 +1,54 @@
+{
+ "fine": {
+  "index": 111,
+  "tile_yx": [
+   1024,
+   2560
+  ],
+  "centre_yx": [
+   1152,
+   2688
+  ],
+  "level": 0.04396389424800873,
+  "texture_b2": 417938016.0,
+  "texture_b1": 190911008.0,
+  "coherence": null,
+  "size": 384
+ },
+ "edge": {
+  "index": 717,
+  "tile_yx": [
+   5632,
+   2048
+  ],
+  "centre_yx": [
+   5760,
+   2176
+  ],
+  "level": 0.059103336185216904,
+  "texture_b2": 83944576.0,
+  "texture_b1": 44680384.0,
+  "coherence": 0.5109605067310699,
+  "size": 384
+ },
+ "dark": {
+  "index": 328,
+  "tile_yx": [
+   2560,
+   7936
+  ],
+  "centre_yx": [
+   2688,
+   8064
+  ],
+  "level": 0.024232206866145134,
+  "texture_b2": 44.14146041870117,
+  "texture_b1": 489.8104553222656,
+  "coherence": null,
+  "size": 384
+ },
+ "rule_sets": {
+  "edge_candidates": 68,
+  "dark_smooth_candidates": 101
+ }
+}

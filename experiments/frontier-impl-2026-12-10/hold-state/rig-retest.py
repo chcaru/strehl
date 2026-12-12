@@ -7,7 +7,8 @@ scratch), driven through `scripts/strehl-control.py hold ...`.
 
 Per case: stand Heating; kill the first desktop (its watchdog restores the appliance); the host reads
 "unknown"; launch the desktop; press the button; then the host's state. `release`: the desktop runs its
-release program (the fixture logs it), and the hold reads released. `dismiss`: nothing run, it reads
+release program (the fixture logs it), and the hold reads released when its `check` reads the appliance
+released, else `release_run` (fourth reading). `dismiss`: nothing run, it reads
 dismissed. Both: no notice left. Prints one JSON line per case; exit 1 if any fails.
 """
 import argparse, importlib.util, json, os, subprocess, sys, time
@@ -68,7 +69,8 @@ def run(bins, exe, out, case):
         button = 'dismiss' if case == 'dismiss' else 'release-lost'
         rc, said = ctl(exe, session, 'hold', button, '--name', 'Heating')
         end = time.time() + 40
-        want = 'dismissed' if case == 'dismiss' else 'released'
+        checked = any(x.get('name') == 'Heating' and x.get('check') for x in holds.get('holds', []))
+        want = 'dismissed' if case == 'dismiss' else 'released' if checked else 'release_run'
         while time.time() < end and (heating(h.state()) or {}).get('state') != want:
             time.sleep(0.5)
         s = h.state()

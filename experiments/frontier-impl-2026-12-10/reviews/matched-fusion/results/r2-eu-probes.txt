@@ -1,0 +1,58 @@
+== eu-bfly-0-3
+   four-shot groups: 4 groups: 4 assembled from four shots (4 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.144 / 0.069 photosite rms down / across over 4 gr
+   level 0 share 0.449 e/u 1.245
+   level 1 share 0.339 e/u 1.293
+== eu-bfly-95-98
+   four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; members' r
+   level 0 share 0.535 e/u 1.762
+   level 1 share 0.294 e/u 1.355
+== eu-bfly-40-43-refused
+   four-shot groups: 4 groups: 4 assembled from four shots (4 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.252 / 0.080 photosite rms down / across over 4 gr
+   level 0 share 0.527 e/u 206.830
+   level 1 share 0.559 e/u 126.342
+== eu-bfly-40-43-exact
+   four-shot groups: 4 groups: 4 assembled from four shots (4 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 4 groups measured from their windows for the exact assembly; not assem
+   exact: pixel shift     : frame 43 NOT assembled exactly (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): members disagree after assembly in 24 of 1486 tiles with detail, a cluster of 4 (member 4 most): motion that is no
+   exact: four-shot groups: 4 groups: 4 assembled from four shots (4 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 4 groups measured from their windows for
+   level 0 share 0.527 e/u 206.830
+   level 1 share 0.559 e/u 126.342
+== eu-bfly-44-47-refused
+   four-shot groups: 4 groups: 3 assembled from four shots (3 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities
+   level 0 share 0.558 e/u 204.601
+   level 1 share 0.575 e/u 132.797
+== eu-bfly-44-47-exact
+   four-shot groups: 4 groups: 3 assembled from four shots (1 exactly from where the shots landed, 2 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 off
+   exact: pixel shift     : frame 46 NOT assembled exactly (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): members disagree after assembly in 310 of 1362 tiles with detail, a cluster of 127 (member 4 most): motion that is
+   exact: four-shot groups: 4 groups: 3 assembled from four shots (1 exactly from where the shots landed, 2 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 fold
+   level 0 share 0.556 e/u 205.278
+   level 1 share 0.574 e/u 132.849
+== eu-bfly-48-51
+   four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; members' r
+   level 0 share 0.512 e/u 193.009
+   level 1 share 0.559 e/u 129.757
+== eu-bfly-48-51-exact
+   four-shot groups: 4 groups: 2 assembled from four shots (1 exactly from where the shots landed, 1 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 wit
+   exact: pixel shift     : frame 51 assembled EXACTLY from where its shots landed (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): m2 (+0.017, -0.969) +- 0.007, m3 (+0.974, -1.094) +- 0.019, m4 (+0.942, -0.298) +- 0.011 f
+   exact: four-shot groups: 4 groups: 2 assembled from four shots (1 exactly from where the shots landed, 1 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 fold
+   level 0 share 0.512 e/u 192.622
+   level 1 share 0.561 e/u 128.879
+== eu-bfly-52-55-refused
+   four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; members' r
+   level 0 share 0.501 e/u 158.913
+   level 1 share 0.564 e/u 117.915
+== eu-bfly-52-55-exact
+   four-shot groups: 4 groups: 2 assembled from four shots (1 exactly from where the shots landed, 1 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 wit
+   exact: pixel shift     : frame 54 NOT assembled exactly (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): member 4 position known to 0.055 photosite at a place (scatter 0.055, sigma 0.0060, 10 windows), over 0.05; rebuil
+   exact: four-shot groups: 4 groups: 2 assembled from four shots (1 exactly from where the shots landed, 1 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 fold
+   level 0 share 0.512 e/u 158.245
+   level 1 share 0.572 e/u 117.170
+== eu-bfly-56-59-refused
+   four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; members' r
+   level 0 share 0.539 e/u 107.166
+   level 1 share 0.581 e/u 85.183
+== eu-bfly-56-59-exact
+   four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tiles disagree locally; 4 groups m
+   exact: pixel shift     : frame 57 NOT assembled exactly (STREHL_PIXEL_SHIFT_ASSEMBLY=exact): members disagree after assembly in 66 of 1186 tiles with detail, a cluster of 18 (member 4 most): motion that is n
+   exact: four-shot groups: 4 groups: 2 assembled from four shots (2 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 2 witness tile
+   level 0 share 0.539 e/u 107.166
+   level 1 share 0.581 e/u 85.183

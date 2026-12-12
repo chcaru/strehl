@@ -1,0 +1,52 @@
+# End-to-end lateral colour (lane gate-windows round 3). A = today, B = windows-first with round 3, as shipped.
+# Output colour: scripts/lateral-master.py on the master; camera colour: scripts/camspace.py (matrix fitted on B's preview).
+# Product and B7 B rows: the r3d reruns (lat-e2e-4/5); the first product B (unrestored, r3c) is superseded.
+== b5
+b5: matrix [[1.4839999675750732, -0.32100000977516174, -0.1720000058412552], [-0.1809999942779541, 1.6299999952316284, -0.44600000977516174], [-0.03200000151991844, -0.38199999928474426, 1.3899999856948853]]
+  C:/strehl-scratch/impl/gate-windows/out/b5-A-e2e/master.tiff (camera colour): tiles 300 | R   -15.2 ppm [-19, -9], t (+0.021, +0.039) px, kept 256, rms 0.108 | B   +18.0 ppm [+15, +21], t (-0.001, +0.005) px, kept 262, rms 0.063
+  C:/strehl-scratch/impl/gate-windows/out/b5-B-e2e/master.tiff (camera colour): tiles 300 | R    +4.9 ppm [+0, +13], t (+0.001, +0.060) px, kept 241, rms 0.158 | B    -0.3 ppm [-4, +4], t (+0.000, +0.034) px, kept 265, rms 0.097
+C:/strehl-scratch/impl/gate-windows/out/b5-A-e2e/master.tiff: tiles 300 | R   -32.8 ppm [-48, -20], t (+0.059, +0.096) px, kept 249, rms 0.267 | B   +44.5 ppm [+35, +54], t (-0.025, +0.028) px, kept 268, rms 0.163
+  control, red magnified +300 ppm: R  +266.3 ppm (was   -32.8)
+C:/strehl-scratch/impl/gate-windows/out/b5-B-e2e/master.tiff: tiles 300 | R   -52.5 ppm [-73, -29], t (+0.137, +0.088) px, kept 217, rms 0.398 | B    +5.1 ppm [-7, +16], t (-0.012, +0.075) px, kept 225, rms 0.204
+== b6
+b6: matrix [[1.4869999885559082, -0.32100000977516174, -0.17599999904632568], [-0.17900000512599945, 1.6299999952316284, -0.4490000009536743], [-0.028999999165534973, -0.3840000033378601, 1.3899999856948853]]
+  C:/strehl-scratch/impl/gate-windows/out/b6-A-e2e/master.tiff (camera colour): tiles 300 | R   -11.0 ppm [-16, -6], t (+0.020, +0.051) px, kept 253, rms 0.111 | B   +18.3 ppm [+15, +22], t (+0.007, +0.008) px, kept 270, rms 0.074
+  C:/strehl-scratch/impl/gate-windows/out/b6-B-e2e/master.tiff (camera colour): tiles 300 | R    +4.8 ppm [-0, +15], t (-0.018, +0.069) px, kept 239, rms 0.163 | B    +1.6 ppm [-2, +7], t (+0.006, +0.035) px, kept 266, rms 0.099
+C:/strehl-scratch/impl/gate-windows/out/b6-A-e2e/master.tiff: tiles 300 | R   -30.5 ppm [-44, -16], t (+0.075, +0.106) px, kept 245, rms 0.271 | B   +39.8 ppm [+30, +48], t (+0.001, +0.033) px, kept 260, rms 0.165
+  control, red magnified +300 ppm: R  +269.7 ppm (was   -30.5)
+C:/strehl-scratch/impl/gate-windows/out/b6-B-e2e/master.tiff: tiles 300 | R   -21.2 ppm [-43, -3], t (+0.055, +0.138) px, kept 214, rms 0.421 | B    +2.8 ppm [-8, +12], t (+0.022, +0.084) px, kept 226, rms 0.208
+== g
+g: matrix [[1.465999960899353, -0.3149999976158142, -0.16599999368190765], [-0.19499999284744263, 1.6299999952316284, -0.4359999895095825], [-0.04800000041723251, -0.36500000953674316, 1.3760000467300415]]
+  C:/strehl-scratch/impl/gate-windows/out/g-A-e2e/master.tiff (camera colour): tiles 300 | R   -11.9 ppm [-17, -8], t (+0.020, +0.032) px, kept 252, rms 0.106 | B   +11.5 ppm [+9, +15], t (+0.012, +0.016) px, kept 264, rms 0.056
+  C:/strehl-scratch/impl/gate-windows/out/g-B-e2e/master.tiff (camera colour): tiles 300 | R    -1.3 ppm [-9, +6], t (+0.003, +0.069) px, kept 227, rms 0.123 | B    -0.7 ppm [-5, +3], t (+0.016, +0.031) px, kept 247, rms 0.064
+C:/strehl-scratch/impl/gate-windows/out/g-A-e2e/master.tiff: tiles 300 | R   -16.2 ppm [-25, -5], t (+0.041, +0.078) px, kept 233, rms 0.213 | B   +29.6 ppm [+21, +36], t (+0.013, +0.038) px, kept 252, rms 0.133
+  control, red magnified +300 ppm: R  +278.5 ppm (was   -16.2)
+C:/strehl-scratch/impl/gate-windows/out/g-B-e2e/master.tiff: tiles 300 | R   -53.8 ppm [-63, -27], t (+0.102, +0.103) px, kept 208, rms 0.296 | B    +4.1 ppm [-3, +11], t (+0.015, +0.068) px, kept 216, rms 0.121
+== b7
+b7: matrix [[1.4930000305175781, -0.3230000138282776, -0.18000000715255737], [-0.16200000047683716, 1.621999979019165, -0.453000009059906], [-0.023000000044703484, -0.3919999897480011, 1.3980000019073486]]
+  C:/strehl-scratch/impl/gate-windows/out/b7-A-e2e/master.tiff (camera colour): tiles 300 | R    -1.6 ppm [-2, +9], t (+0.041, +0.030) px, kept 242, rms 0.144 | B    +8.8 ppm [+4, +14], t (-0.025, +0.033) px, kept 264, rms 0.091
+  C:/strehl-scratch/impl/gate-windows/out/b7-B-e2e/master.tiff (camera colour): tiles 300 | R    +7.6 ppm [+6, +21], t (+0.009, +0.020) px, kept 248, rms 0.157 | B    +9.2 ppm [+4, +15], t (-0.033, +0.091) px, kept 265, rms 0.099
+C:/strehl-scratch/impl/gate-windows/out/b7-A-e2e/master.tiff: tiles 300 | R   -52.8 ppm [-69, -11], t (+0.153, +0.090) px, kept 213, rms 0.480 | B   +20.0 ppm [+8, +27], t (-0.049, +0.071) px, kept 243, rms 0.197
+  control, red magnified +300 ppm: R  +236.5 ppm (was   -52.8)
+C:/strehl-scratch/impl/gate-windows/out/b7-B-e2e/master.tiff: tiles 300 | R   -41.4 ppm [-77, -8], t (+0.128, +0.103) px, kept 219, rms 0.541 | B   +19.7 ppm [+5, +26], t (-0.073, +0.169) px, kept 238, rms 0.206
+== bfly
+bfly: matrix [[1.4110000133514404, -0.07999999821186066, -0.2540000081062317], [-0.20499999821186066, 1.7100000381469727, -0.47099998593330383], [-0.07599999755620956, -0.08500000089406967, 1.0959999561309814]]
+  C:/strehl-scratch/impl/gate-windows/out/bfly-A-e2e/master.tiff (camera colour): tiles 300 | R    -5.8 ppm [-8, -3], t (+0.025, -0.012) px, kept 289, rms 0.087 | B   +19.9 ppm [+17, +23], t (+0.005, -0.066) px, kept 286, rms 0.119
+  C:/strehl-scratch/impl/gate-windows/out/bfly-B-e2e/master.tiff (camera colour): tiles 300 | R    -7.7 ppm [-11, -5], t (+0.022, -0.012) px, kept 292, rms 0.089 | B   +23.1 ppm [+20, +26], t (+0.002, -0.059) px, kept 286, rms 0.120
+C:/strehl-scratch/impl/gate-windows/out/bfly-A-e2e/master.tiff: tiles 175 | R    -8.7 ppm [-13, -4], t (+0.028, +0.000) px, kept 171, rms 0.120 | B   +25.7 ppm [+22, +31], t (+0.021, -0.078) px, kept 167, rms 0.154
+  control, red magnified +300 ppm: R  +290.1 ppm (was    -8.7)
+C:/strehl-scratch/impl/gate-windows/out/bfly-B-e2e/master.tiff: tiles 175 | R   -10.1 ppm [-15, -6], t (+0.025, -0.000) px, kept 171, rms 0.120 | B   +30.1 ppm [+26, +35], t (+0.019, -0.070) px, kept 167, rms 0.156
+== ld
+ld: matrix [[1.1130000352859497, 0.07699999958276749, -0.2939999997615814], [-0.1469999998807907, 1.6440000534057617, -0.4580000042915344], [-0.06300000101327896, -0.04899999871850014, 0.9929999709129333]]
+  C:/strehl-scratch/impl/gate-windows/out/ld-A-e2e/master.tiff (camera colour): tiles 69 | R   -95.1 ppm [-111, -72], t (+0.003, -0.001) px, kept 67, rms 0.120 | B   -41.7 ppm [-64, -19], t (-0.002, +0.006) px, kept 66, rms 0.134
+  C:/strehl-scratch/impl/gate-windows/out/ld-B-e2e/master.tiff (camera colour): tiles 69 | R   -84.1 ppm [-101, -66], t (+0.005, +0.015) px, kept 67, rms 0.119 | B   -43.1 ppm [-66, -23], t (-0.004, +0.009) px, kept 66, rms 0.134
+C:/strehl-scratch/impl/gate-windows/out/ld-A-e2e/master.tiff: tiles 73 | R  -126.4 ppm [-145, -105], t (+0.010, -0.006) px, kept 71, rms 0.148 | B   -45.1 ppm [-69, -14], t (+0.001, +0.021) px, kept 67, rms 0.174
+  control, red magnified +300 ppm: R  +164.1 ppm (was  -126.4)
+C:/strehl-scratch/impl/gate-windows/out/ld-B-e2e/master.tiff: tiles 73 | R  -112.7 ppm [-131, -92], t (+0.012, +0.013) px, kept 71, rms 0.146 | B   -61.5 ppm [-94, -27], t (+0.002, +0.019) px, kept 70, rms 0.193
+== prod
+prod: matrix [[1.4509999752044678, -0.3009999990463257, -0.17000000178813934], [-0.22200000286102295, 1.6519999504089355, -0.43700000643730164], [-0.06199999898672104, -0.36500000953674316, 1.3949999809265137]]
+  C:/strehl-scratch/impl/gate-windows/out/prod-A-e2e/master.tiff (camera colour): tiles 300 | R    +7.5 ppm [+5, +11], t (+0.020, +0.077) px, kept 244, rms 0.058 | B    +6.1 ppm [+4, +9], t (+0.002, +0.021) px, kept 270, rms 0.040
+  C:/strehl-scratch/impl/gate-windows/out/prod-B-e2e/master.tiff (camera colour): tiles 300 | R    +5.3 ppm [+2, +9], t (+0.021, +0.073) px, kept 246, rms 0.059 | B    -4.6 ppm [-7, -3], t (+0.025, +0.023) px, kept 265, rms 0.037
+C:/strehl-scratch/impl/gate-windows/out/prod-A-e2e/master.tiff: tiles 300 | R    -0.8 ppm [-7, +8], t (+0.030, +0.143) px, kept 242, rms 0.131 | B    +7.8 ppm [+3, +12], t (+0.020, +0.046) px, kept 272, rms 0.081
+  control, red magnified +300 ppm: R  +298.0 ppm (was    -0.8)
+C:/strehl-scratch/impl/gate-windows/out/prod-B-e2e/master.tiff: tiles 300 | R   -12.0 ppm [-20, -4], t (+0.059, +0.140) px, kept 248, rms 0.146 | B    -6.8 ppm [-11, -3], t (+0.043, +0.049) px, kept 259, rms 0.072

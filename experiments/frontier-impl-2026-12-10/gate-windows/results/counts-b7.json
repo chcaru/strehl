@@ -1,0 +1,168 @@
+{
+ "tag": "b7",
+ "groups": 15,
+ "fates": {
+  "witness": {
+   "assembled": 10,
+   "rebuilt": 5,
+   "one shot": 0
+  },
+  "windows": {
+   "assembled": 12,
+   "rebuilt": 3,
+   "one shot": 0
+  }
+ },
+ "transitions": {
+  "assembled -> assembled": 10,
+  "rebuilt -> assembled": 2,
+  "rebuilt -> rebuilt": 3
+ },
+ "refusal_classes": {
+  "witness": {
+   "offsets": 4,
+   "witness pairs misregistered by": 1
+  },
+  "windows": {
+   "offsets": 3
+  }
+ },
+ "windows_placed": 15,
+ "k": 1.3417443726327043,
+ "k_se": 0.010036148497837237,
+ "k_values": 32,
+ "residual_both_assemble": {
+  "n": 10,
+  "median": 0.013223679058949576,
+  "p90": 0.019997953694660127,
+  "max": 0.021310928073069398
+ },
+ "residual_changed_now_assembled": {
+  "n": 2,
+  "median": 0.01475566910987268,
+  "p90": 0.018593806639020424,
+  "max": 0.01955334102130736
+ },
+ "changed": [
+  {
+   "frame": 1,
+   "plane": 2,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.12353674569714843,
+      -0.04274454238033176
+     ],
+     [
+      -0.0561064539641254,
+      -0.5013453383683838
+     ],
+     [
+      -0.18701224317438522,
+      0.14553209905745657
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.11105633623256603,
+      -1.0796498542420467
+     ],
+     [
+      0.9316824753977069,
+      -0.5577285616670605
+     ],
+     [
+      0.8344570843507401,
+      0.17151600249981724
+     ]
+    ],
+    "max_sigma": 0.0021250384614599957,
+    "max_spread": 0.009079997516451478,
+    "local_px": 0.3388471007347107
+   },
+   "residual_after_assembly": 0.01955334102130736,
+   "largest_pair_difference": 0.4475168257539285
+  },
+  {
+   "frame": 12,
+   "plane": 13,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "witness pairs misregistered by 0.227 photosite after residual compensation",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "residual": [
+     [
+      -0.09345036908485962,
+      0.36520146331217446
+     ],
+     [
+      -0.09503157271208076,
+      -0.1870916858959185
+     ],
+     [
+      0.05008601317872684,
+      -0.39941371997969033
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.09308760889992014,
+      -0.7049306568945568
+     ],
+     [
+      0.9106451780422997,
+      -0.2602392086585475
+     ],
+     [
+      1.0549965920583058,
+      0.5380141152299248
+     ]
+    ],
+    "max_sigma": 0.003763736567923808,
+    "max_spread": 0.015455061755216482,
+    "local_px": 0.4668516516685486
+   },
+   "residual_after_assembly": 0.009957997198437997,
+   "largest_pair_difference": 0.5553210975287871
+  }
+ ]
+}

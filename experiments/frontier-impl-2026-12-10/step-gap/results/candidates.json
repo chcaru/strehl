@@ -1,0 +1,12 @@
+{"T01": {"seg": [5403, 1998, 5453, 2058], "sign": 1, "kind": "seta", "over": "ground"},
+ "T02": {"seg": [5503, 1978, 5523, 2058], "sign": 1, "kind": "seta", "over": "ground"},
+ "T03": {"seg": [5623, 1973, 5608, 2053], "sign": 1, "kind": "seta", "over": "ground"},
+ "T04": {"seg": [4768, 1973, 4833, 1958], "sign": 1, "kind": "seta", "over": "ground"},
+ "T05": {"seg": [4878, 1978, 4958, 2008], "sign": 1, "kind": "seta", "over": "ground"},
+ "T06": {"seg": [4660, 2082, 4940, 2104], "sign": -1, "kind": "crack", "over": "body"},
+ "T07": {"seg": [2585, 4220, 2620, 4370], "sign": -1, "kind": "crack", "over": "body"},
+ "T08": {"seg": [2643, 4450, 2658, 4588], "sign": -1, "kind": "crack", "over": "body"},
+ "T09": {"seg": [4708, 3598, 4928, 3618], "sign": -1, "kind": "crack", "over": "body"},
+ "T10": {"seg": [4868, 3628, 4928, 3788], "sign": -1, "kind": "crack", "over": "body"},
+ "T11": {"seg": [1633, 2398, 1598, 2468], "sign": 1, "kind": "seta", "over": "ground"},
+ "T12": {"seg": [2118, 2168, 2073, 2258], "sign": 1, "kind": "seta", "over": "ground"}}

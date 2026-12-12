@@ -1,0 +1,40 @@
+{
+ "stacks": {
+  "b5": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/b5-wit-dbg/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/b5-win-fix/master.tiff"
+  },
+  "g": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/g-wit-dbg/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/g-win-fix/master.tiff"
+  }
+ },
+ "places": [
+  {
+   "y": 2544,
+   "x": 7456,
+   "score": 14595.561687111855,
+   "tag": "b5",
+   "n": 1,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-e2e\\place-1-b5.png"
+  },
+  {
+   "y": 3888,
+   "x": 8080,
+   "score": 14432.618225097656,
+   "tag": "b5",
+   "n": 2,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-e2e\\place-2-b5.png"
+  },
+  {
+   "y": 4160,
+   "x": 8144,
+   "score": 33364.045543670654,
+   "tag": "g",
+   "n": 3,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-e2e\\place-3-g.png"
+  }
+ ],
+ "crop_px": 400,
+ "note": "places 1 and 2 as results/places.json; place 3 the best 400 px window of case g by the same score (counts-g, A depth map), fixed before looking"
+}

@@ -182,6 +182,30 @@ fn a_hold_whose_desktop_was_lost_reads_unknown_and_its_notice_is_dismissed() {
     ));
 }
 
+/// Review of hold-state (fourth reading): a hold released by "Release now"
+/// with no check to read it back reads "release run, not confirmed", not
+/// "released". The control interface lists the same `held_line`; the
+/// phone page carries the same words.
+#[test]
+fn a_release_run_without_a_check_does_not_read_released() {
+    let read = |state: &str| {
+        let v = View::read(&snapshot(
+            json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+                "active":[{"name":"Heating","route":"command","state":state,"test":false,
+                    "standing":true,"ended":"by_hand"}]}),
+            true,
+        ))
+        .unwrap();
+        held_line(&v.active[0])
+    };
+    assert_eq!(read("release_run"), "Heating: release run, not confirmed");
+    // Control: a check read it released.
+    assert_eq!(read("released"), "Heating released");
+    let phone = include_str!("../../strehl-capture/web/app.js");
+    assert!(phone.contains("release_run:': release run, not confirmed'"));
+    assert!(phone.contains("released:' released'"));
+}
+
 /// Rig re-test of hold-state: from a relaunched desktop, a standing hold
 /// whose desktop was lost (shown "unknown", no notice yet) can be
 /// dismissed, and released now when a desktop that runs it is connected;

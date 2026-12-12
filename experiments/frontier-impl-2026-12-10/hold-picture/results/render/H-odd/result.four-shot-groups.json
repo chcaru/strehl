@@ -1,0 +1,1097 @@
+{
+  "assembly_mode": "refused",
+  "capture": "C:/strehl-scratch/impl/hold-picture/in/H-odd",
+  "groups": [
+    {
+      "captured_unix_ms": 1797021522242,
+      "compensated": true,
+      "exact": null,
+      "frame": 0,
+      "group_id": "ptp-1063-267",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000001.ARW.straw",
+      "member1_captured_unix_ms": 1797021517627,
+      "members": [
+        {
+          "captured_unix_ms": 1797021519073,
+          "gain": 1.0000470825356989,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.05820784210123862,
+            -1.1487187176341054
+          ],
+          "residual": [
+            -0.05820784210123862,
+            -0.1487187176341054
+          ],
+          "sigma": [
+            0.0060705806248006755,
+            0.011341276787742667
+          ],
+          "spread": null,
+          "structure": 0.9844012077764515
+        },
+        {
+          "captured_unix_ms": 1797021520545,
+          "gain": 0.9998616270153798,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9980288275723392,
+            -1.0603080015485813
+          ],
+          "residual": [
+            -0.001971172427660757,
+            -0.060308001548581215
+          ],
+          "sigma": [
+            0.004502114953177439,
+            0.006170216345383686
+          ],
+          "spread": null,
+          "structure": 0.9840550086208967
+        },
+        {
+          "captured_unix_ms": 1797021522083,
+          "gain": 1.0009719751405286,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9678823906683536,
+            -0.1733353418484267
+          ],
+          "residual": [
+            -0.032117609331646466,
+            -0.1733353418484267
+          ],
+          "sigma": [
+            0.005030362816237343,
+            0.012941066014636647
+          ],
+          "spread": null,
+          "structure": 0.9854265443716929
+        }
+      ],
+      "members_used": 4,
+      "plane": 1,
+      "reason": null,
+      "target": 59624,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.18312335014343262,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            0.03412575671534964,
+            -0.0524092021537225
+          ],
+          [
+            -0.002613910198589082,
+            -0.057192077982084207
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021536442,
+      "compensated": true,
+      "exact": null,
+      "frame": 1,
+      "group_id": "ptp-1063-269",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000009.ARW.straw",
+      "member1_captured_unix_ms": 1797021531925,
+      "members": [
+        {
+          "captured_unix_ms": 1797021533316,
+          "gain": 1.0006614382598946,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.01219250176001213,
+            -1.018252982744328
+          ],
+          "residual": [
+            -0.01219250176001213,
+            -0.01825298274432803
+          ],
+          "sigma": [
+            0.00458022049533892,
+            0.004677877697996946
+          ],
+          "spread": null,
+          "structure": 0.9850494722470476
+        },
+        {
+          "captured_unix_ms": 1797021534749,
+          "gain": 0.9997247729292938,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9852218947242761,
+            -0.8692442010645615
+          ],
+          "residual": [
+            -0.014778105275723845,
+            0.13075579893543857
+          ],
+          "sigma": [
+            0.004617371843175276,
+            0.010199298352372075
+          ],
+          "spread": null,
+          "structure": 0.984944218190421
+        },
+        {
+          "captured_unix_ms": 1797021536266,
+          "gain": 0.999818455773665,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.1634544146913286,
+            0.2718860435326869
+          ],
+          "residual": [
+            0.16345441469132851,
+            0.2718860435326869
+          ],
+          "sigma": [
+            0.012294917398755288,
+            0.01955678657838513
+          ],
+          "spread": null,
+          "structure": 0.9862453642143628
+        }
+      ],
+      "members_used": 4,
+      "plane": 3,
+      "reason": null,
+      "target": 59664,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.232224240899086,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            0.2278410963738031,
+            0.381187052652122
+          ],
+          [
+            -0.027280512917930624,
+            0.20085031839566464
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021550740,
+      "compensated": true,
+      "exact": null,
+      "frame": 2,
+      "group_id": "ptp-1063-271",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000017.ARW.straw",
+      "member1_captured_unix_ms": 1797021546216,
+      "members": [
+        {
+          "captured_unix_ms": 1797021547580,
+          "gain": 1.0004240317520536,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.1048879195239135,
+            -0.9463436940832861
+          ],
+          "residual": [
+            0.1048879195239135,
+            0.05365630591671383
+          ],
+          "sigma": [
+            0.008611459269140701,
+            0.005861492634702965
+          ],
+          "spread": null,
+          "structure": 0.9860115091803978
+        },
+        {
+          "captured_unix_ms": 1797021549082,
+          "gain": 1.001126908421934,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.1045478012856642,
+            -1.115636257584184
+          ],
+          "residual": [
+            0.10454780128566428,
+            -0.11563625758418397
+          ],
+          "sigma": [
+            0.008591169273909523,
+            0.009261292886717879
+          ],
+          "spread": null,
+          "structure": 0.9846992436380897
+        },
+        {
+          "captured_unix_ms": 1797021550583,
+          "gain": 0.9993388319331706,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9138168794477997,
+            -0.11758262682551297
+          ],
+          "residual": [
+            -0.08618312055220033,
+            -0.11758262682551297
+          ],
+          "sigma": [
+            0.00752628050990421,
+            0.009380607829070589
+          ],
+          "spread": null,
+          "structure": 0.9870444511840231
+        }
+      ],
+      "members_used": 4,
+      "plane": 5,
+      "reason": null,
+      "target": 59704,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2160607874393463,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            -0.26487217293461995,
+            -0.24386903677778377
+          ],
+          [
+            0.1323946920112921,
+            -0.1289993803863841
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021564995,
+      "compensated": true,
+      "exact": null,
+      "frame": 3,
+      "group_id": "ptp-1063-273",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000025.ARW.straw",
+      "member1_captured_unix_ms": 1797021560315,
+      "members": [
+        {
+          "captured_unix_ms": 1797021561816,
+          "gain": 0.9998080310865962,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.11025293503627187,
+            -1.030402442692119
+          ],
+          "residual": [
+            0.11025293503627187,
+            -0.03040244269211908
+          ],
+          "sigma": [
+            0.008933810914282365,
+            0.0049778621672434
+          ],
+          "spread": null,
+          "structure": 0.9866811166784677
+        },
+        {
+          "captured_unix_ms": 1797021563330,
+          "gain": 1.000283341655351,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.114561785712566,
+            -1.1722812473127293
+          ],
+          "residual": [
+            0.11456178571256607,
+            -0.17228124731272926
+          ],
+          "sigma": [
+            0.00919562795320115,
+            0.012871909650886536
+          ],
+          "spread": null,
+          "structure": 0.9858335699378178
+        },
+        {
+          "captured_unix_ms": 1797021564802,
+          "gain": 0.9999551952694916,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.1320728397330608,
+            -0.22299198014508037
+          ],
+          "residual": [
+            0.13207283973306086,
+            -0.22299198014508037
+          ],
+          "sigma": [
+            0.01028211318145538,
+            0.016245140003219954
+          ],
+          "spread": null,
+          "structure": 0.9878716696952184
+        }
+      ],
+      "members_used": 4,
+      "plane": 7,
+      "reason": null,
+      "target": 59744,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2124939262866974,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            0.016875195385326586,
+            -0.27020236514063367
+          ],
+          [
+            0.14273830784114258,
+            -0.20940880136767026
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021579254,
+      "compensated": true,
+      "exact": null,
+      "frame": 4,
+      "group_id": "ptp-1063-275",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000033.ARW.straw",
+      "member1_captured_unix_ms": 1797021574598,
+      "members": [
+        {
+          "captured_unix_ms": 1797021576067,
+          "gain": 1.001497705577944,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.04975415928460294,
+            -1.039067838685364
+          ],
+          "residual": [
+            -0.04975415928460294,
+            -0.039067838685364044
+          ],
+          "sigma": [
+            0.005690328127092184,
+            0.005265819071689947
+          ],
+          "spread": null,
+          "structure": 0.98675804540528
+        },
+        {
+          "captured_unix_ms": 1797021577583,
+          "gain": 1.0011514139777622,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9538606745166758,
+            -1.124278706431764
+          ],
+          "residual": [
+            -0.04613932548332426,
+            -0.12427870643176418
+          ],
+          "sigma": [
+            0.005539070593942188,
+            0.009794460918015236
+          ],
+          "spread": null,
+          "structure": 0.9862834605548539
+        },
+        {
+          "captured_unix_ms": 1797021579087,
+          "gain": 1.001201173317993,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            1.003832713802339,
+            -0.15731449864324296
+          ],
+          "residual": [
+            0.0038327138023389663,
+            -0.15731449864324296
+          ],
+          "sigma": [
+            0.004507990628422394,
+            0.011895985552636528
+          ],
+          "spread": null,
+          "structure": 0.9882320245125517
+        }
+      ],
+      "members_used": 4,
+      "plane": 9,
+      "reason": null,
+      "target": 59784,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.20817330479621887,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            0.06325809385935922,
+            -0.15715936567031955
+          ],
+          [
+            -0.07651721713174738,
+            -0.14929291158537056
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021593510,
+      "compensated": true,
+      "exact": null,
+      "frame": 5,
+      "group_id": "ptp-1063-277",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000041.ARW.straw",
+      "member1_captured_unix_ms": 1797021588947,
+      "members": [
+        {
+          "captured_unix_ms": 1797021590338,
+          "gain": 1.0004809820136062,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.13053660027774178,
+            -1.1129008208614797
+          ],
+          "residual": [
+            -0.13053660027774178,
+            -0.11290082086147976
+          ],
+          "sigma": [
+            0.010185530897265375,
+            0.009094411317994152
+          ],
+          "spread": null,
+          "structure": 0.9881287230664837
+        },
+        {
+          "captured_unix_ms": 1797021591824,
+          "gain": 1.0012574657455942,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.8729201242787096,
+            -1.1544533099073124
+          ],
+          "residual": [
+            -0.12707987572129045,
+            -0.15445330990731232
+          ],
+          "sigma": [
+            0.009969029269962008,
+            0.011710830124824155
+          ],
+          "spread": null,
+          "structure": 0.9871089760056956
+        },
+        {
+          "captured_unix_ms": 1797021593339,
+          "gain": 1.001562239851775,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9033660272440052,
+            -0.12593697733092432
+          ],
+          "residual": [
+            -0.09663397275599485,
+            -0.12593697733092432
+          ],
+          "sigma": [
+            0.008124457580907858,
+            0.009897706758149777
+          ],
+          "spread": null,
+          "structure": 0.9888233822197876
+        }
+      ],
+      "members_used": 4,
+      "plane": 11,
+      "reason": null,
+      "target": 59824,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.2075245976448059,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            0.021762769125506832,
+            -0.017848356683235093
+          ],
+          [
+            -0.2033097812757285,
+            -0.2048038873899152
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021607732,
+      "compensated": false,
+      "exact": null,
+      "frame": 6,
+      "group_id": "ptp-1063-279",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000049.ARW.straw",
+      "member1_captured_unix_ms": 1797021603220,
+      "members": [
+        {
+          "captured_unix_ms": 1797021604600,
+          "gain": 0.9994381611202647,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            0.05570849757549715,
+            -1.0998190481064916
+          ],
+          "residual": [
+            0.05570849757549715,
+            -0.09981904810649153
+          ],
+          "sigma": [
+            0.005954564622235948,
+            0.00831100641245943
+          ],
+          "spread": null,
+          "structure": 0.9888574806964787
+        },
+        {
+          "captured_unix_ms": 1797021606063,
+          "gain": 0.9993691658229156,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.082267189012251,
+            -0.8193741061835433
+          ],
+          "residual": [
+            0.08226718901225094,
+            0.18062589381645666
+          ],
+          "sigma": [
+            0.007308396739442199,
+            0.013420730093153279
+          ],
+          "spread": null,
+          "structure": 0.9885679183787364
+        },
+        {
+          "captured_unix_ms": 1797021607573,
+          "gain": 0.9988665905288977,
+          "member": 4,
+          "offset": [
+            1,
+            1
+          ],
+          "position": [
+            1.0502603960876478,
+            0.7682041222016349
+          ],
+          "residual": [
+            0.05026039608764765,
+            -0.2317958777983651
+          ],
+          "sigma": [
+            0.005712085987881084,
+            0.016838162367822138
+          ],
+          "spread": null,
+          "structure": 0.988344353228601
+        }
+      ],
+      "members_used": 4,
+      "plane": 13,
+      "reason": "offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+      "target": 59864,
+      "variance_scale": 1.3468166589736938,
+      "verdict": "rebuilt",
+      "windows": null,
+      "witness": null
+    },
+    {
+      "captured_unix_ms": 1797021621920,
+      "compensated": true,
+      "exact": null,
+      "frame": 7,
+      "group_id": "ptp-1063-281",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000057.ARW.straw",
+      "member1_captured_unix_ms": 1797021617309,
+      "members": [
+        {
+          "captured_unix_ms": 1797021618769,
+          "gain": 0.9988795167038076,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.09340355711734748,
+            -1.2522217580059187
+          ],
+          "residual": [
+            -0.09340355711734748,
+            -0.2522217580059188
+          ],
+          "sigma": [
+            0.007937172038116006,
+            0.01821997515192657
+          ],
+          "spread": null,
+          "structure": 0.9888969855050608
+        },
+        {
+          "captured_unix_ms": 1797021620242,
+          "gain": 0.9988938695452044,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.9167371648868126,
+            -1.3462857032702855
+          ],
+          "residual": [
+            -0.08326283511318738,
+            -0.3462857032702855
+          ],
+          "sigma": [
+            0.007363438638592745,
+            0.024654159134272692
+          ],
+          "spread": null,
+          "structure": 0.9880549013297826
+        },
+        {
+          "captured_unix_ms": 1797021621745,
+          "gain": 0.9989101258230447,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7834968418043968,
+            -0.49011237914101136
+          ],
+          "residual": [
+            -0.21650315819560312,
+            -0.49011237914101136
+          ],
+          "sigma": [
+            0.015809197506277312,
+            0.034601729819729914
+          ],
+          "spread": null,
+          "structure": 0.9897593509424198
+        }
+      ],
+      "members_used": 4,
+      "plane": 15,
+      "reason": null,
+      "target": 59904,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.23066852986812592,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            -0.19329071348666163,
+            -0.3234023079406427
+          ],
+          [
+            -0.13713371376942693,
+            -0.4520302354882384
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021636151,
+      "compensated": true,
+      "exact": null,
+      "frame": 8,
+      "group_id": "ptp-1063-283",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000065.ARW.straw",
+      "member1_captured_unix_ms": 1797021631545,
+      "members": [
+        {
+          "captured_unix_ms": 1797021632956,
+          "gain": 0.999234130236782,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.038064972174643476,
+            -1.322882183191561
+          ],
+          "residual": [
+            -0.038064972174643476,
+            -0.3228821831915608
+          ],
+          "sigma": [
+            0.005229705185057401,
+            0.023045373303344174
+          ],
+          "spread": null,
+          "structure": 0.9892658488998047
+        },
+        {
+          "captured_unix_ms": 1797021634451,
+          "gain": 0.9991531175179681,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            1.0085207302893118,
+            -1.1937388194529792
+          ],
+          "residual": [
+            0.008520730289311683,
+            -0.19373881945297922
+          ],
+          "sigma": [
+            0.004539356115006801,
+            0.014288813029739979
+          ],
+          "spread": null,
+          "structure": 0.9887704171724996
+        },
+        {
+          "captured_unix_ms": 1797021635981,
+          "gain": 0.9991677006612484,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.9508401908215018,
+            -0.3160915127865083
+          ],
+          "residual": [
+            -0.04915980917849811,
+            -0.3160915127865083
+          ],
+          "sigma": [
+            0.005664959444557843,
+            0.022579367525082505
+          ],
+          "spread": null,
+          "structure": 0.9907201532463167
+        }
+      ],
+      "members_used": 4,
+      "plane": 17,
+      "reason": null,
+      "target": 59944,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.19426901638507843,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            -0.05791711401532005,
+            0.006463054400916929
+          ],
+          [
+            -0.02582041628386938,
+            -0.25551743530895143
+          ]
+        ]
+      }
+    },
+    {
+      "captured_unix_ms": 1797021650390,
+      "compensated": true,
+      "exact": null,
+      "frame": 9,
+      "group_id": "ptp-1063-285",
+      "measured_by": "witness",
+      "member1": "C:/strehl-scratch/impl/hold-picture/in/H-odd\\frame-000073.ARW.straw",
+      "member1_captured_unix_ms": 1797021645832,
+      "members": [
+        {
+          "captured_unix_ms": 1797021647248,
+          "gain": 1.0000732090762339,
+          "member": 2,
+          "offset": [
+            0,
+            -1
+          ],
+          "position": [
+            -0.07490876688678504,
+            -0.9033080543015013
+          ],
+          "residual": [
+            -0.07490876688678504,
+            0.09669194569849876
+          ],
+          "sigma": [
+            0.006909810738858457,
+            0.00812783664811929
+          ],
+          "spread": null,
+          "structure": 0.9904160049290626
+        },
+        {
+          "captured_unix_ms": 1797021648719,
+          "gain": 0.9996668430110568,
+          "member": 3,
+          "offset": [
+            1,
+            -1
+          ],
+          "position": [
+            0.7834288420782213,
+            -0.7759150748924228
+          ],
+          "residual": [
+            -0.21657115792177872,
+            0.22408492510757722
+          ],
+          "sigma": [
+            0.015813760639820693,
+            0.0163186660893682
+          ],
+          "spread": null,
+          "structure": 0.9898209423726024
+        },
+        {
+          "captured_unix_ms": 1797021650215,
+          "gain": 1.0008324971073908,
+          "member": 4,
+          "offset": [
+            1,
+            0
+          ],
+          "position": [
+            0.7951554645105583,
+            0.15873579284841338
+          ],
+          "residual": [
+            -0.20484453548944165,
+            0.15873579284841338
+          ],
+          "sigma": [
+            0.015028648982108709,
+            0.011988142244023909
+          ],
+          "spread": null,
+          "structure": 0.9910978947692353
+        }
+      ],
+      "members_used": 4,
+      "plane": 19,
+      "reason": null,
+      "target": 59984,
+      "variance_scale": null,
+      "verdict": "assembled",
+      "windows": null,
+      "witness": {
+        "local_px": 0.23173263669013977,
+        "pair_members": [
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pair_shift": [
+          [
+            -0.2196507106061355,
+            0.08812722413584557
+          ],
+          [
+            -0.3486388412302137,
+            0.28778588550320267
+          ]
+        ]
+      }
+    }
+  ],
+  "offsets_mode": "witness",
+  "residual_mode": "Compensate",
+  "version": 2
+}

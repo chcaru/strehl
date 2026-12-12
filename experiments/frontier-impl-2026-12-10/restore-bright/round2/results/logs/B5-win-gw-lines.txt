@@ -1,0 +1,7 @@
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 kind: pair arms: STREHL_PIXEL_SHIFT_OFFSETS=windows-first exe: C:/strehl-scratch/impl/restore-bright/bin/gw/strehl.exe start: 2026-12-11 13:11:44
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+optical restore : NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+exit 0 wall 20.1 s
