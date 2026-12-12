@@ -381,3 +381,75 @@ desktop connected.
 ### Verdict
 
 Mergeable together with bf758514f.
+
+## Eighth reading: holds come off newest first (041f7dfc5)
+
+The fix is merged here as a280f14b5. My addition is f26eb505f, and **it needs a third reader**.
+
+### 4. The rule, run by me (MEASURED)
+
+| Build | Result |
+| --- | --- |
+| 041f7dfc5, current script | **20 of 20 pass** |
+| 65028dcc8, same script | 6 fail |
+
+On 65028dcc8 the six failures are `dismiss-kill`, `restart-kill` and `two-pcs-kill-normal`, each with and
+without `check`. All six end with the heater `held`, which is the stated reason.
+
+`two-pcs-kill` passes on both builds by being told. That is the accepted remaining case.
+
+### 1. The sweep
+
+On one PC, an older record waits while a newer one of its name is on disk. Two sweeps are serialised by
+the record's lock. A second release can only happen on the deadline path, and a restore is safe to run
+twice.
+
+**Defect, fixed in f26eb505f.** After the last hold over an unsettled one ends, the host asks a
+desktop for a no-token `restore`.
+
+- If that desktop has meanwhile applied the same hold for the next capture, `restore` releases it. The
+  capture then runs on as held, unmarked.
+- This is shown at agent level. The test's control: `restore` takes the appliance back to `running`
+  while the hold is on.
+- Fix: the host skips the restore while a hold of that name is on again, and asks `restore_idle`. A
+  desktop holding the hold runs nothing for it. The appliance stays held.
+
+**Still open, ARGUED.** If the watchdog helper is in the middle of an older record's release when B
+replies "released", the next capture's `hold` can run before that release ends. The window is the
+release program's run time.
+
+### 2. When none of the three happens
+
+Three cases:
+
+- **Both desktops dead on one PC, with no helper running** (PC shut down, or the helper killed, for
+  example by an install). The heater stays off until Strehl is started again, or until the
+  appliance's own timed hold ends. The phone page shows the notice at the top.
+- **B's release fails.** The older record waits behind it, and a failed-release alert tells the owner.
+- **B is hung.** Nothing happens until B's own deadline, `max_minutes` + 4 min.
+
+### 3. The no-token release across PCs
+
+- **A fixed-restore program** (the owner's, Heat 21 °C) can put the appliance in a state that was not
+  the owner's, for example Off, or a schedule's setback. If its `check` then reads released, the notice
+  clears, so the owner is not told. The docs call that state the "normal setting". It is acceptable
+  if the owner knows it.
+- **A "what it found" program** run with no token does nothing, and the notice stays and says so.
+  That is right.
+
+### 5. Is the remaining case stated plainly?
+
+Yes:
+
+- at the top of the phone page, with Dismiss;
+- in the Capture page's holds rows on the desktop;
+- in `docs/pi-capture.md`.
+
+### Checks with f26eb505f
+
+- 239 host tests pass in both configurations.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable with f26eb505f.
