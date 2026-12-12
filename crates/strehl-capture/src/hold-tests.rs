@@ -724,6 +724,114 @@ fn an_ask_hold_needs_its_tick_unless_scheduled_and_reminds_at_the_end() {
     }
 }
 
+/// Lane capture-fixes, defect 2: an `ask` hold (`stop`) not ticked is
+/// refused when the start is asked for, in begin's words; a scheduled stack
+/// proceeds past it. Ticks fresh at an admitted start count for it however
+/// long its warm-ups take (here aged past the ten minutes after the
+/// admission): begin holds. Aged so without an admission, begin refuses as
+/// before, and ticks already stale are not admitted.
+#[test]
+fn a_start_is_admitted_on_its_ticks_and_keeps_them_through_the_warm_ups() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    let not_ticked = "Fan: \"Fan off?\" was not ticked before the start; the capture did not start";
+    assert_eq!(holds.admit_start(None, false).as_deref(), Some(not_ticked));
+    assert_eq!(holds.admit_start(None, true), None, "a scheduled stack");
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let age = |holds: &Holds| {
+        holds.inner.lock().unwrap().next.at = Instant::now().checked_sub(Duration::from_secs(700));
+    };
+    holds.set_next(vec!["Fan".into()], false);
+    assert_eq!(holds.admit_start(None, false), None);
+    age(&holds);
+    assert_eq!(holds.public()["confirmed"], json!(["Fan"]), "still shown");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // Without the admission: as before.
+    holds.set_next(vec!["Fan".into()], false);
+    age(&holds);
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(
+        begun
+            .refused
+            .as_deref()
+            .is_some_and(|r| r.contains("was not ticked")),
+        "{begun:?}"
+    );
+    holds.set_next(vec!["Fan".into()], false);
+    age(&holds);
+    assert_eq!(holds.admit_start(None, false).as_deref(), Some(not_ticked));
+}
+
+/// Review of capture-fixes: ticks kept for a start that was admitted but
+/// never applied its holds (stopped in its warm-up, say) are not ticks for a
+/// later start: that one is judged on ticks given within ten minutes, as
+/// before. Failed first: a second Start 40 min later was admitted on the
+/// first one's ticks.
+#[test]
+fn ticks_kept_for_a_start_do_not_admit_a_later_one() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    assert_eq!(holds.admit_start(None, false), None);
+    // That start is stopped during its warm-up: `begin` never runs. Forty
+    // minutes later, with no new tick, Start again.
+    holds.inner.lock().unwrap().next.at = Instant::now().checked_sub(Duration::from_secs(2400));
+    assert_eq!(
+        holds.admit_start(None, false).as_deref(),
+        Some("Fan: \"Fan off?\" was not ticked before the start; the capture did not start")
+    );
+}
+
+/// Lane capture-fixes, second reading of the review's fix: a start stopped
+/// in its warm-up ends (`end` runs, `begin` never did). Its kept ticks end
+/// with it, so the page does not show as ticked what a new Start would
+/// refuse as not ticked; while it runs they are shown.
+#[test]
+fn a_stopped_start_gives_its_ticks_back_to_the_ten_minutes() {
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"ask","line":"Fan off?"})]);
+    let holds = rig.holds();
+    holds.set_next(vec!["Fan".into()], false);
+    assert_eq!(holds.admit_start(None, false), None);
+    holds.inner.lock().unwrap().next.at = Instant::now().checked_sub(Duration::from_secs(700));
+    assert_eq!(
+        holds.public()["confirmed"],
+        json!(["Fan"]),
+        "kept while it runs"
+    );
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    holds.end(&mut log).unwrap();
+    assert_eq!(holds.public()["confirmed"], json!([]), "the page agrees");
+    assert!(holds.admit_start(None, false).is_some(), "with the Start");
+}
+
 /// Step 10: with no holds nothing runs and nothing is journalled.
 #[test]
 fn with_no_holds_nothing_runs_and_nothing_is_journalled() {
@@ -1078,6 +1186,17 @@ fn a_hold_whose_release_is_failing_is_not_applied_again() {
         "`hold` ran once"
     );
     assert!(holds.test("Heating").is_err(), "nor tested");
+    // Lane capture-fixes: once its retries end in an alert, which waits for
+    // the owner, a start is refused when it is asked for, in begin's words.
+    wait_for("the alert", || {
+        !holds.public()["alerts"].as_array().unwrap().is_empty()
+    });
+    assert_eq!(
+        holds.admit_start(None, false).as_deref(),
+        Some(
+            "Heating: its earlier release has not succeeded yet; Retry it, or release it by hand and Retry; the capture did not start"
+        )
+    );
     // Once Retry succeeds it can be applied again.
     std::fs::remove_file(rig.state("heating.fail-release")).unwrap();
     holds.retry("Heating").unwrap();

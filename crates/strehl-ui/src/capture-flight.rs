@@ -417,6 +417,19 @@ pub(crate) fn health(s: &Snapshot, progress: Option<&Progress>, checking: bool) 
             fraction: None,
         },
     };
+    // Lane capture-fixes: error correction went off during this capture:
+    // said first, and the line needs a look.
+    let checks = match host.correction_off() {
+        Some(off) => HealthLine {
+            mark: Mark::Warn,
+            text: format!(
+                "Error correction off since plane {}: {}; bad groups are no longer retaken · {}",
+                off.plane, off.reason, checks.text
+            ),
+            ..checks
+        },
+        None => checks,
+    };
     let per_raw = super::plan::expected_per_raw(s);
     let free = s.receiver["free_bytes"].as_u64();
     // The planned RAWs and the retakes' so far: never "written past all".

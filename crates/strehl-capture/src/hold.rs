@@ -1915,6 +1915,29 @@ struct NextStart {
     scheduled: bool,
     /// When the ticks were given: forgotten after ten minutes.
     at: Option<Instant>,
+    /// Lane capture-fixes: when a start was admitted with these ticks
+    /// fresh ([`Holds::admit_start`]). The holds go on after the warm-ups,
+    /// which can last longer than ten minutes, so the ticks count for that
+    /// start, up to [`TICKS_KEPT_FOR_START`] after it.
+    admitted: Option<Instant>,
+}
+/// Ticks given before a start are forgotten after this long.
+const TICKS_FRESH: Duration = Duration::from_secs(600);
+/// Lane capture-fixes: how long ticks a start was admitted with are kept
+/// for it at most. They end with the start (`begin` takes them, `end`
+/// clears them), so this only bounds a start that never ran; it is longer
+/// than its warm-ups can last (the camera's at most `max_wait_min`, which
+/// takes up to 60; the light's at most 300 s; a pause meanwhile adds).
+const TICKS_KEPT_FOR_START: Duration = Duration::from_secs(2 * 3600);
+impl NextStart {
+    /// The ticks count now: given within ten minutes, or kept for a start
+    /// admitted with them.
+    fn valid(&self) -> bool {
+        self.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH)
+            || self
+                .admitted
+                .is_some_and(|a| a.elapsed() <= TICKS_KEPT_FOR_START)
+    }
 }
 /// A request for the desktop that runs a hold (`on: desktop`).
 #[derive(Clone, Debug, Serialize)]
@@ -2497,6 +2520,7 @@ impl Holds {
             confirmed,
             scheduled,
             at: Some(Instant::now()),
+            admitted: None,
         };
     }
     fn any_active(inner: &Inner) -> bool {
@@ -3195,10 +3219,7 @@ impl Holds {
                 });
             }
             let mut next = std::mem::take(&mut inner.next);
-            if next
-                .at
-                .is_none_or(|t| t.elapsed() > Duration::from_secs(600))
-            {
+            if !next.valid() {
                 next.confirmed.clear();
             }
             ensure!(
@@ -3431,7 +3452,15 @@ impl Holds {
     /// how it ended, then a summary. A failed release is retried in the
     /// background and becomes an alert.
     pub fn end(&self, log: &mut Journal) -> Result<()> {
-        let run = self.inner.lock().unwrap().run;
+        let run = {
+            let mut inner = self.inner.lock().unwrap();
+            // Lane capture-fixes (second reading of f5183c0c7): ticks kept
+            // for a start are that start's; one that ends before `begin`
+            // (stopped in its warm-up) gives them back to the ten minutes,
+            // so the page no longer shows ticks a new Start would refuse.
+            inner.next.admitted = None;
+            inner.run
+        };
         self.release_where(Ended::CaptureEnd, |a| !a.test && a.run == run);
         // A cap's or a "Release now" still running on its own thread: its
         // outcome belongs in this summary (each program has its timeout).
@@ -4531,6 +4560,82 @@ impl Holds {
         json!({"names": taken.iter().map(|h| &h.name).collect::<Vec<_>>(), "settle_s": settle,
             "caps": caps, "ask": ask, "desktop": desktop})
     }
+    /// Lane capture-fixes: why a capture whose longest shutter is
+    /// `shutter_s` would be refused by [`Holds::begin`], for what is known
+    /// when it is asked for, so it is refused then, before any warm-up,
+    /// light or settle (rig, 2026-12-11: refused after a 13 min warm-up).
+    /// For each enabled hold the capture takes, `stop` if it fails, and not
+    /// standing since a calibration (taken over as it is): run by a desktop
+    /// and none that runs it is connected; `ask`, not ticked (`scheduled`:
+    /// a scheduled stack proceeds past its reminder); its earlier release
+    /// failed and waits for the owner (an alert). Or the holds settings
+    /// cannot be read. The words are [`Holds::begin`]'s.
+    ///
+    /// `None`: nothing known now refuses it, and ticks given within ten
+    /// minutes are kept for this start however long its warm-ups take
+    /// ([`TICKS_KEPT_FOR_START`]). [`Holds::begin`] still decides after the
+    /// warm-ups (a desktop that leaves meanwhile, a hold that fails).
+    pub fn admit_start(&self, shutter_s: Option<f64>, scheduled: bool) -> Option<String> {
+        let refuse =
+            |name: &str, why: &str| Some(format!("{name}: {why}; the capture did not start"));
+        let desktop_run: Vec<String> = {
+            let mut inner = self.inner.lock().unwrap();
+            let (list, error) = Self::effective(&mut inner, &self.config.settings);
+            if let Some(e) = error {
+                return Some(format!("The holds settings cannot be read: {e}"));
+            }
+            // Judged on ticks given within ten minutes: ticks kept for an
+            // earlier start that never applied its holds (stopped in its
+            // warm-up) do not admit this one.
+            let ticks = inner.next.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH);
+            let taken: Vec<HoldEntry> =
+                list.into_iter()
+                    .filter(|(h, on)| {
+                        *on && h.when.applies(shutter_s)
+                            && h.on_fail == OnFail::Stop
+                            && !inner.active.iter().any(|a| {
+                                a.standing && a.phase == Phase::Held && a.entry.name == h.name
+                            })
+                    })
+                    .map(|(h, _)| h)
+                    .collect();
+            for h in &taken {
+                if inner.alerts.iter().any(|a| a.name == h.name) {
+                    return refuse(
+                        &h.name,
+                        "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",
+                    );
+                }
+                if h.route == RouteKind::Ask
+                    && !scheduled
+                    && !(ticks && inner.next.confirmed.contains(&h.name))
+                {
+                    return refuse(
+                        &h.name,
+                        &format!(
+                            "\"{}\" was not ticked before the start",
+                            h.line.as_deref().unwrap_or(&h.name)
+                        ),
+                    );
+                }
+            }
+            inner.next.admitted = ticks.then(Instant::now);
+            taken
+                .into_iter()
+                .filter(|h| h.route == RouteKind::Command && h.on == Side::Desktop)
+                .map(|h| h.name)
+                .collect()
+        };
+        let refused = desktop_run
+            .into_iter()
+            .find(|name| !self.desktop_connected(name))
+            .and_then(|name| refuse(&name, "no desktop that runs this hold is connected"));
+        if refused.is_some() {
+            // Not admitted: the ticks are not kept for a start that was not.
+            self.inner.lock().unwrap().next.admitted = None;
+        }
+        refused
+    }
     /// Words for the Schedule dialog: holds a scheduled stack cannot rely on.
     pub fn schedule_warnings(&self, shutter_s: Option<f64>) -> Vec<String> {
         let mut inner = self.inner.lock().unwrap();
@@ -4648,7 +4753,7 @@ impl Holds {
             "reminders": inner.reminders,
             // The `ask` holds ticked for the next start (forgotten after
             // ten minutes, as the start forgets them).
-            "confirmed": if inner.next.at.is_some_and(|t| t.elapsed() <= Duration::from_secs(600)) {
+            "confirmed": if inner.next.valid() {
                 inner.next.confirmed.clone()
             } else {
                 Vec::new()

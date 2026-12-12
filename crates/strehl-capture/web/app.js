@@ -95,6 +95,9 @@ function holdRoute(e){const r=e.route==='command'?(e.on==='desktop'?'command on 
 // The desktop's words for a hold that is not held (capture-holds.rs, held_line).
 function holdWord(a){const w={releasing:': releasing',released:' released',release_run:': release run, not confirmed',failing:': release failed, retrying',unknown:': its desktop was lost, state unknown (dismissed)',dismissed:': state unknown, dismissed'}[a.state];return a.name+(w===undefined?': '+a.state:w);}
 function holdClock(ms){return new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+// Lane capture-fixes: error correction went off during the current (or last) capture; said after the run's
+// message unless the message (the capture's end) says it already.
+function correctionOff(s){const off=s.retakes?.off;return off&&!s.message.includes('error correction went off')?` · error correction off since plane ${off.plane}: ${off.reason}; bad groups are no longer retaken`:'';}
 // C8: holds (names only; their programs never reach this page).
 function renderHolds(s){
  const h=s.holds,section=$('holds'),entries=h?.entries||[];
@@ -192,7 +195,7 @@ function render(){
  if(!drag)drawRoi(s.roi);
  const ratios=s.magnifier_ratios.join(',');if($('magnifier').dataset.ratios!==ratios){$('magnifier').replaceChildren(...s.magnifier_ratios.map(r=>{const o=document.createElement('option');o.value=r;o.textContent=r===0?'Off':`${r/10}×`;return o;}));$('magnifier').dataset.ratios=ratios;}
  $('magnifier-control').hidden=!s.magnifier_ratios.length;$('magnifier').disabled=!edit;if(s.magnifier_current!==null)$('magnifier').value=s.magnifier_current;
- $('run-message').textContent=!online?'Reconnecting · showing last confirmed status':active&&s.pending_control===2?`Stopping after the active ${shots===4?'four-shot group':'operation'}…`:active&&s.pending_control===1&&s.phase!=='paused'?`Pausing after the active ${shots===4?'four-shot group':'operation'}…`:s.message;
+ $('run-message').textContent=!online?'Reconnecting · showing last confirmed status':active&&s.pending_control===2?`Stopping after the active ${shots===4?'four-shot group':'operation'}…`:active&&s.pending_control===1&&s.phase!=='paused'?`Pausing after the active ${shots===4?'four-shot group':'operation'}…`:s.message+correctionOff(s);
  $('progress').max=s.total||1;$('progress').value=s.saved??s.completed;$('run-count').textContent=s.total?(s.saved==null?`${s.completed} / ${s.total}`:`${s.completed} / ${s.total} planes captured · ${s.storage.saved_frames||0} / ${s.total*shots} RAWs saved`):'';
  $('timer').textContent=waiting?s.storage.message:s.timer?`${online?'':'Last confirmed · '}${s.timer.label}${s.saved!=null&&s.storage.pending_frames?` · ${s.storage.pending_frames} RAWs uploading`:''}`:host?'RAWs save to PC · pause/stop finish queued transfers':'RAWs stay on SD · pause/stop finish the active operation';
  $('survey-result').hidden=!s.samples.length;

@@ -174,3 +174,20 @@ fn the_report_says_which_holds_were_applied_settled_released_and_marked() {
             .any(|e| e.text.contains("kept from the calibration"))
     );
 }
+
+/// Lane capture-fixes: a plane whose check did not come in time at the end
+/// of the capture is worth a look, on its plane, with the host's reason;
+/// error correction is not said to have gone off.
+#[test]
+fn a_plane_not_checked_in_time_is_said_on_its_plane() {
+    let late = [r#"{"event":"check_unanswered","unix_ms":45000,"data":{"ordinal":3,"plane":4,"group":"g3","retakes":0,"waited_s":60.2,"reason":"its check did not come within 60 s of the group; the plane keeps the group it has, and the check, when it comes, is in the PC's journal"}}"#]
+    .map(String::from);
+    let record = read(&journal(&late));
+    assert!(record.events.iter().any(|e| {
+        e.weight == Weight::Look
+            && e.plane == Some(4)
+            && e.text
+                .starts_with("Not checked in time: its check did not come within 60 s")
+    }));
+    assert_ne!(record.error_correction, Some(false));
+}
