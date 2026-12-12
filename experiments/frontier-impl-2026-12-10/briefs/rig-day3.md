@@ -17,11 +17,14 @@ names at dispatch which parts run and which build is installed.
    keeps 0.69 to 0.79 of the still one's fine detail. Leaving frames out or retaking single frames
    would gain nothing, since every frame is soft. The records cannot name the cause, and cannot
    tell the stand from the pinned specimen. Only the rig can.
-   The leading candidate is the furnace (`frame-blur.md`, rounds 3 and 4, not yet reviewed): the
-   beetle's calibration survey was shaken 5 to 8 minutes after a furnace run, the first stack was
-   still at 16 to 19 minutes, and each later stack began 2 to 11 minutes after a short call. The
-   scarab of day 2 was back to still within 1 to 2 minutes. The root's guess (ARGUED): moving air
-   rocks a large pinned specimen long after the burner stops.
+   The furnace is a candidate with thin support (`frame-blur.md`, rounds 3 and 4, and the review's
+   second pass): the beetle's calibration survey and stacks 2 to 4 were shaken within 11 minutes of
+   a furnace call, and stack 1, the only one that found the furnace idle for 16 minutes, was the
+   least shaken. That is one still window against four shaken ones, about 1 in 5 by chance, and
+   the furnace's times are inferred from the hold's set-point changes: the thermostat was not read
+   during any hold or stack. Day 2's scarab stayed below its still floor for up to 30 minutes
+   after a run, so a slow recovery is not special to the beetle. This session must read the
+   thermostat (state and set-point) every 30 seconds throughout, and write it down with times.
 
 ## Part 0: safety (in force for the whole session)
 
