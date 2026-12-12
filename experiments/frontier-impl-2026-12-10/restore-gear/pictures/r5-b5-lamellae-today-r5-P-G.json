@@ -1,0 +1,12 @@
+{
+ "origin_x": 5463,
+ "origin_y": 5936,
+ "px": 400,
+ "white": 0.12742434442043304,
+ "panels": {
+  "A": "C:/strehl-scratch/impl/restore-gear/out/r-b5-A/master.tiff",
+  "B": "C:/strehl-scratch/impl/restore-gear/out/o-b5-C/master.tiff",
+  "C": "C:/strehl-scratch/impl/restore-gear/out/sP-b5-C/master.tiff",
+  "D": "C:/strehl-scratch/impl/restore-gear/out/sG-b5-C/master.tiff"
+ }
+}

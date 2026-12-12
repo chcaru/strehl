@@ -1019,3 +1019,271 @@ standing hold, lamp warm-up as the calibration asks, camera off at the end and o
 | Switches 1+2 restore B5, B6, B7, B2 within today's ring; flat tiles and ground unchanged | MEASURED |
 | Switches 1+2 beat a blind mask matched in noise (1.10 / 1.21 / 1.39) | MEASURED; the gate may explain it (ARGUED) |
 | The rig request and what each run decides | ARGUED |
+
+## R5. Round 5: the candidate for short stacks
+
+The reviewer's second pass (`reviews/restore-gear.md`, "Second pass", branch `impl/review-gear` at
+ad383c56f, merged here) found the three switches do what was asked and switches 1 and 2 on short stacks
+an honest candidate to show, not yet a candidate default. The root's ruling: remove what stands in the
+way, each piece its own commit with a failing test first, off byte-identical on the 13 masters.
+
+### The candidate: one switch
+
+`STREHL_RESTORE_STORED_WHEN_SHORT=on` (default off) is the candidate. A stack with 1 to 7 usable
+in-focus tiles is restored on a screened stored cutoff of its gear with a blend transfer of 1; a stack
+with 8 or more is today's, byte for byte (shown on the standing stacks below); with no usable tile, or
+no screened stored fit, or no record, it is not restored and the log says why.
+`STREHL_RESTORE_BLEND=one` and `=floor` are experiment arms only; `STREHL_RESTORE_CUTOFF_CHECK=on` stays
+a separate diagnostic.
+
+| Piece | Commit | What |
+| --- | --- | --- |
+| 1 | e4e2887d8 | The blend transfer of 1 on the short path only (`gear_rules::blend_is_one`). |
+| 2 | e8434407a, corrected f1288bc53 | The screen, at write and at read; the candidate's focus window 1 000 units. |
+| 3 | b492e7771 | The value a short stack used is recorded with the stack and read again on every later render. |
+| 4 | 4044d051e | Check A exempt at the grid's ends; the Checks line in plain words. |
+| 5 | 898bbb168, ddad2b2a1 | The experiment arm `STREHL_RESTORE_BLEND=floor` (the measured transfer held at no less than 0.95); a dead-code fix. |
+
+Failing tests first, each seen failing then passing (`results/round5/logs/keep-r5-fail*.log`):
+`blend_is_one`; `screen`, `effective_tiles`, `at_grid_end`, `nearest_screened`; a short stack reading
+its record, not the store; check A at the grid's end and the desktop's plain words; the floor arm; green
+near the floor kept. Final state: `cargo test --locked -p strehl-cli --lib -- optical_restore` 38
+passed; `cargo test --locked -p strehl-ui --bins -- cutoff_check specular_subject run_record
+region_provenance` 16 passed, 1 ignored; clippy (`-D warnings`) nothing in the changed files (earlier
+findings elsewhere remain); `cargo fmt --check` clean on the changed files. VERIFIED.
+
+### Where the value used is recorded, and what a cleared cache does
+
+- **Where:** `optical-restore-choices.json` beside the store (`optical-cutoffs.json`) in the engine's
+  cache folder: `STREHL_CACHE_DIR`, else `%LOCALAPPDATA%\strehl\warpmaps`, which the desktop shares with
+  the CLI. One record per capture folder and system model: the green cutoff used, the stored fit it came
+  from (capture and focus), the build and the time. Not in the capture folder (read-only) and not in the
+  store's own file.
+- **A later render** of the same stack finds its record and takes that value; it does not read the store
+  at all. The log: "RECORDED for this stack by an earlier render (<path>): the STORED fit of <capture>
+  (focus ..., this stack ...), because only N usable in-focus tiles ...; the store is not read again;
+  blend transfer 1".
+- **A cleared cache** (or the stack's first render): the value is taken afresh from the screened store
+  and recorded. The log: "... taken afresh from the store (no record of an earlier render of this stack:
+  its first render, or the cache was cleared), recorded for later renders of this stack (<path>)".
+- **Not covered:** the desktop's library keeps a run's outputs, not the engine cache; clearing the cache
+  loses the record. Keeping it with the library run (the run's own folder) is the desktop's step, not
+  built here.
+
+### The screen (`gear_rules::screen`)
+
+A measured joint fit is stored under the switch only if it passes, with the screen recorded beside it;
+the short path reads only records that passed the current screen (never a seed, never a record written
+without one), within 1 000 focus units (today 16 000; the cutoff moves 1.4 to 2.6 % per 1 000 units on
+this lens, review). Off, the store is written and read exactly as today.
+
+| Rule | Threshold | The figure behind it |
+| --- | --- | --- |
+| Joint green fit at the grid's end | within two steps (0.008) of 0.400 or 0.900 | a value there is the grid, not a measurement (the review) |
+| Green's own fit at the ceiling | within 0.008 of 0.900 | no roll-off measured (the green scarab and the ladder read 0.900); near the floor green can be interior (six stacks at 0.400-0.408 near 59 800, unchanged with the floor at 0.30: the review) |
+| Red's own fit over green's | over 1.10 | diffraction gives 0.89; clean stacks 0.94-1.04; B5 today 1.30 and B1 1.18 (contaminated references) |
+| Effective tiles by power, (sum p)^2 / sum p^2 of each tile's green reference power in 0.20-0.45 cycles/px | under 8 | round 3: green's left-out errors within 4.2 % from 8 up; the 8-tile stacks read 3.1-4.5 |
+| Green reference signal-to-noise from the fitted cutoff to 0.47 cycles/px (check B) | over 1 | diffraction passes nothing above the true cutoff (the review); weak when the fit is near 0.47 (few bins) |
+
+**False rejections on the rich stacks** (`scripts/screen_offline.py`, every round 2 probe;
+`results/round5/ screen-offline.txt`): none. All 12 rich f/8 stack arms pass (product, g, butterfly,
+held, furnace, dense 1 to 4; 13 to 65 tiles, 8.7 to 54 effective tiles). Every stack with 8 tiles or
+fewer fails (3.1 to 4.5 effective tiles; B5 and B1 today also on red over green). The f/5.6 green scarab
+and ladder fail as today (their fit runs to the ceiling; today does not store them either). MEASURED
+(offline, the engine's fits); the engine's own verdicts on the renders below.
+
+- **The store's file:** the screen is an optional field, absent and not written when there is none, so a
+  record written without the switch is today's byte for byte; an older build reading a record with it
+  ignores the field (`the_store_stays_readable_by_an_older_build`). An older build that rewrites the
+  store drops the field; those records are then not read by the candidate until a render measures them
+  again (the safe direction). VERIFIED (tests).
+
+### The check
+
+- **Check A** does not apply when green's own fit sits within two steps of the grid's floor or ceiling,
+  and says why ("green's own fit 0.900 sits at its grid's end, so it measures no cutoff"). The false
+  alarm the review found (the green scarab under windows-first, the ladder) cannot occur. VERIFIED
+  (test).
+- **The Checks line** is one plain line, for example: "Lens value: the saved value is 11 % below what
+  this stack shows, so it may be over-sharpened. Look at edges and glints, and check that the lens,
+  converter, aperture and focus are as recorded." or "Lens value: the saved value is 27 % above what
+  this stack shows, so it was restored more gently than it could be. Check that the lens, converter,
+  aperture and focus are as recorded." The line is marked for a look. VERIFIED (desktop test).
+
+### Evidence (item 5)
+
+Build `strehl 0.1.0-alpha.6 (ddad2b2a1e39)`, `cargo build --release --locked -p strehl-cli --bin
+strehl`, exit 0, "Compiling strehl-cli", `strehl.exe` `d86247f68ddd8cde...`; renders `scripts/round5.sh`
+through `render.py` (as before; the quiet flag absent throughout, `Wow.exe` not running at any start, a
+store or a choices record only as a copy into each render's fresh cache); measures
+`scripts/measure_r5.py` (`results/round5/evidence.txt`, `evidence.json`), log lines
+`results/round5/lines.txt`. 49 renders and 4 with the final build, every exit 0, every capture listing
+unchanged (`results/round5/renders.txt`). The final build after the screen's correction, `strehl
+0.1.0-alpha.6 (f1288bc533d1)`, `11ef2bd02d455961...`, gives the same bytes on the four it was checked
+on: product off and on `8a3fde3a`, B5 under windows-first off `ddec7534`, B6 on the product's store
+`08dde7c0`. No timings.
+
+**Off is today, and on is today for every stack that passes the tile limit (VERIFIED).** Off, the 13
+masters: product `8a3fde3a` GPU and CPU fold, butterfly `3b5c42fe`, green scarab `7b7dcaf4`, ladder
+`cb15f642`, g `327e359d`, B1 `90d97929`, B5 `5b975253`, B6 `4fda7045`; windows-first B5 `ddec7534`, B6
+`bb75ee66`, B7 `65991461`, g `433ac528`. On (with the check), the standing and passing stacks: product,
+butterfly, scarab, ladder, g, g windows-first, B5 and B6 today: the same bytes. At write time the
+engine's screen kept the product (20.4 effective tiles, red 0.97 x green, signal past the cutoff -0.07)
+and g (8.8, 0.95, -0.04), and refused B5 today ("red's own fit is 1.30 x green's; 4.5 effective tiles")
+and B6 today ("3.7 effective tiles"): what the offline screen predicted.
+
+**The record (item 2), B6 under windows-first (VERIFIED):**
+
+| Render | Store copied in | Record copied in | Taken | Master |
+| --- | --- | --- | --- | --- |
+| first | the product's (screened) | none | 0.464 afresh, recorded | `08dde7c0` |
+| again | today's own store (B5 0.572, B6 0.480, unscreened) | the first's | 0.464 RECORDED | `08dde7c0` |
+| again | g's (screened, 0.452) | the first's | 0.464 RECORDED | `08dde7c0` |
+| cache cleared | today's own store | none | none screened: not restored, said why | `bb75ee66` (round 5's) |
+| cache cleared | g's | none | 0.452 afresh | `75ae4948` |
+
+So once recorded, the store's content does not reach the picture; after a cleared cache the value is
+taken afresh and the log says so. The review's x1.85 (B6 on B5's contaminated 0.572) can no longer
+happen: that fit is not stored, and an unscreened one is not read.
+
+**The short stacks** (the stored cutoff with the blend transfer at 1; against the same capture's
+unrestored render under the same gate; ring = R3's reading 2; the review's ring bound is today's own
+value):
+
+| Stack (usable tiles) | Gate | Store P: green 0.464 (product) | Store G: green 0.452 (g) | Today |
+| --- | --- | --- | --- | --- |
+| B5 (7) | windows-first | rise x6.91; ring 0.35 %; textured 1.14 / 1.37 / 1.61 / 1.63 | x8.20; 0.71 %; 1.15 / 1.40 / 1.70 / 1.76 | restored on its own 8 tiles, ring 1.82 % |
+| B6 (7) | windows-first | x6.81; 3.38 %; 1.14 / 1.37 / 1.61 / 1.74 | x8.02; 3.95 %; 1.15 / 1.40 / 1.72 / 1.93 | restored, ring 7.1 % (round 4) |
+| B7 (2) | windows-first | x6.10; 0.16 %; 1.17 / 1.41 / 1.69 / 1.99 | x7.35; 0.21 %; 1.18 / 1.45 / 1.79 / 2.19 | not restored |
+| B2 (1) | windows-first | x5.80; 0.39 %; 1.18 / 1.40 / 1.65 / 2.09 | x6.75; 0.48 %; 1.19 / 1.44 / 1.76 / 2.32 | not restored |
+| B7 (1) | today's | x6.41; 0.21 %; 1.19 / 1.42 / 1.71 / 2.13 | x7.80; 0.31 %; 1.19 / 1.47 / 1.82 / 2.32 | not restored |
+| B2 (1) | today's | x4.93; 0.39 %; 1.19 / 1.41 / 1.67 / 2.04 | x5.86; 0.49 %; 1.19 / 1.44 / 1.77 / 2.25 | not restored |
+| B5, B6 (8) | today's | today's (passes the limit) | today's | today's |
+| g (13) | both | today's | today's | today's |
+
+- In every arm smooth tiles read 1.000 and ground tiles 1.000 to 1.016 at ring 3; the ground's mean,
+  spread and row banding equal the unrestored render's (`results/round5/ground-*.json`). The ring stays
+  under today's ring on the same stacks (B5 0.35-0.71 % against 1.82 %; B6 3.4-4.0 % against 7.1 %). The
+  cutoff check reads 0.97 to 1.00 and nothing past the cutoff in every arm (`check=ok`). MEASURED.
+- **The remaining uncertainty is the store:** the two plausible screened stores (the only screened fits
+  of this gear within 1 000 units) give a designed green rise of x4.9 to x6.9 (P) and x5.9 to x8.2 (G),
+  1.16 to 1.20 times higher on G for the same stack, and textured ring 3 up to 6 % higher. Before
+  screening and recording the review measured x1.85 to x6.9 on one stack. Every design is over the Safe
+  budget at the widest target, as today's passing stacks are: the target, not the store, sets the lift
+  (R3). MEASURED (logs).
+- **The worst places** (the review's windows; the rim measure of its `findplace.py`: pixels 1-6 px
+  outside the subject mask darkened by more than 5 % of the local level, and the 1st percentile of the
+  change):
+
+| Place | Today (restored on today's plan) | Candidate, store P | Candidate, store G |
+| --- | --- | --- | --- |
+| B5 lamellae (y 5936, x 5463) | 117 of 16 855 band pixels, 1st percentile -0.038 | 338 of 17 128, -0.099 | 352, -0.109 |
+| B7 head edge (y 4691, x 8210), windows-first | not restored (0) | 2 289 of 25 966, -0.096 | 2 762, -0.106 |
+| B7 head edge, today's gate | not restored (0) | 2 335 of 25 963, -0.097 | |
+
+  So at its worst places the candidate's dark rim is about three times today's in count and two and a
+  half times as deep at B5's lamellae (where today's restoration is gentler, its own cutoff 0.572); at
+  B7's head it is new, because today does not restore B7. MEASURED. Pictures (400 px, letters only):
+  `pictures/r5-b5-lamellae-today-r5-P-G.png` (A today, B round 5 unrestored, C candidate on P, D on G)
+  and `pictures/r5-b7-head-r5-shipped-P-G.png` (A round 5 unrestored, B as shipped, C candidate on P, D
+  on G). What I see (ARGUED): at B5's lamellae C and D carry a thin dark line along each lamella edge
+  that A shows faintly; the scale texture is crisper in C and D than in B.
+
+### The floor arm (rendered once, as asked)
+
+`STREHL_RESTORE_BLEND=floor` (the measured transfer held at no less than 0.95), against today and the
+unrestored render of the same capture (`results/round5/floor-*.txt`):
+
+- **Green scarab:** ring 19.3 % to 6.4 % (the same as `=one` in round 4); textured tiles 0.99 / 1.00 /
+  1.00 / 1.00 of today; smooth 0.90 / 0.92 / 0.94 / 0.98 and ground 0.92 / 0.90 / 0.91 / 0.98 of today:
+  the over-lift that the one bright tile caused is gone, the texture's lift kept. MEASURED.
+- **Product stack (deep, measured 1.07):** the master is today's `8a3fde3a` byte for byte: the floor
+  does nothing where the measured transfer is over 0.95. VERIFIED.
+- So the floor takes the scarab's gain alone and leaves the deep stacks as today, as the review argued.
+  It is an experiment arm here, not offered.
+
+### The timing (prepared, not run)
+
+`scripts/timing.py`, on the model of gate-windows' (`--repeats 3` by default; the GPU lock for the whole
+run; it stops at any keyboard or mouse input or `Wow.exe`):
+
+    python experiments/frontier-impl-2026-12-10/restore-gear/scripts/timing.py <strehl.exe> --store experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json
+
+- Two stacks: the product stack (typical: passes the limit; on adds only the screen and the store write)
+  and B7 (short: today not restored; on restores it on the stored cutoff). Both render passes (the whole
+  `strehl stack` command with `STREHL_FOLD_TRACE=1`), GPU and CPU fold, switch off (A) and on (B),
+  alternating, after one warm-up per cell. Each B cell's cache gets the screened product record before
+  its warm-up, so later B renders of B7 read their record as the desktop's would.
+- Duration on a quiet machine: about 35 minutes (an upper estimate from this round's renders under
+  load).
+- The added work, piece by piece (rule 51, DERIVED from the code): off, three environment reads per
+  render. On, a passing stack: one radial sum of green's reference terms per usable tile, on the pool
+  after the fold (as the probe's), the screen (a few sums) and one small JSON write; nothing per frame,
+  nothing per site, nothing on the fold's thread. On, a short stack: the restoration itself, which today
+  does not run (the feature's irreducible work), and two small JSON reads and a write.
+
+### The rig request, corrected by the review
+
+**For the owner, in three lines:**
+
+1. Lay a flat matte sheet printed with a fine noise pattern (no gloss) on the stage, square to the lens,
+   at each of two heights the rig shows; the rig sweeps focus through it at f/8 and f/11 by itself
+   (about 30 minutes).
+2. Put one other specimen on the stage, matte and finely textured, where the rig shows; the rig takes
+   two 32-plane stacks of it at f/8 (about 20 minutes).
+3. Then put the green scarab back as it was for the stacks of 11 December; the rig takes one 32-plane
+   stack (about 10 minutes). Optional: a razor blade edge-on for one 5-minute sweep, if R3 is to be
+   checked on a known edge.
+
+**For the rig lane, unattended once a target is placed** (house asleep, the owner's heating hold, the
+lamp warm-up as the calibration asks, camera off at the end and on any failure):
+
+| Run | Target and placement | Gear | Plan | Exposure | Duration | What it decides |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | The noise-pattern sheet, square to the lens, height set so that it is in focus near 56 360 (a coarse sweep finds focus; the plan is centred on the best plane) | the scarab stacks' body, lens and converter; four-shot | 30 planes, step 6, about 56 270 to 56 450, as a plan-kind stack | ISO 100; 1/2 s at f/8, 1 s at f/11 | two sweeps, about 12 minutes | The lens's transfer and physical cutoff at 56 360, model-free (R1 step 3: the cube-root zero and the ring of least through-focus width; R2's table; R4's zones). Whether green's own fit (0.434-0.454 here) or the DERIVED 0.41-0.43 is right, and so how far the stored 0.464 sits from the physics. S1's f/8 planes are also an ordinary stack of a flat print at this gear: rendered through the probe, they stand for the former S4. |
+| S2 | The same sheet at a second height, in focus near 59 800 | as S1 | 30 planes, step 6, about 59 710 to 59 890 | as S1 | about 12 minutes plus the move | The same at 59 800, and so the cutoff's focus slope (the store's focus key and window). One height cannot serve: a sheet is sharp at one lens position; a tilted sheet would tie focus to field position. |
+| S3 | A second subject, matte and finely textured, its in-focus span set to cover 56 220 to 56 500 | as S1, f/8 | two stacks back to back, 32 planes, step 9 (as B5 and B6) | ISO 100, 1 s, no ladder | about 18 minutes | Whether the stored cutoff is a property of the gear: green's own fit (and the joint fit) on S3 against S1's sheet and against the scarab, within the repeat noise (4.4 % per eight-tile stack). Each stack needs 16 or more usable tiles and 8 or more effective tiles. |
+| S3c | The green scarab, placed as on 11 December | as S3 | one stack, 32 planes, step 9 | as S3 | about 9 minutes | The same-session control the review asked for: without it a difference between S3 and the scarab is subject or session. |
+| S5 (optional) | A razor blade edge-on, flat, in focus near 56 360 | as S1, f/8 | 30 planes, step 6 | ISO 100, 1/2 s | about 6 minutes | The system's edge spread at this lens state: R3's "true model" (today a closest-focus table scaled) and the ring bound on a known edge. R3's, not R1's. |
+
+- About 1 h 10 min of rig time and four placements by the owner (two heights of the sheet, the specimen,
+  the scarab). The former S4 (a flat print stack) is dropped: S1 is that stack.
+- After it: R1 step 3 on S1 and S2; the probe (`STREHL_RESTORE_GEAR_PROBE`) and the screen on S1's f/8
+  planes, S3 and S3c; only then a decision on whether stored fits from ordinary stacks may serve other
+  subjects.
+
+### What stands between the candidate and a default
+
+- The rule 51 timing (prepared above, not run).
+- The owner's look at the two worst places: a dark rim on B5's lamellae about three times today's.
+- The store's spread: x4.9 to x8.2 designed rise across the two plausible screened fits; both are joint
+  fits 5 to 13 % above the DERIVED physical cutoff. The flat-target sweep (S1) says which value is
+  right.
+- One gear, one subject: the screen's thresholds are set on one lens at f/8 and one specimen; S3 and S3c
+  test the rest.
+- The desktop: the record lives in the engine's cache; keeping it with the library run is not built.
+
+### Commits of round 5
+
+- ad383c56f: the review's second pass merged (fast-forward).
+- e4e2887d8, e8434407a, b492e7771, 4044d051e, 898bbb168, ddad2b2a1, f1288bc53: the pieces above (code).
+- The record of this round, `scripts/round5.sh`, `measure_r5.py`, `screen_offline.py`, `timing.py`, the
+  render script's `CHOICES_IN`, `results/round5/` (with the screened stores and the record file) and the
+  pictures (record).
+
+### Labels (round 5)
+
+| Claim | Label |
+| --- | --- |
+| One switch: stored cutoff and blend 1 on the short path only; passing stacks today's bytes (8 stacks) | VERIFIED |
+| Off byte-identical on the 13 masters; the final build on four | VERIFIED |
+| Tests seen failing first for every piece, then passing | VERIFIED |
+| The record: B6 the same bytes on three stores once recorded; afresh and said when cleared | VERIFIED |
+| The screen: no false rejection on the 12 rich f/8 stack arms; every thin or contaminated fit refused | MEASURED (offline) / VERIFIED (engine, 4 stacks) |
+| Check A exempt at the grid's ends; the Checks line in plain words | VERIFIED (tests) |
+| Short stacks: ring under today's, flat tiles and ground unchanged | MEASURED |
+| Designed rise x4.9-x8.2 across the plausible screened stores | MEASURED (logs) |
+| Rim at B5's lamellae about 3 x today's; new at B7's head | MEASURED |
+| The floor arm: the scarab's ring 19.3 to 6.4 %, the product unchanged | MEASURED / VERIFIED |
+| The added work for rule 51 | DERIVED (code); the timing not run |
+| The rig request | ARGUED |

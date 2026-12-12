@@ -1,0 +1,127 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli)
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+warning: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+warning: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+warning: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+warning: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+warning: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+warning: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+warning: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+warning: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\restore-gear\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+warning: `strehl-cli` (lib test) generated 13 warnings (run `cargo fix --lib -p strehl-cli --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.89s
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+
+running 10 tests
+test merge_cmd::optical_restore::gear_rules::tests::a_short_stack_uses_a_stored_cutoff_only_when_asked_and_never_with_no_tile ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_a_flags_own_fit_outside_ten_percent_of_the_cutoff_used ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_short_path_takes_a_blend_transfer_of_one_and_only_it ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_a_does_not_apply_when_greens_own_fit_sits_at_the_grid_end ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_blend_transfer_is_one_everywhere_only_when_asked ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_screen_keeps_the_product_stack_and_refuses_b5s_contaminated_fit ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_switches_refuse_typos ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_b_flags_correlated_signal_past_the_cutoff_used ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_blend_log_splits_tiles_by_depth ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_floor_arm_raises_only_a_transfer_under_the_floor ... FAILED
+
+failures:
+
+---- merge_cmd::optical_restore::gear_rules::tests::the_floor_arm_raises_only_a_transfer_under_the_floor stdout ----
+
+thread 'merge_cmd::optical_restore::gear_rules::tests::the_floor_arm_raises_only_a_transfer_under_the_floor' (67384) panicked at crates\strehl-cli\src\merge_cmd\restore-gear.rs:521:46:
+called `Result::unwrap()` on an `Err` value: STREHL_RESTORE_BLEND="floor" is not measured or one
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    merge_cmd::optical_restore::gear_rules::tests::the_floor_arm_raises_only_a_transfer_under_the_floor
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 654 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p strehl-cli --lib`
+exit 101

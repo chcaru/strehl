@@ -8,6 +8,8 @@ RenderSettings field at its default (as gate-windows/scripts/render.py); a fresh
 KEY=VALUE arms.
 
 Lane additions:
+- CHOICES_IN=<file> (round 5): copied in as optical-restore-choices.json; what the render leaves is copied to
+  <out>/choices-after.json.
 - STORE_IN=<file> (an arm word, not passed to strehl): copied into the fresh cache as optical-cutoffs.json before
   the render, so the render reads exactly that store. After the render the cache's store (if any) is copied to
   <out>/store-after.json. The cache is deleted after.
@@ -37,11 +39,14 @@ SCR = pathlib.Path('C:/strehl-scratch/impl/restore-gear')
 tag, exe, capture = sys.argv[1], sys.argv[2], sys.argv[3]
 envs = []
 store_in = None
+choices_in = None
 keep = False
 for kv in sys.argv[4:]:
     k, v = kv.split('=', 1)
     if k == 'STORE_IN':
         store_in = pathlib.Path(v)
+    elif k == 'CHOICES_IN':
+        choices_in = pathlib.Path(v)
     elif k == 'KEEP_MASTER':
         keep = v == '1'
     else:
@@ -55,7 +60,10 @@ if cache.exists():
 cache.mkdir()
 if store_in is not None:
     shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
+if choices_in is not None:
+    shutil.copyfile(choices_in, cache / 'optical-restore-choices.json')
 (out / 'store-after.json').unlink(missing_ok=True)
+(out / 'choices-after.json').unlink(missing_ok=True)
 
 
 def listing(d):
@@ -128,8 +136,9 @@ try:
         (LOCK / 'owner.txt').write_text('restore-gear %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
         ticket.unlink(missing_ok=True)
     with open(out / 'log.txt', 'w', encoding='utf-8', errors='replace') as log:
-        log.write('capture: %s env: %s store_in: %s wow: %s exe: %s start: %s\n' % (
-            capture, ' '.join('%s=%s' % kv for kv in envs), store_in, wow, exe, time.strftime('%Y-%m-%d %H:%M:%S')))
+        log.write('capture: %s env: %s store_in: %s choices_in: %s wow: %s exe: %s start: %s\n' % (
+            capture, ' '.join('%s=%s' % kv for kv in envs), store_in, choices_in, wow, exe,
+            time.strftime('%Y-%m-%d %H:%M:%S')))
         log.flush()
         p = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=0x00004000)
         log.write('pid %d\n' % p.pid)
@@ -157,11 +166,13 @@ same = before == after
 digest = sha(master) if master.exists() else None
 if (cache / 'optical-cutoffs.json').exists():
     shutil.copyfile(cache / 'optical-cutoffs.json', out / 'store-after.json')
+if (cache / 'optical-restore-choices.json').exists():
+    shutil.copyfile(cache / 'optical-restore-choices.json', out / 'choices-after.json')
 print(tag, 'exit', rc, 'master', digest, 'capture-unchanged', same, 'wow', wow, flush=True)
 (out / 'sha256.txt').write_text('%s\nexit %d\ncapture-unchanged %s\nwow %s\n' % (digest, rc, same, wow))
 with open(SCR / 'renders.txt', 'a', encoding='utf-8') as f:
-    f.write('%s exit %d master %s capture-unchanged %s wow %s env %s store_in %s\n' % (
-        tag, rc, digest, same, wow, ' '.join('%s=%s' % kv for kv in envs), store_in))
+    f.write('%s exit %d master %s capture-unchanged %s wow %s env %s store_in %s choices_in %s\n' % (
+        tag, rc, digest, same, wow, ' '.join('%s=%s' % kv for kv in envs), store_in, choices_in))
 (out / 'result.tiff').unlink(missing_ok=True)
 if not keep:
     master.unlink(missing_ok=True)

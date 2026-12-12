@@ -1,0 +1,19 @@
+{
+  "schema": "strehl.optical-restore-choices.v1",
+  "choices": [
+    {
+      "camera": "ILCE-7CR",
+      "lens_type3": 33094,
+      "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+      "f_number": 8.0,
+      "model": "diffraction",
+      "capture": "stack-1796952647213-8919",
+      "focus": 56359.5,
+      "green": 0.464,
+      "from_capture": "stack-1796903300319-8919",
+      "from_focus": 56270.0,
+      "build": "0.1.0-alpha.6 (ddad2b2a1e39)",
+      "recorded_unix_ms": 1797055281371
+    }
+  ]
+}
