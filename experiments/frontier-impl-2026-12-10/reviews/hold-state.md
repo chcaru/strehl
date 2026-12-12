@@ -453,3 +453,55 @@ Yes:
 ### Verdict
 
 Mergeable with f26eb505f.
+
+## Ninth reading: the apply mutex (892e2a1fc)
+
+The fix is merged here as f4ec13086.
+
+### 1. Deadlock, and a lock left by a killed process
+
+- **A killed process leaves nothing that blocks.** `apply.mutex` is an OS file lock: the file stays on
+  disk, but the lock goes with the process, and the sweep never removes the file.
+- **No path takes it twice in one thread.** `restore_idle` holds it and calls `restore`. It reaches the
+  no-token branch only, because `held` cannot gain the name while the mutex is held. `release` sweeps
+  without holding it.
+- **Waiters block without a time limit.** Each holder is bounded by its program's `timeout_s` (at most
+  600 s).
+- **A process suspended while it holds the mutex blocks the rest.** If a desktop hangs while putting a
+  hold on, every other hold and every helper sweep in that folder waits until it resumes or dies. The
+  host's call times out (`timeout_s`·2 + 15 s), and the hold fails by its `on_fail`, so the owner is
+  told. ARGUED.
+- **One path does not take the mutex:** the agent's own release when it cannot reach the host
+  (`release_unwanted`) undoes without it. That is a narrow residual, ARGUED.
+
+### 2. Shared folder
+
+The records live in the per-user, local (not roaming) `%LOCALAPPDATA%\Strehl\holds`, so two PCs do not
+share them. If someone pointed that folder at a network share, the locks would still work across PCs.
+A PC that vanished could keep its lock until the server drops its session.
+
+### 3. Do the new tests fail first, for the stated reason? (MEASURED)
+
+I switched off only the sweep's use of the mutex and its re-check. My first control also broke the
+test's own lock, which was unfair.
+
+| Test | Without the mutex |
+| --- | --- |
+| `a_sweep_waits_for_a_hold_being_put_on` | Fails: "the sweep waits for the hold being put on" |
+| `two_sweeps_at_once_put_a_hold_back_once` | Passes: the record's lock already serialised that |
+| `a_skipped_idle_restore_runs_when_the_next_hold_ends` | Passes: it tests f26eb505f, not the mutex |
+
+`two_sweeps_at_once_put_a_hold_back_once` is not the race I argued. Mine was a hold starting during a
+helper's undo. The same mutex closes it, by reading the code.
+
+### Runs at f4ec13086
+
+- 242 host tests pass in both configurations.
+- clippy and fmt are clean.
+- The rule's kill cases (`dismiss-kill`, `restart-kill`, `two-pcs-kill`, `two-pcs-kill-normal`,
+  `night3n`), each with and without `check`: 10 of 10 pass (MEASURED). `two-pcs-kill` ends held and the
+  owner is told, which is the accepted case.
+
+### 4. Verdict
+
+**Yes: fit to merge and to go to the rig.** No change by me this time.
