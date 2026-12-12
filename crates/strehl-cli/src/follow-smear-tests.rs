@@ -203,8 +203,7 @@ fn sectors_plain(l: &Lattice, (x0, y0): (usize, usize), timed: &mut [f64; 6]) ->
         .map(|i| i.reverse_bits() >> (usize::BITS - bits))
         .collect();
     let fft_plain = |re: &mut [f64], im: &mut [f64], off: usize, stride: usize| {
-        for i in 0..T {
-            let j = rev[i];
+        for (i, &j) in rev.iter().enumerate() {
             if i < j {
                 re.swap(off + i * stride, off + j * stride);
                 im.swap(off + i * stride, off + j * stride);
