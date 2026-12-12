@@ -1755,3 +1755,166 @@ by its exposure scale so every panel is in the 1 s render's units):
   signal-to-noise is about half n1's in every channel (0.20-0.30 cycles/px: red 1.17 against 2.43, green 5.6 against
   12.0), so its red fit runs into the noise. Why n3's reference pairs are noisier is UNVERIFIED: its stillness (0.13
   px rms) is like n1's; the rig retook one of its groups.
+
+## R10. Round 7: the shipped default through the owner's paths; the joint fit without a blind channel
+
+The fifth review pass (`impl/review-gear` at 327727684, fast-forwarded here) corrects round 6: n1 is the only still
+beetle stack; n2 to n4 are shaken along y in nearly every frame, so pair 1-2 compared a still stack with a shaken one
+and the null check failed for that reason. The exposure result rests on n3 against n4. Green's own fit stands. Blue is
+to be dropped from the joint fit only together with R3. No default changes in this round.
+
+### A1. The desktop's own render of a short stack
+
+A test desktop from the integration package `C:\strehl-scratch\impl\integration\c3\package\` (`desktop-5f7425b3e16f974a`,
+candidate 3, the same engine as the installed `desktop-cff2da3d9855bc28`), headless, driven only by
+`scripts/strehl-control.py` (`launch --wait`, `snapshot`, `call` with `start_stack`, `shutdown`, `screenshot`).
+Isolation: the desktop finds its settings and the engine cache through `LOCALAPPDATA` (`strehl_cli::default_cache_root`,
+`workspace-history.rs`, `capture-client.rs`), so the launch ran with `LOCALAPPDATA` set to
+`C:\strehl-scratch\impl\restore-gear\desk\localappdata`, a separate catalog and output folder. That cache held a store
+with exactly the two screened seeds, copied from this morning's read-only copy of the owner's store (product 56 270,
+green 0.464; held 59 814, green 0.436). The owner's cache, settings and window were not opened or touched. B7's folder
+listing was the same before and after. GPU lock held for the render (`scripts/gpulock.py`).
+
+- The render's log: "Inherited STREHL_* overrides removed; STREHL_CACHE_DIR explicitly set to the shared engine cache
+  C:\strehl-scratch\impl\restore-gear\desk\localappdata\strehl\warpmaps", then "cutoffs R/G/B 0.414/0.464/0.534: STORED
+  fit of stack-1796903300319-8919 (focus 56270, this stack 56360; ...), because only 1 usable in-focus tiles, fewer
+  than the 8 this stack needs ... (STREHL_RESTORE_STORED_WHEN_SHORT is on ...); blend transfer 1; taken afresh from the
+  store". The record file gained B7's choice. VERIFIED.
+- **Its master is `a13e6baf`, the CLI's** (round 5's sP-b7-A, the flip's f-b7-on, the rig's proof render). VERIFIED.
+- **The Checks line on screen** (`pictures/r7-b7-desktop-checks.png`, the Stack tab of the reopened run, offscreen at
+  1600 x 1000): "1 of 5 checks needs a look"; Optical restoration, marked for a look: "Restored with a stored lens
+  cutoff (0.464 cycles/px from stack-1796903300319-8919, focus 56270; this stack 56360): this stack could not measure
+  its own · 1 of 7 tiles measured (6 near clipping) · glints carried around the filter". The snapshot's
+  `diagnostics.checks` carries the same row. VERIFIED.
+
+### A2. Which store each render path reads
+
+From the code (VERIFIED by reading) and the run above:
+
+| Path | How it is started | Cache, and so the store and the record |
+| --- | --- | --- |
+| Desktop render (Stack tab, Render again, the queue) | `jobs::start_render` → `strehl stack` | `default_cache_root()` set as `STREHL_CACHE_DIR` (`jobs.rs:711`, `:726`): the shared one. Run above. |
+| **Render after a capture** (stacking during capture) | `app-station-capture.rs:316` calls the same `start_render` | the same shared cache. The checker that runs while the capture is written (`strehl follow`, `capture-follow.rs:792`, `:811`) uses it too |
+| CLI `strehl stack` | by hand | `STREHL_CACHE_DIR`, else the default root (`align_cmd.rs:2410`) |
+| `strehl session stack` (the opt-in session worker, `jobs-session.rs:55`) | the Sessions view, never the capture | sets `STREHL_CACHE_DIR` to `<out-dir>/cache` before it stacks (`session-cmd.rs:271`): an empty store, so a short stack is not restored there |
+
+- So **a short stack rendered during capture is restored exactly as when rendered later**: both are the desktop's
+  `start_render` on the shared cache, and the first render records its value. The one difference is in time: if the
+  stack's first render happens before any seed of its gear exists, it is written unrestored and nothing is recorded,
+  and a render after a seed arrives is restored. ARGUED from the code; the desktop render above is that path.
+- Round 6's table was right; the brief's "`strehl session` renders (the stacking during capture)" conflates the two:
+  stacking during capture is not `strehl session`.
+- **Proposal, not built** (it would change a default this round keeps): let `strehl session stack` read the restoration's
+  store and record where the CLI would. In `session-cmd.rs`, before line 271 sets `STREHL_CACHE_DIR`, remember the
+  root the session was started with, and let `cutoffs::store_path()` (`optical-cutoffs.rs:133`) read it:
+
+  ```rust
+  // session-cmd.rs, before the STREHL_CACHE_DIR override:
+  std::env::set_var("STREHL_RESTORE_STORE_DIR", crate::align_cmd::cache_root());
+  // optical-cutoffs.rs:
+  pub(super) fn store_path() -> PathBuf {
+      store_dir(std::env::var_os(STORE_DIR_ENV)).join(STORE_FILE)
+  }
+  fn store_dir(given: Option<std::ffi::OsString>) -> PathBuf {
+      given.map(PathBuf::from).unwrap_or_else(crate::align_cmd::cache_root)
+  }
+  ```
+
+  Its failing test (fails today because `store_dir` does not exist; then because a session ignores the variable):
+
+  ```rust
+  #[test]
+  fn a_session_reads_the_store_where_it_was_started() {
+      let given = std::path::PathBuf::from("C:/shared-cache");
+      assert_eq!(store_dir(Some(given.clone().into_os_string())), given);
+  }
+  ```
+
+  The record (`choices_path`) follows the store's folder, so it moves with it. About eight lines and a declaration in
+  `check-defaults.py`. Gating it behind `STREHL_RESTORE_STORED_WHEN_SHORT` would still change session renders by
+  default, since that switch is on, and a session's rich fits would then be written into the shared store. Both are
+  the owner's call.
+
+### B1. Each channel's signal, and the joint fit without a channel
+
+`scripts/joint_channels.py` (`results/round7/joint-channels.txt`, `.json`), on the gear probes of every stack at hand
+that measures its own cutoff today (round 2's today-gate probes; n1, n4 from night 3), with floor.py's ports of the
+engine's fits. A channel left out enters the fit as an all-zero spectrum, as the experiment switch does.
+
+**A signal floor does not single out blue.** On the beetle, blue's pooled reference signal-to-noise is 0.56 to 0.82
+in 0.30-0.40 cycles/px and 0.15 to 0.23 in 0.40-0.47; green's is 0.48 to 0.53 and 0.00 to 0.01; red's 0.04 to 0.05
+and 0.00 to 0.02. Blue carries more signal past 0.40 than green, as diffraction says it should (its cutoff is 1.15 x
+green's, about 0.47 here). What blue lacks is a zero inside the fit window: its cube-root zero is absent on the beetle
+and on the butterfly, and at 0.58 to 0.77 near 59 800 and 0.62 on the product. A floor of 0.25 on 0.30-0.47 (rule S)
+leaves out red on the beetle and nothing elsewhere. The rule that removes blue's pull is **rule Z** (the switch's
+`visible`): leave out a channel whose cube-root zero is absent or past the window's end (0.49), green always kept.
+MEASURED.
+
+| Stack (focus) | Joint as shipped (x DERIVED physics) | Without blue (RG) | Rule Z: channels, joint (change) |
+| --- | --- | --- | --- |
+| product (56 270) | 0.464 (1.08-1.13) | 0.464 | RG 0.464 (0) |
+| g (56 490); B6 (56 360) | 0.452; 0.480 | 0.456; 0.488 | RGB, unchanged |
+| B1; B5 (56 360, red contaminated) | 0.512; 0.572 | 0.528; 0.580 | GB 0.432 (-15.6 %); G 0.500 (-12.6 %) |
+| held, furnace, dense 1-4 (59 598-60 052) | 0.436-0.448 (1.05-1.14) | 0.424-0.432 | RG 0.424-0.432 (-1.8 to -3.6 %) |
+| butterfly (22 657) | 0.632 | 0.624 | G 0.600 (-5.1 %) |
+| beetle n1; n4 (62 738) | 0.468; 0.472 (1.17-1.24) | 0.436; 0.448 | RG 0.436 (-6.8 %); G 0.420 (-11.0 %) |
+
+- Green alone reads 0.412 to 0.440 on the f/8 scarab and beetle stacks except B5 (0.500): 1.00 to 1.11 of the
+  DERIVED physics. The joint fit without blue reads 1.02 to 1.15 of it where red is clean, 1.23 to 1.42 on B1 and B5.
+  MEASURED (fits), DERIVED (physics).
+
+### B2. Rendered with the changed fit (experiment switch only)
+
+`STREHL_RESTORE_JOINT_CHANNELS` (c184ffb1d; default `rgb`, the shipped fit; failing test first, then green; declared
+in `check-defaults.py`; clippy and fmt report nothing in the two files touched). Build `327727684e16-dirty` (the same
+code as c184ffb1d, built before its commit), SHA-256 `23c58475b0ab1d23...`. `scripts/round7.sh` through `render.py`:
+
+| Render | Master | Restoration line |
+| --- | --- | --- |
+| n1, switch unset | `f1d03264` (equals round 6's n1-A: off is byte-identical) | joint 0.468 |
+| n1, `visible` | `ed18cc69` | "the joint fit takes red, green (cube-root zeros R/G/B 0.406/0.419/-); joint green 0.436"; stored, screened |
+| B1, switch unset | `90d97929` (equals the standing master) | joint 0.512, not stored (fails the screen) |
+| B1, `visible` | `aa5b674e` | "takes green, blue (zeros 0.512/0.434/0.479); joint green 0.432"; not stored (fails the screen on red, as before) |
+| B1, restoration off | `r7-b1-off` | for the ring and ground |
+
+(The cutoffs line under the switch still says "one aperture fitted to all three reference channels"; only the
+experiment line says which were taken.)
+
+Measures (`scripts/single_mask.py`, `results/round7/n1-mask.txt`, `b1-mask.txt`; `measure4.py single` for the ring and
+the ground, `n1-single.txt`, `b1-single.txt`). Two renders of one capture: the ratio per tile is the change to signal
+and noise together. Noise for the mask: ring 4 (0.35-0.50) on textured tiles, mostly past the cutoff.
+
+- **Flat-ROI control first:** smooth tiles read 1.000 in every ring on both stacks: the gate stays closed. On n1 the
+  darkest third of the subject reads 1.01 / 1.05 / 1.13 (those tiles carry hair texture), on B1 1.000. MEASURED.
+- **Detail, changed over shipped, textured tiles** (rings 1 to 3): n1 1.013 / 1.058 / 1.153; B1 1.037 / 1.118 /
+  1.340. The lower cutoff gives more gain. MEASURED.
+- **Against a blind unsharp mask matched in noise** (k 0.205 on n1, 0.435 on B1): changed over the mask n1 0.992 /
+  0.963 / 0.993, B1 0.976 / 0.908 / 0.993. **The changed fit adds no more in rings 1 to 3 than a plain sharpen with
+  the same high-band power**: by itself it is more lift, not a better model. That is why the review ties it to R3's
+  target. MEASURED; how it can be fooled is in the script (ring 4 still holds some signal; the gate).
+- **The ring at bright points** (R3's reading against the unrestored render; today's value is the bound): n1 0.11 %
+  of the annulus darkened by half as shipped, 0.22 % changed (few cores); B1 2.5 % as shipped, **5.1 % changed: over
+  today's bound**. MEASURED.
+- **The ground:** n1's ground mean, spread, 99.9th percentile and row banding are the same to four figures (mean
+  0.001459, sd 0.000826); B1's mean 0.000432 in all three, sd 0.0008766 → 0.0008772, samples below zero 1.74 % →
+  1.92 %. It stays black. MEASURED.
+
+### B3. What would change for the owner if rule Z shipped
+
+- Every stack that measures its own cutoff and whose blue (or red) has no visible zero is restored on a lower cutoff:
+  from the table, about -2 to -4 % near 59 800, -5 % on the butterfly, -7 to -11 % on the beetle, -13 to -16 % on the
+  red-contaminated 8-tile scarab stacks (B1, B5), nothing on the product, g or B6. Its pictures gain mid-band lift (n1
+  +6 / +15 % in rings 2 and 3, B1 +12 / +34 %) that a matched plain sharpen equals, and B1's ring at bright points
+  doubles past today's bound. MEASURED on n1 and B1; the others DERIVED from the fits.
+- **The seeds:** the product's 0.464 is unchanged (blue left out, red and green give the same value); the held stack's
+  0.436 would become 0.428 (-1.8 %). A short stack already restored keeps its recorded value. Of the owner's five
+  older unscreened fits, the butterfly's 0.632 would read 0.600 and g's 0.452 is unchanged; the f/5.6 ones were not
+  probed. DERIVED.
+
+### B4. Pictures for the owner
+
+400 px native crops, one display transform per picture, letters only (`scripts/crops.py`, origins in the JSON):
+
+- `pictures/r7-n1-shipped-vs-visible.png` (n1, x 5560, y 2744): A as shipped (joint 0.468), B with rule Z (0.436).
+- `pictures/r7-b1-shipped-vs-visible.png` (B1, x 7552, y 2744): A as shipped (0.512), B with rule Z (0.432). What I
+  see (ARGUED): B's scale texture has more contrast; at this size no new halo.
