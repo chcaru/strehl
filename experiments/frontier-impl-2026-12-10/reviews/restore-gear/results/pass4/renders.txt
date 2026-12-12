@@ -1,0 +1,2 @@
+rv4-b7-on exit 0 master a13e6bafb960a2cdd70e85aa7167d75675a843fe39306221ab26eadc2ab79c61 capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\wt\review-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json
+rv4-b7-off exit 0 master 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b capture-unchanged True wow False env STREHL_RESTORE_STORED_WHEN_SHORT=off store_in C:\strehl-scratch\impl\wt\review-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json
