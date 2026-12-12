@@ -2424,8 +2424,37 @@ pub(super) fn restore(
             }))?,
         )?;
     }
-    let (joint, joint_rms) =
-        core::fit_cutoff_joint(&centres, [&ref_signal[0], &ref_signal[1], &ref_signal[2]]);
+    // Round 7, experiment arm `gear_rules::JOINT_CHANNELS_ENV` (default all
+    // three): a channel left out enters the joint fit as an all-zero
+    // spectrum, which adds nothing at any candidate.
+    let joint_mode = gear_rules::joint_channels()?;
+    let joint_in = gear_rules::joint_use(joint_mode, [fits[0].2, fits[1].2, fits[2].2]);
+    let silent = vec![0.0; centres.len()];
+    let joint_signals: [&[f64]; 3] = std::array::from_fn(|c| {
+        if joint_in[c] {
+            ref_signal[c].as_slice()
+        } else {
+            silent.as_slice()
+        }
+    });
+    let (joint, joint_rms) = core::fit_cutoff_joint(&centres, joint_signals);
+    if joint_mode != gear_rules::JointChannels::All {
+        eprintln!(
+            "optical restore : EXPERIMENT {}: the joint fit takes {} (cube-root zeros R/G/B {}); joint green {joint:.3}",
+            gear_rules::JOINT_CHANNELS_ENV,
+            ["red", "green", "blue"]
+                .iter()
+                .zip(joint_in)
+                .filter(|(_, u)| *u)
+                .map(|(n, _)| *n)
+                .collect::<Vec<_>>()
+                .join(", "),
+            fits.iter()
+                .map(|f| f.2.map_or("-".to_string(), |z| format!("{z:.3}")))
+                .collect::<Vec<_>>()
+                .join("/")
+        );
+    }
     let Choice {
         cutoffs,
         source,

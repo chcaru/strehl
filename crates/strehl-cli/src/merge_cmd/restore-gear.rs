@@ -208,6 +208,57 @@ pub(super) const MIN_EFFECTIVE_TILES: f64 = 8.0;
 /// 1 000 units on this lens; today's window is 16 000).
 pub(super) const FOCUS_WINDOW: f64 = 1_000.0;
 
+/// Round 7, an experiment arm (default off): which reference channels enter
+/// the joint cutoff fit. A channel left out is handed to the fit as an
+/// all-zero spectrum, which adds nothing at any candidate, so `rgb` (unset)
+/// is the shipped fit byte for byte. Its relative residual is then summed
+/// over fewer channels.
+pub(super) const JOINT_CHANNELS_ENV: &str = "STREHL_RESTORE_JOINT_CHANNELS";
+/// `visible`: a channel whose cube-root zero is absent or at or past this
+/// (the fit window's end) is left out.
+pub(super) const VISIBLE_ZERO_MAX: f64 = 0.49;
+
+/// [`JOINT_CHANNELS_ENV`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum JointChannels {
+    /// Red, green and blue: the shipped fit.
+    All,
+    /// Red and green (`rg`).
+    NoBlue,
+    /// Green, and red or blue where its own spectrum falls to a zero inside
+    /// the window (`visible`).
+    Visible,
+}
+
+pub(super) fn parse_joint_channels(v: &str) -> Result<JointChannels> {
+    match v.trim() {
+        "" | "rgb" => Ok(JointChannels::All),
+        "rg" => Ok(JointChannels::NoBlue),
+        "visible" => Ok(JointChannels::Visible),
+        other => anyhow::bail!("{JOINT_CHANNELS_ENV}={other:?} is not rgb, rg or visible"),
+    }
+}
+
+/// [`JOINT_CHANNELS_ENV`], `rgb` when unset.
+pub(super) fn joint_channels() -> Result<JointChannels> {
+    match std::env::var(JOINT_CHANNELS_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(JointChannels::All),
+        Err(e) => Err(e).context(JOINT_CHANNELS_ENV),
+        Ok(v) => parse_joint_channels(&v),
+    }
+}
+
+/// The channels the joint fit takes, given each channel's cube-root zero.
+pub(super) fn joint_use(mode: JointChannels, zeros: [Option<f64>; 3]) -> [bool; 3] {
+    match mode {
+        JointChannels::All => [true; 3],
+        JointChannels::NoBlue => [true, true, false],
+        JointChannels::Visible => {
+            std::array::from_fn(|c| c == 1 || zeros[c].is_some_and(|z| z < VISIBLE_ZERO_MAX))
+        }
+    }
+}
+
 /// Whether `v` sits within two grid steps of the fit grid's floor or ceiling.
 pub(super) fn at_grid_end(v: f64) -> bool {
     let (floor, ceiling, step) = GRID;
@@ -573,5 +624,30 @@ mod tests {
         let held = screen(0.436, [0.400, 0.404, 0.520], 54.4, Some(0.0));
         assert!(held.pass, "{held:?}");
         assert!(!screen(0.700, [0.800, 0.900, 0.900], 30.0, Some(0.0)).pass);
+    }
+
+    #[test]
+    fn the_joint_fit_takes_every_channel_unless_asked() {
+        assert_eq!(parse_joint_channels("").unwrap(), JointChannels::All);
+        assert_eq!(parse_joint_channels(" rgb ").unwrap(), JointChannels::All);
+        assert_eq!(parse_joint_channels("rg").unwrap(), JointChannels::NoBlue);
+        assert_eq!(
+            parse_joint_channels("visible").unwrap(),
+            JointChannels::Visible
+        );
+        assert!(parse_joint_channels("gb").is_err());
+        let zeros = [Some(0.41), Some(0.42), None];
+        assert_eq!(joint_use(JointChannels::All, zeros), [true, true, true]);
+        assert_eq!(joint_use(JointChannels::NoBlue, zeros), [true, true, false]);
+        // Visible: a channel whose cube-root zero is absent or past the fit
+        // window's end is left out; green always stays.
+        assert_eq!(
+            joint_use(JointChannels::Visible, zeros),
+            [true, true, false]
+        );
+        assert_eq!(
+            joint_use(JointChannels::Visible, [Some(0.493), None, Some(0.452)]),
+            [false, true, true]
+        );
     }
 }

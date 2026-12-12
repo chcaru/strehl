@@ -4069,6 +4069,19 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
     ),
+    "STREHL_RESTORE_JOINT_CHANNELS": Declared(
+        kind="experiment",
+        default="rgb (red, green and blue enter the joint cutoff fit)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs joint_channels()/joint_use() and optical-restore.rs restore(): `rg` leaves "
+            "blue out of the joint fit, `visible` leaves out red or blue where its cube-root zero is absent or at "
+            "0.49 cycles/px or past it; a channel left out enters fit_cutoff_joint as an all-zero spectrum, which "
+            "adds nothing; unset or `rgb` is the shipped fit (lane restore-gear round 7)."
+        ),
+        note="Lane restore-gear round 7 experiment: the joint fit without a channel whose roll-off it cannot see.",
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",
